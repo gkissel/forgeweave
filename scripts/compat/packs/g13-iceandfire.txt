@@ -1,10 +1,16 @@
-# Group 13 with Ice and Fire (lines 230-231). Ice and Fire is CurseForge only and no 1.21.1 NeoForge jar
-# has been staged yet; drop one (and its libraries, as `mod local` lines) into a FW_COMPAT_JAR_DIRS
-# directory and pin its sha512 here. Until then this pack is a SKIP.
+# Group 13 with Ice and Fire (lines 230-231). Ice and Fire for 1.21.1 is the Community Edition fork
+# (docs/SCOPE.md D-M8-25), on Modrinth as iceandfire-ce, with its Jupiter and Uranus libraries. GeckoLib
+# comes from g13.txt.
 
 include g13.txt
-mod local - iceandfire-*.jar
+mod modrinth iceandfire-ce 2.1-beta.1 8e196439f3a709d65648989a29c6742cec3a7dce540c5fe0a63dc6daab5aad88fd96ad7c2328854771dca19f29fa2fc170f99e11412b3dc25aa805852460ce67 iceandfire-2.1-beta.1.jar
+mod modrinth jupiter 2.3.7-1.21.1-neoforge b91665a0e7e74d7bfdc3903a297bc97477fdeea49c43e03f1de000cbb09422bf35d06a6f67a68c36029be23cd35b753770354967f25b8f09473654ea85473ee0 jupiter-2.3.7-1.21.1-neoforge.jar
+mod modrinth uranus 2.4.1 bb7119fc18ed36095daa8dc0caffd5c5c3357ff1bae0ffce4edbab965d8a57a0fb7c63b7e07c1c790ffa4477a4cfc7625b0b23214b9ec7c5cfa10b7f0caa89b7 uranus-2.4.1-1.21.1-neoforge.jar
 
 material forgeweave:dragon_bone forgeweave:dragonsteel_fire forgeweave:dragonsteel_ice forgeweave:dragonsteel_lightning
 material forgeweave:deathworm_chitin_red forgeweave:deathworm_chitin_white forgeweave:deathworm_chitin_yellow
 material forgeweave:troll_leather_forest forgeweave:troll_leather_frost forgeweave:troll_leather_mountain
+# Ice and Fire adds 10 materials (silver dedupes onto Occultism's), so these replace g13.txt's counts.
+recipes 5898
+recipes-off 5898
+materials 132
