@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -80,7 +82,7 @@ import dev.gkissel.forgeweave.api.trait.Trait;
  * embossment's donor trait -- has no section to sit in and so is named by its Modifier line in the
  * compact tier instead, exactly as upstream's per-component view leaves it.
  */
-final class ToolTooltip {
+public final class ToolTooltip {
 
     private ToolTooltip() {}
 
@@ -417,6 +419,19 @@ final class ToolTooltip {
         return Component.translatable(key)
                 .append(": ")
                 .append(Component.literal(formatNumber(value)).withStyle(Style.EMPTY.withColor(color)));
+    }
+
+    /**
+     * The "Tool Tier" line on its own, for the planner's stat panel (issue #1240): the same line the
+     * tooltip shows, or empty for a bow or an armor piece, which mine nothing.
+     */
+    public static Optional<Component> tierLine(@Nullable HolderLookup.Provider registries, ItemStack stack) {
+        ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        if (materials == null || stack.getItem() instanceof BowItem
+                || stack.get(ForgeweaveDataComponents.ARMOR_STATS.get()) != null) {
+            return Optional.empty();
+        }
+        return MaterialDisplay.lookup(registries, materials.head()).map(head -> tierLine(stack, head));
     }
 
     private static Component tierLine(ItemStack stack, Material head) {

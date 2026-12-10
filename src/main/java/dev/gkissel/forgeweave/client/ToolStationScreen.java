@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.annotation.Nullable;
 
@@ -38,6 +39,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.menu.FillBlueprintPayload;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.RenameStationItemPayload;
 import dev.gkissel.forgeweave.menu.StationMenu;
@@ -45,6 +47,8 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.menu.ToolStationTabs;
 import dev.gkissel.forgeweave.menu.ToolStationTabs.Tab;
+import dev.gkissel.forgeweave.planner.Blueprint;
+import dev.gkissel.forgeweave.planner.BlueprintFill;
 import dev.gkissel.forgeweave.tool.ToolArt;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
@@ -321,6 +325,17 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             new SideInventoryPanel(ToolStationMenu.SIDE_PANEL_X, ToolStationMenu.SIDE_PANEL_Y);
     /** Issue #1043's armor stand preview; empty-handed and entity-free until {@link #init} opens it. */
     private final StandPreview preview = new StandPreview();
+    /**
+     * The planner's pinned blueprint (issue #1240), re-read on every {@link #init} -- which is also
+     * what runs when the planner closes back onto this screen -- or {@code null} with none pinned.
+     */
+    @Nullable
+    private Blueprint pinned;
+    @Nullable
+    private Button assembleButton;
+    /** Issue #1240: the planner and assemble buttons hang under the info panels, outside the panel art. */
+    private static final int PLANNER_BUTTON_W = 62;
+    private static final int PLANNER_BUTTON_H = 16;
 
     public ToolStationScreen(ToolStationMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -351,8 +366,41 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                         Component.translatable("gui.forgeweave.tool_station.next_page"), button -> turnPage(1))
                 .bounds(leftPos + buttonX(BUTTON_COLUMNS - 1), topPos + ARROWS_Y, BUTTON_SIZE, BUTTON_SIZE).build());
         updatePageArrows();
+        int buttonsY = topPos + plannerButtonsY();
+        addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.open"),
+                        button -> minecraft.setScreen(new PlannerScreen(this)))
+                .bounds(panelX(), buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H).build());
+        pinned = PlannerBookmarks.pinned().flatMap(code -> {
+            try {
+                return Optional.of(Blueprint.decode(code, Blueprint.ids(registries())));
+            } catch (Blueprint.InvalidCode e) {
+                return Optional.empty(); // a pin whose material left the pack: the planner says why
+            }
+        }).orElse(null);
+        assembleButton = addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.assemble"),
+                        button -> assemblePinned())
+                .bounds(panelX() + InfoPanel.WIDTH - PLANNER_BUTTON_W, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H)
+                .build());
+        assembleButton.visible = pinned != null;
         openPreview();
         updateInfo();
+    }
+
+    private static int plannerButtonsY() {
+        return PANEL_TOP + InfoPanel.HEIGHT * 2 + PANEL_SPACING * 2;
+    }
+
+    /** The one-click fill (issue #1240): the server redoes every check, see {@code FillBlueprintPayload}. */
+    private void assemblePinned() {
+        if (pinned != null && pinnedFill().filter(BlueprintFill::complete).isPresent()) {
+            PacketDistributor.sendToServer(new FillBlueprintPayload(menu.containerId, pinned.encode()));
+        }
+    }
+
+    private Optional<BlueprintFill> pinnedFill() {
+        return pinned == null || minecraft == null || minecraft.player == null
+                ? Optional.empty()
+                : menu.blueprintFill(pinned, minecraft.player.getInventory().items);
     }
 
     /**
@@ -480,6 +528,16 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         // message alone, and the trait panel is blanked outright. Appending was the bug -- the
         // message landed under a full panel of stats, so on anything but the shortest tool it was
         // below the fold and the player saw an unexplained empty output slot.
+        // Issue #1240: with nothing loaded to describe, a pinned blueprint takes the second panel and
+        // lists its parts -- green in the station, white in the inventory, red where still missing.
+        if (assembleButton != null) {
+            // Live only while every part is carried and at least one still has to move.
+            assembleButton.active = pinnedFill().filter(BlueprintFill::complete)
+                    .filter(fill -> !fill.moves().isEmpty()).isPresent();
+        }
+        if (pinned != null && subject.isEmpty()) {
+            describePinned(pinned);
+        }
         StationMenu.Rejection rejection = menu.rejection();
         if (rejection != null) {
             toolCaption = rejection.caption();
@@ -519,6 +577,28 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         traitLines = traits.isEmpty()
                 ? List.of(Component.translatable("gui.forgeweave.tool_station.no_traits").withStyle(ChatFormatting.GRAY))
                 : traits;
+    }
+
+    private void describePinned(Blueprint blueprint) {
+        Optional<BlueprintFill> fill = pinnedFill();
+        ToolAssemblyRecipes.Entry entry = blueprint.entry().orElseThrow();
+        traitCaption = Component.translatable("gui.forgeweave.planner.pinned_caption",
+                new ItemStack(entry.tool().get()).getHoverName());
+        if (fill.isEmpty()) {
+            traitLines = List.of(Component.translatable("gui.forgeweave.tool_station.needs_forge")
+                    .withStyle(ChatFormatting.RED));
+            return;
+        }
+        List<Component> lines = new ArrayList<>(entry.slotCount());
+        for (int i = 0; i < entry.slotCount(); i++) {
+            int slot = i;
+            boolean missing = fill.get().missing().contains(slot);
+            boolean carried = fill.get().moves().stream().anyMatch(move -> move.to() == slot);
+            Component name = Component.literal(" * ")
+                    .append(Blueprint.part(entry, slot, blueprint.materials().get(slot)).getHoverName());
+            lines.add(name.copy().withStyle(missing ? ChatFormatting.RED : carried ? ChatFormatting.WHITE : ChatFormatting.GREEN));
+        }
+        traitLines = lines;
     }
 
     /** " * Part Name" per required component, red while its slot doesn't hold that part yet. */
@@ -610,7 +690,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
      * which a preview stack has never had (GUI blits bypass the block atlas, so no atlas entry is
      * needed for these).
      */
-    private static void renderToolLayers(GuiGraphics graphics, ToolAssemblyRecipes.Entry entry, int x, int y) {
+    static void renderToolLayers(GuiGraphics graphics, ToolAssemblyRecipes.Entry entry, int x, int y) {
         List<ToolConstants.PartSlot> parts = entry.constants().parts();
         List<Integer> colors = new ArrayList<>();
         for (int slot : ToolArt.layerSlots(parts)) {
@@ -620,7 +700,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     }
 
     /** As above with one 0xRRGGBB per layer, in {@link ToolArt#layers} order. */
-    private static void renderToolLayers(GuiGraphics graphics, ToolAssemblyRecipes.Entry entry, int x, int y,
+    static void renderToolLayers(GuiGraphics graphics, ToolAssemblyRecipes.Entry entry, int x, int y,
             List<Integer> colors) {
         // #1066: the entry's own id, not the item's path -- a tool registered from another mod
         // carries its namespace here, which is what routes its layers to its own art.
@@ -701,7 +781,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     }
 
     /** A part item's own inventory sprite, blitted straight from its file (GUI draws bypass the atlas). */
-    private static ResourceLocation partTexture(Item part) {
+    static ResourceLocation partTexture(Item part) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(part);
         return derivedOrOriginal(
                 ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "textures/derived/item/" + id.getPath() + ".png"),
@@ -809,6 +889,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         if (preview.isOpen()) {
             areas.add(preview.bounds());
         }
+        areas.add(new Rect2i(panelX(), topPos + plannerButtonsY(), InfoPanel.WIDTH, PLANNER_BUTTON_H));
         return areas;
     }
 
