@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.menu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
@@ -38,6 +39,7 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.ToolItem;
@@ -46,6 +48,8 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.Fortification;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
+import dev.gkissel.forgeweave.planner.Blueprint;
+import dev.gkissel.forgeweave.planner.BlueprintFill;
 import dev.gkissel.forgeweave.menu.ToolStationTabs.Pos;
 import dev.gkissel.forgeweave.menu.ToolStationTabs.Tab;
 
@@ -638,6 +642,67 @@ public class ToolStationMenu extends StationMenu {
                 player.drop(stranded, false);
             }
         }
+    }
+
+    /**
+     * The one-click assembly plan for {@code blueprint} against this station's slots and
+     * {@code inventory} (issue #1240), or empty when this block cannot build that tool at all -- a
+     * Tool Station asked for a Tool Forge-tier tool, or a family switched off. Read on both sides:
+     * the screen marks the parts still missing, the server acts on it in {@link #fillFromBlueprint}.
+     */
+    public Optional<BlueprintFill> blueprintFill(Blueprint blueprint, List<ItemStack> inventory) {
+        Optional<ToolAssemblyRecipes.Entry> found = blueprint.entry();
+        if (found.isEmpty() || !visibleTabs().contains(ToolStationTabs.indexOfTool(found.get().tool().get()))
+                || !ContentFamilies.toolEnabled(found.get())) {
+            return Optional.empty();
+        }
+        ToolAssemblyRecipes.Entry entry = found.get();
+        List<Predicate<ItemStack>> wanted = new ArrayList<>(entry.slotCount());
+        List<ItemStack> station = new ArrayList<>(entry.slotCount());
+        for (int i = 0; i < entry.slotCount(); i++) {
+            PartItem part = entry.part(i);
+            Identifier material = blueprint.materials().get(i);
+            wanted.add(stack -> stack.is(part) && material.equals(stack.get(ForgeweaveDataComponents.MATERIAL.get())));
+            station.add(container.getItem(i));
+        }
+        return Optional.of(BlueprintFill.plan(wanted, station, inventory));
+    }
+
+    /**
+     * One-click assembly (issue #1240): selects the blueprint's tab and moves one of each planned
+     * part from {@code player}'s inventory into its slot, handing back whatever sat there instead.
+     * All or nothing -- with any part missing, nothing moves -- and every check is redone here,
+     * because the request arrives over the wire ({@link FillBlueprintPayload}).
+     *
+     * @return the station slots that still need a part; empty when the fill went through
+     */
+    public List<Integer> fillFromBlueprint(Player player, Blueprint blueprint) {
+        Inventory inventory = player.getInventory();
+        Optional<BlueprintFill> planned = blueprintFill(blueprint, inventory.getNonEquipmentItems());
+        if (planned.isEmpty()) {
+            return List.of(HEAD_SLOT); // nothing here builds it; the screen never offers this
+        }
+        BlueprintFill fill = planned.get();
+        if (!fill.complete()) {
+            return fill.missing();
+        }
+        clickMenuButton(player, ToolStationTabs.indexOfTool(blueprint.entry().orElseThrow().tool().get()));
+        List<ItemStack> parts = new ArrayList<>(fill.moves().size());
+        for (BlueprintFill.Move move : fill.moves()) {
+            parts.add(inventory.getNonEquipmentItems().get(move.from()).split(1));
+        }
+        for (int slot : fill.clear()) {
+            ItemStack displaced = container.getItem(slot);
+            container.setItem(slot, ItemStack.EMPTY);
+            if (!inventory.add(displaced)) {
+                player.drop(displaced, false);
+            }
+        }
+        for (int i = 0; i < parts.size(); i++) {
+            container.setItem(fill.moves().get(i).to(), parts.get(i));
+        }
+        broadcastChanges();
+        return List.of();
     }
 
     /** Client side: the tab arrives as a data-slot update, and the layout follows it. */
