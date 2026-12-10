@@ -748,6 +748,44 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.scythe.description", "Reaps a 3x3x3 of crops and replants them, and cuts everything around what it strikes.");
         add("item.forgeweave.vein_hammer.description", "Follows an ore vein through the stone, and shrugs armor aside.");
 
+        // The tool planner (issue #1240).
+        add("gui.forgeweave.planner.title", "Tool Planner");
+        add("gui.forgeweave.planner.open", "Planner");
+        add("gui.forgeweave.planner.assemble", "Assemble");
+        add("gui.forgeweave.planner.pinned_caption", "Blueprint: %s");
+        add("gui.forgeweave.planner.pick_tool", "Pick a tool or armor piece on the left.");
+        add("gui.forgeweave.planner.forge_only", "Only the Tool Forge can build this.");
+        add("gui.forgeweave.planner.bookmark_name", "Bookmark name");
+        add("gui.forgeweave.planner.save", "Save");
+        add("gui.forgeweave.planner.delete", "Delete");
+        add("gui.forgeweave.planner.pin", "Pin");
+        add("gui.forgeweave.planner.unpin", "Unpin");
+        add("gui.forgeweave.planner.no_bookmarks", "No bookmarks yet");
+        add("gui.forgeweave.planner.saved", "Saved as %s");
+        add("gui.forgeweave.planner.deleted", "Deleted %s");
+        add("gui.forgeweave.planner.pinned", "Pinned to the station");
+        add("gui.forgeweave.planner.unpinned", "Unpinned");
+        add("gui.forgeweave.planner.code", "Blueprint code");
+        add("gui.forgeweave.planner.code_hint", "Paste a code here");
+        add("gui.forgeweave.planner.export", "Export");
+        add("gui.forgeweave.planner.import", "Import");
+        add("gui.forgeweave.planner.exported", "Code copied to the clipboard");
+        add("gui.forgeweave.planner.imported", "Blueprint loaded");
+        add("gui.forgeweave.planner.filter", "Filter by name or trait");
+        add("gui.forgeweave.planner.no_matches", "No material matches");
+        add("gui.forgeweave.planner.sort", "Sort: %s");
+        add("gui.forgeweave.planner.sort.name", "Name");
+        add("gui.forgeweave.planner.sort.durability", "Durability");
+        add("gui.forgeweave.planner.sort.mining_speed", "Mining speed");
+        add("gui.forgeweave.planner.sort.attack", "Attack");
+        add("gui.forgeweave.planner.sort.armor", "Armor");
+        add("gui.forgeweave.planner.sort.toughness", "Toughness");
+        add("gui.forgeweave.planner.error.not_a_code", "That is not a blueprint code.");
+        add("gui.forgeweave.planner.error.unknown_tool", "This world has no tool called %s.");
+        add("gui.forgeweave.planner.error.wrong_part_count", "The code has the wrong number of parts for %s.");
+        add("gui.forgeweave.planner.error.unknown_material", "This world has no material %s for that part.");
+        add("gui.forgeweave.planner.error.no_materials", "No material in this world can make one of its parts.");
+
         // The stations' information panels (issue #47).
         add("gui.forgeweave.tool_station.name", "Tool name");
         add("gui.forgeweave.tool_station.repair", "Repair");
