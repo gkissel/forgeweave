@@ -433,6 +433,15 @@ public final class ForgeweaveModifiers {
         return TIER_TAGS.size();
     }
 
+    /**
+     * Upstream's {@code if (harvestLevel < CAP) harvestLevel++}: one rung up while below the cap,
+     * untouched at or above it. Issue #1238: the old {@code Math.min(index + 1, cap)} pulled a tool
+     * already past the cap (a resonite pickaxe) down to it.
+     */
+    private static int bumpBelowCap(int tierIndex, int cap) {
+        return tierIndex < cap ? tierIndex + 1 : tierIndex;
+    }
+
     private static final Identifier DIAMOND_ID = id("diamond");
     private static final Identifier EMERALD_ID = id("emerald");
 
@@ -504,7 +513,7 @@ public final class ForgeweaveModifiers {
 
         @Override
         public int toolTierIndex(int level, int tierIndex) {
-            return Math.min(tierIndex + 1, DIAMOND_TIER_CAP);
+            return bumpBelowCap(tierIndex, DIAMOND_TIER_CAP);
         }
 
         @Override
@@ -543,7 +552,7 @@ public final class ForgeweaveModifiers {
 
         @Override
         public int toolTierIndex(int level, int tierIndex) {
-            return Math.min(tierIndex + 1, EMERALD_TIER_CAP);
+            return bumpBelowCap(tierIndex, EMERALD_TIER_CAP);
         }
     };
 
