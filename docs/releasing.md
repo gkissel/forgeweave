@@ -180,4 +180,12 @@ git tag -a mc1.21.1-v0.1.0 -m "Forgeweave 0.1.0 for Minecraft 1.21.1"
 git push origin mc1.21.1-v0.1.0
 ```
 
+**Push release tags one per `git push`.** GitHub creates no push events when more than three tags are pushed at once, so `git push --tags` or a single push naming all four `mc*-v*` tags starts no release run at all. The tag ruleset also blocks tag deletion, so a tag that never triggered can't be re-pushed. 1.0.12 was lost this way and shipped as 1.0.13. Push each line's tag on its own:
+
+```bash
+for t in mc1.21.1-vX.Y.Z mc26.1.2-vX.Y.Z mc26.2-vX.Y.Z mc26.3-vX.Y.Z; do git push origin "$t"; done
+```
+
+Then check `gh run list --workflow release.yml` shows one run per tag.
+
 Do not move or reuse a published tag. Publish a new patch version if a release needs correction.
