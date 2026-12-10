@@ -435,8 +435,8 @@ class ModifierBatch1Test {
      */
     @Test
     void diamondAndEmeraldNeverLowerAToolAlreadyAboveTheirCap() {
-        ResourceLocation diamondId = ResourceLocation.fromNamespaceAndPath("forgeweave", "diamond");
-        ResourceLocation emeraldId = ResourceLocation.fromNamespaceAndPath("forgeweave", "emerald");
+        Identifier diamondId = Identifier.fromNamespaceAndPath("forgeweave", "diamond");
+        Identifier emeraldId = Identifier.fromNamespaceAndPath("forgeweave", "emerald");
         int resonite = ForgeweaveModifiers.tierCount() - 1;
 
         assertEquals(resonite, ForgeweaveModifiers.foldTierIndex(resonite, List.of(new ModifierEntry(diamondId, 1))));
