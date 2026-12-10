@@ -428,6 +428,25 @@ class ModifierBatch1Test {
                 "a stone (index 1) head with emerald alone reaches emerald's own cap");
     }
 
+    /**
+     * Issue #1238: upstream's {@code ModDiamond}/{@code ModEmerald} only bump a harvest level that
+     * sits below their cap and leave a higher one alone. A resonite head (index 7) with diamond,
+     * emerald or both must stay at index 7, not drop to the modifier's cap.
+     */
+    @Test
+    void diamondAndEmeraldNeverLowerAToolAlreadyAboveTheirCap() {
+        ResourceLocation diamondId = ResourceLocation.fromNamespaceAndPath("forgeweave", "diamond");
+        ResourceLocation emeraldId = ResourceLocation.fromNamespaceAndPath("forgeweave", "emerald");
+        int resonite = ForgeweaveModifiers.tierCount() - 1;
+
+        assertEquals(resonite, ForgeweaveModifiers.foldTierIndex(resonite, List.of(new ModifierEntry(diamondId, 1))));
+        assertEquals(resonite, ForgeweaveModifiers.foldTierIndex(resonite, List.of(new ModifierEntry(emeraldId, 1))));
+        assertEquals(resonite, ForgeweaveModifiers.foldTierIndex(resonite,
+                List.of(new ModifierEntry(diamondId, 1), new ModifierEntry(emeraldId, 1))));
+        assertEquals(3, ForgeweaveModifiers.foldTierIndex(3, List.of(new ModifierEntry(emeraldId, 1))),
+                "a diamond-tier head keeps its tier with emerald");
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /** A bare pickaxe with no stats -- all the growth tests above need, same as {@code withModifier}. */
