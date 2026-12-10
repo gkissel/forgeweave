@@ -64,6 +64,10 @@ Every player-facing string is a `Component.translatable` lang key added to `Forg
 
 Trait and modifier descriptions follow one house style: say the real number, seconds never ticks, numerals never number words, per piece and full-set totals for worn effects. See `docs/agents/description-style.md`; `DescriptionStyleTest` fails the build on a description with no number or with the word "tick".
 
+## Releasing
+
+Push each `mc*-v*` release tag in its own `git push`, never several in one push or with `--tags`. GitHub sends no push event when more than three tags arrive together, so `release.yml` never runs, and the tag ruleset blocks deleting a tag to retry. The tags then have to be thrown away and the release shipped under the next version (1.0.12 was lost this way). After pushing, confirm `gh run list --workflow release.yml` shows one run per tag. Full steps: `docs/releasing.md`.
+
 ## Prose
 
 Run the `/humanizer` skill over every piece of prose before it is published: issue bodies and comments, PR titles and bodies, docs under `docs/`, lang strings, javadoc and code comments longer than a line. The skill rewrites for plain verbs, sentence case, no em dashes and no filler without changing the claims. Every issue body carries a reminder line so agents working from the issue apply it to their own PR text too.
