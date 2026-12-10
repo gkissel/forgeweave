@@ -7,10 +7,10 @@ mod modrinth elementarium 1.2.0 7534cd8332c1f99a2657644145a78fe74d5b9b9ede176a7d
 mod modrinth allthemodium 3.0.1 964fb9e415a6899b5ebf1664f0eaeecf040c21458c5f3a2bfad906bfe95b0c1dac9d8383a2ce1be7a0c44b694d7fcd505ac532789a8af7ca99bcdac3a09831d3 allthemodium-3.0.1_mc_1.21.1.jar
 # Allthemodium 3.0.1 needs GeckoLib at runtime without declaring it (NoClassDefFoundError on GeoEntity).
 mod modrinth geckolib 4.9.3 8dfa5f8c57224a5e34e5098367ea9819ca6dc9c11357cd3062c16da3455c8bd1a483098af7383debc4b9ce8e4d7ab3fdc799b415644eb829da83eb72a7335dfd geckolib-neoforge-1.21.1-4.9.3.jar
-# Elementarium 1.2.0 also requires navaronee_corelib 2.1.0 or newer, which Modrinth doesn't carry and
-# partner-mods/ doesn't hold yet: the pack is a SKIP until that jar sits in a FW_COMPAT_JAR_DIRS directory.
-# g10-allthemodium.txt runs the Allthemodium half on its own.
-mod local - *corelib*.jar
+# Elementarium 1.2.0 also requires navaronee_corelib 2.1.0 or newer, which Modrinth doesn't carry: a local
+# jar from CurseForge (NavaroneeCoreLib, project 1469678, file 8753666). 2.1.0 is the build Elementarium 1.2.0
+# shipped against.
+mod local 805342f142fb7db4634fc21d2d9d126ebdf466ba3863dc465963a66c2c41c2d0f2211ac11aeb1d87b3452f32aeaf60046a67cf3bb7ed74a91dc8680fa0a36c4c navaronee_corelib-1.21.1-2.1.0.jar
 
 material forgeweave:elementarium_chromium forgeweave:elementarium_hafnium forgeweave:elementarium_molybdenum
 material forgeweave:elementarium_palladium forgeweave:elementarium_tantalum forgeweave:elementarium_vanadium
@@ -18,3 +18,7 @@ material forgeweave:allthemodium forgeweave:vibranium forgeweave:unobtainium for
 material forgeweave:unobtainium_allthemodium_alloy forgeweave:unobtainium_vibranium_alloy
 no-material-off forgeweave:elementarium_chromium forgeweave:elementarium_hafnium forgeweave:elementarium_molybdenum
 no-material-off forgeweave:elementarium_palladium forgeweave:elementarium_tantalum forgeweave:elementarium_vanadium
+recipes 3015
+recipes-off 3015
+materials 92
+materials-off 86

@@ -70,15 +70,21 @@ One directive per line; `#` starts a comment.
 The runner refuses a pack that loads JEI with EMI, Jade with WTHIT, or Better Combat with Epic Fight. A
 count the pack doesn't pin still shows in the summary, which is how to pin a new pack: run it once and
 copy the numbers in. The jar hashes come from `fw-release-1.0.0/partner-mods/MANIFEST.md`'s
-Modrinth-verified files; Just Dire Things and Twilight Forest are local-only. Four packs stay a SKIP
-until someone stages a jar:
+Modrinth-verified files. Four mods are local-only, so their jars must sit in a `FW_COMPAT_JAR_DIRS`
+directory (`partner-mods/` holds all four):
 
-- `g10.txt`: Elementarium 1.2.0 requires `navaronee_corelib`, which Modrinth doesn't carry.
-  `g10-allthemodium.txt` runs group 10's Allthemodium half meanwhile.
-- `g11.txt` and `g12.txt`: they need Catalyst-Studios' Eternal Ores 2.1. The Modrinth `eternal-ores`
-  1.0.32 jar in `partner-mods/` has the same mod id but is a different mod, with none of the metals
-  Forgeweave dedupes. `g11-justdirethings.txt` runs group 11's Just Dire Things half meanwhile.
-- `g13-iceandfire.txt`: no Ice and Fire jar is staged.
+| Jar | Packs | Source |
+| --- | --- | --- |
+| `justdirethings-1.5.7.jar` | `g11.txt`, `g11-justdirethings.txt` | CurseForge, [Just Dire Things](https://www.curseforge.com/minecraft/mc-mods/just-dire-things) |
+| `twilightforest-1.21.1-4.8.3345-universal.jar` | `g13.txt`, `g13-iceandfire.txt` | CurseForge, [The Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest) |
+| `navaronee_corelib-1.21.1-2.1.0.jar` | `g10.txt` | CurseForge, [NavaroneeCoreLib](https://www.curseforge.com/minecraft/mc-mods/navaroneecorelib), which Elementarium 1.2.0 requires |
+| `eternalores-2.1-hotfix.jar` | `g11.txt`, `g12.txt` | The [2.1-Release-Hotfix](https://github.com/Catalyst-Studios/Eternal-Ores/releases/tag/2.1-Release-Hotfix) GitHub release of Catalyst-Studios' Eternal Ores |
+
+The Modrinth project `eternal-ores` has the same mod id as Catalyst-Studios' Eternal Ores but is a different
+mod, with none of the metals Forgeweave dedupes, so no pack uses it. Ice and Fire for 1.21.1 is the
+Community Edition fork, which Modrinth carries as `iceandfire-ce`, so `g13-iceandfire.txt` fetches it like
+any other Modrinth jar. `g10-allthemodium.txt` and `g11-justdirethings.txt` still run one half of their
+group on its own, for a machine without the local jars.
 
 ## The previous-release world
 
