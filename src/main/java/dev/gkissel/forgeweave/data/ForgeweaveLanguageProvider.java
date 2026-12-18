@@ -2919,8 +2919,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "can go straight into storage.");
         add("book.forgeweave.intro.pattern_chest.title", "Pattern Chest");
         add("book.forgeweave.intro.pattern_chest.text",
-                "Stores one copy of each pattern, or of casts if you would rather; a chest holds one "
-                        + "kind or the other, never both at once.\n\nSet next to a Stencil Table or Part "
+                "Stores patterns, or casts if you would rather; a chest holds one kind or the other, "
+                        + "never both at once. Copies of the same pattern or cast stack together in one "
+                        + "slot.\n\nSet next to a Stencil Table or Part "
                         + "Builder, its contents appear right in that station's screen.");
         add("book.forgeweave.intro.part_builder.title", "Part Builder");
         add("book.forgeweave.intro.part_builder.text",
