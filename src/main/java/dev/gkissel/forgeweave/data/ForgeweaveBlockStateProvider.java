@@ -117,9 +117,9 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         // The seared brick block family (docs/SCOPE.md M2 issue #93): plain cube_all blocks, one
         // derived texture per variant (NOTICE.md) -- unlike the tables above, these have no custom
         // geometry, so simpleBlockWithItem covers both the blockstate and the block-item model.
-        // Every seared wall/floor block follows its core's tier (SearedTier): the standard tier is
-        // upstream's own texture, every other tier is scripts/generate_seared_tier_textures.py's
-        // recolour of it in that core's hue, so the whole shell reads as one piece with the core.
+        // Every seared wall/floor block follows its core's tier (SearedTier), and
+        // scripts/generate_seared_tier_textures.py builds each tier's textures from that tier's
+        // brick, so the whole shell reads as one piece with the core.
         tieredCubeAll("seared_stone", ForgeweaveBlocks.SEARED_STONE.get(), false);
         tieredCubeAll("seared_cobblestone", ForgeweaveBlocks.SEARED_COBBLESTONE.get(), false);
         tieredCubeAll("seared_paver", ForgeweaveBlocks.SEARED_PAVER.get(), false);
