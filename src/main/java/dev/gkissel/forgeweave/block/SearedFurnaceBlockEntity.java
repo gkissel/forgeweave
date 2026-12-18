@@ -38,8 +38,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.menu.SearedFurnaceMenu;
@@ -141,6 +146,9 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         /** {@code 0..1}: cooking normally. */
         HEATING
     }
+
+    /** One instance, so CC:Tweaked sees the same peripheral after a block state change. */
+    private final ResourceHandler<ItemResource> itemHandler = TransferBridge.items(new InvWrapper(container()));
 
     @Nullable
     private SmelteryStructure structure;
@@ -599,6 +607,16 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
     /** The furnace's inventory as a vanilla {@link Container}, so {@link SearedFurnaceMenu} can put real slots over it. */
     public Container container() {
         return new FurnaceContainer();
+    }
+
+    /**
+     * The furnace's slots on every side, for hoppers, pipes and computers: upstream's {@code
+     * TileSearedFurnace} is a Mantle {@code TileInventory}, which hands out an unrestricted {@code
+     * InvWrapper} (NOTICE.md). Zero slots while unformed. Called from {@code Forgeweave}'s constructor.
+     */
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ForgeweaveBlockEntities.SEARED_FURNACE.get(),
+                (blockEntity, side) -> blockEntity.itemHandler);
     }
 
     public List<ItemStack> items() {
