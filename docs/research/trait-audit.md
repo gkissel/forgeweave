@@ -442,7 +442,7 @@ reaches armor and none is meant to.
 | --- | --- | --- | --- | --- |
 | `pierce` | pickaxe | 1.0 armor-ignoring damage per hit | yes | ok |
 | `flatten` | shovel | Slowness I for 1.5s | yes | ok |
-| `sunder` | hatchet | +20% against a blocking target; the shield disable lives on `ToolItem` | yes | ok |
+| `sunder` | hatchet | +20% against a blocking target; the shield disable is the `forgeweave:disables_shields` item tag, not while Broken | yes | ok |
 | `parry` | broadsword | a full-charge grounded hit sweeps 3 blocks; right-click negates one melee blow and slows the attacker | yes | ok |
 | `charged_leap` | longsword | upstream's charged leap, constant for constant | yes | ok |
 | `vital_thrust` | rapier | 5% of the target's current health past armor, plus a right-click lunge | yes (spelling fixed) | ok |
@@ -456,7 +456,7 @@ reaches armor and none is meant to.
 | `timber` | lumber axe | +15% against a target at full health | yes | ok |
 | `sweep` | scythe | the blow carries to everything in a 3x3x3 | yes | ok |
 | `crushing_blow` | vein hammer | extra knockback against an armored target | yes | ok |
-| `sweeping_blow` | battleaxe | a full-charge hit strikes a 120-degree, 3-block arc for half damage and slows the primary target | yes | ok |
+| `sweeping_blow` | battleaxe | a full-charge hit strikes a 120-degree, 3-block arc for half damage and slows the primary target; the shield disable is the same tag as `sunder`'s | yes | ok |
 | `lacerate` | scimitar | 1 damage a second for 4s, stacking to 3 | yes | ok |
 | `damage_ramp` | katana | +10% per landed hit to +75%, lapsing after 5s | yes | ok |
 | `beheading` | cleaver | tooltip-only: its level is summed into the beheading modifier's one roll | yes | ok |
