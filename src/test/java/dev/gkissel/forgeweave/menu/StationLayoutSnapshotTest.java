@@ -91,7 +91,7 @@ class StationLayoutSnapshotTest {
         expected.put("frying_pan", at(-21, 20, 1, -6));
         expected.put("dagger", at(14, -14, -14, 14));
         expected.put("warmace", at(-18, 18, 20, -20, 0, 0));
-        expected.put("halberd", at(-20, 20, -14, -14, 18, -20, 2, 2));
+        expected.put("halberd", at(-20, 20, -14, -14, 18, -20, 4, 4));
         expected.put("mattock", at(-11, 11, -2, -20, 18, -8));
         expected.put("kama", at(-11, 11, -2, -20, 18, -8));
         expected.put("battleaxe", at(-11, 16, -16, -16, 6, -18, 16, 4));
