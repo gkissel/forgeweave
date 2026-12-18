@@ -756,12 +756,23 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.assemble", "Assemble");
         add("gui.forgeweave.planner.pinned_caption", "Blueprint: %s");
         add("gui.forgeweave.planner.pick_tool", "Pick a tool or armor piece on the left.");
+        add("gui.forgeweave.planner.pick_tool_tab", "Pick a tool or armor piece in the Tools tab.");
+        add("gui.forgeweave.planner.stats_hint", "The stats of what you plan show up here.");
+        add("gui.forgeweave.planner.tools", "Tools");
+        add("gui.forgeweave.planner.build", "Build");
+        add("gui.forgeweave.planner.library", "Bookmarks and codes");
+        add("gui.forgeweave.planner.parts", "Parts");
+        add("gui.forgeweave.planner.materials", "Materials");
         add("gui.forgeweave.planner.forge_only", "Only the Tool Forge can build this.");
         add("gui.forgeweave.planner.bookmark_name", "Bookmark name");
+        add("gui.forgeweave.planner.name_hint", "Name");
         add("gui.forgeweave.planner.save", "Save");
         add("gui.forgeweave.planner.delete", "Delete");
         add("gui.forgeweave.planner.pin", "Pin");
         add("gui.forgeweave.planner.unpin", "Unpin");
+        add("gui.forgeweave.planner.pin_hint", "Pin to the station, where one click loads its parts from your inventory");
+        add("gui.forgeweave.planner.unpin_hint", "Remove the pinned blueprint from the station");
+        add("gui.forgeweave.planner.pinned_mark", "Pinned");
         add("gui.forgeweave.planner.no_bookmarks", "No bookmarks yet");
         add("gui.forgeweave.planner.saved", "Saved as %s");
         add("gui.forgeweave.planner.deleted", "Deleted %s");
@@ -774,6 +785,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.exported", "Code copied to the clipboard");
         add("gui.forgeweave.planner.imported", "Blueprint loaded");
         add("gui.forgeweave.planner.filter", "Filter by name or trait");
+        add("gui.forgeweave.planner.filter_hint", "Filter");
         add("gui.forgeweave.planner.no_matches", "No material matches");
         add("gui.forgeweave.planner.sort", "Sort: %s");
         add("gui.forgeweave.planner.sort.name", "Name");
@@ -2965,7 +2977,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "button: set a plating and a maille, and the plating you chose is what "
                         + "decides whether you get a helmet, a chestplate, leggings or boots.\n\n"
                         + "The station also repairs, renames, and applies modifiers, to armor as much "
-                        + "as to tools; the Modifiers chapter covers those.");
+                        + "as to tools; the Modifiers chapter covers those.\n\n"
+                        + "The Planner button opens the Tool Planner, where you try any material "
+                        + "on any part and read the stats without spending anything. Pin a plan "
+                        + "there, and the station's Assemble button loads its parts from your "
+                        + "inventory.");
         add("book.forgeweave.intro.tool_forge.title", "Tool Forge");
         add("book.forgeweave.intro.tool_forge.text",
                 "The Tool Station's sturdier sibling: three blocks of seared bricks and four metal "
