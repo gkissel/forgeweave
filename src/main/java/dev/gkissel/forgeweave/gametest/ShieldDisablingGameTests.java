@@ -117,9 +117,10 @@ public class ShieldDisablingGameTests {
 
         float health = blocker.getHealth();
         attacker.attack(blocker);
-        // Vanilla knocks an attacker back off a shield, which proves the blow landed on one.
-        helper.assertTrue(blocker.getHealth() == health && attacker.getDeltaMovement().horizontalDistanceSqr() > 0.0,
-                "the shield must have blocked the blow");
+        // Vanilla pushes the blocker, not the attacker (LivingEntity#blockedByShield), and a blow that got
+        // past the shield would push it and cost health. Pushed and unhurt is a block.
+        helper.assertTrue(blocker.getDeltaMovement().horizontalDistanceSqr() > 0.0, "the blow must have landed");
+        helper.assertTrue(blocker.getHealth() == health, "the shield must have taken the whole blow");
         boolean disabled = blocker.getCooldowns().isOnCooldown(Items.SHIELD);
         helper.assertTrue(disabled != blocker.isUsingItem(), "a disabled shield drops and any other stays up");
         return disabled;
