@@ -153,7 +153,7 @@ public class BowReleaseGameTests {
         helper.runAfterDelay(DRAW_TICKS, () -> {
             player.releaseUsingItem();
             ItemStack held = player.getMainHandItem();
-            helper.assertTrue(CrossbowItem.isLoaded(held), "a 100-tick draw (0.5 x 100 / 45 > 1) loads the crossbow");
+            helper.assertTrue(CrossbowItem.isLoaded(held), "a 100-tick draw (0.5 x 100 / 35 > 1) loads the crossbow");
             helper.assertTrue(arrows.isEmpty(), "loading fires nothing, got " + arrows);
             InteractionResult fire = player.gameMode.useItem(player, helper.getLevel(), held, InteractionHand.MAIN_HAND);
             helper.assertTrue(fire.consumesAction(), "a loaded crossbow fires on the click, got " + fire);

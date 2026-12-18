@@ -722,7 +722,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #160's innate, in the same name/description family as every other one above.
         add("tooltip.forgeweave.innate.damage_ramp.name", "Rising Edge");
         add("tooltip.forgeweave.innate.damage_ramp.description",
-                "Every landed hit adds 10% damage to the next, up to 75%. Stop swinging for five "
+                "Every landed hit adds 10% damage to the next, up to 45%. Stop swinging for five "
                         + "seconds and it lapses.");
 
         // Tool descriptions, shown in the Tool Station's info panel while that tool's tab is selected
@@ -3725,9 +3725,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "A fully charged swing hits everything in a short arc", "Briefly slows its target");
         toolProperties(ForgeweaveItems.TOOL_SCIMITAR,
                 "Light, fast blade", "Cuts keep bleeding after the swing",
-                "Fresh cuts stack up to three deep");
+                "Fresh cuts stack up to two deep");
         toolProperties(ForgeweaveItems.TOOL_KATANA,
-                "Every landed hit makes the next hit harder", "Up to +75% damage",
+                "Every landed hit makes the next hit harder", "Up to +45% damage",
                 "Lapses after five seconds without a hit");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
