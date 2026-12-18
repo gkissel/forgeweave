@@ -65,6 +65,9 @@ public final class ApotheosisSockets {
     /** Apotheosis' mod id -- the {@code ModList} guard and every recipe condition key on it. */
     public static final String MODID = "apotheosis";
 
+    /** Apotheosis' attribute library, which packs also run on its own; it replaces vanilla's armor formula. */
+    public static final String ATTRIBUTES_MODID = "apothic_attributes";
+
     /** The modifier whose level is the socket count. */
     public static final Identifier SOCKETED_ID =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "socketed");
@@ -442,7 +445,7 @@ public final class ApotheosisSockets {
             Identifier.withDefaultNamespace("generic.attack_damage");
     /** Apothic Attributes' own mining speed attribute, which is what Apotheosis' tool gems grant. */
     private static final Identifier MAPPED_APOTHIC_MINING_SPEED =
-            Identifier.fromNamespaceAndPath("apothic_attributes", "mining_speed");
+            Identifier.fromNamespaceAndPath(ATTRIBUTES_MODID, "mining_speed");
     /** Vanilla 1.21's own dig-speed attribute, mapped alongside it so a datapack gem using it lands too. */
     private static final Identifier MAPPED_MINING_EFFICIENCY =
             Identifier.withDefaultNamespace("player.mining_efficiency");

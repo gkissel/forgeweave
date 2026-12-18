@@ -306,7 +306,7 @@ Planned 2026-08-24 (grilling session on #25; maintainer decisions recorded inlin
 
 ### Acceptance test
 
-Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating** at the Part Builder (non-metal platings are Part Builder parts, the cast bootstrap) and a **vine maille**; pour gold over the plating to get the plating cast. Melt iron in the smeltery, cast **iron plating** for all four pieces and an **iron maille**. At the Tool Station (issue #1006 retired issue #782's Armor Station — the light set assembles at the Tool Station or Tool Forge, the heavy set at the Tool Forge only), assemble helmet, chestplate, leggings, boots from plating + maille; each piece's tooltip shows armor/toughness/knockback resistance/durability matching the 1.20-derived iron values (chestplate armor 5, durability 240). Wear the set: third-person render shows the iron-tinted plate layer over the maille layer. Take damage: durability drops on the plating, damage is reduced by the computed armor. Break a piece to 0 durability: it stays equipped but protects nothing; repair it with an iron ingot at the Tool Station. Apply **fire protection** (defense modifier) to the chestplate and **thorns** to the leggings; walk into lava briefly and get hit by a zombie — fire damage is reduced and the zombie takes thorns damage. Assemble a cobalt-plated helmet and observe **melee protection** (cobalt's ARMOR trait). Save, restart, reload: all four pieces keep parts, modifiers and durability. Everything shows in JEI with no JEI code changes; the book's armor section and the armor Ponder scene open.
+Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating** at the Part Builder (non-metal platings are Part Builder parts, the cast bootstrap) and a **vine maille**; pour gold over the plating to get the plating cast. Melt iron in the smeltery, cast **iron plating** for all four pieces and an **iron maille**. At the Tool Station (issue #1006 retired issue #782's Armor Station — the light set assembles at the Tool Station or Tool Forge, the heavy set at the Tool Forge only), assemble helmet, chestplate, leggings, boots from plating + maille; each piece's tooltip shows armor/toughness/knockback resistance/durability matching the iron values (chestplate armor 6, durability 240; armor raised from the clone's 5 by the balance pass below). Wear the set: third-person render shows the iron-tinted plate layer over the maille layer. Take damage: durability drops on the plating, damage is reduced by the computed armor. Break a piece to 0 durability: it stays equipped but protects nothing; repair it with an iron ingot at the Tool Station. Apply **fire protection** (defense modifier) to the chestplate and **thorns** to the leggings; walk into lava briefly and get hit by a zombie — fire damage is reduced and the zombie takes thorns damage. Assemble a cobalt-plated helmet and observe **melee protection** (cobalt's ARMOR trait). Save, restart, reload: all four pieces keep parts, modifiers and durability. Everything shows in JEI with no JEI code changes; the book's armor section and the armor Ponder scene open.
 
 ### Content manifest
 
@@ -326,6 +326,24 @@ Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating
 | Enchanting (D20) | Same `allowVanillaEnchanting` flag as tools; `enchantability` from the plating material. |
 | Compat (D7) | Vanilla armor slots only; chestplate excludes Elytra as vanilla does (Elytra stays the flight option for now). Curios, Apotheosis, wings — M8. |
 | Book / Ponder / harness (D21) | Data-driven `armor.json` book section; armor-assembly Ponder scene (second registered storyboard); screenshot-harness scene with the four pieces worn in third person. |
+
+#### Armor balance pass (2026-12-18)
+
+The clone's plating rows put most sets under vanilla's armor of the same stage, so 74 materials got more armor, toughness or knockback resistance. Nothing went down, and no durability changed. The bands per worn set, as armor/toughness:
+
+| Stage | Set | Vanilla it is measured against |
+| --- | --- | --- |
+| Copper | 10/0 | leather 7/0 |
+| Iron | 15/0 | iron 15/0 |
+| Gems, obsidian, nahuatl and their compat peers | 18/4 | between iron and diamond 20/8 |
+| Steel, knightslime, ardite, cobalt and their peers | 20/8, up to 20/10 | diamond 20/8 |
+| Manyullyn, hardcinder, murkiron, nightshale | 20/12 | netherite 20/12 |
+| Later Forgeweave alloys | 20/13 up to 21/14 | past netherite |
+| Hollowsteel and truesteel, the deepest alloys | 23/18 | past netherite |
+
+Late sets climb through toughness rather than armor, because a heavy set multiplies armor by 1.4 and the attribute stops at 30. Only heavy hollowsteel and truesteel (32.2/18) go past it. `ArmorProgressionTest` holds the order, with the exceptions named there. These rows no longer match the 1.20 clone: iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, amethyst bronze, obsidian and ancient.
+
+**Past the vanilla limits.** Vanilla stops armor at 30 and toughness at 20 (the attribute ranges), and lets armor block 80% at most (`CombatRules`). Points a worn Forgeweave set carries past 30 or 20 now close part of the gap between what vanilla blocks and a ceiling of 92%, armor and Protection together (`combat.ArmorOverflow`). Ten effective points close half of it. Armor penetration spends these points first, damage that bypasses armor still does, and other mods' points never count. The Protection limit of 20 points stays, because mid-game modifiers already reach it. Server config: `armorOverflow` and `armorReductionCeiling`.
 
 #### Trait follow-ups (#1097, maintainer decisions, 2026-09-20)
 
