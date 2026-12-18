@@ -136,7 +136,7 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | --- | --- | --- |
 | pickaxe (M1 retrofit) | pierce — a small flat amount of damage ignores armor | new (mirrors upstream 1.20 piercing) |
 | shovel (M1 retrofit) | flatten — hits briefly slow the target | new |
-| hatchet (M1 retrofit) | sunder — disables shields (vanilla-axe rule; of all tools only the hatchet and the battleaxe do, and not while Broken, maintainer decision 2026-12-18) + bonus damage vs blocking targets | new |
+| hatchet (M1 retrofit) | sunder — disables shields (vanilla-axe rule; of all tools only the hatchet, the battleaxe and the halberd do, and not while Broken, maintainer decision 2026-12-18) + bonus damage vs blocking targets | new |
 | dagger | backstab — bonus damage when striking from behind | new (shape from upstream 1.20) |
 | vein hammer | vein-mines a connected ore vein; combat rider on issue | new (shape from upstream 1.20) |
 | broadsword | sweeps a full-charge, grounded hit onto everything nearby (parity) plus a maintainer-decided parry window (issue #303 re-verify: upstream's 1.12 innate was never blocking, that premise was wrong) | parity + decision |

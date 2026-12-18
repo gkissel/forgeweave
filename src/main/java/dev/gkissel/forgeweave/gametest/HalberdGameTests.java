@@ -1,11 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
-import java.util.UUID;
 
-import com.mojang.authlib.GameProfile;
-
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTest;
@@ -47,7 +43,7 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolLevel;
 
 /**
- * Issue #1261's halberd: built at the Tool Forge only, reaches 4 blocks, ignores 30% of the target's
+ * Issue #1261's halberd: built at the Tool Forge only, reaches 4 blocks, ignores 40% of the target's
  * armor, knocks a shield down the way an axe does, and loses all of it while Broken.
  */
 @GameTestHolder(Forgeweave.MODID)
@@ -108,11 +104,11 @@ public class HalberdGameTests {
 
     /**
      * A 10-damage blow against no armor, full iron, diamond and netherite. Vanilla's formula takes
-     * {@code armor - damage / (2 + toughness / 4)} points at 4% each; Puncture cuts the armor by 30%
+     * {@code armor - damage / (2 + toughness / 4)} points at 4% each; Puncture cuts the armor by 40%
      * first, Focused by another 15%.
      */
     @GameTest(template = "empty")
-    public static void punctureIgnoresThirtyPercentOfArmorAndAddsToFocused(GameTestHelper helper) {
+    public static void punctureIgnoresFortyPercentOfArmorAndAddsToFocused(GameTestHelper helper) {
         ItemStack halberd = halberd(helper, helper.makeMockPlayer(GameType.SURVIVAL));
         halberd.set(ForgeweaveDataComponents.TRAITS.get(), List.of());
         ItemStack focused = halberd.copy();
@@ -121,10 +117,10 @@ public class HalberdGameTests {
         broken.set(ForgeweaveDataComponents.BROKEN.get(), true);
 
         assertBlow(helper, "no armor", halberd, 0, 0, 10.0F);
-        assertBlow(helper, "iron", halberd, 15, 0, 7.8F);
-        assertBlow(helper, "diamond", halberd, 20, 8, 5.4F);
-        assertBlow(helper, "netherite", halberd, 20, 12, 5.2F);
-        assertBlow(helper, "netherite with Focused", focused, 20, 12, 6.4F);
+        assertBlow(helper, "iron", halberd, 15, 0, 8.4F);
+        assertBlow(helper, "diamond", halberd, 20, 8, 6.2F);
+        assertBlow(helper, "netherite", halberd, 20, 12, 6.0F);
+        assertBlow(helper, "netherite with Focused", focused, 20, 12, 7.2F);
         assertBlow(helper, "netherite while Broken", broken, 20, 12, 2.8F);
         helper.succeed();
     }
@@ -141,21 +137,21 @@ public class HalberdGameTests {
         NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, struck)); // where CombatSeams reads the charge
         struck.discard();
 
-        // 2 damage against 20 armor and 12 toughness: 14 - 0.4 points instead of 20 - 0.4.
-        assertClose(helper, "an uncharged blow", 2.0 * (1.0 - 13.6 / 25.0),
+        // 2 damage against 20 armor and 12 toughness: 12 - 0.4 points instead of 20 - 0.4.
+        assertClose(helper, "an uncharged blow", 2.0 * (1.0 - 11.6 / 25.0),
                 damageTaken(helper, 20, 12, helper.getLevel().damageSources().playerAttack(player), 2.0F));
         helper.succeed();
     }
 
     @GameTest(template = "empty")
     public static void disablesAShieldUnlessBroken(GameTestHelper helper) {
-        Player attacker = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack halberd = halberd(helper, attacker);
-        attacker.setItemInHand(InteractionHand.MAIN_HAND, halberd);
-        helper.assertTrue(isShieldDisabledBy(helper, attacker), "a halberd must disable a raised shield");
+        ItemStack halberd = halberd(helper, helper.makeMockPlayer(GameType.SURVIVAL));
+        helper.assertTrue(ShieldDisablingGameTests.disablesShield(helper, halberd),
+                "a halberd must disable a raised shield");
 
         halberd.set(ForgeweaveDataComponents.BROKEN.get(), true);
-        helper.assertFalse(isShieldDisabledBy(helper, attacker), "a Broken halberd must not disable a shield");
+        helper.assertFalse(ShieldDisablingGameTests.disablesShield(helper, halberd),
+                "a Broken halberd must not disable a shield");
         helper.succeed();
     }
 
@@ -295,41 +291,6 @@ public class HalberdGameTests {
         float taken = before - target.getHealth();
         target.discard();
         return taken;
-    }
-
-    /** Whether {@code attacker}'s blow takes the shield off a player who is blocking it head on. */
-    private static boolean isShieldDisabledBy(GameTestHelper helper, Player attacker) {
-        // A mock player nothing ticks, so the five ticks a shield takes to come up are skipped by hand;
-        // useItemRemaining is protected, hence the subclass (ToolInnateGameTests does the same).
-        var blocker = new Player(helper.getLevel(), BlockPos.ZERO, 0.0F,
-                new GameProfile(UUID.randomUUID(), "halberd-blocker")) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return false;
-            }
-
-            @Override
-            public boolean isLocalPlayer() {
-                return true;
-            }
-
-            void raiseShield() {
-                startUsingItem(InteractionHand.MAIN_HAND);
-                useItemRemaining -= 10;
-            }
-        };
-        blocker.setPos(4.5, 2.0, 4.5);
-        blocker.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
-        blocker.raiseShield();
-        helper.assertTrue(blocker.isBlocking(), "the blocker must have its shield up");
-        blocker.lookAt(EntityAnchorArgument.Anchor.EYES, attacker.position());
-        blocker.hurt(helper.getLevel().damageSources().playerAttack(attacker), 4.0F);
-        return blocker.getCooldowns().isOnCooldown(Items.SHIELD);
     }
 
     private static ToolStationMenu load(GameTestHelper helper, Player player, Block station, ItemStack tool,

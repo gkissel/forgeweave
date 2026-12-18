@@ -64,7 +64,8 @@ public class ShieldDisablingGameTests {
     public static void noOtherToolDisablesShields(GameTestHelper helper) {
         Set<Item> disabling = Set.of(
                 ForgeweaveItems.TOOL_HATCHET.get(),
-                ForgeweaveItems.TOOL_BATTLEAXE.get());
+                ForgeweaveItems.TOOL_BATTLEAXE.get(),
+                ForgeweaveItems.TOOL_HALBERD.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.BUILT_IN) {
             Item tool = entry.tool().get();

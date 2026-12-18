@@ -7,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -47,11 +46,5 @@ public class HalberdItem extends MeleeWeaponItem {
         return modifiers.withModifierAdded(Attributes.ENTITY_INTERACTION_RANGE,
                 new AttributeModifier(REACH_ID, REACH_BONUS, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.MAINHAND);
-    }
-
-    /** Vanilla's axe rule, as on every Forgeweave weapon, except that a Broken halberd loses it. */
-    @Override
-    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
-        return !isBroken(stack) && super.canDisableShield(stack, shield, entity, attacker);
     }
 }

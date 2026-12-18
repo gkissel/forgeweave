@@ -742,7 +742,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1261
         add("item.forgeweave.halberd.description",
                 "An axe blade and a spike on a long shaft. Slow to swing, but it reaches 1 block farther "
-                        + "than other weapons and ignores 30% of the target's armor.");
+                        + "than other weapons and ignores 40% of the target's armor.");
         add("item.forgeweave.mattock.description",
                 "An axe and a shovel in one head. Tills soil like a hoe, and its heft carries a chance "
                         + "of a strong knockback on hit.");
@@ -1127,7 +1127,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Striking while falling deals more damage the further you fell, and the landing leaves you unhurt.");
         // #1261: the halberd's.
         add("tooltip.forgeweave.innate.puncture.name", "Puncture");
-        add("tooltip.forgeweave.innate.puncture.description", "Hits ignore 30% of the target's armor.");
+        add("tooltip.forgeweave.innate.puncture.description", "Hits ignore 40% of the target's armor. Any hit disables a raised shield.");
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Disables a raised shield and deals 20% more damage to a blocking target.");
@@ -3764,7 +3764,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "A landed smash spares you the fall damage");
         toolProperties(ForgeweaveItems.TOOL_HALBERD,
                 "Requires a Tool Forge", "Slow but hits hard",
-                "Reaches 1 block farther", "Hits ignore 30% of armor");
+                "Reaches 1 block farther", "Hits ignore 40% of armor",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_VEIN_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool",
                 "Mines a whole connected vein at once", "Effective on stone and ores",
