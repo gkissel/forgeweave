@@ -264,6 +264,41 @@ public class SmelteryIoGameTests {
         helper.succeed();
     }
 
+    /**
+     * A pipe that cached "nothing here" from a broken smeltery never asks again, so the core has to
+     * find a repair that doesn't touch it, even one made after the 5 s settle window would have closed.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 300)
+    public static void aLateRepairAwayFromTheCoreReopensTheDuct(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 1, 1);
+        BlockPos corePos = buildSmelteryWithIo(helper);
+        BlockCapabilityCache<IFluidHandler, Direction> duct = BlockCapabilityCache.create(
+                Capabilities.FluidHandler.BLOCK, helper.getLevel(), helper.absolutePos(DUCT), null);
+        helper.assertTrue(duct.getCapability() != null, "expected the duct to be open");
+
+        helper.setBlock(floor, Blocks.AIR);
+        helper.<SmelteryControllerBlockEntity>getBlockEntity(corePos).updateStructure();
+        helper.assertTrue(duct.getCapability() == null, "expected a broken floor to close the duct");
+        helper.runAfterDelay(140, () -> {
+            helper.setBlock(floor, ForgeweaveBlocks.SEARED_BRICKS.get());
+            helper.succeedWhen(() -> helper.assertTrue(duct.getCapability() != null,
+                    "expected the duct to reopen without anyone touching the core"));
+        });
+    }
+
+    /**
+     * CC:Tweaked compares handlers to decide whether a peripheral is still the same one. A new handler
+     * per lookup would detach the core or chute whenever a block state next to the modem changes.
+     */
+    @GameTest(template = "smeltery")
+    public static void theCoreAndChuteKeepOneHandler(GameTestHelper helper) {
+        BlockPos corePos = buildSmelteryWithIo(helper);
+        helper.assertTrue(requireItems(helper, corePos) == requireItems(helper, corePos), "expected one core item handler");
+        helper.assertTrue(requireItems(helper, CHUTE) == requireItems(helper, CHUTE), "expected one chute item handler");
+        helper.assertTrue(fluids(helper, corePos) == fluids(helper, corePos), "expected one core transform handler");
+        helper.succeed();
+    }
+
     /** Once formed, the core behaves exactly like a chute planted in its own wall (#277). */
     @GameTest(template = "smeltery")
     public static void theCoreInsertsAndRefusesForMeltingDirectly(GameTestHelper helper) {

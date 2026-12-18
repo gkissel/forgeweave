@@ -255,6 +255,27 @@ public class SearedReservoirGameTests {
         helper.succeed();
     }
 
+    /** The controller finds a repair that doesn't touch it, even after the 5 s settle window. */
+    @GameTest(template = "smeltery", timeoutTicks = 300)
+    public static void aLateRepairReopensTheReservoirDrain(GameTestHelper helper) {
+        BlockPos ceiling = new BlockPos(1, 3, 1);
+        buildReservoir(helper, 1, 1, 1);
+        helper.setBlock(DRAIN_POS, ForgeweaveBlocks.SEARED_DRAIN.get());
+        SearedReservoirBlockEntity reservoir = placeController(helper);
+        BlockCapabilityCache<IFluidHandler, Direction> drain = BlockCapabilityCache.create(
+                Capabilities.FluidHandler.BLOCK, helper.getLevel(), helper.absolutePos(DRAIN_POS), null);
+        helper.assertTrue(drain.getCapability() != null, "expected the drain to be open");
+
+        helper.setBlock(ceiling, Blocks.AIR);
+        reservoir.updateStructure();
+        helper.assertTrue(drain.getCapability() == null, "expected a broken ceiling to close the drain");
+        helper.runAfterDelay(140, () -> {
+            helper.setBlock(ceiling, ForgeweaveBlocks.SEARED_BRICKS.get());
+            helper.succeedWhen(() -> helper.assertTrue(drain.getCapability() != null,
+                    "expected the drain to reopen without anyone touching the controller"));
+        });
+    }
+
     /**
      * Floor at y=1 over the interior, walls y=2.., ceiling of seared bricks over the interior.
      * Interior x/z from 1, so the walls run at 0 and {@code size + 1}. No tank: a reservoir needs

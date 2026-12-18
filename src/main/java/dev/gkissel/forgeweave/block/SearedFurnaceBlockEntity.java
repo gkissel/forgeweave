@@ -39,6 +39,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -141,6 +142,9 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         /** {@code 0..1}: cooking normally. */
         HEATING
     }
+
+    /** One instance, so CC:Tweaked sees the same peripheral after a block state change. */
+    private final IItemHandler itemHandler = new InvWrapper(container());
 
     @Nullable
     private SmelteryStructure structure;
@@ -603,7 +607,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
      */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.SEARED_FURNACE.get(),
-                (blockEntity, side) -> new InvWrapper(blockEntity.container()));
+                (blockEntity, side) -> blockEntity.itemHandler);
     }
 
     public List<ItemStack> items() {

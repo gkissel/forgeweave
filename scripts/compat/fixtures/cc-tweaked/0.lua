@@ -163,6 +163,7 @@ local function main()
       and core.getFluids() == nil and core.getItems() == nil)
     check("an unformed core still knows its tier", core.getTier() == "standard")
   end
+  sleep(6) -- longer than the core's 5 s settle window: it has to notice a late repair as well
   commands.exec("setblock 68 -60 4 forgeweave:seared_bricks")
   check("a repaired floor reopens the drain", eventually(10, function() return drainAmount() ~= nil end), drainAmount())
 
