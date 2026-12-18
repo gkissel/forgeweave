@@ -49,5 +49,5 @@
         count: 1,
         id: "forgeweave:katana"
     },
-    what: "M3 (#160): an assembled katana carrying a live in-combat damage ramp -- mid-ramp (5 of the 8 stacks the +75% cap allows) with the game-time stamp of the hit that produced it, which is the whole of the ramp's serialized state."
+    what: "M3 (#160): an assembled katana carrying a live in-combat damage ramp -- mid-ramp (5 of the 8 stacks the +75% cap of the time allowed) with the game-time stamp of the hit that produced it, which is the whole of the ramp's serialized state."
 }

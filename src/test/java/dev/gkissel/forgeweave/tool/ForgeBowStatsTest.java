@@ -113,14 +113,15 @@ class ForgeBowStatsTest {
      * {@code getDrawTime()}/{@code baseProjectileSpeed()}/{@code baseInaccuracy()}: the longbow
      * overrides all three (30 / 5.5 / 1.2); the crossbow overrides the first two (45 / 7) and,
      * uniquely, does <em>not</em> override inaccuracy, so it keeps {@code BowCore}'s own 0f -- it
-     * extends {@code BowCore} directly, not {@code ShortBow}.
+     * extends {@code BowCore} directly, not {@code ShortBow}. The two draw times are 24 and 35 here
+     * (maintainer decision 2026-12-18).
      */
     @Test
-    void drawTimesAreUpstreamsOwn() {
+    void drawTimes() {
         BowItem longbow = ForgeweaveItems.TOOL_LONGBOW.get();
         BowItem crossbow = ForgeweaveItems.TOOL_CROSSBOW.get();
-        assertEquals(30, longbow.drawTime());
-        assertEquals(45, crossbow.drawTime());
+        assertEquals(24, longbow.drawTime());
+        assertEquals(35, crossbow.drawTime());
         assertEquals(12, ForgeweaveItems.TOOL_SHORTBOW.get().drawTime(), "unchanged by #395");
     }
 
