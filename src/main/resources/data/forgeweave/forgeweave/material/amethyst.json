@@ -17,19 +17,19 @@
   "plating": {
     "helmet": {
       "durability": 170,
-      "armor": 1.0
+      "armor": 2.0
     },
     "chestplate": {
       "durability": 245,
-      "armor": 4.0
+      "armor": 6.0
     },
     "leggings": {
       "durability": 230,
-      "armor": 3.0
+      "armor": 5.0
     },
     "boots": {
       "durability": 200,
-      "armor": 1.0
+      "armor": 2.0
     }
   },
   "maille": true,

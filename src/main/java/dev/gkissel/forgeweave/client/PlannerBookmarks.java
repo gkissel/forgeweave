@@ -17,7 +17,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.network.chat.Component;
+
 import net.neoforged.fml.loading.FMLPaths;
+
+import dev.gkissel.forgeweave.planner.Blueprint;
 
 /**
  * The planner's saved builds and the one pinned to the station screens (issue #1240). Client-only
@@ -37,6 +41,9 @@ public final class PlannerBookmarks {
                 .apply(instance, Bookmark::new));
     }
 
+    /** A bookmark with its plan, or with {@code null} and the reason this world cannot open it. */
+    record Opened(Bookmark bookmark, @Nullable Blueprint plan, Component problem) {}
+
     private record Saved(List<Bookmark> bookmarks, Optional<String> pinned) {
         static final Codec<Saved> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Bookmark.CODEC.listOf().fieldOf("bookmarks").forGetter(Saved::bookmarks),
@@ -51,6 +58,18 @@ public final class PlannerBookmarks {
 
     public static List<Bookmark> all() {
         return load().bookmarks();
+    }
+
+    static List<Opened> opened(Blueprint.Ids ids) {
+        List<Opened> opened = new ArrayList<>();
+        for (Bookmark bookmark : all()) {
+            try {
+                opened.add(new Opened(bookmark, Blueprint.decode(bookmark.code(), ids), Component.empty()));
+            } catch (Blueprint.InvalidCode e) {
+                opened.add(new Opened(bookmark, null, e.reason()));
+            }
+        }
+        return List.copyOf(opened);
     }
 
     /** The pinned blueprint's code, if one is pinned. */
@@ -75,6 +94,11 @@ public final class PlannerBookmarks {
     /** Pins {@code code} to the station screens, or unpins with {@code null}. */
     public static void pin(@Nullable String code) {
         store(new Saved(all(), Optional.ofNullable(code)));
+    }
+
+    /** Forgets everything; only the screenshot harness, which runs in a game directory of its own, does this. */
+    static void clear() {
+        store(new Saved(List.of(), Optional.empty()));
     }
 
     private static Path path() {
