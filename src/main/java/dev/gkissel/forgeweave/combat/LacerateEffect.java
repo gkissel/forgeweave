@@ -7,7 +7,8 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * The scimitar's bleed (issue #159, maintainer decision 2026-08-12): <b>1 damage per second for 4
- * seconds per application, stacking up to 3 concurrent bleeds</b>.
+ * seconds per application, stacking up to 2 concurrent bleeds</b> (3 until 2026-12-18). Nahuatl's
+ * lacerating trait applies the same effect and still stacks to 3.
  *
  * <h2>Why a vanilla status effect</h2>
  *
@@ -23,7 +24,7 @@ import net.minecraft.world.entity.LivingEntity;
  * <h2>Stacking</h2>
  *
  * <p>ponytail: the amplifier <em>is</em> the stack count ({@code amplifier + 1} bleeds), rather than
- * three independently-expiring {@code MobEffectInstance}s. Vanilla allows exactly one instance of an
+ * independently-expiring {@code MobEffectInstance}s. Vanilla allows exactly one instance of an
  * effect per entity, so genuinely independent per-bleed timers would need Forgeweave-owned state
  * after all, and the observable difference is only in when a stack applied late drops off. The
  * decision's two numbers that a player can actually see -- how fast it ticks and how much a full
@@ -41,8 +42,10 @@ public class LacerateEffect extends MobEffect {
     public static final float DAMAGE_PER_STACK = 1.0F;
     /** Maintainer decision: 4 seconds per application. */
     public static final int DURATION_TICKS = 4 * 20;
-    /** Maintainer decision: at most 3 concurrent bleeds, i.e. amplifier 2. */
-    public static final int MAX_STACKS = 3;
+    /** Maintainer decision 2026-12-18: the scimitar holds at most 2 concurrent bleeds, i.e. amplifier 1. */
+    public static final int SCIMITAR_MAX_STACKS = 2;
+    /** Nahuatl's lacerating trait keeps the issue #159 cap of 3. */
+    public static final int TRAIT_MAX_STACKS = 3;
 
     private static final int TICKS_PER_DAMAGE = 20;
     /** A deep red, which is what the effect's HUD swirl particles are drawn in. */

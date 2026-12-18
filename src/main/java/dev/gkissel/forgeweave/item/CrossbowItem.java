@@ -25,7 +25,7 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * <p>Right-clicking an <em>unloaded</em> crossbow starts an ordinary bow draw ({@code
  * super.onItemRightClick}). Releasing it fires nothing: {@code CrossBow#onPlayerStoppedUsing}
  * replaces {@code BowCore}'s entirely, and all it does is check the draw reached full progress
- * ({@code drawTime = 45}) and, if so, play the reload sound and set {@code TAG_Loaded}. Right-clicking
+ * ({@code drawTime = 45} upstream, 35 here) and, if so, play the reload sound and set {@code TAG_Loaded}. Right-clicking
  * a <em>loaded</em> crossbow calls {@code super.onPlayerStoppedUsing(stack, world, player, 0)} --
  * a release with zero time left, so a full-power shot with no draw at all -- and clears the flag.
  *
