@@ -1,0 +1,12 @@
+# CC:Tweaked, not a checklist group. The creative tab once crashed a dedicated server with it installed
+# (issue #1174), so the boot alone is a check. The computer pass then runs Lua on real computers: what
+# each Forgeweave block offers through a wired modem, whether transfers respect our filters, and the
+# methods docs/computercraft.md lists.
+
+mod modrinth cc-tweaked 1.122.0 0ef8fabb8315d38bf04a61b35b5f1395c0fb75e0b0d84e46cf14786e693b5382c6e6733f517dee3ca4720b1378b1b79b318a54b95f087d42e550439e74e3cc5c cc-tweaked-26.3-forge-1.122.0.jar
+# 1.21.1:
+# mod modrinth cc-tweaked 1.120.2 009fcf48b7d123018a61b2c55f0fede7dd1f6a6325226bf9cc926342185ca8a7e059e13662816d24595aac243abf622b682583631cfe42c3757505b2e864ff73 cc-tweaked-1.21.1-forge-1.120.2.jar
+computer cc-tweaked
+recipes 2839
+recipes-off 2839
+materials 80

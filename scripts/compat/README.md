@@ -27,6 +27,7 @@ Every pack goes through these, in order, on one world:
 | `tool-leveling-off` | `toolLeveling = false` and a restart: the dump still matches. | 24 |
 | `without` | Only with a `without` directive: those jars removed and a restart. No item stack vanishes (components owned by the removed mod may go). Vanilla's "Missing data pack mod/forgeweave:datapacks/<mod>" WARN is allowed in this pass only: the removed mod's built-in pack goes with it and comes back with it. | 215 |
 | `spark` | Only with `spark`: a formed, fuelled, melting smeltery, a 60 s profile. TPS over the last minute is at least `FW_SPARK_MIN_TPS` (19.5) and Forgeweave's share of the server thread at most `FW_SPARK_MAX_SHARE` percent (2). | 20 |
+| `computer` | Only with `computer`: the rig in `fixtures/<dir>/place.cmds`, then each `<id>.lua` there as the startup file of the CC:Tweaked computer with that id. The script writes `PASS`, `FAIL` and `INFO` lines to `result.txt` and ends with `DONE`. Any `FAIL`, or no `DONE` within 180 s, fails the pass. The files are kept as `computer-<id>.txt`. | none |
 | `upgrade` | Only with `upgrade-from`: a second server places the corpus under the previous release, then boots this jar on that world. The two dumps match, and the log check follows the config rule below. | 17, 18 |
 
 ### Config changes on upgrade
@@ -51,7 +52,8 @@ The `without` pass checks only the log hygiene, since removing a mod changes eve
 
 ## Packs
 
-`packs/g<N>.txt` is checklist group N. `base.txt` is the `run/mods` base pack, included by g8 and g9.
+`packs/g<N>.txt` is checklist group N, up to g13. `g14.txt` is CC:Tweaked, which is in no checklist group but
+runs with the rest. `base.txt` is the `run/mods` base pack, included by g8 and g9.
 `create-ores.txt` and `create-gunsmithing.txt` belong to no group and only run when you name them: Create with
 one, then two, lead providers that no Forgeweave gate lists (issue #1250).
 One directive per line; `#` starts a comment.
@@ -67,6 +69,7 @@ One directive per line; `#` starts a comment.
 | `fixture <file>` | Extra console commands from `fixtures/`, placed with the corpus and dumped with it. |
 | `without <glob>...` | Run the `without` pass with these jar names removed. |
 | `upgrade-from modrinth ...` | Run the `upgrade` pass from this earlier Forgeweave jar. |
+| `computer <dir>` | Run the `computer` pass with the rig in `fixtures/<dir>/`. |
 | `spark` | Run the `spark` pass (the pack must list the spark jar). |
 
 The runner refuses a pack that loads JEI with EMI, Jade with WTHIT, or Better Combat with Epic Fight. A

@@ -87,6 +87,28 @@ spark_pass() {
   row spark "$OK" "TPS 1m ${tps:-?}, forgeweave ${share:-?}% of the server thread. $NOTE"
 }
 
+computer_pass() { # fixtures/<name>/place.cmds, then <id>.lua on the computer with that id (CC:Tweaked)
+  local rig=$HERE/fixtures/$1 disks=$SRV/world/computercraft lua id dir
+  OK=PASS NOTE=
+  # CC:Tweaked for 26.x keeps a command computer's files in a folder of their own, so the script goes in both.
+  for lua in "$rig"/*.lua; do
+    id=$(basename "$lua" .lua)
+    for dir in "$disks"/{computer,command_computer}/"$id"; do rm -rf "${dir:?}"; mkdir -p "$dir"; cp "$lua" "$dir/startup.lua"; done
+  done
+  boot computer || { row computer FAIL "no boot"; return; }
+  send "$rig/place.cmds"
+  for lua in "$rig"/*.lua; do
+    id=$(basename "$lua" .lua)
+    for _ in $(seq 1 180); do grep -qs '^DONE' "$disks"/*/"$id"/result.txt && break; sleep 1; done
+    cp "$disks"/*/"$id"/result.txt "$DIR/computer-$id.txt" 2> /dev/null
+    grep -qs '^DONE' "$DIR/computer-$id.txt" || { OK=FAIL; NOTE+="computer $id never finished. "; }
+    if grep -qs '^FAIL' "$DIR/computer-$id.txt"; then OK=FAIL; NOTE+="computer $id: $(grep '^FAIL' "$DIR/computer-$id.txt" | head -3). "; fi
+  done
+  local passed; passed=$(cat "$DIR"/computer-*.txt 2> /dev/null | grep -c '^PASS')
+  finish computer on
+  row computer "$OK" "$passed Lua checks passed. $NOTE"
+}
+
 upgrade_pass() { # the corpus placed under the previous release, then loaded by this one
   local prev; prev=$(python3 -I "$HERE/pack.py" jar "$PACK" upgrade-from) || { row upgrade FAIL "previous jar not resolved"; return; }
   local SRV=$DIR/upgrade/server; OK=PASS NOTE=
@@ -146,6 +168,8 @@ run_pack() {
     mv "$DIR/removed/"* "$SRV/mods/"
   fi
   python3 -I "$HERE/pack.py" get "$PACK" spark | grep -q . && spark_pass
+  local rig; rig=$(python3 -I "$HERE/pack.py" get "$PACK" computer)
+  [ -n "$rig" ] && computer_pass "$rig"
   python3 -I "$HERE/pack.py" get "$PACK" upgrade-from | grep -q . && upgrade_pass
 }
 

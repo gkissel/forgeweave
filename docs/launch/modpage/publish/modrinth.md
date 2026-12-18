@@ -255,6 +255,10 @@ Forgeweave's ores generate in Allthemodium's mining dimension. Forgeweave tools 
 
 Forgeweave weapons come with movesets for both mods, in 24 weapon attribute files and 31 capability files.
 
+### CC:Tweaked
+
+With CC:Tweaked installed, computers and turtles can move items and fluids through the smeltery, casting blocks, tanks and chests. They can also read a smeltery's fuel, fluids and melting progress, and start a faucet. The methods and a Lua example are in [docs/computercraft.md](https://github.com/gkissel/forgeweave/blob/master/docs/computercraft.md).
+
 ### ![Material presets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-material-presets.png)
 
 These 19 mods get materials and nothing else: Twilight Forest, Ice and Fire, Neo Vitae, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, AE2, Psi, The Aether, L_Ender's Cataclysm, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Refined Storage, Modern Industrialization and Eternal Ores.
