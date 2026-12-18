@@ -1,0 +1,33 @@
+{
+  "input": {
+    "item": "create:crushed_raw_tin"
+  },
+  "fluid": "forgeweave:molten_tin",
+  "amount": 144,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:crushed_raw_tin"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "mekanism:ingot_tin"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:tin_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/tin"
+          ]
+        }
+      ]
+    }
+  ]
+}

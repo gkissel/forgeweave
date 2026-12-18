@@ -1,0 +1,36 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_invar",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/invar"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/invar"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "modern_industrialization:invar_ingot"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "eternalores:invar_ingot"
+      }
+    }
+  ],
+  "priority": -2
+}

@@ -22,6 +22,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:nickel_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/nickel"
+          ]
         }
       ]
     }

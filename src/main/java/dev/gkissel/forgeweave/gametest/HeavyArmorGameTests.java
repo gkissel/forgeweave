@@ -31,8 +31,8 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * Forge alone by issue #1006, which retired that block and put the four pieces in {@code
  * #forgeweave:large_tools}: the
  * heavy set assembles from plating + maille + large plate with armor x1.4 off the plating's block
- * (toughness/knockback resistance/durability unchanged), each worn piece takes 5% off movement
- * speed (the four stack multiplicatively), and a row without its large plate is the plain piece,
+ * (toughness/knockback resistance/durability unchanged), each worn piece slows the wearer in
+ * proportion to the armor it adds (the four stack multiplicatively), and a row without its large plate is the plain piece,
  * never the heavy one.
  */
 @GameTestHolder(Forgeweave.MODID)
@@ -43,7 +43,9 @@ public class HeavyArmorGameTests {
 
     /** Iron's plating rows (the 1.20 clone's {@code MaterialStatsDataProvider}): durability as-is, armor x1.4. */
     private static final int[] IRON_DURABILITY = {165, 240, 225, 195};
-    private static final float[] IRON_HEAVY_ARMOR = {2.8F, 7.0F, 5.6F, 2.8F};
+    private static final float[] IRON_HEAVY_ARMOR = {2.8F, 8.4F, 7.0F, 2.8F};
+    /** Share of full speed left with that piece alone, helmet to boots. */
+    private static final double[] SPEED = {0.97, 0.92, 0.94, 0.97};
 
     private static ItemStack piece(GameTestHelper helper, Player player, Block station, ToolConstants.Entry entry) {
         return ToolAssembly.assembleAt(helper, player, STATION, station, ToolAssembly.entryOf(entry),
@@ -132,10 +134,12 @@ public class HeavyArmorGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void eachHeavyPieceTakesFivePercentOffMovementSpeed(GameTestHelper helper) {
-        for (ToolConstants.Entry entry : ToolConstants.HEAVY_ARMOR) {
+    public static void eachHeavyPieceSlowsByItsShareOfTheSet(GameTestHelper helper) {
+        for (int i = 0; i < SPEED.length; i++) {
+            ToolConstants.Entry entry = ToolConstants.HEAVY_ARMOR.get(i);
             double ratio = speedWearing(helper, List.of(entry));
-            helper.assertTrue(Math.abs(ratio - 0.95) < 1e-6, entry.id() + " must give 95% speed, got " + ratio);
+            helper.assertTrue(Math.abs(ratio - SPEED[i]) < 1e-6,
+                    entry.id() + " must give " + SPEED[i] + " of full speed, got " + ratio);
         }
         helper.assertTrue(Math.abs(speedWearing(helper, List.of()) - 1.0) < 1e-6,
                 "an unarmored player keeps full speed");
@@ -145,8 +149,9 @@ public class HeavyArmorGameTests {
     @GameTest(template = "empty")
     public static void theFullHeavySetStacksMultiplicatively(GameTestHelper helper) {
         double ratio = speedWearing(helper, ToolConstants.HEAVY_ARMOR);
-        // Four ADD_MULTIPLIED_TOTAL modifiers of -0.05 compound to 0.95^4 (#730: "about -20%").
-        helper.assertTrue(Math.abs(ratio - Math.pow(0.95, 4)) < 1e-6, "the set must give 0.95^4 speed, got " + ratio);
+        // Four ADD_MULTIPLIED_TOTAL modifiers compound (#730: "about -20%").
+        double expected = SPEED[0] * SPEED[1] * SPEED[2] * SPEED[3];
+        helper.assertTrue(Math.abs(ratio - expected) < 1e-6, "the set must give " + expected + " speed, got " + ratio);
         helper.succeed();
     }
 

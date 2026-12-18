@@ -24,6 +24,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:constantan_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/constantan"
+          ]
         }
       ]
     },
@@ -37,6 +43,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:nickel_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/nickel"
+          ]
         }
       ]
     }

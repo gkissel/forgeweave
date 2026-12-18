@@ -15,10 +15,10 @@
     "bonus_damage": 5.08
   },
   "plating": {
-    "helmet": { "durability": 402, "armor": 2.0, "toughness": 1.0, "knockback_resistance": 0.05 },
-    "chestplate": { "durability": 584, "armor": 7.0, "toughness": 1.0, "knockback_resistance": 0.05 },
-    "leggings": { "durability": 548, "armor": 5.0, "toughness": 1.0, "knockback_resistance": 0.05 },
-    "boots": { "durability": 475, "armor": 2.0, "toughness": 1.0, "knockback_resistance": 0.05 }
+    "helmet": { "durability": 402, "armor": 3.0, "toughness": 2.0, "knockback_resistance": 0.05 },
+    "chestplate": { "durability": 584, "armor": 8.0, "toughness": 2.0, "knockback_resistance": 0.05 },
+    "leggings": { "durability": 548, "armor": 6.0, "toughness": 2.0, "knockback_resistance": 0.05 },
+    "boots": { "durability": 475, "armor": 3.0, "toughness": 2.0, "knockback_resistance": 0.05 }
   },
   "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",

@@ -176,7 +176,16 @@ def extract_provider_items(condition) -> list[str]:
 
 
 # Gates that name no item. Elementarium's presets use both, so they carry no provider item id.
-ITEMLESS_CONDITIONS = ("neoforge:mod_loaded", "forgeweave:compat_toggle")
+# COMMON_TAG_CONDITION is the open-ended branch of a shared metal's gate (issue #1250): true when any
+# installed mod tags an item with the metal's common ingot tag, whether or not we list that mod.
+COMMON_TAG_CONDITION = "forgeweave:common_tag_filled"
+ITEMLESS_CONDITIONS = ("neoforge:mod_loaded", "forgeweave:compat_toggle", COMMON_TAG_CONDITION)
+
+
+def common_ingot_tags(condition: list[dict]) -> list[str]:
+    """The common ingot tags a shared metal's gate accepts, or [] for a metal only one mod owns."""
+    return [tag for entry in condition for value in entry.get("values", [entry])
+            if value["type"] == COMMON_TAG_CONDITION for tag in value["tags"]]
 
 
 def _collect(entry: dict, items: list[str]) -> None:

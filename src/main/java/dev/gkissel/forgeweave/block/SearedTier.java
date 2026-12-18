@@ -52,7 +52,9 @@ public final class SearedTier {
      * Schedules every tiered block in {@code structure}'s shell (floor and walls, corners included)
      * whose tier is not {@code tier} to flip, nearest to {@code corePos} first and the farthest one
      * {@link #WAVE_TICKS} later. Blocks already waiting on a tick keep their slot and only have their
-     * target updated, so a core swapped twice inside one wave still ends on the last tier.
+     * target updated, so a core swapped twice inside one wave still ends on the last tier. The level's
+     * own tick list says who is waiting: a block replaced mid-wave leaves its {@link #PENDING} entry
+     * behind without a tick to serve it.
      */
     public static void spreadTier(ServerLevel level, BlockPos corePos, SmelteryCore tier, SmelteryStructure structure) {
         List<BlockPos> mismatched = new ArrayList<>();
@@ -72,8 +74,10 @@ public final class SearedTier {
         }
         int farthest = Math.max(1, mismatched.stream().mapToInt(corePos::distManhattan).max().orElse(1));
         for (BlockPos pos : mismatched) {
-            if (PENDING.put(GlobalPos.of(level.dimension(), pos), tier) == null) {
-                level.scheduleTick(pos, level.getBlockState(pos).getBlock(), 1 + WAVE_TICKS * pos.distManhattan(corePos) / farthest);
+            PENDING.put(GlobalPos.of(level.dimension(), pos), tier);
+            Block block = level.getBlockState(pos).getBlock();
+            if (!level.getBlockTicks().hasScheduledTick(pos, block)) {
+                level.scheduleTick(pos, block, 1 + WAVE_TICKS * pos.distManhattan(corePos) / farthest);
             }
         }
     }

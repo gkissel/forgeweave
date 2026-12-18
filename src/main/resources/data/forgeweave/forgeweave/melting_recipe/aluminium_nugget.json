@@ -1,7 +1,12 @@
 {
-  "input": {
-    "tag": "c:nuggets/aluminum"
-  },
+  "input": [
+    {
+      "tag": "c:nuggets/aluminum"
+    },
+    {
+      "tag": "c:nuggets/aluminium"
+    }
+  ],
   "fluid": "forgeweave:molten_aluminium",
   "amount": 16,
   "temperature": 1200,
@@ -16,6 +21,13 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:aluminum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/aluminum",
+            "c:ingots/aluminium"
+          ]
         }
       ]
     }

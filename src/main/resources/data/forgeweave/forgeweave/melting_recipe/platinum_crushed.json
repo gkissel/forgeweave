@@ -1,0 +1,33 @@
+{
+  "input": {
+    "item": "create:crushed_raw_platinum"
+  },
+  "fluid": "forgeweave:molten_platinum",
+  "amount": 144,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:crushed_raw_platinum"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "modern_industrialization:platinum_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:platinum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/platinum"
+          ]
+        }
+      ]
+    }
+  ]
+}

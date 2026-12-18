@@ -23,6 +23,9 @@ class CompatProviderCoverageTest {
         var field = CompatMaterialAvailability.class.getDeclaredField("ANY_OF");
         field.setAccessible(true);
         var providers = (Map<String, List<ResourceLocation>>) field.get(null);
+        var tagField = CompatMaterialAvailability.class.getDeclaredField("COMMON_TAGS");
+        tagField.setAccessible(true);
+        var commonTags = (Map<String, List<ResourceLocation>>) tagField.get(null);
         Path root = Path.of("").toAbsolutePath();
         while (!Files.exists(root.resolve("settings.gradle"))) {
             root = root.getParent();
@@ -36,8 +39,10 @@ class CompatProviderCoverageTest {
             }
             Set<String> expected = new HashSet<>();
             collect(conditions, expected);
-            assertEquals(expected, entry.getValue().stream().map(ResourceLocation::toString)
-                    .collect(java.util.stream.Collectors.toSet()), entry.getKey());
+            Set<String> actual = new HashSet<>();
+            entry.getValue().forEach(item -> actual.add(item.toString()));
+            commonTags.getOrDefault(entry.getKey(), List.of()).forEach(tag -> actual.add("#" + tag));
+            assertEquals(expected, actual, entry.getKey());
         }
     }
 
@@ -48,6 +53,8 @@ class CompatProviderCoverageTest {
             var object = element.getAsJsonObject();
             if (object.has("item")) {
                 items.add(object.get("item").getAsString());
+            } else if (object.has("tags")) {
+                object.getAsJsonArray("tags").forEach(tag -> items.add("#" + tag.getAsString()));
             } else if (object.has("values")) {
                 collect(object.get("values"), items);
             }

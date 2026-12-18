@@ -43,8 +43,12 @@
   "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
   "traits": {
-    "general": ["forgeweave:kinetic"],
-    "armor": ["forgeweave:swiftward"]
+    "general": [
+      "forgeweave:kinetic"
+    ],
+    "armor": [
+      "forgeweave:swiftward"
+    ]
   },
   "crafting_items": [
     {
@@ -83,6 +87,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:iridium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/iridium"
+          ]
         }
       ]
     }

@@ -45,32 +45,43 @@
   "crafting_items": [
     {
       "ingredient": {
-        "item": "create:zinc_ingot"
+        "tag": "c:ingots/zinc"
       },
       "value": 144
     },
     {
       "ingredient": {
-        "item": "create:zinc_nugget"
+        "tag": "c:nuggets/zinc"
       },
       "value": 16
     },
     {
       "ingredient": {
-        "item": "create:zinc_block"
+        "tag": "c:storage_blocks/zinc"
       },
       "value": 1296
     }
   ],
   "repair_item": {
-    "item": "create:zinc_ingot"
+    "tag": "c:ingots/zinc"
   },
   "enchantability": 12,
   "color": "#A9C7C2",
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "create:zinc_ingot"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "create:zinc_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/zinc"
+          ]
+        }
+      ]
     }
   ],
   "cast_only": true
