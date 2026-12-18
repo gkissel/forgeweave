@@ -11,7 +11,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LevelEvent;
@@ -135,7 +134,7 @@ public final class AxeStrip {
     /** Vanilla {@code AxeItem#playerHasShieldUseIntent}, with the null player a GameTest can hand us. */
     private static boolean wantsToRaiseAShield(UseOnContext context, Player player) {
         return player != null && context.getHand() == InteractionHand.MAIN_HAND
-                && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive();
+                && player.getOffhandItem().canPerformAction(ItemAbilities.SHIELD_BLOCK) && !player.isSecondaryUseActive();
     }
 
     /** The same click, moved to another block of the area: same hand, same stack, same face. */

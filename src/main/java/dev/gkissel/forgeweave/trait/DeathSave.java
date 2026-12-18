@@ -47,6 +47,9 @@ public record DeathSave(int cooldownTicks, int durabilityCost) implements Trait 
         if (blow.damage() < defender.getHealth() || blow.damage() <= 0.0F) {
             return;
         }
+        if (defender.isDamageSourceBlocked(defense.source())) {
+            return; // #1261: a raised shield is about to stop it, so it kills nobody and buys no save.
+        }
         ItemStack piece = defense.tool();
         if (ForgeweaveTraits.stackTicksRemaining(piece, ForgeweaveDataComponents.DEATH_SAVE_COOLDOWN.get()) > 0) {
             return;

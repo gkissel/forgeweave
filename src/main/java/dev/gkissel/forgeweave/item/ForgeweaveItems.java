@@ -335,6 +335,10 @@ public final class ForgeweaveItems {
             sword("rapier", ToolConstants.RAPIER, ForgeweaveInnates.VITAL_THRUST);
     public static final DeferredItem<ToolItem> TOOL_BATTLESIGN =
             bludgeon("battlesign", ToolConstants.BATTLESIGN, ForgeweaveInnates.DEFLECT);
+    // #1261: the offhand shield. Its own class because it is the one tool that really blocks -- see
+    // PlateShieldItem for why the battlesign's stance is not that.
+    public static final DeferredItem<PlateShieldItem> TOOL_SHIELD = ITEMS.registerItem("shield",
+            PlateShieldItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<ToolItem> TOOL_FRYING_PAN =
             bludgeon("frying_pan", ToolConstants.FRYING_PAN, ForgeweaveInnates.HEAVY_SWING);
     // No 1.12 counterpart; a knife is a sword shape, so it takes the sword family's tag and modifier
