@@ -1532,9 +1532,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         /**
          * Accepts what a matching {@link CoreTransformRecipe} still needs and no more, so an upgrade
          * costs exactly the recipe's {@code amount} and a faucet never draws fluid the upgraded core
-         * would refuse. It used to accept everything offered, and a faucet above a core needing 68 mB
-         * drew a whole 144 mB transaction and then poured the rest at the new core forever. The floor
-         * of 1 lets a core whose recipe got cheaper in a datapack reload still finish. Anything that
+         * would refuse. The floor of 1 lets a core whose recipe got cheaper in a datapack reload
+         * still finish. Anything that
          * does not match is refused outright (0), which is what stops a faucet mid-pour and is also
          * how the wrong fluid, or the right fluid on the wrong tier, becomes a no-op (#845's test
          * strategy).
