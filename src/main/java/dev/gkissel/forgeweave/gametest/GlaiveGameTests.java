@@ -46,6 +46,7 @@ import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
+import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.tool.ForgeweaveAttachments;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -258,7 +259,7 @@ public class GlaiveGameTests {
         helper.assertTrue(player.entityInteractionRange() == 3.0 + GlaiveItem.REACH_BONUS + 1.0,
                 "expected Far Reach on top of the glaive's reach, got " + player.entityInteractionRange());
 
-        helper.assertTrue(ModifierApplication.applyLevel(registries, glaive, id("blasting"), 1).output().isEmpty(),
+        helper.assertFalse(ModifierApplication.acceptsToolShape(registries, ForgeweaveModifiers.get(id("blasting")), glaive),
                 "a harvest-only modifier must refuse the glaive");
         helper.succeed();
     }

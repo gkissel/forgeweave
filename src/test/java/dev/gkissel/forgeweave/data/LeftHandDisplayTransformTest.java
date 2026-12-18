@@ -116,6 +116,18 @@ class LeftHandDisplayTransformTest {
         }
     }
 
+    /** #1261: Forgeweave's own pose, with the same left-hand authoring. The Broken model holds the same way. */
+    @Test
+    void glaiveIsHeldTheSameWayInBothHands() throws IOException {
+        for (String model : List.of("glaive", "glaive_broken")) {
+            JsonObject display = displayOf(model);
+            assertTransform(display, "thirdperson_righthand", 0, -90, 55, 0, 9, 0.5F, 1.4F, 1.4F, 1.4F);
+            assertTransform(display, "thirdperson_lefthand", 0, 90, -55, 0, 9, 0.5F, 1.4F, 1.4F, 1.4F);
+            assertTransform(display, "firstperson_righthand", 0, -90, 65, 3, 5, -3, 0.95F, 0.95F, 0.95F);
+            assertTransform(display, "firstperson_lefthand", 0, 90, -65, 3, 5, -3, 0.95F, 0.95F, 0.95F);
+        }
+    }
+
     /** battlesign.tcon.json: upstream's first-person left entry negates translation.z, not rotation.z. */
     @Test
     void battlesignHeldPosesAreUpstreamsVerbatim() throws IOException {
