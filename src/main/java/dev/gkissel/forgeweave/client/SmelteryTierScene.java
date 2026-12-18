@@ -86,8 +86,9 @@ final class SmelteryTierScene {
         BlockState channel = ForgeweaveBlocks.SEARED_CHANNEL.get().defaultBlockState();
         follow(level, tankFaucet, faucet);
         level.setBlockAndUpdate(run.east().below(), ForgeweaveBlocks.CASTING_TABLE.get().defaultBlockState());
-        follow(level, run, channel.setValue(SearedChannelBlock.EAST, ChannelConnection.OUT));
-        follow(level, run.east(), channel.setValue(SearedChannelBlock.WEST, ChannelConnection.IN)
+        follow(level, run, channel);
+        // Opens the first channel's east arm, and the update that follows brings the tier back here.
+        level.setBlockAndUpdate(run.east(), channel.setValue(SearedChannelBlock.WEST, ChannelConnection.IN)
                 .setValue(SearedChannelBlock.DOWN, true));
         level.setBlockAndUpdate(corePos, core(tier).defaultBlockState().setValue(SmelteryControllerBlock.FACING, Direction.SOUTH));
 
@@ -97,7 +98,7 @@ final class SmelteryTierScene {
             player.teleportTo(corePos.getX() - 0.7, corePos.getY() + 0.5, corePos.getZ() + 3.6);
             player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(drainFaucet).subtract(0, 0.3, 0.4));
         } else {
-            player.teleportTo(corePos.getX() + 2.5, corePos.getY() + 1.6, corePos.getZ() + 6.5);
+            player.teleportTo(corePos.getX() + 2.5, corePos.getY() + 1.2, corePos.getZ() + 5.0);
             player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(corePos.above()));
         }
         if (!(level.getBlockEntity(corePos) instanceof SmelteryControllerBlockEntity controller)) {

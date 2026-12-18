@@ -140,7 +140,7 @@ Uma parede de fundição que queima Forge Energy em vez de lava, adicionada na P
 
 ### Texturas de bloco, 3 arquivos
 
-`textures/block/energized_tank_side.png`, `energized_tank_side_overdrive.png`, `energized_tank_top.png`. Todos 16x16, desenhados à mão por um agente, não tingidos.
+`textures/block/energized_tank_side.png`, `energized_tank_side_overdrive.png`, `energized_tank_top.png`. Todos 16x16. O gauge, a lâmpada e a grade são desenhados à mão por um agente; a placa em volta é o tijolo do tier, e os arquivos `_nether`, `_end` e `_deep` saem de `scripts/generate_seared_tier_textures.py`.
 
 Ele mostra dois estados, não três: o blockstate tem um único booleano, `overdrive`, e `energized_tank_top` serve tanto de topo quanto de base. A tela mostra calor e carga como números, mas o bloco em si não muda com o nível de carga. Se devesse mudar, isso é arte nova e uma propriedade nova de blockstate: levante isso antes de desenhar.
 
