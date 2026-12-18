@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorItem;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.PartItem;
@@ -681,14 +682,28 @@ public final class ToolConstants {
      * The heavy set (issue #735, epic #730; maintainer decision 2026-08-25): the plate row plus a
      * positional {@code large_plate} third slot. Stats are the plating row's with armor at
      * {@link #HEAVY_ARMOR_FACTOR} ({@link ArmorStats#of}); each worn piece adds
-     * {@link #HEAVY_ARMOR_SPEED} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
+     * {@link #heavyArmorSpeed} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
      * large plate is an EXTRA slot -- statless here, its material's EXTRA/general traits attach --
      * and it never repairs ({@link Entry#repairSlots()} defaults to the plating). No upstream
      * counterpart: a Forgeweave feature, no NOTICE row.
      */
     public static final String HEAVY_PREFIX = "heavy_";
     public static final float HEAVY_ARMOR_FACTOR = 1.4f;
-    public static final float HEAVY_ARMOR_SPEED = -0.05f;
+
+    /**
+     * What a worn heavy piece takes off movement speed: 1% for every 0.4 armor the factor adds to a
+     * diamond-grade piece. A flat 5% made the chestplate three times the bargain the boots are, so
+     * one heavy chestplate over light pieces beat every other mix. The full set still costs 19%.
+     */
+    public static float heavyArmorSpeed(ArmorItem.Type type) {
+        return switch (type) {
+            case CHESTPLATE -> -0.08f;
+            case LEGGINGS -> -0.06f;
+            case HELMET, BOOTS -> -0.03f;
+            case BODY -> 0.0f;
+        };
+    }
+
     public static final Entry HEAVY_HELMET = heavyArmor("helmet");
     public static final Entry HEAVY_CHESTPLATE = heavyArmor("chestplate");
     public static final Entry HEAVY_LEGGINGS = heavyArmor("leggings");

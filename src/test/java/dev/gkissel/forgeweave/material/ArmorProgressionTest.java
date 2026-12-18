@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -206,5 +207,18 @@ class ArmorProgressionTest {
         });
         assertTrue(set(own.get("iron"), ToolConstants.HEAVY_ARMOR).taken() > vanilla(ArmorMaterials.DIAMOND).taken(),
                 "a heavy iron set must not replace diamond");
+    }
+
+    /** One slow piece must not be a better bargain than another, or the best set is always a mix. */
+    @Test
+    void everyHeavyPieceBuysTheSameArmorPerPointOfSpeed() {
+        Material diamondGrade = own.get("steel");
+        for (int i = 0; i < ToolConstants.HEAVY_ARMOR.size(); i++) {
+            ToolConstants.Entry piece = ToolConstants.ARMOR.get(i);
+            ArmorItem.Type type = ArmorItem.Type.valueOf(piece.id().toUpperCase(Locale.ROOT));
+            float gained = set(diamondGrade, List.of(ToolConstants.HEAVY_ARMOR.get(i))).armor()
+                    - set(diamondGrade, List.of(piece)).armor();
+            assertEquals(0.4F, gained / (-100.0F * ToolConstants.heavyArmorSpeed(type)), 1.0e-3F, piece.id());
+        }
     }
 }
