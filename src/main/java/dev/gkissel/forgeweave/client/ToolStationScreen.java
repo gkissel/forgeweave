@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -112,14 +113,14 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  * three-line {@code GuiToolStation} subclass whose whole content is a {@code metal()} call plus a
  * different buildable-tool set; here both blocks open the same {@link ToolStationMenu} type, so
  * there is one screen registration and the metal styling is picked per-instance from
- * {@link ToolStationMenu#isForge()} -- see {@link #panelStyle()}, {@link #beamV()} and
+ * {@link ToolStationMenu#isForge()} -- see {@link #panelStyle()}, {@link #beam} and
  * {@link #buttonV()}. Which tools each block can build is the menu's business, not the screen's.
  */
 @EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class ToolStationScreen extends StationScreen<ToolStationMenu> implements StationExtraAreas {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/tool_station.png");
-    private static final Identifier ICONS =
+    static final Identifier ICONS =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/station_icons.png");
     private static final int SHEET = 256;
 
@@ -153,15 +154,15 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     // Issue #75: this said 180 -- 54px too high, landing on a decorative plank tile with no button
     // bevel -- which is why the tab buttons rendered as flat wooden squares. Same constant was wrong
     // in StencilTableScreen; both are fixed together since both come from upstream's GuiSideButtons.
-    private static final int BUTTON_V = 234;
+    static final int BUTTON_V = 234;
     /**
      * The Tool Forge's button row (issue #152). Upstream's three side-button styles are three rows of
      * {@code icons.png} 18px apart, and {@code GuiButtonsToolStation#metal()} picks the one between
      * the default and the wood row -- v 198 against {@code ICON_Button}'s own 216.
      */
-    private static final int BUTTON_METAL_V = 198;
-    private static final int BUTTON_IDLE_U = 180;
-    private static final int BUTTON_HOVER_U = 216;
+    static final int BUTTON_METAL_V = 198;
+    static final int BUTTON_IDLE_U = 180;
+    static final int BUTTON_HOVER_U = 216;
     private static final int BUTTON_PRESSED_U = 144;
     private static final int ANVIL_U = 54;
     private static final int ANVIL_V = 0;
@@ -265,12 +266,8 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
      * screen class here either: both blocks open the same {@link ToolStationMenu} type, so there is
      * only one screen to register and it reads {@link ToolStationMenu#isForge()} for its style.
      */
-    private InfoPanel.Style panelStyle() {
+    InfoPanel.Style panelStyle() {
         return menu.isForge() ? InfoPanel.Style.METAL : InfoPanel.Style.WOOD;
-    }
-
-    private int beamV() {
-        return menu.isForge() ? BEAM_METAL_V : BEAM_V;
     }
 
     private int buttonV() {
@@ -336,7 +333,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     @Nullable
     private Blueprint pinned;
     @Nullable
-    private Button assembleButton;
+    private PlannerWidgets.TextButton assembleButton;
     /** Issue #1240: the planner and assemble buttons hang under the info panels, outside the panel art. */
     private static final int PLANNER_BUTTON_W = 62;
     private static final int PLANNER_BUTTON_H = 16;
@@ -369,9 +366,9 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 .bounds(leftPos + buttonX(BUTTON_COLUMNS - 1), topPos + ARROWS_Y, BUTTON_SIZE, BUTTON_SIZE).build());
         updatePageArrows();
         int buttonsY = topPos + plannerButtonsY();
-        addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.open"),
-                        button -> minecraft.setScreen(new PlannerScreen(this)))
-                .bounds(panelX(), buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H).build());
+        addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(), Component.translatable("gui.forgeweave.planner.open"),
+                        () -> minecraft.setScreen(new PlannerScreen(this))))
+                .place(new ScreenRectangle(panelX(), buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
         pinned = PlannerBookmarks.pinned().flatMap(code -> {
             try {
                 return Optional.of(Blueprint.decode(code, Blueprint.ids(registries())));
@@ -379,10 +376,10 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 return Optional.empty(); // a pin whose material left the pack: the planner says why
             }
         }).orElse(null);
-        assembleButton = addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.assemble"),
-                        button -> assemblePinned())
-                .bounds(panelX() + InfoPanel.WIDTH - PLANNER_BUTTON_W, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H)
-                .build());
+        assembleButton = addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(),
+                Component.translatable("gui.forgeweave.planner.assemble"), this::assemblePinned));
+        assembleButton.place(new ScreenRectangle(
+                panelX() + InfoPanel.WIDTH - PLANNER_BUTTON_W, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
         assembleButton.visible = pinned != null;
         openPreview();
         updateInfo();
@@ -819,11 +816,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 renderToolLayers(graphics, tab.entry(), x + 1, y + 1);
             }
         }
-        beam(graphics, leftPos + buttonX(0) - BEAM_END_W, topPos, sidebarWidth());
+        beam(graphics, panelStyle(), leftPos + buttonX(0) - BEAM_END_W, topPos, sidebarWidth());
     }
 
     private void renderInfoPanels(GuiGraphicsExtractor graphics) {
-        beam(graphics, panelX() - BEAM_END_W, topPos, InfoPanel.WIDTH);
+        beam(graphics, panelStyle(), panelX() - BEAM_END_W, topPos, InfoPanel.WIDTH);
         InfoPanel.render(graphics, font, panelX(), panelY(), InfoPanel.WIDTH, InfoPanel.HEIGHT,
                 panelStyle(), toolCaption, toolLines, toolScroll);
         InfoPanel.render(graphics, font, panelX(), traitPanelY(),
@@ -831,8 +828,8 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     }
 
     /** Upstream's horizontal beam that visually ties a side module to the main panel. */
-    private void beam(GuiGraphicsExtractor graphics, int x, int y, int width) {
-        int v = beamV();
+    static void beam(GuiGraphicsExtractor graphics, InfoPanel.Style style, int x, int y, int width) {
+        int v = style == InfoPanel.Style.METAL ? BEAM_METAL_V : BEAM_V;
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, v, BEAM_END_W, BEAM_H, SHEET, SHEET);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + BEAM_END_W, y, BEAM_CENTER_U, v, width, BEAM_H, BEAM_CENTER_W, BEAM_H, SHEET, SHEET);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + BEAM_END_W + width, y, BEAM_RIGHT_U, v, BEAM_END_W, BEAM_H, SHEET, SHEET);

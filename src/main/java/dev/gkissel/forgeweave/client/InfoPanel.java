@@ -105,7 +105,7 @@ public final class InfoPanel {
     // border's field initialisers, which GuiInfoPanel never reassigns, the same quirk WRAP_INSET
     // records: x is `guiRight() - border.w - 2`, y is `guiTop + border.h + 12`, and the track is
     // `ySize - border.h * 2 - 2 - 12` tall.
-    private static final int SLIDER_W = 3;
+    static final int SLIDER_W = 3;
     private static final int SLIDER_X_INSET = 9;
     private static final int SLIDER_Y_INSET = 19;
     private static final int SLIDER_HEIGHT_INSET = 28;
@@ -163,7 +163,8 @@ public final class InfoPanel {
                     Math.round(textTop + (i - start) * lineStep(font)), TEXT_COLOR, true);
         }
         if (layout.slider()) {
-            renderSlider(graphics, style, x, y, width, height, start, layout.maxScroll());
+            renderSlider(graphics, style, x + width - SLIDER_X_INSET, y + SLIDER_Y_INSET,
+                    height - SLIDER_HEIGHT_INSET, start, layout.maxScroll());
         }
         return layout.maxScroll();
     }
@@ -177,11 +178,8 @@ public final class InfoPanel {
      * ({@code sliderHover}); on a 3x5 knob that is not worth threading the cursor through
      * {@link #render}. Add it if a playtest asks.
      */
-    private static void renderSlider(GuiGraphicsExtractor graphics, Style style, int x, int y, int width, int height,
+    static void renderSlider(GuiGraphicsExtractor graphics, Style style, int sliderX, int trackY, int trackH,
             int scroll, int maxScroll) {
-        int sliderX = x + width - SLIDER_X_INSET;
-        int trackY = y + SLIDER_Y_INSET;
-        int trackH = height - SLIDER_HEIGHT_INSET;
         int u = style.sliderU;
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, sliderX, trackY, u + SLIDER_CAP_U, SLIDER_BAR_V, SLIDER_W, SLIDER_CAP_H, SHEET, SHEET);
         for (int drawn = SLIDER_CAP_H; drawn < trackH - SLIDER_CAP_H; drawn += SLIDER_BAR_H) {
@@ -371,7 +369,8 @@ public final class InfoPanel {
         return wrapped;
     }
 
-    private static void renderFrame(GuiGraphicsExtractor graphics, int x, int y, int width, int height, Style style) {
+    /** The frame alone, which the planner (issue #1257) also puts around its lists and text fields. */
+    static void renderFrame(GuiGraphicsExtractor graphics, int x, int y, int width, int height, Style style) {
         int u = style.u;
         int v = style.v;
         int innerW = width - BORDER * 2;
