@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -228,6 +229,31 @@ public class SearedReservoirGameTests {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** {@link SmelteryIoGameTests#aCachedIoHandlerFollowsTheStructure}, for the other structure a drain serves. */
+    @GameTest(template = "smeltery")
+    public static void aCachedDrainFollowsTheReservoir(GameTestHelper helper) {
+        BlockPos wall = new BlockPos(1, 2, 0);
+        buildReservoir(helper, 1, 1, 1);
+        helper.setBlock(DRAIN_POS, ForgeweaveBlocks.SEARED_DRAIN.get());
+        SearedReservoirBlockEntity reservoir = placeController(helper);
+        helper.assertTrue(reservoir.isFormed(), "expected the reservoir to form: " + reservoir.lastResult().getString());
+        BlockCapabilityCache<IFluidHandler, Direction> drain = BlockCapabilityCache.create(
+                Capabilities.FluidHandler.BLOCK, helper.getLevel(), helper.absolutePos(DRAIN_POS), null);
+        helper.assertTrue(drain.getCapability() != null, "expected the drain to be open");
+
+        helper.setBlock(wall, Blocks.AIR);
+        reservoir.updateStructure();
+        helper.assertTrue(drain.getCapability() == null, "expected a broken wall to close the drain");
+
+        helper.setBlock(wall, ForgeweaveBlocks.SEARED_BRICKS.get());
+        reservoir.updateStructure();
+        helper.assertTrue(drain.getCapability() != null, "expected the repaired reservoir to reopen it");
+
+        helper.setBlock(CORE_POS, Blocks.AIR);
+        helper.assertTrue(drain.getCapability() == null, "expected the drain to close with the controller gone");
+        helper.succeed();
+    }
 
     /**
      * Floor at y=1 over the interior, walls y=2.., ceiling of seared bricks over the interior.

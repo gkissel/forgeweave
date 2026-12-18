@@ -45,6 +45,7 @@ import dev.gkissel.forgeweave.block.SearedChannelBlockEntity;
 import dev.gkissel.forgeweave.block.SearedChuteBlockEntity;
 import dev.gkissel.forgeweave.block.SearedDrainBlockEntity;
 import dev.gkissel.forgeweave.block.SearedDuctBlockEntity;
+import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
@@ -58,6 +59,7 @@ import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
+import dev.gkissel.forgeweave.compat.computercraft.ForgeweaveComputerCraftCompat;
 import dev.gkissel.forgeweave.compat.create.ForgeweaveCreateCompat;
 import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.mekanism.ForgeweaveMekanismCompat;
@@ -204,6 +206,7 @@ public class Forgeweave {
         // #470 -- the core itself also exposes its melting inventory directly, so a hopper feeding it
         // (no chute required) works the way upstream's Mantle-derived TileInventory always did.
         modEventBus.addListener(SmelteryControllerBlockEntity::registerCapabilities);
+        modEventBus.addListener(SearedFurnaceBlockEntity::registerCapabilities);
         // #100 -- a faucet pours into a casting table/basin through its fluid handler.
         modEventBus.addListener(CastingBlockEntity::registerCapabilities);
         // #830 -- a tool carrying the energized trait exposes a Forge-Energy buffer any mod's
@@ -378,6 +381,11 @@ public class Forgeweave {
         // inside a method body rather than a static field.
         if (ModList.get().isLoaded(ForgeweaveMekanismCompat.MODID)) {
             ForgeweaveMekanismCompat.register(modEventBus);
+        }
+        // CC:Tweaked peripheral methods. Same load-bearing guard: the class behind this call implements
+        // dan200.computercraft interfaces and cannot link without the mod.
+        if (ModList.get().isLoaded(ForgeweaveComputerCraftCompat.MODID)) {
+            ForgeweaveComputerCraftCompat.register();
         }
     }
 

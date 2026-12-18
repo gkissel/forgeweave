@@ -1,0 +1,52 @@
+# The rig for g14's computer pass, at x 64-95 and clear of the corpus. A ring of full wired modems around
+# a small smeltery runs on as a line along z=2, with one block per modem on its north side (z=1) and a
+# seared furnace and a seared reservoir on its south side. peripheral=true is a modem that was
+# right-clicked, and it only attaches to blocks already there, so the modems follow the blocks. The
+# computers come last, because they start running as soon as they are placed.
+forceload add 64 0 95 15
+fill 67 -60 3 69 -60 5 forgeweave:seared_bricks
+fill 67 -59 3 69 -58 5 forgeweave:seared_bricks
+fill 68 -59 4 68 -58 4 minecraft:air
+setblock 67 -59 4 forgeweave:seared_tank replace
+setblock 69 -59 4 forgeweave:seared_duct[facing=east] replace
+setblock 68 -59 5 forgeweave:seared_chute[facing=south] replace
+setblock 68 -58 3 forgeweave:seared_drain[facing=north] replace
+setblock 68 -59 3 forgeweave:standard_core[facing=north,active=false] replace
+data merge block 67 -59 4 {tank:{Fluid:{amount:3950,id:"minecraft:lava"}}}
+setblock 72 -59 1 forgeweave:casting_table replace
+setblock 74 -59 1 forgeweave:casting_basin replace
+setblock 76 -59 1 forgeweave:pattern_chest replace
+setblock 78 -59 1 forgeweave:part_chest replace
+setblock 80 -59 1 forgeweave:energized_tank replace
+setblock 84 -59 1 forgeweave:seared_tank replace
+setblock 90 -59 1 forgeweave:end_core[facing=north,active=false] replace
+setblock 82 -59 1 minecraft:barrel{Items:[{Slot:0b,count:8,id:"minecraft:iron_ingot"},{Slot:1b,count:8,id:"minecraft:stick"},{Slot:2b,count:2,id:"forgeweave:cast_ingot"},{Slot:3b,count:1,id:"minecraft:lava_bucket"},{Slot:4b,count:4,id:"minecraft:raw_iron"},{Slot:5b,count:1,id:"forgeweave:pickaxe",components:{"forgeweave:tool_materials":{head:"forgeweave:iron",binding:"forgeweave:iron",handle:"forgeweave:wood"},"forgeweave:tool_stats":{attack_damage:4.0f,durability:200,mining_speed:6.0f},"minecraft:max_damage":200}}]} replace
+data merge block 84 -59 1 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+fill 75 -60 3 77 -58 5 forgeweave:seared_bricks
+setblock 76 -59 4 minecraft:air replace
+setblock 75 -59 3 forgeweave:seared_tank replace
+setblock 76 -59 3 forgeweave:seared_furnace_controller[facing=north] replace
+data merge block 75 -59 3 {tank:{Fluid:{amount:3000,id:"minecraft:lava"}}}
+fill 81 -60 3 83 -58 5 forgeweave:seared_bricks
+setblock 82 -59 4 minecraft:air replace
+setblock 83 -59 4 forgeweave:seared_drain[facing=east] replace
+setblock 82 -59 3 forgeweave:seared_reservoir_controller[facing=north] replace
+data merge block 82 -59 3 {tank:{fluids:[{amount:500,id:"minecraft:lava"}]}}
+setblock 88 -59 0 forgeweave:seared_tank replace
+data merge block 88 -59 0 {tank:{Fluid:{amount:1000,id:"forgeweave:molten_iron"}}}
+setblock 88 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 88 -59 1 forgeweave:faucet[facing=north] replace
+setblock 92 -59 0 forgeweave:nether_core[facing=south,active=false] replace
+setblock 70 -58 1 forgeweave:pattern_chest replace
+fill 66 -59 2 70 -59 2 computercraft:wired_modem_full[peripheral=true]
+fill 66 -59 6 70 -59 6 computercraft:wired_modem_full[peripheral=true]
+fill 66 -59 3 66 -59 5 computercraft:wired_modem_full[peripheral=true]
+fill 70 -59 3 70 -59 5 computercraft:wired_modem_full[peripheral=true]
+fill 71 -59 2 93 -59 2 computercraft:wired_modem_full[peripheral=true]
+setblock 68 -58 2 computercraft:wired_modem_full[peripheral=true] replace
+setblock 84 -59 3 computercraft:wired_modem_full replace
+setblock 84 -59 4 computercraft:wired_modem_full[peripheral=true] replace
+setblock 87 -59 1 computercraft:wired_modem_full replace
+setblock 87 -60 1 computercraft:wired_modem_full[peripheral=true] replace
+setblock 92 -59 1 computercraft:turtle_normal[facing=north]{ComputerId:1,On:1b,Items:[{Slot:0b,count:1,id:"minecraft:diamond_pickaxe"},{Slot:1b,count:1,id:"forgeweave:pickaxe"}]} replace
+setblock 70 -59 1 computercraft:computer_command{ComputerId:0,On:1b} replace

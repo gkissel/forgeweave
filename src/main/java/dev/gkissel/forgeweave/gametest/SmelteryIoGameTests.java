@@ -1,17 +1,21 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -210,6 +214,52 @@ public class SmelteryIoGameTests {
 
         IItemHandler handler = requireItems(helper, core);
         helper.assertValueEqual(handler.getSlots(), 0, "expected an unformed core's melting inventory to have no slots");
+        helper.succeed();
+    }
+
+    /** Every core tier takes items, the two that only pour-to-transform reaches included. */
+    @GameTest(template = "smeltery")
+    public static void everyCoreTierExposesItsMeltingInventory(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        for (Block tier : List.of(ForgeweaveBlocks.STANDARD_CORE.get(), ForgeweaveBlocks.NETHER_CORE.get(),
+                ForgeweaveBlocks.END_CORE.get(), ForgeweaveBlocks.DEEP_CORE.get())) {
+            BlockPos core = SmelteryGameTests.placeCore(helper, tier);
+            helper.assertTrue(requireItems(helper, core).insertItem(0, new ItemStack(Items.IRON_INGOT), false).isEmpty(),
+                    "expected " + tier + " to take an iron ingot");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A pipe, a hopper or a computer looks a drain up once and keeps the answer until it is told to ask
+     * again. So a structure that breaks has to withdraw its tank, one that comes back has to offer it
+     * again, and a core that is removed must not leave a live handle on its old fluid behind.
+     */
+    @GameTest(template = "smeltery")
+    public static void aCachedIoHandlerFollowsTheStructure(GameTestHelper helper) {
+        BlockPos wall = new BlockPos(1, 3, 0);
+        BlockPos corePos = buildSmelteryWithIo(helper);
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos);
+        helper.assertTrue(core.isFormed(), "expected the smeltery to form: " + core.lastResult().getString());
+        BlockCapabilityCache<IFluidHandler, Direction> duct = BlockCapabilityCache.create(
+                Capabilities.FluidHandler.BLOCK, helper.getLevel(), helper.absolutePos(DUCT), null);
+        BlockCapabilityCache<IItemHandler, Direction> chute = BlockCapabilityCache.create(
+                Capabilities.ItemHandler.BLOCK, helper.getLevel(), helper.absolutePos(CHUTE), null);
+        helper.assertTrue(duct.getCapability() != null && chute.getCapability() != null, "expected both to be open");
+
+        helper.setBlock(wall, Blocks.AIR);
+        core.updateStructure();
+        helper.assertTrue(duct.getCapability() == null && chute.getCapability() == null,
+                "expected a broken wall to close the cached duct and chute");
+
+        helper.setBlock(wall, ForgeweaveBlocks.SEARED_BRICKS.get());
+        core.updateStructure();
+        helper.assertTrue(duct.getCapability() != null && chute.getCapability() != null,
+                "expected the repaired smeltery to reopen them");
+
+        helper.setBlock(corePos, Blocks.AIR);
+        helper.assertTrue(duct.getCapability() == null && chute.getCapability() == null,
+                "expected them to close with the core gone");
         helper.succeed();
     }
 

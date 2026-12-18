@@ -35,8 +35,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.menu.SearedFurnaceMenu;
@@ -591,6 +594,16 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
     /** The furnace's inventory as a vanilla {@link Container}, so {@link SearedFurnaceMenu} can put real slots over it. */
     public Container container() {
         return new FurnaceContainer();
+    }
+
+    /**
+     * The furnace's slots on every side, for hoppers, pipes and computers: upstream's {@code
+     * TileSearedFurnace} is a Mantle {@code TileInventory}, which hands out an unrestricted {@code
+     * InvWrapper} (NOTICE.md). Zero slots while unformed. Called from {@code Forgeweave}'s constructor.
+     */
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.SEARED_FURNACE.get(),
+                (blockEntity, side) -> new InvWrapper(blockEntity.container()));
     }
 
     public List<ItemStack> items() {

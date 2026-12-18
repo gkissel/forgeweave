@@ -267,6 +267,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             structure = found;
             resizeTank();
             setChanged();
+            SmelteryIoBlockEntity.invalidateShell(level, current);
+            SmelteryIoBlockEntity.invalidateShell(level, found);
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
         if (found != null) {
@@ -1120,6 +1122,13 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         // Scheduled ticks ride along with the chunk, so this is belt-and-braces for a smeltery that
         // was saved mid-melt by something that dropped its tick (a /setblock, an older world).
         armMeltTick();
+        SmelteryIoBlockEntity.invalidateShell(level, structure);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        SmelteryIoBlockEntity.invalidateShell(level, structure);
     }
 
     @Override
@@ -1441,6 +1450,10 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.STANDARD_CORE.get(),
                 (blockEntity, side) -> blockEntity.itemHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.NETHER_CORE.get(),
+                (blockEntity, side) -> blockEntity.itemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.END_CORE.get(),
+                (blockEntity, side) -> blockEntity.itemHandler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.DEEP_CORE.get(),
                 (blockEntity, side) -> blockEntity.itemHandler());
         // #845: every tier exposes the transform fluid handler, including Deep (which has no
         // CoreTransformRecipe of its own to match against yet -- its handler simply refuses
