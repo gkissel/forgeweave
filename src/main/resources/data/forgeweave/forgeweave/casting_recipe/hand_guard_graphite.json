@@ -26,6 +26,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "immersiveengineering:ingot_hop_graphite"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/graphite"
+          ]
         }
       ]
     }

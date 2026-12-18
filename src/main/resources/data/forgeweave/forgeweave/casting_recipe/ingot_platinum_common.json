@@ -1,0 +1,36 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_platinum",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/platinum"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/platinum"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "modern_industrialization:platinum_ingot"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "eternalores:platinum_ingot"
+      }
+    }
+  ],
+  "priority": -2
+}

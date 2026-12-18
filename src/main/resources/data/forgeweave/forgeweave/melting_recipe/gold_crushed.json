@@ -1,0 +1,13 @@
+{
+  "input": {
+    "item": "create:crushed_raw_gold"
+  },
+  "fluid": "forgeweave:molten_gold",
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:crushed_raw_gold"
+    }
+  ]
+}

@@ -1349,11 +1349,13 @@ class MaterialTest {
             java.util.Set<Integer> priorities = new java.util.HashSet<>();
             rows.forEach(row -> priorities.add(priority(row)));
             JsonObject top = rows.stream().max(java.util.Comparator.comparingInt(MaterialTest::priority)).orElseThrow();
-            String topResult = top.getAsJsonObject("result").get("id").getAsString();
+            // A common_tag result (issue #1250) has no id, and must never top a listed provider's row.
+            JsonElement topId = top.getAsJsonObject("result").get("id");
+            String topResult = topId == null ? "common_tag" : topId.getAsString();
             if (priorities.size() != rows.size()) {
                 failures.add(group.getKey() + ": " + rows.size() + " rows share a priority");
-            } else if (topResult.startsWith("eternalores:")) {
-                failures.add(group.getKey() + ": Eternal Ores' " + topResult + " outranks the original provider");
+            } else if (topId == null || topResult.startsWith("eternalores:")) {
+                failures.add(group.getKey() + ": " + topResult + " outranks the original provider");
             }
         }
         assertTrue(failures.isEmpty(), "casting rows the registry order would pick between:\n"

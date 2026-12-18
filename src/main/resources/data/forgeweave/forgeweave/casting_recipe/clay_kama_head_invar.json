@@ -23,6 +23,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:invar_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/invar"
+          ]
         }
       ]
     }

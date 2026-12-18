@@ -55,9 +55,9 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
  * melting/casting recipes carrying the same {@code neoforge:conditions} as its material. Two paths:
  *
  * <ul>
- *   <li>The <b>negative</b> path is proven directly against a real, shipped compat metal (bronze):
+ *   <li>The <b>negative</b> path is proven directly against a real, shipped compat metal (tin):
  *       neither {@code mekanism} nor {@code immersiveengineering} is a build/test dependency (see
- *       {@code SteelAndTagGatedGameTests}'s own javadoc), so bronze's molten fluid still registers
+ *       {@code SteelAndTagGatedGameTests}'s own javadoc), so tin's molten fluid still registers
  *       (the NeoForge platform constraint every fluid in {@link ForgeweaveFluids} lives under) but its
  *       bucket is unlisted and its melting/casting recipes never load.
  *   <li>The <b>positive</b> round trip cannot use a real compat metal for the same reason
@@ -85,31 +85,66 @@ public class CompatSmelteryGameTests {
             "thaumium", "void_metal");
 
     /**
-     * The negative path: bronze's molten fluid exists (unconditional Java registration) but is
+     * The negative path: tin's molten fluid exists (unconditional Java registration) but is
      * unobtainable and unlisted, and neither of its real melting/casting recipes registered. The
      * bucket half reads the Smeltery tab, the one tab that lists buckets. It used to read the General
      * tab, which never lists one, so that half could not fail.
      */
     @GameTest(template = "empty")
     public static void absentProviderHidesTheCompatBucketAndItsRecipes(GameTestHelper helper) {
-        Fluid bronze = ForgeweaveFluids.BRONZE.still().get();
-        helper.assertTrue(bronze != null, "expected forgeweave:molten_bronze to be registered unconditionally");
+        Fluid tin = ForgeweaveFluids.TIN.still().get();
+        helper.assertTrue(tin != null, "expected forgeweave:molten_tin to be registered unconditionally");
 
-        boolean bronzeBucketShown = smelteryTabItems(helper).stream()
-                .anyMatch(stack -> stack.is(ForgeweaveFluids.BRONZE.bucket().get()));
-        helper.assertTrue(!bronzeBucketShown,
-                "expected the bronze bucket to be hidden from the creative tab without mekanism/immersiveengineering");
+        boolean tinBucketShown = smelteryTabItems(helper).stream()
+                .anyMatch(stack -> stack.is(ForgeweaveFluids.TIN.bucket().get()));
+        helper.assertTrue(!tinBucketShown,
+                "expected the tin bucket to be hidden from the creative tab without Mekanism or Eternal Ores");
 
         Registry<MeltingRecipe> melting = helper.getLevel().registryAccess().registryOrThrow(MeltingRecipe.REGISTRY);
-        ResourceKey<MeltingRecipe> meltingKey = ResourceKey.create(MeltingRecipe.REGISTRY, id("bronze_ingot"));
+        ResourceKey<MeltingRecipe> meltingKey = ResourceKey.create(MeltingRecipe.REGISTRY, id("tin_ingot"));
         helper.assertTrue(melting.get(meltingKey) == null,
-                "expected bronze_ingot's melting recipe to be absent (mekanism:ingot_bronze condition unmet)");
+                "expected tin_ingot's melting recipe to be absent (mekanism:ingot_tin condition unmet)");
 
         Registry<CastingRecipe> casting = helper.getLevel().registryAccess().registryOrThrow(CastingRecipe.REGISTRY);
-        ResourceKey<CastingRecipe> castingKey = ResourceKey.create(CastingRecipe.REGISTRY, id("ingot_bronze"));
+        ResourceKey<CastingRecipe> castingKey = ResourceKey.create(CastingRecipe.REGISTRY, id("ingot_tin"));
         helper.assertTrue(casting.get(castingKey) == null,
-                "expected ingot_bronze's casting recipe to be absent (mekanism:ingot_bronze condition unmet)");
+                "expected ingot_tin's casting recipe to be absent (mekanism:ingot_tin condition unmet)");
 
+        helper.succeed();
+    }
+
+    /**
+     * Issue #1250: a mod nobody listed supplies a shared metal by tagging an ingot for it. The fixture
+     * datapack puts {@code minecraft:nether_brick} in {@code c:ingots/bronze} and neither listed bronze
+     * provider is installed, so the shipped bronze material, melting row, part cast, ingot cast and
+     * bucket are all here because of the tag. The ingot cast gives back the tagged item. Bronze's
+     * alloy row stays out, since nothing supplies tin.
+     */
+    @GameTest(template = "empty")
+    public static void aTaggedIngotAloneSuppliesItsSharedMetal(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        Fluid bronze = ForgeweaveFluids.BRONZE.still().get();
+        helper.assertTrue(registries.registryOrThrow(Material.REGISTRY).get(id("bronze")) != null,
+                "expected the bronze material to load for a tagged ingot");
+        MeltingRecipe melting = registries.registryOrThrow(MeltingRecipe.REGISTRY).get(id("bronze_ingot"));
+        helper.assertTrue(melting != null && melting.input().test(new ItemStack(Items.NETHER_BRICK)),
+                "expected the shipped bronze_ingot row to melt the tagged ingot");
+
+        Registry<CastingRecipe> casting = registries.registryOrThrow(CastingRecipe.REGISTRY);
+        helper.assertTrue(casting.get(id("pickaxe_head_bronze")) != null, "expected bronze parts to cast");
+        for (String row : List.of("ingot_bronze_common", "clay_ingot_bronze_common")) {
+            CastingRecipe recipe = casting.get(id(row));
+            helper.assertTrue(recipe != null && recipe.fluid().orElse(null) == bronze
+                            && recipe.result().is(Items.NETHER_BRICK) && recipe.result().getCount() == 1,
+                    "expected " + row + " to pour the tagged ingot, found " + recipe);
+        }
+        for (String row : List.of("ingot_bronze", "ingot_bronze_eternalores")) {
+            helper.assertTrue(casting.get(id(row)) == null, row + " names an item no installed mod has");
+        }
+        helper.assertTrue(registries.registryOrThrow(AlloyRecipe.REGISTRY).get(id("bronze")) == null,
+                "expected no bronze alloy row without tin");
+        helper.assertTrue(smelteryTabItems(helper).stream()
+                .anyMatch(stack -> stack.is(ForgeweaveFluids.BRONZE.bucket().get())), "expected the bronze bucket to be listed");
         helper.succeed();
     }
 

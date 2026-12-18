@@ -24,7 +24,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _compat_smeltery_data import (  # noqa: E402
-    build_table, melt_temperature, INGOT_RESULT_OVERRIDES, SMELTERY_METALS)
+    build_table, common_ingot_tags, extract_provider_items, melt_temperature, COMMON_TAG_CONDITION,
+    INGOT_RESULT_OVERRIDES, SMELTERY_METALS)
 
 ROOT = Path(__file__).resolve().parent.parent
 MATERIAL_DIR = ROOT / "src/main/resources/data/forgeweave/forgeweave/material"
@@ -237,6 +238,31 @@ def casting_recipes() -> None:
     print(f"wrote {total} compat metal casting recipes")
 
 
+def common_ingot_casting_recipes() -> None:
+    """Issue #1250: the ingot row for a shared metal when only a mod we do not list supplies it. Its
+    result names the common tag, which CastingRecipe resolves to a real item as the row loads. It is
+    off while a listed provider is installed, so it never adds a second JEI row for the same pour."""
+    total = 0
+    for path in sorted(MATERIAL_DIR.glob("*.json")):
+        gate = json.loads(path.read_text()).get("neoforge:conditions", [])
+        tags = common_ingot_tags(gate)
+        if not tags:
+            continue
+        providers = extract_provider_items(gate)
+        for prefix in ("ingot", "clay_ingot"):
+            row = json.loads((CASTING_DIR / f"{prefix}_{path.stem}.json").read_text())
+            row["result"] = {"common_tag": tags}
+            row["priority"] = -len(providers)
+            row["neoforge:conditions"] = [
+                {"type": COMMON_TAG_CONDITION, "tags": tags},
+                *({"type": "neoforge:not", "value": {"type": "neoforge:item_exists", "item": item}}
+                  for item in providers),
+            ]
+            write_json(CASTING_DIR / f"{prefix}_{path.stem}_common.json", row)
+            total += 1
+    print(f"wrote {total} common-tag ingot casting recipes")
+
+
 def alloy_casting_recipes() -> None:
     templates = sorted(CASTING_DIR.glob("*_cobalt.json"))
     total = 0
@@ -256,6 +282,7 @@ def main() -> None:
     melting_recipes()
     alloy_melting_recipes()
     casting_recipes()
+    common_ingot_casting_recipes()
     alloy_casting_recipes()
 
 

@@ -21,6 +21,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:lead_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/lead"
+          ]
         }
       ]
     }

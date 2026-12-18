@@ -39,8 +39,12 @@
   "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
   "traits": {
-    "general": ["forgeweave:quartzheart"],
-    "armor": ["forgeweave:vigorward"]
+    "general": [
+      "forgeweave:quartzheart"
+    ],
+    "armor": [
+      "forgeweave:vigorward"
+    ]
   },
   "crafting_items": [
     {
@@ -79,6 +83,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:titanium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/titanium"
+          ]
         }
       ]
     }
