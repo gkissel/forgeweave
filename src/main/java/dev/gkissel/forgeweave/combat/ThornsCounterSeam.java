@@ -21,8 +21,9 @@ import dev.gkissel.forgeweave.api.combat.DefendedBlow;
  * <p>Distinct from {@link ThornsReflectSeam} (cactus's 1.12 <em>spiky</em> trait: a deterministic
  * reflect of the held tool's own attack damage) -- the two share only the damage type.
  *
- * <p>ponytail: the clone doubles the level for a blocking shield ({@code CounterModule#getLevel});
- * Forgeweave ships no modifiable shield, so there is nothing to double.
+ * <p>The clone doubles the level for a blocking shield ({@code CounterModule#getLevel}). Forgeweave's
+ * own shield (#1261) does not: it rolls the same chance a worn piece does, so thorns III on it stays
+ * a chance rather than a near certainty on every blocked blow.
  *
  * @param chance per-blow chance, the clone's {@code chance: {each_level: 0.15}} already multiplied by
  *     the piece's effective level

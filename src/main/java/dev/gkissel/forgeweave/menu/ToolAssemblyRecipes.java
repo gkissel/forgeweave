@@ -218,6 +218,8 @@ public final class ToolAssemblyRecipes {
             new Entry(ToolConstants.LONGSWORD, ForgeweaveItems.TOOL_LONGSWORD),
             new Entry(ToolConstants.RAPIER, ForgeweaveItems.TOOL_RAPIER),
             new Entry(ToolConstants.BATTLESIGN, ForgeweaveItems.TOOL_BATTLESIGN),
+            // #1261: grip, large plate, binding. A Tool Station build, so not in LARGE_TOOLS.
+            new Entry(ToolConstants.SHIELD, ForgeweaveItems.TOOL_SHIELD),
             new Entry(ToolConstants.FRYING_PAN, ForgeweaveItems.TOOL_FRYING_PAN),
             new Entry(ToolConstants.DAGGER, ForgeweaveItems.TOOL_DAGGER),
             // #161: the Tool Forge tier's warmace -- handle, head, binding, same slot order as
@@ -1127,12 +1129,20 @@ public final class ToolAssemblyRecipes {
     private static ToolStats.Stats statsOf(Entry entry, List<Material> materials, List<Material> heads) {
         ToolStats.Stats base = ToolConstants.compute(entry.constants(), materials);
         List<Identifier> headTraits = heads.stream()
-                .flatMap(head -> head.traits().forPart(PartItem.Kind.HEAD).stream())
+                .flatMap(head -> head.traits().forPart(
+                        entry.constants() == ToolConstants.SHIELD ? SHIELD_TRAITS : PartItem.Kind.HEAD).stream())
                 .distinct()
                 .toList();
         int durability = ForgeweaveTraits.headDurability(headTraits, base.durability());
         return new ToolStats.Stats(durability, base.miningSpeed(), base.attackDamage(), base.attackSpeed());
     }
+
+    /**
+     * The trait scope every part of a shield grants (issue #1261). It is built from tool parts, so wood
+     * and stone can make one, but what it does is defend, so a material gives it the traits it gives
+     * worn armor and falls back to its general ones where it has none.
+     */
+    public static final PartItem.Kind SHIELD_TRAITS = PartItem.Kind.PLATING;
 
     /**
      * Every part's traits, deduplicated, in the same head/extra/handle precedence M1 used. A tool
@@ -1145,7 +1155,8 @@ public final class ToolAssemblyRecipes {
         for (ToolConstants.Role role : ToolConstants.Role.values()) {
             for (int i = 0; i < slots.size(); i++) {
                 if (slots.get(i).role() == role) {
-                    for (PartItem.Kind kind : kindsOf(role)) {
+                    for (PartItem.Kind kind : entry.constants() == ToolConstants.SHIELD
+                            ? List.of(SHIELD_TRAITS) : kindsOf(role)) {
                         traits.addAll(materials.get(i).traits().forPart(kind));
                     }
                 }
@@ -1327,6 +1338,8 @@ public final class ToolAssemblyRecipes {
         // Any repair moves the tool off the Broken threshold, since one repair round is always worth
         // at least 1/64 of the durability pool.
         result.remove(ForgeweaveDataComponents.BROKEN.get());
+        // A Broken shield lost its block with it (PlateShieldItem#damageItem); back to the item's own.
+        result.set(DataComponents.BLOCKS_ATTACKS, result.getPrototype().get(DataComponents.BLOCKS_ATTACKS));
         List<Integer> slotsUsed = new ArrayList<>(1 + spend.length);
         slotsUsed.add(1);
         for (int count : spend) {

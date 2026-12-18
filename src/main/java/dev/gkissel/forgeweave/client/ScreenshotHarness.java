@@ -39,6 +39,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.ARGB;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.server.level.ServerLevel;
@@ -311,6 +312,10 @@ public final class ScreenshotHarness {
             new HarnessScreen("tool_station_stand_armor", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get()),
                     ScreenshotHarness::selectChestplateTab),
+            // #1261: the shield's tab with a whole shield in it, so the stand wears it in the off hand.
+            new HarnessScreen("tool_station_shield", ForgeweaveBlocks.TOOL_STATION,
+                    (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_SHIELD.get()),
+                    player -> selectTab(player, ForgeweaveItems.TOOL_SHIELD.get())),
             // The same two frames under stationPreviewModel = PLAYER: the result on a copy of the
             // player in their own skin. The third frame's prepare puts the setting back, so every
             // capture after these is on the armor stand again.
@@ -576,7 +581,8 @@ public final class ScreenshotHarness {
         PLACE_PART_TINT_SCENE, SETTLE_PART_TINT_SCENE,
         PLACE_GLASS_SCENE, SETTLE_GLASS_SCENE,
         HOLD_WEAPON, SETTLE_WEAPON, SETTLE_WEAPON_FIRST_PERSON,
-        SETTLE_WEAPON_OFFHAND_FIRST_PERSON, SETTLE_WEAPON_OFFHAND, WEAR_ARMOR, SETTLE_ARMOR,
+        SETTLE_WEAPON_OFFHAND_FIRST_PERSON, SETTLE_WEAPON_OFFHAND, HOLD_SHIELD, SETTLE_SHIELD,
+        WEAR_ARMOR, SETTLE_ARMOR,
         SETTLE_ARMOR_FIRST_PERSON,
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
@@ -615,6 +621,8 @@ public final class ScreenshotHarness {
     private static BlockPos[] tankScenePositions;
     /** Which of {@link #WEAPONS} is being posed. */
     private static int weaponIndex;
+    /** Which of {@link #SHIELD_POSES} is being posed (#1261). */
+    private static int shieldPoseIndex;
     /** Which of {@link #BOW_POSES} is being posed (#400). */
     private static int bowPoseIndex;
     /** Which of {@link #ARMOR_SCENES} is being worn (#682). */
@@ -758,6 +766,8 @@ public final class ScreenshotHarness {
             case SETTLE_WEAPON_FIRST_PERSON -> settleWeaponFirstPerson(mc);
             case SETTLE_WEAPON_OFFHAND_FIRST_PERSON -> settleWeaponOffhandFirstPerson(mc);
             case SETTLE_WEAPON_OFFHAND -> settleWeaponOffhand(mc);
+            case HOLD_SHIELD -> holdShield(mc);
+            case SETTLE_SHIELD -> settleShield(mc);
             case WEAR_ARMOR -> wearArmor(mc);
             case SETTLE_ARMOR -> settleArmor(mc);
             case SETTLE_ARMOR_FIRST_PERSON -> settleArmorFirstPerson(mc);
@@ -1792,7 +1802,7 @@ public final class ScreenshotHarness {
         // The two indices past the list are the #257 modified-broadsword and #284 broken-broadsword
         // poses; see currentWeaponFileName.
         if (weaponIndex > WEAPONS.size() + 1) {
-            advance(Stage.WEAR_ARMOR);
+            advance(Stage.HOLD_SHIELD);
             return;
         }
         ToolItem weapon = currentWeapon();
@@ -1905,6 +1915,86 @@ public final class ScreenshotHarness {
                 .setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY));
         weaponIndex++;
         advance(Stage.HOLD_WEAPON);
+    }
+
+    /** One {@code shield_<name>.png}: the plate's material, and how and from where the shield is held. */
+    private record ShieldPose(String fileName, String plate, boolean raised, boolean broken, HumanoidArm mainArm,
+            CameraType camera) {
+        ShieldPose(String fileName, String plate, boolean raised, CameraType camera) {
+            this(fileName, plate, raised, false, HumanoidArm.RIGHT, camera);
+        }
+    }
+
+    /**
+     * Issue #1261's poses. The shield is the one tool with a solid model and a raised state, so it
+     * needs both cameras at rest and raised, and a left-handed player, whose off hand is the right
+     * one, for the mirrored half of its display transforms.
+     */
+    private static final List<ShieldPose> SHIELD_POSES = List.of(
+            new ShieldPose("idle_firstperson", "iron", false, CameraType.FIRST_PERSON),
+            new ShieldPose("idle_front", "iron", false, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("idle_back", "iron", false, CameraType.THIRD_PERSON_BACK),
+            new ShieldPose("blocking_firstperson", "iron", true, CameraType.FIRST_PERSON),
+            new ShieldPose("blocking_front", "cobalt", true, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("blocking_back", "cobalt", true, CameraType.THIRD_PERSON_BACK),
+            new ShieldPose("broken_front", "iron", false, true, HumanoidArm.RIGHT, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("lefthanded_idle_firstperson", "iron", false, false, HumanoidArm.LEFT, CameraType.FIRST_PERSON),
+            new ShieldPose("lefthanded_idle_front", "iron", false, false, HumanoidArm.LEFT, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("lefthanded_blocking_firstperson", "iron", true, false, HumanoidArm.LEFT, CameraType.FIRST_PERSON),
+            new ShieldPose("lefthanded_blocking_front", "iron", true, false, HumanoidArm.LEFT, CameraType.THIRD_PERSON_FRONT));
+
+    /** A broadsword in the main hand and the pose's shield in the off hand; see {@link #SHIELD_POSES}. */
+    private static void holdShield(Minecraft mc) {
+        if (stageTicks < SCREEN_GAP_TICKS) {
+            return;
+        }
+        boolean done = shieldPoseIndex >= SHIELD_POSES.size();
+        ShieldPose pose = done ? null : SHIELD_POSES.get(shieldPoseIndex);
+        mc.options.mainHand().set(done ? HumanoidArm.RIGHT : pose.mainArm());
+        mc.options.broadcastOptions();
+        mc.options.setCameraType(done ? CameraType.FIRST_PERSON : pose.camera());
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            ServerPlayer serverPlayer = server.getPlayerList().getPlayers().get(0);
+            ItemStack shield = done ? ItemStack.EMPTY
+                    : assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_SHIELD.get(), pose.plate());
+            if (!done && pose.broken()) {
+                shield.set(ForgeweaveDataComponents.BROKEN.get(), true);
+            }
+            serverPlayer.setItemInHand(InteractionHand.OFF_HAND, shield);
+            serverPlayer.setItemInHand(InteractionHand.MAIN_HAND, done ? ItemStack.EMPTY
+                    : assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_BROADSWORD.get()));
+            BlockPos stand = origin.offset(0, 0, -WEAPON_SCENE_DISTANCE);
+            serverPlayer.teleportTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+            serverPlayer.setYRot(180.0F);
+            serverPlayer.setXRot(0.0F);
+        });
+        advance(done ? Stage.WEAR_ARMOR : Stage.SETTLE_SHIELD);
+    }
+
+    /** Raises the shield through the real use packet where the pose asks for it, then captures. */
+    private static void settleShield(Minecraft mc) {
+        ShieldPose pose = SHIELD_POSES.get(shieldPoseIndex);
+        if (mc.player == null || stageTicks < WEAPON_SWING_RESET_TICKS) {
+            return;
+        }
+        if (pose.raised() && stageTicks == WEAPON_SWING_RESET_TICKS) {
+            KeyMapping.set(mc.options.keyUse.getKey(), true); // or handleKeybinds lets go next tick (#673)
+            mc.gameMode.useItem(mc.player, InteractionHand.OFF_HAND);
+            return;
+        }
+        if (stageTicks < WEAPON_SWING_RESET_TICKS + (pose.raised() ? SCREEN_SETTLE_TICKS : 0)) {
+            return;
+        }
+        if (!mc.player.getOffhandItem().is(ForgeweaveItems.TOOL_SHIELD.get())
+                || mc.player.isBlocking() != pose.raised() || mc.player.getMainArm() != pose.mainArm()) {
+            failCheck("{}#1261 scene check FAILED: {} holds {} blocking={} main arm {}", LOG_PREFIX, pose.fileName(),
+                    mc.player.getOffhandItem(), mc.player.isBlocking(), mc.player.getMainArm());
+        }
+        capture(mc, "shield_" + pose.fileName());
+        KeyMapping.set(mc.options.keyUse.getKey(), false);
+        shieldPoseIndex++;
+        advance(Stage.HOLD_SHIELD);
     }
 
     /**
