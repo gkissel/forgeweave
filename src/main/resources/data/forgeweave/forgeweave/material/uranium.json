@@ -43,8 +43,12 @@
   "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
   "traits": {
-    "general": ["forgeweave:enfeebling"],
-    "armor": ["forgeweave:blightward"]
+    "general": [
+      "forgeweave:enfeebling"
+    ],
+    "armor": [
+      "forgeweave:blightward"
+    ]
   },
   "crafting_items": [
     {
@@ -83,6 +87,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:uranium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/uranium"
+          ]
         }
       ]
     }

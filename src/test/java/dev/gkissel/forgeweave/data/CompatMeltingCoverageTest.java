@@ -7,9 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -25,6 +29,9 @@ class CompatMeltingCoverageTest {
         try (var files = Files.list(DATA.resolve("casting_recipe"))) {
             for (Path path : files.filter(p -> p.toString().endsWith(".json")).toList()) {
                 JsonObject recipe = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+                if (recipe.getAsJsonObject("result").has("common_tag")) {
+                    continue; // Guarded by sharedMetalsCastWhateverIngotAnInstalledModTags below.
+                }
                 String output = recipe.getAsJsonObject("result").get("id").getAsString();
                 if (output.startsWith("forgeweave:") || output.startsWith("minecraft:")) {
                     continue;
@@ -166,6 +173,120 @@ class CompatMeltingCoverageTest {
             }
         }
         assertTrue(checked > 0, "expected tag-based form rows, Elementarium's dusts among them");
+    }
+
+    /**
+     * Issue #1250: a metal whose gate opens on a common tag alone must also cast back to an ingot then.
+     * The common row needs its own tag filled, and stays off while a listed provider's row exists.
+     */
+    @Test
+    void sharedMetalsCastWhateverIngotAnInstalledModTags() throws IOException {
+        int shared = 0;
+        try (var files = Files.list(DATA.resolve("material"))) {
+            for (Path path : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                String id = path.getFileName().toString().replace(".json", "");
+                JsonArray conditions = read("material/" + id + ".json").getAsJsonArray("neoforge:conditions");
+                if (conditions == null || !conditions.toString().contains("forgeweave:common_tag_filled")) {
+                    continue;
+                }
+                shared++;
+                List<JsonElement> branches = conditions.get(0).getAsJsonObject().getAsJsonArray("values").asList();
+                JsonObject common = branches.getLast().getAsJsonObject();
+                assertEquals("forgeweave:common_tag_filled", common.get("type").getAsString(), id);
+                JsonArray expected = new JsonArray();
+                expected.add(common);
+                for (JsonElement provider : branches.subList(0, branches.size() - 1)) {
+                    JsonObject not = new JsonObject();
+                    not.addProperty("type", "neoforge:not");
+                    not.add("value", provider);
+                    expected.add(not);
+                }
+                for (String row : List.of("ingot_", "clay_ingot_")) {
+                    JsonObject recipe = read("casting_recipe/" + row + id + "_common.json");
+                    assertEquals(common.get("tags"), recipe.getAsJsonObject("result").get("common_tag"), row + id);
+                    assertEquals(Set.copyOf(expected.asList()),
+                            Set.copyOf(recipe.getAsJsonArray("neoforge:conditions").asList()), row + id);
+                    assertEquals("forgeweave:molten_" + id, recipe.get("fluid").getAsString());
+                    assertEquals(144, recipe.get("amount").getAsInt());
+                }
+            }
+        }
+        assertEquals(19, shared, "shared metals");
+    }
+
+    /** Issue #1250: Create's zinc ore, raw zinc and raw zinc block melt by tag, with the ore bonus. */
+    @Test
+    void zincMeltsFromEveryFormCreateTags() throws IOException {
+        for (var form : Map.of("ores/zinc", 144, "raw_materials/zinc", 144, "storage_blocks/raw_zinc", 1296,
+                "ingots/zinc", 144, "nuggets/zinc", 16, "storage_blocks/zinc", 1296).entrySet()) {
+            JsonObject recipe = findMeltingTag("c:" + form.getKey());
+            assertEquals("forgeweave:molten_zinc", recipe.get("fluid").getAsString(), form.getKey());
+            assertEquals(form.getValue(), recipe.get("amount").getAsInt(), form.getKey());
+            assertEquals(form.getKey().contains("ores") || form.getKey().contains("raw"), recipe.has("ore"), form.getKey());
+        }
+    }
+
+    /** Every aluminium row takes both spellings of its tag, raw blocks and ingots included. */
+    @Test
+    void aluminiumMeltsUnderBothSpellings() throws IOException {
+        int rows = 0;
+        try (var files = Files.list(DATA.resolve("melting_recipe"))) {
+            for (Path path : files.filter(p -> p.getFileName().toString().startsWith("aluminium_")).sorted().toList()) {
+                var input = read("melting_recipe/" + path.getFileName()).get("input");
+                if (path.getFileName().toString().equals("aluminium_crushed.json")) {
+                    continue; // One Create item, not a tag.
+                }
+                Set<String> tags = new HashSet<>();
+                input.getAsJsonObject().getAsJsonArray("children").forEach(tag -> tags.add(tag.getAsString()));
+                assertEquals(2, tags.size(), path.toString());
+                assertEquals(1, tags.stream().map(tag -> tag.replace("aluminium", "aluminum")).distinct().count(), path.toString());
+                rows++;
+            }
+        }
+        assertEquals(13, rows);
+    }
+
+    /**
+     * Issue #1250: a Create crushed ore is worth one ingot with no ore bonus, since crushing already
+     * multiplied it, and loads only with Create and with the metal's own gate, so it never melts into
+     * a metal nothing can cast.
+     */
+    @Test
+    void createCrushedOresMeltAtOneIngotBehindTheirMetalsOwnGate() throws IOException {
+        Map<String, String> metals = Map.ofEntries(Map.entry("iron", "iron"), Map.entry("gold", "gold"),
+                Map.entry("copper", "copper"), Map.entry("zinc", "zinc"), Map.entry("osmium", "osmium"),
+                Map.entry("platinum", "platinum"), Map.entry("silver", "silver"), Map.entry("tin", "tin"),
+                Map.entry("lead", "lead"), Map.entry("aluminium", "aluminum"), Map.entry("uranium", "uranium"),
+                Map.entry("nickel", "nickel"));
+        for (var metal : metals.entrySet()) {
+            JsonObject recipe = read("melting_recipe/" + metal.getKey() + "_crushed.json");
+            JsonObject clump = read("melting_recipe/" + metal.getKey() + "_clump.json");
+            String item = "create:crushed_raw_" + metal.getValue();
+            assertEquals(item, recipe.get("input").getAsString());
+            assertEquals(144, recipe.get("amount").getAsInt(), item);
+            assertFalse(recipe.has("ore"), item);
+            assertEquals(clump.get("fluid"), recipe.get("fluid"), item);
+            assertEquals(clump.get("temperature"), recipe.get("temperature"), item);
+            List<JsonElement> conditions = recipe.getAsJsonArray("neoforge:conditions").asList();
+            assertEquals(item, conditions.getFirst().getAsJsonObject().get("value").getAsString());
+            assertEquals(clump.has("neoforge:conditions") ? clump.getAsJsonArray("neoforge:conditions").asList() : List.of(),
+                    conditions.subList(1, conditions.size()), item);
+        }
+    }
+
+    /** No two melting rows name the same tag or item, so no stack has two equally specific matches. */
+    @Test
+    void noTwoMeltingRowsNameTheSameInput() throws IOException {
+        Map<String, String> owners = new HashMap<>();
+        try (var files = Files.list(DATA.resolve("melting_recipe"))) {
+            for (Path path : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                JsonElement input = read("melting_recipe/" + path.getFileName()).get("input");
+                for (JsonElement value : input.isJsonArray() ? input.getAsJsonArray().asList() : List.of(input)) {
+                    String other = owners.put(value.toString(), path.getFileName().toString());
+                    assertTrue(other == null, value + " is named by both " + other + " and " + path.getFileName());
+                }
+            }
+        }
     }
 
     private static JsonObject findMeltingTag(String tag) throws IOException {

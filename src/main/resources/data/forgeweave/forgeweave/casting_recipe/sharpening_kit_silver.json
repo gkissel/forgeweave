@@ -28,6 +28,12 @@
         {
           "type": "neoforge:registered",
           "value": "iceandfire:silver_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/silver"
+          ]
         }
       ]
     }

@@ -1,0 +1,11 @@
+{
+  "input": "create:crushed_raw_iron",
+  "fluid": "forgeweave:molten_iron",
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "create:crushed_raw_iron"
+    }
+  ]
+}
