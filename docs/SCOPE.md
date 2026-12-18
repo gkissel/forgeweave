@@ -951,10 +951,24 @@ Thaumium sits low on the diamond rung because Thaumaturge's own thaumium tier ha
 The first of the four weapon types #1261 asks for. Forgeweave design, no Tinkers' counterpart.
 
 - **Parts**: tough tool rod, knife blade, tool binding, at the Tool Station. No new part: a spear head of its own would need a pattern, two casts, about 300 casting recipes and 236 material finishes for a shape the knife blade already has.
-- **Stats**: speed 1.8, 0.5 flat attack, durability x1. That is the scimitar's speed for 2 less damage a hit.
-- **Reach**: 1.5 blocks more than a sword, as vanilla's `entity_interaction_range` attribute on the main hand. Far Reach adds to it. A Broken spear has none.
-- **Thrust** (its innate): 40% less damage to a target within 2 blocks, measured from the eye to the hitbox. 25% more on a fully charged hit while sprinting or riding something that moves. Players only, because a mob's melee range does not read the attribute.
-- **No sweep**, and no right-click action, so the off hand keeps its own. Vanilla does not make it two-handed. Better Combat's spear preset does.
+- **Behaviour** follows vanilla's own spear, added in 1.21.11, by maintainer decision (2026-12-18). 1.21.1 has none of its components, so `combat/SpearAttack` does the work on the server and `tool/SpearTier` holds the numbers. The 26.x ports can drop `SpearAttack` and fill vanilla's `piercing_weapon`, `kinetic_weapon`, `attack_range` and `minimum_attack_charge` components from `SpearTier` instead.
+- **Stab** (left click): hits everything in line, nearest first, up to 4.5 blocks from the eye. Blocks stop it. It needs a full attack charge, costs 1 durability per target, and never crits, sweeps or breaks blocks.
+- **Charge** (hold right-click, either hand): after the delay, the point deals 1 damage plus the multiplier for every block per second at which holder and target close in on each other along the holder's line of sight. Below 4.6 blocks per second it deals none. It also unseats riders and knocks back while it is fresh, then droops and ends. A target is touched at most once every 0.5 seconds. Speed and targets are the server's own; the client only sends "I stabbed".
+- **Up close** both deal 40% less within 2 blocks, measured from the eye to the hitbox. Vanilla's spear can't hit there at all. The maintainer asked for a reduction in place of the miss.
+- **Reach** is vanilla's `entity_interaction_range` attribute on the main hand, 1.5 blocks over a sword. Far Reach adds to it. A Broken spear has none and can neither stab nor charge.
+- **No Lunge**: the enchantment isn't ported. A modifier could offer the same dash later.
+- **Held look**: the icon is 16x16. In a hand `client/SpearHeldModel` repeats the shaft's own pixels until the spear is 2 blocks long, vanilla's size, and `client/SpearPose` moves the arms.
+
+The flat attack bonus is -2, 3 below a broadsword's, which is the gap between vanilla's spears and swords. That puts a spear's attack stat on vanilla's own scale, and `SpearTier` reads the rest off it. Values between two rows are interpolated.
+
+| Attack stat | Vanilla tier | Stab every | Damage per block/s | Ready after | Unseats riders for, from | Knocks back for | Deals damage for |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Wood | 0.65 s | 0.7 | 0.75 s | 5 s, 14 blocks/s | 10 s | 15 s |
+| 1 | Stone | 0.75 s | 0.82 | 0.7 s | 4.5 s, 13 blocks/s | 9 s | 13.75 s |
+| 2 | Iron | 0.95 s | 0.95 | 0.6 s | 2.5 s, 11 blocks/s | 6.75 s | 11.25 s |
+| 3 | Diamond | 1.05 s | 1.075 | 0.5 s | 3 s, 10 blocks/s | 6.5 s | 10 s |
+| 4 | Netherite | 1.15 s | 1.2 | 0.4 s | 2.5 s, 9 blocks/s | 5.5 s | 8.75 s |
+| each further point | none | +0.1 s, up to 1.35 s | +0.125 | 0.4 s | as netherite | as netherite | as netherite |
 
 ### Datapack modifier definitions (#973, ADR-0004 item 3 closed 2026-09-18)
 

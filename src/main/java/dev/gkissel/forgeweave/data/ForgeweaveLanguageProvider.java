@@ -729,8 +729,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "seconds and it lapses.");
         add("tooltip.forgeweave.innate.spear_thrust.name", "Thrust");
         add("tooltip.forgeweave.innate.spear_thrust.description",
-                "Reaches 1.5 blocks further than a sword. Deals 40% less damage to a target within 2 blocks, "
-                        + "and 25% more on a fully charged hit while you sprint or ride a moving mount.");
+                "Stabs go through everything in line, up to 4.5 blocks away. Hold right-click to charge: "
+                        + "closing in on a target at 4.6 blocks per second or more, on foot or mounted, deals "
+                        + "1 damage plus at least 0.7 for every block per second. Both deal 40% less within 2 blocks.");
+        // SpearItem's own lines in the Shift tier: what SpearTier gives this spear's head.
+        add("tooltip.forgeweave.spear.charge", "Charge: ready after %s seconds, %s damage for every block per second");
+        add("tooltip.forgeweave.spear.stages",
+                "Unseats riders for %s seconds from %s blocks per second, knocks back for %s, deals damage for %s");
 
         // Tool descriptions, shown in the Tool Station's info panel while that tool's tab is selected
         // but nothing is built yet (issue #47). Wording follows upstream 1.12's tool.<id>.desc lines.
@@ -761,7 +766,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "until you stop swinging.");
         // #1261 -- Forgeweave's own shape, no upstream line to follow either.
         add("item.forgeweave.spear.description",
-                "A blade on a long shaft. It is fast and hits from out of reach, but it is weak up close.");
+                "A blade on a long shaft. It stabs everyone in line from out of reach, and a held charge hits "
+                        + "harder the faster you run or ride. It is weak up close.");
         add("item.forgeweave.hammer.description", "Breaks a 3x3 of stone at once, slowly. Leaves what it hits reeling.");
         add("item.forgeweave.excavator.description", "Moves a 3x3 of earth at a time, and knocks anything in the way flat.");
         add("item.forgeweave.lumberaxe.description", "Fells a whole tree in one swing, and hits hardest on the first blow.");
@@ -3757,8 +3763,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Every landed hit makes the next hit harder", "Up to +45% damage",
                 "Lapses after five seconds without a hit");
         toolProperties(ForgeweaveItems.TOOL_SPEAR,
-                "Reaches 4.5 blocks", "Fast thrust, one target at a time",
-                "40% less damage within 2 blocks", "25% more damage on a charge, on foot or mounted");
+                "Stabs everything in line, up to 4.5 blocks away",
+                "Hold right-click to charge: the faster you close in, the more it hurts",
+                "A fast mount's charge unseats riders",
+                "Stronger heads hit harder, but stab slower", "40% less damage within 2 blocks");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",

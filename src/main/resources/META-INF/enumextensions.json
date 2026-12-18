@@ -8,6 +8,15 @@
         "class": "dev/gkissel/forgeweave/client/CrossbowChargeArmPose",
         "field": "PROXY"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "FORGEWEAVE_SPEAR",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "dev/gkissel/forgeweave/client/SpearPose",
+        "field": "PROXY"
+      }
     }
   ]
 }

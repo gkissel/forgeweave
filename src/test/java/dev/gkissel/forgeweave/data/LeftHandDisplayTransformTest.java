@@ -123,10 +123,10 @@ class LeftHandDisplayTransformTest {
     @Test
     void spearHeldPosesAreMirrored() throws IOException {
         JsonObject display = displayOf("spear");
-        assertTransform(display, "thirdperson_righthand", 0, -90, 55, 0, 6.0F, 0.5F, 1.6F, 1.6F, 1.6F);
-        assertTransform(display, "thirdperson_lefthand", 0, 90, -55, 0, 6.0F, 0.5F, 1.6F, 1.6F, 1.6F);
-        assertTransform(display, "firstperson_righthand", 0, -90, 65, 1.0F, 3.8F, 0, 1, 1, 1);
-        assertTransform(display, "firstperson_lefthand", 0, 90, -65, 1.0F, 3.8F, 0, 1, 1, 1);
+        assertTransform(display, "thirdperson_righthand", 0, -90, 50, 0, 2.25F, 2.0F, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "thirdperson_lefthand", 0, 90, -50, 0, 2.25F, 2.0F, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "firstperson_righthand", -18, 90, 55, 3.5F, 1.75F, 0, 0.62F, 0.62F, 0.62F);
+        assertTransform(display, "firstperson_lefthand", -18, -90, -55, 3.5F, 1.75F, 0, 0.62F, 0.62F, 0.62F);
     }
 
     /** battlesign.tcon.json: upstream's first-person left entry negates translation.z, not rotation.z. */

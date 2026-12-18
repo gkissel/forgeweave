@@ -751,19 +751,19 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                     .rotation(-75, -5, 45).translation(0, 2, 0).scale(0.68F).end()
                     .end(),
-            // The spear (issue #1261), Forgeweave's own. The icon stays 16x16 like every other, so the
-            // length comes from here. Third person keeps handheld's rotation, the grip Better Combat's
-            // animations assume, scaled up and slid along the shaft until the hand is a third of the way
-            // up it. First person tips the point forward, so the whole head stays in view.
+            // The spear (issue #1261), Forgeweave's own. These four place client.SpearHeldModel, which
+            // adds the length the 16x16 icon has no room for, so the scale stays handheld's and the
+            // whole spear ends up 2 blocks long, no longer than vanilla's 1.21.11 one. The hand holds it
+            // below the middle. client.SpearPose moves it from here.
             "spear", builder -> builder.transforms()
                     .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-                    .rotation(0, -90, 55).translation(0, 6.0F, 0.5F).scale(1.6F).end()
+                    .rotation(0, -90, 50).translation(0, 2.25F, 2.0F).scale(0.85F).end()
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-                    .rotation(0, 90, -55).translation(0, 6.0F, 0.5F).scale(1.6F).end()
+                    .rotation(0, 90, -50).translation(0, 2.25F, 2.0F).scale(0.85F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
-                    .rotation(0, -90, 65).translation(1.0F, 3.8F, 0).scale(1.0F).end()
+                    .rotation(-18, 90, 55).translation(3.5F, 1.75F, 0).scale(0.62F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-                    .rotation(0, 90, -65).translation(1.0F, 3.8F, 0).scale(1.0F).end()
+                    .rotation(-18, -90, -55).translation(3.5F, 1.75F, 0).scale(0.62F).end()
                     .end());
 
     /**

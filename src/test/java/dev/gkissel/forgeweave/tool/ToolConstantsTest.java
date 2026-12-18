@@ -149,9 +149,9 @@ class ToolConstantsTest {
 
     @Test
     void spear() {
-        // Issue #1261: the scimitar's speed, 2 less flat attack.
-        assertStats(ToolConstants.SPEAR, List.of(H2, H1, H2), 195, 4.0f, 6.5f);
-        assertConstants(ToolConstants.SPEAR, 1.8f, 1.0f, 1.0f);
+        // Issue #1261: 3 less than a broadsword, vanilla's own gap between its spears and swords.
+        assertStats(ToolConstants.SPEAR, List.of(H2, H1, H2), 195, 4.0f, 4.0f);
+        assertConstants(ToolConstants.SPEAR, 1.05f, 1.0f, 1.0f);
     }
 
     @Test

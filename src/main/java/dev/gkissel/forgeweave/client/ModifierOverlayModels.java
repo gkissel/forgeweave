@@ -47,6 +47,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.PartItem;
+import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -125,6 +126,8 @@ public final class ModifierOverlayModels {
     private static final Map<CacheKey, BakedModel> COMPOSED = new ConcurrentHashMap<>();
     private static final Map<FinishKey, BakedModel> FINISHED = new ConcurrentHashMap<>();
     private static final Map<PartFinishKey, BakedModel> FINISHED_PARTS = new ConcurrentHashMap<>();
+    /** The in-hand shape of a spear's icon model ({@link SpearHeldModel}), by that model. */
+    private static final Map<BakedModel, BakedModel> HELD = new ConcurrentHashMap<>();
 
     private record FinishKey(BakedModel base, String tool, List<ResourceLocation> materials, int stage) {}
     private record PartFinishKey(BakedModel base, String part, ResourceLocation material) {}
@@ -162,6 +165,7 @@ public final class ModifierOverlayModels {
         COMPOSED.clear();
         FINISHED.clear();
         FINISHED_PARTS.clear();
+        HELD.clear();
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             ModelResourceLocation key =
                     ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(entry.tool().get()));
@@ -208,13 +212,16 @@ public final class ModifierOverlayModels {
                 ItemStack ammo = nockedAmmo(tool, stack, entity, stage);
                 BakedModel ammoModel = ammo.isEmpty() ? null
                         : Minecraft.getInstance().getItemRenderer().getModel(ammo, level, entity, 0);
-                if (overlays.isEmpty() && ammoModel == null) {
-                    return resolved;
+                if (!overlays.isEmpty() || ammoModel != null) {
+                    BakedModel base = resolved;
+                    float[] ammoPosition = ToolArt.ammoPosition(tool, stage);
+                    resolved = COMPOSED.computeIfAbsent(new CacheKey(base, overlays, ammoModel, stage, ammoColor(ammo, 0)),
+                            cacheKey -> compose(base, overlays, ammoModel, ammo, ammoPosition));
                 }
-                BakedModel base = resolved;
-                float[] ammoPosition = ToolArt.ammoPosition(tool, stage);
-                return COMPOSED.computeIfAbsent(new CacheKey(base, overlays, ammoModel, stage, ammoColor(ammo, 0)),
-                        cacheKey -> compose(base, overlays, ammoModel, ammo, ammoPosition));
+                // #1261: a spear is longer in the hand than on its icon.
+                return stack.getItem() instanceof SpearItem
+                        ? SpearHeldModel.inHand(resolved, HELD.computeIfAbsent(resolved, SpearHeldModel::lengthen), entity)
+                        : resolved;
             }
         };
         private final String tool;

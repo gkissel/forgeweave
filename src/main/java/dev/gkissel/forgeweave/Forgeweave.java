@@ -57,6 +57,7 @@ import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
+import dev.gkissel.forgeweave.combat.SpearAttack;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.compat.create.ForgeweaveCreateCompat;
 import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
@@ -465,14 +466,15 @@ public class Forgeweave {
     }
 
     /**
-     * The Tool Station's rename field and planner fill, the guide book's bookmark, the veinmine key and a trait
-     * proc's particle/sound cue ride custom payloads.
+     * The Tool Station's rename field and planner fill, the guide book's bookmark, the veinmine key, the
+     * spear's stab and a trait proc's particle/sound cue ride custom payloads.
      */
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         RenameStationItemPayload.register(event.registrar("1"));
         FillBlueprintPayload.register(event.registrar("1"));
         SavedBookPagePayload.register(event.registrar("1"));
         VeinmineKey.Payload.register(event.registrar("1"));
+        SpearAttack.StabPayload.register(event.registrar("1"));
         TraitFeedbackPayload.register(event.registrar("1"));
     }
 
