@@ -112,6 +112,8 @@ public final class MeltingForms {
 
             processed("c:dusts/%s", 1, 1, For.BOTH),
             processed("c:small_dusts/%s", 1, 9, For.BOTH),
+            // Oritech leaves its own untagged; only Eternal Ores tags it.
+            item("oritech:small_%s_dust", 1, 9, false),
             processed("c:tiny_dusts/%s", 1, 9, For.BOTH),
             processed("c:dirty_dusts/%s", 1, 1, For.METAL),
             processed("c:dust_blocks/%s", 9, 1, For.METAL),
