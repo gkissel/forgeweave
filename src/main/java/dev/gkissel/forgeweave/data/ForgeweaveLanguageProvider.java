@@ -767,7 +767,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "until you stop swinging.");
         // #1261, Forgeweave's own weapon.
         add("item.forgeweave.glaive.description",
-                "A curved blade on a long haft. It reaches 1.5 blocks further than a sword and sweeps "
+                "A broad blade on a long haft. It reaches 1.5 blocks further than a sword and sweeps "
                         + "twice as wide, but each hit is weaker.");
         add("item.forgeweave.hammer.description", "Breaks a 3x3 of stone at once, slowly. Leaves what it hits reeling.");
         add("item.forgeweave.excavator.description", "Moves a 3x3 of earth at a time, and knocks anything in the way flat.");
