@@ -5,6 +5,8 @@ import javax.annotation.Nullable;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +42,9 @@ import net.neoforged.neoforge.fluids.FluidUtil;
  * property is kept in step by {@link EnergizedTankBlockEntity#toggleOverdrive()} and is only ever a
  * view of it, the same relationship {@link SmelteryControllerBlock#HOT} has with the fuel.
  *
+ * <p>The tank is a wall block, so it follows its core's tier like the rest of the shell
+ * ({@link SearedTier}): the plate changes, the gauge, button and grille do not.
+ *
  * <p>Original Forgeweave design: the 1.12 generation has no energized tank, so neither this block
  * nor its art derives from either clone.
  */
@@ -50,12 +55,18 @@ public class EnergizedTankBlock extends Block implements EntityBlock {
 
     public EnergizedTankBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(OVERDRIVE, false));
+        registerDefaultState(SearedTier.standard(stateDefinition.any().setValue(OVERDRIVE, false)));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(OVERDRIVE);
+        builder.add(OVERDRIVE, SearedTier.TIER);
+    }
+
+    /** The tier wave's own tick -- see {@link SearedTier#flip}. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        SearedTier.flip(state, level, pos);
     }
 
     @Override

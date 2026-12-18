@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * The walls of a smeltery wear the tier of the core they are built around (maintainer request,
  * 2026-09-05, widened to every wall block on 2026-09-06). Every block {@code SmelteryScan} accepts
  * in a wall or floor -- the twelve plain seared blocks, seared glass, the tank, gauge and window,
- * the drain, duct and chute -- carries {@link #TIER}; swap a Standard Core for a Nether Core, or
+ * the drain, duct and chute, the energized tank -- carries {@link #TIER}; swap a Standard Core for a Nether Core, or
  * pour a core up a tier ({@code CoreTransformRecipe}), and the whole shell takes that tier's look,
  * spreading out from the core over {@link #WAVE_TICKS} the way Just Dire Things' goo creeps across
  * blocks. Only the look changes: same blocks, same scan, same block entities and contents, and a
@@ -30,6 +30,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * {@code tick} then calls {@link #flip}, which swaps the state and puffs a few block particles of
  * the new face, which is what reads as the goo front moving. A block placed later into a formed
  * tiered smeltery is caught by the next scan the same way.
+ *
+ * <p>Faucets and channels hang outside the shell, so the wave never reaches them. They carry the
+ * property too and copy the tier of the block that feeds them in {@code updateShape}, which the
+ * flip of that block triggers.
  */
 public final class SearedTier {
     public static final EnumProperty<SmelteryCore> TIER = EnumProperty.create("tier", SmelteryCore.class);
@@ -46,6 +50,11 @@ public final class SearedTier {
     /** {@code state} at the standard tier -- what every tiered block registers as its default. */
     public static BlockState standard(BlockState state) {
         return state.setValue(TIER, SmelteryCore.STANDARD);
+    }
+
+    /** The tier {@code state} wears, standard for a block that has none. */
+    static SmelteryCore tierOf(BlockState state) {
+        return state.hasProperty(TIER) ? state.getValue(TIER) : SmelteryCore.STANDARD;
     }
 
     /**
