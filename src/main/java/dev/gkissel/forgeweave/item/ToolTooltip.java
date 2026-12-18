@@ -178,6 +178,9 @@ public final class ToolTooltip {
         // The M1 tool innate retrofit (issue #164): fixed per-tool-type, so it's shown compact like
         // Attack Damage rather than gated behind Shift like traits, which are per-material.
         ForgeweaveInnates.innateId(stack).ifPresent(id -> tooltip.add(innateLine(id)));
+        if (stack.is(ToolItem.DISABLES_SHIELDS)) {
+            tooltip.add(Component.translatable("tooltip.forgeweave.disables_shields").withStyle(ChatFormatting.GRAY));
+        }
         appendModifiers(stack, detailed, tooltip);
 
         if (!detailed) {

@@ -10,11 +10,13 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -26,8 +28,8 @@ import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
- * Which tools disable a raised shield ({@link ToolItem#canDisableShield}): the hatchet and the
- * battleaxe, never while Broken. Each blow is a real {@link Player#attack} that a player blocks head on.
+ * Which tools disable a raised shield ({@link ToolItem#DISABLES_SHIELDS}): the hatchet and the heavy
+ * weapons, never while Broken. Each blow is a real {@link Player#attack} that a player blocks head on.
  */
 @GameTestHolder(Forgeweave.MODID)
 @PrefixGameTestTemplate(false)
@@ -43,36 +45,54 @@ public class ShieldDisablingGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void aHatchetDisablesTheShieldUnlessBroken(GameTestHelper helper) {
-        ItemStack hatchet = build(helper, ForgeweaveItems.TOOL_HATCHET.get());
-        helper.assertTrue(disablesShield(helper, hatchet), "a hatchet must disable a shield");
+    public static void everyListedToolDisablesTheShieldUnlessBroken(GameTestHelper helper) {
+        for (ToolItem tool : disabling()) {
+            ItemStack stack = build(helper, tool);
+            helper.assertTrue(disablesShield(helper, stack), tool + " must disable a shield");
 
-        hatchet.set(ForgeweaveDataComponents.BROKEN.get(), true);
-        helper.assertFalse(disablesShield(helper, hatchet), "a Broken hatchet must not disable a shield");
+            stack.set(ForgeweaveDataComponents.BROKEN.get(), true);
+            helper.assertFalse(disablesShield(helper, stack), "a Broken " + tool + " must not disable a shield");
+        }
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void aBattleaxeDisablesTheShield(GameTestHelper helper) {
-        helper.assertTrue(disablesShield(helper, build(helper, ForgeweaveItems.TOOL_BATTLEAXE.get())),
-                "a battleaxe must disable a shield");
-        helper.succeed();
-    }
-
-    /** The whole roster: everything else Forgeweave builds must leave a shield up. */
     @GameTest(template = "empty")
     public static void noOtherToolDisablesShields(GameTestHelper helper) {
-        Set<Item> disabling = Set.of(
-                ForgeweaveItems.TOOL_HATCHET.get(),
-                ForgeweaveItems.TOOL_BATTLEAXE.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.BUILT_IN) {
             Item tool = entry.tool().get();
             boolean disables = new ItemStack(tool).canDisableShield(new ItemStack(Items.SHIELD), player, player);
-            helper.assertTrue(disables == disabling.contains(tool),
+            helper.assertTrue(disables == disabling().contains(tool),
                     tool + (disables ? " must not disable shields" : " must disable shields"));
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theTooltipSaysWhichToolsDisableShields(GameTestHelper helper) {
+        helper.assertTrue(tooltipMentionsShields(helper, ForgeweaveItems.TOOL_HAMMER.get()),
+                "a hammer's tooltip must say that it disables shields");
+        helper.assertFalse(tooltipMentionsShields(helper, ForgeweaveItems.TOOL_BROADSWORD.get()),
+                "a broadsword's tooltip must not say that it disables shields");
+        helper.succeed();
+    }
+
+    /** The whole roster: everything else Forgeweave builds must leave a shield up. */
+    private static Set<ToolItem> disabling() {
+        return Set.of(
+                ForgeweaveItems.TOOL_HATCHET.get(),
+                ForgeweaveItems.TOOL_BATTLEAXE.get(),
+                ForgeweaveItems.TOOL_CLEAVER.get(),
+                ForgeweaveItems.TOOL_WARMACE.get(),
+                ForgeweaveItems.TOOL_HAMMER.get(),
+                ForgeweaveItems.TOOL_VEIN_HAMMER.get());
+    }
+
+    private static boolean tooltipMentionsShields(GameTestHelper helper, ToolItem tool) {
+        return build(helper, tool)
+                .getTooltipLines(Item.TooltipContext.of(helper.getLevel()), null, TooltipFlag.NORMAL).stream()
+                .anyMatch(line -> line.getContents() instanceof TranslatableContents text
+                        && text.getKey().equals("tooltip.forgeweave.disables_shields"));
     }
 
     private static ItemStack build(GameTestHelper helper, ToolItem tool) {

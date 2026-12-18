@@ -87,8 +87,8 @@ import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
  *
  * <p>{@code Forgeweave} registers one {@link CombatProviders.Provider} for the whole class, and
  * {@code ToolItem} forwards vanilla's four item-use methods to the use action. No innate subscribes
- * to an event or subclasses a tool -- ADR-0005 decision 3. (Sunder's shield-disable half is not a
- * seam at all -- see {@code ToolItem#canDisableShield}'s javadoc.)
+ * to an event or subclasses a tool -- ADR-0005 decision 3. (Disabling a shield is not a seam:
+ * see {@code ToolItem#canDisableShield}.)
  *
  * <p>Every behavior below takes its magnitudes as constructor arguments and reads everything else
  * off the {@link CombatHit}/{@link CombatDefense} it is handed, which is ADR-0004's M6 shape: at M6

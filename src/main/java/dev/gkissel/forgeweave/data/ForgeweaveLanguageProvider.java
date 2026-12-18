@@ -1120,14 +1120,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.smash.name", "Smash");
         add("tooltip.forgeweave.innate.smash.description",
                 "Striking while falling deals more damage the further you fell, and the landing leaves you unhurt.");
+        add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         add("tooltip.forgeweave.innate.sunder.description",
-                "Disables a raised shield and deals 20% more damage to a blocking target.");
+                "Deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
         add("tooltip.forgeweave.innate.sweeping_blow.name", "Sweeping Heavy Blow");
         add("tooltip.forgeweave.innate.sweeping_blow.description",
                 "A fully charged hit strikes every enemy in a short arc for half damage, and briefly "
-                        + "slows the target it lands on. Any hit disables a raised shield.");
+                        + "slows the target it lands on.");
         add("tooltip.forgeweave.innate.lacerate.name", "Lacerate");
         add("tooltip.forgeweave.innate.lacerate.description",
                 "Hits open a bleeding wound that keeps dealing damage. Fresh cuts stack on top of it.");
@@ -3693,7 +3694,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Effective on crops and plants", "Rightclick: AOE Harvest and replant");
         toolProperties(ForgeweaveItems.TOOL_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool", "3x3 AOE Mining",
-                "Effective on stone and ores", "Bonus damage against undead");
+                "Effective on stone and ores", "Bonus damage against undead",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_EXCAVATOR,
                 "Requires a Tool Forge", "Advanced mining tool", "3x3 AOE Mining",
                 "Effective on dirt, sand and gravel", "Can create path");
@@ -3711,7 +3713,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_FRYING_PAN,
                 "Medium damage", "Natural knockback", "Rightclick: Charged Blow");
         toolProperties(ForgeweaveItems.TOOL_CLEAVER,
-                "Requires a Tool Forge", "Offensive weapon", "High damage, but slow", "Beheading II");
+                "Requires a Tool Forge", "Offensive weapon", "High damage, but slow", "Beheading II",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_SHORTBOW,
                 "Fast & mobile", "Can be used with vanilla arrows");
         toolProperties(ForgeweaveItems.TOOL_LONGBOW,
@@ -3753,11 +3756,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",
-                "A landed smash spares you the fall damage");
+                "A landed smash spares you the fall damage", "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_VEIN_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool",
                 "Mines a whole connected vein at once", "Effective on stone and ores",
-                "Knocks armored targets back harder");
+                "Knocks armored targets back harder", "Disables a raised shield");
         modifierEffects("haste",
                 "Each redstone dust increases mining speed by a small amount",
                 "Increases attack speed", "Up to 5 levels", "Costs 1 modifier slot per level");

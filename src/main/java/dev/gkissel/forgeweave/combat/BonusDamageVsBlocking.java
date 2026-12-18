@@ -16,8 +16,8 @@ import dev.gkissel.forgeweave.api.combat.CombatSeam;
  * whatever the shield block ultimately does to the hit (fully blocks it, or lets an unblockable source
  * through) applies to the boosted amount, same as any other pre-mitigation seam.
  *
- * <p>Sunder's other half -- disabling the shield outright, the vanilla-axe rule -- is not a seam at
- * all; see {@code ToolItem#canDisableShield}'s javadoc for why.
+ * <p>Disabling the shield outright, the vanilla-axe rule, is not a seam and not part of sunder; see
+ * {@code ToolItem#canDisableShield}.
  */
 public final class BonusDamageVsBlocking implements CombatSeam {
     private final float fraction;
