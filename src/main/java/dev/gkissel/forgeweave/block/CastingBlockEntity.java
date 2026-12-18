@@ -128,7 +128,7 @@ public class CastingBlockEntity extends BlockEntity {
     }
 
     /** {@link #isCooling(int, int)} against this block entity's own tank. */
-    boolean isCooling() {
+    public boolean isCooling() {
         return isCooling(tank.getFluidAmount(), tank.getCapacity());
     }
 
