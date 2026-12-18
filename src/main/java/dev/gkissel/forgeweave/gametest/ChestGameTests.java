@@ -169,30 +169,32 @@ public class ChestGameTests {
 
     // ------------------------------------------------------------------ issue #477 (T46): chest rules
 
-    /** Upstream {@code TilePatternChest}: only one of each part pattern, not unlimited duplicates. */
+    /** Issue #1256: a duplicate pattern goes into its own slot, and a new slot stays free for a different one. */
     @GameTest(template = "empty")
-    public static void patternChestRejectsADuplicatePatternButAcceptsADifferentOne(GameTestHelper helper) {
+    public static void patternChestStacksADuplicatePatternInItsOwnSlot(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         ChestBlockEntity chest = placeChest(helper, pos, ChestKind.PATTERN);
         chest.container().setItem(0, new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get()));
 
+        helper.assertTrue(chest.container().canPlaceItem(0, new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get())),
+                "expected a second pickaxe head pattern to stack onto the first");
         helper.assertFalse(chest.container().canPlaceItem(1, new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get())),
-                "expected a second pickaxe head pattern to be rejected as a duplicate");
+                "expected a second pickaxe head pattern to be kept out of a new slot");
         helper.assertTrue(chest.container().canPlaceItem(1, new ItemStack(ForgeweaveItems.PATTERN_SHOVEL_HEAD.get())),
                 "expected a different pattern to still be accepted");
 
         helper.succeed();
     }
 
-    /** Stack size 1 (upstream {@code TilePatternChest(MAX_INVENTORY, 1)}): even the first stack can't exceed 1. */
+    /** Issue #1256: the slot limit is the item's own stack size. */
     @GameTest(template = "empty")
-    public static void patternChestLimitsStacksToOne(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(1, 1, 1);
-        ChestBlockEntity chest = placeChest(helper, pos, ChestKind.PATTERN);
+    public static void patternChestStacksToTheItemsOwnLimit(GameTestHelper helper) {
+        ChestBlockEntity chest = placeChest(helper, new BlockPos(1, 1, 1), ChestKind.PATTERN);
+        ItemStack blanks = new ItemStack(ForgeweaveItems.PATTERN_BLANK.get(), 64);
 
-        helper.assertValueEqual(chest.container().getMaxStackSize(), 1, "Pattern/Cast Chest slot stack limit");
-        helper.assertTrue(chest.container().getMaxStackSize(new ItemStack(ForgeweaveItems.PATTERN_BLANK.get(), 64)) == 1,
-                "expected the chest to clamp even a 64-stack pattern down to 1");
+        helper.assertValueEqual(chest.container().getMaxStackSize(blanks), 64, "slot limit for a pattern");
+        chest.container().setItem(0, blanks);
+        helper.assertValueEqual(chest.container().getItem(0).getCount(), 64, "a full stack must not be clamped");
 
         helper.succeed();
     }
@@ -210,7 +212,7 @@ public class ChestGameTests {
         helper.assertFalse(chest.container().canPlaceItem(1, new ItemStack(ForgeweaveItems.PATTERN_BLANK.get())),
                 "expected a cast chest to reject a pattern");
         helper.assertFalse(chest.container().canPlaceItem(1, new ItemStack(ForgeweaveItems.CAST_PICKAXE_HEAD.get())),
-                "expected a cast chest to reject a duplicate cast");
+                "expected a cast chest to keep a duplicate cast out of a new slot");
         helper.assertTrue(chest.container().canPlaceItem(1, new ItemStack(ForgeweaveItems.CAST_SHOVEL_HEAD.get())),
                 "expected a cast chest to accept a different cast");
         helper.assertTrue(chest.container().canPlaceItem(1, new ItemStack(ForgeweaveItems.CLAY_CASTS.get("cast_shovel_head").get())),

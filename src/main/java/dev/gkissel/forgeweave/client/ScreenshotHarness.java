@@ -447,9 +447,9 @@ public final class ScreenshotHarness {
             new BowPose(ForgeweaveItems.TOOL_LONGBOW, 3, false),
             new BowPose(ForgeweaveItems.TOOL_CROSSBOW, 1, false),
             // Third person as well (issue #601): this is the frame the crank's *pacing* shows up in.
-            // Stage 2 is reached around tick 23 of the crossbow's 45, so a correctly paced winding
-            // arm is about halfway out here; the vanilla 25-tick pacing this replaced had it at 92%
-            // and about to freeze. Stage 3 alone cannot tell the two apart -- both are fully wound.
+            // Stage 2 is reached halfway through the crossbow's own draw, so a correctly paced winding
+            // arm is about halfway out here; the vanilla 25-tick pacing this replaced had it
+            // nearly wound and about to freeze. Stage 3 alone cannot tell the two apart -- both are fully wound.
             new BowPose(ForgeweaveItems.TOOL_CROSSBOW, 2, false, true),
             new BowPose(ForgeweaveItems.TOOL_CROSSBOW, 3, false, true),
             // The one state that is not a draw: the crossbow's stored crank, which resolves to the
@@ -499,7 +499,7 @@ public final class ScreenshotHarness {
 
     /**
      * Ceiling on how long {@link #settleBowPose} will keep drawing before it gives up and captures
-     * whatever the bow reached. Generous: the slowest bow is the crossbow at {@code drawTime = 45}
+     * whatever the bow reached. Generous: the slowest bow is the crossbow at {@code drawTime = 35}
      * on wooden limbs, and this has to cover a full draw plus the settle wait in front of it.
      */
     private static final int BOW_DRAW_TIMEOUT_TICKS = 200;
@@ -575,7 +575,7 @@ public final class ScreenshotHarness {
         SETTLE_ARMOR_FIRST_PERSON,
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
-        OPEN_SCREEN, SETTLE_SCREEN, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
+        OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
         OPEN_JEI, SETTLE_JEI, DONE
     }
 
@@ -589,6 +589,14 @@ public final class ScreenshotHarness {
     private static int jeiCaptureIndex;
     /** Opt-in: skip straight to the JEI captures, see {@link #settleWorld}. Off unless set. */
     private static final String JEI_ONLY_PROPERTY = "forgeweave.screenshot_harness_jei_only";
+
+    /** Opt-in, {@code -PharnessPlannerOnly}: capture the tool planner (issue #1257) and exit. */
+    private static final String PLANNER_ONLY_PROPERTY = "forgeweave.screenshot_harness_planner_only";
+    /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station} and {@code tool_forge}. */
+    private static final int PLANNER_STATIONS_FROM = 2;
+    private static final int PLANNER_STATIONS_TO = 4;
+    /** Which of {@link PlannerHarnessCaptures#SCENES} is on screen. */
+    private static int plannerSceneIndex;
 
     private static Stage stage = Stage.AWAIT_TITLE;
     private static int stageTicks;
@@ -742,6 +750,8 @@ public final class ScreenshotHarness {
             case FIRE_BOW_CHECK -> fireBowCheck(mc);
             case OPEN_SCREEN -> openScreen(mc);
             case SETTLE_SCREEN -> settleScreen(mc);
+            case OPEN_PLANNER -> openPlanner(mc);
+            case SETTLE_PLANNER -> settlePlanner(mc);
             case OPEN_BOOK -> openBook(mc);
             case SETTLE_BOOK -> settleBook(mc);
             case OPEN_PONDER -> openPonder(mc);
@@ -880,6 +890,13 @@ public final class ScreenshotHarness {
         // -Dforgeweave.screenshot_harness_jei_only=true jumps straight to them.
         if (Boolean.getBoolean(JEI_ONLY_PROPERTY)) {
             advance(Stage.OPEN_JEI);
+            return;
+        }
+        if (Boolean.getBoolean(PLANNER_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            // The two stations the planner opens from come first, to compare its look against.
+            screenIndex = PLANNER_STATIONS_FROM;
+            advance(Stage.OPEN_SCREEN);
             return;
         }
         advance(Stage.PLACE_TANK_SCENE);
@@ -2200,8 +2217,8 @@ public final class ScreenshotHarness {
         if (stageTicks < SCREEN_GAP_TICKS) {
             return;
         }
-        if (screenIndex >= SCREENS.size()) {
-            advance(Stage.OPEN_BOOK);
+        if (screenIndex >= (Boolean.getBoolean(PLANNER_ONLY_PROPERTY) ? PLANNER_STATIONS_TO : SCREENS.size())) {
+            advance(Stage.OPEN_PLANNER);
             return;
         }
         HarnessScreen screen = SCREENS.get(screenIndex);
@@ -2281,6 +2298,40 @@ public final class ScreenshotHarness {
         failCheck("{}{} never became the current screen after {} ticks; capturing whatever is showing",
                 LOG_PREFIX, fileName, stageTicks);
         return true;
+    }
+
+    /** The tool planner's scenes (issue #1257); a plain screen like the book, so nothing is asked of the server. */
+    private static void openPlanner(Minecraft mc) {
+        if (stageTicks < SCREEN_GAP_TICKS) {
+            return;
+        }
+        if (plannerSceneIndex >= PlannerHarnessCaptures.SCENES.size()) {
+            PlannerHarnessCaptures.finish(mc);
+            if (Boolean.getBoolean(PLANNER_ONLY_PROPERTY)) {
+                finishHarness(mc);
+                advance(Stage.DONE);
+                return;
+            }
+            advance(Stage.OPEN_BOOK);
+            return;
+        }
+        PlannerHarnessCaptures.Scene scene = PlannerHarnessCaptures.SCENES.get(plannerSceneIndex);
+        LOGGER.info("{}opening the planner for {}", LOG_PREFIX, scene.fileName());
+        PlannerHarnessCaptures.open(mc, scene, FAILED_FRAMES::add);
+        screenReadyTicks = -1;
+        advance(Stage.SETTLE_PLANNER);
+    }
+
+    private static void settlePlanner(Minecraft mc) {
+        PlannerHarnessCaptures.Scene scene = PlannerHarnessCaptures.SCENES.get(plannerSceneIndex);
+        if (!awaitReady(mc, scene.fileName(), () -> mc.screen instanceof PlannerScreen)) {
+            return;
+        }
+        // The scenes set their own framebuffer size, so the fixed-window shape check does not apply.
+        writeFrame(mc, scene.fileName(), image -> {});
+        mc.setScreen(null);
+        plannerSceneIndex++;
+        advance(Stage.OPEN_PLANNER);
     }
 
     /**
@@ -2478,8 +2529,7 @@ public final class ScreenshotHarness {
      * shot through even once {@link #awaitReady} says the right screen is up.
      */
     private static void capture(Minecraft mc, String fileName, @Nullable AbstractContainerScreen<?> panelScreen) {
-        NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget());
-        try {
+        writeFrame(mc, fileName, image -> {
             if (!isExpectedFrameShape(image.getWidth(), image.getHeight())) {
                 failCheck("{}#712 scene check FAILED: {} captured at {}x{}, expected the {}x{} window from build.gradle"
                         + " -- the window manager resized the client; first-person poses at the frame edge are cut off",
@@ -2492,6 +2542,14 @@ public final class ScreenshotHarness {
             if (fileName.startsWith("armor_")) {
                 HarnessChecks.checkNoMissingTexture(image, fileName, FAILED_FRAMES::add);
             }
+        });
+    }
+
+    /** Grabs the framebuffer, runs {@code checks} on it and writes it as {@code fileName}.png. */
+    private static void writeFrame(Minecraft mc, String fileName, Consumer<NativeImage> checks) {
+        NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        try {
+            checks.accept(image);
             File dir = outputDir(mc);
             dir.mkdirs();
             File file = new File(dir, fileName + ".png");
@@ -2655,7 +2713,7 @@ public final class ScreenshotHarness {
     /** The launchers issue #670 reported stuck; each is drawn and released through the real client path. */
     private static final List<Supplier<? extends BowItem>> FIRE_BOWS = List.of(
             ForgeweaveItems.TOOL_SHORTBOW, ForgeweaveItems.TOOL_LONGBOW, ForgeweaveItems.TOOL_CROSSBOW);
-    /** Long enough for every one of {@link #FIRE_BOWS} at iron/wood stats (crossbow: 0.5 x 100 / 45 > 1). */
+    /** Long enough for every one of {@link #FIRE_BOWS} at iron/wood stats (crossbow: 0.5 x 100 / 35 > 1). */
     private static final int FIRE_BOW_DRAW_TICKS = 100;
     /** Arrows staged per launcher; a good shot leaves one fewer. */
     private static final int FIRE_BOW_AMMO = 16;

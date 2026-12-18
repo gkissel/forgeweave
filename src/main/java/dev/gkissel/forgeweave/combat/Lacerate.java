@@ -11,7 +11,7 @@ import dev.gkissel.forgeweave.api.combat.CombatSeam;
 /**
  * "Applies a stacking damage-over-time on hit" -- the scimitar's innate (docs/SCOPE.md M3 combat
  * innates table; magnitudes decided by the maintainer on issue #159: 1 damage/second for 4 seconds
- * per application, stacking to at most 3 concurrent bleeds).
+ * per application; at most 2 concurrent bleeds since 2026-12-18).
  *
  * <p>Every number is a constructor parameter and nothing here names the scimitar, per ADR-0004's M6
  * commitment ({@link CombatSeam}): this is the {@code potion_effect_on_hit} shape from that list,

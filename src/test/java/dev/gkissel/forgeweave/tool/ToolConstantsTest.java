@@ -193,8 +193,8 @@ class ToolConstantsTest {
     @Test
     void cleaver() {
         // heads H1+H2 avg: dur 80, attack 4, speed 3; extra H2: +30 -> 110; handle H1: round(110)+20=130, *2.0 -> 260
-        // attack: 4*1.3+3 = 8.2
-        assertStats(ToolConstants.CLEAVER, List.of(H1, H1, H2, H2), 260, 3.0f, 4.0f * 1.3f + 3.0f);
+        // attack: 4*1.3+6 = 11.2
+        assertStats(ToolConstants.CLEAVER, List.of(H1, H1, H2, H2), 260, 3.0f, 4.0f * 1.3f + 6.0f);
         assertConstants(ToolConstants.CLEAVER, 0.7f, 1.2f, 0.5f);
     }
 

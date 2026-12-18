@@ -19,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
@@ -275,18 +276,27 @@ public class PartBuilderMenu extends StationMenu {
      * Upstream {@code ContainerPartBuilder#setPattern}: find {@code wanted} in the attached Pattern
      * Chest and <em>exchange</em> it with whatever the pattern slot holds, so the pattern currently
      * loaded goes back into the chest rather than being dropped or duplicated. An empty pattern slot
-     * simply leaves the chest slot empty.
+     * puts nothing back.
+     *
+     * <p>Chest slots can hold a stack (issue #1256), so this takes one pattern and leaves the rest. The
+     * pattern going back stacks onto its own kind if the chest has any. If the chest has no room for
+     * it, nothing moves.
      */
     private boolean setPattern(Item wanted) {
         Slot patternSlot = slots.get(PATTERN_SLOT);
-        for (Slot chestSlot : sideSlots) {
+        for (SideInventorySlots.SideSlot chestSlot : sideSlots) {
             if (!chestSlot.getItem().is(wanted)) {
                 continue;
             }
-            ItemStack fromChest = chestSlot.getItem().copy();
-            ItemStack loaded = patternSlot.getItem().copy();
-            chestSlot.set(loaded);
-            patternSlot.set(fromChest);
+            ItemStack chestStack = chestSlot.getItem().copy();
+            chestSlot.set(chestStack.copyWithCount(chestStack.getCount() - 1));
+            ItemStack leftover = ItemHandlerHelper.insertItemStacked(chestSlot.getItemHandler(),
+                    patternSlot.getItem().copy(), false);
+            if (!leftover.isEmpty()) {
+                chestSlot.set(chestStack);
+                return false;
+            }
+            patternSlot.set(chestStack.copyWithCount(1));
             patternSlot.setChanged();
             return true;
         }
