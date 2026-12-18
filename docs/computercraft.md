@@ -1,6 +1,6 @@
 # Forgeweave and CC:Tweaked
 
-With [CC:Tweaked](https://modrinth.com/mod/cc-tweaked) 1.113.1 or newer installed, computers and turtles can run a smeltery. CC:Tweaked is optional. Put a wired modem against a block and right-click the modem, or place the computer or turtle next to the block.
+With [CC:Tweaked](https://modrinth.com/mod/cc-tweaked) 1.113.1 or newer installed, computers and turtles can run a smeltery. CC:Tweaked is optional, and its 1.122.0 release needs NeoForge 21.1.265 or newer. Put a wired modem against a block and right-click the modem, or place the computer or turtle next to the block.
 
 ## What CC:Tweaked gives you already
 
@@ -28,7 +28,7 @@ A smeltery core of any tier also has the type `forgeweave:smeltery`:
 
 | Method | Returns |
 | --- | --- |
-| `isFormed()` | Whether the structure is complete. |
+| `isFormed()` | Whether the structure is complete. A gap in the top wall layer only makes the smeltery shorter, so `getSize()` shows it and `isFormed()` does not. |
 | `getTier()` | `"standard"`, `"nether"`, `"end"` or `"deep"`. Works on an unformed core. |
 | `getSize()` | `{ width, depth, height, capacity }`: the interior in blocks and the tank in mB. |
 | `getFuel()` | `{ name, amount, temperature }`, as on the fuel gauge. `temperature` is 0 when the fluid is not a fuel. While an energized tank is on the gauge the table also has `energy` and `energyCapacity`. |

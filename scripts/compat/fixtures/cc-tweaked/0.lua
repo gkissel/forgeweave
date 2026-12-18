@@ -149,21 +149,22 @@ local function main()
     check("stop ends the next pour", faucet.pour() and faucet.stop() and eventually(5, function() return not faucet.isPouring() end))
   end
 
-  -- A broken wall: no crash, no fluid from a smeltery that is gone, and everything back once repaired.
+  -- A broken floor: no crash, no fluid from a smeltery that is gone, and everything back once repaired.
+  -- Not a wall, because a gap in the top wall layer only makes the smeltery one layer shorter.
   local function drainAmount()
     local ok, tanks = pcall(peripheral.call, drainName, "tanks")
     return ok and tanks and tanks[1] and tanks[1].amount or nil
   end
   check("the drain shows the melt", drainAmount() ~= nil, drainAmount())
-  commands.exec("setblock 68 -58 5 minecraft:air")
-  check("a broken wall closes the drain", eventually(10, function() return drainAmount() == nil end), drainAmount())
+  commands.exec("setblock 68 -60 4 minecraft:air")
+  check("a broken floor closes the drain", eventually(10, function() return drainAmount() == nil end), drainAmount())
   if core.isFormed then
-    check("a broken wall unforms the core", core.isFormed() == false and core.getSize() == nil and core.getFuel() == nil
+    check("a broken floor unforms the core", core.isFormed() == false and core.getSize() == nil and core.getFuel() == nil
       and core.getFluids() == nil and core.getItems() == nil)
     check("an unformed core still knows its tier", core.getTier() == "standard")
   end
-  commands.exec("setblock 68 -58 5 forgeweave:seared_bricks")
-  check("a repaired wall reopens the drain", eventually(10, function() return drainAmount() ~= nil end), drainAmount())
+  commands.exec("setblock 68 -60 4 forgeweave:seared_bricks")
+  check("a repaired floor reopens the drain", eventually(10, function() return drainAmount() ~= nil end), drainAmount())
 
   commands.exec("setblock 68 -59 3 minecraft:air")
   sleep(1)

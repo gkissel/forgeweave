@@ -237,7 +237,8 @@ public class SmelteryIoGameTests {
      */
     @GameTest(template = "smeltery")
     public static void aCachedIoHandlerFollowsTheStructure(GameTestHelper helper) {
-        BlockPos wall = new BlockPos(1, 3, 0);
+        // The floor, because a gap in the top wall layer only makes the smeltery one layer shorter.
+        BlockPos floor = new BlockPos(1, 1, 1);
         BlockPos corePos = buildSmelteryWithIo(helper);
         SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos);
         helper.assertTrue(core.isFormed(), "expected the smeltery to form: " + core.lastResult().getString());
@@ -247,12 +248,12 @@ public class SmelteryIoGameTests {
                 Capabilities.ItemHandler.BLOCK, helper.getLevel(), helper.absolutePos(CHUTE), null);
         helper.assertTrue(duct.getCapability() != null && chute.getCapability() != null, "expected both to be open");
 
-        helper.setBlock(wall, Blocks.AIR);
+        helper.setBlock(floor, Blocks.AIR);
         core.updateStructure();
         helper.assertTrue(duct.getCapability() == null && chute.getCapability() == null,
-                "expected a broken wall to close the cached duct and chute");
+                "expected a broken floor to close the cached duct and chute");
 
-        helper.setBlock(wall, ForgeweaveBlocks.SEARED_BRICKS.get());
+        helper.setBlock(floor, ForgeweaveBlocks.SEARED_BRICKS.get());
         core.updateStructure();
         helper.assertTrue(duct.getCapability() != null && chute.getCapability() != null,
                 "expected the repaired smeltery to reopen them");
