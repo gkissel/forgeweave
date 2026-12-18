@@ -2,7 +2,9 @@
 # a small smeltery runs on as a line along z=2, with one block per modem on its north side (z=1) and a
 # seared furnace and a seared reservoir on its south side. peripheral=true is a modem that was
 # right-clicked, and it only attaches to blocks already there, so the modems follow the blocks. The
-# computers come last, because they start running as soon as they are placed.
+# chest over the drain's modem keeps that modem on while the smeltery is broken: a modem with nothing
+# left to attach switches itself off until someone right-clicks it. The computers come last, because
+# they start running as soon as they are placed.
 forceload add 64 0 95 15
 fill 67 -60 3 69 -60 5 forgeweave:seared_bricks
 fill 67 -59 3 69 -58 5 forgeweave:seared_bricks
@@ -38,6 +40,7 @@ setblock 88 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_in
 setblock 88 -59 1 forgeweave:faucet[facing=north] replace
 setblock 92 -59 0 forgeweave:nether_core[facing=south,active=false] replace
 setblock 70 -58 1 forgeweave:pattern_chest replace
+setblock 68 -57 2 minecraft:chest replace
 fill 66 -59 2 70 -59 2 computercraft:wired_modem_full[peripheral=true]
 fill 66 -59 6 70 -59 6 computercraft:wired_modem_full[peripheral=true]
 fill 66 -59 3 66 -59 5 computercraft:wired_modem_full[peripheral=true]

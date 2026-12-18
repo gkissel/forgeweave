@@ -20,6 +20,8 @@ CC:Tweaked adds its [inventory](https://tweaked.cc/generic_peripheral/inventory.
 
 The Seared Reservoir's controller has no methods of its own. Use a drain in its wall.
 
+A drain, duct or chute loses these methods while its smeltery is broken and gets them back within about a second of the repair. The duct's filter slot stays. A wired modem switches itself off when nothing it touches has methods any more, so right-click a drain's or chute's modem again after the repair.
+
 ## What Forgeweave adds
 
 None of these take arguments. Where a value does not exist, such as the size of an unformed smeltery, the method returns `nil`.
