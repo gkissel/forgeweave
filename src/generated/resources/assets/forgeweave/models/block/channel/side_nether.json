@@ -1,0 +1,7 @@
+{
+  "parent": "forgeweave:block/channel/side",
+  "textures": {
+    "particle": "forgeweave:derived/block/seared_stone_nether",
+    "texture": "forgeweave:derived/block/seared_stone_nether"
+  }
+}
