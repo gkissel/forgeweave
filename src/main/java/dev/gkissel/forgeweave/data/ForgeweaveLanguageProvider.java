@@ -618,7 +618,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.guard.name", "Guard");
         add("tooltip.forgeweave.innate.guard.description",
                 "After 0.25 seconds raised, stops all damage from the front that a shield can stop. Armor traits "
-                        + "work only while it is raised, and an axe knocks it aside for its recovery time.");
+                        + "work only while it is raised, and an axe or heavy weapon knocks it aside for its recovery time.");
         add("tooltip.forgeweave.innate.heavy_swing.name", "Heavy Swing");
         add("tooltip.forgeweave.innate.heavy_swing.description",
                 "Hits knock the target back twice as far as an ordinary blow. Hold right-click to charge, "
@@ -950,7 +950,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1261, a shield's grip stat.
         add("gui.forgeweave.stat.recovery", "Recovery: %s s");
         add("gui.forgeweave.stat.recovery.desc",
-                "How long an axe blow keeps the shield down. 5 seconds divided by the handle modifier, never under 2.5 or over 7.5.");
+                "How long the shield stays down after an axe or heavy weapon disables it. 5 seconds divided by the handle modifier, never under 2.5 or over 7.5.");
         // #728, tool_stat.tconstruct.overslime/.description.
         add("gui.forgeweave.stat.overslime", "Overslime: %s");
         add("gui.forgeweave.stat.overslime.desc", "Overslime is spent before durability; refill it with slime at the Tool Station.");
@@ -3735,7 +3735,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Defensive weapon", "Low damage", "Rightclick: Block", "Blocking reflects projectiles");
         toolProperties(ForgeweaveItems.TOOL_SHIELD,
                 "Carried in the offhand", "Rightclick: Block", "Plate: armor traits while raised",
-                "Grip: recovery after an axe blow");
+                "Grip: recovery time once disabled");
         toolProperties(ForgeweaveItems.TOOL_FRYING_PAN,
                 "Medium damage", "Natural knockback", "Rightclick: Charged Blow");
         toolProperties(ForgeweaveItems.TOOL_CLEAVER,
