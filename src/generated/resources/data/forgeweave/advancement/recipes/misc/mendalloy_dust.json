@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_small_dusts_mendalloy": {
+    "has_mendalloy_small_dust": {
       "conditions": {
         "items": [
           {
-            "items": "#c:small_dusts/mendalloy"
+            "items": "forgeweave:mendalloy_small_dust"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_small_dusts_mendalloy"
+      "has_mendalloy_small_dust"
     ]
   ],
   "rewards": {

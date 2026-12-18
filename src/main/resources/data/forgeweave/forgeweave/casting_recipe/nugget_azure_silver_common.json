@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_azure_silver",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/azure_silver"
+    ],
+    "prefer": [
+      "silentgear"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "silentgear:azure_silver_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/azure_silver"
+      ]
+    }
+  ]
+}

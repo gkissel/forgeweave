@@ -1,0 +1,48 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_bronze",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/bronze"
+    ],
+    "prefer": [
+      "mekanism",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "mekanism:ingot_bronze"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:bronze_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/bronze"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/bronze"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "mekanism:block_bronze"
+      }
+    }
+  ]
+}

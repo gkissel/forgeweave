@@ -1,0 +1,51 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_bronze",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/bronze"
+    ],
+    "prefer": [
+      "mekanism",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "mekanism:ingot_bronze"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:bronze_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/bronze"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/bronze"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "mekanism:nugget_bronze"
+      }
+    }
+  ]
+}

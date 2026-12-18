@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_blutonium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/blutonium"
+    ],
+    "prefer": [
+      "bigreactors"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/blutonium"
+      ]
+    }
+  ]
+}

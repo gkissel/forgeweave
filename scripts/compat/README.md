@@ -53,7 +53,8 @@ The `without` pass checks only the log hygiene, since removing a mod changes eve
 
 `packs/g<N>.txt` is checklist group N. `base.txt` is the `run/mods` base pack, included by g8 and g9.
 `create-ores.txt` and `create-gunsmithing.txt` belong to no group and only run when you name them: Create with
-one, then two, lead providers that no Forgeweave gate lists (issue #1250).
+one, then two, lead providers that no Forgeweave gate lists (issue #1250). `open-forms.txt` runs the same
+way: several mods that each add their own plates, gears, rods, wires and dusts of the same metals.
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |

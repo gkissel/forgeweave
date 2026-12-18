@@ -1,0 +1,32 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_refined_obsidian",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/refined_obsidian"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mekanism:ingot_refined_obsidian"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/refined_obsidian"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "mekanism:block_refined_obsidian"
+      }
+    }
+  ]
+}

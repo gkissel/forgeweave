@@ -183,9 +183,11 @@ ITEMLESS_CONDITIONS = ("neoforge:mod_loaded", "forgeweave:compat_toggle", COMMON
 
 
 def common_ingot_tags(condition: list[dict]) -> list[str]:
-    """The common ingot tags a shared metal's gate accepts, or [] for a metal only one mod owns."""
+    """The common ingot tags a shared metal's gate accepts, or [] for a metal only one mod owns. Uranium's
+    gate also opens on a raw ore alone, which is no ingot to pour."""
     return [tag for entry in condition for value in entry.get("values", [entry])
-            if value["type"] == COMMON_TAG_CONDITION for tag in value["tags"]]
+            if value["type"] == COMMON_TAG_CONDITION for tag in value["tags"]
+            if tag.startswith("c:ingots/")]
 
 
 def _collect(entry: dict, items: list[str]) -> None:
