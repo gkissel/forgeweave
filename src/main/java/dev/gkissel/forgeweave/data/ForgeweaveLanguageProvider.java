@@ -1566,7 +1566,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.anchored.name", "Anchored");
         add("trait.forgeweave.anchored.description", "Adds 5% knockback resistance per piece worn, 20% with a full set.");
         add("trait.forgeweave.focused.name", "Focused");
-        add("trait.forgeweave.focused.description", "Attacks ignore 10% of the target's armor points.");
+        add("trait.forgeweave.focused.description", "Attacks ignore 15% of the target's armor points. Armor toughness still counts in full.");
         add("trait.forgeweave.crystal_ward.name", "Crystal Ward");
         add("trait.forgeweave.crystal_ward.description", "Adds 1 magic protection per piece worn: 4% less magic damage, 16% with a full set.");
         add("trait.forgeweave.established.name", "Established");

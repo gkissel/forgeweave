@@ -63,10 +63,14 @@ public final class CreateMaterialTraits {
     public static final Trait ANCHORED = armorAttribute(Attributes.KNOCKBACK_RESISTANCE, 0.05,
             AttributeModifier.Operation.ADD_VALUE);
 
+    /**
+     * Cuts armor points only; toughness and Protection apply as usual. Flat per tool: trait ids are
+     * deduplicated across parts, so three rose quartz parts still grant one 15%. Was 10% until #1252.
+     */
     private static final CombatSeam FOCUSED_SEAM = new CombatSeam() {
         @Override
         public float armorPenetration() {
-            return 0.10F;
+            return 0.15F;
         }
     };
 
