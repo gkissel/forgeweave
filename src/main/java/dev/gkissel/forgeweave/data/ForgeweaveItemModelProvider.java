@@ -713,17 +713,18 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                     .rotation(0, 0, -5).translation(0, -2, -0.8F).scale(1).end()
                     .end(),
-            // #1261, Forgeweave's own pose: larger than handheld's and gripped near the butt, so a 16x16
-            // sprite reads as a polearm. First person leans the blade away from the camera.
+            // #1261, Forgeweave's own pose: gripped partway down a pole that ToolArt#heldShaftPixels makes
+            // longer than the icon, blade forward and up. Third person keeps handheld's own 0.85 scale, so the
+            // pole stays a little shorter than the player. First person leans the blade away from the camera.
             "glaive", builder -> builder.transforms()
                     .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-                    .rotation(0, -90, 55).translation(0, 9, 0.5F).scale(1.4F).end()
+                    .rotation(0, -90, 40).translation(0, 8.5F, 2).scale(0.85F).end()
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-                    .rotation(0, 90, -55).translation(0, 9, 0.5F).scale(1.4F).end()
+                    .rotation(0, 90, -40).translation(0, 8.5F, 2).scale(0.85F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
-                    .rotation(0, -90, 65).translation(3, 5, -3).scale(0.95F).end()
+                    .rotation(0, -90, 60).translation(2, 7.5F, -7).scale(0.8F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-                    .rotation(0, 90, -65).translation(3, 5, -3).scale(0.95F).end()
+                    .rotation(0, 90, -60).translation(2, 7.5F, -7).scale(0.8F).end()
                     .end(),
             // shortbow.tcon.json (M3.5 issue #400): the same left-hand authoring as vanilla's bow.json.
             "shortbow", builder -> builder.transforms()

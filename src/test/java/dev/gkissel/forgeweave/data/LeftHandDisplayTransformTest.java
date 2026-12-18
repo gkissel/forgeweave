@@ -121,10 +121,10 @@ class LeftHandDisplayTransformTest {
     void glaiveIsHeldTheSameWayInBothHands() throws IOException {
         for (String model : List.of("glaive", "glaive_broken")) {
             JsonObject display = displayOf(model);
-            assertTransform(display, "thirdperson_righthand", 0, -90, 55, 0, 9, 0.5F, 1.4F, 1.4F, 1.4F);
-            assertTransform(display, "thirdperson_lefthand", 0, 90, -55, 0, 9, 0.5F, 1.4F, 1.4F, 1.4F);
-            assertTransform(display, "firstperson_righthand", 0, -90, 65, 3, 5, -3, 0.95F, 0.95F, 0.95F);
-            assertTransform(display, "firstperson_lefthand", 0, 90, -65, 3, 5, -3, 0.95F, 0.95F, 0.95F);
+            assertTransform(display, "thirdperson_righthand", 0, -90, 40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+            assertTransform(display, "thirdperson_lefthand", 0, 90, -40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+            assertTransform(display, "firstperson_righthand", 0, -90, 60, 2, 7.5F, -7, 0.8F, 0.8F, 0.8F);
+            assertTransform(display, "firstperson_lefthand", 0, 90, -60, 2, 7.5F, -7, 0.8F, 0.8F, 0.8F);
         }
     }
 

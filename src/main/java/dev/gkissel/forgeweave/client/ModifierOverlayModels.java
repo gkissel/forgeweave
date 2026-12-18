@@ -125,6 +125,7 @@ public final class ModifierOverlayModels {
     private static final Map<CacheKey, BakedModel> COMPOSED = new ConcurrentHashMap<>();
     private static final Map<FinishKey, BakedModel> FINISHED = new ConcurrentHashMap<>();
     private static final Map<PartFinishKey, BakedModel> FINISHED_PARTS = new ConcurrentHashMap<>();
+    private static final Map<BakedModel, BakedModel> LONG_SHAFTS = new ConcurrentHashMap<>();
 
     private record FinishKey(BakedModel base, String tool, List<ResourceLocation> materials, int stage) {}
     private record PartFinishKey(BakedModel base, String part, ResourceLocation material) {}
@@ -162,6 +163,7 @@ public final class ModifierOverlayModels {
         COMPOSED.clear();
         FINISHED.clear();
         FINISHED_PARTS.clear();
+        LONG_SHAFTS.clear();
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             ModelResourceLocation key =
                     ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(entry.tool().get()));
@@ -202,6 +204,15 @@ public final class ModifierOverlayModels {
                 if (resolved == null) {
                     resolved = originalModel;
                 }
+                int shaft = ToolArt.heldShaftPixels(tool);
+                BakedModel icon = dress(resolved, stack, level, entity);
+                return shaft == 0 ? icon : new HeldShaftModel(icon,
+                        dress(LONG_SHAFTS.computeIfAbsent(resolved, base -> longShaftModel(base, shaft)), stack, level, entity));
+            }
+
+            /** {@code resolved} in its materials' finishes, with its modifiers and nocked ammo on top. */
+            private BakedModel dress(BakedModel resolved, ItemStack stack, @Nullable ClientLevel level,
+                    @Nullable LivingEntity entity) {
                 int stage = drawStage(tool, stack, entity);
                 resolved = materialFinish(tool, resolved, stack, stage);
                 List<TintedOverlay> overlays = overlaySprites(tool, stack, stage);
@@ -228,6 +239,51 @@ public final class ModifierOverlayModels {
         public ItemOverrides getOverrides() {
             return overrides;
         }
+    }
+
+    /** The icon everywhere but in a hand, where it swaps to the same tool with a longer shaft (issue #1261). */
+    private static final class HeldShaftModel extends BakedModelWrapper<BakedModel> {
+        private final BakedModel held;
+
+        HeldShaftModel(BakedModel icon, BakedModel held) {
+            super(icon);
+            this.held = held;
+        }
+
+        @Override
+        public ItemOverrides getOverrides() {
+            return ItemOverrides.EMPTY; // Already resolved, as in compose below.
+        }
+
+        @Override
+        public BakedModel applyTransform(ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
+            BakedModel shown = switch (context) {
+                case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> held;
+                default -> originalModel;
+            };
+            return shown.applyTransform(context, poseStack, leftHand);
+        }
+    }
+
+    private static BakedModel longShaftModel(BakedModel base, int pixels) {
+        return finishedQuadsModel(base, withLongShaft(base.getQuads(null, null, RandomSource.create(0L)), pixels));
+    }
+
+    /**
+     * {@code quads} plus a copy of the handle layer, the model's layer 0, moved {@code pixels} down the
+     * sprite's diagonal. The copy keeps its tint index, so it takes the handle's finish like the
+     * original. It is a hair thicker so that it wins over the icon's butt cap where the two overlap.
+     */
+    static List<BakedQuad> withLongShaft(List<BakedQuad> quads, int pixels) {
+        float step = -pixels / 16.0f;
+        Transformation down = new Transformation(new Matrix4f()
+                .translation(step, step, 0.5f)
+                .scale(1.0f, 1.0f, 1.0f + OVERLAY_DEPTH_GROWTH / 2)
+                .translate(0.0f, 0.0f, -0.5f));
+        List<BakedQuad> all = new ArrayList<>(quads);
+        all.addAll(QuadTransformers.applying(down)
+                .process(quads.stream().filter(quad -> quad.getTintIndex() == 0).toList()));
+        return all;
     }
 
     private static BakedModel materialFinish(String tool, BakedModel base, ItemStack stack, int stage) {
