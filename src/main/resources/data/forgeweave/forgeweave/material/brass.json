@@ -44,25 +44,36 @@
   },
   "crafting_items": [
     {
-      "ingredient": "create:brass_ingot",
+      "ingredient": "#c:ingots/brass",
       "value": 144
     },
     {
-      "ingredient": "create:brass_nugget",
+      "ingredient": "#c:nuggets/brass",
       "value": 16
     },
     {
-      "ingredient": "create:brass_block",
+      "ingredient": "#c:storage_blocks/brass",
       "value": 1296
     }
   ],
-  "repair_item": "create:brass_ingot",
+  "repair_item": "#c:ingots/brass",
   "enchantability": 12,
   "color": "#CCB66A",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "create:brass_ingot"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "create:brass_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/brass"
+          ]
+        }
+      ]
     }
   ],
   "cast_only": true

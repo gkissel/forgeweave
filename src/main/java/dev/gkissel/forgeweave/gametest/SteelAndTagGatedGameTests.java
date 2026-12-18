@@ -143,7 +143,8 @@ public class SteelAndTagGatedGameTests {
     /**
      * Issue #826's negative existence path for the real four: neither {@code mekanism} nor
      * {@code immersiveengineering} is a build dependency (see build.gradle), so every one of
-     * bronze/lead/silver/electrum's {@code neoforge:registered}/{@code neoforge:or} conditions
+     * tin/lead/silver/electrum's {@code neoforge:or} conditions (tin stands in for bronze, which the
+     * {@code c:ingots/bronze} fixture supplies since issue #1250)
      * fails here exactly as it would in a Forgeweave-only install -- the material is absent from the
      * registry entirely, not merely present-and-uncraftable the way docs/SCOPE.md M3.2 originally
      * shipped it. An arbitrary item still crafts nothing at the Part Builder either way.
@@ -151,7 +152,7 @@ public class SteelAndTagGatedGameTests {
     @GameTest(template = "empty")
     public static void unsuppliedCompatMetalsDoNotExistAtAll(GameTestHelper helper) {
         Registry<Material> materials = helper.getLevel().registryAccess().lookupOrThrow(Material.REGISTRY);
-        for (String name : new String[] {"bronze", "lead", "silver", "electrum"}) {
+        for (String name : new String[] {"tin", "lead", "silver", "electrum"}) {
             helper.assertTrue(materials.getValue(materialId(name)) == null,
                     "expected the " + name + " material to be absent without its supplying mod, found it registered");
         }
