@@ -100,7 +100,7 @@ public class ArmorPieceItem extends Item {
 
     private final ArmorType type;
 
-    /** #735: a heavy piece (plating + maille + large plate) -- each one worn takes {@link ToolConstants#HEAVY_ARMOR_SPEED} off movement speed. */
+    /** #735: a heavy piece (plating + maille + large plate) -- each one worn takes {@link ToolConstants#heavyArmorSpeed} off movement speed. */
     private final boolean heavy;
 
     public ArmorPieceItem(ArmorType type, boolean heavy, Properties properties) {
@@ -198,9 +198,9 @@ public class ArmorPieceItem extends Item {
         }
         // #680: the ARMOR traits' attribute modifiers (skyfall, crystalstrike, projectile protection).
         if (heavy) {
-            // #735: -5% per worn heavy piece, multiplicative -- ADD_MULTIPLIED_TOTAL compounds across
-            // the four slots (0.95^4 for the set), the same operation vanilla's speed potions use.
-            builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(id, ToolConstants.HEAVY_ARMOR_SPEED,
+            // #735: multiplicative -- ADD_MULTIPLIED_TOTAL compounds across the four slots, the same
+            // operation vanilla's speed potions use.
+            builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(id, ToolConstants.heavyArmorSpeed(type),
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot);
         }
         ForgeweaveTraits.armorAttributes(stack, type.getSlot(), builder);

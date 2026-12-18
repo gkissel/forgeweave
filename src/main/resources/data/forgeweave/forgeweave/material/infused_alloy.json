@@ -21,15 +21,15 @@
     },
     "chestplate": {
       "durability": 300,
-      "armor": 5
+      "armor": 6.0
     },
     "leggings": {
       "durability": 282,
-      "armor": 4
+      "armor": 5.0
     },
     "boots": {
       "durability": 240,
-      "armor": 1
+      "armor": 2.0
     }
   },
   "maille": true,

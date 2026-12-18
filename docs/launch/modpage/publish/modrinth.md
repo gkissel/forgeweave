@@ -103,7 +103,7 @@ Seared blocks come in 12 decorative variants, each with stairs and a slab.
 
 Armor is built the way tools are, from plating and maille at the Tool Station. Each piece carries its materials' traits and has its own modifier slots. There are 8 pieces: a light helmet, chestplate, leggings and boots, and a heavy version of each.
 
-Heavy armor adds a large plate behind the plating and maille. It gives 1.4 times the armor of the light piece, slows you by 5% per piece, and is built only at the Tool Forge.
+Heavy armor adds a large plate behind the plating and maille. It gives 1.4 times the armor of the light piece, slows you by 3% to 8% per piece (19% for the set), and is built only at the Tool Forge.
 
 Each worn piece levels on its own, from the damage it kept off you.
 

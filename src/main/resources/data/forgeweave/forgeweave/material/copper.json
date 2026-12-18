@@ -15,9 +15,9 @@
     "bonus_damage": 5.0
   },
   "plating": {
-    "helmet": { "durability": 143, "armor": 1.0 },
-    "chestplate": { "durability": 208, "armor": 3.0 },
-    "leggings": { "durability": 195, "armor": 2.0 },
+    "helmet": { "durability": 143, "armor": 2.0 },
+    "chestplate": { "durability": 208, "armor": 4.0 },
+    "leggings": { "durability": 195, "armor": 3.0 },
     "boots": { "durability": 169, "armor": 1.0 }
   },
   "maille": true,

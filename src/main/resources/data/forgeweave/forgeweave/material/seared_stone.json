@@ -11,8 +11,8 @@
   "extra_durability": 23,
   "plating": {
     "helmet": { "durability": 154, "armor": 2.0, "knockback_resistance": 0.1 },
-    "chestplate": { "durability": 224, "armor": 4.0, "knockback_resistance": 0.1 },
-    "leggings": { "durability": 210, "armor": 3.0, "knockback_resistance": 0.1 },
+    "chestplate": { "durability": 224, "armor": 5.0, "knockback_resistance": 0.1 },
+    "leggings": { "durability": 210, "armor": 4.0, "knockback_resistance": 0.1 },
     "boots": { "durability": 182, "armor": 1.0, "knockback_resistance": 0.1 }
   },
   "maille": true,
