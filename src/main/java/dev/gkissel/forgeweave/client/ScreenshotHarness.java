@@ -1954,10 +1954,13 @@ public final class ScreenshotHarness {
             new ArmorScene("armor_iron", "iron", ARMOR_SET),
             new ArmorScene("armor_cobalt", "cobalt", ARMOR_SET),
             new ArmorScene("armor_obsidian_chestplate", "obsidian", List.of(ForgeweaveItems.ARMOR_CHESTPLATE)),
-            // #735: the heavy set, iron -- the plate set's layers until M9's own art.
+            // #735: the heavy set, iron, in its own art and geometry, then mixed with light pieces.
             new ArmorScene("armor_heavy_iron", "iron", List.of(
                     ForgeweaveItems.ARMOR_HEAVY_HELMET, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE,
-                    ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)));
+                    ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)),
+            new ArmorScene("armor_heavy_mixed", "iron", List.of(
+                    ForgeweaveItems.ARMOR_HELMET, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE,
+                    ForgeweaveItems.ARMOR_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)));
 
     /**
      * {@link #WEAPONS} by index, or the broadsword for the two extra poses past the end: #257's
