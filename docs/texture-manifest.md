@@ -45,7 +45,7 @@ The table below was checked directly against `ToolArt.layerSlots`/`ToolArt.layer
 | `shovel` | head=shovel_head, extra=tool_binding, handle=tool_handle | handle -> head -> binding | shovel_handle.png, shovel_head.png, shovel_binding.png |
 | `hatchet` | head=axe_head, extra=tool_binding, handle=tool_handle | handle -> head -> binding | hatchet_handle.png, hatchet_head.png, hatchet_binding.png |
 | `broadsword` | handle=tool_handle, head=sword_blade, extra=wide_guard | handle -> head -> binding | broadsword_handle.png, broadsword_head.png, broadsword_binding.png |
-| `longsword` | handle=tool_handle, head=sword_blade, extra=hand_guard | handle -> head -> binding | longsword_handle.png, longsword_head.png, longsword_binding.png |
+| `longsword` | handle=tool_handle, head=sword_blade, extra=hand_guard | handle -> head -> binding | longsword_handle.png, longsword_head.png, longsword_binding.png (all original; edit the grids in `scripts/generate_longbow_longsword_art.py` and rerun it) |
 | `rapier` | handle=tool_handle, head=sword_blade, extra=cross_guard | handle -> head -> binding | rapier_handle.png, rapier_head.png, rapier_binding.png |
 | `battlesign` | handle=tool_handle, head=sign_plate | handle -> head | battlesign_handle.png, battlesign_head.png |
 | `shield` | handle=tool_handle, head=large_plate, extra=tool_binding | handle -> head -> binding | shield_handle.png, shield_head.png, shield_binding.png (all original, #1261; the held model is cut from the same pixels, so edit the grids in `scripts/generate_shield_art.py` and rerun it) |
@@ -64,7 +64,7 @@ The table below was checked directly against `ToolArt.layerSlots`/`ToolArt.layer
 | `scythe` | handle=tough_tool_rod, head=scythe_head, extra=tough_binding, handle=tough_tool_rod | handle -> handle2 -> head -> binding | scythe_handle.png, scythe_handle2.png, scythe_head.png, scythe_binding.png |
 | `vein_hammer` | head=vein_hammer_head, handle=tough_tool_rod, extra=tough_binding, head=large_plate | handle -> head -> head2 -> binding | vein_hammer_handle.png, vein_hammer_head.png, vein_hammer_head2.png, vein_hammer_binding.png |
 | `shortbow` | limb=bow_limb, limb=bow_limb, bowstring=bow_string | limb -> limb2 -> string | shortbow_limb.png, shortbow_limb2.png, shortbow_string.png |
-| `longbow` | limb=bow_limb, limb=bow_limb, extra=large_plate, bowstring=bow_string | limb -> limb2 -> binding -> string | longbow_limb.png, longbow_limb2.png, longbow_binding.png, longbow_string.png |
+| `longbow` | limb=bow_limb, limb=bow_limb, extra=large_plate, bowstring=bow_string | limb -> limb2 -> binding -> string | longbow_limb.png, longbow_limb2.png, longbow_binding.png, longbow_string.png (all original; edit the grids in `scripts/generate_longbow_longsword_art.py` and rerun it) |
 | `crossbow` | crossbow_body=tough_tool_rod, limb=bow_limb, extra=tough_binding, bowstring=bow_string | body -> limb -> binding -> string | crossbow_body.png, crossbow_limb.png, crossbow_binding.png, crossbow_string.png |
 | `shuriken` | 4x shuriken_blade=knife_blade | head -> head2 -> head3 -> head4 | shuriken_head.png, shuriken_head2.png, shuriken_head3.png, shuriken_head4.png |
 | `arrow` | shaft=arrow_shaft, arrow_head=arrow_head, fletching=fletching | shaft -> head -> fletching | arrow_shaft.png, arrow_head.png, arrow_fletching.png |

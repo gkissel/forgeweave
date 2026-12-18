@@ -42,10 +42,15 @@ Requires the 1.12 clone at the path CLAUDE.md pins.
 import shutil
 from pathlib import Path
 
+from sprite_sets import LEGACY_TEXTURES
+
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM_1_12 = Path.home() / "development/minecraft/references/tinkers-1.12/resources/assets/tconstruct/textures/items"
 UPSTREAM_COMMIT = "c01173c0408352c50a2e8c5017552323ce42f5b4"
 OUT = ROOT / "src/main/resources/assets/forgeweave/textures/derived/tools"
+# Tools whose default art is original now (generate_longbow_longsword_art.py): the upstream files
+# only ship in the Legacy pack.
+LEGACY_ONLY = {"longbow"}
 NOTICE_ROWS = ROOT / "build/bow_draw_notice_rows.md"
 
 # Forgeweave layer name -> upstream file stem, per bow. Mirrors the base layers issue #394/#395
@@ -76,7 +81,8 @@ def main() -> None:
                 source = UPSTREAM_1_12 / tool / f"{stem}_{stage}.png"
                 if not source.is_file():
                     raise SystemExit(f"missing upstream draw-stage art: {source}")
-                target = OUT / f"{tool}_{layer}_draw{stage}.png"
+                out = LEGACY_TEXTURES / "derived/tools" if tool in LEGACY_ONLY else OUT
+                target = out / f"{tool}_{layer}_draw{stage}.png"
                 shutil.copyfile(source, target)
                 rows.append(
                     f"| `{target.relative_to(ROOT)}` (issue #400; `{tool}.tcon.json`'s "

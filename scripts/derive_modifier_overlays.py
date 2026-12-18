@@ -43,11 +43,17 @@ Requires the 1.12 clone at the path CLAUDE.md pins.
 import shutil
 from pathlib import Path
 
+from sprite_sets import LEGACY_TEXTURES
+
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM_1_12 = Path.home() / "development/minecraft/references/tinkers-1.12/resources/assets/tconstruct/textures/items"
 UPSTREAM_COMMIT = "c01173c0408352c50a2e8c5017552323ce42f5b4"
 OUT = ROOT / "src/main/resources/assets/forgeweave/textures/derived/tools/mods"
 NOTICE_ROWS = ROOT / "build/modifier_overlay_notice_rows.md"
+
+# Tools whose default overlays are original now (generate_longbow_longsword_art.py): the upstream files
+# only ship in the Legacy pack, on the Legacy shapes they were drawn for.
+LEGACY_ONLY = {"longsword", "longbow"}
 
 # Forgeweave tool id -> upstream 1.12 tool folder (see module docstring for the donor choices).
 TOOL_SOURCES = {
@@ -148,13 +154,15 @@ def main() -> None:
     rows = []
     for tool, upstream_tool in TOOL_SOURCES.items():
         donor = tool != upstream_tool or tool == "frying_pan"
+        out = LEGACY_TEXTURES / "derived/tools/mods" if tool in LEGACY_ONLY else OUT
+        out.mkdir(parents=True, exist_ok=True)
         for modifier, stem in MODIFIER_SOURCES.items():
             source = UPSTREAM_1_12 / upstream_tool / f"{stem}.png"
             if (tool, modifier) in NO_UPSTREAM_ART:
                 continue
             if not source.is_file():
                 raise SystemExit(f"missing upstream overlay: {source}")
-            target = OUT / f"{tool}_{modifier}.png"
+            target = out / f"{tool}_{modifier}.png"
             shutil.copyfile(source, target)
             note = ""
             if tool in ("dagger", "scimitar"):
@@ -164,7 +172,7 @@ def main() -> None:
             elif tool in ("warmace", "vein_hammer"):
                 note = " (no 1.12 counterpart; hammer donates, issue #198's donor precedent)"
             rows.append(
-                f"| `src/main/resources/assets/forgeweave/textures/derived/tools/mods/{tool}_{modifier}.png`{note} "
+                f"| `{target.relative_to(ROOT)}`{note} "
                 f"| `resources/assets/tconstruct/textures/items/{upstream_tool}/{stem}.png` "
                 f"| `{UPSTREAM_COMMIT}` | MIT |")
             # M3.5 #400: the drawn-stage variants of this overlay, where upstream ships them.
@@ -172,9 +180,9 @@ def main() -> None:
                 staged = UPSTREAM_1_12 / upstream_tool / f"{stem}_{stage}.png"
                 if not staged.is_file():
                     continue
-                shutil.copyfile(staged, OUT / f"{tool}_{modifier}_draw{stage}.png")
+                shutil.copyfile(staged, out / f"{tool}_{modifier}_draw{stage}.png")
                 rows.append(
-                    f"| `src/main/resources/assets/forgeweave/textures/derived/tools/mods/"
+                    f"| `{out.relative_to(ROOT)}/"
                     f"{tool}_{modifier}_draw{stage}.png` (issue #400; the `{upstream_tool}{stage}` "
                     f"texture key of this modifier's `models/item/modifiers/*.json`, selected by the "
                     f"`modifier_suffix` on `{upstream_tool}.tcon.json`'s pull stage {stage}) "

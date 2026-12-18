@@ -58,7 +58,8 @@ PARTS = [
     # hand_guard/cross_guard.tmat.json's texture references are crossed upstream (hand_guard.tmat
     # points at the longsword's guard art, cross_guard.tmat at the rapier's), but the offsets
     # below are read from the tmat file matching each *part slot name*, which is what matters here.
-    ("hand_guard.png", "pattern_hand_guard.png", TEXTURE_DIR, (4, -4)),
+    # That offset fits the Legacy sprite only; see LEGACY_OFFSETS.
+    ("hand_guard.png", "pattern_hand_guard.png", TEXTURE_DIR, (0, 0)),
     ("cross_guard.png", "pattern_cross_guard.png", TEXTURE_DIR, (3, -3)),
     ("sign_plate.png", "pattern_sign_plate.png", TEXTURE_DIR, (0, 2)),  # sign_head.tmat.json
     ("pan.png", "pattern_pan.png", TEXTURE_DIR, (-2, 2)),  # pan_head.tmat.json
@@ -122,6 +123,9 @@ PARTS = [
     ("plating_boots.png", "pattern_plating_boots.png", TEXTURE_DIR, (0, 0)),  # (8.0, 8.0)
     ("maille.png", "pattern_maille.png", TEXTURE_DIR, (0, 0)),  # (8.0, 8.5)
 ]
+
+# Parts whose Forged sprite sits elsewhere on the canvas than the Legacy one it replaced.
+LEGACY_OFFSETS = {"hand_guard.png": (4, -4)}
 
 # Upstream ships hand-drawn pattern art for the large plate instead of compositing one; copied
 # verbatim by main() below. See PARTS' large_plate comment and NOTICE.md.
@@ -204,7 +208,7 @@ def main() -> None:
     legacy_pattern = Image.open(legacy_input(LEGACY_SUBDIR, "pattern.png")).convert("RGBA")
     for part_name, output_name, _part_dir, offset in PARTS:
         legacy_part = Image.open(legacy_input(LEGACY_SUBDIR, part_name)).convert("RGBA")
-        legacy_composite = composite(legacy_pattern, legacy_part, offset)
+        legacy_composite = composite(legacy_pattern, legacy_part, LEGACY_OFFSETS.get(part_name, offset))
         save_legacy_if_different(legacy_composite, LEGACY_SUBDIR, output_name)
     large_plate_pattern = Image.open(LARGE_PLATE_PATTERN_SOURCE).convert("RGBA")
     save_legacy_if_different(large_plate_pattern, LEGACY_SUBDIR, LARGE_PLATE_PATTERN_OUTPUT.name)
