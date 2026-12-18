@@ -35,7 +35,7 @@ import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 
 /**
- * Issue #1250: passes when an installed mod puts a registered item in any of the given item tags --
+ * Issue #1250: passes when an installed mod puts a registered item in any of the given item tags:
  * {@code {"type": "forgeweave:common_tag_filled", "tags": ["c:ingots/lead"]}}. It is the open-ended
  * branch of a shared metal's gate, so lead works with any mod that tags a lead ingot and not only with
  * the providers the gate names.
