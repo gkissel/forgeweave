@@ -276,14 +276,15 @@ public class ArmorTraitGameTests {
     @GameTest(template = "empty")
     public static void wardedCutsOneAtFullHealth(GameTestHelper helper) {
         Player player = wearing(helper, "manyullyn", "manyullyn");
-        float without = lostWithoutTraits(player, explosion(helper), BLOW);
-        float full = lost(player, explosion(helper), BLOW);
+        float blow = 2 * BLOW; // enough left after armor that the cut does not reach its floor of 1
+        float without = lostWithoutTraits(player, explosion(helper), blow);
+        float full = lost(player, explosion(helper), blow);
         helper.assertTrue(Math.abs(full - (without - 2.0F)) < 0.01F,
                 "at full health expected " + (without - 2.0F) + ", lost " + full);
         player.setHealth(player.getMaxHealth() - 2.0F);
         player.invulnerableTime = 0;
         float before = player.getHealth();
-        player.hurt(explosion(helper), BLOW);
+        player.hurt(explosion(helper), blow);
         float hurt = before - player.getHealth();
         helper.assertTrue(Math.abs(hurt - without) < 0.01F, "already hurt: expected " + without + ", lost " + hurt);
         helper.succeed();
