@@ -276,14 +276,15 @@ public class ArmorTraitGameTests {
     @GameTest(template = "empty")
     public static void wardedCutsOneAtFullHealth(GameTestHelper helper) {
         Player player = wearing(helper, "manyullyn", "manyullyn");
-        float without = lostWithoutTraits(player, explosion(helper), BLOW);
-        float full = lost(player, explosion(helper), BLOW);
+        float blow = 2 * BLOW; // enough left after armor that the cut does not reach its floor of 1
+        float without = lostWithoutTraits(player, explosion(helper), blow);
+        float full = lost(player, explosion(helper), blow);
         helper.assertTrue(Math.abs(full - (without - 2.0F)) < 0.01F,
                 "at full health expected " + (without - 2.0F) + ", lost " + full);
         player.setHealth(player.getMaxHealth() - 2.0F);
         player.invulnerableTime = 0;
         float before = player.getHealth();
-        player.hurt(explosion(helper), BLOW);
+        player.hurt(explosion(helper), blow);
         float hurt = before - player.getHealth();
         helper.assertTrue(Math.abs(hurt - without) < 0.01F, "already hurt: expected " + without + ", lost " + hurt);
         helper.succeed();
@@ -319,8 +320,8 @@ public class ArmorTraitGameTests {
         helper.assertTrue(ForgeweaveTraits.overslimeCapacity(piece) == ForgeweaveTraits.OVERSLIME_CAPACITY,
                 "one overslime trait is 50 capacity, got " + ForgeweaveTraits.overslimeCapacity(piece));
         helper.assertTrue(ForgeweaveTraits.overslime(piece) == 0, "a fresh piece has no overslime");
-        helper.assertTrue(piece.get(ForgeweaveDataComponents.ARMOR_STATS.get()).armor() == 6.5F,
-                "knightslime's 7 armor minus the overslime penalty, got " + piece.get(ForgeweaveDataComponents.ARMOR_STATS.get()).armor());
+        helper.assertTrue(piece.get(ForgeweaveDataComponents.ARMOR_STATS.get()).armor() == 7.5F,
+                "knightslime's 8 armor minus the overslime penalty, got " + piece.get(ForgeweaveDataComponents.ARMOR_STATS.get()).armor());
         ForgeweaveTraits.setOverslime(piece, 5);
         piece.hurtAndBreak(3, player, EquipmentSlot.CHEST);
         helper.assertTrue(ForgeweaveTraits.overslime(piece) == 2 && piece.getDamageValue() == 0,
@@ -330,7 +331,7 @@ public class ArmorTraitGameTests {
                 "the remainder past the overslime hits durability: " + ForgeweaveTraits.overslime(piece) + " left, damage " + piece.getDamageValue());
 
         Player friend = wearing(helper, "knightslime", "slimevine_blue");
-        helper.assertTrue(worn(friend).get(ForgeweaveDataComponents.ARMOR_STATS.get()).armor() == 7.0F,
+        helper.assertTrue(worn(friend).get(ForgeweaveDataComponents.ARMOR_STATS.get()).armor() == 8.0F,
                 "blue slime vine maille is an overslime friend: no penalty");
         helper.succeed();
     }

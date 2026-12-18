@@ -50,8 +50,8 @@ public class ArmorGameTests {
 
     private static final BlockPos STATION = new BlockPos(1, 1, 1);
 
-    /** The 1.20 clone's iron plating rows ({@code MaterialStatsDataProvider}): durability, armor. */
-    private static final int[][] IRON = {{165, 2}, {240, 5}, {225, 4}, {195, 2}};
+    /** Iron plating: the 1.20 clone's durability rows, and vanilla iron's armor points since the armor buff. */
+    private static final int[][] IRON = {{165, 2}, {240, 6}, {225, 5}, {195, 2}};
 
     private static ItemStack piece(GameTestHelper helper, Player player, Block station, ToolConstants.Entry entry) {
         return ToolAssembly.assembleAt(helper, player, STATION, station, ToolAssembly.entryOf(entry),
@@ -185,9 +185,9 @@ public class ArmorGameTests {
         return helper.getLevel().damageSources().explosion(null, null);
     }
 
-    /** Vanilla {@code CombatRules#getDamageAfterAbsorb}: 4 damage against 5 armor, 0 toughness. */
+    /** Vanilla {@code CombatRules#getDamageAfterAbsorb}: 4 damage against 6 armor, 0 toughness. */
     private static final float BLOW = 4.0F;
-    private static final float ABSORBED_BLOW = BLOW * (1.0F - Math.max(5.0F - BLOW / 2.0F, 5.0F * 0.2F) / 25.0F);
+    private static final float ABSORBED_BLOW = BLOW * (1.0F - Math.max(6.0F - BLOW / 2.0F, 6.0F * 0.2F) / 25.0F);
 
     @GameTest(template = "empty")
     public static void damageWearsThePlatingAndIsAttenuatedByItsArmor(GameTestHelper helper) {
@@ -196,8 +196,8 @@ public class ArmorGameTests {
 
         helper.startSequence()
                 .thenExecute(() -> {
-                    helper.assertTrue(player.getArmorValue() == 5,
-                            "an iron chestplate must give 5 armor, got " + player.getArmorValue());
+                    helper.assertTrue(player.getArmorValue() == 6,
+                            "an iron chestplate must give 6 armor, got " + player.getArmorValue());
                     float before = player.getHealth();
                     player.hurt(source, BLOW);
                     float lost = before - player.getHealth();

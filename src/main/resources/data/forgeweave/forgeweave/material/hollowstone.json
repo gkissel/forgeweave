@@ -15,10 +15,10 @@
     "bonus_damage": 5.79
   },
   "plating": {
-    "helmet": { "durability": 483, "armor": 2.0, "toughness": 1.0, "knockback_resistance": 0.05 },
-    "chestplate": { "durability": 702, "armor": 7.0, "toughness": 1.0, "knockback_resistance": 0.05 },
-    "leggings": { "durability": 657, "armor": 5.0, "toughness": 1.0, "knockback_resistance": 0.05 },
-    "boots": { "durability": 570, "armor": 2.0, "toughness": 1.0, "knockback_resistance": 0.05 }
+    "helmet": { "durability": 483, "armor": 3.0, "toughness": 3.25, "knockback_resistance": 0.1 },
+    "chestplate": { "durability": 702, "armor": 8.0, "toughness": 3.25, "knockback_resistance": 0.1 },
+    "leggings": { "durability": 657, "armor": 6.0, "toughness": 3.25, "knockback_resistance": 0.1 },
+    "boots": { "durability": 570, "armor": 3.0, "toughness": 3.25, "knockback_resistance": 0.1 }
   },
   "maille": true,
   "incorrect_for_tool": "forgeweave:incorrect_for_warspar_tool",
