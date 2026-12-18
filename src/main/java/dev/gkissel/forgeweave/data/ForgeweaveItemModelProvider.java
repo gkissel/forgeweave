@@ -263,8 +263,10 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.BUILT_IN) {
             // #679: a plate armor piece is the same maille-behind-plating layer stack (ToolArt#layers)
             // with the same broken-plating override, over the flat item/generated -- it is worn, not held.
-            toolModel(entry.tool(), entry.constants().id(), ToolArt.layers(entry.constants().parts()),
-                    entry.constants().category() == ToolConstants.Category.ARMOR ? "item/generated" : TOOL_MODEL_PARENT);
+            String parent = entry.constants().category() == ToolConstants.Category.ARMOR ? "item/generated"
+                    : entry.constants() == ToolConstants.SHIELD ? SHIELD_MODEL_PARENT
+                    : TOOL_MODEL_PARENT;
+            toolModel(entry.tool(), entry.constants().id(), ToolArt.layers(entry.constants().parts()), parent);
         }
 
         // The M3 station tools (issue #156) come out of that same loop; their textures are upstream
@@ -536,6 +538,12 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                         .end();
             }
         }
+        if (tool.equals(ToolConstants.SHIELD.id())) {
+            override(builder, modern).predicate(BLOCKING_PREDICATE, 1)
+                    .model(toolLayerModel(tool + "_blocking" + suffix, tool, layers, null,
+                            SHIELD_MODEL_PARENT + "_blocking", pose.apply(0)))
+                    .end();
+        }
         String broken = ToolArt.brokenLayer(tool);
         if (broken != null) {
             override(builder, modern).predicate(BROKEN_PREDICATE, 1)
@@ -625,6 +633,8 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
      */
     private static final ResourceLocation PULLING_PREDICATE = ResourceLocation.withDefaultNamespace("pulling");
     private static final ResourceLocation PULL_PREDICATE = ResourceLocation.withDefaultNamespace("pull");
+    /** Vanilla's shield property (issue #1261). */
+    private static final ResourceLocation BLOCKING_PREDICATE = ResourceLocation.withDefaultNamespace("blocking");
     private static final ResourceLocation LOADED_PREDICATE =
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "loaded");
 
@@ -649,6 +659,13 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
      * generator build geometry from the {@code layerN} textures.
      */
     private static final String TOOL_MODEL_PARENT = "item/handheld";
+
+    /**
+     * The shield's own parent (issue #1261): solid geometry and poses cut from its sprites by {@code
+     * scripts/generate_shield_art.py}, with the same {@code layerN} textures and tint indices a flat
+     * tool has. A {@code _blocking} sibling holds the raised poses.
+     */
+    private static final String SHIELD_MODEL_PARENT = Forgeweave.MODID + ":item/shield_base";
 
     /**
      * The tools upstream 1.12 gives a {@code display} block of their own (the only {@code .tcon.json}

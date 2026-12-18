@@ -174,7 +174,11 @@ public final class ToolTooltip {
         // seconds to full draw (TooltipBuilder#addDrawSpeed: drawTime / (20 * drawSpeed)), range,
         // bonus damage -- between durability and attack, where upstream puts them.
         appendLauncherLines(stack, tooltip);
-        tooltip.add(statLine("tooltip.forgeweave.attack_damage", attackDamage, StationText.ATTACK_COLOR));
+        if (stack.getItem() instanceof PlateShieldItem) {
+            tooltip.add(StationText.recoveryStat(stack)); // #1261: a shield has no attack to show.
+        } else {
+            tooltip.add(statLine("tooltip.forgeweave.attack_damage", attackDamage, StationText.ATTACK_COLOR));
+        }
         // The M1 tool innate retrofit (issue #164): fixed per-tool-type, so it's shown compact like
         // Attack Damage rather than gated behind Shift like traits, which are per-material.
         ForgeweaveInnates.innateId(stack).ifPresent(id -> tooltip.add(innateLine(id)));
@@ -191,7 +195,7 @@ public final class ToolTooltip {
         // mining speed on hasCategory(Category.HARVEST); a bow's only category is the
         // Category.LAUNCHER BowCore's constructor adds (BowCore.java:64), so neither line is its
         // (M3.5 #401). info.addAttack() above is ungated, which is why the attack line stays.
-        if (!(stack.getItem() instanceof BowItem)) {
+        if (!(stack.getItem() instanceof BowItem || stack.getItem() instanceof PlateShieldItem)) {
             ToolStats.Stats stats = ForgeweaveModifiers.effectiveStats(stack);
             if (stats != null) {
                 tooltip.add(statLine("tooltip.forgeweave.mining_speed", stats.miningSpeed(), StationText.SPEED_COLOR));
@@ -259,6 +263,8 @@ public final class ToolTooltip {
         for (int slot = 0; slot < entry.slotCount(); slot++) {
             ResourceLocation materialId = materialIds.get(slot);
             PartItem part = entry.part(slot);
+            PartItem.Kind traitScope = stack.getItem() instanceof PlateShieldItem
+                    ? ToolAssemblyRecipes.SHIELD_TRAITS : part.kind();
             Optional<Material> material = MaterialDisplay.lookup(registries, materialId);
             TextColor color = material.map(Material::color).orElse(null);
 
@@ -267,7 +273,7 @@ public final class ToolTooltip {
             material.ifPresent(resolved -> {
                 tooltip.addAll(part.stats(resolved));
                 // Upstream's usedTraits set: a trait its material grants twice is named once.
-                for (ResourceLocation traitId : resolved.traits().forPart(part.kind()).stream().distinct().toList()) {
+                for (ResourceLocation traitId : resolved.traits().forPart(traitScope).stream().distinct().toList()) {
                     tooltip.add(traitLine(traitId, color));
                     appendTraitStateLines(traitId, stack, tooltip);
                 }
@@ -423,11 +429,11 @@ public final class ToolTooltip {
 
     /**
      * The "Tool Tier" line on its own, for the planner's stat panel (issue #1240): the same line the
-     * tooltip shows, or empty for a bow or an armor piece, which mine nothing.
+     * tooltip shows, or empty for a bow, a shield or an armor piece, which mine nothing.
      */
     public static Optional<Component> tierLine(@Nullable HolderLookup.Provider registries, ItemStack stack) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
-        if (materials == null || stack.getItem() instanceof BowItem
+        if (materials == null || stack.getItem() instanceof BowItem || stack.getItem() instanceof PlateShieldItem
                 || stack.get(ForgeweaveDataComponents.ARMOR_STATS.get()) != null) {
             return Optional.empty();
         }

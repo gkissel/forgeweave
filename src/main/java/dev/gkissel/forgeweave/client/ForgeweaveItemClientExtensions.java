@@ -3,8 +3,11 @@ package dev.gkissel.forgeweave.client;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 
@@ -93,11 +96,28 @@ public final class ForgeweaveItemClientExtensions {
      * getArmorLayerTintColor} once per {@link ArmorMaterial.Layer} pass, and each pass gets its own
      * part's {@code Material.color} over the shared gray base ({@link ArmorPieceItem#layerMaterial}),
      * the same colour {@link ForgeweaveItemColors} puts on the item sprite. A stack without
-     * materials returns white, vanilla's untinted answer.
+     * materials returns white, vanilla's untinted answer. A heavy piece also swaps in
+     * {@link HeavyArmorModel}; NeoForge copies the wearer's pose and part visibility onto it.
      */
     @SubscribeEvent
     static void registerItemClientExtensions(RegisterClientExtensionsEvent event) {
         IClientItemExtensions armor = new IClientItemExtensions() {
+            @Override
+            public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot,
+                    HumanoidModel<?> original) {
+                return stack.getItem() instanceof ArmorPieceItem piece && piece.isHeavy()
+                        ? HeavyArmorModel.forSlot(slot) : original;
+            }
+
+            @Override
+            public void setupModelAnimations(LivingEntity entity, ItemStack stack, EquipmentSlot slot, Model model,
+                    float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
+                    float headPitch) {
+                if (entity instanceof ZombieVillager && model instanceof HeavyArmorModel heavy) {
+                    heavy.raiseHelmet();
+                }
+            }
+
             @Override
             public int getArmorLayerTintColor(ItemStack stack, LivingEntity entity, ArmorMaterial.Layer layer, int layerIdx,
                     int fallbackColor) {

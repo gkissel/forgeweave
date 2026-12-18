@@ -34,6 +34,7 @@ import dev.gkissel.forgeweave.client.PlannerWidgets.Tab;
 import dev.gkissel.forgeweave.client.PlannerWidgets.TextBox;
 import dev.gkissel.forgeweave.client.PlannerWidgets.TextButton;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
@@ -324,7 +325,7 @@ public class PlannerScreen extends Screen {
         built = plan == null || registries == null ? ItemStack.EMPTY : plan.preview(registries).orElse(ItemStack.EMPTY);
         stand.setItem(isArmor() ? built : ItemStack.EMPTY);
         stats.show(registries, built, entry().filter(ToolAssemblyRecipes::isLargeTool).isPresent(), layout.info());
-        if (!PlannerChoices.Sort.forTool(isArmor()).contains(sort)) {
+        if (!sorts().contains(sort)) {
             sort = PlannerChoices.Sort.NAME; // a tool's speed means nothing to a helmet
         }
         sortButton.label(sort.label(), Component.translatable("gui.forgeweave.planner.sort", sort.label()));
@@ -383,8 +384,15 @@ public class PlannerScreen extends Screen {
         picker.update();
     }
 
+    /** What the picker can sort by. #1261: a shield neither digs nor hits, so it has no such columns. */
+    private List<PlannerChoices.Sort> sorts() {
+        return built.getItem() instanceof PlateShieldItem
+                ? List.of(PlannerChoices.Sort.NAME, PlannerChoices.Sort.DURABILITY)
+                : PlannerChoices.Sort.forTool(isArmor());
+    }
+
     void cycleSort() {
-        List<PlannerChoices.Sort> sorts = PlannerChoices.Sort.forTool(isArmor());
+        List<PlannerChoices.Sort> sorts = sorts();
         sort = sorts.get((sorts.indexOf(sort) + 1) % sorts.size());
         refresh();
     }

@@ -39,7 +39,7 @@ class MekanismImcTest {
     @Test
     void everyGearItemRegistersUnderAMethodNoOtherContainerUses() {
         List<Item> gear = MekanismModuleContainer.gearItems();
-        assertEquals(35, gear.size(), "non-vacuity: the 34 the 1.0.0 log counted, plus the glaive (#1261)");
+        assertEquals(36, gear.size(), "non-vacuity: the 34 the 1.0.0 log counted, plus the glaive and the shield (#1261)");
 
         Set<String> seen = new HashSet<>();
         for (Item item : gear) {

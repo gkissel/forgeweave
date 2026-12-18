@@ -340,6 +340,10 @@ public final class ForgeweaveItems {
             sword("rapier", ToolConstants.RAPIER, ForgeweaveInnates.VITAL_THRUST);
     public static final DeferredItem<ToolItem> TOOL_BATTLESIGN =
             bludgeon("battlesign", ToolConstants.BATTLESIGN, ForgeweaveInnates.DEFLECT);
+    // #1261: the offhand shield. Its own class because it is the one tool that really blocks -- see
+    // PlateShieldItem for why the battlesign's stance is not that.
+    public static final DeferredItem<PlateShieldItem> TOOL_SHIELD = ITEMS.registerItem("shield",
+            PlateShieldItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<ToolItem> TOOL_FRYING_PAN =
             bludgeon("frying_pan", ToolConstants.FRYING_PAN, ForgeweaveInnates.HEAVY_SWING);
     // No 1.12 counterpart; a knife is a sword shape, so it takes the sword family's tag and modifier
@@ -409,13 +413,16 @@ public final class ForgeweaveItems {
     /** The two-layer worn render (#679): see {@link ArmorPieceItem#plateMaterial}. */
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> PLATE_ARMOR_MATERIAL =
             SlimeBootsItem.ARMOR_MATERIALS.register("plate", ArmorPieceItem::plateMaterial);
+    /** The heavy set's three-layer worn render: see {@link ArmorPieceItem#heavyMaterial}. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> HEAVY_ARMOR_MATERIAL =
+            SlimeBootsItem.ARMOR_MATERIALS.register("heavy", ArmorPieceItem::heavyMaterial);
     public static final DeferredItem<ArmorPieceItem> ARMOR_HELMET = armor("helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<ArmorPieceItem> ARMOR_CHESTPLATE = armor("chestplate", ArmorItem.Type.CHESTPLATE);
     public static final DeferredItem<ArmorPieceItem> ARMOR_LEGGINGS = armor("leggings", ArmorItem.Type.LEGGINGS);
     public static final DeferredItem<ArmorPieceItem> ARMOR_BOOTS = armor("boots", ArmorItem.Type.BOOTS);
 
     // #735 (epic #730): the heavy set -- plating + maille + large plate (ToolConstants#HEAVY_ARMOR).
-    // Own ids so M9's designer art can differ; the same ArmorPieceItem, flagged heavy for the speed
+    // Own ids and own art; the same ArmorPieceItem, flagged heavy for the speed
     // debuff, and the plate set's models/sprites/worn layers until then (ToolArt#baseTool).
     public static final DeferredItem<ArmorPieceItem> ARMOR_HEAVY_HELMET = heavyArmor("helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<ArmorPieceItem> ARMOR_HEAVY_CHESTPLATE = heavyArmor("chestplate", ArmorItem.Type.CHESTPLATE);

@@ -973,8 +973,8 @@ public final class ForgeweaveConfig {
                         "lumber axe, scythe, vein hammer) can be assembled and obtained.")
                 .define("harvestTools", true);
         MELEE_WEAPONS = builder
-                .comment("If true, melee weapons (broadsword, longsword, rapier, battlesign, frying pan, dagger,",
-                        "battleaxe, scimitar, katana, warmace, glaive, cleaver) can be assembled and obtained.")
+                .comment("If true, melee weapons (broadsword, longsword, rapier, battlesign, shield, frying pan,",
+                        "dagger, battleaxe, scimitar, katana, warmace, glaive, cleaver) can be assembled and obtained.")
                 .define("meleeWeapons", true);
         RANGED_WEAPONS = builder
                 .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, arrows) can be assembled",

@@ -277,6 +277,9 @@ class TextureReferenceAuditTest {
             if (entry.constants().category() == ToolConstants.Category.ARMOR) {
                 continue; // #679: armor is worn, not held -- item/generated, see everyArmorModelIsFlat
             }
+            if (entry.constants() == ToolConstants.SHIELD) {
+                continue; // #1261: solid geometry with its own poses -- see ShieldModelTest
+            }
             String tool = entry.constants().id();
             Path json = models.resolve(tool + ".json");
             assertTrue(Files.isRegularFile(json), "no generated item model for forgeweave:" + tool + ": " + json);

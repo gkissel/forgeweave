@@ -505,6 +505,10 @@ public final class ForgeweaveInnates {
         if (stack.is(ForgeweaveItems.TOOL_WARMACE.get())) {
             return Optional.of(id("smash"));
         }
+        // #1261 -- the shield's innate is vanilla's own block, so it has no seam to be named by either.
+        if (stack.is(ForgeweaveItems.TOOL_SHIELD.get())) {
+            return Optional.of(id("guard"));
+        }
         Innate innate = of(stack);
         return innate == null ? Optional.empty() : Optional.of(id(innate.id()));
     }

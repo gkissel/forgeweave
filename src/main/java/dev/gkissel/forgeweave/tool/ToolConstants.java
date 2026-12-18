@@ -392,6 +392,23 @@ public final class ToolConstants {
             List.of(new PartSlot(Role.HANDLE, TOOL_HANDLE), new PartSlot(Role.HEAD, "sign_plate")),
             1.2f, 0.86f, 1.0f, 0.0f, 1.0f, 1.0f, false, false);
 
+    /** What {@link #SHIELD} multiplies its parts' durability by, the number that puts iron near vanilla's shield. */
+    private static final float SHIELD_DURABILITY_MODIFIER = 2.0f;
+
+    /**
+     * The shield (issue #1261): an original shape with no upstream counterpart, made of a grip, a large
+     * plate and a binding. It deals no damage and mines nothing, so every combat and mining constant is
+     * inert ({@code PlateShieldItem}); durability is the one stat the formula gives it. {@code
+     * Category.MELEE} because it is the battlesign's sibling: the same config family, and the same
+     * half of the armor-only modifiers ({@code Modifier#alsoHeld}).
+     */
+    public static final Entry SHIELD = new Entry("shield", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOOL_HANDLE), new PartSlot(Role.HEAD, "large_plate"),
+                    new PartSlot(Role.EXTRA, TOOL_BINDING)),
+            4.0f, 0.0f, 1.0f, 0.0f, SHIELD_DURABILITY_MODIFIER, 1.0f, false, false)
+            // The plate repairs for what it is worth in the shield, as the excavator's and hammer's do.
+            .withRepairModifiers(0f, SHIELD_DURABILITY_MODIFIER, 0f);
+
     /** Upstream {@code tools/melee/item/FryPan.java}: charged-knockback pan, no extra part. */
     public static final Entry FRYING_PAN = new Entry("frying_pan", Category.MELEE,
             List.of(new PartSlot(Role.HANDLE, TOOL_HANDLE), new PartSlot(Role.HEAD, "pan")),
