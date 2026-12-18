@@ -38,6 +38,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.FastColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.server.level.ServerLevel;
@@ -90,6 +91,7 @@ import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
+import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.block.StationMenuHost;
 import dev.gkissel.forgeweave.block.StencilTableBlockEntity;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
@@ -304,6 +306,10 @@ public final class ScreenshotHarness {
             new HarnessScreen("tool_station_stand_armor", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get()),
                     ScreenshotHarness::selectChestplateTab),
+            // #1261: the shield's tab with a whole shield in it, so the stand wears it in the off hand.
+            new HarnessScreen("tool_station_shield", ForgeweaveBlocks.TOOL_STATION,
+                    (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_SHIELD.get()),
+                    player -> selectTab(player, ForgeweaveItems.TOOL_SHIELD.get())),
             // The same two frames under stationPreviewModel = PLAYER: the result on a copy of the
             // player in their own skin. The third frame's prepare puts the setting back, so every
             // capture after these is on the armor stand again.
@@ -564,12 +570,13 @@ public final class ScreenshotHarness {
     private enum Stage {
         AWAIT_TITLE, TITLE_RELOAD, AWAIT_WORLD, SETTLE_WORLD, CREATIVE_TABS, PLACE_TANK_SCENE, SETTLE_TANK_SCENE,
         PLACE_TABLE_SCENE, SETTLE_TABLE_SCENE, PLACE_STATION_ITEMS_SCENE, SETTLE_STATION_ITEMS_SCENE,
-        PLACE_SMELTERY_SCENE, SETTLE_SMELTERY_SCENE,
+        PLACE_SMELTERY_SCENE, SETTLE_SMELTERY_SCENE, PLACE_SMELTERY_TIER, SETTLE_SMELTERY_TIER,
         PLACE_CASTING_SCENE, SETTLE_CASTING_SCENE, PLACE_MATERIAL_SCENE, SETTLE_MATERIAL_SCENE,
         PLACE_PART_TINT_SCENE, SETTLE_PART_TINT_SCENE,
         PLACE_GLASS_SCENE, SETTLE_GLASS_SCENE,
         HOLD_WEAPON, SETTLE_WEAPON, SETTLE_WEAPON_FIRST_PERSON,
-        SETTLE_WEAPON_OFFHAND_FIRST_PERSON, SETTLE_WEAPON_OFFHAND, WEAR_ARMOR, SETTLE_ARMOR,
+        SETTLE_WEAPON_OFFHAND_FIRST_PERSON, SETTLE_WEAPON_OFFHAND, HOLD_SHIELD, SETTLE_SHIELD,
+        WEAR_ARMOR, SETTLE_ARMOR,
         SETTLE_ARMOR_FIRST_PERSON,
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
@@ -587,6 +594,8 @@ public final class ScreenshotHarness {
     private static int jeiCaptureIndex;
     /** Opt-in: skip straight to the JEI captures, see {@link #settleWorld}. Off unless set. */
     private static final String JEI_ONLY_PROPERTY = "forgeweave.screenshot_harness_jei_only";
+    /** {@code -PharnessSmelteryOnly}: just the {@link SmelteryTierScene} captures. */
+    private static final String SMELTERY_ONLY_PROPERTY = "forgeweave.screenshot_harness_smeltery_only";
 
     /** Opt-in, {@code -PharnessPlannerOnly}: capture the tool planner (issue #1257) and exit. */
     private static final String PLANNER_ONLY_PROPERTY = "forgeweave.screenshot_harness_planner_only";
@@ -606,6 +615,8 @@ public final class ScreenshotHarness {
     private static BlockPos[] tankScenePositions;
     /** Which of {@link #WEAPONS} is being posed. */
     private static int weaponIndex;
+    /** Which of {@link #SHIELD_POSES} is being posed (#1261). */
+    private static int shieldPoseIndex;
     /** Which of {@link #BOW_POSES} is being posed (#400). */
     private static int bowPoseIndex;
     /** Which of {@link #ARMOR_SCENES} is being worn (#682). */
@@ -620,6 +631,8 @@ public final class ScreenshotHarness {
     private static BlockPos[] stationItemsScenePositions;
     /** Set by {@link #placeSmelteryScene}, checked by {@link #settleSmelteryScene} before capture (#179). */
     private static BlockPos smelteryScenePos;
+    /** Two shots per tier: the wall, then the close-up. */
+    private static int smelteryTierShot;
     /** Set by {@link #placeCastingScene}, checked by {@link #settleCastingScene} before capture (#182). */
     private static BlockPos[] castingScenePositions;
     /** #200: the casting row's faucet whose pour has already ended -- it must be drawing nothing. */
@@ -724,6 +737,8 @@ public final class ScreenshotHarness {
             case SETTLE_STATION_ITEMS_SCENE -> settleStationItemsScene(mc);
             case PLACE_SMELTERY_SCENE -> placeSmelteryScene(mc);
             case SETTLE_SMELTERY_SCENE -> settleSmelteryScene(mc);
+            case PLACE_SMELTERY_TIER -> placeSmelteryTier(mc);
+            case SETTLE_SMELTERY_TIER -> settleSmelteryTier(mc);
             case PLACE_CASTING_SCENE -> placeCastingScene(mc);
             case SETTLE_CASTING_SCENE -> settleCastingScene(mc);
             case PLACE_MATERIAL_SCENE -> placeMaterialScene(mc);
@@ -737,6 +752,8 @@ public final class ScreenshotHarness {
             case SETTLE_WEAPON_FIRST_PERSON -> settleWeaponFirstPerson(mc);
             case SETTLE_WEAPON_OFFHAND_FIRST_PERSON -> settleWeaponOffhandFirstPerson(mc);
             case SETTLE_WEAPON_OFFHAND -> settleWeaponOffhand(mc);
+            case HOLD_SHIELD -> holdShield(mc);
+            case SETTLE_SHIELD -> settleShield(mc);
             case WEAR_ARMOR -> wearArmor(mc);
             case SETTLE_ARMOR -> settleArmor(mc);
             case SETTLE_ARMOR_FIRST_PERSON -> settleArmorFirstPerson(mc);
@@ -897,7 +914,7 @@ public final class ScreenshotHarness {
             advance(Stage.OPEN_SCREEN);
             return;
         }
-        advance(Stage.PLACE_TANK_SCENE);
+        advance(Boolean.getBoolean(SMELTERY_ONLY_PROPERTY) ? Stage.PLACE_SMELTERY_TIER : Stage.PLACE_TANK_SCENE);
     }
 
     /**
@@ -1216,7 +1233,40 @@ public final class ScreenshotHarness {
             }
         }
         capture(mc, "smeltery_world");
-        advance(Stage.PLACE_CASTING_SCENE);
+        advance(Stage.PLACE_SMELTERY_TIER);
+    }
+
+    /** Two {@link SmelteryTierScene} shots per tier, well clear of every other scene and with no HUD or hand. */
+    private static void placeSmelteryTier(Minecraft mc) {
+        SmelteryCore tier = SmelteryCore.values()[smelteryTierShot / 2];
+        boolean closeUp = smelteryTierShot % 2 == 1;
+        mc.options.hideGui = true;
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            if (!SmelteryTierScene.place(player, origin.offset(0, 0, -3 * SMELTERY_SCENE_DISTANCE), tier, closeUp)) {
+                failCheck("{}smeltery tier scene FAILED: the {} smeltery did not form", LOG_PREFIX, tier);
+            }
+        });
+        advance(Stage.SETTLE_SMELTERY_TIER);
+    }
+
+    private static void settleSmelteryTier(Minecraft mc) {
+        if (stageTicks < SCREEN_SETTLE_TICKS) {
+            return;
+        }
+        capture(mc, SmelteryTierScene.fileName(SmelteryCore.values()[smelteryTierShot / 2], smelteryTierShot % 2 == 1));
+        if (++smelteryTierShot < 2 * SmelteryCore.values().length) {
+            advance(Stage.PLACE_SMELTERY_TIER);
+            return;
+        }
+        mc.options.hideGui = false;
+        if (Boolean.getBoolean(SMELTERY_ONLY_PROPERTY)) {
+            finishHarness(mc);
+            advance(Stage.DONE);
+        } else {
+            advance(Stage.PLACE_CASTING_SCENE);
+        }
     }
 
     /**
@@ -1703,7 +1753,7 @@ public final class ScreenshotHarness {
         // The two indices past the list are the #257 modified-broadsword and #284 broken-broadsword
         // poses; see currentWeaponFileName.
         if (weaponIndex > WEAPONS.size() + 1) {
-            advance(Stage.WEAR_ARMOR);
+            advance(Stage.HOLD_SHIELD);
             return;
         }
         ToolItem weapon = currentWeapon();
@@ -1816,6 +1866,86 @@ public final class ScreenshotHarness {
         advance(Stage.HOLD_WEAPON);
     }
 
+    /** One {@code shield_<name>.png}: the plate's material, and how and from where the shield is held. */
+    private record ShieldPose(String fileName, String plate, boolean raised, boolean broken, HumanoidArm mainArm,
+            CameraType camera) {
+        ShieldPose(String fileName, String plate, boolean raised, CameraType camera) {
+            this(fileName, plate, raised, false, HumanoidArm.RIGHT, camera);
+        }
+    }
+
+    /**
+     * Issue #1261's poses. The shield is the one tool with a solid model and a raised state, so it
+     * needs both cameras at rest and raised, and a left-handed player, whose off hand is the right
+     * one, for the mirrored half of its display transforms.
+     */
+    private static final List<ShieldPose> SHIELD_POSES = List.of(
+            new ShieldPose("idle_firstperson", "iron", false, CameraType.FIRST_PERSON),
+            new ShieldPose("idle_front", "iron", false, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("idle_back", "iron", false, CameraType.THIRD_PERSON_BACK),
+            new ShieldPose("blocking_firstperson", "iron", true, CameraType.FIRST_PERSON),
+            new ShieldPose("blocking_front", "cobalt", true, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("blocking_back", "cobalt", true, CameraType.THIRD_PERSON_BACK),
+            new ShieldPose("broken_front", "iron", false, true, HumanoidArm.RIGHT, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("lefthanded_idle_firstperson", "iron", false, false, HumanoidArm.LEFT, CameraType.FIRST_PERSON),
+            new ShieldPose("lefthanded_idle_front", "iron", false, false, HumanoidArm.LEFT, CameraType.THIRD_PERSON_FRONT),
+            new ShieldPose("lefthanded_blocking_firstperson", "iron", true, false, HumanoidArm.LEFT, CameraType.FIRST_PERSON),
+            new ShieldPose("lefthanded_blocking_front", "iron", true, false, HumanoidArm.LEFT, CameraType.THIRD_PERSON_FRONT));
+
+    /** A broadsword in the main hand and the pose's shield in the off hand; see {@link #SHIELD_POSES}. */
+    private static void holdShield(Minecraft mc) {
+        if (stageTicks < SCREEN_GAP_TICKS) {
+            return;
+        }
+        boolean done = shieldPoseIndex >= SHIELD_POSES.size();
+        ShieldPose pose = done ? null : SHIELD_POSES.get(shieldPoseIndex);
+        mc.options.mainHand().set(done ? HumanoidArm.RIGHT : pose.mainArm());
+        mc.options.broadcastOptions();
+        mc.options.setCameraType(done ? CameraType.FIRST_PERSON : pose.camera());
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            ServerPlayer serverPlayer = server.getPlayerList().getPlayers().get(0);
+            ItemStack shield = done ? ItemStack.EMPTY
+                    : assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_SHIELD.get(), pose.plate());
+            if (!done && pose.broken()) {
+                shield.set(ForgeweaveDataComponents.BROKEN.get(), true);
+            }
+            serverPlayer.setItemInHand(InteractionHand.OFF_HAND, shield);
+            serverPlayer.setItemInHand(InteractionHand.MAIN_HAND, done ? ItemStack.EMPTY
+                    : assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_BROADSWORD.get()));
+            BlockPos stand = origin.offset(0, 0, -WEAPON_SCENE_DISTANCE);
+            serverPlayer.teleportTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+            serverPlayer.setYRot(180.0F);
+            serverPlayer.setXRot(0.0F);
+        });
+        advance(done ? Stage.WEAR_ARMOR : Stage.SETTLE_SHIELD);
+    }
+
+    /** Raises the shield through the real use packet where the pose asks for it, then captures. */
+    private static void settleShield(Minecraft mc) {
+        ShieldPose pose = SHIELD_POSES.get(shieldPoseIndex);
+        if (mc.player == null || stageTicks < WEAPON_SWING_RESET_TICKS) {
+            return;
+        }
+        if (pose.raised() && stageTicks == WEAPON_SWING_RESET_TICKS) {
+            KeyMapping.set(mc.options.keyUse.getKey(), true); // or handleKeybinds lets go next tick (#673)
+            mc.gameMode.useItem(mc.player, InteractionHand.OFF_HAND);
+            return;
+        }
+        if (stageTicks < WEAPON_SWING_RESET_TICKS + (pose.raised() ? SCREEN_SETTLE_TICKS : 0)) {
+            return;
+        }
+        if (!mc.player.getOffhandItem().is(ForgeweaveItems.TOOL_SHIELD.get())
+                || mc.player.isBlocking() != pose.raised() || mc.player.getMainArm() != pose.mainArm()) {
+            failCheck("{}#1261 scene check FAILED: {} holds {} blocking={} main arm {}", LOG_PREFIX, pose.fileName(),
+                    mc.player.getOffhandItem(), mc.player.isBlocking(), mc.player.getMainArm());
+        }
+        capture(mc, "shield_" + pose.fileName());
+        KeyMapping.set(mc.options.keyUse.getKey(), false);
+        shieldPoseIndex++;
+        advance(Stage.HOLD_SHIELD);
+    }
+
     /**
      * Issue #679's in-world scene, {@code armor_<scene>.png}: a plate set worn by the player,
      * captured from the front in third person -- the one render path that exercises
@@ -1914,10 +2044,13 @@ public final class ScreenshotHarness {
             new ArmorScene("armor_iron", "iron", ARMOR_SET),
             new ArmorScene("armor_cobalt", "cobalt", ARMOR_SET),
             new ArmorScene("armor_obsidian_chestplate", "obsidian", List.of(ForgeweaveItems.ARMOR_CHESTPLATE)),
-            // #735: the heavy set, iron -- the plate set's layers until M9's own art.
+            // #735: the heavy set, iron, in its own art and geometry, then mixed with light pieces.
             new ArmorScene("armor_heavy_iron", "iron", List.of(
                     ForgeweaveItems.ARMOR_HEAVY_HELMET, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE,
-                    ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)));
+                    ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)),
+            new ArmorScene("armor_heavy_mixed", "iron", List.of(
+                    ForgeweaveItems.ARMOR_HELMET, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE,
+                    ForgeweaveItems.ARMOR_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)));
 
     /**
      * {@link #WEAPONS} by index, or the broadsword for the two extra poses past the end: #257's

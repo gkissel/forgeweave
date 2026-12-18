@@ -5,7 +5,8 @@
         "model": "forgeweave:block/channel/center"
       },
       "when": {
-        "down": "false"
+        "down": "false",
+        "tier": "standard"
       }
     },
     {
@@ -13,7 +14,8 @@
         "model": "forgeweave:block/channel/center_out"
       },
       "when": {
-        "down": "true"
+        "down": "true",
+        "tier": "standard"
       }
     },
     {
@@ -22,7 +24,8 @@
         "uvlock": true
       },
       "when": {
-        "north": "none"
+        "north": "none",
+        "tier": "standard"
       }
     },
     {
@@ -31,7 +34,8 @@
         "uvlock": true
       },
       "when": {
-        "north": "in"
+        "north": "in",
+        "tier": "standard"
       }
     },
     {
@@ -40,7 +44,8 @@
         "uvlock": true
       },
       "when": {
-        "north": "out"
+        "north": "out",
+        "tier": "standard"
       }
     },
     {
@@ -50,7 +55,8 @@
         "y": 180
       },
       "when": {
-        "south": "none"
+        "south": "none",
+        "tier": "standard"
       }
     },
     {
@@ -60,7 +66,8 @@
         "y": 180
       },
       "when": {
-        "south": "in"
+        "south": "in",
+        "tier": "standard"
       }
     },
     {
@@ -70,7 +77,8 @@
         "y": 180
       },
       "when": {
-        "south": "out"
+        "south": "out",
+        "tier": "standard"
       }
     },
     {
@@ -80,6 +88,7 @@
         "y": 270
       },
       "when": {
+        "tier": "standard",
         "west": "none"
       }
     },
@@ -90,6 +99,7 @@
         "y": 270
       },
       "when": {
+        "tier": "standard",
         "west": "in"
       }
     },
@@ -100,6 +110,7 @@
         "y": 270
       },
       "when": {
+        "tier": "standard",
         "west": "out"
       }
     },
@@ -110,7 +121,8 @@
         "y": 90
       },
       "when": {
-        "east": "none"
+        "east": "none",
+        "tier": "standard"
       }
     },
     {
@@ -120,7 +132,8 @@
         "y": 90
       },
       "when": {
-        "east": "in"
+        "east": "in",
+        "tier": "standard"
       }
     },
     {
@@ -130,7 +143,449 @@
         "y": 90
       },
       "when": {
-        "east": "out"
+        "east": "out",
+        "tier": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/center_nether"
+      },
+      "when": {
+        "down": "false",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/center_out_nether"
+      },
+      "when": {
+        "down": "true",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_nether",
+        "uvlock": true
+      },
+      "when": {
+        "north": "none",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_nether",
+        "uvlock": true
+      },
+      "when": {
+        "north": "in",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_nether",
+        "uvlock": true
+      },
+      "when": {
+        "north": "out",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_nether",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "none",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_nether",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "in",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_nether",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "out",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_nether",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "nether",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_nether",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "nether",
+        "west": "in"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_nether",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "nether",
+        "west": "out"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_nether",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "none",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_nether",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "in",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_nether",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "out",
+        "tier": "nether"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/center_end"
+      },
+      "when": {
+        "down": "false",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/center_out_end"
+      },
+      "when": {
+        "down": "true",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_end",
+        "uvlock": true
+      },
+      "when": {
+        "north": "none",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_end",
+        "uvlock": true
+      },
+      "when": {
+        "north": "in",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_end",
+        "uvlock": true
+      },
+      "when": {
+        "north": "out",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_end",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "none",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_end",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "in",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_end",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "out",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_end",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "end",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_end",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "end",
+        "west": "in"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_end",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "end",
+        "west": "out"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_end",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "none",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_end",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "in",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_end",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "out",
+        "tier": "end"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/center_deep"
+      },
+      "when": {
+        "down": "false",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/center_out_deep"
+      },
+      "when": {
+        "down": "true",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_deep",
+        "uvlock": true
+      },
+      "when": {
+        "north": "none",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_deep",
+        "uvlock": true
+      },
+      "when": {
+        "north": "in",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_deep",
+        "uvlock": true
+      },
+      "when": {
+        "north": "out",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_deep",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "none",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_deep",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "in",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_deep",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "out",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_deep",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "deep",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_deep",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "deep",
+        "west": "in"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_deep",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "deep",
+        "west": "out"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_deep",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "none",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_in_deep",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "in",
+        "tier": "deep"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/channel/side_out_deep",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "out",
+        "tier": "deep"
       }
     }
   ]

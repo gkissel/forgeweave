@@ -275,11 +275,7 @@ public final class ForgeweaveBlocks {
             () -> new SearedDrainBlock(searedProperties()));
 
     // #972 (M8, D-M8-11) -- the energized tank. Same seared strength and sound as the rest of the
-    // smeltery wall family, but deliberately not tiered (no SearedTier.TIER): it is a Forgeweave
-    // machine standing in a seared wall rather than a seared block, so the tier wave passes it over
-    // (SearedTier#spreadTier skips anything without the property) and it keeps one look at every
-    // core tier. ponytail: one texture set instead of four. Give it the tier property if a playtest
-    // says a Nether-core wall with one plain block in it reads wrong.
+    // smeltery wall family, and tiered like it (SearedTier).
     public static final DeferredBlock<EnergizedTankBlock> ENERGIZED_TANK = BLOCKS.register("energized_tank",
             () -> new EnergizedTankBlock(searedProperties()));
 
