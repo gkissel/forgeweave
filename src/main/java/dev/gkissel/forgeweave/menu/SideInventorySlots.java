@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 /**
  * Shared side-inventory slot wiring for the three stations that expose a neighboring block's item
@@ -169,6 +170,19 @@ public final class SideInventorySlots {
         @Override
         public boolean isActive() {
             return visible;
+        }
+
+        /**
+         * {@link SlotItemHandler} reports changes to an empty dummy container. A shift-click merge or
+         * a partial take edits the live stack and then calls only this method, so without the
+         * override the neighbor is never marked for saving and the new count can be lost on unload.
+         */
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            if (getItemHandler() instanceof InvWrapper wrapper) {
+                wrapper.getInv().setChanged();
+            }
         }
     }
 }
