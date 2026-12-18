@@ -5,34 +5,34 @@
       "rotation": [
         0,
         90,
-        -25
+        -40
       ],
       "scale": [
-        1.2,
-        1.2,
-        1.2
+        0.95,
+        0.95,
+        0.95
       ],
       "translation": [
         1.13,
         4.5,
-        1.13
+        -2
       ]
     },
     "firstperson_righthand": {
       "rotation": [
         0,
         -90,
-        25
+        40
       ],
       "scale": [
-        1.2,
-        1.2,
-        1.2
+        0.95,
+        0.95,
+        0.95
       ],
       "translation": [
         1.13,
         4.5,
-        1.13
+        -2
       ]
     },
     "thirdperson_lefthand": {
