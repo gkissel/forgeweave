@@ -255,6 +255,9 @@ neoForge {
             if (project.hasProperty('harnessNoJei')) {
                 systemProperty 'forgeweave.screenshot_harness_world_only', 'true'
             }
+            if (project.hasProperty('harnessSmelteryOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_smeltery_only', 'true'
+            }
             // -PharnessPlannerOnly: capture the tool planner scenes (issue #1257) and exit.
             if (project.hasProperty('harnessPlannerOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_planner_only', 'true'
