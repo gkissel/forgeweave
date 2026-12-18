@@ -3,7 +3,9 @@ package dev.gkissel.forgeweave.client;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.world.item.ItemStack;
@@ -93,11 +95,20 @@ public final class ForgeweaveItemClientExtensions {
      * getArmorLayerTintColor} once per {@link EquipmentClientInfo.Layer} pass, and each pass gets its own
      * part's {@code Material.color} over the shared gray base ({@link ArmorPieceItem#layerMaterial}),
      * the same colour {@link ForgeweaveItemColors} puts on the item sprite. A stack without
-     * materials returns white, vanilla's untinted answer.
+     * materials returns white, vanilla's untinted answer. A heavy piece also swaps in
+     * {@link HeavyArmorModel}, which takes its pose from the model it replaces.
      */
     @SubscribeEvent
     static void registerItemClientExtensions(RegisterClientExtensionsEvent event) {
         IClientItemExtensions armor = new IClientItemExtensions() {
+            @Override
+            public Model getGenericArmorModel(ItemStack stack, EquipmentClientInfo.LayerType layerType, Model original) {
+                return stack.getItem() instanceof ArmorPieceItem piece && piece.isHeavy()
+                        && layerType != EquipmentClientInfo.LayerType.HUMANOID_BABY
+                        && original instanceof HumanoidModel<?> wearer
+                        ? new HeavyArmorModel(piece.getEquipmentSlot(), wearer) : original;
+            }
+
             @Override
             public int getArmorLayerTintColor(ItemStack stack, EquipmentClientInfo.Layer layer, int layerIdx,
                     int fallbackColor) {
