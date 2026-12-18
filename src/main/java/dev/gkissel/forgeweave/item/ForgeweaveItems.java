@@ -372,20 +372,20 @@ public final class ForgeweaveItems {
     // M3.5's Tool Forge-tier bows (docs/SCOPE.md M3.5 issue #395), both
     // TinkerRegistry.registerToolForgeCrafting upstream.
     //
-    // LongBow.java: getDrawTime() = 30, baseProjectileSpeed() = 5.5f, baseInaccuracy() = 1.2f, and
+    // LongBow.java: getDrawTime() = 30 (24 here, maintainer decision 2026-12-18), baseProjectileSpeed() = 5.5f, baseInaccuracy() = 1.2f, and
     // an onUpdate that overrides the shortbow's preventSlowDown away -- "no speedup on charging",
     // so it draws at vanilla's own 0.2 (#400).
     // #653: baseProjectileDamage() = 2.5f, projectileDamageModifier() = 1.25f (LongBow.java).
     public static final DeferredItem<BowItem> TOOL_LONGBOW = ITEMS.registerItem("longbow",
-            properties -> new BowItem(properties, ToolConstants.LONGBOW, 30, 5.5F, 1.2F, 2.5F, 1.25F),
+            properties -> new BowItem(properties, ToolConstants.LONGBOW, 24, 5.5F, 1.2F, 2.5F, 1.25F),
             new Item.Properties().stacksTo(1));
 
-    // CrossBow.java: getDrawTime() = 45, baseProjectileSpeed() = 7f, and no baseInaccuracy()
+    // CrossBow.java: getDrawTime() = 45 (35 here, maintainer decision 2026-12-18), baseProjectileSpeed() = 7f, and no baseInaccuracy()
     // override at all -- so BowCore's own 0f default, unlike either bow. preventSlowDown(0.195f):
     // barely faster than vanilla's 0.2, i.e. cranking one all but stops you (#400).
     // #653: baseProjectileDamage() = 3f, projectileDamageModifier() = 1.3f (CrossBow.java).
     public static final DeferredItem<CrossbowItem> TOOL_CROSSBOW = ITEMS.registerItem("crossbow",
-            properties -> new CrossbowItem(properties, ToolConstants.CROSSBOW, 45, 7.0F, 0.0F, 3.0F, 1.3F, 0.195F),
+            properties -> new CrossbowItem(properties, ToolConstants.CROSSBOW, 35, 7.0F, 0.0F, 3.0F, 1.3F, 0.195F),
             new Item.Properties().stacksTo(1));
 
     /**

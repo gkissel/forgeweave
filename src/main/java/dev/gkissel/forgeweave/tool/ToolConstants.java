@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorItem;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.PartItem;
@@ -431,12 +432,13 @@ public final class ToolConstants {
 
     /**
      * Upstream {@code tools/melee/item/Cleaver.java}: head+shield average, pre-multiply then bonus.
+     * The bonus is 6, not upstream's {@code 3f} (maintainer decision 2026-12-18).
      * {@code damageCutoff() = 25f} (issue #295), one of upstream's four overrides. Mining speed x0.5 from its {@code SwordCore} base ({@code miningSpeedModifier()}, issue #437).
      */
     public static final Entry CLEAVER = new Entry("cleaver", Category.MELEE,
             List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "large_sword_blade"),
                     new PartSlot(Role.HEAD, "large_plate"), new PartSlot(Role.EXTRA, TOUGH_TOOL_HANDLE)),
-            0.7f, 1.2f, 1.3f, 3.0f, 2.0f, 0.5f, false, false, 25.0f)
+            0.7f, 1.2f, 1.3f, 6.0f, 2.0f, 0.5f, false, false, 25.0f)
             // Upstream Cleaver: getRepairParts {1, 2}, getRepairModifierForPart index 1 ->
             // DURABILITY_MODIFIER (2), everything else -> DURABILITY_MODIFIER * 0.75 (1.5).
             .withRepairModifiers(0f, 2f, 1.5f, 0f);
@@ -577,7 +579,8 @@ public final class ToolConstants {
      * grip -- {@code head(limb1, limb2)}, {@code limb(limb1, limb2)}, {@code extra(grip)},
      * {@code bowstring(string)} -- and then, alone among the bows, {@code data.durability *=
      * DURABILITY_MODIFIER} ({@code 1.4f}), which {@link #compute} applies after the bowstring step
-     * exactly as upstream does. Draw time {@code 30}, base projectile speed {@code 5.5f},
+     * exactly as upstream does. Draw time {@code 24}
+     * (upstream 30, maintainer decision 2026-12-18), base projectile speed {@code 5.5f},
      * inaccuracy {@code 1.2f} are per-item constants on {@code BowItem}.
      */
     public static final Entry LONGBOW = new Entry("longbow", Category.RANGED,
@@ -598,7 +601,8 @@ public final class ToolConstants {
      * EXTRA block <em>and</em> the rod's, averaged -- {@code handle(body)} off the rod's HANDLE
      * block, {@code bowstring(string)}, and then {@code data.bonusDamage *= 1.5f}. The rod's double
      * duty is {@link Role#CROSSBOW_BODY}; the bonus multiplier is
-     * {@link Entry#bonusDamageMultiplier}. Draw time {@code 45}, base projectile speed {@code 7f},
+     * {@link Entry#bonusDamageMultiplier}. Draw time {@code 35}
+     * (upstream 45, maintainer decision 2026-12-18), base projectile speed {@code 7f},
      * inaccuracy {@code 0f} ({@code BowCore}'s default -- the crossbow does not override it) are
      * per-item constants on {@code BowItem}.
      */
@@ -692,14 +696,28 @@ public final class ToolConstants {
      * The heavy set (issue #735, epic #730; maintainer decision 2026-08-25): the plate row plus a
      * positional {@code large_plate} third slot. Stats are the plating row's with armor at
      * {@link #HEAVY_ARMOR_FACTOR} ({@link ArmorStats#of}); each worn piece adds
-     * {@link #HEAVY_ARMOR_SPEED} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
+     * {@link #heavyArmorSpeed} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
      * large plate is an EXTRA slot -- statless here, its material's EXTRA/general traits attach --
      * and it never repairs ({@link Entry#repairSlots()} defaults to the plating). No upstream
      * counterpart: a Forgeweave feature, no NOTICE row.
      */
     public static final String HEAVY_PREFIX = "heavy_";
     public static final float HEAVY_ARMOR_FACTOR = 1.4f;
-    public static final float HEAVY_ARMOR_SPEED = -0.05f;
+
+    /**
+     * What a worn heavy piece takes off movement speed: 1% for every 0.4 armor the factor adds to a
+     * diamond-grade piece. A flat 5% made the chestplate three times the bargain the boots are, so
+     * one heavy chestplate over light pieces beat every other mix. The full set still costs 19%.
+     */
+    public static float heavyArmorSpeed(ArmorItem.Type type) {
+        return switch (type) {
+            case CHESTPLATE -> -0.08f;
+            case LEGGINGS -> -0.06f;
+            case HELMET, BOOTS -> -0.03f;
+            case BODY -> 0.0f;
+        };
+    }
+
     public static final Entry HEAVY_HELMET = heavyArmor("helmet");
     public static final Entry HEAVY_CHESTPLATE = heavyArmor("chestplate");
     public static final Entry HEAVY_LEGGINGS = heavyArmor("leggings");

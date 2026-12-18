@@ -150,6 +150,12 @@ public class KatanaGameTests {
         helper.assertTrue(DamageRamp.KATANA.liveStacks(loaded, helper.getLevel().getGameTime()) == 2,
                 "the loaded katana should still carry both stacks");
 
+        // A katana saved at the old +75% cap carries 8 stacks: it reads as the new cap, not more.
+        long now = helper.getLevel().getGameTime();
+        loaded.set(ForgeweaveDataComponents.KATANA_RAMP.get(), new DamageRamp.State(8, now));
+        helper.assertTrue(Math.abs(DamageRamp.KATANA.bonus(loaded, now) - 0.45F) < TOLERANCE,
+                "8 old stacks must read as +45%, got " + DamageRamp.KATANA.bonus(loaded, now));
+
         target.discard();
         helper.succeed();
     }

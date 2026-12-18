@@ -91,5 +91,5 @@
         count: 1,
         id: "forgeweave:katana"
     },
-    what: "M3 (#154 + #160 + #162 + #196): every M3 tool format at once on one katana -- a fully ramped combat state (8 stacks, the +75% cap) alongside a modifier list that mixes a leveled modifier, a combat modifier and a generated embossment id, the donor material's trait appended, and the post-#196 `parts` list. The three M3 formats were fixtured one per file as they landed; nothing pinned that they still decode together on the same stack, which is the only arrangement a real player produces."
+    what: "M3 (#154 + #160 + #162 + #196): every M3 tool format at once on one katana -- a fully ramped combat state (8 stacks, the +75% cap of the time) alongside a modifier list that mixes a leveled modifier, a combat modifier and a generated embossment id, the donor material's trait appended, and the post-#196 `parts` list. The three M3 formats were fixtured one per file as they landed; nothing pinned that they still decode together on the same stack, which is the only arrangement a real player produces."
 }
