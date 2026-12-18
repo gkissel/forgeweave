@@ -684,16 +684,17 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                     .rotation(0, 95, -30).translation(2.13F, 6.0F, 0.13F).scale(1.2F).end()
                     .end(),
-            // #1261: scaled up until the shaft shows above and below the hand.
+            // #1261: in third person, scaled up until the shaft shows on both sides of the hand. In
+            // first person, upright and pushed back until the top spike fits on screen.
             "halberd", builder -> builder.transforms()
                     .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
                     .rotation(0, -90, 55).translation(0, 6.0F, 0.5F).scale(1.7F).end()
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
                     .rotation(0, 90, -55).translation(0, 6.0F, 0.5F).scale(1.7F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
-                    .rotation(0, -90, 25).translation(1.13F, 4.5F, 1.13F).scale(1.2F).end()
+                    .rotation(0, -90, 40).translation(1.13F, 4.5F, -2).scale(0.95F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-                    .rotation(0, 90, -25).translation(1.13F, 4.5F, 1.13F).scale(1.2F).end()
+                    .rotation(0, 90, -40).translation(1.13F, 4.5F, -2).scale(0.95F).end()
                     .end(),
             // rapier.tcon.json: held point-forward for the thrust rather than shouldered like a
             // sword (note the inverted yaw against handheld's), and laid flat in the inventory.

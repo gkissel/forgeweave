@@ -98,8 +98,8 @@ class LeftHandDisplayTransformTest {
         JsonObject display = displayOf("halberd");
         assertTransform(display, "thirdperson_righthand", 0, -90, 55, 0, 6.0F, 0.5F, 1.7F, 1.7F, 1.7F);
         assertTransform(display, "thirdperson_lefthand", 0, 90, -55, 0, 6.0F, 0.5F, 1.7F, 1.7F, 1.7F);
-        assertTransform(display, "firstperson_righthand", 0, -90, 25, 1.13F, 4.5F, 1.13F, 1.2F, 1.2F, 1.2F);
-        assertTransform(display, "firstperson_lefthand", 0, 90, -25, 1.13F, 4.5F, 1.13F, 1.2F, 1.2F, 1.2F);
+        assertTransform(display, "firstperson_righthand", 0, -90, 40, 1.13F, 4.5F, -2, 0.95F, 0.95F, 0.95F);
+        assertTransform(display, "firstperson_lefthand", 0, 90, -40, 1.13F, 4.5F, -2, 0.95F, 0.95F, 0.95F);
     }
 
     /** rapier.tcon.json, all four held contexts verbatim. */
