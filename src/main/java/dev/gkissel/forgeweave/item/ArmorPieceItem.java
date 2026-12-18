@@ -72,8 +72,8 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * base straight off the layer id. The colour is applied at render time: {@code
  * ForgeweaveItemClientExtensions} answers {@code getArmorLayerTintColor} with the {@link
  * #layerMaterial part's} {@code Material.color} -- the flat tint every tool layer gets (ADR-0002) --
- * so a datapack material needs no PNG of its own. No custom model class, no data-driven texture
- * manager, no generated per-material files. The material's stats are dead weight: defense,
+ * so a datapack material needs no PNG of its own. No data-driven texture manager, no generated
+ * per-material files. The heavy set adds a third pass and extra geometry ({@link #heavyMaterial}). The material's stats are dead weight: defense,
  * toughness, enchantability and repair are all overridden below.
  */
 public class ArmorPieceItem extends ArmorItem {
@@ -97,11 +97,26 @@ public class ArmorPieceItem extends ArmorItem {
                 List.of(MAILLE_LAYER, PLATING_LAYER), 0.0F, 0.0F);
     }
 
+    /**
+     * The heavy set's own sheets, {@code textures/models/armor/heavy_{maille,plating,plate}_layer_{1,2}.png}:
+     * original Forgeweave art, with the large plate as a third tinted pass over the same two. The
+     * extra geometry those sheets also cover is {@code client.HeavyArmorModel}'s.
+     */
+    private static final List<ArmorMaterial.Layer> HEAVY_LAYERS = List.of(
+            new ArmorMaterial.Layer(id("heavy_maille")), new ArmorMaterial.Layer(id("heavy_plating")),
+            new ArmorMaterial.Layer(id("heavy_plate")));
+
+    /** {@link ForgeweaveItems#HEAVY_ARMOR_MATERIAL}'s value; {@link #plateMaterial} with {@link #HEAVY_LAYERS}. */
+    public static ArmorMaterial heavyMaterial() {
+        return new ArmorMaterial(Map.of(), 0, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY,
+                HEAVY_LAYERS, 0.0F, 0.0F);
+    }
+
     /** #735: a heavy piece (plating + maille + large plate) -- each one worn takes {@link ToolConstants#HEAVY_ARMOR_SPEED} off movement speed. */
     private final boolean heavy;
 
     public ArmorPieceItem(Type type, boolean heavy, Properties properties) {
-        super(ForgeweaveItems.PLATE_ARMOR_MATERIAL, type, properties);
+        super(heavy ? ForgeweaveItems.HEAVY_ARMOR_MATERIAL : ForgeweaveItems.PLATE_ARMOR_MATERIAL, type, properties);
         this.heavy = heavy;
     }
 
@@ -111,16 +126,18 @@ public class ArmorPieceItem extends ArmorItem {
 
     /**
      * The material a worn pass tints with: {@link #plateMaterial}'s layer 0 is the maille (part
-     * slot 1), layer 1 the plating (part slot 0, {@code ToolConstants#armor}). {@code null} for a
-     * stack without materials (creative-tab dummy, corrupted save), which keeps the gray base.
+     * slot 1), layer 1 the plating (part slot 0, {@code ToolConstants#armor}), and {@link
+     * #heavyMaterial}'s layer 2 the large plate (part slot 2). {@code null} for a stack without
+     * materials (creative-tab dummy, corrupted save), which keeps the gray base.
      */
     @Nullable
     public static ResourceLocation layerMaterial(ItemStack stack, int layerIdx) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
-        if (materials == null || materials.parts().size() < 2) {
+        int slot = layerIdx == 0 ? 1 : layerIdx == 1 ? 0 : layerIdx;
+        if (materials == null || slot >= materials.parts().size()) {
             return null;
         }
-        return materials.parts().get(layerIdx == 0 ? 1 : 0);
+        return materials.parts().get(slot);
     }
 
     /** The plating material prefixes the name, as a tool's head does ({@link ToolItem#getName}). */
