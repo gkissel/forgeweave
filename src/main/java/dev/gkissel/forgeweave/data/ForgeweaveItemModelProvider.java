@@ -750,6 +750,20 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .rotation(-75, -5, -45).translation(0, 2, 0).scale(0.68F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                     .rotation(-75, -5, 45).translation(0, 2, 0).scale(0.68F).end()
+                    .end(),
+            // The spear (issue #1261), Forgeweave's own. The icon stays 16x16 like every other, so the
+            // length comes from here. Third person keeps handheld's rotation, the grip Better Combat's
+            // animations assume, scaled up and slid along the shaft until the hand is a third of the way
+            // up it. First person tips the point forward, so the whole head stays in view.
+            "spear", builder -> builder.transforms()
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                    .rotation(0, -90, 55).translation(0, 6.0F, 0.5F).scale(1.6F).end()
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                    .rotation(0, 90, -55).translation(0, 6.0F, 0.5F).scale(1.6F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                    .rotation(0, -90, 65).translation(1.0F, 3.8F, 0).scale(1.0F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                    .rotation(0, 90, -65).translation(1.0F, 3.8F, 0).scale(1.0F).end()
                     .end());
 
     /**

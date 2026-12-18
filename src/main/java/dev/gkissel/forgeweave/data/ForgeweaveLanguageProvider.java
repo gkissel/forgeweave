@@ -622,6 +622,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // The scimitar's bleed (issue #159); see combat.LacerateEffect.
         add("effect.forgeweave.lacerate", "Lacerated");
         addItem(ForgeweaveItems.TOOL_KATANA, "Katana");
+        addItem(ForgeweaveItems.TOOL_SPEAR, "Spear");
         addItem(ForgeweaveItems.TOOL_CLEAVER, "Cleaver"); // #158
         // M3.5 #394, corrected by parity audit 2026-08-18 T77: upstream
         // item.tconstruct.shortbow.name / .desc, minus its closing "Uses Tinkers' Arrows." --
@@ -716,6 +717,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.damage_ramp.description",
                 "Every landed hit adds 10% damage to the next, up to 75%. Stop swinging for five "
                         + "seconds and it lapses.");
+        add("tooltip.forgeweave.innate.spear_thrust.name", "Thrust");
+        add("tooltip.forgeweave.innate.spear_thrust.description",
+                "Reaches 1.5 blocks further than a sword. Deals 40% less damage to a target within 2 blocks, "
+                        + "and 25% more on a fully charged hit while you sprint or ride a moving mount.");
 
         // Tool descriptions, shown in the Tool Station's info panel while that tool's tab is selected
         // but nothing is built yet (issue #47). Wording follows upstream 1.12's tool.<id>.desc lines.
@@ -744,6 +749,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.katana.description",
                 "A long, single-edged blade. Every blow that lands makes the next one hit harder, "
                         + "until you stop swinging.");
+        // #1261 -- Forgeweave's own shape, no upstream line to follow either.
+        add("item.forgeweave.spear.description",
+                "A blade on a long shaft. It is fast and hits from out of reach, but it is weak up close.");
         add("item.forgeweave.hammer.description", "Breaks a 3x3 of stone at once, slowly. Leaves what it hits reeling.");
         add("item.forgeweave.excavator.description", "Moves a 3x3 of earth at a time, and knocks anything in the way flat.");
         add("item.forgeweave.lumberaxe.description", "Fells a whole tree in one swing, and hits hardest on the first blow.");
@@ -3722,6 +3730,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_KATANA,
                 "Every landed hit makes the next hit harder", "Up to +75% damage",
                 "Lapses after five seconds without a hit");
+        toolProperties(ForgeweaveItems.TOOL_SPEAR,
+                "Reaches 4.5 blocks", "Fast thrust, one target at a time",
+                "40% less damage within 2 blocks", "25% more damage on a charge, on foot or mounted");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",

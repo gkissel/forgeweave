@@ -469,6 +469,9 @@ public final class ForgeweaveItems {
             properties -> CompatItems.meleeWeapon(properties, ToolConstants.KATANA, BlockTags.SWORD_EFFICIENT,
                     true, ForgeweaveInnates.DAMAGE_RAMP),
             new Item.Properties().stacksTo(1));
+    // #1261: the spear. Its own class for the reach attribute alone -- see SpearItem.
+    public static final DeferredItem<ToolItem> TOOL_SPEAR =
+            ITEMS.registerItem("spear", SpearItem::new, new Item.Properties().stacksTo(1));
 
     /**
      * The cleaver (docs/SCOPE.md M3 issue #158): a Tool Forge-tier weapon whose whole point is its

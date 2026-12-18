@@ -68,7 +68,8 @@ public final class ToolArt {
      * fused body layer and its grip is fixed-colour art that never gets tinted. Those two keep
      * {@code scripts/generate_katana_art.py} and carry no NOTICE.md row.
      */
-    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle");
+    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
+            "spear_handle", "spear_head", "spear_binding");
 
     /**
      * Back-to-front drawing order of the roles; see the class javadoc. The arrow's three (#653)
@@ -222,6 +223,7 @@ public final class ToolArt {
             Map.entry("longbow", "string"),
             Map.entry("shortbow", "string"),
             Map.entry("shovel", "head"),
+            Map.entry("spear", "head"),
             Map.entry("vein_hammer", "head"),
             Map.entry("warmace", "head"),
             // #448: upstream's shuriken.tcon.json declares no broken<N> key -- a spent shuriken

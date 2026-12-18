@@ -72,6 +72,8 @@ WEAPON_MOVESETS = [
      "a curved single-edge blade: Better Combat's cutlass is a curved-blade preset by design, Epic Fight's tachi is its curved-saber type"),
     ("katana", "katana", "uchigatana",
      "exact match: Better Combat names the preset katana outright, Epic Fight's uchigatana is literally its katana-style type"),
+    ("spear", "spear", "spear",
+     "exact name and shape match on both mods. Better Combat's spear preset adds 1 block of its own on top of the reach attribute; the spear already carries its reach as that attribute, so its file cancels the preset's (BC_RANGE_BONUS below)"),
     ("cleaver", "claymore", "greatsword",
      "a big blade with an extra plate riveted on and a tough handle reads as a heavy two-handed sword on both mods"),
     ("warmace", "vanilla_mace", "axe",
@@ -111,6 +113,13 @@ WEAPON_MOVESETS = [
      "the slowest draw of all three launchers (45 ticks) fits Better Combat's heavy crossbow preset; Epic Fight's one crossbow type is an exact match"),
 ]
 
+# Better Combat attributes a weapon file sets over its preset's. The value is the preset's range_bonus,
+# in blocks beyond the holder's entity interaction range. It is 0.001 rather than 0 because Better
+# Combat reads an inherited 0 as "not set" and falls back to the preset's 1.
+BC_RANGE_BONUS = {
+    "spear": 0.001,
+}
+
 # Epic Fight stats a weapon file carries on top of its type. The war mace gets the numbers Epic
 # Fight 21.17.3.1 gives vanilla's mace (data/minecraft/capabilities/weapons/mace.json), so the two
 # fight alike (maintainer decision, 2026-09-18). Forgeweave writes its own file with those values.
@@ -141,7 +150,10 @@ def weapon_files() -> int:
     for item_id, bc_preset, ef_type, _reasoning in WEAPON_MOVESETS:
         assert bc_preset in BC_PRESETS, f"{item_id}: {bc_preset!r} is not a confirmed Better Combat preset"
         assert ef_type in EF_TYPES, f"{item_id}: {ef_type!r} is not a confirmed Epic Fight weapon type"
-        write_json(BC_DIR / f"{item_id}.json", {"parent": f"bettercombat:{bc_preset}"})
+        attributes = {"parent": f"bettercombat:{bc_preset}"}
+        if item_id in BC_RANGE_BONUS:
+            attributes["attributes"] = {"range_bonus": BC_RANGE_BONUS[item_id]}
+        write_json(BC_DIR / f"{item_id}.json", attributes)
         count += 1
         capability = {"type": f"epicfight:{ef_type}"}
         if item_id in EF_ATTRIBUTES:

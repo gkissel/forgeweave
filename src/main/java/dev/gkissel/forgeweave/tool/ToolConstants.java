@@ -543,6 +543,17 @@ public final class ToolConstants {
             0.8f, 1.0f, 1.0f, 4.0f, 1.0f, 1.0f, false, false);
 
     /**
+     * New shape (Forgeweave design, no upstream source, issue #1261): station-tier long thrust. It has
+     * the scimitar's speed and 2 less damage per hit, and pays for {@code SpearItem#REACH_BONUS} with
+     * the close-range penalty in {@code combat.SpearThrust}. No part of its own: a knife blade on a
+     * tough tool rod reads as a spear, and the blade already has its pattern, casts and finishes.
+     */
+    public static final Entry SPEAR = new Entry("spear", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "knife_blade"),
+                    new PartSlot(Role.EXTRA, TOOL_BINDING)),
+            1.8f, 1.0f, 1.0f, 0.5f, 1.0f, 1.0f, false, false);
+
+    /**
      * Upstream {@code tools/ranged/item/ShortBow.java} (M3.5 issue #394): two limbs and a string,
      * {@code attackSpeed() = 1.5}, {@code damagePotential() = 0.7}. Its {@code buildTagData} is
      * {@code head(limb1, limb2)}, {@code limb(limb1, limb2)}, {@code bowstring(string)} with no

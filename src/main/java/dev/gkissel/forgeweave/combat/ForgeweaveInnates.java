@@ -368,6 +368,10 @@ public final class ForgeweaveInnates {
      */
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);
 
+    /** The spear's thrust (issue #1261): 40% less within 2 blocks, 25% more on a charge. */
+    public static final SpearThrust SPEAR_THRUST_SEAM = new SpearThrust(2.0, 0.4F, 0.25F);
+    public static final Innate SPEAR_THRUST = new Innate("spear_thrust", SPEAR_THRUST_SEAM, null);
+
     // ---------------------------------------------------- the five large harvest tools (#157)
 
     /** Hammer: a chance to leave what it hits reeling. */

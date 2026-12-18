@@ -116,6 +116,19 @@ class LeftHandDisplayTransformTest {
         }
     }
 
+    /**
+     * The spear (issue #1261) has no upstream file: these are Forgeweave's own poses, tuned from harness
+     * screenshots, with the left entries authored the same pre-mirrored way as every tool here.
+     */
+    @Test
+    void spearHeldPosesAreMirrored() throws IOException {
+        JsonObject display = displayOf("spear");
+        assertTransform(display, "thirdperson_righthand", 0, -90, 55, 0, 6.0F, 0.5F, 1.6F, 1.6F, 1.6F);
+        assertTransform(display, "thirdperson_lefthand", 0, 90, -55, 0, 6.0F, 0.5F, 1.6F, 1.6F, 1.6F);
+        assertTransform(display, "firstperson_righthand", 0, -90, 65, 1.0F, 3.8F, 0, 1, 1, 1);
+        assertTransform(display, "firstperson_lefthand", 0, 90, -65, 1.0F, 3.8F, 0, 1, 1, 1);
+    }
+
     /** battlesign.tcon.json: upstream's first-person left entry negates translation.z, not rotation.z. */
     @Test
     void battlesignHeldPosesAreUpstreamsVerbatim() throws IOException {

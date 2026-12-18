@@ -71,7 +71,10 @@ public final class ModifierArt {
         if (!OVERLAY_MODIFIERS.contains(family) || NO_UPSTREAM_ART.contains(tool + "_" + family.getPath())) {
             return null;
         }
-        return "derived/tools/mods/" + tool + "_" + family.getPath();
+        // #1261: the spear's overlays are drawn for it (scripts/generate_spear_art.py). It has no donor
+        // tool, so there is nothing derived about them and they sit with its layers.
+        String directory = tool.equals(ToolConstants.SPEAR.id()) ? "tools/mods/" : "derived/tools/mods/";
+        return directory + tool + "_" + family.getPath();
     }
 
     /**
@@ -107,19 +110,19 @@ public final class ModifierArt {
             "hammer_fins", "excavator_fins", "lumberaxe_fins", "scythe_fins", "vein_hammer_fins",
             "broadsword_fins", "longsword_fins", "rapier_fins", "battlesign_fins", "frying_pan_fins",
             "battleaxe_fins", "cleaver_fins", "dagger_fins", "scimitar_fins", "katana_fins",
-            "warmace_fins", "shortbow_fins", "longbow_fins", "crossbow_fins",
+            "warmace_fins", "spear_fins", "shortbow_fins", "longbow_fins", "crossbow_fins",
             // #448: items/shuriken/ ships every other applicable overlay but no mod_haste.png at the
             // pinned commit -- an upstream art absence, mirrored not patched. Blasting/fortification
             // below: the shuriken is Category.RANGED, not HARVEST, like the three bows.
             "shuriken_haste", "shuriken_blasting", "shuriken_fortification",
             "broadsword_blasting", "longsword_blasting", "rapier_blasting", "battlesign_blasting",
             "frying_pan_blasting", "battleaxe_blasting", "cleaver_blasting", "dagger_blasting",
-            "scimitar_blasting", "katana_blasting", "warmace_blasting",
+            "scimitar_blasting", "katana_blasting", "warmace_blasting", "spear_blasting",
             "shortbow_blasting", "longbow_blasting", "crossbow_blasting",
             "broadsword_fortification", "longsword_fortification", "rapier_fortification",
             "battlesign_fortification", "frying_pan_fortification", "battleaxe_fortification",
             "cleaver_fortification", "dagger_fortification", "scimitar_fortification",
-            "katana_fortification", "warmace_fortification",
+            "katana_fortification", "warmace_fortification", "spear_fortification",
             "shortbow_fortification", "longbow_fortification", "crossbow_fortification",
             "mattock_fortification");
 

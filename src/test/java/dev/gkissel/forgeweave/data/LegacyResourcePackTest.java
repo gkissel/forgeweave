@@ -54,13 +54,13 @@ class LegacyResourcePackTest {
 
     /**
      * Maintainer constraint (2026-09-05): the Legacy pack is only ever Tinkers'-native art, from
-     * either clone. Forgeweave-only tools -- the katana, scimitar and warmace, and their parts --
+     * either clone. Forgeweave-only tools -- the katana, scimitar, warmace and spear, and their parts --
      * always render with Forgeweave's own art, so no file of theirs may ship in the pack. Composites
      * (a pattern, cast or clay cast) are exempt: their base is the Legacy pack's own Tinkers'-native
      * blank, the generator scripts recompose them for both sets, and only the base differs.
      */
     private static final List<String> FORGEWEAVE_ONLY_STEMS = List.of(
-            "katana_", "scimitar_", "warmace_", "war_mace_", "curved_blade");
+            "katana_", "scimitar_", "warmace_", "war_mace_", "curved_blade", "spear_");
 
     /**
      * The eight form suffixes {@code scripts/generate_material_forms.py} writes, mirroring that

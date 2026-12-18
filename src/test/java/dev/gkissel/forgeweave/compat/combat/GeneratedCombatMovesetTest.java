@@ -184,6 +184,17 @@ class GeneratedCombatMovesetTest {
         assertEquals(armorIds, idsInDir(EF_ARMOR_DIR), "capabilities/armors directory has files with no matching registered armor piece");
     }
 
+    /**
+     * The spear's reach is the vanilla attribute, which Better Combat adds its own range_bonus to. The
+     * preset's is 1 block, so the file has to override it, and with something other than 0 ("not set").
+     */
+    @Test
+    void theSpearDoesNotGetItsReachTwiceUnderBetterCombat() throws IOException {
+        JsonObject bc = parse(BC_DIR.resolve("spear.json"));
+        assertEquals("bettercombat:spear", bc.get("parent").getAsString());
+        assertEquals(0.001, bc.getAsJsonObject("attributes").get("range_bonus").getAsDouble());
+    }
+
     @Test
     void theWarmaceFightsLikeVanillasMaceUnderBothMods() throws IOException {
         assertEquals("bettercombat:vanilla_mace", parse(BC_DIR.resolve(WARMACE + ".json")).get("parent").getAsString());

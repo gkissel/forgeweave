@@ -259,7 +259,10 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         List<Item> swords = List.of(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_LONGSWORD.get(),
                 ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                 ForgeweaveItems.TOOL_KATANA.get(), ForgeweaveItems.TOOL_SCIMITAR.get(),
-                ForgeweaveItems.TOOL_CLEAVER.get());
+                ForgeweaveItems.TOOL_CLEAVER.get(),
+                // #1261: not a sword, and so not in #minecraft:swords below, but 1.21.1 keeps Looting,
+                // Knockback and Fire Aspect behind the sword tag and a spear wants all three.
+                ForgeweaveItems.TOOL_SPEAR.get());
         // The axe shapes -- vanilla's #minecraft:axes, sharp but not swords. The battleaxe is here and
         // in no other family: it is a Tool Forge weapon that mines nothing (ToolConstants#BATTLEAXE).
         List<Item> axes = List.of(ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_LUMBERAXE.get(),
@@ -353,7 +356,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_KATANA.get(),
                         ForgeweaveItems.TOOL_CLEAVER.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                         ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_FRYING_PAN.get(),
-                        ForgeweaveItems.TOOL_WARMACE.get());
+                        ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_SPEAR.get());
         tag("tools/mining_tool")
                 .add(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
                         ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_MATTOCK.get(),
@@ -366,6 +369,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // The warmace rides vanilla's mace mechanics outright (WarmaceItem), so it belongs in the tag
         // vanilla's own mace is in, exactly as it already joins #minecraft:enchantable/mace above.
         tag("tools/mace").add(ForgeweaveItems.TOOL_WARMACE.get());
+        tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get());
         tag("tools/bow").add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get());
         tag("tools/crossbow").add(ForgeweaveItems.TOOL_CROSSBOW.get());
         tag("tools/ranged_weapon")

@@ -279,6 +279,8 @@ public final class ToolStationTabs {
             // #160. Another Forgeweave-own shape with no upstream layout to cite, so it takes the
             // longsword's -- a long blade up-right, its guard at the joint, the grip down-left.
             build(ForgeweaveItems.TOOL_KATANA, at(-21, 20), at(15, -16), at(-3, 2)),
+            // #1261. Forgeweave's own shape too: the warmace's diagonal, shaft down-left, blade up-right.
+            build(ForgeweaveItems.TOOL_SPEAR, at(-18, 18), at(20, -20), at(0, 0)),
             // #158. Positions are upstream's own MeleeClientProxy#registerToolBuildInfo layout
             // verbatim (NOTICE.md), listed here in ToolConstants#CLEAVER's own part order -- handle,
             // blade, plate, second rod -- which is also upstream's own registration order.
