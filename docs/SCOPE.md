@@ -893,7 +893,7 @@ Create adds four existence-gated tool and armor materials: zinc, brass, andesite
 | Zinc | 180 / 5.0 / 2.5 | Stone | Galvanized: 15% chance to avoid durability loss | Galvanized Guard: 5% chance per worn piece to avoid armor durability loss, 20% with a full set |
 | Brass | 360 / 6.5 / 4.0 | Iron | Precision: 10% faster effective mining above 75% durability | Clockwork Stride: 3% movement speed per piece, 12% with a full set |
 | Andesite alloy | 280 / 5.5 / 3.5 | Iron | Industrial: 15% faster mining on the stone ore-replaceable tag | Anchored: 5% extra knockback resistance per piece, in addition to the plating's 5% |
-| Rose quartz | 190 / 6.0 / 5.0 | Iron | Focused: attacks ignore 10% of armor points, retaining toughness | Crystal Ward: 1 magic protection per piece, 4% reduction per piece and 16% with a full set before the shared protection cap |
+| Rose quartz | 190 / 6.0 / 5.0 | Iron | Focused: attacks ignore 15% of armor points, retaining toughness (10% until [#1252](https://github.com/gkissel/forgeweave/issues/1252)) | Crystal Ward: 1 magic protection per piece, 4% reduction per piece and 16% with a full set before the shared protection cap |
 
 Trait ids are deduplicated across parts. Galvanized Guard sums contributions from worn, unbroken Forgeweave pieces and protects the wearer's Forgeweave armor. Focused uses the combat pipeline's armor-penetration hook to adjust vanilla armor mitigation; it leaves armor durability, enchantments and toughness intact. Clockwork Stride adds a fraction of base movement speed, so four pieces add exactly 12%. Materials and recipes require the corresponding Create item to exist. Molten buckets are hidden when their provider item is absent. No new compatibility toggle is added.
 

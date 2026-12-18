@@ -2902,7 +2902,7 @@
   "trait.forgeweave.fireward.name": "Fireward",
   "trait.forgeweave.flammable.description": "Blocking absorbs fire damage for 3 durability, and whoever hits the holder burns for 3 seconds.",
   "trait.forgeweave.flammable.name": "Flammable",
-  "trait.forgeweave.focused.description": "Attacks ignore 10% of the target's armor points.",
+  "trait.forgeweave.focused.description": "Attacks ignore 15% of the target's armor points. Armor toughness still counts in full.",
   "trait.forgeweave.focused.name": "Focused",
   "trait.forgeweave.fractured.description": "Adds 1.5 attack damage to the tool.",
   "trait.forgeweave.fractured.name": "Fractured",
