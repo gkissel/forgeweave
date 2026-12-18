@@ -55,5 +55,6 @@
         "item": "mekanism:block_uranium"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

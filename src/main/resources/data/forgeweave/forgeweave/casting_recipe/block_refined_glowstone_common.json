@@ -28,5 +28,6 @@
         "item": "mekanism:block_refined_glowstone"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

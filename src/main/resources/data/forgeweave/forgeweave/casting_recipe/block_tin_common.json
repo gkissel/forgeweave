@@ -44,5 +44,6 @@
         "item": "mekanism:block_tin"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

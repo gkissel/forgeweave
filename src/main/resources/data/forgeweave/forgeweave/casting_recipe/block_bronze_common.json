@@ -44,5 +44,6 @@
         "item": "mekanism:block_bronze"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

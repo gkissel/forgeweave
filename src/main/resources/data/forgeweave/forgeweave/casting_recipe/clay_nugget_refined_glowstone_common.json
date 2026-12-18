@@ -32,5 +32,6 @@
         "item": "mekanism:nugget_refined_glowstone"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

@@ -58,5 +58,6 @@
         "item": "mekanism:nugget_uranium"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

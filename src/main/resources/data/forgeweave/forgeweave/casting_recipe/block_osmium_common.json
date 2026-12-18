@@ -44,5 +44,6 @@
         "item": "mekanism:block_osmium"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

@@ -47,5 +47,6 @@
         "item": "mekanism:nugget_bronze"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

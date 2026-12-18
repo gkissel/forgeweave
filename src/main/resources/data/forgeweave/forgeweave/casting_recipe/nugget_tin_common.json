@@ -47,5 +47,6 @@
         "item": "mekanism:nugget_tin"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

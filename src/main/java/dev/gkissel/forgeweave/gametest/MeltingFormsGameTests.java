@@ -46,6 +46,14 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 @PrefixGameTestTemplate(false)
 public class MeltingFormsGameTests {
 
+    /**
+     * Not metal, and older than this rule: the cobblestone cast is worth the other 72 mB, gravel and
+     * amethyst melt into something other than what they turn into, and all three rows predate the forms.
+     */
+    private static boolean otherInputPays(ItemStack result) {
+        return result.is(ForgeweaveItems.SEARED_COBBLESTONE.get()) || result.is(Items.COARSE_DIRT) || result.is(Items.TINTED_GLASS);
+    }
+
     @GameTest(template = "empty")
     public static void aTaggedFormMeltsFromItsIngotRowAlone(GameTestHelper helper) {
         Fluid bronze = ForgeweaveFluids.BRONZE.still().get();
@@ -124,7 +132,8 @@ public class MeltingFormsGameTests {
         for (var entry : helper.getLevel().registryAccess().registryOrThrow(CastingRecipe.REGISTRY).entrySet()) {
             CastingRecipe cast = entry.getValue();
             Optional<MeltingRecipe> melt = find(helper, cast.result());
-            if (cast.fluid().isEmpty() || melt.isEmpty() || melt.get().fluid() != cast.fluid().get()) {
+            if (cast.fluid().isEmpty() || melt.isEmpty() || melt.get().fluid() != cast.fluid().get()
+                    || otherInputPays(cast.result())) {
                 continue;
             }
             checked++;
@@ -149,7 +158,7 @@ public class MeltingFormsGameTests {
         for (RecipeHolder<CraftingRecipe> holder : helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             ItemStack result = holder.value().getResultItem(helper.getLevel().registryAccess());
             Optional<MeltingRecipe> melt = find(helper, result);
-            if (melt.isEmpty()) {
+            if (melt.isEmpty() || otherInputPays(result)) {
                 continue;
             }
             int in = 0;

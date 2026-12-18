@@ -32,5 +32,6 @@
         "item": "mekanism:nugget_refined_obsidian"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

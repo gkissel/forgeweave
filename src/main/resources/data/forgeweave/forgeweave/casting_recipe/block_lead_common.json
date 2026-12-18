@@ -49,5 +49,6 @@
         "item": "mekanism:block_lead"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

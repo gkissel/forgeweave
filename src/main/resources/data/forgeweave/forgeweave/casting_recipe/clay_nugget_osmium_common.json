@@ -48,5 +48,6 @@
         "item": "mekanism:nugget_osmium"
       }
     }
-  ]
+  ],
+  "priority": -1
 }

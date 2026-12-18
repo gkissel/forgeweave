@@ -311,6 +311,7 @@ def common_form_casting_recipes() -> None:
                 item = json.loads(own.read_text())["result"]["id"]
                 data["neoforge:conditions"].append(
                     {"type": "neoforge:not", "value": {"type": "neoforge:item_exists", "item": item}})
+                data["priority"] = -1
             write_json(CASTING_DIR / f"{form}_{metal}_common.json", data)
             total += 1
     print(f"wrote {total} common-tag nugget and block casting recipes")

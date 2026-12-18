@@ -52,5 +52,6 @@
         "item": "mekanism:nugget_lead"
       }
     }
-  ]
+  ],
+  "priority": -1
 }
