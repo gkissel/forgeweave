@@ -43,7 +43,7 @@ public class HeavyArmorGameTests {
 
     /** Iron's plating rows (the 1.20 clone's {@code MaterialStatsDataProvider}): durability as-is, armor x1.4. */
     private static final int[] IRON_DURABILITY = {165, 240, 225, 195};
-    private static final float[] IRON_HEAVY_ARMOR = {2.8F, 7.0F, 5.6F, 2.8F};
+    private static final float[] IRON_HEAVY_ARMOR = {2.8F, 8.4F, 7.0F, 2.8F};
 
     private static ItemStack piece(GameTestHelper helper, Player player, Block station, ToolConstants.Entry entry) {
         return ToolAssembly.assembleAt(helper, player, STATION, station, ToolAssembly.entryOf(entry),

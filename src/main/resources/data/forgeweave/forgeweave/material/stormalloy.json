@@ -17,27 +17,27 @@
   "plating": {
     "helmet": {
       "durability": 601,
-      "armor": 2.0,
-      "toughness": 2.0,
-      "knockback_resistance": 0.05
+      "armor": 3.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
     },
     "chestplate": {
       "durability": 874,
-      "armor": 7.0,
-      "toughness": 2.0,
-      "knockback_resistance": 0.05
+      "armor": 8.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
     },
     "leggings": {
       "durability": 819,
-      "armor": 5.0,
-      "toughness": 2.0,
-      "knockback_resistance": 0.05
+      "armor": 6.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
     },
     "boots": {
       "durability": 710,
-      "armor": 2.0,
-      "toughness": 2.0,
-      "knockback_resistance": 0.05
+      "armor": 3.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
     }
   },
   "maille": true,
