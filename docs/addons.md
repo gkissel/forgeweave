@@ -62,6 +62,10 @@ A material is JSON in your own namespace, at `data/<your namespace>/forgeweave/m
 
 A top-level `neoforge:conditions` array gates whether the material exists at all, which is how Forgeweave's own compat metals wait for the mod that owns their ingot. The crafting-item ingredient is read leniently, so naming an item another mod owns does not fail the load when that mod is absent.
 
+`neoforge:tag_empty` does not work in these files, because they load before item tags do. Use `{"type": "forgeweave:common_tag_filled", "tags": ["c:ingots/lead"]}` instead: it passes when any installed mod ships one of those item tags with an item that exists. Forgeweave's shared metals (aluminium, brass, bronze, constantan, electrum, graphite, invar, iridium, lead, nickel, osmium, platinum, silicon, silver, tin, titanium, tungsten, uranium and zinc) use it, so a mod that tags its ingot `c:ingots/<metal>` gets the molten fluid, the parts and the melting rows for its ores and raw ores with no extra work. The condition reads mod files only. An ingot tagged by a world datapack or a KubeJS script does not turn a metal on.
+
+A casting recipe's result can name tags the same way, `"result": {"common_tag": ["c:ingots/lead"]}`, and pours the first matching item by id. Pair it with the condition above.
+
 Add `"cast_only": true` if the material is a metal that is poured at the Smeltery rather than stamped at the Part Builder.
 
 ## Traits

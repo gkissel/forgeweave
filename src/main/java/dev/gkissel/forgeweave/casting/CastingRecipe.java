@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.Registry;
@@ -24,6 +25,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ClayCastItem;
+import dev.gkissel.forgeweave.material.CommonTagCondition;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -59,7 +61,11 @@ import dev.gkissel.forgeweave.menu.ContentFamilies;
  *   <li>{@code amount} -- millibuckets, on the same scale as melting (#96): upstream's
  *       {@code Material.VALUE_Ingot} is 144.
  *   <li>{@code result} -- the finished stack, data components and all, so a metal part is a pure
- *       data row rather than one Java entry per material.
+ *       data row rather than one Java entry per material. For another mod's item whose id is not
+ *       known up front, {@code {"common_tag": ["c:ingots/lead"]}} names item tags instead: the first
+ *       item an installed mod puts in them becomes the result as the recipe loads (issue #1250). Give
+ *       such a row the matching {@code forgeweave:common_tag_filled} condition, because with no such
+ *       item it fails to parse.
  *   <li>{@code time} -- cooling ticks. Optional; defaults to upstream's
  *       {@link #cooldownTicks(Fluid, int)} formula, which is hotter-and-more = slower.
  *   <li>{@code consumes_cast} -- clears the input when the pour finishes. Upstream's cast creation
@@ -108,12 +114,23 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
     public static final ResourceKey<Registry<CastingRecipe>> REGISTRY = ResourceKey.createRegistryKey(
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "casting_recipe"));
 
+    /**
+     * A {@code common_tag} result is settled here, while decoding, so the rest of the mod and the
+     * registry sync to clients only ever see a plain stack.
+     */
+    private static final Codec<ItemStack> RESULT_CODEC = Codec.withAlternative(ItemStack.CODEC,
+            ResourceLocation.CODEC.listOf().fieldOf("common_tag").codec().comapFlatMap(
+                    tags -> CommonTagCondition.items(tags).stream().findFirst()
+                            .map(item -> DataResult.success(new ItemStack(item)))
+                            .orElseGet(() -> DataResult.error(() -> "No installed mod puts an item in " + tags)),
+                    stack -> List.of()));
+
     public static final Codec<CastingRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Station.CODEC.fieldOf("station").forGetter(CastingRecipe::station),
             Ingredient.CODEC.optionalFieldOf("cast").forGetter(CastingRecipe::cast),
             BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("fluid").forGetter(CastingRecipe::fluid),
             ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(CastingRecipe::amount),
-            ItemStack.CODEC.fieldOf("result").forGetter(CastingRecipe::result),
+            RESULT_CODEC.fieldOf("result").forGetter(CastingRecipe::result),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("time").forGetter(CastingRecipe::time),
             Codec.BOOL.optionalFieldOf("consumes_cast", false).forGetter(CastingRecipe::consumesCast),
             Codec.BOOL.optionalFieldOf("result_in_input", false).forGetter(CastingRecipe::resultInInput),

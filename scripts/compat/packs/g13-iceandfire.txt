@@ -13,4 +13,4 @@ material forgeweave:troll_leather_forest forgeweave:troll_leather_frost forgewea
 # Ice and Fire adds 10 materials (silver dedupes onto Occultism's), so these replace g13.txt's counts.
 recipes 5898
 recipes-off 5898
-materials 132
+materials 133

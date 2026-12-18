@@ -30,6 +30,12 @@
         {
           "type": "neoforge:item_exists",
           "item": "eternalores:uranium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/uranium"
+          ]
         }
       ]
     }
