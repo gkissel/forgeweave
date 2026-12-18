@@ -287,8 +287,10 @@ public final class ForgeweaveItemModelProvider {
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.BUILT_IN) {
             // #679: a plate armor piece is the same maille-behind-plating layer stack (ToolArt#layers)
             // with the same broken-plating override, over the flat item/generated -- it is worn, not held.
-            toolModel(entry.tool(), entry.constants().id(), ToolArt.layers(entry.constants().parts()),
-                    entry.constants().category() == ToolConstants.Category.ARMOR ? "item/generated" : TOOL_MODEL_PARENT);
+            String parent = entry.constants().category() == ToolConstants.Category.ARMOR ? "item/generated"
+                    : entry.constants() == ToolConstants.SHIELD ? SHIELD_MODEL_PARENT
+                    : TOOL_MODEL_PARENT;
+            toolModel(entry.tool(), entry.constants().id(), ToolArt.layers(entry.constants().parts()), parent);
         }
 
         // The M3 station tools (issue #156) come out of that same loop; their textures are upstream
@@ -571,6 +573,11 @@ public final class ForgeweaveItemModelProvider {
                                 pose.apply(LOADED_POSE)), tool), model);
             }
         }
+        if (tool.equals(ToolConstants.SHIELD.id())) {
+            model = ItemModelUtils.conditional(ItemModelUtils.isUsingItem(), // what vanilla's own shield branches on
+                    toolLeaf(toolLayerModel(tool + "_blocking" + suffix, tool, layers, null,
+                            SHIELD_MODEL_PARENT + "_blocking", pose.apply(0)), tool), model);
+        }
         String broken = ToolArt.brokenLayer(tool);
         if (broken != null) {
             model = ItemModelUtils.conditional(ForgeweaveItemProperties.Flag.BROKEN,
@@ -636,7 +643,7 @@ public final class ForgeweaveItemModelProvider {
      */
     private Identifier layerModel(String name, String parent, List<Identifier> layers,
             @Nullable Consumer<ExtendedModelTemplateBuilder> display) {
-        ExtendedModelTemplateBuilder builder = ExtendedModelTemplateBuilder.builder().parent(Identifier.withDefaultNamespace(parent));
+        ExtendedModelTemplateBuilder builder = ExtendedModelTemplateBuilder.builder().parent(Identifier.parse(parent));
         TextureMapping mapping = new TextureMapping();
         for (int layer = 0; layer < layers.size(); layer++) {
             TextureSlot slot = TextureSlot.create("layer" + layer);
@@ -666,6 +673,13 @@ public final class ForgeweaveItemModelProvider {
      * what makes the item model generator build geometry from the {@code layerN} textures.
      */
     private static final String TOOL_MODEL_PARENT = "item/handheld";
+
+    /**
+     * The shield's own parent (issue #1261): solid geometry and poses cut from its sprites by {@code
+     * scripts/generate_shield_art.py}, with the same {@code layerN} textures and tint indices a flat
+     * tool has. A {@code _blocking} sibling holds the raised poses.
+     */
+    private static final String SHIELD_MODEL_PARENT = Forgeweave.MODID + ":item/shield_base";
 
     /**
      * The tools upstream 1.12 gives a {@code display} block of their own (the only {@code .tcon.json}

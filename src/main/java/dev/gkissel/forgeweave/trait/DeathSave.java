@@ -3,10 +3,15 @@ package dev.gkissel.forgeweave.trait;
 import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.api.combat.CombatDefense;
 import dev.gkissel.forgeweave.api.combat.DefendedBlow;
@@ -47,6 +52,9 @@ public record DeathSave(int cooldownTicks, int durabilityCost) implements Trait 
         if (blow.damage() < defender.getHealth() || blow.damage() <= 0.0F) {
             return;
         }
+        if (shieldWillStop(defender, defense.source(), blow.damage())) {
+            return; // #1261: a raised shield is about to stop it, so it kills nobody and buys no save.
+        }
         ItemStack piece = defense.tool();
         if (ForgeweaveTraits.stackTicksRemaining(piece, ForgeweaveDataComponents.DEATH_SAVE_COOLDOWN.get()) > 0) {
             return;
@@ -58,6 +66,27 @@ public record DeathSave(int cooldownTicks, int durabilityCost) implements Trait 
         piece.hurtAndBreak(durabilityCost, defender, defense.slot());
         piece.set(ForgeweaveDataComponents.DEATH_SAVE_COOLDOWN.get(), new TraitStacks(1, cooldownTicks));
         TraitFeedback.fire(this, TraitFeedback.Kind.SAVE, defense.level(), defender);
+    }
+
+    /**
+     * Whether the raised shield is about to take this whole blow. 26.1 has no side-effect-free question
+     * for it ({@code LivingEntity#applyItemBlocking} also wears the shield), so this asks the same
+     * {@code blocks_attacks} component the same things.
+     */
+    private static boolean shieldWillStop(LivingEntity defender, DamageSource source, float damage) {
+        ItemStack shield = defender.getItemBlockingWith();
+        Vec3 from = source.getSourcePosition();
+        if (shield == null || from == null
+                || source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) {
+            return false;
+        }
+        BlocksAttacks block = shield.get(DataComponents.BLOCKS_ATTACKS);
+        if (block.bypassedBy().filter(types -> types.contains(source.typeHolder())).isPresent()) {
+            return false;
+        }
+        Vec3 facing = Vec3.directionFromRotation(0.0F, defender.getYHeadRot());
+        Vec3 towards = from.subtract(defender.position()).multiply(1.0, 0.0, 1.0).normalize();
+        return block.resolveBlockedDamage(source, damage, Math.acos(facing.dot(towards))) >= damage;
     }
 
     @Override

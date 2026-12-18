@@ -42,6 +42,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
  * |- tools/pattern -> part_builder -> tool_station -> first_tool (goal)
  * |    |- tools/repair, tools/part_exchange
  * |    |- armor/first_piece -> armor/full_set (goal) -> armor/leveled (challenge)
+ * |    |- armor/shield
  * |    |- ranged/bow -> ranged/battlesign
  * |    '- smeltery/first_modifier
  * |         |- smeltery/combat_modifier
@@ -157,6 +158,9 @@ public final class ForgeweaveAdvancementProvider extends AdvancementSubProvider 
         save.triggered(fullSet, "armor/leveled", "armor_level",
                 ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get(), AdvancementType.CHALLENGE,
                 ForgeweaveCriteriaTriggers.ARMOR_LEVEL_UP);
+
+        save.owning(firstTool, "armor/shield", "shield",
+                ForgeweaveItems.TOOL_SHIELD.get(), AdvancementType.TASK, ForgeweaveItems.TOOL_SHIELD.get());
     }
 
     /** Ranged: any of the three drawn weapons, then the battlesign. */

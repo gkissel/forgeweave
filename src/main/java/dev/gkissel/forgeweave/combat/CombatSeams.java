@@ -40,6 +40,7 @@ import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.tool.ToolLeveling;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
@@ -518,6 +519,9 @@ public final class CombatSeams {
         if (weapon == null || !(weapon.getItem() instanceof ToolItem) || ToolItem.isBroken(weapon)) {
             return null;
         }
+        if (weapon.getItem() instanceof PlateShieldItem) {
+            return null; // #1261: a shield in the main hand punches, it does not fight.
+        }
         Entity causing = source.getEntity();
         LivingEntity attacker = causing instanceof LivingEntity living ? living : null;
         // M3.5 #396: an arrow's damage source hands back the bow that fired it (1.21's
@@ -662,7 +666,9 @@ public final class CombatSeams {
         List<CombatDefense> defenses = new ArrayList<>(2);
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack held = defender.getItemInHand(hand);
-            if (held.getItem() instanceof ToolItem && !ToolItem.isBroken(held)) {
+            // #1261: a shield defends only while it is the raised item, past vanilla's own raise delay.
+            boolean lowered = held.getItem() instanceof PlateShieldItem && !(held == used && defender.isBlocking());
+            if (held.getItem() instanceof ToolItem && !ToolItem.isBroken(held) && !lowered) {
                 defenses.add(new CombatDefense(level, held, defender, attacker, source,
                         held == used, blocking));
             }

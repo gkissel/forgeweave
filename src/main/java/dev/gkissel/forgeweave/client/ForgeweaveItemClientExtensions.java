@@ -4,8 +4,11 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +22,10 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 /**
  * The crossbow's third-person arm pose (issue #425), and the worn plate armor's per-layer tint
@@ -124,8 +130,24 @@ public final class ForgeweaveItemClientExtensions {
                         holder.isSwinging());
             }
         };
+        // 26.1 turns every blocking item that is not its own ShieldItem the way a blocking sword is
+        // held. The shield's poses are in its model, so a raised one gets the plain arm position.
+        IClientItemExtensions shield = new IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState renderState, HumanoidArm arm,
+                    ItemStack stack, float partialTick, float equipProcess, float swingProcess) {
+                AvatarRenderState player = renderState.avatarRenderState;
+                if (player == null || !player.isUsingItem || arm != player.useItemHand.asArm(player.mainArm)) {
+                    return false;
+                }
+                poseStack.translate(arm == HumanoidArm.RIGHT ? 0.56F : -0.56F, -0.52F - 0.6F * equipProcess, -0.72F);
+                return true;
+            }
+        };
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
-            if (entry.tool().get() instanceof CrossbowItem) {
+            if (entry.tool().get() instanceof PlateShieldItem) {
+                event.registerItem(shield, entry.tool().get());
+            } else if (entry.tool().get() instanceof CrossbowItem) {
                 event.registerItem(crossbow, entry.tool().get());
             } else if (entry.tool().get() instanceof ArmorPieceItem) {
                 event.registerItem(armor, entry.tool().get());
