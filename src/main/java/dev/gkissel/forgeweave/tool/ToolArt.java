@@ -71,7 +71,9 @@ public final class ToolArt {
      * <p>The heavy armor set is authored throughout ({@code scripts/generate_heavy_armor_art.py}),
      * so {@link #layer} routes it by {@link ToolConstants#isHeavy} rather than listing 12 files here.
      */
-    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle");
+    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
+            // #1261: the shield is Forgeweave's own shape, drawn for it.
+            "shield_handle", "shield_head", "shield_binding");
 
     /**
      * Back-to-front drawing order of the roles; see the class javadoc. The arrow's three (#653)
@@ -218,6 +220,7 @@ public final class ToolArt {
             Map.entry("longbow", "string"),
             Map.entry("shortbow", "string"),
             Map.entry("shovel", "head"),
+            Map.entry("shield", "head"), // #1261
             Map.entry("vein_hammer", "head"),
             Map.entry("warmace", "head"),
             // #448: upstream's shuriken.tcon.json declares no broken<N> key -- a spent shuriken

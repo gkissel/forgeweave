@@ -48,6 +48,7 @@ The table below was checked directly against `ToolArt.layerSlots`/`ToolArt.layer
 | `longsword` | handle=tool_handle, head=sword_blade, extra=hand_guard | handle -> head -> binding | longsword_handle.png, longsword_head.png, longsword_binding.png |
 | `rapier` | handle=tool_handle, head=sword_blade, extra=cross_guard | handle -> head -> binding | rapier_handle.png, rapier_head.png, rapier_binding.png |
 | `battlesign` | handle=tool_handle, head=sign_plate | handle -> head | battlesign_handle.png, battlesign_head.png |
+| `shield` | handle=tool_handle, head=large_plate, extra=tool_binding | handle -> head -> binding | shield_handle.png, shield_head.png, shield_binding.png (all original, #1261; the held model is cut from the same pixels, so edit the grids in `scripts/generate_shield_art.py` and rerun it) |
 | `frying_pan` | handle=tool_handle, head=pan | handle -> head | frying_pan_handle.png, frying_pan_head.png |
 | `dagger` | head=knife_blade, handle=tool_handle | handle -> head | dagger_handle.png, dagger_head.png |
 | `warmace` | handle=tough_tool_rod, head=war_mace_head, extra=tough_binding | handle -> head -> binding | warmace_handle.png, warmace_head.png, warmace_binding.png |

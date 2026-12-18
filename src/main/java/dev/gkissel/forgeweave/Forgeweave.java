@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -74,6 +75,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveCreativeTab;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.GuideBookGift;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.SavedBookPagePayload;
 import dev.gkissel.forgeweave.item.SlimeBootsItem;
 import dev.gkissel.forgeweave.item.SlimeBounceHandler;
@@ -315,6 +317,9 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(MysticalAugments::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onPlayerClone);
+        // #1261 -- the shield's leveling XP, which is paid for a real block and not for the stance.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockingXpSeam::onShieldBlock);
+        NeoForge.EVENT_BUS.addListener(PlateShieldItem::onEquipmentChange);
         // #445 -- parity audit T13: a first-time player is given the guide book (upstream's
         // spawnWithBook, default on). See GuideBookGift.
         NeoForge.EVENT_BUS.addListener(GuideBookGift::onPlayerLoggedIn);
