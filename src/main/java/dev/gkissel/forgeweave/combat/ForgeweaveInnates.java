@@ -368,6 +368,16 @@ public final class ForgeweaveInnates {
      */
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);
 
+    /**
+     * Halberd (issue #1261): every hit ignores 30% of the target's armor points, whatever the charge.
+     * {@link CombatSeams} adds it to Focused's 15% and stops the sum at 100%. Toughness still counts.
+     */
+    public static final ArmorPenetration PUNCTURE_SEAM = new ArmorPenetration(0.3F);
+    public static final Innate PUNCTURE = new Innate("puncture", PUNCTURE_SEAM, null);
+
+    /** A flat share of the target's armor points that every hit ignores. */
+    public record ArmorPenetration(float armorPenetration) implements CombatSeam {}
+
     // ---------------------------------------------------- the five large harvest tools (#157)
 
     /** Hammer: a chance to leave what it hits reeling. */

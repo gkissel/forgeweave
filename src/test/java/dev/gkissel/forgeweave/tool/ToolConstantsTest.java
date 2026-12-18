@@ -154,6 +154,14 @@ class ToolConstantsTest {
     }
 
     @Test
+    void halberd() {
+        // heads H1 x0.75 + H2 x0.25: durability 75+15=90, attack 4.5+0.5=5 (+4 flat = 9), speed 3+0.5=3.5
+        // extra H2 +30 = 120, handle H1 x1.0 +20 = 140
+        assertStats(ToolConstants.HALBERD, List.of(H1, H1, H2, H2), 140, 3.5f, 9.0f);
+        assertConstants(ToolConstants.HALBERD, 0.7f, 1.0f, 1.0f);
+    }
+
+    @Test
     void hammer() {
         // head H1 weight 2, two large plates H2: dur (100*2+60+60)/4=80, attack (6*2+2+2)/4=4, speed (4*2+2+2)/4=3
         // no extra; handle H1: round(80*1.0)+20 = 100, * 2.5 -> 250; attack 4*1+0=4

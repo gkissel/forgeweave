@@ -103,6 +103,9 @@ public class WeaponMiningGameTests {
                 ToolAssembly.entryFor(ForgeweaveItems.TOOL_BATTLESIGN.get()), TWO), "battlesign");
         assertMinesNothing(helper, ToolAssembly.assembleAtForge(helper, player, pos,
                 ToolAssembly.entryFor(ForgeweaveItems.TOOL_WARMACE.get()), THREE), "warmace");
+        assertMinesNothing(helper, ToolAssembly.assembleAtForge(helper, player, pos,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_HALBERD.get()),
+                List.of("wood", "stone", "stone", "wood")), "halberd");
         helper.succeed();
     }
 
@@ -123,7 +126,8 @@ public class WeaponMiningGameTests {
                 ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_CLEAVER.get(),
                 ForgeweaveItems.TOOL_FRYING_PAN.get(), ForgeweaveItems.TOOL_BATTLESIGN.get(),
                 ForgeweaveItems.TOOL_DAGGER.get(), ForgeweaveItems.TOOL_KATANA.get(),
-                ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_WARMACE.get())) {
+                ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_WARMACE.get(),
+                ForgeweaveItems.TOOL_HALBERD.get())) {
             helper.assertFalse(weapon.canAttackBlock(stone, helper.getLevel(), helper.absolutePos(pos), creative),
                     weapon + " must refuse to break blocks in creative (issue #437)");
             helper.assertTrue(weapon.canAttackBlock(stone, helper.getLevel(), helper.absolutePos(pos), survival),

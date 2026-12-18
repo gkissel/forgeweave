@@ -261,6 +261,8 @@ public final class ToolStationTabs {
             build(ForgeweaveItems.TOOL_DAGGER, at(14, -14), at(-14, 14)),     // blade, handle
             // handle, head, binding (#161)
             build(ForgeweaveItems.TOOL_WARMACE, at(-18, 18), at(20, -20), at(0, 0)),
+            // #1261: laid out like its art. Handle down-left, axe head left, spike up-right, binding between.
+            build(ForgeweaveItems.TOOL_HALBERD, at(-20, 20), at(-14, -14), at(18, -20), at(2, 2)),
             // M3 station tools (docs/SCOPE.md issue #156). Positions are upstream's own
             // HarvestClientProxy#registerToolBuildInfo layouts verbatim (NOTICE.md), listed here in
             // each tool's ToolConstants part order rather than upstream's -- the numbers are the same

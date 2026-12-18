@@ -558,6 +558,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.TOOL_SHOVEL, "Shovel");
         addItem(ForgeweaveItems.TOOL_HATCHET, "Hatchet");
         addItem(ForgeweaveItems.TOOL_WARMACE, "Warmace");
+        addItem(ForgeweaveItems.TOOL_HALBERD, "Halberd"); // #1261
 
         // M3 Tool Station weapons (docs/SCOPE.md M3 issue #155). Names follow upstream 1.12's own
         // item.*.name entries for the five it ships; the dagger is Forgeweave's, from the modern
@@ -728,6 +729,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "A heavy flanged mace, forged at the Tool Forge. Strike while falling and the blow lands "
                         + "harder the further you fell, shoves everything nearby away, and leaves you unhurt "
                         + "by the landing.");
+        // #1261
+        add("item.forgeweave.halberd.description",
+                "An axe blade and a spike on a long shaft. Slow to swing, but it reaches 1 block farther "
+                        + "than other weapons and ignores 30% of the target's armor.");
         add("item.forgeweave.mattock.description",
                 "An axe and a shovel in one head. Tills soil like a hoe, and its heft carries a chance "
                         + "of a strong knockback on hit.");
@@ -1098,6 +1103,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.smash.name", "Smash");
         add("tooltip.forgeweave.innate.smash.description",
                 "Striking while falling deals more damage the further you fell, and the landing leaves you unhurt.");
+        // #1261: the halberd's.
+        add("tooltip.forgeweave.innate.puncture.name", "Puncture");
+        add("tooltip.forgeweave.innate.puncture.description", "Hits ignore 30% of the target's armor.");
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Disables an active shield and deals bonus damage against a blocking target.");
@@ -3726,6 +3734,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",
                 "A landed smash spares you the fall damage");
+        toolProperties(ForgeweaveItems.TOOL_HALBERD,
+                "Requires a Tool Forge", "Slow but hits hard",
+                "Reaches 1 block farther", "Hits ignore 30% of armor");
         toolProperties(ForgeweaveItems.TOOL_VEIN_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool",
                 "Mines a whole connected vein at once", "Effective on stone and ores",

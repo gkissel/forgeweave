@@ -68,7 +68,9 @@ public final class ToolArt {
      * fused body layer and its grip is fixed-colour art that never gets tinted. Those two keep
      * {@code scripts/generate_katana_art.py} and carry no NOTICE.md row.
      */
-    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle");
+    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
+            // #1261, scripts/generate_halberd_art.py
+            "halberd_handle", "halberd_head", "halberd_head2", "halberd_binding");
 
     /**
      * Back-to-front drawing order of the roles; see the class javadoc. The arrow's three (#653)
@@ -224,6 +226,7 @@ public final class ToolArt {
             Map.entry("shovel", "head"),
             Map.entry("vein_hammer", "head"),
             Map.entry("warmace", "head"),
+            Map.entry("halberd", "head"),
             // #448: upstream's shuriken.tcon.json declares no broken<N> key -- a spent shuriken
             // renders intact and only its tooltip says Empty -- but Forgeweave's own #284 invariant
             // is that Broken shows on the model, so the first blade follows the dominant break-the-

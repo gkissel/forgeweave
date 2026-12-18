@@ -222,6 +222,8 @@ public final class ToolAssemblyRecipes {
             // #161: the Tool Forge tier's warmace -- handle, head, binding, same slot order as
             // ToolConstants#WARMACE's part list.
             new Entry(ToolConstants.WARMACE, ForgeweaveItems.TOOL_WARMACE),
+            // #1261: handle, broad axe head, knife blade for the spike, binding.
+            new Entry(ToolConstants.HALBERD, ForgeweaveItems.TOOL_HALBERD),
             // M3 station tools (issue #156). The mattock is the one M3 station tool with no binding
             // part at all -- HANDLE, HEAD (axe), HEAD (shovel), upstream tools/tools/Mattock.java --
             // which the positional slot matching above already handles with no special case.

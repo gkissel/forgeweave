@@ -51,6 +51,7 @@ A tabela a seguir foi conferida direto na lógica de `ToolArt.layerSlots`/`ToolA
 | `frying_pan` | handle=tool_handle, head=pan | handle → head | frying_pan_handle.png, frying_pan_head.png |
 | `dagger` | head=knife_blade, handle=tool_handle | handle → head | dagger_handle.png, dagger_head.png |
 | `warmace` | handle=tough_tool_rod, head=war_mace_head, extra=tough_binding | handle → head → binding | warmace_handle.png, warmace_head.png, warmace_binding.png |
+| `halberd` | handle=tough_tool_rod, head=broad_axe_head, head=knife_blade, extra=tough_binding | handle → head → head2 → binding | halberd_handle.png, halberd_head.png, halberd_head2.png, halberd_binding.png (todas originais, `scripts/generate_halberd_art.py`) |
 | `mattock` | handle=tool_handle, head=axe_head, head=shovel_head | handle → head → head2 | mattock_handle.png, mattock_head.png, mattock_head2.png |
 | `kama` | handle=tool_handle, head=kama_head, extra=tool_binding | handle → head → binding | kama_handle.png, kama_head.png, kama_binding.png |
 | `battleaxe` | handle=tough_tool_rod, head=broad_axe_head, head=broad_axe_head, extra=tough_binding | handle → head → head2 → binding | battleaxe_handle.png, battleaxe_head.png, battleaxe_head2.png, battleaxe_binding.png |

@@ -543,6 +543,19 @@ public final class ToolConstants {
             0.8f, 1.0f, 1.0f, 4.0f, 1.0f, 1.0f, false, false);
 
     /**
+     * New shape (Forgeweave design, issue #1261): the Tool Forge polearm. The second head is the top
+     * spike, so the axe head carries three quarters of the head stats. Attack speed is the cleaver's
+     * 0.7, which leaves it behind the battleaxe, cleaver and warmace in damage per second on a bare
+     * target. Its reach ({@code HalberdItem}) and armor penetration
+     * ({@code ForgeweaveInnates#PUNCTURE}) are what it gets in return. Not in {@link #ALL}, which is
+     * the list of M3's tools.
+     */
+    public static final Entry HALBERD = new Entry("halberd", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "broad_axe_head", 0.75f),
+                    new PartSlot(Role.HEAD, "knife_blade", 0.25f), new PartSlot(Role.EXTRA, TOUGH_BINDING)),
+            0.7f, 1.0f, 1.0f, 4.0f, 1.0f, 1.0f, false, false);
+
+    /**
      * Upstream {@code tools/ranged/item/ShortBow.java} (M3.5 issue #394): two limbs and a string,
      * {@code attackSpeed() = 1.5}, {@code damagePotential() = 0.7}. Its {@code buildTagData} is
      * {@code head(limb1, limb2)}, {@code limb(limb1, limb2)}, {@code bowstring(string)} with no
