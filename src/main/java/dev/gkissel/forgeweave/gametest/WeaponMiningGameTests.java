@@ -123,6 +123,7 @@ public class WeaponMiningGameTests {
                 ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_CLEAVER.get(),
                 ForgeweaveItems.TOOL_FRYING_PAN.get(), ForgeweaveItems.TOOL_BATTLESIGN.get(),
                 ForgeweaveItems.TOOL_DAGGER.get(), ForgeweaveItems.TOOL_KATANA.get(),
+                ForgeweaveItems.TOOL_GLAIVE.get(),
                 ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_WARMACE.get())) {
             helper.assertFalse(weapon.canAttackBlock(stone, helper.getLevel(), helper.absolutePos(pos), creative),
                     weapon + " must refuse to break blocks in creative (issue #437)");

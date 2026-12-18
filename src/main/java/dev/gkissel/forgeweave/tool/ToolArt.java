@@ -68,7 +68,9 @@ public final class ToolArt {
      * fused body layer and its grip is fixed-colour art that never gets tinted. Those two keep
      * {@code scripts/generate_katana_art.py} and carry no NOTICE.md row.
      */
-    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle");
+    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
+            // #1261, scripts/generate_glaive_art.py
+            "glaive_head", "glaive_handle", "glaive_binding");
 
     /**
      * Back-to-front drawing order of the roles; see the class javadoc. The arrow's three (#653)
@@ -207,6 +209,7 @@ public final class ToolArt {
             Map.entry("dagger", "head"),
             Map.entry("excavator", "head"),
             Map.entry("frying_pan", "head"),
+            Map.entry("glaive", "head"),
             Map.entry("hammer", "handle"),
             Map.entry("hatchet", "head"),
             Map.entry("kama", "head"),

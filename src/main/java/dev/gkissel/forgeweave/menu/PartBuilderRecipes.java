@@ -142,6 +142,9 @@ public final class PartBuilderRecipes {
             // the two-handed large_sword_blade (LARGE_HEAD_COST), which is exactly the gap upstream
             // itself prices sign_plate/pan into.
             new Entry(ForgeweaveItems.PATTERN_KATANA_BLADE, ForgeweaveItems.PART_KATANA_BLADE, MEDIUM_PART_COST),
+            // #1261's glaive blade, priced like the katana's: longer than a sword blade, short of a
+            // large one.
+            new Entry(ForgeweaveItems.PATTERN_GLAIVE_BLADE, ForgeweaveItems.PART_GLAIVE_BLADE, MEDIUM_PART_COST),
             // M3.5 (issue #393). Upstream costs read straight off TinkerTools.java:210-211 --
             // bowLimb is VALUE_Ingot * 3 (MEDIUM_PART_COST, the same tier tough_binding sits in)
             // and bowString is VALUE_Ingot * 1 (SMALL_PART_COST).

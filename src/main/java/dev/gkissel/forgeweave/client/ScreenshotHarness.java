@@ -401,6 +401,8 @@ public final class ScreenshotHarness {
             // one that catches a layer drawn at the wrong contrast or a guard that reads as heavier
             // than the blade -- both of which the issue's first pass actually shipped.
             ForgeweaveItems.TOOL_KATANA,
+            // #1261: the glaive, whose own display transforms are what make it look long.
+            ForgeweaveItems.TOOL_GLAIVE,
             // #158. The cleaver is the second four-layer capture and the first Tool Forge-tier tool
             // in this list; assembleForDisplay builds it through the same station call regardless.
             ForgeweaveItems.TOOL_CLEAVER,
@@ -1770,6 +1772,7 @@ public final class ScreenshotHarness {
      */
     static final Set<Supplier<? extends ToolItem>> OFFHAND_WEAPONS = Set.of(
             ForgeweaveItems.TOOL_CLEAVER, ForgeweaveItems.TOOL_RAPIER, ForgeweaveItems.TOOL_BATTLESIGN,
+            ForgeweaveItems.TOOL_GLAIVE,
             ForgeweaveItems.TOOL_SHORTBOW, ForgeweaveItems.TOOL_LONGBOW, ForgeweaveItems.TOOL_CROSSBOW);
 
     private static void settleWeaponOffhandFirstPerson(Minecraft mc) {

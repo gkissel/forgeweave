@@ -106,6 +106,7 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
         singleLayerModel(ForgeweaveItems.PATTERN_WAR_MACE_HEAD, derivedItem("pattern_war_mace_head"));
         singleLayerModel(ForgeweaveItems.PATTERN_CURVED_BLADE, derivedItem("pattern_curved_blade"));
         singleLayerModel(ForgeweaveItems.PATTERN_KATANA_BLADE, derivedItem("pattern_katana_blade"));
+        singleLayerModel(ForgeweaveItems.PATTERN_GLAIVE_BLADE, derivedItem("pattern_glaive_blade"));
         singleLayerModel(ForgeweaveItems.PATTERN_BOW_LIMB, derivedItem("pattern_bow_limb"));
         singleLayerModel(ForgeweaveItems.PATTERN_BOW_STRING, derivedItem("pattern_bow_string"));
         singleLayerModel(ForgeweaveItems.PATTERN_ARROW_HEAD, derivedItem("pattern_arrow_head"));
@@ -158,6 +159,8 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
         // (licenses/APACHE-2.0-SpartanWeaponry.txt, scripts/derive_spartan_blade_art.py). The
         // katana's guard and grip layers stay authored; ToolArt#ORIGINAL_ART routes per layer now.
         singleLayerModel(ForgeweaveItems.PART_KATANA_BLADE, derivedItem("katana_blade"));
+        // #1261: original art, so under textures/item/ rather than derived/item/.
+        singleLayerModel(ForgeweaveItems.PART_GLAIVE_BLADE, itemTexture("glaive_blade"));
         // #393: both bow parts are straight upstream copies (NOTICE.md). The limb is upstream's own
         // shortbow limb sprite -- bow_limb.tmat.json names items/shortbow/limb_bottom as its layer0,
         // since upstream draws the part item from the assembled bow's bottom limb rather than
@@ -234,6 +237,7 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
         singleLayerModel(ForgeweaveItems.CAST_WAR_MACE_HEAD, derivedItem("cast_war_mace_head"));
         singleLayerModel(ForgeweaveItems.CAST_CURVED_BLADE, derivedItem("cast_curved_blade"));
         singleLayerModel(ForgeweaveItems.CAST_KATANA_BLADE, derivedItem("cast_katana_blade"));
+        singleLayerModel(ForgeweaveItems.CAST_GLAIVE_BLADE, derivedItem("cast_glaive_blade"));
         singleLayerModel(ForgeweaveItems.CAST_BOW_LIMB, derivedItem("cast_bow_limb"));
         singleLayerModel(ForgeweaveItems.CAST_ARROW_HEAD, derivedItem("cast_arrow_head")); // #626
         singleLayerModel(ForgeweaveItems.CAST_PLATING_HELMET, derivedItem("cast_plating_helmet")); // #677
@@ -708,6 +712,18 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .rotation(0, 0, -5).translation(0, -2, 0.8F).scale(1).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                     .rotation(0, 0, -5).translation(0, -2, -0.8F).scale(1).end()
+                    .end(),
+            // #1261, Forgeweave's own pose: handheld's angles, twice the size and gripped partway up
+            // the haft, so a 16x16 sprite reads as a polearm in hand.
+            "glaive", builder -> builder.transforms()
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                    .rotation(0, -90, 55).translation(0, 6.0F, 0.5F).scale(1.7F).end()
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                    .rotation(0, 90, -55).translation(0, 6.0F, 0.5F).scale(1.7F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                    .rotation(0, -90, 25).translation(1.13F, 4.5F, 1.13F).scale(1.2F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                    .rotation(0, 90, -25).translation(1.13F, 4.5F, 1.13F).scale(1.2F).end()
                     .end(),
             // shortbow.tcon.json (M3.5 issue #400): the same left-hand authoring as vanilla's bow.json.
             "shortbow", builder -> builder.transforms()

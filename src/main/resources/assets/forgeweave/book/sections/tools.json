@@ -108,6 +108,11 @@
     "item": "forgeweave:warmace"
   },
   {
+    "name": "glaive",
+    "type": "tool",
+    "item": "forgeweave:glaive"
+  },
+  {
     "name": "cleaver",
     "type": "tool",
     "item": "forgeweave:cleaver"

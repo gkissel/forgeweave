@@ -368,6 +368,13 @@ public final class ForgeweaveInnates {
      */
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);
 
+    /**
+     * Glaive -- wide sweep (issue #1261). A name for the tooltip and nothing else: the sweep is
+     * vanilla's own, switched on and widened by {@code item.GlaiveItem}, so a seam here would hit
+     * every extra target twice.
+     */
+    public static final Innate WIDE_SWEEP = new Innate("wide_sweep", null, null);
+
     // ---------------------------------------------------- the five large harvest tools (#157)
 
     /** Hammer: a chance to leave what it hits reeling. */

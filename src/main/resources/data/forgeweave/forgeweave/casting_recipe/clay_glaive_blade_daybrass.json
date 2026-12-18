@@ -1,0 +1,15 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_glaive_blade"
+  },
+  "fluid": "forgeweave:molten_daybrass",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:daybrass"
+    }
+  },
+  "consumes_cast": true
+}

@@ -154,6 +154,13 @@ class ToolConstantsTest {
     }
 
     @Test
+    void glaive() {
+        // attack 6 + 1 flat = 7, and the 0.8 damage potential is applied on top by the item
+        assertStats(ToolConstants.GLAIVE, List.of(H2, H1, H2), 195, 4.0f, 7.0f);
+        assertConstants(ToolConstants.GLAIVE, 1.3f, 0.8f, 0.5f);
+    }
+
+    @Test
     void hammer() {
         // head H1 weight 2, two large plates H2: dur (100*2+60+60)/4=80, attack (6*2+2+2)/4=4, speed (4*2+2+2)/4=3
         // no extra; handle H1: round(80*1.0)+20 = 100, * 2.5 -> 250; attack 4*1+0=4
