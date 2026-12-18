@@ -1,0 +1,32 @@
+{
+  "parent": "forgeweave:tools/first_tool",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:shield"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.shield.description"
+    },
+    "icon": {
+      "id": "forgeweave:shield"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.shield.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

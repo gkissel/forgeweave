@@ -54,6 +54,7 @@ EF_TYPES = {
 # armor and the two AmmoToolItems -- see this issue's own GeneratedCombatMovesetTest, which re-derives
 # this exact set from the registry rather than trusting this list). One row per item:
 # (item_id, better_combat_preset, epic_fight_type, one-line reasoning for the PR/SCOPE.md table).
+# A preset of None writes no Better Combat file.
 #
 # shuriken and arrow are deliberately absent: both are ToolConstants.SHURIKEN/ARROW's own thrown/fired
 # ammo, and ShurikenItem carries no melee attack attributes at all (ToolConstants#SHURIKEN's javadoc:
@@ -78,6 +79,8 @@ WEAPON_MOVESETS = [
      "WarmaceItem's hurtEnemy/postHurtEnemy delegate straight to vanilla's MaceItem, so Better Combat's vanilla_mace preset (built for that exact vanilla item) is an exact behavioral match. The maintainer decided on 2026-09-18 that the war mace behaves exactly like vanilla's mace under both mods. Epic Fight 21.15.6 shipped no capability for vanilla's mace, but the pinned 21.17.3.1 ships data/minecraft/capabilities/weapons/mace.json as an axe with armor_negation 50 and impact 3.5, so the war mace's file carries the same values (EF_ATTRIBUTES below). It stays the first candidate for a Forgeweave-owned move set"),
     ("battlesign", "staff", "axe",
      "a flat implement on a handle whose innate blocks and reflects. Epic Fight's shield type looked like a thematic match, but its own SHIELD moveset carries no addComboAttacks at all (only BLOCK/BLOCK_SHIELD pose modifiers), confirmed from EpicFightMovesets.java -- a main-hand item given that type could not attack. axe's real one-handed swing is the closest held-weapon animation available; the blocking/reflecting behavior stays Forgeweave's own DEFLECT innate through CombatSeams, off Epic Fight entirely. Better Combat has no shield-shaped preset either, so staff (its closest pole-mounted guard implement) stands in there"),
+    ("shield", None, "shield",
+     "an offhand item with no swing, so it takes no Better Combat preset, the way vanilla's shield ships none: giving it one would make a raised offhand count as a dual-wielded weapon. Epic Fight's shield type is what its own vanilla shield file uses, and holds the guard pose"),
     ("frying_pan", "hammer", "axe",
      "a single blunt head on a handle swings the same short crushing arc as Better Combat's blunt-impact hammer preset. Epic Fight's fist type is bare-knuckle punching (EpicFightMovesets#GLOVE), not a held swing, so it is wrong here for the same reason it is wrong for the warmace; axe's real one-handed swinging combo is the closest built-in animation match for a blunt head on a handle"),
     # -- Axe family --
@@ -139,10 +142,11 @@ def write_json(path: Path, data: dict) -> None:
 def weapon_files() -> int:
     count = 0
     for item_id, bc_preset, ef_type, _reasoning in WEAPON_MOVESETS:
-        assert bc_preset in BC_PRESETS, f"{item_id}: {bc_preset!r} is not a confirmed Better Combat preset"
+        assert bc_preset is None or bc_preset in BC_PRESETS, f"{item_id}: {bc_preset!r} is not a confirmed Better Combat preset"
         assert ef_type in EF_TYPES, f"{item_id}: {ef_type!r} is not a confirmed Epic Fight weapon type"
-        write_json(BC_DIR / f"{item_id}.json", {"parent": f"bettercombat:{bc_preset}"})
-        count += 1
+        if bc_preset is not None:
+            write_json(BC_DIR / f"{item_id}.json", {"parent": f"bettercombat:{bc_preset}"})
+            count += 1
         capability = {"type": f"epicfight:{ef_type}"}
         if item_id in EF_ATTRIBUTES:
             capability = {"attributes": {"common": EF_ATTRIBUTES[item_id]}, **capability}
@@ -170,7 +174,7 @@ def armor_files() -> int:
 def main() -> None:
     written = weapon_files() + armor_files()
     print(f"wrote {written} files "
-          f"({len(WEAPON_MOVESETS)} weapons x 2 mods + {len(ARMOR_PIECES)} armor pieces x 2 sets)")
+          f"({len(WEAPON_MOVESETS)} weapons + {len(ARMOR_PIECES)} armor pieces x 2 sets)")
 
 
 if __name__ == "__main__":
