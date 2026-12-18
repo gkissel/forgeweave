@@ -1122,12 +1122,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Striking while falling deals more damage the further you fell, and the landing leaves you unhurt.");
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         add("tooltip.forgeweave.innate.sunder.description",
-                "Disables an active shield and deals bonus damage against a blocking target.");
+                "Disables a raised shield and deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
         add("tooltip.forgeweave.innate.sweeping_blow.name", "Sweeping Heavy Blow");
         add("tooltip.forgeweave.innate.sweeping_blow.description",
                 "A fully charged hit strikes every enemy in a short arc for half damage, and briefly "
-                        + "slows the target it lands on.");
+                        + "slows the target it lands on. Any hit disables a raised shield.");
         add("tooltip.forgeweave.innate.lacerate.name", "Lacerate");
         add("tooltip.forgeweave.innate.lacerate.description",
                 "Hits open a bleeding wound that keeps dealing damage. Fresh cuts stack on top of it.");
@@ -3682,7 +3682,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_SHOVEL,
                 "Basic mining tool", "Effective on dirt, sand and gravel", "Can create path");
         toolProperties(ForgeweaveItems.TOOL_HATCHET,
-                "Basic mining tool", "Effective on wood", "Breaks leaves really fast");
+                "Basic mining tool", "Effective on wood", "Breaks leaves really fast",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_MATTOCK,
                 "Also a hoe", "Tills the ground", "Effective on dirt and wood");
         toolProperties(ForgeweaveItems.TOOL_KAMA,
@@ -3741,7 +3742,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Fast, but low damage", "Backstab: up to double damage from behind");
         toolProperties(ForgeweaveItems.TOOL_BATTLEAXE,
                 "Requires a Tool Forge", "Two heads, both counted in the damage",
-                "A fully charged swing hits everything in a short arc", "Briefly slows its target");
+                "A fully charged swing hits everything in a short arc", "Briefly slows its target",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_SCIMITAR,
                 "Light, fast blade", "Cuts keep bleeding after the swing",
                 "Fresh cuts stack up to two deep");
