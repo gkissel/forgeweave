@@ -9,7 +9,8 @@
     }
   ],
   "textures": {
-    "layer0": "forgeweave:derived/tools/helmet_maille",
-    "layer1": "forgeweave:derived/tools/helmet_plating"
+    "layer0": "forgeweave:tools/heavy_helmet_maille",
+    "layer1": "forgeweave:tools/heavy_helmet_plating",
+    "layer2": "forgeweave:tools/heavy_helmet_plate"
   }
 }

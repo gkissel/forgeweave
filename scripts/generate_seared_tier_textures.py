@@ -1,156 +1,360 @@
-#!/usr/bin/env python3
-"""Recolours every seared wall/floor texture into the Nether, End and Deep tiers (SearedTier).
+"""Builds the smeltery's wall and floor textures so every block matches the brick of its tier.
 
-The walls of a smeltery follow its core's tier (maintainer request, 2026-09-05/06): each block a
-smeltery wall or floor accepts -- the twelve plain seared blocks, seared glass, the tank, gauge
-and window, the drain, duct and chute -- carries a `tier` blockstate, and every tier above
-standard needs its own texture for each of those faces. This script makes them all from the
-standard-tier files already on disk under `derived/block/`, so a tier texture is the upstream
-texture recoloured, never fresh art (CLAUDE.md: new art is the designer's call; this is the same
-provisional recolour idiom `generate_end_deep_core_textures.py` uses for the cores themselves).
+Each block a smeltery wall or floor accepts carries a `tier` blockstate (SearedTier), so it needs one
+texture per tier. The designer drew one brick per tier (`seared_bricks.png` and `seared_bricks_<tier>.png`);
+everything else is made here from that brick:
 
-The recolour keeps each opaque pixel's value (its shading) and alpha (the tank windows, the glass
-pane) and replaces hue and saturation with the tier's: Nether from the hue #143's hand-tinted
-`nether_core_side.png` used, End and Deep from the fluids their pour-to-transform recipes consume,
-the same numbers the retired `generate_end_deep_core_textures.py` used. A pixel that already has
-colour (the fire in the core's lit front) is left alone. Seared textures are pure greyscale, which
-is why `recolor_raw_ore.py`'s saturation *ratio* cannot be reused here (a ratio over zero
-saturation is undefined).
+- openings (glass, tank side, gauge, window, drain): the brick itself with a hole cut in it, after the
+  designer's own `seared_tank_side_nether.png`;
+- fittings (duct, chute, and the furnace and reservoir fronts, which have one tier only): upstream's
+  fitting lifted off upstream's brick and set on this one;
+- tank tops: the designer's Nether tank top in the tier's colours;
+- patterns (cobblestone, paver and the rest, plus the faucet and the channel's arrows): upstream's
+  pattern in the tier's colours. The standard tier keeps upstream's file;
+- the Standard Core's idle front and the energized tank's plate.
 
-The cores come out of the same pass (maintainer request, 2026-09-06: the core and its walls must
-match exactly): `<tier>_core_side.png` is `seared_bricks.png` tinted, so it is pixel for pixel
-`seared_bricks_<tier>.png`, and `<tier>_core_front_active/inactive.png` are the Standard Core's own
-fronts tinted.
+Mortar is never invented: every mortar pixel takes the colour of the nearest mortar pixel of the tier's
+brick, so a glow fades at the same place on every block and joints meet at the edges.
 
-Since the designer's own tier art landed (2026-09-06/07, the `searednether`, `searedend` and
-`seareddeep` batches) every tier works the same way: `seared_bricks_<tier>.png`, `<tier>_core_side.png`
-(the same sprite), the two core fronts, the Nether Core's hot "v2" lit front and the Nether tank's
-side and top are hand-drawn Forged files this script never touches (`HAND_DRAWN`). Every other wall
-texture of a tier is derived *from that tier's brick* rather than tinted: `palette()` maps each
-upstream grey to the designer's colours by structure -- the mortar line (upstream's grey 38 and
-darker) takes the designer's mortar colours (the Nether's glowing orange, the End's purple, the
-Deep's dark teal), and the brick body follows the designer's body ramp by luminance (dark purple,
-pale yellow, grey stone) -- so glass, tank, drain and the rest wear the designer's palette with
-upstream's shapes. `tint()` stays for a tier that has no designer brick yet (none today).
-
-Output: `derived/block/<base>_<tier>.png` for every base below and every tier. NOTICE.md carries a
-row per generated output, citing the base's own upstream source; the hand-drawn files are original
-art and carry none.
+Upstream's pixels are read from the Legacy pack, where the files replaced here moved, so the script can
+be run any number of times. NOTICE.md has a row for the patterns, the fittings and everything on the
+standard brick. The openings and tank tops of the upper tiers are original and have none.
 
 Usage: python3 scripts/generate_seared_tier_textures.py
 Requires Pillow (`pip install pillow`).
 """
-import colorsys
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
 from PIL import Image
 
-ASSETS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/forgeweave/textures/derived/block"
+RESOURCES = Path(__file__).resolve().parent.parent / "src/main/resources"
+ASSETS = RESOURCES / "assets/forgeweave/textures/derived/block"
+ENERGIZED_ASSETS = RESOURCES / "assets/forgeweave/textures/block"
+# Upstream's own pixels for everything this script replaced at the default path.
+UPSTREAM = RESOURCES / "resourcepacks/legacy/assets/forgeweave/textures/derived/block"
 
-# tier -> (hue in degrees, saturation), for a tier with no designer brick yet (none today)
-TIERS = {}
-
-# tier -> (mortar colours darkest to brightest, body colours darkest to brightest), read off the
-# designer's seared_bricks_<tier>.png. The Nether's mortar glows brighter than its body; the End's
-# mortar is the dark purple between pale yellow bricks.
+# Brick-body colours read off each designer brick, darkest first (every other colour in a brick is its
+# mortar), then the inside of a hole and the shadow its top and left edges cast. The End's are teal
+# because the holes in its core's front are.
 PALETTES = {
+    "standard": (
+        [(47, 47, 47), (54, 54, 54), (57, 57, 57), (61, 61, 61), (66, 66, 66), (76, 76, 76), (85, 85, 85), (94, 94, 94)],
+        (26, 26, 26), (10, 10, 10)),
     "nether": (
-        [(197, 63, 8), (206, 84, 15), (213, 108, 26)],
         [(38, 16, 20), (38, 18, 23), (41, 21, 25), (46, 23, 27), (48, 24, 28),
-         (56, 24, 30), (50, 28, 36), (59, 27, 32), (62, 30, 36), (68, 36, 42)]),
+         (56, 24, 30), (50, 28, 36), (59, 27, 32), (62, 30, 36), (68, 36, 42)],
+        (28, 26, 27), (10, 9, 9)),
     "end": (
-        [(154, 53, 115), (170, 86, 126), (178, 119, 150), (198, 155, 182)],
-        [(214, 214, 149), (223, 203, 217), (221, 228, 165), (235, 228, 230),
-         (232, 244, 178), (236, 251, 175), (238, 246, 201)]),
-    # The Deep's cyan sculk dots are decoration on the brick face, not part of the ramp.
+        [(214, 214, 149), (221, 228, 165), (232, 244, 178), (236, 251, 175), (238, 246, 201)],
+        (6, 57, 49), (3, 38, 32)),
     "deep": (
-        [(13, 18, 23), (17, 27, 33), (5, 42, 50)],
-        [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)]),
+        [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)],
+        (17, 27, 33), (8, 12, 16)),
 }
-# Upstream's seared brick: mortar is grey 38 (a few cracks at 28/36), the body runs 46..161.
-MORTAR_MAX = 38
-BODY_RANGE = (46, 161)
+MORTAR_MAX = 38  # upstream's greys up to here are joints
 
-# Hand-drawn Forged files under derived/block/ that this script must never overwrite.
-HAND_DRAWN = {"seared_bricks_nether", "nether_core_side", "nether_core_front_active",
-              "nether_core_front_inactive", "nether_core_v2_front_active",
-              "seared_bricks_end", "end_core_side", "end_core_front_active", "end_core_front_inactive",
-              "seared_bricks_deep", "deep_core_side", "deep_core_front_active", "deep_core_front_inactive",
+# The Deep brick's few lit joints. They go on the nearest joint of the block instead of spreading.
+SPECK = (41, 223, 235)
+SPECK_REACH = 3
+
+# The designer's own files, which this script reads but never writes.
+HAND_DRAWN = {"seared_bricks_nether", "seared_bricks_end", "seared_bricks_deep",
               "seared_tank_side_nether", "seared_tank_top_nether"}
 
-# Every texture a tiered wall block's model binds; see ForgeweaveBlockStateProvider's tiered* helpers.
-BASES = [
-    "seared_stone", "seared_cobblestone", "seared_paver", "seared_bricks", "seared_cracked_bricks",
+# Whole-surface patterns: upstream's greys recoloured per tier. Standard keeps upstream's file.
+PATTERNS = [
+    "seared_stone", "seared_cobblestone", "seared_paver", "seared_cracked_bricks",
     "seared_fancy_bricks", "seared_square_bricks", "seared_triangle_bricks", "seared_small_bricks",
-    "seared_road", "seared_tile", "seared_creeper", "seared_glass",
-    "seared_tank_side", "seared_tank_top", "seared_gauge_side", "seared_window_side", "seared_window_top",
-    "seared_drain_front", "seared_drain_back", "seared_duct_front", "seared_chute_side", "seared_chute_top",
+    "seared_road", "seared_tile", "seared_creeper",
+    "faucet", "channel_in", "channel_out",
 ]
 
+# A fitting on a brick wall: upstream drew these over its own brick, so whatever differs from that
+# brick is the fitting. It is lifted off and set on the tier's brick.
+FITTINGS = ["seared_duct_front", "seared_chute_side", "seared_chute_top"]
+# Upstream left the wall showing through the duct's ring; one dark hole reads better on loud brick.
+DUCT_HOLE = (6, 6, 10, 10)
+# The same, for blocks that only exist at the standard tier.
+STANDARD_FITTINGS = [
+    "seared_furnace_controller_front_active", "seared_furnace_controller_front_inactive",
+    "seared_reservoir_controller_front_active", "seared_reservoir_controller_front_inactive",
+]
 
-# A pixel at or above this saturation is already coloured (the lit core's fire) and is kept as is.
-COLOURED = 0.15
+# The energized tank (`textures/block/`, original art): its gauge, lamp and grille are read from the
+# standard file and the plate around them becomes the tier's brick. Boxes are x0, y0, x1, y1.
+ENERGIZED = {
+    "energized_tank_side": [(3, 4, 10, 12), (11, 2, 13, 4)],
+    "energized_tank_side_overdrive": [(3, 4, 10, 12), (11, 2, 13, 4)],
+    "energized_tank_top": [(4, 4, 11, 11)],
+}
+
+# Openings cut in the tier's brick, the way the designer's `seared_tank_side_nether.png` is: `.` is
+# see-through, `o` a dark hole and `+` a lit lip. Two pixels of brick are left all round, so
+# the frame carries the wall's mortar line.
+PORTHOLE = """
+################
+################
+####........####
+###..........###
+##............##
+##............##
+##............##
+##............##
+##............##
+##............##
+##............##
+##............##
+###..........###
+####........####
+################
+################"""
+SLOT = """
+################
+################
+#######..#######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+#######..#######
+################
+################"""
+GAUGE = """
+################
+################
+###..........###
+###..........###
+###..........###
+#####......#####
+###..........###
+###..........###
+#####......#####
+###..........###
+#####......#####
+###..........###
+###..........###
+###..........###
+################
+################"""
+WINDOW = """
+################
+################
+######....######
+#####......#####
+####........####
+####........####
+####........####
+####........####
+####........####
+####........####
+####........####
+####........####
+#####......#####
+######....######
+################
+################"""
+DRAIN_FRONT = """
+################
+################
+################
+################
+################
+######oooo######
+#####oooooo+####
+#####oooooo+####
+#####oooooo+####
+#####oooooo+####
+######oooo#+####
+######+++++#####
+################
+################
+################
+################"""
+DRAIN_BACK = """
+################
+################
+################
+###ooooooooo####
+###ooooooooo+###
+###ooooooooo+###
+###ooooooooo+###
+###ooooooooo+###
+###ooooooooo+###
+###ooooooooo+###
+###ooooooooo+###
+###ooooooooo+###
+####+++++++++###
+################
+################
+################"""
+OPENINGS = {
+    "seared_glass": PORTHOLE, "seared_window_top": PORTHOLE, "seared_tank_side": SLOT,
+    "seared_gauge_side": GAUGE, "seared_window_side": WINDOW,
+    "seared_drain_front": DRAIN_FRONT, "seared_drain_back": DRAIN_BACK,
+}
+
+SIZE = 16
+GLOW = 128  # red channel: above it, the Nether tank top is glowing mortar
+PIXELS = [(x, y) for y in range(SIZE) for x in range(SIZE)]
 
 
-def palette_colour(grey: int, mortar: list, body: list) -> tuple[int, int, int]:
-    """The designer's colour for an upstream grey value: a mortar colour for the mortar line (the
-    darkest greys map to the darkest mortar colour), the body ramp by luminance for everything else."""
-    if grey <= MORTAR_MAX:
-        return mortar[min(len(mortar) - 1, max(0, round((grey - 28) / (MORTAR_MAX - 28) * (len(mortar) - 1))))]
-    low, high = BODY_RANGE
-    return body[round((min(max(grey, low), high) - low) / (high - low) * (len(body) - 1))]
+def load(path: Path) -> Image.Image:
+    return Image.open(path).convert("RGBA")
 
 
-def palette(src: Path, out: Path, mortar: list, body: list) -> None:
-    im = Image.open(src).convert("RGBA")
-    px = im.load()
-    result = Image.new("RGBA", im.size)
-    out_px = result.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            if a == 0:
-                out_px[x, y] = (0, 0, 0, 0)
-            elif r == g == b:
-                out_px[x, y] = palette_colour(r, mortar, body) + (a,)
-            else:
-                out_px[x, y] = (r, g, b, a)  # already coloured (the lit core's fire): kept
-    result.save(out)
-    print(f"wrote {out.relative_to(ASSETS.parents[5])}")
+def save(image: Image.Image, name: str) -> None:
+    image.save(ASSETS / f"{name}.png")
+    print(f"wrote {name}.png")
 
 
-def tint(src: Path, out: Path, hue_deg: float, sat: float) -> None:
-    im = Image.open(src).convert("RGBA")
-    px = im.load()
-    result = Image.new("RGBA", im.size)
-    out_px = result.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            if a == 0:
-                out_px[x, y] = (0, 0, 0, 0)
+def brick(tier: str) -> Image.Image:
+    return load(ASSETS / f"seared_bricks{suffix(tier)}.png")
+
+
+def suffix(tier: str) -> str:
+    return "" if tier == "standard" else f"_{tier}"
+
+
+def is_grey(pixel: tuple) -> bool:
+    """Grey enough to be stone or shadow; upstream's palest gold and copper stay well clear of this."""
+    return max(pixel[:3]) - min(pixel[:3]) <= 12
+
+
+def distance(a: tuple, b: tuple) -> int:
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+
+def lay_mortar(result: Image.Image, joints: list, tier: str) -> None:
+    """Fills ``joints`` with the tier's own mortar, each from the nearest mortar pixel of its brick."""
+    source, body = brick(tier), PALETTES[tier][0]
+    mortar = {at: source.getpixel(at) for at in PIXELS if source.getpixel(at)[:3] not in body}
+    specks = [at for at, colour in mortar.items() if colour[:3] == SPECK]
+    plain = [at for at in mortar if at not in specks]
+    for at in joints:
+        result.putpixel(at, mortar[min(plain, key=lambda m: distance(m, at))])
+    for speck in specks:
+        nearest = min(joints, key=lambda at: distance(at, speck), default=None)
+        if nearest and distance(nearest, speck) <= SPECK_REACH ** 2:
+            result.putpixel(nearest, SPECK + (255,))
+
+
+def carve(result: Image.Image, hole: list, tier: str) -> None:
+    """Fills ``hole`` with the tier's dark, its top and left edges one step darker so it reads as depth."""
+    _, inside, shadow = PALETTES[tier]
+    for x, y in hole:
+        lit = (x - 1, y) in hole and (x, y - 1) in hole
+        result.putpixel((x, y), (inside if lit else shadow) + (255,))
+
+
+def body_spread(tier: str) -> list:
+    """Every body pixel of the tier's brick, darkest first."""
+    body = PALETTES[tier][0]
+    return sorted((p[:3] for p in brick(tier).get_flattened_data() if p[:3] in body), key=body.index)
+
+
+def pattern(base: str, tier: str) -> Image.Image:
+    """Upstream's pattern in the tier's colours: the joints take the brick's mortar, and each
+    body pixel the colour as far up the designer brick's own spread of body colours as its grey is up
+    the pattern's. Ranking rather than scaling keeps the block as light as the brick beside it; a
+    fixed scale put nearly every Deep pixel on the two darkest steps."""
+    source, spread = load(ASSETS / f"{base}.png"), body_spread(tier)
+    shades = {at: source.getpixel(at)[0] for at in PIXELS if source.getpixel(at)[3]}
+    greys = sorted(grey for grey in shades.values() if grey > MORTAR_MAX)
+    rank = {g: (bisect_left(greys, g) + bisect_right(greys, g)) / 2 / len(greys) for g in set(greys)}
+    result = Image.new("RGBA", source.size)
+    for at, grey in shades.items():
+        if grey > MORTAR_MAX:
+            result.putpixel(at, spread[int(rank[grey] * len(spread))] + (255,))
+    lay_mortar(result, [at for at, grey in shades.items() if grey <= MORTAR_MAX], tier)
+    return result
+
+
+def fitting(base: str, tier: str) -> Image.Image:
+    """Upstream's fitting set on the tier's brick. Its own colours (gold, copper, fire) are kept. Its
+    greys are kept at the standard tier; above it the dark ones become the tier's opening colour and
+    the light ones, a shadow meant for grey stone, are dropped."""
+    hole = []
+    source, wall, result = load(UPSTREAM / f"{base}.png"), load(UPSTREAM / "seared_bricks.png"), brick(tier)
+    for at in PIXELS:
+        pixel = source.getpixel(at)
+        if pixel == wall.getpixel(at):
+            continue
+        if tier != "standard" and is_grey(pixel):
+            if pixel[0] > MORTAR_MAX:
                 continue
-            _, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-            if s >= COLOURED:
-                out_px[x, y] = (r, g, b, a)
-                continue
-            nr, ng, nb = colorsys.hsv_to_rgb(hue_deg / 360, sat, v)
-            out_px[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), a)
-    result.save(out)
-    print(f"wrote {out.relative_to(ASSETS.parents[5])}")
+            hole.append(at)
+        result.putpixel(at, pixel)
+    if base == "seared_duct_front":
+        x0, y0, x1, y1 = DUCT_HOLE
+        hole = [(x, y) for x, y in PIXELS if x0 <= x < x1 and y0 <= y < y1]
+    carve(result, hole, tier)
+    return result
+
+
+def opening(base: str, tier: str) -> Image.Image:
+    fill = {".": (0, 0, 0, 0), "+": PALETTES[tier][0][-1] + (255,)}
+    cells = {(x, y): cell for y, row in enumerate(OPENINGS[base].split()) for x, cell in enumerate(row)}
+    result = brick(tier)
+    for at, cell in cells.items():
+        if cell in fill:
+            result.putpixel(at, fill[cell])
+    carve(result, [at for at, cell in cells.items() if cell == "o"], tier)
+    return result
+
+
+def energized(base: str, tier: str) -> Image.Image:
+    source, result = load(ENERGIZED_ASSETS / f"{base}.png"), brick(tier)
+    for x0, y0, x1, y1 in ENERGIZED[base]:
+        result.paste(source.crop((x0, y0, x1 + 1, y1 + 1)), (x0, y0))
+    return result
+
+
+def tank_top(tier: str) -> Image.Image:
+    """The designer's Nether tank top redrawn in another tier's colours: glow becomes that tier's
+    mortar, plate its brick body by brightness rank."""
+    source = load(ASSETS / "seared_tank_top_nether.png")
+    glow = [at for at in PIXELS if source.getpixel(at)[0] > GLOW]
+    plate = sorted((at for at in PIXELS if at not in glow), key=lambda at: sum(source.getpixel(at)))
+    colours = body_spread(tier)
+    result = Image.new("RGBA", source.size)
+    for index, at in enumerate(plate):
+        result.putpixel(at, colours[index * len(colours) // len(plate)] + (255,))
+    lay_mortar(result, glow, tier)
+    return result
+
+
+def unlit_core_front() -> Image.Image:
+    """The Standard Core's idle front: the designer's lit one with the fire out."""
+    result = load(ASSETS / "standard_core_front_active.png")
+    for at in PIXELS:
+        if not is_grey(result.getpixel(at)):
+            result.putpixel(at, (17, 17, 17, 255))
+    return result
 
 
 def main() -> None:
-    for base in BASES:
-        for tier, (mortar, body) in PALETTES.items():
-            if f"{base}_{tier}" not in HAND_DRAWN:
-                palette(ASSETS / f"{base}.png", ASSETS / f"{base}_{tier}.png", mortar, body)
-        for tier, (hue, sat) in TIERS.items():
-            tint(ASSETS / f"{base}.png", ASSETS / f"{base}_{tier}.png", hue, sat)
-    for tier, (hue, sat) in TIERS.items():
-        tint(ASSETS / "seared_bricks.png", ASSETS / f"{tier}_core_side.png", hue, sat)
-        for face in ("front_active", "front_inactive"):
-            tint(ASSETS / f"standard_core_{face}.png", ASSETS / f"{tier}_core_{face}.png", hue, sat)
+    for tier in PALETTES:
+        for base in OPENINGS:
+            if f"{base}{suffix(tier)}" not in HAND_DRAWN:
+                save(opening(base, tier), base + suffix(tier))
+        if f"seared_tank_top{suffix(tier)}" not in HAND_DRAWN:
+            save(tank_top(tier), "seared_tank_top" + suffix(tier))
+        for base in FITTINGS + (STANDARD_FITTINGS if tier == "standard" else []):
+            save(fitting(base, tier), base + suffix(tier))
+        if tier != "standard":
+            for base in PATTERNS:
+                save(pattern(base, tier), f"{base}_{tier}")
+        for base in ENERGIZED:
+            energized(base, tier).save(ENERGIZED_ASSETS / f"{base}{suffix(tier)}.png")
+            print(f"wrote {base}{suffix(tier)}.png")
+    save(unlit_core_front(), "standard_core_front_inactive")
 
 
 if __name__ == "__main__":

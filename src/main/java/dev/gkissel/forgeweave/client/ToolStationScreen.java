@@ -173,17 +173,13 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
      * beside it, the generic plating outline its layout names for the slot the four platings share;
      * that is what an empty plating slot ghosts here, rather than singling one piece's plating out.
      *
-     * <p>The heavy set has no upstream counterpart to take an icon from, so its button is composed at
-     * draw time out of art Forgeweave already ships -- the armor icon with a shrunken large plate
-     * over its corner, which is exactly what the heavy set adds to the light one. Composed rather
-     * than authored as a file so nothing new is derived and nothing new can reach the Legacy pack.
+     * <p>The heavy set has no upstream counterpart to take an icon from, so its button draws its own
+     * chestplate, the way every tool's button draws the tool.
      */
     private static final ResourceLocation ARMOR_ICON =
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/armor_button.png");
     private static final ResourceLocation PLATING_ICON =
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/plating_slot.png");
-    /** How big the large plate is drawn in the heavy armor button's corner. */
-    private static final int HEAVY_BADGE_SIZE = 9;
     /**
      * Upstream's repair-slot glyphs, in its own order: {@code Icons.ICON_Pickaxe}, {@code ICON_Dust},
      * {@code ICON_Lapis}, {@code ICON_Ingot}, {@code ICON_Gem}, {@code ICON_Quartz}
@@ -763,18 +759,17 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     }
 
     /**
-     * The glyph a family tab shows in place of one piece's layers: upstream's plate armor icon, and
-     * for the heavy set the same icon badged with a shrunken large plate -- the part that is the
-     * whole of the difference between the two sets. Drawn into the usual 16x16 box.
+     * The glyph a family tab shows for the whole set: upstream's plate armor icon for the light one,
+     * the heavy chestplate's own layers for the heavy one. Drawn into the usual 16x16 box.
      */
     private void renderFamilyIcon(GuiGraphics graphics, Tab tab, int x, int y) {
-        graphics.blit(ARMOR_ICON, x, y, 0, 0, 16, 16, 16, 16);
-        if (!ToolAssemblyRecipes.isLargeTool(tab.entry())) {
-            return; // the light set: the plain icon is the whole of it
+        if (ToolAssemblyRecipes.isLargeTool(tab.entry())) {
+            renderToolLayers(graphics, tab.entries().stream()
+                    .filter(entry -> entry.constants().id().equals(ToolConstants.HEAVY_CHESTPLATE.id()))
+                    .findFirst().orElse(tab.entry()), x, y);
+            return;
         }
-        ResourceLocation plate = partTexture(tab.entry().part(tab.slots().size() - 1));
-        graphics.blit(plate, x + 16 - HEAVY_BADGE_SIZE, y + 16 - HEAVY_BADGE_SIZE,
-                HEAVY_BADGE_SIZE, HEAVY_BADGE_SIZE, 0.0F, 0.0F, 16, 16, 16, 16);
+        graphics.blit(ARMOR_ICON, x, y, 0, 0, 16, 16, 16, 16);
     }
 
     /** A part item's own inventory sprite, blitted straight from its file (GUI draws bypass the atlas). */

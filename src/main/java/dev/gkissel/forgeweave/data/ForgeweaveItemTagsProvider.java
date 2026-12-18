@@ -295,9 +295,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // Unbreaking and Mending (and Curse of Vanishing, whose tag references this one): every tool.
         // #448/#653: the shuriken and the arrow join only this line -- vanilla has no shape for
         // ammo, so the "everything damageable -> durability" rule is the whole of their
-        // vanilla-enchant surface.
+        // vanilla-enchant surface. The shield (#1261) joins only this line too, the one vanilla's own
+        // shield is in.
         addAll(ItemTags.DURABILITY_ENCHANTABLE, swords, axes, miningTools, bluntWeapons, launchers,
-                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_ARROW.get()));
+                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_ARROW.get()),
+                List.of(ForgeweaveItems.TOOL_SHIELD.get()));
 
         // #464 (parity audit T33) -- tool-class exposure. Upstream 1.12 states a tool's class with
         // Forge's setHarvestLevel("pickaxe"/"shovel"/"axe"/"shears", 0); 1.21 splits that same fact in
@@ -372,6 +374,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get());
         tag("tools/bow").add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get());
         tag("tools/crossbow").add(ForgeweaveItems.TOOL_CROSSBOW.get());
+        // #1261: the shield, and not the battlesign, whose block is a weapon's own.
+        tag("tools/shield").add(ForgeweaveItems.TOOL_SHIELD.get());
         tag("tools/ranged_weapon")
                 .add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get(),
                         ForgeweaveItems.TOOL_CROSSBOW.get());

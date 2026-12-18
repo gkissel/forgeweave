@@ -63,6 +63,9 @@ class GeneratedCombatMovesetTest {
     /** Deliberately excluded: neither is ever swung in melee (see the generator script's own javadoc). */
     private static final Set<String> EXPECTED_AMMO_IDS = Set.of("shuriken", "arrow");
 
+    /** No swing to animate, and Better Combat ships no file for vanilla's shield either (issue #1261). */
+    private static final Set<String> NO_BETTER_COMBAT_FILE = Set.of("shield");
+
     /**
      * Vanilla parity (maintainer decision, 2026-09-18): the war mace fights like vanilla's mace under
      * both mods. Epic Fight 21.17.3.1 ships {@code data/minecraft/capabilities/weapons/mace.json} as an
@@ -129,14 +132,16 @@ class GeneratedCombatMovesetTest {
 
         // Every weapon/tool: a Better Combat weapon_attributes file and an Epic Fight weapons file.
         for (String id : weaponIds) {
-            Path bcFile = BC_DIR.resolve(id + ".json");
-            assertTrue(Files.isRegularFile(bcFile), "missing Better Combat weapon_attributes file for " + id);
-            JsonObject bc = parse(bcFile);
-            assertTrue(bc.has("parent"), id + ": weapon_attributes file has no \"parent\"");
-            String bcParent = bc.get("parent").getAsString();
-            assertTrue(bcParent.startsWith("bettercombat:"), id + ": parent " + bcParent + " is not a bettercombat: id");
-            String bcPreset = bcParent.substring("bettercombat:".length());
-            assertTrue(BC_PRESETS.contains(bcPreset), id + ": " + bcPreset + " is not a confirmed Better Combat preset");
+            if (!NO_BETTER_COMBAT_FILE.contains(id)) {
+                Path bcFile = BC_DIR.resolve(id + ".json");
+                assertTrue(Files.isRegularFile(bcFile), "missing Better Combat weapon_attributes file for " + id);
+                JsonObject bc = parse(bcFile);
+                assertTrue(bc.has("parent"), id + ": weapon_attributes file has no \"parent\"");
+                String bcParent = bc.get("parent").getAsString();
+                assertTrue(bcParent.startsWith("bettercombat:"), id + ": parent " + bcParent + " is not a bettercombat: id");
+                String bcPreset = bcParent.substring("bettercombat:".length());
+                assertTrue(BC_PRESETS.contains(bcPreset), id + ": " + bcPreset + " is not a confirmed Better Combat preset");
+            }
 
             Path efFile = EF_WEAPON_DIR.resolve(id + ".json");
             assertTrue(Files.isRegularFile(efFile), "missing Epic Fight capabilities/weapons file for " + id);
@@ -179,7 +184,9 @@ class GeneratedCombatMovesetTest {
         }
 
         // No orphan file for an id the registry doesn't know (a removed tool, a typo'd filename).
-        assertEquals(weaponIds, idsInDir(BC_DIR), "weapon_attributes directory has files with no matching registered tool");
+        Set<String> swung = new TreeSet<>(weaponIds);
+        swung.removeAll(NO_BETTER_COMBAT_FILE);
+        assertEquals(swung, idsInDir(BC_DIR), "weapon_attributes directory has files with no matching registered tool");
         assertEquals(weaponIds, idsInDir(EF_WEAPON_DIR), "capabilities/weapons directory has files with no matching registered tool");
         assertEquals(armorIds, idsInDir(EF_ARMOR_DIR), "capabilities/armors directory has files with no matching registered armor piece");
     }

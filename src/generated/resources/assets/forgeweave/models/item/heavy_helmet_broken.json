@@ -1,7 +1,8 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "forgeweave:derived/tools/helmet_maille",
-    "layer1": "forgeweave:derived/tools/helmet_plating_broken"
+    "layer0": "forgeweave:tools/heavy_helmet_maille",
+    "layer1": "forgeweave:tools/heavy_helmet_plating_broken",
+    "layer2": "forgeweave:tools/heavy_helmet_plate"
   }
 }

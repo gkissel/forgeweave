@@ -88,6 +88,7 @@ class StationLayoutSnapshotTest {
         expected.put("longsword", at(-21, 20, 15, -16, -3, 2));
         expected.put("rapier", at(19, 20, -15, -16, -1, 2));
         expected.put("battlesign", at(-6, 18, -6, -8));
+        expected.put("shield", at(-18, 18, 0, -4, 18, 18)); // #1261
         expected.put("frying_pan", at(-21, 20, 1, -6));
         expected.put("dagger", at(14, -14, -14, 14));
         expected.put("warmace", at(-18, 18, 20, -20, 0, 0));
