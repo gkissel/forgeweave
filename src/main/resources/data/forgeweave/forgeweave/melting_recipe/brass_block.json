@@ -1,12 +1,23 @@
 {
-  "input": "create:brass_block",
+  "input": "#c:storage_blocks/brass",
   "fluid": "forgeweave:molten_brass",
   "amount": 1296,
   "temperature": 1200,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "create:brass_ingot"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "create:brass_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/brass"
+          ]
+        }
+      ]
     }
   ]
 }

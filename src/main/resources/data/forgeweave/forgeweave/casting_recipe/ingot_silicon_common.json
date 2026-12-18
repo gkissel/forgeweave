@@ -1,0 +1,34 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_ingot",
+  "fluid": "forgeweave:molten_silicon",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/silicon"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/silicon"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "refinedstorage:silicon"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "eternalores:silicon_ingot"
+      }
+    }
+  ],
+  "priority": -2
+}

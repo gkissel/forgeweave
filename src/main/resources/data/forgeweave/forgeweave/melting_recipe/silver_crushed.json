@@ -1,0 +1,39 @@
+{
+  "input": "create:crushed_raw_silver",
+  "fluid": "forgeweave:molten_silver",
+  "amount": 144,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "create:crushed_raw_silver"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_silver"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:silver_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "occultism:silver_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "iceandfire:silver_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/silver"
+          ]
+        }
+      ]
+    }
+  ]
+}

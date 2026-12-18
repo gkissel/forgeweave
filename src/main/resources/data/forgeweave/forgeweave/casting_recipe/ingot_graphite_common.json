@@ -1,0 +1,41 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_ingot",
+  "fluid": "forgeweave:molten_graphite",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/graphite"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/graphite"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "bigreactors:graphite_ingot"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "immersiveengineering:ingot_hop_graphite"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "eternalores:graphite_ingot"
+      }
+    }
+  ],
+  "priority": -3
+}

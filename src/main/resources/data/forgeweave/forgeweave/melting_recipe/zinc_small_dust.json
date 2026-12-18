@@ -5,8 +5,19 @@
   "temperature": 1200,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "create:zinc_ingot"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "create:zinc_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/zinc"
+          ]
+        }
+      ]
     }
   ]
 }

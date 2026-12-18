@@ -1,0 +1,24 @@
+{
+  "input": "#c:storage_blocks/raw_zinc",
+  "fluid": "forgeweave:molten_zinc",
+  "amount": 1296,
+  "ore": true,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "create:zinc_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/zinc"
+          ]
+        }
+      ]
+    }
+  ]
+}

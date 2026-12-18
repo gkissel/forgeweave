@@ -1,0 +1,27 @@
+{
+  "input": "create:crushed_raw_zinc",
+  "fluid": "forgeweave:molten_zinc",
+  "amount": 144,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "create:crushed_raw_zinc"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "create:zinc_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/zinc"
+          ]
+        }
+      ]
+    }
+  ]
+}

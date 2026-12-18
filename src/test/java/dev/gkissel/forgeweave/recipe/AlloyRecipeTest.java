@@ -236,8 +236,8 @@ class AlloyRecipeTest {
         assertEquals(1, input(json, 1).get("amount").getAsInt());
         assertEquals("forgeweave:molten_bronze", json.getAsJsonObject("result").get("fluid").getAsString());
         assertEquals(4, json.getAsJsonObject("result").get("amount").getAsInt(), "four in, four out");
-        assertEquals(List.of(List.of("mekanism:ingot_bronze", "eternalores:bronze_ingot"),
-                        List.of("mekanism:ingot_tin", "eternalores:tin_ingot")),
+        assertEquals(List.of(List.of("mekanism:ingot_bronze", "eternalores:bronze_ingot", "#c:ingots/bronze"),
+                        List.of("mekanism:ingot_tin", "eternalores:tin_ingot", "#c:ingots/tin")),
                 json.getAsJsonArray("neoforge:conditions").asList().stream()
                         .map(condition -> conditionItems(condition.getAsJsonObject()))
                         .toList(),
@@ -252,7 +252,7 @@ class AlloyRecipeTest {
      */
     @Test
     void bronzeNuggetsAndBlocksMeltAndCastAtTheirAmounts() {
-        List<String> bronzeProviders = List.of("mekanism:ingot_bronze", "eternalores:bronze_ingot");
+        List<String> bronzeProviders = List.of("mekanism:ingot_bronze", "eternalores:bronze_ingot", "#c:ingots/bronze");
 
         JsonObject nuggetMelt = shippedIn("melting_recipe", "bronze_nugget");
         assertEquals("#c:nuggets/bronze", nuggetMelt.get("input").getAsString());
@@ -282,13 +282,16 @@ class AlloyRecipeTest {
         assertEquals(List.of("mekanism:block_bronze"), onlyCondition(blockCast));
     }
 
-    /** The item ids of a recipe's single condition, a plain {@code registered} or an {@code or} of them. */
+    /** The item ids of a recipe's single condition, a plain {@code registered} or an {@code or}, with common tags as {@code #tag}. */
     private static List<String> onlyCondition(JsonObject recipe) {
         assertEquals(1, recipe.getAsJsonArray("neoforge:conditions").size(), "expected one condition");
         return conditionItems(recipe.getAsJsonArray("neoforge:conditions").get(0).getAsJsonObject());
     }
 
     private static List<String> conditionItems(JsonObject condition) {
+        if (condition.get("type").getAsString().equals("forgeweave:common_tag_filled")) {
+            return condition.getAsJsonArray("tags").asList().stream().map(tag -> "#" + tag.getAsString()).toList();
+        }
         if (condition.get("type").getAsString().equals("neoforge:or")) {
             return condition.getAsJsonArray("values").asList().stream()
                     .flatMap(value -> conditionItems(value.getAsJsonObject()).stream())
