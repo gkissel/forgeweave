@@ -83,6 +83,11 @@
     "item": "forgeweave:battlesign"
   },
   {
+    "name": "shield",
+    "type": "tool",
+    "item": "forgeweave:shield"
+  },
+  {
     "name": "frying_pan",
     "type": "tool",
     "item": "forgeweave:frying_pan"

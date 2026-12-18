@@ -65,7 +65,8 @@ public final class ModifierArt {
         // (M4's defense modifier family renders through the worn layers, not item overlays). #735's
         // heavy set is the same story -- no upstream counterpart at all.
         if (ToolConstants.ARMOR.stream().anyMatch(piece -> piece.id().equals(tool))
-                || ToolConstants.HEAVY_ARMOR.stream().anyMatch(piece -> piece.id().equals(tool))) {
+                || ToolConstants.HEAVY_ARMOR.stream().anyMatch(piece -> piece.id().equals(tool))
+                || ToolConstants.SHIELD.id().equals(tool)) { // #1261: the shield has no upstream overlay either.
             return null;
         }
         if (!OVERLAY_MODIFIERS.contains(family) || NO_UPSTREAM_ART.contains(tool + "_" + family.getPath())) {

@@ -257,6 +257,7 @@ public final class ToolStationTabs {
             build(ForgeweaveItems.TOOL_LONGSWORD, at(-21, 20), at(15, -16), at(-3, 2)),
             build(ForgeweaveItems.TOOL_RAPIER, at(19, 20), at(-15, -16), at(-1, 2)),
             build(ForgeweaveItems.TOOL_BATTLESIGN, at(-6, 18), at(-6, -8)),   // handle, sign plate
+            build(ForgeweaveItems.TOOL_SHIELD, at(-18, 18), at(0, -4), at(18, 18)), // #1261: grip, plate, binding
             build(ForgeweaveItems.TOOL_FRYING_PAN, at(-21, 20), at(1, -6)),   // handle, pan
             build(ForgeweaveItems.TOOL_DAGGER, at(14, -14), at(-14, 14)),     // blade, handle
             // handle, head, binding (#161)

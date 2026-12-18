@@ -20,6 +20,7 @@ import dev.gkissel.forgeweave.config.HeldBowPose;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
@@ -62,6 +63,7 @@ public final class ForgeweaveItemProperties {
      */
     private static final ResourceLocation PULLING = ResourceLocation.withDefaultNamespace("pulling");
     private static final ResourceLocation PULL = ResourceLocation.withDefaultNamespace("pull");
+    private static final ResourceLocation BLOCKING = ResourceLocation.withDefaultNamespace("blocking");
 
     /**
      * The crossbow's loaded flag ({@code CrossBow#PROPERTY_IS_LOADED}). Namespaced, unlike the two
@@ -99,6 +101,10 @@ public final class ForgeweaveItemProperties {
                             ForgeweaveClientConfig.SPEC.isLoaded()
                                     ? ForgeweaveClientConfig.HELD_BOW_POSE.get()
                                     : HeldBowPose.DEFAULT));
+                }
+                if (tool instanceof PlateShieldItem) {
+                    // #1261: vanilla's own shield property, so the model raises the way vanilla's does.
+                    ItemProperties.register(tool, BLOCKING, (stack, level, holder, seed) -> pulling(stack, holder));
                 }
                 if (tool == ForgeweaveItems.TOOL_RAPIER.get()) {
                     // Better Combat animates the held item for a handheld grip, which the rapier's

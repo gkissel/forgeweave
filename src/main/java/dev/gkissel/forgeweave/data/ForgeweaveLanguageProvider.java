@@ -587,6 +587,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.TOOL_BATTLESIGN, "Battlesign");
         add("item.forgeweave.battlesign.description",
                 "A broad slab on a stick. Hold right-click to block; an arrow caught head-on is sent back at whoever fired it.");
+        addItem(ForgeweaveItems.TOOL_SHIELD, "Shield");
+        add("item.forgeweave.shield.description",
+                "A plate on a grip, carried in the offhand. Hold right-click to raise it and stop blows from the "
+                        + "front; its traits work only while it is raised.");
         addItem(ForgeweaveItems.TOOL_FRYING_PAN, "Frying Pan");
         add("item.forgeweave.frying_pan.description",
                 "Heavy, flat and loud. Its blows send whatever they land on flying.");
@@ -611,6 +615,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.deflect.description",
                 "While blocking, a projectile caught head-on is returned to its sender, and a melee blow "
                         + "costs another 30% of its damage, half of which is paid back to the attacker.");
+        add("tooltip.forgeweave.innate.guard.name", "Guard");
+        add("tooltip.forgeweave.innate.guard.description",
+                "After 0.25 seconds raised, stops all damage from the front that a shield can stop. Armor traits "
+                        + "work only while it is raised, and an axe knocks it aside for its recovery time.");
         add("tooltip.forgeweave.innate.heavy_swing.name", "Heavy Swing");
         add("tooltip.forgeweave.innate.heavy_swing.description",
                 "Hits knock the target back twice as far as an ordinary blow. Hold right-click to charge, "
@@ -939,6 +947,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.stat.armor", "Armor: %s");
         add("gui.forgeweave.stat.toughness", "Toughness: %s");
         add("gui.forgeweave.stat.knockback_resistance", "Knockback Resistance: %s");
+        // #1261, a shield's grip stat.
+        add("gui.forgeweave.stat.recovery", "Recovery: %s s");
+        add("gui.forgeweave.stat.recovery.desc",
+                "How long an axe blow keeps the shield down. 5 seconds divided by the handle modifier, never under 2.5 or over 7.5.");
         // #728, tool_stat.tconstruct.overslime/.description.
         add("gui.forgeweave.stat.overslime", "Overslime: %s");
         add("gui.forgeweave.stat.overslime.desc", "Overslime is spent before durability; refill it with slime at the Tool Station.");
@@ -2495,6 +2507,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.armor_level.title", "Battle Worn");
         add("advancements.forgeweave.armor_level.description", "Take enough hits in one armor piece to level it up");
 
+        add("advancements.forgeweave.shield.title", "Take Cover");
+        add("advancements.forgeweave.shield.description", "Assemble a shield at the Tool Station");
+
         add("advancements.forgeweave.bow.title", "Drawn");
         add("advancements.forgeweave.bow.description", "Assemble a bow from two limbs and a bowstring");
         add("advancements.forgeweave.battlesign.title", "Hold the Line");
@@ -3718,6 +3733,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Fast, but low damage", "Hits straight through armour");
         toolProperties(ForgeweaveItems.TOOL_BATTLESIGN,
                 "Defensive weapon", "Low damage", "Rightclick: Block", "Blocking reflects projectiles");
+        toolProperties(ForgeweaveItems.TOOL_SHIELD,
+                "Carried in the offhand", "Rightclick: Block", "Plate: armor traits while raised",
+                "Grip: recovery after an axe blow");
         toolProperties(ForgeweaveItems.TOOL_FRYING_PAN,
                 "Medium damage", "Natural knockback", "Rightclick: Charged Blow");
         toolProperties(ForgeweaveItems.TOOL_CLEAVER,

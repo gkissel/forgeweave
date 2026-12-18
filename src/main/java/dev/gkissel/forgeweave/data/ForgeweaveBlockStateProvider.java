@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -117,9 +119,9 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         // The seared brick block family (docs/SCOPE.md M2 issue #93): plain cube_all blocks, one
         // derived texture per variant (NOTICE.md) -- unlike the tables above, these have no custom
         // geometry, so simpleBlockWithItem covers both the blockstate and the block-item model.
-        // Every seared wall/floor block follows its core's tier (SearedTier): the standard tier is
-        // upstream's own texture, every other tier is scripts/generate_seared_tier_textures.py's
-        // recolour of it in that core's hue, so the whole shell reads as one piece with the core.
+        // Every seared wall/floor block follows its core's tier (SearedTier), and
+        // scripts/generate_seared_tier_textures.py builds each tier's textures from that tier's
+        // brick, so the whole shell reads as one piece with the core.
         tieredCubeAll("seared_stone", ForgeweaveBlocks.SEARED_STONE.get(), false);
         tieredCubeAll("seared_cobblestone", ForgeweaveBlocks.SEARED_COBBLESTONE.get(), false);
         tieredCubeAll("seared_paver", ForgeweaveBlocks.SEARED_PAVER.get(), false);
@@ -231,30 +233,31 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         // channel/{center,center_out,side,side_in,side_out}.json. Upstream's fifth `lever` state --
         // a cosmetic backing plate drawn when a lever or button is stuck to a channel's side -- is
         // deliberately absent; upstream itself dropped it adapting the block to modern Minecraft.
-        ModelFile channelCentre = models().getExistingFile(modLoc("block/channel/center"));
-        ModelFile channelCentreOut = models().getExistingFile(modLoc("block/channel/center_out"));
-        ModelFile channelSide = models().getExistingFile(modLoc("block/channel/side"));
-        ModelFile channelSideIn = models().getExistingFile(modLoc("block/channel/side_in"));
-        ModelFile channelSideOut = models().getExistingFile(modLoc("block/channel/side_out"));
+        // Every part repeats per tier; the tiers above standard are children with the textures swapped.
         MultiPartBlockStateBuilder channel = getMultipartBuilder(ForgeweaveBlocks.SEARED_CHANNEL.get());
-        channel.part().modelFile(channelCentre).addModel()
-                .condition(SearedChannelBlock.DOWN, false).end();
-        channel.part().modelFile(channelCentreOut).addModel()
-                .condition(SearedChannelBlock.DOWN, true).end();
-        SearedChannelBlock.SIDES.forEach((side, property) -> {
-            // The side models are authored on the north face; upstream's own blockstate rotates
-            // them north:0, east:90, south:180, west:270, which is toYRot() turned half round.
-            int rotation = ((int) side.toYRot() + 180) % 360;
-            for (ChannelConnection connection : ChannelConnection.values()) {
-                ModelFile model = switch (connection) {
-                    case NONE -> channelSide;
-                    case IN -> channelSideIn;
-                    case OUT -> channelSideOut;
-                };
-                channel.part().modelFile(model).rotationY(rotation).uvLock(true).addModel()
-                        .condition(property, connection).end();
-            }
-        });
+        for (SmelteryCore tier : SmelteryCore.values()) {
+            ModelFile channelSide = channelPart("side", null, tier);
+            ModelFile channelSideIn = channelPart("side_in", "channel_in", tier);
+            ModelFile channelSideOut = channelPart("side_out", "channel_out", tier);
+            channel.part().modelFile(channelPart("center", null, tier)).addModel()
+                    .condition(SearedTier.TIER, tier).condition(SearedChannelBlock.DOWN, false).end();
+            channel.part().modelFile(channelPart("center_out", null, tier)).addModel()
+                    .condition(SearedTier.TIER, tier).condition(SearedChannelBlock.DOWN, true).end();
+            SearedChannelBlock.SIDES.forEach((side, property) -> {
+                // The side models are authored on the north face; upstream's own blockstate rotates
+                // them north:0, east:90, south:180, west:270, which is toYRot() turned half round.
+                int rotation = ((int) side.toYRot() + 180) % 360;
+                for (ChannelConnection connection : ChannelConnection.values()) {
+                    ModelFile model = switch (connection) {
+                        case NONE -> channelSide;
+                        case IN -> channelSideIn;
+                        case OUT -> channelSideOut;
+                    };
+                    channel.part().modelFile(model).rotationY(rotation).uvLock(true).addModel()
+                            .condition(SearedTier.TIER, tier).condition(property, connection).end();
+                }
+            });
+        }
         simpleBlockItem(ForgeweaveBlocks.SEARED_CHANNEL.get(),
                 models().getExistingFile(modLoc("block/channel/item")));
 
@@ -271,16 +274,18 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         simpleBlock(ForgeweaveBlocks.CASTING_BASIN.get(), castingBasin);
         simpleBlockItem(ForgeweaveBlocks.CASTING_BASIN.get(), castingBasin);
 
-        ModelFile faucet = models().getExistingFile(modLoc("block/faucet"));
-        ModelFile faucetTop = models().getExistingFile(modLoc("block/faucet_top"));
-        getVariantBuilder(ForgeweaveBlocks.FAUCET.get()).forAllStates(state -> switch (state.getValue(FaucetBlock.FACING)) {
-            case UP -> ConfiguredModel.builder().modelFile(faucetTop).build();
-            case NORTH -> ConfiguredModel.builder().modelFile(faucet).rotationY(180).build();
-            case EAST -> ConfiguredModel.builder().modelFile(faucet).rotationY(270).build();
-            case WEST -> ConfiguredModel.builder().modelFile(faucet).rotationY(90).build();
-            default -> ConfiguredModel.builder().modelFile(faucet).build();
+        getVariantBuilder(ForgeweaveBlocks.FAUCET.get()).forAllStates(state -> {
+            SmelteryCore tier = state.getValue(SearedTier.TIER);
+            ModelFile faucet = faucetModel("faucet", tier);
+            return switch (state.getValue(FaucetBlock.FACING)) {
+                case UP -> ConfiguredModel.builder().modelFile(faucetModel("faucet_top", tier)).build();
+                case NORTH -> ConfiguredModel.builder().modelFile(faucet).rotationY(180).build();
+                case EAST -> ConfiguredModel.builder().modelFile(faucet).rotationY(270).build();
+                case WEST -> ConfiguredModel.builder().modelFile(faucet).rotationY(90).build();
+                default -> ConfiguredModel.builder().modelFile(faucet).build();
+            };
         });
-        simpleBlockItem(ForgeweaveBlocks.FAUCET.get(), faucet);
+        simpleBlockItem(ForgeweaveBlocks.FAUCET.get(), faucetModel("faucet", SmelteryCore.STANDARD));
 
         // The Wooden Hopper (docs/SCOPE.md M5, issue #822): parents vanilla's own two hopper models
         // (block/hopper for the down-facing orientation, block/hopper_side for the four horizontal
@@ -558,6 +563,26 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         return modLoc("derived/block/" + base + (tier == SmelteryCore.STANDARD ? "" : "_" + tier.getSerializedName()));
     }
 
+    /** One of the hand-authored channel parts in {@code tier}'s colours; {@code plate} is its arrow texture, if any. */
+    private ModelFile channelPart(String part, @Nullable String plate, SmelteryCore tier) {
+        String path = "block/channel/" + part;
+        if (tier == SmelteryCore.STANDARD) {
+            return models().getExistingFile(modLoc(path));
+        }
+        var model = models().withExistingParent(tierName(path, tier), modLoc(path))
+                .texture("particle", tierTexture("seared_stone", tier))
+                .texture("texture", tierTexture("seared_stone", tier));
+        return plate == null ? model : model.texture("top", tierTexture(plate, tier));
+    }
+
+    /** The hand-authored {@code faucet} or {@code faucet_top} model in {@code tier}'s colours. */
+    private ModelFile faucetModel(String name, SmelteryCore tier) {
+        return tier == SmelteryCore.STANDARD ? models().getExistingFile(modLoc("block/" + name))
+                : models().withExistingParent(tierName(name, tier), modLoc("block/" + name))
+                        .texture("particle", tierTexture("faucet", tier))
+                        .texture("tex", tierTexture("faucet", tier));
+    }
+
     /** {@code name} at the standard tier, {@code name_<tier>} otherwise -- the model file name per tier. */
     private static String tierName(String name, SmelteryCore tier) {
         return tier == SmelteryCore.STANDARD ? name : name + "_" + tier.getSerializedName();
@@ -588,19 +613,22 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
     }
 
     /**
-     * The energized tank (#972): a plain six-face cube whose side texture swaps on
+     * The energized tank (#972): a plain six-face cube per tier whose side texture swaps on
      * {@link EnergizedTankBlock#OVERDRIVE}, so the button on the block reads as pressed or not. The
-     * block item takes the un-pressed model, which is the state a freshly placed tank is in.
+     * block item takes the standard un-pressed model, the state a freshly placed tank is in.
      */
     private void energizedTank() {
-        ResourceLocation top = modLoc("block/energized_tank_top");
-        ModelFile off = models().cubeBottomTop("energized_tank", modLoc("block/energized_tank_side"), top, top);
-        ModelFile on = models().cubeBottomTop("energized_tank_overdrive",
-                modLoc("block/energized_tank_side_overdrive"), top, top);
         getVariantBuilder(ForgeweaveBlocks.ENERGIZED_TANK.get()).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(state.getValue(EnergizedTankBlock.OVERDRIVE) ? on : off)
+                .modelFile(energizedTankModel(state.getValue(EnergizedTankBlock.OVERDRIVE) ? "_overdrive" : "",
+                        state.getValue(SearedTier.TIER)))
                 .build());
-        simpleBlockItem(ForgeweaveBlocks.ENERGIZED_TANK.get(), off);
+        simpleBlockItem(ForgeweaveBlocks.ENERGIZED_TANK.get(), energizedTankModel("", SmelteryCore.STANDARD));
+    }
+
+    private ModelFile energizedTankModel(String overdrive, SmelteryCore tier) {
+        ResourceLocation top = modLoc("block/" + tierName("energized_tank_top", tier));
+        return models().cubeBottomTop(tierName("energized_tank" + overdrive, tier),
+                modLoc("block/" + tierName("energized_tank_side" + overdrive, tier)), top, top);
     }
 
     /** The tank family: side and top textures per type, cutout for the fluid windows (see tankBlock's note). */
