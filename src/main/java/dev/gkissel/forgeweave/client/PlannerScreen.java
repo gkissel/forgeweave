@@ -1,40 +1,46 @@
 package dev.gkissel.forgeweave.client;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.client.PlannerWidgets.Entries;
+import dev.gkissel.forgeweave.client.PlannerWidgets.Grid;
+import dev.gkissel.forgeweave.client.PlannerWidgets.Tab;
+import dev.gkissel.forgeweave.client.PlannerWidgets.TextBox;
+import dev.gkissel.forgeweave.client.PlannerWidgets.TextButton;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
-import dev.gkissel.forgeweave.item.ToolTooltip;
-import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
-import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.planner.Blueprint;
-import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
-import dev.gkissel.forgeweave.tool.ToolMaterials;
-import dev.gkissel.forgeweave.tool.ToolStats;
 
 /**
  * The tool planner (issue #1240), opened from the Tool Station and Tool Forge. Pick a tool or armor
@@ -43,137 +49,177 @@ import dev.gkissel.forgeweave.tool.ToolStats;
  * client's copy of the registries, so nothing is asked of the server until the player uses the
  * station's one-click assembly with a pinned plan.
  *
- * <p>Three columns: the tool grid with the bookmarks under it; the preview, the part rows and the
- * share code; and on the right the stat panel, with the material picker above it while a part row
- * is selected. The art is the station's own -- the tool layers tinted by
- * {@link ToolStationPreview#layerColors}, and the {@link StandPreview} wearing an armor piece.
+ * <p>Laid out like the station it opens from (issue #1257, {@link PlannerLayout}): tool buttons on
+ * the left, the build in the middle, stats on the right, in wood or metal to match that station.
+ * The middle panel has a tab for the build and one for bookmarks and share codes, plus one for the
+ * tool buttons when the window is too narrow to give them a column. The art is the station's own --
+ * the tool layers tinted by {@link ToolStationPreview#layerColors}, and the {@link StandPreview}
+ * wearing an armor piece.
  */
 public class PlannerScreen extends Screen {
-    private static final int COLUMN_A = 126;
-    private static final int COLUMN_B = 128;
-    private static final int GAP = 8;
-    private static final int TOTAL_W = COLUMN_A + GAP + COLUMN_B + GAP + InfoPanel.WIDTH;
-    private static final int TOTAL_H = 224;
-    private static final int CELL = 18;
-    private static final int GRID_COLUMNS = 7;
-    private static final int ROW = 11;
-    private static final int PART_ROW = 18;
-    private static final int PICKER_ROWS = 9;
-    private static final int BOOKMARK_ROWS = 5;
-    private static final int PREVIEW_SIZE = 64;
-    private static final int TEXT = 0xFFE0E0E0;
-    private static final int HOVER_FILL = 0x40FFFFFF;
-    private static final int SELECTED_FILL = 0x80FFFFFF;
-    private static final int PANEL_FILL = 0xA0000000;
+    /** What the middle panel shows. {@link #TOOLS} is a tab only in the compact layout. */
+    enum View { TOOLS, BUILD, LIBRARY }
 
-    /** How the material picker orders its list; each stat sorts best first. */
-    enum Sort {
-        NAME, DURABILITY, MINING_SPEED, ATTACK, ARMOR, TOUGHNESS;
-
-        Component label() {
-            return Component.translatable("gui.forgeweave.planner.sort", Component.translatable(
-                    "gui.forgeweave.planner.sort." + name().toLowerCase(Locale.ROOT)));
-        }
-
-        static List<Sort> forTool(boolean armor) {
-            return armor ? List.of(NAME, DURABILITY, ARMOR, TOUGHNESS) : List.of(NAME, DURABILITY, MINING_SPEED, ATTACK);
-        }
-
-        float of(ItemStack built) {
-            ArmorStats armor = built.get(ForgeweaveDataComponents.ARMOR_STATS.get());
-            ToolStats.Stats tool = armor == null ? ForgeweaveModifiers.effectiveStats(built) : null;
-            return switch (this) {
-                case NAME -> 0.0F;
-                case DURABILITY -> built.getOrDefault(DataComponents.MAX_DAMAGE, 0);
-                case MINING_SPEED -> tool == null ? 0.0F : tool.miningSpeed();
-                case ATTACK -> tool == null ? 0.0F : tool.attackDamage();
-                case ARMOR -> armor == null ? 0.0F : armor.armor();
-                case TOUGHNESS -> armor == null ? 0.0F : armor.toughness();
-            };
-        }
-    }
-
-    /** One row of the material picker: the material and what the tool would read with it in this slot. */
-    private record Choice(Identifier id, Component name, float value) {}
+    private static final int PREVIEW_SCALE = 4;
+    private static final int STAND_SCALE = StandPreview.SCALE - 5;
+    /** How much of the caption row the panel's "?" and its mirror image keep clear. */
+    private static final int CAPTION_INSET = 11;
+    private static final int ERROR_TEXT = 0xFF8B0000;
+    private static final int BROKEN_TEXT = 0xFFFF9090;
+    private static final int VALUE_TEXT = 0xFFB8B8B8;
 
     @Nullable
     private final Screen parent;
+    private final InfoPanel.Style style;
     private final List<ToolAssemblyRecipes.Entry> tools;
     @Nullable
     private Blueprint plan;
     private ItemStack built = ItemStack.EMPTY;
-    /** The part row whose material the picker is choosing, or -1 with the picker closed. */
-    private int pickingSlot = -1;
-    private Sort sort = Sort.NAME;
-    private List<Choice> choices = List.of();
-    private int pickerScroll;
-    private int bookmarkScroll;
-    private int statsScroll;
+    private View view;
+    /** The part whose material the picker is choosing. */
+    private int pickingSlot;
+    private PlannerChoices.Sort sort = PlannerChoices.Sort.NAME;
+    private List<PlannerChoices.Choice> choices = List.of();
+    private List<PlannerBookmarks.Opened> bookmarks = List.of();
+    private final PlannerStats stats;
     private Component status = Component.empty();
-    private List<Component> statLines = List.of();
-    @Nullable
-    private EditBox filter;
-    @Nullable
-    private EditBox nameBox;
-    @Nullable
-    private EditBox codeBox;
-    @Nullable
-    private Button sortButton;
-    @Nullable
-    private Button pinButton;
+    private boolean statusIsError;
+    private PlannerLayout layout = PlannerLayout.of(0, 0);
     private final StandPreview stand = new StandPreview();
-    private int left;
-    private int top;
+
+    // The widgets outlive a resize: init only moves them, so text, scroll and cursor stay as they were.
+    final TextBox filter;
+    private final TextBox nameBox;
+    final TextBox codeBox;
+    private final TextButton sortButton;
+    private final TextButton pinButton;
+    private final TextButton saveButton;
+    private final TextButton deleteButton;
+    private final TextButton exportButton;
+    private final TextButton importButton;
+    private final Grid toolGrid;
+    private final Grid partGrid;
+    final Grid picker;
+    private final Grid bookmarkList;
+    private final Tab toolsTab;
+    private final Tab buildTab;
+    private final Tab libraryTab;
 
     public PlannerScreen(@Nullable Screen parent) {
+        this(parent, parent instanceof ToolStationScreen station ? station.panelStyle() : InfoPanel.Style.WOOD);
+    }
+
+    PlannerScreen(@Nullable Screen parent, InfoPanel.Style style) {
         super(Component.translatable("gui.forgeweave.planner.title"));
         this.parent = parent;
+        this.style = style;
+        this.stats = new PlannerStats(style);
         this.tools = ToolAssemblyRecipes.ENTRIES.stream().filter(ContentFamilies::toolEnabled).toList();
+
+        toolGrid = new Grid(style, false, Component.translatable("gui.forgeweave.planner.tools"), new ToolEntries());
+        partGrid = new Grid(style, false, Component.translatable("gui.forgeweave.planner.parts"), new PartEntries());
+        picker = new Grid(style, true, Component.translatable("gui.forgeweave.planner.materials"), new ChoiceEntries());
+        bookmarkList = new Grid(style, true, Component.translatable("gui.forgeweave.planner.library"), new BookmarkEntries());
+
+        filter = textBox("filter", "filter_hint");
+        filter.setResponder(text -> refreshChoices());
+        nameBox = textBox("bookmark_name", "name_hint");
+        nameBox.setMaxLength(32);
+        nameBox.setResponder(text -> refreshButtons());
+        codeBox = textBox("code", "code_hint");
+        codeBox.setMaxLength(Blueprint.MAX_CODE_LENGTH);
+
+        sortButton = new TextButton(style, sort.label(), this::cycleSort);
+        pinButton = new TextButton(style, Component.empty(), this::togglePin);
+        saveButton = button("save", this::save);
+        deleteButton = button("delete", this::delete);
+        exportButton = button("export", this::export);
+        importButton = button("import", this::importCode);
+
+        toolsTab = new Tab(Component.translatable("gui.forgeweave.planner.tools"),
+                graphics -> ToolStationScreen.renderToolLayers(graphics, ToolAssemblyRecipes.ENTRIES.get(0), 0, 0),
+                () -> view == View.TOOLS, () -> show(View.TOOLS));
+        ItemStack station = new ItemStack(style == InfoPanel.Style.METAL
+                ? ForgeweaveBlocks.TOOL_FORGE.get() : ForgeweaveBlocks.TOOL_STATION.get());
+        buildTab = new Tab(Component.translatable("gui.forgeweave.planner.build"),
+                graphics -> graphics.item(station, 0, 0), () -> view == View.BUILD, () -> show(View.BUILD));
+        ItemStack book = new ItemStack(Items.WRITABLE_BOOK);
+        libraryTab = new Tab(Component.translatable("gui.forgeweave.planner.library"),
+                graphics -> graphics.item(book, 0, 0), () -> view == View.LIBRARY, () -> show(View.LIBRARY));
+
         PlannerBookmarks.pinned().ifPresent(this::load);
+        // Without a plan the first thing to do is pick a tool, unless there is a broken pin to explain.
+        view = plan == null && !statusIsError ? View.TOOLS : View.BUILD;
+    }
+
+    private static TextBox textBox(String label, String hint) {
+        return new TextBox(Minecraft.getInstance().font, Component.translatable("gui.forgeweave.planner." + label),
+                Component.translatable("gui.forgeweave.planner." + hint));
+    }
+
+    private TextButton button(String key, Runnable action) {
+        return new TextButton(style, Component.translatable("gui.forgeweave.planner." + key), action);
     }
 
     @Override
     protected void init() {
-        left = (width - TOTAL_W) / 2;
-        top = Math.max(4, (height - TOTAL_H) / 2);
-        int a = left;
-        int b = left + COLUMN_A + GAP;
-        int c = b + COLUMN_B + GAP;
+        layout = PlannerLayout.of(width, height);
+        if (!layout.compact() && view == View.TOOLS) {
+            view = View.BUILD;
+        }
+        int tab = 0;
+        if (layout.compact()) {
+            toolsTab.place(layout.tab(tab++), 0);
+            addRenderableWidget(toolsTab);
+        }
+        buildTab.place(layout.tab(tab), tab++);
+        addRenderableWidget(buildTab);
+        libraryTab.place(layout.tab(tab), tab);
+        addRenderableWidget(libraryTab);
 
-        int belowGrid = top + 12 + gridRows() * CELL + 4;
-        nameBox = addRenderableWidget(new EditBox(font, a, belowGrid, COLUMN_A, 14,
-                Component.translatable("gui.forgeweave.planner.bookmark_name")));
-        nameBox.setHint(Component.translatable("gui.forgeweave.planner.bookmark_name").withStyle(ChatFormatting.DARK_GRAY));
-        nameBox.setMaxLength(32);
-        int third = (COLUMN_A - 4) / 3;
-        addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.save"), button -> save())
-                .bounds(a, belowGrid + 16, third, 16).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.delete"), button -> delete())
-                .bounds(a + third + 2, belowGrid + 16, third, 16).build());
-        pinButton = addRenderableWidget(Button.builder(Component.empty(), button -> togglePin())
-                .bounds(a + (third + 2) * 2, belowGrid + 16, third, 16).build());
+        // In the order Tab walks them, which is the order of the steps.
+        toolGrid.place(layout.tools(), new PlannerLayout.Cells(
+                layout.tools(), PlannerLayout.TOOL_CELL, PlannerLayout.TOOL_CELL, tools.size()));
+        addRenderableWidget(toolGrid);
+        addRenderableWidget(partGrid); // placed by refresh: its cells depend on the tool
+        filter.place(layout.filter());
+        addRenderableWidget(filter);
+        sortButton.place(layout.sort());
+        addRenderableWidget(sortButton);
+        picker.placeList(layout.picker());
+        addRenderableWidget(picker);
+        nameBox.place(layout.name());
+        addRenderableWidget(nameBox);
+        saveButton.place(layout.save());
+        addRenderableWidget(saveButton);
+        deleteButton.place(layout.delete());
+        addRenderableWidget(deleteButton);
+        bookmarkList.placeList(layout.bookmarks());
+        addRenderableWidget(bookmarkList);
+        codeBox.place(layout.code());
+        addRenderableWidget(codeBox);
+        exportButton.place(layout.export());
+        addRenderableWidget(exportButton);
+        importButton.place(layout.importCode());
+        addRenderableWidget(importButton);
+        pinButton.place(layout.pin());
+        addRenderableWidget(pinButton);
 
-        int codeY = top + 12 + PREVIEW_SIZE + 6 + 4 * PART_ROW + 4;
-        codeBox = addRenderableWidget(new EditBox(font, b, codeY, COLUMN_B, 14,
-                Component.translatable("gui.forgeweave.planner.code")));
-        codeBox.setMaxLength(Blueprint.MAX_CODE_LENGTH);
-        codeBox.setHint(Component.translatable("gui.forgeweave.planner.code_hint").withStyle(ChatFormatting.DARK_GRAY));
-        int half = (COLUMN_B - 2) / 2;
-        addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.export"), button -> export())
-                .bounds(b, codeY + 16, half, 16).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.forgeweave.planner.import"), button -> importCode())
-                .bounds(b + half + 2, codeY + 16, half, 16).build());
-
-        filter = addRenderableWidget(new EditBox(font, c, top + 12, InfoPanel.WIDTH, 14,
-                Component.translatable("gui.forgeweave.planner.filter")));
-        filter.setHint(Component.translatable("gui.forgeweave.planner.filter").withStyle(ChatFormatting.DARK_GRAY));
-        filter.setResponder(text -> refreshChoices());
-        sortButton = addRenderableWidget(Button.builder(sort.label(), button -> cycleSort())
-                .bounds(c, top + 28, InfoPanel.WIDTH, 16).build());
-
-        stand.open(minecraft == null ? null : minecraft.level, b + COLUMN_B / 2, top + 12 + PREVIEW_SIZE + 2,
-                StandPreview.SCALE - 5);
+        ScreenRectangle preview = layout.preview();
+        stand.open(minecraft == null ? null : minecraft.level, preview.left() + preview.width() / 2,
+                preview.bottom() - 8, STAND_SCALE);
+        refreshBookmarks();
         refresh();
+    }
+
+    /** A resize rebuilds the widget list, which drops the focus; whoever was typing keeps typing. */
+    @Override
+    public void resize(int width, int height) {
+        GuiEventListener focused = getFocused();
+        super.resize(width, height);
+        if (focused != null && children().contains(focused)) {
+            setFocused(focused);
+        }
     }
 
     @Override
@@ -201,9 +247,22 @@ public class PlannerScreen extends Screen {
         return client.level == null ? null : client.level.registryAccess();
     }
 
+    void show(View next) {
+        if (view != next) {
+            status(Component.empty(), false);
+        }
+        view = next;
+        refresh();
+    }
+
+    private void status(Component message, boolean error) {
+        status = message;
+        statusIsError = error;
+    }
+
     // ------------------------------------------------------------------ plan state
 
-    private void select(ToolAssemblyRecipes.Entry entry) {
+    void select(ToolAssemblyRecipes.Entry entry) {
         HolderLookup.Provider registries = registries();
         if (registries == null) {
             return;
@@ -219,25 +278,42 @@ public class PlannerScreen extends Screen {
             }
             List<Identifier> options = Blueprint.materialsFor(registries, entry, i);
             if (options.isEmpty()) {
-                status = Component.translatable("gui.forgeweave.planner.error.no_materials");
+                show(view == View.TOOLS ? View.BUILD : view);
+                status(Component.translatable("gui.forgeweave.planner.error.no_materials"), true);
                 return;
             }
             materials.add(options.get(0));
         }
         plan = new Blueprint(BuiltInRegistries.ITEM.getKey(entry.tool().get()), materials);
-        pickingSlot = -1;
-        status = Component.empty();
-        refresh();
+        status(Component.empty(), false);
+        stats.scrollToTop();
+        if (view == View.TOOLS) {
+            view = View.BUILD;
+        }
+        pick(0);
     }
 
-    private void load(String code) {
+    /** Opens the picker on part {@code slot}, scrolled to the material it has now. */
+    void pick(int slot) {
+        pickingSlot = slot;
+        partGrid.reveal(slot);
+        refresh();
+        for (int i = 0; plan != null && i < choices.size(); i++) {
+            if (choices.get(i).id().equals(plan.materials().get(slot))) {
+                picker.reveal(i);
+            }
+        }
+    }
+
+    void load(String code) {
         try {
             plan = Blueprint.decode(code, Blueprint.ids(registries()));
-            status = Component.empty();
+            pickingSlot = 0;
+            stats.scrollToTop();
+            status(Component.empty(), false);
         } catch (Blueprint.InvalidCode e) {
-            status = e.reason().copy().withStyle(ChatFormatting.RED);
+            status(e.reason(), true);
         }
-        pickingSlot = -1;
     }
 
     private Optional<ToolAssemblyRecipes.Entry> entry() {
@@ -248,90 +324,88 @@ public class PlannerScreen extends Screen {
     private void refresh() {
         HolderLookup.Provider registries = registries();
         built = plan == null || registries == null ? ItemStack.EMPTY : plan.preview(registries).orElse(ItemStack.EMPTY);
-        stand.setItem(built.get(ForgeweaveDataComponents.ARMOR_STATS.get()) != null ? built : ItemStack.EMPTY);
-        statLines = statLines(registries);
-        statsScroll = 0;
-        if (pinButton != null) {
-            boolean pinned = plan != null && PlannerBookmarks.pinned().filter(plan.encode()::equals).isPresent();
-            pinButton.setMessage(Component.translatable(pinned ? "gui.forgeweave.planner.unpin" : "gui.forgeweave.planner.pin"));
-            pinButton.active = plan != null;
+        stand.setItem(isArmor() ? built : ItemStack.EMPTY);
+        stats.show(registries, built, entry().filter(ToolAssemblyRecipes::isLargeTool).isPresent(), layout.info());
+        if (!PlannerChoices.Sort.forTool(isArmor()).contains(sort)) {
+            sort = PlannerChoices.Sort.NAME; // a tool's speed means nothing to a helmet
         }
-        boolean picking = pickingSlot >= 0;
-        if (filter != null && sortButton != null) {
-            filter.visible = picking;
-            sortButton.visible = picking;
+        sortButton.label(sort.label(), Component.translatable("gui.forgeweave.planner.sort", sort.label()));
+        partGrid.place(layout.parts(), layout.partCells(entry().map(ToolAssemblyRecipes.Entry::slotCount).orElse(0)));
+
+        toolGrid.visible = !layout.compact() || view == View.TOOLS;
+        boolean building = view == View.BUILD && plan != null;
+        partGrid.visible = building;
+        filter.visible = building;
+        sortButton.visible = building;
+        picker.visible = building;
+        boolean library = view == View.LIBRARY;
+        nameBox.visible = library;
+        saveButton.visible = library;
+        deleteButton.visible = library;
+        bookmarkList.visible = library;
+        codeBox.visible = library;
+        exportButton.visible = library;
+        importButton.visible = library;
+        if (getFocused() instanceof AbstractWidget widget && !widget.visible) {
+            setFocused(null);
         }
+        refreshButtons();
         refreshChoices();
     }
 
-    /** The station's own info-panel text for the built item, plus the planner's two extra lines. */
-    private List<Component> statLines(@Nullable HolderLookup.Provider registries) {
-        if (built.isEmpty()) {
-            return List.of(Component.translatable("gui.forgeweave.planner.pick_tool").withStyle(ChatFormatting.GRAY));
-        }
-        List<Component> lines = new ArrayList<>(StationText.toolStats(built));
-        ToolTooltip.tierLine(registries, built).ifPresent(lines::add);
-        lines.add(null);
-        lines.add(Component.translatable("gui.forgeweave.tool_station.traits").withStyle(ChatFormatting.UNDERLINE));
-        ToolMaterials materials = built.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
-        List<Component> traits = materials == null ? List.of()
-                : StationText.toolTraits(registries, materials, StationText.traitIdsOf(built), built);
-        lines.addAll(traits.isEmpty()
-                ? List.of(Component.translatable("gui.forgeweave.tool_station.no_traits").withStyle(ChatFormatting.GRAY))
-                : traits);
-        lines.add(null);
-        lines.addAll(StationText.toolModifiers(built));
-        if (entry().filter(ToolAssemblyRecipes::isLargeTool).isPresent()) {
-            lines.add(null);
-            lines.add(Component.translatable("gui.forgeweave.planner.forge_only").withStyle(ChatFormatting.GOLD));
-        }
-        return lines;
+    private boolean isArmor() {
+        return built.get(ForgeweaveDataComponents.ARMOR_STATS.get()) != null;
+    }
+
+    private void refreshButtons() {
+        boolean pinned = isPinned();
+        pinButton.label(Component.translatable(pinned ? "gui.forgeweave.planner.unpin" : "gui.forgeweave.planner.pin"),
+                Component.translatable(pinned ? "gui.forgeweave.planner.unpin_hint" : "gui.forgeweave.planner.pin_hint"));
+        pinButton.active = plan != null || pinned;
+        saveButton.active = plan != null;
+        exportButton.active = plan != null;
+        deleteButton.active = named().isPresent();
+    }
+
+    /** Whether the pin button unpins: the plan is the pinned one, or there is only a pin that failed to load. */
+    private boolean isPinned() {
+        Optional<String> pinned = PlannerBookmarks.pinned();
+        return plan == null ? pinned.isPresent() : pinned.filter(plan.encode()::equals).isPresent();
+    }
+
+    /** Where the tool buttons are, for a player who has not picked one. */
+    private MutableComponent pickToolHint() {
+        return Component.translatable(layout.compact()
+                ? "gui.forgeweave.planner.pick_tool_tab" : "gui.forgeweave.planner.pick_tool");
     }
 
     private void refreshChoices() {
-        HolderLookup.Provider registries = registries();
-        Optional<ToolAssemblyRecipes.Entry> entry = entry();
-        if (pickingSlot < 0 || entry.isEmpty() || registries == null || plan == null) {
-            choices = List.of();
-            return;
-        }
-        String query = filter == null ? "" : filter.getValue().strip().toLowerCase(Locale.ROOT);
-        List<Choice> list = new ArrayList<>();
-        for (Identifier id : Blueprint.materialsFor(registries, entry.get(), pickingSlot)) {
-            Component name = MaterialDisplay.name(registries, id);
-            Material material = MaterialDisplay.lookup(registries, id).orElseThrow();
-            // Name or any trait the material grants, so "jagged" finds every jagged material.
-            StringBuilder search = new StringBuilder(name.getString().toLowerCase(Locale.ROOT));
-            for (Component trait : StationText.traits(null, material.traits().all())) {
-                search.append('\n').append(trait.getString().toLowerCase(Locale.ROOT));
-            }
-            if (!query.isEmpty() && !search.toString().contains(query)) {
-                continue;
-            }
-            float value = sort == Sort.NAME ? 0.0F
-                    : plan.with(pickingSlot, id).preview(registries).map(sort::of).orElse(0.0F);
-            list.add(new Choice(id, name, value));
-        }
-        Comparator<Choice> byName = Comparator.comparing(choice -> choice.name().getString());
-        list.sort(sort == Sort.NAME ? byName
-                : Comparator.comparingDouble((Choice choice) -> -choice.value()).thenComparing(byName));
-        choices = List.copyOf(list);
-        pickerScroll = Math.clamp(pickerScroll, 0, Math.max(0, choices.size() - PICKER_ROWS));
+        choices = entry().isEmpty() || registries() == null ? List.of() : PlannerChoices.list(
+                registries(), entry().orElseThrow(), plan, pickingSlot, sort, filter.getValue());
+        picker.update();
     }
 
-    private void cycleSort() {
-        List<Sort> sorts = Sort.forTool(built.get(ForgeweaveDataComponents.ARMOR_STATS.get()) != null);
-        sort = sorts.get((Math.max(0, sorts.indexOf(sort)) + 1) % sorts.size());
-        if (sortButton != null) {
-            sortButton.setMessage(sort.label());
-        }
-        refreshChoices();
+    void cycleSort() {
+        List<PlannerChoices.Sort> sorts = PlannerChoices.Sort.forTool(isArmor());
+        sort = sorts.get((sorts.indexOf(sort) + 1) % sorts.size());
+        refresh();
     }
 
     // ------------------------------------------------------------------ bookmarks and codes
 
+    void refreshBookmarks() {
+        bookmarks = PlannerBookmarks.opened(Blueprint.ids(registries()));
+        bookmarkList.update();
+    }
+
+    /** The bookmark called what the name box says. */
+    private Optional<PlannerBookmarks.Bookmark> named() {
+        String name = nameBox.getValue().strip();
+        return PlannerBookmarks.all().stream().filter(bookmark -> bookmark.name().equals(name)).findFirst();
+    }
+
     private void save() {
-        if (plan == null || nameBox == null) {
+        if (plan == null) {
             return;
         }
         String name = nameBox.getValue().strip();
@@ -339,304 +413,385 @@ public class PlannerScreen extends Screen {
             name = built.getHoverName().getString();
         }
         PlannerBookmarks.add(name, plan.encode());
-        status = Component.translatable("gui.forgeweave.planner.saved", name);
+        status(Component.translatable("gui.forgeweave.planner.saved", name), false);
+        refreshBookmarks();
+        bookmarkList.reveal(bookmarks.size() - 1);
+        refreshButtons();
     }
 
     private void delete() {
-        if (nameBox == null) {
-            return;
-        }
-        String name = nameBox.getValue().strip();
-        PlannerBookmarks.all().stream().filter(bookmark -> bookmark.name().equals(name)).findFirst()
-                .ifPresent(bookmark -> {
-                    PlannerBookmarks.remove(bookmark);
-                    status = Component.translatable("gui.forgeweave.planner.deleted", name);
-                });
+        named().ifPresent(bookmark -> {
+            PlannerBookmarks.remove(bookmark);
+            status(Component.translatable("gui.forgeweave.planner.deleted", bookmark.name()), false);
+            refreshBookmarks();
+            refreshButtons();
+        });
     }
 
     private void togglePin() {
-        if (plan == null) {
+        boolean pinned = isPinned();
+        if (!pinned && plan == null) {
             return;
         }
-        String code = plan.encode();
-        boolean pinned = PlannerBookmarks.pinned().filter(code::equals).isPresent();
-        PlannerBookmarks.pin(pinned ? null : code);
-        status = Component.translatable(pinned ? "gui.forgeweave.planner.unpinned" : "gui.forgeweave.planner.pinned");
+        PlannerBookmarks.pin(pinned ? null : plan.encode());
+        status(Component.translatable(pinned ? "gui.forgeweave.planner.unpinned" : "gui.forgeweave.planner.pinned"), false);
         refresh();
     }
 
     private void export() {
-        if (plan == null || codeBox == null || minecraft == null) {
+        if (plan == null || minecraft == null) {
             return;
         }
         String code = plan.encode();
         codeBox.setValue(code);
         minecraft.keyboardHandler.setClipboard(code);
-        status = Component.translatable("gui.forgeweave.planner.exported");
+        status(Component.translatable("gui.forgeweave.planner.exported"), false);
     }
 
-    private void importCode() {
-        if (codeBox == null) {
-            return;
-        }
+    void importCode() {
         String code = codeBox.getValue().isBlank() && minecraft != null
                 ? minecraft.keyboardHandler.getClipboard() : codeBox.getValue();
         load(code);
-        if (status.getString().isEmpty()) {
-            status = Component.translatable("gui.forgeweave.planner.imported");
+        if (!statusIsError) {
+            status(Component.translatable("gui.forgeweave.planner.imported"), false);
         }
         refresh();
-    }
-
-    // ------------------------------------------------------------------ geometry
-
-    private int gridRows() {
-        return (tools.size() + GRID_COLUMNS - 1) / GRID_COLUMNS;
-    }
-
-    private int bookmarksTop() {
-        return top + 12 + gridRows() * CELL + 4 + 36;
-    }
-
-    private int partsTop() {
-        return top + 12 + PREVIEW_SIZE + 6;
-    }
-
-    private int columnB() {
-        return left + COLUMN_A + GAP;
-    }
-
-    private int columnC() {
-        return columnB() + COLUMN_B + GAP;
-    }
-
-    private int pickerTop() {
-        return top + 46;
-    }
-
-    private int statsTop() {
-        return pickingSlot >= 0 ? pickerTop() + PICKER_ROWS * ROW + 4 : top + 12;
-    }
-
-    private static boolean inside(double mouseX, double mouseY, int x, int y, int w, int h) {
-        return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
     // ------------------------------------------------------------------ rendering
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        ScreenRectangle panel = layout.panel();
+        PlannerWidgets.panel(graphics, panel);
+        if (!layout.compact()) {
+            ToolStationScreen.beam(graphics, style, layout.tools().left() - PlannerLayout.BEAM_END, panel.top(),
+                    layout.tools().width());
+        }
+        ScreenRectangle info = layout.info();
+        ToolStationScreen.beam(graphics, style, info.left() - PlannerLayout.BEAM_END, panel.top(), info.width());
+        stats.render(graphics);
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        graphics.text(font, title, left, top, TEXT, true);
-        renderToolGrid(graphics, mouseX, mouseY);
-        renderBookmarks(graphics, mouseX, mouseY);
-        renderPreview(graphics);
-        renderParts(graphics, mouseX, mouseY);
-        if (pickingSlot >= 0) {
-            renderPicker(graphics, mouseX, mouseY);
+        renderTitle(graphics, mouseX, mouseY);
+        if (view == View.BUILD) {
+            renderBuild(graphics);
+        } else if (view == View.LIBRARY) {
+            renderLibrary(graphics, mouseX, mouseY);
         }
-        InfoPanel.render(graphics, font, columnC(), statsTop(), InfoPanel.WIDTH, top + TOTAL_H - 12 - statsTop(),
-                InfoPanel.Style.WOOD, built.isEmpty() ? null : built.getHoverName(), statLines, statsScroll);
-        graphics.text(font, status, left, top + TOTAL_H - 9, TEXT, true);
-        renderHover(graphics, mouseX, mouseY);
+        stats.renderHover(graphics, mouseX, mouseY);
     }
 
-    private void renderToolGrid(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        ToolAssemblyRecipes.Entry selected = entry().orElse(null);
-        for (int i = 0; i < tools.size(); i++) {
-            int x = left + (i % GRID_COLUMNS) * CELL;
-            int y = top + 12 + (i / GRID_COLUMNS) * CELL;
-            ToolAssemblyRecipes.Entry tool = tools.get(i);
-            graphics.fill(x, y, x + CELL - 1, y + CELL - 1, PANEL_FILL);
-            if (tool == selected || inside(mouseX, mouseY, x, y, CELL, CELL)) {
-                graphics.fill(x, y, x + CELL - 1, y + CELL - 1, tool == selected ? SELECTED_FILL : HOVER_FILL);
-            }
-            ToolStationScreen.renderToolLayers(graphics, tool, x + 1, y + 1);
+    /** The screen's title, or on the build tab whatever the last action had to say. */
+    private void renderTitle(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        boolean saying = view != View.LIBRARY && plan != null && !status.getString().isEmpty();
+        Component text = saying ? status : title;
+        ScreenRectangle area = layout.title();
+        graphics.text(font, PlannerWidgets.fit(font, text, area.width()), area.left(), area.top() + 4,
+                saying && statusIsError ? ERROR_TEXT : PlannerWidgets.PANEL_TEXT, false);
+        if (font.width(text) > area.width() && area.containsPoint(mouseX, mouseY)) {
+            graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
         }
     }
 
-    private void renderBookmarks(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int y = bookmarksTop();
-        graphics.fill(left, y, left + COLUMN_A, y + BOOKMARK_ROWS * ROW + 2, PANEL_FILL);
-        List<PlannerBookmarks.Bookmark> bookmarks = PlannerBookmarks.all();
-        if (bookmarks.isEmpty()) {
-            graphics.text(font, Component.translatable("gui.forgeweave.planner.no_bookmarks"),
-                    left + 2, y + 2, 0xFF808080, false);
-            return;
-        }
-        String pinned = PlannerBookmarks.pinned().orElse("");
-        for (int row = 0; row < BOOKMARK_ROWS && bookmarkScroll + row < bookmarks.size(); row++) {
-            PlannerBookmarks.Bookmark bookmark = bookmarks.get(bookmarkScroll + row);
-            int rowY = y + 1 + row * ROW;
-            if (inside(mouseX, mouseY, left, rowY, COLUMN_A, ROW)) {
-                graphics.fill(left, rowY, left + COLUMN_A, rowY + ROW, HOVER_FILL);
-            }
-            String name = (bookmark.code().equals(pinned) ? "* " : "") + bookmark.name();
-            graphics.text(font, font.plainSubstrByWidth(name, COLUMN_A - 4), left + 2, rowY + 2, TEXT, false);
-        }
-    }
-
-    private void renderPreview(GuiGraphicsExtractor graphics) {
-        int x = columnB() + (COLUMN_B - PREVIEW_SIZE) / 2;
-        int y = top + 12;
-        graphics.fill(columnB(), y, columnB() + COLUMN_B, y + PREVIEW_SIZE, PANEL_FILL);
+    private void renderBuild(GuiGraphicsExtractor graphics) {
         Optional<ToolAssemblyRecipes.Entry> entry = entry();
         if (entry.isEmpty() || plan == null) {
+            int x = layout.preview().left();
+            int y = layout.preview().top();
+            int room = layout.picker().width();
+            if (statusIsError) {
+                graphics.textWithWordWrap(font, status, x, y, room, ERROR_TEXT);
+                y += font.wordWrapHeight(status, room) + font.lineHeight;
+            }
+            graphics.textWithWordWrap(font, pickToolHint(), x, y, room, PlannerWidgets.PANEL_TEXT);
             return;
+        }
+        ScreenRectangle box = layout.preview();
+        PlannerWidgets.slot(graphics, box.left(), box.top(), box.width(), box.height());
+        if (choices.isEmpty()) {
+            renderEmptyList(graphics, layout.picker(), "gui.forgeweave.planner.no_matches");
         }
         if (entry.get().constants().category() == ToolConstants.Category.ARMOR) {
             stand.render(graphics);
             return;
         }
-        Blueprint current = plan;
-        float scale = PREVIEW_SIZE / 16.0F;
+        int size = 16 * PREVIEW_SCALE;
         graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        ToolStationScreen.renderToolLayers(graphics, entry.get(), 0, 0, ToolStationPreview.layerColors(entry.get(),
-                slot -> Blueprint.part(entry.get(), slot, current.materials().get(slot)),
-                ForgeweaveItemColors::materialColor));
+        graphics.pose().translate(box.left() + (box.width() - size) / 2.0F, box.top() + (box.height() - size) / 2.0F);
+        graphics.pose().scale(PREVIEW_SCALE, PREVIEW_SCALE);
+        renderPlan(graphics, entry.get(), plan);
         graphics.pose().popMatrix();
     }
 
-    private void renderParts(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        Optional<ToolAssemblyRecipes.Entry> entry = entry();
-        if (entry.isEmpty() || plan == null) {
-            return;
+    /** {@code blueprint}'s tool in its materials' colours, in a 16x16 box at the origin. */
+    private static void renderPlan(GuiGraphicsExtractor graphics, ToolAssemblyRecipes.Entry entry, Blueprint blueprint) {
+        ToolStationScreen.renderToolLayers(graphics, entry, 0, 0, ToolStationPreview.layerColors(entry,
+                slot -> Blueprint.part(entry, slot, blueprint.materials().get(slot)), ForgeweaveItemColors::materialColor));
+    }
+
+    private void renderLibrary(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (bookmarks.isEmpty()) {
+            renderEmptyList(graphics, layout.bookmarks(), "gui.forgeweave.planner.no_bookmarks");
         }
-        HolderLookup.Provider registries = registries();
-        for (int i = 0; i < entry.get().slotCount(); i++) {
-            int x = columnB();
-            int y = partsTop() + i * PART_ROW;
-            graphics.fill(x, y, x + COLUMN_B, y + PART_ROW - 1, PANEL_FILL);
-            if (i == pickingSlot || inside(mouseX, mouseY, x, y, COLUMN_B, PART_ROW)) {
-                graphics.fill(x, y, x + COLUMN_B, y + PART_ROW - 1, i == pickingSlot ? SELECTED_FILL : HOVER_FILL);
-            }
-            ItemStack part = Blueprint.part(entry.get(), i, plan.materials().get(i));
-            graphics.item(part, x + 1, y);
-            Component name = MaterialDisplay.name(registries, plan.materials().get(i));
-            graphics.text(font, name, x + 20, y + 5, TEXT, true);
+        ScreenRectangle area = layout.status();
+        List<FormattedCharSequence> lines = font.split(status, area.width());
+        int shown = area.height() / font.lineHeight;
+        for (int i = 0; i < Math.min(shown, lines.size()); i++) {
+            graphics.text(font, lines.get(i), area.left(), area.top() + i * font.lineHeight,
+                    statusIsError ? ERROR_TEXT : PlannerWidgets.PANEL_TEXT, false);
+        }
+        if (lines.size() > shown && area.containsPoint(mouseX, mouseY)) {
+            graphics.setTooltipForNextFrame(font, status, mouseX, mouseY);
         }
     }
 
-    private void renderPicker(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int x = columnC();
-        int y = pickerTop();
-        graphics.fill(x, y, x + InfoPanel.WIDTH, y + PICKER_ROWS * ROW + 2, PANEL_FILL);
-        if (choices.isEmpty()) {
-            graphics.text(font, Component.translatable("gui.forgeweave.planner.no_matches"), x + 2, y + 2, 0xFF808080, false);
-            return;
+    private void renderEmptyList(GuiGraphicsExtractor graphics, ScreenRectangle list, String key) {
+        graphics.textWithWordWrap(font, Component.translatable(key), list.left() + 6, list.top() + 6, list.width() - 12,
+                PlannerWidgets.HINT_TEXT);
+    }
+
+    // ------------------------------------------------------------------ the grids' contents
+
+    /** Step one: a station side button per tool, pressed in for the planned one. */
+    private final class ToolEntries implements Entries {
+        @Override
+        public int count() {
+            return tools.size();
         }
-        Identifier current = plan == null ? null : plan.materials().get(pickingSlot);
-        for (int row = 0; row < PICKER_ROWS && pickerScroll + row < choices.size(); row++) {
-            Choice choice = choices.get(pickerScroll + row);
-            int rowY = y + 1 + row * ROW;
-            if (choice.id().equals(current) || inside(mouseX, mouseY, x, rowY, InfoPanel.WIDTH, ROW)) {
-                graphics.fill(x, rowY, x + InfoPanel.WIDTH, rowY + ROW,
-                        choice.id().equals(current) ? SELECTED_FILL : HOVER_FILL);
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, int index, ScreenRectangle cell, boolean hovered) {
+            ToolAssemblyRecipes.Entry tool = tools.get(index);
+            boolean selected = entry().filter(tool::equals).isPresent();
+            PlannerWidgets.button(graphics, style, cell.left() + 1, cell.top() + 1, 18, 18, selected || hovered);
+            ToolStationScreen.renderToolLayers(graphics, tool, cell.left() + 2, cell.top() + 2);
+            if (selected) {
+                // The station's pressed-in sprite is hard to tell from the idle one, so the choice gets a border.
+                graphics.outline(cell.left(), cell.top(), cell.width(), cell.height(), PlannerWidgets.DARK_TEXT);
             }
-            graphics.text(font, choice.name(), x + 2, rowY + 2, TEXT, true);
-            if (sort != Sort.NAME) {
-                String value = StationText.formatNumber(choice.value());
-                graphics.text(font, value, x + InfoPanel.WIDTH - 2 - font.width(value), rowY + 2, 0xFFB0B0B0, false);
-            }
+        }
+
+        @Override
+        public List<Component> describe(int index) {
+            return List.of(new ItemStack(tools.get(index).tool().get()).getHoverName());
+        }
+
+        @Override
+        public void pick(int index) {
+            select(tools.get(index));
         }
     }
 
-    private void renderHover(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        for (int i = 0; i < tools.size(); i++) {
-            int x = left + (i % GRID_COLUMNS) * CELL;
-            int y = top + 12 + (i / GRID_COLUMNS) * CELL;
-            if (inside(mouseX, mouseY, x, y, CELL, CELL)) {
-                graphics.setTooltipForNextFrame(font, new ItemStack(tools.get(i).tool().get()).getHoverName(), mouseX, mouseY);
-                return;
+    /** Step two: a button per part, with the part in its slot and its material beside it. */
+    private final class PartEntries implements Entries {
+        @Override
+        public int count() {
+            return entry().map(ToolAssemblyRecipes.Entry::slotCount).orElse(0);
+        }
+
+        private ItemStack part(int index) {
+            return Blueprint.part(entry().orElseThrow(), index, plan.materials().get(index));
+        }
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, int index, ScreenRectangle cell, boolean hovered) {
+            boolean selected = index == pickingSlot;
+            PlannerWidgets.button(graphics, style, cell.left(), cell.top(), cell.width(), cell.height(),
+                    selected || hovered);
+            PlannerWidgets.slot(graphics, cell.left(), cell.top(), 18, 18);
+            graphics.item(part(index), cell.left() + 1, cell.top() + 1);
+            int room = cell.width() - 18 - 5;
+            if (room >= font.width("...")) {
+                Component name = MaterialDisplay.name(registries(), plan.materials().get(index));
+                graphics.text(font, PlannerWidgets.fit(font, FormattedText.of(name.getString()), room),
+                        cell.left() + 20, cell.top() + 5, PlannerWidgets.DARK_TEXT, false);
+            }
+            if (selected) {
+                graphics.outline(cell.left(), cell.top(), cell.width(), cell.height(), PlannerWidgets.DARK_TEXT);
             }
         }
-        Style hovered = InfoPanel.hoveredStyle(font, columnC(), statsTop(), InfoPanel.WIDTH,
-                top + TOTAL_H - 12 - statsTop(), !built.isEmpty(), statLines, statsScroll, mouseX, mouseY);
-        if (hovered != null) {
-            graphics.componentHoverEffect(font, hovered, mouseX, mouseY);
+
+        @Override
+        public List<Component> describe(int index) {
+            return List.of(part(index).getHoverName());
+        }
+
+        @Override
+        public void pick(int index) {
+            PlannerScreen.this.pick(index);
+        }
+    }
+
+    /** The materials that can make the selected part. */
+    private final class ChoiceEntries implements Entries {
+        @Override
+        public int count() {
+            return choices.size();
+        }
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, int index, ScreenRectangle cell, boolean hovered) {
+            PlannerChoices.Choice choice = choices.get(index);
+            PlannerWidgets.row(graphics, cell, choice.id().equals(plan.materials().get(pickingSlot)), hovered);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(cell.left() + 1, cell.top() + 1);
+            graphics.pose().scale(0.5F, 0.5F);
+            graphics.item(Blueprint.part(entry().orElseThrow(), pickingSlot, choice.id()), 0, 0);
+            graphics.pose().popMatrix();
+            String value = sort == PlannerChoices.Sort.NAME ? "" : StationText.formatNumber(choice.value());
+            int valueW = font.width(value);
+            int room = cell.width() - 12 - (valueW == 0 ? 2 : valueW + 6);
+            graphics.text(font, PlannerWidgets.fit(font, FormattedText.of(choice.name().getString()), room),
+                    cell.left() + 12, cell.top() + 2, PlannerWidgets.LIGHT_TEXT, false);
+            graphics.text(font, value, cell.right() - 2 - valueW, cell.top() + 2, VALUE_TEXT, false);
+        }
+
+        @Override
+        public List<Component> describe(int index) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(choices.get(index).name());
+            lines.addAll(choices.get(index).traits());
+            return lines;
+        }
+
+        @Override
+        public void pick(int index) {
+            plan = plan.with(pickingSlot, choices.get(index).id());
+            status(Component.empty(), false);
+            refresh();
+        }
+    }
+
+    private final class BookmarkEntries implements Entries {
+        @Override
+        public int count() {
+            return bookmarks.size();
+        }
+
+        private boolean pinned(PlannerBookmarks.Opened saved) {
+            return PlannerBookmarks.pinned().filter(saved.bookmark().code()::equals).isPresent();
+        }
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, int index, ScreenRectangle cell, boolean hovered) {
+            PlannerBookmarks.Opened saved = bookmarks.get(index);
+            PlannerWidgets.row(graphics, cell, saved.plan() != null && saved.plan().equals(plan), hovered);
+            if (saved.plan() != null) {
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(cell.left() + 1, cell.top() + 1);
+                graphics.pose().scale(0.5F, 0.5F);
+                renderPlan(graphics, saved.plan().entry().orElseThrow(), saved.plan());
+                graphics.pose().popMatrix();
+            }
+            Component mark = pinned(saved) ? Component.translatable("gui.forgeweave.planner.pinned_mark") : Component.empty();
+            int markW = font.width(mark);
+            graphics.text(font, PlannerWidgets.fit(font, FormattedText.of(saved.bookmark().name()),
+                    cell.width() - 14 - (markW == 0 ? 0 : markW + 4)), cell.left() + 12, cell.top() + 2,
+                    saved.plan() == null ? BROKEN_TEXT : PlannerWidgets.LIGHT_TEXT, false);
+            graphics.text(font, mark, cell.right() - 2 - markW, cell.top() + 2, VALUE_TEXT, false);
+        }
+
+        @Override
+        public List<Component> describe(int index) {
+            PlannerBookmarks.Opened saved = bookmarks.get(index);
+            Component name = Component.literal(saved.bookmark().name());
+            return saved.plan() == null ? List.of(name, saved.problem().copy().withStyle(ChatFormatting.RED))
+                    : List.of(name, new ItemStack(saved.plan().entry().orElseThrow().tool().get()).getHoverName().copy()
+                            .withStyle(ChatFormatting.GRAY));
+        }
+
+        @Override
+        public void pick(int index) {
+            nameBox.setValue(bookmarks.get(index).bookmark().name());
+            load(bookmarks.get(index).bookmark().code());
+            refresh();
         }
     }
 
     // ------------------------------------------------------------------ input
 
+    private boolean standShown() {
+        return view == View.BUILD && isArmor();
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && stats.mouseClicked(mouseX, mouseY)) {
+            return true;
+        }
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        for (int i = 0; i < tools.size(); i++) {
-            if (inside(mouseX, mouseY, left + (i % GRID_COLUMNS) * CELL, top + 12 + (i / GRID_COLUMNS) * CELL, CELL, CELL)) {
-                select(tools.get(i));
-                return true;
-            }
-        }
-        List<PlannerBookmarks.Bookmark> bookmarks = PlannerBookmarks.all();
-        for (int row = 0; row < BOOKMARK_ROWS && bookmarkScroll + row < bookmarks.size(); row++) {
-            if (inside(mouseX, mouseY, left, bookmarksTop() + 1 + row * ROW, COLUMN_A, ROW)) {
-                PlannerBookmarks.Bookmark bookmark = bookmarks.get(bookmarkScroll + row);
-                load(bookmark.code());
-                if (nameBox != null) {
-                    nameBox.setValue(bookmark.name());
-                }
-                refresh();
-                return true;
-            }
-        }
-        int slots = entry().map(ToolAssemblyRecipes.Entry::slotCount).orElse(0);
-        for (int i = 0; i < slots; i++) {
-            if (inside(mouseX, mouseY, columnB(), partsTop() + i * PART_ROW, COLUMN_B, PART_ROW)) {
-                pickingSlot = pickingSlot == i ? -1 : i;
-                pickerScroll = 0;
-                refresh();
-                return true;
-            }
-        }
-        if (pickingSlot >= 0 && plan != null) {
-            for (int row = 0; row < PICKER_ROWS && pickerScroll + row < choices.size(); row++) {
-                if (inside(mouseX, mouseY, columnC(), pickerTop() + 1 + row * ROW, InfoPanel.WIDTH, ROW)) {
-                    plan = plan.with(pickingSlot, choices.get(pickerScroll + row).id());
-                    refresh();
-                    return true;
-                }
-            }
-        }
-        return stand.mouseClicked(mouseX, mouseY);
+        setFocused(null); // a click on nothing ends typing, so the inventory key closes the screen again
+        return standShown() && stand.mouseClicked(mouseX, mouseY);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        stand.mouseDragged(event.x());
+        double mouseX = event.x();
+        double mouseY = event.y();
+        if (stats.mouseDragged(mouseY)) {
+            return true;
+        }
+        stand.mouseDragged(mouseX);
         return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        stats.mouseReleased();
         stand.mouseReleased();
         return super.mouseReleased(event);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int step = (int) -Math.signum(scrollY);
-        if (pickingSlot >= 0 && inside(mouseX, mouseY, columnC(), pickerTop(), InfoPanel.WIDTH, PICKER_ROWS * ROW)) {
-            pickerScroll = Math.clamp(pickerScroll + step, 0, Math.max(0, choices.size() - PICKER_ROWS));
-            return true;
-        }
-        if (inside(mouseX, mouseY, left, bookmarksTop(), COLUMN_A, BOOKMARK_ROWS * ROW)) {
-            bookmarkScroll = Math.clamp(bookmarkScroll + step, 0,
-                    Math.max(0, PlannerBookmarks.all().size() - BOOKMARK_ROWS));
-            return true;
-        }
-        if (inside(mouseX, mouseY, columnC(), statsTop(), InfoPanel.WIDTH, top + TOTAL_H - statsTop())) {
-            int height = top + TOTAL_H - 12 - statsTop();
-            statsScroll = Math.clamp(statsScroll + step, 0,
-                    InfoPanel.maxScroll(font, InfoPanel.WIDTH, height, !built.isEmpty(), statLines));
+        if (layout.info().containsPoint((int) mouseX, (int) mouseY)) {
+            stats.scroll((int) -Math.signum(scrollY));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    /**
+     * Escape always goes back to the station, as in the station's own rename field. The inventory key
+     * does too, like any station, unless a text field is taking letters. Page Up and Page Down scroll
+     * the stats, which no widget covers.
+     */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (super.keyPressed(event)) {
+            return true;
+        }
+        if (getFocused() instanceof EditBox box && box.canConsumeInput()) {
+            return false;
+        }
+        if (event.key() == InputConstants.KEY_PAGEUP || event.key() == InputConstants.KEY_PAGEDOWN) {
+            stats.scroll(event.key() == InputConstants.KEY_PAGEUP ? -5 : 5);
+            return true;
+        }
+        if (minecraft != null && minecraft.options.keyInventory.matches(event)) {
+            onClose();
+            return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ for the screenshot harness
+
+    PlannerLayout layout() {
+        return layout;
+    }
+
+    @Nullable
+    Blueprint plan() {
+        return plan;
     }
 }
