@@ -145,8 +145,8 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | battlesign | blocking reflects projectiles | parity |
 | frying pan | heavy knockback | parity |
 | battleaxe | proposal on issue | decision |
-| scimitar | applies damage-over-time on hit (magnitude/duration on issue) | new |
-| katana | damage builds up while in combat, resets when combat ends (serialized ramp state) | new |
+| scimitar | applies damage-over-time on hit (1 damage a second for 4 seconds, up to 2 bleeds at once) | new |
+| katana | damage builds up while in combat, +10% a hit up to +45%, resets when combat ends (serialized ramp state) | new |
 | warmace | smash: bonus damage scaling with fall distance, riding vanilla 1.21 mace mechanics | new |
 | cleaver | innate beheading levels | parity |
 | hammer | 3×3 mining | parity |
@@ -237,7 +237,7 @@ Magnitudes are clone constants (upstream paths in NOTICE.md rows). Scope `(head)
 | shocking | electrum | 0–100 charge from movement/mining/hits; discharge: +5 lightning damage (serialized) |
 | sharp (head) | steel | armor-ignoring bleed DoT (~0.33/15 ticks, 6 s) |
 | stiff | steel | −1 incoming damage while blocking |
-| lacerating | nahuatl | bleed DoT on hit — reuses the scimitar Lacerate seam |
+| lacerating | nahuatl | bleed DoT on hit — same effect as the scimitar, up to 3 bleeds at once |
 | vintage | ancient | +1 modifier slot at a mobility cost (magnitude per issue) |
 
 ### In scope (systems)
@@ -558,7 +558,7 @@ No new JEI categories; the guide book's leveling page opens.
 
 **D-M7-5 — the curve, ported exactly, including its shape at the bottom.** `xpForLevelup(level) = level <= 1 ? baseXp : xpForLevelup(level - 1) × levelMultiplier`. Read it carefully: **levels 0→1 and 1→2 both cost `baseXp`**, 2→3 costs `baseXp × 2`, 3→4 costs `baseXp × 4`. That is upstream's actual behavior, not a transcription slip, and the GameTest below pins it so a later "cleanup" cannot quietly change the progression. Per-tool base XP lives on `ToolConstants.Entry`; `defaultBaseXP`, `levelMultiplier` and `maximumLevels` stay in config. Upstream's `Map<Item, Integer>` config table is not ported — it existed because 1.12 had no per-tool constants table, and it forced a config rewrite (`insertDefaults`) every time the tool registry changed.
 
-**D-M7-6 — ranged XP maps onto Forgeweave's existing two quantities.** Upstream computes `drawTimeSeconds = drawTime / (20 × drawSpeed)` and grants `ceil(5 × drawTimeSeconds)` on projectile impact. Forgeweave has both halves already: `BowItem#drawTime()` is a per-item constructor int (shortbow 12, longbow 30, crossbow 45) and `LauncherStats#drawSpeed` is the dimensionless rate multiplier — so the formula ports literally. There is **no shared vanilla-`BowItem` draw-time constant** in the tree to hang it on; `drawTime()` is what replaces upstream's `BowCore#getDrawTime()`. The grant hangs off `CombatSeams#onHit`, which already resolves the live launcher stack on projectile hits (#416), rather than off `ArrowEntity#onHitEntity` — same moment, existing seam, and it inherits the impact-speed gate's intent without duplicating it. A miss grants nothing (parity). Crossbows had no upstream counterpart and take the same formula with their own `drawTime`. The shuriken has no draw at all — **proposal**: treat it as melee, `round(damageDealt)` on kill, since it already routes through `CombatSeams`.
+**D-M7-6 — ranged XP maps onto Forgeweave's existing two quantities.** Upstream computes `drawTimeSeconds = drawTime / (20 × drawSpeed)` and grants `ceil(5 × drawTimeSeconds)` on projectile impact. Forgeweave has both halves already: `BowItem#drawTime()` is a per-item constructor int (shortbow 12, longbow 24, crossbow 35; upstream 30 and 45 until the maintainer shortened them on 2026-12-18) and `LauncherStats#drawSpeed` is the dimensionless rate multiplier — so the formula ports literally. There is **no shared vanilla-`BowItem` draw-time constant** in the tree to hang it on; `drawTime()` is what replaces upstream's `BowCore#getDrawTime()`. The grant hangs off `CombatSeams#onHit`, which already resolves the live launcher stack on projectile hits (#416), rather than off `ArrowEntity#onHitEntity` — same moment, existing seam, and it inherits the impact-speed gate's intent without duplicating it. A miss grants nothing (parity). Crossbows had no upstream counterpart and take the same formula with their own `drawTime`. The shuriken has no draw at all — **proposal**: treat it as melee, `round(damageDealt)` on kill, since it already routes through `CombatSeams`.
 
 **D-M7-7 — state, and what does not need one.** `forgeweave:tool_level` as above. No migration, no backfill, no fixture rewrite: absent means level 0 means today's behavior.
 

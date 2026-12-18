@@ -134,9 +134,9 @@ public class ForgeBowGameTests {
     }
 
     /**
-     * {@code BowCore#getDrawbackProgress} with {@code LongBow#getDrawTime() = 30}: two and a half
-     * times the shortbow's 12, so the same limbs take two and a half times as long to reach full
-     * draw. Iron/bone draw at 0.725, so 30 / 0.725 = 41.4 ticks.
+     * {@code BowCore#getDrawbackProgress} with the longbow's draw time of 24 (upstream 30): twice the
+     * shortbow's 12, so the same limbs take twice as long to reach full draw. Iron/bone draw at
+     * 0.725, so 24 / 0.725 = 33.1 ticks.
      */
     @GameTest(template = "empty")
     public static void longbowDrawsSlowerThanTheShortbow(GameTestHelper helper) {
@@ -144,11 +144,11 @@ public class ForgeBowGameTests {
         BowItem item = ForgeweaveItems.TOOL_LONGBOW.get();
         ItemStack bow = longbow(helper, player, new BlockPos(1, 1, 1));
 
-        helper.assertTrue(item.drawTime() == 30, "LongBow#getDrawTime() = 30, got " + item.drawTime());
-        helper.assertTrue(Math.abs(item.drawbackProgress(bow, 30) - 0.725F) < EPSILON,
-                "0.725 * 30 / 30, got " + item.drawbackProgress(bow, 30));
-        helper.assertTrue(item.drawbackProgress(bow, 41) < 1.0F && item.drawbackProgress(bow, 42) == 1.0F,
-                "full draw between 41 and 42 ticks (30 / 0.725 = 41.4)");
+        helper.assertTrue(item.drawTime() == 24, "the longbow's draw time is 24, got " + item.drawTime());
+        helper.assertTrue(Math.abs(item.drawbackProgress(bow, 24) - 0.725F) < EPSILON,
+                "0.725 * 24 / 24, got " + item.drawbackProgress(bow, 24));
+        helper.assertTrue(item.drawbackProgress(bow, 33) < 1.0F && item.drawbackProgress(bow, 34) == 1.0F,
+                "full draw between 33 and 34 ticks (24 / 0.725 = 33.1)");
         helper.assertTrue(ForgeweaveItems.TOOL_SHORTBOW.get().drawbackProgress(bow, 17) == 1.0F,
                 "the same limbs on the shortbow's drawTime 12 are full at 17 -- the difference is the constant");
         helper.succeed();
@@ -179,7 +179,7 @@ public class ForgeBowGameTests {
         helper.assertTrue(materials != null && materials.head().equals(id("iron"))
                         && materials.handle().equals(java.util.Optional.of(id("iron"))),
                 "the body is the handle pick and the limb the head pick, got " + materials);
-        helper.assertTrue(ForgeweaveItems.TOOL_CROSSBOW.get().drawTime() == 45, "CrossBow#getDrawTime() = 45");
+        helper.assertTrue(ForgeweaveItems.TOOL_CROSSBOW.get().drawTime() == 35, "the crossbow's draw time is 35");
         helper.assertTrue(!CrossbowItem.isLoaded(bow), "a freshly assembled crossbow is not loaded");
         helper.succeed();
     }
@@ -200,11 +200,11 @@ public class ForgeBowGameTests {
         giveArrows(player, 5);
         player.setItemInHand(InteractionHand.MAIN_HAND, bow);
 
-        // Phase one: a full draw (0.5 draw speed on a 45-tick draw time, so 90 ticks) loads it.
+        // Phase one: a full draw (0.5 draw speed on a 35-tick draw time, so 70 ticks) loads it.
         List<Arrow> whileLoading = arrowsFrom(helper, player, () -> {
             InteractionResult draw = bow.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult();
             helper.assertTrue(draw == InteractionResult.CONSUME, "an unloaded crossbow starts a draw, got " + draw);
-            bow.getItem().releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - 90);
+            bow.getItem().releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - 70);
             player.stopUsingItem();
         });
         helper.assertTrue(CrossbowItem.isLoaded(bow), "a full draw loads the crossbow");
@@ -255,8 +255,8 @@ public class ForgeBowGameTests {
 
         List<Arrow> fired = arrowsFrom(helper, player, () -> {
             bow.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-            // 89 ticks at 0.5 draw speed over drawTime 45 is 0.988 -- one tick short.
-            bow.getItem().releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - 89);
+            // 69 ticks at 0.5 draw speed over drawTime 35 is 0.986 -- one tick short.
+            bow.getItem().releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - 69);
             player.stopUsingItem();
         });
 

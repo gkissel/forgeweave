@@ -24,9 +24,9 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
  *
  * <p>Vanilla's {@code AnimationUtils#animateCrossbowCharge} divides the elapsed use ticks by
  * {@code net.minecraft.world.item.CrossbowItem.getChargeDuration}, a flat 25 ticks. A Forgeweave
- * crossbow draws in {@code drawTime = 45} scaled by the assembled tool's {@code drawSpeed}, so the
- * vanilla pacing ran out at tick 25 and froze on the last frame while the crank went on for another
- * twenty ticks (playtest 0.3.5-alpha.3, obs1). {@link CrossbowChargeArmPose} is the replacement; the
+ * crossbow draws in {@code drawTime = 35} scaled by the assembled tool's {@code drawSpeed}, so the
+ * vanilla pacing ran out at tick 25 and froze on the last frame while the crank went on
+ * without it (playtest 0.3.5-alpha.3, obs1). {@link CrossbowChargeArmPose} is the replacement; the
  * two halves it splits into -- how far along the crank is, and what the arms do at that fraction --
  * are both pure and pinned here.
  */
@@ -47,8 +47,8 @@ class CrossbowChargeArmPoseTest {
 
     /**
      * The whole bug in one assertion: a quarter of the way through vanilla's 25 ticks and a quarter
-     * of the way through the crossbow's own 45 are different fractions, and at vanilla's 25 the real
-     * crank is only just past halfway.
+     * of the way through the crossbow's own 35 are different fractions, and at vanilla's 25 the real
+     * crank is not yet three quarters done.
      */
     @Test
     void progressFollowsTheCrossbowsOwnDrawTime() {

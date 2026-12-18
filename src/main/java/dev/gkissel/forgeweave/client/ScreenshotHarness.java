@@ -445,9 +445,9 @@ public final class ScreenshotHarness {
             new BowPose(ForgeweaveItems.TOOL_LONGBOW, 3, false),
             new BowPose(ForgeweaveItems.TOOL_CROSSBOW, 1, false),
             // Third person as well (issue #601): this is the frame the crank's *pacing* shows up in.
-            // Stage 2 is reached around tick 23 of the crossbow's 45, so a correctly paced winding
-            // arm is about halfway out here; the vanilla 25-tick pacing this replaced had it at 92%
-            // and about to freeze. Stage 3 alone cannot tell the two apart -- both are fully wound.
+            // Stage 2 is reached halfway through the crossbow's own draw, so a correctly paced winding
+            // arm is about halfway out here; the vanilla 25-tick pacing this replaced had it
+            // nearly wound and about to freeze. Stage 3 alone cannot tell the two apart -- both are fully wound.
             new BowPose(ForgeweaveItems.TOOL_CROSSBOW, 2, false, true),
             new BowPose(ForgeweaveItems.TOOL_CROSSBOW, 3, false, true),
             // The one state that is not a draw: the crossbow's stored crank, which resolves to the
@@ -497,7 +497,7 @@ public final class ScreenshotHarness {
 
     /**
      * Ceiling on how long {@link #settleBowPose} will keep drawing before it gives up and captures
-     * whatever the bow reached. Generous: the slowest bow is the crossbow at {@code drawTime = 45}
+     * whatever the bow reached. Generous: the slowest bow is the crossbow at {@code drawTime = 35}
      * on wooden limbs, and this has to cover a full draw plus the settle wait in front of it.
      */
     private static final int BOW_DRAW_TIMEOUT_TICKS = 200;
@@ -2710,7 +2710,7 @@ public final class ScreenshotHarness {
     /** The launchers issue #670 reported stuck; each is drawn and released through the real client path. */
     private static final List<Supplier<? extends BowItem>> FIRE_BOWS = List.of(
             ForgeweaveItems.TOOL_SHORTBOW, ForgeweaveItems.TOOL_LONGBOW, ForgeweaveItems.TOOL_CROSSBOW);
-    /** Long enough for every one of {@link #FIRE_BOWS} at iron/wood stats (crossbow: 0.5 x 100 / 45 > 1). */
+    /** Long enough for every one of {@link #FIRE_BOWS} at iron/wood stats (crossbow: 0.5 x 100 / 35 > 1). */
     private static final int FIRE_BOW_DRAW_TICKS = 100;
     /** Arrows staged per launcher; a good shot leaves one fewer. */
     private static final int FIRE_BOW_AMMO = 16;

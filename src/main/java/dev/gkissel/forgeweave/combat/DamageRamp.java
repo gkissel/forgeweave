@@ -23,9 +23,9 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
  * other combat behavior, as a {@link CombatSeam} handed out by a {@link CombatProviders.Provider}
  * registered in {@code Forgeweave} (ADR-0005 decision 3).
  *
- * <h2>Magnitudes (maintainer decision on issue #160, 2026-08-12)</h2>
+ * <h2>Magnitudes (maintainer decisions: issue #160, 2026-08-12; cap lowered from 75% on 2026-12-18)</h2>
  *
- * <p>{@code +10%} damage per landed melee hit, capped at {@code +75%}, reset after {@code 5} seconds
+ * <p>{@code +10%} damage per landed melee hit, capped at {@code +45%}, reset after {@code 5} seconds
  * without landing one. All three are constructor parameters rather than constants in the body, which
  * is what ADR-0004's M6 commitment asks of a seam: the numbers have to be able to arrive from
  * datapack JSON later without the behavior being rewritten. {@link #KATANA} is the one instance the
@@ -92,8 +92,8 @@ public record DamageRamp(float stepPerStack, float maxBonus, int resetTicks, boo
                 State::new);
     }
 
-    /** The katana's ramp, with the issue #160 decision comment's three numbers. */
-    public static final DamageRamp KATANA = new DamageRamp(0.10F, 0.75F, 5 * 20, false);
+    /** The katana's ramp: +10% a hit, +45% at most, gone after 5 seconds. */
+    public static final DamageRamp KATANA = new DamageRamp(0.10F, 0.45F, 5 * 20, false);
 
     /**
      * M6's "consecutive-charge ramp" library instance (issue #827): {@code +15%} damage per
@@ -105,7 +105,7 @@ public record DamageRamp(float stepPerStack, float maxBonus, int resetTicks, boo
 
     /**
      * Where counting stops. The <em>bonus</em> is what the decision caps, so at +10% a step the cap
-     * lands mid-stack (7.5); counting one further and clamping the bonus keeps the last partial step
+     * lands mid-stack (4.5); counting one further and clamping the bonus keeps the last partial step
      * reachable instead of rounding it away, and keeps the stored count bounded either way.
      */
     public int maxStacks() {
