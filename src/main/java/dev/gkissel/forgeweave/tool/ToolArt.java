@@ -67,6 +67,9 @@ public final class ToolArt {
      * by tool part, so it has no guard or grip layer to port -- its tsuba is three pixels of a
      * fused body layer and its grip is fixed-colour art that never gets tinted. Those two keep
      * {@code scripts/generate_katana_art.py} and carry no NOTICE.md row.
+     *
+     * <p>The heavy armor set is authored throughout ({@code scripts/generate_heavy_armor_art.py}),
+     * so {@link #layer} routes it by {@link ToolConstants#isHeavy} rather than listing 12 files here.
      */
     private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle");
 
@@ -113,11 +116,9 @@ public final class ToolArt {
      */
     public static List<Integer> layerSlots(List<ToolConstants.PartSlot> parts) {
         List<Integer> slots = new ArrayList<>(parts.size());
-        // ponytail (#735): armor draws only its maille and plating -- the heavy set's large plate
-        // has no sprite until M9's designer art; drop this filter when it gets one.
         boolean armor = parts.stream().anyMatch(part -> part.role() == ToolConstants.Role.PLATING);
         List<ToolConstants.Role> order = armor
-                ? List.of(ToolConstants.Role.MAILLE, ToolConstants.Role.PLATING) : LAYER_ORDER;
+                ? List.of(ToolConstants.Role.MAILLE, ToolConstants.Role.PLATING, ToolConstants.Role.EXTRA) : LAYER_ORDER;
         for (ToolConstants.Role role : order) {
             for (int i = 0; i < parts.size(); i++) {
                 if (parts.get(i).role() == role) {
@@ -134,11 +135,14 @@ public final class ToolArt {
      */
     public static List<String> layers(List<ToolConstants.PartSlot> parts) {
         Map<ToolConstants.Role, Integer> seen = new EnumMap<>(ToolConstants.Role.class);
+        boolean armor = parts.stream().anyMatch(part -> part.role() == ToolConstants.Role.PLATING);
         List<String> names = new ArrayList<>(parts.size());
         for (int slot : layerSlots(parts)) {
             ToolConstants.Role role = parts.get(slot).role();
             int occurrence = seen.merge(role, 1, Integer::sum);
-            names.add(occurrence == 1 ? ROLE_LAYERS.get(role) : ROLE_LAYERS.get(role) + occurrence);
+            // An armor piece's extra part is its large plate, not a binding.
+            String name = armor && role == ToolConstants.Role.EXTRA ? "plate" : ROLE_LAYERS.get(role);
+            names.add(occurrence == 1 ? name : name + occurrence);
         }
         return List.copyOf(names);
     }
@@ -150,8 +154,8 @@ public final class ToolArt {
      * @param layer one of the names {@link #layers} produced for that tool
      */
     public static String layer(String tool, String layer) {
-        String file = baseTool(tool) + "_" + layer;
-        return (ORIGINAL_ART.contains(file) ? "tools/" : "derived/tools/") + file;
+        String file = tool + "_" + layer;
+        return (ToolConstants.isHeavy(tool) || ORIGINAL_ART.contains(file) ? "tools/" : "derived/tools/") + file;
     }
 
     /**
@@ -176,14 +180,6 @@ public final class ToolArt {
 
     /** Where a registered tool's layers live inside its own namespace; see {@link #layerTexture}. */
     private static final String CONVENTION_PREFIX = "item/";
-
-    /**
-     * The tool whose art {@code tool} draws: itself, except a heavy armor piece (#735) shares its
-     * plate piece's sprites until M9's designer art gives it its own -- then this alias goes.
-     */
-    private static String baseTool(String tool) {
-        return ToolConstants.isHeavy(tool) ? tool.substring(ToolConstants.HEAVY_PREFIX.length()) : tool;
-    }
 
     /**
      * The one layer each tool swaps for broken art once its {@code BROKEN} component is set (issue
@@ -250,7 +246,10 @@ public final class ToolArt {
      * answer an unlisted built-in gets.
      */
     public static String brokenLayer(String tool) {
-        String listed = BROKEN_LAYERS.get(baseTool(tool));
+        String listed = BROKEN_LAYERS.get(tool);
+        if (listed == null && ToolConstants.isHeavy(tool)) {
+            return ROLE_LAYERS.get(ToolConstants.Role.PLATING);
+        }
         if (listed == null && tool.indexOf(':') >= 0) {
             return ROLE_LAYERS.get(ToolConstants.Role.HEAD);
         }

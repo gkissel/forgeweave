@@ -20,7 +20,8 @@ SELECTED = {
     "slime": "Bolhas",
 }
 OUTPUT = ROOT / "src/main/resources/assets/forgeweave/textures/material_finishes"
-ARMOR = {"helmet", "chestplate", "leggings", "boots"}
+PLATE = ("helmet", "chestplate", "leggings", "boots")
+ARMOR = {*PLATE, *(f"heavy_{piece}" for piece in PLATE)}
 DRAW_TOOLS = {"shortbow", "longbow", "crossbow"}
 
 
