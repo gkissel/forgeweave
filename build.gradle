@@ -192,6 +192,10 @@ neoForge {
             if (project.hasProperty('harnessSmelteryOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_smeltery_only', 'true'
             }
+            // -PharnessPlannerOnly: capture the tool planner scenes (issue #1257) and exit.
+            if (project.hasProperty('harnessPlannerOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_planner_only', 'true'
+            }
             // A fixed, deterministic window size, per the issue's requirement. Its aspect is what the
             // first-person poses are framed against; -PharnessWindow=1920x1080 keeps that aspect at a
             // full-screen size (scripts/screenshots-headless.sh passes it).

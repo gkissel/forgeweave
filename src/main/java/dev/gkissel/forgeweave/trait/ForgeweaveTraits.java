@@ -105,6 +105,7 @@ import dev.gkissel.forgeweave.combat.HitCondition;
 import dev.gkissel.forgeweave.combat.IgniteAttackerSeam;
 import dev.gkissel.forgeweave.combat.KnockbackOnHitSeam;
 import dev.gkissel.forgeweave.combat.Lacerate;
+import dev.gkissel.forgeweave.combat.LacerateEffect;
 import dev.gkissel.forgeweave.combat.Lifesteal;
 import dev.gkissel.forgeweave.combat.LifestealOnHitSeam;
 import dev.gkissel.forgeweave.combat.LightningOnHit;
@@ -1477,11 +1478,12 @@ public final class ForgeweaveTraits {
 
     /**
      * Nahuatl. The scimitar's lacerate innate as a material trait (SCOPE M3.2 trait table:
-     * "reuses the scimitar Lacerate seam"): the very same seam instance, so the magnitudes stay the
-     * issue #159 maintainer decision recorded on {@code LacerateEffect} -- no upstream 1.12
+     * "same effect as the scimitar"): the same effect and duration, with its own cap of 3 bleeds
+     * since the scimitar's went down to 2 (see {@code LacerateEffect}) -- no upstream 1.12
      * counterpart (nahuatl is a 1.20-branch material; the by-name deviation is recorded in SCOPE).
      */
-    public static final Trait LACERATING = seamTrait(ForgeweaveInnates.LACERATE_SEAM);
+    public static final Trait LACERATING = seamTrait(new Lacerate(
+            ForgeweaveMobEffects.LACERATE, LacerateEffect.DURATION_TICKS, LacerateEffect.TRAIT_MAX_STACKS));
 
     // ---------------------------------------------------------------- M6 damage-scaling trait
     // behavior library (issue #827, ADR-0004). Ideas are inspiration-only (TAIGA/PlusTiC/Moar

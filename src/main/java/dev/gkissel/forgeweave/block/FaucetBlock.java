@@ -150,6 +150,15 @@ public class FaucetBlock extends Block implements EntityBlock {
         return true;
     }
 
+    /** A faucet broken mid-pour hands what it had drawn back to the source. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof FaucetBlockEntity faucet) {
+            faucet.returnToSource();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     /**
      * The faucet's only tick source: a redstone pulse, the next step of a pour in progress, or
      * (#207) the next look of a powered faucet waiting for its source or target. A faucet that is

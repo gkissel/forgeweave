@@ -354,16 +354,16 @@ public final class ForgeweaveInnates {
 
     /**
      * Scimitar -- lacerate (maintainer decision on issue #159, 2026-08-12): 1 damage per second for 4
-     * seconds per application, stacking up to 3 concurrent bleeds. See {@link LacerateEffect} for
+     * seconds per application, stacking up to 2 concurrent bleeds. See {@link LacerateEffect} for
      * where those numbers live and how the stack is carried.
      */
     public static final Lacerate LACERATE_SEAM = new Lacerate(
-            ForgeweaveMobEffects.LACERATE, LacerateEffect.DURATION_TICKS, LacerateEffect.MAX_STACKS);
+            ForgeweaveMobEffects.LACERATE, LacerateEffect.DURATION_TICKS, LacerateEffect.SCIMITAR_MAX_STACKS);
     public static final Innate LACERATE = new Innate("lacerate", LACERATE_SEAM, null);
 
     /**
      * Katana -- the in-combat damage ramp (maintainer decision on issue #160, 2026-08-12): +10%
-     * damage per landed melee hit, capped at +75%, lapsing after five seconds without landing one.
+     * damage per landed melee hit, capped at +45%, lapsing after five seconds without landing one.
      * See {@link DamageRamp} for where the three magnitudes live and how the state is serialized.
      */
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);

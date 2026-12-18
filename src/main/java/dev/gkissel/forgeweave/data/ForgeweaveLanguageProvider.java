@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 
@@ -27,6 +28,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.ponder.ForgeweavePonderPlugin;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -38,9 +40,15 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
 public class ForgeweaveLanguageProvider extends LanguageProvider {
 
     /** #735: one description for the four heavy pieces. The Tool Forge line is #1006's. */
-    private static final String HEAVY_ARMOR_DESCRIPTION =
-            "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; every piece "
-                    + "worn slows you by 5%. Assembled at a Tool Forge.";
+    private static String heavyArmorDescription(ArmorItem.Type type) {
+        return "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; wearing it "
+                + "slows you by " + heavySlowdown(type) + ". Assembled at a Tool Forge.";
+    }
+
+    private static String heavySlowdown(ArmorItem.Type type) {
+        return Math.round(-100 * ToolConstants.heavyArmorSpeed(type)) + "%";
+    }
+
     public ForgeweaveLanguageProvider(PackOutput output) {
         super(output, Forgeweave.MODID, "en_us");
     }
@@ -96,6 +104,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.defaultBaseXP", "Base XP per Level");
         add("forgeweave.configuration.levelMultiplier", "XP Multiplier per Level");
         add("forgeweave.configuration.maximumLevels", "Maximum Levels");
+        add("forgeweave.configuration.armorOverflow", "Armor Past the Vanilla Limits");
+        add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
         add("forgeweave.configuration.draconicModules", "Draconic Evolution Modules");
         add("forgeweave.configuration.overlays", "Jade and WTHIT Overlays");
@@ -662,13 +672,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Plating over maille. The plating sets every stat; the maille brings its material's traits.");
         // #735 (epic #730): the heavy set.
         addItem(ForgeweaveItems.ARMOR_HEAVY_HELMET, "Heavy Helmet");
-        add("item.forgeweave.heavy_helmet.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_helmet.description", heavyArmorDescription(ArmorItem.Type.HELMET));
         addItem(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE, "Heavy Chestplate");
-        add("item.forgeweave.heavy_chestplate.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_chestplate.description", heavyArmorDescription(ArmorItem.Type.CHESTPLATE));
         addItem(ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, "Heavy Leggings");
-        add("item.forgeweave.heavy_leggings.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_leggings.description", heavyArmorDescription(ArmorItem.Type.LEGGINGS));
         addItem(ForgeweaveItems.ARMOR_HEAVY_BOOTS, "Heavy Boots");
-        add("item.forgeweave.heavy_boots.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_boots.description", heavyArmorDescription(ArmorItem.Type.BOOTS));
         addItem(ForgeweaveItems.TOOL_ARROW, "Arrow");
         add("item.forgeweave.arrow.description",
                 "The Arrows are the ammo used for Forgeweave's Bows. One stack provides many shots, "
@@ -714,7 +724,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #160's innate, in the same name/description family as every other one above.
         add("tooltip.forgeweave.innate.damage_ramp.name", "Rising Edge");
         add("tooltip.forgeweave.innate.damage_ramp.description",
-                "Every landed hit adds 10% damage to the next, up to 75%. Stop swinging for five "
+                "Every landed hit adds 10% damage to the next, up to 45%. Stop swinging for five "
                         + "seconds and it lapses.");
 
         // Tool descriptions, shown in the Tool Station's info panel while that tool's tab is selected
@@ -756,12 +766,23 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.assemble", "Assemble");
         add("gui.forgeweave.planner.pinned_caption", "Blueprint: %s");
         add("gui.forgeweave.planner.pick_tool", "Pick a tool or armor piece on the left.");
+        add("gui.forgeweave.planner.pick_tool_tab", "Pick a tool or armor piece in the Tools tab.");
+        add("gui.forgeweave.planner.stats_hint", "The stats of what you plan show up here.");
+        add("gui.forgeweave.planner.tools", "Tools");
+        add("gui.forgeweave.planner.build", "Build");
+        add("gui.forgeweave.planner.library", "Bookmarks and codes");
+        add("gui.forgeweave.planner.parts", "Parts");
+        add("gui.forgeweave.planner.materials", "Materials");
         add("gui.forgeweave.planner.forge_only", "Only the Tool Forge can build this.");
         add("gui.forgeweave.planner.bookmark_name", "Bookmark name");
+        add("gui.forgeweave.planner.name_hint", "Name");
         add("gui.forgeweave.planner.save", "Save");
         add("gui.forgeweave.planner.delete", "Delete");
         add("gui.forgeweave.planner.pin", "Pin");
         add("gui.forgeweave.planner.unpin", "Unpin");
+        add("gui.forgeweave.planner.pin_hint", "Pin to the station, where one click loads its parts from your inventory");
+        add("gui.forgeweave.planner.unpin_hint", "Remove the pinned blueprint from the station");
+        add("gui.forgeweave.planner.pinned_mark", "Pinned");
         add("gui.forgeweave.planner.no_bookmarks", "No bookmarks yet");
         add("gui.forgeweave.planner.saved", "Saved as %s");
         add("gui.forgeweave.planner.deleted", "Deleted %s");
@@ -774,6 +795,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.exported", "Code copied to the clipboard");
         add("gui.forgeweave.planner.imported", "Blueprint loaded");
         add("gui.forgeweave.planner.filter", "Filter by name or trait");
+        add("gui.forgeweave.planner.filter_hint", "Filter");
         add("gui.forgeweave.planner.no_matches", "No material matches");
         add("gui.forgeweave.planner.sort", "Sort: %s");
         add("gui.forgeweave.planner.sort.name", "Name");
@@ -2938,8 +2960,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "can go straight into storage.");
         add("book.forgeweave.intro.pattern_chest.title", "Pattern Chest");
         add("book.forgeweave.intro.pattern_chest.text",
-                "Stores one copy of each pattern, or of casts if you would rather; a chest holds one "
-                        + "kind or the other, never both at once.\n\nSet next to a Stencil Table or Part "
+                "Stores patterns, or casts if you would rather; a chest holds one kind or the other, "
+                        + "never both at once. Copies of the same pattern or cast stack together in one "
+                        + "slot.\n\nSet next to a Stencil Table or Part "
                         + "Builder, its contents appear right in that station's screen.");
         add("book.forgeweave.intro.part_builder.title", "Part Builder");
         add("book.forgeweave.intro.part_builder.text",
@@ -2966,7 +2989,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "button: set a plating and a maille, and the plating you chose is what "
                         + "decides whether you get a helmet, a chestplate, leggings or boots.\n\n"
                         + "The station also repairs, renames, and applies modifiers, to armor as much "
-                        + "as to tools; the Modifiers chapter covers those.");
+                        + "as to tools; the Modifiers chapter covers those.\n\n"
+                        + "The Planner button opens the Tool Planner, where you try any material "
+                        + "on any part and read the stats without spending anything. Pin a plan "
+                        + "there, and the station's Assemble button loads its parts from your "
+                        + "inventory.");
         add("book.forgeweave.intro.tool_forge.title", "Tool Forge");
         add("book.forgeweave.intro.tool_forge.text",
                 "The Tool Station's sturdier sibling: three blocks of seared bricks and four metal "
@@ -3705,7 +3732,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)) {
             toolProperties(piece, "Material controlled stats", "Armor is 1.4x the plating's",
                     "Plating: stats and traits", "Maille: traits only", "Large Plate: no stats",
-                    "-5% Movement Speed per piece worn", "3 Modifier Slots");
+                    "-" + heavySlowdown(piece.get().getType()) + " Movement Speed while worn", "3 Modifier Slots");
         }
         // The #651 content tail -- the six tools upstream's book has no bullets for. Original
         // wording, one bullet per implemented behavior (ToolConstants, ForgeweaveInnates,
@@ -3717,9 +3744,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "A fully charged swing hits everything in a short arc", "Briefly slows its target");
         toolProperties(ForgeweaveItems.TOOL_SCIMITAR,
                 "Light, fast blade", "Cuts keep bleeding after the swing",
-                "Fresh cuts stack up to three deep");
+                "Fresh cuts stack up to two deep");
         toolProperties(ForgeweaveItems.TOOL_KATANA,
-                "Every landed hit makes the next hit harder", "Up to +75% damage",
+                "Every landed hit makes the next hit harder", "Up to +45% damage",
                 "Lapses after five seconds without a hit");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",

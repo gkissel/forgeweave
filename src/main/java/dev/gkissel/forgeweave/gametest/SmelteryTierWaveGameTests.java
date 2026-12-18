@@ -11,6 +11,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedTier;
+import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryCore;
 
 /**
@@ -56,6 +57,30 @@ public class SmelteryTierWaveGameTests {
                 .thenWaitUntil(() -> assertEveryWallBlockIs(helper, SmelteryCore.DEEP))
                 .thenExecute(() -> SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get()))
                 .thenWaitUntil(() -> assertEveryWallBlockIs(helper, SmelteryCore.STANDARD))
+                .thenSucceed();
+    }
+
+    /**
+     * A wall block swapped for another kind while its flip is still booked: the old block's scheduled
+     * tick never fires, and the replacement has to get one of its own rather than keep the old look
+     * for good.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 400)
+    public static void aWallBlockReplacedMidWaveStillTakesTheTier(GameTestHelper helper) {
+        buildMixedWalls(helper);
+        SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.NETHER_CORE.get());
+
+        helper.startSequence()
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    assertTier(helper, FARTHEST_BLOCK, SmelteryCore.STANDARD);
+                    helper.setBlock(FARTHEST_BLOCK, ForgeweaveBlocks.SEARED_GLASS.get());
+                })
+                .thenIdle(80)
+                .thenExecute(() -> helper.<SmelteryControllerBlockEntity>getBlockEntity(SmelteryGameTests.CORE_POS)
+                        .updateStructure())
+                .thenIdle(80)
+                .thenExecute(() -> assertEveryWallBlockIs(helper, SmelteryCore.NETHER))
                 .thenSucceed();
     }
 

@@ -145,8 +145,8 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | battlesign | blocking reflects projectiles | parity |
 | frying pan | heavy knockback | parity |
 | battleaxe | proposal on issue | decision |
-| scimitar | applies damage-over-time on hit (magnitude/duration on issue) | new |
-| katana | damage builds up while in combat, resets when combat ends (serialized ramp state) | new |
+| scimitar | applies damage-over-time on hit (1 damage a second for 4 seconds, up to 2 bleeds at once) | new |
+| katana | damage builds up while in combat, +10% a hit up to +45%, resets when combat ends (serialized ramp state) | new |
 | warmace | smash: bonus damage scaling with fall distance, riding vanilla 1.21 mace mechanics | new |
 | cleaver | innate beheading levels | parity |
 | hammer | 3×3 mining | parity |
@@ -237,7 +237,7 @@ Magnitudes are clone constants (upstream paths in NOTICE.md rows). Scope `(head)
 | shocking | electrum | 0–100 charge from movement/mining/hits; discharge: +5 lightning damage (serialized) |
 | sharp (head) | steel | armor-ignoring bleed DoT (~0.33/15 ticks, 6 s) |
 | stiff | steel | −1 incoming damage while blocking |
-| lacerating | nahuatl | bleed DoT on hit — reuses the scimitar Lacerate seam |
+| lacerating | nahuatl | bleed DoT on hit — same effect as the scimitar, up to 3 bleeds at once |
 | vintage | ancient | +1 modifier slot at a mobility cost (magnitude per issue) |
 
 ### In scope (systems)
@@ -306,7 +306,7 @@ Planned 2026-08-24 (grilling session on #25; maintainer decisions recorded inlin
 
 ### Acceptance test
 
-Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating** at the Part Builder (non-metal platings are Part Builder parts, the cast bootstrap) and a **vine maille**; pour gold over the plating to get the plating cast. Melt iron in the smeltery, cast **iron plating** for all four pieces and an **iron maille**. At the Tool Station (issue #1006 retired issue #782's Armor Station — the light set assembles at the Tool Station or Tool Forge, the heavy set at the Tool Forge only), assemble helmet, chestplate, leggings, boots from plating + maille; each piece's tooltip shows armor/toughness/knockback resistance/durability matching the 1.20-derived iron values (chestplate armor 5, durability 240). Wear the set: third-person render shows the iron-tinted plate layer over the maille layer. Take damage: durability drops on the plating, damage is reduced by the computed armor. Break a piece to 0 durability: it stays equipped but protects nothing; repair it with an iron ingot at the Tool Station. Apply **fire protection** (defense modifier) to the chestplate and **thorns** to the leggings; walk into lava briefly and get hit by a zombie — fire damage is reduced and the zombie takes thorns damage. Assemble a cobalt-plated helmet and observe **melee protection** (cobalt's ARMOR trait). Save, restart, reload: all four pieces keep parts, modifiers and durability. Everything shows in JEI with no JEI code changes; the book's armor section and the armor Ponder scene open.
+Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating** at the Part Builder (non-metal platings are Part Builder parts, the cast bootstrap) and a **vine maille**; pour gold over the plating to get the plating cast. Melt iron in the smeltery, cast **iron plating** for all four pieces and an **iron maille**. At the Tool Station (issue #1006 retired issue #782's Armor Station — the light set assembles at the Tool Station or Tool Forge, the heavy set at the Tool Forge only), assemble helmet, chestplate, leggings, boots from plating + maille; each piece's tooltip shows armor/toughness/knockback resistance/durability matching the iron values (chestplate armor 6, durability 240; armor raised from the clone's 5 by the balance pass below). Wear the set: third-person render shows the iron-tinted plate layer over the maille layer. Take damage: durability drops on the plating, damage is reduced by the computed armor. Break a piece to 0 durability: it stays equipped but protects nothing; repair it with an iron ingot at the Tool Station. Apply **fire protection** (defense modifier) to the chestplate and **thorns** to the leggings; walk into lava briefly and get hit by a zombie — fire damage is reduced and the zombie takes thorns damage. Assemble a cobalt-plated helmet and observe **melee protection** (cobalt's ARMOR trait). Save, restart, reload: all four pieces keep parts, modifiers and durability. Everything shows in JEI with no JEI code changes; the book's armor section and the armor Ponder scene open.
 
 ### Content manifest
 
@@ -326,6 +326,24 @@ Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating
 | Enchanting (D20) | Same `allowVanillaEnchanting` flag as tools; `enchantability` from the plating material. |
 | Compat (D7) | Vanilla armor slots only; chestplate excludes Elytra as vanilla does (Elytra stays the flight option for now). Curios, Apotheosis, wings — M8. |
 | Book / Ponder / harness (D21) | Data-driven `armor.json` book section; armor-assembly Ponder scene (second registered storyboard); screenshot-harness scene with the four pieces worn in third person. |
+
+#### Armor balance pass (2026-12-18)
+
+The clone's plating rows put most sets under vanilla's armor of the same stage, so 74 materials got more armor, toughness or knockback resistance. Nothing went down, and no durability changed. The bands per worn set, as armor/toughness:
+
+| Stage | Set | Vanilla it is measured against |
+| --- | --- | --- |
+| Copper | 10/0 | leather 7/0 |
+| Iron | 15/0 | iron 15/0 |
+| Gems, obsidian, nahuatl and their compat peers | 18/4 | between iron and diamond 20/8 |
+| Steel, knightslime, ardite, cobalt and their peers | 20/8, up to 20/10 | diamond 20/8 |
+| Manyullyn, hardcinder, murkiron, nightshale | 20/12 | netherite 20/12 |
+| Later Forgeweave alloys | 20/13 up to 21/14 | past netherite |
+| Hollowsteel and truesteel, the deepest alloys | 23/18 | past netherite |
+
+Late sets climb through toughness rather than armor, because a heavy set multiplies armor by 1.4 and the attribute stops at 30. Only heavy hollowsteel and truesteel (32.2/18) go past it. `ArmorProgressionTest` holds the order, with the exceptions named there. These rows no longer match the 1.20 clone: iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, amethyst bronze, obsidian and ancient.
+
+**Past the vanilla limits.** Vanilla stops armor at 30 and toughness at 20 (the attribute ranges), and lets armor block 80% at most (`CombatRules`). Points a worn Forgeweave set carries past 30 or 20 now close part of the gap between what vanilla blocks and a ceiling of 92%, armor and Protection together (`combat.ArmorOverflow`). Ten effective points close half of it. Armor penetration spends these points first, damage that bypasses armor still does, and other mods' points never count. The Protection limit of 20 points stays, because mid-game modifiers already reach it. Server config: `armorOverflow` and `armorReductionCeiling`.
 
 #### Trait follow-ups (#1097, maintainer decisions, 2026-09-20)
 
@@ -540,7 +558,7 @@ No new JEI categories; the guide book's leveling page opens.
 
 **D-M7-5 — the curve, ported exactly, including its shape at the bottom.** `xpForLevelup(level) = level <= 1 ? baseXp : xpForLevelup(level - 1) × levelMultiplier`. Read it carefully: **levels 0→1 and 1→2 both cost `baseXp`**, 2→3 costs `baseXp × 2`, 3→4 costs `baseXp × 4`. That is upstream's actual behavior, not a transcription slip, and the GameTest below pins it so a later "cleanup" cannot quietly change the progression. Per-tool base XP lives on `ToolConstants.Entry`; `defaultBaseXP`, `levelMultiplier` and `maximumLevels` stay in config. Upstream's `Map<Item, Integer>` config table is not ported — it existed because 1.12 had no per-tool constants table, and it forced a config rewrite (`insertDefaults`) every time the tool registry changed.
 
-**D-M7-6 — ranged XP maps onto Forgeweave's existing two quantities.** Upstream computes `drawTimeSeconds = drawTime / (20 × drawSpeed)` and grants `ceil(5 × drawTimeSeconds)` on projectile impact. Forgeweave has both halves already: `BowItem#drawTime()` is a per-item constructor int (shortbow 12, longbow 30, crossbow 45) and `LauncherStats#drawSpeed` is the dimensionless rate multiplier — so the formula ports literally. There is **no shared vanilla-`BowItem` draw-time constant** in the tree to hang it on; `drawTime()` is what replaces upstream's `BowCore#getDrawTime()`. The grant hangs off `CombatSeams#onHit`, which already resolves the live launcher stack on projectile hits (#416), rather than off `ArrowEntity#onHitEntity` — same moment, existing seam, and it inherits the impact-speed gate's intent without duplicating it. A miss grants nothing (parity). Crossbows had no upstream counterpart and take the same formula with their own `drawTime`. The shuriken has no draw at all — **proposal**: treat it as melee, `round(damageDealt)` on kill, since it already routes through `CombatSeams`.
+**D-M7-6 — ranged XP maps onto Forgeweave's existing two quantities.** Upstream computes `drawTimeSeconds = drawTime / (20 × drawSpeed)` and grants `ceil(5 × drawTimeSeconds)` on projectile impact. Forgeweave has both halves already: `BowItem#drawTime()` is a per-item constructor int (shortbow 12, longbow 24, crossbow 35; upstream 30 and 45 until the maintainer shortened them on 2026-12-18) and `LauncherStats#drawSpeed` is the dimensionless rate multiplier — so the formula ports literally. There is **no shared vanilla-`BowItem` draw-time constant** in the tree to hang it on; `drawTime()` is what replaces upstream's `BowCore#getDrawTime()`. The grant hangs off `CombatSeams#onHit`, which already resolves the live launcher stack on projectile hits (#416), rather than off `ArrowEntity#onHitEntity` — same moment, existing seam, and it inherits the impact-speed gate's intent without duplicating it. A miss grants nothing (parity). Crossbows had no upstream counterpart and take the same formula with their own `drawTime`. The shuriken has no draw at all — **proposal**: treat it as melee, `round(damageDealt)` on kill, since it already routes through `CombatSeams`.
 
 **D-M7-7 — state, and what does not need one.** `forgeweave:tool_level` as above. No migration, no backfill, no fixture rewrite: absent means level 0 means today's behavior.
 

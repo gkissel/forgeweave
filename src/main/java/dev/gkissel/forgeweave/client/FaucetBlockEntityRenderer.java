@@ -54,7 +54,7 @@ public class FaucetBlockEntityRenderer implements BlockEntityRenderer<FaucetBloc
     public void render(FaucetBlockEntity blockEntity, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         FluidStack fluid = blockEntity.buffered();
-        if (fluid.isEmpty()) {
+        if (fluid.isEmpty() || !blockEntity.isPouring()) {
             return; // An idle faucet is the overwhelmingly common case; nothing else runs.
         }
 

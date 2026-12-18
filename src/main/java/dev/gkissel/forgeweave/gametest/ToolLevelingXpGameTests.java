@@ -88,7 +88,7 @@ public class ToolLevelingXpGameTests {
     // ------------------------------------------------------------------------------- ranged
 
     /**
-     * D-M7-6: {@code ceil(5 * drawTime / (20 * drawSpeed))} on impact -- a longbow (drawTime 30) and a
+     * D-M7-6: {@code ceil(5 * drawTime / (20 * drawSpeed))} on impact -- a longbow (drawTime 24) and a
      * shortbow (drawTime 12) must grant different amounts, purely from their own draw time.
      */
     @GameTest(template = "empty")
@@ -127,13 +127,13 @@ public class ToolLevelingXpGameTests {
         helper.succeed();
     }
 
-    /** D-M7-6: the crossbow (drawTime 45, no upstream counterpart) takes the same formula. */
+    /** D-M7-6: the crossbow (drawTime 35, no upstream counterpart) takes the same formula. */
     @GameTest(template = "empty")
     public static void crossbowHitGrantsXpForItsOwnDrawTime(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         ItemStack crossbow = assembleUniform(helper, player, new BlockPos(1, 1, 1),
                 ForgeweaveItems.TOOL_CROSSBOW.get(), "iron", true);
-        helper.assertTrue(((BowItem) crossbow.getItem()).drawTime() == 45, "CrossBow#getDrawTime() = 45");
+        helper.assertTrue(((BowItem) crossbow.getItem()).drawTime() == 35, "the crossbow's draw time is 35");
         player.setItemInHand(InteractionHand.MAIN_HAND, crossbow);
         Pig target = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 2));
 

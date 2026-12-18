@@ -270,21 +270,23 @@ class ArmorMaterialTest {
     /**
      * Spot checks against the clone's generated stats at the pinned commit
      * ({@code tinkering/materials/stats/<m>.json}, {@code tconstruct:plating_<piece>}), plus the three
-     * interpolated metals whose numbers the PR body proposes.
+     * interpolated metals whose numbers the PR body proposes. Durability is still the clone's. The
+     * armor and toughness of every row but netherite's went up in the armor buff, which
+     * {@link ArmorProgressionTest} holds to an order.
      */
     @ParameterizedTest
     @CsvSource({
-            "iron,165,2.0,0.0,0.0,240,5.0,0.0,0.0,225,4.0,0.0,0.0,195,2.0,0.0,0.0",
-            "cobalt,330,2.0,1.0,0.05,480,7.0,1.0,0.05,450,5.0,1.0,0.05,390,2.0,1.0,0.05",
-            "manyullyn,385,2.0,3.0,0.05,560,7.0,3.0,0.05,525,5.0,3.0,0.05,455,2.0,3.0,0.05",
-            "obsidian,121,2.0,0.0,0.15,176,5.0,0.0,0.15,165,4.0,0.0,0.15,143,2.0,0.0,0.15",
-            "ardite,363,2.0,1.0,0.05,528,7.0,1.0,0.05,495,5.0,1.0,0.05,429,2.0,1.0,0.05",
+            "iron,165,2.0,0.0,0.0,240,6.0,0.0,0.0,225,5.0,0.0,0.0,195,2.0,0.0,0.0",
+            "cobalt,330,3.0,2.0,0.05,480,8.0,2.0,0.05,450,6.0,2.0,0.05,390,3.0,2.0,0.05",
+            "manyullyn,385,3.0,3.0,0.05,560,8.0,3.0,0.05,525,6.0,3.0,0.05,455,3.0,3.0,0.05",
+            "obsidian,121,3.0,1.0,0.15,176,7.0,1.0,0.15,165,6.0,1.0,0.15,143,2.0,1.0,0.15",
+            "ardite,363,3.0,2.0,0.05,528,8.0,2.0,0.05,495,6.0,2.0,0.05,429,3.0,2.0,0.05",
             "netherite,407,3.0,3.0,0.1,592,8.0,3.0,0.1,555,6.0,3.0,0.1,481,3.0,3.0,0.1",
-            "nahuatl,151,2.0,0.0,0.1,220,5.0,0.0,0.1,206,4.0,0.0,0.1,179,2.0,0.0,0.1",
+            "nahuatl,151,3.0,1.0,0.1,220,7.0,1.0,0.1,206,6.0,1.0,0.1,179,2.0,1.0,0.1",
             // Checklist line 86: truesteel's chestplate keeps its head's proportion, 1107 (it was 646).
-            "truesteel,761,3.0,3.0,0.1,1107,8.0,3.0,0.1,1039,6.0,3.0,0.1,900,3.0,3.0,0.1",
+            "truesteel,761,3.0,4.5,0.1,1107,10.0,4.5,0.1,1039,7.0,4.5,0.1,900,3.0,4.5,0.1",
     })
-    void shippedPlatingMatchesTheCloneOrTheProposedInterpolation(String name,
+    void shippedPlatingMatchesTheReviewedNumbers(String name,
             int hd, float ha, float ht, float hk,
             int cd, float ca, float ct, float ck,
             int ld, float la, float lt, float lk,
