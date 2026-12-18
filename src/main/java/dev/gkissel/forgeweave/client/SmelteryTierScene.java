@@ -17,6 +17,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import dev.gkissel.forgeweave.block.FaucetBlock;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedChannelBlock;
+import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTier;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
@@ -24,9 +26,10 @@ import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryCore;
 
 /**
- * The harness's {@code smeltery_tier_<tier>.png} scene: one formed smeltery per core tier whose front
+ * The harness's {@code smeltery_tier_<tier>.png} and {@code ..._close.png} scenes: one formed smeltery per core tier whose front
  * wall holds every block that has to match the tier's brick, so a texture that stands out shows up
- * next to the brick it should match. All four tiers are built on the same spot, one after another.
+ * next to the brick it should match. The close-up looks at the drain, its faucet and the basin. Every
+ * shot is built on the same spot, one after another.
  */
 final class SmelteryTierScene {
     private static final int HALF_WIDTH = 3;
@@ -35,12 +38,12 @@ final class SmelteryTierScene {
 
     private SmelteryTierScene() {}
 
-    static String fileName(SmelteryCore tier) {
-        return "smeltery_tier_" + tier.getSerializedName();
+    static String fileName(SmelteryCore tier, boolean closeUp) {
+        return "smeltery_tier_" + tier.getSerializedName() + (closeUp ? "_close" : "");
     }
 
     /** @return whether the smeltery formed */
-    static boolean place(ServerPlayer player, BlockPos corePos, SmelteryCore tier) {
+    static boolean place(ServerPlayer player, BlockPos corePos, SmelteryCore tier, boolean closeUp) {
         ServerLevel level = player.serverLevel();
         for (BlockPos pos : BlockPos.betweenClosed(corePos.offset(-HALF_WIDTH - 1, 0, -DEPTH - 1),
                 corePos.offset(HALF_WIDTH + 1, HEIGHT, 2))) {
@@ -58,9 +61,9 @@ final class SmelteryTierScene {
         Block brick = ForgeweaveBlocks.SEARED_BRICKS.get();
         Block[][] front = { // bottom course first, west to east, the core in the middle of the lowest
                 {ForgeweaveBlocks.SEARED_TANK.get(), brick, ForgeweaveBlocks.SEARED_COBBLESTONE.get(), brick,
-                        ForgeweaveBlocks.ENERGIZED_TANK.get(), brick, ForgeweaveBlocks.SEARED_SMALL_BRICKS.get()},
+                        ForgeweaveBlocks.ENERGIZED_TANK.get(), ForgeweaveBlocks.SEARED_GAUGE.get(), brick},
                 {ForgeweaveBlocks.SEARED_DRAIN.get(), brick, ForgeweaveBlocks.SEARED_DUCT.get(), brick,
-                        ForgeweaveBlocks.SEARED_CHUTE.get(), brick, ForgeweaveBlocks.SEARED_GAUGE.get()},
+                        ForgeweaveBlocks.SEARED_CHUTE.get(), brick, ForgeweaveBlocks.SEARED_SMALL_BRICKS.get()},
                 {ForgeweaveBlocks.SEARED_GLASS.get(), ForgeweaveBlocks.SEARED_GLASS.get(), brick,
                         ForgeweaveBlocks.SEARED_WINDOW.get(), brick, ForgeweaveBlocks.SEARED_TANK.get(), brick}};
         for (int y = 0; y < HEIGHT; y++) {
@@ -73,22 +76,40 @@ final class SmelteryTierScene {
                 }
             }
         }
-        BlockPos drain = corePos.offset(-HALF_WIDTH, 1, 0);
-        level.setBlockAndUpdate(drain.south(), ForgeweaveBlocks.FAUCET.get().defaultBlockState()
-                .setValue(FaucetBlock.FACING, Direction.NORTH));
-        level.setBlockAndUpdate(drain.south().below(), ForgeweaveBlocks.CASTING_BASIN.get().defaultBlockState());
-        level.setBlockAndUpdate(corePos.offset(HALF_WIDTH, 0, 1), ForgeweaveBlocks.CASTING_TABLE.get().defaultBlockState());
+        BlockState faucet = ForgeweaveBlocks.FAUCET.get().defaultBlockState().setValue(FaucetBlock.FACING, Direction.NORTH);
+        BlockPos drainFaucet = corePos.offset(-HALF_WIDTH, 1, 1);
+        follow(level, drainFaucet, faucet);
+        level.setBlockAndUpdate(drainFaucet.below(), ForgeweaveBlocks.CASTING_BASIN.get().defaultBlockState());
+        // The other faucet pours from the tank into a channel run that ends over the casting table.
+        BlockPos tankFaucet = corePos.offset(HALF_WIDTH - 1, 2, 1);
+        BlockPos run = tankFaucet.below();
+        BlockState channel = ForgeweaveBlocks.SEARED_CHANNEL.get().defaultBlockState();
+        follow(level, tankFaucet, faucet);
+        level.setBlockAndUpdate(run.east().below(), ForgeweaveBlocks.CASTING_TABLE.get().defaultBlockState());
+        follow(level, run, channel.setValue(SearedChannelBlock.EAST, ChannelConnection.OUT));
+        follow(level, run.east(), channel.setValue(SearedChannelBlock.WEST, ChannelConnection.IN)
+                .setValue(SearedChannelBlock.DOWN, true));
         level.setBlockAndUpdate(corePos, core(tier).defaultBlockState().setValue(SmelteryControllerBlock.FACING, Direction.SOUTH));
 
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
-        player.teleportTo(corePos.getX() + 2.5, corePos.getY() + 1.6, corePos.getZ() + 6.5);
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(corePos.above()));
+        if (closeUp) {
+            player.teleportTo(corePos.getX() - 0.7, corePos.getY() + 0.5, corePos.getZ() + 3.6);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(drainFaucet).subtract(0, 0.3, 0.4));
+        } else {
+            player.teleportTo(corePos.getX() + 2.5, corePos.getY() + 1.6, corePos.getZ() + 6.5);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(corePos.above()));
+        }
         if (!(level.getBlockEntity(corePos) instanceof SmelteryControllerBlockEntity controller)) {
             return false;
         }
         controller.updateStructure();
         return controller.isFormed();
+    }
+
+    /** Places a faucet or channel and lets it take the tier of whatever feeds it. */
+    private static void follow(ServerLevel level, BlockPos pos, BlockState state) {
+        level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(state, level, pos));
     }
 
     private static Block core(SmelteryCore tier) {

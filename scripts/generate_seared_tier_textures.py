@@ -9,9 +9,12 @@ everything else is made here from that brick:
 - fittings (duct, chute, and the furnace and reservoir fronts, which have one tier only): upstream's
   fitting lifted off upstream's brick and set on this one;
 - tank tops: the designer's Nether tank top in the tier's colours;
-- patterns (cobblestone, paver and the rest): upstream's pattern in the tier's colours. The standard
-  tier keeps upstream's file;
+- patterns (cobblestone, paver and the rest, plus the faucet and the channel's arrows): upstream's
+  pattern in the tier's colours. The standard tier keeps upstream's file;
 - the Standard Core's idle front and the energized tank's plate.
+
+Mortar is never invented: every mortar pixel takes the colour of the nearest mortar pixel of the tier's
+brick, so a glow fades at the same place on every block and joints meet at the edges.
 
 Upstream's pixels are read from the Legacy pack, where the files replaced here moved, so the script can
 be run any number of times. NOTICE.md has a row for the patterns, the fittings and everything on the
@@ -31,28 +34,29 @@ ENERGIZED_ASSETS = RESOURCES / "assets/forgeweave/textures/block"
 # Upstream's own pixels for everything this script replaced at the default path.
 UPSTREAM = RESOURCES / "resourcepacks/legacy/assets/forgeweave/textures/derived/block"
 
-# Mortar and brick-body colours read off each designer brick, darkest first, plus the near-black the
-# tier's own core fronts use for an opening. A colour appears here only if the brick uses it that way.
+# Brick-body colours read off each designer brick, darkest first (every other colour in a brick is its
+# mortar), then the inside of a hole and the shadow its top and left edges cast. The End's are teal
+# because the holes in its core's front are.
 PALETTES = {
     "standard": (
-        [(28, 28, 28), (38, 38, 38)],
         [(47, 47, 47), (54, 54, 54), (57, 57, 57), (61, 61, 61), (66, 66, 66), (76, 76, 76), (85, 85, 85), (94, 94, 94)],
-        (17, 17, 17)),
+        (26, 26, 26), (10, 10, 10)),
     "nether": (
-        [(197, 63, 8), (206, 84, 15), (213, 108, 26)],
         [(38, 16, 20), (38, 18, 23), (41, 21, 25), (46, 23, 27), (48, 24, 28),
          (56, 24, 30), (50, 28, 36), (59, 27, 32), (62, 30, 36), (68, 36, 42)],
-        (14, 14, 14)),
+        (28, 26, 27), (10, 9, 9)),
     "end": (
-        [(154, 53, 115), (170, 86, 126), (178, 119, 150), (198, 155, 182)],
         [(214, 214, 149), (221, 228, 165), (232, 244, 178), (236, 251, 175), (238, 246, 201)],
-        (9, 43, 37)),
+        (6, 57, 49), (3, 38, 32)),
     "deep": (
-        [(13, 18, 23), (17, 27, 33), (5, 42, 50)],
         [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)],
-        (13, 18, 23)),
+        (17, 27, 33), (8, 12, 16)),
 }
-MORTAR_MAX = 38
+MORTAR_MAX = 38  # upstream's greys up to here are joints
+
+# The Deep brick's few lit joints. They go on the nearest joint of the block instead of spreading.
+SPECK = (41, 223, 235)
+SPECK_REACH = 3
 
 # The designer's own files, which this script reads but never writes.
 HAND_DRAWN = {"seared_bricks_nether", "seared_bricks_end", "seared_bricks_deep",
@@ -63,6 +67,7 @@ PATTERNS = [
     "seared_stone", "seared_cobblestone", "seared_paver", "seared_cracked_bricks",
     "seared_fancy_bricks", "seared_square_bricks", "seared_triangle_bricks", "seared_small_bricks",
     "seared_road", "seared_tile", "seared_creeper",
+    "faucet", "channel_in", "channel_out",
 ]
 
 # A fitting on a brick wall: upstream drew these over its own brick, so whatever differs from that
@@ -76,8 +81,8 @@ STANDARD_FITTINGS = [
     "seared_reservoir_controller_front_active", "seared_reservoir_controller_front_inactive",
 ]
 
-# The energized tank (`textures/block/`, original art, one look at every tier): its gauge, lamp and
-# grille are kept and the plate around them becomes the standard brick. Boxes are x0, y0, x1, y1.
+# The energized tank (`textures/block/`, original art): its gauge, lamp and grille are read from the
+# standard file and the plate around them becomes the tier's brick. Boxes are x0, y0, x1, y1.
 ENERGIZED = {
     "energized_tank_side": [(3, 4, 10, 12), (11, 2, 13, 4)],
     "energized_tank_side_overdrive": [(3, 4, 10, 12), (11, 2, 13, 4)],
@@ -85,7 +90,7 @@ ENERGIZED = {
 }
 
 # Openings cut in the tier's brick, the way the designer's `seared_tank_side_nether.png` is: `.` is
-# see-through, `o` the tier's near-black and `+` a lit lip. Two pixels of brick are left all round, so
+# see-through, `o` a dark hole and `+` a lit lip. Two pixels of brick are left all round, so
 # the frame carries the wall's mortar line.
 PORTHOLE = """
 ################
@@ -222,26 +227,52 @@ def is_grey(pixel: tuple) -> bool:
     return max(pixel[:3]) - min(pixel[:3]) <= 12
 
 
-def mortar_colour(grey: int, mortar: list) -> tuple:
-    """The darkest greys map to the darkest mortar colour."""
-    return mortar[min(len(mortar) - 1, max(0, round((grey - 28) / (MORTAR_MAX - 28) * (len(mortar) - 1))))]
+def distance(a: tuple, b: tuple) -> int:
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+
+def lay_mortar(result: Image.Image, joints: list, tier: str) -> None:
+    """Fills ``joints`` with the tier's own mortar, each from the nearest mortar pixel of its brick."""
+    source, body = brick(tier), PALETTES[tier][0]
+    mortar = {at: source.getpixel(at) for at in PIXELS if source.getpixel(at)[:3] not in body}
+    specks = [at for at, colour in mortar.items() if colour[:3] == SPECK]
+    plain = [at for at in mortar if at not in specks]
+    for at in joints:
+        result.putpixel(at, mortar[min(plain, key=lambda m: distance(m, at))])
+    for speck in specks:
+        nearest = min(joints, key=lambda at: distance(at, speck), default=None)
+        if nearest and distance(nearest, speck) <= SPECK_REACH ** 2:
+            result.putpixel(nearest, SPECK + (255,))
+
+
+def carve(result: Image.Image, hole: list, tier: str) -> None:
+    """Fills ``hole`` with the tier's dark, its top and left edges one step darker so it reads as depth."""
+    _, inside, shadow = PALETTES[tier]
+    for x, y in hole:
+        lit = (x - 1, y) in hole and (x, y - 1) in hole
+        result.putpixel((x, y), (inside if lit else shadow) + (255,))
+
+
+def body_spread(tier: str) -> list:
+    """Every body pixel of the tier's brick, darkest first."""
+    body = PALETTES[tier][0]
+    return sorted((p[:3] for p in brick(tier).get_flattened_data() if p[:3] in body), key=body.index)
 
 
 def pattern(base: str, tier: str) -> Image.Image:
-    """Upstream's pattern in the tier's colours: the mortar line takes the mortar colours, and each
+    """Upstream's pattern in the tier's colours: the joints take the brick's mortar, and each
     body pixel the colour as far up the designer brick's own spread of body colours as its grey is up
     the pattern's. Ranking rather than scaling keeps the block as light as the brick beside it; a
     fixed scale put nearly every Deep pixel on the two darkest steps."""
-    mortar, body, _ = PALETTES[tier]
-    source = load(ASSETS / f"{base}.png")
-    spread = sorted((p[:3] for p in brick(tier).get_flattened_data() if p[:3] in body), key=body.index)
-    greys = sorted(p[0] for p in source.get_flattened_data() if p[0] > MORTAR_MAX)
+    source, spread = load(ASSETS / f"{base}.png"), body_spread(tier)
+    shades = {at: source.getpixel(at)[0] for at in PIXELS if source.getpixel(at)[3]}
+    greys = sorted(grey for grey in shades.values() if grey > MORTAR_MAX)
     rank = {g: (bisect_left(greys, g) + bisect_right(greys, g)) / 2 / len(greys) for g in set(greys)}
     result = Image.new("RGBA", source.size)
-    for at in PIXELS:
-        grey = source.getpixel(at)[0]
-        colour = mortar_colour(grey, mortar) if grey <= MORTAR_MAX else spread[int(rank[grey] * len(spread))]
-        result.putpixel(at, colour + (255,))
+    for at, grey in shades.items():
+        if grey > MORTAR_MAX:
+            result.putpixel(at, spread[int(rank[grey] * len(spread))] + (255,))
+    lay_mortar(result, [at for at, grey in shades.items() if grey <= MORTAR_MAX], tier)
     return result
 
 
@@ -249,7 +280,7 @@ def fitting(base: str, tier: str) -> Image.Image:
     """Upstream's fitting set on the tier's brick. Its own colours (gold, copper, fire) are kept. Its
     greys are kept at the standard tier; above it the dark ones become the tier's opening colour and
     the light ones, a shadow meant for grey stone, are dropped."""
-    shadow = PALETTES[tier][2] + (255,)
+    hole = []
     source, wall, result = load(UPSTREAM / f"{base}.png"), load(UPSTREAM / "seared_bricks.png"), brick(tier)
     for at in PIXELS:
         pixel = source.getpixel(at)
@@ -258,26 +289,28 @@ def fitting(base: str, tier: str) -> Image.Image:
         if tier != "standard" and is_grey(pixel):
             if pixel[0] > MORTAR_MAX:
                 continue
-            pixel = shadow
+            hole.append(at)
         result.putpixel(at, pixel)
     if base == "seared_duct_front":
-        result.paste(shadow, DUCT_HOLE)
+        x0, y0, x1, y1 = DUCT_HOLE
+        hole = [(x, y) for x, y in PIXELS if x0 <= x < x1 and y0 <= y < y1]
+    carve(result, hole, tier)
     return result
 
 
 def opening(base: str, tier: str) -> Image.Image:
-    _, body, shadow = PALETTES[tier]
-    fill = {".": (0, 0, 0, 0), "o": shadow + (255,), "+": body[-1] + (255,)}
+    fill = {".": (0, 0, 0, 0), "+": PALETTES[tier][0][-1] + (255,)}
+    cells = {(x, y): cell for y, row in enumerate(OPENINGS[base].split()) for x, cell in enumerate(row)}
     result = brick(tier)
-    for y, row in enumerate(OPENINGS[base].split()):
-        for x, cell in enumerate(row):
-            if cell in fill:
-                result.putpixel((x, y), fill[cell])
+    for at, cell in cells.items():
+        if cell in fill:
+            result.putpixel(at, fill[cell])
+    carve(result, [at for at, cell in cells.items() if cell == "o"], tier)
     return result
 
 
-def energized(base: str) -> Image.Image:
-    source, result = load(ENERGIZED_ASSETS / f"{base}.png"), brick("standard")
+def energized(base: str, tier: str) -> Image.Image:
+    source, result = load(ENERGIZED_ASSETS / f"{base}.png"), brick(tier)
     for x0, y0, x1, y1 in ENERGIZED[base]:
         result.paste(source.crop((x0, y0, x1 + 1, y1 + 1)), (x0, y0))
     return result
@@ -285,16 +318,15 @@ def energized(base: str) -> Image.Image:
 
 def tank_top(tier: str) -> Image.Image:
     """The designer's Nether tank top redrawn in another tier's colours: glow becomes that tier's
-    mortar, plate its brick body, each by brightness rank."""
+    mortar, plate its brick body by brightness rank."""
     source = load(ASSETS / "seared_tank_top_nether.png")
-    mortar, body, _ = PALETTES[tier]
-    plate = sorted((p[:3] for p in brick(tier).get_flattened_data() if p[:3] in body), key=body.index)
+    glow = [at for at in PIXELS if source.getpixel(at)[0] > GLOW]
+    plate = sorted((at for at in PIXELS if at not in glow), key=lambda at: sum(source.getpixel(at)))
+    colours = body_spread(tier)
     result = Image.new("RGBA", source.size)
-    for is_glow, colours in ((True, mortar[:2]), (False, plate)):
-        places = sorted((at for at in PIXELS if (source.getpixel(at)[0] > GLOW) == is_glow),
-                        key=lambda at: sum(source.getpixel(at)))
-        for index, at in enumerate(places):
-            result.putpixel(at, colours[index * len(colours) // len(places)] + (255,))
+    for index, at in enumerate(plate):
+        result.putpixel(at, colours[index * len(colours) // len(plate)] + (255,))
+    lay_mortar(result, glow, tier)
     return result
 
 
@@ -319,10 +351,10 @@ def main() -> None:
         if tier != "standard":
             for base in PATTERNS:
                 save(pattern(base, tier), f"{base}_{tier}")
+        for base in ENERGIZED:
+            energized(base, tier).save(ENERGIZED_ASSETS / f"{base}{suffix(tier)}.png")
+            print(f"wrote {base}{suffix(tier)}.png")
     save(unlit_core_front(), "standard_core_front_inactive")
-    for base in ENERGIZED:
-        energized(base).save(ENERGIZED_ASSETS / f"{base}.png")
-        print(f"wrote {base}.png")
 
 
 if __name__ == "__main__":

@@ -588,7 +588,7 @@ public final class ScreenshotHarness {
     private static int jeiCaptureIndex;
     /** Opt-in: skip straight to the JEI captures, see {@link #settleWorld}. Off unless set. */
     private static final String JEI_ONLY_PROPERTY = "forgeweave.screenshot_harness_jei_only";
-    /** {@code -PharnessSmelteryOnly}: just the four {@link SmelteryTierScene} captures. */
+    /** {@code -PharnessSmelteryOnly}: just the {@link SmelteryTierScene} captures. */
     private static final String SMELTERY_ONLY_PROPERTY = "forgeweave.screenshot_harness_smeltery_only";
 
     private static Stage stage = Stage.AWAIT_TITLE;
@@ -615,7 +615,8 @@ public final class ScreenshotHarness {
     private static BlockPos[] stationItemsScenePositions;
     /** Set by {@link #placeSmelteryScene}, checked by {@link #settleSmelteryScene} before capture (#179). */
     private static BlockPos smelteryScenePos;
-    private static int smelteryTierIndex;
+    /** Two shots per tier: the wall, then the close-up. */
+    private static int smelteryTierShot;
     /** Set by {@link #placeCastingScene}, checked by {@link #settleCastingScene} before capture (#182). */
     private static BlockPos[] castingScenePositions;
     /** #200: the casting row's faucet whose pour has already ended -- it must be drawing nothing. */
@@ -1208,13 +1209,15 @@ public final class ScreenshotHarness {
         advance(Stage.PLACE_SMELTERY_TIER);
     }
 
-    /** One {@link SmelteryTierScene} per tier, well clear of every other scene. */
+    /** Two {@link SmelteryTierScene} shots per tier, well clear of every other scene and with no HUD or hand. */
     private static void placeSmelteryTier(Minecraft mc) {
-        SmelteryCore tier = SmelteryCore.values()[smelteryTierIndex];
+        SmelteryCore tier = SmelteryCore.values()[smelteryTierShot / 2];
+        boolean closeUp = smelteryTierShot % 2 == 1;
+        mc.options.hideGui = true;
         var server = mc.getSingleplayerServer();
         server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-            if (!SmelteryTierScene.place(player, origin.offset(0, 0, -3 * SMELTERY_SCENE_DISTANCE), tier)) {
+            if (!SmelteryTierScene.place(player, origin.offset(0, 0, -3 * SMELTERY_SCENE_DISTANCE), tier, closeUp)) {
                 failCheck("{}smeltery tier scene FAILED: the {} smeltery did not form", LOG_PREFIX, tier);
             }
         });
@@ -1225,10 +1228,13 @@ public final class ScreenshotHarness {
         if (stageTicks < SCREEN_SETTLE_TICKS) {
             return;
         }
-        capture(mc, SmelteryTierScene.fileName(SmelteryCore.values()[smelteryTierIndex]));
-        if (++smelteryTierIndex < SmelteryCore.values().length) {
+        capture(mc, SmelteryTierScene.fileName(SmelteryCore.values()[smelteryTierShot / 2], smelteryTierShot % 2 == 1));
+        if (++smelteryTierShot < 2 * SmelteryCore.values().length) {
             advance(Stage.PLACE_SMELTERY_TIER);
-        } else if (Boolean.getBoolean(SMELTERY_ONLY_PROPERTY)) {
+            return;
+        }
+        mc.options.hideGui = false;
+        if (Boolean.getBoolean(SMELTERY_ONLY_PROPERTY)) {
             finishHarness(mc);
             advance(Stage.DONE);
         } else {
