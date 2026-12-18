@@ -14,8 +14,8 @@ everything else is made here from that brick:
 - the Standard Core's idle front and the energized tank's plate.
 
 Upstream's pixels are read from the Legacy pack, where the files replaced here moved, so the script can
-be run any number of times. NOTICE.md has a row for every output that still carries upstream pixels:
-the patterns and the fittings. The openings, tank tops and core front are original and have none.
+be run any number of times. NOTICE.md has a row for the patterns, the fittings and everything on the
+standard brick. The openings and tank tops of the upper tiers are original and have none.
 
 Usage: python3 scripts/generate_seared_tier_textures.py
 Requires Pillow (`pip install pillow`).
