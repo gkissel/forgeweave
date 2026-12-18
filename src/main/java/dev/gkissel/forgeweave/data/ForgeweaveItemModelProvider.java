@@ -684,13 +684,14 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                     .rotation(0, 95, -30).translation(2.13F, 6.0F, 0.13F).scale(1.2F).end()
                     .end(),
-            // #1261: in third person, scaled up until the shaft shows on both sides of the hand. In
-            // first person, upright and pushed back until the top spike fits on screen.
+            // #1261: in third person, the glaive's scale. It keeps the weapon shorter than the player and
+            // shows the shaft on both sides of the hand. In first person, upright and pushed back until the
+            // top spike fits on screen.
             "halberd", builder -> builder.transforms()
                     .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-                    .rotation(0, -90, 55).translation(0, 6.0F, 0.5F).scale(1.7F).end()
+                    .rotation(0, -90, 55).translation(0, 5, 0.5F).scale(1.2F).end()
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-                    .rotation(0, 90, -55).translation(0, 6.0F, 0.5F).scale(1.7F).end()
+                    .rotation(0, 90, -55).translation(0, 5, 0.5F).scale(1.2F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
                     .rotation(0, -90, 40).translation(1.13F, 4.5F, -2).scale(0.95F).end()
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)

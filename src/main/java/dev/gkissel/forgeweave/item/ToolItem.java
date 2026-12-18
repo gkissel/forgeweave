@@ -136,7 +136,8 @@ public class ToolItem extends Item {
 
     /**
      * The tools whose hit disables a raised shield (maintainer decision 2026-12-18: the hatchet and the
-     * battleaxe, not every weapon). A tool opts in with a row here; see {@link #canDisableShield}.
+     * heavy weapons, not every weapon). A tool opts in with a row here, which also puts the line on its
+     * tooltip; see {@link #canDisableShield}.
      */
     public static final TagKey<Item> DISABLES_SHIELDS = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "disables_shields"));

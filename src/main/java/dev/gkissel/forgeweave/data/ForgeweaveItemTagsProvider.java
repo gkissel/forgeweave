@@ -170,6 +170,10 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         tag(ToolItem.DISABLES_SHIELDS)
                 .add(ForgeweaveItems.TOOL_HATCHET.get())
                 .add(ForgeweaveItems.TOOL_BATTLEAXE.get())
+                .add(ForgeweaveItems.TOOL_CLEAVER.get())
+                .add(ForgeweaveItems.TOOL_WARMACE.get())
+                .add(ForgeweaveItems.TOOL_HAMMER.get())
+                .add(ForgeweaveItems.TOOL_VEIN_HAMMER.get())
                 .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
 
         // #152 -- the "large tool" classification: what only the Tool Forge can assemble. See
