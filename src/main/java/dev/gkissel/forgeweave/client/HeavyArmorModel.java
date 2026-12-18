@@ -36,6 +36,8 @@ public final class HeavyArmorModel extends HumanoidArmorModel<LivingEntity> {
      * one would z-fight). One model for every wearer, and the difference is too small to see.
      */
     private static final float OUTER = 1.02F;
+    /** What {@code ZombieVillagerModel#createArmorLayer} adds to the body so the robe stays inside it. */
+    private static final float ROBE_CLEARANCE = 0.1F;
     /** Vanilla's leggings inflation. */
     private static final float INNER = 0.5F;
     /** {@code ZombieVillagerModel#createArmorLayer} puts the helmet two pixels up, on the taller head. */
@@ -73,7 +75,9 @@ public final class HeavyArmorModel extends HumanoidArmorModel<LivingEntity> {
                 .texOffs(36, 13).addBox(-3.0F, -3.1F, -5.9F, 6.0F, 4.0F, 1.0F, grow(0.4F, 0.2F, 0.2F)),
                 PartPose.ZERO);
 
-        root.getChild("body").addOrReplaceChild("heavy_chestplate", CubeListBuilder.create()
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(16, 16)
+                .addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(OUTER + ROBE_CLEARANCE)), PartPose.ZERO)
+                .addOrReplaceChild("heavy_chestplate", CubeListBuilder.create()
                 .texOffs(29, 1).addBox(-4.0F, 2.1F, -3.5F, 8.0F, 5.0F, 1.0F, grow(0.4F, 0.6F, 0.3F)), PartPose.ZERO);
 
         root.getChild("right_arm").addOrReplaceChild("heavy_pauldron",
@@ -116,7 +120,7 @@ public final class HeavyArmorModel extends HumanoidArmorModel<LivingEntity> {
     /** A knee cop in front and a hip plate on the outside of the thigh; {@code hip} is its low edge. */
     private static CubeListBuilder leg(CubeListBuilder cubes, float hip) {
         return cubes
-                .texOffs(32, 0).addBox(-2.0F, 2.9F, -3.2F, 4.0F, 3.0F, 2.0F, grow(0.3F, 0.0F, 0.2F))
+                .texOffs(32, 0).addBox(-2.0F, 2.9F, -3.5F, 4.0F, 3.0F, 2.0F, grow(0.3F, 0.0F, 0.25F))
                 .texOffs(44, 0).addBox(hip, -0.3F, -2.0F, 1.0F, 5.0F, 4.0F, grow(0.2F, 0.0F, 0.6F));
     }
 

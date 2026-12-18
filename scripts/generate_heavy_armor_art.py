@@ -242,10 +242,10 @@ class Sheet:
             image.putpixel((x, y), (0, 0, 0, 0))
 
     def plate(self, layer: str, x: int, y: int, w: int, h: int, dim: int = 0) -> None:
-        """A bevelled plate: lit along the top and left, shaded right and bottom, dark in the corner.
+        """A bevelled plate: lit along the top and left, shaded right and bottom.
 
-        The outline grey stays in that one corner. A full dark edge on every plate turns to noise
-        once a dozen of them meet on a body, where the geometry already separates them.
+        There is no outline grey. A dark edge on every plate turns to noise once a dozen of them
+        meet on a body, where the geometry already separates them.
         """
         for j in range(h):
             for i in range(w):
@@ -255,8 +255,6 @@ class Sheet:
                 elif i == 0 or j == 0:
                     level = 5 if j <= h // 2 else 4
                 self.dot(layer, x + i, y + j, RAMP[max(2, level - dim)])
-        if w > 2 and h > 2:
-            self.dot(layer, x + w - 1, y + h - 1, RAMP[0])
 
     def mail(self, x: int, y: int, w: int, h: int) -> None:
         """Upright ribs of mail, darker along the bottom edge of a strip taller than one pixel."""
@@ -353,9 +351,15 @@ def sheet_one() -> Sheet:
     for y in range(3, 7):
         sheet.dot("plate", 30, y, RAMP[4])
         sheet.dot("plate", 37, y, RAMP[2])
+    for y in range(3, 7):
+        sheet.dot("plating", 33, y, RAMP[5])  # the same keel the icon has
+        sheet.dot("plating", 34, y, RAMP[2])
     for x in (38, 41):
-        for y in (15, 16):
+        for y in (15, 17):
             sheet.dot("plating", x, y, RAMP[0])  # breath holes
+    for y in range(14, 18):
+        sheet.dot("plate", 39, y, RAMP[4])  # the helmet's cross carries on down the bevor
+        sheet.dot("plate", 40, y, RAMP[2])
     # A dark line along the pauldron's lower edge parts it from the plate below.
     for x in range(42, 64):
         sheet.dot("plate", x, 9, RAMP[0])

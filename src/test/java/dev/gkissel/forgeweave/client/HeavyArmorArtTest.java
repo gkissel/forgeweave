@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
@@ -10,7 +11,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
@@ -154,6 +157,24 @@ class HeavyArmorArtTest {
         assertEquals(4, checkBoxes(HeavyArmorModel.leggingsLayer(), true));
     }
 
+    /** Two added plates on one limb must not share a front plane, or they z-fight (heavy knee over heavy cuff). */
+    @Test
+    void addedBoxesOnALimbNeverShareAFrontPlane() {
+        Map<String, String> planes = new HashMap<>();
+        for (LayerDefinition layer : List.of(HeavyArmorModel.outerLayer(), HeavyArmorModel.leggingsLayer())) {
+            layer.bakeRoot().visit(new PoseStack(), (pose, path, index, cube) -> {
+                if (path.contains("heavy_")) {
+                    UvRecorder recorder = new UvRecorder();
+                    cube.compile(pose, recorder, 0, 0, -1);
+                    String limb = path.substring(0, path.indexOf("/heavy_"));
+                    String clash = planes.put(limb + "@" + Math.round(recorder.minZ * 16 * 20), path + "#" + index);
+                    assertNull(clash, path + "#" + index + " shares a front plane with " + clash);
+                }
+            });
+        }
+        assertEquals(18, planes.size());
+    }
+
     /** Counts the added boxes after checking each one's front face against the composed sheet. */
     private static int checkBoxes(LayerDefinition layer, boolean inner) throws IOException {
         List<BufferedImage> sheets = new ArrayList<>();
@@ -204,9 +225,11 @@ class HeavyArmorArtTest {
         private float maxU;
         private float maxV;
         private int frontFaces;
+        private float minZ = Float.MAX_VALUE;
 
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
+            minZ = Math.min(minZ, z);
             return this;
         }
 
