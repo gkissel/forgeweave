@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 
@@ -27,6 +28,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.ponder.ForgeweavePonderPlugin;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -38,9 +40,15 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
 public class ForgeweaveLanguageProvider extends LanguageProvider {
 
     /** #735: one description for the four heavy pieces. The Tool Forge line is #1006's. */
-    private static final String HEAVY_ARMOR_DESCRIPTION =
-            "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; every piece "
-                    + "worn slows you by 5%. Assembled at a Tool Forge.";
+    private static String heavyArmorDescription(ArmorItem.Type type) {
+        return "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; wearing it "
+                + "slows you by " + heavySlowdown(type) + ". Assembled at a Tool Forge.";
+    }
+
+    private static String heavySlowdown(ArmorItem.Type type) {
+        return Math.round(-100 * ToolConstants.heavyArmorSpeed(type)) + "%";
+    }
+
     public ForgeweaveLanguageProvider(PackOutput output) {
         super(output, Forgeweave.MODID, "en_us");
     }
@@ -96,6 +104,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.defaultBaseXP", "Base XP per Level");
         add("forgeweave.configuration.levelMultiplier", "XP Multiplier per Level");
         add("forgeweave.configuration.maximumLevels", "Maximum Levels");
+        add("forgeweave.configuration.armorOverflow", "Armor Past the Vanilla Limits");
+        add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
         add("forgeweave.configuration.draconicModules", "Draconic Evolution Modules");
         add("forgeweave.configuration.overlays", "Jade and WTHIT Overlays");
@@ -662,13 +672,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Plating over maille. The plating sets every stat; the maille brings its material's traits.");
         // #735 (epic #730): the heavy set.
         addItem(ForgeweaveItems.ARMOR_HEAVY_HELMET, "Heavy Helmet");
-        add("item.forgeweave.heavy_helmet.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_helmet.description", heavyArmorDescription(ArmorItem.Type.HELMET));
         addItem(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE, "Heavy Chestplate");
-        add("item.forgeweave.heavy_chestplate.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_chestplate.description", heavyArmorDescription(ArmorItem.Type.CHESTPLATE));
         addItem(ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, "Heavy Leggings");
-        add("item.forgeweave.heavy_leggings.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_leggings.description", heavyArmorDescription(ArmorItem.Type.LEGGINGS));
         addItem(ForgeweaveItems.ARMOR_HEAVY_BOOTS, "Heavy Boots");
-        add("item.forgeweave.heavy_boots.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_boots.description", heavyArmorDescription(ArmorItem.Type.BOOTS));
         addItem(ForgeweaveItems.TOOL_ARROW, "Arrow");
         add("item.forgeweave.arrow.description",
                 "The Arrows are the ammo used for Forgeweave's Bows. One stack provides many shots, "
@@ -3722,7 +3732,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)) {
             toolProperties(piece, "Material controlled stats", "Armor is 1.4x the plating's",
                     "Plating: stats and traits", "Maille: traits only", "Large Plate: no stats",
-                    "-5% Movement Speed per piece worn", "3 Modifier Slots");
+                    "-" + heavySlowdown(piece.get().getType()) + " Movement Speed while worn", "3 Modifier Slots");
         }
         // The #651 content tail -- the six tools upstream's book has no bullets for. Original
         // wording, one bullet per implemented behavior (ToolConstants, ForgeweaveInnates,

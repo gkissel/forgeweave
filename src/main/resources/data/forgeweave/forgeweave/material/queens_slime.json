@@ -10,10 +10,10 @@
   },
   "extra_durability": 165,
   "plating": {
-    "helmet": { "durability": 550, "armor": 2.0, "toughness": 1.0 },
-    "chestplate": { "durability": 800, "armor": 7.0, "toughness": 1.0 },
-    "leggings": { "durability": 750, "armor": 5.0, "toughness": 1.0 },
-    "boots": { "durability": 650, "armor": 2.0, "toughness": 1.0 }
+    "helmet": { "durability": 550, "armor": 3.0, "toughness": 2.0 },
+    "chestplate": { "durability": 800, "armor": 8.0, "toughness": 2.0 },
+    "leggings": { "durability": 750, "armor": 6.0, "toughness": 2.0 },
+    "boots": { "durability": 650, "armor": 3.0, "toughness": 2.0 }
   },
   "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",

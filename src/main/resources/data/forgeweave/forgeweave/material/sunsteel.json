@@ -18,25 +18,25 @@
     "helmet": {
       "durability": 710,
       "armor": 3.0,
-      "toughness": 2.0,
+      "toughness": 3.5,
       "knockback_resistance": 0.1
     },
     "chestplate": {
       "durability": 1032,
-      "armor": 8.0,
-      "toughness": 2.0,
+      "armor": 9.0,
+      "toughness": 3.5,
       "knockback_resistance": 0.1
     },
     "leggings": {
       "durability": 970,
       "armor": 6.0,
-      "toughness": 2.0,
+      "toughness": 3.5,
       "knockback_resistance": 0.1
     },
     "boots": {
       "durability": 840,
       "armor": 3.0,
-      "toughness": 2.0,
+      "toughness": 3.5,
       "knockback_resistance": 0.1
     }
   },

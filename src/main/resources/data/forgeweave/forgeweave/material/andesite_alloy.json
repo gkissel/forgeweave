@@ -22,12 +22,12 @@
     },
     "chestplate": {
       "durability": 320,
-      "armor": 5,
+      "armor": 6.0,
       "knockback_resistance": 0.05
     },
     "leggings": {
       "durability": 300,
-      "armor": 4,
+      "armor": 5.0,
       "knockback_resistance": 0.05
     },
     "boots": {

@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.combat;
 
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -35,6 +36,8 @@ import dev.gkissel.forgeweave.api.combat.CombatProviders;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.api.combat.DefendedBlow;
+import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ToolItem;
@@ -96,18 +99,21 @@ public final class CombatSeams {
      * damage the attacker's tool actually intends to land.
      */
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        weaponPass(event);
+        pendingOverflow = null;
+        float penetration = weaponPass(event);
         defensePass(event);
+        armorPoints(event, penetration);
     }
 
-    private static void weaponPass(LivingIncomingDamageEvent event) {
+    /** @return the share of the target's armor points this blow ignores */
+    private static float weaponPass(LivingIncomingDamageEvent event) {
         CombatHit hit = hitOf(event.getSource(), event.getEntity());
         if (hit == null) {
-            return;
+            return 0.0F;
         }
         List<CombatSeam> seams = CombatProviders.seams(hit.weapon());
         if (seams.isEmpty()) {
-            return;
+            return 0.0F;
         }
         // Class javadoc, "Damage order": seams see the blow before vanilla's cooldown/crit scaling,
         // then upstream's order back out -- crit, cutoff, cooldown.
@@ -122,21 +128,56 @@ public final class CombatSeams {
         if (damage != event.getAmount()) {
             event.setAmount(damage);
         }
-        float penetration = Mth.clamp((float) seams.stream().mapToDouble(CombatSeam::armorPenetration).sum(), 0.0F, 1.0F);
-        if (penetration > 0.0F && !hit.source().is(DamageTypeTags.BYPASSES_ARMOR)) {
-            event.addReductionModifier(DamageContainer.Reduction.ARMOR,
-                    (container, reduction) -> {
-                        float incoming = container.getNewDamage();
-                        float armor = hit.target().getArmorValue();
-                        float toughness = (float) hit.target().getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-                        float normal = CombatRules.getDamageAfterAbsorb(
-                                hit.target(), incoming, hit.source(), armor, toughness);
-                        float pierced = CombatRules.getDamageAfterAbsorb(
-                                hit.target(), incoming, hit.source(), armor * (1.0F - penetration), toughness);
-                        return Math.max(0.0F, reduction - (pierced - normal));
-                    });
-        }
+        return Mth.clamp((float) seams.stream().mapToDouble(CombatSeam::armorPenetration).sum(), 0.0F, 1.0F);
     }
+
+    /**
+     * The two things that change what vanilla's armor step does: the weapon's penetration, and the
+     * points a Forgeweave set carries past vanilla's limits ({@link ArmorOverflow}). They are settled
+     * together because penetration has to spend the overflow before it touches the armor underneath.
+     */
+    private static void armorPoints(LivingIncomingDamageEvent event, float penetration) {
+        LivingEntity target = event.getEntity();
+        DamageSource source = event.getSource();
+        if (event.isCanceled() || source.is(DamageTypeTags.BYPASSES_ARMOR) || target.level().isClientSide()) {
+            return;
+        }
+        ArmorOverflow overflow = ArmorOverflow.of(target);
+        if (penetration <= 0.0F && overflow.isEmpty()) {
+            return;
+        }
+        event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> {
+            float incoming = container.getNewDamage();
+            float armor = target.getArmorValue();
+            float toughness = (float) target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+            float normal = CombatRules.getDamageAfterAbsorb(target, incoming, source, armor, toughness);
+            float pierced = CombatRules.getDamageAfterAbsorb(
+                    target, incoming, source, armor * (1.0F - penetration), toughness);
+            float settled = pierced;
+            if (!overflow.isEmpty() && incoming > 0.0F && Float.isFinite(incoming)) {
+                float capped = Math.min(armor, ArmorOverflow.ARMOR_CAP);
+                float cappedToughness = Math.min(toughness, ArmorOverflow.TOUGHNESS_CAP);
+                float points = penetration * (capped + overflow.armor());
+                float left = capped - Math.max(0.0F, points - overflow.armor());
+                ArmorOverflow spare = overflow.pierced(points);
+                // Apothic Attributes' formula never stops counting armor, so it takes the points as they are.
+                settled = Math.min(pierced, ModList.get().isLoaded(ApotheosisSockets.ATTRIBUTES_MODID)
+                        ? CombatRules.getDamageAfterAbsorb(target, incoming, source,
+                                left + spare.armor(), cappedToughness + spare.toughness())
+                        : spare.taken(incoming,
+                                CombatRules.getDamageAfterAbsorb(target, incoming, source, left, cappedToughness),
+                                left, cappedToughness, ForgeweaveConfig.armorReductionCeiling()));
+                pendingOverflow = new SettledOverflow(target, incoming, pierced, settled);
+            }
+            return Math.max(0.0F, reduction + normal - settled);
+        });
+    }
+
+    /** What {@link #onDamagePre} needs to hold the ceiling over armor and protection together. */
+    private record SettledOverflow(LivingEntity defender, float incoming, float without, float with) {}
+
+    @Nullable
+    private static SettledOverflow pendingOverflow;
 
     /**
      * The defensive half (issue #155). A chain that leaves nothing cancels the event rather than
@@ -272,6 +313,8 @@ public final class CombatSeams {
      * by the next; the identity check is only there so it can never leak onto another entity.
      */
     public static void onDamagePre(LivingDamageEvent.Pre event) {
+        SettledOverflow overflow = pendingOverflow;
+        pendingOverflow = null;
         DefendedBlow blow = pendingArmorBlow;
         if (blow == null || event.getEntity() != pendingArmorDefender) {
             return;
@@ -283,6 +326,7 @@ public final class CombatSeams {
             return; // fully absorbed or immune: nothing was mitigated, so nothing is earned either
         }
         float armored = damage;
+        float protection = 1.0F;
         if (blow.protection() != 0.0F && damage < Float.MAX_VALUE) {
             float vanilla = 0.0F;
             if (event.getEntity().level() instanceof ServerLevel level) {
@@ -292,16 +336,28 @@ public final class CombatSeams {
             // The clone's ProtectionModifierHook contract: "can also go negative, up to 180% increase
             // from a modifier value of -20" (depth protection above Y=96).
             float after = 1.0F - Mth.clamp(vanilla + blow.protection(), -PROTECTION_CAP, PROTECTION_CAP) / PROTECTION_DIVISOR;
-            damage = damage / before * after;
+            protection = after / before;
+            damage = damage * protection;
         }
         float protectionMitigated = armored - damage;
-        if (blow.flatReduction() > 0.0F) {
-            damage = Math.min(damage, Math.max(1.0F, damage - blow.flatReduction()));
+        damage = afterFlatReduction(blow, damage);
+        float flatMitigated = armored - protectionMitigated - damage;
+        if (overflow != null && overflow.defender() == event.getEntity() && overflow.with() > 0.0F) {
+            // Past the ceiling the overflow stops helping, but it never gives back what the set would
+            // have blocked without it.
+            float without = afterFlatReduction(blow, armored * overflow.without() / overflow.with() * protection);
+            float floor = overflow.incoming() * (1.0F - ForgeweaveConfig.armorReductionCeiling());
+            damage = Math.max(damage, Math.min(without, floor));
         }
         if (damage != event.getNewDamage()) {
             event.setNewDamage(damage);
         }
-        grantArmorXp(blow, event.getEntity(), protectionMitigated, armored - protectionMitigated - damage);
+        grantArmorXp(blow, event.getEntity(), protectionMitigated, flatMitigated);
+    }
+
+    private static float afterFlatReduction(DefendedBlow blow, float damage) {
+        return blow.flatReduction() > 0.0F
+                ? Math.min(damage, Math.max(1.0F, damage - blow.flatReduction())) : damage;
     }
 
     /**
