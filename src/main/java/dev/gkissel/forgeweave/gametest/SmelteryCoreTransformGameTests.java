@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.gametest;
 
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import dev.gkissel.forgeweave.gametest.GameTest;
@@ -169,6 +170,25 @@ public class SmelteryCoreTransformGameTests {
         helper.assertValueEqual(acceptedAgain, 0, "expected the now-End Core to refuse a second helping of dragon breath");
         helper.assertTrue(helper.getBlockState(SmelteryGameTests.CORE_POS).is(ForgeweaveBlocks.END_CORE.get()),
                 "expected the core to still be exactly an End Core, not anything further");
+        helper.succeed();
+    }
+
+    /** A pipe can insert twice in one transaction; the second insert must count what the first one took. */
+    @GameTest(template = "smeltery")
+    public static void twoInsertsInOneTransactionStopAtTheUpgradesCost(GameTestHelper helper) {
+        ResourceHandler<FluidResource> handler =
+                formedSmeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get(), 2).transformCapability();
+        FluidResource blazingBlood = FluidResource.of(ForgeweaveFluids.BLAZING_BLOOD.still().get());
+
+        int accepted;
+        try (Transaction transaction = TransferBridge.openNested()) {
+            accepted = handler.insert(blazingBlood, 400, transaction) + handler.insert(blazingBlood, 400, transaction);
+            transaction.commit();
+        }
+
+        helper.assertValueEqual(accepted, 500, "mB accepted across both inserts");
+        helper.assertTrue(helper.getBlockState(SmelteryGameTests.CORE_POS).is(ForgeweaveBlocks.NETHER_CORE.get()),
+                "expected the Standard Core to have become a Nether Core");
         helper.succeed();
     }
 

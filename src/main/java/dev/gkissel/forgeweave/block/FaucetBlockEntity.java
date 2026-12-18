@@ -48,6 +48,13 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
  * signal sets the same stop flag a second right-click sets, so the transaction in flight lands and
  * the faucet then stops.
  *
+ * <p><b>A target that stops taking fluid halfway.</b> A transaction is agreed on in one go but lands
+ * over 24 ticks, so the block below can fill up, be broken, or turn into something else before it is
+ * done. The faucet then stops, hands what it is still holding back to the source, and keeps only
+ * what the source will not take; that remainder goes out first on the next pour. Upstream instead
+ * retries forever against a target that says no, stream and all, and deletes the fluid when the
+ * target is gone.
+ *
  * <p><b>No block-entity ticker.</b> Like the casting blocks, an idle faucet must cost nothing
  * (docs/SCOPE.md M2 performance budget), so pouring runs on a vanilla scheduled block tick that
  * re-books itself each tick while there is fluid in the buffer; upstream instead ticks every faucet
@@ -87,7 +94,11 @@ public class FaucetBlockEntity extends BlockEntity {
         return pouring;
     }
 
-    /** What is mid-pour, for renderers and tests. */
+    /**
+     * What has left the source and not reached the target. Usually mid-pour fluid, but a faucet whose
+     * source and target both refused it keeps it while idle, so a renderer has to ask {@link
+     * #isPouring()} before it draws this.
+     */
     public FluidStack buffered() {
         return buffered;
     }
@@ -144,43 +155,48 @@ public class FaucetBlockEntity extends BlockEntity {
         }
         if (buffered.isEmpty()) {
             if (stopRequested) {
-                reset();
+                stop();
             } else {
                 beginTransaction();
             }
             return;
         }
         pour();
-        scheduleNextStep();
+        if (pouring || isPowered()) {
+            scheduleNextStep();
+        }
     }
 
     /**
      * Upstream's {@code doTransfer}: simulate a drain from the source and a fill into the target, and
      * only when both say yes actually pull exactly what the target accepted. Anything else stops the
-     * faucet -- an empty source, a missing target, a target that wants nothing.
+     * faucet -- an empty source, a missing target, a target that wants nothing. Fluid left over from an
+     * interrupted pour is a transaction already drawn, so it goes first.
      */
     private void beginTransaction() {
-        if (!buffered.isEmpty() || level == null) {
+        if (level == null) {
             return;
         }
         Direction facing = getBlockState().getValue(FaucetBlock.FACING);
         ResourceHandler<FluidResource> source = handlerAt(worldPosition.relative(facing), facing.getOpposite());
         ResourceHandler<FluidResource> target = handlerAt(worldPosition.below(), Direction.UP);
-        if (source != null && target != null) {
+        if (!buffered.isEmpty()) {
+            if (target != null && TransferBridge.fill(target, nextStep(), true) > 0) {
+                startPouring();
+                return;
+            }
+        } else if (source != null && target != null) {
             FluidStack available = TransferBridge.drain(source, TRANSACTION_AMOUNT, true);
             if (!available.isEmpty()) {
                 int accepted = TransferBridge.fill(target, available, true);
                 if (accepted > 0) {
                     buffered = TransferBridge.drain(source, accepted, false);
-                    pouring = true;
-                    pour();
-                    scheduleNextStep();
-                    sync();
+                    startPouring();
                     return;
                 }
             }
         }
-        reset();
+        stop();
         // #207, upstream 1.20's POWERED state: a powered faucet with nothing to move right now is
         // not done, it is waiting -- for the smeltery to melt the next ingot, or for the finished
         // cast below to be carried off -- so it looks again next tick instead of going idle. An
@@ -190,20 +206,53 @@ public class FaucetBlockEntity extends BlockEntity {
         }
     }
 
-    /** Upstream's {@code pour}: one step of the buffered fluid into the block below. */
+    private void startPouring() {
+        pouring = true;
+        pour();
+        if (pouring || isPowered()) {
+            scheduleNextStep();
+        }
+        sync();
+    }
+
+    private FluidStack nextStep() {
+        return buffered.copyWithAmount(Math.min(buffered.getAmount(), LIQUID_TRANSFER));
+    }
+
+    /**
+     * Upstream's {@code pour}: one step of the buffered fluid into the block below. A target that is
+     * gone or takes none of it ends the pour -- see the class javadoc.
+     */
     private void pour() {
         ResourceHandler<FluidResource> target = handlerAt(worldPosition.below(), Direction.UP);
-        if (target == null) {
-            // Upstream: the receiving block vanished, and the buffered fluid goes with it.
-            reset();
+        int filled = target == null ? 0 : TransferBridge.fill(target, nextStep(), false);
+        if (filled <= 0) {
+            returnToSource();
+            stop();
             return;
         }
-        FluidStack step = buffered.copyWithAmount(Math.min(buffered.getAmount(), LIQUID_TRANSFER));
-        int filled = TransferBridge.fill(target, step, false);
-        if (filled > 0) {
-            buffered.shrink(filled);
-        }
+        buffered.shrink(filled);
         setChanged();
+    }
+
+    /** A faucet broken mid-pour hands what it had drawn back to the source. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        returnToSource();
+    }
+
+    /** Puts back as much of the buffered fluid as the source will take; the rest stays buffered. */
+    private void returnToSource() {
+        if (buffered.isEmpty() || level == null || level.isClientSide()) {
+            return;
+        }
+        Direction facing = getBlockState().getValue(FaucetBlock.FACING);
+        ResourceHandler<FluidResource> source = handlerAt(worldPosition.relative(facing), facing.getOpposite());
+        if (source != null) {
+            buffered.shrink(TransferBridge.fill(source, buffered.copy(), false));
+            setChanged();
+        }
     }
 
     private void scheduleNextStep() {
@@ -212,14 +261,17 @@ public class FaucetBlockEntity extends BlockEntity {
         }
     }
 
-    private void reset() {
+    /** Ends the pour. Anything still buffered stays: only {@link #pour} and {@link #returnToSource} remove it. */
+    private void stop() {
+        if (!pouring && !stopRequested) {
+            return; // Already idle, so a powered faucet waiting for fluid sends clients nothing.
+        }
         pouring = false;
         stopRequested = false;
         // #207: the remembered signal deliberately survives a reset. Upstream 1.12 cleared it so the
         // next neighbour update looked like a fresh rising edge and re-armed the faucet; a faucet
         // that keeps looking while powered has no use for that, and clearing it would throw away the
         // falling edge that stops one.
-        buffered = FluidStack.EMPTY;
         setChanged();
         sync();
     }
@@ -271,14 +323,15 @@ public class FaucetBlockEntity extends BlockEntity {
      * zero to {@link FluidStack#EMPTY}, so what upstream got from the buffer's identity has to be its
      * own flag here.
      *
-     * <p>The fallback keeps upstream's derivation for saves written before the flag existed: a
-     * non-empty buffer was, and still is, proof of a pour.
+     * <p>The fallback keeps upstream's derivation for saves written before the flag existed, when a
+     * non-empty buffer was proof of a pour. With the flag present it is not: a stopped faucet may
+     * hold fluid neither end would take.
      */
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         buffered = input.read(TAG_DRAINED, FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY);
-        pouring = input.getBooleanOr(TAG_POURING, false) || !buffered.isEmpty();
+        pouring = input.getBooleanOr(TAG_POURING, !buffered.isEmpty());
         stopRequested = pouring && input.getBooleanOr(TAG_STOP, false);
         lastRedstoneState = input.getBooleanOr(TAG_REDSTONE, false);
     }

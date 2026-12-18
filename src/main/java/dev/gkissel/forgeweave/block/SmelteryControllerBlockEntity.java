@@ -1578,10 +1578,10 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         }
 
         /**
-         * Accepts the whole offered amount whenever a {@link CoreTransformRecipe} matches this
-         * core's current block, regardless of how far past the recipe's own {@code amount} it runs --
-         * discarding the overshoot rather than leaving a remainder in the faucet's own buffer for a
-         * transformed (and now differently-gated) core to get stuck refusing forever. Anything that
+         * Accepts what a matching {@link CoreTransformRecipe} still needs and no more, so an upgrade
+         * costs exactly the recipe's {@code amount} and a faucet never draws fluid the upgraded core
+         * would refuse. The floor of 1 lets a core whose recipe got cheaper in a datapack reload
+         * still finish. Anything that
          * does not match is refused outright (0), which is what stops a faucet mid-pour and is also
          * how the wrong fluid, or the right fluid on the wrong tier, becomes a no-op (#845's test
          * strategy).
@@ -1595,15 +1595,16 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             if (recipe.isEmpty()) {
                 return 0;
             }
+            int accepted = Math.min(resource.getAmount(), Math.max(1, recipe.get().amount() - transformProgress));
             if (!simulate) {
-                transformProgress += resource.getAmount();
+                transformProgress += accepted;
                 if (transformProgress >= recipe.get().amount()) {
                     transformTo(recipe.get().toBlock());
                 } else {
                     setChanged();
                 }
             }
-            return resource.getAmount();
+            return accepted;
         }
 
         @Override

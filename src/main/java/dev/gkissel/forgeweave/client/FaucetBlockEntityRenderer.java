@@ -74,7 +74,7 @@ public class FaucetBlockEntityRenderer implements BlockEntityRenderer<FaucetBloc
             Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPosition, breakProgress);
         FluidStack fluid = blockEntity.buffered();
-        if (fluid.isEmpty()) {
+        if (fluid.isEmpty() || !blockEntity.isPouring()) {
             return; // An idle faucet is the overwhelmingly common case; nothing else runs.
         }
         state.sprite = FluidRenderUtil.flowingSprite(fluid);
