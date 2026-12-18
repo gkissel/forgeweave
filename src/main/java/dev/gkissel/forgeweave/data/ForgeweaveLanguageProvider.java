@@ -83,6 +83,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.harvestTools", "Harvest Tools");
         add("forgeweave.configuration.meleeWeapons", "Melee Weapons");
         add("forgeweave.configuration.rangedWeapons", "Ranged Weapons");
+        add("forgeweave.configuration.armor", "Armor");
         add("forgeweave.configuration.gadgets", "Gadgets");
         add("forgeweave.configuration.smeltery", "Smeltery");
         add("forgeweave.configuration.modifiers", "Modifiers");
@@ -103,6 +104,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.defaultBaseXP", "Base XP per Level");
         add("forgeweave.configuration.levelMultiplier", "XP Multiplier per Level");
         add("forgeweave.configuration.maximumLevels", "Maximum Levels");
+        add("forgeweave.configuration.armorOverflow", "Armor Past the Vanilla Limits");
+        add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
         add("forgeweave.configuration.draconicModules", "Draconic Evolution Modules");
         add("forgeweave.configuration.overlays", "Jade and WTHIT Overlays");

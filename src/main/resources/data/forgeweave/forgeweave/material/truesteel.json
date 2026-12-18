@@ -15,10 +15,10 @@
     "bonus_damage": 9.24
   },
   "plating": {
-    "helmet": { "durability": 761, "armor": 3.0, "toughness": 4.0, "knockback_resistance": 0.1 },
-    "chestplate": { "durability": 1107, "armor": 9.0, "toughness": 4.0, "knockback_resistance": 0.1 },
-    "leggings": { "durability": 1039, "armor": 6.0, "toughness": 4.0, "knockback_resistance": 0.1 },
-    "boots": { "durability": 900, "armor": 3.0, "toughness": 4.0, "knockback_resistance": 0.1 }
+    "helmet": { "durability": 761, "armor": 3.0, "toughness": 4.5, "knockback_resistance": 0.1 },
+    "chestplate": { "durability": 1107, "armor": 10.0, "toughness": 4.5, "knockback_resistance": 0.1 },
+    "leggings": { "durability": 1039, "armor": 7.0, "toughness": 4.5, "knockback_resistance": 0.1 },
+    "boots": { "durability": 900, "armor": 3.0, "toughness": 4.5, "knockback_resistance": 0.1 }
   },
   "maille": true,
   "incorrect_for_tool": "forgeweave:incorrect_for_resonite_tool",

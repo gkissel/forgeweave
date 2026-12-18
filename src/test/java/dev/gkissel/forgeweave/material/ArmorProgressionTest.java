@@ -58,6 +58,9 @@ class ArmorProgressionTest {
     /** Iron rung, but made of the brick the first smeltery is built from, so it comes before iron. */
     private static final Set<String> BEFORE_IRON = Set.of("seared_stone");
 
+    /** The two deepest alloys, and the atomic alloy, which has to keep up with Mekanism's own late armor. */
+    private static final Set<String> PAST_THE_CAP = Set.of("hollowsteel", "truesteel", "atomic_matter_alloy");
+
     private static Map<String, Material> own;
     private static Map<String, Material> compat;
 
@@ -196,15 +199,15 @@ class ArmorProgressionTest {
     }
 
     /**
-     * The heavy set buys armor with speed. Own materials keep every point of it under vanilla's cap of
-     * 30, and an iron heavy set still loses to a light diamond one.
+     * The heavy set buys armor with speed. Only the deepest alloys go past vanilla's cap of 30, where
+     * {@code combat.ArmorOverflow} takes over, and an iron heavy set still loses to a light diamond one.
      */
     @Test
     void heavyPaysWithoutWastingArmorOrSkippingAStage() {
         own.forEach((name, material) -> {
             Worn heavy = set(material, ToolConstants.HEAVY_ARMOR);
-            // The atomic alloy has to keep up with Mekanism's own late armor.
-            assertTrue(heavy.armor() <= ARMOR_CAP + EPSILON || name.equals("atomic_matter_alloy"), name + " heavy goes past the cap: " + heavy.armor());
+            assertEquals(PAST_THE_CAP.contains(name), heavy.armor() > ARMOR_CAP + EPSILON,
+                    name + " heavy has " + heavy.armor() + " armor");
             assertTrue(heavy.taken() < light(material).taken(), name + " heavy must protect more than light");
         });
         assertTrue(set(own.get("iron"), ToolConstants.HEAVY_ARMOR).taken() > vanilla(ArmorMaterials.DIAMOND).taken(),

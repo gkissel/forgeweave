@@ -338,9 +338,12 @@ The clone's plating rows put most sets under vanilla's armor of the same stage, 
 | Gems, obsidian, nahuatl and their compat peers | 18/4 | between iron and diamond 20/8 |
 | Steel, knightslime, ardite, cobalt and their peers | 20/8, up to 20/10 | diamond 20/8 |
 | Manyullyn, hardcinder, murkiron, nightshale | 20/12 | netherite 20/12 |
-| Later Forgeweave alloys | 20/13 up to 21/16 | past netherite |
+| Later Forgeweave alloys | 20/13 up to 21/14 | past netherite |
+| Hollowsteel and truesteel, the deepest alloys | 23/18 | past netherite |
 
-Late sets climb through toughness rather than armor, because a heavy set multiplies armor by 1.4 and the attribute stops at 30. `ArmorProgressionTest` holds the order, with the exceptions named there. These rows no longer match the 1.20 clone: iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, amethyst bronze, obsidian and ancient.
+Late sets climb through toughness rather than armor, because a heavy set multiplies armor by 1.4 and the attribute stops at 30. Only heavy hollowsteel and truesteel (32.2/18) go past it. `ArmorProgressionTest` holds the order, with the exceptions named there. These rows no longer match the 1.20 clone: iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, amethyst bronze, obsidian and ancient.
+
+**Past the vanilla limits.** Vanilla stops armor at 30 and toughness at 20 (the attribute ranges), and lets armor block 80% at most (`CombatRules`). Points a worn Forgeweave set carries past 30 or 20 now close part of the gap between what vanilla blocks and a ceiling of 92%, armor and Protection together (`combat.ArmorOverflow`). Ten effective points close half of it. Armor penetration spends these points first, damage that bypasses armor still does, and other mods' points never count. The Protection limit of 20 points stays, because mid-game modifiers already reach it. Server config: `armorOverflow` and `armorReductionCeiling`.
 
 #### Trait follow-ups (#1097, maintainer decisions, 2026-09-20)
 

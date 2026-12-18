@@ -284,7 +284,7 @@ class ArmorMaterialTest {
             "netherite,407,3.0,3.0,0.1,592,8.0,3.0,0.1,555,6.0,3.0,0.1,481,3.0,3.0,0.1",
             "nahuatl,151,3.0,1.0,0.1,220,7.0,1.0,0.1,206,6.0,1.0,0.1,179,2.0,1.0,0.1",
             // Checklist line 86: truesteel's chestplate keeps its head's proportion, 1107 (it was 646).
-            "truesteel,761,3.0,4.0,0.1,1107,9.0,4.0,0.1,1039,6.0,4.0,0.1,900,3.0,4.0,0.1",
+            "truesteel,761,3.0,4.5,0.1,1107,10.0,4.5,0.1,1039,7.0,4.5,0.1,900,3.0,4.5,0.1",
     })
     void shippedPlatingMatchesTheReviewedNumbers(String name,
             int hd, float ha, float ht, float hk,
