@@ -52,6 +52,24 @@ class LegacyResourcePackTest {
                     "derived/tools/cleaver_handle.png",
                     "derived/tools/frying_pan_handle.png"));
 
+    /** Where every modifier overlay lives; see {@link #isDonatedOverlay}. */
+    private static final String OVERLAY_DIR = "derived/tools/mods/";
+
+    /**
+     * One upstream overlay can serve several tools: the three bows share a few. Retiring one tool's copy
+     * to the Legacy pack leaves the others' in use, so only the retired tool's own files count as stale.
+     */
+    private static boolean isDonatedOverlay(String retiredPath, String relative) {
+        return retiredPath.startsWith(OVERLAY_DIR) && relative.startsWith(OVERLAY_DIR)
+                && !overlayTool(retiredPath).equals(overlayTool(relative));
+    }
+
+    /** The tool id's first word, which is enough to tell the tools that share overlays apart. */
+    private static String overlayTool(String path) {
+        String name = path.substring(OVERLAY_DIR.length());
+        return name.substring(0, name.indexOf('_'));
+    }
+
     /**
      * Maintainer constraint (2026-09-05): the Legacy pack is only ever Tinkers'-native art, from
      * either clone. Forgeweave-only tools -- the katana, scimitar and warmace, and their parts --
@@ -60,7 +78,7 @@ class LegacyResourcePackTest {
      * blank, the generator scripts recompose them for both sets, and only the base differs.
      */
     private static final List<String> FORGEWEAVE_ONLY_STEMS = List.of(
-            "katana_", "scimitar_", "warmace_", "war_mace_", "curved_blade", "glaive_");
+            "katana_", "scimitar_", "warmace_", "war_mace_", "curved_blade", "glaive_", "halberd_");
 
     /**
      * The eight form suffixes {@code scripts/generate_material_forms.py} writes, mirroring that
@@ -187,7 +205,8 @@ class LegacyResourcePackTest {
                 for (String retiredPath : retiredPaths) {
                     Set<String> intentionalSiblings = INTENTIONAL_UNSWAPPED_SIBLINGS
                             .getOrDefault(retiredPath, Set.of());
-                    if (!retiredPath.equals(relative) && !intentionalSiblings.contains(relative)) {
+                    if (!retiredPath.equals(relative) && !intentionalSiblings.contains(relative)
+                            && !isDonatedOverlay(retiredPath, relative)) {
                         staleCopies.add(relative + " still carries the bytes retired at " + retiredPath);
                     }
                 }

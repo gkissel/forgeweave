@@ -173,7 +173,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .add(ForgeweaveItems.TOOL_CLEAVER.get())
                 .add(ForgeweaveItems.TOOL_WARMACE.get())
                 .add(ForgeweaveItems.TOOL_HAMMER.get())
-                .add(ForgeweaveItems.TOOL_VEIN_HAMMER.get());
+                .add(ForgeweaveItems.TOOL_VEIN_HAMMER.get())
+                .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
 
         // #152 -- the "large tool" classification: what only the Tool Forge can assemble. See
         // ToolAssemblyRecipes#LARGE_TOOLS, which is the whole gate: a tool issue adds its row here and
@@ -191,6 +192,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // *forge* one, right under the cleaver's, so the tier it was headed for is this one.
         tag(ToolAssemblyRecipes.LARGE_TOOLS)
                 .add(ForgeweaveItems.TOOL_WARMACE.get())
+                .add(ForgeweaveItems.TOOL_HALBERD.get()) // #1261
                 .add(ForgeweaveItems.TOOL_CLEAVER.get())
                 .add(ForgeweaveItems.TOOL_BATTLEAXE.get())
                 .add(ForgeweaveItems.TOOL_HAMMER.get())
@@ -273,8 +275,12 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 ForgeweaveItems.TOOL_CLEAVER.get());
         // The axe shapes -- vanilla's #minecraft:axes, sharp but not swords. The battleaxe is here and
         // in no other family: it is a Tool Forge weapon that mines nothing (ToolConstants#BATTLEAXE).
+        // The halberd (#1261) takes an axe's weapon enchantments too, but stays out of #minecraft:axes
+        // below: that tag promises a tool that chops, and it would offer Efficiency on a weapon that
+        // mines nothing.
         List<Item> axes = List.of(ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_LUMBERAXE.get(),
-                ForgeweaveItems.TOOL_BATTLEAXE.get());
+                ForgeweaveItems.TOOL_BATTLEAXE.get(),
+                ForgeweaveItems.TOOL_HALBERD.get());
         // Everything with a harvest category (ToolConstants.Category.HARVEST), vanilla's
         // #axes + #pickaxes + #shovels + #hoes.
         List<Item> miningTools = List.of(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
@@ -368,7 +374,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         ForgeweaveItems.TOOL_GLAIVE.get(),
                         ForgeweaveItems.TOOL_CLEAVER.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                         ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_FRYING_PAN.get(),
-                        ForgeweaveItems.TOOL_WARMACE.get());
+                        ForgeweaveItems.TOOL_WARMACE.get())
+                .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
         tag("tools/mining_tool")
                 .add(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
                         ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_MATTOCK.get(),

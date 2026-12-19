@@ -52,6 +52,7 @@ A tabela a seguir foi conferida direto na lógica de `ToolArt.layerSlots`/`ToolA
 | `frying_pan` | handle=tool_handle, head=pan | handle → head | frying_pan_handle.png, frying_pan_head.png |
 | `dagger` | head=knife_blade, handle=tool_handle | handle → head | dagger_handle.png, dagger_head.png |
 | `warmace` | handle=tough_tool_rod, head=war_mace_head, extra=tough_binding | handle → head → binding | warmace_handle.png, warmace_head.png, warmace_binding.png |
+| `halberd` | handle=tough_tool_rod, head=broad_axe_head, head=knife_blade, extra=tough_binding | handle → head → head2 → binding | halberd_handle.png, halberd_head.png, halberd_head2.png, halberd_binding.png (todas originais, `scripts/generate_halberd_art.py`) |
 | `mattock` | handle=tool_handle, head=axe_head, head=shovel_head | handle → head → head2 | mattock_handle.png, mattock_head.png, mattock_head2.png |
 | `kama` | handle=tool_handle, head=kama_head, extra=tool_binding | handle → head → binding | kama_handle.png, kama_head.png, kama_binding.png |
 | `battleaxe` | handle=tough_tool_rod, head=broad_axe_head, head=broad_axe_head, extra=tough_binding | handle → head → head2 → binding | battleaxe_handle.png, battleaxe_head.png, battleaxe_head2.png, battleaxe_binding.png |
@@ -65,7 +66,7 @@ A tabela a seguir foi conferida direto na lógica de `ToolArt.layerSlots`/`ToolA
 | `scythe` | handle=tough_tool_rod, head=scythe_head, extra=tough_binding, handle=tough_tool_rod | handle → handle2 → head → binding | scythe_handle.png, scythe_handle2.png, scythe_head.png, scythe_binding.png |
 | `vein_hammer` | head=vein_hammer_head, handle=tough_tool_rod, extra=tough_binding, head=large_plate | handle → head → head2 → binding | vein_hammer_handle.png, vein_hammer_head.png, vein_hammer_head2.png, vein_hammer_binding.png |
 | `shortbow` | limb=bow_limb, limb=bow_limb, bowstring=bow_string | limb → limb2 → string | shortbow_limb.png, shortbow_limb2.png, shortbow_string.png |
-| `longbow` | limb=bow_limb, limb=bow_limb, extra=large_plate, bowstring=bow_string | limb → limb2 → binding → string | longbow_limb.png, longbow_limb2.png, longbow_binding.png, longbow_string.png |
+| `longbow` | limb=bow_limb, limb=bow_limb, extra=large_plate, bowstring=bow_string | limb → limb2 → binding → string | longbow_limb.png, longbow_limb2.png, longbow_binding.png, longbow_string.png (tudo original; edite as listas de pixels em `scripts/generate_longbow_art.py` e rode o script de novo) |
 | `crossbow` | crossbow_body=tough_tool_rod, limb=bow_limb, extra=tough_binding, bowstring=bow_string | body → limb → binding → string | crossbow_body.png, crossbow_limb.png, crossbow_binding.png, crossbow_string.png |
 | `shuriken` | 4x shuriken_blade=knife_blade | head → head2 → head3 → head4 | shuriken_head.png, shuriken_head2.png, shuriken_head3.png, shuriken_head4.png |
 | `arrow` | shaft=arrow_shaft, arrow_head=arrow_head, fletching=fletching | shaft → head → fletching | arrow_shaft.png, arrow_head.png, arrow_fletching.png |

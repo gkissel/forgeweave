@@ -79,6 +79,8 @@ WEAPON_MOVESETS = [
      "a big blade with an extra plate riveted on and a tough handle reads as a heavy two-handed sword on both mods"),
     ("warmace", "vanilla_mace", "axe",
      "WarmaceItem's hurtEnemy/postHurtEnemy delegate straight to vanilla's MaceItem, so Better Combat's vanilla_mace preset (built for that exact vanilla item) is an exact behavioral match. The maintainer decided on 2026-09-18 that the war mace behaves exactly like vanilla's mace under both mods. Epic Fight 21.15.6 shipped no capability for vanilla's mace, but the pinned 21.17.3.1 ships data/minecraft/capabilities/weapons/mace.json as an axe with armor_negation 50 and impact 3.5, so the war mace's file carries the same values (EF_ATTRIBUTES below). It stays the first candidate for a Forgeweave-owned move set"),
+    ("halberd", "halberd", "spear",
+     "exact name match on Better Combat; Epic Fight has no halberd type, and spear is its only long two-handed polearm. No armor_negation here: the Puncture innate already does that through CombatSeams, and both would stack"),
     ("battlesign", "staff", "axe",
      "a flat implement on a handle whose innate blocks and reflects. Epic Fight's shield type looked like a thematic match, but its own SHIELD moveset carries no addComboAttacks at all (only BLOCK/BLOCK_SHIELD pose modifiers), confirmed from EpicFightMovesets.java -- a main-hand item given that type could not attack. axe's real one-handed swing is the closest held-weapon animation available; the blocking/reflecting behavior stays Forgeweave's own DEFLECT innate through CombatSeams, off Epic Fight entirely. Better Combat has no shield-shaped preset either, so staff (its closest pole-mounted guard implement) stands in there"),
     ("shield", None, "shield",
@@ -123,6 +125,13 @@ EF_ATTRIBUTES = {
     "warmace": {"armor_negation": 50.0, "impact": 3.5},
 }
 
+# Better Combat reach a weapon file replaces its preset's with. The halberd's reach is a vanilla
+# attribute on the stack (HalberdItem), and Better Combat would add the preset's 0.75 on top of it.
+# Zero would mean "inherit" there (WeaponAttributesHelper#override), hence the thousandth.
+BC_RANGE_BONUS = {
+    "halberd": 0.001,
+}
+
 # The four light and four heavy armor pieces (Epic Fight only -- Better Combat has no armor schema at
 # all, confirmed from its source: `weapon_attributes` is the entirety of its datapack surface).
 # Weight and stun_armor are Forgeweave's own numbers (Epic Fight's own README: weight shortens stun
@@ -147,7 +156,10 @@ def weapon_files() -> int:
         assert bc_preset is None or bc_preset in BC_PRESETS, f"{item_id}: {bc_preset!r} is not a confirmed Better Combat preset"
         assert ef_type in EF_TYPES, f"{item_id}: {ef_type!r} is not a confirmed Epic Fight weapon type"
         if bc_preset is not None:
-            write_json(BC_DIR / f"{item_id}.json", {"parent": f"bettercombat:{bc_preset}"})
+            moveset = {"parent": f"bettercombat:{bc_preset}"}
+            if item_id in BC_RANGE_BONUS:
+                moveset["attributes"] = {"range_bonus": BC_RANGE_BONUS[item_id]}
+            write_json(BC_DIR / f"{item_id}.json", moveset)
             count += 1
         capability = {"type": f"epicfight:{ef_type}"}
         if item_id in EF_ATTRIBUTES:
