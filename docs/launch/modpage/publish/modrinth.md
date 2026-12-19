@@ -10,11 +10,12 @@ The mod ships 24 tool shapes, 8 armor pieces, 224 materials, 195 traits, 48 modi
 
 ### ![Build tools from parts](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-modular-tools.png)
 
-There are 24 tool shapes and 2 kinds of ammo, and every one is assembled from interchangeable parts.
+There are 27 tool shapes and 2 kinds of ammo, and every one is assembled from interchangeable parts.
 
 - 10 mining and farming tools: pickaxe, shovel, hatchet, mattock, kama, hammer, excavator, lumberaxe, scythe and vein hammer.
-- 11 melee weapons: broadsword, longsword, rapier, battlesign, frying pan, dagger, battleaxe, scimitar, katana, warmace and cleaver.
+- 13 melee weapons: broadsword, longsword, rapier, battlesign, frying pan, dagger, battleaxe, scimitar, katana, warmace, cleaver, halberd and glaive.
 - 3 ranged weapons: shortbow, longbow and crossbow.
+- 1 offhand shield.
 - Ammo: material arrows and shuriken.
 
 The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which also takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
