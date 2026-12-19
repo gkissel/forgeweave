@@ -1,6 +1,6 @@
 {
   "input": {
-    "item": "minecraft:quartz"
+    "tag": "c:gems/quartz"
   },
   "fluid": "forgeweave:molten_quartz",
   "amount": 100

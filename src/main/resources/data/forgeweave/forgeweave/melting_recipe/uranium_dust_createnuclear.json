@@ -1,0 +1,42 @@
+{
+  "input": {
+    "item": "createnuclear:uranium_powder"
+  },
+  "fluid": "forgeweave:molten_uranium",
+  "amount": 16,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "createnuclear:uranium_powder"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "mekanism:ingot_uranium"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "immersiveengineering:ingot_uranium"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "bigreactors:yellorium_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:uranium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/uranium",
+            "c:raw_materials/uranium"
+          ]
+        }
+      ]
+    }
+  ]
+}

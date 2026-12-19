@@ -7,6 +7,7 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
+import dev.gkissel.forgeweave.recipe.MeltingForms;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 
@@ -31,7 +32,12 @@ final class MeltingRecipes {
                 continue; // every candidate item is won by a more specific override -- nothing to show here.
             }
             displays.add(new MeltingDisplay(inputs, recipe.fluid(), recipe.amount(), recipe.temperature(), recipe.ore(),
-                    acceptedFuels(fuels, recipe.temperature())));
+                    recipe.processedOre(), acceptedFuels(fuels, recipe.temperature())));
+        }
+        // The forms no row names (plates, gears, rods...), so a viewer lists all the smeltery accepts.
+        for (MeltingRecipe form : MeltingForms.displays(recipes)) {
+            displays.add(new MeltingDisplay(List.of(form.input().getItems()), form.fluid(), form.amount(), form.temperature(),
+                    form.ore(), form.processedOre(), acceptedFuels(fuels, form.temperature())));
         }
         return displays;
     }
