@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_prudentium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/prudentium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mysticalagriculture:prudentium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/prudentium"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 package dev.gkissel.forgeweave.material;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The eight item forms issue #992 (M8-8, docs/SCOPE.md D-M8-6) adds on top of the ingot, nugget and
@@ -13,32 +15,32 @@ import java.util.List;
  *
  * <p>{@link #tagFamily()} is the {@code c:} parent every form joins, spelled the way NeoForge's own
  * convention tags are ({@code c:dusts/<material>} under {@code c:dusts}). {@link #meltAmount()} is
- * the smeltery value in mB, and zero means the form has no melting row at all: D-M8-6 makes the
- * plate family output-only, so Forgeweave ships nothing that consumes a plate, rod, gear or wire,
- * melting included. The three dust amounts follow the existing per-form ladder -- a dust melts as
- * its ingot, a small dust as a third of one, a tiny dust as a nugget.
+ * the smeltery value in mB, and never more than the form's cheapest recipe charges: a gear takes four
+ * ingots, a wire three nuggets, and a plate one ingot in a press. The three dust amounts follow the
+ * existing per-form ladder: a dust melts as its ingot, a small dust as a third of one, a tiny dust as a
+ * nugget. D-M8-6 first kept the plate family out of the smeltery. The follow-up to issue #1250 opened
+ * it, through {@link dev.gkissel.forgeweave.recipe.MeltingForms} rather than melting rows.
  *
  * <p>Issue #994 (M8-10) adds three more, {@link #ORE_CHAIN}: the clump, dirty dust and shard a
- * Mekanism ore chain passes an ore through. They go to the Track B ores alone and melt nowhere --
- * see that field's own javadoc.
+ * Mekanism ore chain passes an ore through. They go to the Track B ores alone.
  */
 public enum MaterialForm {
     DUST("dust", "dusts", "%s Dust", 144),
     SMALL_DUST("small_dust", "small_dusts", "Small %s Dust", 48),
     TINY_DUST("tiny_dust", "tiny_dusts", "Tiny %s Dust", 16),
-    PLATE("plate", "plates", "%s Plate", 0),
-    DOUBLE_PLATE("double_plate", "double_plates", "%s Double Plate", 0),
-    ROD("rod", "rods", "%s Rod", 0),
-    GEAR("gear", "gears", "%s Gear", 0),
-    WIRE("wire", "wires", "%s Wire", 0),
-    CLUMP("clump", "clumps", "%s Clump", 0),
-    DIRTY_DUST("dirty_dust", "dirty_dusts", "Dirty %s Dust", 0),
-    SHARD("shard", "shards", "%s Shard", 0);
+    PLATE("plate", "plates", "%s Plate", 144),
+    DOUBLE_PLATE("double_plate", "double_plates", "%s Double Plate", 576),
+    ROD("rod", "rods", "%s Rod", 144),
+    GEAR("gear", "gears", "%s Gear", 576),
+    WIRE("wire", "wires", "%s Wire", 48),
+    CLUMP("clump", "clumps", "%s Clump", 144),
+    DIRTY_DUST("dirty_dust", "dirty_dusts", "Dirty %s Dust", 144),
+    SHARD("shard", "shards", "%s Shard", 144);
 
     /** The three dusts, the only forms a gem-type material gets (D-M8-6: brimspar and fulmenite). */
     public static final List<MaterialForm> DUSTS = List.of(DUST, SMALL_DUST, TINY_DUST);
 
-    /** The five output-only forms (D-M8-6): made for other mods' presses, never spent by Forgeweave. */
+    /** The five forms D-M8-6 makes for other mods' machines. Forgeweave crafts nothing from them; they only melt back. */
     public static final List<MaterialForm> PLATE_FAMILY = List.of(PLATE, DOUBLE_PLATE, ROD, GEAR, WIRE);
 
     /** Every form, dusts first -- what a material with an ingot gets in full. */
@@ -51,11 +53,10 @@ public enum MaterialForm {
      * Chemical Injection Chamber. Only the Track B <em>ores</em> get them, because an ore is the only
      * thing those three chains start from.
      *
-     * <p>No crystal, and no melting row on any of the three. The 5x chain's crystal comes out of the
+     * <p>No crystal. The 5x chain's crystal comes out of the
      * Chemical Crystallizer, which is fed by a slurry -- a chemical form of the metal, and D-M8-6's
-     * own non-goal ("no liquid or gas forms of Forgeweave materials"). Each of these three is a step
-     * on the way back to a dust and nothing else consumes them, so the chain itself is the route home
-     * and a smeltery shortcut would only let a player skip the machines they built.
+     * own non-goal ("no liquid or gas forms of Forgeweave materials"). Each of the three melts as one
+     * ingot with no ore bonus, like every other mod's.
      */
     public static final List<MaterialForm> ORE_CHAIN = List.of(CLUMP, DIRTY_DUST, SHARD);
 
@@ -91,7 +92,12 @@ public enum MaterialForm {
         return String.format(displayPattern, materialDisplayName);
     }
 
-    /** Smeltery value in mB, or zero when this form has no melting row (see the class javadoc). */
+    /** The form whose {@code c:} family is {@code family}, e.g. {@code "rods"}. */
+    public static Optional<MaterialForm> byTagFamily(String family) {
+        return Arrays.stream(values()).filter(form -> form.tagFamily.equals(family)).findFirst();
+    }
+
+    /** Smeltery value in mB (see the class javadoc). */
     public int meltAmount() {
         return meltAmount;
     }

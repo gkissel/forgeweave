@@ -689,7 +689,7 @@ Every form goes into its `c:` tag: `c:ingots/`, `c:nuggets/`, `c:storage_blocks/
 
 Melting reads the tag, not the item. A dust melting recipe keys off `c:dusts/<id>`, so another mod's dust of the same material melts in a Forgeweave smeltery without a second recipe. That is the same call the M2 smeltery already made for ores and ingots, applied one layer further out.
 
-Plates, double plates, rods, gears and wires exist **for other mods to consume**. Forgeweave adds no recipe that uses one. They are output, not currency. Track A materials get no forms at all: their own mods own those items, and minting a second copy of another mod's plate is how a modpack ends up with four incompatible steel plates.
+Plates, double plates, rods, gears and wires exist **for other mods to consume**. Forgeweave adds no recipe that uses one. They are output, not currency. (Changed 2026-12-18 at the maintainer's request, a follow-up to #1250: they melt back at the metal they cost, and so do other mods' plates, gears, rods and wires. `MeltingForms` holds the prices. No crafting recipe uses them.) Track A materials get no forms at all: their own mods own those items, and minting a second copy of another mod's plate is how a modpack ends up with four incompatible steel plates.
 
 All sprites come from the existing vanilla-donor recolor scripts (`generate_track_b_ore_textures.py` and the pipeline built on it), not from hand art. A dozen forms across three dozen materials is not a drawing job.
 

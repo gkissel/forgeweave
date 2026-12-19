@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "forgeweave:molten_manasteel",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/manasteel"
+    ],
+    "prefer": [
+      "botania"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "botania:manasteel_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/manasteel"
+      ]
+    }
+  ]
+}

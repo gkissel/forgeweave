@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_fiery",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/fiery"
+    ],
+    "prefer": [
+      "twilightforest"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "twilightforest:fiery_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/fiery"
+      ]
+    }
+  ]
+}

@@ -19,6 +19,7 @@ Pack format (one directive per line, # starts a comment, see README.md):
   recipes <n> | recipes-off <n> | materials <n> | materials-off <n>
   material <id>... | no-material <id>... | material-off <id>... | no-material-off <id>...
   fixture <cmds file> | without <glob>... | upgrade-from modrinth <slug> <version> <sha512> <file name> | spark
+  computer <fixtures dir>
 
 Environment:
   FW_COMPAT_CACHE     download cache (default ~/.cache/forgeweave-compat)

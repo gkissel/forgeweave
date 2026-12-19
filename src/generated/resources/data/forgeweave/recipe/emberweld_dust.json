@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "c:small_dusts/emberweld"
+      "item": "forgeweave:emberweld_small_dust"
     },
     {
-      "tag": "c:small_dusts/emberweld"
+      "item": "forgeweave:emberweld_small_dust"
     },
     {
-      "tag": "c:small_dusts/emberweld"
+      "item": "forgeweave:emberweld_small_dust"
     }
   ],
   "result": {

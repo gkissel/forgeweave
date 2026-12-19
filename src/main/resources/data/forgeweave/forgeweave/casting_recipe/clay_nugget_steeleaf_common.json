@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "forgeweave:molten_steeleaf",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/steeleaf"
+    ],
+    "prefer": [
+      "twilightforest"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "twilightforest:steeleaf_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/steeleaf"
+      ]
+    }
+  ]
+}
