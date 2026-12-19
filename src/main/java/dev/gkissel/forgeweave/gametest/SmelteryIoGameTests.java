@@ -1,17 +1,21 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -210,6 +214,88 @@ public class SmelteryIoGameTests {
 
         IItemHandler handler = requireItems(helper, core);
         helper.assertValueEqual(handler.getSlots(), 0, "expected an unformed core's melting inventory to have no slots");
+        helper.succeed();
+    }
+
+    /** Every core tier takes items, the two that only pour-to-transform reaches included. */
+    @GameTest(template = "smeltery")
+    public static void everyCoreTierExposesItsMeltingInventory(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        for (Block tier : List.of(ForgeweaveBlocks.STANDARD_CORE.get(), ForgeweaveBlocks.NETHER_CORE.get(),
+                ForgeweaveBlocks.END_CORE.get(), ForgeweaveBlocks.DEEP_CORE.get())) {
+            BlockPos core = SmelteryGameTests.placeCore(helper, tier);
+            helper.assertTrue(requireItems(helper, core).insertItem(0, new ItemStack(Items.IRON_INGOT), false).isEmpty(),
+                    "expected " + tier + " to take an iron ingot");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A pipe, a hopper or a computer looks a drain up once and keeps the answer until it is told to ask
+     * again. So a structure that breaks has to withdraw its tank, one that comes back has to offer it
+     * again, and a core that is removed must not leave a live handle on its old fluid behind.
+     */
+    @GameTest(template = "smeltery")
+    public static void aCachedIoHandlerFollowsTheStructure(GameTestHelper helper) {
+        // The floor, because a gap in the top wall layer only makes the smeltery one layer shorter.
+        BlockPos floor = new BlockPos(1, 1, 1);
+        BlockPos corePos = buildSmelteryWithIo(helper);
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos);
+        helper.assertTrue(core.isFormed(), "expected the smeltery to form: " + core.lastResult().getString());
+        BlockCapabilityCache<IFluidHandler, Direction> duct = BlockCapabilityCache.create(
+                Capabilities.FluidHandler.BLOCK, helper.getLevel(), helper.absolutePos(DUCT), null);
+        BlockCapabilityCache<IItemHandler, Direction> chute = BlockCapabilityCache.create(
+                Capabilities.ItemHandler.BLOCK, helper.getLevel(), helper.absolutePos(CHUTE), null);
+        helper.assertTrue(duct.getCapability() != null && chute.getCapability() != null, "expected both to be open");
+
+        helper.setBlock(floor, Blocks.AIR);
+        core.updateStructure();
+        helper.assertTrue(duct.getCapability() == null && chute.getCapability() == null,
+                "expected a broken floor to close the cached duct and chute");
+
+        helper.setBlock(floor, ForgeweaveBlocks.SEARED_BRICKS.get());
+        core.updateStructure();
+        helper.assertTrue(duct.getCapability() != null && chute.getCapability() != null,
+                "expected the repaired smeltery to reopen them");
+
+        helper.setBlock(corePos, Blocks.AIR);
+        helper.assertTrue(duct.getCapability() == null && chute.getCapability() == null,
+                "expected them to close with the core gone");
+        helper.succeed();
+    }
+
+    /**
+     * A pipe that cached "nothing here" from a broken smeltery never asks again, so the core has to
+     * find a repair that doesn't touch it, even one made after the 5 s settle window would have closed.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 300)
+    public static void aLateRepairAwayFromTheCoreReopensTheDuct(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 1, 1);
+        BlockPos corePos = buildSmelteryWithIo(helper);
+        BlockCapabilityCache<IFluidHandler, Direction> duct = BlockCapabilityCache.create(
+                Capabilities.FluidHandler.BLOCK, helper.getLevel(), helper.absolutePos(DUCT), null);
+        helper.assertTrue(duct.getCapability() != null, "expected the duct to be open");
+
+        helper.setBlock(floor, Blocks.AIR);
+        helper.<SmelteryControllerBlockEntity>getBlockEntity(corePos).updateStructure();
+        helper.assertTrue(duct.getCapability() == null, "expected a broken floor to close the duct");
+        helper.runAfterDelay(140, () -> {
+            helper.setBlock(floor, ForgeweaveBlocks.SEARED_BRICKS.get());
+            helper.succeedWhen(() -> helper.assertTrue(duct.getCapability() != null,
+                    "expected the duct to reopen without anyone touching the core"));
+        });
+    }
+
+    /**
+     * CC:Tweaked compares handlers to decide whether a peripheral is still the same one. A new handler
+     * per lookup would detach the core or chute whenever a block state next to the modem changes.
+     */
+    @GameTest(template = "smeltery")
+    public static void theCoreAndChuteKeepOneHandler(GameTestHelper helper) {
+        BlockPos corePos = buildSmelteryWithIo(helper);
+        helper.assertTrue(requireItems(helper, corePos) == requireItems(helper, corePos), "expected one core item handler");
+        helper.assertTrue(requireItems(helper, CHUTE) == requireItems(helper, CHUTE), "expected one chute item handler");
+        helper.assertTrue(fluids(helper, corePos) == fluids(helper, corePos), "expected one core transform handler");
         helper.succeed();
     }
 

@@ -156,6 +156,13 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
             // setCapacity spills anything that no longer fits, from the top of the melt down.
             tank.setCapacity(capacityFor(found));
             setChanged();
+            SmelteryIoBlockEntity.invalidateShell(level, current);
+            SmelteryIoBlockEntity.invalidateShell(level, found);
+            if (found == null) {
+                // Nobody asks a drain that answered "nothing here" again, so the controller has to
+                // notice the repair itself, as in SmelteryControllerBlockEntity.
+                recheckUntil(Long.MAX_VALUE);
+            }
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
         if (found != null) {
@@ -190,7 +197,12 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
         if (level == null || level.isClientSide || isFormed()) {
             return;
         }
-        settleUntilTick = level.getGameTime() + SETTLE_WINDOW_TICKS;
+        recheckUntil(level.getGameTime() + SETTLE_WINDOW_TICKS);
+    }
+
+    /** Rescans once a second until {@code tick} or until the structure forms. */
+    private void recheckUntil(long tick) {
+        settleUntilTick = Math.max(settleUntilTick, tick);
         Block block = getBlockState().getBlock();
         if (!level.getBlockTicks().hasScheduledTick(worldPosition, block)) {
             level.scheduleTick(worldPosition, block, RESCAN_INTERVAL_TICKS);
@@ -242,6 +254,18 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        SmelteryIoBlockEntity.invalidateShell(level, structure);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        SmelteryIoBlockEntity.invalidateShell(level, structure);
     }
 
     @Override
