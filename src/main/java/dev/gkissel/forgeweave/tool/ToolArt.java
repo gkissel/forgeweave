@@ -404,5 +404,14 @@ public final class ToolArt {
                 BOW_AMMO_ROTATION[0], BOW_AMMO_ROTATION[1], BOW_AMMO_ROTATION[2]};
     }
 
+    /**
+     * How many pixels of shaft a tool shows in hand beyond what its 16x16 icon has room for (issue
+     * #1261), 0 for every tool but the halberd. The held model repeats the handle layer this far down
+     * the sprite's diagonal. The number must be even: a shaft's lit core alternates every other pixel.
+     */
+    public static int heldShaftPixels(String tool) {
+        return ToolConstants.HALBERD.id().equals(tool) ? 8 : 0;
+    }
+
     private ToolArt() {}
 }
