@@ -460,6 +460,7 @@ reaches armor and none is meant to.
 | `lacerate` | scimitar | 1 damage a second for 4s, stacking to 3 | yes | ok |
 | `damage_ramp` | katana | +10% per landed hit to +75%, lapsing after 5s | yes | ok |
 | `beheading` | cleaver | tooltip-only: its level is summed into the beheading modifier's one roll | yes | ok |
+| `puncture` | halberd | every hit ignores 40% of the target's armor points, added to Focused (#1261) | yes | ok |
 | `smash` | warmace | tooltip-only: vanilla's own mace fall damage and safe landing | yes | ok |
 
 Disabling a raised shield is not an innate. The item tag `forgeweave:disables_shields` lists the tools that do it, and the tooltip line reads the same tag.

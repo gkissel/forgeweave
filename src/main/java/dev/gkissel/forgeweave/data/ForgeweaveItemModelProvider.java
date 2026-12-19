@@ -701,6 +701,19 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                     .rotation(0, 95, -30).translation(2.13F, 6.0F, 0.13F).scale(1.2F).end()
                     .end(),
+            // #1261: gripped partway down a pole that ToolArt#heldShaftPixels makes longer than the icon. Third
+            // person keeps handheld's own 0.85 scale, so the whole weapon stays a little shorter than the
+            // player. In first person, upright and pushed back until the top spike fits on screen.
+            "halberd", builder -> builder.transforms()
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                    .rotation(0, -90, 40).translation(0, 8.5F, 2).scale(0.85F).end()
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                    .rotation(0, 90, -40).translation(0, 8.5F, 2).scale(0.85F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                    .rotation(0, -90, 40).translation(1.13F, 4.5F, -2).scale(0.95F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                    .rotation(0, 90, -40).translation(1.13F, 4.5F, -2).scale(0.95F).end()
+                    .end(),
             // rapier.tcon.json: held point-forward for the thrust rather than shouldered like a
             // sword (note the inverted yaw against handheld's), and laid flat in the inventory.
             "rapier", builder -> builder.transforms()

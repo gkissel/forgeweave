@@ -73,7 +73,9 @@ public final class ToolArt {
      */
     private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
             // #1261: the shield is Forgeweave's own shape, drawn for it.
-            "shield_handle", "shield_head", "shield_binding");
+            "shield_handle", "shield_head", "shield_binding",
+            // #1261, scripts/generate_halberd_art.py
+            "halberd_handle", "halberd_head", "halberd_head2", "halberd_binding");
 
     /**
      * Back-to-front drawing order of the roles; see the class javadoc. The arrow's three (#653)
@@ -223,6 +225,7 @@ public final class ToolArt {
             Map.entry("shield", "head"), // #1261
             Map.entry("vein_hammer", "head"),
             Map.entry("warmace", "head"),
+            Map.entry("halberd", "head"),
             // #448: upstream's shuriken.tcon.json declares no broken<N> key -- a spent shuriken
             // renders intact and only its tooltip says Empty -- but Forgeweave's own #284 invariant
             // is that Broken shows on the model, so the first blade follows the dominant break-the-
@@ -399,6 +402,15 @@ public final class ToolArt {
         float x = BOW_AMMO_X[stage - 1];
         return new float[] {x, -x, BOW_AMMO_LIFT,
                 BOW_AMMO_ROTATION[0], BOW_AMMO_ROTATION[1], BOW_AMMO_ROTATION[2]};
+    }
+
+    /**
+     * How many pixels of shaft a tool shows in hand beyond what its 16x16 icon has room for (issue
+     * #1261), 0 for every tool but the halberd. The held model repeats the handle layer this far down
+     * the sprite's diagonal. The number must be even: a shaft's lit core alternates every other pixel.
+     */
+    public static int heldShaftPixels(String tool) {
+        return ToolConstants.HALBERD.id().equals(tool) ? 8 : 0;
     }
 
     private ToolArt() {}

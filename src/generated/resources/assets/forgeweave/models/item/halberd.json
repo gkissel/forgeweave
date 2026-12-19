@@ -1,0 +1,87 @@
+{
+  "parent": "minecraft:item/handheld",
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -40
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "translation": [
+        1.13,
+        4.5,
+        -2
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        40
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "translation": [
+        1.13,
+        4.5,
+        -2
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -40
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "translation": [
+        0,
+        8.5,
+        2
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        40
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "translation": [
+        0,
+        8.5,
+        2
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "model": "forgeweave:item/halberd_broken",
+      "predicate": {
+        "forgeweave:broken": 1.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "forgeweave:tools/halberd_handle",
+    "layer1": "forgeweave:tools/halberd_head",
+    "layer2": "forgeweave:tools/halberd_head2",
+    "layer3": "forgeweave:tools/halberd_binding"
+  }
+}
