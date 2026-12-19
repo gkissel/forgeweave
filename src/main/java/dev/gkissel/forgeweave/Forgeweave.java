@@ -325,6 +325,7 @@ public class Forgeweave {
         // #1261 -- the shield's leveling XP, which is paid for a real block and not for the stance.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockingXpSeam::onShieldBlock);
         NeoForge.EVENT_BUS.addListener(PlateShieldItem::onEquipmentChange);
+        NeoForge.EVENT_BUS.addListener(ToolItem::onShieldBlock);
         // #445 -- parity audit T13: a first-time player is given the guide book (upstream's
         // spawnWithBook, default on). See GuideBookGift.
         NeoForge.EVENT_BUS.addListener(GuideBookGift::onPlayerLoggedIn);

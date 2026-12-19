@@ -1337,9 +1337,7 @@ public final class ToolAssemblyRecipes {
         result.set(ForgeweaveDataComponents.REPAIR_COUNT.get(), repairCount + rounds);
         // Any repair moves the tool off the Broken threshold, since one repair round is always worth
         // at least 1/64 of the durability pool.
-        result.remove(ForgeweaveDataComponents.BROKEN.get());
-        // A Broken shield lost its block with it (PlateShieldItem#damageItem); back to the item's own.
-        result.set(DataComponents.BLOCKS_ATTACKS, result.getPrototype().get(DataComponents.BLOCKS_ATTACKS));
+        ToolItem.clearBroken(result);
         List<Integer> slotsUsed = new ArrayList<>(1 + spend.length);
         slotsUsed.add(1);
         for (int count : spend) {
