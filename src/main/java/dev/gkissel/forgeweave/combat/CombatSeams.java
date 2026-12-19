@@ -41,6 +41,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
+import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.tool.ToolLeveling;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
@@ -535,8 +536,11 @@ public final class CombatSeams {
             // is what decides whether the shot was legal. What the seams get is the live stack.
             weapon = liveLauncher(attacker, weapon);
         }
+        // #1261: neither a stab nor a charge goes through Player#attack, so there is no swing to read. Both
+        // land at full strength and never crit.
+        boolean whole = projectile || weapon.getItem() instanceof SpearItem;
         return new CombatHit(level, weapon, attacker, target, source,
-                projectile ? 1.0F : attackStrengthScale(attacker), projectile ? 1.0F : critMultiplier(attacker));
+                whole ? 1.0F : attackStrengthScale(attacker), whole ? 1.0F : critMultiplier(attacker));
     }
 
     /**

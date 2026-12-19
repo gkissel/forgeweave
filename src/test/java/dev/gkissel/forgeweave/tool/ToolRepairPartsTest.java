@@ -82,6 +82,7 @@ class ToolRepairPartsTest {
         assertRepairs(ToolConstants.FRYING_PAN, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.SCIMITAR, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.KATANA, new RepairPart(1, 1f));
+        assertRepairs(ToolConstants.SPEAR, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.WARMACE, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.HALBERD, new RepairPart(1, 1f));
         // ...including the two whose head is not slot 1.

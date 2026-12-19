@@ -48,7 +48,7 @@ import net.neoforged.neoforge.client.model.quad.QuadTransforms;
  */
 public final class ForgeweaveQuads {
     /** Runtime baking has no model baker to intern through; nothing here is shared widely enough to need it. */
-    private static final ModelBaker.Interner NO_INTERNING = new ModelBaker.Interner() {
+    static final ModelBaker.Interner NO_INTERNING = new ModelBaker.Interner() {
         @Override
         public Vector3fc vector(Vector3fc vector) {
             return vector;

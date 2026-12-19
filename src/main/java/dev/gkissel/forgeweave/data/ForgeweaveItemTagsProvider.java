@@ -284,6 +284,9 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                 ForgeweaveItems.TOOL_KATANA.get(), ForgeweaveItems.TOOL_SCIMITAR.get(),
                 ForgeweaveItems.TOOL_CLEAVER.get());
+        // #1261: not a sword, but it takes Looting, Knockback, Fire Aspect and the sharp line as
+        // vanilla's spears do. Not in #minecraft:spears, which would also offer it Lunge.
+        List<Item> spears = List.of(ForgeweaveItems.TOOL_SPEAR.get());
         // The axe shapes -- vanilla's #minecraft:axes, sharp but not swords. The battleaxe is here and
         // in no other family: it is a Tool Forge weapon that mines nothing (ToolConstants#BATTLEAXE).
         // The halberd (#1261) takes an axe's weapon enchantments too, but stays out of #minecraft:axes
@@ -313,9 +316,9 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
 
         // 1.21.5+ split vanilla's enchantable/sword into melee_weapon (Looting, Knockback, Fire Aspect) and
         // sweeping (Sweeping Edge); the swords join both, which is what enchantable/sword gave them.
-        addAll(ItemTags.MELEE_WEAPON_ENCHANTABLE, swords);
+        addAll(ItemTags.MELEE_WEAPON_ENCHANTABLE, swords, spears);
         addAll(ItemTags.SWEEPING_ENCHANTABLE, swords);
-        addAll(ItemTags.SHARP_WEAPON_ENCHANTABLE, swords, axes);
+        addAll(ItemTags.SHARP_WEAPON_ENCHANTABLE, swords, spears, axes);
         addAll(ItemTags.WEAPON_ENCHANTABLE, bluntWeapons);
         addAll(ItemTags.MINING_ENCHANTABLE, miningTools);
         addAll(ItemTags.MINING_LOOT_ENCHANTABLE, miningTools);
@@ -325,7 +328,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // ammo, so the "everything damageable -> durability" rule is the whole of their
         // vanilla-enchant surface. The shield (#1261) joins only this line too, the one vanilla's own
         // shield is in.
-        addAll(ItemTags.DURABILITY_ENCHANTABLE, swords, axes, miningTools, bluntWeapons, launchers,
+        addAll(ItemTags.DURABILITY_ENCHANTABLE, swords, spears, axes, miningTools, bluntWeapons, launchers,
                 List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_ARROW.get()),
                 List.of(ForgeweaveItems.TOOL_SHIELD.get()));
 
@@ -386,7 +389,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_KATANA.get(),
                         ForgeweaveItems.TOOL_CLEAVER.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                         ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_FRYING_PAN.get(),
-                        ForgeweaveItems.TOOL_WARMACE.get())
+                        ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_SPEAR.get())
                 .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
         tag("tools/mining_tool")
                 .add(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
@@ -400,6 +403,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // The warmace rides vanilla's mace mechanics outright (WarmaceItem), so it belongs in the tag
         // vanilla's own mace is in, exactly as it already joins #minecraft:enchantable/mace above.
         tag("tools/mace").add(ForgeweaveItems.TOOL_WARMACE.get());
+        tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get());
         tag("tools/bow").add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get());
         tag("tools/crossbow").add(ForgeweaveItems.TOOL_CROSSBOW.get());
         // #1261: the shield, and not the battlesign, whose block is a weapon's own.

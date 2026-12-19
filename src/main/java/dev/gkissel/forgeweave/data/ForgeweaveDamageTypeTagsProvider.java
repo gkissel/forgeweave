@@ -26,7 +26,8 @@ public class ForgeweaveDamageTypeTagsProvider extends DamageTypeTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(Protection.MELEE_PROTECTION).add(DamageTypes.PLAYER_ATTACK, DamageTypes.MOB_ATTACK,
-                DamageTypes.MOB_ATTACK_NO_AGGRO, DamageTypes.CRAMMING, DamageTypes.STING);
+                DamageTypes.MOB_ATTACK_NO_AGGRO, DamageTypes.CRAMMING, DamageTypes.STING,
+                DamageTypes.SPEAR); // #1261: a stab is a melee blow, with a damage type of its own since 1.21.11
         tag(Protection.PROJECTILE_PROTECTION).addTag(DamageTypeTags.IS_PROJECTILE)
                 .add(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE);
         tag(Protection.FIRE_PROTECTION).addTags(DamageTypeTags.IS_FIRE, DamageTypeTags.IS_LIGHTNING);
