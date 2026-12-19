@@ -579,6 +579,17 @@ public final class CombatSeams {
     }
 
     /**
+     * For an attack that does not go through {@code Player#attack} and is never weakened by the attack
+     * cooldown ({@link SpearAttack}). Called right before its {@code target.hurt(...)}, so the blow is
+     * not read against whatever swing the player made last.
+     */
+    static void fullStrengthBlow(Entity attacker) {
+        lastAttacker = attacker;
+        lastAttackStrengthScale = 1.0F;
+        lastCritAttacker = null;
+    }
+
+    /**
      * The crit multiplier of the swing in flight -- see {@link CombatHit#critMultiplier}. Same shape
      * as {@link #attackStrengthScale}: {@code Player#attack} fires {@link CriticalHitEvent} after
      * {@link AttackEntityEvent} and before {@code target.hurt(...)}, on the server thread, so the

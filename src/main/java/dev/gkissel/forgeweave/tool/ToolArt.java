@@ -72,6 +72,7 @@ public final class ToolArt {
      * so {@link #layer} routes it by {@link ToolConstants#isHeavy} rather than listing 12 files here.
      */
     private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
+            "spear_handle", "spear_head", "spear_binding",
             // #1261: the shield is Forgeweave's own shape, drawn for it.
             "shield_handle", "shield_head", "shield_binding",
             // #1261, scripts/generate_halberd_art.py
@@ -223,6 +224,7 @@ public final class ToolArt {
             Map.entry("shortbow", "string"),
             Map.entry("shovel", "head"),
             Map.entry("shield", "head"), // #1261
+            Map.entry("spear", "head"),
             Map.entry("vein_hammer", "head"),
             Map.entry("warmace", "head"),
             Map.entry("halberd", "head"),

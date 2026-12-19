@@ -271,7 +271,7 @@ class TextureReferenceAuditTest {
     void everyToolModelInheritsTheHandheldDisplayTransforms() throws IOException {
         Path models = projectRoot().resolve("src/generated/resources/assets/forgeweave/models/item");
         Set<String> overriding = Set.of("cleaver", "rapier", "battlesign", "shortbow", "longbow", "crossbow",
-                "halberd"); // #1261: Forgeweave's own pose, held long
+                "halberd", "spear"); // #1261: Forgeweave's own poses, held long
 
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             if (entry.constants().category() == ToolConstants.Category.ARMOR) {

@@ -1,11 +1,14 @@
 package dev.gkissel.forgeweave.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.item.ArmorMaterial;
@@ -20,11 +23,12 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
- * The crossbow's third-person arm pose (issue #425), and the worn plate armor's per-layer tint
- * (issue #726, see {@link #registerItemClientExtensions}).
+ * The crossbow's third-person arm pose (issue #425), the spear's poses (issue #1261, {@link SpearPose})
+ * and the worn plate armor's per-layer tint (issue #726, see {@link #registerItemClientExtensions}).
  *
  * <p>The crossbow's third-person arm pose (issue #425). {@link ForgeweaveItemProperties} is the
  * first-person half of the same story -- what the <em>model</em> resolves to -- and this is what the
@@ -133,9 +137,24 @@ public final class ForgeweaveItemClientExtensions {
                         holder.swinging);
             }
         };
+        IClientItemExtensions spear = new IClientItemExtensions() {
+            @Override
+            public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) {
+                return SpearPose.PROXY.getValue();
+            }
+
+            @Override
+            public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                    ItemStack stack, float partialTick, float equipProcess, float swingProcess) {
+                SpearPose.moveInView(poseStack, player, arm, equipProcess);
+                return true;
+            }
+        };
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             if (entry.tool().get() instanceof CrossbowItem) {
                 event.registerItem(crossbow, entry.tool().get());
+            } else if (entry.tool().get() instanceof SpearItem) {
+                event.registerItem(spear, entry.tool().get());
             } else if (entry.tool().get() instanceof ArmorPieceItem) {
                 event.registerItem(armor, entry.tool().get());
             }

@@ -119,11 +119,12 @@ class ToolAbilityTest {
         }
     }
 
-    /** Upstream gives the frying pan, battlesign and warmace no tool class at all. */
+    /** Upstream gives the frying pan, battlesign and warmace no tool class at all, and the spear (#1261) has none. */
     @Test
     void bludgeonsHaveNoToolClass() {
         for (Item bludgeon : new Item[] {ForgeweaveItems.TOOL_FRYING_PAN.get(), ForgeweaveItems.TOOL_BATTLESIGN.get(),
-                ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_HALBERD.get()}) {
+                ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_HALBERD.get(),
+                ForgeweaveItems.TOOL_SPEAR.get()}) {
             assertFalse(can(bludgeon, ItemAbilities.SWORD_DIG), bludgeon + " must not dig as a sword");
             assertFalse(can(bludgeon, ItemAbilities.AXE_DIG), bludgeon + " must not dig as an axe");
             assertFalse(can(bludgeon, ItemAbilities.SHOVEL_FLATTEN), bludgeon + " must not make paths");
