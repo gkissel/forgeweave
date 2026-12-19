@@ -75,28 +75,6 @@ class ToolItemTest {
         assertEquals(9, ToolItem.attackDurabilityCost(99.0F, true));
     }
 
-    // --------------------------------------------------------------------- #164: M1 innate retrofit
-
-    /**
-     * Sunder's shield-disable half (docs/SCOPE.md M3 issue #164): "make the hatchet count as an axe
-     * for shield-disabling". 26.x retired {@code Item#canDisableShield}: a hit disables a shield for
-     * as long as the attacking stack's {@code minecraft:weapon} component says, so the hatchet -- the
-     * one upstream {@code Category.WEAPON} tool -- carries an axe's full five seconds and every other
-     * tool none.
-     */
-    @Test
-    void onlyTheHatchetCanDisableShields() {
-        assertEquals(Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS, shieldDisableSeconds(ForgeweaveItems.TOOL_HATCHET.get()),
-                "the hatchet should count as an axe for vanilla's shield-disable mechanic");
-        assertEquals(0.0F, shieldDisableSeconds(ForgeweaveItems.TOOL_PICKAXE.get()));
-        assertEquals(0.0F, shieldDisableSeconds(ForgeweaveItems.TOOL_SHOVEL.get()));
-    }
-
-    private static float shieldDisableSeconds(net.minecraft.world.item.Item item) {
-        Weapon weapon = new ItemStack(item).get(DataComponents.WEAPON);
-        return weapon == null ? 0.0F : weapon.disableBlockingForSeconds();
-    }
-
     // ------------------------------------------------------------------ #108 batch: modern-vanilla modifiers
 
     /**

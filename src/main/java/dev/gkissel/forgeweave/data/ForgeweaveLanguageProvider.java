@@ -617,7 +617,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.guard.name", "Guard");
         add("tooltip.forgeweave.innate.guard.description",
                 "After 0.25 seconds raised, stops all damage from the front that a shield can stop. Armor traits "
-                        + "work only while it is raised, and an axe knocks it aside for its recovery time.");
+                        + "work only while it is raised, and an axe or heavy weapon knocks it aside for its recovery time.");
         add("tooltip.forgeweave.innate.heavy_swing.name", "Heavy Swing");
         add("tooltip.forgeweave.innate.heavy_swing.description",
                 "Hits knock the target back twice as far as an ordinary blow. Hold right-click to charge, "
@@ -945,7 +945,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1261, a shield's grip stat.
         add("gui.forgeweave.stat.recovery", "Recovery: %s s");
         add("gui.forgeweave.stat.recovery.desc",
-                "How long an axe blow keeps the shield down. 5 seconds divided by the handle modifier, never under 2.5 or over 7.5.");
+                "How long the shield stays down after an axe or heavy weapon disables it. 5 seconds divided by the handle modifier, never under 2.5 or over 7.5.");
         // #728, tool_stat.tconstruct.overslime/.description.
         add("gui.forgeweave.stat.overslime", "Overslime: %s");
         add("gui.forgeweave.stat.overslime.desc", "Overslime is spent before durability; refill it with slime at the Tool Station.");
@@ -1132,9 +1132,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.smash.name", "Smash");
         add("tooltip.forgeweave.innate.smash.description",
                 "Striking while falling deals more damage the further you fell, and the landing leaves you unhurt.");
+        add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         add("tooltip.forgeweave.innate.sunder.description",
-                "Disables an active shield and deals bonus damage against a blocking target.");
+                "Deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
         add("tooltip.forgeweave.innate.sweeping_blow.name", "Sweeping Heavy Blow");
         add("tooltip.forgeweave.innate.sweeping_blow.description",
@@ -3687,7 +3688,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_SHOVEL,
                 "Basic mining tool", "Effective on dirt, sand and gravel", "Can create path");
         toolProperties(ForgeweaveItems.TOOL_HATCHET,
-                "Basic mining tool", "Effective on wood", "Breaks leaves really fast");
+                "Basic mining tool", "Effective on wood", "Breaks leaves really fast",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_MATTOCK,
                 "Also a hoe", "Tills the ground", "Effective on dirt and wood");
         toolProperties(ForgeweaveItems.TOOL_KAMA,
@@ -3697,7 +3699,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Effective on crops and plants", "Rightclick: AOE Harvest and replant");
         toolProperties(ForgeweaveItems.TOOL_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool", "3x3 AOE Mining",
-                "Effective on stone and ores", "Bonus damage against undead");
+                "Effective on stone and ores", "Bonus damage against undead",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_EXCAVATOR,
                 "Requires a Tool Forge", "Advanced mining tool", "3x3 AOE Mining",
                 "Effective on dirt, sand and gravel", "Can create path");
@@ -3714,11 +3717,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Defensive weapon", "Low damage", "Rightclick: Block", "Blocking reflects projectiles");
         toolProperties(ForgeweaveItems.TOOL_SHIELD,
                 "Carried in the offhand", "Rightclick: Block", "Plate: armor traits while raised",
-                "Grip: recovery after an axe blow");
+                "Grip: recovery time once disabled");
         toolProperties(ForgeweaveItems.TOOL_FRYING_PAN,
                 "Medium damage", "Natural knockback", "Rightclick: Charged Blow");
         toolProperties(ForgeweaveItems.TOOL_CLEAVER,
-                "Requires a Tool Forge", "Offensive weapon", "High damage, but slow", "Beheading II");
+                "Requires a Tool Forge", "Offensive weapon", "High damage, but slow", "Beheading II",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_SHORTBOW,
                 "Fast & mobile", "Can be used with vanilla arrows");
         toolProperties(ForgeweaveItems.TOOL_LONGBOW,
@@ -3749,7 +3753,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Fast, but low damage", "Backstab: up to double damage from behind");
         toolProperties(ForgeweaveItems.TOOL_BATTLEAXE,
                 "Requires a Tool Forge", "Two heads, both counted in the damage",
-                "A fully charged swing hits everything in a short arc", "Briefly slows its target");
+                "A fully charged swing hits everything in a short arc", "Briefly slows its target",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_SCIMITAR,
                 "Light, fast blade", "Cuts keep bleeding after the swing",
                 "Fresh cuts stack up to two deep");
@@ -3759,11 +3764,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",
-                "A landed smash spares you the fall damage");
+                "A landed smash spares you the fall damage", "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_VEIN_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool",
                 "Mines a whole connected vein at once", "Effective on stone and ores",
-                "Knocks armored targets back harder");
+                "Knocks armored targets back harder", "Disables a raised shield");
         modifierEffects("haste",
                 "Each redstone dust increases mining speed by a small amount",
                 "Increases attack speed", "Up to 5 levels", "Costs 1 modifier slot per level");
