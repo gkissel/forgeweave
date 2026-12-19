@@ -401,6 +401,8 @@ public final class ScreenshotHarness {
             // #161: the warmace poses the same way -- it is a held weapon like the six above, and
             // assembleForDisplay builds it through the same station call, Tool Forge tier or not.
             ForgeweaveItems.TOOL_WARMACE,
+            // #1261: the halberd has a held pose of its own, so this is where it shows.
+            ForgeweaveItems.TOOL_HALBERD,
             // Issue #156's two station tools, on the same held-render stage: their art is the
             // per-layer head/binding/handle composite the weapons' is, so the same capture answers
             // the same release-checklist question for them.
@@ -1887,7 +1889,8 @@ public final class ScreenshotHarness {
      */
     static final Set<Supplier<? extends ToolItem>> OFFHAND_WEAPONS = Set.of(
             ForgeweaveItems.TOOL_CLEAVER, ForgeweaveItems.TOOL_RAPIER, ForgeweaveItems.TOOL_BATTLESIGN,
-            ForgeweaveItems.TOOL_SHORTBOW, ForgeweaveItems.TOOL_LONGBOW, ForgeweaveItems.TOOL_CROSSBOW);
+            ForgeweaveItems.TOOL_SHORTBOW, ForgeweaveItems.TOOL_LONGBOW, ForgeweaveItems.TOOL_CROSSBOW,
+            ForgeweaveItems.TOOL_HALBERD);
 
     private static void settleWeaponOffhandFirstPerson(Minecraft mc) {
         if (stageTicks < SCREEN_SETTLE_TICKS) {

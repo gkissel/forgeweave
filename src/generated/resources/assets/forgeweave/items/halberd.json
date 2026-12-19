@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "on_false": {
+      "type": "forgeweave:tool",
+      "model": "forgeweave:item/halberd",
+      "tool": "halberd"
+    },
+    "on_true": {
+      "type": "forgeweave:tool",
+      "model": "forgeweave:item/halberd_broken",
+      "tool": "halberd"
+    },
+    "property": "forgeweave:broken"
+  }
+}

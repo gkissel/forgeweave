@@ -92,6 +92,16 @@ class LeftHandDisplayTransformTest {
         assertTransform(display, "firstperson_lefthand", 0, 95, -30, 2.13F, 6.0F, 0.13F, 1.2F, 1.2F, 1.2F);
     }
 
+    /** The halberd's pose is Forgeweave's own (#1261), with the same left-hand authoring. */
+    @Test
+    void halberdIsHeldLongInBothHands() throws IOException {
+        JsonObject display = displayOf("halberd");
+        assertTransform(display, "thirdperson_righthand", 0, -90, 40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "thirdperson_lefthand", 0, 90, -40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "firstperson_righthand", 0, -90, 40, 1.13F, 4.5F, -2, 0.95F, 0.95F, 0.95F);
+        assertTransform(display, "firstperson_lefthand", 0, 90, -40, 1.13F, 4.5F, -2, 0.95F, 0.95F, 0.95F);
+    }
+
     /** rapier.tcon.json, all four held contexts verbatim. */
     @Test
     void rapierHeldPosesAreUpstreamsVerbatim() throws IOException {
