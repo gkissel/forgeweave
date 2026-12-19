@@ -506,6 +506,12 @@ dependencies {
 // the `jar` task -- which only packages sourceSets.main.output -- never sees it in the first place.
 // GametestFixturesNotInMainResourcesTest guards against this coming back.
 
+// Each weapon's material finishes add about 1,200 files and folders to the jar, and a plain zip stops at
+// 65,535 entries. With this set, Gradle still writes a plain zip until a jar needs more.
+tasks.named('jar', Jar) {
+    zip64 = true
+}
+
 tasks.named('test', Test) {
     useJUnitPlatform()
     testLogging {
