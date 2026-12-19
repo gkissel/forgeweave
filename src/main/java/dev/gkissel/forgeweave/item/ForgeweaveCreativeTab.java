@@ -81,6 +81,7 @@ public final class ForgeweaveCreativeTab {
             ForgeweaveItems.PART_WAR_MACE_HEAD,
             ForgeweaveItems.PART_CURVED_BLADE,
             ForgeweaveItems.PART_KATANA_BLADE,
+            ForgeweaveItems.PART_GLAIVE_BLADE,
             ForgeweaveItems.PART_BOW_LIMB,
             ForgeweaveItems.PART_BOW_STRING,
             ForgeweaveItems.PART_ARROW_HEAD,
@@ -408,6 +409,7 @@ public final class ForgeweaveCreativeTab {
         // still resolves (see ForgeweaveItems and WarMaceHeadCastGameTests' save-compat test).
         output.accept(ForgeweaveItems.PATTERN_CURVED_BLADE.get());
         output.accept(ForgeweaveItems.PATTERN_KATANA_BLADE.get());
+        output.accept(ForgeweaveItems.PATTERN_GLAIVE_BLADE.get());
         output.accept(ForgeweaveItems.PATTERN_BOW_LIMB.get());
         output.accept(ForgeweaveItems.PATTERN_BOW_STRING.get());
         output.accept(ForgeweaveItems.PATTERN_ARROW_HEAD.get());
@@ -573,6 +575,7 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.CAST_WAR_MACE_HEAD.get());
         output.accept(ForgeweaveItems.CAST_CURVED_BLADE.get());
         output.accept(ForgeweaveItems.CAST_KATANA_BLADE.get());
+        output.accept(ForgeweaveItems.CAST_GLAIVE_BLADE.get());
         output.accept(ForgeweaveItems.CAST_BOW_LIMB.get());
         output.accept(ForgeweaveItems.CAST_ARROW_HEAD.get()); // #626
         output.accept(ForgeweaveItems.CAST_PLATING_HELMET.get()); // #677

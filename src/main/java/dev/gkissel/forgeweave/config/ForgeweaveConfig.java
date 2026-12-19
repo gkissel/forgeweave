@@ -975,7 +975,8 @@ public final class ForgeweaveConfig {
                 .define("harvestTools", true);
         MELEE_WEAPONS = builder
                 .comment("If true, melee weapons (broadsword, longsword, rapier, battlesign, shield, frying pan,",
-                        "dagger, battleaxe, scimitar, katana, warmace, cleaver, halberd) can be assembled and obtained.")
+                        "dagger, battleaxe, scimitar, katana, warmace, glaive, cleaver, halberd) can be assembled and",
+                        "obtained.")
                 .define("meleeWeapons", true);
         RANGED_WEAPONS = builder
                 .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, arrows) can be assembled",

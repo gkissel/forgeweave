@@ -88,6 +88,8 @@ PARTS = [
     ("war_mace_head.png", "cast_war_mace_head.png"),
     ("curved_blade.png", "cast_curved_blade.png"),
     ("katana_blade.png", "cast_katana_blade.png"),
+    # Issue #1261: original art, which lives in textures/item rather than TEXTURE_DIR.
+    ("../../item/glaive_blade.png", "cast_glaive_blade.png"),
     # #271 -- the sharpening kit. Upstream casts it like any other tool part (TinkerSmeltery's
     # registerToolpartMeltingCasting loops every registered IToolPart whose canBeCasted() holds, and
     # SharpeningKit never overrides it), so it gets the same gold cast as the rest.

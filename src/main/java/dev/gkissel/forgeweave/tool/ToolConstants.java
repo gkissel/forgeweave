@@ -562,6 +562,17 @@ public final class ToolConstants {
             0.8f, 1.0f, 1.0f, 4.0f, 1.0f, 1.0f, false, false);
 
     /**
+     * New shape (Forgeweave design, no upstream source, issue #1261): a Tool Station polearm that
+     * trades damage for reach and a wide sweep. The 0.8 damage potential is what keeps its hit below
+     * the broadsword's on the same head material. Reach and sweep live on {@code item.GlaiveItem}.
+     * Mining speed x0.5, as the katana above.
+     */
+    public static final Entry GLAIVE = new Entry("glaive", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "glaive_blade"),
+                    new PartSlot(Role.EXTRA, TOUGH_BINDING)),
+            1.3f, 0.8f, 1.0f, 1.0f, 1.0f, 0.5f, false, false);
+
+    /**
      * New shape (Forgeweave design, issue #1261): the Tool Forge polearm. The second head is the top
      * spike, so the axe head carries three quarters of the head stats. Attack speed is the cleaver's
      * 0.7, which leaves it behind the battleaxe, cleaver and warmace in damage per second on a bare

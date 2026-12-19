@@ -101,6 +101,7 @@ public class StencilTableMenu extends StationMenu {
             // Entry for it either), so there is no world in which stamping a blank here should work.
             ForgeweaveItems.PATTERN_CURVED_BLADE,
             ForgeweaveItems.PATTERN_KATANA_BLADE,
+            ForgeweaveItems.PATTERN_GLAIVE_BLADE,
             // #393: M3.5's bow parts stencil like every other part (upstream registers all of
             // TinkerRegistry's tool parts for stencil crafting the same way).
             ForgeweaveItems.PATTERN_BOW_LIMB,

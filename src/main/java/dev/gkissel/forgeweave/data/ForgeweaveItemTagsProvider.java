@@ -271,6 +271,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         List<Item> swords = List.of(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_LONGSWORD.get(),
                 ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                 ForgeweaveItems.TOOL_KATANA.get(), ForgeweaveItems.TOOL_SCIMITAR.get(),
+                ForgeweaveItems.TOOL_GLAIVE.get(),
                 ForgeweaveItems.TOOL_CLEAVER.get());
         // The axe shapes -- vanilla's #minecraft:axes, sharp but not swords. The battleaxe is here and
         // in no other family: it is a Tool Forge weapon that mines nothing (ToolConstants#BATTLEAXE).
@@ -345,6 +346,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .add(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_LONGSWORD.get(),
                         ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                         ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_KATANA.get(),
+                        ForgeweaveItems.TOOL_GLAIVE.get(),
                         ForgeweaveItems.TOOL_CLEAVER.get());
 
         // #678 (SCOPE.md D20): the four armor pieces join vanilla's per-slot armor tags, which is
@@ -369,6 +371,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .add(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_LONGSWORD.get(),
                         ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                         ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_KATANA.get(),
+                        ForgeweaveItems.TOOL_GLAIVE.get(),
                         ForgeweaveItems.TOOL_CLEAVER.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                         ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_FRYING_PAN.get(),
                         ForgeweaveItems.TOOL_WARMACE.get())
@@ -438,6 +441,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         ForgeweaveItems.CAST_BROAD_AXE_HEAD.get(), ForgeweaveItems.CAST_VEIN_HAMMER_HEAD.get(),
                         ForgeweaveItems.CAST_WAR_MACE_HEAD.get(), ForgeweaveItems.CAST_CURVED_BLADE.get(),
                         ForgeweaveItems.CAST_KATANA_BLADE.get(), ForgeweaveItems.CAST_BOW_LIMB.get(),
+                        ForgeweaveItems.CAST_GLAIVE_BLADE.get(),
                         ForgeweaveItems.CAST_SHARPENING_KIT.get(), ForgeweaveItems.CAST_SHARD.get(),
                         ForgeweaveItems.CAST_ARROW_HEAD.get(),
                         ForgeweaveItems.CAST_PLATING_HELMET.get(), ForgeweaveItems.CAST_PLATING_CHESTPLATE.get(),

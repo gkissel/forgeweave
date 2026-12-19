@@ -73,6 +73,8 @@ WEAPON_MOVESETS = [
      "a curved single-edge blade: Better Combat's cutlass is a curved-blade preset by design, Epic Fight's tachi is its curved-saber type"),
     ("katana", "katana", "uchigatana",
      "exact match: Better Combat names the preset katana outright, Epic Fight's uchigatana is literally its katana-style type"),
+    ("glaive", "glaive", "spear",
+     "Better Combat names the preset glaive outright. Epic Fight has no glaive or halberd type; spear is its only two-handed polearm moveset"),
     ("cleaver", "claymore", "greatsword",
      "a big blade with an extra plate riveted on and a tough handle reads as a heavy two-handed sword on both mods"),
     ("warmace", "vanilla_mace", "axe",

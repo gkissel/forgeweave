@@ -39,7 +39,7 @@ class StationLayoutSnapshotTest {
             "sword_blade", "wide_guard", "hand_guard", "cross_guard", "sign_plate", "pan", "knife_blade",
             "large_sword_blade", "tough_tool_rod", "tough_binding", "large_plate", "hammer_head",
             "excavator_head", "scythe_head", "kama_head", "broad_axe_head", "vein_hammer_head",
-            "curved_blade", "katana_blade", "bow_limb", "bow_string", "arrow_head", "arrow_shaft", "fletching",
+            "curved_blade", "katana_blade", "glaive_blade", "bow_limb", "bow_string", "arrow_head", "arrow_shaft", "fletching",
             "plating_helmet", "plating_chestplate", "plating_leggings", "plating_boots", "maille",
             "sharpening_kit", "shard");
 
@@ -98,6 +98,7 @@ class StationLayoutSnapshotTest {
         expected.put("battleaxe", at(-11, 16, -16, -16, 6, -18, 16, 4));
         expected.put("scimitar", at(-11, 11, -2, -20, 18, -8));
         expected.put("katana", at(-21, 20, 15, -16, -3, 2));
+        expected.put("glaive", at(-18, 18, 20, -20, 0, 0)); // #1261, new since the snapshot
         expected.put("cleaver", at(-24, 22, -8, -6, 14, -12, 0, 16));
         expected.put("hammer", at(-12, 10, 11, -13, 24, 6, -8, -26));
         expected.put("excavator", at(-8, 4, 12, -16, -8, -16, -26, 20));

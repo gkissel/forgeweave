@@ -369,6 +369,13 @@ public final class ForgeweaveInnates {
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);
 
     /**
+     * Glaive -- wide sweep (issue #1261). A name for the tooltip and nothing else: the sweep is
+     * vanilla's own, switched on and widened by {@code item.GlaiveItem}, so a seam here would hit
+     * every extra target twice.
+     */
+    public static final Innate WIDE_SWEEP = new Innate("wide_sweep", null, null);
+
+    /**
      * Halberd (issue #1261): every hit ignores 40% of the target's armor points, whatever the charge.
      * {@link CombatSeams} adds it to Focused's 15% and stops the sum at 100%. Toughness still counts.
      */
