@@ -8,10 +8,11 @@ cast and clay cast, which the composite scripts recompose over that pack's own b
 
 The layers are greyscale because `ForgeweaveItemColors` tints each one with its part's material:
 `glaive_handle` is the tough tool rod, `glaive_head` the glaive blade, `glaive_binding` the tough
-binding (the collar under the blade). The blade is single-edged and broad: the cutting edge bows out up
-and left, the spine runs in line with the shaft, and only the tip turns over. It ends at half the icon's
-diagonal so the shaft keeps the other half. The spear, glaive and halberd share one shaft: a lit core one
-pixel wide on the diagonal with an outline pixel either side, so the head alone tells them apart.
+binding (the collar under the blade). The blade is single-edged and broad: the cutting edge is one arc
+bowing up and left, the spine follows it with a shallower curve, and the tip sweeps back to the shaft's
+line. It ends at half the icon's diagonal so the shaft keeps the other half. The spear, glaive and halberd
+share one shaft: a lit core one pixel wide on the diagonal with an outline pixel either side, so the head
+alone tells them apart.
 
 In hand the game draws the handle layer a second time, 8 pixels further down the diagonal, so the pole
 is longer than the icon (`ToolArt#heldShaftPixels`). For that repeat to be seamless the handle's top row
@@ -71,12 +72,12 @@ BINDING = """
 """
 
 HEAD = """
-............oooo
-..........oowwlo
-.........owwwloo
-........owwwlo..
-.......owwwlmo..
+...........ooooo
+.........oowwwlo
+........owwwwloo
+.......owwwwlo..
 ......owwwlmo...
+......owwlmo....
 ......oowlmo....
 .......oooo.....
 ................
@@ -93,10 +94,10 @@ HEAD = """
 HEAD_BROKEN = """
 ................
 ................
-...........o....
-........o.olo...
-.......owowlo...
-......owwwlmo...
+..........o.....
+.......o.olo....
+......owowlo....
+......owwlmo....
 ......oowlmo....
 .......oooo.....
 ................
@@ -112,13 +113,13 @@ HEAD_BROKEN = """
 # Modifier overlays: for each modifier, its colours and the pixels they go on, written as "xy" in hex.
 OVERLAYS = {
     "haste": {(0x5A, 0x00, 0x00): "57 68 79 8a 99", (0xC8, 0x10, 0x10): "78 88 89", (0xFF, 0x3A, 0x2E): "67 77"},
-    "sharpness": {(0xB8, 0xA0, 0x94): "c0 a1 b1 92 83 74 65",
-                  (0xF8, 0xEE, 0xE6): "d1 c1 b2 a2 93 84 75"},
-    "diamond": {(0x2A, 0xB0, 0x9C): "c2 a3 94 85 86",
-                (0x7C, 0xF4, 0xDC): "d1 c1 b2 a2 93 84 75"},
-    "emerald": {(0x06, 0x5A, 0x1E): "a6 b5", (0x17, 0xC2, 0x4A): "a5 96", (0x9C, 0xFF, 0xB4): "95"},
+    "sharpness": {(0xB8, 0xA0, 0x94): "b0 c0 d0 91 a1 82 73 64 65",
+                  (0xF8, 0xEE, 0xE6): "b1 c1 d1 92 a2 83 74 75"},
+    "diamond": {(0x2A, 0xB0, 0x9C): "b2 93 84 85",
+                (0x7C, 0xF4, 0xDC): "b1 c1 d1 92 a2 83 74 75"},
+    "emerald": {(0x06, 0x5A, 0x1E): "a5 96", (0x17, 0xC2, 0x4A): "94 85", (0x9C, 0xFF, 0xB4): "95"},
     "reinforced": {(0x35, 0x22, 0x5E): "57 68 79 8a", (0x6B, 0x4A, 0xB4): "77 88 89 98", (0xA2, 0x84, 0xE6): "67 78"},
-    "silky": {(0xA8, 0x74, 0x18): "e2 d3 d4 c5 b6", (0xF2, 0xC4, 0x4E): "e1 d2 c3 c4 b5 a6"},
+    "silky": {(0xA8, 0x74, 0x18): "e2 d3 c4 b5 b6", (0xF2, 0xC4, 0x4E): "e1 d2 c3 b4 a5 a6"},
     "luck": {(0x12, 0x2C, 0x7A): "3a 3c 4b 2b", (0x2E, 0x62, 0xD8): "4a 3b 2c", (0x9A, 0xC0, 0xFF): "49"},
     "mending_moss": {(0x2C, 0x5E, 0x14): "a5 96", (0x5F, 0xA8, 0x2A): "94 85 95", (0xB4, 0xE8, 0x5C): "84 b3"},
     "soulbound": {(0x8A, 0xB4, 0xC0): "57 77 88 99", (0xD8, 0xF4, 0xF8): "67 89", (0xF6, 0xFA, 0x6E): "78"},
