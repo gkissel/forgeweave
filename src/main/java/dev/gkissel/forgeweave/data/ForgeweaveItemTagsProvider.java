@@ -26,6 +26,7 @@ import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PatternItem;
+import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
@@ -164,6 +165,15 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
 
         addMaterialFormTags();
         addAlloyDepthTags();
+
+        // Vanilla's axe rule for shields, one row per tool that has it. See ToolItem#DISABLES_SHIELDS.
+        tag(ToolItem.DISABLES_SHIELDS)
+                .add(ForgeweaveItems.TOOL_HATCHET.get())
+                .add(ForgeweaveItems.TOOL_BATTLEAXE.get())
+                .add(ForgeweaveItems.TOOL_CLEAVER.get())
+                .add(ForgeweaveItems.TOOL_WARMACE.get())
+                .add(ForgeweaveItems.TOOL_HAMMER.get())
+                .add(ForgeweaveItems.TOOL_VEIN_HAMMER.get());
 
         // #152 -- the "large tool" classification: what only the Tool Forge can assemble. See
         // ToolAssemblyRecipes#LARGE_TOOLS, which is the whole gate: a tool issue adds its row here and

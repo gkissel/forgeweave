@@ -1,0 +1,45 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "forgeweave:molten_tungsten",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/tungsten"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "eternalores"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "modern_industrialization:tungsten_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:tungsten_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/tungsten"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/tungsten"
+      ]
+    }
+  ]
+}

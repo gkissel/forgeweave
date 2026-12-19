@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "c:small_dusts/skipalloy"
+      "item": "forgeweave:skipalloy_small_dust"
     }
   ],
   "result": {

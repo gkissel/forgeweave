@@ -534,7 +534,7 @@ public class SpearGameTests {
                 "a spear takes the sharp weapon and durability enchantments");
         helper.assertFalse(spear.is(ItemTags.SWORDS), "a spear is not a sword");
 
-        // Right-click does nothing, so a shield, torch or bow in the other hand still gets the click.
+        // Right-click starts the charge.
         player.setItemInHand(InteractionHand.MAIN_HAND, spear);
         helper.assertTrue(spear.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction()
                 && player.getUseItem() == spear, "right click must start a charge");

@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_vibranium_allthemodium_alloy",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/vibranium_allthemodium_alloy"
+    ],
+    "prefer": [
+      "allthemodium"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "allthemodium:vibranium_allthemodium_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/vibranium_allthemodium_alloy"
+      ]
+    }
+  ]
+}

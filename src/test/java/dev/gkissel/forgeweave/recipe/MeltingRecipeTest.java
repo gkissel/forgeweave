@@ -119,6 +119,38 @@ class MeltingRecipeTest {
         assertTrue(MeltingRecipe.CODEC.parse(ops, encoded).getOrThrow().ore(), "ore: true must survive a codec round trip");
     }
 
+    @Test
+    void processedOreRoundTripsAndDefaultsToOff() {
+        MeltingRecipe recipe = parse("""
+                {"input": {"item": "minecraft:raw_iron"}, "fluid": "minecraft:lava", "amount": 144, "processed_ore": true}
+                """);
+        assertTrue(recipe.processedOre());
+        assertTrue(!recipe.ore());
+        JsonElement encoded = MeltingRecipe.CODEC.encodeStart(ops, recipe).getOrThrow();
+        assertTrue(MeltingRecipe.CODEC.parse(ops, encoded).getOrThrow().processedOre());
+
+        MeltingRecipe old = parse("""
+                {"input": {"item": "minecraft:raw_iron"}, "fluid": "minecraft:lava", "amount": 144, "ore": true}
+                """);
+        assertTrue(old.ore());
+        assertTrue(!old.processedOre());
+        assertTrue(!MeltingRecipe.CODEC.encodeStart(ops, old).getOrThrow().getAsJsonObject().has("processed_ore"),
+                "a recipe without the flag must encode exactly as it did before the flag existed");
+        assertEquals(recipe.temperature(), lavaRecipeTemperature(), "a processed ore melts at its own amount's heat");
+    }
+
+    @Test
+    void aRecipeCannotBeBothAnOreAndAProcessedOre() {
+        assertTrue(MeltingRecipe.CODEC.parse(ops, JsonParser.parseString("""
+                {"input": {"item": "minecraft:raw_iron"}, "fluid": "minecraft:lava", "amount": 144, "ore": true,
+                 "processed_ore": true}
+                """)).isError());
+    }
+
+    private static int lavaRecipeTemperature() {
+        return MeltingRecipe.calcTemperature(Fluids.LAVA.getFluidType().getTemperature(), MeltingRecipe.VALUE_INGOT);
+    }
+
     /** Leaving {@code temperature} out is upstream's two-argument constructor: derive it from the output fluid. */
     @Test
     void temperatureDefaultsToTheOutputFluidsCurve() {

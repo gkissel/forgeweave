@@ -1,0 +1,44 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_iridium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/iridium"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "modern_industrialization:iridium_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:iridium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/iridium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/iridium"
+      ]
+    }
+  ]
+}

@@ -136,7 +136,7 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | --- | --- | --- |
 | pickaxe (M1 retrofit) | pierce — a small flat amount of damage ignores armor | new (mirrors upstream 1.20 piercing) |
 | shovel (M1 retrofit) | flatten — hits briefly slow the target | new |
-| hatchet (M1 retrofit) | sunder — disables shields (vanilla-axe rule) + bonus damage vs blocking targets | new |
+| hatchet (M1 retrofit) | sunder — bonus damage vs blocking targets; also disables shields, see below the table | new |
 | dagger | backstab — bonus damage when striking from behind | new (shape from upstream 1.20) |
 | vein hammer | vein-mines a connected ore vein; combat rider on issue | new (shape from upstream 1.20) |
 | broadsword | sweeps a full-charge, grounded hit onto everything nearby (parity) plus a maintainer-decided parry window (issue #303 re-verify: upstream's 1.12 innate was never blocking, that premise was wrong) | parity + decision |
@@ -155,6 +155,8 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | scythe | 3×3×3 harvest + AoE attack | parity |
 | kama | shears; right-click crop harvest | parity |
 | mattock | axe+shovel dual tool; tills soil | parity |
+
+**Shields** (maintainer decision 2026-12-18): the hatchet, battleaxe, cleaver, warmace, hammer and vein hammer disable a raised shield by vanilla's axe rule, and never while Broken. No other tool does. The item tag `forgeweave:disables_shields` is the list.
 
 ### In scope (systems)
 
@@ -687,7 +689,7 @@ Every form goes into its `c:` tag: `c:ingots/`, `c:nuggets/`, `c:storage_blocks/
 
 Melting reads the tag, not the item. A dust melting recipe keys off `c:dusts/<id>`, so another mod's dust of the same material melts in a Forgeweave smeltery without a second recipe. That is the same call the M2 smeltery already made for ores and ingots, applied one layer further out.
 
-Plates, double plates, rods, gears and wires exist **for other mods to consume**. Forgeweave adds no recipe that uses one. They are output, not currency. Track A materials get no forms at all: their own mods own those items, and minting a second copy of another mod's plate is how a modpack ends up with four incompatible steel plates.
+Plates, double plates, rods, gears and wires exist **for other mods to consume**. Forgeweave adds no recipe that uses one. They are output, not currency. (Changed 2026-12-18 at the maintainer's request, a follow-up to #1250: they melt back at the metal they cost, and so do other mods' plates, gears, rods and wires. `MeltingForms` holds the prices. No crafting recipe uses them.) Track A materials get no forms at all: their own mods own those items, and minting a second copy of another mod's plate is how a modpack ends up with four incompatible steel plates.
 
 All sprites come from the existing vanilla-donor recolor scripts (`generate_track_b_ore_textures.py` and the pipeline built on it), not from hand art. A dozen forms across three dozen materials is not a drawing job.
 

@@ -114,10 +114,4 @@ public class SpearItem extends MeleeWeaponItem {
         }
         return super.onEntitySwing(stack, entity, hand);
     }
-
-    /** {@link ToolItem} ties this to the durability a hit costs; a spear is cheap to hit with but no axe. */
-    @Override
-    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
-        return false;
-    }
 }

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_small_dusts_stormalloy": {
+    "has_stormalloy_small_dust": {
       "conditions": {
         "items": [
           {
-            "items": "#c:small_dusts/stormalloy"
+            "items": "forgeweave:stormalloy_small_dust"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_small_dusts_stormalloy"
+      "has_stormalloy_small_dust"
     ]
   ],
   "rewards": {

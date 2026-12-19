@@ -1,8 +1,0 @@
-{
-  "input": {
-    "tag": "c:small_dusts/skipalloy"
-  },
-  "fluid": "forgeweave:molten_skipalloy",
-  "amount": 48,
-  "temperature": 1400
-}
