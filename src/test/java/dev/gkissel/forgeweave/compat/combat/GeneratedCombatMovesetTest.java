@@ -202,6 +202,18 @@ class GeneratedCombatMovesetTest {
         assertEquals(0.001, bc.getAsJsonObject("attributes").get("range_bonus").getAsDouble());
     }
 
+    /**
+     * The halberd's reach is an attribute on the stack (#1261), which Better Combat reads first and
+     * then adds the moveset's range bonus to. The file has to cancel the preset's 0.75 blocks, and
+     * zero means "inherit" there.
+     */
+    @Test
+    void theHalberdReachesTheSameDistanceUnderBetterCombat() throws IOException {
+        double bonus = parse(BC_DIR.resolve("halberd.json")).getAsJsonObject("attributes")
+                .get("range_bonus").getAsDouble();
+        assertTrue(bonus > 0 && bonus < 0.01, "range_bonus must override the preset with almost nothing, got " + bonus);
+    }
+
     @Test
     void theWarmaceFightsLikeVanillasMaceUnderBothMods() throws IOException {
         assertEquals("bettercombat:vanilla_mace", parse(BC_DIR.resolve(WARMACE + ".json")).get("parent").getAsString());

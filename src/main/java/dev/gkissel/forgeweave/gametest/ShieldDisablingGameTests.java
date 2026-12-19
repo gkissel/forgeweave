@@ -85,7 +85,8 @@ public class ShieldDisablingGameTests {
                 ForgeweaveItems.TOOL_CLEAVER.get(),
                 ForgeweaveItems.TOOL_WARMACE.get(),
                 ForgeweaveItems.TOOL_HAMMER.get(),
-                ForgeweaveItems.TOOL_VEIN_HAMMER.get());
+                ForgeweaveItems.TOOL_VEIN_HAMMER.get(),
+                ForgeweaveItems.TOOL_HALBERD.get());
     }
 
     private static boolean tooltipMentionsShields(GameTestHelper helper, ToolItem tool) {

@@ -372,6 +372,16 @@ public final class ForgeweaveInnates {
     public static final SpearThrust SPEAR_THRUST_SEAM = new SpearThrust(2.0, 0.4F);
     public static final Innate SPEAR_THRUST = new Innate("spear_thrust", SPEAR_THRUST_SEAM, SpearAttack.INSTANCE);
 
+    /**
+     * Halberd (issue #1261): every hit ignores 40% of the target's armor points, whatever the charge.
+     * {@link CombatSeams} adds it to Focused's 15% and stops the sum at 100%. Toughness still counts.
+     */
+    public static final ArmorPenetration PUNCTURE_SEAM = new ArmorPenetration(0.4F);
+    public static final Innate PUNCTURE = new Innate("puncture", PUNCTURE_SEAM, null);
+
+    /** A flat share of the target's armor points that every hit ignores. */
+    public record ArmorPenetration(float armorPenetration) implements CombatSeam {}
+
     // ---------------------------------------------------- the five large harvest tools (#157)
 
     /** Hammer: a chance to leave what it hits reeling. */

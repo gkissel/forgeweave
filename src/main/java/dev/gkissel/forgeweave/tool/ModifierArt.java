@@ -111,7 +111,10 @@ public final class ModifierArt {
             "hammer_fins", "excavator_fins", "lumberaxe_fins", "scythe_fins", "vein_hammer_fins",
             "broadsword_fins", "longsword_fins", "rapier_fins", "battlesign_fins", "frying_pan_fins",
             "battleaxe_fins", "cleaver_fins", "dagger_fins", "scimitar_fins", "katana_fins",
-            "warmace_fins", "spear_fins", "shortbow_fins", "longbow_fins", "crossbow_fins",
+            "warmace_fins", "spear_fins",
+            // #1261: a melee weapon, so blasting, fins and fortification never reach it.
+            "halberd_blasting", "halberd_fins", "halberd_fortification",
+            "shortbow_fins", "longbow_fins", "crossbow_fins",
             // #448: items/shuriken/ ships every other applicable overlay but no mod_haste.png at the
             // pinned commit -- an upstream art absence, mirrored not patched. Blasting/fortification
             // below: the shuriken is Category.RANGED, not HARVEST, like the three bows.

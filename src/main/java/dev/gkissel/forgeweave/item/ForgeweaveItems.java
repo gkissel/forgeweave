@@ -354,6 +354,13 @@ public final class ForgeweaveItems {
             properties -> new WarmaceItem(properties, ToolConstants.WARMACE, List.of(), true, null),
             new Item.Properties().stacksTo(1));
 
+    // #1261: the halberd, the Tool Forge tier's polearm. A pure weapon: it mines nothing and strips
+    // nothing, axe head or not.
+    public static final DeferredItem<ToolItem> TOOL_HALBERD = ITEMS.registerItem("halberd",
+            properties -> new HalberdItem(properties, ToolConstants.HALBERD, List.of(), true,
+                    ForgeweaveInnates.PUNCTURE),
+            new Item.Properties().stacksTo(1));
+
     // M3.5's shortbow (docs/SCOPE.md M3.5 issue #394): upstream tools/ranged/item/ShortBow.java --
     // getDrawTime() = 12 (BowCore's default is 20; the shortbow overrides it), baseProjectileSpeed()
     // = 3f (BowCore's default), baseInaccuracy() = 1f, and preventSlowDown(0.5f) -- "shortbows are
