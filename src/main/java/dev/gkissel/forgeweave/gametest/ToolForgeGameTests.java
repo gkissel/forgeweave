@@ -148,14 +148,14 @@ public class ToolForgeGameTests {
 
     /**
      * How many {@link ToolAssemblyRecipes#ENTRIES} rows the Tool Forge alone can assemble: issue
-     * #152's eleven large tools plus issue #1006's four heavy armor pieces, which joined {@code
+     * #152's eleven large tools, #1261's halberd, plus issue #1006's four heavy armor pieces, which joined {@code
      * #forgeweave:large_tools} when the Armor Station was retired.
      */
-    private static final int FORGE_ONLY_ENTRIES = 15;
+    private static final int FORGE_ONLY_ENTRIES = 16;
 
     /**
      * How many sidebar <em>tabs</em> those entries amount to. Fewer than the entries since issue
-     * #1081: the four heavy armor pieces share one Heavy armor button, so the eleven large tools plus
+     * #1081: the four heavy armor pieces share one Heavy armor button, so the twelve large tools plus
      * that one button are what a Tool Station's column drops.
      */
     private static final int FORGE_ONLY_TABS = FORGE_ONLY_ENTRIES - 3;

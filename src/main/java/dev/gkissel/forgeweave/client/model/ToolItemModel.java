@@ -38,6 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.client.ForgeweaveItemColors;
 import dev.gkissel.forgeweave.client.ModifierOverlayModels;
+import dev.gkissel.forgeweave.tool.ToolArt;
 
 /**
  * {@code forgeweave:tool}: one assembled tool's layer model, per-material tinted, with its material
@@ -55,6 +56,8 @@ public final class ToolItemModel implements ItemModel {
 
     private final String tool;
     private final List<BakedQuad> quads;
+    /** What a hand shows: {@link #quads}, plus the longer pole of a tool that has one. */
+    private final List<BakedQuad> heldQuads;
     private final int layerCount;
     private final ModelRenderProperties properties;
     private final Matrix4fc transformation;
@@ -63,11 +66,13 @@ public final class ToolItemModel implements ItemModel {
     /** Finished and overlaid quad lists by what chose them; a rebake makes a fresh model, so a fresh cache. */
     private final Map<Key, List<BakedQuad>> composed = new ConcurrentHashMap<>();
 
-    private record Key(List<Identifier> finish, int stage, List<ModifierOverlayModels.TintedOverlay> overlays) {}
+    private record Key(boolean held, List<Identifier> finish, int stage, List<ModifierOverlayModels.TintedOverlay> overlays) {}
 
     private ToolItemModel(String tool, List<BakedQuad> quads, ModelRenderProperties properties, Matrix4fc transformation) {
         this.tool = tool;
         this.quads = quads;
+        int shaftPixels = ToolArt.heldShaftPixels(tool);
+        this.heldQuads = shaftPixels == 0 ? quads : ForgeweaveQuads.withLongShaft(quads, shaftPixels);
         this.layerCount = quads.stream().mapToInt(quad -> quad.materialInfo().tintIndex()).max().orElse(-1) + 1;
         this.properties = properties;
         this.transformation = transformation;
@@ -79,9 +84,9 @@ public final class ToolItemModel implements ItemModel {
             ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
         LivingEntity entity = owner == null ? null : owner.asLivingEntity();
         int stage = ModifierOverlayModels.drawStage(tool, stack, entity);
-        Key key = new Key(ModifierOverlayModels.finishMaterials(tool, stack), stage,
+        Key key = new Key(inHand(displayContext), ModifierOverlayModels.finishMaterials(tool, stack), stage,
                 ModifierOverlayModels.overlaySprites(tool, stack, stage));
-        List<BakedQuad> layer = key.finish().isEmpty() && key.overlays().isEmpty() ? quads
+        List<BakedQuad> layer = key.finish().isEmpty() && key.overlays().isEmpty() ? base(key)
                 : composed.computeIfAbsent(key, this::compose);
         List<BakedQuad> ammo = ModifierOverlayModels.nockedAmmo(tool, stack, entity, stage, resolver, level, owner);
         if (!ammo.isEmpty()) {
@@ -104,9 +109,20 @@ public final class ToolItemModel implements ItemModel {
         ForgeweaveQuads.fillLayer(output, stack, displayContext, key, layer, tints, properties, transformation, extents);
     }
 
+    private List<BakedQuad> base(Key key) {
+        return key.held() ? heldQuads : quads;
+    }
+
+    private static boolean inHand(ItemDisplayContext context) {
+        return switch (context) {
+            case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> true;
+            default -> false;
+        };
+    }
+
     private List<BakedQuad> compose(Key key) {
-        List<BakedQuad> layer = new ArrayList<>(key.finish().isEmpty() ? quads
-                : ModifierOverlayModels.finish(tool, quads, key.finish(), key.stage()));
+        List<BakedQuad> layer = new ArrayList<>(key.finish().isEmpty() ? base(key)
+                : ModifierOverlayModels.finish(tool, base(key), key.finish(), key.stage()));
         layer.addAll(ModifierOverlayModels.overlayQuads(key.overlays(), layerCount));
         return List.copyOf(layer);
     }
