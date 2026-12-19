@@ -59,6 +59,7 @@ import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
+import dev.gkissel.forgeweave.combat.SpearThrust;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.gametest.ForgeweaveGameTestRegistrar;
 import dev.gkissel.forgeweave.compat.computercraft.ForgeweaveComputerCraftCompat;
@@ -224,6 +225,9 @@ public class Forgeweave {
         // #150 -- the shared per-hit pipeline (ADR-0005 decision 3): pre-hit, on-hit and post-kill
         // for every blow struck with a Forgeweave tool, and the only place combat innates and combat
         // modifiers attach. See CombatSeams for which NeoForge event drives which hook.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SpearThrust::spareFromStab);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SpearThrust::spareFromShove);
+        NeoForge.EVENT_BUS.addListener(SpearThrust::spareFromCharge);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDeath);

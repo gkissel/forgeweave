@@ -56,7 +56,7 @@ public final class ToolItemModel implements ItemModel {
 
     private final String tool;
     private final List<BakedQuad> quads;
-    /** What a hand shows: {@link #quads}, plus the longer pole of a tool that has one. */
+    /** What a hand shows: {@link #quads}, with a longer shaft on a tool that has one. */
     private final List<BakedQuad> heldQuads;
     private final int layerCount;
     private final ModelRenderProperties properties;
@@ -71,8 +71,7 @@ public final class ToolItemModel implements ItemModel {
     private ToolItemModel(String tool, List<BakedQuad> quads, ModelRenderProperties properties, Matrix4fc transformation) {
         this.tool = tool;
         this.quads = quads;
-        int shaftPixels = ToolArt.heldShaftPixels(tool);
-        this.heldQuads = shaftPixels == 0 ? quads : ForgeweaveQuads.withLongShaft(quads, shaftPixels);
+        this.heldQuads = held(quads);
         this.layerCount = quads.stream().mapToInt(quad -> quad.materialInfo().tintIndex()).max().orElse(-1) + 1;
         this.properties = properties;
         this.transformation = transformation;
@@ -86,7 +85,7 @@ public final class ToolItemModel implements ItemModel {
         int stage = ModifierOverlayModels.drawStage(tool, stack, entity);
         Key key = new Key(inHand(displayContext), ModifierOverlayModels.finishMaterials(tool, stack), stage,
                 ModifierOverlayModels.overlaySprites(tool, stack, stage));
-        List<BakedQuad> layer = key.finish().isEmpty() && key.overlays().isEmpty() ? base(key)
+        List<BakedQuad> layer = key.finish().isEmpty() && key.overlays().isEmpty() ? (key.held() ? heldQuads : quads)
                 : composed.computeIfAbsent(key, this::compose);
         List<BakedQuad> ammo = ModifierOverlayModels.nockedAmmo(tool, stack, entity, stage, resolver, level, owner);
         if (!ammo.isEmpty()) {
@@ -109,8 +108,13 @@ public final class ToolItemModel implements ItemModel {
         ForgeweaveQuads.fillLayer(output, stack, displayContext, key, layer, tints, properties, transformation, extents);
     }
 
-    private List<BakedQuad> base(Key key) {
-        return key.held() ? heldQuads : quads;
+    /** {@code icon}, or the overlays on it, the way a hand shows it. */
+    private List<BakedQuad> held(List<BakedQuad> icon) {
+        if (tool.equals("spear")) {
+            return SpearHeldModel.lengthen(icon);
+        }
+        int shaftPixels = ToolArt.heldShaftPixels(tool);
+        return shaftPixels == 0 ? icon : ForgeweaveQuads.withLongShaft(icon, shaftPixels);
     }
 
     private static boolean inHand(ItemDisplayContext context) {
@@ -120,10 +124,13 @@ public final class ToolItemModel implements ItemModel {
         };
     }
 
+    /** Lengthened before it is finished: a finish drops the tint index that marks the handle layer. */
     private List<BakedQuad> compose(Key key) {
-        List<BakedQuad> layer = new ArrayList<>(key.finish().isEmpty() ? base(key)
-                : ModifierOverlayModels.finish(tool, base(key), key.finish(), key.stage()));
-        layer.addAll(ModifierOverlayModels.overlayQuads(key.overlays(), layerCount));
+        List<BakedQuad> base = key.held() ? heldQuads : quads;
+        List<BakedQuad> overlays = ModifierOverlayModels.overlayQuads(key.overlays(), layerCount);
+        List<BakedQuad> layer = new ArrayList<>(key.finish().isEmpty() ? base
+                : ModifierOverlayModels.finish(tool, base, key.finish(), key.stage()));
+        layer.addAll(key.held() ? held(overlays) : overlays);
         return List.copyOf(layer);
     }
 

@@ -98,6 +98,7 @@ class StationLayoutSnapshotTest {
         expected.put("battleaxe", at(-11, 16, -16, -16, 6, -18, 16, 4));
         expected.put("scimitar", at(-11, 11, -2, -20, 18, -8));
         expected.put("katana", at(-21, 20, 15, -16, -3, 2));
+        expected.put("spear", at(-18, 18, 20, -20, 0, 0));
         expected.put("cleaver", at(-24, 22, -8, -6, 14, -12, 0, 16));
         expected.put("hammer", at(-12, 10, 11, -13, 24, 6, -8, -26));
         expected.put("excavator", at(-8, 4, 12, -16, -8, -16, -26, 20));
