@@ -113,6 +113,11 @@
     "item": "forgeweave:warmace"
   },
   {
+    "name": "halberd",
+    "type": "tool",
+    "item": "forgeweave:halberd"
+  },
+  {
     "name": "cleaver",
     "type": "tool",
     "item": "forgeweave:cleaver"
