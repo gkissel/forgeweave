@@ -368,6 +368,10 @@ public final class ForgeweaveInnates {
      */
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);
 
+    /** The spear (issue #1261): 40% less within 2 blocks, with vanilla's own stab and charge. */
+    public static final SpearThrust SPEAR_THRUST_SEAM = new SpearThrust(2.0, 0.4F);
+    public static final Innate SPEAR_THRUST = new Innate("spear_thrust", SPEAR_THRUST_SEAM, null);
+
     /**
      * Halberd (issue #1261): every hit ignores 40% of the target's armor points, whatever the charge.
      * {@link CombatSeams} adds it to Focused's 15% and stops the sum at 100%. Toughness still counts.

@@ -763,7 +763,16 @@ public final class ForgeweaveItemModelProvider {
                     .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(90, 180, -225).translation(-1, 0.75F, -2.5F).scale(0.85F))
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(90, 180, 225).translation(1, 0.75F, -2.5F).scale(0.85F))
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(-75, -5, -45).translation(0, 2, 0).scale(0.68F))
-                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(-75, -5, 45).translation(0, 2, 0).scale(0.68F)));
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(-75, -5, 45).translation(0, 2, 0).scale(0.68F)),
+            // The spear (issue #1261), Forgeweave's own. These four place client.model.SpearHeldModel,
+            // which adds the length the 16x16 icon has no room for, so the scale stays handheld's and the
+            // whole spear ends up 2 blocks long, no longer than vanilla's. The hand holds it below the
+            // middle. Vanilla's spear animations move it from here.
+            "spear", builder -> builder
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 50).translation(0, 2.25F, 2.0F).scale(0.85F))
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -50).translation(0, 2.25F, 2.0F).scale(0.85F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(-18, 90, 55).translation(3.5F, 1.75F, 0).scale(0.62F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(-18, -90, -55).translation(3.5F, 1.75F, 0).scale(0.62F)));
 
     /**
      * The first-person pose a crossbow takes <em>while being cranked</em>, carried identically by all

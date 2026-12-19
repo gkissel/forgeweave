@@ -687,7 +687,7 @@ public class ToolItem extends Item {
         float speedBonus = ForgeweaveTraits.attackSpeedBonus(stack);
         if (speedBonus != 0.0F) {
             builder.add(Attributes.ATTACK_SPEED,
-                    new AttributeModifier(TRAIT_ATTACK_SPEED_ID, attackSpeed * speedBonus,
+                    new AttributeModifier(TRAIT_ATTACK_SPEED_ID, baseAttackSpeed(stack) * speedBonus,
                             AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
         }
@@ -750,7 +750,13 @@ public class ToolItem extends Item {
     private float effectiveAttackSpeed(ItemStack stack) {
         ToolStats.Stats stats = stack.get(ForgeweaveDataComponents.TOOL_STATS.get());
         float materialBonus = stats == null ? 0.0F : stats.attackSpeed();
-        return (weapon ? attackSpeed * ForgeweaveModifiers.attackSpeedMultiplier(stack) : attackSpeed) + materialBonus;
+        float base = baseAttackSpeed(stack);
+        return (weapon ? base * ForgeweaveModifiers.attackSpeedMultiplier(stack) : base) + materialBonus;
+    }
+
+    /** This tool type's attacks per second before anything adds to it. The spear's depends on its head. */
+    protected float baseAttackSpeed(ItemStack stack) {
+        return attackSpeed;
     }
 
     /**
