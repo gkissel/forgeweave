@@ -1,0 +1,41 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_tungsten",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/tungsten"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:tungsten_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:tungsten_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/tungsten"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/tungsten"
+      ]
+    }
+  ]
+}

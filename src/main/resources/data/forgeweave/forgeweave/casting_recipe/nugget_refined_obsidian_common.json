@@ -1,0 +1,34 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_refined_obsidian",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/refined_obsidian"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:ingot_refined_obsidian"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/refined_obsidian"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "mekanism:nugget_refined_obsidian"
+      }
+    }
+  ],
+  "priority": -1
+}

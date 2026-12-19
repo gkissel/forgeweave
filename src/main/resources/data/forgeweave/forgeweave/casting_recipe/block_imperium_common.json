@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_imperium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/imperium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mysticalagriculture:imperium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/imperium"
+      ]
+    }
+  ]
+}

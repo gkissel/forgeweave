@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_iesnium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/iesnium"
+    ],
+    "prefer": [
+      "occultism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "occultism:iesnium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/iesnium"
+      ]
+    }
+  ]
+}

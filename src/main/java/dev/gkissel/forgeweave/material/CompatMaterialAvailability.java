@@ -179,7 +179,9 @@ public final class CompatMaterialAvailability {
             entry("tin", "c:ingots/tin"),
             entry("titanium", "c:ingots/titanium"),
             entry("tungsten", "c:ingots/tungsten"),
-            entry("uranium", "c:ingots/uranium"),
+            // Create Nuclear and Oritech have the ore and the raw ore but no ingot. Molten uranium still
+            // casts every tool part.
+            entry("uranium", "c:ingots/uranium", "c:raw_materials/uranium"),
             entry("zinc", "c:ingots/zinc"));
 
     private static final String ELEMENTARIUM_PREFIX = "elementarium_";

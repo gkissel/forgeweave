@@ -1,5 +1,5 @@
 {
-  "input": "minecraft:quartz",
+  "input": "#c:gems/quartz",
   "fluid": "forgeweave:molten_quartz",
   "amount": 100
 }

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_small_dusts_faultsteel": {
+    "has_faultsteel_small_dust": {
       "conditions": {
         "items": [
           {
-            "items": "#c:small_dusts/faultsteel"
+            "items": "forgeweave:faultsteel_small_dust"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_small_dusts_faultsteel"
+      "has_faultsteel_small_dust"
     ]
   ],
   "rewards": {

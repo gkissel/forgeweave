@@ -8,4 +8,4 @@ mod modrinth ntgl 3.2.0 fd164c5368be552237c327978d3c53f3e9208812438d97471382c3bb
 mod modrinth geckolib 4.9.3 8dfa5f8c57224a5e34e5098367ea9819ca6dc9c11357cd3062c16da3455c8bd1a483098af7383debc4b9ce8e4d7ab3fdc799b415644eb829da83eb72a7335dfd geckolib-neoforge-1.21.1-4.9.3.jar
 recipes 3763
 recipes-off 3703
-materials 85
+materials 86

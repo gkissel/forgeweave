@@ -1,12 +1,12 @@
 # SKIP on 26.1.2: Create and Create Nuclear have no 26.1.2 NeoForge build (checked 2026-12-20)
 # Issue #1250, not a checklist group: Create with Create Nuclear, a lead provider that no gate names. Lead
 # has to load from the c:ingots/lead tag alone. Create Nuclear has uranium ore but no uranium ingot, so
-# uranium stays out: nothing could cast it back.
+# uranium loads from c:raw_materials/uranium and pours into tool parts only.
 
 mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar
 mod modrinth createnuclear 1.3.2-beta.3 39d9691d8f00f375a438193139c30fe60032cf04cd99d83fa428fefef5c8ed79d49d8f09b5f0e57fb4b2c4058fc4c2bad942a0913dd885f701a5e9f0d9d2f36f createnuclear-1.3.2-beta.3-neoforge.jar
-material forgeweave:lead forgeweave:zinc forgeweave:brass
-no-material forgeweave:uranium forgeweave:osmium forgeweave:tin forgeweave:silver forgeweave:nickel forgeweave:aluminium
+material forgeweave:lead forgeweave:zinc forgeweave:brass forgeweave:uranium
+no-material forgeweave:osmium forgeweave:tin forgeweave:silver forgeweave:nickel forgeweave:aluminium
 recipes 3668
 recipes-off 3608
-materials 85
+materials 86

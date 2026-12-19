@@ -8,10 +8,12 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -76,6 +78,29 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
                 .flatMap(tag -> CACHE.computeIfAbsent(tag, key -> resolve(key, CommonTagCondition::modTagFiles)).stream())
                 .distinct()
                 .toList();
+    }
+
+    /**
+     * The one item a casting row pours for {@code tags}: the first from the earliest mod in {@code prefer},
+     * else the first by id. Mods that also supply the metal's ingot come before mods that only decorate it,
+     * since Chisel puts its patterned lead blocks in {@code c:storage_blocks/lead} too.
+     */
+    public static Optional<Item> pick(List<Identifier> tags, List<String> prefer) {
+        Set<String> suppliers = items(tags.stream()
+                .map(tag -> tag.withPath(path -> "ingots/" + path.substring(path.indexOf('/') + 1))).toList()).stream()
+                .map(CommonTagCondition::mod).collect(Collectors.toSet());
+        return first(items(tags), prefer, suppliers);
+    }
+
+    /** Package-private for tests. */
+    static Optional<Item> first(List<Item> items, List<String> prefer, Set<String> suppliers) {
+        return items.stream().sorted(Comparator
+                .<Item>comparingInt(item -> prefer.contains(mod(item)) ? prefer.indexOf(mod(item)) : prefer.size())
+                .thenComparing(item -> !suppliers.contains(mod(item)))).findFirst();
+    }
+
+    private static String mod(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).getNamespace();
     }
 
     /** Package-private, with the files passed in, so a test needs no mod jars. */

@@ -31,7 +31,10 @@ class GametestFixturesNotInMainResourcesTest {
         try (Stream<Path> files = Files.walk(gametestResources)) {
             for (Path file : files.filter(Files::isRegularFile).toList()) {
                 Path relative = gametestResources.relativize(file);
-                if (Files.exists(mainResourcesOutput.resolve(relative))) {
+                // The same content, not the same path: 26.1's datagen writes an empty entry for every
+                // tag a recipe reads, and a fixture that fills one of those merges with it.
+                Path shipped = mainResourcesOutput.resolve(relative);
+                if (Files.exists(shipped) && Files.mismatch(file, shipped) == -1) {
                     leaked.add(relative.toString());
                 }
             }

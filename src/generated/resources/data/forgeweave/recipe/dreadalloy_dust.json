@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/dreadalloy",
-    "#c:small_dusts/dreadalloy",
-    "#c:small_dusts/dreadalloy"
+    "forgeweave:dreadalloy_small_dust",
+    "forgeweave:dreadalloy_small_dust",
+    "forgeweave:dreadalloy_small_dust"
   ],
   "result": {
     "id": "forgeweave:dreadalloy_dust"

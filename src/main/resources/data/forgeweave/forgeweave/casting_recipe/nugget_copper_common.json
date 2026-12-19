@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_copper",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/copper"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/copper"
+      ]
+    }
+  ]
+}

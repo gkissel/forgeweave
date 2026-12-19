@@ -152,11 +152,7 @@ final class MeltingCategory implements IRecipeCategory<MeltingDisplay> {
                 .setFluidRenderer(recipe.amount(), false, OUTPUT_SIZE, OUTPUT_SIZE)
                 .setOverlay(tankOverlay, 0, 0)
                 .addFluidStack(recipe.fluid(), recipe.amount())
-                .addRichTooltipCallback((view, tooltip) -> {
-                    if (recipe.ore()) {
-                        tooltip.add(Component.translatable("jei.category.forgeweave.melting.core_multiplier"));
-                    }
-                });
+                .addRichTooltipCallback((view, tooltip) -> recipe.coreMultiplierNote().ifPresent(tooltip::add));
 
         // Issue #893: the fuel column upstream's own tank cycles -- every smeltery_fuel entry hot
         // enough for this recipe (MeltingRecipes#acceptedFuels). Render-only: the smeltery reads the

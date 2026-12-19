@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/truesteel",
-    "#c:small_dusts/truesteel",
-    "#c:small_dusts/truesteel"
+    "forgeweave:truesteel_small_dust",
+    "forgeweave:truesteel_small_dust",
+    "forgeweave:truesteel_small_dust"
   ],
   "result": {
     "id": "forgeweave:truesteel_dust"

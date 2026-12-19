@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/glowveil",
-    "#c:small_dusts/glowveil",
-    "#c:small_dusts/glowveil"
+    "forgeweave:glowveil_small_dust",
+    "forgeweave:glowveil_small_dust",
+    "forgeweave:glowveil_small_dust"
   ],
   "result": {
     "id": "forgeweave:glowveil_dust"
