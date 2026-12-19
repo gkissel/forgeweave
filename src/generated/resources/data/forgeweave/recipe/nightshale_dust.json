@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/nightshale",
-    "#c:small_dusts/nightshale",
-    "#c:small_dusts/nightshale"
+    "forgeweave:nightshale_small_dust",
+    "forgeweave:nightshale_small_dust",
+    "forgeweave:nightshale_small_dust"
   ],
   "result": {
     "id": "forgeweave:nightshale_dust"

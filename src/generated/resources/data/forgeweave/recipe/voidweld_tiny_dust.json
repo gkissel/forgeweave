@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/voidweld"
+    "forgeweave:voidweld_small_dust"
   ],
   "result": {
     "count": 3,

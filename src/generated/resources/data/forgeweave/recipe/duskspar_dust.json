@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/duskspar",
-    "#c:small_dusts/duskspar",
-    "#c:small_dusts/duskspar"
+    "forgeweave:duskspar_small_dust",
+    "forgeweave:duskspar_small_dust",
+    "forgeweave:duskspar_small_dust"
   ],
   "result": {
     "id": "forgeweave:duskspar_dust"

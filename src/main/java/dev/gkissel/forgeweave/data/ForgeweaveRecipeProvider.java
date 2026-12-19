@@ -7,6 +7,7 @@ import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
@@ -288,7 +289,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
      * #992 -- crafting-table recipes for D-M8-6's material forms, walked off
      * {@link MaterialForms#ALL} so a material added there inherits them.
      *
-     * <p>Every input is a {@code c:} tag rather than a Forgeweave item, the same call M2 made for
+     * <p>Every input but the small dust is a {@code c:} tag rather than a Forgeweave item, the same call M2 made for
      * ore and ingot melting: another mod's dust of the same material compacts in a Forgeweave
      * crafting grid with no second recipe.
      *
@@ -311,13 +312,15 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
     private void dustLadderRecipes(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material) {
         TagKey<Item> dusts = conventionTag(MaterialForm.DUST.tagPath(material.id()));
-        TagKey<Item> smallDusts = conventionTag(MaterialForm.SMALL_DUST.tagPath(material.id()));
+        // Our own item, not c:small_dusts: Eternal Ores and Oritech cut a dust into nine small ones, so
+        // three of theirs would make a whole dust out of a third of one.
+        Item smallDust = ForgeweaveItems.materialForm(material.id(), MaterialForm.SMALL_DUST).get();
         TagKey<Item> tinyDusts = conventionTag(MaterialForm.TINY_DUST.tagPath(material.id()));
 
-        dustStep(recipeOutput, material, MaterialForm.DUST, 1, smallDusts, 3, "");
+        dustStep(recipeOutput, material, MaterialForm.DUST, 1, smallDust, 3, "");
         dustStep(recipeOutput, material, MaterialForm.SMALL_DUST, 3, dusts, 1, "_from_dust");
         dustStep(recipeOutput, material, MaterialForm.SMALL_DUST, 1, tinyDusts, 3, "_from_tiny_dust");
-        dustStep(recipeOutput, material, MaterialForm.TINY_DUST, 3, smallDusts, 1, "");
+        dustStep(recipeOutput, material, MaterialForm.TINY_DUST, 3, smallDust, 1, "");
     }
 
     /**
@@ -327,12 +330,22 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
      */
     private void dustStep(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material, MaterialForm result,
             int resultCount, TagKey<Item> input, int inputCount, String suffix) {
+        dustStep(recipeOutput, material, result, resultCount, tag(input), inputCount, suffix,
+                "has_" + input.location().getPath().replace('/', '_'), has(input));
+    }
+
+    private void dustStep(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material, MaterialForm result,
+            int resultCount, Item input, int inputCount, String suffix) {
+        dustStep(recipeOutput, material, result, resultCount, Ingredient.of(input), inputCount, suffix,
+                getHasName(input), has(input));
+    }
+
+    private void dustStep(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material, MaterialForm result,
+            int resultCount, Ingredient input, int inputCount, String suffix, String criterionName, Criterion<?> criterion) {
         Item item = ForgeweaveItems.materialForm(material.id(), result).get();
-        ShapelessRecipeBuilder builder = shapeless(RecipeCategory.MISC, item, resultCount);
-        for (int i = 0; i < inputCount; i++) {
-            builder.requires(input);
-        }
-        builder.unlockedBy("has_" + input.location().getPath().replace('/', '_'), has(input))
+        shapeless(RecipeCategory.MISC, item, resultCount)
+                .requires(input, inputCount)
+                .unlockedBy(criterionName, criterion)
                 .save(recipeOutput, id(result.itemId(material.id()) + suffix));
     }
 

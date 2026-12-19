@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/steel",
-    "#c:small_dusts/steel",
-    "#c:small_dusts/steel"
+    "forgeweave:steel_small_dust",
+    "forgeweave:steel_small_dust",
+    "forgeweave:steel_small_dust"
   ],
   "result": {
     "id": "forgeweave:steel_dust"

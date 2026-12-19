@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/hollowstone",
-    "#c:small_dusts/hollowstone",
-    "#c:small_dusts/hollowstone"
+    "forgeweave:hollowstone_small_dust",
+    "forgeweave:hollowstone_small_dust",
+    "forgeweave:hollowstone_small_dust"
   ],
   "result": {
     "id": "forgeweave:hollowstone_dust"

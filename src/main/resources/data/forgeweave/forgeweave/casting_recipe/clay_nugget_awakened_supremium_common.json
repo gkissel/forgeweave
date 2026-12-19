@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_nugget",
+  "fluid": "forgeweave:molten_awakened_supremium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/awakened_supremium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mysticalagriculture:awakened_supremium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/awakened_supremium"
+      ]
+    }
+  ]
+}

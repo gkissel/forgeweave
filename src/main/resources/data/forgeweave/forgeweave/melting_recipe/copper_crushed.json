@@ -2,6 +2,7 @@
   "input": "create:crushed_raw_copper",
   "fluid": "forgeweave:molten_copper",
   "amount": 144,
+  "processed_ore": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:registered",

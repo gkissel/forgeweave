@@ -2,6 +2,7 @@
   "input": "create:crushed_raw_gold",
   "fluid": "forgeweave:molten_gold",
   "amount": 144,
+  "processed_ore": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:registered",

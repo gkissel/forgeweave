@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.block;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -51,5 +52,44 @@ class OreToIngotRatioTest {
     void aFractionalResultFloorsRatherThanRounds() {
         // 144 x 1.5 x (1.1 / 2) = 118.8 -- the ordinary int cast this replaced, kept deliberately.
         assertEquals(118, SmelteryControllerBlockEntity.oreAmount(MeltingRecipe.VALUE_INGOT, STANDARD, 1.1D));
+    }
+
+    /** Maintainer decision on #1250's follow-up: one, 1.33, 1.67 and two ingots from Standard up to Deep. */
+    @Test
+    void aProcessedOreYieldsTheOreScaleDividedByTheStandardCores() {
+        int[] expected = {144, 192, 240, 288};
+        for (SmelteryCore core : SmelteryCore.values()) {
+            assertEquals(expected[core.ordinal()], SmelteryControllerBlockEntity.processedOreAmount(
+                    MeltingRecipe.VALUE_INGOT, core.yieldMultiplier(), ForgeweaveConfig.ORE_TO_INGOT_BASELINE), core.id());
+        }
+    }
+
+    @Test
+    void theRatioScalesOresAndProcessedOresAlike() {
+        for (SmelteryCore core : SmelteryCore.values()) {
+            for (double ratio : new double[] {1.0D, 3.0D, 4.0D}) {
+                int ore = SmelteryControllerBlockEntity.oreAmount(MeltingRecipe.VALUE_INGOT, core.yieldMultiplier(), ratio);
+                int processed = SmelteryControllerBlockEntity.processedOreAmount(
+                        MeltingRecipe.VALUE_INGOT, core.yieldMultiplier(), ratio);
+                assertEquals(ore / 1.5D, processed, 1.0e-9, core.id() + " at " + ratio);
+            }
+        }
+    }
+
+    /** Fractions floor, but no core gives less than the tier below it, and a Standard Core gives the exact amount. */
+    @Test
+    void roundingNeverPutsABetterCoreBehindAWorseOne() {
+        for (int amount = 1; amount <= 2 * MeltingRecipe.VALUE_BLOCK; amount++) {
+            int previous = amount;
+            for (SmelteryCore core : SmelteryCore.values()) {
+                int yield = SmelteryControllerBlockEntity.processedOreAmount(amount, core.yieldMultiplier(),
+                        ForgeweaveConfig.ORE_TO_INGOT_BASELINE);
+                if (core == SmelteryCore.STANDARD) {
+                    assertEquals(amount, yield);
+                }
+                assertTrue(yield >= previous, amount + " mB in a " + core.id() + " gives " + yield);
+                previous = yield;
+            }
+        }
     }
 }

@@ -60,9 +60,23 @@ A material is JSON in your own namespace, at `data/<your namespace>/forgeweave/m
 
 A top-level `neoforge:conditions` array gates whether the material exists at all, which is how Forgeweave's own compat metals wait for the mod that owns their ingot. The crafting-item ingredient is read leniently, so naming an item another mod owns does not fail the load when that mod is absent.
 
-`neoforge:tag_empty` does not work in these files, because they load before item tags do. Use `{"type": "forgeweave:common_tag_filled", "tags": ["c:ingots/lead"]}` instead: it passes when any installed mod ships one of those item tags with an item that exists. Forgeweave's shared metals (aluminium, brass, bronze, constantan, electrum, graphite, invar, iridium, lead, nickel, osmium, platinum, silicon, silver, tin, titanium, tungsten, uranium and zinc) use it, so a mod that tags its ingot `c:ingots/<metal>` gets the molten fluid, the parts and the melting rows for its ores and raw ores with no extra work. The condition reads mod files only. An ingot tagged by a world datapack or a KubeJS script does not turn a metal on.
+`neoforge:tag_empty` does not work in these files, because they load before item tags do. Use `{"type": "forgeweave:common_tag_filled", "tags": ["c:ingots/lead"]}` instead: it passes when any installed mod ships one of those item tags with an item that exists. Forgeweave's shared metals (aluminium, brass, bronze, constantan, electrum, graphite, invar, iridium, lead, nickel, osmium, platinum, silicon, silver, tin, titanium, tungsten, uranium and zinc) use it, so a mod that tags its ingot `c:ingots/<metal>` gets the molten fluid, the parts and its melting and casting rows with no extra work. Uranium also opens on `c:raw_materials/uranium`, because some mods add the ore and no ingot.
 
-A casting recipe's result can name tags the same way, `"result": {"common_tag": ["c:ingots/lead"]}`, and pours the first matching item by id. Pair it with the condition above.
+The condition reads mod files only. An ingot tagged by a world datapack or a KubeJS script does not turn a metal on: these registries load before datapack tags, and KubeJS tag scripts run later still. To open a metal from a datapack, override its files under `data/forgeweave/forgeweave/` without the condition. You need `material/<metal>.json`, `melting_recipe/<metal>_ingot.json` and the casting rows you want.
+
+A casting recipe's result can name tags the same way, `"result": {"common_tag": ["c:ingots/lead"]}`. Pair it with the condition above. When several mods supply the tag, the recipe pours the item of the first mod in the optional `"prefer": ["mekanism", "create"]` list. After those it takes a mod that also ships the metal's ingot, then the first item by id.
+
+### Forms that melt without a row
+
+One melting row for `c:ingots/<metal>` also prices every other form of that metal, so you don't write rows for them. The forms are nuggets, storage blocks, ores, raw ores, raw blocks, dusts, small and tiny dusts, clumps, shards, crystals, plates, double plates, gears, rods, wires, foils, sheet metal and a few items that mods never tagged. A row for `c:gems/<gem>` does the same for the forms a gem has. `MeltingForms` holds the full table and the prices.
+
+- The form takes its fluid and its fuel from the ingot row, and its price is a share of that row's amount.
+- Only ores, raw ores and raw blocks get the ore bonus. Everything else gives the same amount in every core. A raw form gets it only when `c:ores/<metal>` has an item in it.
+- A row of your own for the same item or tag always wins, so use one to change a price.
+- Add an item to the `forgeweave:smeltery/no_form_melting` item tag to stop it melting this way.
+- The rule reads live tags. If a datapack or KubeJS tags your item as `c:plates/iron`, it melts as an iron plate.
+- A damaged item never melts by this rule.
+- If your recipe for a form costs less metal than the table's price, players can craft and melt for a profit. Ship your own row with the real cost.
 
 Add `"cast_only": true` if the material is a metal that is poured at the Smeltery rather than stamped at the Part Builder.
 
@@ -263,6 +277,19 @@ All twelve of Forgeweave's data-driven content registries take JSON in your own 
 Copy a shipped file from `src/main/resources/data/forgeweave/forgeweave/<folder>/` for the exact shape. Every one of them accepts a top-level `neoforge:conditions` array.
 
 Your recipes are in the same registries Forgeweave's own are, so **JEI shows them in the existing categories with no work**. A genuinely new recipe type is yours to register with JEI under your own plugin; Forgeweave's JEI categories are closed.
+
+### Ore yield by core
+
+A melting recipe holds a base amount. Two optional flags make the core tier scale it; without either, the amount is the same in every core.
+
+| Flag | Use it for | Standard | Nether | End | Deep |
+| --- | --- | --- | --- | --- | --- |
+| `"ore": true` | Ores, raw ores and raw blocks | 1.5x | 2x | 2.5x | 3x |
+| `"processed_ore": true` | Ores a machine already multiplied, such as Create's crushed ores | 1x | 1.33x | 1.67x | 2x |
+
+So a 144 mB `processed_ore` row gives 144, 192, 240 and 288 mB. Fractions round down. A row can have one flag, not both, and a row with neither behaves as it always has. The `oreToIngotRatio` server setting scales both flags by the same factor.
+
+Don't put either flag on something players can make from ingots, or a good core turns it into free metal.
 
 ### Recipes from KubeJS
 

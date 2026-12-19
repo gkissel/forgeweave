@@ -91,7 +91,8 @@
         {
           "type": "forgeweave:common_tag_filled",
           "tags": [
-            "c:ingots/uranium"
+            "c:ingots/uranium",
+            "c:raw_materials/uranium"
           ]
         }
       ]

@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/osmiridium",
-    "#c:small_dusts/osmiridium",
-    "#c:small_dusts/osmiridium"
+    "forgeweave:osmiridium_small_dust",
+    "forgeweave:osmiridium_small_dust",
+    "forgeweave:osmiridium_small_dust"
   ],
   "result": {
     "id": "forgeweave:osmiridium_dust"

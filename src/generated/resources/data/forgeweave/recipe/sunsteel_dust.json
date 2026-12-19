@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/sunsteel",
-    "#c:small_dusts/sunsteel",
-    "#c:small_dusts/sunsteel"
+    "forgeweave:sunsteel_small_dust",
+    "forgeweave:sunsteel_small_dust",
+    "forgeweave:sunsteel_small_dust"
   ],
   "result": {
     "id": "forgeweave:sunsteel_dust"

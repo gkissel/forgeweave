@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_soularium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/soularium"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "enderio:soularium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/soularium"
+      ]
+    }
+  ]
+}

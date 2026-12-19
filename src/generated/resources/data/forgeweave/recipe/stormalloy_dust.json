@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/stormalloy",
-    "#c:small_dusts/stormalloy",
-    "#c:small_dusts/stormalloy"
+    "forgeweave:stormalloy_small_dust",
+    "forgeweave:stormalloy_small_dust",
+    "forgeweave:stormalloy_small_dust"
   ],
   "result": {
     "id": "forgeweave:stormalloy_dust"

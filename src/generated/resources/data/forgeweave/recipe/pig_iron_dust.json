@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/pig_iron",
-    "#c:small_dusts/pig_iron",
-    "#c:small_dusts/pig_iron"
+    "forgeweave:pig_iron_small_dust",
+    "forgeweave:pig_iron_small_dust",
+    "forgeweave:pig_iron_small_dust"
   ],
   "result": {
     "id": "forgeweave:pig_iron_dust"

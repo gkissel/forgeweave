@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/riftalloy",
-    "#c:small_dusts/riftalloy",
-    "#c:small_dusts/riftalloy"
+    "forgeweave:riftalloy_small_dust",
+    "forgeweave:riftalloy_small_dust",
+    "forgeweave:riftalloy_small_dust"
   ],
   "result": {
     "id": "forgeweave:riftalloy_dust"

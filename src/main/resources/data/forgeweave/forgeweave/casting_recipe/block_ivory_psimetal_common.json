@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_ivory_psimetal",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/ivory_psimetal"
+    ],
+    "prefer": [
+      "psi"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "psi:ivory_psimetal"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/ivory_psimetal"
+      ]
+    }
+  ]
+}

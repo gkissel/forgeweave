@@ -712,8 +712,13 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     private void finishMelting(int slot, MeltingRecipe recipe) {
         // None of the shipped ore-class amounts land fractional at 1.5x/2x (see #99's amounts
         // table), so oreAmount's flooring is unexercised by any shipped recipe at the default ratio.
-        int amount = recipe.ore() ? oreAmount(recipe.amount(), core.yieldMultiplier(),
-                ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO)) : recipe.amount();
+        int amount = recipe.amount();
+        if (recipe.ore()) {
+            amount = oreAmount(amount, core.yieldMultiplier(), ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO));
+        } else if (recipe.processedOre()) {
+            amount = processedOreAmount(amount, core.yieldMultiplier(),
+                    ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO));
+        }
         var result = new FluidStack(recipe.fluid(), amount);
         // #639: a byproduct (chainmail's molten steel) shares the tank's one capacity pool with the
         // main result, so the whole yield must fit or the melt parks -- the same refusal a partial
@@ -752,6 +757,18 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     static int oreAmount(int baseAmount, float yieldMultiplier, double oreToIngotRatio) {
         // #99: floor rather than round, matching the ordinary int cast this replaced.
         return (int) (baseAmount * yieldMultiplier * (oreToIngotRatio / ForgeweaveConfig.ORE_TO_INGOT_BASELINE));
+    }
+
+    /**
+     * What one {@code processed_ore} melt yields: {@link #oreAmount} divided by the Standard Core's own
+     * multiplier. At the default ratio a Standard Core gives the recipe's amount and a Deep Core twice
+     * it. The ratio scales ores and processed ores alike, so it never changes which one pays better.
+     *
+     * <p>Divides last and in double: 144 mB at 2.5 / 1.5 has to come out as 240 and not floor to 239.
+     */
+    static int processedOreAmount(int baseAmount, float yieldMultiplier, double oreToIngotRatio) {
+        return (int) ((double) baseAmount * yieldMultiplier / SmelteryCore.STANDARD.yieldMultiplier()
+                * (oreToIngotRatio / ForgeweaveConfig.ORE_TO_INGOT_BASELINE));
     }
 
     /**

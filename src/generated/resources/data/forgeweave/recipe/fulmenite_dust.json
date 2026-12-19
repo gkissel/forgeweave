@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/fulmenite",
-    "#c:small_dusts/fulmenite",
-    "#c:small_dusts/fulmenite"
+    "forgeweave:fulmenite_small_dust",
+    "forgeweave:fulmenite_small_dust",
+    "forgeweave:fulmenite_small_dust"
   ],
   "result": {
     "id": "forgeweave:fulmenite_dust"

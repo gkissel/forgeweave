@@ -1,0 +1,36 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_uraninite",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/uraninite"
+    ],
+    "prefer": [
+      "powah",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "powah:uraninite_raw"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:uraninite_ingot"
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/uraninite"
+      ]
+    }
+  ]
+}

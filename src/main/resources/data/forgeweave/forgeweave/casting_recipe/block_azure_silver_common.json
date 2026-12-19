@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_azure_silver",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/azure_silver"
+    ],
+    "prefer": [
+      "silentgear"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "silentgear:azure_silver_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/azure_silver"
+      ]
+    }
+  ]
+}

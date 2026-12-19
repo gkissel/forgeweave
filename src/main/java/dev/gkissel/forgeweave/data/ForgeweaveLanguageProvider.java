@@ -1992,7 +1992,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // Shown on the melting category's fluid slot only for ore inputs (SmelteryCore#yieldMultiplier,
         // issue #99) -- ingots, nuggets and blocks always melt 1:1, so they get no note.
         add("jei.category.forgeweave.melting.core_multiplier",
-                "Base yield: your smeltery's core tier multiplies ore inputs (Standard 1.5x, Nether 2x).");
+                "Base yield: your smeltery's core tier multiplies ore inputs (Standard 1.5x, Nether 2x, End 2.5x, Deep 3x).");
+        add("jei.category.forgeweave.melting.processed_ore_multiplier",
+                "Standard Core yield: a better core gives more from crushed ore (Nether 1.33x, End 1.67x, Deep 2x).");
         // #893: the fuel column's tooltip, one per cycling smeltery_fuel entry hot enough for the recipe.
         add("jei.category.forgeweave.melting.fuel_temperature", "Burns at %s");
         add("jei.category.forgeweave.alloying", "Alloying");
@@ -3447,7 +3449,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "The smeltery stays formed through an upgrade and keeps its melt and its "
                         + "fuel; its walls just take on the new core's look, spreading out from it.\n\n"
                         + "A Deep Core returns twice what a Standard Core does, so it is worth "
-                        + "upgrading before you mine the late ores rather than after.");
+                        + "upgrading before you mine the late ores rather than after.\n\n"
+                        + "Create's crushed ores follow the same steps from a lower start: one ingot "
+                        + "in a Standard Core, then one and a third, one and two thirds, and two.");
         add("book.forgeweave.smeltery.entity_melting.title", "Melting What Walks In");
         add("book.forgeweave.smeltery.entity_melting.text",
                 "A living thing standing inside a formed smeltery is treated as an input. Once a "
