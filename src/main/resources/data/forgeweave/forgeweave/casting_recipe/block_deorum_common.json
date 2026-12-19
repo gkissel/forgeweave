@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_deorum",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/deorum"
+    ],
+    "prefer": [
+      "forbidden_arcanus"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forbidden_arcanus:deorum_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/deorum"
+      ]
+    }
+  ]
+}

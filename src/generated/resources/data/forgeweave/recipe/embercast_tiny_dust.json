@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "c:small_dusts/embercast"
+      "item": "forgeweave:embercast_small_dust"
     }
   ],
   "result": {

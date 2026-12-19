@@ -2,9 +2,11 @@ package dev.gkissel.forgeweave.material;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -54,6 +56,15 @@ class CommonTagConditionTest {
         assertEquals(List.of(Items.BRICK), lead(Map.of(
                 "c:ingots/lead", List.of("{\"values\": [\"#other:lead\"]}"),
                 "other:lead", List.of("{\"values\": [\"minecraft:brick\", \"#c:ingots/lead\"]}"))));
+    }
+
+    @Test
+    void aCastPicksThePreferredModThenOneThatSuppliesTheIngot() {
+        List<Item> vanilla = List.of(Items.BRICK, Items.IRON_INGOT);
+        assertEquals(Items.BRICK, CommonTagCondition.first(vanilla, List.of(), Set.of()).orElseThrow());
+        assertEquals(Items.BRICK, CommonTagCondition.first(vanilla, List.of("absent", "minecraft"),
+                Set.of("minecraft")).orElseThrow());
+        assertTrue(CommonTagCondition.first(List.of(), List.of("mekanism"), Set.of()).isEmpty());
     }
 
     @Test

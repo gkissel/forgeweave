@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_supremium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/supremium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mysticalagriculture:supremium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/supremium"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_ebony_psimetal",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/ebony_psimetal"
+    ],
+    "prefer": [
+      "psi"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "psi:ebony_psimetal"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/ebony_psimetal"
+      ]
+    }
+  ]
+}

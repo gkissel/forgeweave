@@ -1,6 +1,6 @@
 {
   "input": {
-    "item": "forgeweave:brimspar_crystal"
+    "tag": "c:gems/brimspar"
   },
   "fluid": "forgeweave:molten_brimspar",
   "amount": 144

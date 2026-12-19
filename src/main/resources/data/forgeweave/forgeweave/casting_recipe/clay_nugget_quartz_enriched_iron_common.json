@@ -1,0 +1,39 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "forgeweave:molten_quartz_enriched_iron",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/quartz_enriched_iron"
+    ],
+    "prefer": [
+      "refinedstorage",
+      "eternalores"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "refinedstorage:quartz_enriched_iron"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:quartz_enriched_iron_ingot"
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/quartz_enriched_iron"
+      ]
+    }
+  ]
+}

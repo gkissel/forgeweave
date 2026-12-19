@@ -1,0 +1,49 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_tin",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/tin"
+    ],
+    "prefer": [
+      "mekanism",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "mekanism:ingot_tin"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:tin_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/tin"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/tin"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "mekanism:block_tin"
+      }
+    }
+  ],
+  "priority": -1
+}

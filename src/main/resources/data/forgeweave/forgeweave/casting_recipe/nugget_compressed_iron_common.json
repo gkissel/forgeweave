@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_compressed_iron",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/compressed_iron"
+    ],
+    "prefer": [
+      "pneumaticcraft"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "pneumaticcraft:ingot_iron_compressed"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/compressed_iron"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+package dev.gkissel.forgeweave.gametest;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.material.Fluid;
+
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.casting.CastingRecipe;
+import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.material.MaterialForm;
+import dev.gkissel.forgeweave.material.MaterialForms;
+import dev.gkissel.forgeweave.recipe.MeltingForms;
+import dev.gkissel.forgeweave.recipe.MeltingRecipe;
+
+/**
+ * {@link MeltingForms} against the shipped rows and live tags. Bronze stands in for a metal only an
+ * unlisted mod supplies: the fixture datapack tags vanilla items as its ingot, plate, gear, rod, nugget
+ * and raw ore (src/gametest/resources/README.md), and no row of ours names the last five.
+ */
+@GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
+public class MeltingFormsGameTests {
+
+    /**
+     * Not metal, and older than this rule: the cobblestone cast is worth the other 72 mB, gravel and
+     * amethyst melt into something other than what they turn into, and all three rows predate the forms.
+     */
+    private static boolean otherInputPays(ItemStack result) {
+        return result.is(ForgeweaveItems.SEARED_COBBLESTONE.get()) || result.is(Items.COARSE_DIRT) || result.is(Items.TINTED_GLASS);
+    }
+
+    @GameTest(template = "empty")
+    public static void aTaggedFormMeltsFromItsIngotRowAlone(GameTestHelper helper) {
+        Fluid bronze = ForgeweaveFluids.BRONZE.still().get();
+        assertMelts(helper, new ItemStack(Items.POISONOUS_POTATO), bronze, 144, false); // plate
+        assertMelts(helper, new ItemStack(Items.ARMADILLO_SCUTE), bronze, 576, false); // gear
+        assertMelts(helper, new ItemStack(Items.FISHING_ROD), bronze, 72, false); // rod
+        // Nothing tags a bronze ore, so this raw bronze was crafted and the ore bonus stays off.
+        assertMelts(helper, new ItemStack(Items.GLOW_INK_SAC), bronze, 144, false);
+        assertMelts(helper, new ItemStack(Items.SPONGE), bronze, 1296, false);
+
+        ItemStack named = new ItemStack(Items.POISONOUS_POTATO, 16);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("plate"));
+        assertMelts(helper, named, bronze, 144, false);
+        helper.succeed();
+    }
+
+    /** A worn item has lost metal, a metal with no ingot row has nowhere to go, and redstone is no metal. */
+    @GameTest(template = "empty")
+    public static void whatIsNotAWholeFormOfALoadedMetalDoesNotMelt(GameTestHelper helper) {
+        ItemStack worn = new ItemStack(Items.FISHING_ROD);
+        worn.setDamageValue(1);
+        assertMeltsIntoNothing(helper, worn);
+        assertMeltsIntoNothing(helper, new ItemStack(Items.BEETROOT_SEEDS)); // c:dusts/lead, with no lead ingot anywhere
+        assertMeltsIntoNothing(helper, new ItemStack(Items.STICK));
+        MeltingRecipe redstone = find(helper, new ItemStack(Items.REDSTONE)).orElseThrow();
+        helper.assertTrue(redstone.fluid() == ForgeweaveFluids.REDCINDER.still().get(),
+                "c:dusts/redstone must keep redstone's own row, found " + redstone);
+        helper.succeed();
+    }
+
+    /** A nugget only a tag names pours, plain and through clay, and the block nobody tags has no row. */
+    @GameTest(template = "empty")
+    public static void aTaggedNuggetPours(GameTestHelper helper) {
+        Registry<CastingRecipe> casting = helper.getLevel().registryAccess().registryOrThrow(CastingRecipe.REGISTRY);
+        for (String row : List.of("nugget_bronze_common", "clay_nugget_bronze_common")) {
+            CastingRecipe recipe = casting.get(id(row));
+            helper.assertTrue(recipe != null && recipe.result().is(Items.DRAGON_EGG) && recipe.amount() == 16,
+                    "expected " + row + " to pour the tagged nugget, found " + recipe);
+        }
+        helper.assertTrue(casting.get(id("block_bronze_common")) == null, "no mod tags a bronze block");
+        helper.assertTrue(casting.get(id("nugget_tin_common")) == null, "no mod supplies tin");
+        helper.succeed();
+    }
+
+    /** Every form Forgeweave makes melts at its {@link MaterialForm#meltAmount()}, into its own metal. */
+    @GameTest(template = "empty")
+    public static void everyForgeweaveFormMeltsAtItsOwnPrice(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        Registry<MeltingRecipe> rows = registries.registryOrThrow(MeltingRecipe.REGISTRY);
+        int checked = 0;
+        for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
+            MeltingRecipe unit = rows.get(id(material.id() + "_ingot"));
+            if (unit == null) {
+                continue; // Its mod is absent, or it is a gem (brimspar).
+            }
+            for (MaterialForm form : material.forms()) {
+                Item item = ForgeweaveItems.materialForm(material.id(), form).get();
+                assertMelts(helper, new ItemStack(item), unit.fluid(), form.meltAmount(), false);
+                checked++;
+            }
+        }
+        helper.assertTrue(checked > 200, "expected the whole roster of forms, checked " + checked);
+        assertMelts(helper, new ItemStack(ForgeweaveItems.materialForm("brimspar", MaterialForm.SMALL_DUST).get()),
+                ForgeweaveFluids.BRIMSPAR.still().get(), 48, false);
+        helper.succeed();
+    }
+
+    /**
+     * Cast, then melt: no pour gives back more of a metal than it took. Walks every casting row that
+     * loaded, all the tool parts included.
+     */
+    @GameTest(template = "empty")
+    public static void noCastMeltsBackIntoMoreThanWasPoured(GameTestHelper helper) {
+        int checked = 0;
+        List<String> gains = new ArrayList<>();
+        for (var entry : helper.getLevel().registryAccess().registryOrThrow(CastingRecipe.REGISTRY).entrySet()) {
+            CastingRecipe cast = entry.getValue();
+            Optional<MeltingRecipe> melt = find(helper, cast.result());
+            if (cast.fluid().isEmpty() || melt.isEmpty() || melt.get().fluid() != cast.fluid().get()
+                    || otherInputPays(cast.result())) {
+                continue;
+            }
+            checked++;
+            if (melt.get().ore() || melt.get().amount() * cast.result().getCount() > cast.amount()) {
+                gains.add(entry.getKey().location() + ": " + cast.amount() + " mB in, " + melt.get().amount() + " out");
+            }
+        }
+        helper.assertTrue(gains.isEmpty(), "casting then melting gains metal: " + gains);
+        helper.assertTrue(checked > 1000, "expected to walk the casting rows, checked " + checked);
+        helper.succeed();
+    }
+
+    /**
+     * Craft, then melt: for every crafting recipe whose result melts, the ingredients hold at least as
+     * much of that metal. A tag ingredient counts as its least valuable item, which is what caught three
+     * of another mod's small dusts making a whole dust.
+     */
+    @GameTest(template = "empty")
+    public static void noCraftMeltsBackIntoMoreThanItsIngredients(GameTestHelper helper) {
+        int checked = 0;
+        List<String> gains = new ArrayList<>();
+        for (RecipeHolder<CraftingRecipe> holder : helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            ItemStack result = holder.value().getResultItem(helper.getLevel().registryAccess());
+            Optional<MeltingRecipe> melt = find(helper, result);
+            if (melt.isEmpty() || otherInputPays(result)) {
+                continue;
+            }
+            int in = 0;
+            for (Ingredient ingredient : holder.value().getIngredients()) {
+                in += Arrays.stream(ingredient.getItems()).mapToInt(stack -> find(helper, stack)
+                        .filter(found -> found.fluid() == melt.get().fluid()).map(MeltingRecipe::amount).orElse(0)).min().orElse(0);
+            }
+            if (in == 0) {
+                continue; // Made from something else: seared bricks, glass, armor with no metal row.
+            }
+            checked++;
+            if (melt.get().amount() * result.getCount() > in) {
+                gains.add(holder.id() + ": " + in + " mB in, " + melt.get().amount() * result.getCount() + " out");
+            }
+        }
+        helper.assertTrue(gains.isEmpty(), "crafting then melting gains metal: " + gains);
+        helper.assertTrue(checked > 200, "expected to walk the metal crafting recipes, checked " + checked);
+        helper.succeed();
+    }
+
+    /** A viewer lists each form once, with the price {@code find} gives it, and never beside a row for the same item. */
+    @GameTest(template = "empty")
+    public static void viewersListEveryDerivedFormOnce(GameTestHelper helper) {
+        Map<ResourceLocation, MeltingRecipe> rows = new LinkedHashMap<>();
+        helper.getLevel().registryAccess().registryOrThrow(MeltingRecipe.REGISTRY).entrySet()
+                .forEach(entry -> rows.put(entry.getKey().location(), entry.getValue()));
+        Set<Item> seen = new HashSet<>();
+        for (MeltingRecipe display : MeltingForms.displays(rows)) {
+            helper.assertTrue(display.input().getItems().length > 0, "an empty row for " + display.fluid());
+            for (ItemStack stack : display.input().getItems()) {
+                helper.assertTrue(seen.add(stack.getItem()), stack + " is listed twice");
+                helper.assertTrue(MeltingRecipe.resolve(rows, stack).isEmpty(), stack + " already has a row");
+                assertMelts(helper, stack, display.fluid(), display.amount(), display.ore());
+            }
+        }
+        helper.assertTrue(seen.contains(Items.POISONOUS_POTATO), "expected the bronze plate to be listed");
+        helper.assertTrue(seen.contains(ForgeweaveItems.materialForm("steel", MaterialForm.GEAR).get()), "expected the steel gear");
+        helper.assertTrue(!seen.contains(Items.BEETROOT_SEEDS), "lead has no ingot, so its dust must stay out");
+        helper.succeed();
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);
+    }
+
+    private static Optional<MeltingRecipe> find(GameTestHelper helper, ItemStack stack) {
+        return MeltingRecipe.find(helper.getLevel().registryAccess(), stack);
+    }
+
+    private static void assertMelts(GameTestHelper helper, ItemStack stack, Fluid fluid, int amount, boolean ore) {
+        MeltingRecipe recipe = find(helper, stack).orElseThrow(() -> new AssertionError(stack + " does not melt"));
+        helper.assertTrue(recipe.fluid() == fluid && recipe.amount() == amount && recipe.ore() == ore && !recipe.processedOre(),
+                "expected " + stack + " to melt into " + amount + " mB, found " + recipe);
+    }
+
+    private static void assertMeltsIntoNothing(GameTestHelper helper, ItemStack stack) {
+        find(helper, stack).ifPresent(recipe -> {
+            throw new AssertionError(stack + " melts into " + recipe);
+        });
+    }
+}

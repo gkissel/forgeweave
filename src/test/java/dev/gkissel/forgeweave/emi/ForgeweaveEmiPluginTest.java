@@ -93,7 +93,7 @@ class ForgeweaveEmiPluginTest {
         RecipeViewerContent empty = RecipeViewerContent.EMPTY;
         return new RecipeViewerContent(empty.partCrafting(), empty.toolAssembly(), empty.largeToolAssembly(),
                 empty.repair(), empty.worktable(),
-                List.of(new MeltingDisplay(List.of(new ItemStack(Items.IRON_ORE)), Fluids.LAVA, 144, 800, true, List.of())),
+                List.of(new MeltingDisplay(List.of(new ItemStack(Items.IRON_ORE)), Fluids.LAVA, 144, 800, true, false, List.of())),
                 List.of(new AlloyRecipe(List.of(new FluidStack(Fluids.WATER, 10), new FluidStack(Fluids.LAVA, 10)),
                         new FluidStack(Fluids.LAVA, 20), 0)),
                 empty.castingTable(), empty.castingBasin(), empty.modifierApplication(), empty.embossing(),
