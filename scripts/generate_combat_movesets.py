@@ -125,8 +125,8 @@ EF_ATTRIBUTES = {
     "warmace": {"armor_negation": 50.0, "impact": 3.5},
 }
 
-# Better Combat reach a weapon file replaces its preset's with. The halberd's reach is a vanilla
-# attribute on the stack (HalberdItem), and Better Combat would add the preset's 0.75 on top of it.
+# Better Combat reach a weapon file replaces its preset's with. The halberd and the spear carry their
+# reach as a vanilla attribute on the stack, and Better Combat would add the preset's on top of it.
 # Zero would mean "inherit" there (WeaponAttributesHelper#override), hence the thousandth.
 BC_RANGE_BONUS = {
     "halberd": 0.001,
