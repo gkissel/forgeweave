@@ -136,7 +136,7 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | --- | --- | --- |
 | pickaxe (M1 retrofit) | pierce — a small flat amount of damage ignores armor | new (mirrors upstream 1.20 piercing) |
 | shovel (M1 retrofit) | flatten — hits briefly slow the target | new |
-| hatchet (M1 retrofit) | sunder — disables shields (vanilla-axe rule) + bonus damage vs blocking targets | new |
+| hatchet (M1 retrofit) | sunder — bonus damage vs blocking targets; also disables shields, see below the table | new |
 | dagger | backstab — bonus damage when striking from behind | new (shape from upstream 1.20) |
 | vein hammer | vein-mines a connected ore vein; combat rider on issue | new (shape from upstream 1.20) |
 | broadsword | sweeps a full-charge, grounded hit onto everything nearby (parity) plus a maintainer-decided parry window (issue #303 re-verify: upstream's 1.12 innate was never blocking, that premise was wrong) | parity + decision |
@@ -155,6 +155,8 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | scythe | 3×3×3 harvest + AoE attack | parity |
 | kama | shears; right-click crop harvest | parity |
 | mattock | axe+shovel dual tool; tills soil | parity |
+
+**Shields** (maintainer decision 2026-12-18): the hatchet, battleaxe, cleaver, warmace, hammer and vein hammer disable a raised shield by vanilla's axe rule, and never while Broken. No other tool does. The item tag `forgeweave:disables_shields` is the list.
 
 ### In scope (systems)
 

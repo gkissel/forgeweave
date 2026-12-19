@@ -339,7 +339,7 @@ public static final ToolDefinition TOOL_DEFINITION = ToolDefinition.builder(TOOL
 
 A slot may name one of Forgeweave's own parts as well as your own, as the handle slot does here.
 
-A registered tool gets a Tool Station tab whose slots are laid out from its part count, assembles and repairs there, shows in the creative tab, renders its layers tinted by the materials it was built from, and answers the same modifier, trait and leveling machinery a built-in tool does. A registered part is offered at the Stencil Table and stamped at the Part Builder at the cost you named, in units where one ingot is `ForgeweaveTools.INGOT_VALUE`.
+A registered tool gets a Tool Station tab whose slots are laid out from its part count, assembles and repairs there, shows in the creative tab, renders its layers tinted by the materials it was built from, and answers the same modifier, trait and leveling machinery a built-in tool does. `.weapon()` halves the durability a hit costs. It does not make the tool disable shields: for that, add it to the item tag `forgeweave:disables_shields`. A registered part is offered at the Stencil Table and stamped at the Part Builder at the cost you named, in units where one ingot is `ForgeweaveTools.INGOT_VALUE`.
 
 **Art.** Ship one texture per layer at `<your namespace>:textures/item/<tool>_<layer>.png`, plus a `_broken` variant of the layer that shows damage. Layer names come from the part roles in Forgeweave's back-to-front drawing order, numbered from the second occurrence of a role on: a handle-head-binding tool is `handle`, `head`, `binding`, and a two-headed one is `handle`, `head`, `head2`. Nothing has to be added to a Forgeweave table for those paths to resolve.
 

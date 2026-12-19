@@ -14,6 +14,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -132,6 +133,14 @@ public class ToolItem extends Item {
 
     private static final ResourceLocation ENTITY_INTERACTION_RANGE_ID =
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "far_reach_entity");
+
+    /**
+     * The tools whose hit disables a raised shield (maintainer decision 2026-12-18: the hatchet and the
+     * heavy weapons, not every weapon). A tool opts in with a row here, which also puts the line on its
+     * tooltip; see {@link #canDisableShield}.
+     */
+    public static final TagKey<Item> DISABLES_SHIELDS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "disables_shields"));
 
     private final List<TagKey<Block>> mineableBlocks;
     private final float attackSpeed;
@@ -1215,21 +1224,15 @@ public class ToolItem extends Item {
     }
 
     /**
-     * Sunder's shield-disable half (docs/SCOPE.md M3 issue #164): vanilla's shield-disable mechanic is
-     * entirely automatic once an item opts in ({@code IItemExtension#canDisableShield}, default
-     * {@code this instanceof AxeItem}) -- {@code Player#blockUsingShield} calls this on the attacker's
-     * main-hand item and, if it returns true, forces the blocker to drop their shield with a 100-tick
-     * cooldown ({@code Player#disableShield}). There is no {@link dev.gkissel.forgeweave.api.combat.CombatSeam}
-     * hook for this: it fires before a hit's damage is even resolved (from the shield-block check
-     * inside {@code LivingEntity#hurt}, ahead of {@code preHit}), so it isn't a per-hit adjustment a
-     * seam could make -- it is a capability the item declares, the same kind of thing
-     * {@link #isEnchantable} and {@link #toolComponent} already are. The hatchet opts in here, gated
-     * on the same {@link #weapon} flag that already marks it upstream's one {@code Category.WEAPON}
-     * tool: "make the hatchet count as an axe for shield-disabling", per the issue.
+     * Vanilla's axe rule, for the tools in {@link #DISABLES_SHIELDS} and only while they are not Broken.
+     * {@code Player#blockUsingShield} asks the attacker's main-hand item this and, on {@code true},
+     * drops the blocker's shield and puts it on cooldown ({@code Player#disableShield}). It is not a
+     * {@link dev.gkissel.forgeweave.api.combat.CombatSeam} because vanilla asks while it resolves the
+     * block, not while it works out the damage.
      */
     @Override
     public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
-        return weapon;
+        return stack.is(DISABLES_SHIELDS) && !isBroken(stack);
     }
 
     /**
