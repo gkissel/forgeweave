@@ -245,6 +245,7 @@ public class SpearGameTests {
         golem.invulnerableTime = 0;
         SpearAttack.chargeTick(player, spear, READY);
         helper.runAfterDelay(SpearAttack.CONTACT_TICKS, () -> {
+            standAway(player, golem, 3.0); // It has dropped to the floor, and a mock player does not fall.
             golem.invulnerableTime = 0;
             golem.setHealth(golem.getMaxHealth());
             SpearAttack.chargeTick(player, spear, READY);
@@ -327,6 +328,7 @@ public class SpearGameTests {
         ServerPlayer player = holder(helper);
         Horse horse = helper.spawn(EntityType.HORSE, new BlockPos(1, 2, 3));
         horse.setNoAi(true);
+        horse.equipSaddle(new ItemStack(Items.SADDLE), null); // Without one its rider steers nothing.
         helper.assertTrue(player.startRiding(horse, true), "the player should be on the horse");
         IronGolem golem = golemAt(helper, player, 3.0);
         startCharge(helper, player, GALLOP);
