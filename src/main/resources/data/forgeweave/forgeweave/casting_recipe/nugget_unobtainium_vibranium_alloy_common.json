@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_nugget"
+  },
+  "fluid": "forgeweave:molten_unobtainium_vibranium_alloy",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/unobtainium_vibranium_alloy"
+    ],
+    "prefer": [
+      "allthemodium"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "allthemodium:unobtainium_vibranium_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/unobtainium_vibranium_alloy"
+      ]
+    }
+  ]
+}

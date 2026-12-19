@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "c:small_dusts/atomic_matter_alloy"
+      "item": "forgeweave:atomic_matter_alloy_small_dust"
     }
   ],
   "result": {

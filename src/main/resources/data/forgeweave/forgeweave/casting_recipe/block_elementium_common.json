@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_elementium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/elementium"
+    ],
+    "prefer": [
+      "botania"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "botania:elementium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/elementium"
+      ]
+    }
+  ]
+}

@@ -122,7 +122,8 @@ public final class ForgeweaveConfig {
      * and {@link dev.gkissel.forgeweave.block.SmelteryCore#yieldMultiplier()} scales it at melt time
      * (docs/SCOPE.md M2, issues #96/#99), so this is applied there as a global scalar relative to
      * {@link #ORE_TO_INGOT_BASELINE} -- keeping "core tier is the ONLY yield axis" true while still
-     * letting a pack dial total ore yield the way upstream's option does.
+     * letting a pack dial total ore yield the way upstream's option does. Processed ores (Create's crushed
+     * ores) scale by the same factor.
      */
     public static final ModConfigSpec.DoubleValue ORE_TO_INGOT_RATIO;
 

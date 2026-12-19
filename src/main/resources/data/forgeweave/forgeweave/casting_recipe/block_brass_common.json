@@ -1,0 +1,36 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_brass",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/brass"
+    ],
+    "prefer": [
+      "create"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "create:brass_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/brass"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/brass"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_insanium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/insanium"
+    ],
+    "prefer": [
+      "mysticalagradditions"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mysticalagradditions:insanium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/insanium"
+      ]
+    }
+  ]
+}

@@ -22,10 +22,12 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -283,6 +285,22 @@ public class SearedFurnaceGameTests {
         furnace.updateStructure();
         assertReason(helper, furnace, SearedFurnaceScan.KEY_INVALID_WALL);
         helper.succeed();
+    }
+
+    /** Upstream's furnace is a Mantle inventory on every side, so a hopper or a computer feeds and empties it. */
+    @GameTest(template = "smeltery", timeoutTicks = 400)
+    public static void automationFeedsAndEmptiesTheFurnace(GameTestHelper helper) {
+        SearedFurnaceBlockEntity furnace = lavaFuelledFurnace(helper);
+        IItemHandler slots = helper.getLevel()
+                .getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(CORE_POS), Direction.DOWN);
+        helper.assertTrue(slots != null, "expected the furnace to expose its inventory");
+        helper.assertValueEqual(slots.getSlots(), furnace.items().size(), "exposed slots");
+        helper.assertValueEqual(slots.insertItem(0, new ItemStack(Items.RAW_IRON, 64), false).getCount(),
+                64 - SearedFurnaceBlockEntity.MAX_STACK, "what a full slot hands back");
+        slots.extractItem(0, SearedFurnaceBlockEntity.MAX_STACK - 1, false);
+
+        helper.succeedWhen(() -> helper.assertTrue(slots.extractItem(0, 64, true).is(Items.IRON_INGOT),
+                "expected an iron ingot to take out, got " + slots.getStackInSlot(0)));
     }
 
     // ------------------------------------------------------------------ helpers

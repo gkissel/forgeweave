@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_conductive_alloy",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/conductive_alloy"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "enderio:conductive_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/conductive_alloy"
+      ]
+    }
+  ]
+}
