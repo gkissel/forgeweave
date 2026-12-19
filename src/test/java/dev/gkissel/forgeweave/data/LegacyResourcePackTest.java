@@ -56,9 +56,8 @@ class LegacyResourcePackTest {
     private static final String OVERLAY_DIR = "derived/tools/mods/";
 
     /**
-     * One upstream overlay often serves several tools: the longsword's are the katana's, and the three
-     * bows share a few. Retiring one tool's copy to the Legacy pack leaves the others' in use, so only
-     * the retired tool's own files count as stale.
+     * One upstream overlay can serve several tools: the three bows share a few. Retiring one tool's copy
+     * to the Legacy pack leaves the others' in use, so only the retired tool's own files count as stale.
      */
     private static boolean isDonatedOverlay(String retiredPath, String relative) {
         return retiredPath.startsWith(OVERLAY_DIR) && relative.startsWith(OVERLAY_DIR)

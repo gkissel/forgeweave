@@ -51,9 +51,9 @@ UPSTREAM_COMMIT = "c01173c0408352c50a2e8c5017552323ce42f5b4"
 OUT = ROOT / "src/main/resources/assets/forgeweave/textures/derived/tools/mods"
 NOTICE_ROWS = ROOT / "build/modifier_overlay_notice_rows.md"
 
-# Tools whose default overlays are original now (generate_longbow_longsword_art.py): the upstream files
+# Tools whose default overlays are original now (generate_longbow_art.py): the upstream files
 # only ship in the Legacy pack, on the Legacy shapes they were drawn for.
-LEGACY_ONLY = {"longsword", "longbow"}
+LEGACY_ONLY = {"longbow"}
 
 # Forgeweave tool id -> upstream 1.12 tool folder (see module docstring for the donor choices).
 TOOL_SOURCES = {

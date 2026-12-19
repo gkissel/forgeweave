@@ -48,7 +48,7 @@ ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM_1_12 = Path.home() / "development/minecraft/references/tinkers-1.12/resources/assets/tconstruct/textures/items"
 UPSTREAM_COMMIT = "c01173c0408352c50a2e8c5017552323ce42f5b4"
 OUT = ROOT / "src/main/resources/assets/forgeweave/textures/derived/tools"
-# Tools whose default art is original now (generate_longbow_longsword_art.py): the upstream files
+# Tools whose default art is original now (generate_longbow_art.py): the upstream files
 # only ship in the Legacy pack.
 LEGACY_ONLY = {"longbow"}
 NOTICE_ROWS = ROOT / "build/bow_draw_notice_rows.md"

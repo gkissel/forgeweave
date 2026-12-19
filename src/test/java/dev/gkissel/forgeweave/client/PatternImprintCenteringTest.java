@@ -84,8 +84,6 @@ class PatternImprintCenteringTest {
     private static final String[] CENTERED_PARTS =
             {"knife_blade", "curved_blade", "katana_blade", "bow_limb", "bow_string",
                     "arrow_head", "arrow_shaft", "fletching",
-                    // The longsword redraw: the Forged and the Legacy hand guard need different offsets.
-                    "hand_guard",
                     // Issue #677: the 1.20 clone's plating/maille sprites carry no tmat offsets at
                     // all, so every offset in the table is hand-chosen -- exactly what this guards.
                     "plating_helmet", "plating_chestplate", "plating_leggings", "plating_boots", "maille"};
