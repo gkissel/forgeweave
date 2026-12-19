@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/rose_gold"
+    "forgeweave:rose_gold_small_dust"
   ],
   "result": {
     "count": 3,

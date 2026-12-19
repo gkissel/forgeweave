@@ -1,0 +1,61 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_uranium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/uranium"
+    ],
+    "prefer": [
+      "mekanism",
+      "immersiveengineering",
+      "bigreactors",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_uranium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_uranium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "bigreactors:yellorium_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:uranium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/uranium",
+            "c:raw_materials/uranium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/uranium"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "mekanism:nugget_uranium"
+      }
+    }
+  ],
+  "priority": -1
+}

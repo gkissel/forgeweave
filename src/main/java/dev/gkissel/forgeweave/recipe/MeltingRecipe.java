@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.Registry;
@@ -63,13 +64,23 @@ import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
  *       multiplies only these by the core's {@code yieldMultiplier} (issue #99). Ingot, nugget, and
  *       storage-block recipes leave this {@code false} so re-melting a refined metal always stays 1:1,
  *       per docs/SCOPE.md M2 ("core tier is the ONLY yield axis; ingot re-melts 1:1").
+ *   <li>{@code processed_ore} -- optional, defaults to {@code false}. Marks an ore that a machine has
+ *       already multiplied, such as Create's crushed ores. The core scales it like an ore, but divided
+ *       by the Standard Core's own multiplier, so {@code amount} is what a Standard Core gives and
+ *       better cores give more. A recipe is {@code ore} or {@code processed_ore}, never both.
  *   <li>{@code byproduct} -- optional, {@code {"fluid": ..., "amount": ...}}: a second fluid layered
  *       into the tank alongside the main result (#639, the chainmail steel and spyglass copper rows
  *       adopted from the 1.20 branch). Never ore-scaled; see {@link Byproduct}.
  * </ul>
  */
 public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int temperature, boolean ore,
-        Optional<Byproduct> byproduct) {
+        boolean processedOre, Optional<Byproduct> byproduct) {
+
+    /** A recipe that is not a processed ore, which is nearly all of them. */
+    public MeltingRecipe(Ingredient input, Fluid fluid, int amount, int temperature, boolean ore,
+            Optional<Byproduct> byproduct) {
+        this(input, fluid, amount, temperature, ore, false, byproduct);
+    }
 
     /**
      * #639 -- a second fluid the melt yields alongside {@link #result}, upstream 1.20's
@@ -133,20 +144,29 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
      */
     public static final Identifier STONE_MATERIAL_ID = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "stone");
 
-    public static final Codec<MeltingRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final Codec<MeltingRecipe> CODEC = RecordCodecBuilder.<MeltingRecipe>create(instance -> instance.group(
             Ingredient.CODEC.fieldOf("input").forGetter(MeltingRecipe::input),
             BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(MeltingRecipe::fluid),
             ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(MeltingRecipe::amount),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("temperature").forGetter(recipe -> Optional.of(recipe.temperature())),
             Codec.BOOL.optionalFieldOf("ore", Boolean.FALSE).forGetter(MeltingRecipe::ore),
+            Codec.BOOL.optionalFieldOf("processed_ore", Boolean.FALSE).forGetter(MeltingRecipe::processedOre),
             Byproduct.CODEC.optionalFieldOf("byproduct").forGetter(MeltingRecipe::byproduct))
-            .apply(instance, MeltingRecipe::withDerivedTemperature));
+            .apply(instance, MeltingRecipe::withDerivedTemperature))
+            .validate(recipe -> recipe.ore && recipe.processedOre
+                    ? DataResult.error(() -> "a melting recipe is either 'ore' or 'processed_ore', not both")
+                    : DataResult.success(recipe));
 
-    private static MeltingRecipe withDerivedTemperature(Ingredient input, Fluid fluid, int amount, Optional<Integer> temperature,
+    static MeltingRecipe withDerivedTemperature(Ingredient input, Fluid fluid, int amount, Optional<Integer> temperature,
             boolean ore, Optional<Byproduct> byproduct) {
+        return withDerivedTemperature(input, fluid, amount, temperature, ore, false, byproduct);
+    }
+
+    private static MeltingRecipe withDerivedTemperature(Ingredient input, Fluid fluid, int amount,
+            Optional<Integer> temperature, boolean ore, boolean processedOre, Optional<Byproduct> byproduct) {
         return new MeltingRecipe(input, fluid, amount,
                 temperature.orElseGet(() -> calcTemperature(fluid.getFluidType().getTemperature(), oreDoubledAmount(amount, ore))),
-                ore, byproduct);
+                ore, processedOre, byproduct);
     }
 
     /**
@@ -221,7 +241,8 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
      * {@code minecraft:copper_ore}'s 2-5 raw-copper override beats the {@code c:ores/copper} default
      * that every modded copper ore falls back on. Remaining ties break on registry id, so two
      * equally specific overlapping recipes always pick the same winner -- that case is a datapack
-     * authoring mistake, not something to resolve cleverly.
+     * authoring mistake, not something to resolve cleverly. An item no row names may still be a plate,
+     * a gear or another form of a metal that has an ingot row, which {@link MeltingForms} prices.
      *
      * <p>ponytail: a linear scan of a registry holding a few dozen entries, run once per item
      * inserted rather than per tick. Index it by item if a pack ever makes the scan show up in a
@@ -242,6 +263,7 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
                                 entry -> entry.getValue().isTagInput())
                         .thenComparing(entry -> entry.getKey().identifier()))
                 .map(Map.Entry::getValue)
+                .or(() -> MeltingForms.find(recipes, stack))
                 .or(() -> meltBackOfACastPart(registries, stack))
                 .or(() -> meltBackOfStonePart(stack));
     }
@@ -330,6 +352,7 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
      * rule that could drift from it.
      */
     // #109
+    // Rows only: the forms MeltingForms derives are listed separately (MeltingForms#displays).
     public static Optional<MeltingRecipe> resolve(Map<Identifier, MeltingRecipe> recipes, ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();

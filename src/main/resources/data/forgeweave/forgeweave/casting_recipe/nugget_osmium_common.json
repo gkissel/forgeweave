@@ -1,0 +1,50 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_osmium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/osmium"
+    ],
+    "prefer": [
+      "mekanism",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_osmium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:osmium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/osmium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/osmium"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "mekanism:nugget_osmium"
+      }
+    }
+  ],
+  "priority": -1
+}

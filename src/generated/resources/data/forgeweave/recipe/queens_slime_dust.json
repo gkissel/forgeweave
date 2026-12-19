@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/queens_slime",
-    "#c:small_dusts/queens_slime",
-    "#c:small_dusts/queens_slime"
+    "forgeweave:queens_slime_small_dust",
+    "forgeweave:queens_slime_small_dust",
+    "forgeweave:queens_slime_small_dust"
   ],
   "result": {
     "id": "forgeweave:queens_slime_dust"

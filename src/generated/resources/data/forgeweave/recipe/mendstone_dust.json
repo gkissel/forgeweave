@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/mendstone",
-    "#c:small_dusts/mendstone",
-    "#c:small_dusts/mendstone"
+    "forgeweave:mendstone_small_dust",
+    "forgeweave:mendstone_small_dust",
+    "forgeweave:mendstone_small_dust"
   ],
   "result": {
     "id": "forgeweave:mendstone_dust"

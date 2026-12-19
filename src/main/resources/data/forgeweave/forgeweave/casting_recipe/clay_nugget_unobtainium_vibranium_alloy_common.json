@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_nugget",
+  "fluid": "forgeweave:molten_unobtainium_vibranium_alloy",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/unobtainium_vibranium_alloy"
+    ],
+    "prefer": [
+      "allthemodium"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "allthemodium:unobtainium_vibranium_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/unobtainium_vibranium_alloy"
+      ]
+    }
+  ]
+}

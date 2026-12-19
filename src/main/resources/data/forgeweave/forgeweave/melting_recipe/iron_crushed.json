@@ -2,6 +2,7 @@
   "input": "create:crushed_raw_iron",
   "fluid": "forgeweave:molten_iron",
   "amount": 144,
+  "processed_ore": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:registered",

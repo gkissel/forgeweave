@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/faultsteel",
-    "#c:small_dusts/faultsteel",
-    "#c:small_dusts/faultsteel"
+    "forgeweave:faultsteel_small_dust",
+    "forgeweave:faultsteel_small_dust",
+    "forgeweave:faultsteel_small_dust"
   ],
   "result": {
     "id": "forgeweave:faultsteel_dust"

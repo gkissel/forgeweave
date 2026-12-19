@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_blutonium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/blutonium"
+    ],
+    "prefer": [
+      "bigreactors"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bigreactors:blutonium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/blutonium"
+      ]
+    }
+  ]
+}

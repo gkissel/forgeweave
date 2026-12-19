@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/shardline",
-    "#c:small_dusts/shardline",
-    "#c:small_dusts/shardline"
+    "forgeweave:shardline_small_dust",
+    "forgeweave:shardline_small_dust",
+    "forgeweave:shardline_small_dust"
   ],
   "result": {
     "id": "forgeweave:shardline_dust"

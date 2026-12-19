@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -93,7 +93,7 @@ class ForgeweaveEmiPluginTest {
         RecipeViewerContent empty = RecipeViewerContent.EMPTY;
         return new RecipeViewerContent(empty.partCrafting(), empty.toolAssembly(), empty.largeToolAssembly(),
                 empty.repair(), empty.worktable(),
-                List.of(new MeltingDisplay(List.of(new ItemStack(Items.IRON_ORE)), Fluids.LAVA, 144, 800, true, List.of())),
+                List.of(new MeltingDisplay(List.of(new ItemStack(Items.IRON_ORE)), Fluids.LAVA, 144, 800, true, false, List.of())),
                 List.of(new AlloyRecipe(List.of(new FluidStack(Fluids.WATER, 10), new FluidStack(Fluids.LAVA, 10)),
                         new FluidStack(Fluids.LAVA, 20), 0)),
                 empty.castingTable(), empty.castingBasin(), empty.modifierApplication(), empty.embossing(),
@@ -107,7 +107,7 @@ class ForgeweaveEmiPluginTest {
         Recorder recorder = new Recorder();
         ForgeweaveEmiPlugin.register(recorder.registry(), sampleContent(), false);
 
-        assertEquals(JEI_TYPES.stream().map(path -> ResourceLocation.fromNamespaceAndPath("forgeweave", path)).toList(),
+        assertEquals(JEI_TYPES.stream().map(path -> Identifier.fromNamespaceAndPath("forgeweave", path)).toList(),
                 recorder.categories.stream().map(EmiRecipeCategory::getId).toList());
         assertTrue(recorder.workstationCategories.containsAll(recorder.categories),
                 "every category has at least one workstation, as every JEI category has a catalyst");

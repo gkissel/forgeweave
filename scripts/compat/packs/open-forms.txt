@@ -1,0 +1,22 @@
+# SKIP on 26.2: Create, Immersive Engineering and Modern Industrialization have no 26.2 NeoForge build (checked 2026-12-20)
+# Follow-up to issue #1250, not a checklist group: five mods that each add their own plates, gears, rods,
+# wires, dusts and raw ores of the same metals, with Create Nuclear's uranium, which has no ingot.
+
+mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar
+mod modrinth createnuclear 1.3.2-beta.3 39d9691d8f00f375a438193139c30fe60032cf04cd99d83fa428fefef5c8ed79d49d8f09b5f0e57fb4b2c4058fc4c2bad942a0913dd885f701a5e9f0d9d2f36f createnuclear-1.3.2-beta.3-neoforge.jar
+mod modrinth immersiveengineering 12.4.2-194 862523e84747a8b7eaa65f9b3c337fa832ef9efd0545c27f68e350e01f482c7a1242d0e4bdc2caff3d7eb033508b43a353fcd7150c9b544d0c05765ca2a551b3 ImmersiveEngineering-1.21.1-12.4.2-194.jar
+mod modrinth modern-industrialization 2.5.3 06d46933c5ac4ad35231621acde868fb95bdb6f625602b458cd0119518caed0519a6dca6af93ee79d1ab4a66b9fd65e8c8df0e30f7e118aee77e8600b2220e86 Modern-Industrialization-2.5.3.jar
+mod modrinth architectury-api 13.0.11+neoforge d9f7c3bb8162577dfb461ffdf04bd6a3563c7586934a0e2a744c14421beffb8286f0d88d4c758317003f20f99fe8072a39b9d675af061e036970d36db36027f0 architectury-13.0.11-neoforge.jar
+mod modrinth athena-ctm 4.0.6 ab40a306a26ce834daae921a1e87768cd2538a4bfe27a4480f97af854084cc334e7416b1bd0b7583834a32a86951283f29fd4b1df7b98a967a6b26a3ec05e2cf athena-neoforge-1.21.1-4.0.6.jar
+mod modrinth createaddition neoforge-1.21.1-1.7.0 267779bf2a215a0be39748e6a8e387322df697bc9de8e7e9558e6885aa790a2e73f334a55bfc5f97f4130d22262011433675fd0830ab1e3e3b10c9898d8a702c createaddition-1.7.0.jar
+mod modrinth energized-power 3.0.0+1.21.1-neoforge 8ecc8b5e86e927d4a389c487d2b373497bc545e1e31b928b68657d6713d5c8e5b4ba5d9247098b3083de84d429deed666b0f27ae7c8aea76f35c5213833bfdb0 energizedpower-3.0.0+1.21.1-neoforge.jar
+mod modrinth extended-industrialization 1.15.45-1.21.1 de1095128b7136ebee7ae05f70cf32d7a37184f5a9304541cfe45577ab471067626994ebf4f8187eade4c682bf279e3c4705abf67a0034306c9979a39fc3692a extended-industrialization-1.15.45-1.21.1.jar
+mod modrinth tesseract-api 1.12.9-1.21.1 993ad8d353c6e78bf46a280d5c024b3bba07cb136be8fff9af872b3692b961c520455db5a3cc59db4b4776c989122ae4d044155732763455276eca32c02653c2 tesseract-api-neoforge-1.12.9-1.21.1.jar
+mod modrinth geckolib 4.9.3 8dfa5f8c57224a5e34e5098367ea9819ca6dc9c11357cd3062c16da3455c8bd1a483098af7383debc4b9ce8e4d7ab3fdc799b415644eb829da83eb72a7335dfd geckolib-neoforge-1.21.1-4.9.3.jar
+mod modrinth guideme 21.1.17 8b5d8cf7592d7b4759f5347c5acd1b0eb46403437b10b900f535e4cdde59ab1b37d57b71f3f67cdc99a66d55ad5d760f51b55ba2bc50aecf538f8572003e4cbf guideme-21.1.17.jar
+mod modrinth oritech 1.2.12 86f4a79dcba3d9e1ddd14c4576edd229ce57fa6325333c293e1ebc080e2d8c9795d7ee3138666c44a1aa331b21510dcfcc511f77a9e02e9b415392506a41ec5a oritech-neoforge-1.21.1-1.2.12.jar
+mod modrinth owo-lib 0.12.15.6-beta.1+1.21 fc843ef350c4af6748d9fd6ecd3c28f96262cf46d46a8329029f49ea4f9eb87238113a8a415e8bba2c4f346c718bf450194f6f5823dfbf1ae7312529a81c3e5c owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar
+material forgeweave:lead forgeweave:titanium forgeweave:uranium forgeweave:tin forgeweave:silver forgeweave:nickel
+recipes 9635
+recipes-off 9515
+materials 101

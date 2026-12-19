@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/murkiron",
-    "#c:small_dusts/murkiron",
-    "#c:small_dusts/murkiron"
+    "forgeweave:murkiron_small_dust",
+    "forgeweave:murkiron_small_dust",
+    "forgeweave:murkiron_small_dust"
   ],
   "result": {
     "id": "forgeweave:murkiron_dust"

@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_iesnium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/iesnium"
+    ],
+    "prefer": [
+      "occultism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "occultism:iesnium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/iesnium"
+      ]
+    }
+  ]
+}

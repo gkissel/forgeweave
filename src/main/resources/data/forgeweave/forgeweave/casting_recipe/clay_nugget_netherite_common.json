@@ -1,0 +1,20 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_nugget",
+  "fluid": "forgeweave:molten_netherite",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/netherite"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/netherite"
+      ]
+    }
+  ]
+}
