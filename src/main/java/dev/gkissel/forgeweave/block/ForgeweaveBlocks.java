@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -527,15 +528,28 @@ public final class ForgeweaveBlocks {
                     .sound(SoundType.GLASS)
                     .noOcclusion().setId(blockKey("clear_glass"))));
 
+    // Issue #1282 -- clear glass with no border, for Create copycats: a copycat keeps one block state
+    // and never connects, so clear glass shows its frame there. 1.12 has no counterpart, so the art is
+    // original. Vanilla's TransparentBlock already skips the face between two equal blocks.
+    public static final DeferredBlock<Block> BORDERLESS_CLEAR_GLASS =
+            borderlessGlassBlock("borderless_clear_glass", CLEAR_GLASS);
+
+    /** {@link #BORDERLESS_CLEAR_GLASS} with a few faint glints on its sprite. */
+    public static final DeferredBlock<Block> GLINTING_BORDERLESS_CLEAR_GLASS =
+            borderlessGlassBlock("glinting_borderless_clear_glass", CLEAR_GLASS);
+
     /**
      * A registered clear stained glass color (issue #275): its {@link DyeColor}, the exact ARGB tint
      * upstream's {@code BlockClearStainedGlass.EnumGlassColor} paints its one shared texture with
      * (NOTICE.md), and the block itself. Upstream tints one grayscale texture per color rather than
      * shipping 16 textures ({@code CommonsClientProxy#init}'s block/item color handlers) -- the same
      * "one texture + tint" idiom {@code ForgeweaveFluidClientExtensions} already uses for the molten
-     * metals, applied here via {@code dev.gkissel.forgeweave.client.ForgeweaveGlassColors}.
+     * metals, applied here via {@code dev.gkissel.forgeweave.client.ForgeweaveGlassColors}. {@code
+     * borderless} and {@code glinting} are the same color of {@link #BORDERLESS_CLEAR_GLASS} and
+     * {@link #GLINTING_BORDERLESS_CLEAR_GLASS} (issue #1282).
      */
-    public record StainedGlassColor(DyeColor dye, int tint, DeferredBlock<Block> block) {}
+    public record StainedGlassColor(DyeColor dye, int tint, DeferredBlock<Block> block,
+            DeferredBlock<Block> borderless, DeferredBlock<Block> glinting) {}
 
     // Every clear stained glass color, in declaration order -- datagen (blockstate, lang, loot,
     // recipe) and the client tint handler all walk this instead of a hand list, the same anti-drift
@@ -855,8 +869,16 @@ public final class ForgeweaveBlocks {
                         .strength(0.3F)
                         .sound(SoundType.GLASS)
                         .noOcclusion().setId(blockKey(dye.getName() + "_stained_clear_glass"))));
-        CLEAR_STAINED_GLASS.add(new StainedGlassColor(dye, tint, block));
+        CLEAR_STAINED_GLASS.add(new StainedGlassColor(dye, tint, block,
+                borderlessGlassBlock(dye.getName() + "_stained_borderless_clear_glass", block),
+                borderlessGlassBlock(dye.getName() + "_stained_glinting_borderless_clear_glass", block)));
         return block;
+    }
+
+    /** The borderless form of {@code bordered} (issue #1282), sharing all of its block properties. */
+    private static DeferredBlock<Block> borderlessGlassBlock(String name, DeferredBlock<Block> bordered) {
+        return BLOCKS.<Block>register(name,
+                () -> new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(bordered.get()).setId(blockKey(name))));
     }
 
     /** Upstream 1.12 {@code BlockSoil}'s block properties, shared by grout, the slimy muds and the two soils. */

@@ -403,6 +403,20 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                             Identifier.withDefaultNamespace(color.dye().getSerializedName() + "_dye")))
                     .unlockedBy("has_clear_glass", has(ForgeweaveBlocks.CLEAR_GLASS.get()))
                     .save(recipeOutput);
+            borderlessConversions(recipeOutput, color.block().get(), color.borderless().get(), color.glinting().get());
+        }
+        borderlessConversions(recipeOutput, ForgeweaveBlocks.CLEAR_GLASS.get(),
+                ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+    }
+
+    /** Issue #1282: the bordered, borderless and glinting forms of one glass all cut into each other, one for one. */
+    private void borderlessConversions(RecipeOutput recipeOutput, ItemLike... forms) {
+        for (ItemLike from : forms) {
+            for (ItemLike to : forms) {
+                if (from != to) {
+                    stonecutting(recipeOutput, from, to, 1);
+                }
+            }
         }
     }
 

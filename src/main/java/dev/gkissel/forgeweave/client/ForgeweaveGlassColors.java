@@ -34,7 +34,8 @@ public final class ForgeweaveGlassColors {
             // ARGB.opaque: a bare 0xRRGGBB tint renders fully transparent otherwise, same fixup
             // ForgeweaveItemColors#opaqueColor and ForgeweaveFluidClientExtensions apply.
             int tint = ARGB.opaque(color.tint());
-            event.register(List.of(state -> tint), color.block().get());
+            event.register(List.of(state -> tint), color.block().get(),
+                    color.borderless().get(), color.glinting().get());
         }
     }
 
