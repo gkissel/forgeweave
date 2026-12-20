@@ -55,10 +55,24 @@ class PatternButtonGridTest {
     }
 
     @Test
-    void theGapsOnlyGoWhenTheWindowIsTooSmallForThem() {
+    void theGridStaysAboveTheRecipeViewersCornerButtons() {
         int count = StencilTableMenu.PATTERNS.size();
-        assertEquals(new PatternButtonGrid(count, 5, 4), PatternButtonGrid.fit(count, 125, 189));
-        assertEquals(new PatternButtonGrid(count, 4, 0), PatternButtonGrid.fit(count, 72, 189));
-        assertEquals(new PatternButtonGrid(45, 5, 0), PatternButtonGrid.fit(45, 125, 189));
+        for (int height : new int[] {240, 270, 360}) {
+            for (int top : new int[] {(height - PANEL_HEIGHT) / 2, StationScreen.centreWithTabStrip(height, PANEL_HEIGHT)}) {
+                int left = (427 - PANEL_WIDTH) / 2;
+                int bottom = top + PatternButtonGrid.fit(count, left, height - top).height();
+                assertTrue(bottom <= height - PatternButtonGrid.VIEWER_BUTTONS,
+                        "the grid ends at " + bottom + " in a window " + height + "px high");
+            }
+        }
+    }
+
+    @Test
+    void theGapsOnlyShrinkWhenTheWindowIsTooSmallForThem() {
+        int count = StencilTableMenu.PATTERNS.size();
+        int tabsTop = StationScreen.centreWithTabStrip(240, PANEL_HEIGHT);
+        assertEquals(new PatternButtonGrid(count, 5, 4), PatternButtonGrid.fit(count, 125, 240 - 37));
+        assertEquals(new PatternButtonGrid(count, 5, 2), PatternButtonGrid.fit(count, 125, 240 - tabsTop));
+        assertEquals(new PatternButtonGrid(count, 4, 0), PatternButtonGrid.fit(count, 72, 240 - 37));
     }
 }

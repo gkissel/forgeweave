@@ -7,7 +7,7 @@ package dev.gkissel.forgeweave.client;
  *
  * <p>Upstream's {@code GuiStencilTable.Column_Count} is 4 with 4px gaps. With 37 patterns that takes
  * ten rows, and the last one falls below a 240px window, so the grid is 5 columns wide. A window too
- * small for that drops the gaps, and goes back to 4 columns if it is also too narrow.
+ * small for that gets narrower gaps, and then 4 columns.
  */
 record PatternButtonGrid(int count, int columns, int spacing) {
     static final int BUTTON_SIZE = 18;
@@ -15,18 +15,23 @@ record PatternButtonGrid(int count, int columns, int spacing) {
     private static final int COLUMNS = 5;
     /** What the 72px beside the panel holds in a 320px window, the narrowest vanilla scales to. */
     private static final int NARROW_COLUMNS = 4;
+    /** The strip at the bottom of the window where JEI and EMI draw their own corner buttons. */
+    static final int VIEWER_BUTTONS = 27;
 
     /**
      * The grid for {@code count} buttons with {@code roomLeft} pixels beside the panel and {@code
-     * roomDown} between the panel's top and the bottom of the window.
+     * roomDown} between the panel's top and the bottom of the window: the widest gaps that stay
+     * clear of {@link #VIEWER_BUTTONS}. If no gap does, the grid runs into that strip without gaps.
      */
     static PatternButtonGrid fit(int count, int roomLeft, int roomDown) {
-        PatternButtonGrid full = new PatternButtonGrid(count, COLUMNS, SPACING);
-        if (full.width() <= roomLeft && full.height() <= roomDown) {
-            return full;
+        int columns = COLUMNS * BUTTON_SIZE <= roomLeft ? COLUMNS : NARROW_COLUMNS;
+        for (int spacing = SPACING; spacing > 0; spacing--) {
+            PatternButtonGrid grid = new PatternButtonGrid(count, columns, spacing);
+            if (grid.width() <= roomLeft && grid.height() <= roomDown - VIEWER_BUTTONS) {
+                return grid;
+            }
         }
-        PatternButtonGrid tight = new PatternButtonGrid(count, COLUMNS, 0);
-        return tight.width() <= roomLeft ? tight : new PatternButtonGrid(count, NARROW_COLUMNS, 0);
+        return new PatternButtonGrid(count, columns, 0);
     }
 
     int width() {
