@@ -233,11 +233,16 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.arrow.Abs
     /** See the class javadoc: flat launch-computed damage through vanilla's speed-scaled formula. */
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        settleBaseDamage();
+        super.onHitEntity(result);
+    }
+
+    /** Sets the base damage that lands {@link #flatDamage} at the current speed. */
+    public void settleBaseDamage() {
         float speed = (float) getDeltaMovement().length();
         if (speed > 1.0E-5F && flatDamage > 0.0F) {
             setBaseDamage(flatDamage / speed);
         }
-        super.onHitEntity(result);
     }
 
     /** {@code TraitBreakable#onHitBlock}: half of all block hits break the arrow outright. */
