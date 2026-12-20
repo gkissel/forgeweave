@@ -57,6 +57,8 @@ runs with the rest. `base.txt` is the `run/mods` base pack, included by g8 and g
 `create-ores.txt` and `create-gunsmithing.txt` belong to no group and only run when you name them: Create with
 one, then two, lead providers that no Forgeweave gate lists (issue #1250). `open-forms.txt` runs the same
 way: several mods that each add their own plates, gears, rods, wires and dusts of the same metals.
+`common-metals.txt` runs the same way too: one real provider for each metal that melts and casts without a
+Forgeweave tool material (issue #1277).
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |
@@ -95,8 +97,10 @@ earlier Forgeweave release targets 26.1.2, so the 1.21.1 to 26.1.2 world upgrade
   has no PneumaticCraft, The Aether, L_Ender's Cataclysm, Actually Additions or Extreme Reactors.
   `partner-gear.cmds` drops its Mekanism pickaxe. Each file's header lists what it loses.
 - CurseForge-only jars to stage in a `FW_COMPAT_JAR_DIRS` directory: `justdirethings-1.6.11.jar`
-  (`g11-justdirethings`), `twilightforest-26.1.2-4.9.3817-universal.jar` (`g13`), and
-  `allthemodium-26.1.2-4.2.0.jar` with `alltheores-4.0.4.jar` (`g10-allthemodium`). Modrinth's
+  (`g11-justdirethings`), `twilightforest-26.1.2-4.9.3817-universal.jar` (`g13`),
+  `allthemodium-26.1.2-4.2.0.jar` with `alltheores-4.0.4.jar` (`g10-allthemodium`), and the same
+  `alltheores-4.0.4.jar` with `ftb-materials-26.1.2.6.jar` and `ftb-library-neoforge-26.1.2.13.jar`
+  (`common-metals`). Modrinth's
   Allthemodium 3.0.1 is the 1.21.1 jar with 26.1.x tags, so it isn't used.
 
 ## The previous-release world

@@ -1,0 +1,14 @@
+{
+  "input": "#c:ingots/lumium",
+  "fluid": "forgeweave:molten_lumium",
+  "amount": 144,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lumium"
+      ]
+    }
+  ]
+}

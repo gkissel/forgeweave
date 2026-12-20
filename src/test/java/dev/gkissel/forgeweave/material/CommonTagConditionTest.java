@@ -67,6 +67,18 @@ class CommonTagConditionTest {
         assertTrue(CommonTagCondition.first(List.of(), List.of("mekanism"), Set.of()).isEmpty());
     }
 
+    /** Issue #1277: Extreme Reactors tags blutonium as plutonium, and Forgeweave melts it as blutonium. */
+    @Test
+    void blutoniumDoesNotSupplyPlutonium() {
+        Identifier plutonium = Identifier.parse("c:ingots/plutonium");
+        Identifier blutonium = Identifier.parse("bigreactors:blutonium_ingot");
+        assertTrue(CommonTagCondition.isOtherMetal(plutonium, blutonium));
+        assertFalse(CommonTagCondition.isOtherMetal(Identifier.parse("c:ingots/blutonium"), blutonium));
+        assertFalse(CommonTagCondition.isOtherMetal(plutonium,
+                Identifier.parse("modern_industrialization:plutonium_ingot")));
+        assertFalse(CommonTagCondition.isOtherMetal(LEAD, blutonium));
+    }
+
     @Test
     void theConditionNeedsAtLeastOneTag() {
         assertFalse(CommonTagCondition.CODEC.codec().parse(JsonOps.INSTANCE, JsonParser.parseString("{\"tags\": []}"))

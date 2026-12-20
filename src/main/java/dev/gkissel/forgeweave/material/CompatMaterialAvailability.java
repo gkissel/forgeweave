@@ -184,7 +184,15 @@ public final class CompatMaterialAvailability {
             // Create Nuclear and Oritech have the ore and the raw ore but no ingot. Molten uranium still
             // casts every tool part.
             entry("uranium", "c:ingots/uranium", "c:raw_materials/uranium"),
-            entry("zinc", "c:ingots/zinc"));
+            entry("zinc", "c:ingots/zinc"),
+            // Issue #1277: melted and cast, but no tool material, so nothing in ANY_OF either.
+            entry("lumium", "c:ingots/lumium"),
+            entry("signalum", "c:ingots/signalum"),
+            entry("enderium", "c:ingots/enderium"),
+            entry("cast_iron", "c:ingots/cast_iron"),
+            entry("stainless_steel", "c:ingots/stainless_steel"),
+            entry("plutonium", "c:ingots/plutonium"),
+            entry("antimony", "c:ingots/antimony"));
 
     private static final String ELEMENTARIUM_PREFIX = "elementarium_";
 
@@ -225,9 +233,10 @@ public final class CompatMaterialAvailability {
                     && ForgeweaveConfig.enabled(ForgeweaveConfig.ELEMENTARIUM_MATERIALS);
         }
         List<Identifier> anyOf = ANY_OF.get(materialId);
-        if (anyOf != null) {
-            return anyOf.stream().anyMatch(CompatMaterialAvailability::itemRegistered)
-                    || !CommonTagCondition.items(COMMON_TAGS.getOrDefault(materialId, List.of())).isEmpty();
+        List<Identifier> commonTags = COMMON_TAGS.get(materialId);
+        if (anyOf != null || commonTags != null) {
+            return anyOf != null && anyOf.stream().anyMatch(CompatMaterialAvailability::itemRegistered)
+                    || commonTags != null && !CommonTagCondition.items(commonTags).isEmpty();
         }
         List<Identifier> allOf = ALL_OF.get(materialId);
         if (allOf != null) {
