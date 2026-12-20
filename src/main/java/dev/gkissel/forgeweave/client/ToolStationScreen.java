@@ -144,7 +144,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     /** Upstream {@code GuiToolStation#metal()}: {@code beamL/R/C.shift(0, beam.h)} (issue #152). */
     private static final int BEAM_METAL_V = BEAM_V + 7;
     private static final int BEAM_H = 7;
-    private static final int BEAM_END_W = 2;
+    private static final int BEAM_END_W = ToolStationSelection.BEAM_END_W;
     private static final int BEAM_CENTER_U = 2;
     private static final int BEAM_CENTER_W = 129;
     private static final int BEAM_RIGHT_U = 131;
@@ -232,10 +232,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             Map.entry(ToolConstants.Role.PLATING, 0xC1C1C1),
             Map.entry(ToolConstants.Role.MAILLE, 0x684E1E)));
 
-    private static final int BUTTON_SIZE = 18;
-    private static final int BUTTON_SPACING = 4;
-    private static final int BUTTON_COLUMNS = ToolStationSelection.COLUMNS; // ToolStationMenu#TAB_BUTTON_COLUMNS
-    private static final int BUTTONS_Y = 9;
+    private static final int BUTTON_SIZE = ToolStationSelection.BUTTON_SIZE;
     /**
      * Issue #733: the sidebar is upstream 1.20's paged selection grid ({@code SideButtonsWidgetPaged},
      * NOTICE.md) -- {@link ToolStationSelection#MAX_ROWS} rows a page and, once the roster overflows
@@ -243,8 +240,10 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
      * grid; here the beam owns that strip, so they sit in the row under the last grid row, previous
      * under the first column and next under the last, which is where upstream's own
      * {@code setButtonPositions} puts them horizontally.
+     *
+     * <p>Refitted to the window in {@link #init}.
      */
-    private static final int ARROWS_Y = BUTTONS_Y + ToolStationSelection.MAX_ROWS * (BUTTON_SIZE + BUTTON_SPACING);
+    private ToolStationSelection grid = ToolStationSelection.fit(Integer.MAX_VALUE);
 
     /**
      * Upstream {@code GuiToolStation#initGui}: {@code buttons.xOffset = -2}, {@code toolInfo.xOffset
@@ -252,7 +251,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
      * = toolInfo.yOffset + toolInfo.ySize + 4}. This is the one station upstream gives module offsets
      * to -- see {@link PartBuilderScreen}/{@link StencilTableScreen}, which get none (issue #79).
      */
-    private static final int PANEL_GAP = 2;
+    private static final int PANEL_GAP = ToolStationSelection.PANEL_GAP;
     private static final int PANEL_TOP = 11;
     private static final int PANEL_SPACING = 4;
     /**
@@ -351,15 +350,16 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         nameField.setValue(menu.getToolName());
         nameField.setResponder(this::onNameChanged);
         addRenderableWidget(nameField);
+        grid = ToolStationSelection.fit(leftPos);
         // #733: open on the page that holds the station's current selection.
         lastSelectedTab = menu.visibleTabs().indexOf(menu.getSelectedTab());
-        page = ToolStationSelection.pageOf(lastSelectedTab);
+        page = grid.pageOf(lastSelectedTab);
         previousPage = addRenderableWidget(Button.builder(
                         Component.translatable("gui.forgeweave.tool_station.previous_page"), button -> turnPage(-1))
-                .bounds(leftPos + buttonX(0), topPos + ARROWS_Y, BUTTON_SIZE, BUTTON_SIZE).build());
+                .bounds(leftPos + grid.x(0), topPos + grid.arrowsY(), BUTTON_SIZE, BUTTON_SIZE).build());
         nextPage = addRenderableWidget(Button.builder(
                         Component.translatable("gui.forgeweave.tool_station.next_page"), button -> turnPage(1))
-                .bounds(leftPos + buttonX(BUTTON_COLUMNS - 1), topPos + ARROWS_Y, BUTTON_SIZE, BUTTON_SIZE).build());
+                .bounds(leftPos + grid.x(grid.columns() - 1), topPos + grid.arrowsY(), BUTTON_SIZE, BUTTON_SIZE).build());
         updatePageArrows();
         int buttonsY = topPos + plannerButtonsY();
         addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(), Component.translatable("gui.forgeweave.planner.open"),
@@ -424,7 +424,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     }
 
     private void turnPage(int delta) {
-        page = ToolStationSelection.clampPage(page + delta, menu.visibleTabs().size());
+        page = grid.clampPage(page + delta, menu.visibleTabs().size());
         updatePageArrows();
     }
 
@@ -432,20 +432,20 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     private void updatePageArrows() {
         int count = menu.visibleTabs().size();
         if (previousPage != null) {
-            previousPage.visible = ToolStationSelection.paged(count) && page > 0;
+            previousPage.visible = grid.paged(count) && page > 0;
         }
         if (nextPage != null) {
-            nextPage.visible = ToolStationSelection.paged(count) && page < ToolStationSelection.pageCount(count) - 1;
+            nextPage.visible = grid.paged(count) && page < grid.pageCount(count) - 1;
         }
     }
 
     /** The roster positions the grid currently shows, {@code [from, to)} in {@link ToolStationMenu#visibleTabs}. */
     private int pageFrom() {
-        return ToolStationSelection.firstIndex(page);
+        return grid.firstIndex(page);
     }
 
     private int pageTo() {
-        return ToolStationSelection.endIndex(page, menu.visibleTabs().size());
+        return grid.endIndex(page, menu.visibleTabs().size());
     }
 
     private void onNameChanged(String name) {
@@ -477,7 +477,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         int selectedTab = menu.visibleTabs().indexOf(menu.getSelectedTab());
         if (selectedTab != lastSelectedTab) {
             lastSelectedTab = selectedTab;
-            page = ToolStationSelection.pageOf(selectedTab);
+            page = grid.pageOf(selectedTab);
             updatePageArrows();
         }
         updateInfo();
@@ -797,9 +797,9 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         List<Integer> tabs = menu.visibleTabs();
         for (int slot = pageFrom(); slot < pageTo(); slot++) {
             int index = tabs.get(slot);
-            int x = leftPos + buttonX(slot);
-            int y = topPos + buttonY(slot);
-            boolean hovered = isHovering(buttonX(slot), buttonY(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY);
+            int x = leftPos + grid.x(slot);
+            int y = topPos + grid.y(slot);
+            boolean hovered = isHovering(grid.x(slot), grid.y(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY);
             int u = index == selected ? BUTTON_PRESSED_U : hovered ? BUTTON_HOVER_U : BUTTON_IDLE_U;
             graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, u, buttonV(), BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
 
@@ -812,7 +812,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 renderToolLayers(graphics, tab.entry(), x + 1, y + 1);
             }
         }
-        beam(graphics, panelStyle(), leftPos + buttonX(0) - BEAM_END_W, topPos, sidebarWidth());
+        beam(graphics, panelStyle(), leftPos + grid.x(0) - BEAM_END_W, topPos, grid.width());
     }
 
     private void renderInfoPanels(GuiGraphicsExtractor graphics) {
@@ -831,29 +831,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + BEAM_END_W + width, y, BEAM_RIGHT_U, v, BEAM_END_W, BEAM_H, SHEET, SHEET);
     }
 
-    // ------------------------------------------------------------------ sidebar geometry & input
-
-    private static int sidebarWidth() {
-        int columns = Math.min(ToolStationTabs.TABS.size(), BUTTON_COLUMNS);
-        return columns * BUTTON_SIZE + (columns - 1) * BUTTON_SPACING;
-    }
-
-    /** Grid pixel position of roster position {@code index}, on whichever page holds it (#733). */
-    private static int buttonX(int index) {
-        return -sidebarWidth() - PANEL_GAP + (index % BUTTON_COLUMNS) * (BUTTON_SIZE + BUTTON_SPACING);
-    }
-
-    private static int buttonY(int index) {
-        return BUTTONS_Y + (index % ToolStationSelection.PAGE_SIZE / BUTTON_COLUMNS) * (BUTTON_SIZE + BUTTON_SPACING);
-    }
-
-    /** The sidebar's height: the grid's rows on this page, plus the arrow row when paging. */
-    private int sidebarBottom() {
-        int count = menu.visibleTabs().size();
-        return ToolStationSelection.paged(count)
-                ? ARROWS_Y + BUTTON_SIZE
-                : BUTTONS_Y + ToolStationSelection.rowsOn(page, count) * (BUTTON_SIZE + BUTTON_SPACING) - BUTTON_SPACING;
-    }
+    // ------------------------------------------------------------------ sidebar input
 
     /**
      * Issue #68 fix 4: the tab sidebar, both info panels and the side panel all hang outside {@code
@@ -865,8 +843,8 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     @Override
     public List<Rect2i> extraGuiAreas() {
         List<Rect2i> areas = super.extraGuiAreas(); // the station-group tab row (issue #78)
-        areas.add(new Rect2i(leftPos + buttonX(0) - BEAM_END_W, topPos, sidebarWidth() + BEAM_END_W * 2,
-                sidebarBottom()));
+        areas.add(new Rect2i(leftPos + grid.x(0) - BEAM_END_W, topPos, grid.width() + BEAM_END_W * 2,
+                grid.bottom(page, menu.visibleTabs().size())));
         areas.add(new Rect2i(leftPos + BASE_WIDTH + PANEL_GAP - BEAM_END_W, topPos,
                 InfoPanel.WIDTH + BEAM_END_W * 2, PANEL_TOP + InfoPanel.HEIGHT * 2 + PANEL_SPACING));
         if (!menu.sideSlots.isEmpty()) {
@@ -886,7 +864,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         super.extractTooltip(graphics, mouseX, mouseY);
         List<Integer> tabs = menu.visibleTabs();
         for (int slot = pageFrom(); slot < pageTo(); slot++) {
-            if (isHovering(buttonX(slot), buttonY(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)) {
+            if (isHovering(grid.x(slot), grid.y(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)) {
                 graphics.setTooltipForNextFrame(font, ToolStationTabs.get(tabs.get(slot)).title(), mouseX, mouseY);
                 return;
             }
@@ -987,7 +965,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         List<Integer> tabs = menu.visibleTabs();
         for (int slot = pageFrom(); slot < pageTo(); slot++) {
             int i = tabs.get(slot);
-            if (isHovering(buttonX(slot), buttonY(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
+            if (isHovering(grid.x(slot), grid.y(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
                     && menu.clickMenuButton(minecraft.player, i)) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, i);
