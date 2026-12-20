@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -14,6 +15,7 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -104,6 +106,69 @@ public class BattlesignReflectGameTests {
         assertSentBack(helper, scene,
                 new ShurikenEntity(ForgeweaveEntities.SHURIKEN.get(), helper.getLevel(), scene.shooter(), ammo),
                 () -> assertCost(helper, scene, damage));
+    }
+
+    /** Loyalty brings a reflected trident home to whoever threw it, never to the blocker. */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void battlesignSendsALoyaltyTridentHomeToItsThrower(GameTestHelper helper) {
+        ServerPlayer thrower = tridentThrower(helper);
+        Scene scene = scene(helper, thrower);
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), thrower, loyaltyTrident(helper));
+        assertReflectedHit(helper, scene, trident)
+                .thenWaitUntil(() -> helper.assertTrue(trident.isNoPhysics(), "the trident must fly home"))
+                .thenExecute(() -> {
+                    helper.assertTrue(trident.getOwner() == thrower,
+                            "a returning trident must be the thrower's again, got " + trident.getOwner());
+                    trident.playerTouch(scene.blocker());
+                    helper.assertTrue(!trident.isRemoved(), "the blocker must not catch a returning trident");
+                    trident.playerTouch(thrower);
+                    helper.assertTrue(trident.isRemoved(), "the thrower must catch their trident");
+                    assertTridentEndsWithThrower(helper, scene, thrower);
+                })
+                .thenSucceed();
+    }
+
+    /** Without Loyalty the trident lands, and only the thrower can pick it up, as in vanilla. */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void battlesignLeavesALandedTridentToItsThrower(GameTestHelper helper) {
+        ServerPlayer thrower = tridentThrower(helper);
+        Scene scene = scene(helper, thrower);
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), thrower, new ItemStack(Items.TRIDENT));
+        assertReflectedHit(helper, scene, trident)
+                // A landed trident lets nobody take it for 7 ticks, so this waits for it to settle.
+                .thenWaitUntil(() -> {
+                    trident.playerTouch(scene.blocker());
+                    trident.playerTouch(thrower);
+                    helper.assertTrue(trident.isRemoved(), "the trident must land and be picked up");
+                })
+                .thenExecute(() -> assertTridentEndsWithThrower(helper, scene, thrower))
+                .thenSucceed();
+    }
+
+    /** A drowned's trident is never collectable, Loyalty or not, and never comes home to the blocker. */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void battlesignNeverHandsTheBlockerADrownedsTrident(GameTestHelper helper) {
+        floor(helper);
+        Mob drowned = helper.spawnWithNoFreeWill(EntityType.DROWNED, new Vec3(2.5 + RANGE, 2.0, 4.5));
+        // A drowned burns in daylight without one.
+        drowned.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        Scene scene = scene(helper, drowned);
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), drowned, loyaltyTrident(helper));
+        helper.assertTrue(trident.pickup == AbstractArrow.Pickup.DISALLOWED, "expected an uncollectable trident");
+        assertReflectedHit(helper, scene, trident)
+                .thenWaitUntil(() -> helper.assertTrue(trident.isNoPhysics(), "the trident must fly home"))
+                .thenExecute(() -> {
+                    helper.assertTrue(trident.getOwner() == drowned && trident.pickup == AbstractArrow.Pickup.DISALLOWED,
+                            "the trident must go home to the drowned and stay uncollectable, got "
+                                    + trident.getOwner() + " and " + trident.pickup);
+                    trident.playerTouch(scene.blocker());
+                    helper.assertTrue(!trident.isRemoved() && !holdsTrident(scene.blocker()),
+                            "the blocker must not catch a drowned's trident");
+                    helper.assertTrue(scene.blocker().getHealth() == scene.blocker().getMaxHealth(),
+                            "the trident must not hurt the blocker again, blocker at " + scene.blocker().getHealth());
+                    trident.discard();
+                })
+                .thenSucceed();
     }
 
     /** A piercing arrow looks for another target in the same tick, which must not be the mob behind the sign. */
@@ -249,6 +314,63 @@ public class BattlesignReflectGameTests {
                     arrow.discard();
                 })
                 .thenSucceed();
+    }
+
+    /** A survival player who can be hit by another player's trident, standing on solid ground. */
+    private static ServerPlayer tridentThrower(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer thrower = helper.makeMockServerPlayerInLevel();
+        thrower.setGameMode(GameType.SURVIVAL);
+        helper.getLevel().getServer().setPvpAllowed(true);
+        return thrower;
+    }
+
+    /** Stone under the shooter, so a trident that drops off them lands instead of falling away. */
+    private static void floor(GameTestHelper helper) {
+        for (int x = 8; x <= 13; x++) {
+            for (int z = 3; z <= 5; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+    }
+
+    private static ItemStack loyaltyTrident(GameTestHelper helper) {
+        ItemStack stack = new ItemStack(Items.TRIDENT);
+        stack.enchant(helper.getLevel().registryAccess()
+                .registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.LOYALTY), 3);
+        return stack;
+    }
+
+    /** Fires {@code trident} at the sign and waits until it has been sent back into whoever threw it. */
+    private static GameTestSequence assertReflectedHit(
+            GameTestHelper helper, Scene scene, ThrownTrident trident) {
+        LivingEntity thrower = scene.shooter();
+        float[] health = new float[1];
+        return helper.startSequence().thenIdle(SPAWN_PROTECTION_TICKS)
+                .thenExecute(() -> {
+                    health[0] = thrower.getHealth();
+                    fire(helper, scene, trident);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(trident.getOwner() == scene.blocker(),
+                        "the sign must send the trident back, owner " + trident.getOwner()))
+                .thenWaitUntil(() -> helper.assertTrue(thrower.getHealth() < health[0],
+                        "the trident must hit its thrower, trident at " + trident.position()))
+                .thenExecute(() -> helper.assertTrue(thrower.getLastDamageSource() != null
+                                && thrower.getLastDamageSource().getEntity() == scene.blocker(),
+                        "the hit must be credited to the blocker, got " + thrower.getLastDamageSource()));
+    }
+
+    private static void assertTridentEndsWithThrower(GameTestHelper helper, Scene scene, ServerPlayer thrower) {
+        helper.assertTrue(holdsTrident(thrower) && !holdsTrident(scene.blocker()),
+                "the trident must end up with its thrower, not the blocker");
+        helper.assertTrue(scene.blocker().getHealth() == scene.blocker().getMaxHealth(),
+                "the trident must not hurt the blocker again, blocker at " + scene.blocker().getHealth());
+        helper.getLevel().getServer().setPvpAllowed(false);
+    }
+
+    private static boolean holdsTrident(ServerPlayer player) {
+        return player.getInventory().hasAnyMatching(stack -> stack.is(Items.TRIDENT));
     }
 
     /** Durability and blocking XP both follow the damage stopped. */

@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.combat;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -16,6 +17,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.entity.ShurikenEntity;
@@ -31,11 +33,18 @@ import dev.gkissel.forgeweave.item.ToolItem;
  * speed by -0.1 beforehand to cancel that. Here the impact event is cancelled instead, so the arrow's
  * own hit code never runs: there is no bounce, no spent trident, and no second target for a piercing
  * arrow in the same tick.
+ *
+ * <p>A trident is the blocker's while it flies back, and its thrower's again once it hits something
+ * (follow-up to #1319), so Loyalty brings it home to whoever threw it and only they can pick it up.
  */
 public final class ProjectileReflect {
 
     /** What {@code ThrownTrident#onHitEntity} deals before enchantments. */
     private static final float TRIDENT_DAMAGE = 8.0F;
+    /** Who threw a reflected trident, so that it can go back to them once it has hit something. */
+    private static final String THROWER = "forgeweave_reflected_thrower";
+    /** Set when a reflected trident hits something; {@link #onTridentTick} hands it back a tick later. */
+    private static final String LANDED = "forgeweave_reflected_landed";
 
     /**
      * Registered on the game event bus in {@code Forgeweave}, at the lowest priority so that a mod
@@ -47,15 +56,40 @@ public final class ProjectileReflect {
      * damage event comes of it (a creative player, peaceful difficulty), the arrow is sent back for free.
      */
     public static void onProjectileImpact(ProjectileImpactEvent event) {
-        if (!(event.getProjectile() instanceof AbstractArrow arrow)
-                || !(arrow.level() instanceof ServerLevel level)
-                || !(event.getRayTraceResult() instanceof EntityHitResult hit)
-                || !(hit.getEntity() instanceof LivingEntity defender)) {
+        if (!(event.getProjectile() instanceof AbstractArrow arrow) || !(arrow.level() instanceof ServerLevel level)) {
             return;
+        }
+        if (!reflect(event, arrow, level) && arrow.getPersistentData().hasUUID(THROWER)) {
+            arrow.getPersistentData().putBoolean(LANDED, true);
+        }
+    }
+
+    /**
+     * Registered on the game event bus in {@code Forgeweave}. The tick after a reflected trident hits
+     * something, it belongs to its thrower again, before {@code ThrownTrident#tick} reads its owner for
+     * Loyalty. While it flies it is the blocker's, so the blow it lands is credited to them.
+     */
+    public static void onTridentTick(EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof ThrownTrident trident) || !trident.getPersistentData().getBoolean(LANDED)) {
+            return;
+        }
+        CompoundTag data = trident.getPersistentData();
+        // By UUID, not setOwner: an offline thrower leaves it ownerless, as in vanilla.
+        trident.ownerUUID = data.getUUID(THROWER);
+        trident.cachedOwner = null;
+        data.remove(THROWER);
+        data.remove(LANDED);
+    }
+
+    /** Takes the hit over and sends {@code arrow} back if it struck a raised battlesign it faced. */
+    private static boolean reflect(ProjectileImpactEvent event, AbstractArrow arrow, ServerLevel level) {
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit)
+                || !(hit.getEntity() instanceof LivingEntity defender)) {
+            return false;
         }
         ForgeweaveInnates.Deflect deflect = raisedSign(defender);
         if (deflect == null || !isFacing(defender, arrow, deflect.minFacing())) {
-            return;
+            return false;
         }
         event.setCanceled(true);
         Vec3 incoming = arrow.getDeltaMovement();
@@ -67,6 +101,7 @@ public final class ProjectileReflect {
         if (arrow.getDeltaMovement().equals(incoming)) {
             sendBack(arrow, defender, deflect.speedBonus());
         }
+        return true;
     }
 
     /** The deflecting stance {@code defender} is holding up, or {@code null}. */
@@ -83,7 +118,7 @@ public final class ProjectileReflect {
         return motion.lengthSqr() >= 1.0E-6 && -defender.getLookAngle().dot(motion.normalize()) >= minFacing;
     }
 
-    /** Off where {@code defender} looks, at its own speed plus {@code speedBonus}, and theirs from now on. */
+    /** Off where {@code defender} looks, at its own speed plus {@code speedBonus}, and theirs while it flies. */
     static void sendBack(Projectile projectile, LivingEntity defender, double speedBonus) {
         Vec3 motion = defender.getLookAngle().scale(projectile.getDeltaMovement().length() + speedBonus);
         projectile.setDeltaMovement(motion);
@@ -93,6 +128,10 @@ public final class ProjectileReflect {
         projectile.xRotO = projectile.getXRot();
         // Makes the tracker send clients the new speed and position this tick (ServerEntity#sendChanges).
         projectile.hasImpulse = true;
+        if (projectile instanceof ThrownTrident trident && trident.ownerUUID != null
+                && !trident.getPersistentData().hasUUID(THROWER)) {
+            trident.getPersistentData().putUUID(THROWER, trident.ownerUUID);
+        }
         if (projectile instanceof AbstractArrow arrow) {
             // setOwner makes a mob's arrow collectable once a player owns it, which would turn every
             // reflected drowned trident into a free one. Upstream left the pickup rule alone.
