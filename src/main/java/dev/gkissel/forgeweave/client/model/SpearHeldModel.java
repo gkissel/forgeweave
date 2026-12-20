@@ -5,17 +5,33 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.model.cuboid.CuboidFace;
 import net.minecraft.client.resources.model.cuboid.FaceBakery;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.KineticWeapon;
 
 import net.neoforged.neoforge.client.model.quad.QuadTransforms;
 
@@ -106,6 +122,60 @@ final class SpearHeldModel {
                 new CuboidFace.UVs(source.x() * unit, source.y() * unit, (source.x() + 1) * unit,
                         (source.y() + 1) * unit),
                 Quadrant.R0, material, side, BlockModelRotation.IDENTITY, null);
+    }
+
+    /** Vanilla turns a tired spear's blade back upright over this many ticks. */
+    private static final int TIRING_TICKS = 20;
+    /** In first person the blade turns at once, this far into raising the spear. */
+    private static final float FIRST_PERSON_ROLL_START = 0.5F;
+    private static final float FIRST_PERSON_ROLL_END = 0.55F;
+    /** Where on the hand's own X and Z the two views turn the spear around. */
+    private static final float FIRST_PERSON_PIVOT_X = 0.15F;
+    private static final float THIRD_PERSON_PIVOT_Z = 0.125F;
+
+    /**
+     * {@code model}, turned so the blade stays upright while {@code holder} charges. Vanilla's charge rolls
+     * the spear a quarter turn around its shaft, which lays a blade flat, and that roll is the last turn it
+     * makes before the item's own display transform. So the same turn backwards, around the same point,
+     * takes out the roll and nothing else of the animation. At rest, in a stab and when Broken there is no
+     * roll to take out and {@code model} comes back as it is.
+     */
+    static Matrix4fc upright(Matrix4fc model, ItemTransform display, ItemDisplayContext context, ItemStack stack,
+            @Nullable LivingEntity holder) {
+        KineticWeapon charge = stack.get(DataComponents.KINETIC_WEAPON);
+        if (charge == null || holder == null || !holder.isUsingItem()) {
+            return model;
+        }
+        boolean left = context.leftHand();
+        boolean usesLeft = (holder.getUsedItemHand() == InteractionHand.MAIN_HAND) == (holder.getMainArm() == HumanoidArm.LEFT);
+        if (left != usesLeft) {
+            return model;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        float partialTick = holder.level().tickRateManager().isEntityFrozen(holder) ? 1.0F
+                : minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        Matrix4f counter = counterRoll(charge, holder.getTicksUsingItem(partialTick), context.firstPerson(), left);
+        PoseStack.Pose pose = new PoseStack().last();
+        display.apply(left, pose);
+        Matrix4f displayed = pose.pose();
+        return new Matrix4f(displayed).invert().mul(counter).mul(displayed).mul(model);
+    }
+
+    /** The turn that undoes vanilla's roll, in the space of the hand, {@code ticks} into a charge. */
+    static Matrix4f counterRoll(KineticWeapon charge, float ticks, boolean firstPerson, boolean left) {
+        float time = firstPerson ? ticks - 1.0F : ticks; // The first-person view runs a tick behind.
+        int delay = charge.delayTicks();
+        int tired = delay + charge.dismountConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0);
+        float raised = progress(time, 0.0F, delay);
+        float rolled = firstPerson ? progress(raised, FIRST_PERSON_ROLL_START, FIRST_PERSON_ROLL_END) : raised;
+        float quarterTurns = rolled - progress(time, tired - TIRING_TICKS, tired);
+        int side = left ? -1 : 1;
+        return new Matrix4f().rotateAround(Axis.YP.rotationDegrees(-90.0F * side * quarterTurns),
+                firstPerson ? side * FIRST_PERSON_PIVOT_X : 0.0F, 0.0F, firstPerson ? 0.0F : THIRD_PERSON_PIVOT_Z);
+    }
+
+    private static float progress(float value, float start, float end) {
+        return Mth.clamp(Mth.inverseLerp(value, start, end), 0.0F, 1.0F);
     }
 
     private SpearHeldModel() {}
