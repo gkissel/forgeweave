@@ -28,6 +28,7 @@ Every pack goes through these, in order, on one world:
 | `without` | Only with a `without` directive: those jars removed and a restart. No item stack vanishes (components owned by the removed mod may go). Vanilla's "Missing data pack mod/forgeweave:datapacks/<mod>" WARN is allowed in this pass only: the removed mod's built-in pack goes with it and comes back with it. | 215 |
 | `spark` | Only with `spark`: a formed, fuelled, melting smeltery, a 60 s profile. TPS over the last minute is at least `FW_SPARK_MIN_TPS` (19.5) and Forgeweave's share of the server thread at most `FW_SPARK_MAX_SHARE` percent (2). | 20 |
 | `computer` | Only with `computer`: the rig in `fixtures/<dir>/place.cmds`, then each `<id>.lua` there as the startup file of the CC:Tweaked computer with that id. The script writes `PASS`, `FAIL` and `INFO` lines to `result.txt` and ends with `DONE`. Any `FAIL`, or no `DONE` within 180 s, fails the pass. The files are kept as `computer-<id>.txt`. | none |
+| `round-trip` | Only with `round-trip`: `round_trip.py` pours every metal the pack's mods share with Forgeweave, ours into their casting blocks and theirs into ours. It fails if a rig returns more metal than went in, or if a Forgeweave fluid is still in a `c:molten_*` tag. The rows are in `round-trip.txt`. | none |
 | `upgrade` | Only with `upgrade-from`: a second server places the corpus under the previous release, then boots this jar on that world. The two dumps match, and the log check follows the config rule below. | 17, 18 |
 
 ### Config changes on upgrade
@@ -59,6 +60,9 @@ one, then two, lead providers that no Forgeweave gate lists (issue #1250). `open
 way: several mods that each add their own plates, gears, rods, wires and dusts of the same metals.
 `common-metals.txt` runs the same way too: one real provider for each metal that melts and casts without a
 Forgeweave tool material (issue #1277).
+`metal-prices.txt` runs the same way as well: the mods that price an ingot at 90 mB where Forgeweave uses 144,
+with the `round-trip` pass (issue #1314). Add a mod here when its recipes read `c:molten_*` at another price,
+and list it in `CompatDataPacks.NINETY_MB_MODS`.
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |
@@ -74,12 +78,13 @@ One directive per line; `#` starts a comment.
 | `upgrade-from modrinth ...` | Run the `upgrade` pass from this earlier Forgeweave jar. |
 | `computer <dir>` | Run the `computer` pass with the rig in `fixtures/<dir>/`. |
 | `spark` | Run the `spark` pass (the pack must list the spark jar). |
+| `round-trip` | Run the `round-trip` pass. `round_trip.py` knows the casting blocks of the mods in `metal-prices.txt`. |
 
 The runner refuses a pack that loads JEI with EMI, Jade with WTHIT, or Better Combat with Epic Fight. A
 count the pack doesn't pin still shows in the summary, which is how to pin a new pack: run it once and
 copy the numbers in. The jar hashes come from `fw-release-1.0.0/partner-mods/MANIFEST.md`'s
-Modrinth-verified files. Four mods are local-only, so their jars must sit in a `FW_COMPAT_JAR_DIRS`
-directory (`partner-mods/` holds all four):
+Modrinth-verified files. Six mods are local-only, so their jars must sit in a `FW_COMPAT_JAR_DIRS`
+directory (`partner-mods/` holds the first four):
 
 | Jar | Packs | Source |
 | --- | --- | --- |
@@ -87,6 +92,8 @@ directory (`partner-mods/` holds all four):
 | `twilightforest-1.21.1-4.8.3345-universal.jar` | `g13.txt`, `g13-iceandfire.txt` | CurseForge, [The Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest) |
 | `navaronee_corelib-1.21.1-2.1.0.jar` | `g10.txt` | CurseForge, [NavaroneeCoreLib](https://www.curseforge.com/minecraft/mc-mods/navaroneecorelib), which Elementarium 1.2.0 requires |
 | `eternalores-2.1-hotfix.jar` | `g11.txt`, `g12.txt` | The [2.1-Release-Hotfix](https://github.com/Catalyst-Studios/Eternal-Ores/releases/tag/2.1-Release-Hotfix) GitHub release of Catalyst-Studios' Eternal Ores |
+| `productivemetalworks-1.21.1-1.15.1.jar` | `metal-prices.txt` | CurseForge, [Productive Metalworks](https://www.curseforge.com/minecraft/mc-mods/productive-metalworks) |
+| `sgearmetalworks-1.21.1-1.5.0.jar` | `metal-prices.txt` | CurseForge, Silent Gear Metalworks |
 
 The Modrinth project `eternal-ores` has the same mod id as Catalyst-Studios' Eternal Ores but is a different
 mod, with none of the metals Forgeweave dedupes, so no pack uses it. Ice and Fire for 1.21.1 is the
@@ -129,6 +136,7 @@ They work on their own too, against any server directory `mk.sh` built:
   there). `vanished.py <before> <after>` lists item stacks that disappeared.
 - `spark_fw.py <profile>` totals each thread and Forgeweave's share of a `.sparkprofile`;
   `spark_tree.py <profile> <thread> <Class#method>...` prints the call tree under matching frames.
+- `round_trip.py <dir>` runs the metal pours against a running server; its docstring lists the rigs.
 - `snbt.py` is the SNBT parser the Python scripts share.
 - `test_pack.py` checks `pack.py`'s log checks against small made-up logs, with no server.
 

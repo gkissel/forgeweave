@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -24,6 +25,7 @@ import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.Test;
 
+import dev.gkissel.forgeweave.compat.CompatDataPacks;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
@@ -242,6 +244,33 @@ class MaterialFormsTest {
         assertTrue(ForgeweaveFluids.all().size() > 100,
                 "non-vacuity: expected the real fluid roster, saw " + ForgeweaveFluids.all().size());
         assertTrue(missing.isEmpty(), "fluids with no c: convention tag:\n" + String.join("\n", missing));
+    }
+
+    /**
+     * Issue #1314: mods that price an ingot at 90 mB read these tags, so beside them a built-in pack takes
+     * our fluids out again. A molten tag with no removal is a metal they would turn into 1.6 times as much.
+     */
+    @Test
+    void everyMoltenFluidLeavesItsTagBesideTheNinetyMillibucketMods() throws IOException {
+        Path pack = projectRoot().resolve("src/generated/resources/datapacks/" + CompatDataPacks.METAL_PRICES
+                + "/data/c/tags/fluid");
+        List<String> missing = new ArrayList<>();
+        for (ForgeweaveFluids.MoltenMetal fluid : ForgeweaveFluids.all()) {
+            if (!fluid.name().startsWith("molten_")) {
+                continue;
+            }
+            Path tag = pack.resolve(fluid.name() + ".json");
+            Set<String> removed = new TreeSet<>();
+            if (Files.isRegularFile(tag)) {
+                JsonParser.parseString(Files.readString(tag)).getAsJsonObject().getAsJsonArray("remove")
+                        .forEach(id -> removed.add(id.getAsString()));
+            }
+            if (!removed.equals(Set.of("forgeweave:" + fluid.name(), "forgeweave:flowing_" + fluid.name()))) {
+                missing.add(fluid.name() + " removes " + removed);
+            }
+        }
+        assertTrue(missing.isEmpty(), "run ./gradlew runData; these stay in their shared tag:\n"
+                + String.join("\n", missing));
     }
 
     private static MaterialForms.FormedMaterial material(String id) {

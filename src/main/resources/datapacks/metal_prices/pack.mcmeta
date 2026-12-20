@@ -1,0 +1,6 @@
+{
+    "pack": {
+        "pack_format": 48,
+        "description": "Takes Forgeweave's molten fluids out of the shared fluid tags, added only beside mods that price an ingot at 90 mB."
+    }
+}

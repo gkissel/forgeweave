@@ -58,6 +58,8 @@ public final class ForgeweaveDataGenerators {
                 new ForgeweaveDamageTypeTagsProvider(output, lookupProvider, existingFileHelper));
         generator.addProvider(event.includeServer(),
                 new ForgeweaveFluidTagsProvider(output, lookupProvider, existingFileHelper)); // #992
+        generator.addProvider(event.includeServer(),
+                ForgeweaveFluidTagsProvider.removals(output, lookupProvider, existingFileHelper)); // #1314
         // #110 -- the M2 advancement chain (docs/SCOPE.md M2 issue #110): build smeltery -> first
         // melt -> first cast -> first alloy -> first modifier.
         generator.addProvider(event.includeServer(),

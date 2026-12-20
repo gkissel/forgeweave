@@ -1,0 +1,7 @@
+{
+  "remove": [
+    "forgeweave:molten_glass",
+    "forgeweave:flowing_molten_glass"
+  ],
+  "values": []
+}

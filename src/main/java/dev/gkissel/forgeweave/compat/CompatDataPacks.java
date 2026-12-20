@@ -14,7 +14,8 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 import dev.gkissel.forgeweave.Forgeweave;
 
 /**
- * Built-in data packs for other mods' data maps, one per mod, added only while that mod is loaded.
+ * Built-in data packs that exist only while the mods they are for are loaded: one per mod in
+ * {@link #MODS} for its data maps, and {@link #METAL_PRICES} for the mods that price metal differently.
  *
  * <p>NeoForge's {@code DataMapLoader} warns about a data map file whose type is not registered as
  * soon as it lists the file, before it reads any {@code neoforge:conditions} block inside. So a
@@ -23,26 +24,49 @@ import dev.gkissel.forgeweave.Forgeweave;
  * {@code datapacks/<mod>/} in the jar instead, and the pack only exists when the mod does.
  * Always active, so a world never has to turn it on. The entries keep their own compat toggle
  * conditions.
+ *
+ * <p><b>Metal prices (issue #1314).</b> Forgeweave melts an ingot into 144 mB. The mods in
+ * {@link #NINETY_MB_MODS} price one at 90 mB, and their recipes take any fluid in the shared
+ * {@code c:molten_<metal>} tags, so our 144 mB bought 1.6 ingots from them. Next to one of those mods the pack
+ * takes Forgeweave's molten fluids out of those tags, and their recipes accept only fluids at their own
+ * price. Forgeweave's recipes name their own fluid, so nothing crosses the other way either. The pack holds
+ * tag files with a {@code remove} list and no recipes.
  */
 public final class CompatDataPacks {
 
     /** Every mod with a pack under {@code datapacks/<mod>/}. */
     public static final List<String> MODS = List.of("apotheosis", "powah");
 
+    /** The pack that takes Forgeweave's fluids out of the shared molten tags. */
+    public static final String METAL_PRICES = "metal_prices";
+
+    /**
+     * Mods whose own recipes read {@code c:molten_*} at 90 mB to the ingot. An add-on that needs one of
+     * these (Silent Gear Metalworks, Create Big Cannons' add-ons) is covered by the mod it needs.
+     */
+    public static final List<String> NINETY_MB_MODS = List.of(
+            "productivemetalworks", "createbigcannons", "createmetalwork", "blazinghot", "modernfoundry");
+
     private CompatDataPacks() {}
 
     public static void addPackFinders(AddPackFindersEvent event) {
         for (String mod : MODS) {
-            if (!ModList.get().isLoaded(mod)) {
-                continue;
+            if (ModList.get().isLoaded(mod)) {
+                add(event, mod);
             }
-            event.addPackFinders(
-                    ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "datapacks/" + mod),
-                    PackType.SERVER_DATA,
-                    Component.translatable("datapack.forgeweave." + mod),
-                    PackSource.BUILT_IN,
-                    true,
-                    Pack.Position.TOP);
         }
+        if (NINETY_MB_MODS.stream().anyMatch(ModList.get()::isLoaded)) {
+            add(event, METAL_PRICES);
+        }
+    }
+
+    private static void add(AddPackFindersEvent event, String pack) {
+        event.addPackFinders(
+                ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "datapacks/" + pack),
+                PackType.SERVER_DATA,
+                Component.translatable("datapack.forgeweave." + pack),
+                PackSource.BUILT_IN,
+                true,
+                Pack.Position.TOP);
     }
 }

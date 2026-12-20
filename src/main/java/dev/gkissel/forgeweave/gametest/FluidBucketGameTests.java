@@ -5,9 +5,12 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
@@ -112,6 +115,18 @@ public class FluidBucketGameTests {
                 .toList();
 
         helper.assertTrue(broken.isEmpty(), "molten fluids without a bucket wired both ways: " + broken);
+        helper.succeed();
+    }
+
+    /** Issue #1314: the pack that empties these tags loads only beside the mods it is for, and none runs here. */
+    @GameTest(template = "empty")
+    public static void everyMoltenFluidIsInItsSharedTagWithoutTheNinetyMillibucketMods(GameTestHelper helper) {
+        List<String> missing = ForgeweaveFluids.all().stream()
+                .filter(fluid -> !fluid.still().get().is(TagKey.create(Registries.FLUID,
+                        ResourceLocation.fromNamespaceAndPath("c", fluid.name()))))
+                .map(ForgeweaveFluids.MoltenMetal::name)
+                .toList();
+        helper.assertTrue(missing.isEmpty(), "fluids outside their c: tag: " + missing);
         helper.succeed();
     }
 

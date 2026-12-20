@@ -68,6 +68,10 @@ The condition reads mod files only. An ingot tagged by a world datapack or a Kub
 
 A casting recipe's result can name tags the same way, `"result": {"common_tag": ["c:ingots/lead"]}`. Pair it with the condition above. When several mods supply the tag, the recipe pours the item of the first mod in the optional `"prefer": ["mekanism", "create"]` list. After those it takes a mod that also ships the metal's ingot, then the first item by id.
 
+### Shared fluid tags
+
+Every Forgeweave fluid is in `c:<its name>`, for example `c:molten_steel`, and an ingot is 144 mB. Next to Productive Metalworks, Create Big Cannons, Create Metalwork, Create: Blazing Hot or Modern Foundry, a built-in data pack takes the `molten_` fluids out of those tags, because those mods' recipes read them at 90 mB to the ingot and would return 1.6 ingots for each one. In a pack with one of those mods, name the fluid itself (`forgeweave:molten_steel`) in your own recipes and price it at 144 mB.
+
 ### Forms that melt without a row
 
 One melting row for `c:ingots/<metal>` also prices every other form of that metal, so you don't write rows for them. The forms are nuggets, storage blocks, ores, raw ores, raw blocks, dusts, small and tiny dusts, clumps, shards, crystals, plates, double plates, gears, rods, wires, foils, sheet metal and a few items that mods never tagged. A row for `c:gems/<gem>` does the same for the forms a gem has. `MeltingForms` holds the full table and the prices.

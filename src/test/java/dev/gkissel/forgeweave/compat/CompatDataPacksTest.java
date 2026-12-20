@@ -54,13 +54,15 @@ class CompatDataPacksTest {
     }
 
     @Test
-    void everyListedModHasAPackAndEveryPackIsListed() throws IOException {
+    void everyListedPackShipsAndEveryPackIsListed() throws IOException {
         Path packs = projectRoot().resolve("src/main/resources/datapacks");
         Set<String> shipped = new TreeSet<>();
         try (Stream<Path> dirs = Files.list(packs)) {
             dirs.filter(dir -> Files.isRegularFile(dir.resolve("pack.mcmeta")))
                     .forEach(dir -> shipped.add(dir.getFileName().toString()));
         }
-        assertEquals(new TreeSet<>(CompatDataPacks.MODS), shipped);
+        Set<String> expected = new TreeSet<>(CompatDataPacks.MODS);
+        expected.add(CompatDataPacks.METAL_PRICES);
+        assertEquals(expected, shipped);
     }
 }

@@ -13,6 +13,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.compat.CompatDataPacks;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 
 /**
@@ -34,18 +35,49 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
  * turn out not to settle the question either way: none of the three has molten metals as fluids at
  * all (their fluid rosters are chemicals, creosote, honey and the like), so none of them tags one.
  * If the ecosystem later agrees on a parent tag, adding it is one line here.
+ *
+ * <p>{@link #removals} is the other half (issue #1314): the same molten tags again, this time removing
+ * Forgeweave's fluids, for the built-in pack {@code CompatDataPacks} adds beside mods that price an ingot
+ * at 90 mB. Both halves walk the same roster, so a new metal is in both.
  */
 public class ForgeweaveFluidTagsProvider extends FluidTagsProvider {
 
+    private static final String MOLTEN = "molten_";
+
+    private final boolean removing;
+
     public ForgeweaveFluidTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
             ExistingFileHelper existingFileHelper) {
+        this(output, lookupProvider, existingFileHelper, false);
+    }
+
+    private ForgeweaveFluidTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
+            ExistingFileHelper existingFileHelper, boolean removing) {
         super(output, lookupProvider, Forgeweave.MODID, existingFileHelper);
+        this.removing = removing;
+    }
+
+    /** The tag files of {@link CompatDataPacks#METAL_PRICES}, written into that pack's own folder. */
+    static ForgeweaveFluidTagsProvider removals(PackOutput output,
+            CompletableFuture<HolderLookup.Provider> lookupProvider, ExistingFileHelper existingFileHelper) {
+        PackOutput pack = new PackOutput(output.getOutputFolder().resolve("datapacks/" + CompatDataPacks.METAL_PRICES));
+        return new ForgeweaveFluidTagsProvider(pack, lookupProvider, existingFileHelper, true);
+    }
+
+    /** Two instances run, and the data generator wants a different name for each. */
+    @Override
+    public String getName() {
+        return super.getName() + (removing ? " (" + CompatDataPacks.METAL_PRICES + " pack)" : "");
     }
 
     @Override
     protected void addTags(HolderLookup.Provider registries) {
         for (ForgeweaveFluids.MoltenMetal fluid : ForgeweaveFluids.all()) {
-            tag(conventionTag(fluid.name())).add(fluid.still().get(), fluid.flowing().get());
+            if (!removing) {
+                tag(conventionTag(fluid.name())).add(fluid.still().get(), fluid.flowing().get());
+            } else if (fluid.name().startsWith(MOLTEN)) {
+                tag(conventionTag(fluid.name())).remove(fluid.still().get(), fluid.flowing().get());
+            }
         }
     }
 

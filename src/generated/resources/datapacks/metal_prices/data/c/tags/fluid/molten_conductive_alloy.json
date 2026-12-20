@@ -1,0 +1,7 @@
+{
+  "remove": [
+    "forgeweave:molten_conductive_alloy",
+    "forgeweave:flowing_molten_conductive_alloy"
+  ],
+  "values": []
+}
