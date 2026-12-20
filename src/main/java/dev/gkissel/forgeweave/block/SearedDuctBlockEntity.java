@@ -124,11 +124,24 @@ public class SearedDuctBlockEntity extends SmelteryIoBlockEntity implements Menu
                 (blockEntity, side) -> blockEntity.filterCapability);
     }
 
+    @Nullable
+    private TransferBridge.State<?> bridgedState;
+    @Nullable
+    private ResourceHandler<FluidResource> bridge;
+
     /** {@link #fluidHandler()} as the 21.9 transfer API sees it, journalled on the smeltery's own tank. */
     @Nullable
     public ResourceHandler<FluidResource> fluidCapability() {
         SmelteryControllerBlockEntity core = formedCore();
-        return core == null ? null : TransferBridge.fluids(filteredTank, core.tank().transferState());
+        if (core == null) {
+            return null;
+        }
+        // One bridge per core: CC:Tweaked takes a new handler for a new peripheral.
+        if (bridgedState != core.tank().transferState()) {
+            bridgedState = core.tank().transferState();
+            bridge = TransferBridge.fluids(filteredTank, bridgedState);
+        }
+        return bridge;
     }
 
     /** {@link #filterSlot()} as the 21.9 transfer API sees it; what the item capability hands out. */

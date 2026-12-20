@@ -92,6 +92,16 @@ class LeftHandDisplayTransformTest {
         assertTransform(display, "firstperson_lefthand", 0, 95, -30, 2.13F, 6.0F, 0.13F, 1.2F, 1.2F, 1.2F);
     }
 
+    /** The halberd's pose is Forgeweave's own (#1261), with the same left-hand authoring. */
+    @Test
+    void halberdIsHeldLongInBothHands() throws IOException {
+        JsonObject display = displayOf("halberd");
+        assertTransform(display, "thirdperson_righthand", 0, -90, 40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "thirdperson_lefthand", 0, 90, -40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "firstperson_righthand", 0, -90, 40, 1.13F, 4.5F, -2, 0.95F, 0.95F, 0.95F);
+        assertTransform(display, "firstperson_lefthand", 0, 90, -40, 1.13F, 4.5F, -2, 0.95F, 0.95F, 0.95F);
+    }
+
     /** rapier.tcon.json, all four held contexts verbatim. */
     @Test
     void rapierHeldPosesAreUpstreamsVerbatim() throws IOException {
@@ -114,6 +124,31 @@ class LeftHandDisplayTransformTest {
             assertEquals(Set.of("gui"), display.keySet(), model + " must only rotate the inventory icon");
             assertTransform(display, "gui", 0, 0, 90, 0, 0, 0, 1, 1, 1);
         }
+    }
+
+    /** #1261: Forgeweave's own pose, with the same left-hand authoring. The Broken model holds the same way. */
+    @Test
+    void glaiveIsHeldTheSameWayInBothHands() throws IOException {
+        for (String model : List.of("glaive", "glaive_broken")) {
+            JsonObject display = displayOf(model);
+            assertTransform(display, "thirdperson_righthand", 0, -90, 40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+            assertTransform(display, "thirdperson_lefthand", 0, 90, -40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+            assertTransform(display, "firstperson_righthand", 0, -90, 60, 2, 7.5F, -7, 0.8F, 0.8F, 0.8F);
+            assertTransform(display, "firstperson_lefthand", 0, 90, -60, 2, 7.5F, -7, 0.8F, 0.8F, 0.8F);
+        }
+    }
+
+    /**
+     * The spear (issue #1261) has no upstream file: these are Forgeweave's own poses, tuned from harness
+     * screenshots, with the left entries authored the same pre-mirrored way as every tool here.
+     */
+    @Test
+    void spearHeldPosesAreMirrored() throws IOException {
+        JsonObject display = displayOf("spear");
+        assertTransform(display, "thirdperson_righthand", 0, -90, 50, 0, 2.25F, 2.0F, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "thirdperson_lefthand", 0, 90, -50, 0, 2.25F, 2.0F, 0.85F, 0.85F, 0.85F);
+        assertTransform(display, "firstperson_righthand", -18, 90, 55, 3.5F, 1.75F, 0, 0.62F, 0.62F, 0.62F);
+        assertTransform(display, "firstperson_lefthand", -18, -90, -55, 3.5F, 1.75F, 0, 0.62F, 0.62F, 0.62F);
     }
 
     /** battlesign.tcon.json: upstream's first-person left entry negates translation.z, not rotation.z. */

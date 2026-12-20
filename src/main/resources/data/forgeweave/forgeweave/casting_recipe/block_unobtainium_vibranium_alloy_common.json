@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_unobtainium_vibranium_alloy",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/unobtainium_vibranium_alloy"
+    ],
+    "prefer": [
+      "allthemodium"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "allthemodium:unobtainium_vibranium_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/unobtainium_vibranium_alloy"
+      ]
+    }
+  ]
+}

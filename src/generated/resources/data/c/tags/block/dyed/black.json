@@ -1,5 +1,7 @@
 {
   "values": [
-    "forgeweave:black_stained_clear_glass"
+    "forgeweave:black_stained_clear_glass",
+    "forgeweave:black_stained_borderless_clear_glass",
+    "forgeweave:black_stained_glinting_borderless_clear_glass"
   ]
 }

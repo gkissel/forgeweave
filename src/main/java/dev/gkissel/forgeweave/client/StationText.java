@@ -26,6 +26,7 @@ import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -122,6 +123,9 @@ public final class StationText {
             // M3.5 #394/#401: upstream's LAUNCHER block, and it *replaces* the harvest one -- see
             // ToolTooltip#append, which reads the same gate for the item tooltip.
             lines.addAll(launcherStats(tool, bow));
+        } else if (tool.getItem() instanceof PlateShieldItem) {
+            lines.add(recoveryStat(tool)); // #1261: a shield neither mines nor attacks.
+            return List.copyOf(lines);
         } else {
             lines.add(stat("mining_speed", stats.miningSpeed(), SPEED_COLOR));
         }
@@ -130,6 +134,11 @@ public final class StationText {
             lines.add(stat("attack_speed", stats.attackSpeed(), ATTACK_COLOR));
         }
         return List.copyOf(lines);
+    }
+
+    /** A shield's second stat (issue #1261): how many seconds an axe or a warden keeps it down. */
+    public static Component recoveryStat(ItemStack shield) {
+        return stat("recovery", PlateShieldItem.recoveryTicks(shield) / 20.0F, ARMOR_COLOR);
     }
 
     /**

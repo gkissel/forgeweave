@@ -60,9 +60,12 @@ class TrackAMeltingTemperatureTest {
      * generator now writes quartz_enriched_iron's Eternal Ores tag row as {@code
      * quartz_enriched_iron_ingot.json}. Kept so a hand-written row under the old name still resolves.
      */
-    private static final List<String> FORM_SUFFIXES = List.of("_raw_block", "_small_dust", "_tiny_dust",
+    private static final List<String> FORM_SUFFIXES = List.of("_raw_block", "_tiny_dust",
             "_dirty_dust", "_ingot", "_nugget", "_block", "_raw", "_ore", "_dust", "_clump",
-            "_shard", "_crystal", "_fragment", "_gravel", "_eternalores");
+            "_shard", "_crystal", "_fragment", "_gravel", "_crushed", "_eternalores");
+
+    /** The always-present metals whose only conditioned row is the Create crushed ore (issue #1250). */
+    private static final List<String> NATIVE_CRUSHED = List.of("iron", "gold", "copper");
 
     @Test
     void everyTrackAMeltingRecipeCarriesItsTableTemperature() throws IOException {
@@ -78,9 +81,12 @@ class TrackAMeltingTemperatureTest {
                 if (!recipe.has("neoforge:conditions")) {
                     continue; // Not existence-gated -- Track B and vanilla recipes are untouched (#954).
                 }
+                String materialId = materialIdFor(file.getFileName().toString());
+                if (NATIVE_CRUSHED.contains(materialId)) {
+                    continue; // Gated on Create's item only; the metal derives its heat like its other forms.
+                }
                 trackACount++;
 
-                String materialId = materialIdFor(file.getFileName().toString());
                 int expected = expectedTemperature(materialId, materialDir);
 
                 if (!recipe.has("temperature")) {
@@ -99,7 +105,7 @@ class TrackAMeltingTemperatureTest {
 
     private static String materialIdFor(String fileName) {
         String stem = fileName.substring(0, fileName.length() - ".json".length());
-        stem = stem.replace("_immersiveengineering", "");
+        stem = stem.replace("_immersiveengineering", "").replace("_createnuclear", "");
         for (String suffix : FORM_SUFFIXES) {
             if (stem.endsWith(suffix)) {
                 return stem.substring(0, stem.length() - suffix.length());

@@ -16,6 +16,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -56,6 +57,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
@@ -137,6 +139,14 @@ public class ToolItem extends Item {
 
     private static final Identifier ENTITY_INTERACTION_RANGE_ID =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "far_reach_entity");
+
+    /**
+     * The tools whose hit disables a raised shield (maintainer decision 2026-12-18: the hatchet and the
+     * heavy weapons, not every weapon). A tool opts in with a row here, which also puts the line on its
+     * tooltip; see {@link #onShieldBlock}.
+     */
+    public static final TagKey<Item> DISABLES_SHIELDS = TagKey.create(Registries.ITEM,
+            Identifier.fromNamespaceAndPath(Forgeweave.MODID, "disables_shields"));
 
     private final List<TagKey<Block>> mineableBlocks;
     private final float attackSpeed;
@@ -233,10 +243,10 @@ public class ToolItem extends Item {
         // 1.21.5 retired the item hooks for these two: the enchanting table now only looks at a stack
         // with an `enchantable` component (its value is the material's, set at assembly next to
         // forgeweave:enchantability; the config gate is #onEnchantmentLevelSet), and an attack only
-        // reaches #postHurtEnemy, and a shield is only disabled, when the stack carries `weapon`.
+        // reaches #postHurtEnemy when the stack carries `weapon`.
         // Its own per-hit damage is 0 because #postHurtEnemy pays upstream's cost itself.
         super(properties.enchantable(Material.DEFAULT_ENCHANTABILITY)
-                .component(DataComponents.WEAPON, new Weapon(0, weapon ? SHIELD_DISABLE_SECONDS : 0.0F)));
+                .component(DataComponents.WEAPON, new Weapon(0)));
         this.mineableBlocks = List.copyOf(mineableBlocks);
         this.attackSpeed = attackSpeed;
         this.damagePotential = damagePotential;
@@ -295,12 +305,6 @@ public class ToolItem extends Item {
      * </ul>
      *
      */
-    /**
-     * 1.21.1's {@code Player#disableShield} cooldown, 100 ticks, which every {@code canDisableShield}
-     * item got; 26.1 reads it in seconds off the {@code weapon} component.
-     */
-    private static final float SHIELD_DISABLE_SECONDS = 5.0F;
-
     // NeoForge 26.1 dropped the *_DIG abilities (mining is the tool component's alone); the same ids
     // stay answerable for any mod still asking by name.
     private static final ItemAbility PICKAXE_DIG = ItemAbility.get("pickaxe_dig");
@@ -683,7 +687,7 @@ public class ToolItem extends Item {
         float speedBonus = ForgeweaveTraits.attackSpeedBonus(stack);
         if (speedBonus != 0.0F) {
             builder.add(Attributes.ATTACK_SPEED,
-                    new AttributeModifier(TRAIT_ATTACK_SPEED_ID, attackSpeed * speedBonus,
+                    new AttributeModifier(TRAIT_ATTACK_SPEED_ID, baseAttackSpeed(stack) * speedBonus,
                             AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
         }
@@ -746,7 +750,13 @@ public class ToolItem extends Item {
     private float effectiveAttackSpeed(ItemStack stack) {
         ToolStats.Stats stats = stack.get(ForgeweaveDataComponents.TOOL_STATS.get());
         float materialBonus = stats == null ? 0.0F : stats.attackSpeed();
-        return (weapon ? attackSpeed * ForgeweaveModifiers.attackSpeedMultiplier(stack) : attackSpeed) + materialBonus;
+        float base = baseAttackSpeed(stack);
+        return (weapon ? base * ForgeweaveModifiers.attackSpeedMultiplier(stack) : base) + materialBonus;
+    }
+
+    /** This tool type's attacks per second before anything adds to it. The spear's depends on its head. */
+    protected float baseAttackSpeed(ItemStack stack) {
+        return attackSpeed;
     }
 
     /**
@@ -1264,20 +1274,29 @@ public class ToolItem extends Item {
     }
 
     /**
-     * Sunder's shield-disable half (docs/SCOPE.md M3 issue #164): vanilla's shield-disable mechanic is
-     * entirely automatic once an item opts in ({@code IItemExtension#canDisableShield}, default
-     * {@code this instanceof AxeItem}) -- {@code Player#blockUsingShield} calls this on the attacker's
-     * main-hand item and, if it returns true, forces the blocker to drop their shield with a 100-tick
-     * cooldown ({@code Player#disableShield}). There is no {@link dev.gkissel.forgeweave.api.combat.CombatSeam}
-     * hook for this: it fires before a hit's damage is even resolved (from the shield-block check
-     * inside {@code LivingEntity#hurt}, ahead of {@code preHit}), so it isn't a per-hit adjustment a
-     * seam could make -- it is a capability the item declares, the same kind of thing
-     * {@link #isEnchantable} and {@link #toolComponent} already are. The hatchet opts in here, gated
-     * on the same {@link #weapon} flag that already marks it upstream's one {@code Category.WEAPON}
-     * tool: "make the hatchet count as an axe for shield-disabling", per the issue.
+     * Vanilla's axe rule, for the tools in {@link #DISABLES_SHIELDS}: how long a hit keeps a blocker's
+     * shield down is on the attacker's {@code weapon} component. A Broken tool disables nothing.
+     * Registered on the game event bus in {@code Forgeweave}: a block posts this right before vanilla
+     * reads the component. Not a default component, because those are built before the tags are bound.
      */
-    // 26.1: no item hook any more -- the constructor's weapon component carries
-    // SHIELD_DISABLE_SECONDS exactly when this flag is set.
+    public static void onShieldBlock(LivingShieldBlockEvent event) {
+        if (event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker
+                && attacker.getWeaponItem() instanceof ItemStack weapon && weapon.getItem() instanceof ToolItem) {
+            updateShieldDisabling(weapon);
+        }
+    }
+
+    public static void updateShieldDisabling(ItemStack weapon) {
+        // Never removed: without a weapon component vanilla skips #postHurtEnemy and the hit costs nothing.
+        weapon.set(DataComponents.WEAPON, weapon.is(DISABLES_SHIELDS) && !isBroken(weapon)
+                ? new Weapon(0, Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS) : new Weapon(0));
+    }
+
+    /** Mends a Broken stack: the flag goes, and so does what being Broken took from the item's own components. */
+    public static void clearBroken(ItemStack stack) {
+        stack.remove(ForgeweaveDataComponents.BROKEN.get());
+        stack.set(DataComponents.BLOCKS_ATTACKS, stack.getPrototype().get(DataComponents.BLOCKS_ATTACKS));
+    }
 
     /**
      * Durability/broken state, mining speed, attack damage, tool tier, the three parts and their

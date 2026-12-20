@@ -10,11 +10,9 @@ Casting scope note (disclosed, not silent): a compat metal's tool-part casting r
 template files -- pickaxe head, sword blade, plating, etc.) all cast into Forgeweave's own generic part
 items, so they clone unchanged. Only the ingot row casts into the *provider's* own item, and only that
 one concrete id is independently verified (it is the same id the material's own `neoforge:registered`
-condition already names). Nugget and block casting are cut from this pass: Forgeweave cannot safely
-name a concrete nugget/block item for ~13 different provider mods without the per-mod verification
-PR #874 did for its ten materials, and shipping a guessed id risks a hard decode failure the moment
-that provider is actually installed. Melting still accepts nugget/block forms (tag-keyed, safe) --
-only the *casting-output* side is narrowed. Follow-up if a maintainer wants it filled in per mod.
+condition already names). Nugget and block rows never name an item: common_form_casting_recipes
+writes them with a `common_tag` result, which pours whichever tagged nugget or block is installed, and
+a condition that keeps the row out when no mod ships one. They are the `*_common.json` files.
 
 Usage: python3 scripts/generate_compat_smeltery.py
 """
@@ -24,7 +22,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _compat_smeltery_data import (  # noqa: E402
-    build_table, melt_temperature, INGOT_RESULT_OVERRIDES, SMELTERY_METALS)
+    build_table, common_ingot_tags, extract_provider_items, melt_temperature, COMMON_TAG_CONDITION,
+    INGOT_RESULT_OVERRIDES, SMELTERY_METALS)
 
 ROOT = Path(__file__).resolve().parent.parent
 MATERIAL_DIR = ROOT / "src/main/resources/data/forgeweave/forgeweave/material"
@@ -91,10 +90,12 @@ def write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-def form_suffix(ingredient: str) -> str:
+def form_suffix(ingredient: str | dict) -> str:
     """Melting-recipe filename suffix for a crafting_items ingredient ("#tag" or an item id), or ""
     for a material's one and only form (a plain concrete item, or a tag with no ingots/nuggets/
-    storage_blocks/raw_materials family segment -- e.g. silicon's bare #c:silicon)."""
+    storage_blocks/raw_materials family segment -- e.g. silicon's bare #c:silicon). A compound ingredient (one family under two tag spellings) goes by its first child."""
+    if isinstance(ingredient, dict):
+        return form_suffix(ingredient["children"][0])
     if not ingredient.startswith("#"):
         return ""
     tag = ingredient[1:]
@@ -150,7 +151,8 @@ def melting_recipes() -> None:
             # A concrete item input only decodes when that item exists, so it gates on that item
             # alone; the material's wider neoforge:or would load the row with the item missing
             # (quartz_enriched_iron's RefinedStorage item under Eternal Ores alone).
-            item = None if entry["ingredient"].startswith("#") else entry["ingredient"]
+            is_item = isinstance(entry["ingredient"], str) and not entry["ingredient"].startswith("#")
+            item = entry["ingredient"] if is_item else None
             condition = [{"type": "neoforge:registered", "value": item}] if item else info["condition"]
             write_json(MELTING_DIR / name, {
                 "input": entry["ingredient"],
@@ -187,7 +189,7 @@ def alloy_melting_recipes() -> None:
 def casting_recipes() -> None:
     table = build_table()
     templates = sorted(CASTING_DIR.glob("*_cobalt.json"))
-    assert len(templates) == 73, f"expected 73 cobalt casting recipes, found {len(templates)}"
+    assert len(templates) == 75, f"expected 75 cobalt casting recipes, found {len(templates)}"
 
     total = 0
     for material_id in SMELTERY_METALS:
@@ -235,6 +237,86 @@ def casting_recipes() -> None:
     print(f"wrote {total} compat metal casting recipes")
 
 
+def common_ingot_casting_recipes() -> None:
+    """Issue #1250: the ingot row for a shared metal when only a mod we do not list supplies it. Its
+    result names the common tag, which CastingRecipe resolves to a real item as the row loads. It is
+    off while a listed provider is installed, so it never adds a second JEI row for the same pour."""
+    total = 0
+    for path in sorted(MATERIAL_DIR.glob("*.json")):
+        gate = json.loads(path.read_text()).get("neoforge:conditions", [])
+        tags = common_ingot_tags(gate)
+        if not tags:
+            continue
+        providers = extract_provider_items(gate)
+        for prefix in ("ingot", "clay_ingot"):
+            row = json.loads((CASTING_DIR / f"{prefix}_{path.stem}.json").read_text())
+            row["result"] = {"common_tag": tags}
+            row["priority"] = -len(providers)
+            row["neoforge:conditions"] = [
+                {"type": COMMON_TAG_CONDITION, "tags": tags},
+                *({"type": "neoforge:not", "value": {"type": "neoforge:registered", "value": item}}
+                  for item in providers),
+            ]
+            write_json(CASTING_DIR / f"{prefix}_{path.stem}_common.json", row)
+            total += 1
+    print(f"wrote {total} common-tag ingot casting recipes")
+
+
+# Item-keyed ingot rows whose metal does have a c:ingots/<id> tag, read from the mods' own jars.
+TAGGED_ITEM_METALS = {
+    "inferium", "prudentium", "tertium", "imperium", "supremium", "awakened_supremium", "insanium",
+    "prosperity", "soulium", "quartz_enriched_iron", "hellforged", "vibranium_allthemodium_alloy",
+    "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy",
+}
+# The station's own templates, and the tag family and amount each one pours.
+COMMON_FORMS = {
+    "nugget": ("nuggets", VALUE_NUGGET), "clay_nugget": ("nuggets", VALUE_NUGGET),
+    "block": ("storage_blocks", VALUE_BLOCK),
+}
+# A ludicrite block is eight ingots around an end crystal, so pouring one would skip the crystal.
+NO_COMMON_BLOCK = {"ludicrite"}
+
+
+def common_form_casting_recipes() -> None:
+    """Nuggets and storage blocks for every metal whose own mod, or any other, tags one. The result is
+    resolved from the tag as the row loads, so no provider's item id has to be known here."""
+    total = 0
+    for ingot_cast in sorted(CASTING_DIR.glob("ingot_*.json")):
+        metal = ingot_cast.stem.removeprefix("ingot_")
+        melting = next((path for path in (MELTING_DIR / f"{metal}_ingot.json", MELTING_DIR / f"{metal}.json")
+                        if path.exists()), None)
+        if melting is None:  # A second provider's row, ingot_tin_eternalores.
+            continue
+        row = json.loads(melting.read_text())
+        values = row["input"]["children"] if isinstance(row["input"], dict) else [row["input"]]
+        names = [value.removeprefix("#c:ingots/") for value in values if value.startswith("#c:ingots/")]
+        if not names:
+            if metal not in TAGGED_ITEM_METALS:
+                continue
+            names = [metal]
+        gate = row.get("neoforge:conditions", [])
+        prefer = list(dict.fromkeys(item.split(":")[0] for item in extract_provider_items(gate)))
+        for form, (family, amount) in COMMON_FORMS.items():
+            if (CASTING_DIR / f"{form}_{metal}.json").exists() or (form == "block" and metal in NO_COMMON_BLOCK):
+                continue
+            tags = [f"c:{family}/{name}" for name in names]
+            data = json.loads((CASTING_DIR / f"{form}_cobalt.json").read_text())
+            data["fluid"] = row["fluid"]
+            data["amount"] = amount
+            data["result"] = {"common_tag": tags, **({"prefer": prefer} if prefer else {})}
+            data["neoforge:conditions"] = [*gate, {"type": COMMON_TAG_CONDITION, "tags": tags}]
+            # #1131 wrote Mekanism's rows by hand. Stay off while one of those applies.
+            own = CASTING_DIR / f"{form}_{metal}_mekanism.json"
+            if own.exists():
+                item = json.loads(own.read_text())["result"]["id"]
+                data["neoforge:conditions"].append(
+                    {"type": "neoforge:not", "value": {"type": "neoforge:registered", "value": item}})
+                data["priority"] = -1
+            write_json(CASTING_DIR / f"{form}_{metal}_common.json", data)
+            total += 1
+    print(f"wrote {total} common-tag nugget and block casting recipes")
+
+
 def alloy_casting_recipes() -> None:
     templates = sorted(CASTING_DIR.glob("*_cobalt.json"))
     total = 0
@@ -254,7 +336,9 @@ def main() -> None:
     melting_recipes()
     alloy_melting_recipes()
     casting_recipes()
+    common_ingot_casting_recipes()
     alloy_casting_recipes()
+    common_form_casting_recipes()
 
 
 if __name__ == "__main__":

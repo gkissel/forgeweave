@@ -1,0 +1,37 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_ingot",
+  "fluid": "forgeweave:molten_aluminium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/aluminum",
+      "c:ingots/aluminium"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/aluminum",
+        "c:ingots/aluminium"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "immersiveengineering:ingot_aluminum"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "eternalores:aluminum_ingot"
+      }
+    }
+  ],
+  "priority": -2
+}

@@ -1,9 +1,14 @@
 package dev.gkissel.forgeweave.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.world.item.ItemStack;
@@ -17,11 +22,15 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
+import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 /**
- * The crossbow's third-person arm pose (issue #425), and the worn plate armor's per-layer tint
- * (issue #726, see {@link #registerItemClientExtensions}).
+ * The crossbow's third-person arm pose (issue #425), the spear's (issue #1261)
+ * and the worn plate armor's per-layer tint (issue #726, see {@link #registerItemClientExtensions}).
  *
  * <p>The crossbow's third-person arm pose (issue #425). {@link ForgeweaveItemProperties} is the
  * first-person half of the same story -- what the <em>model</em> resolves to -- and this is what the
@@ -93,11 +102,20 @@ public final class ForgeweaveItemClientExtensions {
      * getArmorLayerTintColor} once per {@link EquipmentClientInfo.Layer} pass, and each pass gets its own
      * part's {@code Material.color} over the shared gray base ({@link ArmorPieceItem#layerMaterial}),
      * the same colour {@link ForgeweaveItemColors} puts on the item sprite. A stack without
-     * materials returns white, vanilla's untinted answer.
+     * materials returns white, vanilla's untinted answer. A heavy piece also swaps in
+     * {@link HeavyArmorModel}, which takes its pose from the model it replaces.
      */
     @SubscribeEvent
     static void registerItemClientExtensions(RegisterClientExtensionsEvent event) {
         IClientItemExtensions armor = new IClientItemExtensions() {
+            @Override
+            public Model getGenericArmorModel(ItemStack stack, EquipmentClientInfo.LayerType layerType, Model original) {
+                return stack.getItem() instanceof ArmorPieceItem piece && piece.isHeavy()
+                        && layerType != EquipmentClientInfo.LayerType.HUMANOID_BABY
+                        && original instanceof HumanoidModel<?> wearer
+                        ? new HeavyArmorModel(piece.getEquipmentSlot(), wearer) : original;
+            }
+
             @Override
             public int getArmorLayerTintColor(ItemStack stack, EquipmentClientInfo.Layer layer, int layerIdx,
                     int fallbackColor) {
@@ -113,9 +131,35 @@ public final class ForgeweaveItemClientExtensions {
                         holder.swinging);
             }
         };
+        // 26.1 turns every blocking item that is not its own ShieldItem the way a blocking sword is
+        // held. The shield's poses are in its model, so a raised one gets the plain arm position.
+        IClientItemExtensions shield = new IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                    ItemStack stack, float partialTick, float equipProcess, float swingProcess) {
+                HumanoidArm using = player.getUsedItemHand() == InteractionHand.MAIN_HAND
+                        ? player.getMainArm() : player.getMainArm().getOpposite();
+                if (!player.isUsingItem() || arm != using) {
+                    return false;
+                }
+                poseStack.translate(arm == HumanoidArm.RIGHT ? 0.56F : -0.56F, -0.52F - 0.6F * equipProcess, -0.72F);
+                return true;
+            }
+        };
+        // Vanilla holds its own spears this way by item tag, and that tag would also offer ours Lunge.
+        IClientItemExtensions spear = new IClientItemExtensions() {
+            @Override
+            public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) {
+                return HumanoidModel.ArmPose.SPEAR;
+            }
+        };
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
-            if (entry.tool().get() instanceof CrossbowItem) {
+            if (entry.tool().get() instanceof PlateShieldItem) {
+                event.registerItem(shield, entry.tool().get());
+            } else if (entry.tool().get() instanceof CrossbowItem) {
                 event.registerItem(crossbow, entry.tool().get());
+            } else if (entry.tool().get() instanceof SpearItem) {
+                event.registerItem(spear, entry.tool().get());
             } else if (entry.tool().get() instanceof ArmorPieceItem) {
                 event.registerItem(armor, entry.tool().get());
             }

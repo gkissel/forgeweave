@@ -1,0 +1,41 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_silicon",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/silicon"
+    ],
+    "prefer": [
+      "refinedstorage",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "refinedstorage:silicon"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:silicon_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/silicon"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/silicon"
+      ]
+    }
+  ]
+}

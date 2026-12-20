@@ -1,5 +1,5 @@
 {
-  "input": "forgeweave:brimspar_crystal",
+  "input": "#c:gems/brimspar",
   "fluid": "forgeweave:molten_brimspar",
   "amount": 144
 }

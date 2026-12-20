@@ -11,6 +11,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,6 +62,23 @@ public abstract class SmelteryIoBlockEntity extends BlockEntity {
             // and a hopper or pipe next to a chute holds a BlockCapabilityCache that will otherwise
             // keep the "no core, nothing here" answer it got before the smeltery formed.
             level.invalidateCapabilities(worldPosition);
+        }
+    }
+
+    /**
+     * Drops every cached capability in a structure's shell. Called by the controller whenever its
+     * structure forms, breaks, loads or goes away: an I/O block's answer changes at each of those, and
+     * {@link #setCore} only speaks up for a <em>new</em> claim. Without this a pipe or a computer that
+     * cached a drain keeps pouring out of a broken smeltery, and one that asked while the structure was
+     * down never sees it come back.
+     */
+    static void invalidateShell(@Nullable Level level, @Nullable SmelteryStructure structure) {
+        if (structure == null || level == null || level.isClientSide()) {
+            return;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(structure.interiorMin().offset(-1, -1, -1),
+                structure.interiorMax().offset(1, 1, 1))) {
+            level.invalidateCapabilities(pos);
         }
     }
 

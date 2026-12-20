@@ -15,10 +15,10 @@
     "bonus_damage": 1.89
   },
   "plating": {
-    "helmet": { "durability": 416, "armor": 2.0 },
-    "chestplate": { "durability": 611, "armor": 5.0 },
-    "leggings": { "durability": 575, "armor": 4.0 },
-    "boots": { "durability": 489, "armor": 2.0 }
+    "helmet": { "durability": 416, "armor": 3.0, "toughness": 1.0 },
+    "chestplate": { "durability": 611, "armor": 7.0, "toughness": 1.0 },
+    "leggings": { "durability": 575, "armor": 6.0, "toughness": 1.0 },
+    "boots": { "durability": 489, "armor": 2.0, "toughness": 1.0 }
   },
   "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",

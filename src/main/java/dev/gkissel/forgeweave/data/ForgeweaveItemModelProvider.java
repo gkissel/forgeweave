@@ -134,6 +134,7 @@ public final class ForgeweaveItemModelProvider {
         singleLayerModel(ForgeweaveItems.PATTERN_WAR_MACE_HEAD, derivedItem("pattern_war_mace_head"));
         singleLayerModel(ForgeweaveItems.PATTERN_CURVED_BLADE, derivedItem("pattern_curved_blade"));
         singleLayerModel(ForgeweaveItems.PATTERN_KATANA_BLADE, derivedItem("pattern_katana_blade"));
+        singleLayerModel(ForgeweaveItems.PATTERN_GLAIVE_BLADE, derivedItem("pattern_glaive_blade"));
         singleLayerModel(ForgeweaveItems.PATTERN_BOW_LIMB, derivedItem("pattern_bow_limb"));
         singleLayerModel(ForgeweaveItems.PATTERN_BOW_STRING, derivedItem("pattern_bow_string"));
         singleLayerModel(ForgeweaveItems.PATTERN_ARROW_HEAD, derivedItem("pattern_arrow_head"));
@@ -186,6 +187,8 @@ public final class ForgeweaveItemModelProvider {
         // (licenses/APACHE-2.0-SpartanWeaponry.txt, scripts/derive_spartan_blade_art.py). The
         // katana's guard and grip layers stay authored; ToolArt#ORIGINAL_ART routes per layer now.
         singleLayerModel(ForgeweaveItems.PART_KATANA_BLADE, derivedItem("katana_blade"));
+        // #1261: original art, so under textures/item/ rather than derived/item/.
+        singleLayerModel(ForgeweaveItems.PART_GLAIVE_BLADE, itemTexture("glaive_blade"));
         // #393: both bow parts are straight upstream copies (NOTICE.md). The limb is upstream's own
         // shortbow limb sprite -- bow_limb.tmat.json names items/shortbow/limb_bottom as its layer0,
         // since upstream draws the part item from the assembled bow's bottom limb rather than
@@ -262,6 +265,7 @@ public final class ForgeweaveItemModelProvider {
         singleLayerModel(ForgeweaveItems.CAST_WAR_MACE_HEAD, derivedItem("cast_war_mace_head"));
         singleLayerModel(ForgeweaveItems.CAST_CURVED_BLADE, derivedItem("cast_curved_blade"));
         singleLayerModel(ForgeweaveItems.CAST_KATANA_BLADE, derivedItem("cast_katana_blade"));
+        singleLayerModel(ForgeweaveItems.CAST_GLAIVE_BLADE, derivedItem("cast_glaive_blade"));
         singleLayerModel(ForgeweaveItems.CAST_BOW_LIMB, derivedItem("cast_bow_limb"));
         singleLayerModel(ForgeweaveItems.CAST_ARROW_HEAD, derivedItem("cast_arrow_head")); // #626
         singleLayerModel(ForgeweaveItems.CAST_PLATING_HELMET, derivedItem("cast_plating_helmet")); // #677
@@ -287,8 +291,10 @@ public final class ForgeweaveItemModelProvider {
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.BUILT_IN) {
             // #679: a plate armor piece is the same maille-behind-plating layer stack (ToolArt#layers)
             // with the same broken-plating override, over the flat item/generated -- it is worn, not held.
-            toolModel(entry.tool(), entry.constants().id(), ToolArt.layers(entry.constants().parts()),
-                    entry.constants().category() == ToolConstants.Category.ARMOR ? "item/generated" : TOOL_MODEL_PARENT);
+            String parent = entry.constants().category() == ToolConstants.Category.ARMOR ? "item/generated"
+                    : entry.constants() == ToolConstants.SHIELD ? SHIELD_MODEL_PARENT
+                    : TOOL_MODEL_PARENT;
+            toolModel(entry.tool(), entry.constants().id(), ToolArt.layers(entry.constants().parts()), parent);
         }
 
         // The M3 station tools (issue #156) come out of that same loop; their textures are upstream
@@ -571,6 +577,11 @@ public final class ForgeweaveItemModelProvider {
                                 pose.apply(LOADED_POSE)), tool), model);
             }
         }
+        if (tool.equals(ToolConstants.SHIELD.id())) {
+            model = ItemModelUtils.conditional(ItemModelUtils.isUsingItem(), // what vanilla's own shield branches on
+                    toolLeaf(toolLayerModel(tool + "_blocking" + suffix, tool, layers, null,
+                            SHIELD_MODEL_PARENT + "_blocking", pose.apply(0)), tool), model);
+        }
         String broken = ToolArt.brokenLayer(tool);
         if (broken != null) {
             model = ItemModelUtils.conditional(ForgeweaveItemProperties.Flag.BROKEN,
@@ -636,7 +647,7 @@ public final class ForgeweaveItemModelProvider {
      */
     private Identifier layerModel(String name, String parent, List<Identifier> layers,
             @Nullable Consumer<ExtendedModelTemplateBuilder> display) {
-        ExtendedModelTemplateBuilder builder = ExtendedModelTemplateBuilder.builder().parent(Identifier.withDefaultNamespace(parent));
+        ExtendedModelTemplateBuilder builder = ExtendedModelTemplateBuilder.builder().parent(Identifier.parse(parent));
         TextureMapping mapping = new TextureMapping();
         for (int layer = 0; layer < layers.size(); layer++) {
             TextureSlot slot = TextureSlot.create("layer" + layer);
@@ -666,6 +677,13 @@ public final class ForgeweaveItemModelProvider {
      * what makes the item model generator build geometry from the {@code layerN} textures.
      */
     private static final String TOOL_MODEL_PARENT = "item/handheld";
+
+    /**
+     * The shield's own parent (issue #1261): solid geometry and poses cut from its sprites by {@code
+     * scripts/generate_shield_art.py}, with the same {@code layerN} textures and tint indices a flat
+     * tool has. A {@code _blocking} sibling holds the raised poses.
+     */
+    private static final String SHIELD_MODEL_PARENT = Forgeweave.MODID + ":item/shield_base";
 
     /**
      * The tools upstream 1.12 gives a {@code display} block of their own (the only {@code .tcon.json}
@@ -700,6 +718,14 @@ public final class ForgeweaveItemModelProvider {
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -55).translation(0, 10.0F, 0.5F).scale(1.5F))
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, -95, 30).translation(2.13F, 6.0F, 0.13F).scale(1.2F))
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 95, -30).translation(2.13F, 6.0F, 0.13F).scale(1.2F)),
+            // #1261: gripped partway down a pole that ToolArt#heldShaftPixels makes longer than the icon. Third
+            // person keeps handheld's own 0.85 scale, so the whole weapon stays a little shorter than the
+            // player. In first person, upright and pushed back until the top spike fits on screen.
+            "halberd", builder -> builder
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 40).translation(0, 8.5F, 2).scale(0.85F))
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -40).translation(0, 8.5F, 2).scale(0.85F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 40).translation(1.13F, 4.5F, -2).scale(0.95F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -40).translation(1.13F, 4.5F, -2).scale(0.95F)),
             // rapier.tcon.json: held point-forward for the thrust rather than shouldered like a
             // sword (note the inverted yaw against handheld's), and laid flat in the inventory.
             "rapier", builder -> builder
@@ -715,6 +741,14 @@ public final class ForgeweaveItemModelProvider {
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 0, 0).translation(0, 4.0F, 2.5F).scale(1))
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, 0, -5).translation(0, -2, 0.8F).scale(1))
                     .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 0, -5).translation(0, -2, -0.8F).scale(1)),
+            // #1261, Forgeweave's own pose: gripped partway down a pole that ToolArt#heldShaftPixels makes
+            // longer than the icon, blade forward and up. Third person keeps handheld's own 0.85 scale, so the
+            // pole stays a little shorter than the player. First person leans the blade away from the camera.
+            "glaive", builder -> builder
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 40).translation(0, 8.5F, 2).scale(0.85F))
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -40).translation(0, 8.5F, 2).scale(0.85F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 60).translation(2, 7.5F, -7).scale(0.8F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -60).translation(2, 7.5F, -7).scale(0.8F)),
             // shortbow.tcon.json (M3.5 issue #400): the same left-hand authoring as vanilla's bow.json.
             "shortbow", builder -> builder
                     .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(-90, 260, -45).translation(-1, -2, 2.5F).scale(0.875F, 0.875F, 0.75F))
@@ -741,7 +775,16 @@ public final class ForgeweaveItemModelProvider {
                     .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(90, 180, -225).translation(-1, 0.75F, -2.5F).scale(0.85F))
                     .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(90, 180, 225).translation(1, 0.75F, -2.5F).scale(0.85F))
                     .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(-75, -5, -45).translation(0, 2, 0).scale(0.68F))
-                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(-75, -5, 45).translation(0, 2, 0).scale(0.68F)));
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(-75, -5, 45).translation(0, 2, 0).scale(0.68F)),
+            // The spear (issue #1261), Forgeweave's own. These four place client.model.SpearHeldModel,
+            // which adds the length the 16x16 icon has no room for, so the scale stays handheld's and the
+            // whole spear ends up 2 blocks long, no longer than vanilla's. The hand holds it below the
+            // middle. Vanilla's spear animations move it from here.
+            "spear", builder -> builder
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 50).translation(0, 2.25F, 2.0F).scale(0.85F))
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -50).translation(0, 2.25F, 2.0F).scale(0.85F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(-18, 90, 55).translation(3.5F, 1.75F, 0).scale(0.62F))
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(-18, -90, -55).translation(3.5F, 1.75F, 0).scale(0.62F)));
 
     /**
      * The first-person pose a crossbow takes <em>while being cranked</em>, carried identically by all

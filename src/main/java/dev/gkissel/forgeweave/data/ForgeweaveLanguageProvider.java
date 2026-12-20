@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 
@@ -25,6 +26,7 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -36,9 +38,15 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
 public class ForgeweaveLanguageProvider extends LanguageProvider {
 
     /** #735: one description for the four heavy pieces. The Tool Forge line is #1006's. */
-    private static final String HEAVY_ARMOR_DESCRIPTION =
-            "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; every piece "
-                    + "worn slows you by 5%. Assembled at a Tool Forge.";
+    private static String heavyArmorDescription(ArmorType type) {
+        return "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; wearing it "
+                + "slows you by " + heavySlowdown(type) + ". Assembled at a Tool Forge.";
+    }
+
+    private static String heavySlowdown(ArmorType type) {
+        return Math.round(-100 * ToolConstants.heavyArmorSpeed(type)) + "%";
+    }
+
     public ForgeweaveLanguageProvider(PackOutput output) {
         super(output, Forgeweave.MODID, "en_us");
     }
@@ -94,6 +102,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.defaultBaseXP", "Base XP per Level");
         add("forgeweave.configuration.levelMultiplier", "XP Multiplier per Level");
         add("forgeweave.configuration.maximumLevels", "Maximum Levels");
+        add("forgeweave.configuration.armorOverflow", "Armor Past the Vanilla Limits");
+        add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
         add("forgeweave.configuration.draconicModules", "Draconic Evolution Modules");
         add("forgeweave.configuration.overlays", "Jade and WTHIT Overlays");
@@ -358,7 +368,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.CLEAR_GLASS, "Clear Glass");
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             addBlock(color.block(), titleCase(color.dye().getName()) + " Stained Clear Glass");
+            addBlock(color.borderless(), titleCase(color.dye().getName()) + " Stained Borderless Clear Glass");
+            addBlock(color.glinting(), titleCase(color.dye().getName()) + " Stained Glinting Borderless Clear Glass");
         }
+        addBlock(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS, "Borderless Clear Glass"); // #1282
+        addBlock(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS, "Glinting Borderless Clear Glass");
 
         // What a core reports when a player uses it (issue #95: "the controller reports why an
         // invalid structure fails to form"). Positions are passed as three numbers so the message
@@ -495,6 +509,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.PATTERN_WAR_MACE_HEAD, "War Mace Head Pattern");
         addItem(ForgeweaveItems.PATTERN_CURVED_BLADE, "Curved Blade Pattern");
         addItem(ForgeweaveItems.PATTERN_KATANA_BLADE, "Katana Blade Pattern");
+        addItem(ForgeweaveItems.PATTERN_GLAIVE_BLADE, "Glaive Blade Pattern");
         // #393: upstream's own one-word spellings, item.tconstruct.{bow_limb,bow_string}.name,
         // through its item.tconstruct.pattern.name="%s Pattern" / cast.name="%s Cast" formats.
         addItem(ForgeweaveItems.PATTERN_BOW_LIMB, "Bowlimb Pattern");
@@ -534,6 +549,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.PART_CURVED_BLADE, "Curved Blade");
         // #160: the katana has no upstream counterpart, so its part and tool names are ours.
         addItem(ForgeweaveItems.PART_KATANA_BLADE, "Katana Blade");
+        addItem(ForgeweaveItems.PART_GLAIVE_BLADE, "Glaive Blade"); // #1261
         // #393: upstream item.tconstruct.{bow_limb,bow_string}.name, one word each.
         addItem(ForgeweaveItems.PART_BOW_LIMB, "Bowlimb");
         addItem(ForgeweaveItems.PART_BOW_STRING, "Bowstring");
@@ -556,6 +572,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.TOOL_SHOVEL, "Shovel");
         addItem(ForgeweaveItems.TOOL_HATCHET, "Hatchet");
         addItem(ForgeweaveItems.TOOL_WARMACE, "Warmace");
+        addItem(ForgeweaveItems.TOOL_HALBERD, "Halberd"); // #1261
 
         // M3 Tool Station weapons (docs/SCOPE.md M3 issue #155). Names follow upstream 1.12's own
         // item.*.name entries for the five it ships; the dagger is Forgeweave's, from the modern
@@ -574,6 +591,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.TOOL_BATTLESIGN, "Battlesign");
         add("item.forgeweave.battlesign.description",
                 "A broad slab on a stick. Hold right-click to block; an arrow caught head-on is sent back at whoever fired it.");
+        addItem(ForgeweaveItems.TOOL_SHIELD, "Shield");
+        add("item.forgeweave.shield.description",
+                "A plate on a grip, carried in the offhand. Hold right-click to raise it and stop blows from the "
+                        + "front; its traits work only while it is raised.");
         addItem(ForgeweaveItems.TOOL_FRYING_PAN, "Frying Pan");
         add("item.forgeweave.frying_pan.description",
                 "Heavy, flat and loud. Its blows send whatever they land on flying.");
@@ -598,6 +619,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.deflect.description",
                 "While blocking, a projectile caught head-on is returned to its sender, and a melee blow "
                         + "costs another 30% of its damage, half of which is paid back to the attacker.");
+        add("tooltip.forgeweave.innate.guard.name", "Guard");
+        add("tooltip.forgeweave.innate.guard.description",
+                "After 0.25 seconds raised, stops all damage from the front that a shield can stop. Armor traits "
+                        + "work only while it is raised, and an axe or heavy weapon knocks it aside for its recovery time.");
         add("tooltip.forgeweave.innate.heavy_swing.name", "Heavy Swing");
         add("tooltip.forgeweave.innate.heavy_swing.description",
                 "Hits knock the target back twice as far as an ordinary blow. Hold right-click to charge, "
@@ -620,6 +645,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // The scimitar's bleed (issue #159); see combat.LacerateEffect.
         add("effect.forgeweave.lacerate", "Lacerated");
         addItem(ForgeweaveItems.TOOL_KATANA, "Katana");
+        addItem(ForgeweaveItems.TOOL_GLAIVE, "Glaive"); // #1261
+        addItem(ForgeweaveItems.TOOL_SPEAR, "Spear");
         addItem(ForgeweaveItems.TOOL_CLEAVER, "Cleaver"); // #158
         // M3.5 #394, corrected by parity audit 2026-08-18 T77: upstream
         // item.tconstruct.shortbow.name / .desc, minus its closing "Uses Tinkers' Arrows." --
@@ -660,13 +687,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Plating over maille. The plating sets every stat; the maille brings its material's traits.");
         // #735 (epic #730): the heavy set.
         addItem(ForgeweaveItems.ARMOR_HEAVY_HELMET, "Heavy Helmet");
-        add("item.forgeweave.heavy_helmet.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_helmet.description", heavyArmorDescription(ArmorType.HELMET));
         addItem(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE, "Heavy Chestplate");
-        add("item.forgeweave.heavy_chestplate.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_chestplate.description", heavyArmorDescription(ArmorType.CHESTPLATE));
         addItem(ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, "Heavy Leggings");
-        add("item.forgeweave.heavy_leggings.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_leggings.description", heavyArmorDescription(ArmorType.LEGGINGS));
         addItem(ForgeweaveItems.ARMOR_HEAVY_BOOTS, "Heavy Boots");
-        add("item.forgeweave.heavy_boots.description", HEAVY_ARMOR_DESCRIPTION);
+        add("item.forgeweave.heavy_boots.description", heavyArmorDescription(ArmorType.BOOTS));
         addItem(ForgeweaveItems.TOOL_ARROW, "Arrow");
         add("item.forgeweave.arrow.description",
                 "The Arrows are the ammo used for Forgeweave's Bows. One stack provides many shots, "
@@ -712,8 +739,17 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #160's innate, in the same name/description family as every other one above.
         add("tooltip.forgeweave.innate.damage_ramp.name", "Rising Edge");
         add("tooltip.forgeweave.innate.damage_ramp.description",
-                "Every landed hit adds 10% damage to the next, up to 75%. Stop swinging for five "
+                "Every landed hit adds 10% damage to the next, up to 45%. Stop swinging for five "
                         + "seconds and it lapses.");
+        add("tooltip.forgeweave.innate.spear_thrust.name", "Thrust");
+        add("tooltip.forgeweave.innate.spear_thrust.description",
+                "Stabs go through everything in line, up to 4.5 blocks away. Hold right-click to charge: "
+                        + "closing in on a target at 4.6 blocks per second or more, on foot or mounted, deals "
+                        + "1 damage plus at least 0.7 for every block per second. Both deal 40% less within 2 blocks.");
+        // SpearItem's own lines in the Shift tier: what SpearTier gives this spear's head.
+        add("tooltip.forgeweave.spear.charge", "Charge: ready after %s seconds, %s damage for every block per second");
+        add("tooltip.forgeweave.spear.stages",
+                "Unseats riders for %s seconds from %s blocks per second, knocks back for %s, deals damage for %s");
 
         // Tool descriptions, shown in the Tool Station's info panel while that tool's tab is selected
         // but nothing is built yet (issue #47). Wording follows upstream 1.12's tool.<id>.desc lines.
@@ -726,6 +762,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "A heavy flanged mace, forged at the Tool Forge. Strike while falling and the blow lands "
                         + "harder the further you fell, shoves everything nearby away, and leaves you unhurt "
                         + "by the landing.");
+        // #1261
+        add("item.forgeweave.halberd.description",
+                "An axe blade and a spike on a long shaft. Slow to swing, but it reaches 1 block farther "
+                        + "than other weapons and ignores 40% of the target's armor.");
         add("item.forgeweave.mattock.description",
                 "An axe and a shovel in one head. Tills soil like a hoe, and its heft carries a chance "
                         + "of a strong knockback on hit.");
@@ -742,6 +782,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.katana.description",
                 "A long, single-edged blade. Every blow that lands makes the next one hit harder, "
                         + "until you stop swinging.");
+        // #1261, Forgeweave's own weapon.
+        add("item.forgeweave.glaive.description",
+                "A broad blade on a long haft. It reaches 1.5 blocks further than a sword and sweeps "
+                        + "twice as wide, but each hit is weaker.");
+        // #1261 -- Forgeweave's own shape, no upstream line to follow either.
+        add("item.forgeweave.spear.description",
+                "A blade on a long shaft. It stabs everyone in line from out of reach, and a held charge hits "
+                        + "harder the faster you run or ride. It is weak up close.");
         add("item.forgeweave.hammer.description", "Breaks a 3x3 of stone at once, slowly. Leaves what it hits reeling.");
         add("item.forgeweave.excavator.description", "Moves a 3x3 of earth at a time, and knocks anything in the way flat.");
         add("item.forgeweave.lumberaxe.description", "Fells a whole tree in one swing, and hits hardest on the first blow.");
@@ -754,12 +802,23 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.assemble", "Assemble");
         add("gui.forgeweave.planner.pinned_caption", "Blueprint: %s");
         add("gui.forgeweave.planner.pick_tool", "Pick a tool or armor piece on the left.");
+        add("gui.forgeweave.planner.pick_tool_tab", "Pick a tool or armor piece in the Tools tab.");
+        add("gui.forgeweave.planner.stats_hint", "The stats of what you plan show up here.");
+        add("gui.forgeweave.planner.tools", "Tools");
+        add("gui.forgeweave.planner.build", "Build");
+        add("gui.forgeweave.planner.library", "Bookmarks and codes");
+        add("gui.forgeweave.planner.parts", "Parts");
+        add("gui.forgeweave.planner.materials", "Materials");
         add("gui.forgeweave.planner.forge_only", "Only the Tool Forge can build this.");
         add("gui.forgeweave.planner.bookmark_name", "Bookmark name");
+        add("gui.forgeweave.planner.name_hint", "Name");
         add("gui.forgeweave.planner.save", "Save");
         add("gui.forgeweave.planner.delete", "Delete");
         add("gui.forgeweave.planner.pin", "Pin");
         add("gui.forgeweave.planner.unpin", "Unpin");
+        add("gui.forgeweave.planner.pin_hint", "Pin to the station, where one click loads its parts from your inventory");
+        add("gui.forgeweave.planner.unpin_hint", "Remove the pinned blueprint from the station");
+        add("gui.forgeweave.planner.pinned_mark", "Pinned");
         add("gui.forgeweave.planner.no_bookmarks", "No bookmarks yet");
         add("gui.forgeweave.planner.saved", "Saved as %s");
         add("gui.forgeweave.planner.deleted", "Deleted %s");
@@ -772,6 +831,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.exported", "Code copied to the clipboard");
         add("gui.forgeweave.planner.imported", "Blueprint loaded");
         add("gui.forgeweave.planner.filter", "Filter by name or trait");
+        add("gui.forgeweave.planner.filter_hint", "Filter");
         add("gui.forgeweave.planner.no_matches", "No material matches");
         add("gui.forgeweave.planner.sort", "Sort: %s");
         add("gui.forgeweave.planner.sort.name", "Name");
@@ -910,6 +970,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.stat.armor", "Armor: %s");
         add("gui.forgeweave.stat.toughness", "Toughness: %s");
         add("gui.forgeweave.stat.knockback_resistance", "Knockback Resistance: %s");
+        // #1261, a shield's grip stat.
+        add("gui.forgeweave.stat.recovery", "Recovery: %s s");
+        add("gui.forgeweave.stat.recovery.desc",
+                "How long the shield stays down after an axe or heavy weapon disables it. 5 seconds divided by the handle modifier, never under 2.5 or over 7.5.");
         // #728, tool_stat.tconstruct.overslime/.description.
         add("gui.forgeweave.stat.overslime", "Overslime: %s");
         add("gui.forgeweave.stat.overslime.desc", "Overslime is spent before durability; refill it with slime at the Tool Station.");
@@ -1096,9 +1160,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.smash.name", "Smash");
         add("tooltip.forgeweave.innate.smash.description",
                 "Striking while falling deals more damage the further you fell, and the landing leaves you unhurt.");
+        // #1261: the halberd's.
+        add("tooltip.forgeweave.innate.puncture.name", "Puncture");
+        add("tooltip.forgeweave.innate.puncture.description", "Hits ignore 40% of the target's armor.");
+        add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         add("tooltip.forgeweave.innate.sunder.description",
-                "Disables an active shield and deals bonus damage against a blocking target.");
+                "Deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
         add("tooltip.forgeweave.innate.sweeping_blow.name", "Sweeping Heavy Blow");
         add("tooltip.forgeweave.innate.sweeping_blow.description",
@@ -1107,6 +1175,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.lacerate.name", "Lacerate");
         add("tooltip.forgeweave.innate.lacerate.description",
                 "Hits open a bleeding wound that keeps dealing damage. Fresh cuts stack on top of it.");
+        // #1261, the glaive's. Numbers are GlaiveItem's.
+        add("tooltip.forgeweave.innate.wide_sweep.name", "Wide Sweep");
+        add("tooltip.forgeweave.innate.wide_sweep.description",
+                "A fully charged hit also strikes everything within 2 blocks of the target for 1 damage "
+                        + "plus 40% of the hit.");
 
         // The large harvest tools' innates (issue #157, maintainer decision 2026-08-12), same shape.
         add("tooltip.forgeweave.innate.concussion.name", "Concussion");
@@ -1566,7 +1639,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.anchored.name", "Anchored");
         add("trait.forgeweave.anchored.description", "Adds 5% knockback resistance per piece worn, 20% with a full set.");
         add("trait.forgeweave.focused.name", "Focused");
-        add("trait.forgeweave.focused.description", "Attacks ignore 10% of the target's armor points.");
+        add("trait.forgeweave.focused.description", "Attacks ignore 15% of the target's armor points. Armor toughness still counts in full.");
         add("trait.forgeweave.crystal_ward.name", "Crystal Ward");
         add("trait.forgeweave.crystal_ward.description", "Adds 1 magic protection per piece worn: 4% less magic damage, 16% with a full set.");
         add("trait.forgeweave.established.name", "Established");
@@ -1954,7 +2027,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // Shown on the melting category's fluid slot only for ore inputs (SmelteryCore#yieldMultiplier,
         // issue #99) -- ingots, nuggets and blocks always melt 1:1, so they get no note.
         add("jei.category.forgeweave.melting.core_multiplier",
-                "Base yield: your smeltery's core tier multiplies ore inputs (Standard 1.5x, Nether 2x).");
+                "Base yield: your smeltery's core tier multiplies ore inputs (Standard 1.5x, Nether 2x, End 2.5x, Deep 3x).");
+        add("jei.category.forgeweave.melting.processed_ore_multiplier",
+                "Standard Core yield: a better core gives more from crushed ore (Nether 1.33x, End 1.67x, Deep 2x).");
         // #893: the fuel column's tooltip, one per cycling smeltery_fuel entry hot enough for the recipe.
         add("jei.category.forgeweave.melting.fuel_temperature", "Burns at %s");
         add("jei.category.forgeweave.alloying", "Alloying");
@@ -2234,6 +2309,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.CAST_WAR_MACE_HEAD, "War Mace Head Cast");
         addItem(ForgeweaveItems.CAST_CURVED_BLADE, "Curved Blade Cast");
         addItem(ForgeweaveItems.CAST_KATANA_BLADE, "Katana Blade Cast");
+        addItem(ForgeweaveItems.CAST_GLAIVE_BLADE, "Glaive Blade Cast");
         addItem(ForgeweaveItems.CAST_BOW_LIMB, "Bowlimb Cast");
         addItem(ForgeweaveItems.CAST_ARROW_HEAD, "Arrow Head Cast"); // #626
         addItem(ForgeweaveItems.CAST_PLATING_HELMET, "Helmet Plating Cast"); // #677
@@ -2443,6 +2519,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.armor_set.description", "Assemble all four armor pieces");
         add("advancements.forgeweave.armor_level.title", "Battle Worn");
         add("advancements.forgeweave.armor_level.description", "Take enough hits in one armor piece to level it up");
+
+        add("advancements.forgeweave.shield.title", "Take Cover");
+        add("advancements.forgeweave.shield.description", "Assemble a shield at the Tool Station");
 
         add("advancements.forgeweave.bow.title", "Drawn");
         add("advancements.forgeweave.bow.description", "Assemble a bow from two limbs and a bowstring");
@@ -2827,6 +2906,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "A massive blade for hewing through foes. Slow to swing, but a killing blow is far more likely to claim the victim's head.");
         add("book.forgeweave.title", "Materials and You");
         add("book.forgeweave.subtitle", "Surviving the first day and beyond");
+        add("book.forgeweave.arrow.back", "Back to the page you came from");
         // book.forgeweave.index.title dropped by #651: the index is upstream's generated
         // ContentSectionList page, which draws no heading -- only the section buttons.
         // Upstream's book language file, material.craft_partbuilder / material.craft_casting
@@ -2918,8 +2998,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "can go straight into storage.");
         add("book.forgeweave.intro.pattern_chest.title", "Pattern Chest");
         add("book.forgeweave.intro.pattern_chest.text",
-                "Stores one copy of each pattern, or of casts if you would rather; a chest holds one "
-                        + "kind or the other, never both at once.\n\nSet next to a Stencil Table or Part "
+                "Stores patterns, or casts if you would rather; a chest holds one kind or the other, "
+                        + "never both at once. Copies of the same pattern or cast stack together in one "
+                        + "slot.\n\nSet next to a Stencil Table or Part "
                         + "Builder, its contents appear right in that station's screen.");
         add("book.forgeweave.intro.part_builder.title", "Part Builder");
         add("book.forgeweave.intro.part_builder.text",
@@ -2946,7 +3027,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "button: set a plating and a maille, and the plating you chose is what "
                         + "decides whether you get a helmet, a chestplate, leggings or boots.\n\n"
                         + "The station also repairs, renames, and applies modifiers, to armor as much "
-                        + "as to tools; the Modifiers chapter covers those.");
+                        + "as to tools; the Modifiers chapter covers those.\n\n"
+                        + "The Planner button opens the Tool Planner, where you try any material "
+                        + "on any part and read the stats without spending anything. Pin a plan "
+                        + "there, and the station's Assemble button loads its parts from your "
+                        + "inventory.");
         add("book.forgeweave.intro.tool_forge.title", "Tool Forge");
         add("book.forgeweave.intro.tool_forge.text",
                 "The Tool Station's sturdier sibling: three blocks of seared bricks and four metal "
@@ -3399,7 +3484,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "The smeltery stays formed through an upgrade and keeps its melt and its "
                         + "fuel; its walls just take on the new core's look, spreading out from it.\n\n"
                         + "A Deep Core returns twice what a Standard Core does, so it is worth "
-                        + "upgrading before you mine the late ores rather than after.");
+                        + "upgrading before you mine the late ores rather than after.\n\n"
+                        + "Create's crushed ores follow the same steps from a lower start: one ingot "
+                        + "in a Standard Core, then one and a third, one and two thirds, and two.");
         add("book.forgeweave.smeltery.entity_melting.title", "Melting What Walks In");
         add("book.forgeweave.smeltery.entity_melting.text",
                 "A living thing standing inside a formed smeltery is treated as an input. Once a "
@@ -3635,7 +3722,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_SHOVEL,
                 "Basic mining tool", "Effective on dirt, sand and gravel", "Can create path");
         toolProperties(ForgeweaveItems.TOOL_HATCHET,
-                "Basic mining tool", "Effective on wood", "Breaks leaves really fast");
+                "Basic mining tool", "Effective on wood", "Breaks leaves really fast",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_MATTOCK,
                 "Also a hoe", "Tills the ground", "Effective on dirt and wood");
         toolProperties(ForgeweaveItems.TOOL_KAMA,
@@ -3645,7 +3733,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Effective on crops and plants", "Rightclick: AOE Harvest and replant");
         toolProperties(ForgeweaveItems.TOOL_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool", "3x3 AOE Mining",
-                "Effective on stone and ores", "Bonus damage against undead");
+                "Effective on stone and ores", "Bonus damage against undead",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_EXCAVATOR,
                 "Requires a Tool Forge", "Advanced mining tool", "3x3 AOE Mining",
                 "Effective on dirt, sand and gravel", "Can create path");
@@ -3660,10 +3749,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Fast, but low damage", "Hits straight through armour");
         toolProperties(ForgeweaveItems.TOOL_BATTLESIGN,
                 "Defensive weapon", "Low damage", "Rightclick: Block", "Blocking reflects projectiles");
+        toolProperties(ForgeweaveItems.TOOL_SHIELD,
+                "Carried in the offhand", "Rightclick: Block", "Plate: armor traits while raised",
+                "Grip: recovery time once disabled");
         toolProperties(ForgeweaveItems.TOOL_FRYING_PAN,
                 "Medium damage", "Natural knockback", "Rightclick: Charged Blow");
         toolProperties(ForgeweaveItems.TOOL_CLEAVER,
-                "Requires a Tool Forge", "Offensive weapon", "High damage, but slow", "Beheading II");
+                "Requires a Tool Forge", "Offensive weapon", "High damage, but slow", "Beheading II",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_SHORTBOW,
                 "Fast & mobile", "Can be used with vanilla arrows");
         toolProperties(ForgeweaveItems.TOOL_LONGBOW,
@@ -3685,7 +3778,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)) {
             toolProperties(piece, "Material controlled stats", "Armor is 1.4x the plating's",
                     "Plating: stats and traits", "Maille: traits only", "Large Plate: no stats",
-                    "-5% Movement Speed per piece worn", "3 Modifier Slots");
+                    "-" + heavySlowdown(piece.get().getType()) + " Movement Speed while worn", "3 Modifier Slots");
         }
         // The #651 content tail -- the six tools upstream's book has no bullets for. Original
         // wording, one bullet per implemented behavior (ToolConstants, ForgeweaveInnates,
@@ -3694,21 +3787,35 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Fast, but low damage", "Backstab: up to double damage from behind");
         toolProperties(ForgeweaveItems.TOOL_BATTLEAXE,
                 "Requires a Tool Forge", "Two heads, both counted in the damage",
-                "A fully charged swing hits everything in a short arc", "Briefly slows its target");
+                "A fully charged swing hits everything in a short arc", "Briefly slows its target",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_SCIMITAR,
                 "Light, fast blade", "Cuts keep bleeding after the swing",
-                "Fresh cuts stack up to three deep");
+                "Fresh cuts stack up to two deep");
         toolProperties(ForgeweaveItems.TOOL_KATANA,
-                "Every landed hit makes the next hit harder", "Up to +75% damage",
+                "Every landed hit makes the next hit harder", "Up to +45% damage",
                 "Lapses after five seconds without a hit");
+        toolProperties(ForgeweaveItems.TOOL_GLAIVE,
+                "Reaches 1.5 blocks further than a sword", "Low damage",
+                "A fully charged swing hits everything within 2 blocks of its target",
+                "Extra targets take 1 damage plus 40% of the hit");
+        toolProperties(ForgeweaveItems.TOOL_SPEAR,
+                "Stabs everything in line, up to 4.5 blocks away",
+                "Hold right-click to charge: the faster you close in, the more it hurts",
+                "A fast mount's charge unseats riders",
+                "Stronger heads hit harder, but stab slower", "40% less damage within 2 blocks");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",
-                "A landed smash spares you the fall damage");
+                "A landed smash spares you the fall damage", "Disables a raised shield");
+        toolProperties(ForgeweaveItems.TOOL_HALBERD,
+                "Requires a Tool Forge", "Slow but hits hard",
+                "Reaches 1 block farther", "Hits ignore 40% of armor",
+                "Disables a raised shield");
         toolProperties(ForgeweaveItems.TOOL_VEIN_HAMMER,
                 "Requires a Tool Forge", "Advanced mining tool",
                 "Mines a whole connected vein at once", "Effective on stone and ores",
-                "Knocks armored targets back harder");
+                "Knocks armored targets back harder", "Disables a raised shield");
         modifierEffects("haste",
                 "Each redstone dust increases mining speed by a small amount",
                 "Increases attack speed", "Up to 5 levels", "Costs 1 modifier slot per level");

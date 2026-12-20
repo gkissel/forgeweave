@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/tideiron"
+    "forgeweave:tideiron_small_dust"
   ],
   "result": {
     "count": 3,

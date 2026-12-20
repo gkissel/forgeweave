@@ -20,6 +20,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:bronze_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/bronze"
+          ]
         }
       ]
     }

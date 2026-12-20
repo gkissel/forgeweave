@@ -1,27 +1,39 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
+import dev.gkissel.forgeweave.api.combat.CombatProviders;
+import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
+import dev.gkissel.forgeweave.combat.BleedEffect;
+import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -105,30 +117,198 @@ public final class CreateMaterialGameTests {
         helper.succeed();
     }
 
+    /**
+     * Focused against the three armor sets the #1252 balance table quotes, on a 10-damage blow. The
+     * literals are the table's, so a change to the number or to which half of armor it cuts fails here.
+     */
     @GameTest(template = "empty")
     public static void focusedIgnoresArmorPointsThroughTheRealDamagePipeline(GameTestHelper helper) {
-        var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack sword = ToolAssembly.assembleAt(helper, player, new BlockPos(1, 1, 1),
-                ForgeweaveBlocks.TOOL_STATION.get(), ToolAssembly.entryOf(ToolConstants.BROADSWORD),
-                List.of("iron", "iron", "iron"));
-        sword.set(ForgeweaveDataComponents.TRAITS.get(), List.of(
-                Identifier.fromNamespaceAndPath("forgeweave", "focused")));
-        var attacker = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
-        var target = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 2, 2));
-        attacker.setNoAi(true);
-        target.setNoAi(true);
-        attacker.setItemSlot(EquipmentSlot.MAINHAND, sword);
-        target.getAttribute(Attributes.ARMOR).setBaseValue(20);
-        target.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(4);
-        var source = helper.getLevel().damageSources().mobAttack(attacker);
-        float expected = CombatRules.getDamageAfterAbsorb(target, 4, source, 18, 4);
-        float before = target.getHealth();
-        target.hurt(source, 4);
-        helper.assertTrue(Math.abs(before - target.getHealth() - expected) < 0.01F,
-                "Focused must use 18 of 20 armor points while retaining 4 toughness; expected " + expected
-                        + ", got " + (before - target.getHealth()));
+        assertBlow(helper, "unarmored", 0, 0, false, 10.0F, 10.0F);
+        assertBlow(helper, "full iron", 15, 0, false, 6.0F, 6.9F);
+        assertBlow(helper, "full diamond", 20, 8, false, 3.0F, 4.2F);
+        assertBlow(helper, "full netherite", 20, 12, false, 2.8F, 4.0F);
         helper.succeed();
     }
+
+    /** Protection IV on all four pieces takes its usual 64% off whatever armor let through (#1252). */
+    @GameTest(template = "empty")
+    public static void focusedDoesNotReduceProtection(GameTestHelper helper) {
+        assertBlow(helper, "netherite with Protection IV", 20, 12, true,
+                2.8F * PROTECTION_IV_SET, 4.0F * PROTECTION_IV_SET);
+        helper.succeed();
+    }
+
+    /** Sharp's bleed passes armor and toughness, but Protection IV takes the same 64% off it (#1252). */
+    @GameTest(template = "empty")
+    public static void sharpBleedIgnoresArmorButNotProtection(GameTestHelper helper) {
+        for (boolean isProtected : new boolean[] {false, true}) {
+            Zombie attacker = dummy(helper, new BlockPos(2, 2, 2));
+            attacker.setItemSlot(EquipmentSlot.MAINHAND, sword(helper, List.of("sharp")));
+            Zombie target = target(helper, 20, 12, isProtected);
+            target.hurt(helper.getLevel().damageSources().mobAttack(attacker), 10);
+            helper.assertTrue(target.hasEffect(ForgeweaveMobEffects.BLEED), "a landed sharp hit must leave the bleed");
+            float before = target.getHealth();
+            BleedEffect bleed = (BleedEffect) ForgeweaveMobEffects.BLEED.value();
+            for (int duration = BleedEffect.DURATION_TICKS; duration >= 1; duration--) {
+                if (bleed.shouldApplyEffectTickThisTick(duration, 0)) {
+                    bleed.applyEffectTick(helper.getLevel(), target, 0);
+                }
+            }
+            // The source that credits nobody takes BleedEffect's other branch, plain magic.
+            float credited = before - target.getHealth();
+            target.setLastHurtByMob(null);
+            bleed.applyEffectTick(helper.getLevel(), target, 0);
+            float uncredited = before - credited - target.getHealth();
+            float scale = isProtected ? PROTECTION_IV_SET : 1.0F;
+            assertClose(helper, "a full bleed, Protection IV " + isProtected, 8.0F / 3.0F * scale, credited);
+            assertClose(helper, "an uncredited tick, Protection IV " + isProtected, scale / 3.0F, uncredited);
+            attacker.discard();
+            target.discard();
+        }
+        helper.succeed();
+    }
+
+    /** A blow that already ignores armor must not get a second helping from Focused (#1252). */
+    @GameTest(template = "empty")
+    public static void focusedAddsNothingToDamageThatBypassesArmor(GameTestHelper helper) {
+        for (ResourceKey<DamageType> type : List.of(DamageTypes.MAGIC, DamageTypes.INDIRECT_MAGIC)) {
+            for (List<String> traits : List.of(List.<String>of(), List.of("focused"))) {
+                Zombie attacker = dummy(helper, new BlockPos(2, 2, 2));
+                attacker.setItemSlot(EquipmentSlot.MAINHAND, sword(helper, traits));
+                DamageSource source = helper.getLevel().damageSources().source(type, attacker);
+                helper.assertTrue(source.getWeaponItem() == attacker.getMainHandItem(),
+                        "the blow must reach the weapon's seams, or this proves nothing");
+                assertClose(helper, type.identifier() + " with " + traits, 10.0F,
+                        damageTaken(helper, target(helper, 20, 12, false), source));
+                attacker.discard();
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Sources add up and stop at 100%: past that, armor would turn negative and amplify the blow (#1252). */
+    @GameTest(template = "empty")
+    public static void armorPenetrationAddsUpAndStopsAtAllOfTheArmor(GameTestHelper helper) {
+        PIERCE.arm(0.35F);
+        try {
+            // 50% of 20 armor: 10 - 10/5 = 8 points, 32% off.
+            assertBlow(helper, "35% on top of Focused", 20, 12, false, 10.0F * (1 - 11.0F / 25), 6.8F);
+            PIERCE.arm(0.95F);
+            assertBlow(helper, "95% on top of Focused", 20, 12, false, 10.0F * (1 - 0.2F / 25), 10.0F);
+        } finally {
+            PIERCE.penetration = 0.0F;
+        }
+        helper.succeed();
+    }
+
+    /** Three rose quartz parts are one Focused: the trait list is deduplicated (#1252). */
+    @GameTest(template = "empty")
+    public static void focusedOnEveryPartCountsOnce(GameTestHelper helper) {
+        Zombie attacker = dummy(helper, new BlockPos(2, 2, 2));
+        attacker.setItemSlot(EquipmentSlot.MAINHAND, sword(helper, List.of("focused", "focused", "focused")));
+        assertClose(helper, "three Focused parts", 4.0F, damageTaken(helper, target(helper, 20, 12, false),
+                helper.getLevel().damageSources().mobAttack(attacker)));
+        attacker.discard();
+        helper.succeed();
+    }
+
+    /** What a full set of Protection IV lets through: 16 points at 4% each. */
+    private static final float PROTECTION_IV_SET = 1.0F - 16.0F / 25.0F;
+
+    /** A 10-damage blow from the same sword without and then with Focused. */
+    private static void assertBlow(GameTestHelper helper, String name, double armor, double toughness,
+            boolean isProtected, float plain, float focused) {
+        for (boolean hasFocused : new boolean[] {false, true}) {
+            Zombie attacker = dummy(helper, new BlockPos(2, 2, 2));
+            attacker.setItemSlot(EquipmentSlot.MAINHAND,
+                    sword(helper, hasFocused ? List.of("focused") : List.of()));
+            float taken = damageTaken(helper, target(helper, armor, toughness, isProtected),
+                    helper.getLevel().damageSources().mobAttack(attacker));
+            assertClose(helper, name + (hasFocused ? " with Focused" : " without Focused"),
+                    hasFocused ? focused : plain, taken);
+            attacker.discard();
+        }
+    }
+
+    private static float damageTaken(GameTestHelper helper, Zombie target, DamageSource source) {
+        float before = target.getHealth();
+        target.hurt(source, 10);
+        float taken = before - target.getHealth();
+        target.discard();
+        return taken;
+    }
+
+    private static void assertClose(GameTestHelper helper, String what, float expected, float actual) {
+        helper.assertTrue(Math.abs(expected - actual) < 0.01F,
+                what + ": expected " + expected + " damage, got " + actual);
+    }
+
+    private static ItemStack sword(GameTestHelper helper, List<String> traits) {
+        ItemStack sword = ToolAssembly.assembleAt(helper, helper.makeMockPlayer(GameType.SURVIVAL),
+                new BlockPos(1, 1, 1), ForgeweaveBlocks.TOOL_STATION.get(),
+                ToolAssembly.entryOf(ToolConstants.BROADSWORD), List.of("iron", "iron", "iron"));
+        sword.set(ForgeweaveDataComponents.TRAITS.get(), traits.stream()
+                .map(trait -> Identifier.fromNamespaceAndPath("forgeweave", trait)).toList());
+        return sword;
+    }
+
+    private static Zombie dummy(GameTestHelper helper, BlockPos pos) {
+        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, pos);
+        zombie.setNoAi(true);
+        return zombie;
+    }
+
+    /**
+     * A 100-health target. Armor is set on the attributes; the Protection pieces are worn only for
+     * their enchantment, since worn items reach the attributes on the entity's own tick and every
+     * blow here lands before one.
+     */
+    private static Zombie target(GameTestHelper helper, double armor, double toughness, boolean isProtected) {
+        Zombie target = dummy(helper, new BlockPos(3, 2, 2));
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        target.setHealth(100);
+        target.getAttribute(Attributes.ARMOR).setBaseValue(armor);
+        target.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(toughness);
+        var protection = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.PROTECTION);
+        Map.of(EquipmentSlot.HEAD, Items.NETHERITE_HELMET, EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE,
+                EquipmentSlot.LEGS, Items.NETHERITE_LEGGINGS, EquipmentSlot.FEET, Items.NETHERITE_BOOTS)
+                .forEach((slot, item) -> {
+                    ItemStack piece = isProtected ? new ItemStack(item) : ItemStack.EMPTY;
+                    if (isProtected) {
+                        piece.enchant(protection, 4);
+                    }
+                    target.setItemSlot(slot, piece);
+                });
+        helper.assertTrue(target.getArmorValue() == (int) armor, "the target must have exactly " + armor
+                + " armor, got " + target.getArmorValue());
+        return target;
+    }
+
+    /** A second penetration source, since Focused is the only one shipped. Registered once, idle at 0. */
+    private static final class ArmedPierce implements CombatSeam {
+        private boolean registered;
+        private float penetration;
+
+        void arm(float amount) {
+            if (!registered) {
+                registered = true;
+                CombatProviders.register((weapon, out) -> {
+                    if (penetration > 0.0F) {
+                        out.accept(this);
+                    }
+                });
+            }
+            penetration = amount;
+        }
+
+        @Override
+        public float armorPenetration() {
+            return penetration;
+        }
+    }
+
+    private static final ArmedPierce PIERCE = new ArmedPierce();
 
     private CreateMaterialGameTests() {}
 }

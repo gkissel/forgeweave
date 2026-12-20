@@ -1,0 +1,37 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_zinc",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/zinc"
+    ],
+    "prefer": [
+      "create"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "create:zinc_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/zinc"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/zinc"
+      ]
+    }
+  ]
+}

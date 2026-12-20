@@ -26,9 +26,9 @@ import dev.gkissel.forgeweave.item.BowItem;
  * <p>Issue #425 gave the crossbow vanilla's own {@code ArmPose.CROSSBOW_CHARGE}, whose animation is
  * {@code AnimationUtils#animateCrossbowCharge}: it lerps the winding arm over
  * {@code net.minecraft.world.item.CrossbowItem.getChargeDuration}, a flat 25 ticks (1.25s times 20,
- * before quick-charge enchantments). A Forgeweave crossbow draws in {@link BowItem#drawTime()} = 45
+ * before quick-charge enchantments). A Forgeweave crossbow draws in {@link BowItem#drawTime()} = 35
  * ticks scaled by the assembled tool's {@code drawSpeed}, so the arms finished winding at tick 25
- * and then froze for the remaining twenty while the crank -- and the model's own {@code pull}
+ * and then froze for the rest of the draw while the crank -- and the model's own {@code pull}
  * overrides -- carried on. That was #425's one documented cosmetic deviation; this closes it.
  *
  * <h2>How</h2>

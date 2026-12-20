@@ -3,7 +3,7 @@ package dev.gkissel.forgeweave.emi;
 import java.util.List;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -56,7 +56,7 @@ final class MeltingEmiRecipe extends BasicEmiRecipe {
     private final EmiIngredient input;
     private final EmiStack result;
 
-    MeltingEmiRecipe(ResourceLocation id, MeltingDisplay display) {
+    MeltingEmiRecipe(Identifier id, MeltingDisplay display) {
         super(ForgeweaveEmiCategories.MELTING, id, PANEL.width(), PANEL.height());
         this.display = display;
         input = EmiArt.items(display.inputs());
@@ -76,9 +76,7 @@ final class MeltingEmiRecipe extends BasicEmiRecipe {
 
         var output = EmiArt.tank(widgets, result, OUTPUT_X, OUTPUT_Y, OUTPUT_SIZE, OUTPUT_SIZE, display.amount())
                 .recipeContext(this);
-        if (display.ore()) {
-            output.appendTooltip(Component.translatable("jei.category.forgeweave.melting.core_multiplier"));
-        }
+        display.coreMultiplierNote().ifPresent(output::appendTooltip);
         EmiArt.texture(widgets, PANEL.background(), OVERLAY_U, OVERLAY_V, OUTPUT_SIZE, OUTPUT_SIZE, OUTPUT_X, OUTPUT_Y);
 
         if (!display.fuels().isEmpty()) {

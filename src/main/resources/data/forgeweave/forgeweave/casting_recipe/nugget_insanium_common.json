@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_insanium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/insanium"
+    ],
+    "prefer": [
+      "mysticalagradditions"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mysticalagradditions:insanium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/insanium"
+      ]
+    }
+  ]
+}

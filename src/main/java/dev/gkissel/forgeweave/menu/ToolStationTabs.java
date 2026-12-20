@@ -257,10 +257,13 @@ public final class ToolStationTabs {
             build(ForgeweaveItems.TOOL_LONGSWORD, at(-21, 20), at(15, -16), at(-3, 2)),
             build(ForgeweaveItems.TOOL_RAPIER, at(19, 20), at(-15, -16), at(-1, 2)),
             build(ForgeweaveItems.TOOL_BATTLESIGN, at(-6, 18), at(-6, -8)),   // handle, sign plate
+            build(ForgeweaveItems.TOOL_SHIELD, at(-18, 18), at(0, -4), at(18, 18)), // #1261: grip, plate, binding
             build(ForgeweaveItems.TOOL_FRYING_PAN, at(-21, 20), at(1, -6)),   // handle, pan
             build(ForgeweaveItems.TOOL_DAGGER, at(14, -14), at(-14, 14)),     // blade, handle
             // handle, head, binding (#161)
             build(ForgeweaveItems.TOOL_WARMACE, at(-18, 18), at(20, -20), at(0, 0)),
+            // #1261: laid out like its art. Handle down-left, axe head left, spike up-right, binding between.
+            build(ForgeweaveItems.TOOL_HALBERD, at(-20, 20), at(-14, -14), at(18, -20), at(4, 4)),
             // M3 station tools (docs/SCOPE.md issue #156). Positions are upstream's own
             // HarvestClientProxy#registerToolBuildInfo layouts verbatim (NOTICE.md), listed here in
             // each tool's ToolConstants part order rather than upstream's -- the numbers are the same
@@ -279,6 +282,10 @@ public final class ToolStationTabs {
             // #160. Another Forgeweave-own shape with no upstream layout to cite, so it takes the
             // longsword's -- a long blade up-right, its guard at the joint, the grip down-left.
             build(ForgeweaveItems.TOOL_KATANA, at(-21, 20), at(15, -16), at(-3, 2)),
+            // #1261: handle, blade, binding along one long haft, the warmace's arrangement.
+            build(ForgeweaveItems.TOOL_GLAIVE, at(-18, 18), at(20, -20), at(0, 0)),
+            // #1261. Forgeweave's own shape too: the warmace's diagonal, shaft down-left, blade up-right.
+            build(ForgeweaveItems.TOOL_SPEAR, at(-18, 18), at(20, -20), at(0, 0)),
             // #158. Positions are upstream's own MeleeClientProxy#registerToolBuildInfo layout
             // verbatim (NOTICE.md), listed here in ToolConstants#CLEAVER's own part order -- handle,
             // blade, plate, second rod -- which is also upstream's own registration order.

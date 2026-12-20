@@ -13,6 +13,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 /**
  * Shared side-inventory slot wiring for the three stations that expose a neighboring block's item
@@ -192,10 +193,17 @@ public final class SideInventorySlots {
             handedOut = stack;
         }
 
+        /**
+         * A shift-click merge or a partial take edits the live stack and then calls only this method, so
+         * a live neighbor has to be told here that it changed. Without that it is never marked for saving
+         * and the new count can be lost on unload.
+         */
         @Override
         public void setChanged() {
             if (handedOut != null && !ItemStack.matches(handedOut, super.getItem())) {
                 set(handedOut);
+            } else if (getItemHandler() instanceof InvWrapper wrapper) {
+                wrapper.getInv().setChanged();
             }
         }
 

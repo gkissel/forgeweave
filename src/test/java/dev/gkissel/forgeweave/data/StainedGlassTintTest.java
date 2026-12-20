@@ -189,4 +189,43 @@ class StainedGlassTintTest {
                     name + "'s client item must tint index 0, or the inventory sprite is the bare greyscale (issue #951)");
         }
     }
+
+    /** Issue #1282: one state and one sprite on every face, so a copycat has no border to show. */
+    @Test
+    void borderlessGlassHasOneStateOnATintedTranslucentModel() throws IOException {
+        Path generated = projectRoot().resolve("src/generated/resources/assets/forgeweave");
+        for (String family : List.of("borderless_clear", "glinting_borderless_clear")) {
+            String clear = family + "_glass";
+            assertOneBlockModel(generated, clear, clear);
+            // The uncolored icon has a sprite of its own, strong enough to see in a slot.
+            assertOneSpriteCube(generated.resolve("models/item/" + clear + ".json"), "forgeweave:item/" + clear);
+
+            String stained = family + "_stained_glass";
+            for (String color : COLORS) {
+                String block = color + "_stained_" + clear;
+                assertOneBlockModel(generated, block, stained);
+                assertEquals("forgeweave:block/" + stained,
+                        readJson(generated.resolve("models/item/" + block + ".json")).get("parent").getAsString(),
+                        block + "'s item model");
+            }
+        }
+    }
+
+    private static void assertOneBlockModel(Path generated, String block, String model) throws IOException {
+        JsonObject variants = readJson(generated.resolve("blockstates/" + block + ".json")).getAsJsonObject("variants");
+        assertEquals(1, variants.size(), block + " must have no connection states");
+        assertEquals("forgeweave:block/" + model,
+                variants.getAsJsonObject("").get("model").getAsString(), block + "'s block model");
+        assertOneSpriteCube(generated.resolve("models/block/" + model + ".json"), "forgeweave:block/" + model);
+    }
+
+    private static void assertOneSpriteCube(Path path, String texture) throws IOException {
+        JsonObject model = readJson(path);
+        assertEquals("forgeweave:block/tinted_cube", model.get("parent").getAsString(), path + "'s parent");
+        for (String face : FACES) {
+            JsonElement material = model.getAsJsonObject("textures").get(face);
+            assertEquals(texture, sprite(material), path + "'s " + face);
+            assertTrue(forcesTranslucent(material), path + "'s " + face + " must draw on the translucent layer");
+        }
+    }
 }

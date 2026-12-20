@@ -14,6 +14,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:electrum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/electrum"
+          ]
         }
       ]
     }

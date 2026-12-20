@@ -1,9 +1,27 @@
 {
   "variants": {
-    "overdrive=false": {
+    "overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank_deep"
+    },
+    "overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank_end"
+    },
+    "overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank_nether"
+    },
+    "overdrive=false,tier=standard": {
       "model": "forgeweave:block/energized_tank"
     },
-    "overdrive=true": {
+    "overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank_overdrive_deep"
+    },
+    "overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank_overdrive_end"
+    },
+    "overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank_overdrive_nether"
+    },
+    "overdrive=true,tier=standard": {
       "model": "forgeweave:block/energized_tank_overdrive"
     }
   }

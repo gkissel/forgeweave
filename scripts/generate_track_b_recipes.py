@@ -100,7 +100,7 @@ def melt_temperature(alloy_id: str) -> int | None:
 def clone_casting_recipes() -> None:
     """Clones cobalt's full 73-recipe casting set onto every ore + alloy metal (deliverable 3)."""
     templates = sorted(CASTING_DIR.glob("*_cobalt.json"))
-    assert len(templates) == 73, f"expected 73 cobalt casting recipes, found {len(templates)}"
+    assert len(templates) == 75, f"expected 75 cobalt casting recipes, found {len(templates)}"
 
     for material_id in ORES + ALLOYS:
         for template in templates:

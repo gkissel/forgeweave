@@ -1,0 +1,35 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_glaive_blade",
+  "fluid": "forgeweave:molten_aluminium",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:aluminium"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_aluminum"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:aluminum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/aluminum",
+            "c:ingots/aluminium"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/voidweld",
-    "#c:small_dusts/voidweld",
-    "#c:small_dusts/voidweld"
+    "forgeweave:voidweld_small_dust",
+    "forgeweave:voidweld_small_dust",
+    "forgeweave:voidweld_small_dust"
   ],
   "result": {
     "id": "forgeweave:voidweld_dust"

@@ -157,6 +157,33 @@ public final class CompatMaterialAvailability {
 
     // Elementarium's six presets gate on neoforge:mod_loaded plus the elementariumMaterials toggle
     // rather than on an item, so they get this check instead of an ANY_OF row.
+    /**
+     * The {@code forgeweave:common_tag_filled} branch of each shared metal's gate (issue #1250): any
+     * installed mod tagging such an ingot supplies the metal, listed in {@link #ANY_OF} or not.
+     */
+    private static final Map<String, List<Identifier>> COMMON_TAGS = Map.ofEntries(
+            entry("aluminium", "c:ingots/aluminum", "c:ingots/aluminium"),
+            entry("brass", "c:ingots/brass"),
+            entry("bronze", "c:ingots/bronze"),
+            entry("constantan", "c:ingots/constantan"),
+            entry("electrum", "c:ingots/electrum"),
+            entry("graphite", "c:ingots/graphite"),
+            entry("invar", "c:ingots/invar"),
+            entry("iridium", "c:ingots/iridium"),
+            entry("lead", "c:ingots/lead"),
+            entry("nickel", "c:ingots/nickel"),
+            entry("osmium", "c:ingots/osmium"),
+            entry("platinum", "c:ingots/platinum"),
+            entry("silicon", "c:ingots/silicon"),
+            entry("silver", "c:ingots/silver"),
+            entry("tin", "c:ingots/tin"),
+            entry("titanium", "c:ingots/titanium"),
+            entry("tungsten", "c:ingots/tungsten"),
+            // Create Nuclear and Oritech have the ore and the raw ore but no ingot. Molten uranium still
+            // casts every tool part.
+            entry("uranium", "c:ingots/uranium", "c:raw_materials/uranium"),
+            entry("zinc", "c:ingots/zinc"));
+
     private static final String ELEMENTARIUM_PREFIX = "elementarium_";
 
     // Deliberately absent from ANY_OF above (issue #1059, repairing #1031): ferricore, blazegold and
@@ -197,7 +224,8 @@ public final class CompatMaterialAvailability {
         }
         List<Identifier> anyOf = ANY_OF.get(materialId);
         if (anyOf != null) {
-            return anyOf.stream().anyMatch(CompatMaterialAvailability::itemRegistered);
+            return anyOf.stream().anyMatch(CompatMaterialAvailability::itemRegistered)
+                    || !CommonTagCondition.items(COMMON_TAGS.getOrDefault(materialId, List.of())).isEmpty();
         }
         List<Identifier> allOf = ALL_OF.get(materialId);
         if (allOf != null) {

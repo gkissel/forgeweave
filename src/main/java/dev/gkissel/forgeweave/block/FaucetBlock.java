@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -34,6 +36,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * can be any side but down, because down is always the output. Right-clicking starts or stops a
  * pour; a rising redstone edge starts one too, on upstream's two-tick delay, and while the signal
  * stays up the faucet keeps pouring on its own (#207 -- see {@link FaucetBlockEntity}).
+ *
+ * <p>The faucet wears the {@link SearedTier#TIER} of the block behind it, standard when that block
+ * has none. {@link #updateShape} keeps it in step, so a wall flipping tier takes its faucet along.
  */
 public class FaucetBlock extends Block implements EntityBlock {
     public static final MapCodec<FaucetBlock> CODEC = simpleCodec(FaucetBlock::new);
@@ -52,7 +57,7 @@ public class FaucetBlock extends Block implements EntityBlock {
 
     public FaucetBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+        registerDefaultState(SearedTier.standard(defaultBlockState().setValue(FACING, Direction.NORTH)));
     }
 
     @Override
@@ -62,7 +67,7 @@ public class FaucetBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, SearedTier.TIER);
     }
 
     /** Upstream's {@code getStateForPlacement}: face the block clicked, falling back to the player's facing. */
@@ -72,7 +77,33 @@ public class FaucetBlock extends Block implements EntityBlock {
         if (attached == Direction.DOWN) {
             attached = context.getHorizontalDirection().getOpposite();
         }
-        return defaultBlockState().setValue(FACING, attached);
+        return matchWall(defaultBlockState().setValue(FACING, attached), context.getLevel(), context.getClickedPos());
+    }
+
+    /** {@code state} at the tier of the block it hangs on. */
+    private static BlockState matchWall(BlockState state, LevelReader level, BlockPos pos) {
+        return state.setValue(SearedTier.TIER,
+                SearedTier.tierOf(level.getBlockState(pos.relative(state.getValue(FACING)))));
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+            Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        return direction == state.getValue(FACING)
+                ? state.setValue(SearedTier.TIER, SearedTier.tierOf(neighborState))
+                : state;
+    }
+
+    /**
+     * Catches up a faucet whose wall changed tier without a shape update, which is every faucet saved
+     * before the property existed. {@code UPDATE_CLIENTS} still runs the shape updates that carry the
+     * tier on to a channel underneath.
+     */
+    private static void refreshTier(BlockState state, Level level, BlockPos pos) {
+        BlockState matched = matchWall(state, level, pos);
+        if (matched != state) {
+            level.setBlock(pos, matched, Block.UPDATE_CLIENTS);
+        }
     }
 
     @Nullable
@@ -94,6 +125,7 @@ public class FaucetBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FaucetBlockEntity faucet) {
+            refreshTier(state, level, pos);
             faucet.activate();
         }
         return InteractionResult.SUCCESS;
@@ -108,6 +140,7 @@ public class FaucetBlock extends Block implements EntityBlock {
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
         super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FaucetBlockEntity faucet) {
+            refreshTier(state, level, pos);
             faucet.handleRedstone(level.hasNeighborSignal(pos));
         }
     }

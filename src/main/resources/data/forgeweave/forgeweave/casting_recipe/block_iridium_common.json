@@ -1,0 +1,41 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_iridium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/iridium"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:iridium_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:iridium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/iridium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/iridium"
+      ]
+    }
+  ]
+}

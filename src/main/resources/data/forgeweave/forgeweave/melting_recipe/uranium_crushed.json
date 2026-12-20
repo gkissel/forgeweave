@@ -1,0 +1,41 @@
+{
+  "input": "create:crushed_raw_uranium",
+  "fluid": "forgeweave:molten_uranium",
+  "amount": 144,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "create:crushed_raw_uranium"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_uranium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_uranium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "bigreactors:yellorium_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:uranium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/uranium",
+            "c:raw_materials/uranium"
+          ]
+        }
+      ]
+    }
+  ],
+  "processed_ore": true
+}

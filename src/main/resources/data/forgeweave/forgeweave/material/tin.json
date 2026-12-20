@@ -73,6 +73,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:tin_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/tin"
+          ]
         }
       ]
     }

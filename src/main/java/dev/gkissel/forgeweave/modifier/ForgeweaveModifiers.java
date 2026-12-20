@@ -1892,6 +1892,23 @@ public final class ForgeweaveModifiers {
     }
 
     /**
+     * The modifiers a shield refuses (issue #1261): each one acts on a swing, a kill, a mined block or
+     * an attribute the shield never grants, so it would take a slot and do nothing. Knowledge of the
+     * Ages is here for the opposite reason, since it would pay out from an idle offhand. A list of what
+     * does not fit rather than of what does, so a partner mod's modifier reaches a shield by default;
+     * {@code ShieldModifiersTest} pins what Forgeweave's own come to.
+     */
+    private static final Set<Modifier> NOT_ON_SHIELDS = Set.of(HASTE, SEARING, MAGNETIC_PULL, AQUADYNAMIC,
+            RESONANT, KNOWLEDGE_OF_THE_AGES, FAR_REACH, SILKY, LUCK, SHARPNESS, KNOCKBACK, SHULKING, WEBBED,
+            SMITE, BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, GLOWING,
+            ApotheosisSockets.SOCKETED);
+
+    /** Whether {@code modifier} has anything to do on a shield; see {@link #NOT_ON_SHIELDS}. */
+    static boolean fitsShield(Modifier modifier) {
+        return !NOT_ON_SHIELDS.contains(modifier);
+    }
+
+    /**
      * Ids a {@code modifier_recipe} names that are never stored on a tool, so have no behavior:
      * fortification's flint half, the overslime refill and seating an Apotheosis gem. JEI and the
      * Tool Station still look them up, and that must not log them as unknown (playtest 1.0.0 line 8).

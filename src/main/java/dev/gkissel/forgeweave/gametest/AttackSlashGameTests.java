@@ -58,6 +58,7 @@ public class AttackSlashGameTests {
         return List.of(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                 ForgeweaveItems.TOOL_KATANA.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                 ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_SCIMITAR.get(),
+                ForgeweaveItems.TOOL_GLAIVE.get(),
                 ForgeweaveItems.TOOL_EXCAVATOR.get(), ForgeweaveItems.TOOL_PICKAXE.get());
     }
 

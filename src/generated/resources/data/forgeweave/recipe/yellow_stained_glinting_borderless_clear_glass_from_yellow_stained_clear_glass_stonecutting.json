@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "forgeweave:yellow_stained_clear_glass",
+  "result": {
+    "id": "forgeweave:yellow_stained_glinting_borderless_clear_glass"
+  }
+}

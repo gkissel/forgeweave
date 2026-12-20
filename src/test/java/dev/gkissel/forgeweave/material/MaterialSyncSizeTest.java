@@ -174,8 +174,11 @@ class MaterialSyncSizeTest {
      * cheaper encoding of it short of dropping the rule. Raised to 170 KB (174,080 bytes), ~7.6 KB
      * (4.5%) of headroom above the new measurement, the same deliberately-tight step every earlier
      * raise took.
+     *
+     * <p>The armor retune (#1265) and tag-loaded materials (#1260) take the 224-material roster to 175,006
+     * bytes. Raised to 176 KB (180,224 bytes), the 26.1.2 branch's budget, ~5.1 KB (3%) of headroom above it.
      */
-    private static final int SYNC_BUDGET_BYTES = 170 * 1024;
+    private static final int SYNC_BUDGET_BYTES = 176 * 1024;
 
     /** The {@code trait_definition} registry's own line, first drawn by issue #1103. */
     private static final int DEFINITION_SYNC_BUDGET_BYTES = 12 * 1024;

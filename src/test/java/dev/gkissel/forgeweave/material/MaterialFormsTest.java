@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.material;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -197,26 +198,23 @@ class MaterialFormsTest {
         assertTrue(problems.isEmpty(), "convention tag gaps:\n" + String.join("\n", problems));
     }
 
+    /**
+     * A dust and a tiny dust have a row on their tag. Every other form is priced by MeltingForms from the
+     * ingot row, so a row for one would only repeat it; a small dust's would be wrong, because
+     * c:small_dusts holds thirds of a dust (ours) and ninths (Eternal Ores, Oritech).
+     */
     @Test
-    void dustMeltingIsTagKeyedAtTheLadderAmountsAndThePlateFamilyNeverMelts() throws IOException {
+    void onlyTheTwoUniformDustsHaveMeltingRows() throws IOException {
         Path meltingDir = projectRoot().resolve(MELTING_DIR);
-        List<String> problems = new ArrayList<>();
-
         for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
             for (MaterialForm form : material.forms()) {
                 String id = form.itemId(material.id());
                 Path row = meltingDir.resolve(id + ".json");
-                if (form.meltAmount() == 0) {
-                    // D-M8-6: the plate family is output, not currency -- nothing spends one.
-                    if (Files.exists(row)) {
-                        problems.add(id + ": has a melting row, but the plate family must not melt");
-                    }
+                if (form != MaterialForm.DUST && form != MaterialForm.TINY_DUST) {
+                    assertFalse(Files.exists(row), id + " is priced by MeltingForms");
                     continue;
                 }
-                if (!Files.isRegularFile(row)) {
-                    problems.add(id + ": missing melting row (run scripts/generate_material_forms.py)");
-                    continue;
-                }
+                assertTrue(Files.isRegularFile(row), id + ": missing row (run scripts/generate_material_forms.py)");
                 JsonObject json = JsonParser.parseString(
                         Files.readString(row, StandardCharsets.UTF_8)).getAsJsonObject();
                 String tag = json.get("input").getAsString();
@@ -225,7 +223,6 @@ class MaterialFormsTest {
                 assertEquals(form.meltAmount(), json.get("amount").getAsInt(), id);
             }
         }
-        assertTrue(problems.isEmpty(), "dust melting gaps:\n" + String.join("\n", problems));
     }
 
     @Test

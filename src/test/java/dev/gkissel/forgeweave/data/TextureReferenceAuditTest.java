@@ -272,11 +272,15 @@ class TextureReferenceAuditTest {
     @Test
     void everyToolModelInheritsTheHandheldDisplayTransforms() throws IOException {
         Path models = projectRoot().resolve("src/generated/resources/assets/forgeweave/models/item");
-        Set<String> overriding = Set.of("cleaver", "rapier", "battlesign", "shortbow", "longbow", "crossbow");
+        Set<String> overriding = Set.of("cleaver", "rapier", "battlesign", "shortbow", "longbow", "crossbow",
+                "glaive", "halberd", "spear"); // #1261: Forgeweave's own poses, held long
 
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             if (entry.constants().category() == ToolConstants.Category.ARMOR) {
                 continue; // #679: armor is worn, not held -- item/generated, see everyArmorModelIsFlat
+            }
+            if (entry.constants() == ToolConstants.SHIELD) {
+                continue; // #1261: solid geometry with its own poses -- see ShieldModelTest
             }
             String tool = entry.constants().id();
             Path json = models.resolve(tool + ".json");

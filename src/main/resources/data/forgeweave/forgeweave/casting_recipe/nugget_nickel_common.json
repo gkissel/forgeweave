@@ -1,0 +1,42 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_nickel",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/nickel"
+    ],
+    "prefer": [
+      "immersiveengineering",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_nickel"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:nickel_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/nickel"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/nickel"
+      ]
+    }
+  ]
+}

@@ -21,6 +21,13 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:aluminum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/aluminum",
+            "c:ingots/aluminium"
+          ]
         }
       ]
     }
