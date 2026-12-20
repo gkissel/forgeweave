@@ -417,20 +417,21 @@ public class SpearGameTests {
     public static void aShieldBlocksTheStab(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
         chargedUp(player);
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, FAR_END);
-        zombie.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
-        zombie.startUsingItem(InteractionHand.OFF_HAND);
+        // A husk, because a zombie can catch fire in the sun while its shield comes up (#1290).
+        Zombie husk = helper.spawnWithNoFreeWill(EntityType.HUSK, FAR_END);
+        husk.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        husk.startUsingItem(InteractionHand.OFF_HAND);
         helper.runAfterDelay(8, () -> {
-            standAway(player, zombie, 3.0);
-            zombie.setYRot(180.0F);
-            zombie.setYHeadRot(180.0F);
-            helper.assertTrue(zombie.isBlocking(), "the zombie should be blocking");
+            standAway(player, husk, 3.0);
+            husk.setYRot(180.0F);
+            husk.setYHeadRot(180.0F);
+            helper.assertTrue(husk.isBlocking(), "the husk should be blocking");
             stab(player);
-            helper.assertFalse(hurt(zombie), "a blocked stab must not hurt");
-            helper.assertTrue(zombie.getDeltaMovement().z > 0.01, "a blocked stab must still shove");
+            helper.assertFalse(hurt(husk), "a blocked stab must not hurt");
+            helper.assertTrue(husk.getDeltaMovement().z > 0.01, "a blocked stab must still shove");
             helper.assertTrue(player.getMainHandItem().getDamageValue() == 1, "a blocked stab must cost 1 durability");
             helper.assertTrue(ToolLevel.of(player.getMainHandItem()).xp() == 0, "a blocked stab must earn no XP");
-            zombie.discard();
+            husk.discard();
             helper.succeed();
         });
     }
