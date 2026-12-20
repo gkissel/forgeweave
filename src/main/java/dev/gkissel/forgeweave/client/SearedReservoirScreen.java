@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.client;
 
+
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -157,7 +159,8 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        int fluid = button == 0 ? hoveredFluid(mouseX, mouseY) : -1;
+        // 26.3's SDL input backend: the left button is InputConstants.MOUSE_BUTTON_LEFT (1), not 0.
+        int fluid = button == InputConstants.MOUSE_BUTTON_LEFT ? hoveredFluid(mouseX, mouseY) : -1;
         if (fluid > 0 && minecraft != null && minecraft.player != null && minecraft.gameMode != null) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, fluid);

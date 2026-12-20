@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.client;
 
+
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -797,7 +799,8 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        int fluid = button == 0 ? hoveredFluid(mouseX, mouseY) : -1;
+        // 26.3's SDL input backend: the left button is InputConstants.MOUSE_BUTTON_LEFT (1), not 0.
+        int fluid = button == InputConstants.MOUSE_BUTTON_LEFT ? hoveredFluid(mouseX, mouseY) : -1;
         if (fluid > 0 && minecraft != null && minecraft.player != null && minecraft.gameMode != null) {
             // Server-authoritative, same shape as the station tab row: the index goes out as a plain
             // container button click and the reorder comes back as a block update. Index 0 is
