@@ -136,6 +136,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     private static final String TAG_TANK = "tank";
     // #845 -- how far the current pour-to-transform is towards its recipe's threshold.
     private static final String TAG_TRANSFORM_PROGRESS = "transform_progress";
+    /** Issue #1310. Written only while alloying is off, so a smeltery nobody switched saves as it always did. */
+    private static final String TAG_ALLOYING_DISABLED = "alloying_disabled";
 
     private final SmelteryCore core;
     /**
@@ -186,6 +188,9 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     // this core, towards that recipe's own amount(). Reset to 0 by transformTo(); a mismatched fluid
     // never reaches this at all (the handler rejects it before accumulating anything).
     private int transformProgress;
+
+    /** Issue #1310: the player's own switch for this smeltery. Off, the metals in the tank stay apart. */
+    private boolean alloyingEnabled = true;
 
     // #290 -- dropped-item pickup. Upstream's TileSmeltery#interactWithEntitiesInside, once a second.
     private long lastItemPickupTick = NEVER_SCANNED;
@@ -1198,6 +1203,9 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         tag.putInt(TAG_FUEL_DISPLAY_TEMPERATURE, fuelDisplayTemperature);
         // #845: a pour left mid-transaction survives a reload rather than quietly refunding itself.
         tag.putInt(TAG_TRANSFORM_PROGRESS, transformProgress);
+        if (!alloyingEnabled) {
+            tag.putBoolean(TAG_ALLOYING_DISABLED, true);
+        }
     }
 
     @Override
@@ -1224,6 +1232,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         fuelDisplayEnergyCapacity = tag.getInt(TAG_FUEL_DISPLAY_ENERGY_CAPACITY);
         fuelDisplayTemperature = tag.getInt(TAG_FUEL_DISPLAY_TEMPERATURE);
         transformProgress = tag.getInt(TAG_TRANSFORM_PROGRESS);
+        alloyingEnabled = !tag.getBoolean(TAG_ALLOYING_DISABLED);
     }
 
     /** Structure bounds and tank contents are what the client needs for the smeltery GUI and fluid rendering (#101). */
@@ -1304,7 +1313,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * </ul>
      */
     private void alloyTankContents() {
-        if (level == null || level.isClientSide || alloying) {
+        if (level == null || level.isClientSide || alloying || !alloyingEnabled) {
             return;
         }
         boolean alloyed = false;
@@ -1429,6 +1438,25 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         if (level != null && !level.isClientSide) {
             tank.moveToBottom(index);
         }
+    }
+
+    /** Whether this smeltery combines metals (issue #1310). Synced, so the screen reads it too. */
+    public boolean alloyingEnabled() {
+        return alloyingEnabled;
+    }
+
+    /**
+     * Flips {@link #alloyingEnabled} for everyone watching this core. Server-side only, reached from
+     * {@link SmelteryMenu#clickMenuButton}. Switching it on runs the pass at once, because the metals
+     * already in the tank would otherwise wait for the next thing to change it.
+     */
+    public void toggleAlloying() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        alloyingEnabled = !alloyingEnabled;
+        syncToClients();
+        alloyTankContents();
     }
 
     @Override
