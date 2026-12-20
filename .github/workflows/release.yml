@@ -110,17 +110,12 @@ jobs:
           game-versions: ${{ steps.release.outputs.minecraft_version }}
           java: Java 25
 
-          # Explicit list because mc-publish otherwise mirrors neoforge.mods.toml, which would tell
-          # players to install Ponder -- it (and its own required client dependency Flywheel) is
-          # jar-in-jar embedded since issue #664, so the store pages mark both as embedded instead.
-          # On 26.1.2 Ponder's Catnip library is embedded too, but it is left off this list: the
-          # Modrinth slug "catnip" belongs to an unrelated mod. EMI is left off because its
-          # integration is disabled on 26.1.2 (no EMI build for this Minecraft).
+          # Explicit list because mc-publish otherwise mirrors every optional entry in
+          # neoforge.mods.toml. The 26.2 jar embeds no other mod: Ponder, Catnip and Flywheel have no
+          # 26.2 build, and neither has EMI (build.gradle's COMPAT_DISABLED).
           dependencies: |
             jei(optional)
             darkmodeeverywhere(optional)
-            ponder(embedded)
-            flywheel(embedded)
 
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
