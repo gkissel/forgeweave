@@ -1,0 +1,14 @@
+{
+  "input": "#c:ingots/enderium",
+  "fluid": "forgeweave:molten_enderium",
+  "amount": 144,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/enderium"
+      ]
+    }
+  ]
+}

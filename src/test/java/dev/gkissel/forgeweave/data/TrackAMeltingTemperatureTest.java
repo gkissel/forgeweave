@@ -51,6 +51,11 @@ class TrackAMeltingTemperatureTest {
             // #993: atomic matter alloy's resonite-tier tag now has a tier row too, at the same 2000.
             "atomic_matter_alloy", 2000);
 
+    /** Mirrors {@code scripts/generate_common_metal_recipes.py}: metals with no tool material to take a tier from (#1277). */
+    private static final Map<String, Integer> METALS_WITHOUT_A_MATERIAL = Map.of(
+            "lumium", 1200, "signalum", 1200, "cast_iron", 1200, "antimony", 1200,
+            "enderium", 1400, "stainless_steel", 1400, "plutonium", 1400);
+
     /**
      * The generator's own {@code form_suffix}: a melting recipe file is named {@code
      * <material_id><suffix>.json}, so stripping a known suffix recovers the material id that names
@@ -118,6 +123,10 @@ class TrackAMeltingTemperatureTest {
         Integer override = MATERIAL_MELT_TEMPERATURE_OVERRIDES.get(materialId);
         if (override != null) {
             return override;
+        }
+        Integer own = METALS_WITHOUT_A_MATERIAL.get(materialId);
+        if (own != null) {
+            return own;
         }
         Path materialJson = materialDir.resolve(materialId + ".json");
         assertTrue(Files.isRegularFile(materialJson), "expected a material JSON for " + materialId + " at " + materialJson);

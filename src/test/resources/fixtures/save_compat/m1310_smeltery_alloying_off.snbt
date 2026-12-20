@@ -1,0 +1,64 @@
+{
+    block: "forgeweave:standard_core",
+    decoder: "block_entity",
+    expect: {
+        alloying_disabled: 1b,
+        id: "forgeweave:standard_core",
+        melting: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "minecraft:iron_ingot"
+                }
+            ]
+        },
+        structure: {
+            interior_max: [I; 0, 1, 1],
+            interior_min: [I; 0, 0, 1]
+        },
+        tank: {
+            fluids: [
+                {
+                    amount: 1152,
+                    id: "forgeweave:molten_gold"
+                },
+                {
+                    amount: 576,
+                    id: "forgeweave:molten_copper"
+                }
+            ]
+        }
+    },
+    nbt: {
+        alloying_disabled: 1b,
+        id: "forgeweave:standard_core",
+        melt_progress: [I; 0, 0],
+        melting: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "minecraft:iron_ingot"
+                }
+            ]
+        },
+        structure: {
+            interior_max: [I; 0, 1, 1],
+            interior_min: [I; 0, 0, 1]
+        },
+        tank: {
+            fluids: [
+                {
+                    amount: 1152,
+                    id: "forgeweave:molten_gold"
+                },
+                {
+                    amount: 576,
+                    id: "forgeweave:molten_copper"
+                }
+            ]
+        }
+    },
+    what: "Issue #1310: a formed smeltery with alloying switched off, holding gold and copper that would otherwise be rose gold. The `alloying_disabled` key is written only while the switch is off, so every older smeltery loads with alloying on."
+}

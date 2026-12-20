@@ -37,10 +37,10 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * every watching client (issue #95 wired that for this issue), so this menu carries only the
  * controller's {@link BlockPos} and resolves the block entity on both sides from it.
  *
- * <p>That keeps the client strictly a reader. The one thing a player can change from this screen --
- * which fluid sits at the bottom and therefore drains -- goes back as a vanilla container button
- * click ({@link #clickMenuButton}), is range-checked against the server's own tank, and comes back
- * as a block update. Nothing is applied client-side first.
+ * <p>That keeps the client strictly a reader. A player can change two things from this screen: which
+ * fluid sits at the bottom and therefore drains, and whether the smeltery alloys (issue #1310). Both
+ * go back as a vanilla container button click ({@link #clickMenuButton}), are checked by the server,
+ * and come back as a block update. Nothing is applied client-side first.
  *
  * <h2>The melting slots</h2>
  *
@@ -91,6 +91,12 @@ public class SmelteryMenu extends StationMenu {
      * Seven, for the 166px panel.
      */
     public static final int MELT_MAX_ROWS = (PANEL_HEIGHT - PANEL_MARGIN - GRID_BORDER * 2) / SLOT_SIZE;
+
+    /**
+     * The button id that switches alloying (issue #1310). Negative, because the ids from 0 up are
+     * indices into {@link #fluids} and a tank has no fixed limit on how many fluids it layers.
+     */
+    public static final int ALLOYING_BUTTON = -1;
 
     private final ContainerLevelAccess access;
     private final BlockPos corePos;
@@ -426,15 +432,35 @@ public class SmelteryMenu extends StationMenu {
         return core == null ? 0 : core.fuelBurnTicksRemaining();
     }
 
+    /** Whether this smeltery alloys; {@code true}, the default, until the core's data arrives. */
+    public boolean alloyingEnabled(@Nullable Level level) {
+        SmelteryControllerBlockEntity core = core(level);
+        return core == null || core.alloyingEnabled();
+    }
+
     /**
-     * Button ids are indices into {@link #fluids}: clicking a fluid in the column moves it to the
+     * Button ids from 0 are indices into {@link #fluids}: clicking a fluid in the column moves it to the
      * bottom of the melt, which is upstream's {@code SmelteryFluidClicked}. The index is untrusted
      * and range-checked by {@link dev.gkissel.forgeweave.block.SmelteryTank#moveToBottom}.
+     * {@link #ALLOYING_BUTTON} carries no state: the server flips its own. It is refused while the
+     * smeltery is switched off in the config, where the screen greys the button out.
      */
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (super.clickMenuButton(player, id)) {
             return true; // a station-group tab id, though a smeltery never has one
+        }
+        if (id == ALLOYING_BUTTON) {
+            if (disabledNotice() != null) {
+                return false;
+            }
+            access.execute((level, pos) -> {
+                SmelteryControllerBlockEntity core = core(level);
+                if (core != null) {
+                    core.toggleAlloying();
+                }
+            });
+            return true;
         }
         if (id < 0) {
             return false;
