@@ -93,10 +93,7 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
      */
     private static final int PANEL_GAP = 0;
 
-    /** Upstream {@code GuiPartBuilder.Column_Count} and {@code GuiSideButtons}' own grid metrics (issue #78). */
-    private static final int BUTTON_COLUMNS = 4;
-    private static final int BUTTON_SIZE = 18;
-    private static final int BUTTON_SPACING = 4;
+    private static final int BUTTON_SIZE = PatternButtonGrid.BUTTON_SIZE;
     /** The wood-style button row of {@code icons.png}, same constants {@link StencilTableScreen} uses. */
     private static final int BUTTON_V = 234;
     private static final int BUTTON_IDLE_U = 180;
@@ -219,9 +216,9 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
      * Upstream's {@code GuiButtonsPartCrafter}: with a Pattern Chest attached (and the Stencil Table
      * and Crafting Station its {@code partCrafter} check also wants), the chest's slots are replaced
      * by one button per pattern it holds, and clicking one swaps that pattern into the pattern slot.
-     * Same {@code GuiSideButtons} grid rule {@link StencilTableScreen} already draws -- {@code
-     * GuiPartBuilder.Column_Count} is 4 there too, and {@code GuiPartBuilder} likewise sets no module
-     * offsets, so the grid is flush with the panel's left edge at its top.
+     * Same {@link PatternButtonGrid} {@link StencilTableScreen} draws -- upstream gives both screens
+     * the same column count, and {@code GuiPartBuilder} likewise sets no module offsets, so the grid
+     * is flush with the panel's left edge at its top.
      *
      * <p>{@link PartBuilderMenu#patternButtons} decides <em>which</em> patterns appear; this only
      * draws them. The button's id is its index into the fixed pattern list, so a click identifies a
@@ -229,40 +226,23 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
      */
     private void renderPatternButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         List<Integer> buttons = menu.patternButtons();
+        PatternButtonGrid grid = buttonGrid(buttons);
         for (int i = 0; i < buttons.size(); i++) {
-            int x = leftPos + buttonX(i);
-            int y = topPos + buttonY(i);
-            int u = isHovering(buttonX(i), buttonY(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
+            int x = leftPos + grid.x(i);
+            int y = topPos + grid.y(i);
+            int u = isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
                     ? BUTTON_HOVER_U : BUTTON_IDLE_U;
             graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, u, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
             graphics.item(patternStack(buttons.get(i)), x + 1, y + 1);
         }
     }
 
+    private PatternButtonGrid buttonGrid(List<Integer> buttons) {
+        return PatternButtonGrid.fit(buttons.size(), leftPos, height - topPos);
+    }
+
     private static ItemStack patternStack(int patternId) {
         return new ItemStack(StencilTableMenu.PATTERNS.get(patternId).get());
-    }
-
-    private int sidebarColumns() {
-        return Math.min(Math.max(menu.patternButtons().size(), 1), BUTTON_COLUMNS);
-    }
-
-    private int sidebarWidth() {
-        int columns = sidebarColumns();
-        return columns * BUTTON_SIZE + (columns - 1) * BUTTON_SPACING;
-    }
-
-    private int sidebarHeight() {
-        int rows = (menu.patternButtons().size() + BUTTON_COLUMNS - 1) / BUTTON_COLUMNS;
-        return Math.max(rows, 1) * BUTTON_SIZE + (Math.max(rows, 1) - 1) * BUTTON_SPACING;
-    }
-
-    private int buttonX(int index) {
-        return -sidebarWidth() + (index % BUTTON_COLUMNS) * (BUTTON_SIZE + BUTTON_SPACING);
-    }
-
-    private static int buttonY(int index) {
-        return (index / BUTTON_COLUMNS) * (BUTTON_SIZE + BUTTON_SPACING);
     }
 
     @Override
@@ -271,8 +251,9 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
         double mouseY = event.y();
         int button = event.button();
         List<Integer> buttons = menu.patternButtons();
+        PatternButtonGrid grid = buttonGrid(buttons);
         for (int i = 0; i < buttons.size(); i++) {
-            if (isHovering(buttonX(i), buttonY(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY) && minecraft != null) {
+            if (isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY) && minecraft != null) {
                 // Server-authoritative: the swap happens in PartBuilderMenu#clickMenuButton and comes
                 // back as ordinary slot syncs, so nothing is applied locally first.
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
@@ -287,8 +268,9 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractTooltip(graphics, mouseX, mouseY);
         List<Integer> buttons = menu.patternButtons();
+        PatternButtonGrid grid = buttonGrid(buttons);
         for (int i = 0; i < buttons.size(); i++) {
-            if (isHovering(buttonX(i), buttonY(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)) {
+            if (isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)) {
                 graphics.setTooltipForNextFrame(font, patternStack(buttons.get(i)), mouseX, mouseY);
                 return;
             }
@@ -397,7 +379,8 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
         areas.add(new Rect2i(leftPos + BASE_WIDTH + PANEL_GAP, topPos + PANEL_TOP, InfoPanel.WIDTH, PANEL_HEIGHT));
         if (menu.partCrafter) {
             if (!menu.patternButtons().isEmpty()) {
-                areas.add(new Rect2i(leftPos + buttonX(0), topPos, sidebarWidth(), sidebarHeight()));
+                PatternButtonGrid grid = buttonGrid(menu.patternButtons());
+                areas.add(new Rect2i(leftPos + grid.x(0), topPos + grid.y(0), grid.width(), grid.height()));
             }
         } else if (!menu.sideSlots.isEmpty()) {
             areas.add(sidePanel.bounds());
