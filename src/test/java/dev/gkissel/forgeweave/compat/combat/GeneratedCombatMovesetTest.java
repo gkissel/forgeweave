@@ -214,6 +214,25 @@ class GeneratedCombatMovesetTest {
         assertTrue(bonus > 0 && bonus < 0.01, "range_bonus must override the preset with almost nothing, got " + bonus);
     }
 
+    /**
+     * The broadsword is two-handed (maintainer decision, 2026-12-20) and keeps the numbers it had on the
+     * one-handed sword preset: no reach of its own (zero would mean "inherit") and every swing at 1x.
+     */
+    @Test
+    void theBroadswordIsTwoHandedWithoutNewReachOrDamage() throws IOException {
+        JsonObject bc = parse(BC_DIR.resolve("broadsword.json"));
+        assertEquals("bettercombat:claymore", bc.get("parent").getAsString());
+        JsonObject attributes = bc.getAsJsonObject("attributes");
+        double bonus = attributes.get("range_bonus").getAsDouble();
+        assertTrue(bonus > 0 && bonus < 0.01, "range_bonus must override the preset with almost nothing, got " + bonus);
+        assertEquals(3, attributes.getAsJsonArray("attacks").size(), "one row per swing of the claymore combo");
+        attributes.getAsJsonArray("attacks").forEach(attack ->
+                assertEquals(1.0, attack.getAsJsonObject().get("damage_multiplier").getAsDouble()));
+
+        assertEquals("epicfight:longsword",
+                parse(EF_WEAPON_DIR.resolve("broadsword.json")).get("type").getAsString());
+    }
+
     @Test
     void theWarmaceFightsLikeVanillasMaceUnderBothMods() throws IOException {
         assertEquals("bettercombat:vanilla_mace", parse(BC_DIR.resolve(WARMACE + ".json")).get("parent").getAsString());

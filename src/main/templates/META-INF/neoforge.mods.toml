@@ -237,6 +237,6 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
 [[dependencies.${mod_id}]]
     modId="computercraft"
     type="optional"
-    versionRange="[1.120.0,)"
+    versionRange="[1.118.0,)"
     ordering="AFTER"
     side="BOTH"

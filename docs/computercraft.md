@@ -1,6 +1,6 @@
 # Forgeweave and CC:Tweaked
 
-With [CC:Tweaked](https://modrinth.com/mod/cc-tweaked) 1.120.0 or newer installed, computers and turtles can run a smeltery. CC:Tweaked is optional. Put a wired modem against a block and right-click the modem, or place the computer or turtle next to the block.
+With [CC:Tweaked](https://modrinth.com/mod/cc-tweaked) 1.118.0 or newer installed, computers and turtles can run a smeltery. CC:Tweaked is optional. Put a wired modem against a block and right-click the modem, or place the computer or turtle next to the block.
 
 ## What CC:Tweaked gives you already
 

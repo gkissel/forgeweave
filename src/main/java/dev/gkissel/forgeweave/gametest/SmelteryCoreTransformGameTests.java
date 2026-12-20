@@ -13,6 +13,8 @@ import net.minecraft.world.level.material.Fluids;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
@@ -105,6 +107,28 @@ public class SmelteryCoreTransformGameTests {
 
         helper.assertTrue(helper.getBlockState(SmelteryGameTests.CORE_POS).is(ForgeweaveBlocks.DEEP_CORE.get()),
                 "expected the End Core to have become a Deep Core");
+        helper.succeed();
+    }
+
+    /**
+     * Two pours in one transaction share what the core still needs. Both are only simulated until the
+     * commit, so the second has to count the first, and a pour that is rolled back gives its room back.
+     */
+    @GameTest(template = "smeltery")
+    public static void twoPoursInOneTransactionTakeOnlyWhatTheCoreNeeds(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = formedSmeltery(helper, ForgeweaveBlocks.NETHER_CORE.get(), 2);
+        FluidResource dragonBreath = FluidResource.of(ForgeweaveFluids.DRAGON_BREATH.still().get());
+
+        try (Transaction transaction = Transaction.openRoot()) {
+            try (Transaction rolledBack = Transaction.open(transaction)) {
+                core.transformCapability().insert(dragonBreath, 700, rolledBack);
+            }
+            helper.assertValueEqual(600, core.transformCapability().insert(dragonBreath, 600, transaction), "first pour");
+            helper.assertValueEqual(400, core.transformCapability().insert(dragonBreath, 600, transaction), "second pour");
+            transaction.commit();
+        }
+        helper.assertTrue(helper.getBlockState(SmelteryGameTests.CORE_POS).is(ForgeweaveBlocks.END_CORE.get()),
+                "expected the two pours together to make an End Core");
         helper.succeed();
     }
 
