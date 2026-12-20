@@ -1110,7 +1110,7 @@ No milestone-specific CI infrastructure beyond that.
 
 ## Deferred backlog (decided, awaiting a milestone)
 
-- Per-smeltery GUI toggle to enable/disable auto-alloying (M2 planning, 2026-08-09).
+- ~~Per-smeltery GUI toggle to enable/disable auto-alloying (M2 planning, 2026-08-09).~~ **Shipped in [#1310](https://github.com/gkissel/forgeweave/issues/1310)**: a button in the smeltery screen, on by default and saved on the core.
 - Sand casts (single-use) if playtests find the gold-cast gate too steep.
 - ~~Electric/tiered smeltery heating (M8, alongside Create/Mekanism compat).~~ **Scoped into M8 as D-M8-3 (2026-09-04)**, and not per-mod: one seared heater wall accepting Forge Energy, acting as a fuel rung whose temperature scales with RF/t, driven identically by Mekanism, Powah or anything else exposing the capability. No Create blaze burner seam. See § Milestone 8 and [#972](https://github.com/gkissel/forgeweave/issues/972).
 - ~~Embossing reagent revert~~ **Executed in M3.2** (slime crystals ship there, ahead of the world-content milestone; maintainer decision 2026-08-13): `data/forgeweave/forgeweave/embossing_recipe/embossment.json` reverts to green/blue/magma slime crystals + gold block.
