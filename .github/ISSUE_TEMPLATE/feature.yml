@@ -7,6 +7,31 @@ body:
   - type: markdown
     attributes:
       value: Explain the player problem first, then the proposed solution and its tradeoffs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: The part of the mod this request is about.
+      options:
+        - Tool building and parts
+        - Materials
+        - Traits
+        - Modifiers and embossing
+        - Tool leveling
+        - Smeltery, casting and alloys
+        - Armor
+        - Melee weapons
+        - Ranged weapons
+        - Ores and world generation
+        - Guide book and Ponder scenes
+        - Tool planner and stations
+        - Textures and art sets (Forged or Legacy)
+        - Server options and config
+        - Addon API, datapacks and KubeJS
+        - Integration with another mod
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
@@ -26,6 +51,28 @@ body:
     attributes:
       label: Alternatives considered
       description: What other approaches could solve the same problem?
+  - type: input
+    id: integration-mods
+    attributes:
+      label: Mods this depends on
+      description: Leave empty if it only needs Forgeweave.
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did this come from?
+      description: Only needed when you are passing on someone else's suggestion.
+      options:
+        - GitHub (I found it myself)
+        - CurseForge comment
+        - Modrinth
+        - Instagram
+        - Discord
+        - Reddit
+        - Other
+  - type: input
+    id: source-link
+    attributes:
+      label: Link to the original suggestion
   - type: checkboxes
     id: checks
     attributes:

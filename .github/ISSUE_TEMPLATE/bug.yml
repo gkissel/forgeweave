@@ -21,6 +21,31 @@ body:
       placeholder: Minecraft 1.21.1, NeoForge 21.x.x
     validations:
       required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: Pick the closest match.
+      options:
+        - Tool building and parts
+        - Materials
+        - Traits
+        - Modifiers and embossing
+        - Tool leveling
+        - Smeltery, casting and alloys
+        - Armor
+        - Melee weapons
+        - Ranged weapons
+        - Ores and world generation
+        - Guide book and Ponder scenes
+        - Tool planner and stations
+        - Textures and art sets (Forged or Legacy)
+        - Server options and config
+        - Addon API, datapacks and KubeJS
+        - Integration with another mod
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: description
     attributes:
@@ -50,6 +75,29 @@ body:
       description: Link a mod list or write "Forgeweave only".
     validations:
       required: true
+  - type: textarea
+    id: integration-mods
+    attributes:
+      label: Mods involved in the problem
+      description: If it happens together with another mod, such as Create or JEI, give its name and version.
+      placeholder: Create 6.0.6
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did this come from?
+      description: Only needed when you are passing on someone else's report.
+      options:
+        - GitHub (I found it myself)
+        - CurseForge comment
+        - Modrinth
+        - Instagram
+        - Discord
+        - Reddit
+        - Other
+  - type: input
+    id: source-link
+    attributes:
+      label: Link to the original report
   - type: checkboxes
     id: checks
     attributes:
