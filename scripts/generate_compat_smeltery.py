@@ -189,7 +189,7 @@ def alloy_melting_recipes() -> None:
 def casting_recipes() -> None:
     table = build_table()
     templates = sorted(CASTING_DIR.glob("*_cobalt.json"))
-    assert len(templates) == 73, f"expected 73 cobalt casting recipes, found {len(templates)}"
+    assert len(templates) == 75, f"expected 75 cobalt casting recipes, found {len(templates)}"
 
     total = 0
     for material_id in SMELTERY_METALS:

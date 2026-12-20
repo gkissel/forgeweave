@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_glaive_blade",
+  "fluid": "forgeweave:molten_quartz_enriched_iron",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:quartz_enriched_iron"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "refinedstorage:quartz_enriched_iron"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:quartz_enriched_iron_ingot"
+        }
+      ]
+    }
+  ]
+}

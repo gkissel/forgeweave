@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_glaive_blade",
+  "fluid": "forgeweave:molten_uraninite",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:uraninite"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "powah:uraninite_raw"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:uraninite_ingot"
+        }
+      ]
+    }
+  ]
+}

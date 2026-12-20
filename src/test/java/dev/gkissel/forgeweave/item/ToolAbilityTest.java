@@ -127,6 +127,16 @@ class ToolAbilityTest {
         }
     }
 
+    /** The glaive (issue #1261) is the one weapon whose sweep <em>is</em> vanilla's, until it breaks. */
+    @Test
+    void theGlaiveUsesVanillasSweepUntilItBreaks() {
+        ItemStack glaive = new ItemStack(ForgeweaveItems.TOOL_GLAIVE.get());
+        assertTrue(glaive.canPerformAction(SWORD_DIG));
+        assertTrue(glaive.canPerformAction(ItemAbilities.SWORD_SWEEP));
+        glaive.set(ForgeweaveDataComponents.BROKEN.get(), true);
+        assertFalse(glaive.canPerformAction(ItemAbilities.SWORD_SWEEP));
+    }
+
     /** Upstream gives the frying pan, battlesign and warmace no tool class at all, and the spear (#1261) has none. */
     @Test
     void bludgeonsHaveNoToolClass() {

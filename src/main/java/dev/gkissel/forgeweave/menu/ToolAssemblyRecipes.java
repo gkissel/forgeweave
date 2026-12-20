@@ -241,6 +241,8 @@ public final class ToolAssemblyRecipes {
             new Entry(ToolConstants.SCIMITAR, ForgeweaveItems.TOOL_SCIMITAR),
             // #160: handle, katana blade, hand guard -- ToolConstants#KATANA's own order.
             new Entry(ToolConstants.KATANA, ForgeweaveItems.TOOL_KATANA),
+            // #1261: tough tool rod, glaive blade, tough binding -- ToolConstants#GLAIVE's own order.
+            new Entry(ToolConstants.GLAIVE, ForgeweaveItems.TOOL_GLAIVE),
             // #1261: handle, blade, binding -- ToolConstants#SPEAR's own order.
             new Entry(ToolConstants.SPEAR, ForgeweaveItems.TOOL_SPEAR),
             // #158: the Tool Forge tier's cleaver -- tough tool rod, large sword blade, large plate,

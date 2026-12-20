@@ -126,6 +126,18 @@ class LeftHandDisplayTransformTest {
         }
     }
 
+    /** #1261: Forgeweave's own pose, with the same left-hand authoring. The Broken model holds the same way. */
+    @Test
+    void glaiveIsHeldTheSameWayInBothHands() throws IOException {
+        for (String model : List.of("glaive", "glaive_broken")) {
+            JsonObject display = displayOf(model);
+            assertTransform(display, "thirdperson_righthand", 0, -90, 40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+            assertTransform(display, "thirdperson_lefthand", 0, 90, -40, 0, 8.5F, 2, 0.85F, 0.85F, 0.85F);
+            assertTransform(display, "firstperson_righthand", 0, -90, 60, 2, 7.5F, -7, 0.8F, 0.8F, 0.8F);
+            assertTransform(display, "firstperson_lefthand", 0, 90, -60, 2, 7.5F, -7, 0.8F, 0.8F, 0.8F);
+        }
+    }
+
     /**
      * The spear (issue #1261) has no upstream file: these are Forgeweave's own poses, tuned from harness
      * screenshots, with the left entries authored the same pre-mirrored way as every tool here.
