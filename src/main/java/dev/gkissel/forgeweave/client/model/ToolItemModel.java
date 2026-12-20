@@ -105,7 +105,9 @@ public final class ToolItemModel implements ItemModel {
         if (!ammo.isEmpty()) {
             output.appendModelIdentityElement(ammo);
         }
-        ForgeweaveQuads.fillLayer(output, stack, displayContext, key, layer, tints, properties, transformation, extents);
+        Matrix4fc placed = key.held() && tool.equals("spear") ? SpearHeldModel.upright(transformation,
+                properties.transforms().getTransform(displayContext), displayContext, stack, entity) : transformation;
+        ForgeweaveQuads.fillLayer(output, stack, displayContext, key, layer, tints, properties, placed, extents);
     }
 
     /** {@code icon}, or the overlays on it, the way a hand shows it. */
