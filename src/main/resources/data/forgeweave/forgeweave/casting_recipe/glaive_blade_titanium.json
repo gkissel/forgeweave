@@ -1,0 +1,33 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_glaive_blade",
+  "fluid": "forgeweave:molten_titanium",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:titanium"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:titanium_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:titanium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/titanium"
+          ]
+        }
+      ]
+    }
+  ]
+}

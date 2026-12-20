@@ -35,7 +35,7 @@ class MaterialFinishAssetsTest {
         try (Stream<Path> files = Files.list(finishes.resolve("parts/wood"))) {
             parts = files.map(path -> path.getFileName().toString()).collect(java.util.stream.Collectors.toSet());
         }
-        assertEquals(37, parts.size(), "all loose part item sprites must be covered");
+        assertEquals(38, parts.size(), "all loose part item sprites must be covered");
         try (Stream<Path> files = Files.list(materials)) {
             for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
                 String material = file.getFileName().toString().replace(".json", "");

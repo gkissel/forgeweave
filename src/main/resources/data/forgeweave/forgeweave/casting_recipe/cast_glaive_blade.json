@@ -1,0 +1,11 @@
+{
+  "station": "table",
+  "cast": "forgeweave:glaive_blade",
+  "fluid": "forgeweave:molten_gold",
+  "amount": 288,
+  "result": {
+    "id": "forgeweave:cast_glaive_blade"
+  },
+  "consumes_cast": true,
+  "result_in_input": true
+}

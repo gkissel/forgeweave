@@ -94,6 +94,8 @@ public final class ForgeweaveItems {
     public static final DeferredItem<Item> PATTERN_CURVED_BLADE = pattern("pattern_curved_blade");
     // #160's katana blade -- see PART_KATANA_BLADE below for why it lands here rather than in #151.
     public static final DeferredItem<Item> PATTERN_KATANA_BLADE = pattern("pattern_katana_blade");
+    // #1261's glaive blade.
+    public static final DeferredItem<Item> PATTERN_GLAIVE_BLADE = pattern("pattern_glaive_blade");
     // M3.5 (docs/SCOPE.md M3.5, issue #393): the bow's two parts, patterned like every other.
     public static final DeferredItem<Item> PATTERN_BOW_LIMB = pattern("pattern_bow_limb");
     public static final DeferredItem<Item> PATTERN_BOW_STRING = pattern("pattern_bow_string");
@@ -173,6 +175,9 @@ public final class ForgeweaveItems {
     // decision this reuses the 1.12 large sword blade unmodified -- the closest upstream equivalent's
     // silhouette already reads as a long straight blade (scripts/derive_m3_weapon_art.py, NOTICE.md).
     public static final DeferredItem<PartItem> PART_KATANA_BLADE = part("katana_blade", PartItem.Kind.HEAD);
+    // The glaive's head part (issue #1261), original art. Its haft and binding are the existing
+    // tough_tool_rod and tough_binding.
+    public static final DeferredItem<PartItem> PART_GLAIVE_BLADE = part("glaive_blade", PartItem.Kind.HEAD);
 
     /**
      * The bow's limb (docs/SCOPE.md M3.5, issue #393), upstream's {@code TinkerTools#bowLimb}
@@ -478,6 +483,9 @@ public final class ForgeweaveItems {
             properties -> CompatItems.meleeWeapon(properties, ToolConstants.KATANA, BlockTags.SWORD_EFFICIENT,
                     true, ForgeweaveInnates.DAMAGE_RAMP),
             () -> new Item.Properties().stacksTo(1));
+    /** The glaive (issue #1261): reach and a wide vanilla sweep. See {@link GlaiveItem}. */
+    public static final DeferredItem<ToolItem> TOOL_GLAIVE = ITEMS.registerItem("glaive",
+            GlaiveItem::new, () -> new Item.Properties().stacksTo(1));
     // #1261: the spear. Its own class for the reach attribute alone -- see SpearItem.
     public static final DeferredItem<ToolItem> TOOL_SPEAR =
             ITEMS.registerItem("spear", SpearItem::new, () -> new Item.Properties().stacksTo(1));
@@ -831,6 +839,7 @@ public final class ForgeweaveItems {
     public static final DeferredItem<Item> CAST_WAR_MACE_HEAD = ITEMS.registerItem("cast_war_mace_head", CastItem::new);
     public static final DeferredItem<Item> CAST_CURVED_BLADE = ITEMS.registerItem("cast_curved_blade", CastItem::new);
     public static final DeferredItem<Item> CAST_KATANA_BLADE = ITEMS.registerItem("cast_katana_blade", CastItem::new);
+    public static final DeferredItem<Item> CAST_GLAIVE_BLADE = ITEMS.registerItem("cast_glaive_blade", CastItem::new);
     // #393: the bow limb casts like any other part. Its string does not, and deliberately so --
     // upstream only ever reaches registerToolpartMeltingCasting through a MaterialIntegration (a
     // material with a molten fluid), and skips any part whose canUseMaterial rejects that material.
@@ -883,6 +892,7 @@ public final class ForgeweaveItems {
             "cast_pan", "cast_knife_blade", "cast_large_sword_blade", "cast_tough_tool_rod", "cast_tough_binding",
             "cast_large_plate", "cast_hammer_head", "cast_excavator_head", "cast_scythe_head", "cast_kama_head",
             "cast_broad_axe_head", "cast_vein_hammer_head", "cast_war_mace_head", "cast_curved_blade",
+            "cast_glaive_blade",
             "cast_katana_blade", "cast_sharpening_kit", "cast_bow_limb", "cast_shard", "cast_arrow_head",
             "cast_plating_helmet", "cast_plating_chestplate", "cast_plating_leggings", "cast_plating_boots",
             "cast_maille");

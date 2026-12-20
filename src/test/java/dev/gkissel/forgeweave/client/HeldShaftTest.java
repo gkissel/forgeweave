@@ -20,8 +20,8 @@ import dev.gkissel.forgeweave.client.model.ForgeweaveQuads;
 import dev.gkissel.forgeweave.tool.ToolArt;
 
 /**
- * The halberd's longer shaft in hand (issue #1261): the handle layer drawn a second time further down
- * the sprite's diagonal, with the art drawn so that the repeat has no seam.
+ * The glaive's and the halberd's longer shaft in hand (issue #1261): the handle layer drawn a second
+ * time further down the sprite's diagonal, with the art drawn so that the repeat has no seam.
  */
 class HeldShaftTest {
 
@@ -50,15 +50,22 @@ class HeldShaftTest {
 
     /** The repeat's first row lands on the butt cap, so it has to look like the next row of the shaft. */
     @Test
-    void theHalberdsShaftRepeatsWithoutASeam() throws IOException {
+    void theShaftRepeatsWithoutASeam() throws IOException {
+        for (String tool : List.of("glaive", "halberd")) {
+            assertNoSeam(tool);
+        }
+    }
+
+    private static void assertNoSeam(String tool) throws IOException {
         BufferedImage handle = ImageIO.read(projectRoot()
-                .resolve("src/main/resources/assets/forgeweave/textures/tools/halberd_handle.png").toFile());
-        int pixels = ToolArt.heldShaftPixels("halberd");
+                .resolve("src/main/resources/assets/forgeweave/textures/tools/" + tool + "_handle.png").toFile());
+        int pixels = ToolArt.heldShaftPixels(tool);
+        assertEquals(8, pixels, tool + " must be held on the longer shaft");
         int top = 15 - pixels;
         for (int x = 0; x < 3; x++) {
             int core = pixels - 1 + x;
             assertEquals(Integer.toHexString(handle.getRGB(core - 2, top + 2)), Integer.toHexString(handle.getRGB(core, top)),
-                    "row " + top + " must look like the shaft row 2 below it, or the repeat shows a seam");
+                    tool + " row " + top + " must look like the shaft row 2 below it, or the repeat shows a seam");
         }
     }
 
