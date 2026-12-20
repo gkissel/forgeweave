@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -119,5 +122,63 @@ public class ClearGlassGameTests {
         helper.assertTrue(failures.isEmpty(),
                 "expected 8 clear glass + dye to craft 8 stained glass of that color; failures: " + failures);
         helper.succeed();
+    }
+
+    /** Issue #1282: the bordered, borderless and glinting forms of all 17 glasses cut into each other, 1:1. */
+    @GameTest(template = "empty")
+    public static void everyClearGlassFormCutsIntoTheOthers(GameTestHelper helper) {
+        List<String> failures = new ArrayList<>();
+        for (List<Block> forms : glassForms()) {
+            for (Block from : forms) {
+                forms.stream().filter(to -> to != from).forEach(to -> assertCuts(helper, from, to, failures));
+            }
+        }
+        helper.assertTrue(failures.isEmpty(), "missing or wrong stonecutting recipes: " + failures);
+        helper.succeed();
+    }
+
+    private static void assertCuts(GameTestHelper helper, Block from, Block to, List<String> failures) {
+        SingleRecipeInput input = new SingleRecipeInput(new ItemStack(from));
+        List<ItemStack> results = helper.getLevel().getRecipeManager()
+                .getRecipesFor(RecipeType.STONECUTTING, input, helper.getLevel()).stream()
+                .map(match -> match.value().assemble(input, helper.getLevel().registryAccess()))
+                .toList();
+        if (results.stream().noneMatch(result -> result.is(to.asItem()) && result.getCount() == 1)) {
+            failures.add(from + " -> " + to + ", got " + results);
+        }
+    }
+
+    /** Issue #1282: all 34 borderless glasses place, drop themselves by hand and hide the faces they share. */
+    @GameTest(template = "empty")
+    public static void everyBorderlessGlassDropsItselfAndHidesSharedFaces(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        List<String> failures = new ArrayList<>();
+        for (List<Block> forms : glassForms()) {
+            for (Block block : forms.subList(1, forms.size())) {
+                helper.setBlock(pos, block);
+                BlockState state = helper.getBlockState(pos);
+                List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(pos), null);
+                if (drops.size() != 1 || !drops.get(0).is(block.asItem()) || drops.get(0).getCount() != 1) {
+                    failures.add(block + " dropped " + drops);
+                }
+                if (forms.stream().anyMatch(other ->
+                        state.skipRendering(other.defaultBlockState(), Direction.EAST) != (other == block))) {
+                    failures.add(block + " must hide a face only against its own kind");
+                }
+            }
+        }
+        helper.assertTrue(failures.isEmpty(), failures.toString());
+        helper.succeed();
+    }
+
+    /** The bordered, borderless and glinting form of each of the 17 glasses, in that order. */
+    private static List<List<Block>> glassForms() {
+        List<List<Block>> forms = new ArrayList<>();
+        forms.add(List.of(ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(),
+                ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get()));
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            forms.add(List.of(color.block().get(), color.borderless().get(), color.glinting().get()));
+        }
+        return forms;
     }
 }

@@ -1,0 +1,13 @@
+{
+  "parent": "forgeweave:block/tinted_cube",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "down": "forgeweave:block/glinting_borderless_clear_stained_glass",
+    "east": "forgeweave:block/glinting_borderless_clear_stained_glass",
+    "north": "forgeweave:block/glinting_borderless_clear_stained_glass",
+    "particle": "forgeweave:block/glinting_borderless_clear_stained_glass",
+    "south": "forgeweave:block/glinting_borderless_clear_stained_glass",
+    "up": "forgeweave:block/glinting_borderless_clear_stained_glass",
+    "west": "forgeweave:block/glinting_borderless_clear_stained_glass"
+  }
+}
