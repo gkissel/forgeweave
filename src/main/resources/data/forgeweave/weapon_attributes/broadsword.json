@@ -1,3 +1,17 @@
 {
-  "parent": "bettercombat:sword"
+  "parent": "bettercombat:claymore",
+  "attributes": {
+    "range_bonus": 0.001,
+    "attacks": [
+      {
+        "damage_multiplier": 1
+      },
+      {
+        "damage_multiplier": 1
+      },
+      {
+        "damage_multiplier": 1
+      }
+    ]
+  }
 }

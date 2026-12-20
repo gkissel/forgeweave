@@ -582,8 +582,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // (ToolStationTabs.Tab#descriptionKey), same family the M1 tools' tabs use.
         addItem(ForgeweaveItems.TOOL_BROADSWORD, "Broadsword");
         add("item.forgeweave.broadsword.description",
-                "A balanced sword. A solid, grounded blow carries to everything nearby, and right-click "
-                        + "raises a brief parry that turns aside one blow and slows whoever threw it.");
+                "A balanced two-handed sword: the offhand can't be used while you hold it. A solid, grounded "
+                        + "blow carries to everything nearby, and right-click raises a brief parry that "
+                        + "turns aside one blow and slows whoever threw it.");
         addItem(ForgeweaveItems.TOOL_LONGSWORD, "Longsword");
         add("item.forgeweave.longsword.description",
                 "A long blade with reach. Hold right-click to charge, then release to leap in the direction you are looking.");
@@ -1166,6 +1167,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.puncture.name", "Puncture");
         add("tooltip.forgeweave.innate.puncture.description", "Hits ignore 40% of the target's armor.");
         add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
+        add("tooltip.forgeweave.two_handed", "Two-handed: the offhand can't be used."); // ToolItem#TWO_HANDED
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Deals 20% more damage to a blocking target.");
@@ -3761,7 +3763,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Requires a Tool Forge", "Advanced mining tool", "Fells whole trees in one swoop",
                 "Effective on wood");
         toolProperties(ForgeweaveItems.TOOL_BROADSWORD,
-                "Medium Damage", "Sweep attack", "Rightclick: Parry");
+                "Medium Damage", "Sweep attack", "Rightclick: Parry",
+                "Two-handed: the offhand can't be used");
         toolProperties(ForgeweaveItems.TOOL_LONGSWORD,
                 "Above average damage but slower", "Hold rightclick: Charged Leap");
         toolProperties(ForgeweaveItems.TOOL_RAPIER,
