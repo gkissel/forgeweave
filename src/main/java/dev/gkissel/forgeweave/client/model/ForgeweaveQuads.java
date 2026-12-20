@@ -92,14 +92,13 @@ public final class ForgeweaveQuads {
     /**
      * {@code quad} drawing the same region of {@code target} it drew of its own sprite -- a straight
      * normalise/denormalise of the baked UVs, so both sprites must share a layout (the 16x16 block and
-     * item sprites every caller swaps between do). The chunk layer and item render type stay the
-     * source quad's.
+     * item sprites every caller swaps between do). The chunk layer and item render type come from
+     * {@code target} too: the render type names the atlas that gets drawn, and a source quad under
+     * {@code textures/item/} is on the item atlas while every finish is on the block atlas.
      */
     public static BakedQuad retexture(BakedQuad quad, TextureAtlasSprite target, int tintIndex) {
-        BakedQuad.MaterialInfo info = quad.materialInfo();
         return new MutableQuad().setFrom(quad)
-                .setSpriteAndMoveUv(target, info.layer(), info.itemRenderType(), info.itemGlintRenderType(),
-                        info.itemGlintSpecialRenderType())
+                .setSpriteAndMoveUv(new Material.Baked(target, false))
                 .setTintIndex(tintIndex)
                 .toBakedQuad();
     }

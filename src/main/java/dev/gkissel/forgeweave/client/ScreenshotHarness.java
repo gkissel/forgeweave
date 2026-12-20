@@ -565,6 +565,8 @@ public final class ScreenshotHarness {
     private static final int MATERIAL_SCENE_GROUP_SPACING = 12;
     /** Camera distance south of a wall: close enough that each framed item is ~65 px across. */
     private static final int MATERIAL_SCENE_CAMERA_PULLBACK = 5;
+    /** What {@link #placePartTintScene}'s glaive blades are made of: four finishes nobody can mix up. */
+    private static final List<String> GLAIVE_BLADE_MATERIALS = List.of("iron", "wood", "cobalt", "manyullyn");
 
     /**
      * Camera distance south of issue #951's glass row: close enough that each of the 16 panes is
@@ -1616,12 +1618,16 @@ public final class ScreenshotHarness {
      * Issue #256's release-checklist scene, {@code part_tints}: the two head parts that shipped
      * rendering white (the scimitar's curved blade and the katana's blade -- both missing from the
      * old hand-maintained part-tint list) framed next to the tools assembled from them, everything
-     * in slime green -- the one tint that cannot be mistaken for an untinted white sprite. Same
-     * wall-of-item-frames staging as the #236 material walls, one wall west of them.
+     * in slime green -- the one tint that cannot be mistaken for an untinted white sprite. East of
+     * them hangs the loose glaive blade in {@link #GLAIVE_BLADE_MATERIALS}: its base texture is on the
+     * item atlas and its finishes are on the block atlas, and drawing one from the other showed a
+     * plain square or nothing. Same wall-of-item-frames staging as the #236 material walls, one wall
+     * west of them.
      */
     private static void placePartTintScene(Minecraft mc) {
         var server = mc.getSingleplayerServer();
-        LOGGER.info("{}placing #256 part-tint wall (curved blade, scimitar, katana blade, katana)", LOG_PREFIX);
+        LOGGER.info("{}placing #256 part-tint wall (curved blade, scimitar, katana blade, katana, glaive blades in {})",
+                LOG_PREFIX, GLAIVE_BLADE_MATERIALS);
         server.execute(() -> {
             ServerPlayer serverPlayer = server.getPlayerList().getPlayers().get(0);
             ServerLevel level = serverPlayer.level();
@@ -1631,11 +1637,16 @@ public final class ScreenshotHarness {
             curvedBlade.set(ForgeweaveDataComponents.MATERIAL.get(), material("slime"));
             ItemStack katanaBlade = new ItemStack(ForgeweaveItems.PART_KATANA_BLADE.get());
             katanaBlade.set(ForgeweaveDataComponents.MATERIAL.get(), material("slime"));
-            List<ItemStack> stacks = List.of(
+            List<ItemStack> stacks = new java.util.ArrayList<>(List.of(
                     curvedBlade,
                     assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_SCIMITAR.get(), "slime"),
                     katanaBlade,
-                    assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_KATANA.get(), "slime"));
+                    assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_KATANA.get(), "slime")));
+            for (String materialName : GLAIVE_BLADE_MATERIALS) {
+                ItemStack glaiveBlade = new ItemStack(ForgeweaveItems.PART_GLAIVE_BLADE.get());
+                glaiveBlade.set(ForgeweaveDataComponents.MATERIAL.get(), material(materialName));
+                stacks.add(glaiveBlade);
+            }
 
             partTintSceneBounds = new AABB(
                     wallBase.getX(), wallBase.getY() + 1, wallBase.getZ() + 1,
@@ -1670,9 +1681,10 @@ public final class ScreenshotHarness {
         // and a PNG alone cannot tell that from the tint bug itself.
         if (mc.level != null && partTintSceneBounds != null) {
             List<ItemFrame> frames = mc.level.getEntitiesOfClass(ItemFrame.class, partTintSceneBounds);
-            if (frames.size() != 4) {
-                failCheck("{}#256 scene check FAILED: client sees {} item frames in {}, expected 4",
-                        LOG_PREFIX, frames.size(), partTintSceneBounds);
+            int expected = 4 + GLAIVE_BLADE_MATERIALS.size();
+            if (frames.size() != expected) {
+                failCheck("{}#256 scene check FAILED: client sees {} item frames in {}, expected {}",
+                        LOG_PREFIX, frames.size(), partTintSceneBounds, expected);
             }
             for (ItemFrame frame : frames) {
                 ItemStack item = frame.getItem();
