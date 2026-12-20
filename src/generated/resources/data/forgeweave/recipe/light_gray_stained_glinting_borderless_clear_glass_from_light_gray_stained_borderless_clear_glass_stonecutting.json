@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "forgeweave:light_gray_stained_borderless_clear_glass"
+  },
+  "result": {
+    "count": 1,
+    "id": "forgeweave:light_gray_stained_glinting_borderless_clear_glass"
+  }
+}

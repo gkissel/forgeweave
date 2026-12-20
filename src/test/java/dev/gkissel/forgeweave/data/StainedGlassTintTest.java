@@ -171,27 +171,37 @@ class StainedGlassTintTest {
     @Test
     void borderlessGlassHasOneStateOnATintedTranslucentModel() throws IOException {
         Path generated = projectRoot().resolve("src/generated/resources/assets/forgeweave");
-        assertBorderless(generated, "borderless_clear_glass", "borderless_clear_glass");
-        for (String color : COLORS) {
-            assertBorderless(generated, color + "_stained_borderless_clear_glass", "borderless_clear_stained_glass");
+        for (String family : List.of("borderless_clear", "glinting_borderless_clear")) {
+            String clear = family + "_glass";
+            assertOneBlockModel(generated, clear, clear);
+            // The uncolored icon has a sprite of its own, strong enough to see in a slot.
+            assertOneSpriteCube(generated.resolve("models/item/" + clear + ".json"), "forgeweave:item/" + clear);
+
+            String stained = family + "_stained_glass";
+            for (String color : COLORS) {
+                String block = color + "_stained_" + clear;
+                assertOneBlockModel(generated, block, stained);
+                assertEquals("forgeweave:block/" + stained,
+                        readJson(generated.resolve("models/item/" + block + ".json")).get("parent").getAsString(),
+                        block + "'s item model");
+            }
         }
     }
 
-    private static void assertBorderless(Path generated, String block, String modelName) throws IOException {
+    private static void assertOneBlockModel(Path generated, String block, String model) throws IOException {
         JsonObject variants = readJson(generated.resolve("blockstates/" + block + ".json")).getAsJsonObject("variants");
         assertEquals(1, variants.size(), block + " must have no connection states");
-        assertEquals("forgeweave:block/" + modelName,
+        assertEquals("forgeweave:block/" + model,
                 variants.getAsJsonObject("").get("model").getAsString(), block + "'s block model");
-        assertEquals("forgeweave:block/" + modelName,
-                readJson(generated.resolve("models/item/" + block + ".json")).get("parent").getAsString(),
-                block + "'s item model");
+        assertOneSpriteCube(generated.resolve("models/block/" + model + ".json"), "forgeweave:block/" + model);
+    }
 
-        JsonObject model = readJson(generated.resolve("models/block/" + modelName + ".json"));
-        assertEquals("forgeweave:block/tinted_cube", model.get("parent").getAsString(), modelName + "'s parent");
-        assertEquals("minecraft:translucent", model.get("render_type").getAsString(), modelName + "'s layer");
+    private static void assertOneSpriteCube(Path path, String texture) throws IOException {
+        JsonObject model = readJson(path);
+        assertEquals("forgeweave:block/tinted_cube", model.get("parent").getAsString(), path + "'s parent");
+        assertEquals("minecraft:translucent", model.get("render_type").getAsString(), path + "'s layer");
         for (String face : FACES) {
-            assertEquals("forgeweave:block/" + modelName,
-                    model.getAsJsonObject("textures").get(face).getAsString(), modelName + "'s " + face + " face");
+            assertEquals(texture, model.getAsJsonObject("textures").get(face).getAsString(), path + "'s " + face);
         }
     }
 }

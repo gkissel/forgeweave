@@ -233,6 +233,10 @@ public final class ForgeweaveCreativeTab {
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             output.accept(color.borderless().get().asItem());
         }
+        output.accept(ForgeweaveItems.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            output.accept(color.glinting().get().asItem());
+        }
 
         output.accept(ForgeweaveItems.INGOT_COBALT.get());
         output.accept(ForgeweaveItems.NUGGET_COBALT.get());

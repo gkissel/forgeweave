@@ -526,6 +526,10 @@ public final class ForgeweaveBlocks {
     public static final DeferredBlock<Block> BORDERLESS_CLEAR_GLASS =
             borderlessGlassBlock("borderless_clear_glass", CLEAR_GLASS);
 
+    /** {@link #BORDERLESS_CLEAR_GLASS} with a few faint glints on its sprite. */
+    public static final DeferredBlock<Block> GLINTING_BORDERLESS_CLEAR_GLASS =
+            borderlessGlassBlock("glinting_borderless_clear_glass", CLEAR_GLASS);
+
     /**
      * A registered clear stained glass color (issue #275): its {@link DyeColor}, the exact ARGB tint
      * upstream's {@code BlockClearStainedGlass.EnumGlassColor} paints its one shared texture with
@@ -533,10 +537,11 @@ public final class ForgeweaveBlocks {
      * shipping 16 textures ({@code CommonsClientProxy#init}'s block/item color handlers) -- the same
      * "one texture + tint" idiom {@code ForgeweaveFluidClientExtensions} already uses for the molten
      * metals, applied here via {@code dev.gkissel.forgeweave.client.ForgeweaveGlassColors}. {@code
-     * borderless} is the same color of {@link #BORDERLESS_CLEAR_GLASS} (issue #1282).
+     * borderless} and {@code glinting} are the same color of {@link #BORDERLESS_CLEAR_GLASS} and
+     * {@link #GLINTING_BORDERLESS_CLEAR_GLASS} (issue #1282).
      */
     public record StainedGlassColor(DyeColor dye, int tint, DeferredBlock<Block> block,
-            DeferredBlock<Block> borderless) {}
+            DeferredBlock<Block> borderless, DeferredBlock<Block> glinting) {}
 
     // Every clear stained glass color, in declaration order -- datagen (blockstate, lang, loot,
     // recipe) and the client tint handler all walk this instead of a hand list, the same anti-drift
@@ -857,7 +862,8 @@ public final class ForgeweaveBlocks {
                         .sound(SoundType.GLASS)
                         .noOcclusion()));
         CLEAR_STAINED_GLASS.add(new StainedGlassColor(dye, tint, block,
-                borderlessGlassBlock(dye.getName() + "_stained_borderless_clear_glass", block)));
+                borderlessGlassBlock(dye.getName() + "_stained_borderless_clear_glass", block),
+                borderlessGlassBlock(dye.getName() + "_stained_glinting_borderless_clear_glass", block)));
         return block;
     }
 

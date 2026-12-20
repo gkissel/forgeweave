@@ -288,10 +288,12 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
         // ForgeweaveItemTagsProvider's c:glass_blocks/c:dyed additions (TinkerOredict registerCommon():
         // blockClearGlass/blockClearStainedGlass -> "blockGlass" (+ per-color "blockGlass<Color>")).
         var glassBlocks = tag(cTag("glass_blocks"))
-                .add(ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get());
+                .add(ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(),
+                        ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
         for (var color : ForgeweaveBlocks.clearStainedGlassColors()) {
-            glassBlocks.add(color.block().get(), color.borderless().get());
-            tag(cTag("dyed/" + color.dye().getSerializedName())).add(color.block().get(), color.borderless().get());
+            glassBlocks.add(color.block().get(), color.borderless().get(), color.glinting().get());
+            tag(cTag("dyed/" + color.dye().getSerializedName()))
+                    .add(color.block().get(), color.borderless().get(), color.glinting().get());
         }
 
         // #719 -- what each tool family may vein-mine while the veinmine key is held (maintainer

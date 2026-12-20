@@ -22,9 +22,9 @@ import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -374,12 +374,15 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             connectedGlassBlock(color.block().get(), stained);
         }
-        // #1282 -- the borderless forms: original art (scripts/generate_borderless_glass_texture.py),
-        // one model and no connection states. All 16 colors share the stained one, tinted as above.
-        simpleBlockWithItem(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), borderlessGlassModel("borderless_clear_glass"));
+        // #1282 -- the two borderless families: original art (scripts/generate_borderless_glass_texture.py),
+        // one model and no connection states. All 16 colors share the stained model, tinted as above.
+        uncoloredBorderlessGlass(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), "borderless_clear_glass");
+        uncoloredBorderlessGlass(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get(), "glinting_borderless_clear_glass");
         ModelFile borderlessStained = borderlessGlassModel("borderless_clear_stained_glass");
+        ModelFile glintingStained = borderlessGlassModel("glinting_borderless_clear_stained_glass");
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             simpleBlockWithItem(color.borderless().get(), borderlessStained);
+            simpleBlockWithItem(color.glinting().get(), glintingStained);
         }
 
         slimeIslandBlocks(); // #449 (parity audit T18)
@@ -851,12 +854,19 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         return models;
     }
 
-    /** One sprite on all six faces of the tinted cube; without a color handler the tint does nothing. */
+    /** The uncolored block's own sprite is too faint for an icon, so its item model has a stronger one. */
+    private void uncoloredBorderlessGlass(Block block, String name) {
+        simpleBlock(block, borderlessGlassModel(name));
+        oneSpriteCube(itemModels().withExistingParent(name, modLoc("block/tinted_cube")), modLoc("item/" + name));
+    }
+
     private ModelFile borderlessGlassModel(String name) {
-        ResourceLocation texture = modLoc("block/" + name);
-        BlockModelBuilder model = models().withExistingParent(name, modLoc("block/tinted_cube"))
-                .texture("particle", texture)
-                .renderType("minecraft:translucent");
+        return oneSpriteCube(models().withExistingParent(name, modLoc("block/tinted_cube")), modLoc("block/" + name));
+    }
+
+    /** One sprite on all six faces of the tinted cube; without a color handler the tint does nothing. */
+    private static <T extends ModelBuilder<T>> T oneSpriteCube(T model, ResourceLocation texture) {
+        model.texture("particle", texture).renderType("minecraft:translucent");
         for (Direction face : Direction.values()) {
             model.texture(face.getSerializedName(), texture);
         }

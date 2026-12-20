@@ -54,9 +54,12 @@ class ConventionTagsTest {
         assertTrue(blockValues.contains("forgeweave:clear_glass"), blockValues.toString());
         assertTrue(itemValues.contains("forgeweave:borderless_clear_glass"), itemValues.toString());
         assertTrue(blockValues.contains("forgeweave:borderless_clear_glass"), blockValues.toString());
+        assertTrue(itemValues.contains("forgeweave:glinting_borderless_clear_glass"), itemValues.toString());
+        assertTrue(blockValues.contains("forgeweave:glinting_borderless_clear_glass"), blockValues.toString());
         for (String color : java.util.List.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink",
                 "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")) {
-            for (String glass : java.util.List.of("_stained_clear_glass", "_stained_borderless_clear_glass")) {
+            for (String glass : java.util.List.of("_stained_clear_glass", "_stained_borderless_clear_glass",
+                    "_stained_glinting_borderless_clear_glass")) {
                 String id = "forgeweave:" + color + glass;
                 assertTrue(itemValues.contains(id), "item glass_blocks missing " + id + ": " + itemValues);
                 assertTrue(blockValues.contains(id), "block glass_blocks missing " + id + ": " + blockValues);
