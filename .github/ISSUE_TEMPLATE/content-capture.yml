@@ -1,0 +1,177 @@
+name: Content capture
+description: A recording brief for a video, screenshot or post (maintainers)
+title: "[Content]: "
+labels:
+  - content
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the brief so that someone who has not seen the idea can record it.
+        Raw videos and images do not go in this repository. Upload them to the shared folder and link it in a comment.
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: What the content is for, and the one thing a viewer should learn from it.
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Platform and format
+      multiple: true
+      options:
+        - Instagram Reel (1080x1920)
+        - Instagram Story (1080x1920)
+        - Instagram feed post (1080x1350)
+        - Instagram carousel (1080x1350)
+        - CurseForge or Modrinth gallery image (1920x1080)
+        - Release announcement
+        - Other (say which under Objective)
+    validations:
+      required: true
+  - type: input
+    id: hook
+    attributes:
+      label: Hook
+      description: The exact spoken line or on-screen text for the first 2 seconds.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature shown
+      description: Choose every area that appears.
+      multiple: true
+      options:
+        - Tool building and parts
+        - Materials
+        - Traits
+        - Modifiers and embossing
+        - Tool leveling
+        - Smeltery, casting and alloys
+        - Armor
+        - Melee weapons
+        - Ranged weapons
+        - Ores and world generation
+        - Guide book and Ponder scenes
+        - Tool planner and stations
+        - Textures and art sets (Forged or Legacy)
+        - Server options and config
+        - Addon API, datapacks and KubeJS
+        - Integration with another mod
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: integration-mods
+    attributes:
+      label: Mods to install for the scene
+      multiple: true
+      options:
+        - None (Forgeweave only)
+        - JEI
+        - EMI
+        - Jade
+        - WTHIT
+        - KubeJS
+        - CC:Tweaked
+        - Better Combat
+        - Epic Fight
+        - Apotheosis
+        - Create
+        - Mekanism
+        - Draconic Evolution
+        - Occultism
+        - Mystical Agriculture
+        - Immersive Engineering
+        - Ender IO
+        - Powah
+        - Allthemodium
+        - Twilight Forest
+        - Ice and Fire
+        - Applied Energistics 2
+        - Avaritia
+        - ProjectE
+        - Other (name it under Versions)
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      value: |
+        - Minecraft:
+        - NeoForge:
+        - Forgeweave:
+        - Other mods:
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Scene setup
+      value: |
+        - World type and seed:
+        - Location or biome:
+        - Blocks and items to prepare:
+        - Commands to run:
+        - Config options to change:
+    validations:
+      required: true
+  - type: textarea
+    id: shots
+    attributes:
+      label: Shot list
+      description: One clip per scene. Say what happens on screen and about how long it lasts.
+      placeholder: |
+        1. The player pours molten brass into a pickaxe head cast (4 seconds).
+        2. The finished pickaxe breaks stone (3 seconds).
+    validations:
+      required: true
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture settings
+      value: |
+        - Resolution and frame rate: 60 fps
+        - HUD: off
+        - Camera: first person
+        - FOV: 70
+        - Art set: Forged
+        - Shader or other resource packs: none
+        - Audio: on
+    validations:
+      required: true
+  - type: textarea
+    id: delivery
+    attributes:
+      label: File names and shared folder
+      description: Name each folder after the issue number and a short slug.
+      value: |
+        - Folder: <issue-number>-<slug>/raw
+        - Files: scene-01.mp4, scene-02.mp4
+    validations:
+      required: true
+  - type: input
+    id: source-link
+    attributes:
+      label: Source
+      description: Link to the comment, release or discussion this came from, if any.
+  - type: input
+    id: deadline
+    attributes:
+      label: Priority and deadline
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Every scene in the shot list is recorded as its own file
+        - [ ] The versions and mods match this brief
+        - [ ] The files are in the shared folder with the names above
+        - [ ] A comment here lists the files and links the folder
+        - [ ] The maintainer has approved the edit before anything is published
+    validations:
+      required: true
