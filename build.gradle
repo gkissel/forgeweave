@@ -140,6 +140,8 @@ repositories {
         // Jade (issue #720, optional client-side integration -- same compileOnly/localRuntime split
         // as JEI below). Modrinth's own Maven proxy; Jade publishes no separate API-only artifact, so
         // both configurations below resolve the same coordinate.
+        // Mystical Agriculture and Cucumber (issue #999) come from here as well: BlakeBr0's own maven, the
+        // one D-M8-20 names, answers 404 for every path, and Modrinth serves the same jars.
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
     }
@@ -181,13 +183,6 @@ repositories {
         // the one docs/SCOPE.md's D-M8-15 names.
         name = 'ModMaven'
         url = 'https://modmaven.dev'
-    }
-    maven {
-        // Mystical Agriculture and its required Cucumber library, both by BlakeBr0 (issue #999,
-        // M8 deep compat), a soft dependency -- see the compileOnly/test-classpath split on the
-        // dependencies below. The maven D-M8-20 names, and the one both mods publish to.
-        name = 'BlakesMods'
-        url = 'https://maven.blakesmods.com/releases'
     }
     maven {
         // CC:Tweaked's API, a soft dependency. The maven its own documentation names.
@@ -581,12 +576,12 @@ dependencies {
     // (cucumber [8.0.16,) in its own neoforge.mods.toml), so a classpath holding one without the
     // other is not a configuration any player will ever have. transitive = false on the runtime rows,
     // the Draconic pattern: nothing else is needed to put the classes on a classpath.
-    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): compileOnly "com.blakebr0.mysticalagriculture:MysticalAgriculture:${mystical_agriculture_version}"
-    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): compileOnly "com.blakebr0.cucumber:Cucumber:${cucumber_version}"
-    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testCompileOnly "com.blakebr0.mysticalagriculture:MysticalAgriculture:${mystical_agriculture_version}"
-    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testCompileOnly "com.blakebr0.cucumber:Cucumber:${cucumber_version}"
-    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testRuntimeOnly("com.blakebr0.mysticalagriculture:MysticalAgriculture:${mystical_agriculture_version}") { transitive = false }
-    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testRuntimeOnly("com.blakebr0.cucumber:Cucumber:${cucumber_version}") { transitive = false }
+    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): compileOnly "maven.modrinth:mystical-agriculture:${mystical_agriculture_version}"
+    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): compileOnly "maven.modrinth:cucumber:${cucumber_version}"
+    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testCompileOnly "maven.modrinth:mystical-agriculture:${mystical_agriculture_version}"
+    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testCompileOnly "maven.modrinth:cucumber:${cucumber_version}"
+    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testRuntimeOnly("maven.modrinth:mystical-agriculture:${mystical_agriculture_version}") { transitive = false }
+    // disabled on 26.3 (no partner build, see COMPAT_DISABLED below): testRuntimeOnly("maven.modrinth:cucumber:${cucumber_version}") { transitive = false }
 
     // CC:Tweaked's peripheral API (docs/computercraft.md): compileOnly against the API-only jars, with no
     // test or run classpath pair. What a computer is told is computed in the CC-free ComputerReadouts,
