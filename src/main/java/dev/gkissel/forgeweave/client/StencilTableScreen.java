@@ -33,8 +33,8 @@ import dev.gkissel.forgeweave.menu.StencilTableMenu;
  * <p>Issue #68 fix 5: the pattern-selection buttons used to be flat coloured rectangles drawn
  * <em>on top of</em> the panel art at (8, 52), which is what made the whole screen read as a generic
  * panel. They are now upstream's own arrangement -- {@code GuiButtonsStencilTable} is a {@code
- * GuiSideButtons} grid {@link #BUTTON_COLUMNS} wide, sitting to the <em>left</em> of the panel and
- * drawn from the wood-style button sprites in {@code icons.png} with the pattern's item on top. The
+ * GuiSideButtons} grid, laid out here by {@link PatternButtonGrid}, sitting to the <em>left</em> of
+ * the panel and drawn from the wood-style button sprites in {@code icons.png} with the pattern's item on top. The
  * grid rule below is the same one {@link ToolStationScreen}'s tab sidebar uses, because both are
  * upstream's {@code GuiSideButtons}: 18px buttons, 4px spacing, immediately left of the parent
  * panel. The two sidebars' <em>offsets</em> from that panel are not shared, though -- issue #79:
@@ -68,19 +68,7 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
     private static final int BASE_WIDTH = 176;
     private static final int BASE_HEIGHT = 166;
 
-    /** Upstream {@code GuiStencilTable.Column_Count}. */
-    private static final int BUTTON_COLUMNS = 4;
-    private static final int BUTTON_SIZE = 18;
-    private static final int BUTTON_SPACING = 4;
-    /**
-     * Issue #79: both of these were 9/2, copied from {@link ToolStationScreen}. Those are that
-     * station's own {@code buttons.yOffset = beamC.h + buttonDecorationTop.h} and {@code xOffset =
-     * -2}, set in {@code GuiToolStation#initGui} to clear its beam and slot-space decorations.
-     * {@code GuiStencilTable} sets neither, so its sidebar sits flush against the panel's left edge
-     * at the panel's own top.
-     */
-    private static final int BUTTONS_Y = 0;
-    private static final int PANEL_GAP = 0;
+    private static final int BUTTON_SIZE = PatternButtonGrid.BUTTON_SIZE;
 
     /**
      * Regions of icons.png. Upstream {@code Icons} puts its buttons at {@code ICON_Button = (180,
@@ -129,42 +117,30 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
                 PATTERN_ICON_U, PATTERN_ICON_V, ICON_SIZE, ICON_SIZE, SHEET, SHEET);
     }
 
+    private PatternButtonGrid buttonGrid() {
+        return PatternButtonGrid.fit(StencilTableMenu.PATTERNS.size(), leftPos, height - topPos);
+    }
+
     private void renderPatternButtons(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         List<Supplier<? extends Item>> patterns = StencilTableMenu.PATTERNS;
+        PatternButtonGrid grid = buttonGrid();
         for (int i = 0; i < patterns.size(); i++) {
-            int x = leftPos + buttonX(i);
-            int y = topPos + buttonY(i);
-            boolean hovered = isHovering(buttonX(i), buttonY(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY);
+            int x = leftPos + grid.x(i);
+            int y = topPos + grid.y(i);
+            boolean hovered = isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY);
             int u = i == menu.getSelectedPattern() ? BUTTON_PRESSED_U : hovered ? BUTTON_HOVER_U : BUTTON_IDLE_U;
             guiGraphics.blit(ICONS, x, y, u, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
             guiGraphics.renderItem(new ItemStack(patterns.get(i).get()), x + 1, y + 1);
         }
     }
 
-    private static int sidebarWidth() {
-        int columns = Math.min(StencilTableMenu.PATTERNS.size(), BUTTON_COLUMNS);
-        return columns * BUTTON_SIZE + (columns - 1) * BUTTON_SPACING;
-    }
-
-    private static int sidebarHeight() {
-        int rows = (StencilTableMenu.PATTERNS.size() + BUTTON_COLUMNS - 1) / BUTTON_COLUMNS;
-        return rows * BUTTON_SIZE + (rows - 1) * BUTTON_SPACING;
-    }
-
-    private static int buttonX(int index) {
-        return -sidebarWidth() - PANEL_GAP + (index % BUTTON_COLUMNS) * (BUTTON_SIZE + BUTTON_SPACING);
-    }
-
-    private static int buttonY(int index) {
-        return BUTTONS_Y + (index / BUTTON_COLUMNS) * (BUTTON_SIZE + BUTTON_SPACING);
-    }
-
     @Override
     protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderTooltip(guiGraphics, mouseX, mouseY);
         List<Supplier<? extends Item>> patterns = StencilTableMenu.PATTERNS;
+        PatternButtonGrid grid = buttonGrid();
         for (int i = 0; i < patterns.size(); i++) {
-            if (isHovering(buttonX(i), buttonY(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)) {
+            if (isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)) {
                 guiGraphics.renderTooltip(font, new ItemStack(patterns.get(i).get()), mouseX, mouseY);
                 return;
             }
@@ -174,8 +150,9 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         List<Supplier<? extends Item>> patterns = StencilTableMenu.PATTERNS;
+        PatternButtonGrid grid = buttonGrid();
         for (int i = 0; i < patterns.size(); i++) {
-            if (isHovering(buttonX(i), buttonY(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
+            if (isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
                     && menu.clickMenuButton(minecraft.player, i)) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, i);
@@ -215,7 +192,8 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
     @Override
     public List<Rect2i> extraGuiAreas() {
         List<Rect2i> areas = super.extraGuiAreas(); // the station-group tab row (issue #78)
-        areas.add(new Rect2i(leftPos + buttonX(0), topPos + BUTTONS_Y, sidebarWidth(), sidebarHeight()));
+        PatternButtonGrid grid = buttonGrid();
+        areas.add(new Rect2i(leftPos + grid.x(0), topPos + grid.y(0), grid.width(), grid.height()));
         if (!menu.sideSlots.isEmpty()) {
             areas.add(sidePanel.bounds());
         }
