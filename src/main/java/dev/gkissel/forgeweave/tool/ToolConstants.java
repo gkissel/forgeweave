@@ -573,6 +573,21 @@ public final class ToolConstants {
             1.3f, 0.8f, 1.0f, 1.0f, 1.0f, 0.5f, false, false);
 
     /**
+     * New shape (issue #1261), balanced on the spear vanilla added in 1.21.11 rather than on any of
+     * upstream's: vanilla's spears deal 3 less than its swords, and a flat bonus of -2 against the
+     * broadsword's +1 keeps that gap in every material. That puts the attack stat on the scale
+     * {@link SpearTier} reads the rest from, the attack speed included; the 1.05 here is iron's. The high
+     * damage cutoff is for the charge, which vanilla does not cap.
+     *
+     * <p>No part of its own: a knife blade on a tough tool rod reads as a spear, and the blade already
+     * has its pattern, casts and finishes.
+     */
+    public static final Entry SPEAR = new Entry("spear", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "knife_blade"),
+                    new PartSlot(Role.EXTRA, TOOL_BINDING)),
+            1.05f, 1.0f, 1.0f, -2.0f, 1.0f, 1.0f, false, false, 30.0f);
+
+    /**
      * New shape (Forgeweave design, issue #1261): the Tool Forge polearm. The second head is the top
      * spike, so the axe head carries three quarters of the head stats. Attack speed is the cleaver's
      * 0.7, which leaves it behind the battleaxe, cleaver and warmace in damage per second on a bare
@@ -938,7 +953,8 @@ public final class ToolConstants {
         durability = Math.max(1, (int) (durability * entry.durabilityMultiplier()));
 
         float attack = entry.sumHeadsForAttack() ? headAttackWeighted : headAttackAvg;
-        attack = attack * entry.preAttackMultiplier() + entry.flatAttackBonus();
+        // Never below zero: the spear's flat bonus is a malus, and paper has nothing to give.
+        attack = Math.max(0.0F, attack * entry.preAttackMultiplier() + entry.flatAttackBonus());
 
         return new ToolStats.Stats(durability, headSpeedAvg, attack, headAttackSpeedAvg);
     }

@@ -242,6 +242,8 @@ public final class ToolAssemblyRecipes {
             new Entry(ToolConstants.KATANA, ForgeweaveItems.TOOL_KATANA),
             // #1261: tough tool rod, glaive blade, tough binding -- ToolConstants#GLAIVE's own order.
             new Entry(ToolConstants.GLAIVE, ForgeweaveItems.TOOL_GLAIVE),
+            // #1261: handle, blade, binding -- ToolConstants#SPEAR's own order.
+            new Entry(ToolConstants.SPEAR, ForgeweaveItems.TOOL_SPEAR),
             // #158: the Tool Forge tier's cleaver -- tough tool rod, large sword blade, large plate,
             // tough tool rod again. The same part in two different roles (HANDLE and EXTRA) is why
             // slot matching here is positional rather than by part identity.

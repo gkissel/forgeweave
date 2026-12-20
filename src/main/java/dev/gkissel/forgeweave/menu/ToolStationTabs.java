@@ -284,6 +284,8 @@ public final class ToolStationTabs {
             build(ForgeweaveItems.TOOL_KATANA, at(-21, 20), at(15, -16), at(-3, 2)),
             // #1261: handle, blade, binding along one long haft, the warmace's arrangement.
             build(ForgeweaveItems.TOOL_GLAIVE, at(-18, 18), at(20, -20), at(0, 0)),
+            // #1261. Forgeweave's own shape too: the warmace's diagonal, shaft down-left, blade up-right.
+            build(ForgeweaveItems.TOOL_SPEAR, at(-18, 18), at(20, -20), at(0, 0)),
             // #158. Positions are upstream's own MeleeClientProxy#registerToolBuildInfo layout
             // verbatim (NOTICE.md), listed here in ToolConstants#CLEAVER's own part order -- handle,
             // blade, plate, second rod -- which is also upstream's own registration order.

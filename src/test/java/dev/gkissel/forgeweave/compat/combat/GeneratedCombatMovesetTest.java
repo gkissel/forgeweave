@@ -192,6 +192,17 @@ class GeneratedCombatMovesetTest {
     }
 
     /**
+     * The spear's reach is the vanilla attribute, which Better Combat adds its own range_bonus to. The
+     * preset's is 1 block, so the file has to override it, and with something other than 0 ("not set").
+     */
+    @Test
+    void theSpearDoesNotGetItsReachTwiceUnderBetterCombat() throws IOException {
+        JsonObject bc = parse(BC_DIR.resolve("spear.json"));
+        assertEquals("bettercombat:spear", bc.get("parent").getAsString());
+        assertEquals(0.001, bc.getAsJsonObject("attributes").get("range_bonus").getAsDouble());
+    }
+
+    /**
      * The halberd's reach is an attribute on the stack (#1261), which Better Combat reads first and
      * then adds the moveset's range bonus to. The file has to cancel the preset's 0.75 blocks, and
      * zero means "inherit" there.

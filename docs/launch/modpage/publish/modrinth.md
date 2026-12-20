@@ -10,10 +10,10 @@ The mod ships 24 tool shapes, 8 armor pieces, 224 materials, 195 traits, 48 modi
 
 ### ![Build tools from parts](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-modular-tools.png)
 
-There are 27 tool shapes and 2 kinds of ammo, and every one is assembled from interchangeable parts.
+There are 28 tool shapes and 2 kinds of ammo, and every one is assembled from interchangeable parts.
 
 - 10 mining and farming tools: pickaxe, shovel, hatchet, mattock, kama, hammer, excavator, lumberaxe, scythe and vein hammer.
-- 13 melee weapons: broadsword, longsword, rapier, battlesign, frying pan, dagger, battleaxe, scimitar, katana, warmace, cleaver, halberd and glaive.
+- 14 melee weapons: broadsword, longsword, rapier, battlesign, frying pan, dagger, battleaxe, scimitar, katana, warmace, cleaver, halberd, spear and glaive.
 - 3 ranged weapons: shortbow, longbow and crossbow.
 - 1 offhand shield.
 - Ammo: material arrows and shuriken.

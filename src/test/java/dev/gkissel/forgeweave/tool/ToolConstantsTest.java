@@ -148,6 +148,13 @@ class ToolConstantsTest {
     }
 
     @Test
+    void spear() {
+        // Issue #1261: 3 less than a broadsword, vanilla's own gap between its spears and swords.
+        assertStats(ToolConstants.SPEAR, List.of(H2, H1, H2), 195, 4.0f, 4.0f);
+        assertConstants(ToolConstants.SPEAR, 1.05f, 1.0f, 1.0f);
+    }
+
+    @Test
     void warmace() {
         assertStats(ToolConstants.WARMACE, List.of(H2, H1, H2), 195, 4.0f, 10.0f);
         assertConstants(ToolConstants.WARMACE, 0.8f, 1.0f, 1.0f);

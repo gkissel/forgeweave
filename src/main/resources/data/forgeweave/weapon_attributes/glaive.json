@@ -1,3 +1,6 @@
 {
-  "parent": "bettercombat:glaive"
+  "parent": "bettercombat:glaive",
+  "attributes": {
+    "range_bonus": 0.001
+  }
 }

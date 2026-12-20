@@ -368,6 +368,10 @@ public final class ForgeweaveInnates {
      */
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);
 
+    /** The spear (issue #1261): 40% less within 2 blocks, and the held charge on right click. */
+    public static final SpearThrust SPEAR_THRUST_SEAM = new SpearThrust(2.0, 0.4F);
+    public static final Innate SPEAR_THRUST = new Innate("spear_thrust", SPEAR_THRUST_SEAM, SpearAttack.INSTANCE);
+
     /**
      * Glaive -- wide sweep (issue #1261). A name for the tooltip and nothing else: the sweep is
      * vanilla's own, switched on and widened by {@code item.GlaiveItem}, so a seam here would hit

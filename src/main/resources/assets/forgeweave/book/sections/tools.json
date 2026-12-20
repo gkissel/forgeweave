@@ -108,6 +108,11 @@
     "item": "forgeweave:katana"
   },
   {
+    "name": "spear",
+    "type": "tool",
+    "item": "forgeweave:spear"
+  },
+  {
     "name": "warmace",
     "type": "tool",
     "item": "forgeweave:warmace"
