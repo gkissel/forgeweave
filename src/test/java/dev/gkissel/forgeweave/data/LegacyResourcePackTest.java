@@ -79,7 +79,7 @@ class LegacyResourcePackTest {
      */
     private static final List<String> FORGEWEAVE_ONLY_STEMS = List.of(
             "katana_", "scimitar_", "warmace_", "war_mace_", "curved_blade",
-            "halberd_", "spear_");
+            "glaive_", "halberd_", "spear_");
 
     /**
      * The eight form suffixes {@code scripts/generate_material_forms.py} writes, mirroring that
