@@ -166,4 +166,32 @@ class StainedGlassTintTest {
                     name + "'s item model must be the isolated frame");
         }
     }
+
+    /** Issue #1282: one state and one sprite on every face, so a copycat has no border to show. */
+    @Test
+    void borderlessGlassHasOneStateOnATintedTranslucentModel() throws IOException {
+        Path generated = projectRoot().resolve("src/generated/resources/assets/forgeweave");
+        assertBorderless(generated, "borderless_clear_glass", "borderless_clear_glass");
+        for (String color : COLORS) {
+            assertBorderless(generated, color + "_stained_borderless_clear_glass", "borderless_clear_stained_glass");
+        }
+    }
+
+    private static void assertBorderless(Path generated, String block, String modelName) throws IOException {
+        JsonObject variants = readJson(generated.resolve("blockstates/" + block + ".json")).getAsJsonObject("variants");
+        assertEquals(1, variants.size(), block + " must have no connection states");
+        assertEquals("forgeweave:block/" + modelName,
+                variants.getAsJsonObject("").get("model").getAsString(), block + "'s block model");
+        assertEquals("forgeweave:block/" + modelName,
+                readJson(generated.resolve("models/item/" + block + ".json")).get("parent").getAsString(),
+                block + "'s item model");
+
+        JsonObject model = readJson(generated.resolve("models/block/" + modelName + ".json"));
+        assertEquals("forgeweave:block/tinted_cube", model.get("parent").getAsString(), modelName + "'s parent");
+        assertEquals("minecraft:translucent", model.get("render_type").getAsString(), modelName + "'s layer");
+        for (String face : FACES) {
+            assertEquals("forgeweave:block/" + modelName,
+                    model.getAsJsonObject("textures").get(face).getAsString(), modelName + "'s " + face + " face");
+        }
+    }
 }

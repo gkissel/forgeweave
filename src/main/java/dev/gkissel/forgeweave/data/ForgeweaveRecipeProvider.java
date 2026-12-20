@@ -383,7 +383,15 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                     .define('B', DyeItem.byColor(color.dye()))
                     .unlockedBy("has_clear_glass", has(ForgeweaveBlocks.CLEAR_GLASS.get()))
                     .save(recipeOutput);
+            borderlessConversion(recipeOutput, color.block().get(), color.borderless().get());
         }
+        borderlessConversion(recipeOutput, ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get());
+    }
+
+    /** Issue #1282: a clear glass and its borderless form cut into each other, one for one. */
+    private void borderlessConversion(RecipeOutput recipeOutput, ItemLike bordered, ItemLike borderless) {
+        stonecutting(recipeOutput, bordered, borderless, 1);
+        stonecutting(recipeOutput, borderless, bordered, 1);
     }
 
     /**

@@ -29,7 +29,7 @@ public final class ForgeweaveGlassColors {
             // FastColor.ARGB32.opaque: a bare 0xRRGGBB tint renders fully transparent otherwise, same
             // fixup ForgeweaveItemColors#opaqueColor and ForgeweaveFluidClientExtensions apply.
             int tint = FastColor.ARGB32.opaque(color.tint());
-            event.register((state, level, pos, tintIndex) -> tint, color.block().get());
+            event.register((state, level, pos, tintIndex) -> tint, color.block().get(), color.borderless().get());
         }
     }
 
@@ -37,7 +37,7 @@ public final class ForgeweaveGlassColors {
     static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             int tint = FastColor.ARGB32.opaque(color.tint());
-            event.register((stack, tintIndex) -> tint, color.block().get());
+            event.register((stack, tintIndex) -> tint, color.block().get(), color.borderless().get());
         }
     }
 

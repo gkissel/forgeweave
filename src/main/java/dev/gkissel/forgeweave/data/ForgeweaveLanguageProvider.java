@@ -370,7 +370,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.CLEAR_GLASS, "Clear Glass");
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             addBlock(color.block(), titleCase(color.dye().getName()) + " Stained Clear Glass");
+            addBlock(color.borderless(), titleCase(color.dye().getName()) + " Stained Borderless Clear Glass");
         }
+        addBlock(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS, "Borderless Clear Glass"); // #1282
 
         // What a core reports when a player uses it (issue #95: "the controller reports why an
         // invalid structure fails to form"). Positions are passed as three numbers so the message

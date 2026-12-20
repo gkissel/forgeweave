@@ -239,8 +239,10 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         // #275 -- clear glass and its 16 clear stained glass colors: plain self-drops, matching
         // upstream's BlockClearGlass/BlockClearStainedGlass (neither overrides loot).
         dropSelf(ForgeweaveBlocks.CLEAR_GLASS.get());
+        dropSelf(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get()); // #1282
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             dropSelf(color.block().get());
+            dropSelf(color.borderless().get()); // #1282
         }
 
         // #839 -- Track B's ore family (M6 epic #824): each ore always drops one raw item, same

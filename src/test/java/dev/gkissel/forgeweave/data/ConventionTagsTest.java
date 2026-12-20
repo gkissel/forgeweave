@@ -52,11 +52,19 @@ class ConventionTagsTest {
 
         assertTrue(itemValues.contains("forgeweave:clear_glass"), itemValues.toString());
         assertTrue(blockValues.contains("forgeweave:clear_glass"), blockValues.toString());
+        assertTrue(itemValues.contains("forgeweave:borderless_clear_glass"), itemValues.toString());
+        assertTrue(blockValues.contains("forgeweave:borderless_clear_glass"), blockValues.toString());
         for (String color : java.util.List.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink",
                 "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")) {
-            String id = "forgeweave:" + color + "_stained_clear_glass";
-            assertTrue(itemValues.contains(id), "item glass_blocks missing " + id + ": " + itemValues);
-            assertTrue(blockValues.contains(id), "block glass_blocks missing " + id + ": " + blockValues);
+            for (String glass : java.util.List.of("_stained_clear_glass", "_stained_borderless_clear_glass")) {
+                String id = "forgeweave:" + color + glass;
+                assertTrue(itemValues.contains(id), "item glass_blocks missing " + id + ": " + itemValues);
+                assertTrue(blockValues.contains(id), "block glass_blocks missing " + id + ": " + blockValues);
+                var itemDyed = values("src/generated/resources/data/c/tags/item/dyed/" + color + ".json");
+                var blockDyed = values("src/generated/resources/data/c/tags/block/dyed/" + color + ".json");
+                assertTrue(itemDyed.contains(id), "item dyed/" + color + " missing " + id);
+                assertTrue(blockDyed.contains(id), "block dyed/" + color + " missing " + id);
+            }
         }
     }
 

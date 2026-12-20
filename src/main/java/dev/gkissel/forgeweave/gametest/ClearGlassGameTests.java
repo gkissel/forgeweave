@@ -1,9 +1,12 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -119,5 +124,59 @@ public class ClearGlassGameTests {
         helper.assertTrue(failures.isEmpty(),
                 "expected 8 clear glass + dye to craft 8 stained glass of that color; failures: " + failures);
         helper.succeed();
+    }
+
+    /** Issue #1282: the Stonecutter turns each of the 17 clear glasses into its borderless form, 1:1, and back. */
+    @GameTest(template = "empty")
+    public static void everyClearGlassCutsToBorderlessAndBack(GameTestHelper helper) {
+        List<String> failures = new ArrayList<>();
+        borderlessPairs().forEach((bordered, borderless) -> {
+            assertCuts(helper, bordered, borderless, failures);
+            assertCuts(helper, borderless, bordered, failures);
+        });
+        helper.assertTrue(failures.isEmpty(), "missing or wrong stonecutting recipes: " + failures);
+        helper.succeed();
+    }
+
+    private static void assertCuts(GameTestHelper helper, Block from, Block to, List<String> failures) {
+        SingleRecipeInput input = new SingleRecipeInput(new ItemStack(from));
+        List<ItemStack> results = helper.getLevel().getRecipeManager()
+                .getRecipesFor(RecipeType.STONECUTTING, input, helper.getLevel()).stream()
+                .map(match -> match.value().assemble(input, helper.getLevel().registryAccess()))
+                .toList();
+        if (results.stream().noneMatch(result -> result.is(to.asItem()) && result.getCount() == 1)) {
+            failures.add(from + " -> " + to + ", got " + results);
+        }
+    }
+
+    /** Issue #1282: all 17 borderless glasses place, drop themselves by hand and hide the faces they share. */
+    @GameTest(template = "empty")
+    public static void everyBorderlessGlassDropsItselfAndHidesSharedFaces(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        List<String> failures = new ArrayList<>();
+        borderlessPairs().forEach((bordered, borderless) -> {
+            helper.setBlock(pos, borderless);
+            BlockState state = helper.getBlockState(pos);
+            List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(pos), null);
+            if (drops.size() != 1 || !drops.get(0).is(borderless.asItem()) || drops.get(0).getCount() != 1) {
+                failures.add(borderless + " dropped " + drops);
+            }
+            if (!state.skipRendering(state, Direction.EAST)
+                    || state.skipRendering(bordered.defaultBlockState(), Direction.EAST)) {
+                failures.add(borderless + " must hide a face only against its own kind");
+            }
+        });
+        helper.assertTrue(failures.isEmpty(), failures.toString());
+        helper.succeed();
+    }
+
+    /** Each clear glass and its borderless form, all 17. */
+    private static Map<Block, Block> borderlessPairs() {
+        Map<Block, Block> pairs = new LinkedHashMap<>();
+        pairs.put(ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get());
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            pairs.put(color.block().get(), color.borderless().get());
+        }
+        return pairs;
     }
 }

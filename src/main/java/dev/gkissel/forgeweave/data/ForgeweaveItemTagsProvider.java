@@ -466,11 +466,13 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // "blockGlass" equivalent; c:dyed/<color> is the modern per-color equivalent -- the same tag
         // vanilla's own stained glass already carries (see the shipped c:dyed/white.json and
         // friends), rather than inventing a c:glass_blocks/<color> convention nothing else uses.
-        var glassBlocks = tag("glass_blocks").add(ForgeweaveItems.CLEAR_GLASS.get());
+        var glassBlocks = tag("glass_blocks")
+                .add(ForgeweaveItems.CLEAR_GLASS.get(), ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get());
         for (var color : ForgeweaveBlocks.clearStainedGlassColors()) {
             var item = color.block().get().asItem();
-            glassBlocks.add(item);
-            tag("dyed/" + color.dye().getSerializedName()).add(item);
+            var borderless = color.borderless().get().asItem();
+            glassBlocks.add(item, borderless);
+            tag("dyed/" + color.dye().getSerializedName()).add(item, borderless);
         }
 
         // registerCommon(): searedBrick -> "ingotBrickSeared". Same c:ingots/<name> convention this
