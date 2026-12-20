@@ -79,7 +79,7 @@ public class SmelteryFuelGameTests {
     /** Drives {@code count} melt ticks, each of which must find heating work to do. */
     private static void meltTicks(GameTestHelper helper, SmelteryControllerBlockEntity core, int count) {
         for (int i = 0; i < count; i++) {
-            helper.assertTrue(core.meltTick(), "expected melt tick " + i + " to still be heating the iron ore");
+            helper.assertTrue(core.meltTick(), "expected melt tick " + i + " to still be heating the item");
         }
     }
 
@@ -98,8 +98,13 @@ public class SmelteryFuelGameTests {
      * The other half of temperature gating: a datapack fuel hotter than lava melts a recipe lava
      * cannot reach, without any Forgeweave code change -- the M2 acceptance test for issue #97's
      * "hotter fuel unlocks higher-temperature recipes".
+     *
+     * <p>#1290: driven through {@link SmelteryControllerBlockEntity#meltTick()} like its neighbours. Minecraft
+     * holds a chunk's scheduled ticks back until its saved entities have loaded on another thread, while
+     * the GameTest clock keeps counting, so a slow disk thread used up the timeout before the first melt
+     * tick. The recipe needs 8800 progress and this fuel gives 47 per melt tick: 188 to heat, 1 to finish.
      */
-    @GameTest(template = "smeltery", timeoutTicks = 1000)
+    @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void aHotterDatapackFuelMeltsARecipeLavaCannotReach(GameTestHelper helper) {
         SmelteryGameTests.buildWalls(helper, 1, 1, 2);
         BlockPos corePos = SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get());
@@ -114,11 +119,14 @@ public class SmelteryFuelGameTests {
         helper.assertTrue(core.insertForMelting(new ItemStack(Items.BLAZE_ROD)).isEmpty(),
                 "expected the blaze rod to go into the smeltery");
 
-        helper.succeedWhen(() -> {
-            helper.assertValueEqual(core.tank().getFluidAmount(), 144, "molten iron from the 1400-degree fixture recipe");
-            helper.assertTrue(core.tank().getFluid().getFluid() == ForgeweaveFluids.IRON.still().get(),
-                    "expected molten iron, lava's own 1300 degrees can never reach this recipe");
-        });
+        meltTicks(helper, core, 188);
+        helper.assertValueEqual(core.tank().getFluidAmount(), 0, "molten iron before the finishing melt tick");
+        core.meltTick();
+
+        helper.assertValueEqual(core.tank().getFluidAmount(), 144, "molten iron from the 1400-degree fixture recipe");
+        helper.assertTrue(core.tank().getFluid().getFluid() == ForgeweaveFluids.IRON.still().get(),
+                "expected molten iron, lava's own 1300 degrees can never reach this recipe");
+        helper.succeed();
     }
 
     /**
