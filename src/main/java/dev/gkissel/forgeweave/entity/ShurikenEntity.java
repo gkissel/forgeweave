@@ -80,12 +80,17 @@ public class ShurikenEntity extends net.minecraft.world.entity.projectile.Abstra
     /** See the class javadoc: flat tool damage through vanilla's speed-scaled formula. */
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        settleBaseDamage();
+        super.onHitEntity(result);
+    }
+
+    /** Sets the base damage that lands the tool's flat attack at the current speed. */
+    public void settleBaseDamage() {
         float speed = (float) getDeltaMovement().length();
         ItemStack stack = getPickupItemStackOrigin();
         if (speed > 1.0E-5F && stack.getItem() instanceof ShurikenItem shuriken) {
             setBaseDamage(shuriken.attackDamage(stack) / speed);
         }
-        super.onHitEntity(result);
     }
 
     /**
