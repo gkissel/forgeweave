@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_stainless_steel",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/stainless_steel"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "ftbmaterials"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/stainless_steel"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/stainless_steel"
+      ]
+    }
+  ]
+}

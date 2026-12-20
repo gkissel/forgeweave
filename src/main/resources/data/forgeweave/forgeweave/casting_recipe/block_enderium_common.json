@@ -1,0 +1,27 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_enderium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/enderium"
+    ],
+    "prefer": [
+      "alltheores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/enderium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/enderium"
+      ]
+    }
+  ]
+}

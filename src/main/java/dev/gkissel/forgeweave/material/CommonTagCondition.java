@@ -57,6 +57,14 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
     public static final MapCodec<CommonTagCondition> CODEC = ExtraCodecs.nonEmptyList(Identifier.CODEC.listOf())
             .fieldOf("tags").xmap(CommonTagCondition::new, CommonTagCondition::tags);
 
+    /**
+     * Items a mod tags as one metal that Forgeweave melts as another. Extreme Reactors puts its blutonium
+     * in {@code c:ingots/plutonium} (issue #1277), but blutonium has a fluid of its own, so it must not
+     * supply plutonium or come out of a plutonium cast.
+     */
+    private static final Map<Identifier, Identifier> OTHER_METALS = Map.of(
+            Identifier.parse("c:ingots/plutonium"), Identifier.parse("bigreactors:blutonium_ingot"));
+
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Mod files and the item registry are both fixed before anything can ask, so one read is enough. */
@@ -107,7 +115,13 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
     static List<Item> resolve(Identifier tag, Function<Identifier, List<TagFile>> files) {
         Set<Item> found = new TreeSet<>(Comparator.comparing(BuiltInRegistries.ITEM::getKey));
         collect(tag, files, new HashSet<>(), found);
+        found.removeIf(item -> isOtherMetal(tag, BuiltInRegistries.ITEM.getKey(item)));
         return List.copyOf(found);
+    }
+
+    /** Package-private for tests, which have no Extreme Reactors item to resolve. */
+    static boolean isOtherMetal(Identifier tag, Identifier item) {
+        return item.equals(OTHER_METALS.get(tag));
     }
 
     private static void collect(Identifier tag, Function<Identifier, List<TagFile>> files,

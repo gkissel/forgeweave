@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_nugget",
+  "fluid": "forgeweave:molten_antimony",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/antimony"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "ftbmaterials"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/antimony"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/antimony"
+      ]
+    }
+  ]
+}
