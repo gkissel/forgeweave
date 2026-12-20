@@ -943,7 +943,7 @@ The first of the four weapon types #1261 asks for. Forgeweave design, no Tinkers
 - **Up close** both deal 40% less within 2 blocks, measured from the eye to the hitbox. Vanilla's spear can't hit there at all. The maintainer asked for a reduction in place of the miss.
 - **Reach** is vanilla's `entity_interaction_range` attribute on the main hand, 1.5 blocks over a sword. Far Reach adds to it. A Broken spear has none and can neither stab nor charge.
 - **No Lunge**: the enchantment isn't ported. A modifier could offer the same dash later.
-- **Held look**: the icon is 16x16. In a hand `client/model/SpearHeldModel` repeats the shaft's own pixels until the spear is 2 blocks long, vanilla's size. Vanilla's spear animations move it.
+- **Held look**: the icon is 16x16. In a hand `client/model/SpearHeldModel` repeats the shaft's own pixels until the spear is 2 blocks long, vanilla's size. Vanilla's spear animations move it. Their charge also rolls the spear a quarter turn, which would lay the blade flat, so `SpearHeldModel#upright` turns it back: the blade stays upright like on 1.21.1.
 
 The flat attack bonus is -2, 3 below a broadsword's, which is the gap between vanilla's spears and swords. That puts a spear's attack stat on vanilla's own scale, and `SpearTier` reads the rest off it. Values between two rows are interpolated.
 
