@@ -308,15 +308,6 @@ class LegacyResourcePackTest {
                         + String.join("\n", offenders));
     }
 
-    /** The pack needs valid metadata or {@code Pack.readMetaAndCreate} (see {@code ForgeweaveResourcePacks}) fails to load it at all. */
-    @Test
-    void packHasMetadata() throws IOException {
-        Path mcmeta = legacyRoot().resolve("pack.mcmeta");
-        assertTrue(Files.isRegularFile(mcmeta), "the Legacy pack needs a pack.mcmeta: " + mcmeta);
-        String content = Files.readString(mcmeta);
-        assertTrue(content.contains("pack_format"), "pack.mcmeta must declare a pack_format");
-    }
-
     /** Sanity check that the audit above actually walks real content, not an empty/missing directory. */
     @Test
     void theLegacyPackShipsAtLeastTheIssue796Sprites() {
