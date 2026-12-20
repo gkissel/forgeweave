@@ -595,7 +595,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, DONE
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -613,6 +613,8 @@ public final class ScreenshotHarness {
 
     /** Opt-in, {@code -PharnessPlannerOnly}: capture the tool planner (issue #1257) and exit. */
     private static final String PLANNER_ONLY_PROPERTY = "forgeweave.screenshot_harness_planner_only";
+    /** Opt-in, {@code -PharnessTwoHandedOnly}: capture how the broadsword is held and exit. */
+    private static final String TWO_HANDED_ONLY_PROPERTY = "forgeweave.screenshot_harness_two_handed_only";
     /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station} and {@code tool_forge}. */
     private static final int PLANNER_STATIONS_FROM = 2;
     private static final int PLANNER_STATIONS_TO = 4;
@@ -776,6 +778,12 @@ public final class ScreenshotHarness {
             case SETTLE_WEAPON_OFFHAND -> settleWeaponOffhand(mc);
             case HOLD_SHIELD -> holdShield(mc);
             case SETTLE_SHIELD -> settleShield(mc);
+            case TWO_HANDED -> {
+                if (TwoHandedHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case WEAR_ARMOR -> wearArmor(mc);
             case SETTLE_ARMOR -> settleArmor(mc);
             case SETTLE_ARMOR_FIRST_PERSON -> settleArmorFirstPerson(mc);
@@ -953,6 +961,11 @@ public final class ScreenshotHarness {
         // -Dforgeweave.screenshot_harness_jei_only=true jumps straight to them.
         if (Boolean.getBoolean(JEI_ONLY_PROPERTY)) {
             advance(Stage.OPEN_JEI);
+            return;
+        }
+        if (Boolean.getBoolean(TWO_HANDED_ONLY_PROPERTY)) {
+            mc.gui.setScreen(null);
+            advance(Stage.TWO_HANDED);
             return;
         }
         if (Boolean.getBoolean(PLANNER_ONLY_PROPERTY)) {
@@ -1299,7 +1312,7 @@ public final class ScreenshotHarness {
         advance(Stage.SETTLE_SMELTERY_TIER);
     }
 
-    private static void hideHud(Minecraft mc, boolean hide) {
+    static void hideHud(Minecraft mc, boolean hide) {
         if (mc.gui.hud.isHidden() != hide) {
             mc.gui.hud.toggle();
         }
@@ -1962,7 +1975,7 @@ public final class ScreenshotHarness {
             new ShieldPose("lefthanded_blocking_firstperson", "iron", true, false, HumanoidArm.LEFT, CameraType.FIRST_PERSON),
             new ShieldPose("lefthanded_blocking_front", "iron", true, false, HumanoidArm.LEFT, CameraType.THIRD_PERSON_FRONT));
 
-    /** A broadsword in the main hand and the pose's shield in the off hand; see {@link #SHIELD_POSES}. */
+    /** A longsword in the main hand and the pose's shield in the off hand; see {@link #SHIELD_POSES}. */
     private static void holdShield(Minecraft mc) {
         if (stageTicks < SCREEN_GAP_TICKS) {
             return;
@@ -1982,7 +1995,7 @@ public final class ScreenshotHarness {
             }
             serverPlayer.setItemInHand(InteractionHand.OFF_HAND, shield);
             serverPlayer.setItemInHand(InteractionHand.MAIN_HAND, done ? ItemStack.EMPTY
-                    : assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_BROADSWORD.get()));
+                    : assembleForDisplay(serverPlayer, ForgeweaveItems.TOOL_LONGSWORD.get()));
             BlockPos stand = origin.offset(0, 0, -WEAPON_SCENE_DISTANCE);
             serverPlayer.teleportTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
             serverPlayer.setYRot(180.0F);
@@ -2338,7 +2351,7 @@ public final class ScreenshotHarness {
     }
 
     /** The tool the Tool Station would build from an iron head and wooden everything else. */
-    private static ItemStack assembleForDisplay(ServerPlayer player, Item weapon) {
+    static ItemStack assembleForDisplay(ServerPlayer player, Item weapon) {
         return assembleForDisplay(player, weapon, "iron");
     }
 
@@ -2687,7 +2700,7 @@ public final class ScreenshotHarness {
         return height > 0 && Math.abs((double) width / height - expected) <= expected * FRAME_ASPECT_TOLERANCE;
     }
 
-    private static void capture(Minecraft mc, String fileName) {
+    static void capture(Minecraft mc, String fileName) {
         capture(mc, fileName, null);
     }
 
