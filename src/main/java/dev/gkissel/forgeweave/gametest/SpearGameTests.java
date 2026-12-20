@@ -284,9 +284,10 @@ public class SpearGameTests {
         ServerPlayer player = holder(helper);
         IronGolem golem = golemAt(helper, player, 3.0);
         golem.baseTick();
-        golem.snapTo(golem.position().add(0.0, 0.0, 20.0));
+        // Up as well as away: at ground level it can land in a neighbouring test's wall and suffocate for 1 damage.
+        golem.snapTo(golem.position().add(0.0, 20.0, 20.0));
         golem.baseTick();
-        golem.snapTo(golem.position().add(0.0, 0.0, -20.0));
+        golem.snapTo(golem.position().add(0.0, -20.0, -20.0));
         golem.baseTick();
         startCharge(helper, player, 0.0);
         chargeTick(player, player.getMainHandItem(), READY);
