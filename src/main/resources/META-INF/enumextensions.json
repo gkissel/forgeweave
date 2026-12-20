@@ -17,6 +17,15 @@
         "class": "dev/gkissel/forgeweave/client/SpearPose",
         "field": "PROXY"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "FORGEWEAVE_TWO_HANDED",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "dev/gkissel/forgeweave/client/TwoHandedPose",
+        "field": "PROXY"
+      }
     }
   ]
 }

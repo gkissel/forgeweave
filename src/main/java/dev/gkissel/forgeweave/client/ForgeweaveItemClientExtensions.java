@@ -23,12 +23,14 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.MeleeWeaponItem;
 import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
- * The crossbow's third-person arm pose (issue #425), the spear's poses (issue #1261, {@link SpearPose})
- * and the worn plate armor's per-layer tint (issue #726, see {@link #registerItemClientExtensions}).
+ * The crossbow's third-person arm pose (issue #425), the spear's poses (issue #1261, {@link SpearPose}),
+ * the two-handed grip ({@link TwoHandedPose}) and the worn plate armor's per-layer tint (issue #726, see
+ * {@link #registerItemClientExtensions}).
  *
  * <p>The crossbow's third-person arm pose (issue #425). {@link ForgeweaveItemProperties} is the
  * first-person half of the same story -- what the <em>model</em> resolves to -- and this is what the
@@ -150,11 +152,20 @@ public final class ForgeweaveItemClientExtensions {
                 return true;
             }
         };
+        IClientItemExtensions melee = new IClientItemExtensions() {
+            @Nullable
+            @Override
+            public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) {
+                return TwoHandedPose.armPose(holder, hand, stack);
+            }
+        };
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             if (entry.tool().get() instanceof CrossbowItem) {
                 event.registerItem(crossbow, entry.tool().get());
             } else if (entry.tool().get() instanceof SpearItem) {
                 event.registerItem(spear, entry.tool().get());
+            } else if (entry.tool().get() instanceof MeleeWeaponItem) {
+                event.registerItem(melee, entry.tool().get());
             } else if (entry.tool().get() instanceof ArmorPieceItem) {
                 event.registerItem(armor, entry.tool().get());
             }

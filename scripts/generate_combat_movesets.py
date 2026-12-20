@@ -62,8 +62,8 @@ EF_TYPES = {
 # mod's weapon system to animate.
 WEAPON_MOVESETS = [
     # -- Sword family and the other Tool Station/Forge melee weapons --
-    ("broadsword", "sword", "sword",
-     "baseline one-handed blade with a wide guard; the plain sword preset/type on both mods"),
+    ("broadsword", "claymore", "longsword",
+     "a two-handed sword (maintainer decision, 2026-12-20). Claymore is Better Combat's plain two-handed sword; its extra reach and uneven combo damage are cancelled (BC_RANGE_BONUS and BC_ATTACKS below). Epic Fight's longsword type is its ordinary two-handed sword; greatsword would add reach of its own"),
     ("longsword", "sword", "longsword",
      "Better Combat has no distinct longsword preset so it shares the plain sword moveset; Epic Fight ships a longsword type by that exact name"),
     ("rapier", "rapier", "dagger",
@@ -128,9 +128,11 @@ EF_ATTRIBUTES = {
 }
 
 # Better Combat reach a weapon file replaces its preset's with. The glaive, halberd and spear carry their
-# reach as a vanilla attribute on the stack, and Better Combat would add the preset's on top of it.
+# reach as a vanilla attribute on the stack, and Better Combat would add the preset's on top of it. The
+# broadsword has ordinary sword reach, which the claymore preset would lengthen by a quarter block.
 # Zero would mean "inherit" there (WeaponAttributesHelper#override), hence the thousandth.
 BC_RANGE_BONUS = {
+    "broadsword": 0.001,
     "glaive": 0.001,
     "halberd": 0.001,
     "spear": 0.001,
@@ -149,6 +151,13 @@ HEAVY_ARMOR_FACTOR = 1.4  # ToolConstants.HEAVY_ARMOR_FACTOR
 ARMOR_PIECES = ["helmet", "chestplate", "leggings", "boots"]
 
 
+# The claymore preset's combo deals 0.75x, 1x and 1.25x. The broadsword swings at its own damage every
+# time, as it did on the sword preset. Attacks merge by position, so each row keeps the preset's animation.
+BC_ATTACKS = {
+    "broadsword": [{"damage_multiplier": 1}] * 3,
+}
+
+
 def write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n")
@@ -163,6 +172,8 @@ def weapon_files() -> int:
             moveset = {"parent": f"bettercombat:{bc_preset}"}
             if item_id in BC_RANGE_BONUS:
                 moveset["attributes"] = {"range_bonus": BC_RANGE_BONUS[item_id]}
+            if item_id in BC_ATTACKS:
+                moveset.setdefault("attributes", {})["attacks"] = BC_ATTACKS[item_id]
             write_json(BC_DIR / f"{item_id}.json", moveset)
             count += 1
         capability = {"type": f"epicfight:{ef_type}"}

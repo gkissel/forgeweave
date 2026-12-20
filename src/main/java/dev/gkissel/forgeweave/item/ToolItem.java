@@ -142,6 +142,15 @@ public class ToolItem extends Item {
     public static final TagKey<Item> DISABLES_SHIELDS = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "disables_shields"));
 
+    /**
+     * The weapons that take both hands (maintainer decision 2026-12-20: the broadsword). While one is in
+     * the main hand the off hand does nothing on right click, and one in the off hand cannot be used; see
+     * {@link TwoHandedClicks}. A row here also puts the line on the tooltip and, for a melee weapon, both
+     * hands on the grip.
+     */
+    public static final TagKey<Item> TWO_HANDED = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "two_handed"));
+
     private final List<TagKey<Block>> mineableBlocks;
     private final float attackSpeed;
     private final float damagePotential;
