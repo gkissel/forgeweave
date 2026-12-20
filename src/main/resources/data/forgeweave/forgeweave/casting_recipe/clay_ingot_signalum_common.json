@@ -1,0 +1,25 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_ingot"
+  },
+  "fluid": "forgeweave:molten_signalum",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/signalum"
+    ],
+    "prefer": [
+      "alltheores"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/signalum"
+      ]
+    }
+  ]
+}

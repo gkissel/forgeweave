@@ -1,0 +1,16 @@
+{
+  "input": {
+    "tag": "c:ingots/antimony"
+  },
+  "fluid": "forgeweave:molten_antimony",
+  "amount": 144,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/antimony"
+      ]
+    }
+  ]
+}

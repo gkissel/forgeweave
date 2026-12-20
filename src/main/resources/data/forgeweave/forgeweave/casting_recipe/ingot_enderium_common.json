@@ -1,0 +1,24 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_enderium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/enderium"
+    ],
+    "prefer": [
+      "alltheores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/enderium"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "forgeweave:molten_lumium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/lumium"
+    ],
+    "prefer": [
+      "alltheores",
+      "ftbmaterials"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lumium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/lumium"
+      ]
+    }
+  ]
+}
