@@ -1,0 +1,33 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_glaive_blade",
+  "fluid": "forgeweave:molten_silicon",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:silicon"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "refinedstorage:silicon"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:silicon_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/silicon"
+          ]
+        }
+      ]
+    }
+  ]
+}

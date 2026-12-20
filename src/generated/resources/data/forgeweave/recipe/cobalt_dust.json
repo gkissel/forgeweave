@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/cobalt",
-    "#c:small_dusts/cobalt",
-    "#c:small_dusts/cobalt"
+    "forgeweave:cobalt_small_dust",
+    "forgeweave:cobalt_small_dust",
+    "forgeweave:cobalt_small_dust"
   ],
   "result": {
     "id": "forgeweave:cobalt_dust"

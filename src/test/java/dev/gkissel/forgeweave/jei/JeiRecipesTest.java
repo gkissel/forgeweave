@@ -138,9 +138,10 @@ class JeiRecipesTest {
         // #159) + the katana blade (issue #160) + the sharpening kit (issue #271, the one part no
         // tool is built from) + the bow limb and bow string (issue #393) + the shard (issue #605,
         // upstream's other no-tool part) + the arrow head, arrow shaft and fletching (issue #626)
+        // + the glaive blade (issue #1261)
         // x 2 materials, both of which carry every stat block. No war mace head row any more
         // (issue #1044): it is cast only now, so jei.PartCraftingRecipes#ENTRIES has no Entry for it.
-        assertEquals(31 * 2, recipes.size(), "31 part types x 2 materials");
+        assertEquals(32 * 2, recipes.size(), "32 part types x 2 materials");
         assertTrue(recipes.stream().allMatch(r -> r.result().has(ForgeweaveDataComponents.MATERIAL.get())));
     }
 

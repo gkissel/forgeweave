@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_vibrant_alloy",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/vibrant_alloy"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "enderio:vibrant_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/vibrant_alloy"
+      ]
+    }
+  ]
+}

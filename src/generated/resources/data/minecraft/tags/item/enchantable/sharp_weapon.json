@@ -6,9 +6,12 @@
     "forgeweave:dagger",
     "forgeweave:katana",
     "forgeweave:scimitar",
+    "forgeweave:glaive",
     "forgeweave:cleaver",
+    "forgeweave:spear",
     "forgeweave:hatchet",
     "forgeweave:lumberaxe",
-    "forgeweave:battleaxe"
+    "forgeweave:battleaxe",
+    "forgeweave:halberd"
   ]
 }

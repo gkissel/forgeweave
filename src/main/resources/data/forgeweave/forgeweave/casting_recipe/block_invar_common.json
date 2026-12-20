@@ -1,0 +1,41 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_invar",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/invar"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:invar_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:invar_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/invar"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/invar"
+      ]
+    }
+  ]
+}

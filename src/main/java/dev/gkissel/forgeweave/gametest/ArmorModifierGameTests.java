@@ -261,9 +261,9 @@ public class ArmorModifierGameTests {
         helper.succeed();
     }
 
-    /** Vanilla {@code CombatRules#getDamageAfterAbsorb}: 10 damage against the iron chestplate's 5 armor, 0 toughness. */
+    /** Vanilla {@code CombatRules#getDamageAfterAbsorb}: 10 damage against the iron chestplate's 6 armor, 0 toughness. */
     private static final float BLOW = 10.0F;
-    private static final float ABSORBED_BLOW = BLOW * (1.0F - Math.max(5.0F - BLOW / 2.0F, 5.0F * 0.2F) / 25.0F);
+    private static final float ABSORBED_BLOW = BLOW * (1.0F - Math.max(6.0F - BLOW / 2.0F, 6.0F * 0.2F) / 25.0F);
 
     /**
      * The blow-level effect through #680's real armor pass and damage-type tags: fire protection

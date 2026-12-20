@@ -230,3 +230,13 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
     versionRange="[9.0.11,)"
     ordering="BEFORE"
     side="BOTH"
+
+# CC:Tweaked compat (docs/computercraft.md) is optional: without it the mod is unchanged. With it, a
+# computer gets extra peripheral methods on the smeltery cores, the faucet and the casting blocks
+# (dev.gkissel.forgeweave.compat.computercraft). The lower bound is the oldest version the compat pack's Lua has passed on.
+[[dependencies.${mod_id}]]
+    modId="computercraft"
+    type="optional"
+    versionRange="[1.122.0,)"
+    ordering="AFTER"
+    side="BOTH"

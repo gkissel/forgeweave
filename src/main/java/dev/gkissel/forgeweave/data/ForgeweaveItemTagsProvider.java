@@ -32,6 +32,7 @@ import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PatternItem;
+import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
@@ -177,6 +178,16 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         addAlloyDepthTags();
         addReferencedTags();
 
+        // Vanilla's axe rule for shields, one row per tool that has it. See ToolItem#DISABLES_SHIELDS.
+        tag(ToolItem.DISABLES_SHIELDS)
+                .add(ForgeweaveItems.TOOL_HATCHET.get())
+                .add(ForgeweaveItems.TOOL_BATTLEAXE.get())
+                .add(ForgeweaveItems.TOOL_CLEAVER.get())
+                .add(ForgeweaveItems.TOOL_WARMACE.get())
+                .add(ForgeweaveItems.TOOL_HAMMER.get())
+                .add(ForgeweaveItems.TOOL_VEIN_HAMMER.get())
+                .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
+
         // #152 -- the "large tool" classification: what only the Tool Forge can assemble. See
         // ToolAssemblyRecipes#LARGE_TOOLS, which is the whole gate: a tool issue adds its row here and
         // inherits it with no code change.
@@ -193,6 +204,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // *forge* one, right under the cleaver's, so the tier it was headed for is this one.
         tag(ToolAssemblyRecipes.LARGE_TOOLS)
                 .add(ForgeweaveItems.TOOL_WARMACE.get())
+                .add(ForgeweaveItems.TOOL_HALBERD.get()) // #1261
                 .add(ForgeweaveItems.TOOL_CLEAVER.get())
                 .add(ForgeweaveItems.TOOL_BATTLEAXE.get())
                 .add(ForgeweaveItems.TOOL_HAMMER.get())
@@ -271,11 +283,18 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         List<Item> swords = List.of(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_LONGSWORD.get(),
                 ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                 ForgeweaveItems.TOOL_KATANA.get(), ForgeweaveItems.TOOL_SCIMITAR.get(),
-                ForgeweaveItems.TOOL_CLEAVER.get());
+                ForgeweaveItems.TOOL_GLAIVE.get(), ForgeweaveItems.TOOL_CLEAVER.get());
+        // #1261: not a sword, but it takes Looting, Knockback, Fire Aspect and the sharp line as
+        // vanilla's spears do. Not in #minecraft:spears, which would also offer it Lunge.
+        List<Item> spears = List.of(ForgeweaveItems.TOOL_SPEAR.get());
         // The axe shapes -- vanilla's #minecraft:axes, sharp but not swords. The battleaxe is here and
         // in no other family: it is a Tool Forge weapon that mines nothing (ToolConstants#BATTLEAXE).
+        // The halberd (#1261) takes an axe's weapon enchantments too, but stays out of #minecraft:axes
+        // below: that tag promises a tool that chops, and it would offer Efficiency on a weapon that
+        // mines nothing.
         List<Item> axes = List.of(ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_LUMBERAXE.get(),
-                ForgeweaveItems.TOOL_BATTLEAXE.get());
+                ForgeweaveItems.TOOL_BATTLEAXE.get(),
+                ForgeweaveItems.TOOL_HALBERD.get());
         // Everything with a harvest category (ToolConstants.Category.HARVEST), vanilla's
         // #axes + #pickaxes + #shovels + #hoes.
         List<Item> miningTools = List.of(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
@@ -297,9 +316,9 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
 
         // 1.21.5+ split vanilla's enchantable/sword into melee_weapon (Looting, Knockback, Fire Aspect) and
         // sweeping (Sweeping Edge); the swords join both, which is what enchantable/sword gave them.
-        addAll(ItemTags.MELEE_WEAPON_ENCHANTABLE, swords);
+        addAll(ItemTags.MELEE_WEAPON_ENCHANTABLE, swords, spears);
         addAll(ItemTags.SWEEPING_ENCHANTABLE, swords);
-        addAll(ItemTags.SHARP_WEAPON_ENCHANTABLE, swords, axes);
+        addAll(ItemTags.SHARP_WEAPON_ENCHANTABLE, swords, spears, axes);
         addAll(ItemTags.WEAPON_ENCHANTABLE, bluntWeapons);
         addAll(ItemTags.MINING_ENCHANTABLE, miningTools);
         addAll(ItemTags.MINING_LOOT_ENCHANTABLE, miningTools);
@@ -307,9 +326,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // Unbreaking and Mending (and Curse of Vanishing, whose tag references this one): every tool.
         // #448/#653: the shuriken and the arrow join only this line -- vanilla has no shape for
         // ammo, so the "everything damageable -> durability" rule is the whole of their
-        // vanilla-enchant surface.
-        addAll(ItemTags.DURABILITY_ENCHANTABLE, swords, axes, miningTools, bluntWeapons, launchers,
-                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_ARROW.get()));
+        // vanilla-enchant surface. The shield (#1261) joins only this line too, the one vanilla's own
+        // shield is in.
+        addAll(ItemTags.DURABILITY_ENCHANTABLE, swords, spears, axes, miningTools, bluntWeapons, launchers,
+                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_ARROW.get()),
+                List.of(ForgeweaveItems.TOOL_SHIELD.get()));
 
         // #464 (parity audit T33) -- tool-class exposure. Upstream 1.12 states a tool's class with
         // Forge's setHarvestLevel("pickaxe"/"shovel"/"axe"/"shears", 0); 1.21 splits that same fact in
@@ -342,6 +363,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .add(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_LONGSWORD.get(),
                         ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                         ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_KATANA.get(),
+                        ForgeweaveItems.TOOL_GLAIVE.get(),
                         ForgeweaveItems.TOOL_CLEAVER.get());
 
         // #678 (SCOPE.md D20): the four armor pieces join vanilla's per-slot armor tags, which is
@@ -366,9 +388,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .add(ForgeweaveItems.TOOL_BROADSWORD.get(), ForgeweaveItems.TOOL_LONGSWORD.get(),
                         ForgeweaveItems.TOOL_RAPIER.get(), ForgeweaveItems.TOOL_DAGGER.get(),
                         ForgeweaveItems.TOOL_SCIMITAR.get(), ForgeweaveItems.TOOL_KATANA.get(),
+                        ForgeweaveItems.TOOL_GLAIVE.get(),
                         ForgeweaveItems.TOOL_CLEAVER.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                         ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_FRYING_PAN.get(),
-                        ForgeweaveItems.TOOL_WARMACE.get());
+                        ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_SPEAR.get())
+                .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
         tag("tools/mining_tool")
                 .add(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
                         ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_MATTOCK.get(),
@@ -381,8 +405,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // The warmace rides vanilla's mace mechanics outright (WarmaceItem), so it belongs in the tag
         // vanilla's own mace is in, exactly as it already joins #minecraft:enchantable/mace above.
         tag("tools/mace").add(ForgeweaveItems.TOOL_WARMACE.get());
+        tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get());
         tag("tools/bow").add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get());
         tag("tools/crossbow").add(ForgeweaveItems.TOOL_CROSSBOW.get());
+        // #1261: the shield, and not the battlesign, whose block is a weapon's own.
+        tag("tools/shield").add(ForgeweaveItems.TOOL_SHIELD.get());
         tag("tools/ranged_weapon")
                 .add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get(),
                         ForgeweaveItems.TOOL_CROSSBOW.get());
@@ -432,6 +459,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         ForgeweaveItems.CAST_BROAD_AXE_HEAD.get(), ForgeweaveItems.CAST_VEIN_HAMMER_HEAD.get(),
                         ForgeweaveItems.CAST_WAR_MACE_HEAD.get(), ForgeweaveItems.CAST_CURVED_BLADE.get(),
                         ForgeweaveItems.CAST_KATANA_BLADE.get(), ForgeweaveItems.CAST_BOW_LIMB.get(),
+                        ForgeweaveItems.CAST_GLAIVE_BLADE.get(),
                         ForgeweaveItems.CAST_SHARPENING_KIT.get(), ForgeweaveItems.CAST_SHARD.get(),
                         ForgeweaveItems.CAST_ARROW_HEAD.get(),
                         ForgeweaveItems.CAST_PLATING_HELMET.get(), ForgeweaveItems.CAST_PLATING_CHESTPLATE.get(),
@@ -452,11 +480,15 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // "blockGlass" equivalent; c:dyed/<color> is the modern per-color equivalent -- the same tag
         // vanilla's own stained glass already carries (see the shipped c:dyed/white.json and
         // friends), rather than inventing a c:glass_blocks/<color> convention nothing else uses.
-        var glassBlocks = tag("glass_blocks").add(ForgeweaveItems.CLEAR_GLASS.get());
+        var glassBlocks = tag("glass_blocks")
+                .add(ForgeweaveItems.CLEAR_GLASS.get(), ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get(),
+                        ForgeweaveItems.GLINTING_BORDERLESS_CLEAR_GLASS.get());
         for (var color : ForgeweaveBlocks.clearStainedGlassColors()) {
             var item = color.block().get().asItem();
-            glassBlocks.add(item);
-            tag("dyed/" + color.dye().getSerializedName()).add(item);
+            var borderless = color.borderless().get().asItem();
+            var glinting = color.glinting().get().asItem();
+            glassBlocks.add(item, borderless, glinting);
+            tag("dyed/" + color.dye().getSerializedName()).add(item, borderless, glinting);
         }
 
         // registerCommon(): searedBrick -> "ingotBrickSeared". Same c:ingots/<name> convention this

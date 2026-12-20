@@ -1,12 +1,15 @@
 package dev.gkissel.forgeweave.client.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 import com.mojang.math.Quadrant;
+import com.mojang.math.Transformation;
 
+import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -34,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.model.ExtraFaceData;
 import net.neoforged.neoforge.client.model.quad.MutableQuad;
+import net.neoforged.neoforge.client.model.quad.QuadTransforms;
 
 /**
  * The quad-level helpers Forgeweave's per-stack item and block models share on 26.1: re-pointing a
@@ -44,7 +48,7 @@ import net.neoforged.neoforge.client.model.quad.MutableQuad;
  */
 public final class ForgeweaveQuads {
     /** Runtime baking has no model baker to intern through; nothing here is shared widely enough to need it. */
-    private static final ModelBaker.Interner NO_INTERNING = new ModelBaker.Interner() {
+    static final ModelBaker.Interner NO_INTERNING = new ModelBaker.Interner() {
         @Override
         public Vector3fc vector(Vector3fc vector) {
             return vector;
@@ -60,19 +64,41 @@ public final class ForgeweaveQuads {
     private static final CuboidFace.UVs SOUTH_FACE_UVS = new CuboidFace.UVs(0.0F, 0.0F, 16.0F, 16.0F);
     private static final CuboidFace.UVs NORTH_FACE_UVS = new CuboidFace.UVs(16.0F, 0.0F, 0.0F, 16.0F);
 
+    /** How much thicker than the sprite the repeated shaft is, so it wins where the two overlap. */
+    private static final float LONG_SHAFT_DEPTH_GROWTH = 0.0125F;
+
     private ForgeweaveQuads() {}
+
+    /**
+     * {@code quads} plus a copy of the handle layer, the model's layer 0, moved {@code pixels} down the
+     * sprite's diagonal. The copy keeps its tint index, so it takes the handle's finish like the
+     * original. It is a hair thicker so that it wins over the icon's butt cap where the two overlap.
+     */
+    public static List<BakedQuad> withLongShaft(List<BakedQuad> quads, int pixels) {
+        float step = -pixels / 16.0F;
+        Transformation down = new Transformation(new Matrix4f()
+                .translation(step, step, 0.5F)
+                .scale(1.0F, 1.0F, 1.0F + LONG_SHAFT_DEPTH_GROWTH)
+                .translate(0.0F, 0.0F, -0.5F));
+        List<BakedQuad> all = new ArrayList<>(quads);
+        for (BakedQuad quad : quads) {
+            if (quad.materialInfo().tintIndex() == 0) {
+                all.add(QuadTransforms.applyTransformation(quad, down));
+            }
+        }
+        return List.copyOf(all);
+    }
 
     /**
      * {@code quad} drawing the same region of {@code target} it drew of its own sprite -- a straight
      * normalise/denormalise of the baked UVs, so both sprites must share a layout (the 16x16 block and
-     * item sprites every caller swaps between do). The chunk layer and item render type stay the
-     * source quad's.
+     * item sprites every caller swaps between do). The chunk layer and item render type come from
+     * {@code target} too: the render type names the atlas that gets drawn, and a source quad under
+     * {@code textures/item/} is on the item atlas while every finish is on the block atlas.
      */
     public static BakedQuad retexture(BakedQuad quad, TextureAtlasSprite target, int tintIndex) {
-        BakedQuad.MaterialInfo info = quad.materialInfo();
         return new MutableQuad().setFrom(quad)
-                .setSpriteAndMoveUv(target, info.layer(), info.itemRenderType(), info.itemGlintRenderType(),
-                        info.itemGlintSpecialRenderType())
+                .setSpriteAndMoveUv(new Material.Baked(target, false))
                 .setTintIndex(tintIndex)
                 .toBakedQuad();
     }

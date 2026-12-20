@@ -1,5 +1,11 @@
 {
-  "input": "#c:storage_blocks/aluminum",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:storage_blocks/aluminum",
+      "#c:storage_blocks/aluminium"
+    ]
+  },
   "fluid": "forgeweave:molten_aluminium",
   "amount": 1296,
   "temperature": 1200,
@@ -14,6 +20,13 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:aluminum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/aluminum",
+            "c:ingots/aluminium"
+          ]
         }
       ]
     }

@@ -66,10 +66,10 @@ class CreateMaterialTraitsTest {
     }
 
     @Test
-    void focusedContributesOneTenPercentArmorPenetrationSeam() {
+    void focusedContributesOneFifteenPercentArmorPenetrationSeam() {
         List<CombatSeam> seams = new ArrayList<>();
         CreateMaterialTraits.FOCUSED.combatSeams(seams::add);
         assertEquals(1, seams.size());
-        assertEquals(0.10F, seams.getFirst().armorPenetration(), 0.0001);
+        assertEquals(0.15F, seams.getFirst().armorPenetration(), 0.0001);
     }
 }

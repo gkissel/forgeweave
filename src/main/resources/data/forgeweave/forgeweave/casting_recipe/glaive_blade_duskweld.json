@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_glaive_blade",
+  "fluid": "forgeweave:molten_duskweld",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:duskweld"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "draconicevolution:draconium_core"
+    }
+  ]
+}

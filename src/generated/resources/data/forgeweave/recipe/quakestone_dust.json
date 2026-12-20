@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/quakestone",
-    "#c:small_dusts/quakestone",
-    "#c:small_dusts/quakestone"
+    "forgeweave:quakestone_small_dust",
+    "forgeweave:quakestone_small_dust",
+    "forgeweave:quakestone_small_dust"
   ],
   "result": {
     "id": "forgeweave:quakestone_dust"

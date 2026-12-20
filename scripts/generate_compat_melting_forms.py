@@ -1,4 +1,8 @@
-"""Fill common-tag melting gaps for supported metals without replacing existing recipes."""
+"""Fill common-tag melting gaps for supported metals without replacing existing recipes.
+
+New forms do not belong here. dev.gkissel.forgeweave.recipe.MeltingForms prices every form of a metal
+from its ingot row, so a form needs a row of its own only when its price is an exception.
+"""
 
 import json
 from pathlib import Path
@@ -9,11 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "src/main/resources/data/forgeweave/forgeweave"
 ORE_METALS = {
     "aluminium", "copper", "gold", "iesnium", "iridium", "iron", "lead", "nickel",
-    "osmium", "platinum", "silver", "tin", "titanium", "tungsten", "uranium",
+    "osmium", "platinum", "silver", "tin", "titanium", "tungsten", "uranium", "zinc",
 }
 FORMS = {
     "dust": ("dusts", 144, False),
-    "small_dust": ("small_dusts", 36, False),
     "tiny_dust": ("tiny_dusts", 16, False),
 }
 ORE_FORMS = {
@@ -25,6 +28,40 @@ ORE_FORMS = {
     "crystal": ("crystals", 144, False),
     "dirty_dust": ("dirty_dusts", 144, False),
 }
+
+# Create's crushed ores (issue #1250), by the metal's name in Create's own ids. They share one tag
+# for every metal (create:crushed_raw_materials), so each row names its item. Crushing has already
+# multiplied the ore, so they start at one ingot in a Standard Core and grow with the core tier from
+# there (`processed_ore`), unlike the dusts and clumps, which stay at one ingot in every core. Create
+# also has crushed_raw_quicksilver, which is left out because no Forgeweave fluid matches it.
+CREATE_CRUSHED = {
+    "aluminium": "aluminum", "copper": "copper", "gold": "gold", "iron": "iron", "lead": "lead",
+    "nickel": "nickel", "osmium": "osmium", "platinum": "platinum", "silver": "silver", "tin": "tin",
+    "uranium": "uranium", "zinc": "zinc",
+}
+
+def crushed_rows():
+    count = 0
+    for name, create_name in CREATE_CRUSHED.items():
+        # The dust row already has the fluid, the amount, the fuel tier and the metal's own gate.
+        recipe = json.loads((DATA / "melting_recipe" / f"{name}_dust.json").read_text())
+        item = f"create:crushed_raw_{create_name}"
+        recipe["input"] = item
+        recipe["processed_ore"] = True
+        recipe["neoforge:conditions"] = [
+            {"type": "neoforge:registered", "value": item}, *recipe.get("neoforge:conditions", [])]
+        (DATA / "melting_recipe" / f"{name}_crushed.json").write_text(json.dumps(recipe, indent=2) + "\n")
+        count += 1
+    print(f"wrote {count} Create crushed ore rows")
+
+def uranium_powder_row():
+    """Create Nuclear crushes one raw uranium into nine powders and tags them c:dusts/uranium, where every
+    other mod's dust is worth a whole ingot. The item row wins over the tag row."""
+    recipe = json.loads((DATA / "melting_recipe/uranium_dust.json").read_text())
+    item = "createnuclear:uranium_powder"
+    recipe |= {"input": item, "amount": 16}
+    recipe["neoforge:conditions"] = [{"type": "neoforge:registered", "value": item}, *recipe["neoforge:conditions"]]
+    (DATA / "melting_recipe/uranium_dust_createnuclear.json").write_text(json.dumps(recipe, indent=2) + "\n")
 
 
 def main():
@@ -71,6 +108,8 @@ def main():
             existing.add(key)
             count += 1
     print(f"wrote {count} missing melting forms")
+    crushed_rows()
+    uranium_powder_row()
 
 
 if __name__ == "__main__":

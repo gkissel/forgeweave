@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.gametest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import dev.gkissel.forgeweave.block.TransferBridge;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -22,9 +23,12 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -282,6 +286,21 @@ public class SearedFurnaceGameTests {
         furnace.updateStructure();
         assertReason(helper, furnace, SearedFurnaceScan.KEY_INVALID_WALL);
         helper.succeed();
+    }
+
+    /** Upstream's furnace is a Mantle inventory on every side, so a hopper or a computer feeds and empties it. */
+    @GameTest(template = "smeltery", timeoutTicks = 400)
+    public static void automationFeedsAndEmptiesTheFurnace(GameTestHelper helper) {
+        SearedFurnaceBlockEntity furnace = lavaFuelledFurnace(helper);
+        ResourceHandler<ItemResource> slots = TransferBridge.itemsAt(helper.getLevel(), helper.absolutePos(CORE_POS), Direction.DOWN);
+        helper.assertTrue(slots != null, "expected the furnace to expose its inventory");
+        helper.assertValueEqual(slots.size(), furnace.items().size(), "exposed slots");
+        helper.assertValueEqual(TransferBridge.insert(slots, 0, new ItemStack(Items.RAW_IRON, 64), false).getCount(),
+                64 - SearedFurnaceBlockEntity.MAX_STACK, "what a full slot hands back");
+        TransferBridge.extract(slots, 0, SearedFurnaceBlockEntity.MAX_STACK - 1, false);
+
+        helper.succeedWhen(() -> helper.assertTrue(TransferBridge.extract(slots, 0, 64, true).is(Items.IRON_INGOT),
+                "expected an iron ingot to take out, got " + TransferBridge.stackIn(slots, 0)));
     }
 
     // ------------------------------------------------------------------ helpers

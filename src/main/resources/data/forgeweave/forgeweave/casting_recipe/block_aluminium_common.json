@@ -1,0 +1,44 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_aluminium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/aluminum",
+      "c:storage_blocks/aluminium"
+    ],
+    "prefer": [
+      "immersiveengineering",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_aluminum"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:aluminum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/aluminum",
+            "c:ingots/aluminium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/aluminum",
+        "c:storage_blocks/aluminium"
+      ]
+    }
+  ]
+}

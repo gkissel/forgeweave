@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/voltcinder",
-    "#c:small_dusts/voltcinder",
-    "#c:small_dusts/voltcinder"
+    "forgeweave:voltcinder_small_dust",
+    "forgeweave:voltcinder_small_dust",
+    "forgeweave:voltcinder_small_dust"
   ],
   "result": {
     "id": "forgeweave:voltcinder_dust"

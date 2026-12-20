@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_unobtainium_allthemodium_alloy",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/unobtainium_allthemodium_alloy"
+    ],
+    "prefer": [
+      "allthemodium"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "allthemodium:unobtainium_allthemodium_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/unobtainium_allthemodium_alloy"
+      ]
+    }
+  ]
+}

@@ -126,6 +126,23 @@ public class LauncherBranchGameTests {
         helper.succeed();
     }
 
+    /** Haste on the crossbow's 35-tick crank: iron draws at 0.5, so 70 ticks, or 64 with haste I. */
+    @GameTest(template = "empty")
+    public static void hasteSpeedsTheCrossbowsCrank(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack bow = ToolAssembly.assembleAtForge(helper, player, new BlockPos(1, 1, 1),
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_CROSSBOW.get()), List.of("iron", "iron", "iron", "string"));
+        BowItem item = (BowItem) bow.getItem();
+        helper.assertTrue(item.drawbackProgress(bow, 69) < 1.0F && item.drawbackProgress(bow, 70) >= 1.0F,
+                "a plain iron crossbow is full at 70 ticks");
+
+        withModifier(bow, HASTE, 50);
+
+        helper.assertTrue(item.drawbackProgress(bow, 63) < 1.0F && item.drawbackProgress(bow, 64) >= 1.0F,
+                "haste I makes the crank full at 64 ticks (35 / 0.55 = 63.6)");
+        helper.succeed();
+    }
+
     /**
      * {@code TraitLightweight#applyEffect}: {@code if(hasCategory(LAUNCHER)) drawSpeed += drawSpeed *
      * bonus}, at issue #1114's 0.15. Cobalt limbs are lightweight (general scope) at 0.75 draw

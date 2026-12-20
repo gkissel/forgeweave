@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/tideiron",
-    "#c:small_dusts/tideiron",
-    "#c:small_dusts/tideiron"
+    "forgeweave:tideiron_small_dust",
+    "forgeweave:tideiron_small_dust",
+    "forgeweave:tideiron_small_dust"
   ],
   "result": {
     "id": "forgeweave:tideiron_dust"

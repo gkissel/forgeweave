@@ -80,6 +80,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:osmium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/osmium"
+          ]
         }
       ]
     }

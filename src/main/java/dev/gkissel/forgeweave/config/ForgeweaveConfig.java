@@ -122,7 +122,8 @@ public final class ForgeweaveConfig {
      * and {@link dev.gkissel.forgeweave.block.SmelteryCore#yieldMultiplier()} scales it at melt time
      * (docs/SCOPE.md M2, issues #96/#99), so this is applied there as a global scalar relative to
      * {@link #ORE_TO_INGOT_BASELINE} -- keeping "core tier is the ONLY yield axis" true while still
-     * letting a pack dial total ore yield the way upstream's option does.
+     * letting a pack dial total ore yield the way upstream's option does. Processed ores (Create's crushed
+     * ores) scale by the same factor.
      */
     public static final ModConfigSpec.DoubleValue ORE_TO_INGOT_RATIO;
 
@@ -288,6 +289,14 @@ public final class ForgeweaveConfig {
      * spent into that slot would be a save-corruption bug wearing a config's clothes.
      */
     public static final ModConfigSpec.BooleanValue TOOL_LEVELING;
+
+    /** Whether a Forgeweave set's points past vanilla's armor limits count ({@code combat.ArmorOverflow}). */
+    public static final ModConfigSpec.BooleanValue ARMOR_OVERFLOW;
+
+    /** The share of a blow those points may block at most. Read through {@link #armorReductionCeiling()}. */
+    public static final ModConfigSpec.DoubleValue ARMOR_REDUCTION_CEILING;
+
+    private static final double ARMOR_REDUCTION_CEILING_DEFAULT = 0.92D;
 
     /**
      * Upstream {@code defaultBaseXP}: what a tool's first level costs before its own
@@ -863,6 +872,11 @@ public final class ForgeweaveConfig {
         return loaded() ? MAXIMUM_LEVELS.get() : NO_LEVEL_CAP;
     }
 
+    /** @see #defaultBaseXp() */
+    public static float armorReductionCeiling() {
+        return (float) (loaded() ? ARMOR_REDUCTION_CEILING.get() : ARMOR_REDUCTION_CEILING_DEFAULT);
+    }
+
     /** {@link #SURGEBOUND_CAPACITY_PER_LEVEL}, answering its own default whenever no server has spoken. */
     public static double surgeboundCapacityPerLevel() {
         return loaded() ? SURGEBOUND_CAPACITY_PER_LEVEL.get() : SURGEBOUND_CAPACITY_PER_LEVEL_DEFAULT;
@@ -960,8 +974,9 @@ public final class ForgeweaveConfig {
                         "lumber axe, scythe, vein hammer) can be assembled and obtained.")
                 .define("harvestTools", true);
         MELEE_WEAPONS = builder
-                .comment("If true, melee weapons (broadsword, longsword, rapier, battlesign, frying pan, dagger,",
-                        "battleaxe, scimitar, katana, warmace, cleaver) can be assembled and obtained.")
+                .comment("If true, melee weapons (broadsword, longsword, rapier, battlesign, shield, frying pan,",
+                        "dagger, battleaxe, scimitar, katana, spear, warmace, glaive, cleaver, halberd) can be",
+                        "assembled and obtained.")
                 .define("meleeWeapons", true);
         RANGED_WEAPONS = builder
                 .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, arrows) can be assembled",
@@ -1015,6 +1030,14 @@ public final class ForgeweaveConfig {
         MAXIMUM_LEVELS = builder
                 .comment("The highest level a tool can reach. Zero or lower means no limit.")
                 .defineInRange("maximumLevels", NO_LEVEL_CAP, NO_LEVEL_CAP, Integer.MAX_VALUE);
+        ARMOR_OVERFLOW = builder
+                .comment("If true, armor above 30 and toughness above 20 from worn Forgeweave pieces keep",
+                        "helping, a little less per point. With this off they do nothing, as in vanilla.")
+                .define("armorOverflow", true);
+        ARMOR_REDUCTION_CEILING = builder
+                .comment("The largest share of a blow those extra points may bring the total reduction to,",
+                        "armor and Protection together. Vanilla armor alone stops at 0.8.")
+                .defineInRange("armorReductionCeiling", ARMOR_REDUCTION_CEILING_DEFAULT, 0.8D, 0.95D);
         builder.pop();
         CONTENT_SPEC = builder.build();
 

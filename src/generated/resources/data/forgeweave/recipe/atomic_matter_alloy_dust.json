@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:small_dusts/atomic_matter_alloy",
-    "#c:small_dusts/atomic_matter_alloy",
-    "#c:small_dusts/atomic_matter_alloy"
+    "forgeweave:atomic_matter_alloy_small_dust",
+    "forgeweave:atomic_matter_alloy_small_dust",
+    "forgeweave:atomic_matter_alloy_small_dust"
   ],
   "result": {
     "id": "forgeweave:atomic_matter_alloy_dust"

@@ -1,0 +1,42 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_silicon",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/silicon"
+    ],
+    "prefer": [
+      "refinedstorage",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "refinedstorage:silicon"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:silicon_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/silicon"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/silicon"
+      ]
+    }
+  ]
+}

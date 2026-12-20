@@ -47,8 +47,8 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * <ul>
  *   <li><b>battleaxe</b>: a full-charge hit strikes all enemies in a short arc for 50% damage and
  *       applies slowness I (1.5s) to the primary target;
- *   <li><b>scimitar</b>: 1 damage per second for 4 seconds per application, stacking up to 3
- *       concurrent bleeds.
+ *   <li><b>scimitar</b>: 1 damage per second for 4 seconds per application, stacking up to 2
+ *       concurrent bleeds (the maintainer lowered it from 3 on 2026-12-18).
  * </ul>
  *
  * <p>Both weapons are assembled through a real Tool Station, so a passing test is also evidence the
@@ -176,9 +176,9 @@ public class WeaponInnateGameTests {
         helper.succeed();
     }
 
-    /** Lacerate deepens per hit and stops at the decided three concurrent bleeds. */
+    /** Lacerate deepens per hit and stops at the decided two concurrent bleeds. */
     @GameTest(template = "empty")
-    public static void lacerateStacksToThreeAndNoFurther(GameTestHelper helper) {
+    public static void lacerateStacksToTwoAndNoFurther(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack tool = scimitar(helper, player, pos);
@@ -188,14 +188,15 @@ public class WeaponInnateGameTests {
         Pig target = pig(helper, new BlockPos(3, 2, 3));
         target.setPermanentlyInvulnerable(false);
 
-        for (int hit = 1; hit <= LacerateEffect.MAX_STACKS + 2; hit++) {
+        helper.assertTrue(LacerateEffect.SCIMITAR_MAX_STACKS == 2, "the scimitar's cap is 2");
+        for (int hit = 1; hit <= LacerateEffect.SCIMITAR_MAX_STACKS + 2; hit++) {
             target.damageCooldownTime = 0;
             target.setHealth(target.getMaxHealth()); // the bleed itself is not what this test measures
             target.hurt(source, 1.0F);
 
             MobEffectInstance bleed = target.getEffect(ForgeweaveMobEffects.LACERATE);
             helper.assertTrue(bleed != null, "expected hit " + hit + " to apply lacerate");
-            int expected = Math.min(hit, LacerateEffect.MAX_STACKS);
+            int expected = Math.min(hit, LacerateEffect.SCIMITAR_MAX_STACKS);
             helper.assertTrue(LacerateEffect.stacks(bleed.getAmplifier()) == expected,
                     "expected " + expected + " bleed(s) after hit " + hit + ", got "
                             + LacerateEffect.stacks(bleed.getAmplifier()));

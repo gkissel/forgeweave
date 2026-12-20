@@ -70,6 +70,12 @@ import dev.gkissel.forgeweave.modifier.ModifierRecipe;
  * keys/mouse wheel turn spreads, an index-row jump shows the returner arrow ({@code
  * go-to-page-rtn}), and every spread past the first carries the corner arrow back to the index.
  *
+ * <p>One deviation from that parity (issue #1251): upstream's returner arrow remembers a single jump
+ * ({@code oldPage}) and any arrow press forgets it, so turning one page after opening a material from
+ * the A-Z list loses the way back to the list. Here {@link BookHistory} keeps every jump, the index
+ * arrow's included, and turning pages leaves it alone. The arrow keeps upstream's art and position
+ * and gains a tooltip, since upstream never says what it does.
+ *
  * <p>Pages are fixed-size and never scroll, so a page whose content is taller than a leaf continues
  * onto further leaves: {@link #blocksOf} measures a page into indivisible blocks and
  * {@link BookLayout} fills leaves with them (issue #428). Upstream instead hand-splits its authored
@@ -116,9 +122,6 @@ public class BookScreen extends Screen {
     /** {@code ContentPageIconList}'s default 20px icon cell and the 15px page inset it builds at. */
     private static final int GRID_CELL = 20;
     private static final int GRID_MARGIN = 15;
-
-    /** Upstream's {@code oldPage} idle value: -1 is the (valid) cover, so "none" is -2. */
-    private static final int NO_BACK_SPREAD = -2;
 
     /** {@code ElementItem.ITEM_SIZE_HARDCODED}: the cell one display-bar or slot icon occupies. */
     private static final int ITEM_SIZE = 16;
@@ -183,8 +186,8 @@ public class BookScreen extends Screen {
 
     /** -1 is the closed cover; spread s shows slots {@code 2s-1} (none for s=0) and {@code 2s}. */
     private int spread = -1;
-    /** Where the returner arrow goes back to after an index jump; {@link #NO_BACK_SPREAD} = hidden. */
-    private int backSpread = NO_BACK_SPREAD;
+    /** Where the returner arrow leads. Lives as long as the screen, so a resize keeps it and reopening drops it. */
+    private final BookHistory history = new BookHistory();
 
     /** For each source page, the slot its first leaf became -- what a listing link jumps to. */
     private int[] pageFirstSlot = new int[0];
@@ -301,6 +304,7 @@ public class BookScreen extends Screen {
             this.pageFirstSlot[page] = BookLayout.firstSlotOf(laid, page);
         }
         this.spread = Math.min(this.spread, lastSpread());
+        this.history.clamp(lastSpread());
 
         // Upstream's constructor ends with openPage(book.findPageNumber(savedPage)) -- applied
         // here instead because resolving a bookmark to a spread needs the layout above (#623).
@@ -407,6 +411,8 @@ public class BookScreen extends Screen {
         renderArrows(graphics, mouseX, mouseY);
         if (this.hovered != null && this.hovered.tooltip() != null) {
             graphics.setComponentTooltipForNextFrame(this.font, this.hovered.tooltip().get(), mouseX, mouseY);
+        } else if (overBackArrow(mouseX, mouseY)) {
+            graphics.setTooltipForNextFrame(this.font, Component.translatable("book.forgeweave.arrow.back"), mouseX, mouseY);
         }
     }
 
@@ -1376,7 +1382,12 @@ public class BookScreen extends Screen {
     }
 
     private boolean hasBack() {
-        return this.backSpread >= -1;
+        return this.spread >= 0 && this.history.canReturn(this.spread);
+    }
+
+    private boolean overBackArrow(double mouseX, double mouseY) {
+        return hasBack() && over(mouseX, mouseY, BookGeometry.backArrowX(this.width),
+                BookGeometry.backArrowY(this.height), BookGeometry.ARROW_W, BookGeometry.ARROW_H);
     }
 
     private boolean hasIndexArrow() {
@@ -1387,10 +1398,9 @@ public class BookScreen extends Screen {
         return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
-    /** Upstream's {@code actionPerformed}: every arrow press also retires the returner arrow. */
+    /** A page turn. Unlike upstream's {@code actionPerformed}, it does not retire the returner arrow (#1251). */
     private void turnTo(int spread) {
         this.spread = spread;
-        this.backSpread = NO_BACK_SPREAD;
     }
 
     @Override
@@ -1410,15 +1420,14 @@ public class BookScreen extends Screen {
                     turnTo(this.spread - 1);
                     return true;
                 }
-                if (hasBack() && over(mouseX, mouseY, BookGeometry.backArrowX(this.width),
-                        BookGeometry.backArrowY(this.height), BookGeometry.ARROW_W, BookGeometry.ARROW_H)) {
-                    turnTo(this.backSpread);
+                if (overBackArrow(mouseX, mouseY)) {
+                    turnTo(this.history.back(this.spread));
                     return true;
                 }
                 if (hasIndexArrow() && over(mouseX, mouseY, BookGeometry.indexArrowX(this.width),
                         BookGeometry.indexArrowY(this.height), BookGeometry.ARROW_INDEX_SIZE,
                         BookGeometry.ARROW_INDEX_SIZE)) {
-                    turnTo(0);
+                    goToPageReturning(0);
                     return true;
                 }
                 Region region = regionAt(mouseX, mouseY);
@@ -1460,12 +1469,12 @@ public class BookScreen extends Screen {
 
     /**
      * Upstream's {@code go-to-page-rtn}: the jump every index row, listing row and grid icon makes,
-     * which remembers where it came from so the returner arrow can undo it.
+     * which remembers where it came from so the returner arrow can undo it. The index arrow jumps
+     * this way too.
      */
     private void goToPageReturning(int spread) {
-        int from = this.spread;
+        this.history.jump(this.spread, spread);
         this.spread = spread;
-        this.backSpread = from;
     }
 
     @Override

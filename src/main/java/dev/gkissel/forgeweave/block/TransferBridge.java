@@ -416,9 +416,9 @@ public final class TransferBridge {
     }
 
     /**
-     * For an insert-only store that accepts the same amount whatever it already took, and whose fill cannot
-     * be undone (the smeltery core's pour-to-transform swaps the block): during a transaction a fill is only
-     * simulated, and the real fills run once the root transaction commits.
+     * For an insert-only store that takes one fluid up to a total, and whose fill cannot be undone (the
+     * smeltery core's pour-to-transform swaps the block): during a transaction a fill is only simulated, on
+     * top of what the transaction already put in, and the real fills run once the root transaction commits.
      */
     public static ResourceHandler<FluidResource> deferredFluids(FluidStore store) {
         return new DeferredFluids(store);
@@ -484,7 +484,14 @@ public final class TransferBridge {
         @Override
         public int insert(FluidResource resource, int amount, TransactionContext transaction) {
             TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-            int accepted = amount == 0 ? 0 : store.fill(resource.toStack(amount), true);
+            int held = 0;
+            for (FluidStack fill : pending) {
+                if (!resource.matches(fill)) {
+                    return 0;
+                }
+                held += fill.getAmount();
+            }
+            int accepted = amount == 0 ? 0 : store.fill(resource.toStack(held + amount), true) - held;
             if (accepted <= 0) {
                 return 0;
             }

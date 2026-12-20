@@ -69,9 +69,8 @@ templates are frozen copies of that same vanilla-derived pixel data, not new art
 **Melting rows.** D-M8-6 keys dust melting off `c:dusts/<id>` rather than the Forgeweave item, so
 another mod's dust of the same material melts in a Forgeweave smeltery with no second recipe -- the
 call M2 already made for ores and ingots, one layer out. Amounts follow the existing per-form ladder
-(VALUE_INGOT/VALUE_SMALL_DUST/VALUE_NUGGET below): a dust melts as its ingot, a small dust as a third
-of one, a tiny dust as a nugget. The plate family gets no melting row at all, because D-M8-6 makes it
-output rather than currency and a melting recipe would spend one.
+(VALUE_INGOT/VALUE_NUGGET below): a dust melts as its ingot, a tiny dust as a nugget. Every other form
+melts too, with no row here: MeltingForms.java prices it from the ingot row.
 
 Usage: python3 scripts/generate_material_forms.py
 Requires Pillow (`pip install pillow`). No Minecraft install and no client jar needed (issue #1049):
@@ -92,7 +91,6 @@ MELTING_DIR = ROOT / "src/main/resources/data/forgeweave/forgeweave/melting_reci
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates/material_forms"
 
 VALUE_NUGGET = 16
-VALUE_SMALL_DUST = 48
 VALUE_INGOT = 144
 
 # The three dusts, and the five output-only forms. Mirrors MaterialForm.DUSTS / PLATE_FAMILY.
@@ -107,8 +105,10 @@ ORE_CHAIN = ["clump", "dirty_dust", "shard"]
 # Every form with a checked-in template under TEMPLATE_DIR.
 TEMPLATE_FORMS = ALL_FORMS + ORE_CHAIN
 
-# mB a form melts into, keyed by form. A form absent here has no melting row (the plate family).
-MELT_AMOUNTS = {"dust": VALUE_INGOT, "small_dust": VALUE_SMALL_DUST, "tiny_dust": VALUE_NUGGET}
+# mB a form melts into, keyed by form. A form absent here has no row of its own: MeltingForms.java prices
+# it from the ingot row. A small dust is one of those, because a Forgeweave one is a third of a dust and
+# another mod's is a ninth, which one row for their shared tag cannot say.
+MELT_AMOUNTS = {"dust": VALUE_INGOT, "tiny_dust": VALUE_NUGGET}
 
 # The ten Forgeweave metals with an ingot item outside the Track B rosters (D-M8-7). Colors are each
 # material's own molten-fluid tint from dev.gkissel.forgeweave.fluid.ForgeweaveFluids, which is the

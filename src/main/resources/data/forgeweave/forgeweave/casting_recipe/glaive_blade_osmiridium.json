@@ -1,0 +1,22 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_glaive_blade",
+  "fluid": "forgeweave:molten_osmiridium",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:osmiridium"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:ingot_osmium"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "modern_industrialization:iridium_ingot"
+    }
+  ]
+}

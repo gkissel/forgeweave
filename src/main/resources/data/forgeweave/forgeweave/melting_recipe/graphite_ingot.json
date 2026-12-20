@@ -18,6 +18,12 @@
         {
           "type": "neoforge:registered",
           "value": "immersiveengineering:ingot_hop_graphite"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/graphite"
+          ]
         }
       ]
     }

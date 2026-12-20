@@ -6,10 +6,13 @@
     "forgeweave:dagger",
     "forgeweave:scimitar",
     "forgeweave:katana",
+    "forgeweave:glaive",
     "forgeweave:cleaver",
     "forgeweave:battleaxe",
     "forgeweave:battlesign",
     "forgeweave:frying_pan",
-    "forgeweave:warmace"
+    "forgeweave:warmace",
+    "forgeweave:spear",
+    "forgeweave:halberd"
   ]
 }

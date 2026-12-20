@@ -39,9 +39,13 @@ import dev.gkissel.forgeweave.material.Material;
 @PrefixGameTestTemplate(false)
 public class EternalOresGameTests {
 
-    /** The 19 materials this batch widened -- see the class javadoc and {@code MaterialTest}. */
+    /**
+     * The materials this batch widened, less bronze: the fixture datapack tags an ingot
+     * {@code c:ingots/bronze}, which supplies bronze since issue #1250 (see
+     * {@code CompatSmelteryGameTests#aTaggedIngotAloneSuppliesItsSharedMetal}).
+     */
     private static final String[] DEDUPE_MATERIALS = {
-            "aluminium", "bronze", "constantan", "electrum", "graphite", "invar", "iridium", "lead",
+            "aluminium", "constantan", "electrum", "graphite", "invar", "iridium", "lead",
             "nickel", "osmium", "platinum", "silver", "tin", "titanium", "tungsten", "uranium",
             "uraninite", "quartz_enriched_iron", "silicon",
     };

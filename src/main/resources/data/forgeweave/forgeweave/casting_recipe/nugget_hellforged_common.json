@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_hellforged",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/hellforged"
+    ],
+    "prefer": [
+      "neovitae"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/hellforged"
+      ]
+    }
+  ]
+}

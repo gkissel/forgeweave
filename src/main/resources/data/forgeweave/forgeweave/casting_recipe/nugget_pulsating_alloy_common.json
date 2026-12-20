@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_pulsating_alloy",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/pulsating_alloy"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "enderio:pulsating_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/pulsating_alloy"
+      ]
+    }
+  ]
+}

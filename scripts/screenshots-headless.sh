@@ -5,6 +5,7 @@
 #
 #   scripts/screenshots-headless.sh               headless sway + Xwayland (GPU rendering)
 #   scripts/screenshots-headless.sh --software    Xvfb (llvmpipe), for boxes without sway
+#   scripts/screenshots-headless.sh -PharnessPlannerOnly    just the tool planner, about two minutes
 #   scripts/screenshots-headless.sh -PharnessNoJei    any other argument goes to Gradle
 #
 # The client never sees the caller's display: DISPLAY, WAYLAND_DISPLAY and the compositor sockets

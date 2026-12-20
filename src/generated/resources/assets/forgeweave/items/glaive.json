@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "on_false": {
+      "type": "forgeweave:tool",
+      "model": "forgeweave:item/glaive",
+      "tool": "glaive"
+    },
+    "on_true": {
+      "type": "forgeweave:tool",
+      "model": "forgeweave:item/glaive_broken",
+      "tool": "glaive"
+    },
+    "property": "forgeweave:broken"
+  }
+}

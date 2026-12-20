@@ -139,23 +139,23 @@ public class ToolForgeGameTests {
         helper.assertTrue(large == FORGE_ONLY_ENTRIES,
                 "#forgeweave:large_tools tags exactly the Tool Forge tier's " + FORGE_ONLY_ENTRIES
                         + " entries, counted " + large);
-        helper.assertTrue(ToolAssemblyRecipes.BUILT_IN.size() - large == 19,
-                "the Tool Station's own tab row is the other nineteen (M3.5 #394 added the shortbow, "
-                        + "#678 the four light armor pieces and #653 the arrow; #395's longbow and "
-                        + "crossbow, #448's shuriken and #735's four heavy pieces are forge-only)");
+        helper.assertTrue(ToolAssemblyRecipes.BUILT_IN.size() - large == 22,
+                "the Tool Station's own tab row is the other twenty-two (M3.5 #394 added the shortbow, "
+                        + "#678 the four light armor pieces, #653 the arrow and #1261 the glaive, the spear and the shield; #395's "
+                        + "longbow and crossbow, #448's shuriken and #735's four heavy pieces are forge-only)");
         helper.succeed();
     }
 
     /**
      * How many {@link ToolAssemblyRecipes#ENTRIES} rows the Tool Forge alone can assemble: issue
-     * #152's eleven large tools plus issue #1006's four heavy armor pieces, which joined {@code
+     * #152's eleven large tools, #1261's halberd, plus issue #1006's four heavy armor pieces, which joined {@code
      * #forgeweave:large_tools} when the Armor Station was retired.
      */
-    private static final int FORGE_ONLY_ENTRIES = 15;
+    private static final int FORGE_ONLY_ENTRIES = 16;
 
     /**
      * How many sidebar <em>tabs</em> those entries amount to. Fewer than the entries since issue
-     * #1081: the four heavy armor pieces share one Heavy armor button, so the eleven large tools plus
+     * #1081: the four heavy armor pieces share one Heavy armor button, so the twelve large tools plus
      * that one button are what a Tool Station's column drops.
      */
     private static final int FORGE_ONLY_TABS = FORGE_ONLY_ENTRIES - 3;

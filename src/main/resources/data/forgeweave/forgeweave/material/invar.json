@@ -72,6 +72,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:invar_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/invar"
+          ]
         }
       ]
     }

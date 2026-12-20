@@ -140,7 +140,7 @@ Uma parede de fundição que queima Forge Energy em vez de lava, adicionada na P
 
 ### Texturas de bloco, 3 arquivos
 
-`textures/block/energized_tank_side.png`, `energized_tank_side_overdrive.png`, `energized_tank_top.png`. Todos 16x16, desenhados à mão por um agente, não tingidos.
+`textures/block/energized_tank_side.png`, `energized_tank_side_overdrive.png`, `energized_tank_top.png`. Todos 16x16. O gauge, a lâmpada e a grade são desenhados à mão por um agente; a placa em volta é o tijolo do tier, e os arquivos `_nether`, `_end` e `_deep` saem de `scripts/generate_seared_tier_textures.py`.
 
 Ele mostra dois estados, não três: o blockstate tem um único booleano, `overdrive`, e `energized_tank_top` serve tanto de topo quanto de base. A tela mostra calor e carga como números, mas o bloco em si não muda com o nível de carga. Se devesse mudar, isso é arte nova e uma propriedade nova de blockstate: levante isso antes de desenhar.
 
@@ -172,21 +172,15 @@ Prioridade: às vezes. É a única tela que ainda parece inacabada, então talve
 
 ## 5. Armadura pesada
 
-O conjunto está no jogo e é jogável, e não tem nenhuma arte própria: todo pixel que ele mostra pertence ao conjunto de armadura leve.
+O conjunto pesado já tem arte própria, gerada por `scripts/generate_heavy_armor_art.py`. Nada aqui é obrigatório. Se quiser redesenhar à mão, os caminhos são estes:
 
-Quatro itens, `heavy_helmet`, `heavy_chestplate`, `heavy_leggings` e `heavy_boots`, montados a partir de três materiais cada: plating, maille, e um terceiro slot de placa grande que o conjunto leve não tem.
+- Ícones: `textures/tools/heavy_<peça>_{maille,plating,plate}.png` e `heavy_<peça>_plating_broken.png`, 16x16, em cinza, tingidos pelo material de cada parte. `plate` é a placa grande, o terceiro material.
+- No corpo: `textures/entity/equipment/{humanoid,humanoid_leggings}/heavy_{maille,plating,plate}.png`, 64x32. As folhas de `humanoid` cobrem capacete, peitoral e botas; as de `humanoid_leggings` cobrem as calças.
+- A geometria extra (crista, ombreiras, placas de joelho e de canela) está em `client/HeavyArmorModel.java` e lê a área do chapéu e outros espaços livres das mesmas folhas. Mudar a forma é mudança de código.
 
-Isso se divide em três frentes, para orçar uma de cada vez.
+Quadros: `tool_forge_heavy_armor` para a aba da estação, `armor_heavy_iron` e `armor_heavy_mixed` para o visual vestido. Compare contra `armor_iron`, `armor_cobalt` e `armor_obsidian_chestplate`.
 
-Os sprites de item vêm primeiro. As peças pesadas hoje renderizam os sprites do conjunto leve, porque o código tira o prefixo `heavy_` antes de procurar a arte. Então uma peça de peito pesada e uma leve são idênticas no inventário. Pior, o terceiro material é invisível: o modelo do item filtra a camada de placa grande por completo, com um comentário no código dizendo que faz isso porque essa camada não tem sprite. Entregável: 4 camadas de plating e, se o terceiro material deve aparecer, 4 camadas de placa grande. `textures/derived/tools/<peça>_{plating,maille}.png`, 16x16, tingido, em cinza.
-
-Depois vêm as camadas de armadura vestida, as folhas que renderizam no corpo do jogador, em 64x32, o layout legado de armadura do Minecraft, não 16x16. Hoje existem quatro, compartilhadas entre o conjunto leve e o pesado: `textures/models/armor/derived/{plating,maille}_layer_{1,2}.png`. A camada 1 cobre capacete, peitoral e botas; a camada 2 cobre as calças. As quatro são arte da Tinkers' com linha no `NOTICE.md`, e são em cinza, tingidas em tempo de execução pela cor do material da peça de plating ou de maille equipada. Entregável: até 4 folhas novas se só o conjunto pesado ganhar visual próprio, 8 se os dois ganharem.
-
-A terceira frente, trabalho de modelo 3D, não precisa de nada. Os dois conjuntos desenham sobre a malha humanoide do vanilla, uma passada por camada declarada. Não existe classe de modelo customizada nem nada para riggar. Uma geometria mais robusta para a armadura pesada seria mudança de código, então levante isso como pedido em vez de presumir.
-
-Quadros: `tool_forge_heavy_armor` para a aba da estação, `armor_heavy_iron` e `armor_heavy_iron_firstperson` para o visual vestido. Compare contra `armor_iron`, `armor_cobalt` e `armor_obsidian_chestplate`.
-
-Prioridade: às vezes. O conjunto leve carrega o visual hoje, então nada está quebrado, mas um tier visualmente idêntico ao tier abaixo dele é uma lacuna real.
+Prioridade: às vezes.
 
 ## 6. Coisas sem nenhuma arte
 
@@ -223,7 +217,7 @@ Vale dizer isso para ninguém passar um dia em cima de algo que não é uma lacu
 - Toda folha de GUI: as 21 são arte da Tinkers' ou da Mantle, com linha no `NOTICE.md`: a bancada de ferramentas, a bancada de peças, a mesa de estêncil, a fundição, o forno seared, o reservatório e o duto, o painel do baú, o painel lateral e o painel de informações compartilhados, a folha de ícones das estações, as duas miras de arco. A estação de crafting usa de propósito o painel da mesa de crafting do vanilla, igual a própria Tinkers' faz. Os únicos pixels de GUI que o Forgeweave desenha são a barra de energia do tanque energizado (seção 4) e um realce de hover chapado no livro.
 - O Modifier Worktable inteiro (#1064): a folha da tela (256x256), o topo do bloco e a lateral do bloco vêm copiados sem alteração da branch 1.20 upstream, cada um com linha no `NOTICE.md`. Nada para desenhar aqui, pelo mesmo motivo das folhas de GUI acima.
 - O anel de rotação do preview no armor stand (#1053): `StandPreview.java` desenha esse anel a partir de um recorte de `icons.png` da branch 1.20, com linha no `NOTICE.md`. Também nada para desenhar.
-- As quatro camadas de fundição (standard, Nether, End, Deep): a padrão é 100% arte da Tinkers'. As outras três (`seared_bricks_{nether,end,deep}.png` e os arquivos do core de cada uma) já são Forged, desenhadas nas PRs #983 e #987. O script que deriva as outras faces de cada tier a partir de um único tijolo está documentado no guia de arte, para quando uma quinta camada for cogitada.
+- As quatro camadas de fundição (standard, Nether, End, Deep): a padrão usa o `seared_bricks.png` do lote de 2026-09-06, e o vidro, o tanque, o gauge, a janela e o dreno são recortados desse tijolo; as variantes de padrão (cobblestone, paver e as outras) ainda são arte da Tinkers'. As outras três (`seared_bricks_{nether,end,deep}.png` e os arquivos do core de cada uma) já são Forged, desenhadas nas PRs #983 e #987. O script que deriva as outras faces de cada tier a partir de um único tijolo está documentado no guia de arte, para quando uma quinta camada for cogitada.
 - As armas próprias do Forgeweave: katana, scimitar e war mace, mais as partes `curved_blade` e `war_mace_head`, não existem na Tinkers' Construct e nunca ganham cópia no Legacy. Todas as camadas delas são Forged, sem linha no `NOTICE.md`, redesenhadas nos lotes 16px das PRs #810, #977, #982 e #1001. O cast da cabeça do war mace ficou exclusivo de vazamento desde a PR #1052 (não sai mais do Part Builder por pattern), mas isso não muda a arte em si.
 - Todo livro do guia: quatro arquivos, nenhum nosso. A dupla página e a capa, 512x512 cada, vêm da Mantle, a biblioteca da SlimeKnights onde mora o motor de livro do 1.12. A página de modificação (256x256) e o diagrama de fundição (854x480) vêm da Tinkers'. `appearance.json` não referencia nenhuma imagem; ele define um tingimento de capa `#ffce85`. Nenhuma página do livro aponta para um arquivo inexistente.
 - Todo painel e ícone do JEI: quatro folhas de painel, todas com linha. Dez dos onze ícones de categoria são só uma pilha de item, então herdam o que quer que o sprite daquele item vire. O décimo primeiro, entity melting, recorta um quadrado 16x16 da folha de fundição.
@@ -258,7 +252,7 @@ Prioridade: a caminho. Não comece; espere a sessão de planejamento fechar.
 | 2. Lingotes, pepitas, minério bruto e blocos | 7 | Toda sessão / às vezes |
 | 3. Silhuetas de parte ainda em arte da Tinkers' | 17 | Toda sessão / às vezes |
 | 4. Tanque energizado, bloco e tela | 4 | Às vezes |
-| 5. Armadura pesada | 4 camadas de item + até 8 folhas vestidas | Às vezes |
+| 5. Armadura pesada | Feita por script; redesenho opcional | Às vezes |
 | 6. Coisas sem nenhuma arte | 5 | Às vezes / raro |
 | 7. Itens avulsos | 3 | Raro |
 | 8. Já coberto (GUI, livro, JEI, fluidos, entidades, partículas, Modifier Worktable, armas próprias, camadas de fundição, e mais) | 0 | n/a |

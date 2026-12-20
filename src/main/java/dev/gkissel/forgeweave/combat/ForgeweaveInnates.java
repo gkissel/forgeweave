@@ -87,8 +87,8 @@ import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
  *
  * <p>{@code Forgeweave} registers one {@link CombatProviders.Provider} for the whole class, and
  * {@code ToolItem} forwards vanilla's four item-use methods to the use action. No innate subscribes
- * to an event or subclasses a tool -- ADR-0005 decision 3. (Sunder's shield-disable half is not a
- * seam at all -- see {@code ToolItem#canDisableShield}'s javadoc.)
+ * to an event or subclasses a tool -- ADR-0005 decision 3. (Disabling a shield is not a seam:
+ * see {@code ToolItem#DISABLES_SHIELDS}.)
  *
  * <p>Every behavior below takes its magnitudes as constructor arguments and reads everything else
  * off the {@link CombatHit}/{@link CombatDefense} it is handed, which is ADR-0004's M6 shape: at M6
@@ -354,19 +354,40 @@ public final class ForgeweaveInnates {
 
     /**
      * Scimitar -- lacerate (maintainer decision on issue #159, 2026-08-12): 1 damage per second for 4
-     * seconds per application, stacking up to 3 concurrent bleeds. See {@link LacerateEffect} for
+     * seconds per application, stacking up to 2 concurrent bleeds. See {@link LacerateEffect} for
      * where those numbers live and how the stack is carried.
      */
     public static final Lacerate LACERATE_SEAM = new Lacerate(
-            ForgeweaveMobEffects.LACERATE, LacerateEffect.DURATION_TICKS, LacerateEffect.MAX_STACKS);
+            ForgeweaveMobEffects.LACERATE, LacerateEffect.DURATION_TICKS, LacerateEffect.SCIMITAR_MAX_STACKS);
     public static final Innate LACERATE = new Innate("lacerate", LACERATE_SEAM, null);
 
     /**
      * Katana -- the in-combat damage ramp (maintainer decision on issue #160, 2026-08-12): +10%
-     * damage per landed melee hit, capped at +75%, lapsing after five seconds without landing one.
+     * damage per landed melee hit, capped at +45%, lapsing after five seconds without landing one.
      * See {@link DamageRamp} for where the three magnitudes live and how the state is serialized.
      */
     public static final Innate DAMAGE_RAMP = new Innate("damage_ramp", DamageRamp.KATANA, null);
+
+    /** The spear (issue #1261): 40% less within 2 blocks, with vanilla's own stab and charge. */
+    public static final SpearThrust SPEAR_THRUST_SEAM = new SpearThrust(2.0, 0.4F);
+    public static final Innate SPEAR_THRUST = new Innate("spear_thrust", SPEAR_THRUST_SEAM, null);
+
+    /**
+     * Glaive -- wide sweep (issue #1261). A name for the tooltip and nothing else: the sweep is
+     * vanilla's own, switched on and widened by {@code item.GlaiveItem}, so a seam here would hit
+     * every extra target twice.
+     */
+    public static final Innate WIDE_SWEEP = new Innate("wide_sweep", null, null);
+
+    /**
+     * Halberd (issue #1261): every hit ignores 40% of the target's armor points, whatever the charge.
+     * {@link CombatSeams} adds it to Focused's 15% and stops the sum at 100%. Toughness still counts.
+     */
+    public static final ArmorPenetration PUNCTURE_SEAM = new ArmorPenetration(0.4F);
+    public static final Innate PUNCTURE = new Innate("puncture", PUNCTURE_SEAM, null);
+
+    /** A flat share of the target's armor points that every hit ignores. */
+    public record ArmorPenetration(float armorPenetration) implements CombatSeam {}
 
     // ---------------------------------------------------- the five large harvest tools (#157)
 
@@ -497,6 +518,10 @@ public final class ForgeweaveInnates {
         // cleaver's above.
         if (stack.is(ForgeweaveItems.TOOL_WARMACE.get())) {
             return Optional.of(id("smash"));
+        }
+        // #1261 -- the shield's innate is vanilla's own block, so it has no seam to be named by either.
+        if (stack.is(ForgeweaveItems.TOOL_SHIELD.get())) {
+            return Optional.of(id("guard"));
         }
         Innate innate = of(stack);
         return innate == null ? Optional.empty() : Optional.of(id(innate.id()));

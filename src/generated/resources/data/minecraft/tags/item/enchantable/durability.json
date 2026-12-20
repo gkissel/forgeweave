@@ -6,10 +6,13 @@
     "forgeweave:dagger",
     "forgeweave:katana",
     "forgeweave:scimitar",
+    "forgeweave:glaive",
     "forgeweave:cleaver",
+    "forgeweave:spear",
     "forgeweave:hatchet",
     "forgeweave:lumberaxe",
     "forgeweave:battleaxe",
+    "forgeweave:halberd",
     "forgeweave:pickaxe",
     "forgeweave:shovel",
     "forgeweave:mattock",
@@ -25,6 +28,7 @@
     "forgeweave:longbow",
     "forgeweave:crossbow",
     "forgeweave:shuriken",
-    "forgeweave:arrow"
+    "forgeweave:arrow",
+    "forgeweave:shield"
   ]
 }

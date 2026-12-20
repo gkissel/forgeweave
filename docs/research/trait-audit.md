@@ -442,7 +442,7 @@ reaches armor and none is meant to.
 | --- | --- | --- | --- | --- |
 | `pierce` | pickaxe | 1.0 armor-ignoring damage per hit | yes | ok |
 | `flatten` | shovel | Slowness I for 1.5s | yes | ok |
-| `sunder` | hatchet | +20% against a blocking target; the shield disable lives on `ToolItem` | yes | ok |
+| `sunder` | hatchet | +20% against a blocking target | yes | ok |
 | `parry` | broadsword | a full-charge grounded hit sweeps 3 blocks; right-click negates one melee blow and slows the attacker | yes | ok |
 | `charged_leap` | longsword | upstream's charged leap, constant for constant | yes | ok |
 | `vital_thrust` | rapier | 5% of the target's current health past armor, plus a right-click lunge | yes (spelling fixed) | ok |
@@ -460,7 +460,10 @@ reaches armor and none is meant to.
 | `lacerate` | scimitar | 1 damage a second for 4s, stacking to 3 | yes | ok |
 | `damage_ramp` | katana | +10% per landed hit to +75%, lapsing after 5s | yes | ok |
 | `beheading` | cleaver | tooltip-only: its level is summed into the beheading modifier's one roll | yes | ok |
+| `puncture` | halberd | every hit ignores 40% of the target's armor points, added to Focused (#1261) | yes | ok |
 | `smash` | warmace | tooltip-only: vanilla's own mace fall damage and safe landing | yes | ok |
+
+Disabling a raised shield is not an innate. The item tag `forgeweave:disables_shields` lists the tools that do it, and the tooltip line reads the same tag.
 
 Four per-tool knockback multipliers (hatchet 1.3, mattock 1.1, lumber axe 1.5, rapier 0.6) ride the
 same pipeline with no tooltip of their own. That is deliberate and `ForgeweaveInnates` says so: a

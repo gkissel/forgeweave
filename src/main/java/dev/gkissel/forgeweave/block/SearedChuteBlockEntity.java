@@ -34,8 +34,7 @@ public class SearedChuteBlockEntity extends SmelteryIoBlockEntity {
      * The smeltery's melting inventory, or {@code null} while the chute is not part of a formed
      * structure.
      *
-     * <p>Built fresh each call because {@code meltingContainer()} is itself a live view that a resize
-     * replaces the backing list of; caching one here would hand out a handler over a stale interior.
+     * <p>The core's own handler, which reads the melting inventory live and so survives a resize.
      */
     @Nullable
     public TransferBridge.ItemStore itemHandler() {
