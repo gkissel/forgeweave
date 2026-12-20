@@ -188,6 +188,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .add(ForgeweaveItems.TOOL_HAMMER.get())
                 .add(ForgeweaveItems.TOOL_VEIN_HAMMER.get())
                 .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
+        tag(ToolItem.TWO_HANDED).add(ForgeweaveItems.TOOL_BROADSWORD.get());
 
         // #152 -- the "large tool" classification: what only the Tool Forge can assemble. See
         // ToolAssemblyRecipes#LARGE_TOOLS, which is the whole gate: a tool issue adds its row here and
