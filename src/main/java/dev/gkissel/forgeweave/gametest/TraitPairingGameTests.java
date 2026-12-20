@@ -232,8 +232,8 @@ public class TraitPairingGameTests {
 
         LivingEntity attacker = helper.spawn(EntityType.COW, 3, 2, 3);
         Player wearer = wearing(helper, "witherward");
-        // P(no proc in 20 blows at 60%) is about 1e-8, the repository's usual bar for a chance roll.
-        for (int i = 0; i < 20 && attacker.getEffect(MobEffects.WITHER) == null; i++) {
+        // P(no proc in 100 blows at 20%) is about 2e-10, under the repository's usual bar for a chance roll.
+        for (int i = 0; i < 100 && attacker.getEffect(MobEffects.WITHER) == null; i++) {
             lost(wearer, helper.getLevel().damageSources().mobAttack(attacker), BLOW);
         }
         helper.assertTrue(attacker.getEffect(MobEffects.WITHER) != null,
