@@ -287,6 +287,7 @@ public class TrackBAlloyGameTests {
         Registry<CastingRecipe> recipes = helper.getLevel().registryAccess().registryOrThrow(CastingRecipe.REGISTRY);
         List<String> parts = List.of("pickaxe_head", "sword_blade", "axe_head", "shovel_head", "hammer_head",
                 "excavator_head", "broad_axe_head", "war_mace_head", "vein_hammer_head", "kama_head",
+                "glaive_blade",
                 "scythe_head", "katana_blade", "knife_blade", "curved_blade", "large_sword_blade",
                 "tool_handle", "tough_tool_rod", "tool_binding", "tough_binding", "cross_guard",
                 "hand_guard", "wide_guard", "bow_limb", "large_plate", "sign_plate", "pan",

@@ -72,6 +72,8 @@ public final class ToolArt {
      * so {@link #layer} routes it by {@link ToolConstants#isHeavy} rather than listing 12 files here.
      */
     private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
+            // #1261, scripts/generate_glaive_art.py
+            "glaive_head", "glaive_handle", "glaive_binding",
             "spear_handle", "spear_head", "spear_binding",
             // #1261: the shield is Forgeweave's own shape, drawn for it.
             "shield_handle", "shield_head", "shield_binding",
@@ -208,6 +210,7 @@ public final class ToolArt {
             Map.entry("dagger", "head"),
             Map.entry("excavator", "head"),
             Map.entry("frying_pan", "head"),
+            Map.entry("glaive", "head"),
             Map.entry("hammer", "handle"),
             Map.entry("hatchet", "head"),
             Map.entry("kama", "head"),
@@ -408,11 +411,12 @@ public final class ToolArt {
 
     /**
      * How many pixels of shaft a tool shows in hand beyond what its 16x16 icon has room for (issue
-     * #1261), 0 for every tool but the halberd. The held model repeats the handle layer this far down
-     * the sprite's diagonal. The number must be even: a shaft's lit core alternates every other pixel.
+     * #1261), 0 for every tool but the glaive and the halberd. The held model repeats the handle layer this
+     * far down the sprite's diagonal. The number must be even: a shaft's lit core alternates every other
+     * pixel.
      */
     public static int heldShaftPixels(String tool) {
-        return ToolConstants.HALBERD.id().equals(tool) ? 8 : 0;
+        return ToolConstants.GLAIVE.id().equals(tool) || ToolConstants.HALBERD.id().equals(tool) ? 8 : 0;
     }
 
     private ToolArt() {}

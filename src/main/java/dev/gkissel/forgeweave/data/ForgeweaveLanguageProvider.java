@@ -507,6 +507,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.PATTERN_WAR_MACE_HEAD, "War Mace Head Pattern");
         addItem(ForgeweaveItems.PATTERN_CURVED_BLADE, "Curved Blade Pattern");
         addItem(ForgeweaveItems.PATTERN_KATANA_BLADE, "Katana Blade Pattern");
+        addItem(ForgeweaveItems.PATTERN_GLAIVE_BLADE, "Glaive Blade Pattern");
         // #393: upstream's own one-word spellings, item.tconstruct.{bow_limb,bow_string}.name,
         // through its item.tconstruct.pattern.name="%s Pattern" / cast.name="%s Cast" formats.
         addItem(ForgeweaveItems.PATTERN_BOW_LIMB, "Bowlimb Pattern");
@@ -546,6 +547,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.PART_CURVED_BLADE, "Curved Blade");
         // #160: the katana has no upstream counterpart, so its part and tool names are ours.
         addItem(ForgeweaveItems.PART_KATANA_BLADE, "Katana Blade");
+        addItem(ForgeweaveItems.PART_GLAIVE_BLADE, "Glaive Blade"); // #1261
         // #393: upstream item.tconstruct.{bow_limb,bow_string}.name, one word each.
         addItem(ForgeweaveItems.PART_BOW_LIMB, "Bowlimb");
         addItem(ForgeweaveItems.PART_BOW_STRING, "Bowstring");
@@ -641,6 +643,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // The scimitar's bleed (issue #159); see combat.LacerateEffect.
         add("effect.forgeweave.lacerate", "Lacerated");
         addItem(ForgeweaveItems.TOOL_KATANA, "Katana");
+        addItem(ForgeweaveItems.TOOL_GLAIVE, "Glaive"); // #1261
         addItem(ForgeweaveItems.TOOL_SPEAR, "Spear");
         addItem(ForgeweaveItems.TOOL_CLEAVER, "Cleaver"); // #158
         // M3.5 #394, corrected by parity audit 2026-08-18 T77: upstream
@@ -777,6 +780,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.katana.description",
                 "A long, single-edged blade. Every blow that lands makes the next one hit harder, "
                         + "until you stop swinging.");
+        // #1261, Forgeweave's own weapon.
+        add("item.forgeweave.glaive.description",
+                "A broad blade on a long haft. It reaches 1.5 blocks further than a sword and sweeps "
+                        + "twice as wide, but each hit is weaker.");
         // #1261 -- Forgeweave's own shape, no upstream line to follow either.
         add("item.forgeweave.spear.description",
                 "A blade on a long shaft. It stabs everyone in line from out of reach, and a held charge hits "
@@ -1166,6 +1173,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.lacerate.name", "Lacerate");
         add("tooltip.forgeweave.innate.lacerate.description",
                 "Hits open a bleeding wound that keeps dealing damage. Fresh cuts stack on top of it.");
+        // #1261, the glaive's. Numbers are GlaiveItem's.
+        add("tooltip.forgeweave.innate.wide_sweep.name", "Wide Sweep");
+        add("tooltip.forgeweave.innate.wide_sweep.description",
+                "A fully charged hit also strikes everything within 2 blocks of the target for 1 damage "
+                        + "plus 40% of the hit.");
 
         // The large harvest tools' innates (issue #157, maintainer decision 2026-08-12), same shape.
         add("tooltip.forgeweave.innate.concussion.name", "Concussion");
@@ -2313,6 +2325,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.CAST_WAR_MACE_HEAD, "War Mace Head Cast");
         addItem(ForgeweaveItems.CAST_CURVED_BLADE, "Curved Blade Cast");
         addItem(ForgeweaveItems.CAST_KATANA_BLADE, "Katana Blade Cast");
+        addItem(ForgeweaveItems.CAST_GLAIVE_BLADE, "Glaive Blade Cast");
         addItem(ForgeweaveItems.CAST_BOW_LIMB, "Bowlimb Cast");
         addItem(ForgeweaveItems.CAST_ARROW_HEAD, "Arrow Head Cast"); // #626
         addItem(ForgeweaveItems.CAST_PLATING_HELMET, "Helmet Plating Cast"); // #677
@@ -3797,6 +3810,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_KATANA,
                 "Every landed hit makes the next hit harder", "Up to +45% damage",
                 "Lapses after five seconds without a hit");
+        toolProperties(ForgeweaveItems.TOOL_GLAIVE,
+                "Reaches 1.5 blocks further than a sword", "Low damage",
+                "A fully charged swing hits everything within 2 blocks of its target",
+                "Extra targets take 1 damage plus 40% of the hit");
         toolProperties(ForgeweaveItems.TOOL_SPEAR,
                 "Stabs everything in line, up to 4.5 blocks away",
                 "Hold right-click to charge: the faster you close in, the more it hurts",

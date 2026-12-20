@@ -99,6 +99,8 @@ public final class ModifierArt {
      */
     private static final Set<String> NO_UPSTREAM_ART = Set.of(
             "shortbow_luck", "longbow_luck",
+            // #1261: the glaive is Category.MELEE and not a projectile.
+            "glaive_fins", "glaive_blasting", "glaive_fortification",
             // #653: the arrow, like the shuriken, ships no mod_haste.png upstream (haste refuses
             // NO_MELEE tools anyway -- ModHaste#canApplyCustom); blasting/fortification below, it is
             // Category.RANGED, not HARVEST.
