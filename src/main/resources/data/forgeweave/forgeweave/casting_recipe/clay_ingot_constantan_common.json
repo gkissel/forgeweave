@@ -1,0 +1,35 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_ingot",
+  "fluid": "forgeweave:molten_constantan",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/constantan"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/constantan"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "immersiveengineering:ingot_constantan"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "value": "eternalores:constantan_ingot"
+      }
+    }
+  ],
+  "priority": -2
+}

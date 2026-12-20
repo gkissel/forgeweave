@@ -26,7 +26,7 @@ import dev.gkissel.forgeweave.tool.ToolLeveling;
  * for the ammo a Forgeweave bow fires first. The launcher is the weapon for a vanilla arrow and
  * {@link ArrowEntity#launcher()} for a material one, upstream's {@code getLaunchingStack}. Crossbows
  * have no upstream counterpart and take the same formula with their own {@link BowItem#drawTime()}
- * (45). The shuriken has no launcher and earns through {@code DamageXpLedger} instead.
+ * (35). The shuriken has no launcher and earns through {@code DamageXpLedger} instead.
  */
 public final class RangedXpSeam {
 

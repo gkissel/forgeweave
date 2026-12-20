@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.equipment.ArmorType;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.PartItem;
@@ -391,6 +392,23 @@ public final class ToolConstants {
             List.of(new PartSlot(Role.HANDLE, TOOL_HANDLE), new PartSlot(Role.HEAD, "sign_plate")),
             1.2f, 0.86f, 1.0f, 0.0f, 1.0f, 1.0f, false, false);
 
+    /** What {@link #SHIELD} multiplies its parts' durability by, the number that puts iron near vanilla's shield. */
+    private static final float SHIELD_DURABILITY_MODIFIER = 2.0f;
+
+    /**
+     * The shield (issue #1261): an original shape with no upstream counterpart, made of a grip, a large
+     * plate and a binding. It deals no damage and mines nothing, so every combat and mining constant is
+     * inert ({@code PlateShieldItem}); durability is the one stat the formula gives it. {@code
+     * Category.MELEE} because it is the battlesign's sibling: the same config family, and the same
+     * half of the armor-only modifiers ({@code Modifier#alsoHeld}).
+     */
+    public static final Entry SHIELD = new Entry("shield", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOOL_HANDLE), new PartSlot(Role.HEAD, "large_plate"),
+                    new PartSlot(Role.EXTRA, TOOL_BINDING)),
+            4.0f, 0.0f, 1.0f, 0.0f, SHIELD_DURABILITY_MODIFIER, 1.0f, false, false)
+            // The plate repairs for what it is worth in the shield, as the excavator's and hammer's do.
+            .withRepairModifiers(0f, SHIELD_DURABILITY_MODIFIER, 0f);
+
     /** Upstream {@code tools/melee/item/FryPan.java}: charged-knockback pan, no extra part. */
     public static final Entry FRYING_PAN = new Entry("frying_pan", Category.MELEE,
             List.of(new PartSlot(Role.HANDLE, TOOL_HANDLE), new PartSlot(Role.HEAD, "pan")),
@@ -431,12 +449,13 @@ public final class ToolConstants {
 
     /**
      * Upstream {@code tools/melee/item/Cleaver.java}: head+shield average, pre-multiply then bonus.
+     * The bonus is 6, not upstream's {@code 3f} (maintainer decision 2026-12-18).
      * {@code damageCutoff() = 25f} (issue #295), one of upstream's four overrides. Mining speed x0.5 from its {@code SwordCore} base ({@code miningSpeedModifier()}, issue #437).
      */
     public static final Entry CLEAVER = new Entry("cleaver", Category.MELEE,
             List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "large_sword_blade"),
                     new PartSlot(Role.HEAD, "large_plate"), new PartSlot(Role.EXTRA, TOUGH_TOOL_HANDLE)),
-            0.7f, 1.2f, 1.3f, 3.0f, 2.0f, 0.5f, false, false, 25.0f)
+            0.7f, 1.2f, 1.3f, 6.0f, 2.0f, 0.5f, false, false, 25.0f)
             // Upstream Cleaver: getRepairParts {1, 2}, getRepairModifierForPart index 1 ->
             // DURABILITY_MODIFIER (2), everything else -> DURABILITY_MODIFIER * 0.75 (1.5).
             .withRepairModifiers(0f, 2f, 1.5f, 0f);
@@ -543,6 +562,45 @@ public final class ToolConstants {
             0.8f, 1.0f, 1.0f, 4.0f, 1.0f, 1.0f, false, false);
 
     /**
+     * New shape (Forgeweave design, no upstream source, issue #1261): a Tool Station polearm that
+     * trades damage for reach and a wide sweep. The 0.8 damage potential is what keeps its hit below
+     * the broadsword's on the same head material. Reach and sweep live on {@code item.GlaiveItem}.
+     * Mining speed x0.5, as the katana above.
+     */
+    public static final Entry GLAIVE = new Entry("glaive", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "glaive_blade"),
+                    new PartSlot(Role.EXTRA, TOUGH_BINDING)),
+            1.3f, 0.8f, 1.0f, 1.0f, 1.0f, 0.5f, false, false);
+
+    /**
+     * New shape (issue #1261), balanced on the spear vanilla added in 1.21.11 rather than on any of
+     * upstream's: vanilla's spears deal 3 less than its swords, and a flat bonus of -2 against the
+     * broadsword's +1 keeps that gap in every material. That puts the attack stat on the scale
+     * {@link SpearTier} reads the rest from, the attack speed included; the 1.05 here is iron's. The high
+     * damage cutoff is for the charge, which vanilla does not cap.
+     *
+     * <p>No part of its own: a knife blade on a tough tool rod reads as a spear, and the blade already
+     * has its pattern, casts and finishes.
+     */
+    public static final Entry SPEAR = new Entry("spear", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "knife_blade"),
+                    new PartSlot(Role.EXTRA, TOOL_BINDING)),
+            1.05f, 1.0f, 1.0f, -2.0f, 1.0f, 1.0f, false, false, 30.0f);
+
+    /**
+     * New shape (Forgeweave design, issue #1261): the Tool Forge polearm. The second head is the top
+     * spike, so the axe head carries three quarters of the head stats. Attack speed is the cleaver's
+     * 0.7, which leaves it behind the battleaxe, cleaver and warmace in damage per second on a bare
+     * target. Its reach ({@code HalberdItem}) and armor penetration
+     * ({@code ForgeweaveInnates#PUNCTURE}) are what it gets in return. Not in {@link #ALL}, which is
+     * the list of M3's tools.
+     */
+    public static final Entry HALBERD = new Entry("halberd", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "broad_axe_head", 0.75f),
+                    new PartSlot(Role.HEAD, "knife_blade", 0.25f), new PartSlot(Role.EXTRA, TOUGH_BINDING)),
+            0.7f, 1.0f, 1.0f, 4.0f, 1.0f, 1.0f, false, false);
+
+    /**
      * Upstream {@code tools/ranged/item/ShortBow.java} (M3.5 issue #394): two limbs and a string,
      * {@code attackSpeed() = 1.5}, {@code damagePotential() = 0.7}. Its {@code buildTagData} is
      * {@code head(limb1, limb2)}, {@code limb(limb1, limb2)}, {@code bowstring(string)} with no
@@ -566,7 +624,8 @@ public final class ToolConstants {
      * grip -- {@code head(limb1, limb2)}, {@code limb(limb1, limb2)}, {@code extra(grip)},
      * {@code bowstring(string)} -- and then, alone among the bows, {@code data.durability *=
      * DURABILITY_MODIFIER} ({@code 1.4f}), which {@link #compute} applies after the bowstring step
-     * exactly as upstream does. Draw time {@code 30}, base projectile speed {@code 5.5f},
+     * exactly as upstream does. Draw time {@code 24}
+     * (upstream 30, maintainer decision 2026-12-18), base projectile speed {@code 5.5f},
      * inaccuracy {@code 1.2f} are per-item constants on {@code BowItem}.
      */
     public static final Entry LONGBOW = new Entry("longbow", Category.RANGED,
@@ -587,7 +646,8 @@ public final class ToolConstants {
      * EXTRA block <em>and</em> the rod's, averaged -- {@code handle(body)} off the rod's HANDLE
      * block, {@code bowstring(string)}, and then {@code data.bonusDamage *= 1.5f}. The rod's double
      * duty is {@link Role#CROSSBOW_BODY}; the bonus multiplier is
-     * {@link Entry#bonusDamageMultiplier}. Draw time {@code 45}, base projectile speed {@code 7f},
+     * {@link Entry#bonusDamageMultiplier}. Draw time {@code 35}
+     * (upstream 45, maintainer decision 2026-12-18), base projectile speed {@code 7f},
      * inaccuracy {@code 0f} ({@code BowCore}'s default -- the crossbow does not override it) are
      * per-item constants on {@code BowItem}.
      */
@@ -681,14 +741,28 @@ public final class ToolConstants {
      * The heavy set (issue #735, epic #730; maintainer decision 2026-08-25): the plate row plus a
      * positional {@code large_plate} third slot. Stats are the plating row's with armor at
      * {@link #HEAVY_ARMOR_FACTOR} ({@link ArmorStats#of}); each worn piece adds
-     * {@link #HEAVY_ARMOR_SPEED} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
+     * {@link #heavyArmorSpeed} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
      * large plate is an EXTRA slot -- statless here, its material's EXTRA/general traits attach --
      * and it never repairs ({@link Entry#repairSlots()} defaults to the plating). No upstream
      * counterpart: a Forgeweave feature, no NOTICE row.
      */
     public static final String HEAVY_PREFIX = "heavy_";
     public static final float HEAVY_ARMOR_FACTOR = 1.4f;
-    public static final float HEAVY_ARMOR_SPEED = -0.05f;
+
+    /**
+     * What a worn heavy piece takes off movement speed: 1% for every 0.4 armor the factor adds to a
+     * diamond-grade piece. A flat 5% made the chestplate three times the bargain the boots are, so
+     * one heavy chestplate over light pieces beat every other mix. The full set still costs 19%.
+     */
+    public static float heavyArmorSpeed(ArmorType type) {
+        return switch (type) {
+            case CHESTPLATE -> -0.08f;
+            case LEGGINGS -> -0.06f;
+            case HELMET, BOOTS -> -0.03f;
+            case BODY -> 0.0f;
+        };
+    }
+
     public static final Entry HEAVY_HELMET = heavyArmor("helmet");
     public static final Entry HEAVY_CHESTPLATE = heavyArmor("chestplate");
     public static final Entry HEAVY_LEGGINGS = heavyArmor("leggings");
@@ -879,7 +953,8 @@ public final class ToolConstants {
         durability = Math.max(1, (int) (durability * entry.durabilityMultiplier()));
 
         float attack = entry.sumHeadsForAttack() ? headAttackWeighted : headAttackAvg;
-        attack = attack * entry.preAttackMultiplier() + entry.flatAttackBonus();
+        // Never below zero: the spear's flat bonus is a malus, and paper has nothing to give.
+        attack = Math.max(0.0F, attack * entry.preAttackMultiplier() + entry.flatAttackBonus());
 
         return new ToolStats.Stats(durability, headSpeedAvg, attack, headAttackSpeedAvg);
     }

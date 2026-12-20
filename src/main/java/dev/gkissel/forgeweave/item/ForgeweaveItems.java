@@ -94,6 +94,8 @@ public final class ForgeweaveItems {
     public static final DeferredItem<Item> PATTERN_CURVED_BLADE = pattern("pattern_curved_blade");
     // #160's katana blade -- see PART_KATANA_BLADE below for why it lands here rather than in #151.
     public static final DeferredItem<Item> PATTERN_KATANA_BLADE = pattern("pattern_katana_blade");
+    // #1261's glaive blade.
+    public static final DeferredItem<Item> PATTERN_GLAIVE_BLADE = pattern("pattern_glaive_blade");
     // M3.5 (docs/SCOPE.md M3.5, issue #393): the bow's two parts, patterned like every other.
     public static final DeferredItem<Item> PATTERN_BOW_LIMB = pattern("pattern_bow_limb");
     public static final DeferredItem<Item> PATTERN_BOW_STRING = pattern("pattern_bow_string");
@@ -173,6 +175,9 @@ public final class ForgeweaveItems {
     // decision this reuses the 1.12 large sword blade unmodified -- the closest upstream equivalent's
     // silhouette already reads as a long straight blade (scripts/derive_m3_weapon_art.py, NOTICE.md).
     public static final DeferredItem<PartItem> PART_KATANA_BLADE = part("katana_blade", PartItem.Kind.HEAD);
+    // The glaive's head part (issue #1261), original art. Its haft and binding are the existing
+    // tough_tool_rod and tough_binding.
+    public static final DeferredItem<PartItem> PART_GLAIVE_BLADE = part("glaive_blade", PartItem.Kind.HEAD);
 
     /**
      * The bow's limb (docs/SCOPE.md M3.5, issue #393), upstream's {@code TinkerTools#bowLimb}
@@ -227,7 +232,7 @@ public final class ForgeweaveItems {
 
     /**
      * The four armor platings and the maille (issue #677, M4-2; docs/SCOPE.md D9/D12), the 1.20
-     * clone's {@code TinkerToolParts#plating} ({@code EnumObject<ArmorItem.Type, ToolPartItem>},
+     * clone's {@code TinkerToolParts#plating} ({@code EnumObject<ArmorType, ToolPartItem>},
      * one item per piece) and {@code TinkerToolParts#maille}. A plating is the piece's whole stat
      * block ({@link PartItem.Kind#PLATING}); the maille is statless ({@link PartItem.Kind#MAILLE}),
      * traits and the inner texture layer only. Assembly into armor is #678.
@@ -336,6 +341,10 @@ public final class ForgeweaveItems {
             sword("rapier", ToolConstants.RAPIER, ForgeweaveInnates.VITAL_THRUST);
     public static final DeferredItem<ToolItem> TOOL_BATTLESIGN =
             bludgeon("battlesign", ToolConstants.BATTLESIGN, ForgeweaveInnates.DEFLECT);
+    // #1261: the offhand shield. Its own class because it is the one tool that really blocks -- see
+    // PlateShieldItem for why the battlesign's stance is not that.
+    public static final DeferredItem<PlateShieldItem> TOOL_SHIELD = ITEMS.registerItem("shield",
+            PlateShieldItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<ToolItem> TOOL_FRYING_PAN =
             bludgeon("frying_pan", ToolConstants.FRYING_PAN, ForgeweaveInnates.HEAVY_SWING);
     // No 1.12 counterpart; a knife is a sword shape, so it takes the sword family's tag and modifier
@@ -349,6 +358,13 @@ public final class ForgeweaveItems {
     // It mines nothing for the same reason: vanilla's own mace is new Tool(List.of(), 1.0F, 2).
     public static final DeferredItem<ToolItem> TOOL_WARMACE = ITEMS.registerItem("warmace",
             properties -> new WarmaceItem(properties, ToolConstants.WARMACE, List.of(), true, null),
+            () -> new Item.Properties().stacksTo(1));
+
+    // #1261: the halberd, the Tool Forge tier's polearm. A pure weapon: it mines nothing and strips
+    // nothing, axe head or not.
+    public static final DeferredItem<ToolItem> TOOL_HALBERD = ITEMS.registerItem("halberd",
+            properties -> new HalberdItem(properties, ToolConstants.HALBERD, List.of(), true,
+                    ForgeweaveInnates.PUNCTURE),
             () -> new Item.Properties().stacksTo(1));
 
     // M3.5's shortbow (docs/SCOPE.md M3.5 issue #394): upstream tools/ranged/item/ShortBow.java --
@@ -373,20 +389,20 @@ public final class ForgeweaveItems {
     // M3.5's Tool Forge-tier bows (docs/SCOPE.md M3.5 issue #395), both
     // TinkerRegistry.registerToolForgeCrafting upstream.
     //
-    // LongBow.java: getDrawTime() = 30, baseProjectileSpeed() = 5.5f, baseInaccuracy() = 1.2f, and
+    // LongBow.java: getDrawTime() = 30 (24 here, maintainer decision 2026-12-18), baseProjectileSpeed() = 5.5f, baseInaccuracy() = 1.2f, and
     // an onUpdate that overrides the shortbow's preventSlowDown away -- "no speedup on charging",
     // so it draws at vanilla's own 0.2 (#400).
     // #653: baseProjectileDamage() = 2.5f, projectileDamageModifier() = 1.25f (LongBow.java).
     public static final DeferredItem<BowItem> TOOL_LONGBOW = ITEMS.registerItem("longbow",
-            properties -> new BowItem(properties, ToolConstants.LONGBOW, 30, 5.5F, 1.2F, 2.5F, 1.25F),
+            properties -> new BowItem(properties, ToolConstants.LONGBOW, 24, 5.5F, 1.2F, 2.5F, 1.25F),
             () -> new Item.Properties().stacksTo(1));
 
-    // CrossBow.java: getDrawTime() = 45, baseProjectileSpeed() = 7f, and no baseInaccuracy()
+    // CrossBow.java: getDrawTime() = 45 (35 here, maintainer decision 2026-12-18), baseProjectileSpeed() = 7f, and no baseInaccuracy()
     // override at all -- so BowCore's own 0f default, unlike either bow. preventSlowDown(0.195f):
     // barely faster than vanilla's 0.2, i.e. cranking one all but stops you (#400).
     // #653: baseProjectileDamage() = 3f, projectileDamageModifier() = 1.3f (CrossBow.java).
     public static final DeferredItem<CrossbowItem> TOOL_CROSSBOW = ITEMS.registerItem("crossbow",
-            properties -> new CrossbowItem(properties, ToolConstants.CROSSBOW, 45, 7.0F, 0.0F, 3.0F, 1.3F, 0.195F),
+            properties -> new CrossbowItem(properties, ToolConstants.CROSSBOW, 35, 7.0F, 0.0F, 3.0F, 1.3F, 0.195F),
             () -> new Item.Properties().stacksTo(1));
 
     /**
@@ -408,7 +424,7 @@ public final class ForgeweaveItems {
     public static final DeferredItem<ArmorPieceItem> ARMOR_BOOTS = armor("boots", ArmorType.BOOTS);
 
     // #735 (epic #730): the heavy set -- plating + maille + large plate (ToolConstants#HEAVY_ARMOR).
-    // Own ids so M9's designer art can differ; the same ArmorPieceItem, flagged heavy for the speed
+    // Own ids and own art; the same ArmorPieceItem, flagged heavy for the speed
     // debuff, and the plate set's models/sprites/worn layers until then (ToolArt#baseTool).
     public static final DeferredItem<ArmorPieceItem> ARMOR_HEAVY_HELMET = heavyArmor("helmet", ArmorType.HELMET);
     public static final DeferredItem<ArmorPieceItem> ARMOR_HEAVY_CHESTPLATE = heavyArmor("chestplate", ArmorType.CHESTPLATE);
@@ -467,6 +483,12 @@ public final class ForgeweaveItems {
             properties -> CompatItems.meleeWeapon(properties, ToolConstants.KATANA, BlockTags.SWORD_EFFICIENT,
                     true, ForgeweaveInnates.DAMAGE_RAMP),
             () -> new Item.Properties().stacksTo(1));
+    /** The glaive (issue #1261): reach and a wide vanilla sweep. See {@link GlaiveItem}. */
+    public static final DeferredItem<ToolItem> TOOL_GLAIVE = ITEMS.registerItem("glaive",
+            GlaiveItem::new, () -> new Item.Properties().stacksTo(1));
+    // #1261: the spear. Its own class for the reach attribute alone -- see SpearItem.
+    public static final DeferredItem<ToolItem> TOOL_SPEAR =
+            ITEMS.registerItem("spear", SpearItem::new, () -> new Item.Properties().stacksTo(1));
 
     /**
      * The cleaver (docs/SCOPE.md M3 issue #158): a Tool Forge-tier weapon whose whole point is its
@@ -817,6 +839,7 @@ public final class ForgeweaveItems {
     public static final DeferredItem<Item> CAST_WAR_MACE_HEAD = ITEMS.registerItem("cast_war_mace_head", CastItem::new);
     public static final DeferredItem<Item> CAST_CURVED_BLADE = ITEMS.registerItem("cast_curved_blade", CastItem::new);
     public static final DeferredItem<Item> CAST_KATANA_BLADE = ITEMS.registerItem("cast_katana_blade", CastItem::new);
+    public static final DeferredItem<Item> CAST_GLAIVE_BLADE = ITEMS.registerItem("cast_glaive_blade", CastItem::new);
     // #393: the bow limb casts like any other part. Its string does not, and deliberately so --
     // upstream only ever reaches registerToolpartMeltingCasting through a MaterialIntegration (a
     // material with a molten fluid), and skips any part whose canUseMaterial rejects that material.
@@ -869,6 +892,7 @@ public final class ForgeweaveItems {
             "cast_pan", "cast_knife_blade", "cast_large_sword_blade", "cast_tough_tool_rod", "cast_tough_binding",
             "cast_large_plate", "cast_hammer_head", "cast_excavator_head", "cast_scythe_head", "cast_kama_head",
             "cast_broad_axe_head", "cast_vein_hammer_head", "cast_war_mace_head", "cast_curved_blade",
+            "cast_glaive_blade",
             "cast_katana_blade", "cast_sharpening_kit", "cast_bow_limb", "cast_shard", "cast_arrow_head",
             "cast_plating_helmet", "cast_plating_chestplate", "cast_plating_leggings", "cast_plating_boots",
             "cast_maille");
@@ -1230,6 +1254,16 @@ public final class ForgeweaveItems {
     public static final DeferredItem<BlockItem> CLEAR_STAINED_GLASS_GREEN = stainedGlassItem(ForgeweaveBlocks.CLEAR_STAINED_GLASS_GREEN);
     public static final DeferredItem<BlockItem> CLEAR_STAINED_GLASS_RED = stainedGlassItem(ForgeweaveBlocks.CLEAR_STAINED_GLASS_RED);
     public static final DeferredItem<BlockItem> CLEAR_STAINED_GLASS_BLACK = stainedGlassItem(ForgeweaveBlocks.CLEAR_STAINED_GLASS_BLACK);
+
+    // Issue #1282 -- the two borderless clear glasses; their colors hang off ForgeweaveBlocks#clearStainedGlassColors.
+    public static final DeferredItem<BlockItem> BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("borderless_clear_glass", ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS);
+    public static final DeferredItem<BlockItem> GLINTING_BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("glinting_borderless_clear_glass", ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS);
+    static {
+        ForgeweaveBlocks.clearStainedGlassColors().forEach(color -> {
+            stainedGlassItem(color.borderless());
+            stainedGlassItem(color.glinting());
+        });
+    }
 
     // T22 (issue #453) -- the Slimesling, upstream 1.12's `tconstruct:slimesling` and the first of
     // its Gadgets content to land here. See SlimeSlingItem. This id is the green sling: upstream's

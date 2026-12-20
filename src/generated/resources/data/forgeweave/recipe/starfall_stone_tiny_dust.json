@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/starfall_stone"
+    "forgeweave:starfall_stone_small_dust"
   ],
   "result": {
     "count": 3,

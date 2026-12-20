@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      { "texture": "forgeweave:heavy_maille" },
+      { "texture": "forgeweave:heavy_plating" },
+      { "texture": "forgeweave:heavy_plate" }
+    ],
+    "humanoid_leggings": [
+      { "texture": "forgeweave:heavy_maille" },
+      { "texture": "forgeweave:heavy_plating" },
+      { "texture": "forgeweave:heavy_plate" }
+    ]
+  }
+}

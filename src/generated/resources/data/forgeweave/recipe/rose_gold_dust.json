@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/rose_gold",
-    "#c:small_dusts/rose_gold",
-    "#c:small_dusts/rose_gold"
+    "forgeweave:rose_gold_small_dust",
+    "forgeweave:rose_gold_small_dust",
+    "forgeweave:rose_gold_small_dust"
   ],
   "result": {
     "id": "forgeweave:rose_gold_dust"

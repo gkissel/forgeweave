@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/emberweld",
-    "#c:small_dusts/emberweld",
-    "#c:small_dusts/emberweld"
+    "forgeweave:emberweld_small_dust",
+    "forgeweave:emberweld_small_dust",
+    "forgeweave:emberweld_small_dust"
   ],
   "result": {
     "id": "forgeweave:emberweld_dust"

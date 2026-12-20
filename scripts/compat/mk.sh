@@ -29,6 +29,7 @@ enable-rcon=false
 enable-query=false
 enable-command-block=true
 max-tick-time=-1
+pause-when-empty-seconds=-1
 P
 cp "$FW" "$D/mods/"
 python3 -I "$HERE/pack.py" mods "$PACK" "$D/mods"

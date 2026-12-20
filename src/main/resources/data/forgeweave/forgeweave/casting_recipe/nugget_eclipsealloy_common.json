@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_eclipsealloy",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/eclipsealloy"
+    ],
+    "prefer": [
+      "justdirethings"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "justdirethings:eclipsealloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/eclipsealloy"
+      ]
+    }
+  ]
+}

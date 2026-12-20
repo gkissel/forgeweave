@@ -86,6 +86,15 @@ public class SmelteryMeltingGameTests {
                 (int) (MeltingRecipe.VALUE_INGOT * SmelteryCore.NETHER.yieldMultiplier())));
     }
 
+    /** A processed ore starts at its own amount in a Standard Core, so a Nether Core gives a third more: 192 mB. */
+    @GameTest(template = "smeltery", timeoutTicks = 3200)
+    public static void aProcessedOreMeltsAtAThirdMoreInANetherCore(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = lavaFuelledSmeltery(helper, ForgeweaveBlocks.NETHER_CORE.get());
+        insert(helper, core, Items.POPPED_CHORUS_FRUIT);
+
+        helper.succeedWhen(() -> assertTankHolds(helper, core, ForgeweaveFluids.IRON.still().get(), 192));
+    }
+
     /**
      * SCOPE.md M2: "core tier is the ONLY yield axis; ingot re-melts 1:1" -- so an iron ingot under a
      * Nether Core (2x on ore-class inputs) still melts back to exactly one ingot's worth, because

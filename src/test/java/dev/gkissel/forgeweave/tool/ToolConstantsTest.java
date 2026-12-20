@@ -148,9 +148,31 @@ class ToolConstantsTest {
     }
 
     @Test
+    void spear() {
+        // Issue #1261: 3 less than a broadsword, vanilla's own gap between its spears and swords.
+        assertStats(ToolConstants.SPEAR, List.of(H2, H1, H2), 195, 4.0f, 4.0f);
+        assertConstants(ToolConstants.SPEAR, 1.05f, 1.0f, 1.0f);
+    }
+
+    @Test
     void warmace() {
         assertStats(ToolConstants.WARMACE, List.of(H2, H1, H2), 195, 4.0f, 10.0f);
         assertConstants(ToolConstants.WARMACE, 0.8f, 1.0f, 1.0f);
+    }
+
+    @Test
+    void glaive() {
+        // attack 6 + 1 flat = 7, and the 0.8 damage potential is applied on top by the item
+        assertStats(ToolConstants.GLAIVE, List.of(H2, H1, H2), 195, 4.0f, 7.0f);
+        assertConstants(ToolConstants.GLAIVE, 1.3f, 0.8f, 0.5f);
+    }
+
+    @Test
+    void halberd() {
+        // heads H1 x0.75 + H2 x0.25: durability 75+15=90, attack 4.5+0.5=5 (+4 flat = 9), speed 3+0.5=3.5
+        // extra H2 +30 = 120, handle H1 x1.0 +20 = 140
+        assertStats(ToolConstants.HALBERD, List.of(H1, H1, H2, H2), 140, 3.5f, 9.0f);
+        assertConstants(ToolConstants.HALBERD, 0.7f, 1.0f, 1.0f);
     }
 
     @Test
@@ -186,8 +208,8 @@ class ToolConstantsTest {
     @Test
     void cleaver() {
         // heads H1+H2 avg: dur 80, attack 4, speed 3; extra H2: +30 -> 110; handle H1: round(110)+20=130, *2.0 -> 260
-        // attack: 4*1.3+3 = 8.2
-        assertStats(ToolConstants.CLEAVER, List.of(H1, H1, H2, H2), 260, 3.0f, 4.0f * 1.3f + 3.0f);
+        // attack: 4*1.3+6 = 11.2
+        assertStats(ToolConstants.CLEAVER, List.of(H1, H1, H2, H2), 260, 3.0f, 4.0f * 1.3f + 6.0f);
         assertConstants(ToolConstants.CLEAVER, 0.7f, 1.2f, 0.5f);
     }
 

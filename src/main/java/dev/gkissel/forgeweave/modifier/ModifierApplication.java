@@ -39,6 +39,7 @@ import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.tool.ArmorStats;
@@ -423,8 +424,14 @@ public final class ModifierApplication {
         // second tag, `modifiable/held`, is MELEE here (Modifier#alsoHeld).
         if (modifier.armorOnly() && ToolAssemblyRecipes.entryFor(tool)
                 .map(entry -> entry.constants().category() != ToolConstants.Category.ARMOR
-                        && !(modifier.alsoHeld() && entry.constants().category() == ToolConstants.Category.MELEE))
+                        && !(modifier.alsoHeld() && entry.constants().category() == ToolConstants.Category.MELEE)
+                        // #1261: the clone's thorns recipe takes a shield too, beside worn armor.
+                        && !(modifier == ForgeweaveModifiers.THORNS && entry.constants() == ToolConstants.SHIELD))
                 .orElse(true)) {
+            return false;
+        }
+        // Issue #1261: a shield has no attack, dig speed or drop for most modifiers to act on.
+        if (tool.getItem() instanceof PlateShieldItem && !ForgeweaveModifiers.fitsShield(modifier)) {
             return false;
         }
         // Issue #737: elytra flight / creative flight -- narrower than armorOnly above, gating on the

@@ -70,6 +70,8 @@ public class ToolKindGameTests {
         assertTagged(helper, ForgeweaveItems.TOOL_BROADSWORD.get(), conventionTag("tools/melee_weapon"));
         assertTagged(helper, ForgeweaveItems.TOOL_WARMACE.get(), conventionTag("tools/mace"));
         assertTagged(helper, ForgeweaveItems.TOOL_WARMACE.get(), conventionTag("tools"));
+        assertTagged(helper, ForgeweaveItems.TOOL_HALBERD.get(), conventionTag("tools/melee_weapon"));
+        assertTagged(helper, ForgeweaveItems.TOOL_HALBERD.get(), ItemTags.SHARP_WEAPON_ENCHANTABLE);
         assertTagged(helper, ForgeweaveItems.TOOL_EXCAVATOR.get(), conventionTag("tools/mining_tool"));
         assertTagged(helper, ForgeweaveItems.TOOL_KAMA.get(), conventionTag("tools/shear"));
         assertTagged(helper, ForgeweaveItems.TOOL_SHORTBOW.get(), conventionTag("tools/bow"));

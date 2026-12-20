@@ -79,8 +79,8 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * base straight off the layer id. The colour is applied at render time: {@code
  * ForgeweaveItemClientExtensions} answers {@code getArmorLayerTintColor} with the {@link
  * #layerMaterial part's} {@code Material.color} -- the flat tint every tool layer gets (ADR-0002) --
- * so a datapack material needs no PNG of its own. No custom model class, no data-driven texture
- * manager, no generated per-material files. The material's stats are dead weight: defense,
+ * so a datapack material needs no PNG of its own. No data-driven texture manager, no generated
+ * per-material files. The heavy set adds a third pass and extra geometry ({@link #HEAVY_LAYERS}). The material's stats are dead weight: defense,
  * toughness, enchantability and repair are all overridden below.
  */
 public class ArmorPieceItem extends Item {
@@ -98,15 +98,24 @@ public class ArmorPieceItem extends Item {
     /** Every piece's worn-texture asset, {@code assets/forgeweave/equipment/plate.json}. */
     public static final ResourceKey<EquipmentAsset> PLATE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, id("plate"));
 
+    /**
+     * The heavy set's worn passes, {@code textures/entity/equipment/humanoid{,_leggings}/heavy_*.png}:
+     * original Forgeweave art, with the large plate as a third tinted pass over the same two. The
+     * extra geometry those sheets also cover is {@code client.HeavyArmorModel}'s.
+     */
+    public static final List<Identifier> HEAVY_LAYERS = List.of(id("heavy_maille"), id("heavy_plating"), id("heavy_plate"));
+    /** The heavy pieces' worn-texture asset, {@code assets/forgeweave/equipment/heavy.json}. */
+    public static final ResourceKey<EquipmentAsset> HEAVY_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, id("heavy"));
+
     private final ArmorType type;
 
-    /** #735: a heavy piece (plating + maille + large plate) -- each one worn takes {@link ToolConstants#HEAVY_ARMOR_SPEED} off movement speed. */
+    /** #735: a heavy piece (plating + maille + large plate) -- each one worn takes {@link ToolConstants#heavyArmorSpeed} off movement speed. */
     private final boolean heavy;
 
     public ArmorPieceItem(ArmorType type, boolean heavy, Properties properties) {
         // `enchantable` is what lets the 26.1 table take the piece at all (see ToolItem's constructor).
         super(properties.enchantable(Material.DEFAULT_ENCHANTABILITY).component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
-                .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON).setAsset(PLATE_ASSET).build()));
+                .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON).setAsset(heavy ? HEAVY_ASSET : PLATE_ASSET).build()));
         this.type = type;
         this.heavy = heavy;
     }
@@ -126,17 +135,19 @@ public class ArmorPieceItem extends Item {
     }
 
     /**
-     * The material a worn pass tints with: {@link #plateMaterial}'s layer 0 is the maille (part
-     * slot 1), layer 1 the plating (part slot 0, {@code ToolConstants#armor}). {@code null} for a
-     * stack without materials (creative-tab dummy, corrupted save), which keeps the gray base.
+     * The material a worn pass tints with: {@link #PLATE_LAYERS}' entry 0 is the maille (part
+     * slot 1), entry 1 the plating (part slot 0, {@code ToolConstants#armor}), and {@link
+     * #HEAVY_LAYERS}' entry 2 the large plate (part slot 2). {@code null} for a stack without
+     * materials (creative-tab dummy, corrupted save), which keeps the gray base.
      */
     @Nullable
     public static Identifier layerMaterial(ItemStack stack, int layerIdx) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
-        if (materials == null || materials.parts().size() < 2) {
+        int slot = layerIdx == 0 ? 1 : layerIdx == 1 ? 0 : layerIdx;
+        if (materials == null || slot >= materials.parts().size()) {
             return null;
         }
-        return materials.parts().get(layerIdx == 0 ? 1 : 0);
+        return materials.parts().get(slot);
     }
 
     /**
@@ -145,7 +156,7 @@ public class ArmorPieceItem extends Item {
      */
     @Nullable
     public static Identifier layerMaterial(ItemStack stack, Identifier layerTexture) {
-        int idx = PLATE_LAYERS.indexOf(layerTexture);
+        int idx = Math.max(PLATE_LAYERS.indexOf(layerTexture), HEAVY_LAYERS.indexOf(layerTexture));
         return idx < 0 ? null : layerMaterial(stack, idx);
     }
 
@@ -198,9 +209,9 @@ public class ArmorPieceItem extends Item {
         }
         // #680: the ARMOR traits' attribute modifiers (skyfall, crystalstrike, projectile protection).
         if (heavy) {
-            // #735: -5% per worn heavy piece, multiplicative -- ADD_MULTIPLIED_TOTAL compounds across
-            // the four slots (0.95^4 for the set), the same operation vanilla's speed potions use.
-            builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(id, ToolConstants.HEAVY_ARMOR_SPEED,
+            // #735: multiplicative -- ADD_MULTIPLIED_TOTAL compounds across the four slots, the same
+            // operation vanilla's speed potions use.
+            builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(id, ToolConstants.heavyArmorSpeed(type),
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot);
         }
         ForgeweaveTraits.armorAttributes(stack, type.getSlot(), builder);

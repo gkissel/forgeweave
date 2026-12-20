@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/brimspar",
-    "#c:small_dusts/brimspar",
-    "#c:small_dusts/brimspar"
+    "forgeweave:brimspar_small_dust",
+    "forgeweave:brimspar_small_dust",
+    "forgeweave:brimspar_small_dust"
   ],
   "result": {
     "id": "forgeweave:brimspar_dust"

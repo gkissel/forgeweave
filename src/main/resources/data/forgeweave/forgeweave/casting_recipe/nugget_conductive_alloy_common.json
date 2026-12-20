@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_conductive_alloy",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/conductive_alloy"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "enderio:conductive_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/conductive_alloy"
+      ]
+    }
+  ]
+}

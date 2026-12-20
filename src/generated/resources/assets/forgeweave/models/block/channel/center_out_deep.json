@@ -1,0 +1,7 @@
+{
+  "parent": "forgeweave:block/channel/center_out",
+  "textures": {
+    "particle": "forgeweave:derived/block/seared_stone_deep",
+    "texture": "forgeweave:derived/block/seared_stone_deep"
+  }
+}

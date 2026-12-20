@@ -557,6 +557,15 @@ public class CombatTraitGameTests {
         ((LacerateEffect) ForgeweaveMobEffects.LACERATE.value()).applyEffectTick(helper.getLevel(), pig, 0);
         helper.assertTrue(pig.getHealth() <= afterHit - 1.0F,
                 "the bleed's tick must cost 1 damage, health still " + pig.getHealth());
+
+        // The trait keeps its own cap of 3; only the scimitar's innate stops at 2.
+        for (int hit = 0; hit < 4; hit++) {
+            pig.setHealth(pig.getMaxHealth());
+            pig.invulnerableTime = 0;
+            pig.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
+        }
+        int stacks = LacerateEffect.stacks(pig.getEffect(ForgeweaveMobEffects.LACERATE).getAmplifier());
+        helper.assertTrue(stacks == 3, "five lacerating hits must hold at 3 bleeds, got " + stacks);
         pig.discard();
         helper.succeed();
     }

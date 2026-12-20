@@ -1,0 +1,42 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_glaive_blade",
+  "fluid": "forgeweave:molten_uranium",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:glaive_blade",
+    "components": {
+      "forgeweave:material": "forgeweave:uranium"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_uranium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_uranium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "bigreactors:yellorium_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:uranium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/uranium",
+            "c:raw_materials/uranium"
+          ]
+        }
+      ]
+    }
+  ]
+}

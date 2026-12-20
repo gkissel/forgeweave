@@ -1,0 +1,7 @@
+{
+  "parent": "forgeweave:block/faucet_top",
+  "textures": {
+    "particle": "forgeweave:derived/block/faucet_nether",
+    "tex": "forgeweave:derived/block/faucet_nether"
+  }
+}

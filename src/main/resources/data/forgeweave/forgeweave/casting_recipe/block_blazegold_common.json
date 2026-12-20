@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_blazegold",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/blazegold"
+    ],
+    "prefer": [
+      "justdirethings"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "justdirethings:blazegold_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/blazegold"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_crimson_steel",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/crimson_steel"
+    ],
+    "prefer": [
+      "silentgear"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "silentgear:crimson_steel_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/crimson_steel"
+      ]
+    }
+  ]
+}

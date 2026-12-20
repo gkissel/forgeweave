@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/warspar"
+    "forgeweave:warspar_small_dust"
   ],
   "result": {
     "count": 3,

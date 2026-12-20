@@ -44,19 +44,43 @@
   },
   "crafting_items": [
     {
-      "ingredient": "#c:ingots/aluminum",
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:compound",
+        "children": [
+          "#c:ingots/aluminum",
+          "#c:ingots/aluminium"
+        ]
+      },
       "value": 144
     },
     {
-      "ingredient": "#c:nuggets/aluminum",
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:compound",
+        "children": [
+          "#c:nuggets/aluminum",
+          "#c:nuggets/aluminium"
+        ]
+      },
       "value": 16
     },
     {
-      "ingredient": "#c:storage_blocks/aluminum",
+      "ingredient": {
+        "neoforge:ingredient_type": "neoforge:compound",
+        "children": [
+          "#c:storage_blocks/aluminum",
+          "#c:storage_blocks/aluminium"
+        ]
+      },
       "value": 1296
     }
   ],
-  "repair_item": "#c:ingots/aluminum",
+  "repair_item": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:ingots/aluminum",
+      "#c:ingots/aluminium"
+    ]
+  },
   "cast_only": true,
   "enchantability": 9,
   "color": "#C6C7C8",
@@ -71,6 +95,13 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:aluminum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/aluminum",
+            "c:ingots/aluminium"
+          ]
         }
       ]
     }

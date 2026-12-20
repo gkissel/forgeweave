@@ -67,8 +67,18 @@ public final class ToolArt {
      * by tool part, so it has no guard or grip layer to port -- its tsuba is three pixels of a
      * fused body layer and its grip is fixed-colour art that never gets tinted. Those two keep
      * {@code scripts/generate_katana_art.py} and carry no NOTICE.md row.
+     *
+     * <p>The heavy armor set is authored throughout ({@code scripts/generate_heavy_armor_art.py}),
+     * so {@link #layer} routes it by {@link ToolConstants#isHeavy} rather than listing 12 files here.
      */
-    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle");
+    private static final Set<String> ORIGINAL_ART = Set.of("katana_binding", "katana_handle",
+            // #1261, scripts/generate_glaive_art.py
+            "glaive_head", "glaive_handle", "glaive_binding",
+            "spear_handle", "spear_head", "spear_binding",
+            // #1261: the shield is Forgeweave's own shape, drawn for it.
+            "shield_handle", "shield_head", "shield_binding",
+            // #1261, scripts/generate_halberd_art.py
+            "halberd_handle", "halberd_head", "halberd_head2", "halberd_binding");
 
     /**
      * Back-to-front drawing order of the roles; see the class javadoc. The arrow's three (#653)
@@ -113,11 +123,9 @@ public final class ToolArt {
      */
     public static List<Integer> layerSlots(List<ToolConstants.PartSlot> parts) {
         List<Integer> slots = new ArrayList<>(parts.size());
-        // ponytail (#735): armor draws only its maille and plating -- the heavy set's large plate
-        // has no sprite until M9's designer art; drop this filter when it gets one.
         boolean armor = parts.stream().anyMatch(part -> part.role() == ToolConstants.Role.PLATING);
         List<ToolConstants.Role> order = armor
-                ? List.of(ToolConstants.Role.MAILLE, ToolConstants.Role.PLATING) : LAYER_ORDER;
+                ? List.of(ToolConstants.Role.MAILLE, ToolConstants.Role.PLATING, ToolConstants.Role.EXTRA) : LAYER_ORDER;
         for (ToolConstants.Role role : order) {
             for (int i = 0; i < parts.size(); i++) {
                 if (parts.get(i).role() == role) {
@@ -134,11 +142,14 @@ public final class ToolArt {
      */
     public static List<String> layers(List<ToolConstants.PartSlot> parts) {
         Map<ToolConstants.Role, Integer> seen = new EnumMap<>(ToolConstants.Role.class);
+        boolean armor = parts.stream().anyMatch(part -> part.role() == ToolConstants.Role.PLATING);
         List<String> names = new ArrayList<>(parts.size());
         for (int slot : layerSlots(parts)) {
             ToolConstants.Role role = parts.get(slot).role();
             int occurrence = seen.merge(role, 1, Integer::sum);
-            names.add(occurrence == 1 ? ROLE_LAYERS.get(role) : ROLE_LAYERS.get(role) + occurrence);
+            // An armor piece's extra part is its large plate, not a binding.
+            String name = armor && role == ToolConstants.Role.EXTRA ? "plate" : ROLE_LAYERS.get(role);
+            names.add(occurrence == 1 ? name : name + occurrence);
         }
         return List.copyOf(names);
     }
@@ -150,8 +161,8 @@ public final class ToolArt {
      * @param layer one of the names {@link #layers} produced for that tool
      */
     public static String layer(String tool, String layer) {
-        String file = baseTool(tool) + "_" + layer;
-        return (ORIGINAL_ART.contains(file) ? "tools/" : "derived/tools/") + file;
+        String file = tool + "_" + layer;
+        return (ToolConstants.isHeavy(tool) || ORIGINAL_ART.contains(file) ? "tools/" : "derived/tools/") + file;
     }
 
     /**
@@ -178,14 +189,6 @@ public final class ToolArt {
     private static final String CONVENTION_PREFIX = "item/";
 
     /**
-     * The tool whose art {@code tool} draws: itself, except a heavy armor piece (#735) shares its
-     * plate piece's sprites until M9's designer art gives it its own -- then this alias goes.
-     */
-    private static String baseTool(String tool) {
-        return ToolConstants.isHeavy(tool) ? tool.substring(ToolConstants.HEAVY_PREFIX.length()) : tool;
-    }
-
-    /**
      * The one layer each tool swaps for broken art once its {@code BROKEN} component is set (issue
      * #284) -- upstream 1.12's own choice, tool for tool. Its {@code models/item/tools/*.tcon.json}
      * declare a {@code broken<N>} texture beside their {@code layer<N>} keys and {@code
@@ -207,6 +210,7 @@ public final class ToolArt {
             Map.entry("dagger", "head"),
             Map.entry("excavator", "head"),
             Map.entry("frying_pan", "head"),
+            Map.entry("glaive", "head"),
             Map.entry("hammer", "handle"),
             Map.entry("hatchet", "head"),
             Map.entry("kama", "head"),
@@ -222,8 +226,11 @@ public final class ToolArt {
             Map.entry("longbow", "string"),
             Map.entry("shortbow", "string"),
             Map.entry("shovel", "head"),
+            Map.entry("shield", "head"), // #1261
+            Map.entry("spear", "head"),
             Map.entry("vein_hammer", "head"),
             Map.entry("warmace", "head"),
+            Map.entry("halberd", "head"),
             // #448: upstream's shuriken.tcon.json declares no broken<N> key -- a spent shuriken
             // renders intact and only its tooltip says Empty -- but Forgeweave's own #284 invariant
             // is that Broken shows on the model, so the first blade follows the dominant break-the-
@@ -250,7 +257,10 @@ public final class ToolArt {
      * answer an unlisted built-in gets.
      */
     public static String brokenLayer(String tool) {
-        String listed = BROKEN_LAYERS.get(baseTool(tool));
+        String listed = BROKEN_LAYERS.get(tool);
+        if (listed == null && ToolConstants.isHeavy(tool)) {
+            return ROLE_LAYERS.get(ToolConstants.Role.PLATING);
+        }
         if (listed == null && tool.indexOf(':') >= 0) {
             return ROLE_LAYERS.get(ToolConstants.Role.HEAD);
         }
@@ -397,6 +407,16 @@ public final class ToolArt {
         float x = BOW_AMMO_X[stage - 1];
         return new float[] {x, -x, BOW_AMMO_LIFT,
                 BOW_AMMO_ROTATION[0], BOW_AMMO_ROTATION[1], BOW_AMMO_ROTATION[2]};
+    }
+
+    /**
+     * How many pixels of shaft a tool shows in hand beyond what its 16x16 icon has room for (issue
+     * #1261), 0 for every tool but the glaive and the halberd. The held model repeats the handle layer this
+     * far down the sprite's diagonal. The number must be even: a shaft's lit core alternates every other
+     * pixel.
+     */
+    public static int heldShaftPixels(String tool) {
+        return ToolConstants.GLAIVE.id().equals(tool) || ToolConstants.HALBERD.id().equals(tool) ? 8 : 0;
     }
 
     private ToolArt() {}

@@ -107,6 +107,8 @@ repositories {
         // Jade (issue #720, optional client-side integration -- same compileOnly/localRuntime split
         // as JEI below). Modrinth's own Maven proxy; Jade publishes no separate API-only artifact, so
         // both configurations below resolve the same coordinate.
+        // Mystical Agriculture and Cucumber (issue #999) come from here as well: BlakeBr0's own maven, the
+        // one D-M8-20 names, answers 404 for every path, and Modrinth serves the same jars.
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
     }
@@ -150,11 +152,10 @@ repositories {
         url = 'https://modmaven.dev'
     }
     maven {
-        // Mystical Agriculture and its required Cucumber library, both by BlakeBr0 (issue #999,
-        // M8 deep compat), a soft dependency -- see the compileOnly/test-classpath split on the
-        // dependencies below. The maven D-M8-20 names, and the one both mods publish to.
-        name = 'BlakesMods'
-        url = 'https://maven.blakesmods.com/releases'
+        // CC:Tweaked's API, a soft dependency. The maven its own documentation names.
+        name = 'SquidDev'
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
     }
 }
 
@@ -225,6 +226,13 @@ neoForge {
             // the client boots and the world loads, so it stops once the world-join checks pass.
             if (project.hasProperty('harnessNoJei')) {
                 systemProperty 'forgeweave.screenshot_harness_world_only', 'true'
+            }
+            if (project.hasProperty('harnessSmelteryOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_smeltery_only', 'true'
+            }
+            // -PharnessPlannerOnly: capture the tool planner scenes (issue #1257) and exit.
+            if (project.hasProperty('harnessPlannerOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_planner_only', 'true'
             }
             // A fixed, deterministic window size, per the issue's requirement. Its aspect is what the
             // first-person poses are framed against; -PharnessWindow=1920x1080 keeps that aspect at a
@@ -535,12 +543,19 @@ dependencies {
     // (cucumber [8.0.16,) in its own neoforge.mods.toml), so a classpath holding one without the
     // other is not a configuration any player will ever have. transitive = false on the runtime rows,
     // the Draconic pattern: nothing else is needed to put the classes on a classpath.
-    compileOnly "com.blakebr0.mysticalagriculture:MysticalAgriculture:${mystical_agriculture_version}"
-    compileOnly "com.blakebr0.cucumber:Cucumber:${cucumber_version}"
-    testCompileOnly "com.blakebr0.mysticalagriculture:MysticalAgriculture:${mystical_agriculture_version}"
-    testCompileOnly "com.blakebr0.cucumber:Cucumber:${cucumber_version}"
-    testRuntimeOnly("com.blakebr0.mysticalagriculture:MysticalAgriculture:${mystical_agriculture_version}") { transitive = false }
-    testRuntimeOnly("com.blakebr0.cucumber:Cucumber:${cucumber_version}") { transitive = false }
+    compileOnly "maven.modrinth:mystical-agriculture:${mystical_agriculture_version}"
+    compileOnly "maven.modrinth:cucumber:${cucumber_version}"
+    testCompileOnly "maven.modrinth:mystical-agriculture:${mystical_agriculture_version}"
+    testCompileOnly "maven.modrinth:cucumber:${cucumber_version}"
+    testRuntimeOnly("maven.modrinth:mystical-agriculture:${mystical_agriculture_version}") { transitive = false }
+    testRuntimeOnly("maven.modrinth:cucumber:${cucumber_version}") { transitive = false }
+
+    // CC:Tweaked's peripheral API (docs/computercraft.md): compileOnly against the API-only jars, with no
+    // test or run classpath pair. What a computer is told is computed in the CC-free ComputerReadouts,
+    // which GameTests run, and the registration half runs against the real mod in scripts/compat's
+    // cc-tweaked pack, driven by Lua on a computer. Everything naming a dan200 type is guarded by ModList
+    // (ForgeweaveComputerCraftCompat), which runGameTestServer proves by loading without the mod.
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}"
 
     testImplementation platform('org.junit:junit-bom:6.1.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -554,6 +569,12 @@ dependencies {
 // it lives in its own `gametest` source set now (issue #927), never part of `sourceSets.main`, so
 // the `jar` task -- which only packages sourceSets.main.output -- never sees it in the first place.
 // GametestFixturesNotInMainResourcesTest guards against this coming back.
+
+// Each weapon's material finishes add about 1,200 files and folders to the jar, and a plain zip stops at
+// 65,535 entries. With this set, Gradle still writes a plain zip until a jar needs more.
+tasks.named('jar', Jar) {
+    zip64 = true
+}
 
 tasks.named('test', Test) {
     useJUnitPlatform()

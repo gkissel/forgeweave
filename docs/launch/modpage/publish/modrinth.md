@@ -10,11 +10,12 @@ The mod ships 24 tool shapes, 8 armor pieces, 224 materials, 195 traits, 48 modi
 
 ### ![Build tools from parts](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-modular-tools.png)
 
-There are 24 tool shapes and 2 kinds of ammo, and every one is assembled from interchangeable parts.
+There are 28 tool shapes and 2 kinds of ammo, and every one is assembled from interchangeable parts.
 
 - 10 mining and farming tools: pickaxe, shovel, hatchet, mattock, kama, hammer, excavator, lumberaxe, scythe and vein hammer.
-- 11 melee weapons: broadsword, longsword, rapier, battlesign, frying pan, dagger, battleaxe, scimitar, katana, warmace and cleaver.
+- 14 melee weapons: broadsword, longsword, rapier, battlesign, frying pan, dagger, battleaxe, scimitar, katana, warmace, cleaver, halberd, spear and glaive.
 - 3 ranged weapons: shortbow, longbow and crossbow.
+- 1 offhand shield.
 - Ammo: material arrows and shuriken.
 
 The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which also takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
@@ -103,7 +104,7 @@ Seared blocks come in 12 decorative variants, each with stairs and a slab.
 
 Armor is built the way tools are, from plating and maille at the Tool Station. Each piece carries its materials' traits and has its own modifier slots. There are 8 pieces: a light helmet, chestplate, leggings and boots, and a heavy version of each.
 
-Heavy armor adds a large plate behind the plating and maille. It gives 1.4 times the armor of the light piece, slows you by 5% per piece, and is built only at the Tool Forge.
+Heavy armor adds a large plate behind the plating and maille. It gives 1.4 times the armor of the light piece, slows you by 3% to 8% per piece (19% for the set), and is built only at the Tool Forge.
 
 Each worn piece levels on its own, from the damage it kept off you.
 
@@ -254,6 +255,10 @@ Forgeweave's ores generate in Allthemodium's mining dimension. Forgeweave tools 
 ### ![Better Combat and Epic Fight](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-better-combat-epic-fight.png)
 
 Forgeweave weapons come with movesets for both mods, in 24 weapon attribute files and 31 capability files.
+
+### CC:Tweaked
+
+With CC:Tweaked installed, computers and turtles can move items and fluids through the smeltery, casting blocks, tanks and chests. They can also read a smeltery's fuel, fluids and melting progress, and start a faucet. The methods and a Lua example are in [docs/computercraft.md](https://github.com/gkissel/forgeweave/blob/master/docs/computercraft.md).
 
 ### ![Material presets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-material-presets.png)
 

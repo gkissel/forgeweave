@@ -41,7 +41,8 @@ import net.minecraft.world.level.block.Block;
  * @param mineableBlocks the {@code mineable/*} tags this tool is effective on, which also decide
  *     which tool abilities it answers for; empty for a pure weapon
  * @param weapon whether a hit costs this tool half of what a block break does, as upstream gives its
- *     weapon-category tools
+ *     weapon-category tools. Disabling shields is separate: the item tag
+ *     {@code forgeweave:disables_shields}
  * @param attackSpeed attacks per second
  * @param damagePotential multiplier on the head material's attack damage, applied when the tool
  *     swings rather than when it is built

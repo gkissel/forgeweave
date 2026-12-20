@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/cinderforge",
-    "#c:small_dusts/cinderforge",
-    "#c:small_dusts/cinderforge"
+    "forgeweave:cinderforge_small_dust",
+    "forgeweave:cinderforge_small_dust",
+    "forgeweave:cinderforge_small_dust"
   ],
   "result": {
     "id": "forgeweave:cinderforge_dust"

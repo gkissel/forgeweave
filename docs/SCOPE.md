@@ -136,7 +136,7 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | --- | --- | --- |
 | pickaxe (M1 retrofit) | pierce — a small flat amount of damage ignores armor | new (mirrors upstream 1.20 piercing) |
 | shovel (M1 retrofit) | flatten — hits briefly slow the target | new |
-| hatchet (M1 retrofit) | sunder — disables shields (vanilla-axe rule) + bonus damage vs blocking targets | new |
+| hatchet (M1 retrofit) | sunder — bonus damage vs blocking targets; also disables shields, see below the table | new |
 | dagger | backstab — bonus damage when striking from behind | new (shape from upstream 1.20) |
 | vein hammer | vein-mines a connected ore vein; combat rider on issue | new (shape from upstream 1.20) |
 | broadsword | sweeps a full-charge, grounded hit onto everything nearby (parity) plus a maintainer-decided parry window (issue #303 re-verify: upstream's 1.12 innate was never blocking, that premise was wrong) | parity + decision |
@@ -145,8 +145,8 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | battlesign | blocking reflects projectiles | parity |
 | frying pan | heavy knockback | parity |
 | battleaxe | proposal on issue | decision |
-| scimitar | applies damage-over-time on hit (magnitude/duration on issue) | new |
-| katana | damage builds up while in combat, resets when combat ends (serialized ramp state) | new |
+| scimitar | applies damage-over-time on hit (1 damage a second for 4 seconds, up to 2 bleeds at once) | new |
+| katana | damage builds up while in combat, +10% a hit up to +45%, resets when combat ends (serialized ramp state) | new |
 | warmace | smash: bonus damage scaling with fall distance, riding vanilla 1.21 mace mechanics | new |
 | cleaver | innate beheading levels | parity |
 | hammer | 3×3 mining | parity |
@@ -155,6 +155,8 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | scythe | 3×3×3 harvest + AoE attack | parity |
 | kama | shears; right-click crop harvest | parity |
 | mattock | axe+shovel dual tool; tills soil | parity |
+
+**Shields** (maintainer decision 2026-12-18): the hatchet, battleaxe, cleaver, warmace, halberd, hammer and vein hammer disable a raised shield by vanilla's axe rule, and never while Broken. No other tool does. The item tag `forgeweave:disables_shields` is the list.
 
 ### In scope (systems)
 
@@ -237,7 +239,7 @@ Magnitudes are clone constants (upstream paths in NOTICE.md rows). Scope `(head)
 | shocking | electrum | 0–100 charge from movement/mining/hits; discharge: +5 lightning damage (serialized) |
 | sharp (head) | steel | armor-ignoring bleed DoT (~0.33/15 ticks, 6 s) |
 | stiff | steel | −1 incoming damage while blocking |
-| lacerating | nahuatl | bleed DoT on hit — reuses the scimitar Lacerate seam |
+| lacerating | nahuatl | bleed DoT on hit — same effect as the scimitar, up to 3 bleeds at once |
 | vintage | ancient | +1 modifier slot at a mobility cost (magnitude per issue) |
 
 ### In scope (systems)
@@ -306,7 +308,7 @@ Planned 2026-08-24 (grilling session on #25; maintainer decisions recorded inlin
 
 ### Acceptance test
 
-Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating** at the Part Builder (non-metal platings are Part Builder parts, the cast bootstrap) and a **vine maille**; pour gold over the plating to get the plating cast. Melt iron in the smeltery, cast **iron plating** for all four pieces and an **iron maille**. At the Tool Station (issue #1006 retired issue #782's Armor Station — the light set assembles at the Tool Station or Tool Forge, the heavy set at the Tool Forge only), assemble helmet, chestplate, leggings, boots from plating + maille; each piece's tooltip shows armor/toughness/knockback resistance/durability matching the 1.20-derived iron values (chestplate armor 5, durability 240). Wear the set: third-person render shows the iron-tinted plate layer over the maille layer. Take damage: durability drops on the plating, damage is reduced by the computed armor. Break a piece to 0 durability: it stays equipped but protects nothing; repair it with an iron ingot at the Tool Station. Apply **fire protection** (defense modifier) to the chestplate and **thorns** to the leggings; walk into lava briefly and get hit by a zombie — fire damage is reduced and the zombie takes thorns damage. Assemble a cobalt-plated helmet and observe **melee protection** (cobalt's ARMOR trait). Save, restart, reload: all four pieces keep parts, modifiers and durability. Everything shows in JEI with no JEI code changes; the book's armor section and the armor Ponder scene open.
+Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating** at the Part Builder (non-metal platings are Part Builder parts, the cast bootstrap) and a **vine maille**; pour gold over the plating to get the plating cast. Melt iron in the smeltery, cast **iron plating** for all four pieces and an **iron maille**. At the Tool Station (issue #1006 retired issue #782's Armor Station — the light set assembles at the Tool Station or Tool Forge, the heavy set at the Tool Forge only), assemble helmet, chestplate, leggings, boots from plating + maille; each piece's tooltip shows armor/toughness/knockback resistance/durability matching the iron values (chestplate armor 6, durability 240; armor raised from the clone's 5 by the balance pass below). Wear the set: third-person render shows the iron-tinted plate layer over the maille layer. Take damage: durability drops on the plating, damage is reduced by the computed armor. Break a piece to 0 durability: it stays equipped but protects nothing; repair it with an iron ingot at the Tool Station. Apply **fire protection** (defense modifier) to the chestplate and **thorns** to the leggings; walk into lava briefly and get hit by a zombie — fire damage is reduced and the zombie takes thorns damage. Assemble a cobalt-plated helmet and observe **melee protection** (cobalt's ARMOR trait). Save, restart, reload: all four pieces keep parts, modifiers and durability. Everything shows in JEI with no JEI code changes; the book's armor section and the armor Ponder scene open.
 
 ### Content manifest
 
@@ -326,6 +328,24 @@ Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating
 | Enchanting (D20) | Same `allowVanillaEnchanting` flag as tools; `enchantability` from the plating material. |
 | Compat (D7) | Vanilla armor slots only; chestplate excludes Elytra as vanilla does (Elytra stays the flight option for now). Curios, Apotheosis, wings — M8. |
 | Book / Ponder / harness (D21) | Data-driven `armor.json` book section; armor-assembly Ponder scene (second registered storyboard); screenshot-harness scene with the four pieces worn in third person. |
+
+#### Armor balance pass (2026-12-18)
+
+The clone's plating rows put most sets under vanilla's armor of the same stage, so 74 materials got more armor, toughness or knockback resistance. Nothing went down, and no durability changed. The bands per worn set, as armor/toughness:
+
+| Stage | Set | Vanilla it is measured against |
+| --- | --- | --- |
+| Copper | 10/0 | leather 7/0 |
+| Iron | 15/0 | iron 15/0 |
+| Gems, obsidian, nahuatl and their compat peers | 18/4 | between iron and diamond 20/8 |
+| Steel, knightslime, ardite, cobalt and their peers | 20/8, up to 20/10 | diamond 20/8 |
+| Manyullyn, hardcinder, murkiron, nightshale | 20/12 | netherite 20/12 |
+| Later Forgeweave alloys | 20/13 up to 21/14 | past netherite |
+| Hollowsteel and truesteel, the deepest alloys | 23/18 | past netherite |
+
+Late sets climb through toughness rather than armor, because a heavy set multiplies armor by 1.4 and the attribute stops at 30. Only heavy hollowsteel and truesteel (32.2/18) go past it. `ArmorProgressionTest` holds the order, with the exceptions named there. These rows no longer match the 1.20 clone: iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, amethyst bronze, obsidian and ancient.
+
+**Past the vanilla limits.** Vanilla stops armor at 30 and toughness at 20 (the attribute ranges), and lets armor block 80% at most (`CombatRules`). Points a worn Forgeweave set carries past 30 or 20 now close part of the gap between what vanilla blocks and a ceiling of 92%, armor and Protection together (`combat.ArmorOverflow`). Ten effective points close half of it. Armor penetration spends these points first, damage that bypasses armor still does, and other mods' points never count. The Protection limit of 20 points stays, because mid-game modifiers already reach it. Server config: `armorOverflow` and `armorReductionCeiling`.
 
 #### Trait follow-ups (#1097, maintainer decisions, 2026-09-20)
 
@@ -540,7 +560,7 @@ No new JEI categories; the guide book's leveling page opens.
 
 **D-M7-5 — the curve, ported exactly, including its shape at the bottom.** `xpForLevelup(level) = level <= 1 ? baseXp : xpForLevelup(level - 1) × levelMultiplier`. Read it carefully: **levels 0→1 and 1→2 both cost `baseXp`**, 2→3 costs `baseXp × 2`, 3→4 costs `baseXp × 4`. That is upstream's actual behavior, not a transcription slip, and the GameTest below pins it so a later "cleanup" cannot quietly change the progression. Per-tool base XP lives on `ToolConstants.Entry`; `defaultBaseXP`, `levelMultiplier` and `maximumLevels` stay in config. Upstream's `Map<Item, Integer>` config table is not ported — it existed because 1.12 had no per-tool constants table, and it forced a config rewrite (`insertDefaults`) every time the tool registry changed.
 
-**D-M7-6 — ranged XP maps onto Forgeweave's existing two quantities.** Upstream computes `drawTimeSeconds = drawTime / (20 × drawSpeed)` and grants `ceil(5 × drawTimeSeconds)` on projectile impact. Forgeweave has both halves already: `BowItem#drawTime()` is a per-item constructor int (shortbow 12, longbow 30, crossbow 45) and `LauncherStats#drawSpeed` is the dimensionless rate multiplier — so the formula ports literally. There is **no shared vanilla-`BowItem` draw-time constant** in the tree to hang it on; `drawTime()` is what replaces upstream's `BowCore#getDrawTime()`. The grant hangs off `CombatSeams#onHit`, which already resolves the live launcher stack on projectile hits (#416), rather than off `ArrowEntity#onHitEntity` — same moment, existing seam, and it inherits the impact-speed gate's intent without duplicating it. A miss grants nothing (parity). Crossbows had no upstream counterpart and take the same formula with their own `drawTime`. The shuriken has no draw at all — **proposal**: treat it as melee, `round(damageDealt)` on kill, since it already routes through `CombatSeams`.
+**D-M7-6 — ranged XP maps onto Forgeweave's existing two quantities.** Upstream computes `drawTimeSeconds = drawTime / (20 × drawSpeed)` and grants `ceil(5 × drawTimeSeconds)` on projectile impact. Forgeweave has both halves already: `BowItem#drawTime()` is a per-item constructor int (shortbow 12, longbow 24, crossbow 35; upstream 30 and 45 until the maintainer shortened them on 2026-12-18) and `LauncherStats#drawSpeed` is the dimensionless rate multiplier — so the formula ports literally. There is **no shared vanilla-`BowItem` draw-time constant** in the tree to hang it on; `drawTime()` is what replaces upstream's `BowCore#getDrawTime()`. The grant hangs off `CombatSeams#onHit`, which already resolves the live launcher stack on projectile hits (#416), rather than off `ArrowEntity#onHitEntity` — same moment, existing seam, and it inherits the impact-speed gate's intent without duplicating it. A miss grants nothing (parity). Crossbows had no upstream counterpart and take the same formula with their own `drawTime`. The shuriken has no draw at all — **proposal**: treat it as melee, `round(damageDealt)` on kill, since it already routes through `CombatSeams`.
 
 **D-M7-7 — state, and what does not need one.** `forgeweave:tool_level` as above. No migration, no backfill, no fixture rewrite: absent means level 0 means today's behavior.
 
@@ -669,7 +689,7 @@ Every form goes into its `c:` tag: `c:ingots/`, `c:nuggets/`, `c:storage_blocks/
 
 Melting reads the tag, not the item. A dust melting recipe keys off `c:dusts/<id>`, so another mod's dust of the same material melts in a Forgeweave smeltery without a second recipe. That is the same call the M2 smeltery already made for ores and ingots, applied one layer further out.
 
-Plates, double plates, rods, gears and wires exist **for other mods to consume**. Forgeweave adds no recipe that uses one. They are output, not currency. Track A materials get no forms at all: their own mods own those items, and minting a second copy of another mod's plate is how a modpack ends up with four incompatible steel plates.
+Plates, double plates, rods, gears and wires exist **for other mods to consume**. Forgeweave adds no recipe that uses one. They are output, not currency. (Changed 2026-12-18 at the maintainer's request, a follow-up to #1250: they melt back at the metal they cost, and so do other mods' plates, gears, rods and wires. `MeltingForms` holds the prices. No crafting recipe uses them.) Track A materials get no forms at all: their own mods own those items, and minting a second copy of another mod's plate is how a modpack ends up with four incompatible steel plates.
 
 All sprites come from the existing vanilla-donor recolor scripts (`generate_track_b_ore_textures.py` and the pipeline built on it), not from hand art. A dozen forms across three dozen materials is not a drawing job.
 
@@ -804,9 +824,13 @@ Generated by `scripts/generate_combat_movesets.py` from one mapping table, sibli
 | `dagger` | `dagger` | `dagger` | exact name and shape match on both |
 | `scimitar` | `cutlass` | `tachi` | a curved single-edge blade: Better Combat's curved-blade preset, Epic Fight's curved-saber type |
 | `katana` | `katana` | `uchigatana` | exact match: Better Combat names it outright, Epic Fight's uchigatana is its katana-style type |
+| `glaive` | `glaive` | `spear` | issue #1261. Better Combat names it outright, with the preset's 0.5 range bonus cancelled because the glaive already carries its reach as an attribute. Epic Fight has no glaive or halberd type, so it takes the two-handed `spear` |
+| `spear` | `spear` | `spear` | exact name and shape match on both. Better Combat's preset adds 1 block of range on top of the vanilla reach attribute, and the spear already carries its reach as that attribute, so its file sets `range_bonus` to 0.001 (0 would read as "not set") |
 | `cleaver` | `claymore` | `greatsword` | a big blade plus an extra plate on a tough handle reads as a heavy two-handed sword on both |
 | `warmace` | `vanilla_mace` | `axe` | `WarmaceItem` delegates its combat hooks straight to vanilla's `MaceItem`, so Better Combat's preset for that exact vanilla item is an exact behavioral match. The maintainer decided on 2026-09-18 that the war mace behaves exactly like vanilla's mace under both mods. Epic Fight 21.15.6 had no capability for vanilla's mace, but the pinned 21.17.3.1 gives it `axe` with armor negation 50 and impact 3.5, so the war mace's own file carries the same three values (1.0.0 release fix). It stays the first candidate for a Forgeweave-owned move set |
+| `halberd` | `halberd` | `spear` | exact name match on Better Combat, with the preset's 0.75 range bonus cancelled because the halberd's reach is already an attribute on the stack. Epic Fight has no halberd type and `spear` is its only long two-handed polearm. No `armor_negation`: Puncture already does that through `CombatSeams` (#1261) |
 | `battlesign` | `staff` | `axe` | a flat implement whose innate blocks and reflects. Epic Fight's `shield` type looked thematic but its own moveset carries no attack combo at all, only block poses (`EpicFightMovesets#SHIELD`), so a main-hand item given it could not attack; `axe`'s real swing is the closest held-weapon animation, and the block/reflect behavior stays Forgeweave's own `DEFLECT` innate through `CombatSeams`, off Epic Fight entirely. Better Combat has no shield-shaped preset either, so `staff` (its closest guard implement) stands in there |
+| `shield` | none | `shield` | the offhand shield (#1261) has no swing, so it gets no Better Combat file, like vanilla's own shield; Epic Fight's `shield` type holds its guard pose |
 | `frying_pan` | `hammer` | `axe` | a single blunt head on a handle, matching Better Combat's blunt-impact `hammer` preset. Epic Fight's `fist` is bare-knuckle punching, wrong for the same reason it is wrong for the warmace; `axe`'s real one-handed swing is the closest built-in animation |
 | `hatchet` | `axe` | `axe` | exact match, single axe head |
 | `battleaxe` | `double_axe` | `axe` | two axe heads on a tough rod is literally Better Combat's double-headed-axe preset; Epic Fight has one axe type for the family |
@@ -886,14 +910,14 @@ No item forms (D-M8-6), no toggle (D-M8-5), no Java import of Actually Additions
 
 ### Create materials (maintainer decision, 2026-10-01)
 
-Create adds four existence-gated tool and armor materials: zinc, brass, andesite alloy and rose quartz. Andesite alloy and rose quartz parts are made at the Part Builder. Zinc and brass parts are cast; both metals melt at 1200, within lava's 1300 temperature. Create supplies the repair items and metal ingots, nuggets and blocks. Forgeweave adds no solid item forms for these materials.
+Create adds four existence-gated tool and armor materials: zinc, brass, andesite alloy and rose quartz. Andesite alloy and rose quartz parts are made at the Part Builder. Zinc and brass parts are cast; both metals melt at 1200, within lava's 1300 temperature. In the smeltery, 1 part copper and 1 part zinc alloy into 2 parts brass, the ratio of Create's heated mixer ([#1278](https://github.com/gkissel/forgeweave/issues/1278)). Create supplies the repair items and metal ingots, nuggets and blocks. Forgeweave adds no solid item forms for these materials.
 
 | Material | Head durability / mining speed / attack damage | Tool tier | Tool trait | Armor trait |
 | --- | --- | --- | --- | --- |
 | Zinc | 180 / 5.0 / 2.5 | Stone | Galvanized: 15% chance to avoid durability loss | Galvanized Guard: 5% chance per worn piece to avoid armor durability loss, 20% with a full set |
 | Brass | 360 / 6.5 / 4.0 | Iron | Precision: 10% faster effective mining above 75% durability | Clockwork Stride: 3% movement speed per piece, 12% with a full set |
 | Andesite alloy | 280 / 5.5 / 3.5 | Iron | Industrial: 15% faster mining on the stone ore-replaceable tag | Anchored: 5% extra knockback resistance per piece, in addition to the plating's 5% |
-| Rose quartz | 190 / 6.0 / 5.0 | Iron | Focused: attacks ignore 10% of armor points, retaining toughness | Crystal Ward: 1 magic protection per piece, 4% reduction per piece and 16% with a full set before the shared protection cap |
+| Rose quartz | 190 / 6.0 / 5.0 | Iron | Focused: attacks ignore 15% of armor points, retaining toughness (10% until [#1252](https://github.com/gkissel/forgeweave/issues/1252)) | Crystal Ward: 1 magic protection per piece, 4% reduction per piece and 16% with a full set before the shared protection cap |
 
 Trait ids are deduplicated across parts. Galvanized Guard sums contributions from worn, unbroken Forgeweave pieces and protects the wearer's Forgeweave armor. Focused uses the combat pipeline's armor-penetration hook to adjust vanilla armor mitigation; it leaves armor durability, enchantments and toughness intact. Clockwork Stride adds a fraction of base movement speed, so four pieces add exactly 12%. Materials and recipes require the corresponding Create item to exist. Molten buckets are hidden when their provider item is absent. No new compatibility toggle is added.
 
@@ -907,6 +931,30 @@ Trait ids are deduplicated across parts. Galvanized Guard sums contributions fro
 | Void metal | 1270 / 12.4 / 11.2 | Netherite | Ecological II: repairs 1 durability every 6.5 seconds; heads add Voidrend, a 40% chance on hit to inflict Weakness II for 5 seconds | Ecological II |
 
 Thaumium sits low on the diamond rung because Thaumaturge's own thaumium tier has diamond's mining level but durability between iron and diamond. It keeps that tier's 22 enchantability. Its armor is iron-class defense with 1.5 toughness. Void metal is the netherite-rung material that clears plain netherite by the 20% compat wall with the least durability to spare, offset by self-repair, the way Thaumcraft's void tools mend themselves. Thaumaturge's warp and vis discount hooks are Java interfaces on its own jar, so they are not used. Amber, quicksilver, enchanted fabric, alchemical brass and the greatwood and silverwood planks are not materials yet. Molten buckets are hidden when Thaumaturge is absent. No new compatibility toggle is added.
+
+### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
+
+The first of the four weapon types #1261 asks for. Forgeweave design, no Tinkers' counterpart.
+
+- **Parts**: tough tool rod, knife blade, tool binding, at the Tool Station. No new part: a spear head of its own would need a pattern, two casts, about 300 casting recipes and 236 material finishes for a shape the knife blade already has.
+- **Behaviour** is vanilla's own spear, added in 1.21.11, by maintainer decision (2026-12-18). `tool/SpearTier` holds the numbers and `item/SpearItem` writes them into vanilla's `piercing_weapon`, `kinetic_weapon`, `attack_range` and `minimum_attack_charge` components. `combat/SpearThrust` keeps the three things those have no field for: less damage up close, modifier damage on a charge, and sparing the holder's pets and team. On 1.21.1 `combat/SpearAttack` does all of it by hand.
+- **Stab** (left click): hits everything in line, nearest first, up to 4.5 blocks from the eye. Blocks stop it. It needs a full attack charge, costs 1 durability per target, and never crits, sweeps or breaks blocks.
+- **Charge** (hold right-click, either hand): after the delay, the point deals 1 damage plus the multiplier for every block per second at which holder and target close in on each other along the holder's line of sight. Below 4.6 blocks per second it deals none. It also unseats riders and knocks back while it is fresh, then droops and ends. A target is touched at most once every 0.5 seconds. Speed and targets are the server's own.
+- **Up close** both deal 40% less within 2 blocks, measured from the eye to the hitbox. Vanilla's spear can't hit there at all. The maintainer asked for a reduction in place of the miss.
+- **Reach** is vanilla's `entity_interaction_range` attribute on the main hand, 1.5 blocks over a sword. Far Reach adds to it. A Broken spear has none and can neither stab nor charge.
+- **No Lunge**: the enchantment isn't ported. A modifier could offer the same dash later.
+- **Held look**: the icon is 16x16. In a hand `client/model/SpearHeldModel` repeats the shaft's own pixels until the spear is 2 blocks long, vanilla's size. Vanilla's spear animations move it. Their charge also rolls the spear a quarter turn, which would lay the blade flat, so `SpearHeldModel#upright` turns it back: the blade stays upright like on 1.21.1.
+
+The flat attack bonus is -2, 3 below a broadsword's, which is the gap between vanilla's spears and swords. That puts a spear's attack stat on vanilla's own scale, and `SpearTier` reads the rest off it. Values between two rows are interpolated.
+
+| Attack stat | Vanilla tier | Stab every | Damage per block/s | Ready after | Unseats riders for, from | Knocks back for | Deals damage for |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Wood | 0.65 s | 0.7 | 0.75 s | 5 s, 14 blocks/s | 10 s | 15 s |
+| 1 | Stone | 0.75 s | 0.82 | 0.7 s | 4.5 s, 13 blocks/s | 9 s | 13.75 s |
+| 2 | Iron | 0.95 s | 0.95 | 0.6 s | 2.5 s, 11 blocks/s | 6.75 s | 11.25 s |
+| 3 | Diamond | 1.05 s | 1.075 | 0.5 s | 3 s, 10 blocks/s | 6.5 s | 10 s |
+| 4 | Netherite | 1.15 s | 1.2 | 0.4 s | 2.5 s, 9 blocks/s | 5.5 s | 8.75 s |
+| each further point | none | +0.1 s, up to 1.35 s | +0.125 | 0.4 s | as netherite | as netherite | as netherite |
 
 ### Datapack modifier definitions (#973, ADR-0004 item 3 closed 2026-09-18)
 

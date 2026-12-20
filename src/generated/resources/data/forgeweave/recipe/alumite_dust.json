@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/alumite",
-    "#c:small_dusts/alumite",
-    "#c:small_dusts/alumite"
+    "forgeweave:alumite_small_dust",
+    "forgeweave:alumite_small_dust",
+    "forgeweave:alumite_small_dust"
   ],
   "result": {
     "id": "forgeweave:alumite_dust"

@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_pink_slime",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/pink_slime"
+    ],
+    "prefer": [
+      "industrialforegoing"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:pink_slime_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/pink_slime"
+      ]
+    }
+  ]
+}

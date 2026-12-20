@@ -1,0 +1,30 @@
+{
+  "parent": "forgeweave:block/tinted_cube",
+  "textures": {
+    "down": {
+      "force_translucent": true,
+      "sprite": "forgeweave:block/glinting_borderless_clear_stained_glass"
+    },
+    "east": {
+      "force_translucent": true,
+      "sprite": "forgeweave:block/glinting_borderless_clear_stained_glass"
+    },
+    "north": {
+      "force_translucent": true,
+      "sprite": "forgeweave:block/glinting_borderless_clear_stained_glass"
+    },
+    "particle": "forgeweave:block/glinting_borderless_clear_stained_glass",
+    "south": {
+      "force_translucent": true,
+      "sprite": "forgeweave:block/glinting_borderless_clear_stained_glass"
+    },
+    "up": {
+      "force_translucent": true,
+      "sprite": "forgeweave:block/glinting_borderless_clear_stained_glass"
+    },
+    "west": {
+      "force_translucent": true,
+      "sprite": "forgeweave:block/glinting_borderless_clear_stained_glass"
+    }
+  }
+}

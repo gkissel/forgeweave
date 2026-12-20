@@ -33,6 +33,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
@@ -157,9 +158,9 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         // The seared brick block family (docs/SCOPE.md M2 issue #93): plain cube_all blocks, one
         // derived texture per variant (NOTICE.md) -- unlike the tables above, these have no custom
         // geometry, so one cube_all model covers both the blockstate and the block-item model.
-        // Every seared wall/floor block follows its core's tier (SearedTier): the standard tier is
-        // upstream's own texture, every other tier is scripts/generate_seared_tier_textures.py's
-        // recolour of it in that core's hue, so the whole shell reads as one piece with the core.
+        // Every seared wall/floor block follows its core's tier (SearedTier), and
+        // scripts/generate_seared_tier_textures.py builds each tier's textures from that tier's
+        // brick, so the whole shell reads as one piece with the core.
         tieredCubeAll("seared_stone", ForgeweaveBlocks.SEARED_STONE.get());
         tieredCubeAll("seared_cobblestone", ForgeweaveBlocks.SEARED_COBBLESTONE.get());
         tieredCubeAll("seared_paver", ForgeweaveBlocks.SEARED_PAVER.get());
@@ -271,25 +272,31 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         // channel/{center,center_out,side,side_in,side_out}.json. Upstream's fifth `lever` state --
         // a cosmetic backing plate drawn when a lever or button is stuck to a channel's side -- is
         // deliberately absent; upstream itself dropped it adapting the block to modern Minecraft.
-        Identifier channelCentre = modLoc("block/channel/center");
-        Identifier channelCentreOut = modLoc("block/channel/center_out");
-        Identifier channelSide = modLoc("block/channel/side");
-        Identifier channelSideIn = modLoc("block/channel/side_in");
-        Identifier channelSideOut = modLoc("block/channel/side_out");
-        MultiPartGenerator channel = MultiPartGenerator.multiPart(ForgeweaveBlocks.SEARED_CHANNEL.get())
-                .with(new ConditionBuilder().term(SearedChannelBlock.DOWN, false), part(channelCentre, 0, 0, false))
-                .with(new ConditionBuilder().term(SearedChannelBlock.DOWN, true), part(channelCentreOut, 0, 0, false));
-        for (var side : SearedChannelBlock.SIDES.entrySet()) {
-            // The side models are authored on the north face; upstream's own blockstate rotates
-            // them north:0, east:90, south:180, west:270, which is toYRot() turned half round.
-            int rotation = ((int) side.getKey().toYRot() + 180) % 360;
-            for (ChannelConnection connection : ChannelConnection.values()) {
-                Identifier model = switch (connection) {
-                    case NONE -> channelSide;
-                    case IN -> channelSideIn;
-                    case OUT -> channelSideOut;
-                };
-                channel = channel.with(new ConditionBuilder().term(side.getValue(), connection), part(model, 0, rotation, true));
+        // Every part repeats per tier; the tiers above standard are children with the textures swapped.
+        MultiPartGenerator channel = MultiPartGenerator.multiPart(ForgeweaveBlocks.SEARED_CHANNEL.get());
+        for (SmelteryCore tier : SmelteryCore.values()) {
+            Identifier channelSide = channelPart("side", null, tier);
+            Identifier channelSideIn = channelPart("side_in", "channel_in", tier);
+            Identifier channelSideOut = channelPart("side_out", "channel_out", tier);
+            channel = channel
+                    .with(new ConditionBuilder().term(SearedTier.TIER, tier).term(SearedChannelBlock.DOWN, false),
+                            part(channelPart("center", null, tier), 0, 0, false))
+                    .with(new ConditionBuilder().term(SearedTier.TIER, tier).term(SearedChannelBlock.DOWN, true),
+                            part(channelPart("center_out", null, tier), 0, 0, false));
+            for (var side : SearedChannelBlock.SIDES.entrySet()) {
+                // The side models are authored on the north face; upstream's own blockstate rotates
+                // them north:0, east:90, south:180, west:270, which is toYRot() turned half round.
+                int rotation = ((int) side.getKey().toYRot() + 180) % 360;
+                for (ChannelConnection connection : ChannelConnection.values()) {
+                    Identifier model = switch (connection) {
+                        case NONE -> channelSide;
+                        case IN -> channelSideIn;
+                        case OUT -> channelSideOut;
+                    };
+                    channel = channel.with(
+                            new ConditionBuilder().term(SearedTier.TIER, tier).term(side.getValue(), connection),
+                            part(model, 0, rotation, true));
+                }
             }
         }
         blockStates.accept(channel);
@@ -308,16 +315,23 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         simpleBlock(ForgeweaveBlocks.CASTING_BASIN.get(), castingBasin);
         simpleBlockItem(ForgeweaveBlocks.CASTING_BASIN.get(), castingBasin);
 
-        Identifier faucet = modLoc("block/faucet");
-        Identifier faucetTop = modLoc("block/faucet_top");
-        forAllStates(ForgeweaveBlocks.FAUCET.get(), state -> switch (state.getValue(FaucetBlock.FACING)) {
-            case UP -> variant(faucetTop, 0, 0);
-            case NORTH -> variant(faucet, 0, 180);
-            case EAST -> variant(faucet, 0, 270);
-            case WEST -> variant(faucet, 0, 90);
-            default -> variant(faucet, 0, 0);
+        Map<SmelteryCore, Identifier> faucets = new EnumMap<>(SmelteryCore.class);
+        Map<SmelteryCore, Identifier> faucetTops = new EnumMap<>(SmelteryCore.class);
+        for (SmelteryCore tier : SmelteryCore.values()) {
+            faucets.put(tier, faucetModel("faucet", tier));
+            faucetTops.put(tier, faucetModel("faucet_top", tier));
+        }
+        forAllStates(ForgeweaveBlocks.FAUCET.get(), state -> {
+            Identifier faucet = faucets.get(state.getValue(SearedTier.TIER));
+            return switch (state.getValue(FaucetBlock.FACING)) {
+                case UP -> variant(faucetTops.get(state.getValue(SearedTier.TIER)), 0, 0);
+                case NORTH -> variant(faucet, 0, 180);
+                case EAST -> variant(faucet, 0, 270);
+                case WEST -> variant(faucet, 0, 90);
+                default -> variant(faucet, 0, 0);
+            };
         });
-        simpleBlockItem(ForgeweaveBlocks.FAUCET.get(), faucet);
+        simpleBlockItem(ForgeweaveBlocks.FAUCET.get(), faucetModel("faucet", SmelteryCore.STANDARD));
 
         // The Wooden Hopper (docs/SCOPE.md M5, issue #822): parents vanilla's own two hopper models
         // (block/hopper for the down-facing orientation, block/hopper_side for the four horizontal
@@ -400,6 +414,19 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         Map<String, Identifier> stained = connectedGlassModels("clear_stained_glass", true);
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             connectedGlassBlock(color.block().get(), stained, ItemModelUtils.constantTint(ARGB.opaque(color.tint())));
+        }
+        // #1282 -- the two borderless families: original art (scripts/generate_borderless_glass_texture.py),
+        // one model and no connection states. All 16 colors share the stained model, tinted as above.
+        uncoloredBorderlessGlass(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), "borderless_clear_glass");
+        uncoloredBorderlessGlass(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get(), "glinting_borderless_clear_glass");
+        Identifier borderlessStained = borderlessGlassModel("block/borderless_clear_stained_glass");
+        Identifier glintingStained = borderlessGlassModel("block/glinting_borderless_clear_stained_glass");
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            ItemTintSource tint = ItemModelUtils.constantTint(ARGB.opaque(color.tint()));
+            simpleBlock(color.borderless().get(), borderlessStained);
+            simpleBlockItem(color.borderless().get(), borderlessStained, tint);
+            simpleBlock(color.glinting().get(), glintingStained);
+            simpleBlockItem(color.glinting().get(), glintingStained, tint);
         }
 
         slimeIslandBlocks(); // #449 (parity audit T18)
@@ -604,6 +631,26 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         return modLoc("derived/block/" + base + (tier == SmelteryCore.STANDARD ? "" : "_" + tier.getSerializedName()));
     }
 
+    /** One of the hand-authored channel parts in {@code tier}'s colours; {@code plate} is its arrow texture, if any. */
+    private Identifier channelPart(String part, @Nullable String plate, SmelteryCore tier) {
+        String path = "block/channel/" + part;
+        if (tier == SmelteryCore.STANDARD) {
+            return modLoc(path);
+        }
+        Identifier brick = tierTexture("seared_stone", tier);
+        return model(tierName(path, tier), modLoc(path), plate == null
+                ? textures("particle", brick, "texture", brick)
+                : textures("particle", brick, "texture", brick, "top", tierTexture(plate, tier)));
+    }
+
+    /** The hand-authored {@code faucet} or {@code faucet_top} model in {@code tier}'s colours. */
+    private Identifier faucetModel(String name, SmelteryCore tier) {
+        String path = "block/" + name;
+        Identifier texture = tierTexture("faucet", tier);
+        return tier == SmelteryCore.STANDARD ? modLoc(path)
+                : model(tierName(path, tier), modLoc(path), textures("particle", texture, "tex", texture));
+    }
+
     /** {@code name} at the standard tier, {@code name_<tier>} otherwise -- the model file name per tier. */
     private static String tierName(String name, SmelteryCore tier) {
         return tier == SmelteryCore.STANDARD ? name : name + "_" + tier.getSerializedName();
@@ -628,17 +675,26 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
     }
 
     /**
-     * The energized tank (#972): a plain six-face cube whose side texture swaps on
+     * The energized tank (#972): a plain six-face cube per tier whose side texture swaps on
      * {@link EnergizedTankBlock#OVERDRIVE}, so the button on the block reads as pressed or not. The
-     * block item takes the un-pressed model, which is the state a freshly placed tank is in.
+     * block item takes the standard un-pressed model, the state a freshly placed tank is in.
      */
     private void energizedTank() {
-        Identifier top = modLoc("block/energized_tank_top");
-        Identifier off = cubeBottomTop("energized_tank", modLoc("block/energized_tank_side"), top);
-        Identifier on = cubeBottomTop("energized_tank_overdrive", modLoc("block/energized_tank_side_overdrive"), top);
-        forAllStates(ForgeweaveBlocks.ENERGIZED_TANK.get(),
-                state -> variant(state.getValue(EnergizedTankBlock.OVERDRIVE) ? on : off, 0, 0));
-        simpleBlockItem(ForgeweaveBlocks.ENERGIZED_TANK.get(), off);
+        Map<SmelteryCore, Identifier> off = new EnumMap<>(SmelteryCore.class);
+        Map<SmelteryCore, Identifier> on = new EnumMap<>(SmelteryCore.class);
+        for (SmelteryCore tier : SmelteryCore.values()) {
+            off.put(tier, energizedTankModel("", tier));
+            on.put(tier, energizedTankModel("_overdrive", tier));
+        }
+        forAllStates(ForgeweaveBlocks.ENERGIZED_TANK.get(), state -> variant(
+                (state.getValue(EnergizedTankBlock.OVERDRIVE) ? on : off).get(state.getValue(SearedTier.TIER)), 0, 0));
+        simpleBlockItem(ForgeweaveBlocks.ENERGIZED_TANK.get(), off.get(SmelteryCore.STANDARD));
+    }
+
+    private Identifier energizedTankModel(String overdrive, SmelteryCore tier) {
+        return cubeBottomTop(tierName("energized_tank" + overdrive, tier),
+                modLoc("block/" + tierName("energized_tank_side" + overdrive, tier)),
+                modLoc("block/" + tierName("energized_tank_top", tier)));
     }
 
     /**
@@ -857,6 +913,25 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             glass.put(model.suffix(), model("block/connected/" + set + "/" + model.suffix(), modLoc("block/tinted_cube"), faces));
         }
         return glass;
+    }
+
+    /** The uncolored block's own sprite is too faint for an icon, so its item model has a stronger one. */
+    private void uncoloredBorderlessGlass(Block block, String name) {
+        simpleBlock(block, borderlessGlassModel("block/" + name));
+        items.accept(block.asItem(), ItemModelUtils.plainModel(borderlessGlassModel("item/" + name)));
+    }
+
+    /**
+     * {@code path}'s own sprite on all six faces of the tinted cube; without a color handler the tint
+     * does nothing. {@code force_translucent} is 26.1's replacement for the translucent render type.
+     */
+    private Identifier borderlessGlassModel(String path) {
+        Map<String, Material> faces = new LinkedHashMap<>();
+        faces.put("particle", new Material(modLoc(path)));
+        for (Direction face : Direction.values()) {
+            faces.put(face.getSerializedName(), new Material(modLoc(path), true));
+        }
+        return model(path, modLoc("block/tinted_cube"), faces);
     }
 
     private Identifier connectedSprite(String set, String frame) {

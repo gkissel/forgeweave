@@ -125,7 +125,7 @@ public class ToolInnateGameTests {
      *       lost.
      *   <li>shield disable -- a real blow against an actively blocking {@link Player} (the vanilla-axe
      *       mechanic is {@code Player}-specific: {@code Player#blockUsingShield} is what consults
-     *       {@code canDisableShield}; a generic {@code LivingEntity}/{@code Mob} blocker never does),
+     *       the {@code weapon} component; a generic {@code LivingEntity}/{@code Mob} blocker never does),
      *       facing the attacker so vanilla's own blocked-direction check passes, asserting the shield
      *       stops being used and lands on vanilla's 100-tick cooldown.
      * </ul>

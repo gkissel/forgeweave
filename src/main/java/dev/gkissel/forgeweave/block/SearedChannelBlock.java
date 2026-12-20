@@ -62,6 +62,11 @@ import net.neoforged.neoforge.capabilities.Capabilities;
  * unpowered one closes it, so a lever under a channel run is the on/off switch for pouring into a
  * casting basin. {@link #POWERED} exists only to spot the edge -- upstream 1.12 remembers the same
  * bit in its block entity as {@code wasPowered}.
+ *
+ * <p><b>Tier.</b> A channel wears the {@link SearedTier#TIER} of the one block that feeds it
+ * ({@link #matchFeed}), so a run takes the look of the faucet pouring into it and passes it on
+ * through its shape updates. A channel that already matches changes nothing, which is what ends the
+ * chain, and vanilla stops any chain of shape updates after 512 blocks.
  */
 public class SearedChannelBlock extends Block implements EntityBlock {
     public static final MapCodec<SearedChannelBlock> CODEC = simpleCodec(SearedChannelBlock::new);
@@ -145,7 +150,7 @@ public class SearedChannelBlock extends Block implements EntityBlock {
 
     public SearedChannelBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState()
+        registerDefaultState(SearedTier.standard(defaultBlockState())
                 .setValue(DOWN, false)
                 .setValue(POWERED, false)
                 .setValue(NORTH, ChannelConnection.NONE)
@@ -161,7 +166,7 @@ public class SearedChannelBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DOWN, POWERED, NORTH, SOUTH, WEST, EAST);
+        builder.add(DOWN, POWERED, NORTH, SOUTH, WEST, EAST, SearedTier.TIER);
     }
 
     private static int shapeKey(BlockState state) {
@@ -221,6 +226,12 @@ public class SearedChannelBlock extends Block implements EntityBlock {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = defaultBlockState().setValue(POWERED, level.hasNeighborSignal(pos));
+        return matchFeed(connectForPlacement(state, context), level, pos);
+    }
+
+    private static BlockState connectForPlacement(BlockState state, BlockPlaceContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
         Direction clicked = context.getClickedFace();
         if (clicked == Direction.DOWN) {
             return state;
@@ -242,6 +253,24 @@ public class SearedChannelBlock extends Block implements EntityBlock {
     }
 
     /**
+     * {@code state} at the tier of its feed: the faucet or open channel above, or else the first side
+     * that flows in. Standard when nothing feeds it.
+     */
+    private static BlockState matchFeed(BlockState state, LevelReader level, BlockPos pos) {
+        BlockState above = level.getBlockState(pos.above());
+        if (above.getBlock() instanceof FaucetBlock
+                || above.getBlock() instanceof SearedChannelBlock && above.getValue(DOWN)) {
+            return state.setValue(SearedTier.TIER, SearedTier.tierOf(above));
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (state.getValue(SIDES.get(side)) == ChannelConnection.IN) {
+                return state.setValue(SearedTier.TIER, SearedTier.tierOf(level.getBlockState(pos.relative(side))));
+            }
+        }
+        return SearedTier.standard(state);
+    }
+
+    /**
      * Two channels always agree: whatever one side says, the other mirrors as its opposite. A
      * connection facing air is dropped, which is how breaking a casting table closes the channel
      * that fed it. Everything a fluid handler on that side implies is handled in
@@ -251,6 +280,10 @@ public class SearedChannelBlock extends Block implements EntityBlock {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
+        return matchFeed(mirrorNeighbour(state, facing, facingState), level, pos);
+    }
+
+    private static BlockState mirrorNeighbour(BlockState state, Direction facing, BlockState facingState) {
         if (facing == Direction.DOWN) {
             return state.getValue(DOWN) && facingState.isAir() ? state.setValue(DOWN, false) : state;
         }
@@ -324,7 +357,7 @@ public class SearedChannelBlock extends Block implements EntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            level.setBlockAndUpdate(pos, updated);
+            level.setBlockAndUpdate(pos, matchFeed(updated, level, pos));
         }
         return InteractionResult.SUCCESS;
     }
@@ -428,7 +461,7 @@ public class SearedChannelBlock extends Block implements EntityBlock {
                     .setValue(DOWN, powered && canConnect(level, pos, Direction.DOWN));
         }
         if (updated != state) {
-            level.setBlock(pos, updated, Block.UPDATE_ALL);
+            level.setBlock(pos, matchFeed(updated, level, pos), Block.UPDATE_ALL);
         }
     }
 

@@ -134,8 +134,8 @@ class ToolStationTabsTest {
 
         assertEquals(2, armor.size(), "one Armor button and one Heavy armor button, and no others");
         assertEquals(List.of("repair", "pickaxe", "shovel", "hatchet", "broadsword", "longsword", "rapier",
-                        "battlesign", "frying_pan", "dagger", "warmace", "mattock", "kama", "battleaxe",
-                        "scimitar", "katana", "cleaver", "hammer", "excavator", "lumberaxe", "scythe",
+                        "battlesign", "shield", "frying_pan", "dagger", "warmace", "halberd", "mattock", "kama", "battleaxe",
+                        "scimitar", "katana", "glaive", "spear", "cleaver", "hammer", "excavator", "lumberaxe", "scythe",
                         "vein_hammer", "shortbow", "longbow", "crossbow", "shuriken", "arrow"),
                 nonArmor, "every non-armor tab keeps its place and its order");
 

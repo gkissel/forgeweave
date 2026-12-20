@@ -21,6 +21,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:iridium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/iridium"
+          ]
         }
       ]
     }

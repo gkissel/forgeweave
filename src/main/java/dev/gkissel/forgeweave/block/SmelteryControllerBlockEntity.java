@@ -104,6 +104,9 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * whenever nothing needs the tighter {@link #MELT_INTERVAL_TICKS} melt cadence, and {@link
  * SmelteryControllerBlock#tick} runs {@link #sweepInterior()} on every firing regardless of
  * which cadence woke it.
+ *
+ * <p>A core whose smeltery broke keeps that once-a-second scan until it is repaired, removed or
+ * unloaded (see {@link #recheckUntil}). Only a core that has not formed since it loaded costs nothing.
  */
 public class SmelteryControllerBlockEntity extends BlockEntity implements StationMenuHost, TankOwner, SmelteryTankHost {
     /**
@@ -152,6 +155,13 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * order change syncs to the client, which is where the GUI reads its fluid column from.
      */
     private final SmelteryTank tank = new SmelteryTank(CAPACITY_PER_BLOCK, this::onTankChanged);
+
+    /**
+     * One instance of each for the core's whole life. CC:Tweaked compares handlers to tell whether a
+     * peripheral is still the same one, so a new one per lookup detaches it on every block state change.
+     */
+    private final IItemHandler itemHandler = new InvWrapper(meltingContainer());
+    private final IFluidHandler transformHandler = new CoreTransformHandler();
 
     @Nullable
     private SmelteryStructure structure;
@@ -278,6 +288,13 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             structure = found;
             resizeTank();
             setChanged();
+            SmelteryIoBlockEntity.invalidateShell(level, current);
+            SmelteryIoBlockEntity.invalidateShell(level, found);
+            if (found == null) {
+                // Whoever cached an I/O block now holds "nothing here" and won't ask again, so nobody
+                // is left to read structure() and notice a repair. The core has to keep looking itself.
+                recheckUntil(Long.MAX_VALUE);
+            }
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
         if (found != null) {
@@ -332,7 +349,15 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         if (level == null || level.isClientSide() || isFormed()) {
             return;
         }
-        settleUntilTick = level.getGameTime() + SETTLE_WINDOW_TICKS;
+        recheckUntil(level.getGameTime() + SETTLE_WINDOW_TICKS);
+    }
+
+    /**
+     * Rescans once a second until {@code tick} or until the structure forms. A core that was formed
+     * and broke gets no end: it stops when repaired, removed or unloaded.
+     */
+    private void recheckUntil(long tick) {
+        settleUntilTick = Math.max(settleUntilTick, tick);
         Block block = getBlockState().getBlock();
         if (!level.getBlockTicks().hasScheduledTick(worldPosition, block)) {
             level.scheduleTick(worldPosition, block, RESCAN_INTERVAL_TICKS);
@@ -687,8 +712,13 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     private void finishMelting(int slot, MeltingRecipe recipe) {
         // None of the shipped ore-class amounts land fractional at 1.5x/2x (see #99's amounts
         // table), so oreAmount's flooring is unexercised by any shipped recipe at the default ratio.
-        int amount = recipe.ore() ? oreAmount(recipe.amount(), core.yieldMultiplier(),
-                ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO)) : recipe.amount();
+        int amount = recipe.amount();
+        if (recipe.ore()) {
+            amount = oreAmount(amount, core.yieldMultiplier(), ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO));
+        } else if (recipe.processedOre()) {
+            amount = processedOreAmount(amount, core.yieldMultiplier(),
+                    ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO));
+        }
         var result = new FluidStack(recipe.fluid(), amount);
         // #639: a byproduct (chainmail's molten steel) shares the tank's one capacity pool with the
         // main result, so the whole yield must fit or the melt parks -- the same refusal a partial
@@ -727,6 +757,18 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     static int oreAmount(int baseAmount, float yieldMultiplier, double oreToIngotRatio) {
         // #99: floor rather than round, matching the ordinary int cast this replaced.
         return (int) (baseAmount * yieldMultiplier * (oreToIngotRatio / ForgeweaveConfig.ORE_TO_INGOT_BASELINE));
+    }
+
+    /**
+     * What one {@code processed_ore} melt yields: {@link #oreAmount} divided by the Standard Core's own
+     * multiplier. At the default ratio a Standard Core gives the recipe's amount and a Deep Core twice
+     * it. The ratio scales ores and processed ores alike, so it never changes which one pays better.
+     *
+     * <p>Divides last and in double: 144 mB at 2.5 / 1.5 has to come out as 240 and not floor to 239.
+     */
+    static int processedOreAmount(int baseAmount, float yieldMultiplier, double oreToIngotRatio) {
+        return (int) ((double) baseAmount * yieldMultiplier / SmelteryCore.STANDARD.yieldMultiplier()
+                * (oreToIngotRatio / ForgeweaveConfig.ORE_TO_INGOT_BASELINE));
     }
 
     /**
@@ -1131,6 +1173,13 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         // Scheduled ticks ride along with the chunk, so this is belt-and-braces for a smeltery that
         // was saved mid-melt by something that dropped its tick (a /setblock, an older world).
         armMeltTick();
+        SmelteryIoBlockEntity.invalidateShell(level, structure);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        SmelteryIoBlockEntity.invalidateShell(level, structure);
     }
 
     @Override
@@ -1434,26 +1483,24 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * #470: the melting inventory as an item handler, so a hopper feeding the core directly works --
      * upstream's {@code TileMultiblock} extends Mantle's {@code TileInventory}, which exposes an
      * {@code IInventory}/capability on every side with no facing restriction (NOTICE.md); {@link
-     * SearedChuteBlockEntity} already re-exposes this same container the same way for a chute planted
-     * in the wall, and this is that same wrapper on the core block itself. Built fresh each call, like
-     * {@link SearedChuteBlockEntity#itemHandler()}, because {@link #meltingContainer()} is itself a
-     * live view a resize replaces the backing list of.
+     * SearedChuteBlockEntity} hands out this same wrapper for a chute planted in the wall. One instance
+     * survives every resize, because {@link #meltingContainer()} is a live view of the core.
      *
      * <p>Zero slots (an {@link InvWrapper} over an empty {@link MeltingContainer}) while unformed --
      * there is nothing to feed into yet, which is the correct answer, not a special case.
      */
     public IItemHandler itemHandler() {
-        return new InvWrapper(meltingContainer());
+        return itemHandler;
     }
 
     /** {@link #itemHandler()} as the 21.9 transfer API sees it; what the core's and the chutes' capabilities hand out. */
     public ResourceHandler<ItemResource> itemCapability() {
-        return TransferBridge.items(itemHandler(), meltingState);
+        return itemCapability;
     }
 
     /** {@link #transformHandler()} as the 21.9 transfer API sees it: pours count only once their transaction commits. */
     public ResourceHandler<FluidResource> transformCapability() {
-        return TransferBridge.deferredFluids(transformHandler());
+        return transformCapability;
     }
 
     /** What automation can change in the melting inventory, for rolling back a transaction. */
@@ -1480,11 +1527,18 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         armMeltTick();
     });
 
+    private final ResourceHandler<ItemResource> itemCapability = TransferBridge.items(itemHandler, meltingState);
+    private final ResourceHandler<FluidResource> transformCapability = TransferBridge.deferredFluids(transformHandler);
+
     /** Wires the item-handler capability; called from {@code Forgeweave}'s constructor. */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Item.BLOCK, ForgeweaveBlockEntities.STANDARD_CORE.get(),
                 (blockEntity, side) -> blockEntity.itemCapability());
         event.registerBlockEntity(Capabilities.Item.BLOCK, ForgeweaveBlockEntities.NETHER_CORE.get(),
+                (blockEntity, side) -> blockEntity.itemCapability());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ForgeweaveBlockEntities.END_CORE.get(),
+                (blockEntity, side) -> blockEntity.itemCapability());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ForgeweaveBlockEntities.DEEP_CORE.get(),
                 (blockEntity, side) -> blockEntity.itemCapability());
         // #845: every tier exposes the transform fluid handler, including Deep (which has no
         // CoreTransformRecipe of its own to match against yet -- its handler simply refuses
@@ -1507,11 +1561,11 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * exactly like any other target. No bespoke "pour onto any block in the world" mechanic exists or
      * is needed -- see {@link CoreTransformRecipe}'s javadoc.
      *
-     * <p>Built fresh each call like {@link #itemHandler()}: it is a thin, stateless view over this
-     * block entity's own fields ({@link #transformProgress}), not a resource worth caching.
+     * <p>One instance, like {@link #itemHandler()}: a stateless view over this block entity's own
+     * fields ({@link #transformProgress}).
      */
     public IFluidHandler transformHandler() {
-        return new CoreTransformHandler();
+        return transformHandler;
     }
 
     /**
@@ -1574,10 +1628,10 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         }
 
         /**
-         * Accepts the whole offered amount whenever a {@link CoreTransformRecipe} matches this
-         * core's current block, regardless of how far past the recipe's own {@code amount} it runs --
-         * discarding the overshoot rather than leaving a remainder in the faucet's own buffer for a
-         * transformed (and now differently-gated) core to get stuck refusing forever. Anything that
+         * Accepts what a matching {@link CoreTransformRecipe} still needs and no more, so an upgrade
+         * costs exactly the recipe's {@code amount} and a faucet never draws fluid the upgraded core
+         * would refuse. The floor of 1 lets a core whose recipe got cheaper in a datapack reload
+         * still finish. Anything that
          * does not match is refused outright (0), which is what stops a faucet mid-pour and is also
          * how the wrong fluid, or the right fluid on the wrong tier, becomes a no-op (#845's test
          * strategy).
@@ -1591,15 +1645,16 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             if (recipe.isEmpty()) {
                 return 0;
             }
+            int accepted = Math.min(resource.getAmount(), Math.max(1, recipe.get().amount() - transformProgress));
             if (action.execute()) {
-                transformProgress += resource.getAmount();
+                transformProgress += accepted;
                 if (transformProgress >= recipe.get().amount()) {
                     transformTo(recipe.get().toBlock());
                 } else {
                     setChanged();
                 }
             }
-            return resource.getAmount();
+            return accepted;
         }
 
         @Override

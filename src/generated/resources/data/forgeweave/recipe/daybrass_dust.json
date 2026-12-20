@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#c:small_dusts/daybrass",
-    "#c:small_dusts/daybrass",
-    "#c:small_dusts/daybrass"
+    "forgeweave:daybrass_small_dust",
+    "forgeweave:daybrass_small_dust",
+    "forgeweave:daybrass_small_dust"
   ],
   "result": {
     "id": "forgeweave:daybrass_dust"

@@ -4,6 +4,7 @@
     "minecraft:mob_attack",
     "minecraft:mob_attack_no_aggro",
     "minecraft:cramming",
-    "minecraft:sting"
+    "minecraft:sting",
+    "minecraft:spear"
   ]
 }

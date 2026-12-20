@@ -1,0 +1,8 @@
+{
+  "parent": "forgeweave:block/channel/side_out",
+  "textures": {
+    "particle": "forgeweave:derived/block/seared_stone_end",
+    "texture": "forgeweave:derived/block/seared_stone_end",
+    "top": "forgeweave:derived/block/channel_out_end"
+  }
+}

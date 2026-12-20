@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_thaumium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/thaumium"
+    ],
+    "prefer": [
+      "thaumaturge"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/thaumium"
+      ]
+    }
+  ]
+}

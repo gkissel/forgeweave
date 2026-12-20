@@ -1,0 +1,41 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_titanium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/titanium"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "eternalores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:titanium_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:titanium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/titanium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/titanium"
+      ]
+    }
+  ]
+}

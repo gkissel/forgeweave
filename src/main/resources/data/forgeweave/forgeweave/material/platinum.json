@@ -76,6 +76,12 @@
         {
           "type": "neoforge:registered",
           "value": "eternalores:platinum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/platinum"
+          ]
         }
       ]
     }
