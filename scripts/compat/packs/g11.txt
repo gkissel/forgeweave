@@ -11,7 +11,7 @@ material forgeweave:graphite forgeweave:aluminium forgeweave:constantan forgewea
 material forgeweave:silver forgeweave:bronze forgeweave:lead forgeweave:osmium forgeweave:tin forgeweave:uranium
 material forgeweave:invar forgeweave:iridium forgeweave:platinum forgeweave:titanium forgeweave:tungsten
 material forgeweave:uraninite forgeweave:quartz_enriched_iron forgeweave:silicon
-recipes 14072
-recipes-off 14072
+recipes 14174
+recipes-off 14174
 materials 105
 materials-off 105

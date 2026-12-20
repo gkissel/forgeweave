@@ -18,6 +18,6 @@ material forgeweave:energised_steel forgeweave:zinc forgeweave:brass forgeweave:
 material forgeweave:hellforged forgeweave:alumite forgeweave:dark_steel forgeweave:osmium forgeweave:tin
 without Apotheosis-*.jar Apothic*.jar
 upgrade-from modrinth forgeweave mc1.21.1-v0.6.0-beta.12 90b14bfe45344b014069e87e87790b1be410d4550d79574436cdb69acc61768f558aa5a8ae96cc88579c34702fea79d7638d887a1e0b5ca179eb73f7da06e3fd forgeweave-0.6.0-beta.12.jar
-recipes 10863
-recipes-off 10661
+recipes 10965
+recipes-off 10763
 materials 131
