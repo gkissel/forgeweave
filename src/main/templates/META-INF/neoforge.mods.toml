@@ -187,7 +187,7 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
 [[dependencies.${mod_id}]]
     modId="occultism"
     type="optional"
-    versionRange="[1.262.0,)"
+    versionRange="[1.256.0,)"
     ordering="AFTER"
     side="BOTH"
 
@@ -237,6 +237,6 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
 [[dependencies.${mod_id}]]
     modId="computercraft"
     type="optional"
-    versionRange="[1.122.0,)"
+    versionRange="[1.121.0,)"
     ordering="AFTER"
     side="BOTH"

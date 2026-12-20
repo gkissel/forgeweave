@@ -227,7 +227,8 @@ final class PlannerHarnessCaptures {
         screen.setFocused(null);
         Set<Object> stops = new LinkedHashSet<>();
         for (int i = 0; i < 20; i++) {
-            screen.keyPressed(new KeyEvent(InputConstants.KEY_TAB, 0, 0));
+            // Screen reads Tab from the SDL keycode, not from the key.
+            screen.keyPressed(new KeyEvent(InputConstants.KEY_TAB, '\t', 0));
             stops.add(screen.getFocused());
         }
         // Two tabs, tools, parts, filter, sort, picker, pin.
