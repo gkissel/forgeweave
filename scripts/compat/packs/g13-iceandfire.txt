@@ -11,6 +11,6 @@ material forgeweave:dragon_bone forgeweave:dragonsteel_fire forgeweave:dragonste
 material forgeweave:deathworm_chitin_red forgeweave:deathworm_chitin_white forgeweave:deathworm_chitin_yellow
 material forgeweave:troll_leather_forest forgeweave:troll_leather_frost forgeweave:troll_leather_mountain
 # Ice and Fire adds 10 materials (silver dedupes onto Occultism's), so these replace g13.txt's counts.
-recipes 5898
-recipes-off 5898
+recipes 6000
+recipes-off 6000
 materials 133

@@ -18,6 +18,6 @@ fixture partner-gear.cmds
 material forgeweave:draconium forgeweave:draconium_awakened forgeweave:wyvern forgeweave:awakened
 material forgeweave:chaotic forgeweave:draconium_core forgeweave:duskweld forgeweave:emberweld
 material forgeweave:starweld forgeweave:voidweld forgeweave:atomic_alloy forgeweave:supremium
-recipes 10138
-recipes-off 9936
+recipes 10240
+recipes-off 10038
 materials 139

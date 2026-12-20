@@ -8,7 +8,7 @@ mod local baf053ad4ce0ec44c96606473ca2bfcd9f31166a9e2a5c285f5f127c86b68e950b1439
 mod modrinth mekanism 10.7.19.85 66745825330a98f3e4a5ea3a44aff8b00870f715c144edc38dd2f61b4240589600b58ae89efac3b54dbb5aa430b1059dac1a28fd71cac5cc9002bbeb5ba3f22b Mekanism-1.21.1-10.7.19.85.jar
 
 material forgeweave:tin forgeweave:osmium forgeweave:lead forgeweave:uranium forgeweave:bronze
-recipes 16903
-recipes-off 16836
+recipes 17005
+recipes-off 16938
 materials 109
 materials-off 109
