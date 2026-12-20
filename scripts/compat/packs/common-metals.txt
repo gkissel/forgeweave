@@ -1,0 +1,14 @@
+# Issue #1277, not a checklist group: one real provider for each metal that Forgeweave melts and casts
+# without a tool material. AllTheOres: lumium, signalum, enderium. Create Big Cannons: cast iron.
+# Modern Industrialization: stainless steel, plutonium, antimony. AllTheOres is on CurseForge only.
+
+mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar
+mod modrinth create-big-cannons 5.11.7 24f414dfbb973a0f4d9c9b2aa059edc7bed4d23b4f39eb1f7d23a1d6b437e3b5d64cca6e4b85ff7eb2815743fa711d54ad652bffe96d1eb1234544716006440d createbigcannons-5.11.7+mc.1.21.1.jar
+mod modrinth rpl 2.1.2 6d64c84505a5a8fbb96d106603065465c5a2314ec09636900c5c1a31014c12fa68f1a41e758313cbf0d6f95d9a1f53bd67339020f7d8db0e184c23f66aee0330 ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar
+mod modrinth modern-industrialization 2.5.3 06d46933c5ac4ad35231621acde868fb95bdb6f625602b458cd0119518caed0519a6dca6af93ee79d1ab4a66b9fd65e8c8df0e30f7e118aee77e8600b2220e86 Modern-Industrialization-2.5.3.jar
+mod modrinth guideme 21.1.17 8b5d8cf7592d7b4759f5347c5acd1b0eb46403437b10b900f535e4cdde59ab1b37d57b71f3f67cdc99a66d55ad5d760f51b55ba2bc50aecf538f8572003e4cbf guideme-21.1.17.jar
+mod local 91df44b657455ed9ea5d532f5ea8a75bb6d0eff452c70a3aef887b90a4da37e8cb2c60442181001c7a2b56d0e2c0e8e205256eb3327fd6e0f6c96f1a5f38f0c9 alltheores-3.2.0_neoforge_1.21.1.jar
+without create-* createbigcannons-* ritchiesprojectilelib-* Modern-Industrialization-* guideme-* alltheores-*
+recipes 7048
+recipes-off 6988
+materials 100

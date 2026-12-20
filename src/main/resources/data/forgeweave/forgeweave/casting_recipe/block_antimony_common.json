@@ -1,0 +1,28 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_antimony",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/antimony"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "ftbmaterials"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/antimony"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/antimony"
+      ]
+    }
+  ]
+}

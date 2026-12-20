@@ -1,0 +1,16 @@
+{
+  "input": {
+    "tag": "c:ingots/cast_iron"
+  },
+  "fluid": "forgeweave:molten_cast_iron",
+  "amount": 144,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/cast_iron"
+      ]
+    }
+  ]
+}

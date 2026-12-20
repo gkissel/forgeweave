@@ -254,10 +254,35 @@ class CompatMeltingCoverageTest {
                 }
             }
         }
-        assertEquals(246, rows);
+        assertEquals(267, rows);
         assertFalse(Files.exists(DATA.resolve("casting_recipe/block_ludicrite_common.json")),
                 "a ludicrite block holds an end crystal");
         assertEquals(8 * 144, read("melting_recipe/ludicrite_block.json").get("amount").getAsInt());
+    }
+
+    /**
+     * Issue #1277: a metal with no tool material opens on its ingot tag alone and casts back at the price
+     * it melts at. Its ingot row is its only melting row, because MeltingForms prices the rest from it.
+     */
+    @Test
+    void metalsWithoutAMaterialMeltAndCastByTagAlone() throws IOException {
+        for (String metal : List.of("lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium", "antimony")) {
+            assertFalse(Files.exists(DATA.resolve("material/" + metal + ".json")), metal);
+            JsonObject melting = read("melting_recipe/" + metal + "_ingot.json");
+            assertEquals("c:ingots/" + metal, melting.getAsJsonObject("input").get("tag").getAsString());
+            assertEquals("forgeweave:molten_" + metal, melting.get("fluid").getAsString());
+            assertEquals(144, melting.get("amount").getAsInt(), metal);
+            JsonArray gate = melting.getAsJsonArray("neoforge:conditions");
+            assertEquals("[{\"type\":\"forgeweave:common_tag_filled\",\"tags\":[\"c:ingots/" + metal + "\"]}]", gate.toString());
+            for (String row : List.of("ingot_", "clay_ingot_")) {
+                JsonObject casting = read("casting_recipe/" + row + metal + "_common.json");
+                assertEquals(melting.get("fluid"), casting.get("fluid"), row + metal);
+                assertEquals(144, casting.get("amount").getAsInt(), row + metal);
+                assertEquals(gate, casting.getAsJsonArray("neoforge:conditions"), row + metal);
+                assertEquals("[\"c:ingots/" + metal + "\"]",
+                        casting.getAsJsonObject("result").get("common_tag").toString(), row + metal);
+            }
+        }
     }
 
     /** Issue #1250: Create's zinc ore, raw zinc and raw zinc block melt by tag, with the ore bonus. */

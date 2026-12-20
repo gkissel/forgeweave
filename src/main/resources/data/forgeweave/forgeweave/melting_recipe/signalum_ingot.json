@@ -1,0 +1,16 @@
+{
+  "input": {
+    "tag": "c:ingots/signalum"
+  },
+  "fluid": "forgeweave:molten_signalum",
+  "amount": 144,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/signalum"
+      ]
+    }
+  ]
+}
