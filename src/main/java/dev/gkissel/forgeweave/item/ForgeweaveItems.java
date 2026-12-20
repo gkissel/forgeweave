@@ -1255,6 +1255,16 @@ public final class ForgeweaveItems {
     public static final DeferredItem<BlockItem> CLEAR_STAINED_GLASS_RED = stainedGlassItem(ForgeweaveBlocks.CLEAR_STAINED_GLASS_RED);
     public static final DeferredItem<BlockItem> CLEAR_STAINED_GLASS_BLACK = stainedGlassItem(ForgeweaveBlocks.CLEAR_STAINED_GLASS_BLACK);
 
+    // Issue #1282 -- the two borderless clear glasses; their colors hang off ForgeweaveBlocks#clearStainedGlassColors.
+    public static final DeferredItem<BlockItem> BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("borderless_clear_glass", ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS);
+    public static final DeferredItem<BlockItem> GLINTING_BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("glinting_borderless_clear_glass", ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS);
+    static {
+        ForgeweaveBlocks.clearStainedGlassColors().forEach(color -> {
+            stainedGlassItem(color.borderless());
+            stainedGlassItem(color.glinting());
+        });
+    }
+
     // T22 (issue #453) -- the Slimesling, upstream 1.12's `tconstruct:slimesling` and the first of
     // its Gadgets content to land here. See SlimeSlingItem. This id is the green sling: upstream's
     // meta 0 is `SlimeType.GREEN`, and `forgeweave:slime_sling` is in the wild from the 0.3.x
