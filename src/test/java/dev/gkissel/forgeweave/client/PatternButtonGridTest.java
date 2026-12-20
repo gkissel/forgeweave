@@ -21,7 +21,7 @@ class PatternButtonGridTest {
     private static final int PANEL_HEIGHT = 166;
     private static final int SPARE = 3;
     /** The minimum, 4:3 windows, 1280x720 and 854x480, 1920x1080 at automatic scale, then larger ones. */
-    private static final int[][] WINDOWS = {
+    static final int[][] WINDOWS = {
         {320, 240}, {320, 256}, {341, 256}, {387, 240}, {388, 240}, {427, 240}, {480, 270}, {640, 360}, {1920, 1080}};
 
     @BeforeAll
