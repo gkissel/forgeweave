@@ -439,7 +439,22 @@ public final class ForgeweaveFluids {
     public static final MoltenMetal ZINC = register("zinc", 0xA9C7C2, 1200);
     public static final MoltenMetal BRASS = register("brass", 0xCCB66A, 1200);
 
+    // Issue #1277: common modded metals that melt and cast but are not tool materials, so they have no
+    // material JSON to take a color from. Each tint is the mid-tone of the metal's ingot, lifted because
+    // the molten texture darkens it by about 30%, then moved just clear of its neighbours for
+    // PaletteAuditTest. scripts/generate_common_metal_recipes.py writes their rows.
+    public static final MoltenMetal LUMIUM = register("lumium", 0xFFED8C, 956);
+    public static final MoltenMetal SIGNALUM = register("signalum", 0xFF6912, 972);
+    public static final MoltenMetal ENDERIUM = register("enderium", 0x117272, 1118);
+    public static final MoltenMetal CAST_IRON = register("cast_iron", 0x758498, 940);
+    public static final MoltenMetal STAINLESS_STEEL = register("stainless_steel", 0xBEC3F0, 1104);
+    public static final MoltenMetal PLUTONIUM = register("plutonium", 0xE000F0, 1146);
+    public static final MoltenMetal ANTIMONY = register("antimony", 0xDCDCF0, 780);
+
     private static final Map<String, MoltenMetal> COMPAT_METAL_FLUIDS = Map.ofEntries(
+            Map.entry("lumium", LUMIUM), Map.entry("signalum", SIGNALUM), Map.entry("enderium", ENDERIUM),
+            Map.entry("cast_iron", CAST_IRON), Map.entry("stainless_steel", STAINLESS_STEEL),
+            Map.entry("plutonium", PLUTONIUM), Map.entry("antimony", ANTIMONY),
             Map.entry("zinc", ZINC), Map.entry("brass", BRASS),
             Map.entry("aluminium", ALUMINIUM), Map.entry("bronze", BRONZE),
             Map.entry("conductive_alloy", CONDUCTIVE_ALLOY), Map.entry("constantan", CONSTANTAN),

@@ -11,6 +11,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -61,13 +63,15 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
  * (NOTICE.md), because the sheet's other regions -- the scale overlay here, and the slot tiles and
  * heat bars the melting grid needs -- are all still live. The panel itself is L-shaped: the
  * top-right of the 176x166 region is transparent in upstream's art too, and nothing is drawn there.
- * That corner is simply unused space -- the tank and fuel gauge need only the left 94px, and the
+ * That corner holds only the alloying button ({@link #ALLOYING}), which no 1.12 element has to make
+ * room for -- the tank and fuel gauge need only the left 94px, and the
  * melting slots hang off the panel's <em>left</em> edge as their own module ({@link #renderMeltGrid})
  * -- which is why upstream's own 1.20 rewrite dropped the notch and squared the art off.
  *
  * <h2>Authority</h2>
  *
- * <p>Read-only except for one thing: clicking a fluid makes it the drain fluid. That goes out as a
+ * <p>Read-only except for two things. The alloying button (issue #1310) asks the server to flip this
+ * smeltery's switch, and clicking a fluid makes it the drain fluid. That goes out as a
  * vanilla container button click carrying the index and nothing else, and the reordering happens on
  * the server ({@link SmelteryMenu#clickMenuButton}); the column redraws when the block entity's
  * update packet comes back. Upstream sends its own {@code SmelteryFluidClicked} packet for the same
@@ -96,6 +100,13 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
     private static final int FUEL_Y = 16;
     private static final int FUEL_WIDTH = 12;
     private static final int FUEL_HEIGHT = 52;
+
+    /**
+     * The alloying button, relative to the panel: in the empty corner right of the fuel gauge, resting
+     * on the inventory half. Inside the panel's own 176x166 box, so it is on screen whenever the panel is
+     * and recipe viewers already keep clear of it.
+     */
+    static final Rect2i ALLOYING = new Rect2i(97, 59, 78, 15);
 
     /** Upstream {@code SmelteryTankRenderer.calcLiquidHeights}'s {@code min} for GUI tanks: 3px. */
     private static final int MIN_FLUID_HEIGHT = 3;
@@ -154,8 +165,37 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
     private Rect2i sliderTrack = new Rect2i(0, 0, 0, 0);
     private boolean draggingSlider;
 
+    private Button alloying;
+
     public SmelteryScreen(SmelteryMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, BASE_WIDTH, BASE_HEIGHT);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        alloying = addRenderableWidget(Button.builder(Component.empty(), button -> toggleAlloying())
+                .bounds(leftPos + ALLOYING.getX(), topPos + ALLOYING.getY(), ALLOYING.getWidth(), ALLOYING.getHeight())
+                .build());
+        refreshAlloying();
+    }
+
+    /** The label, tooltip and enabled state follow the smeltery, which another player can switch under us. */
+    private void refreshAlloying() {
+        String state = menu.alloyingEnabled(level()) ? "alloying.on" : "alloying.off";
+        Component label = translate(state);
+        if (!label.equals(alloying.getMessage())) {
+            alloying.setMessage(label);
+            alloying.setTooltip(Tooltip.create(translate(state + ".tooltip")));
+        }
+        alloying.active = menu.disabledNotice() == null;
+    }
+
+    /** Asks only; the server flips the saved switch -- see {@link SmelteryMenu#clickMenuButton}. */
+    private void toggleAlloying() {
+        if (minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, SmelteryMenu.ALLOYING_BUTTON);
+        }
     }
 
     @Override
@@ -328,6 +368,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        refreshAlloying();
         SmelteryControllerBlockEntity core = menu.core(level());
         if (core != null && core.isFormed() && core.meltingItems().size() != menu.meltSlotCount()
                 && minecraft != null && minecraft.player != null) {

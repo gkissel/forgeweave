@@ -427,6 +427,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #101: the smeltery GUI's tank and fuel tooltips, following upstream 1.12's gui.smeltery.*
         // entries word for word -- the unit abbreviations are deliberately lowercase and terse
         // because they trail a number in a dense tooltip ("3 Ingots", "144 mb").
+        add("gui.forgeweave.smeltery.alloying.on", "Alloying on");
+        add("gui.forgeweave.smeltery.alloying.on.tooltip",
+                "Alloying is on. Metals that make an alloy mix in the tank.");
+        add("gui.forgeweave.smeltery.alloying.off", "Alloying off");
+        add("gui.forgeweave.smeltery.alloying.off.tooltip",
+                "Alloying is off. Metals in the tank stay separate.");
         add("gui.forgeweave.smeltery.capacity", "Capacity:");
         add("gui.forgeweave.smeltery.capacity_available", "Free:");
         add("gui.forgeweave.smeltery.capacity_used", "Used:");
@@ -2248,6 +2254,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.DRAGONSTEEL_FIRE, "Molten Dragonsteel (Fire)");
         addFluid(ForgeweaveFluids.DRAGONSTEEL_ICE, "Molten Dragonsteel (Ice)");
         addFluid(ForgeweaveFluids.DRAGONSTEEL_LIGHTNING, "Molten Dragonsteel (Lightning)");
+        // Issue #1277.
+        addFluid(ForgeweaveFluids.LUMIUM, "Molten Lumium");
+        addFluid(ForgeweaveFluids.SIGNALUM, "Molten Signalum");
+        addFluid(ForgeweaveFluids.ENDERIUM, "Molten Enderium");
+        addFluid(ForgeweaveFluids.CAST_IRON, "Molten Cast Iron");
+        addFluid(ForgeweaveFluids.STAINLESS_STEEL, "Molten Stainless Steel");
+        addFluid(ForgeweaveFluids.PLUTONIUM, "Molten Plutonium");
+        addFluid(ForgeweaveFluids.ANTIMONY, "Molten Antimony");
         addFluid(ForgeweaveFluids.ZINC, "Molten Zinc");
         addFluid(ForgeweaveFluids.BRASS, "Molten Brass");
         addFluid(ForgeweaveFluids.FERRICORE, "Molten Ferricore");
@@ -3619,8 +3633,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.alloys.intro.text",
                 "Melts do not stay separate. When the right combination sits in one smeltery at the "
                         + "same time, it mixes into a metal that no ore in the world produces.\n\n"
-                        + "There is nothing to build and no button to press. Melt the inputs into the "
-                        + "same smeltery and the alloy appears as a new layer, with the inputs gone.\n\n"
+                        + "There is nothing to build. Melt the inputs into the same smeltery and the "
+                        + "alloy appears as a new layer, with the inputs gone. To keep metals apart, "
+                        + "turn alloying off in the smeltery screen.\n\n"
                         + "Two things to know. Alloying works in whole batches, so an input that is "
                         + "short of its share of the ratio simply sits there. And most recipes give "
                         + "back less than went in, sometimes far less, so an alloy is always dearer "

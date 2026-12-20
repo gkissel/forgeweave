@@ -1,0 +1,24 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_ingot",
+  "fluid": "forgeweave:molten_plutonium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/plutonium"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "ftbmaterials"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/plutonium"
+      ]
+    }
+  ]
+}
