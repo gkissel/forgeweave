@@ -444,9 +444,9 @@ public class SpearGameTests {
         spear.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(id("sharpness"), 72)));
         float bonus = ((SpearItem) spear.getItem()).bonusDamage(spear);
         helper.assertTrue(bonus > 0.5F, "sharpness must add to the charge, got " + bonus);
-        ItemStack broadsword = ToolAssembly.assemble(helper, player, STATION,
-                ToolAssembly.entryFor(ForgeweaveItems.TOOL_BROADSWORD.get()), IRON);
-        equip(player, broadsword);
+        ItemStack longsword = ToolAssembly.assemble(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_LONGSWORD.get()), IRON);
+        equip(player, longsword);
         SpearItem.updateAttacks(spear);
         player.setItemInHand(InteractionHand.OFF_HAND, spear);
         chargedUp(player);
@@ -458,8 +458,8 @@ public class SpearGameTests {
                 "a spear in the off hand must charge");
         chargeTick(player, spear, READY);
         near(helper, 6.0 + bonus, lost(golem), "an off-hand charge at 4.2 blocks");
-        helper.assertTrue(spear.getDamageValue() == 1 && broadsword.getDamageValue() == 0,
-                "the spear must wear, not the broadsword");
+        helper.assertTrue(spear.getDamageValue() == 1 && longsword.getDamageValue() == 0,
+                "the spear must wear, not the longsword");
         golem.discard();
         helper.succeed();
     }
