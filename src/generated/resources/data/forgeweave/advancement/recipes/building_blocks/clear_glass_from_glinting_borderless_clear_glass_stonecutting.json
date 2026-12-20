@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_glinting_borderless_clear_glass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:glinting_borderless_clear_glass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:clear_glass_from_glinting_borderless_clear_glass_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_glinting_borderless_clear_glass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:clear_glass_from_glinting_borderless_clear_glass_stonecutting"
+    ]
+  }
+}

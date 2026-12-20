@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "forgeweave:item/brown_stained_glinting_borderless_clear_glass",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -10073037
+      }
+    ]
+  }
+}

@@ -33,6 +33,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
@@ -413,6 +414,19 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         Map<String, Identifier> stained = connectedGlassModels("clear_stained_glass", true);
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             connectedGlassBlock(color.block().get(), stained, ItemModelUtils.constantTint(ARGB.opaque(color.tint())));
+        }
+        // #1282 -- the two borderless families: original art (scripts/generate_borderless_glass_texture.py),
+        // one model and no connection states. All 16 colors share the stained model, tinted as above.
+        uncoloredBorderlessGlass(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), "borderless_clear_glass");
+        uncoloredBorderlessGlass(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get(), "glinting_borderless_clear_glass");
+        Identifier borderlessStained = borderlessGlassModel("block/borderless_clear_stained_glass");
+        Identifier glintingStained = borderlessGlassModel("block/glinting_borderless_clear_stained_glass");
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            ItemTintSource tint = ItemModelUtils.constantTint(ARGB.opaque(color.tint()));
+            simpleBlock(color.borderless().get(), borderlessStained);
+            simpleBlockItem(color.borderless().get(), borderlessStained, tint);
+            simpleBlock(color.glinting().get(), glintingStained);
+            simpleBlockItem(color.glinting().get(), glintingStained, tint);
         }
 
         slimeIslandBlocks(); // #449 (parity audit T18)
@@ -899,6 +913,25 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             glass.put(model.suffix(), model("block/connected/" + set + "/" + model.suffix(), modLoc("block/tinted_cube"), faces));
         }
         return glass;
+    }
+
+    /** The uncolored block's own sprite is too faint for an icon, so its item model has a stronger one. */
+    private void uncoloredBorderlessGlass(Block block, String name) {
+        simpleBlock(block, borderlessGlassModel("block/" + name));
+        items.accept(block.asItem(), ItemModelUtils.plainModel(borderlessGlassModel("item/" + name)));
+    }
+
+    /**
+     * {@code path}'s own sprite on all six faces of the tinted cube; without a color handler the tint
+     * does nothing. {@code force_translucent} is 26.1's replacement for the translucent render type.
+     */
+    private Identifier borderlessGlassModel(String path) {
+        Map<String, Material> faces = new LinkedHashMap<>();
+        faces.put("particle", new Material(modLoc(path)));
+        for (Direction face : Direction.values()) {
+            faces.put(face.getSerializedName(), new Material(modLoc(path), true));
+        }
+        return model(path, modLoc("block/tinted_cube"), faces);
     }
 
     private Identifier connectedSprite(String set, String frame) {
