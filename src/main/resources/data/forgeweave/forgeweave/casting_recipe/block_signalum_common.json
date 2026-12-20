@@ -1,0 +1,27 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_signalum",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/signalum"
+    ],
+    "prefer": [
+      "alltheores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/signalum"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/signalum"
+      ]
+    }
+  ]
+}

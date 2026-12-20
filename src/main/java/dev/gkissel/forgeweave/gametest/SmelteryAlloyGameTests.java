@@ -3,12 +3,17 @@ package dev.gkissel.forgeweave.gametest;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
@@ -25,6 +30,7 @@ import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig; // #276
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.menu.SmelteryMenu;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 
 /**
@@ -339,7 +345,84 @@ public class SmelteryAlloyGameTests {
         helper.succeed();
     }
 
+    /**
+     * Issue #1310: the switch in the smeltery screen. On is how every smeltery starts, off leaves an
+     * alloyable pair alone, and switching back on alloys what is already in the tank. Driven through the
+     * menu button the way the server's packet handler does, with a second open screen that has to agree.
+     */
+    @GameTest(template = "smeltery")
+    public static void theAlloyingSwitchKeepsMetalsApartUntilItIsBackOn(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = smeltery(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SmelteryMenu menu = (SmelteryMenu) core.createMenu(1, player.getInventory(), player);
+        SmelteryMenu otherMenu = (SmelteryMenu) core.createMenu(2, player.getInventory(), player);
+        helper.assertTrue(menu.alloyingEnabled(helper.getLevel()), "a new smeltery should alloy");
+
+        helper.assertTrue(menu.clickMenuButton(player, SmelteryMenu.ALLOYING_BUTTON), "expected the switch to be accepted");
+        helper.assertFalse(menu.alloyingEnabled(helper.getLevel()), "expected alloying to be off after one click");
+        helper.assertFalse(otherMenu.alloyingEnabled(helper.getLevel()), "everyone with the screen open sees the same state");
+        pour(core, ForgeweaveFluids.COBALT.still().get(), MeltingRecipe.VALUE_INGOT);
+        pour(core, ForgeweaveFluids.ARDITE.still().get(), MeltingRecipe.VALUE_INGOT);
+        helper.assertTrue(menu.clickMenuButton(player, 1), "choosing the drain fluid still works");
+        helper.assertValueEqual(amountOf(core, ForgeweaveFluids.MANYULLYN.still().get()), 0, "manyullyn made while alloying is off");
+        helper.assertValueEqual(core.tank().getFluidAmount(), 2 * MeltingRecipe.VALUE_INGOT, "both metals kept");
+
+        helper.assertTrue(otherMenu.clickMenuButton(player, SmelteryMenu.ALLOYING_BUTTON), "expected the second click to be accepted");
+        helper.assertTrue(menu.alloyingEnabled(helper.getLevel()), "expected alloying to be back on");
+        assertTankHoldsOnly(helper, core, ForgeweaveFluids.MANYULLYN.still().get(), MeltingRecipe.VALUE_INGOT);
+        helper.succeed();
+    }
+
+    /** Issue #1310: a button id the menu does not know changes nothing, and neither does a click while smelteries are off. */
+    @GameTest(template = "smeltery")
+    public static void theAlloyingSwitchRefusesForgedAndDisabledClicks(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = smeltery(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SmelteryMenu menu = (SmelteryMenu) core.createMenu(1, player.getInventory(), player);
+        helper.assertFalse(menu.clickMenuButton(player, -2), "an unknown button id must be refused");
+        ForgeweaveConfig.SMELTERY.set(false);
+        try {
+            helper.assertFalse(menu.clickMenuButton(player, SmelteryMenu.ALLOYING_BUTTON),
+                    "the switch must be refused while smelteries are disabled");
+        } finally {
+            ForgeweaveConfig.SMELTERY.set(true);
+        }
+        helper.assertTrue(core.alloyingEnabled(), "neither click may change the switch");
+        helper.succeed();
+    }
+
+    /**
+     * Issue #1310: off survives a save and load, with the metals still apart, and reaches a client in the
+     * update tag. A smeltery saved before the switch existed has no such key and loads with alloying on.
+     */
+    @GameTest(template = "smeltery")
+    public static void theAlloyingSwitchSurvivesASaveAndOlderSavesLoadSwitchedOn(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = smeltery(helper);
+        HolderLookup.Provider registries = helper.getLevel().registryAccess();
+        helper.assertFalse(core.saveWithFullMetadata(registries).contains("alloying_disabled"),
+                "a smeltery nobody switched must save as it did before the switch existed");
+        core.toggleAlloying();
+        pour(core, ForgeweaveFluids.COBALT.still().get(), MeltingRecipe.VALUE_INGOT);
+        pour(core, ForgeweaveFluids.ARDITE.still().get(), MeltingRecipe.VALUE_INGOT);
+
+        CompoundTag saved = core.saveWithFullMetadata(registries);
+        SmelteryControllerBlockEntity loaded = reload(core, saved, registries);
+        helper.assertFalse(loaded.alloyingEnabled(), "expected off to survive a save and load");
+        helper.assertValueEqual(loaded.tank().fluids().size(), 2, "metals still apart after loading");
+        helper.assertTrue(core.getUpdateTag(registries).getBooleanOr("alloying_disabled", false),
+                "expected the client's update tag to carry the switch");
+
+        saved.remove("alloying_disabled");
+        helper.assertTrue(reload(core, saved, registries).alloyingEnabled(), "an older save must load with alloying on");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ helpers
+
+    private static SmelteryControllerBlockEntity reload(SmelteryControllerBlockEntity core, CompoundTag tag,
+            HolderLookup.Provider registries) {
+        return (SmelteryControllerBlockEntity) BlockEntity.loadStatic(core.getBlockPos(), core.getBlockState(), tag, registries);
+    }
 
     /** The 1x1x2 minimum smeltery of {@link SmelteryGameTests} with a Standard Core, formed and empty. */
     private static SmelteryControllerBlockEntity smeltery(GameTestHelper helper) {

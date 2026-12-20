@@ -1,0 +1,23 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_ingot",
+  "fluid": "forgeweave:molten_lumium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/lumium"
+    ],
+    "prefer": [
+      "alltheores",
+      "ftbmaterials"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lumium"
+      ]
+    }
+  ]
+}

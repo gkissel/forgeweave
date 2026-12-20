@@ -10,6 +10,8 @@ import java.nio.file.Path;
 
 import javax.imageio.ImageIO;
 
+import net.minecraft.client.renderer.Rect2i;
+
 import org.junit.jupiter.api.Test;
 
 import dev.gkissel.forgeweave.menu.SideInventorySlots;
@@ -99,6 +101,28 @@ class SmelteryMeltGridTest {
             assertTrue(transparent(png, PANEL_WIDTH - 1 - SmelteryMenu.GRID_BORDER, y),
                     "smeltery.png is opaque at the top-right corner the melt grid no longer covers");
         }
+    }
+
+    /**
+     * Issue #1310: the alloying button sits inside the panel's own box, so it is on screen in every window
+     * the panel fits, and it covers none of the panel's art: not the tank, the fuel gauge or a slot.
+     */
+    @Test
+    void theAlloyingButtonStaysOnScreenAndCoversNothing() throws IOException {
+        Rect2i button = SmelteryScreen.ALLOYING;
+        BufferedImage png = panel();
+        for (int x = button.getX(); x < button.getX() + button.getWidth(); x++) {
+            for (int y = button.getY(); y < button.getY() + button.getHeight(); y++) {
+                assertTrue(transparent(png, x, y), "the alloying button covers the panel at " + x + ", " + y);
+            }
+        }
+        for (int[] window : PatternButtonGridTest.WINDOWS) {
+            int right = (window[0] - PANEL_WIDTH) / 2 + button.getX() + button.getWidth();
+            int top = (window[1] - SmelteryMenu.PANEL_HEIGHT) / 2 + button.getY();
+            assertTrue(right <= window[0] && top >= 0 && top + button.getHeight() <= window[1],
+                    "the alloying button leaves a " + window[0] + "x" + window[1] + " window");
+        }
+        assertTrue(button.getX() + button.getWidth() <= PANEL_WIDTH, "recipe viewers only keep clear of the panel's own box");
     }
 
     /**

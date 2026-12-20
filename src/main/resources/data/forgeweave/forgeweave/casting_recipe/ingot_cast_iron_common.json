@@ -1,0 +1,24 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_ingot",
+  "fluid": "forgeweave:molten_cast_iron",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/cast_iron"
+    ],
+    "prefer": [
+      "createbigcannons",
+      "tfmg",
+      "ftbstuff"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/cast_iron"
+      ]
+    }
+  ]
+}

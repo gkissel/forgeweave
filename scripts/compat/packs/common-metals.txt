@@ -1,0 +1,34 @@
+# Issue #1277, not a checklist group: one real provider for each metal that Forgeweave melts and casts
+# without a tool material. On 26.2 (checked 2026-12-20) Useful Ores supplies enderium, Forged In Damascus
+# cast iron (Primity does too) and NTM Next plutonium. No 26.2 mod was found for lumium, signalum,
+# stainless steel or antimony, so their fluids stay hidden here. The 26.1.2 pack used AllTheOres and FTB
+# Materials, which have no 26.2 build.
+
+mod modrinth forged-in-damasucs 1.3-26.2 4195f6b35fb2eb1c484913673615575eb57567bd365d0c9354a8435353f9b5ed32444295f3c5e1b4c5a67a8fd95dce8be1b6c5e4447bd1a535c3a4b001f68fb9 forgedindamascus-1.3-26.2.jar
+mod modrinth useful-ores 2.2.2-26.2 2b6dbccdd25b389954b95adf7198f0713f028b75e1f63b7167ca91ddba2eff752644fa988f19bf0915251198e8d8e75cbb9ffd192cb3823141637ff33a178a2b useful-ores-neoforge-2.2.2-26.2.jar
+mod modrinth geckolib 5.5.8 36d2f90a74f68ace6f31a289fcdb6f07bcf70c890e9dc20c293c1f2dce59c597c00b5c2b75f0807d9bb66b9809248ea4c71724cf051898a880424fc7b02a5bca geckolib-neoforge-26.2-5.5.8.jar
+mod modrinth ntm-next 1.1.0+mc26.2 09b238a9440ab1514a1249c48dcc066271751fbf5b17524e9dd4f369cb8ce6cdd831e37e36e5451df2b43ca90f306a398062f6de16d3b677fe2ad6ddfce5ee79 hbm-neoforge-1.1.0+mc26.2.jar
+mod modrinth crankshaft 1.8.0+mc26.2 9bcb9e9afb834baf670f0bd2b13c5c030a688a81d38b653dd794ba73a70198e5ee2f1109719ea9ff6f5356caa033d2c013656e7cc1d6bbcbd5dfdbd58eaa7d12 crankshaft-neoforge-1.8.0+mc26.2.jar
+without forgedindamascus-* useful-ores-* geckolib-* hbm-* crankshaft-*
+recipes 8885
+recipes-off 8885
+materials 88
+# 26.1.2:
+# mod modrinth forged-in-damasucs 1.3-26.1.2 f49737350d521b35bf24f9f16db909c9de8784f2520ae30ffd6e93f9ddf9f3565a2eb3c47218a38faa9e892fe782936e1d7da33a8e83d52d367d560a4b22db62 forgedindamascus-1.3-26.1.2.jar
+# mod local 966c1b7e10ab7538eaa19fabdfbaa58f8e0a8ce6325a66161e8cc36f0f02917e0e66417aadbeefae1d36ce54e4bc0b9343c19634ad716dfb08e59fb8bdded86b alltheores-4.0.4.jar
+# mod local 57684fca556cfb7ff6fbe78e491c02d1a9c51ddbb8e8c63a7eb794e2537cb82c3d23aed75644eb29113d85e08cd7d43d213dae453a92f9057495740527eebf24 ftb-materials-26.1.2.6.jar
+# mod local 8db292a177a6d4c21dcc8fa9914fc340ff2c05c15740f437ff5689fd003a20d3abd9d1a00394aaf345288a4e6bbbf886d347143345b52cb44b0ace95fd231a6b ftb-library-neoforge-26.1.2.13.jar
+# without forgedindamascus-* alltheores-* ftb-materials-* ftb-library-*
+# recipes 3275
+# recipes-off 3275
+# materials 99
+# 1.21.1:
+# mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar
+# mod modrinth create-big-cannons 5.11.7 24f414dfbb973a0f4d9c9b2aa059edc7bed4d23b4f39eb1f7d23a1d6b437e3b5d64cca6e4b85ff7eb2815743fa711d54ad652bffe96d1eb1234544716006440d createbigcannons-5.11.7+mc.1.21.1.jar
+# mod modrinth rpl 2.1.2 6d64c84505a5a8fbb96d106603065465c5a2314ec09636900c5c1a31014c12fa68f1a41e758313cbf0d6f95d9a1f53bd67339020f7d8db0e184c23f66aee0330 ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar
+# mod modrinth modern-industrialization 2.5.3 06d46933c5ac4ad35231621acde868fb95bdb6f625602b458cd0119518caed0519a6dca6af93ee79d1ab4a66b9fd65e8c8df0e30f7e118aee77e8600b2220e86 Modern-Industrialization-2.5.3.jar
+# mod modrinth guideme 21.1.17 8b5d8cf7592d7b4759f5347c5acd1b0eb46403437b10b900f535e4cdde59ab1b37d57b71f3f67cdc99a66d55ad5d760f51b55ba2bc50aecf538f8572003e4cbf guideme-21.1.17.jar
+# mod local 91df44b657455ed9ea5d532f5ea8a75bb6d0eff452c70a3aef887b90a4da37e8cb2c60442181001c7a2b56d0e2c0e8e205256eb3327fd6e0f6c96f1a5f38f0c9 alltheores-3.2.0_neoforge_1.21.1.jar
+# recipes 7048
+# recipes-off 6988
+# materials 100

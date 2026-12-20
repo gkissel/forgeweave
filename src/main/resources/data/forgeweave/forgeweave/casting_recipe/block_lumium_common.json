@@ -1,0 +1,28 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_lumium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/lumium"
+    ],
+    "prefer": [
+      "alltheores",
+      "ftbmaterials"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lumium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/lumium"
+      ]
+    }
+  ]
+}

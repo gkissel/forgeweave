@@ -1,0 +1,14 @@
+{
+  "input": "#c:ingots/plutonium",
+  "fluid": "forgeweave:molten_plutonium",
+  "amount": 144,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/plutonium"
+      ]
+    }
+  ]
+}
