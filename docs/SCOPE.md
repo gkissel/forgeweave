@@ -909,7 +909,7 @@ No item forms (D-M8-6), no toggle (D-M8-5), no Java import of Actually Additions
 
 ### Create materials (maintainer decision, 2026-10-01)
 
-Create adds four existence-gated tool and armor materials: zinc, brass, andesite alloy and rose quartz. Andesite alloy and rose quartz parts are made at the Part Builder. Zinc and brass parts are cast; both metals melt at 1200, within lava's 1300 temperature. Create supplies the repair items and metal ingots, nuggets and blocks. Forgeweave adds no solid item forms for these materials.
+Create adds four existence-gated tool and armor materials: zinc, brass, andesite alloy and rose quartz. Andesite alloy and rose quartz parts are made at the Part Builder. Zinc and brass parts are cast; both metals melt at 1200, within lava's 1300 temperature. In the smeltery, 1 part copper and 1 part zinc alloy into 2 parts brass, the ratio of Create's heated mixer ([#1278](https://github.com/gkissel/forgeweave/issues/1278)). Create supplies the repair items and metal ingots, nuggets and blocks. Forgeweave adds no solid item forms for these materials.
 
 | Material | Head durability / mining speed / attack damage | Tool tier | Tool trait | Armor trait |
 | --- | --- | --- | --- | --- |
