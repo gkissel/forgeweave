@@ -23,6 +23,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.MeleeWeaponItem;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
@@ -30,8 +31,9 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 /**
- * The crossbow's third-person arm pose (issue #425), the spear's (issue #1261)
- * and the worn plate armor's per-layer tint (issue #726, see {@link #registerItemClientExtensions}).
+ * The crossbow's third-person arm pose (issue #425), the spear's (issue #1261), the two-handed grip
+ * ({@link TwoHandedPose}) and the worn plate armor's per-layer tint (issue #726, see
+ * {@link #registerItemClientExtensions}).
  *
  * <p>The crossbow's third-person arm pose (issue #425). {@link ForgeweaveItemProperties} is the
  * first-person half of the same story -- what the <em>model</em> resolves to -- and this is what the
@@ -146,11 +148,17 @@ public final class ForgeweaveItemClientExtensions {
                 return true;
             }
         };
-        // Vanilla holds its own spears this way by item tag, and that tag would also offer ours Lunge.
         IClientItemExtensions spear = new IClientItemExtensions() {
             @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) {
                 return HumanoidModel.ArmPose.SPEAR;
+            }
+        };
+        IClientItemExtensions melee = new IClientItemExtensions() {
+            @Nullable
+            @Override
+            public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) {
+                return TwoHandedPose.armPose(hand, stack);
             }
         };
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
@@ -160,6 +168,8 @@ public final class ForgeweaveItemClientExtensions {
                 event.registerItem(crossbow, entry.tool().get());
             } else if (entry.tool().get() instanceof SpearItem) {
                 event.registerItem(spear, entry.tool().get());
+            } else if (entry.tool().get() instanceof MeleeWeaponItem) {
+                event.registerItem(melee, entry.tool().get());
             } else if (entry.tool().get() instanceof ArmorPieceItem) {
                 event.registerItem(armor, entry.tool().get());
             }
