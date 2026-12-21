@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +34,8 @@ import dev.gkissel.forgeweave.planner.Blueprint;
 public final class PlannerBookmarks {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String FILE = "forgeweave-blueprints.json";
+    /** The longest name the planner's name box takes. */
+    static final int NAME_MAX_LENGTH = 32;
 
     public record Bookmark(String name, String code) {
         static final Codec<Bookmark> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -77,12 +80,41 @@ public final class PlannerBookmarks {
         return load().pinned();
     }
 
-    /** Saves {@code code} under {@code name}, replacing a bookmark already called that. */
-    public static void add(String name, String code) {
+    /**
+     * Saves {@code code} under {@code name} and returns the name it was saved as. Saving never replaces
+     * another bookmark (issue #1341): a taken name gets the first free " (2)", " (3)" and so on, so two
+     * Iron Broadswords saved under their default name both stay. Saving the same code under the same
+     * name again adds nothing.
+     */
+    public static String add(String name, String code) {
         List<Bookmark> bookmarks = new ArrayList<>(all());
-        bookmarks.removeIf(bookmark -> bookmark.name().equals(name));
-        bookmarks.add(new Bookmark(name, code));
+        if (bookmarks.contains(new Bookmark(name, code))) {
+            return name;
+        }
+        String unique = uniqueName(name, bookmarks.stream().map(Bookmark::name).toList());
+        bookmarks.add(new Bookmark(unique, code));
         store(new Saved(List.copyOf(bookmarks), pinned()));
+        return unique;
+    }
+
+    /**
+     * {@code name} if no name in {@code taken} matches it, else the first free "name (n)" from 2 up, with
+     * the name cut short when the number would push it past the name box's limit.
+     */
+    static String uniqueName(String name, Collection<String> taken) {
+        if (!taken.contains(name)) {
+            return name;
+        }
+        for (int n = 2; ; n++) {
+            String suffix = " (" + n + ")";
+            String base = name.length() + suffix.length() > NAME_MAX_LENGTH
+                    ? name.substring(0, Math.max(0, NAME_MAX_LENGTH - suffix.length())).stripTrailing()
+                    : name;
+            String candidate = base + suffix;
+            if (!taken.contains(candidate)) {
+                return candidate;
+            }
+        }
     }
 
     public static void remove(Bookmark bookmark) {
