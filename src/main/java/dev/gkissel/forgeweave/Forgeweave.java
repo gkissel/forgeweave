@@ -59,6 +59,7 @@ import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
+import dev.gkissel.forgeweave.combat.ProjectileReflect;
 import dev.gkissel.forgeweave.combat.SpearThrust;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.gametest.ForgeweaveGameTestRegistrar;
@@ -226,6 +227,10 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SpearThrust::spareFromShove);
         NeoForge.EVENT_BUS.addListener(SpearThrust::spareFromCharge);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onIncomingDamage);
+        // #1316 -- the battlesign's reflect takes the arrow's hit over, because the arrow's own code
+        // would bounce it afterwards. See ProjectileReflect.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProjectileReflect::onProjectileImpact);
+        NeoForge.EVENT_BUS.addListener(ProjectileReflect::onTridentTick);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDeath);
         // #465/T34 -- upstream's per-tool knockback() multiplier, riding NeoForge's own knockback

@@ -691,8 +691,9 @@ public final class ForgeweaveInnates {
      * {@link CombatDefense#blocking()}:
      *
      * <ul>
-     *   <li>a projectile stopped while facing it is sent back where it came from at its own speed
-     *       plus a little, with the defender as its new owner ({@code BattleSign#reflectProjectiles});
+     *   <li>a projectile stopped while facing it is sent where the defender looks at its own speed
+     *       plus a little, with the defender as its new owner ({@code BattleSign#reflectProjectiles}).
+     *       {@link ProjectileReflect} keeps an arrow's own hit code from undoing that;
      *   <li>any other blockable hit (issue #302, {@code BattleSign#reducedDamageBlocked}) takes an
      *       extra {@link #meleeReduction} on top of vanilla's own shield-block halving -- which lands
      *       after this seam runs, since {@link CombatSeam#incomingHit} fires before mitigation, same
@@ -740,20 +741,10 @@ public final class ForgeweaveInnates {
             if (!(defense.source().getDirectEntity() instanceof Projectile projectile)) {
                 return damage;
             }
-            Vec3 motion = projectile.getDeltaMovement();
-            if (motion.lengthSqr() < 1.0E-6) {
+            if (!ProjectileReflect.isFacing(defense.defender(), projectile, minFacing)) {
                 return damage;
             }
-            Vec3 look = defense.defender().getLookAngle();
-            // Upstream's own check: caught only if we were actually looking at the incoming shot.
-            if (-look.dot(motion.normalize()) < minFacing) {
-                return damage;
-            }
-
-            double speed = motion.length() + speedBonus;
-            projectile.setDeltaMovement(look.scale(speed));
-            projectile.needsSync = true;
-            projectile.setOwner(defense.defender());
+            ProjectileReflect.sendBack(projectile, defense.defender(), speedBonus);
             // Upstream spends durability equal to the damage stopped.
             defense.tool().hurtAndBreak(Math.max(1, (int) originalDamage), defense.defender(),
                     defense.slot());
