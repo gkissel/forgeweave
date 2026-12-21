@@ -274,6 +274,10 @@ public final class ScreenshotHarness {
             // purpose -- the two PNGs side by side are how a reviewer checks that only the styling
             // differs and the layout is still upstream's.
             new HarnessScreen("tool_forge", ForgeweaveBlocks.TOOL_FORGE),
+            // #1338: a whole broadsword at the Tool Station, so the panel shows a weapon's attack speed row.
+            new HarnessScreen("tool_station_sword", ForgeweaveBlocks.TOOL_STATION,
+                    (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_BROADSWORD.get()),
+                    player -> selectTab(player, ForgeweaveItems.TOOL_BROADSWORD.get())),
             // #733: the selection grid's second page (the Tool Forge's roster is the one that
             // overflows a page) and the placed-parts preview on a build tab.
             new HarnessScreen("tool_forge_selection_page2", ForgeweaveBlocks.TOOL_FORGE,
@@ -614,9 +618,9 @@ public final class ScreenshotHarness {
     private static final String PLANNER_ONLY_PROPERTY = "forgeweave.screenshot_harness_planner_only";
     /** Opt-in, {@code -PharnessTwoHandedOnly}: capture how the broadsword is held and exit. */
     private static final String TWO_HANDED_ONLY_PROPERTY = "forgeweave.screenshot_harness_two_handed_only";
-    /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station} and {@code tool_forge}. */
+    /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge} and {@code tool_station_sword}. */
     private static final int PLANNER_STATIONS_FROM = 2;
-    private static final int PLANNER_STATIONS_TO = 4;
+    private static final int PLANNER_STATIONS_TO = 5;
     /** Which of {@link PlannerHarnessCaptures#SCENES} is on screen. */
     private static int plannerSceneIndex;
 
