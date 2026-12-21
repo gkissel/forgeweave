@@ -775,6 +775,25 @@ public class ToolItem extends Item {
         return (weapon ? base * ForgeweaveModifiers.attackSpeedMultiplier(stack) : base) + materialBonus;
     }
 
+    /**
+     * Issue #1338: the attacks per second this stack gives in the main hand, read back from
+     * {@link #getDefaultAttributeModifiers} so the station panel can never disagree with the
+     * attribute. 0 while Broken or unassembled, when the tool carries no modifiers at all.
+     */
+    public float attacksPerSecond(ItemStack stack) {
+        ItemAttributeModifiers modifiers = getDefaultAttributeModifiers(stack);
+        if (modifiers.modifiers().isEmpty()) {
+            return 0.0F;
+        }
+        double speed = Attributes.ATTACK_SPEED.value().getDefaultValue();
+        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+            if (entry.attribute().equals(Attributes.ATTACK_SPEED)) {
+                speed += entry.modifier().amount(); // ponytail: every ATTACK_SPEED modifier here is ADD_VALUE
+            }
+        }
+        return (float) speed;
+    }
+
     /** This tool type's attacks per second before anything adds to it. The spear's depends on its head. */
     protected float baseAttackSpeed(ItemStack stack) {
         return attackSpeed;
