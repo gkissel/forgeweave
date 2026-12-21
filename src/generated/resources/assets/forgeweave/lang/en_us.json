@@ -667,6 +667,7 @@
   "forgeweave.configuration.armorOverflow": "Armor Past the Vanilla Limits",
   "forgeweave.configuration.armorReductionCeiling": "Armor Reduction Ceiling",
   "forgeweave.configuration.chestsKeepInventory": "Chests Keep Their Contents",
+  "forgeweave.configuration.classic": "Classic Preset",
   "forgeweave.configuration.cobaltRate": "Cobalt Rate",
   "forgeweave.configuration.compat": "Mod Compatibility",
   "forgeweave.configuration.content": "Content",
