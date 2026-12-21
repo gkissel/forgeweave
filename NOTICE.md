@@ -1665,7 +1665,687 @@ One row per derived file (ADR-0003). Maintained in PR review: a PR introducing d
 | `src/main/resources/assets/forgeweave/textures/derived/block/blue_slime_sapling.png` (copied unmodified; cross block texture -- upstream ships one coloured sprite per sapling rather than tinting a greyscale one; issue #488) | `resources/assets/tconstruct/textures/blocks/slime/slimesapling_blue.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
 | `src/main/resources/assets/forgeweave/textures/derived/block/purple_slime_sapling.png` (copied unmodified; cross block texture; issue #488) | `resources/assets/tconstruct/textures/blocks/slime/slimesapling_purple.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
 | `src/main/resources/assets/forgeweave/textures/derived/block/orange_slime_sapling.png` (copied unmodified; cross block texture; issue #450) | `resources/assets/tconstruct/textures/blocks/slime/slimesapling_orange.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
-| `src/main/java/dev/gkissel/forgeweave/block/SlimeVineBlock.java (issue #488; the vine's support 
+| `src/main/java/dev/gkissel/forgeweave/block/SlimeVineBlock.java (issue #488; the vine's support rule, downward growth and stage chain)` | `src/main/java/slimeknights/tconstruct/world/block/BlockSlimeVine.java` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/block/SlimeSaplingBlock.java (issue #488; the sapling's placement rule and its vine-less tree)` | `src/main/java/slimeknights/tconstruct/world/block/BlockSlimeSapling.java` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/worldgen/SlimeIslandShape.java (issue #488; `placeCanopy`'s vine branch and `getRandomizedVine`)` | `src/main/java/slimeknights/tconstruct/world/worldgen/SlimeTreeGenerator.java` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveBlockLootSubProvider.java (issue #488; slime leaves' sapling drop chance)` | `src/main/java/slimeknights/tconstruct/world/block/BlockSlimeLeaves.java` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveLanguageProvider.java (issue #488; the slime sapling and slime vine names plus the sapling tooltip)` | `resources/assets/tconstruct/lang/en_us.lang (`tile.tconstruct.slime_sapling.*`, `slime_vine_*.name`)` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/data/forgeweave/forgeweave/material/slimevine_blue.json, slimevine_purple.json (issue #488; the two slime-vine bowstring materials)` | `src/main/java/slimeknights/tconstruct/tools/TinkerMaterials.java (`slimevine_blue`, `slimevine_purple`, `BowStringMaterialStats(1f)`)` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/colormap/slime_grass_blue.png` (copied unmodified; the blue foliage colour map `SlimeColorizer` samples, issue #449) | `resources/assets/tconstruct/textures/colormap/slimegrasscolor.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/colormap/slime_grass_purple.png` (copied unmodified; the purple foliage colour map, issue #449) | `resources/assets/tconstruct/textures/colormap/purplegrasscolor.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/worldgen/MagmaSlimeIslandStructure.java` and `src/main/resources/data/forgeweave/worldgen/structure/magma_slime_island.json` (parity audit T19, issue #450; the lava probe at y=31, the island top pinned to the lava sea surface, and the magma-cube spawn override as the structure's own `spawn_overrides`) | `src/main/java/slimeknights/tconstruct/world/worldgen/MagmaSlimeIslandGenerator.java` (`generateIslandInChunk`, `isLava`), `src/main/java/slimeknights/tconstruct/world/WorldEvents.java` (`extraSlimeSpawn`, `magmaSlimeSpawn`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `MagmaSlimeIslandStructure#enabledIn`/`#allowed` and the `magmaIslandRate` option in `src/main/java/dev/gkissel/forgeweave/config/ForgeweaveConfig.java` (issue #450; the two generation gates plus the rarity roll, option name, comment and default) | `src/main/java/slimeknights/tconstruct/world/worldgen/MagmaSlimeIslandGenerator.java` (`generate`, `getGenerationChance`), `src/main/java/slimeknights/tconstruct/common/config/Config.java` (`magmaIslandsRate`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/worldgen/SlimeIslandShape.java` and `src/main/java/dev/gkissel/forgeweave/worldgen/MagmaSlimeIslandPiece.java` (issue #450; the magma palette and the lava-backfilled underside erosion, upstream's `air` field) | `src/main/java/slimeknights/tconstruct/world/worldgen/MagmaSlimeIslandGenerator.java` (constructor) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/magma_slime_dirt.png` (copied unmodified; cube_all block texture, issue #450) | `resources/assets/tconstruct/textures/blocks/slime/slimedirt_magma.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/magma_congealed_slime.png` (copied unmodified; cube_all block texture -- see `ForgeweaveBlocks#MAGMA_CONGEALED_SLIME`, issue #450) | `resources/assets/tconstruct/textures/blocks/slime/slimeblock_magma.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/blue_congealed_slime.png` (copied unmodified; cube_all block texture -- see `ForgeweaveBlocks#BLUE_CONGEALED_SLIME`, issue #625) | `resources/assets/tconstruct/textures/blocks/slime/slimeblock_blue.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/purple_congealed_slime.png` (copied unmodified; cube_all block texture -- see `ForgeweaveBlocks#PURPLE_CONGEALED_SLIME`, issue #625) | `resources/assets/tconstruct/textures/blocks/slime/slimeblock_purple.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/worldgen/SlimeIslandShape.java` (issue #625, parity audit T18; `generateLake`, `rollLakeBlob`, `bordersBlob` and `lakeIndex` -- the 16x16x8 grid and its packing, the four-to-seven ellipsoid blobs, the liquid-breach abort scan, the fill and the rim pass, plus the three lake palettes `lakeGenGreen`/`lakeGenBlue`/`lakeGenPurple` and their call site in `generateIsland`) | `src/main/java/slimeknights/tconstruct/world/worldgen/SlimeLakeGenerator.java`, `src/main/java/slimeknights/tconstruct/world/worldgen/SlimeIslandGenerator.java` (the three `SlimeLakeGenerator` fields and the `lakeGenerator != null` branch), `src/main/java/slimeknights/tconstruct/world/worldgen/MagmaSlimeIslandGenerator.java` (`lakeGenMagma`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/fluid/ForgeweaveFluids.java` (`BLUE_SLIME`/`PURPLE_SLIME`: temperatures 310/370, viscosity and density 1500/1600, tints `0x67f0f5`/`0xd236ff` off upstream's alpha-packed `0xef67f0f5`/`0xefd236ff`, and their water-like -- not lava-like -- fluid type; issue #625) | `src/main/java/slimeknights/tconstruct/shared/TinkerFluids.java` (`setupFluids`: `fluidClassic("blueslime", ...)`, `fluidClassic("purpleslime", ...)`, and the `BlockLiquidSlime(fluid, Material.WATER)` blocks registered for both) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveLanguageProvider.java` (issue #625; the two slime fluid names) | `resources/assets/tconstruct/lang/en_us.lang` (`fluid.tconstruct.blueslime.name`, `fluid.tconstruct.purpleslime.name`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/worldgen/SlimeIslandShape.java` (issue #647; `tryPlacingVine` -- the thirty-attempt loop over the footprint's -1 margin, the walk up each column with its one-in-ten candidate replacement, the rolled-but-unused `nextInt(8)`, and the downward growth loop re-running `BlockSlimeVine#grow`'s stage chain against the canvas -- plus the grass colour's stage-one island vine pick in `paletteFor`) | `src/main/java/slimeknights/tconstruct/world/worldgen/SlimeIslandGenerator.java` (`generateIsland`'s `vine != null` branch, `tryPlacingVine`; `generateIslandInChunk`'s `slimeVineBlue1`/`slimeVinePurple1` pick), `src/main/java/slimeknights/tconstruct/world/block/BlockSlimeVine.java` (`grow`, `freeFloating`, `getStateForPlacement`, `canAttachTo`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/colormap/slime_grass_orange.png` (copied unmodified; the orange foliage colour map `SlimeColorizer` samples, issue #450) | `resources/assets/tconstruct/textures/colormap/orangegrasscolor.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_0.png` (phase 0 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (0, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_1.png` (phase 1 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (1, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_2.png` (phase 2 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (2, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_3.png` (phase 3 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (3, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_4.png` (phase 4 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (0, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_5.png` (phase 5 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (1, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_6.png` (phase 6 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (2, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_axe_7.png` (phase 7 of upstream's 4x2 attack-slash sheet for the hatchet and the lumber axe -- the 32x32 cell at grid position (3, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_axe.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_0.png` (phase 0 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (0, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_1.png` (phase 1 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (1, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_2.png` (phase 2 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (2, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_3.png` (phase 3 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (3, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_4.png` (phase 4 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (0, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_5.png` (phase 5 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (1, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_6.png` (phase 6 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (2, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_cleaver_7.png` (phase 7 of upstream's 4x2 attack-slash sheet for the cleaver -- the 16x32 cell at grid position (3, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_cleaver.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_0.png` (phase 0 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (0, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_1.png` (phase 1 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (1, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_2.png` (phase 2 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (2, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_3.png` (phase 3 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (3, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_4.png` (phase 4 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (0, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_5.png` (phase 5 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (1, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_6.png` (phase 6 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (2, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_frypan_7.png` (phase 7 of upstream's 4x2 attack-slash sheet for the frying pan -- the 16x16 cell at grid position (3, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_frypan.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_0.png` (phase 0 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (0, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_1.png` (phase 1 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (1, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_2.png` (phase 2 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (2, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_3.png` (phase 3 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (3, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_4.png` (phase 4 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (0, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_5.png` (phase 5 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (1, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_6.png` (phase 6 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (2, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_hammer_7.png` (phase 7 of upstream's 4x2 attack-slash sheet for the hammer -- the 32x32 cell at grid position (3, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_hammer.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_0.png` (phase 0 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (0, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_1.png` (phase 1 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (1, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_2.png` (phase 2 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (2, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_3.png` (phase 3 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (3, 0), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_4.png` (phase 4 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (0, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_5.png` (phase 5 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (1, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_6.png` (phase 6 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (2, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/particle/derived/slash_rapier_7.png` (phase 7 of upstream's 4x2 attack-slash sheet for the rapier -- the 16x32 cell at grid position (3, 1), chipped out pixel for pixel by `scripts/derive_slash_art.py`; 1.21 animates a particle from a sprite list instead of stepping one sheet's UVs by hand, so every phase is its own file; issue #584) | `resources/assets/tconstruct/textures/particle/slash_rapier.png` (cell index and grid from `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java`'s `animPhases`/`animPerRow`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/client/particle/SlashParticle.java` (the attack slash's behaviour and render: eight animation phases picked from the fractional age rather than the whole tick, a particle that never moves, hard-coded full brightness, the `height` world-vertical stretch of an otherwise square camera-facing quad, and the U-coordinate swap for a left-handed client; issue #584) | `src/main/java/slimeknights/tconstruct/library/client/particle/ParticleAttack.java` and its seven `tools/common/client/particle/ParticleAttack*.java` subclasses (their `size`/`height`/`lifeTime` overrides) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/particle/ForgeweaveParticles.java` (the seven attack-slash types with each weapon's `size`/`height`/`lifeTime`, and `spawnSlash`: one slash a block along the swinger's look vector at `posY + height * factor`; issue #584) | `src/main/java/slimeknights/tconstruct/library/client/particle/Particles.java` (the `*_ATTACK` constants), `src/main/java/slimeknights/tconstruct/common/CommonProxy.java` (`spawnAttackParticle`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/combat/AttackSlash.java` (upstream's seven landed-blow `spawnAttackParticle` call sites and their gate -- the blow landed **and** the swinger is a player past 0.9 attack strength -- plus each site's height factor: 0.85 cleaver, 0.7 longsword, 0.8 the rest; issue #584) | `src/main/java/slimeknights/tconstruct/tools/melee/item/{Cleaver,LongSword,Rapier,FryPan}.java`, `src/main/java/slimeknights/tconstruct/tools/tools/{Hammer,Hatchet,LumberAxe}.java` (each `dealDamage`), `src/main/java/slimeknights/tconstruct/library/tools/ToolCore.java` (`readyForSpecialAttack`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/entity/ForgeweaveEntities.java` (parity audit T20, issue #451; the `blue_slime` entity type and its slime-grass spawn rule) | `src/main/java/slimeknights/tconstruct/world/entity/EntityBlueSlime.java`, `src/main/java/slimeknights/tconstruct/world/TinkerWorld.java` (`registerEntities`), `src/main/java/slimeknights/tconstruct/world/WorldEvents.java` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveEntityLootSubProvider.java` (issue #451; the blue slime's one-pool 0-2 drop with its 0-1 looting bonus, gated to size 1) | `resources/assets/tconstruct/loot_tables/entities/blueslime.json`, `src/main/java/slimeknights/tconstruct/world/entity/EntityBlueSlime.java` (`getLootTable`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/data/forgeweave/worldgen/structure/slime_island.json` (issue #451; the `spawn_overrides` block -- upstream's clear-the-list plus its one weight-15, 2-4 blue slime entry) | `src/main/java/slimeknights/tconstruct/world/WorldEvents.java` (`blueSlimeSpawn`, `extraSlimeSpawn`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/client/BlueSlimeRenderer.java` (issue #451; the `0xff67f0f5` body and gel tint over a greyscale slime texture) | `src/main/java/slimeknights/tconstruct/library/client/renderer/RenderTinkerSlime.java` (`FACTORY_BlueSlime`, `LayerSlimeGelColored`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/entity/blue_slime.png` (copied unmodified; the greyscale slime body `BlueSlimeRenderer` tints, issue #451) | `resources/assets/tconstruct/textures/entity/slime.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/item/ForgeweaveItems.java` (issue #451; the blue slime spawn egg and its `0x47eff5`/`0xacfff4` colours) | `src/main/java/slimeknights/tconstruct/world/TinkerWorld.java` (`registerEntities`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveLanguageProvider.java` (issue #451; the blue slime's name) | `resources/assets/tconstruct/lang/en_us.lang` (`entity.tconstruct.blueslime.name`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/item/blue_slime_ball.png` (copied unmodified; generated item texture, issue #635) | `resources/assets/tconstruct/textures/items/materials/slimeball_blue.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/item/purple_slime_ball.png` (copied unmodified; generated item texture, issue #635) | `resources/assets/tconstruct/textures/items/materials/slimeball_purple.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/item/blood_slime_ball.png` (copied unmodified; generated item texture, issue #635) | `resources/assets/tconstruct/textures/items/materials/slimeball_blood.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/item/magma_slime_ball.png` (copied unmodified; generated item texture, issue #635) | `resources/assets/tconstruct/textures/items/materials/slimeball_magma.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/item/pink_slime_ball.png` (copied unmodified; generated item texture, issue #635) | `resources/assets/tconstruct/textures/items/materials/slimeball_pink.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/blood_congealed_slime.png` (copied unmodified; cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slime/slimeblock_blood.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/pink_congealed_slime.png` (copied unmodified; cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slime/slimeblock_pink.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/blue_slime_block.png` (copied unmodified; translucent cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slime/slime_blue.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/purple_slime_block.png` (copied unmodified; translucent cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slime/slime_purple.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/blood_slime_block.png` (copied unmodified; translucent cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slime/slime_blood.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/magma_slime_block.png` (copied unmodified; translucent cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slime/slime_magma.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/pink_slime_block.png` (copied unmodified; translucent cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slime/slime_pink.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/assets/forgeweave/textures/derived/block/slimy_mud_blue.png` (copied unmodified; cube_all block texture, issue #635) | `resources/assets/tconstruct/textures/blocks/slimy_mud_blue.png` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/block/SlimeColour.java` (issue #635; the six slime colours) | `src/main/java/slimeknights/tconstruct/shared/block/BlockSlime.java` (`SlimeType`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/block/ColouredSlimeBlock.java` (issue #635; the coloured slime block's stickiness) | `src/main/java/slimeknights/tconstruct/shared/block/BlockSlime.java` (`isStickyBlock`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `ForgeweaveItems#registerSlimeBalls` in `src/main/java/dev/gkissel/forgeweave/item/ForgeweaveItems.java` (issue #635; the five coloured slime balls' nutrition, saturation, potion effects and always-edible flag) | `src/main/java/slimeknights/tconstruct/shared/TinkerCommons.java:140-144` and Mantle's `slimeknights/mantle/item/ItemEdible.java` (`addFood`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/recipe/MixedSlimeBlockRecipe.java` (issue #635; the mixed-slime-ball fallback and its `matchVanillaSlimeblock` output) | `src/main/java/slimeknights/tconstruct/shared/TinkerCommons.java:383-398`, `src/main/java/slimeknights/tconstruct/library/ShapedFallbackRecipe.java` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `ForgeweaveConfig#MATCH_VANILLA_SLIMEBLOCK` in `src/main/java/dev/gkissel/forgeweave/config/ForgeweaveConfig.java` (issue #635; the option, its default and its comment) | `src/main/java/slimeknights/tconstruct/common/config/Config.java:47,214-216` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `ForgeweaveRecipeProvider#buildSlimeFamilyRecipes` and `#buildSlimeCrystalRecipes` in `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveRecipeProvider.java` (issue #635; the slime family's four-recipe crafting loop per colour, the magma and blue slimy muds, the blue slime crystal smelt and the congealed slime in the boots and sling) | `resources/assets/tconstruct/recipes/common/slime/*/{congealed,slimeball_from_congealed,slimeblock,slimeball_from_block}.json`, `recipes/tools/mud/slimy_mud_{magma,blue}.json`, `recipes/gadgets/{slimeboots,slimesling}/green.json` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/data/forgeweave/forgeweave/melting_recipe/purple_{slime_ball,congealed_slime,slime_block}.json` and `casting_recipe/blood_slime_ball.json` (issue #635) | `src/main/java/slimeknights/tconstruct/smeltery/TinkerSmeltery.java:364-374` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/data/forgeweave/forgeweave/alloy_recipe/knightslime.json` (issue #635; the alloy's purple slime input, reverting #232's green `molten_slime` substitute) | `src/main/java/slimeknights/tconstruct/smeltery/TinkerSmeltery.java:536-540` | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveLanguageProvider.java` (issue #635; the coloured slime ball, congealed slime and slime block names) | `resources/assets/tconstruct/lang/en_us.lang` (`item.tconstruct.edible.slimeball_*.name`, `tile.tconstruct.slime{,_congealed}.*.name`) | `c01173c0408352c50a2e8c5017552323ce42f5b4` | MIT |
+| `src/main/resources/data/forgeweave/forgeweave/material/{iron,copper,cobalt,manyullyn,knightslime,pig_iron,steel,bronze,lead,silver,electrum,amethyst_bronze,rose_gold,obsidian,ancient}.json` (the `plating` block -- helmet/chestplate/leggings/boots rows of durability/armor/toughness/knockback_resistance, verbatim from the generated `tconstruct:plating_<piece>` stat rows -- and the `maille` marker; issue #676, M4-1, SCOPE.md D2/D10/D11) | `src/generated/resources/data/tconstruct/tinkering/materials/stats/<material>.json` (`tconstruct:plating_helmet`, `plating_chestplate`, `plating_leggings`, `plating_boots`, `maille`), `src/main/java/slimeknights/tconstruct/tools/data/material/MaterialStatsDataProvider.java` | `de26560d26c15edf93e6078520202d1c0518394e` | MIT |
+| `src/main/resources/data/forgeweave/forgeweave/material/{iron,copper,obsidian,cobalt,manyullyn,amethyst_bronze,silver,knightslime,bone,cactus,chorus,slimevine_blue}.json` (the `traits.armor` list -- projectile_protection, depth_protection, blast_protection, melee_protection, warded, crystalstrike, consecrated, overshield + overslime, piercing_guard, thorns, enderclearance + overslime_friend, skyfall + overslime_friend -- the ids per material from the ARMOR-scope trait table; issue #676, #728, SCOPE.md D17) | `src/main/java/slimeknights/tconstruct/tools/data/material/MaterialTraitsDataProvider.java` (`addTraits(<material>, ARMOR, ...)`), `src/generated/resources/data/tconstruct/tinkering/materials/traits/<material>.json` (`perStat."tconstruct:armor"`) | `de26560d26c15edf93e6078520202d1c0518394e` | MIT |
+| `src/main/resources/data/forgeweave/forgeweave/material/{vine,chorus,bone,cactus,slimevine_blue}.json` (the `maille` marker; vine and skyslime_vine carry upstream's `tconstruct:maille` row, bone/cactus/chorus are SCOPE.md D11's maintainer additions; issue #676) | `src/generated/resources/data/tconstruct/tinkering/materials/stats/{vine,skyslime_vine}.json` (`tconstruct:maille`) | `de26560d26c15edf93e6078520202d1c0518394e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/material/Material.java` (the `Plating`/`PlatingPiece` stat records -- four fields, toughness and knockback_resistance defaulting to 0 -- and the ARMOR trait scope read by both PLATING and MAILLE parts; issue #676) | `src/main/java/slimeknights/tconstruct/tools/stats/PlatingMaterialStats.java`, `src/main/java/slimeknights/tconstruct/library/materials/traits/MaterialTraits.java` (per-stat trait lists falling back to the default list) | `de26560d26c15edf93e6078520202d1c0518394e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/item/ArmorPieceItem.java` (attribute modifiers off the piece's own stats, each only when positive and none while Broken; anvil repair refused; issue #678) | `src/main/java/slimeknights/tconstruct/library/tools/item/armor/ModifiableArmorItem.java` (`getAttributeModifiers`, `isValidRepairItem`) | `de26560d26c15edf93e6078520202d1c0518394e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ArmorStats.java`, `src/main/java/dev/gkissel/forgeweave/client/StationText.java` (`armorStats`: durability/armor/toughness/knockback-resistance order, knockback resistance shown x10, the `0x8547CC` stat colour; issue #678) | `src/main/java/slimeknights/tconstruct/tools/stats/PlatingMaterialStats.java` (`apply`, `getLocalizedInfo`), `src/main/java/slimeknights/tconstruct/library/tools/stat/ToolStats.java` | `de26560d26c15edf93e6078520202d1c0518394e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ToolLevel.java` (the per-tool leveling state -- `level`, `xp` and the stored earned-slot count `bonus_modifiers`, renamed `bonus_slots`, plus the level-up step that spends banked XP and grants one slot per level; issue #918) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ToolLevelNBT.java`, `.../ModToolLeveling.java` (`addXp`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ToolLeveling.java` (the XP curve `xpForLevelup(level) = level <= 1 ? base : previous x multiplier`, the level cap check, and the shared `addXp` entry point; the cap's comparison is corrected from `maximumLevels >= currentLevel` to `level < cap`, docs/SCOPE.md D-M7-9; issue #918) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`getXpForLevelup`, `addXp`), `.../config/Config.java` (`canLevelUp`, `getBaseXpForTool`, `getLevelMultiplier`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/config/ForgeweaveConfig.java` (the `toolLeveling`, `defaultBaseXP`, `levelMultiplier` and `maximumLevels` entries -- their defaults, the multiplier's floor of 2 and the -1 no-cap sentinel; upstream's `baseXpForTool` item map and `newToolMinModifiers` are deliberately not ported, docs/SCOPE.md D-M7-3/D-M7-5; issue #918) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/config/ConfigFile.java`, `.../config/Config.java` (`load`'s minimum-2 clamp) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ToolConstants.java` (`AOE_BASE_XP` and `Entry#baseXpMultiplier`: the area-of-effect tools cost nine times the base, because they break nine blocks at a time. Stored as a multiple of the configured default rather than upstream's absolute per-item number, docs/SCOPE.md D-M7-5; issue #918) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/config/ConfigFile.java` (`getDefaultXp`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/item/ForgeweaveDataComponents.java` (`TOOL_LEVEL`: the three fields the 1.12 modifier tag held, as a data component; issue #918) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ToolLevelNBT.java` | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/combat/RangedXpSeam.java` (ranged XP on projectile impact: `ceil(5 * drawTime / (20 * drawSpeed))`, called from `CombatSeams`' on-hit with the launcher read off a material arrow (issue #1233); docs/SCOPE.md D-M7-6; issue #920) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`afterHit(EntityProjectileBase, ...)`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/combat/BlockingXpSeam.java` (blocking XP, `max(1, round(originalDamage))` to the tool actively blocking with; docs/SCOPE.md D-M7-10; issue #920) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`onBlock`, the battlesign `onLivingHurt` handler) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/item/MattockItem.java` (the hoe-till XP grant beside its `hurtAndBreak`; docs/SCOPE.md D-M7-10; issue #920) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`onMattock`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/CropHarvest.java` (the +1 per-block harvest XP grant, shared by the kama's single-block harvest and the scythe's 3x3x3 loop; docs/SCOPE.md D-M7-10; issue #920) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`onScythe`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ShovelPath.java` (the +1 per-flattened-block path XP grant on `flattenOne`; docs/SCOPE.md D-M7-10; issue #920) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`onPath`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ToolLevelName.java` (the 0-11 adjective ladder, the four easter-egg levels 19/42/66/99, the "+" wrap suffix, and the rotating hue `frac(0.277777 x level)` at saturation 0.75/value 0.8 -- upstream's `I18n.canTranslate` key-probing replaced with explicit Java constants, docs/SCOPE.md D-M7-8; issue #922) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/Tooltips.java` (`getLevelString`, `getRawLevelString`, `getLevelColor`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/item/ToolTooltip.java` (`appendLevel`: the level name and XP progress lines, placed after the durability/energy block, omitted when the tool has never earned or banked XP or `toolLeveling` is off; issue #922) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/Tooltips.java` (`addTooltips`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ToolLevelFeedback.java` (the level-up chat line, dark aqua, per-level 2-11 keys plus a generic one, and the chime, fired once per level a grant crosses; issue #922) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/CommonProxy.java` (`sendLevelUpMessage`, `playLevelupDing`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ToolLeveling.java` (`addXp`'s per-level feedback loop -- one {@code ToolLevelFeedback} call per level a single grant crosses, not one per grant; issue #922) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`addXp`'s `leveledUp` block) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/resources/assets/forgeweave/sounds/tool_level_up.ogg` (copied unmodified; the level-up chime, registered as `forgeweave:tool_level_up` in `ForgeweaveSounds`/`sounds.json`; issue #922) | `src/main/resources/assets/tinkertoolleveling/sounds/chime.ogg`, `src/main/java/slimeknights/toolleveling/CommonProxy.java` (`sound`, `registerSoundEvent`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/data/ForgeweaveLanguageProvider.java` (`tooltip.forgeweave.level`/`.xp` labels, the `tooltip.forgeweave.level.0`-`.11`/`.19`/`.42`/`.66`/`.99` ladder, and the `message.forgeweave.levelup.2`-`.11`/`.generic` chat lines; issue #922) | Tinkers' Tool Leveling `src/main/resources/assets/tinkertoolleveling/lang/en_us.lang` | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/DamageXpLedger.java` (the melee damage ledger and both of its grant sites: damage banked on a target that survived the blow, `round(damageDealt)` paid straight to the weapon on a killing one, and every banked entry paid to the matching tool in its owner's inventory when the target dies. The map is keyed by a per-tool `forgeweave:tool_id` UUID rather than by the stack, because a 1.21.1 stack's components move on every hit; docs/SCOPE.md D-M7-4; issue #919) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/capability/DamageXpHandler.java`, `.../capability/IDamageXp.java`, `.../capability/CapabilityDamageXp.java`, `.../EntityXpHandler.java`, `.../ModToolLeveling.java` (`afterHit`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/tool/ForgeweaveAttachments.java` (`DAMAGE_XP`: the ledger as a NeoForge data attachment on `LivingEntity`, serialized with the entity -- what upstream's capability plus its `AttachCapabilitiesEvent` listener did between them; issue #919) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/capability/CapabilityDamageXp.java`, `.../EntityXpHandler.java` (`onCapabilityAttach`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/item/ToolItem.java` (`mineBlock`: +1 XP per block the tool was effective against, nothing for one it was not; issue #919) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`afterBlockBreak`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/combat/CombatSeams.java` (`onDamageDealt` and `onDeath`: the two points the melee ledger is written and paid out from, folded into the pipeline's existing hit and death listeners rather than a second `LivingDeathEvent` subscriber; issue #919) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/ModToolLeveling.java` (`afterHit`), `.../EntityXpHandler.java` (`onDeath`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+| `src/main/java/dev/gkissel/forgeweave/item/ForgeweaveDataComponents.java` (`TOOL_ID`: the per-tool ledger identity that replaces upstream's `ToolCore#isEqualTinkersItem` stack matching; issue #919) | Tinkers' Tool Leveling `src/main/java/slimeknights/toolleveling/capability/DamageXpHandler.java` (`getDamageDealtByTool`, `distributeXpToPlayerForTool`) | `5d7a2c96801fc539397e94bd9da671aa293b484e` | MIT |
+
+The station tab row uses **vanilla's** creative-inventory tab sprites (`minecraft:container/creative_inventory/tab_top_{selected,unselected}_N`) and so has no derived-asset row. That is upstream's own choice, not a substitution: 1.12's `GuiTinkerTabs` hands its `GuiElement`s to Mantle's `GuiWidgetTabs`, which binds
+`textures/gui/container/creative_inventory/tabs.png` and samples the unselected tab at `(0, 2, 28, 28)` and the selected one at `(*, 32, 28, 32)` -- i.e. the station tabs already *were* vanilla's creative tabs. Modern Minecraft split that sheet into the 26x32 per-column sprites used here.
+
+Each material JSON derives its stat values and tint color from that file; the Java that loads them is an
+independent reimplementation against NeoForge's datapack registry API and carries no row.
+
+The `pattern.png` texture is shared by the blank pattern and all five part-pattern item models (they
+render identically upstream too; only the name/tooltip differs). The five part textures are the
+greyscale/base variants from `items/parts/*.png` and `items/<tool>/head.png`, chosen per ADR-0003 and
+the M1 issue brief because they are designed for client-side tinting rather than a fixed material
+color, matching Forgeweave's `RegisterColorHandlersEvent.Item`-based tint approach. All item model
+JSONs referencing these textures are written fresh for 1.21's `item/generated` format and carry no
+row of their own.
+
+**Superseded by issue #43** (station and item visual fidelity): the Part Builder and Tool Station
+block models are no longer plain top/side/bottom cubes, and their GUI backgrounds are no longer
+freshly-authored flat panels -- see the rows above (table geometry, GUI crops, tool layer art) and
+below for what replaced them. The `part_builder_top.png`/`part_builder_side.png`/
+`tool_station_top.png` textures those old cube models used (moved to `textures/derived/block/`) are
+reused by the new table models too -- the table's own top/rim faces keep this fixed art rather than
+being retextured to the crafting wood (issue #43 regression fix: an earlier cut of the table model
+retextured every quad, including these).
+
+Trait behavior (issue #12) is ported semantics, not copied code: the rates, conditions and magnitudes
+are upstream's, the `Trait` interface and its registry are written fresh against 1.21's data
+components and NeoForge events. Three deliberate deviations, all forced by ADR-0002's
+one-trait-id-per-material data model, which could not express upstream's per-part trait assignment
+(issue #94 later added per-part scoping, which retired the first deviation):
+
+- **Flint's `crude2`** *(resolved by issue #231)*: upstream's flint grants `crude2` on the head part
+  plus `crude` elsewhere, which stacks to level 3 (+15% vs unarmored). Forgeweave's flint originally
+  granted plain `crude` (level 1, +5%); the #231 retrofit ships the `crude`/`crude2` pair on
+  issue #94's head scope, restoring the full +15%.
+- **Stone's `cheapskate`** *(resolved by issue #493)*: upstream's stone grants `cheapskate` on the
+  head part (`TinkerMaterials`: `stone.addTrait(cheapskate, HEAD)`) on top of `cheap` everywhere
+  else. Both behaviors shipped folded into the single `forgeweave:cheap` id (`ForgeweaveTraits#CHEAP`)
+  from M1 through issue #94, which added the per-part trait scoping this split needed but never used
+  for stone. Issue #493 splits it onto issue #94's scoping: `forgeweave:cheap` keeps `cheap`'s +5%
+  repair bonus (`TraitCheap#onToolHeal`) as stone's general trait, and a new `forgeweave:cheapskate`
+  id (`ForgeweaveTraits#CHEAPSKATE`) carries `cheapskate`'s `max(1, durability * 80 / 100)`
+  (`TraitCheapskate#onToolBuilding`) as stone's head-scoped one, applied at assembly through
+  `Trait#headDurability`. Upstream's `Material#getAllTraitsForStats` replaces the general list with a
+  part-scoped one rather than merging them, so a stone head alone now grants no repair bonus -- the
+  folded id had been giving one. (Issue #79 corrected this entry, which previously claimed the
+  penalty was already baked into stone's material JSON stats and so did not need to ship. It was
+  not: those stats are upstream's `HeadMaterialStats`/`HandleMaterialStats`/`ExtraMaterialStats`
+  values verbatim, which upstream itself then multiplies by 0.8 at build time, so every stone-headed
+  tool was about 25% too durable.)
+- **Bone's `splintering`**: upstream's bone grants `splintering` on the head part plus `fractured`
+  everywhere; Forgeweave's bone grants plain `fractured`, so the stacking `splinter` potion effect
+  `TraitSplintering` applies on hit (+0.3 damage per stack, up to 5) is not shipped. Upstream's third
+  bone trait, `splitting` on the SHAFT part, is a bow doubleshot chance with nothing to act on in M1
+  and is not counted as a deviation.
+
+`Trait.java` carries only the hooks the shipped traits use rather than upstream's full `ITrait`
+surface (five as of M1, widened for M2's metal traits per issue #102 -- see its class javadoc), so
+it is not a derived file and carries no row. Nor does `TraitStacks.java`: the tool-data-component
+storage `ForgeweaveTraits#MOMENTUM`/`#INSATIABLE` use in place of upstream's player-scoped potion
+effects (see their javadocs) is original engineering, not ported semantics.
+
+Both stations are now table-shaped (tabletop + 4 legs, hollow underside) and retain the appearance
+of the wood block they were crafted from: `WoodTexturedBlockEntity` stores the crafting wood as a
+`Block`, `RetexturedShapedRecipe` copies it from whichever `BlockItem` ingredient was used onto the
+crafted item's `TEXTURE` data component, and `RetexturedTableBakedModel`
+(`dev.gkissel.forgeweave.client.model`) remaps the table model's baked quads from the default
+(oak) sprite to the stored wood's particle sprite at render time -- the standard NeoForge
+`IGeometryLoader`/`IUnbakedGeometry`/`ModelData` approach, since Mantle's real
+`RetexturedBlock`/`RetexturedHelper`/`IRetexturedBlockEntity` (which this would otherwise port) is
+not in the 1.20.1 reference clone. None of that machinery is copied from either clone, so it carries
+no additional row beyond the table-geometry/collision-shape rows above.
+
+Part pattern items are single-layer now: the five composite PNGs above replace the old two-layer
+"pattern base (layer0) + faint greyscale part overlay (layer1)" item models. The blank pattern has
+no part to etch onto it, so it stays the plain `pattern.png` base with no composite.
+
+Assembled tool item models (`ToolItem`) now use the dedicated per-tool layer textures rowed above
+(`textures/derived/tools/<tool>_{handle,head,binding}.png`), positioned for the assembled tool,
+instead of the standalone part sprites (`pickaxe_head.png` etc., still used for the loose `PartItem`
+icons) -- those are centered for a loose inventory item and looked jumbled/overlapping when reused
+as tool layers. `ForgeweaveItemColors#toolMaterialTint`'s tintIndex-to-material mapping was updated
+to match the new layer0=handle/layer1=head/layer2=binding order (upstream's own tool models use the
+same order); this is a code change, not a new derived file, so it carries no row of its own.
+
+The `pattern.png` texture is shared by the blank pattern's item model and as the base every composite
+pattern PNG above is built from.
+
+The station GUIs (issue #47) follow upstream 1.12's layout, geometry and texture regions, with four
+deliberate deviations, none of which change what is derived:
+
+- **Tab selection travels as a `DataSlot` set from `AbstractContainerMenu#clickMenuButton`**, not as
+  upstream's bespoke `ToolStationSelectionPacket`. Upstream needed a packet because its selection also
+  carried a slot *count* for a container whose slot count varies per tool; every Forgeweave tool is a
+  three-part tool and repair reuses the same three slots, so a single synced index is the whole state.
+  This is the same mechanism the Stencil Table already uses.
+- **Slot repositioning replaces `Slot` objects instead of mutating `Slot.xPos`/`yPos`**, because those
+  fields are final in modern Minecraft. Same result, same coordinates.
+- **Ghost part icons are the part's own item sprite blitted at 40% alpha**, where upstream renders a
+  real item stack of an internal "GUI material" whose texture is generated at stitch time by
+  `GuiOutlineTexture`. Forgeweave has no runtime texture-generation system (the same reason the
+  pattern composites above are pre-baked), so the visible difference is a translucent part instead of
+  a dark outline.
+- **The information panels sit to the right of the main panel rather than the left**, per issue #47's
+  brief; upstream's own stacked tool-info-over-traits structure, geometry and content split are
+  otherwise unchanged. Upstream's scrollbar widget is replaced with mouse-wheel scrolling.
+
+The Crafting Station (issue #40) reuses issue #43's table-shape/wood-retexture machinery verbatim
+(`WoodTexturedBlockEntity`, `RetexturedTableGeometry`, `RetexturedShapedRecipe`) for family
+consistency with the Part Builder and Tool Station. Issue #68 fix 2 finished that consistency: the
+Crafting Station and Stencil Table models had kept every face on the single retexturing `#texture`
+slot, which meant the crafting wood painted over their table tops, so both now use the same
+`#top`/`#side`/`#texture` split the Part Builder and Tool Station got in #57 and derive upstream's
+own `craftingstation_top.png`/`craftingstation_side.png`/`stenciltable_top.png` art (rowed above).
+Its *recipe* no longer uses that machinery, though: issue #68 fix 7 restored upstream's own
+`crafting_station.json`, a bare shapeless "any workbench", so a crafted Crafting Station carries no
+`TEXTURE` component at all and renders in the model's default wood -- which is exactly what
+upstream's does.
+
+Upstream splits its four station recipes two ways: `part_builder.json` and `stencil_table.json` use
+its retexturing `tconstruct:table_recipe` type, while `crafting_station.json` and `tool_station.json`
+are plain recipes whose output has no wood variant at all. Forgeweave matches that split for three of
+the four. **The Tool Station is the remaining deviation** (clarified in issue #79, which found this
+paragraph reading as though all four matched): Forgeweave builds it with
+`RetexturedShapedRecipe`, so a Tool Station crafted from a crafting table carries a `TEXTURE`
+component and keeps that wood, where upstream's is a plain `forge:ore_shaped` recipe and upstream's
+Tool Station has no per-wood variant. The recipe's *ingredients* are upstream's (blank pattern over a
+crafting table, restored by #68 fix 7); only the retexturing is added, and it makes the Tool Station
+consistent with the Part Builder and Stencil Table standing beside it.
+
+Restoring the two upstream ingredients was not cosmetic. The Tool Station recipe had been deviated
+from upstream's `workbench` to `#planks` and the Crafting Station from upstream's shapeless form to
+the family's "pattern over an ingredient" shape; the first deviation made the Tool Station recipe
+byte-for-byte identical to the Stencil Table's, so the recipe manager resolved that one shape to
+whichever it indexed first and **the Stencil Table became uncraftable**. Both stations now use
+upstream's ingredients, which are all distinct. `gametest.RecipeShapeGameTests` is the regression
+guard.
+
+All four table models carry `"parent": "minecraft:block/block"` solely for its display transforms
+(issue #68 fix 6): a custom-loader model with no parent bakes with `ItemTransforms.NO_TRANSFORMS`,
+which made every station's *item* form render unrotated and unscaled -- a flat slab in the creative
+tab, inventory, hotbar and JEI outputs. Station items render as the model's default (oak) wood in
+every item context; per-stack retexture of the item form would need an `ItemOverrides`-resolved
+model variant per wood and was judged disproportionate to the defect, which the maintainer's issue
+#68 note explicitly allows.
+
+The Crafting Station's GUI background is vanilla's own `textures/gui/container/crafting_table.png`,
+referenced by resource location at render time rather than copied into `textures/derived/gui/`:
+upstream 1.12's `GuiCraftingStation` does exactly this too (no TinkersConstruct-original art of its
+own for this screen), so there is nothing to derive and no NOTICE.md row for it. (Issue #68 fix 1 was
+that this blit passed the 176x166 *panel* size as the source sheet size; vanilla's file is a 256x256
+sheet, so the whole sheet was being squashed into the panel's footprint.)
+
+The side-inventory panel every station shows next to an adjacent item-handler block is now upstream's
+`GuiSideInventory` module, drawn from the derived `generic.png` rowed above (issue #68 fix 3); it
+used to be a translucent rectangle behind a nine-column grid of whatever slot sprite each screen had
+to hand, which with a double chest produced an unstyled 9x6 grid sprawling across the screen.
+Upstream's slider widget is replaced with mouse-wheel scrolling, the same substitution `InfoPanel`
+already makes for upstream's panel scrollbar.
+
+The two `jei/` rows above (issue #11) cite **`PssbleTrngle/TinkersJEI`**, a separate MIT-licensed
+repository from the TinkersConstruct clones the rest of this document cites -- docs/SCOPE.md names it
+"Tinker's JEI" and marks it derivation-eligible for M1/M8's JEI plugin. Its 1.12 Forge `IModPlugin`/
+`IRecipeCategory` API is unrelated to and incompatible with JEI's current NeoForge 1.21 API, so what
+carries over is structure and design choices (how the plugin registers itself, and rendering a
+cycling material set instead of every combination), not code: `ForgeweaveJeiPlugin`/the `jei/`
+package are written fresh against the modern API. Every other Forgeweave file in `jei/` (the
+`*Category`/`*Recipe`/`*Recipes` classes not rowed above) is fresh code with no upstream analog and
+carries no row.
+
+The Stencil Table (issue #44) reuses issue #43's table-shape/wood-retexture machinery verbatim
+(`WoodTexturedBlockEntity`, `RetexturedTableGeometry`, `RetexturedShapedRecipe`) for family
+consistency with the other three stations, same as the Crafting Station paragraph above.
+
+**Deviation, corrected in issue #79**: this used to claim the Stencil Table recipe matched upstream's
+`#STENCIL_TABLE` tag "exactly". It does not, and neither does the Part Builder's. Upstream's
+`recipes/_constants.json` defines both as an ore dict *plus* three hand-listed extras:
+
+| Upstream constant | Upstream ingredient | Forgeweave ingredient |
+| --- | --- | --- |
+| `#STENCIL_TABLE` | `plankWood`, `minecraft:rail`, `minecraft:melon_block`, `tconstruct:firewood` | `#minecraft:planks` |
+| `#PART_BUILDER` | `logWood`, `minecraft:golden_rail`, `minecraft:cactus`, `tconstruct:firewood` (variant 1) | `#minecraft:logs` |
+
+The vanilla tags cover the ore-dict half (`plankWood`/`logWood` resolve to vanilla planks/logs, and
+modded planks and logs join `#minecraft:planks`/`#minecraft:logs` by the same convention). The three
+extras per recipe are not covered: two of them are joke ingredients for a block that has nothing to
+do with rails or melons, and `firewood` is a TinkersConstruct block Forgeweave does not have. They
+are deliberately **not** added — a recipe that accepts a rail is a worse recipe, and every station
+recipe already collided once over shape (issue #68 fix 7, below), so widening ingredients is a risk
+with no gameplay payoff. Apart from these two ingredient sets, every station recipe is
+upstream-literal.
+
+Selecting a pattern (issue #44) is ported semantics, not copied code: upstream's `TinkerRegistry`
+dynamically registers one stencil-table candidate per material variant of each part pattern (since
+1.12 patterns carry an NBT material tag) and syncs the selection with a bespoke
+`StencilTableSelectionPacket`. Forgeweave's five part patterns are plain, material-less items
+(`ForgeweaveItems`), so `StencilTableMenu#PATTERNS` is a fixed, ordered list instead of a dynamic
+registry, and the selection syncs through the standard vanilla menu-button/`DataSlot` mechanism
+(`AbstractContainerMenu#clickMenuButton`, the same one `StonecutterMenu`/`LoomMenu` use) rather
+than a custom packet -- no NOTICE.md row for that substitution since it carries no upstream code.
+The five pattern-selection buttons in `StencilTableScreen` were originally drawn as procedural
+coloured rectangles on top of the panel art. Issue #68 fix 5 replaced that with upstream's own
+arrangement: `GuiButtonsStencilTable` is a `GuiSideButtons` grid `GuiStencilTable.Column_Count` (4)
+wide sitting to the *left* of the panel, drawn from the wood-style button sprites in `icons.png` --
+already derived here as `station_icons.png` for the Tool Station's tab sidebar, which is the same
+upstream widget with the same 18px/4px geometry.
+
+Issue #75 corrected where those button sprites actually live on that sheet. Upstream's `Icons` puts
+`ICON_Button` at `(180, 216)` with hover/pressed at `±36` in x, and `GuiButtonsStencilTable#shiftButton`
+shifts the set `(0, 18)` for the wood style, so the wood button row is at **v = 234**. Both
+`StencilTableScreen` and `ToolStationScreen` had `v = 180`, 54px too high, which lands on a plain
+decorative plank tile with no button bevel -- the sidebars rendered as flat wooden squares with no
+idle/hover/pressed distinction. Issue #75 also added the pattern hint glyph `GuiStencilTable` draws
+in its input slot (`Icons#ICON_Pattern`, `(0, 216)`).
+
+The five blank-pattern-to-part-pattern vanilla-table conversion recipes issue #42 shipped in
+`ForgeweaveRecipeProvider` (blank + matching wooden tool/stick, shapeless) are removed by issue #44:
+the Stencil Table's GUI is now the only conversion path, matching upstream 1.12's real
+stencil-shaping flow (a dedicated GUI, not a vanilla-table recipe) instead of the vanilla-table
+stand-in #42 shipped before the Stencil Table existed.
+
+The Pattern Chest and Part Chest (issue #66) port upstream 1.12's `TilePatternChest`/`TilePartChest`
+filter semantics (`isItemValidForSlot`, NOTICE.md rows above cite the block textures and recipe
+shapes; the filter logic itself is ported semantics, not copied code, so it carries no additional
+row) with one deliberate M1 simplification called out in the issue #66 brief itself:
+
+- **Capacity**: a fixed 54-slot (6x9, double-chest-sized) grid instead of upstream's `TileTinkerChest`
+  virtual list (up to 256 items behind a GUI window that dynamically grows/shrinks with content,
+  `GuiScalingChest`). `ChestBlockEntity`'s javadoc covers the reasoning; `ChestScreen` reuses vanilla's
+  own double-chest `generic_54.png` background rather than cropping upstream's chest GUI art, which is
+  drawn for that dynamic window and has no matching fixed-grid panel to crop.
+
+Issue #66's other simplification -- a plain `orientable` cube in place of upstream's cabinet shape --
+is gone as of issue #342: `models/block/chest.json` is upstream `patternchest.json`'s own element
+list, and `ChestBlock.CHEST_SHAPE` is upstream's own `BOUNDS_Chest` hitbox (rows above). Upstream's
+shape is entirely model JSON -- `blockstates/tooltables.json` points both chest variants at that one
+model and overrides only the five texture slots, and `BlockToolTable` registers no block-entity
+renderer -- so there is no lid/drawer animation upstream to port or to leave out. The two chests do
+keep the facing property Forgeweave gave them, which upstream's `tooltables` blockstate does not
+have (upstream's chests always face north); the hitbox boxes are y-symmetric, so only the model
+rotates.
+
+Upstream's Pattern Chest additionally accepts `ICast` items ("cast chest" mode) -- Forgeweave has no
+smeltery/casting system in scope yet, so that branch, and the "no duplicate item across slots"
+polish upstream's `isItemValidForSlot` also applies to both chests, are not ported; a chest here can
+hold multiple stacks of the same pattern/part across different slots, which is a strict superset of
+what upstream allowed rather than a capability gap.
+
+Tool tooltips (issue #54) port upstream 1.12's compact-by-default/Shift-for-detail structure
+(`TinkersItem#addInformation`) and its durability green-to-red color math (`CustomFontColor
+#valueToColorCode`), but not its third Ctrl-held components view (`ToolCore#getTooltipComponents`)
+or its modifier lines (`TooltipBuilder#addModifierInfo`/`#addFreeModifiers`) -- Forgeweave has no
+modifier system yet (M2) and no separate Ctrl view, so the parts/traits content upstream shows on
+Ctrl is folded into Forgeweave's Shift view instead. Tool tier is displayed by deriving a word from
+each material's `incorrect_for_<tier>_tool` block tag path rather than porting upstream's numeric
+`HarvestLevels` name table, since CONTEXT.md already requires the vanilla-tag tier system.
+
+Grout and the seared brick block family (docs/SCOPE.md M2 issue #93), ported from upstream 1.12's
+smeltery pulse: one deliberate deviation.
+
+Grout is its own single-state `Block` (`ForgeweaveBlocks#GROUT`, issue #129), not a state of a
+multi-purpose `BlockSoil` shared with graveyard soil, consecrated soil, and slimy mud -- none of
+which are in Forgeweave's scope (no world-content milestone yet; see docs/SCOPE.md's open
+questions). Splitting grout out into its own block avoids either porting that whole unrelated block
+family early or leaving three dead enum states on it; the furnace-smelt-into-seared-brick and
+crafting-table behaviors upstream gives grout are unaffected. This is parity, not a deviation. (An
+earlier PR, #115, shipped grout as a plain item instead of a block at all -- that deviation was
+overruled by maintainer playtest feedback, issue #129, and is not carried forward.)
+
+The one remaining deviation:
+
+- **The 12 seared block variants are 12 separate `Block`s**, not one block with a 12-value
+  `PropertyEnum` blockstate (`BlockSeared.SearedType`, upstream's 1.12-era pattern). Modern
+  Minecraft's per-registry-name recipes/loot tables/tags favor one block per variant, matching how
+  every other Forgeweave block is already registered (`ForgeweaveBlocks`); no upstream behavior is
+  lost by the split; each variant's crafting/smelting recipe just names a different block instead of
+  a different blockstate value.
+
+Reinforced, mending moss, silky, soulbound and extra-slot (docs/SCOPE.md M2 issue #107), ported from
+upstream 1.12's `tools/modifiers/` (NOTICE.md rows above), with four deliberate deviations flagged for
+maintainer review:
+
+- **The extra-slot reagent has a real survival crafting recipe.** Upstream's `creative_modifier`
+  reagent (`ModCreative#isHidden`) has no crafting recipe at all -- it is admin/creative-tool only, and
+  its slot bonus is uncapped. Forgeweave gives it a shapeless gold-block-plus-diamond recipe and a
+  finite cap of 5 levels so docs/SCOPE.md acceptance test 5 ("an extra-slot item raises the cap") is
+  reachable in survival at all.
+- **Silky's Fortune/Looting/`luck`-modifier exclusion is not ported.** Forgeweave ships no
+  Fortune-granting modifier in this PR, so `ModSilktouch#canApplyTogether`'s refusal has nothing to
+  conflict with yet; left for whichever future issue adds one.
+- **Mending moss heals from any inventory slot, not hotbar/offhand only.** Upstream's
+  `ModMendingMoss#onUpdate` restricts healing to the hotbar and off hand; NeoForge's
+  `Inventory#tick`/`Item#inventoryTick` seam doesn't expose the global slot index in a form
+  `ForgeweaveModifiers#inventoryTick` can cheaply check against, so this is a minor QoL buff over
+  upstream rather than a restriction, and the 150-tick delay between heals is an equal-average per-tick
+  chance rather than a stored timestamp, matching the roll-instead-of-timer idiom
+  `ForgeweaveTraits#ECOLOGICAL` already uses (ADR-0004 keeps modifier-adjacent state to a minimum).
+- **Mending moss's bookshelf check is the concrete block, not a generic enchant-power query.**
+  Upstream's `ToolEvents#onInteract` accepts any block whose `getEnchantPowerBonus >= 1.0f`; 1.21 has no
+  equivalent query, and the vanilla bookshelf is the only block that ever qualified there, so
+  `state.is(Blocks.BOOKSHELF)` is behaviorally identical for every vanilla or modded world in practice.
+
+Seared cobblestone has no vanilla-table recipe in either direction, matching upstream exactly:
+`BlockSeared.SearedType.COBBLE` never appears in any `recipes/smeltery/seared/**` file, so the block
+here is likewise craftable from nothing yet -- both are entirely dependent on the smeltery/casting
+system (issue #95). The same is true of the chain's own entry point, seared stone: nothing in this
+issue can produce the first one either. These are not gaps introduced by this port; they are exactly
+upstream's shape, ahead of the milestone that fills them in.
+
+The smeltery multiblock (docs/SCOPE.md M2 issue #95) ports upstream 1.12's structure semantics
+exactly -- rectangular 1x1 to 9x9 interior, seared floor, no frame, no ceiling, walls scanned upward
+until one fails, at least one tank -- with four deliberate deviations:
+
+- **The core has no ticker.** Upstream's `TileSmeltery.update` polls `checkMultiblockStructure`
+  once a second while unformed and re-runs it every 15 seconds while formed, plus a one-block-per
+  -second interior sweep. SCOPE.md's M2 performance budget requires an idle smeltery to cost
+  approximately zero ticks, so every scan here is driven by an event on the core (placement,
+  neighbour change, player use) or by revalidation the first time something reads the structure in a
+  given second. See `SmelteryControllerBlockEntity`'s javadoc.
+- **No servant block entities.** Upstream gives every structure block a `MultiServantLogic` tile
+  entity pointing back at its master, which is how a distant wall break notifies the controller and
+  how a drain finds its smeltery. Issue #93 already shipped the seared blocks as plain blocks, so
+  Forgeweave keeps only the interior bounds, and the core hands each drain its position when a scan
+  succeeds.
+- **Failures carry a reason.** 1.12 returns `null` for every failure. The reason model is taken from
+  the 1.20 clone's `MultiblockResult` (row above), which is what issue #95's "the controller reports
+  why an invalid structure fails to form" needs.
+- **Wall walks run one block further than upstream's.** `MultiblockCuboid` walks exactly `MAX_SIZE`
+  blocks looking for a wall, which lets a 10-wide interior seeded from its own edge measure as a
+  passing 9. Forgeweave walks `MAX_SIZE + 1` so the oversized case is always reported.
+
+The Nether Core tier itself is not upstream: 1.12 has one smeltery controller. Its 2x yield, its
+netherite-ingot recipe and its recoloured front texture are SCOPE.md's and Forgeweave's own.
+
+### Casting (issue #100) deviations from upstream 1.12
+
+- **Recipes are data, not code.** Upstream registers casting recipes from Java in
+  `TinkerSmeltery#registerMeltingCasting`; Forgeweave loads the same rows from a datapack registry.
+  Every constant is upstream's; only where they live changed.
+- **One item per cast.** Upstream ships a single `cast` item whose NBT names the part and whose
+  texture is composited at load time by `CustomTextureCreator`. Forgeweave registers seven cast
+  items, which is the same split issue #93 made for the seared brick variants and lets a vanilla
+  `Ingredient` match a cast. The blank/ingot/nugget casts use upstream's own sprites unmodified; the
+  five part casts (issue #140 art fix) are plain single-layer models pointed at a pre-composited PNG
+  -- the blank cast with a hole punched through it in the part's silhouette and a darkened bevel
+  around the hole -- approximating offline what upstream's `CustomTextureCreator`/`CastTexture` build
+  at texture-stitch time (`scripts/generate_cast_textures.py`, NOTICE.md rows above). The original
+  two-layer model (blank cast + the part's own grey/white sprite laid flat on top, uncomposited)
+  rendered as a solid yellow square with a white silhouette floating on it instead of a mold cavity.
+- **No ticking block entities.** Upstream ticks every casting block and every faucet in the world
+  forever. Forgeweave runs both off vanilla scheduled block ticks, which SCOPE.md's "block entities
+  tick only while doing work" budget requires. Timings are identical.
+- **Nothing is rendered on the table yet.** Upstream draws the held item and the pooling fluid on
+  the casting block; that is block-entity rendering and follows with the smeltery's own fluid
+  rendering in issue #101, the same call already made for the seared gauge and window.
+- **No clay or sand casts** (upstream's clay casts are a config flag, off by default; sand casts are
+  a SCOPE.md M2 non-goal) and **no seared-stone casting**: Forgeweave has no molten seared stone
+  fluid, since SCOPE.md M2's fluid manifest is the nine molten metals.
+- **The drain is not wrapped extract-only.** Upstream wraps its drain's handler only for the
+  side-agnostic (`facing == null`) lookup; a faucet asks with a side and gets the raw tank there
+  too, so Forgeweave's drain matches upstream for every path the faucet uses.
+
+### Metal materials (issue #103) deviations from upstream 1.12
+
+Iron, copper, cobalt, ardite and manyullyn are 1:1 ports of `TinkerMaterials`' head/handle/extra
+stats and trait wiring (table rows above). One deliberate deviation remains:
+
+- ~~**`incorrect_for_tool` collapses upstream's top two rungs into one.**~~ **Retired by issue
+  #433 -- the harvest ladder is now exact.** This entry used to record 1.21 as having "only four
+  tool-tier tags" against upstream's five `HarvestLevels`. That was a misreading (PR #81): the
+  `HarvestLevels` constants are named for the *block* each level unlocks, not for the vanilla tool
+  tier of the same name -- `STONE = 0` is the level that mines stone, which a **wooden** pickaxe
+  already has. 1.21 ships exactly five tiers, so upstream's five levels map one-for-one:
+  `STONE -> incorrect_for_wooden_tool`, `IRON -> stone`, `DIAMOND -> iron`, `OBSIDIAN -> diamond`,
+  `COBALT -> netherite`. Iron's `DIAMOND` level is therefore vanilla's *iron* tool ceiling and
+  copper's `IRON` level vanilla's *stone* one; only `COBALT` reaches netherite. No deviation.
+- ~~**`crafting_items` lists ingot and block, never nugget.**~~ **Retired by issue #489 (parity
+  audit T58).** `PartBuilderRecipes` and every material JSON's `crafting_items[].value` are now
+  denominated in upstream's own `Material.VALUE_*` unit (`VALUE_Ingot = 144`), so nuggets (16),
+  fragments/bonemeal/paper (36) and shards (72) are all whole values; every `addCommonItems` metal
+  lists its nugget, bone lists bonemeal, and paper/prismarine carry their exact fragment values. No
+  deviation.
+
+Rose gold and netherite have no 1.12 counterpart at all (issue #92 already recorded this for their
+fluids); their stats, traits, mechanisms and item forms are all maintainer decisions recorded here
+rather than upstream ports, per the maintainer decision comment on issue #103 (2026-08-10):
+
+- **Rose gold's stats are invented** (`rose_gold.json`): low durability (90), high mining speed
+  (10.0) and low attack damage (2.0), a soft handle (0.65x modifier, -40 flat) -- "fast and
+  fragile" per the issue body, roughly gold-tool-shaped rather than matched to any specific upstream
+  number.
+- **Rose gold's `quick` trait is a new id**, not an upstream port: `ForgeweaveTraits#QUICK` follows
+  `LIGHTWEIGHT`'s shape (a flat mining-speed multiplier plus a flat attack-speed fraction) at roughly
+  2.5x lightweight's magnitude (+25%/+20% vs +10%/+10%), since speed is rose gold's whole identity
+  per the issue body.
+- **Netherite's stats sit between cobalt/ardite and manyullyn on durability and mining speed, but
+  below manyullyn on attack damage** (`netherite.json`: 1050 durability, 8.0 speed, 7.0 attack, vs.
+  manyullyn's 820/7.02/8.72) -- manyullyn stays the top attack-damage material, per the issue body's
+  explicit "manyullyn stats buffed above netherite" instruction. Handle (1.0x, +150) and extra
+  durability (350) are likewise invented, chosen to land between ardite's and manyullyn's handle
+  numbers.
+- **Netherite's `fireproof` trait has no per-`Item` equivalent to port.** Vanilla netherite items are
+  fire-immune via `Item.Properties#fireResistant`, a flag on the shared `Item` instance -- every
+  Forgeweave pickaxe is one `Item` regardless of material, so that flag can't vary per stack.
+  `ForgeweaveTraits#onEntityInvulnerabilityCheck` listens on NeoForge's
+  `EntityInvulnerabilityCheckEvent` (fired for every entity's `isInvulnerableTo` check, item entities
+  included) and grants invulnerability to `DamageTypeTags.IS_FIRE` sources only when the dropped
+  `ItemEntity` is carrying a tool with this trait -- the minimal per-stack mechanism the issue asked
+  for.
+- **Netherite's `reinforced_core` trait is a new hook, not an upstream one.**
+  `Trait#bonusSlots` is a new method on the trait interface (mirroring `Modifier#bonusSlots`,
+  ADR-0004's precedent); `ForgeweaveModifiers#freeSlots` sums it in alongside the existing
+  modifier-slot total. Nothing about `ModifierEntry` serialization changes -- slots stay computed,
+  never stored, exactly as issue #103 asked.
+- **A second `modifier_recipe` for `forgeweave:extra_slot`**
+  (`modifier_recipe/extra_slot_netherite.json`, netherite ingot as reagent) needed no code change:
+  `ModifierApplication#recipeFor` already resolves a reagent by scanning every registered recipe and
+  matching on `Ingredient#test`, not by a one-recipe-per-modifier-id assumption, so two registry
+  entries naming the same `modifier` field with different reagents already both apply toward the same
+  `ModifierEntry`'s level. Verified, not fixed.
+- **The four metals with no vanilla item form** (cobalt, ardite, manyullyn, rose gold) get ingot and
+  nugget item forms; cobalt and ardite additionally get raw-ore item forms. Ingot/nugget art for
+  cobalt/ardite/manyullyn is a straight upstream port (table rows above); rose gold's is a recolour of
+  upstream's manyullyn ingot/nugget art (no 1.12 material to derive rose gold's own shape from, per
+  the issue body). The raw-ore forms have no upstream counterpart at all -- 1.12 predates the raw-ore
+  item split introduced in vanilla 1.17. Manyullyn and rose gold never got raw-ore forms: alloys are
+  made only in the smeltery, so `raw_manyullyn`/`raw_rose_gold` (freshly authored placeholder icons
+  this section originally described, carrying no NOTICE row) were removed entirely by issue #911. Raw
+  cobalt and raw ardite were switched to maintainer-specified **vanilla** recolors by issue #140 (not an
+  upstream/TiC derivation, so the license table above doesn't apply -- noted here per repo convention
+  since no prior vanilla-derived row exists to follow): `raw_cobalt.png` is vanilla's own
+  `raw_gold.png` hue-shifted to cobalt's blue, `raw_ardite.png` is vanilla's own
+  `netherite_scrap.png` recoloured yellowish-orange and brightened, both via
+  `scripts/recolor_raw_ore.py`, which scales saturation/value by the ratio of a target average
+  (matched to this repo's own cobalt/ardite ingot art) to the source average so each source pixel's
+  shading and highlights are preserved. Their melting recipes and `c:raw_materials/*` tags exist for
+  a future ore-block issue to make reachable in survival; they are not obtainable through any recipe
+  shipped in this PR.
+- **`ForgeweaveItemTagsProvider` is new** (issue #103): puts the four metals' ingot/nugget/raw items
+  into `c:ingots/*`, `c:nuggets/*` and `c:raw_materials/*` so `MeltingRecipe`'s tag-keyed rows
+  (`cobalt_ingot.json` and friends) resolve, the same convention NeoForge itself already applies to
+  vanilla iron/copper/gold/netherite (see the shipped `iron_ingot.json`/`netherite_ingot.json`
+  melting rows, issue #96).
+
+### Cobalt + ardite nether ore (issue #104) deviations from upstream 1.12
+
+- ~~**Tool tier maps onto `minecraft:needs_diamond_tool`, not a custom "cobalt tier".**~~
+  **Retired by issue #433 -- the gate is now exact.** `BlockOre#<init>` sets
+  `setHarvestLevel("pickaxe", HarvestLevels.COBALT)`, upstream's own five-rung ladder's top rung
+  (`STONE, IRON, DIAMOND, OBSIDIAN, COBALT = 4`) -- reachable in 1.12 because the `obsidian` tool
+  material's own `HeadMaterialStats` is pinned to `COBALT` (`TinkerMaterials`), i.e. an
+  obsidian-tier tool, not a cobalt one, is upstream's actual entry point. Level 4 is the netherite
+  tier, so the gate is netherite, not diamond. Vanilla has no `needs_netherite_tool` tag (no vanilla
+  block needs one), so `ForgeweaveBlockTagsProvider` spells it as its two halves: the ores go in
+  `minecraft:needs_diamond_tool` (denying everything below diamond) *and* in
+  `minecraft:incorrect_for_diamond_tool` (denying diamond itself), leaving netherite-tier tools --
+  obsidian/cobalt/ardite/manyullyn heads and a vanilla netherite pickaxe -- as the only ones that
+  work. That is upstream's level-4 set exactly, with obsidian as the same bootstrap. Using two
+  vanilla tags rather than inventing a `forgeweave:needs_netherite_tool` keeps CONTEXT.md's "no
+  custom numeric harvest level" rule and adds no tag other packs would have to know about.
+- **Drops one raw item, not the ore block itself, and never a different amount under Silk Touch.**
+  Upstream's `BlockOre` has no `getDrops`/`quantityDropped` override at all: it unconditionally
+  self-drops the block, once, with no fortune scaling. Forgeweave's raw-ore item split (#103) means
+  the equivalent drop is one raw cobalt/ardite rather than the block; SCOPE.md M2's "ore blocks melt
+  as their raw-drop equivalent -- no separate silk-touch yield axis" is read here as applying to the
+  *loot table* too, so `ForgeweaveBlockLootSubProvider`'s new `oreDrop` helper is a plain
+  unconditional one-item pool -- deliberately not vanilla `BlockLootSubProvider#createOreDrop`'s
+  silk-touch/fortune branch, which would let a silk-touched block skip the raw-item conversion.
+- **Blast resistance is invented, not ported.** `BlockOre` never calls `setResistance`, so its
+  resistance is whatever `Block`'s own unset default is -- not a value upstream chose. This PR uses
+  NeoForge's single-argument `strength(10.0F)`, applying hardness 10 to resistance too, matching how
+  every other Forgeweave block with no upstream resistance override (e.g. `searedProperties()`)
+  already uses the one-argument form.
+- **Also tagged into `c:ores/cobalt`/`c:ores/ardite`.** Not read by upstream at all (1.12 predates
+  the raw-ore split and the `c:` tag convention); added so a smeltery melts the ore block's own item
+  form at the same 144 mB base as its raw drop (`cobalt_ore.json`/`ardite_ore.json`, mirroring the
+  shipped `c:ores/iron`/`c:ores/copper` rows, issue #96) for any path that nets the block itself
+  (creative, `/give`, a future silk-touch change) -- consistent with the loot-table point above, not
+  a second yield axis.
+- **World generation adapts 1.12's `IWorldGenerator` to 1.21's data-driven configured/placed feature
+  + NeoForge biome modifier pipeline**, which has no like-for-like Java hook to port:
+  `NetherOreGenerator#generate` runs unconditionally whenever `WorldProviderHell` is the current
+  dimension, so `"biomes": "#minecraft:is_nether"` on the biome modifier is the direct translation
+  (every Nether biome, not a subset). Vein size (5) and per-chunk count (20 for each metal,
+  `Config.cobaltRate`/`arditeRate`) are ported as-is into `minecraft:ore`'s `size` and
+  `minecraft:count`'s `count`. **Height distribution (issue #509, T78):** upstream's
+  `generateNetherOre` loop (`NetherOreGenerator:48-59`) places half its veins at `y 32 + [0,64)`
+  (y32-95) and the other half at `y 0 + [0,128)` (the full column), one of each per loop iteration;
+  this PR ports that as two placed features per ore -- `{cobalt,ardite}_ore` (y0-127) and
+  `{cobalt,ardite}_ore_band` (y32-95) -- both driven by the same `forgeweave:nether_ore_rate`
+  modifier instance, which halves the configured rate (rounded up) per placed feature so the two
+  together still sum to the configured rate, matching the loop's iteration count. An earlier version
+  of this PR collapsed both loop bodies into one `minecraft:height_range` uniform across 0-127; T78
+  found that in the 2026-08-18 parity audit. `Config.genCobalt`/`genArdite` (both default-on toggles)
+  have no Forgeweave equivalent -- M2 has no per-feature worldgen config surface yet.
+- **No headless GameTest for actual chunk generation.** `NetherOreGameTests` covers the block's own
+  tool-tier gate and drop identity (loot table + `isCorrectToolForDrops`); `SmelteryMeltingGameTests`
+  covers melting. The configured/placed feature and biome modifier JSON are only verified by datapack
+  loading succeeding at all (a malformed file fails datapack load, which `./gradlew build`'s
+  `runGameTestServer` already boots) plus their datagen-freshness check; actually finding ore in a
+  generated Nether is left to the manual release checklist per docs/SCOPE.md M2's testing strategy.
+
+### Embossing (issue #154) deviations from upstream 1.12
+
+- **Reagent substitution, by maintainer decision on the issue (2026-08-12).** Upstream's
+  `ModExtraTrait.EMBOSSMENT_ITEMS` is green + blue + magma slime crystal plus a gold block. Slime
+  crystals are world content Forgeweave has not shipped yet (docs/SCOPE.md defers slime islands to
+  the world-content milestone), so `embossment.json` substitutes slime block + magma block + gold
+  block, one block loosely standing in for each crystal colour. The revert to parity is in
+  docs/SCOPE.md's deferred backlog and, because the cost is datapack JSON, is a data edit rather
+  than a code change when the crystals ship.
+- **One generated identifier per *material*, where upstream generates one per material *and trait
+  set*.** Upstream's `generateIdentifier` concatenates the material id with the sorted trait ids, so
+  an iron pickaxe head and an iron tool rod produce two distinct `ModExtraTrait`s. Issue #154 fixes
+  Forgeweave's on `embossment.<material>`, which is what keeps a modifier entry inside ADR-0004's
+  strict `id + level` rule with nothing derived stuffed into it. The consequence is deliberate and
+  harmless: both iron parts serialize `forgeweave:embossment.iron` while granting the trait set
+  their own part kind scopes, because the traits live in the tool's own `forgeweave:traits`
+  component (exactly as upstream's `ToolBuilder#addTrait` puts them in the tool's NBT) rather than
+  being re-derived from the id at read time. Nothing decodes ambiguously; the id is a label for the
+  material the player spent, which is also all the tooltip claims.
+- **No per-tool donor-part gate yet.** Upstream's `ModExtraTrait#canApplyCustom` refuses a tool that
+  does not itself use the donor part (`toolCores.contains`), built up from `addCombination` as each
+  tool registers its `PartMaterialType`s. Forgeweave accepts any buildable part of any material
+  (shards excluded -- they are `PartItem.Kind.NONE`, not a part). With M3-5's three shipped tools all
+  using the same three part kinds the gate would be a no-op, and the per-tool part table it needs is
+  what the tool-roster issues are adding; wiring a throwaway half-table here would be undone by them.
+  **Flagged for maintainer review** in the PR for this issue: the gate belongs with that table.
+- **The Tool Station gained two input slots, restoring upstream's 4th and 5th repair positions.**
+  Upstream's `TileToolStation` has six input slots and `ContainerToolStation` shows `activeSlots` of
+  them per tab; M1 shipped three, which is enough for assembly and repair but two short of what a
+  four-item embossment costs. This PR restores positions 4 and 5 (`GuiButtonRepair`'s static
+  initializer) with upstream's own per-tab active-slot rule and its `ICON_Ingot`/`ICON_Gem` glyphs.
+  Upstream's 6th position stays unused -- nothing Forgeweave ships needs a fifth free slot. Switching
+  to a tab that hides a slot hands its contents back to the player rather than stranding them, which
+  upstream does not have to solve because its slot count never shrinks below what is filled.
+
+### Seared stairs and slabs (issue #274) deviations from upstream 1.12
+
+- **No smeltery-structure role yet -- flagged for follow-up.** Upstream's `BlockSearedStairs`/
+  `BlockSearedSlab(2)` carry a `TileSmelteryComponent` and are valid smeltery wall blocks, with a
+  special ceiling-only carve-out: `MultiblockSearedFurnace#isCeilingBlock` accepts a stair/slab in the
+  *bottom* half only (`BlockSlab#HALF`/`BlockStairs#HALF` checked and rejected on `TOP`) on the
+  structure's ceiling layer, while `isFrameBlock`'s wall check stays plain-seared-only -- i.e. upstream
+  lets a smeltery's roof be built from stairs/slabs but never its walls or floor
+  (`MultiblockTinkerTank` mirrors the same membership for the tank). The 12 plain seared blocks these
+  are built from are already TE-less "decorative cubes only" (`ForgeweaveBlocks` javadoc) because
+  `SmelteryScan` has no stairs/slab support at all; these follow the same precedent and ship as plain
+  vanilla `StairBlock`/`SlabBlock` with no `BlockEntity`. Wiring the ceiling-only rule into
+  `SmelteryScan` is real scope (a new "ceiling" pass distinct from its current wall/floor checks) and
+  is left as an explicit follow-up rather than folded into this PR.
+- **Crafting shapes are ported 1:1** from upstream's `recipes/smeltery/seared/{stairs,slab}/*.json`
+  (NOTICE.md rows above): every variant is the same vanilla 6-block-to-4-stairs / 3-block-to-6-slab
+  shape, plus one bonus 2-brick-item-to-1-slab shape unique to the bricks variant
+  (`bricks_slab_simple.json`).
+- **Stonecutting recipes are new, not a port.** 1.12 predates the stonecutter, so upstream has no
+  stonecutting recipe to mirror; issue #274 calls this out as its own default modern-API deviation, so
+  each variant gets a stonecutter conversion from its plain block (1 stair or 2 slabs per block, the
+  same yield vanilla's own stone-family stonecutting recipes use).
+- **No `minecraft:mineable/*`/`needs_*_tool` tags**, matching the 12 plain seared blocks they are built
+  from: no Forgeweave seared block gates tool tier (`ForgeweaveBlockTagsProvider` javadoc), so their
+  stairs and slabs don't either.
+
 ## Restored Tinkers' Construct 2 (1.12.2) gadgets (Drying Rack, jerky, Mom's Spaghetti)
 
 Ported from Tinkers' Construct branch `1.12` @ `c01173c0408352c50a2e8c5017552323ce42f5b4` (MIT). Values follow `TinkerGadgets` (registerDrying) and `TinkerCommons` (jerky foods); the code is a modern reimplementation, the textures are copies.
