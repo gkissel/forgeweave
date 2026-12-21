@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.config;
 
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -97,6 +98,23 @@ public final class ForgeweaveConfig {
 
     /** CONTEXT.md invariant: tools are not enchantable at the vanilla enchanting table by default. */
     public static final ModConfigSpec.BooleanValue ALLOW_VANILLA_ENCHANTING;
+
+    /**
+     * Issue #1336: the classic preset. On, every toggle in {@link #CLASSIC_OFF} reads as off
+     * through {@link #enabled} and {@link #read}, whatever its own file says, so the game plays as
+     * close to Tinkers' Construct 2 (1.12.2) as the existing toggles allow. Off by default. It
+     * overrides at read time and never writes the other files, so turning it off again restores
+     * every toggle to the value its own file holds.
+     */
+    public static final ModConfigSpec.BooleanValue CLASSIC;
+
+    /**
+     * The toggles {@link #CLASSIC} forces off: each gates a family Tinkers' Construct 2 never had.
+     * Every other boolean option is either an upstream 1.12 option or a family upstream had, and
+     * {@code ClassicPresetTest} lists those by name, so a new toggle fails the build until it is
+     * put on one side or the other. Filled at the end of the static initializer.
+     */
+    public static final Set<ModConfigSpec.BooleanValue> CLASSIC_OFF;
 
     /** Upstream {@code reuseStencils}: an already-stamped pattern may be reshaped in the Stencil Table. */
     public static final ModConfigSpec.BooleanValue REUSE_STENCILS;
@@ -758,7 +776,12 @@ public final class ForgeweaveConfig {
      * the declared default.
      */
     public static boolean enabled(ModConfigSpec.BooleanValue value) {
-        return !loaded() || value.get();
+        return !loaded() || (value.get() && !classicTurnsOff(value));
+    }
+
+    /** Whether {@link #CLASSIC} is on and forces {@code value} off. Only call once {@link #loaded()}. */
+    private static boolean classicTurnsOff(ModConfigSpec.ConfigValue<?> value) {
+        return CLASSIC_OFF.contains(value) && CLASSIC.get();
     }
 
     /**
@@ -785,8 +808,13 @@ public final class ForgeweaveConfig {
      * rather than one file's own {@code isLoaded()}: this method cannot tell which file the value it
      * was handed came from, and the all-four probe is right for every one of them.
      */
+    @SuppressWarnings("unchecked")
     public static <T> T read(ModConfigSpec.ConfigValue<T> value) {
-        return loaded() ? value.get() : value.getDefault();
+        if (!loaded()) {
+            return value.getDefault();
+        }
+        // Only booleans are ever in CLASSIC_OFF, so the cast is safe.
+        return classicTurnsOff(value) ? (T) Boolean.FALSE : value.get();
     }
 
     /** @see #MEKANISM_ENERGY_PER_BLOCK */
@@ -959,6 +987,14 @@ public final class ForgeweaveConfig {
                 .comment("Registry names or block-entity classnames that a station's side-inventory panel",
                         "should never connect to. Mainly for compatibility.")
                 .defineListAllowEmpty("craftingStationBlacklist", List.<String>of(), value -> value instanceof String);
+        // Issue #1336. Appended last so an existing general-server.toml keeps its key order.
+        CLASSIC = builder
+                .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
+                        "its own option says: armor, tool and armor leveling, Track B ore generation, the",
+                        "energized tank and the integrations with other mods. Recipe viewers, block overlays",
+                        "and pack-defined traits and modifiers stay on. Set it back to false and every option",
+                        "goes back to the value in its own file.")
+                .define("classic", false);
         builder.pop();
         GENERAL_SPEC = builder.build();
 
@@ -1368,6 +1404,14 @@ public final class ForgeweaveConfig {
                 .define("slimeIslandsOnlyGenerateInSurfaceWorlds", true);
         builder.pop();
         WORLDGEN_SPEC = builder.build();
+
+        CLASSIC_OFF = Set.of(
+                ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING,
+                GEN_TRACK_B_ORES,
+                ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
+                APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
+                POWAH_HEAT_SOURCES, OCCULTISM_RITUALS, IMMERSIVE_ENGINEERING_RECIPES, ENDER_IO_RECIPES,
+                ALLTHEMODIUM_TIERS, ELEMENTARIUM_MATERIALS, MEKANISM_MODULES, MYSTICAL_AGRICULTURE_AUGMENTS);
     }
 
     private ForgeweaveConfig() {}

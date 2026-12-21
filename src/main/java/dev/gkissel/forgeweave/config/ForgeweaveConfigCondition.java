@@ -123,18 +123,26 @@ public record ForgeweaveConfigCondition(String toggle) implements ICondition {
      * itself, purely so a test can point it at a temporary directory instead of the real one.
      */
     static boolean readToggleFromDisk(Path configDir, String toggle) {
-        Path file = configDir.resolve(ForgeweaveConfigMigration.FOLDER).resolve("compat-server.toml");
+        List<String> path = List.of("compat", toggle);
+        // Issue #1336: general.classic forces the toggle off here too, the same as ForgeweaveConfig#enabled.
+        boolean classicOff = ForgeweaveConfig.CLASSIC_OFF.stream().anyMatch(value -> value.getPath().equals(path))
+                && readBooleanFromDisk(configDir, "general-server.toml", List.of("general", "classic"), false);
+        return !classicOff && readBooleanFromDisk(configDir, "compat-server.toml", path, true);
+    }
+
+    /** One boolean out of {@code <configDir>/forgeweave/<fileName>}, or {@code fallback} if it cannot be read. */
+    private static boolean readBooleanFromDisk(Path configDir, String fileName, List<String> path, boolean fallback) {
+        Path file = configDir.resolve(ForgeweaveConfigMigration.FOLDER).resolve(fileName);
         if (!Files.isRegularFile(file)) {
-            return true;
+            return fallback;
         }
         try {
             CommentedConfig config = TomlFormat.instance().createParser().parse(file, FileNotFoundAction.THROW_ERROR);
-            Object value = config.get(List.of("compat", toggle));
-            return !(value instanceof Boolean bool) || bool;
+            return config.get(path) instanceof Boolean bool ? bool : fallback;
         } catch (RuntimeException failure) {
-            LOGGER.error("Could not read compat.{} from {} before the config spec loaded; treating it as true",
-                    toggle, file, failure);
-            return true;
+            LOGGER.error("Could not read {} from {} before the config spec loaded; treating it as {}",
+                    String.join(".", path), file, fallback, failure);
+            return fallback;
         }
     }
 
