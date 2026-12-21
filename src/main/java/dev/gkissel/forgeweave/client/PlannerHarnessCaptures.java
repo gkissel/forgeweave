@@ -55,6 +55,7 @@ final class PlannerHarnessCaptures {
             new Scene("planner_tool_scale2", 2, PlannerHarnessCaptures::pickaxe),
             new Scene("planner_tool_scale3", 3, PlannerHarnessCaptures::pickaxe),
             new Scene("planner_tool_scale4", 4, PlannerHarnessCaptures::pickaxe),
+            new Scene("planner_weapon_scale3", 3, PlannerHarnessCaptures::broadsword), // #1338
             new Scene("planner_armor_scale2", 2, PlannerHarnessCaptures::chestplate),
             new Scene("planner_armor_scale3", 3, PlannerHarnessCaptures::chestplate),
             new Scene("planner_armor_scale4", 4, PlannerHarnessCaptures::chestplate),
@@ -128,6 +129,10 @@ final class PlannerHarnessCaptures {
 
     private static void pickaxe(PlannerScreen screen) {
         build(screen, ForgeweaveItems.TOOL_PICKAXE.get(), "iron", "amethyst_bronze", "wood");
+    }
+
+    private static void broadsword(PlannerScreen screen) {
+        build(screen, ForgeweaveItems.TOOL_BROADSWORD.get(), "wood", "iron", "cobalt");
     }
 
     private static void hammer(PlannerScreen screen) {
