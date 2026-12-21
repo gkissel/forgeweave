@@ -51,15 +51,15 @@ import dev.gkissel.forgeweave.menu.EnergizedTankMenu;
 public class EnergizedTankGameTests {
 
     /** A wall slot in the 1x1x2 rig, opposite the core. */
-    private static final BlockPos TANK_A = new BlockPos(2, 2, 1);
+    static final BlockPos TANK_A = new BlockPos(2, 2, 1);
     /** A second wall slot, so two tanks can compete. */
     private static final BlockPos TANK_B = new BlockPos(1, 2, 2);
 
     /** Comfortably more than any test here spends, so nothing runs dry mid-melt by accident. */
-    private static final int FULL = ForgeweaveConfig.ENERGIZED_TANK_BUFFER_DEFAULT;
+    static final int FULL = ForgeweaveConfig.ENERGIZED_TANK_BUFFER_DEFAULT;
 
     /** Lava's own burn temperature, the rung this suite works against ({@code SmelteryFuelGameTests}). */
-    private static final int LAVA_TEMPERATURE = 1300;
+    static final int LAVA_TEMPERATURE = 1300;
 
     /** Blazing blood's, one rung up. */
     private static final int BLAZING_BLOOD_TEMPERATURE = 1500;
@@ -396,7 +396,7 @@ public class EnergizedTankGameTests {
 
 
     /** The 1x1x2 rig with one energized tank at {@link #TANK_A}, sampled and charged as given. */
-    private static SmelteryControllerBlockEntity energizedSmeltery(GameTestHelper helper, Fluid sample, int energy) {
+    static SmelteryControllerBlockEntity energizedSmeltery(GameTestHelper helper, Fluid sample, int energy) {
         SmelteryGameTests.buildWalls(helper, 1, 1, 2);
         helper.setBlock(SmelteryGameTests.CORE_POS, Blocks.AIR);
         placeTank(helper, TANK_A, sample, energy);
@@ -413,7 +413,7 @@ public class EnergizedTankGameTests {
         tank.buffer().receiveEnergy(energy, false);
     }
 
-    private static EnergizedTankBlockEntity tank(GameTestHelper helper, BlockPos pos) {
+    static EnergizedTankBlockEntity tank(GameTestHelper helper, BlockPos pos) {
         return helper.getBlockEntity(pos);
     }
 
