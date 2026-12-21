@@ -233,6 +233,7 @@ public class Forgeweave {
         // #1316 -- the battlesign's reflect takes the arrow's hit over, because the arrow's own code
         // would bounce it afterwards. See ProjectileReflect.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProjectileReflect::onProjectileImpact);
+        NeoForge.EVENT_BUS.addListener(ProjectileReflect::onTridentTick);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDeath);
         // #465/T34 -- upstream's per-tool knockback() multiplier, riding NeoForge's own knockback

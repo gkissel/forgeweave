@@ -4,10 +4,13 @@ import java.util.Comparator;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -22,6 +25,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.entity.ShurikenEntity;
@@ -43,11 +47,18 @@ import dev.gkissel.forgeweave.item.ToolItem;
  * of the blocker would reach the sign through {@code onHitEntity} and bounce. So when the nearest hit
  * is someone else, the handler looks further along the step for a raised sign, and if there is one it
  * plays the nearer hit itself and then the reflect, and ends the step there.
+ *
+ * <p>A trident is the blocker's while it flies back, and its thrower's again once it hits something
+ * (follow-up to #1319), so Loyalty brings it home to whoever threw it and only they can pick it up.
  */
 public final class ProjectileReflect {
 
     /** What {@code ThrownTrident#onHitEntity} deals before enchantments. */
     private static final float TRIDENT_DAMAGE = 8.0F;
+    /** Who threw a reflected trident, so that it can go back to them once it has hit something. */
+    private static final String THROWER = "forgeweave_reflected_thrower";
+    /** Set when a reflected trident hits something; {@link #onTridentTick} hands it back a tick later. */
+    private static final String LANDED = "forgeweave_reflected_landed";
 
     /**
      * Registered on the game event bus in {@code Forgeweave}, at the lowest priority so that a mod
@@ -60,17 +71,42 @@ public final class ProjectileReflect {
      * sent back for free.
      */
     public static void onProjectileImpact(ProjectileImpactEvent event) {
-        if (!(event.getProjectile() instanceof AbstractArrow arrow)
-                || !(arrow.level() instanceof ServerLevel level)
-                || !(event.getRayTraceResult() instanceof EntityHitResult hit)) {
+        if (!(event.getProjectile() instanceof AbstractArrow arrow) || !(arrow.level() instanceof ServerLevel level)) {
             return;
+        }
+        if (!takeOver(event, arrow, level) && arrow.getPersistentData().contains(THROWER)) {
+            arrow.getPersistentData().putBoolean(LANDED, true);
+        }
+    }
+
+    /**
+     * Registered on the game event bus in {@code Forgeweave}. The tick after a reflected trident hits
+     * something, it belongs to its thrower again, before {@code ThrownTrident#tick} reads its owner for
+     * Loyalty. While it flies it is the blocker's, so the blow it lands is credited to them.
+     */
+    public static void onTridentTick(EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof ThrownTrident trident)
+                || !trident.getPersistentData().getBooleanOr(LANDED, false)) {
+            return;
+        }
+        CompoundTag data = trident.getPersistentData();
+        // By UUID, not setOwner: an offline thrower leaves it ownerless, as in vanilla.
+        trident.owner = data.read(THROWER, UUIDUtil.CODEC).map(uuid -> EntityReference.<Entity>of(uuid)).orElse(null);
+        data.remove(THROWER);
+        data.remove(LANDED);
+    }
+
+    /** Takes the hit over if {@code arrow} struck a raised battlesign it faced, and says whether it did. */
+    private static boolean takeOver(ProjectileImpactEvent event, AbstractArrow arrow, ServerLevel level) {
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit)) {
+            return false;
         }
         if (hit.getEntity() instanceof LivingEntity defender) {
             ForgeweaveInnates.Deflect deflect = catching(defender, arrow);
             if (deflect != null) {
                 event.setCanceled(true);
                 reflect(arrow, level, defender, deflect);
-                return;
+                return true;
             }
         }
         if (arrow.getPierceLevel() > 0) {
@@ -87,8 +123,10 @@ public final class ProjectileReflect {
                         reflect(arrow, level, defender, deflect);
                     }
                 }
+                return true;
             }
         }
+        return false;
     }
 
     /** The hurt that charges the sign, then the reflect itself if the hurt did not make it. */
@@ -143,7 +181,7 @@ public final class ProjectileReflect {
         return motion.lengthSqr() >= 1.0E-6 && -defender.getLookAngle().dot(motion.normalize()) >= minFacing;
     }
 
-    /** Off where {@code defender} looks, at its own speed plus {@code speedBonus}, and theirs from now on. */
+    /** Off where {@code defender} looks, at its own speed plus {@code speedBonus}, and theirs while it flies. */
     static void sendBack(Projectile projectile, LivingEntity defender, double speedBonus) {
         Vec3 motion = defender.getLookAngle().scale(projectile.getDeltaMovement().length() + speedBonus);
         projectile.setDeltaMovement(motion);
@@ -153,6 +191,10 @@ public final class ProjectileReflect {
         projectile.xRotO = projectile.getXRot();
         // Makes the tracker send clients the new speed and position this tick (ServerEntity#sendChanges).
         projectile.needsSync = true;
+        if (projectile instanceof ThrownTrident trident && trident.owner != null
+                && !trident.getPersistentData().contains(THROWER)) {
+            trident.getPersistentData().store(THROWER, UUIDUtil.CODEC, trident.owner.getUUID());
+        }
         if (projectile instanceof AbstractArrow arrow) {
             // setOwner makes a mob's arrow collectable once a player owns it, which would turn every
             // reflected drowned trident into a free one. Upstream left the pickup rule alone.
