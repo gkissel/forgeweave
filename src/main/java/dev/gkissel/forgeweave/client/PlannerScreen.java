@@ -125,7 +125,7 @@ public class PlannerScreen extends Screen {
         filter = textBox("filter", "filter_hint");
         filter.setResponder(text -> refreshChoices());
         nameBox = textBox("bookmark_name", "name_hint");
-        nameBox.setMaxLength(32);
+        nameBox.setMaxLength(PlannerBookmarks.NAME_MAX_LENGTH);
         nameBox.setResponder(text -> refreshButtons());
         codeBox = textBox("code", "code_hint");
         codeBox.setMaxLength(Blueprint.MAX_CODE_LENGTH);
@@ -420,7 +420,7 @@ public class PlannerScreen extends Screen {
         if (name.isEmpty()) {
             name = built.getHoverName().getString();
         }
-        PlannerBookmarks.add(name, plan.encode());
+        name = PlannerBookmarks.add(name, plan.encode());
         status(Component.translatable("gui.forgeweave.planner.saved", name), false);
         refreshBookmarks();
         bookmarkList.reveal(bookmarks.size() - 1);

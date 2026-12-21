@@ -329,9 +329,13 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     private Blueprint pinned;
     @Nullable
     private PlannerWidgets.TextButton assembleButton;
-    /** Issue #1240: the planner and assemble buttons hang under the info panels, outside the panel art. */
+    /**
+     * Issue #1240's planner and assemble buttons. Issue #1339 moved them from under the info panels
+     * to just above the selection grid's top beam, left-aligned with the grid, where new players look first.
+     */
     private static final int PLANNER_BUTTON_W = 62;
     private static final int PLANNER_BUTTON_H = 16;
+    private static final int PLANNER_BUTTON_GAP = 2;
 
     public ToolStationScreen(ToolStationMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, BASE_WIDTH, BASE_HEIGHT);
@@ -361,10 +365,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                         Component.translatable("gui.forgeweave.tool_station.next_page"), button -> turnPage(1))
                 .bounds(leftPos + grid.x(grid.columns() - 1), topPos + grid.arrowsY(), BUTTON_SIZE, BUTTON_SIZE).build());
         updatePageArrows();
-        int buttonsY = topPos + plannerButtonsY();
+        int buttonsX = plannerButtonsX();
+        int buttonsY = plannerButtonsY();
         addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(), Component.translatable("gui.forgeweave.planner.open"),
                         () -> minecraft.setScreen(new PlannerScreen(this))))
-                .place(new ScreenRectangle(panelX(), buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
+                .place(new ScreenRectangle(buttonsX, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
         pinned = PlannerBookmarks.pinned().flatMap(code -> {
             try {
                 return Optional.of(Blueprint.decode(code, Blueprint.ids(registries())));
@@ -375,14 +380,22 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         assembleButton = addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(),
                 Component.translatable("gui.forgeweave.planner.assemble"), this::assemblePinned));
         assembleButton.place(new ScreenRectangle(
-                panelX() + InfoPanel.WIDTH - PLANNER_BUTTON_W, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
+                buttonsX + PLANNER_BUTTON_W + PLANNER_BUTTON_GAP, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
         assembleButton.visible = pinned != null;
         openPreview();
         updateInfo();
     }
 
-    private static int plannerButtonsY() {
-        return PANEL_TOP + InfoPanel.HEIGHT * 2 + PANEL_SPACING * 2;
+    private int plannerButtonsX() {
+        return leftPos + grid.x(0);
+    }
+
+    /**
+     * Above the grid's beam, which sits at {@code topPos}. Vanilla caps the GUI scale so the scaled
+     * window is at least 240 high, which leaves {@code topPos} at 33 or more: the row always fits.
+     */
+    private int plannerButtonsY() {
+        return topPos - PLANNER_BUTTON_GAP - PLANNER_BUTTON_H;
     }
 
     /** The one-click fill (issue #1240): the server redoes every check, see {@code FillBlueprintPayload}. */
@@ -855,7 +868,8 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         if (preview.isOpen()) {
             areas.add(preview.bounds());
         }
-        areas.add(new Rect2i(panelX(), topPos + plannerButtonsY(), InfoPanel.WIDTH, PLANNER_BUTTON_H));
+        areas.add(new Rect2i(plannerButtonsX(), plannerButtonsY(), PLANNER_BUTTON_W * 2 + PLANNER_BUTTON_GAP,
+                PLANNER_BUTTON_H));
         return areas;
     }
 
