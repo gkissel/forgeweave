@@ -911,7 +911,7 @@ public class ModifierGameTests {
     }
 
     /** Runs one application through the station and returns the modified tool. */
-    private static ItemStack applyReagent(GameTestHelper helper, Player player, BlockPos pos, ItemStack tool,
+    static ItemStack applyReagent(GameTestHelper helper, Player player, BlockPos pos, ItemStack tool,
             ItemStack reagent) {
         ToolStationBlockEntity blockEntity = helper.getBlockEntity(pos);
         blockEntity.container().setItem(0, tool);
