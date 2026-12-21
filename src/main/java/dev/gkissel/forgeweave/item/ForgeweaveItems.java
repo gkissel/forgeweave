@@ -579,6 +579,61 @@ public final class ForgeweaveItems {
     // items/wooden_hopper.png (see ForgeweaveItemModelProvider).
     public static final DeferredItem<BlockItem> WOODEN_HOPPER = ITEMS.registerSimpleBlockItem("wooden_hopper", ForgeweaveBlocks.WOODEN_HOPPER);
 
+    // ===== Tinkers' Construct 2 (1.12.2) gadget restoration: Drying Rack, jerky, Mom's Spaghetti =====
+
+    // Upstream: TinkerGadgets#registerItems / #registerDrying / #registerSmelting, TinkerCommons#jerky*
+
+    // (branch 1.12 @ c01173c, MIT). Nutrition and saturation are upstream's own values.
+
+    public static final DeferredItem<BlockItem> DRYING_RACK = ITEMS.registerSimpleBlockItem("drying_rack", ForgeweaveBlocks.DRYING_RACK);
+
+
+    public static final DeferredItem<Item> JERKY_MONSTER = jerky("jerky_monster", 4, 0.4F);
+
+    public static final DeferredItem<Item> JERKY_BEEF = jerky("jerky_beef", 8, 1.0F);
+
+    public static final DeferredItem<Item> JERKY_CHICKEN = jerky("jerky_chicken", 6, 0.8F);
+
+    public static final DeferredItem<Item> JERKY_PORK = jerky("jerky_pork", 8, 1.0F);
+
+    public static final DeferredItem<Item> JERKY_MUTTON = jerky("jerky_mutton", 6, 1.0F);
+
+    public static final DeferredItem<Item> JERKY_RABBIT = jerky("jerky_rabbit", 5, 0.8F);
+
+    public static final DeferredItem<Item> JERKY_FISH = jerky("jerky_fish", 5, 0.8F);
+
+    public static final DeferredItem<Item> JERKY_SALMON = jerky("jerky_salmon", 6, 1.0F);
+
+    public static final DeferredItem<Item> JERKY_CLOWNFISH = jerky("jerky_clownfish", 3, 0.8F);
+
+    public static final DeferredItem<Item> JERKY_PUFFERFISH = jerky("jerky_pufferfish", 3, 0.8F);
+
+
+    /** Upstream TinkerCommons:362-372 -- edibles.addFood(meta, hunger, saturation, name). */
+
+    private static DeferredItem<Item> jerky(String id, int nutrition, float saturation) {
+
+        return ITEMS.registerItem(id, Item::new,
+
+                () -> new Item.Properties().food(new FoodProperties.Builder()
+
+                        .nutrition(nutrition).saturationModifier(saturation).build()));
+
+    }
+
+
+    // Mom's Spaghetti chain (upstream ItemSpaghetti metas hard/soggy/cold, ItemMomsSpaghetti).
+
+    public static final DeferredItem<Item> SPAGHETTI_HARD = ITEMS.registerSimpleItem("spaghetti_hard");
+
+    public static final DeferredItem<Item> SPAGHETTI_SOGGY = ITEMS.registerSimpleItem("spaghetti_soggy");
+
+    public static final DeferredItem<Item> SPAGHETTI_COLD = ITEMS.registerSimpleItem("spaghetti_cold");
+
+    public static final DeferredItem<MomsSpaghettiItem> MOMS_SPAGHETTI = ITEMS.registerItem("moms_spaghetti",
+
+            MomsSpaghettiItem::new, () -> new Item.Properties().durability(MomsSpaghettiItem.MAX_USES));
+
     // Grout (docs/SCOPE.md M2 issue #93; placeable block per issue #129, overruling PR #115's
     // "plain item" deviation). Upstream 1.12 ships grout as one state of a multi-purpose "soil"
     // block shared with graveyard/consecrated soil and slimy mud (BlockSoil.SoilTypes, NOTICE.md) --

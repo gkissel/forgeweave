@@ -4231,6 +4231,30 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.leafsprung.description", "A %s%% chance that a shot costs no arrow.");
 
         add("tooltip.forgeweave.trait.banked_strike", "Banked: %s charges, worth %s damage");
+        // Tinkers' Construct 2 (1.12.2) gadget restoration: Drying Rack, jerky, Mom's Spaghetti.
+        add("block.forgeweave.drying_rack", "Drying Rack");
+        add("item.forgeweave.jerky_monster", "Monster Jerky");
+        add("item.forgeweave.jerky_beef", "Beef Jerky");
+        add("item.forgeweave.jerky_chicken", "Chicken Jerky");
+        add("item.forgeweave.jerky_pork", "Bacon Jerky");
+        add("item.forgeweave.jerky_mutton", "Mutton Jerky");
+        add("item.forgeweave.jerky_rabbit", "Rabbit Jerky");
+        add("item.forgeweave.jerky_fish", "Fish Jerky");
+        add("item.forgeweave.jerky_salmon", "Salmon Jerky");
+        add("item.forgeweave.jerky_clownfish", "Clownfish Jerky");
+        add("item.forgeweave.jerky_pufferfish", "Fugu Jerky");
+        add("item.forgeweave.spaghetti_hard", "Impossibly Hard Wheat Sticks");
+        add("item.forgeweave.spaghetti_soggy", "Soggy Noodles");
+        add("item.forgeweave.spaghetti_cold", "Cold Dried Noodles");
+        add("item.forgeweave.moms_spaghetti", "Mom's Spaghetti");
+        add("item.forgeweave.moms_spaghetti.uses", "Uses: %s");
+        add("item.forgeweave.moms_spaghetti.nourishment", "Nourishment: %s");
+        add("item.forgeweave.moms_spaghetti.saturation", "Saturation: %s%%");
+        add("item.forgeweave.moms_spaghetti.tooltip1", "§oI guess they're all right... but it's just not the same.\nThey definitely need some sauce, but it has to be red.");
+        add("item.forgeweave.moms_spaghetti.tooltip2", "§oSomething is missing.. could use some meat. Mama always used ALL the meat.\nI should get at least three different meat types.");
+        add("item.forgeweave.moms_spaghetti.tooltip3", "§oJust like mama used to make them.");
+        add("item.forgeweave.moms_spaghetti.hint", "Sneak + use: beetroot soup in the off hand adds sauce; once sauced, three different cooked meats add meat; wheat in the off hand restores one use.");
+
     }
 
     /** One tool's ported {@code ContentTool#properties} bullets, keyed {@code <tool>.property.<n>}. */

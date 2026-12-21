@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "forgeweave:drying_rack",
+  "key": {
+    "A": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "AAA"
+  ],
+  "result": {
+    "id": "forgeweave:drying_rack"
+  }
+}

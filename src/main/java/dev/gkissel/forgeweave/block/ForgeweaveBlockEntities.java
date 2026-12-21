@@ -139,5 +139,10 @@ public final class ForgeweaveBlockEntities {
             BLOCK_ENTITIES.register("wooden_hopper", () -> new BlockEntityType<>(
                     WoodenHopperBlockEntity::new, ForgeweaveBlocks.WOODEN_HOPPER.get()));
 
+    // Drying Rack, restored from Tinkers' Construct 2 (1.12.2) TileDryingRack (branch 1.12 @ c01173c, MIT).
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingRackBlockEntity>> DRYING_RACK =
+            BLOCK_ENTITIES.register("drying_rack", () -> new BlockEntityType<>(
+                    DryingRackBlockEntity::new, ForgeweaveBlocks.DRYING_RACK.get()));
+
     private ForgeweaveBlockEntities() {}
 }

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "forgeweave:inject/moms_spaghetti",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "forgeweave:spaghetti_hard"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ]
+    }
+  ]
+}

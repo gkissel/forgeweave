@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "forgeweave:item/spaghetti_hard"
+  },
+  "parent": "minecraft:item/generated"
+}

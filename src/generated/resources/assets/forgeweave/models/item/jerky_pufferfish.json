@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "forgeweave:item/jerky_pufferfish"
+  },
+  "parent": "minecraft:item/generated"
+}

@@ -133,6 +133,14 @@ public final class ForgeweaveBlocks {
                     .strength(3.0F, 8.0F)
                     .sound(SoundType.WOOD).setId(blockKey("wooden_hopper"))));
 
+    // Drying Rack, restored from Tinkers' Construct 2 (1.12.2) BlockRack (branch 1.12 @ c01173c, MIT).
+    // Material.WOOD, hardness 2.0, SoundType.WOOD. The upright rack model only for now; see DryingRackBlock.
+    public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.register("drying_rack",
+            () -> new DryingRackBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD).setId(blockKey("drying_rack"))));
+
     // Grout (docs/SCOPE.md M2 issue #93; issue #129 fix). Upstream 1.12 ships it as one state of
     // BlockSoil (SoilTypes.GROUT, NOTICE.md): Material.SAND, hardness 3.0, SoundType.SAND, and a
     // slipperiness of 0.8 (default is 0.6) -- ported via soilProperties() below. Harvest level
