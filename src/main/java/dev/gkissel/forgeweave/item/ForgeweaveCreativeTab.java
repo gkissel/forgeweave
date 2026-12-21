@@ -200,6 +200,22 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.PATTERN_CHEST.get());
         output.accept(ForgeweaveItems.PART_CHEST.get());
         output.accept(ForgeweaveItems.WOODEN_HOPPER.get()); // #822
+        // Tinkers' Construct 2 (1.12.2) gadget restoration: Drying Rack, jerky, Mom's Spaghetti.
+        output.accept(ForgeweaveItems.DRYING_RACK.get());
+        output.accept(ForgeweaveItems.JERKY_MONSTER.get());
+        output.accept(ForgeweaveItems.JERKY_BEEF.get());
+        output.accept(ForgeweaveItems.JERKY_CHICKEN.get());
+        output.accept(ForgeweaveItems.JERKY_PORK.get());
+        output.accept(ForgeweaveItems.JERKY_MUTTON.get());
+        output.accept(ForgeweaveItems.JERKY_RABBIT.get());
+        output.accept(ForgeweaveItems.JERKY_FISH.get());
+        output.accept(ForgeweaveItems.JERKY_SALMON.get());
+        output.accept(ForgeweaveItems.JERKY_CLOWNFISH.get());
+        output.accept(ForgeweaveItems.JERKY_PUFFERFISH.get());
+        output.accept(ForgeweaveItems.SPAGHETTI_HARD.get());
+        output.accept(ForgeweaveItems.SPAGHETTI_SOGGY.get());
+        output.accept(ForgeweaveItems.SPAGHETTI_COLD.get());
+        output.accept(ForgeweaveItems.MOMS_SPAGHETTI.get());
 
         output.accept(ForgeweaveItems.GROUT.get());
         output.accept(ForgeweaveItems.SEARED_BRICK.get());
