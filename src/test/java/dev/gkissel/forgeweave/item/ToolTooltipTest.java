@@ -642,8 +642,18 @@ class ToolTooltipTest {
         assertEquals(List.of(
                 StationText.durabilityStat(120, 160),
                 guiStat("mining_speed", "4", SPEED_COLOR),
-                guiStat("attack_damage", "3", ATTACK_COLOR)),
+                guiStat("attack_damage", "3", ATTACK_COLOR),
+                guiStat("attack_speed_total", "1.2", ATTACK_COLOR)),
                 StationText.toolStats(assembledPickaxe(40, List.of())));
+    }
+
+    /** Issue #1338: the attack speed row is the tool type's attacks per second, the same number the attribute gives. */
+    @Test
+    void stationPanelShowsTheToolTypesAttackSpeed() {
+        ItemStack stack = assembledTool(ForgeweaveItems.TOOL_BROADSWORD.get(), 0, List.of());
+
+        List<Component> lines = StationText.toolStats(stack);
+        assertTrue(lines.contains(guiStat("attack_speed_total", "1.6", ATTACK_COLOR)), () -> "got " + lines);
     }
 
     /**

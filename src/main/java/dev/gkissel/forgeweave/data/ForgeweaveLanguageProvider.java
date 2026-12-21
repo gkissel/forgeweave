@@ -958,6 +958,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.stat.mining_speed", "Mining Speed: %s");
         add("gui.forgeweave.stat.attack_damage", "Attack Damage: %s");
         add("gui.forgeweave.stat.attack_speed", "Attack Speed Bonus: +%s");
+        add("gui.forgeweave.stat.attack_speed_total", "Attack Speed: %s");
         add("gui.forgeweave.stat.handle_modifier", "Handle Modifier: %sx");
         add("gui.forgeweave.stat.handle_durability", "Handle Durability: %s");
         add("gui.forgeweave.stat.extra_durability", "Binding Durability: %s");
@@ -999,6 +1000,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "The base value for attack calculations. The end result depends on the tool and its other parts.");
         add("gui.forgeweave.stat.attack_speed.desc",
                 "Attacks per second added to the tool type's own attack speed. Parts average it by weight.");
+        add("gui.forgeweave.stat.attack_speed_total.desc",
+                "Attacks per second at full strength. The tool type sets it, not the material. A few materials, traits and modifiers change it, and the Attack Speed Bonus line shows any the parts add.");
         add("gui.forgeweave.stat.handle_modifier.desc",
                 "How suitable this material is as a handle. The tool's total durability is multiplied by it.");
         add("gui.forgeweave.stat.handle_durability.desc",
@@ -3258,7 +3261,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "What next: everything you wear and swing keeps growing. Read Leveling.");
         add("book.forgeweave.materials.intro.title", "Materials");
         add("book.forgeweave.materials.intro.text",
-                "Every part of a tool contributes the stats of the material it is made from: the head brings durability, mining speed and attack; the handle multiplies durability; a binding adds a flat bonus.\n\nMaterials also grant traits: special behaviours listed on the pages that follow.");
+                "Every part of a tool contributes the stats of the material it is made from: the head brings durability, mining speed and attack; the handle multiplies durability; a binding adds a flat bonus.\n\nAttack speed is the exception: the tool type sets it, not the material. Only the few materials, traits and modifiers that list an attack speed bonus change it.\n\nMaterials also grant traits: special behaviours listed on the pages that follow.");
         // The mining ladder, rung by rung: what each rung mines and the first head that reaches it,
         // then every other way a tool changes rung. Answers the "what pickaxe mines resonite?"
         // question players ask, which the tier tags alone never told them.
