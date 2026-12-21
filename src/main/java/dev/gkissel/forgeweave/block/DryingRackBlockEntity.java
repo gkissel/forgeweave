@@ -1,0 +1,286 @@
+package dev.gkissel.forgeweave.block;
+
+import java.util.Optional;
+
+import javax.annotation.Nonnull;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+import dev.gkissel.forgeweave.recipe.DryingRecipe;
+
+/**
+ * The Drying Rack's contents and timer, upstream 1.12's {@code TileDryingRack}: two one-item slots,
+ * an input that is drying and an output holding what it dried into. Only one is ever filled; the
+ * output slot exists so a hopper can tell finished items apart. An item with no drying row goes
+ * straight into the output, as upstream does, so it hangs on the rack but never ticks.
+ *
+ * <p>Hoppers and pipes see the same two slots on every side, as upstream's
+ * {@code SidedInvWrapper}: they can insert into the input only while the rack is empty, and take
+ * only from the output.
+ */
+public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBlockEntity {
+    private static final String TAG_INPUT = "input";
+    private static final String TAG_OUTPUT = "output";
+    private static final String TAG_TIME = "time";
+    private static final String TAG_MAX_TIME = "max_time";
+    public static final int SLOT_INPUT = 0;
+    public static final int SLOT_OUTPUT = 1;
+    private static final int FULL_SIGNAL = 15;
+
+    private ItemStack input = ItemStack.EMPTY;
+    private ItemStack output = ItemStack.EMPTY;
+    private int time;
+    private int maxTime;
+    @Nonnull
+    private Block texture = Blocks.OAK_SLAB;
+    private final IItemHandler itemHandler = new Handler();
+
+    public DryingRackBlockEntity(BlockPos pos, BlockState state) {
+        super(ForgeweaveBlockEntities.DRYING_RACK.get(), pos, state);
+    }
+
+    public ItemStack input() {
+        return input;
+    }
+
+    public ItemStack output() {
+        return output;
+    }
+
+    /** Ticks spent drying the current input. */
+    public int time() {
+        return time;
+    }
+
+    /** Ticks the current input needs in total, or 0 when nothing is drying. */
+    public int maxTime() {
+        return maxTime;
+    }
+
+    /** What the renderer draws: whichever slot holds something. */
+    public ItemStack displayed() {
+        return output.isEmpty() ? input : output;
+    }
+
+    public int comparatorSignal() {
+        return output.isEmpty() ? 0 : FULL_SIGNAL;
+    }
+
+    /** Upstream {@code TileItemRack#interact}: hang one item from the hand, or take back what hangs there. */
+    public void interact(Player player, InteractionHand hand) {
+        if (input.isEmpty() && output.isEmpty()) {
+            ItemStack held = player.getItemInHand(hand);
+            if (!held.isEmpty()) {
+                insert(held.split(1));
+            }
+            return;
+        }
+        ItemHandlerHelper.giveItemToPlayer(player, take());
+    }
+
+    /** Hangs {@code stack} (one item) on an empty rack. */
+    void insert(ItemStack stack) {
+        Optional<RecipeHolder<DryingRecipe>> recipe = level == null ? Optional.empty() : DryingRecipe.find(level, stack);
+        time = 0;
+        if (recipe.isPresent()) {
+            input = stack;
+            maxTime = recipe.get().value().time();
+        } else {
+            output = stack;
+            maxTime = 0;
+        }
+        changed();
+    }
+
+    /** Empties the rack, output first, and returns what it held. */
+    ItemStack take() {
+        ItemStack taken;
+        if (!output.isEmpty()) {
+            taken = output;
+            output = ItemStack.EMPTY;
+        } else {
+            taken = input;
+            input = ItemStack.EMPTY;
+        }
+        time = 0;
+        maxTime = 0;
+        changed();
+        return taken;
+    }
+
+    public void serverTick() {
+        if (input.isEmpty() || maxTime <= 0) {
+            return;
+        }
+        time++;
+        if (time < maxTime) {
+            setChanged();
+            return;
+        }
+        // Looked up again at the end, as upstream does: a row removed or switched off mid-dry leaves
+        // the item as it was, moved to the output.
+        ItemStack dried = DryingRecipe.find(level, input)
+                .map(holder -> holder.value().result().copy())
+                .orElse(input);
+        output = dried;
+        input = ItemStack.EMPTY;
+        time = 0;
+        maxTime = 0;
+        changed();
+    }
+
+    void dropContents() {
+        if (level != null) {
+            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), input);
+            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), output);
+        }
+        input = ItemStack.EMPTY;
+        output = ItemStack.EMPTY;
+    }
+
+    /** Persists, tells tracking clients what now hangs here, and wakes comparators. */
+    private void changed() {
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        }
+    }
+
+    @Override
+    public Block getTexture() {
+        return texture;
+    }
+
+    @Override
+    public void setTexture(Block texture) {
+        if (this.texture == texture) {
+            return;
+        }
+        this.texture = texture;
+        WoodTexturedBlockEntity.notifyTextureChanged(this);
+    }
+
+    @Nonnull
+    @Override
+    public ModelData getModelData() {
+        return WoodTexturedBlockEntity.modelData(texture);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        WoodTexturedBlockEntity.collectTextureComponent(this, builder);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!input.isEmpty()) {
+            tag.put(TAG_INPUT, input.save(registries));
+        }
+        if (!output.isEmpty()) {
+            tag.put(TAG_OUTPUT, output.save(registries));
+        }
+        tag.putInt(TAG_TIME, time);
+        tag.putInt(TAG_MAX_TIME, maxTime);
+        WoodTexturedBlockEntity.writeTexture(tag, texture);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        input = ItemStack.parseOptional(registries, tag.getCompound(TAG_INPUT));
+        output = ItemStack.parseOptional(registries, tag.getCompound(TAG_OUTPUT));
+        time = tag.getInt(TAG_TIME);
+        maxTime = tag.getInt(TAG_MAX_TIME);
+        Block previous = texture;
+        texture = WoodTexturedBlockEntity.readTexture(tag, Blocks.OAK_SLAB);
+        if (previous != texture && level != null && level.isClientSide) {
+            requestModelDataUpdate();
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    public IItemHandler itemHandler() {
+        return itemHandler;
+    }
+
+    /** Wires {@link Capabilities.ItemHandler#BLOCK} on every side; called from {@code Forgeweave}'s constructor. */
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.DRYING_RACK.get(),
+                (rack, side) -> rack.itemHandler);
+    }
+
+    /** Upstream's {@code canInsertItem}/{@code canExtractItem} over the two slots. */
+    private final class Handler implements IItemHandler {
+        @Override
+        public int getSlots() {
+            return 2;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return slot == SLOT_INPUT ? input : slot == SLOT_OUTPUT ? output : ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (slot != SLOT_INPUT || stack.isEmpty() || !input.isEmpty() || !output.isEmpty()) {
+                return stack;
+            }
+            if (!simulate) {
+                insert(stack.copyWithCount(1));
+            }
+            return stack.getCount() == 1 ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - 1);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (slot != SLOT_OUTPUT || amount <= 0 || output.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            return simulate ? output.copy() : take();
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return slot == SLOT_INPUT;
+        }
+    }
+}

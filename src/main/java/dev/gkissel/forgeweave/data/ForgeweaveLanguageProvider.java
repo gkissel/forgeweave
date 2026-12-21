@@ -94,6 +94,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.oreToIngotRatio", "Ingots per Ore");
         add("forgeweave.configuration.obsidianAlloy", "Obsidian Alloy");
         add("forgeweave.configuration.addFlintRecipe", "Gravel to Flint Recipe");
+        add("forgeweave.configuration.addLeatherDryingRecipe", "Leather Drying Recipe");
         add("forgeweave.configuration.matchVanillaSlimeblock", "Match the Vanilla Slime Block");
         add("forgeweave.configuration.enableClayCasts", "Clay Casts");
         add("forgeweave.configuration.craftCastableMaterials", "Craft Castable Materials");
@@ -199,6 +200,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.PATTERN_CHEST, "Pattern Chest");
         addBlock(ForgeweaveBlocks.PART_CHEST, "Part Chest");
         addBlock(ForgeweaveBlocks.WOODEN_HOPPER, "Wooden Hopper"); // #822
+        addBlock(ForgeweaveBlocks.DRYING_RACK, "Drying Rack");
 
         // Grout (docs/SCOPE.md M2 issue #93; block per issue #129), name ported from upstream 1.12's
         // tile.tconstruct.soil.grout.name entry (NOTICE.md).
@@ -2098,6 +2100,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #931: entity melting (what a living entity standing in the smeltery melts into), the third
         // and last previously-invisible smeltery mechanic.
         add("jei.category.forgeweave.entity_melting", "Entity Melting");
+        add("jei.category.forgeweave.drying", "Drying"); // upstream gui.jei.drying.title
+        add("jei.category.forgeweave.drying.time", "%s:%s");
         // Shown only for the one synthetic row built off EntityMeltingRecipe#defaultResult
         // (EntityMeltingRecipes#build) rather than an actual entity_melting_recipe entry.
         add("jei.category.forgeweave.entity_melting.default", "Any other living entity");
@@ -2418,6 +2422,40 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.slimeDrop(SlimeColour.PURPLE), "Gelatinous Purple Slime Drop");
         addItem(ForgeweaveItems.slimeDrop(SlimeColour.BLOOD), "Coagulated Blood Drop");
         addItem(ForgeweaveItems.slimeDrop(SlimeColour.MAGMA), "Gelatinous Magma Slime Drop");
+        // Upstream's item.tconstruct.edible.jerky_*.name. Pork is "Bacon Jerky" and pufferfish is
+        // "Fugu Jerky" upstream, kept.
+        addItem(ForgeweaveItems.MONSTER_JERKY, "Monster Jerky");
+        addItem(ForgeweaveItems.BEEF_JERKY, "Beef Jerky");
+        addItem(ForgeweaveItems.CHICKEN_JERKY, "Chicken Jerky");
+        addItem(ForgeweaveItems.PORK_JERKY, "Bacon Jerky");
+        addItem(ForgeweaveItems.MUTTON_JERKY, "Mutton Jerky");
+        addItem(ForgeweaveItems.RABBIT_JERKY, "Rabbit Jerky");
+        addItem(ForgeweaveItems.FISH_JERKY, "Fish Jerky");
+        addItem(ForgeweaveItems.SALMON_JERKY, "Salmon Jerky");
+        addItem(ForgeweaveItems.CLOWNFISH_JERKY, "Clownfish Jerky");
+        addItem(ForgeweaveItems.PUFFERFISH_JERKY, "Fugu Jerky");
+        // Upstream's item.tconstruct.spaghetti.*.name and .tooltip, and the moms_spaghetti strings.
+        // Upstream's multi-line tooltips become one key per line.
+        addItem(ForgeweaveItems.HARD_SPAGHETTI, "Impossibly Hard Wheat Sticks");
+        add("tooltip.forgeweave.hard_spaghetti.1", "Completely inedible like that.");
+        add("tooltip.forgeweave.hard_spaghetti.2", "They need to be softened up, even your sweaty palms aren't enough for that.");
+        add("tooltip.forgeweave.hard_spaghetti.3", "They should probably soak in some water for a while.");
+        addItem(ForgeweaveItems.SOGGY_SPAGHETTI, "Soggy Noodles");
+        add("tooltip.forgeweave.soggy_spaghetti.1", "Now they're all wet, even your spaghetti arms can bend them now.");
+        add("tooltip.forgeweave.soggy_spaghetti.2", "Let's hang them up and get them dry.");
+        addItem(ForgeweaveItems.COLD_SPAGHETTI, "Cold Dried Noodles");
+        add("tooltip.forgeweave.cold_spaghetti.1", "Well, that's better, but they still taste gross.");
+        add("tooltip.forgeweave.cold_spaghetti.2", "Warming them up should make them edible.");
+        add("tooltip.forgeweave.cold_spaghetti.3", "They might even be good enough to get you off your weak knees.");
+        addItem(ForgeweaveItems.MOMS_SPAGHETTI, "Mom's Spaghetti");
+        add("tooltip.forgeweave.moms_spaghetti.uses", "Noms: %s/%s");
+        add("tooltip.forgeweave.moms_spaghetti.sauce", "with Sauce");
+        add("tooltip.forgeweave.moms_spaghetti.meat", "with Meat");
+        add("tooltip.forgeweave.moms_spaghetti.plain", "I guess they're all right... but it's just not the same.");
+        add("tooltip.forgeweave.moms_spaghetti.plain.hint", "They definitely need some sauce, but it has to be red.");
+        add("tooltip.forgeweave.moms_spaghetti.sauced", "Something is missing... could use some meat. Mama always used ALL the meat.");
+        add("tooltip.forgeweave.moms_spaghetti.sauced.hint", "I should get at least three different meat types.");
+        add("tooltip.forgeweave.moms_spaghetti.done", "Just like mama used to make them.");
         addItem(ForgeweaveItems.INGOT_KNIGHTSLIME, "Knightslime Ingot");
         addItem(ForgeweaveItems.NUGGET_KNIGHTSLIME, "Knightslime Nugget");
 

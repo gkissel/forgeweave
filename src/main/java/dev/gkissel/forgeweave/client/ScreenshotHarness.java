@@ -591,7 +591,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DONE
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -611,6 +611,8 @@ public final class ScreenshotHarness {
     private static final String PLANNER_ONLY_PROPERTY = "forgeweave.screenshot_harness_planner_only";
     /** Opt-in, {@code -PharnessTwoHandedOnly}: capture how the broadsword is held and exit. */
     private static final String TWO_HANDED_ONLY_PROPERTY = "forgeweave.screenshot_harness_two_handed_only";
+    /** Opt-in, {@code -PharnessDryingRackOnly}: capture the Drying Rack and its foods and exit. */
+    private static final String DRYING_RACK_ONLY_PROPERTY = "forgeweave.screenshot_harness_drying_rack_only";
     /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge} and {@code tool_station_sword}. */
     private static final int PLANNER_STATIONS_FROM = 2;
     private static final int PLANNER_STATIONS_TO = 5;
@@ -772,6 +774,12 @@ public final class ScreenshotHarness {
                     advance(Stage.DONE);
                 }
             }
+            case DRYING_RACK -> {
+                if (DryingRackHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case WEAR_ARMOR -> wearArmor(mc);
             case SETTLE_ARMOR -> settleArmor(mc);
             case SETTLE_ARMOR_FIRST_PERSON -> settleArmorFirstPerson(mc);
@@ -928,6 +936,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(TWO_HANDED_ONLY_PROPERTY)) {
             mc.setScreen(null);
             advance(Stage.TWO_HANDED);
+            return;
+        }
+        if (Boolean.getBoolean(DRYING_RACK_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.DRYING_RACK);
             return;
         }
         if (Boolean.getBoolean(PLANNER_ONLY_PROPERTY)) {
