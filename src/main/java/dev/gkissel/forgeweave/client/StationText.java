@@ -27,6 +27,7 @@ import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
+import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -130,6 +131,13 @@ public final class StationText {
             lines.add(stat("mining_speed", stats.miningSpeed(), SPEED_COLOR));
         }
         lines.add(stat("attack_damage", stats.attackDamage(), ATTACK_COLOR));
+        // #1338: the finished tool's real attacks per second. A bow's launcher block replaces it.
+        if (!(tool.getItem() instanceof BowItem) && tool.getItem() instanceof ToolItem item) {
+            float attacksPerSecond = item.attacksPerSecond(tool);
+            if (attacksPerSecond > 0.0F) {
+                lines.add(stat("attack_speed_total", attacksPerSecond, ATTACK_COLOR));
+            }
+        }
         if (stats.attackSpeed() > 0.0F) {
             lines.add(stat("attack_speed", stats.attackSpeed(), ATTACK_COLOR));
         }
