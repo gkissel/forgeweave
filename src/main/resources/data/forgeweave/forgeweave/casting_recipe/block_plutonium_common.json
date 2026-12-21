@@ -1,0 +1,28 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_plutonium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/plutonium"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "ftbmaterials"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/plutonium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/plutonium"
+      ]
+    }
+  ]
+}

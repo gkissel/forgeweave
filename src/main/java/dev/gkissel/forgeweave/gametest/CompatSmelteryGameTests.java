@@ -81,7 +81,9 @@ public class CompatSmelteryGameTests {
     private static final List<String> UNSUPPLIED_MATERIALS = List.of(
             "zinc", "brass", "andesite_alloy", "rose_quartz",
             "infused_alloy", "reinforced_alloy", "atomic_alloy",
-            "hellforged");
+            "hellforged",
+            // Issue #1277. Antimony is left out: a fixture supplies it, see aTaggedIngotMeltsAndCastsWithoutAMaterial.
+            "lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium");
 
     /**
      * The negative path: tin's molten fluid exists (unconditional Java registration) but is
@@ -144,6 +146,36 @@ public class CompatSmelteryGameTests {
                 "expected no bronze alloy row without tin");
         helper.assertTrue(smelteryTabItems(helper).stream()
                 .anyMatch(stack -> stack.is(ForgeweaveFluids.BRONZE.bucket().get())), "expected the bronze bucket to be listed");
+        helper.succeed();
+    }
+
+    /**
+     * Issue #1277: a metal with a molten fluid and no tool material. The fixture datapack puts
+     * {@code minecraft:disc_fragment_5} in {@code c:ingots/antimony}, which is all it takes for the
+     * ingot to melt, for the bucket to show and for both ingot casts to give the item back. Nothing
+     * tags an antimony nugget or block, so those casts stay out.
+     */
+    @GameTest(template = "empty")
+    public static void aTaggedIngotMeltsAndCastsWithoutAMaterial(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        Fluid antimony = ForgeweaveFluids.ANTIMONY.still().get();
+        helper.assertTrue(registries.lookupOrThrow(Material.REGISTRY).getValue(id("antimony")) == null,
+                "antimony is not a tool material");
+        MeltingRecipe melting = MeltingRecipe.find(registries, new ItemStack(Items.DISC_FRAGMENT_5)).orElse(null);
+        helper.assertTrue(melting != null && melting.fluid() == antimony && melting.amount() == 144,
+                "expected the tagged ingot to melt into 144 mB of antimony, found " + melting);
+
+        Registry<CastingRecipe> casting = registries.lookupOrThrow(CastingRecipe.REGISTRY);
+        for (var cast : List.of(ForgeweaveItems.CAST_INGOT.get(), ForgeweaveItems.CLAY_CASTS.get("cast_ingot").get())) {
+            CastingRecipe pour = CastingRecipe.find(casting, CastingRecipe.Station.TABLE, new ItemStack(cast), antimony);
+            helper.assertTrue(pour != null && pour.result().is(Items.DISC_FRAGMENT_5) && pour.amount() == 144,
+                    "expected " + cast + " to pour the tagged ingot, found " + pour);
+        }
+        for (String row : List.of("nugget_antimony_common", "clay_nugget_antimony_common", "block_antimony_common")) {
+            helper.assertTrue(casting.getValue(id(row)) == null, row + " has no item to pour");
+        }
+        helper.assertTrue(smelteryTabItems(helper).stream()
+                .anyMatch(stack -> stack.is(ForgeweaveFluids.ANTIMONY.bucket().get())), "expected the antimony bucket to be listed");
         helper.succeed();
     }
 
