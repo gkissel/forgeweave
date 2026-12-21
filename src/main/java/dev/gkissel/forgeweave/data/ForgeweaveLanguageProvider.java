@@ -98,6 +98,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.enableClayCasts", "Clay Casts");
         add("forgeweave.configuration.craftCastableMaterials", "Craft Castable Materials");
         add("forgeweave.configuration.craftingStationBlacklist", "Crafting Station Blacklist");
+        add("forgeweave.configuration.classic", "Classic Preset");
         add("forgeweave.configuration.meltSpeedMultiplier", "Melt Speed Multiplier");
         add("forgeweave.configuration.returnExchangedParts", "Return Exchanged Parts");
         add("forgeweave.configuration.toolLeveling", "Tool Leveling");
