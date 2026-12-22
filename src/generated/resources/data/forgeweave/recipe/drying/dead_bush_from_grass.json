@@ -1,0 +1,13 @@
+{
+  "type": "forgeweave:drying",
+  "input": [
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern"
+  ],
+  "result": {
+    "id": "minecraft:dead_bush"
+  },
+  "time": 7200
+}

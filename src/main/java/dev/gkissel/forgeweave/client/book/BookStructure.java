@@ -65,10 +65,18 @@ public record BookStructure(Appearance appearance, List<SectionDef> sections) {
      * string, the tool item id for {@code tool} pages, the image for
      * {@code image with text below} pages, and the block-span data file for {@code structure}
      * pages (upstream's {@code data} reference, minus its one level of indirection through the
-     * per-language {@code multiblock.json} -- see {@link StructureInfo}).
+     * per-language {@code multiblock.json} -- see {@link StructureInfo}). {@code items} is a
+     * text page's optional row of item icons, drawn under its title (Forgeweave's own field, for
+     * the Gadgets chapter, which has no image art to show).
      */
     public record PageDef(String name, String type, @Nullable String item, @Nullable String image,
-            @Nullable String data) {}
+            @Nullable String data, List<String> items) {
+
+        public PageDef(String name, String type, @Nullable String item, @Nullable String image,
+                @Nullable String data) {
+            this(name, type, item, image, data, List.of());
+        }
+    }
 
     /** Parses the whole shipped tree; fails loudly on a missing file or unknown page type. */
     public static BookStructure load() {
@@ -107,7 +115,9 @@ public record BookStructure(Appearance appearance, List<SectionDef> sections) {
                     type,
                     page.has("item") ? page.get("item").getAsString() : null,
                     page.has("image") ? page.get("image").getAsString() : null,
-                    page.has("data") ? page.get("data").getAsString() : null));
+                    page.has("data") ? page.get("data").getAsString() : null,
+                    page.has("items") ? page.getAsJsonArray("items").asList().stream()
+                            .map(JsonElement::getAsString).toList() : List.of()));
         }
         return List.copyOf(pages);
     }

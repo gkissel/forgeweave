@@ -28,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -633,6 +634,9 @@ public class BookScreen extends Screen {
                 blocks.add(new Block(imageH + 4, (graphics, x, y) ->
                         graphics.blit(RenderPipelines.GUI_TEXTURED, image, x, y, 0, 0, PAGE_TEXT_W, imageH, 854, 480, 854, 480)));
             }
+            if (!text.items().isEmpty()) {
+                blocks.add(itemRowBlock(text.items()));
+            }
             bodyBlocks(blocks, Component.translatable(text.textKey()));
             if (text.ladder() != null) {
                 ladderBlocks(blocks, text.ladder());
@@ -728,6 +732,35 @@ public class BookScreen extends Screen {
             ladderArrow(graphics, x + headsEnd + 2, y + arrowY);
             ladderArrow(graphics, x + pickX + LADDER_CELL + 2, y + arrowY);
         }, rungRegions);
+    }
+
+    /**
+     * A text page's row of item icons, each naming itself on hover; wraps when it does not fit
+     * one line. One indivisible block, like a ladder rung.
+     */
+    private Block itemRowBlock(List<Identifier> items) {
+        int columns = Math.max(1, PAGE_TEXT_W / LADDER_CELL);
+        List<ItemStack> stacks = items.stream()
+                .map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(id)))
+                .toList();
+        List<Region> regions = new ArrayList<>();
+        for (int i = 0; i < stacks.size(); i++) {
+            regions.add(Region.of((i % columns) * LADDER_CELL, (i / columns) * LADDER_CELL,
+                    LADDER_CELL, LADDER_CELL, NO_TARGET, stacks.get(i).getHoverName()));
+        }
+        int rows = (stacks.size() + columns - 1) / columns;
+        List<Region> rowRegions = List.copyOf(regions);
+        return new Block(rows * LADDER_CELL + 4, (graphics, x, y) -> {
+            for (int i = 0; i < stacks.size(); i++) {
+                Region region = rowRegions.get(i);
+                int ix = x + region.dx();
+                int iy = y + region.dy();
+                if (this.hovered == region) {
+                    graphics.fill(ix, iy, ix + LADDER_CELL, iy + LADDER_CELL, HOVER_COLOR);
+                }
+                graphics.item(stacks.get(i), ix + 1, iy + 1);
+            }
+        }, rowRegions);
     }
 
     /** A 10px right-pointing arrow centred on {@code cy}: a 2px shaft and a 4-column head. */

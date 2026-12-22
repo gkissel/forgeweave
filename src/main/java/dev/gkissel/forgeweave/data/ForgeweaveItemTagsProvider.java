@@ -31,6 +31,7 @@ import dev.gkissel.forgeweave.block.SearedDuctBlockEntity;
 import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.item.PatternItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
@@ -66,6 +67,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // 1.21.1 wrote the legacy `c:slimeballs`, which NeoForge then folded into `c:slime_balls`;
         // 26.1 dropped that alias, so the five go straight into the tag the recipes read.
         ForgeweaveItems.slimeBalls().forEach(ball -> tag("slime_balls").add(ball.item().get()));
+
+        // Upstream's listAllmeatcooked (TinkerOredict.COOKED_MEAT): the cooked meats Mom's
+        // Spaghetti takes for its meat topping.
+        tag(MomsSpaghettiRecipe.MEATS).add(Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_COD,
+                Items.COOKED_MUTTON, Items.COOKED_PORKCHOP, Items.COOKED_RABBIT);
 
         tag("ingots/cobalt").add(ForgeweaveItems.INGOT_COBALT.get());
         tag("nuggets/cobalt").add(ForgeweaveItems.NUGGET_COBALT.get());

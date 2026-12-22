@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "forgeweave:soggy_spaghetti",
+  "result": {
+    "id": "forgeweave:cold_spaghetti"
+  },
+  "time": 18000
+}

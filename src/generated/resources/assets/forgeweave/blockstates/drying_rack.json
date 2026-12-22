@@ -1,0 +1,61 @@
+{
+  "variants": {
+    "face=ceiling,facing=east": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack",
+      "y": 90
+    },
+    "face=ceiling,facing=north": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack"
+    },
+    "face=ceiling,facing=south": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack",
+      "y": 180
+    },
+    "face=ceiling,facing=west": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack",
+      "y": 270
+    },
+    "face=floor,facing=east": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_floor",
+      "y": 90
+    },
+    "face=floor,facing=north": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_floor"
+    },
+    "face=floor,facing=south": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_floor",
+      "y": 180
+    },
+    "face=floor,facing=west": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_floor",
+      "y": 270
+    },
+    "face=wall,facing=east": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_wall",
+      "y": 90
+    },
+    "face=wall,facing=north": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_wall"
+    },
+    "face=wall,facing=south": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_wall",
+      "y": 180
+    },
+    "face=wall,facing=west": {
+      "type": "forgeweave:retextured_table",
+      "model": "forgeweave:block/drying_rack_wall",
+      "y": 270
+    }
+  }
+}

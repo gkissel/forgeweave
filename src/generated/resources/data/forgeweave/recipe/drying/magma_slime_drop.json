@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "forgeweave:magma_slime_ball",
+  "result": {
+    "id": "forgeweave:magma_slime_drop"
+  },
+  "time": 6000
+}

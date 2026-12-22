@@ -36,6 +36,7 @@ import dev.gkissel.forgeweave.client.SearedFurnaceScreen;
 import dev.gkissel.forgeweave.client.SmelteryScreen;
 import dev.gkissel.forgeweave.client.ModifierWorktableScreen; // #1057
 import dev.gkissel.forgeweave.client.StencilTableScreen;
+import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 import dev.gkissel.forgeweave.client.ToolStationScreen;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -127,7 +128,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
      * part or tool is covered automatically: every {@link PartItem} straight off the item registry
      * (same idiom as {@code client.ForgeweaveItemColors#tintedPartItems}), every assemblable tool off
      * {@link ToolAssemblyRecipes#ENTRIES} (ditto {@code #tintedToolItems}). The texture-bearing
-     * station items are a fixed five (issue #43/#44/#40/#152's retextured-table items), so those are
+     * station items are a fixed six (issue #43/#44/#40/#152's retextured-table items, plus the Drying Rack), so those are
      * named directly.
      */
     @Override
@@ -150,6 +151,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.registerSubtypeInterpreter(ForgeweaveItems.TOOL_FORGE.get(), textureInterpreter);
         registration.registerSubtypeInterpreter(ForgeweaveItems.CRAFTING_STATION.get(), textureInterpreter);
         registration.registerSubtypeInterpreter(ForgeweaveItems.STENCIL_TABLE.get(), textureInterpreter);
+        registration.registerSubtypeInterpreter(ForgeweaveItems.DRYING_RACK.get(), textureInterpreter);
     }
 
     @Override
@@ -183,7 +185,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                 new CoreTransformCategory(helper),
                 // #931: entity melting (what a living entity standing in the smeltery melts into),
                 // the third and last previously-invisible smeltery mechanic.
-                new EntityMeltingCategory(helper));
+                new EntityMeltingCategory(helper),
+                new DryingCategory(helper));
     }
 
     /**
@@ -225,6 +228,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addRecipes(SmelteryFuelCategory.TYPE, content.smelteryFuel());
         registration.addRecipes(CoreTransformCategory.TYPE, content.coreTransform());
         registration.addRecipes(EntityMeltingCategory.TYPE, content.entityMelting());
+        registration.addRecipes(DryingCategory.TYPE, RecipeViewerContent.drying(DryingRecipe.clientRecipes()));
 
         // Issue #752: Mending Moss (moss + 10 XP levels at a bookshelf, ForgeweaveModifiers#
         // onRightClickBookshelf) is not produced by any datapack recipe -- upstream has the identical
@@ -253,6 +257,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         // target as the station itself (issue #45's Part Crafting rework).
         // #1057: the Modifier Worktable catalyses only its own two functions.
         registration.addRecipeCatalyst(ForgeweaveItems.MODIFIER_WORKTABLE.get(), WorktableCategory.TYPE);
+        registration.addRecipeCatalyst(ForgeweaveItems.DRYING_RACK.get(), DryingCategory.TYPE);
         registration.addRecipeCatalyst(ForgeweaveItems.SHARD.get(), PartCraftingCategory.TYPE);
         registration.addRecipeCatalyst(ForgeweaveItems.CRAFTING_STATION.get(), RecipeTypes.CRAFTING);
 

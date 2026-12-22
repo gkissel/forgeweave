@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "forgeweave:derived/item/moms_spaghetti",
+    "layer1": "forgeweave:derived/item/moms_spaghetti_sauce",
+    "layer2": "forgeweave:derived/item/moms_spaghetti_meat"
+  }
+}
