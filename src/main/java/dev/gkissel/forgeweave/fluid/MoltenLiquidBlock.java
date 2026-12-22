@@ -1,0 +1,34 @@
+package dev.gkissel.forgeweave.fluid;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
+
+/**
+ * The block of every molten fluid that burns: 1.12's {@code BlockMolten}, which is
+ * {@code BlockTinkerFluid} with {@code Material.LAVA}. In 1.12 that material alone is what sets an
+ * entity on fire, through vanilla's {@code Entity#setOnFireFromLava}: 4 lava damage and 15 seconds
+ * of fire each tick, unless the entity is fire immune. Modern vanilla keys that on the lava fluid
+ * tag, which Forgeweave's fluids are not in, so this block calls the same {@link Entity#lavaHurt}
+ * itself. The fluid-height check is the 1.20 clone's {@code BurningLiquidBlock} idiom: only an
+ * entity actually in the fluid burns, not one merely brushing the block's bounds.
+ *
+ * <p>Temperature plays no part, as in 1.12: molten gold at 532 burns, blood at 336 and the slime
+ * fluids do not, because only the lava-material fluids get this block.
+ */
+public class MoltenLiquidBlock extends LiquidBlock {
+
+    public MoltenLiquidBlock(FlowingFluid fluid, Properties properties) {
+        super(fluid, properties);
+    }
+
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (entity.getFluidTypeHeight(fluid.getFluidType()) > 0) {
+            entity.lavaHurt();
+        }
+    }
+}
