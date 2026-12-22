@@ -599,7 +599,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, DONE
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -619,6 +619,8 @@ public final class ScreenshotHarness {
     private static final String PLANNER_ONLY_PROPERTY = "forgeweave.screenshot_harness_planner_only";
     /** Opt-in, {@code -PharnessTwoHandedOnly}: capture how the broadsword is held and exit. */
     private static final String TWO_HANDED_ONLY_PROPERTY = "forgeweave.screenshot_harness_two_handed_only";
+    /** Opt-in, {@code -PharnessAoeOnly}: capture the area tools' block outlines and cracks and exit. */
+    private static final String AOE_ONLY_PROPERTY = "forgeweave.screenshot_harness_aoe_only";
     /** Opt-in, {@code -PharnessBookOnly}: capture the guide-book scenes and exit. */
     private static final String BOOK_ONLY_PROPERTY = "forgeweave.screenshot_harness_book_only";
     /** Opt-in, {@code -PharnessDryingRackOnly}: capture the Drying Rack and its foods and exit. */
@@ -806,6 +808,12 @@ public final class ScreenshotHarness {
                     advance(Stage.DONE);
                 }
             }
+            case AOE_PREVIEW -> {
+                if (AoeHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case DRYING_RACK -> {
                 if (DryingRackHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
@@ -989,6 +997,11 @@ public final class ScreenshotHarness {
         // -Dforgeweave.screenshot_harness_jei_only=true jumps straight to them.
         if (Boolean.getBoolean(JEI_ONLY_PROPERTY)) {
             advance(Stage.OPEN_JEI);
+            return;
+        }
+        if (Boolean.getBoolean(AOE_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.AOE_PREVIEW);
             return;
         }
         if (Boolean.getBoolean(TWO_HANDED_ONLY_PROPERTY)) {
