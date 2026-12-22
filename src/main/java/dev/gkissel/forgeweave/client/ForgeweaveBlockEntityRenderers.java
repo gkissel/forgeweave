@@ -35,6 +35,9 @@ public final class ForgeweaveBlockEntityRenderers {
                 SmelteryControllerBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ForgeweaveBlockEntities.DEEP_CORE.get(),
                 SmelteryControllerBlockEntityRenderer::new);
+        // The Seared Reservoir's fluid, drawn with the smeltery's stacked-cuboid code.
+        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.SEARED_RESERVOIR.get(),
+                SearedReservoirBlockEntityRenderer::new);
         // #182: two instances of one renderer rather than two classes -- upstream's Table/Basin
         // subclasses differ only in the four numbers each passes up its constructor.
         event.registerBlockEntityRenderer(ForgeweaveBlockEntities.CASTING_TABLE.get(),
