@@ -1060,19 +1060,15 @@ public class BookScreen extends Screen {
         final int cell = BookLayout.INDEX_CELL;
         final int icon = 32;      // ElementSection.IMG_SIZE
         final int pitch = BookLayout.INDEX_COLUMN_W;
-        int gridSide = pitch * 3 - 5;
-        int ox = (PAGE_TEXT_W - gridSide) / 2;
-        int oy = (BookGeometry.PAGE_HEIGHT - gridSide) / 2;
 
         List<Region> regions = new ArrayList<>();
         for (int i = 0; i < links.size(); i++) {
             BookLink link = links.get(i);
-            regions.add(Region.of(ox + (i % 3) * pitch, oy + (i / 3) * pitch, cell, cell,
+            regions.add(Region.of(BookLayout.indexCellX(i), BookLayout.indexCellY(i), cell, cell,
                     sectionStartPage + link.targetPage(), Component.translatable(link.labelKey())));
         }
         List<Region> cells = List.copyOf(regions);
-        int rows = (links.size() + 2) / 3;
-        blocks.add(new Block(oy + rows * pitch - 5, (graphics, x, y) -> {
+        blocks.add(new Block(BookLayout.indexCellY(links.size() - 1) + cell, (graphics, x, y) -> {
             for (int i = 0; i < cells.size(); i++) {
                 Region region = cells.get(i);
                 BookLink link = links.get(i);
@@ -1431,7 +1427,16 @@ public class BookScreen extends Screen {
     }
 
     private boolean hasIndexArrow() {
-        return this.spread >= 1; // upstream: visible once the shown pages are past the index section
+        // Upstream GuiBook#updateScreen: visible once the shown pages are past the index section.
+        // With more than nine sections the index runs over several spreads, and those stay arrowless
+        // (the previous arrow walks back through them).
+        int indexPages = this.sections.get(0).pages().size();
+        return this.spread >= 0 && (pastIndex(BookGeometry.leftSlot(this.spread), indexPages)
+                || pastIndex(BookGeometry.rightSlot(this.spread), indexPages));
+    }
+
+    private boolean pastIndex(int slot, int indexPages) {
+        return slot >= 0 && slot < this.slotPage.length && this.slotPage[slot] >= indexPages;
     }
 
     private boolean over(double mouseX, double mouseY, int x, int y, int w, int h) {
