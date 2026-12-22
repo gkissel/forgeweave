@@ -3006,6 +3006,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.section.armor", "Armor");
         add("book.forgeweave.section.leveling", "Leveling");
         add("book.forgeweave.section.tools", "Tools");
+        add("book.forgeweave.section.gadgets", "Gadgets");
         add("book.forgeweave.intro.welcome.title", "Surviving the First Day");
         add("book.forgeweave.intro.welcome.text",
                 "This book is the whole workshop, written in the order it is meant to be learned. "
@@ -3206,8 +3207,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "worth 300 durability is thirty shots; firing it empty breaks it, and "
                         + "repairing it at the Tool Station is the reload. It takes modifiers and "
                         + "earns levels like any other tool.\n\n"
-                        + "That is every page. From here the book is a reference, and Materials is the "
-                        + "chapter you will open most.");
+                        + "From here the book is a reference, and Materials is the chapter you will "
+                        + "open most.\n\n"
+                        + "What next: the pages after this one are every tool, one each. Past them, "
+                        + "Gadgets covers the Drying Rack and the food it makes.");
 
         // M4-7 (issue #682, docs/SCOPE.md D21) -- the armor section. The intro's first lines and the
         // piece pages' Properties bullets are rewritten from the 1.20 clone's book
@@ -3784,6 +3787,31 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.leveling.curve.title", "The Cost of Leveling");
         add("book.forgeweave.leveling.curve.text",
                 "Leveling gets expensive fast. The first level costs 500 experience by default and the second costs 500 again; every level after that costs twice the one before, so the third is 1000, the fourth 2000, the fifth 4000. By default nothing caps how high a level can climb.\n\nA big area-of-effect tool, the hammer, excavator, lumberaxe, scythe and vein hammer, costs nine times as much at every step, because one swing of it breaks nine times the blocks. Its first level is 4500.\n\nArmor levels at the ordinary rate, light and heavy alike, and a piece earns at least one point per blow that lands on it. A chestplate soaking four damage a hit reaches its first level in about 125 hits; boots that mostly ride the floor of one point take the full 500.\n\nA level-up shows itself three ways: a chime, a line in chat naming the tool, and a new line on the tooltip giving the tool's level a name and its own colour, with the current experience total shown beneath it.\n\nWhat next: the catalogue of every shape this workshop can build. Read Tools.");
+
+        // The Gadgets chapter: the Drying Rack, what it dries, jerky and the Mom's Spaghetti chain.
+        // Every time and food value is read off ForgeweaveRecipeProvider#dryingRecipes, the
+        // jerky and spaghetti item definitions and the soggy_spaghetti casting recipe.
+        add("book.forgeweave.gadgets.drying_rack.title", "The Drying Rack");
+        add("book.forgeweave.gadgets.drying_rack.text",
+                "Lay 3 wooden slabs in a row in a crafting grid to make a Drying Rack. The rack takes the look of the wood you made it from, so oak slabs give an oak rack and crimson slabs a crimson one.\n\nA rack goes wherever you click: on the floor, flat against a wall, or hanging from a ceiling. It needs nothing to hold it up, and a rack you place against another rack copies its direction, so you can run a long row of them through the air.");
+        add("book.forgeweave.gadgets.using_the_rack.title", "Hanging Things Up");
+        add("book.forgeweave.gadgets.using_the_rack.text",
+                "Right-click an empty rack with an item in your hand to hang 1 of it up. Right-click again to take it back, dried or not. A rack holds 1 item at a time.\n\nThe item dries on its own while it hangs, and the dried result stays on the rack until you take it.\n\nA comparator next to a rack reads 15 once the item has dried and 0 while it is still drying or the rack is empty, so a row of racks can tell you when they are ready.");
+        add("book.forgeweave.gadgets.drying_times.title", "What Dries, and How Long");
+        add("book.forgeweave.gadgets.drying_times.text",
+                "Raw meat or raw fish: jerky, 5 minutes.\nRotten flesh: Monster Jerky, 5 minutes.\nAny slimeball or coagulated blood: the matching slime drop, 5 minutes.\nCooked meat or cooked cod: leather, 8 minutes 30 seconds.\nWet sponge: sponge, 2 minutes.\nAny sapling: dead bush, 6 minutes.\nSoggy Noodles: Cold Dried Noodles, 15 minutes.\n\nThe leather recipes come from the addLeatherDryingRecipe config option, which is on by default. Turn it off and cooked meat no longer dries.");
+        add("book.forgeweave.gadgets.jerky.title", "Jerky");
+        add("book.forgeweave.gadgets.jerky.text",
+                "Jerky only comes from a Drying Rack. Each kind gives this much hunger, then saturation:\n\nMonster: 4, 3.2\nBeef: 8, 16\nChicken: 6, 9.6\nBacon: 8, 16\nMutton: 6, 12\nRabbit: 5, 8\nFish: 5, 8\nSalmon: 6, 12\nClownfish: 3, 4.8\nFugu: 3, 4.8\n\n2 hunger is 1 shank on the hunger bar. Monster Jerky has none of rotten flesh's hunger effect.");
+        add("book.forgeweave.gadgets.hard_spaghetti.title", "Impossibly Hard Wheat Sticks");
+        add("book.forgeweave.gadgets.hard_spaghetti.text",
+                "Desert pyramid, jungle temple and stronghold crossing chests each have a 5% chance to hold Impossibly Hard Wheat Sticks. You cannot eat them as they are.\n\nSet them on a Casting Table as the cast and pour in 3 buckets of water. After 15 minutes of soaking they come out as Soggy Noodles; the sticks are used up.\n\nHang the Soggy Noodles on a Drying Rack for 15 minutes to get Cold Dried Noodles, then smelt those in a furnace. 10 seconds later you have Mom's Spaghetti, and 2 experience.");
+        add("book.forgeweave.gadgets.moms_spaghetti.title", "Mom's Spaghetti");
+        add("book.forgeweave.gadgets.moms_spaghetti.text",
+                "Mom's Spaghetti is never used up. It holds 100 bites, each one eaten in half a second, and each bite gives 2 hunger and 0.8 saturation. Its tooltip counts the bites left.\n\nAt 0 bites it stays in your inventory, but you cannot eat it until you refill it with wheat.");
+        add("book.forgeweave.gadgets.toppings.title", "Sauce, Meat and Wheat");
+        add("book.forgeweave.gadgets.toppings.text",
+                "All three happen in a crafting grid, with the spaghetti and nothing but the topping.\n\nSauce: 1 beetroot soup. Each bite then gives 1.6 saturation.\n\nMeat: once it has sauce, add cooked meat of at least 3 different kinds, from beef, chicken, cod, mutton, porkchop and rabbit. Each bite then gives 3 hunger and 2.4 saturation.\n\nWheat: each wheat puts back 1 bite. The grid refuses more wheat than there are bites missing, so none goes to waste.");
 
         // Issue #651: the tool pages' "Properties:" and modifier pages' "Effects:" bullet lists --
         // upstream ContentTool#properties / ContentModifier#effects, headers from the 1.12 book's

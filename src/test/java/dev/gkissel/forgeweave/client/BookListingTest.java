@@ -136,17 +136,22 @@ class BookListingTest {
         BookSection index = all.get(0);
 
         assertEquals("book.forgeweave.section.index", index.titleKey());
-        assertEquals(1, index.pages().size(),
-                "#1105's nine sections are exactly what one nine-button ContentSectionList page holds");
-        BookPage.SectionListPage page = assertInstanceOf(BookPage.SectionListPage.class,
-                index.pages().get(0), "the index page is upstream's ContentSectionList");
-        assertEquals("page1", page.name(), "IndexTranformer names its pages page1, page2, ...");
-        assertEquals(all.size() - 1, page.links().size(),
-                "one button per section, the index never listing itself");
+        int sections = all.size() - 1;
+        assertEquals((sections + 8) / 9, index.pages().size(),
+                "one nine-button ContentSectionList page per nine sections");
+        List<BookLink> links = new ArrayList<>();
+        for (int p = 0; p < index.pages().size(); p++) {
+            BookPage.SectionListPage page = assertInstanceOf(BookPage.SectionListPage.class,
+                    index.pages().get(p), "every index page is upstream's ContentSectionList");
+            assertEquals("page" + (p + 1), page.name(), "IndexTranformer names its pages page1, page2, ...");
+            assertTrue(page.links().size() <= 9, "an index page holds at most nine buttons");
+            links.addAll(page.links());
+        }
+        assertEquals(sections, links.size(), "one button per section, the index never listing itself");
 
         int firstPage = index.pages().size();
         for (int i = 1; i < all.size(); i++) {
-            BookLink link = page.links().get(i - 1);
+            BookLink link = links.get(i - 1);
             assertEquals(all.get(i).titleKey(), link.labelKey(),
                     "an index button shows its section's title");
             assertNotNull(link.icon(), "an index button draws its section's icon");

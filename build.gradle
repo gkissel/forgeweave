@@ -201,6 +201,10 @@ neoForge {
             if (project.hasProperty('harnessTwoHandedOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_two_handed_only', 'true'
             }
+            // -PharnessBookOnly: capture just the guide-book pages and exit.
+            if (project.hasProperty('harnessBookOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_book_only', 'true'
+            }
             // -PharnessDryingRackOnly: capture the Drying Rack on floor, wall and ceiling, and its foods.
             if (project.hasProperty('harnessDryingRackOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_drying_rack_only', 'true'

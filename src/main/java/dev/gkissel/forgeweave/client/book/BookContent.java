@@ -178,7 +178,8 @@ public final class BookContent {
         }
         String base = "book.forgeweave." + sectionName + "." + def.name();
         return new TextPage(base + ".title", base + ".text", imageOf(def.image()),
-                def.data() == null ? null : MiningLadder.load(def.data()));
+                def.data() == null ? null : MiningLadder.load(def.data()),
+                def.items().stream().map(ResourceLocation::parse).toList());
     }
 
     @Nullable
@@ -244,7 +245,7 @@ public final class BookContent {
      * same arithmetic the old single grid did, once per stage.
      *
      * <p>The traits reference sits at the back of this chapter rather than in a section of its own
-     * because the chapter list is the tutorial order (issue #1105) and holds exactly the nine
+     * because the chapter list is the tutorial order (issue #1105), which then held exactly the nine
      * sections one generated index page fits. It is the same material data read the other way
      * round, so this is where it belongs anyway.
      */
