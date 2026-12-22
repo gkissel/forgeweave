@@ -169,6 +169,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
                 ForgeweaveEmiCategories.LARGE_TOOL_ASSEMBLY, ForgeweaveEmiCategories.TOOL_REPAIR,
                 ForgeweaveEmiCategories.MODIFIER_APPLICATION, ForgeweaveEmiCategories.EMBOSSING);
         workstation(registry, ForgeweaveItems.MODIFIER_WORKTABLE.get(), ForgeweaveEmiCategories.MODIFIER_WORKTABLE);
+        workstation(registry, ForgeweaveItems.DRYING_RACK.get(), ForgeweaveEmiCategories.DRYING);
         // Every core tier melts, alloys, burns fuel and melts entities; only the Nether and End Core
         // are ever a core transform's from-block (#845's two shipped rows).
         for (Item core : List.of(ForgeweaveItems.STANDARD_CORE.get(), ForgeweaveItems.NETHER_CORE.get(),
@@ -219,6 +220,8 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         add(registry, ForgeweaveEmiCategories.SMELTERY_FUEL, content.smelteryFuel(), SmelteryFuelEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.CORE_TRANSFORM, content.coreTransform(), CoreTransformEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.ENTITY_MELTING, content.entityMelting(), EntityMeltingEmiRecipe::new);
+        add(registry, ForgeweaveEmiCategories.DRYING, RecipeViewerContent.drying(registry.getRecipeManager()),
+                DryingEmiRecipe::new);
     }
 
     private static <T> void add(EmiRegistry registry, EmiRecipeCategory category, List<T> rows,
@@ -258,7 +261,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         ToolAssemblyRecipes.ENTRIES.forEach(entry -> registry.setDefaultComparison(entry.tool().get(), tool));
         for (Item station : List.of(ForgeweaveItems.PART_BUILDER.get(), ForgeweaveItems.TOOL_STATION.get(),
                 ForgeweaveItems.TOOL_FORGE.get(), ForgeweaveItems.CRAFTING_STATION.get(),
-                ForgeweaveItems.STENCIL_TABLE.get())) {
+                ForgeweaveItems.STENCIL_TABLE.get(), ForgeweaveItems.DRYING_RACK.get())) {
             registry.setDefaultComparison(station, texture);
         }
     }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.05
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "forgeweave:hard_spaghetti"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "forgeweave:chests/hard_spaghetti"
+}

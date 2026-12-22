@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:clay_ball",
+  "result": {
+    "id": "minecraft:brick"
+  },
+  "time": 6000
+}

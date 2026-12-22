@@ -39,6 +39,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -51,6 +52,7 @@ import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStat
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
+import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
 import dev.gkissel.forgeweave.block.FaucetBlock;
 import dev.gkissel.forgeweave.block.FoliageType;
@@ -353,6 +355,8 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             case EAST -> variant(woodenHopperSide, 0, 90);
             default -> variant(woodenHopperDown, 0, 0);
         });
+
+        dryingRack();
 
         // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): plain cube_all geometry,
         // like the seared brick family, with one composited derived texture per ore (NOTICE.md).
@@ -1071,5 +1075,32 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     private static Identifier mcLoc(String path) {
         return Identifier.withDefaultNamespace(path);
+    }
+
+    /**
+     * The Drying Rack: upstream 1.12's {@code rack.json} (bar at the top, centre: the ceiling rack),
+     * {@code rack_down.json} (floor) and {@code rack_side.json} (wall), one 16x4x4 bar each with
+     * upstream's own face UVs, as hand-written models under {@code models/block/drying_rack*.json}.
+     * Upstream retextures the {@code #leg} slot from the crafting slab; here the slot is the
+     * retexture loader's {@code #texture}, oak planks by default. The ceiling model carries
+     * upstream's inventory transform and doubles as the item model. Each facing turns the bar
+     * clockwise from north, as {@code DryingRackBlock}'s shapes do.
+     */
+    private void dryingRack() {
+        Block rack = ForgeweaveBlocks.DRYING_RACK.get();
+        Identifier ceiling = modLoc("block/drying_rack");
+        Identifier floor = modLoc("block/drying_rack_floor");
+        Identifier wall = modLoc("block/drying_rack_wall");
+        forAllStatesUnbaked(rack, state -> {
+            Identifier model = switch (state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE)) {
+                case FLOOR -> floor;
+                case WALL -> wall;
+                case CEILING -> ceiling;
+            };
+            int turns = DryingRackBlock.quarterTurns(state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING));
+            return MultiVariant.of(new CustomBlockStateModelBuilder.Simple(
+                    new RetexturedTableGeometry.Unbaked(variant(model, 0, turns * 90)))).toUnbaked();
+        });
+        items.accept(rack.asItem(), new RetexturedTableItemModel.Unbaked(blockItemModel(rack, ceiling)));
     }
 }

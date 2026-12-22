@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:mud",
+  "result": {
+    "id": "minecraft:clay"
+  },
+  "time": 6000
+}

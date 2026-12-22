@@ -1,0 +1,25 @@
+{
+    decoder: "item_stack",
+    expect: {
+        components: {
+            "forgeweave:spaghetti_toppings": {
+                meat: 1b,
+                sauce: 1b
+            },
+            "minecraft:damage": 7
+        },
+        id: "forgeweave:moms_spaghetti"
+    },
+    nbt: {
+        components: {
+            "forgeweave:spaghetti_toppings": {
+                meat: 1b,
+                sauce: 1b
+            },
+            "minecraft:damage": 7
+        },
+        count: 1,
+        id: "forgeweave:moms_spaghetti"
+    },
+    what: "Mom's Spaghetti with both of upstream's toppings (sauce and meat) and 7 of its 100 noms eaten. The toppings component is the item's only Forgeweave data."
+}

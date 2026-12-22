@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": "forgeweave:monster_jerky",
+  "result": {
+    "id": "minecraft:leather"
+  }
+}

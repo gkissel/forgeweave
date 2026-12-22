@@ -57,7 +57,9 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.recipe.EnergizedTankRecipe;
+import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
+import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeSlingRecipe;
@@ -190,6 +192,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         // makes the pink sling. A special recipe for the same reason as MixedSlimeBlockRecipe.
         SpecialRecipeBuilder.special(() -> new MixedSlimeSlingRecipe(CraftingBookCategory.MISC))
                 .save(recipeOutput, id("mixed_slime_sling"));
+
+        dryingRecipes(recipeOutput);
 
         // Stencil Table (docs/SCOPE.md M1 issue #44): upstream 1.12's real stencil_table.json recipe
         // is "blank pattern + #STENCIL_TABLE" where that tag resolves to plankWood (NOTICE.md).
@@ -1134,5 +1138,81 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
     private static ResourceKey<Recipe<?>> key(Identifier id) {
         return ResourceKey.create(Registries.RECIPE, id);
+    }
+
+    /**
+     * The Drying Rack and everything it dries. The rack is upstream 1.12's
+     * {@code recipes/gadgets/table/drying/rack.json}: three wooden slabs in a row, retextured by the
+     * slab. The rows are {@code TinkerGadgets#registerDrying} plus the cold-noodle row from
+     * {@code registerItems}, at upstream's times: 5 minutes for jerky and slime drops, 8.5 for
+     * leather, 2 for the sponge, 6 for the sapling, 15 for the noodles. Mom's Spaghetti cooks from
+     * cold noodles in a furnace at upstream's 2.0 experience, and takes its toppings in a crafting
+     * grid ({@code MomsSpaghettiRecipe}).
+     */
+    private void dryingRecipes(RecipeOutput recipeOutput) {
+        Identifier rackId = BuiltInRegistries.ITEM.getKey(ForgeweaveItems.DRYING_RACK.get());
+        RetexturedShapedRecipe rack = new RetexturedShapedRecipe("", CraftingBookCategory.MISC,
+                ShapedRecipePattern.of(Map.of('A', tag(ItemTags.WOODEN_SLABS)), "AAA"),
+                new ItemStackTemplate(ForgeweaveItems.DRYING_RACK.get()));
+        recipeOutput.accept(key(rackId), rack, recipeOutput.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(key(rackId))))
+                .addCriterion("has_wooden_slab", has(ItemTags.WOODEN_SLABS))
+                .rewards(AdvancementRewards.Builder.recipe(key(rackId)))
+                .requirements(AdvancementRequirements.Strategy.OR)
+                .build(rackId.withPrefix("recipes/misc/")));
+
+        int jerky = 20 * 60 * 5;
+        drying(recipeOutput, "monster_jerky", Ingredient.of(Items.ROTTEN_FLESH), ForgeweaveItems.MONSTER_JERKY.get(), jerky, false);
+        drying(recipeOutput, "beef_jerky", Ingredient.of(Items.BEEF), ForgeweaveItems.BEEF_JERKY.get(), jerky, false);
+        drying(recipeOutput, "chicken_jerky", Ingredient.of(Items.CHICKEN), ForgeweaveItems.CHICKEN_JERKY.get(), jerky, false);
+        drying(recipeOutput, "pork_jerky", Ingredient.of(Items.PORKCHOP), ForgeweaveItems.PORK_JERKY.get(), jerky, false);
+        drying(recipeOutput, "mutton_jerky", Ingredient.of(Items.MUTTON), ForgeweaveItems.MUTTON_JERKY.get(), jerky, false);
+        drying(recipeOutput, "rabbit_jerky", Ingredient.of(Items.RABBIT), ForgeweaveItems.RABBIT_JERKY.get(), jerky, false);
+        drying(recipeOutput, "fish_jerky", Ingredient.of(Items.COD), ForgeweaveItems.FISH_JERKY.get(), jerky, false);
+        drying(recipeOutput, "salmon_jerky", Ingredient.of(Items.SALMON), ForgeweaveItems.SALMON_JERKY.get(), jerky, false);
+        drying(recipeOutput, "clownfish_jerky", Ingredient.of(Items.TROPICAL_FISH), ForgeweaveItems.CLOWNFISH_JERKY.get(), jerky, false);
+        drying(recipeOutput, "pufferfish_jerky", Ingredient.of(Items.PUFFERFISH), ForgeweaveItems.PUFFERFISH_JERKY.get(), jerky, false);
+
+        for (SlimeColour colour : List.of(SlimeColour.GREEN, SlimeColour.BLUE, SlimeColour.PURPLE,
+                SlimeColour.BLOOD, SlimeColour.MAGMA)) {
+            ItemLike drop = ForgeweaveItems.slimeDrop(colour).get();
+            drying(recipeOutput, colour.id() + "_slime_drop", Ingredient.of(ForgeweaveItems.slimeBall(colour)), drop, jerky, false);
+        }
+
+        int leather = (int) (20 * 60 * 8.5);
+        for (ItemLike meat : List.of(Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_COD, Items.COOKED_MUTTON,
+                Items.COOKED_PORKCHOP, Items.COOKED_RABBIT)) {
+            String name = BuiltInRegistries.ITEM.getKey(meat.asItem()).getPath();
+            drying(recipeOutput, "leather_from_" + name, Ingredient.of(meat), Items.LEATHER, leather, true);
+        }
+
+        drying(recipeOutput, "sponge", Ingredient.of(Items.WET_SPONGE), Items.SPONGE, 20 * 60 * 2, false);
+        drying(recipeOutput, "dead_bush", tag(ItemTags.SAPLINGS), Items.DEAD_BUSH, 20 * 60 * 6, false);
+        // Not upstream: maintainer-requested rows for vanilla items that plainly dry out.
+        drying(recipeOutput, "dead_bush_from_grass", Ingredient.of(Items.SHORT_GRASS, Items.TALL_GRASS, Items.FERN,
+                Items.LARGE_FERN), Items.DEAD_BUSH, 20 * 60 * 6, false);
+        drying(recipeOutput, "dried_kelp", Ingredient.of(Items.KELP), Items.DRIED_KELP, 20 * 60, false);
+        drying(recipeOutput, "clay", Ingredient.of(Items.MUD), Items.CLAY, 20 * 60 * 5, false);
+        drying(recipeOutput, "brick", Ingredient.of(Items.CLAY_BALL), Items.BRICK, 20 * 60 * 5, false);
+        drying(recipeOutput, "cold_spaghetti", Ingredient.of(ForgeweaveItems.SOGGY_SPAGHETTI.get()),
+                ForgeweaveItems.COLD_SPAGHETTI.get(), 15 * 60 * 20, false);
+
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(ForgeweaveItems.COLD_SPAGHETTI.get()), RecipeCategory.FOOD,
+                        CookingBookCategory.FOOD, ForgeweaveItems.MOMS_SPAGHETTI.get(), 2.0f, 200)
+                .unlockedBy("has_cold_spaghetti", has(ForgeweaveItems.COLD_SPAGHETTI.get()))
+                .save(recipeOutput, id("moms_spaghetti"));
+        // Not upstream: Monster Jerky finishes in a furnace as leather. Rotten flesh itself still only
+        // dries into the jerky, so leather from zombies takes both steps.
+        smelting(Ingredient.of(ForgeweaveItems.MONSTER_JERKY.get()), RecipeCategory.MISC, Items.LEATHER, 0.35f, 200)
+                .unlockedBy("has_monster_jerky", has(ForgeweaveItems.MONSTER_JERKY.get()))
+                .save(recipeOutput, id("leather_from_monster_jerky"));
+        SpecialRecipeBuilder.special(() -> new MomsSpaghettiRecipe(CraftingBookCategory.MISC))
+                .save(recipeOutput, id("moms_spaghetti_toppings"));
+    }
+
+    private static void drying(RecipeOutput recipeOutput, String name, Ingredient input, ItemLike result, int time,
+            boolean leatherToggle) {
+        recipeOutput.accept(id("drying/" + name),
+                new DryingRecipe(input, new ItemStackTemplate(result.asItem()), time, leatherToggle), null);
     }
 }
