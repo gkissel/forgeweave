@@ -38,6 +38,7 @@ public final class ForgeweaveDataGenerators {
         // either.
         event.createProvider(ForgeweaveMekanismRecipeProvider::new);
         event.createProvider(ForgeweaveLootTableProvider::new);
+        event.createProvider(ForgeweaveLootModifierProvider::new);
         // #104 -- the cobalt + ardite nether ore blocks' tool-tier tags (ForgeweaveBlockTagsProvider
         // javadoc).
         event.createProvider(ForgeweaveBlockTagsProvider::new);

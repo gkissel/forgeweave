@@ -161,6 +161,13 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue ADD_FLINT_RECIPE;
 
     /**
+     * Upstream {@code addLeatherDryingRecipe}: cooked meat hung on a Drying Rack dries into leather.
+     * Read at match time by {@link dev.gkissel.forgeweave.recipe.DryingRecipe#enabled}, the same
+     * runtime-check idiom as {@link #ADD_FLINT_RECIPE}, where upstream needs a restart.
+     */
+    public static final ModConfigSpec.BooleanValue LEATHER_DRYING_RECIPE;
+
+    /**
      * Upstream {@code matchVanillaSlimeblock} (issue #635, parity audit T57), default {@code false}
      * as upstream's is ({@code Config.java:47}): nine slime balls of mixed colour give a pink slime
      * block instead of a vanilla one. Read at match time by
@@ -241,8 +248,8 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue ARMOR;
 
     /**
-     * The gadgets family, which is the Slimesling in every colour. Off, its crafting recipes stop
-     * matching and it leaves the creative tab; a sling already in a world still works.
+     * The gadgets family: the Slimesling in every colour and the Drying Rack. Off, their crafting
+     * recipes stop matching and they leave the creative tab; one already in a world still works.
      *
      * @see #HARVEST_TOOLS
      */
@@ -972,6 +979,9 @@ public final class ForgeweaveConfig {
         ADD_FLINT_RECIPE = builder
                 .comment("Adds a crafting-table recipe that turns 3 gravel into a flint.")
                 .define("addFlintRecipe", true);
+        LEATHER_DRYING_RECIPE = builder
+                .comment("Adds Drying Rack recipes that turn cooked meat into leather.")
+                .define("addLeatherDryingRecipe", true);
         MATCH_VANILLA_SLIMEBLOCK = builder
                 .comment("Crafting nine slime balls of mixed colours gives a pink slime block instead of",
                         "a vanilla slime block.")
@@ -1023,7 +1033,7 @@ public final class ForgeweaveConfig {
                         "and obtained.")
                 .define("armor", true);
         GADGETS = builder
-                .comment("If true, gadgets (the Slimesling, in every colour) can be crafted and obtained.")
+                .comment("If true, gadgets (the Slimesling in every colour, and the Drying Rack) can be crafted and obtained.")
                 .define("gadgets", true);
         SMELTERY = builder
                 .comment("If true, the smeltery melts, alloys and casts. With this off its blocks stay placeable",

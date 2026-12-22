@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:salmon",
+  "result": {
+    "id": "forgeweave:salmon_jerky"
+  },
+  "time": 6000
+}

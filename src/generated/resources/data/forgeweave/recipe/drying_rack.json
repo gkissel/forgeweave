@@ -1,0 +1,13 @@
+{
+  "type": "forgeweave:retextured_shaped",
+  "category": "misc",
+  "key": {
+    "A": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "AAA"
+  ],
+  "result": {
+    "id": "forgeweave:drying_rack"
+  }
+}

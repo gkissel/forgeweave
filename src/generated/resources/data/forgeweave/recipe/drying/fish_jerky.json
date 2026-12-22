@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:cod",
+  "result": {
+    "id": "forgeweave:fish_jerky"
+  },
+  "time": 6000
+}

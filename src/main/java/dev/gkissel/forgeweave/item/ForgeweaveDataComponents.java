@@ -50,6 +50,15 @@ public final class ForgeweaveDataComponents {
             DATA_COMPONENTS.registerComponentType("material",
                     builder -> builder.persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC));
 
+    /**
+     * What Mom's Spaghetti has been topped with in a crafting grid: upstream's {@code spaghetti_sauce}
+     * and {@code spaghetti_meat} modifiers (see {@link MomsSpaghettiItem}). Absent means plain.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MomsSpaghettiItem.Toppings>> SPAGHETTI_TOPPINGS =
+            DATA_COMPONENTS.registerComponentType("spaghetti_toppings",
+                    builder -> builder.persistent(MomsSpaghettiItem.Toppings.CODEC)
+                            .networkSynchronized(MomsSpaghettiItem.Toppings.STREAM_CODEC));
+
     /** The head/binding/handle materials an assembled tool ({@code ToolItem}) was built from. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ToolMaterials>> TOOL_MATERIALS =
             DATA_COMPONENTS.registerComponentType("tool_materials",

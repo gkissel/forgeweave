@@ -133,6 +133,16 @@ public final class ForgeweaveBlocks {
                     .strength(3.0F, 8.0F)
                     .sound(SoundType.WOOD).setId(blockKey("wooden_hopper"))));
 
+    /** Upstream 1.12's drying rack ({@code BlockRack}, hardness 2, wood). See {@link DryingRackBlock}. */
+    public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.register("drying_rack",
+            () -> new DryingRackBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .ignitedByLava()
+                    .setId(blockKey("drying_rack"))));
+
     // Grout (docs/SCOPE.md M2 issue #93; issue #129 fix). Upstream 1.12 ships it as one state of
     // BlockSoil (SoilTypes.GROUT, NOTICE.md): Material.SAND, hardness 3.0, SoundType.SAND, and a
     // slipperiness of 0.8 (default is 0.6) -- ported via soilProperties() below. Harvest level

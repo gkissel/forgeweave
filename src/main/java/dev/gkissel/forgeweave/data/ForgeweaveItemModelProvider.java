@@ -422,6 +422,15 @@ public final class ForgeweaveItemModelProvider {
             singleLayerModel(drop.item(), derivedItem(drop.colour().id() + "_slime_drop"));
         }
 
+        // Upstream's jerky and spaghetti stages, items/food/*.png copied unmodified (NOTICE.md).
+        for (DeferredItem<Item> jerky : ForgeweaveItems.JERKY) {
+            singleLayerModel(jerky, derivedItem(jerky.getId().getPath()));
+        }
+        singleLayerModel(ForgeweaveItems.HARD_SPAGHETTI, derivedItem("hard_spaghetti"));
+        singleLayerModel(ForgeweaveItems.SOGGY_SPAGHETTI, derivedItem("soggy_spaghetti"));
+        singleLayerModel(ForgeweaveItems.COLD_SPAGHETTI, derivedItem("cold_spaghetti"));
+        momsSpaghetti();
+
         singleLayerModel(ForgeweaveItems.INGOT_KNIGHTSLIME, derivedItem("knightslime_ingot"));
         singleLayerModel(ForgeweaveItems.NUGGET_KNIGHTSLIME, derivedItem("knightslime_nugget"));
 
@@ -840,5 +849,23 @@ public final class ForgeweaveItemModelProvider {
                 .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(-80, -280, 40).translation(-1, -2, 2.5F).scale(0.9F))
                 .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 25).translation(1.13F, 3.2F, 1.13F).scale(0.68F))
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -25).translation(1.13F, 3.2F, 1.13F).scale(0.68F));
+    }
+
+    /**
+     * Mom's Spaghetti: upstream drew its sauce and meat modifiers as overlay layers on the bowl
+     * ({@code moms_spaghetti.mod.json}). Here the {@code forgeweave:toppings} item property picks
+     * a {@code range_dispatch} model with those overlays stacked on: 0.5 adds the sauce, 1 adds the meat over it.
+     */
+    private void momsSpaghetti() {
+        Identifier bowl = derivedItem("moms_spaghetti");
+        Identifier sauce = derivedItem("moms_spaghetti_sauce");
+        Identifier meat = derivedItem("moms_spaghetti_meat");
+        Identifier plain = layerModel("moms_spaghetti", "item/generated", List.of(bowl), null);
+        Identifier sauced = layerModel("moms_spaghetti_sauced", "item/generated", List.of(bowl, sauce), null);
+        Identifier done = layerModel("moms_spaghetti_done", "item/generated", List.of(bowl, sauce, meat), null);
+        items.accept(ForgeweaveItems.MOMS_SPAGHETTI.get(), ItemModelUtils.rangeSelect(
+                ForgeweaveItemProperties.Toppings.INSTANCE, ItemModelUtils.plainModel(plain),
+                List.of(ItemModelUtils.override(ItemModelUtils.plainModel(sauced), 0.5f),
+                        ItemModelUtils.override(ItemModelUtils.plainModel(done), 1f))));
     }
 }
