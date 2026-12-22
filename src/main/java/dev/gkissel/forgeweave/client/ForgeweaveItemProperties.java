@@ -26,6 +26,7 @@ import dev.gkissel.forgeweave.config.HeldBowPose;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.MomsSpaghettiItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 
 /**
@@ -120,6 +121,28 @@ public final class ForgeweaveItemProperties {
         }
     }
 
+    /**
+     * {@code forgeweave:toppings}: Mom's Spaghetti's toppings, 0 plain, 0.5 sauced, 1 sauced with
+     * meat. Its item model stacks upstream's sauce and meat overlays on top for the last two, as
+     * upstream's modifier layers did.
+     */
+    public enum Toppings implements RangeSelectItemModelProperty {
+        INSTANCE;
+
+        public static final Identifier ID = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "toppings");
+        private static final MapCodec<Toppings> CODEC = MapCodec.unit(INSTANCE);
+
+        @Override
+        public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+            return toppings(stack);
+        }
+
+        @Override
+        public MapCodec<Toppings> type() {
+            return CODEC;
+        }
+    }
+
     private static final boolean BETTER_COMBAT_LOADED = ModList.get().isLoaded("bettercombat");
 
     @SubscribeEvent
@@ -132,6 +155,13 @@ public final class ForgeweaveItemProperties {
     @SubscribeEvent
     static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
         event.register(Pull.ID, Pull.INSTANCE.type());
+        event.register(Toppings.ID, Toppings.INSTANCE.type());
+    }
+
+    /** {@code forgeweave:toppings}, see {@link Toppings}. */
+    static float toppings(ItemStack stack) {
+        MomsSpaghettiItem.Toppings toppings = MomsSpaghettiItem.toppings(stack);
+        return toppings.meat() ? 1.0F : toppings.sauce() ? 0.5F : 0.0F;
     }
 
     /** {@code forgeweave:broken}: 1 once the tool's {@code BROKEN} component is set. */

@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:chicken",
+  "result": {
+    "id": "forgeweave:chicken_jerky"
+  },
+  "time": 6000
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "experience": 2.0,
+  "ingredient": "forgeweave:cold_spaghetti",
+  "result": {
+    "id": "forgeweave:moms_spaghetti"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "experience": 0.35,
+  "ingredient": "forgeweave:monster_jerky",
+  "result": {
+    "id": "minecraft:leather"
+  }
+}

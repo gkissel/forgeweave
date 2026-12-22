@@ -38,6 +38,7 @@ import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.block.CastingBlockEntity;
+import dev.gkissel.forgeweave.block.DryingRackBlockEntity;
 import dev.gkissel.forgeweave.block.ChestBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlockEntities;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -100,6 +101,7 @@ import dev.gkissel.forgeweave.particle.ForgeweaveParticles; // #482
 import dev.gkissel.forgeweave.recipe.AlloyRecipe; // #98
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe; // #845
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe; // #270
+import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.ForgeweaveRecipeSerializers;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
@@ -172,6 +174,7 @@ public class Forgeweave {
         // T22 (#453) -- the Slimesling's launch sound, upstream's own slimesling.ogg.
         ForgeweaveSounds.SOUND_EVENTS.register(modEventBus);
         ForgeweaveRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        ForgeweaveRecipeSerializers.RECIPE_TYPES.register(modEventBus);
         // #110 -- the M2 advancement chain's custom criteria (docs/SCOPE.md M2 issue #110).
         ForgeweaveCriteriaTriggers.TRIGGERS.register(modEventBus);
         // #995 -- the neoforge:conditions predicate the generated Create/Immersive Engineering/
@@ -215,11 +218,13 @@ public class Forgeweave {
         modEventBus.addListener(SearedFurnaceBlockEntity::registerCapabilities);
         // #100 -- a faucet pours into a casting table/basin through its fluid handler.
         modEventBus.addListener(CastingBlockEntity::registerCapabilities);
+        modEventBus.addListener(DryingRackBlockEntity::registerCapabilities);
         // #830 -- a tool carrying the energized trait exposes a Forge-Energy buffer any mod's
         // charger can fill.
         modEventBus.addListener(ToolItem::registerCapabilities);
         modEventBus.addListener(ForgeweaveDataGenerators::gatherData);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(DryingRecipe::onDatapackSync);
         // #150 -- the shared per-hit pipeline (ADR-0005 decision 3): pre-hit, on-hit and post-kill
         // for every blow struck with a Forgeweave tool, and the only place combat innates and combat
         // modifiers attach. See CombatSeams for which NeoForge event drives which hook.

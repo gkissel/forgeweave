@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:rotten_flesh",
+  "result": {
+    "id": "forgeweave:monster_jerky"
+  },
+  "time": 6000
+}

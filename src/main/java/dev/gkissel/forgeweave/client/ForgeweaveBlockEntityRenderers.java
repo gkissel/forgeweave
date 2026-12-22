@@ -57,6 +57,8 @@ public final class ForgeweaveBlockEntityRenderers {
                 context -> new PartBuilderBlockEntityRenderer());
         event.registerBlockEntityRenderer(ForgeweaveBlockEntities.TOOL_STATION.get(),
                 context -> new ToolStationBlockEntityRenderer());
+        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.DRYING_RACK.get(),
+                context -> new DryingRackBlockEntityRenderer());
         // #447 -- a dropped tool is an item entity in every respect but dying, so it draws with
         // vanilla's item entity renderer (see entity.IndestructibleItemEntity).
         event.registerEntityRenderer(ForgeweaveEntities.INDESTRUCTIBLE_ITEM.get(), ItemEntityRenderer::new);

@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:tropical_fish",
+  "result": {
+    "id": "forgeweave:clownfish_jerky"
+  },
+  "time": 6000
+}

@@ -68,6 +68,8 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         add(ForgeweaveBlocks.TOOL_FORGE.get(), retexturedTableDrop(ForgeweaveBlocks.TOOL_FORGE.get()));
         add(ForgeweaveBlocks.CRAFTING_STATION.get(), retexturedTableDrop(ForgeweaveBlocks.CRAFTING_STATION.get()));
         add(ForgeweaveBlocks.STENCIL_TABLE.get(), retexturedTableDrop(ForgeweaveBlocks.STENCIL_TABLE.get()));
+        // The Drying Rack keeps the slab it was crafted from, like the tables; its item spills.
+        add(ForgeweaveBlocks.DRYING_RACK.get(), retexturedTableDrop(ForgeweaveBlocks.DRYING_RACK.get()));
         // #1057: the Modifier Worktable carries no TEXTURE component, so it drops plainly.
         dropSelf(ForgeweaveBlocks.MODIFIER_WORKTABLE.get());
 
