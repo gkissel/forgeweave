@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:wet_sponge",
+  "result": {
+    "id": "minecraft:sponge"
+  },
+  "time": 2400
+}

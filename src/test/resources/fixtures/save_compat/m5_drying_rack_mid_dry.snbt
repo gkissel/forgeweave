@@ -1,0 +1,25 @@
+{
+    block: "forgeweave:drying_rack",
+    decoder: "block_entity",
+    expect: {
+        id: "forgeweave:drying_rack",
+        input: {
+            count: 1,
+            id: "minecraft:beef"
+        },
+        max_time: 6000,
+        texture: "minecraft:birch_slab",
+        time: 1200
+    },
+    nbt: {
+        id: "forgeweave:drying_rack",
+        input: {
+            count: 1,
+            id: "minecraft:beef"
+        },
+        max_time: 6000,
+        texture: "minecraft:birch_slab",
+        time: 1200
+    },
+    what: "The Drying Rack (upstream BlockRack): a birch rack a minute into drying raw beef. The input, the timer and the slab it was crafted from all have to survive a reload."
+}

@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:slime_ball",
+  "result": {
+    "id": "forgeweave:green_slime_drop"
+  },
+  "time": 6000
+}

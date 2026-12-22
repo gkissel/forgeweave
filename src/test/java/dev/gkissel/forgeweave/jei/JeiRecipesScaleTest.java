@@ -410,7 +410,7 @@ class JeiRecipesScaleTest {
             "forgeweave:tool_repair", "forgeweave:modifier_worktable", "forgeweave:melting",
             "forgeweave:alloying", "forgeweave:casting_table", "forgeweave:casting_basin",
             "forgeweave:modifier_application", "forgeweave:embossing", "forgeweave:smeltery_fuel",
-            "forgeweave:core_transform", "forgeweave:entity_melting");
+            "forgeweave:core_transform", "forgeweave:entity_melting", "forgeweave:drying");
 
     /**
      * A stand-in for any JEI interface: an interface-typed method returns another stand-in, a
@@ -444,11 +444,11 @@ class JeiRecipesScaleTest {
      * Playtest checklist 1.0.0, line 23 (category half). The tester looked for a new tool-leveling
      * category and found none. This pins the whole list instead: it runs the real {@code
      * ForgeweaveJeiPlugin#registerCategories} against a recording fake registration and checks the
-     * 14 category ids, in registration order. A new category, a removed one, or a renamed id fails
+     * 15 category ids, in registration order. A new category, a removed one, or a renamed id fails
      * here.
      */
     @Test
-    void theJeiPluginRegistersExactlyTheFourteenShippedCategories() {
+    void theJeiPluginRegistersExactlyTheFifteenShippedCategories() {
         List<IRecipeCategory<?>> recorded = new ArrayList<>();
         IRecipeCategoryRegistration registration = (IRecipeCategoryRegistration) Proxy.newProxyInstance(
                 IRecipeCategoryRegistration.class.getClassLoader(), new Class<?>[] {IRecipeCategoryRegistration.class},

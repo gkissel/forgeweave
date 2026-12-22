@@ -35,6 +35,7 @@ final class ForgeweaveEmiCategories {
     static final EmiRecipeCategory TOOL_ASSEMBLY = category("tool_assembly", EmiStack.of(ForgeweaveItems.TOOL_STATION.get()));
     static final EmiRecipeCategory LARGE_TOOL_ASSEMBLY = category("large_tool_assembly", EmiStack.of(ForgeweaveItems.TOOL_FORGE.get()));
     static final EmiRecipeCategory TOOL_REPAIR = category("tool_repair", EmiStack.of(ForgeweaveItems.TOOL_STATION.get()));
+    static final EmiRecipeCategory DRYING = category("drying", EmiStack.of(ForgeweaveItems.DRYING_RACK.get()));
     static final EmiRecipeCategory MODIFIER_WORKTABLE = category("modifier_worktable", EmiStack.of(ForgeweaveItems.MODIFIER_WORKTABLE.get()));
     static final EmiRecipeCategory MELTING = category("melting", EmiStack.of(ForgeweaveItems.STANDARD_CORE.get()));
     static final EmiRecipeCategory ALLOYING = category("alloying", EmiStack.of(ForgeweaveItems.STANDARD_CORE.get()));
@@ -47,10 +48,10 @@ final class ForgeweaveEmiCategories {
     static final EmiRecipeCategory ENTITY_MELTING = category("entity_melting", new EmiTexture(
             JeiCategoryGeometry.ENTITY_MELTING.background(), ENTITY_MELTING_ICON_U, ENTITY_MELTING_ICON_V, ICON_SIZE, ICON_SIZE));
 
-    /** All 14, in the order the JEI plugin registers its categories. */
+    /** All 15, in the order the JEI plugin registers its categories. */
     static final List<EmiRecipeCategory> ALL = List.of(PART_CRAFTING, TOOL_ASSEMBLY, LARGE_TOOL_ASSEMBLY, TOOL_REPAIR,
             MODIFIER_WORKTABLE, MELTING, ALLOYING, CASTING_TABLE, CASTING_BASIN, MODIFIER_APPLICATION, EMBOSSING,
-            SMELTERY_FUEL, CORE_TRANSFORM, ENTITY_MELTING);
+            SMELTERY_FUEL, CORE_TRANSFORM, ENTITY_MELTING, DRYING);
 
     private ForgeweaveEmiCategories() {}
 

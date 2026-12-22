@@ -1,0 +1,36 @@
+[
+  {
+    "name": "drying_rack",
+    "type": "text",
+    "items": ["forgeweave:drying_rack"]
+  },
+  {
+    "name": "using_the_rack",
+    "type": "text"
+  },
+  {
+    "name": "drying_times",
+    "type": "text",
+    "items": ["minecraft:beef", "minecraft:rotten_flesh", "minecraft:slime_ball", "minecraft:cooked_beef", "minecraft:wet_sponge", "minecraft:oak_sapling", "minecraft:short_grass", "minecraft:kelp", "minecraft:mud", "minecraft:clay_ball", "forgeweave:soggy_spaghetti"]
+  },
+  {
+    "name": "jerky",
+    "type": "text",
+    "items": ["forgeweave:monster_jerky", "forgeweave:beef_jerky", "forgeweave:chicken_jerky", "forgeweave:pork_jerky", "forgeweave:mutton_jerky", "forgeweave:rabbit_jerky", "forgeweave:fish_jerky", "forgeweave:salmon_jerky", "forgeweave:clownfish_jerky", "forgeweave:pufferfish_jerky", "minecraft:leather"]
+  },
+  {
+    "name": "hard_spaghetti",
+    "type": "text",
+    "items": ["forgeweave:hard_spaghetti", "forgeweave:soggy_spaghetti", "forgeweave:cold_spaghetti", "forgeweave:moms_spaghetti"]
+  },
+  {
+    "name": "moms_spaghetti",
+    "type": "text",
+    "items": ["forgeweave:moms_spaghetti"]
+  },
+  {
+    "name": "toppings",
+    "type": "text",
+    "items": ["minecraft:beetroot_soup", "minecraft:cooked_beef", "minecraft:cooked_porkchop", "minecraft:cooked_chicken", "minecraft:wheat"]
+  }
+]

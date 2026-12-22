@@ -79,5 +79,14 @@
         "id": "forgeweave:pickaxe"
       }
     }
+  },
+  {
+    "name": "gadgets",
+    "data": "sections/gadgets.json",
+    "icon": {
+      "item": {
+        "id": "forgeweave:drying_rack"
+      }
+    }
   }
 ]

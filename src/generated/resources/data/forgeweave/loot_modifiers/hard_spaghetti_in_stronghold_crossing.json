@@ -3,8 +3,8 @@
   "conditions": [
     {
       "condition": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:entities/wither_skeleton"
+      "loot_table_id": "minecraft:chests/stronghold_crossing"
     }
   ],
-  "table": "forgeweave:inject/wither_skeleton"
+  "table": "forgeweave:chests/hard_spaghetti"
 }

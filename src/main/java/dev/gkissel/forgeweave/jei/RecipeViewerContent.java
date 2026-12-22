@@ -24,12 +24,15 @@ import dev.gkissel.forgeweave.modifier.WorktableRecipe;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe;
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe;
+import dev.gkissel.forgeweave.recipe.DryingRecipe;
+import dev.gkissel.forgeweave.recipe.ForgeweaveRecipeSerializers;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 
 /**
- * Every recipe list a recipe viewer shows, for all 14 Forgeweave categories, built once per session
+ * Every recipe list a recipe viewer shows, for 14 of the 15 Forgeweave categories, built once per session
  * from that session's synced registries (issue #971). {@link ForgeweaveJeiPlugin} and the EMI plugin
  * ({@code dev.gkissel.forgeweave.emi.ForgeweaveEmiPlugin}) both read this, so the two viewers can
  * never disagree about what a category holds.
@@ -144,7 +147,7 @@ public record RecipeViewerContent(
     /**
      * Issue #1153: the vanilla crafting recipes a viewer must hide, i.e. every {@link
      * GatedShapedRecipe} whose result's family is off (today the Slimeslings under {@code gadgets}).
-     * The 14 lists above are Forgeweave's own; these live in the viewers' own crafting category, so
+     * The 14 lists above (and {@link #drying}, read from the recipes the server sent) are Forgeweave's own; these live in the viewers' own crafting category, so
      * each plugin hides them there instead ({@link ForgeweaveJeiPlugin#onRuntimeAvailable}, and the EMI
      * plugin's {@code register}).
      *
@@ -158,7 +161,16 @@ public record RecipeViewerContent(
      */
     public static List<RecipeHolder<CraftingRecipe>> disabledCrafting(Collection<RecipeHolder<CraftingRecipe>> crafting) {
         return crafting.stream()
-                .filter(holder -> holder.value() instanceof GatedShapedRecipe gated && !gated.familyEnabled())
+                .filter(holder -> holder.value() instanceof GatedShapedRecipe gated && !gated.familyEnabled()
+                        || holder.value() instanceof RetexturedShapedRecipe retextured && !retextured.familyEnabled())
+                .toList();
+    }
+
+    /** Every Drying Rack row that currently dries anything (the leather rows go with their toggle). */
+    public static List<DryingRecipe> drying(Collection<RecipeHolder<DryingRecipe>> recipes) {
+        return recipes.stream()
+                .map(RecipeHolder::value)
+                .filter(DryingRecipe::enabled)
                 .toList();
     }
 

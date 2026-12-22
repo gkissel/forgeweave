@@ -238,6 +238,14 @@ neoForge {
             if (project.hasProperty('harnessTwoHandedOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_two_handed_only', 'true'
             }
+            // -PharnessBookOnly: capture just the guide-book pages and exit.
+            if (project.hasProperty('harnessBookOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_book_only', 'true'
+            }
+            // -PharnessDryingRackOnly: capture the Drying Rack on floor, wall and ceiling, and its foods.
+            if (project.hasProperty('harnessDryingRackOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_drying_rack_only', 'true'
+            }
             // A fixed, deterministic window size, per the issue's requirement. Its aspect is what the
             // first-person poses are framed against; -PharnessWindow=1920x1080 keeps that aspect at a
             // full-screen size (scripts/screenshots-headless.sh passes it).
@@ -378,6 +386,11 @@ dependencies {
     // so there is no way left to put Jade on the client run alone. It is compileOnly only; the
     // "Jade present" path is exercised by the compat matrix and a real client install instead.
     // clientAdditionalRuntimeClasspath "maven.modrinth:jade:${jade_version}"
+    // -PharnessDryingRackOnly also loads Jade as a real mod, for the drying_rack_jade shot of its
+    // tooltip. localRuntime is safe here because that flag is only ever passed to the harness run.
+    if (project.hasProperty('harnessDryingRackOnly')) {
+        localRuntime "maven.modrinth:jade:${jade_version}"
+    }
 
     // WTHIT (issue #720): the same overlay ticket's second target,
     // mcp.mobius.waila.api -- a different Java package from Jade's (renamed to snownee.jade.api

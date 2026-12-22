@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "forgeweave:blood_slime_ball",
+  "result": {
+    "id": "forgeweave:blood_slime_drop"
+  },
+  "time": 6000
+}

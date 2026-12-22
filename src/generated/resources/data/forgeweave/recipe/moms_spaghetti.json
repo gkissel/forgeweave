@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 2.0,
+  "ingredient": "forgeweave:cold_spaghetti",
+  "result": {
+    "id": "forgeweave:moms_spaghetti"
+  }
+}
