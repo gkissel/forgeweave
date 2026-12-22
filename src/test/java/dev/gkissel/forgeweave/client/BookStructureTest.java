@@ -72,8 +72,9 @@ class BookStructureTest {
      * more. A chapter may only assume what the chapters before it taught, which puts the Smeltery
      * second (metal is the first wall a new player hits), the new Casting and Alloys chapters
      * straight after it, and the two reference chapters -- Materials' roster and Tools' catalogue --
-     * behind the lessons. Nine sections is also exactly what one generated index page holds
-     * ({@code BookContent.SECTIONS_PER_INDEX_PAGE}), so the index stays a single leaf.
+     * behind the lessons. Gadgets, a side chapter the spine never depends on, comes after the
+     * Tools catalogue; as the tenth section it is the one button on the second index page
+     * ({@code BookContent.SECTIONS_PER_INDEX_PAGE} is nine).
      */
     @Test
     void theIndexJsonListsTheShippedSectionsInTutorialOrder() {
@@ -81,13 +82,12 @@ class BookStructureTest {
 
         assertEquals(
                 List.of("intro", "smeltery", "casting", "alloys", "materials", "modifiers", "armor",
-                        "leveling", "tools"),
+                        "leveling", "tools", "gadgets"),
                 names,
                 "the #1105 tutorial spine: learn the workshop, then melting, then shaping a melt, "
                         + "then mixing melts, then the material ladder those metals climb, then "
-                        + "modifiers, armor and leveling, with the Tools catalogue last");
-        assertEquals(9, names.size(),
-                "nine sections fit one generated index page; a tenth would split the index in two");
+                        + "modifiers, armor and leveling, then the Tools catalogue, then the Gadgets "
+                        + "side chapter");
         for (SectionDef def : structure().sections()) {
             assertNotNull(def.iconItem(), "index entry " + def.name() + " needs its icon item");
             assertFalse(def.pages().isEmpty(),

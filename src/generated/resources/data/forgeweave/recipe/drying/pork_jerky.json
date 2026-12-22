@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:drying",
+  "input": {
+    "item": "minecraft:porkchop"
+  },
+  "result": {
+    "count": 1,
+    "id": "forgeweave:pork_jerky"
+  },
+  "time": 6000
+}

@@ -591,7 +591,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, TWO_HANDED, AOE_PREVIEW, DONE
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -613,6 +613,10 @@ public final class ScreenshotHarness {
     private static final String TWO_HANDED_ONLY_PROPERTY = "forgeweave.screenshot_harness_two_handed_only";
     /** Opt-in, {@code -PharnessAoeOnly}: capture the area tools' block outlines and cracks and exit. */
     private static final String AOE_ONLY_PROPERTY = "forgeweave.screenshot_harness_aoe_only";
+    /** Opt-in, {@code -PharnessBookOnly}: capture the guide-book scenes and exit. */
+    private static final String BOOK_ONLY_PROPERTY = "forgeweave.screenshot_harness_book_only";
+    /** Opt-in, {@code -PharnessDryingRackOnly}: capture the Drying Rack and its foods and exit. */
+    private static final String DRYING_RACK_ONLY_PROPERTY = "forgeweave.screenshot_harness_drying_rack_only";
     /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge} and {@code tool_station_sword}. */
     private static final int PLANNER_STATIONS_FROM = 2;
     private static final int PLANNER_STATIONS_TO = 5;
@@ -726,7 +730,21 @@ public final class ScreenshotHarness {
             new BookScene("book_smeltery_working_2", 1, "smeltery.working"),
             // "alien" because a Forgeweave-only install has to carry the family: endstone grants
             // level one and voidglass level two, and neither is gated on another mod.
-            new BookScene("book_trait_alien", -1, "materials.trait_alien"));
+            new BookScene("book_trait_alien", -1, "materials.trait_alien"),
+            // The Gadgets chapter: the second index page its button lands on, every page, the
+            // spread after each page that may run onto a second leaf, and a hover on an icon row.
+            new BookScene("book_index_2", 1),
+            new BookScene("book_gadgets_drying_rack", -1, "gadgets.drying_rack"),
+            new BookScene("book_gadgets_using_the_rack", -1, "gadgets.using_the_rack"),
+            new BookScene("book_gadgets_drying_times", -1, "gadgets.drying_times"),
+            new BookScene("book_gadgets_drying_times_2", 1, "gadgets.drying_times"),
+            new BookScene("book_gadgets_jerky", -1, "gadgets.jerky"),
+            new BookScene("book_gadgets_jerky_2", 1, "gadgets.jerky"),
+            new BookScene("book_gadgets_jerky_hover", -1, "gadgets.jerky", new int[] {1, 27, 20}),
+            new BookScene("book_gadgets_hard_spaghetti", -1, "gadgets.hard_spaghetti"),
+            new BookScene("book_gadgets_moms_spaghetti", -1, "gadgets.moms_spaghetti"),
+            new BookScene("book_gadgets_toppings", -1, "gadgets.toppings"),
+            new BookScene("book_gadgets_toppings_2", 1, "gadgets.toppings"));
 
     private ScreenshotHarness() {}
 
@@ -776,6 +794,12 @@ public final class ScreenshotHarness {
             }
             case AOE_PREVIEW -> {
                 if (AoeHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
+            case DRYING_RACK -> {
+                if (DryingRackHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
                     advance(Stage.DONE);
                 }
@@ -941,6 +965,16 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(TWO_HANDED_ONLY_PROPERTY)) {
             mc.setScreen(null);
             advance(Stage.TWO_HANDED);
+            return;
+        }
+        if (Boolean.getBoolean(DRYING_RACK_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.DRYING_RACK);
+            return;
+        }
+        if (Boolean.getBoolean(BOOK_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.OPEN_BOOK);
             return;
         }
         if (Boolean.getBoolean(PLANNER_ONLY_PROPERTY)) {
@@ -2514,6 +2548,11 @@ public final class ScreenshotHarness {
             return;
         }
         if (bookSceneIndex >= BOOK_SCENES.size()) {
+            if (Boolean.getBoolean(BOOK_ONLY_PROPERTY)) {
+                finishHarness(mc);
+                advance(Stage.DONE);
+                return;
+            }
             advance(Stage.OPEN_PONDER);
             return;
         }

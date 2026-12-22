@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.recipe;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -47,6 +48,23 @@ public final class ForgeweaveRecipeSerializers {
     /** {@link GatedShapedRecipe}: the coloured Slimeslings' shaped recipes, behind the {@code gadgets} toggle. */
     public static final DeferredHolder<RecipeSerializer<?>, GatedShapedRecipe.Serializer> GATED_SHAPED =
             RECIPE_SERIALIZERS.register("gated_shaped", () -> GatedShapedRecipe.Serializer.INSTANCE);
+
+    /** {@link DryingRecipe}: the Drying Rack's rows. */
+    public static final DeferredHolder<RecipeSerializer<?>, DryingRecipe.Serializer> DRYING =
+            RECIPE_SERIALIZERS.register("drying", () -> DryingRecipe.Serializer.INSTANCE);
+
+    /** {@link MomsSpaghettiRecipe}: sauce, meat and wheat on Mom's Spaghetti in a crafting grid. */
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<MomsSpaghettiRecipe>>
+            MOMS_SPAGHETTI = RECIPE_SERIALIZERS.register("moms_spaghetti",
+                    () -> new SimpleCraftingRecipeSerializer<>(MomsSpaghettiRecipe::new));
+
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, Forgeweave.MODID);
+
+    /** The Drying Rack's recipe type, looked up by {@link DryingRecipe#find}. */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<DryingRecipe>> DRYING_TYPE =
+            RECIPE_TYPES.register("drying", () -> RecipeType.simple(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "drying")));
 
     private ForgeweaveRecipeSerializers() {}
 }

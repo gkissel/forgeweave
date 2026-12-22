@@ -162,5 +162,10 @@ public final class ForgeweaveBlockEntities {
                     .of(WoodenHopperBlockEntity::new, ForgeweaveBlocks.WOODEN_HOPPER.get())
                     .build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DryingRackBlockEntity>> DRYING_RACK =
+            BLOCK_ENTITIES.register("drying_rack", () -> BlockEntityType.Builder
+                    .of(DryingRackBlockEntity::new, ForgeweaveBlocks.DRYING_RACK.get())
+                    .build(null));
+
     private ForgeweaveBlockEntities() {}
 }

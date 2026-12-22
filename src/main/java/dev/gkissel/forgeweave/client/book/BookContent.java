@@ -176,7 +176,8 @@ public final class BookContent {
         }
         String base = "book.forgeweave." + sectionName + "." + def.name();
         return new TextPage(base + ".title", base + ".text", imageOf(def.image()),
-                def.data() == null ? null : MiningLadder.load(def.data()));
+                def.data() == null ? null : MiningLadder.load(def.data()),
+                def.items().stream().map(ResourceLocation::parse).toList());
     }
 
     @Nullable

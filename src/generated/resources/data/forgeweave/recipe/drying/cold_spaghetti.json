@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:drying",
+  "input": {
+    "item": "forgeweave:soggy_spaghetti"
+  },
+  "result": {
+    "count": 1,
+    "id": "forgeweave:cold_spaghetti"
+  },
+  "time": 18000
+}
