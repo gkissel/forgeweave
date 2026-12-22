@@ -579,6 +579,10 @@ public final class ForgeweaveItems {
     // items/wooden_hopper.png (see ForgeweaveItemModelProvider).
     public static final DeferredItem<BlockItem> WOODEN_HOPPER = ITEMS.registerSimpleBlockItem("wooden_hopper", ForgeweaveBlocks.WOODEN_HOPPER);
 
+    // The Drying Rack (upstream 1.12's BlockRack, drying variant). The item model is the block model,
+    // retextured by the wooden slab it was crafted from, like the tables above.
+    public static final DeferredItem<BlockItem> DRYING_RACK = ITEMS.registerSimpleBlockItem("drying_rack", ForgeweaveBlocks.DRYING_RACK);
+
     // Grout (docs/SCOPE.md M2 issue #93; placeable block per issue #129, overruling PR #115's
     // "plain item" deviation). Upstream 1.12 ships grout as one state of a multi-purpose "soil"
     // block shared with graveyard/consecrated soil and slimy mud (BlockSoil.SoilTypes, NOTICE.md) --
@@ -1053,6 +1057,49 @@ public final class ForgeweaveItems {
     private static Consumable slimeConsumable(MobEffectInstance... effects) {
         return Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(List.of(effects), 1.0F)).build();
     }
+
+    /**
+     * The ten jerkies, upstream 1.12's {@code TinkerCommons#jerky*}: more metas of Mantle's
+     * {@code ItemEdible}, at upstream's own {@code addFood} nutrition and saturation
+     * ({@code TinkerCommons:362-372}), none always-edible. The Drying Rack is their only source.
+     */
+    public static final DeferredItem<Item> MONSTER_JERKY = jerky("monster_jerky", 4, 0.4f);
+    public static final DeferredItem<Item> BEEF_JERKY = jerky("beef_jerky", 8, 1f);
+    public static final DeferredItem<Item> CHICKEN_JERKY = jerky("chicken_jerky", 6, 0.8f);
+    public static final DeferredItem<Item> PORK_JERKY = jerky("pork_jerky", 8, 1f);
+    public static final DeferredItem<Item> MUTTON_JERKY = jerky("mutton_jerky", 6, 1f);
+    public static final DeferredItem<Item> RABBIT_JERKY = jerky("rabbit_jerky", 5, 0.8f);
+    public static final DeferredItem<Item> FISH_JERKY = jerky("fish_jerky", 5, 0.8f);
+    public static final DeferredItem<Item> SALMON_JERKY = jerky("salmon_jerky", 6, 1f);
+    public static final DeferredItem<Item> CLOWNFISH_JERKY = jerky("clownfish_jerky", 3, 0.8f);
+    public static final DeferredItem<Item> PUFFERFISH_JERKY = jerky("pufferfish_jerky", 3, 0.8f);
+
+    /** Every jerky, in upstream's meta order; datagen and the creative tab walk this. */
+    public static final List<DeferredItem<Item>> JERKY = List.of(MONSTER_JERKY, BEEF_JERKY, CHICKEN_JERKY,
+            PORK_JERKY, MUTTON_JERKY, RABBIT_JERKY, FISH_JERKY, SALMON_JERKY, CLOWNFISH_JERKY, PUFFERFISH_JERKY);
+
+    private static DeferredItem<Item> jerky(String id, int nutrition, float saturation) {
+        return ITEMS.registerSimpleItem(id, () -> new Item.Properties()
+                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
+    }
+
+    /**
+     * Mom's Spaghetti and the three stages before it, upstream 1.12's {@code ItemSpaghetti} metas:
+     * hard wheat sticks from chest loot soak in 3 buckets of water on a casting table into soggy
+     * noodles, dry on a Drying Rack into cold noodles, and cook in a furnace into Mom's Spaghetti.
+     * None of the four is in a creative tab, as upstream ("no creative items, nono").
+     */
+    public static final DeferredItem<DescribedItem> HARD_SPAGHETTI = ITEMS.registerItem("hard_spaghetti",
+            properties -> new DescribedItem(properties, "tooltip.forgeweave.hard_spaghetti.1",
+                    "tooltip.forgeweave.hard_spaghetti.2", "tooltip.forgeweave.hard_spaghetti.3"));
+    public static final DeferredItem<DescribedItem> SOGGY_SPAGHETTI = ITEMS.registerItem("soggy_spaghetti",
+            properties -> new DescribedItem(properties, "tooltip.forgeweave.soggy_spaghetti.1",
+                    "tooltip.forgeweave.soggy_spaghetti.2"));
+    public static final DeferredItem<DescribedItem> COLD_SPAGHETTI = ITEMS.registerItem("cold_spaghetti",
+            properties -> new DescribedItem(properties, "tooltip.forgeweave.cold_spaghetti.1",
+                    "tooltip.forgeweave.cold_spaghetti.2", "tooltip.forgeweave.cold_spaghetti.3"));
+    public static final DeferredItem<MomsSpaghettiItem> MOMS_SPAGHETTI =
+            ITEMS.registerItem("moms_spaghetti", MomsSpaghettiItem::new);
 
     // #232 -- knightslime's item forms (docs/SCOPE.md M3.2), alloy-only like manyullyn: no ore, no
     // raw form (upstream 1.12 has none either -- addCommonItems("Knightslime") is ingot/nugget/block).

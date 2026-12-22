@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:rabbit",
+  "result": {
+    "id": "forgeweave:rabbit_jerky"
+  },
+  "time": 6000
+}

@@ -36,6 +36,33 @@ public final class BookLayout {
     /** One index column: a button plus the 5px gap to the next, the most room a label has. */
     public static final int INDEX_COLUMN_W = INDEX_CELL + 5;
 
+    /**
+     * Section buttons per index page: Mantle's {@code ContentSectionList#addSection} refuses a
+     * tenth, and {@code BookTransformer.IndexTranformer} makes {@code ceil(sections / 9)} index
+     * pages, so a book with more sections gets more index pages rather than a bigger grid.
+     */
+    public static final int INDEX_PAGE_SECTIONS = 9;
+
+    /** Index grid columns (and rows): {@code ContentSectionList#build}'s 3x3. */
+    public static final int INDEX_COLUMNS = 3;
+
+    /** Index grid side, {@code (ElementSection.WIDTH + 5) * 3 - 5}. */
+    public static final int INDEX_GRID_SIDE = INDEX_COLUMN_W * INDEX_COLUMNS - 5;
+
+    /**
+     * Where button {@code i} of an index page sits, page-relative: {@code ContentSectionList#build}
+     * centres the whole 3x3 grid on the page area (even when the last page is not full) and fills
+     * it row by row.
+     */
+    public static int indexCellX(int i) {
+        return (PAGE_TEXT_W - INDEX_GRID_SIDE) / 2 + (i % INDEX_COLUMNS) * INDEX_COLUMN_W;
+    }
+
+    /** As {@link #indexCellX}, the row. */
+    public static int indexCellY(int i) {
+        return (BookGeometry.PAGE_HEIGHT - INDEX_GRID_SIDE) / 2 + (i / INDEX_COLUMNS) * INDEX_COLUMN_W;
+    }
+
     /** Upstream's subtitle scale, kept whenever the subtitle fits. */
     public static final float COVER_SUBTITLE_SCALE = 1.5F;
 

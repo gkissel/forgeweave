@@ -13,6 +13,7 @@ import java.util.function.ToIntFunction;
 
 import javax.annotation.Nullable;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Quadrant;
 import com.mojang.serialization.JsonOps;
@@ -39,6 +40,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -51,6 +53,7 @@ import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStat
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
+import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
 import dev.gkissel.forgeweave.block.FaucetBlock;
 import dev.gkissel.forgeweave.block.FoliageType;
@@ -353,6 +356,8 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             case EAST -> variant(woodenHopperSide, 0, 90);
             default -> variant(woodenHopperDown, 0, 0);
         });
+
+        dryingRack();
 
         // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): plain cube_all geometry,
         // like the seared brick family, with one composited derived texture per ore (NOTICE.md).
@@ -1071,5 +1076,93 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     private static Identifier mcLoc(String path) {
         return Identifier.withDefaultNamespace(path);
+    }
+
+    /**
+     * The Drying Rack: upstream 1.12's {@code rack.json} (bar at the top, centre: the ceiling rack),
+     * {@code rack_down.json} (floor) and {@code rack_side.json} (wall), one 16x4x4 bar each with
+     * upstream's own face UVs. Upstream retextures the {@code #leg} slot from the crafting slab; here
+     * the slot is the retexture loader's {@code #texture}, oak planks by default. The ceiling model
+     * carries upstream's inventory transform and doubles as the item model. Each facing turns the
+     * bar clockwise from north, as {@code DryingRackBlock}'s shapes do.
+     */
+    private void dryingRack() {
+        Identifier ceiling = rackModel("drying_rack", 12, 6, 10, true);
+        Identifier floor = rackModel("drying_rack_floor", 0, 6, 10, false);
+        Identifier wall = rackModel("drying_rack_wall", 12, 12, 16, false);
+        forAllStatesUnbaked(ForgeweaveBlocks.DRYING_RACK.get(), state -> {
+            Identifier model = switch (state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE)) {
+                case FLOOR -> floor;
+                case WALL -> wall;
+                case CEILING -> ceiling;
+            };
+            int turns = DryingRackBlock.quarterTurns(state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING));
+            return MultiVariant.of(new CustomBlockStateModelBuilder.Simple(
+                    new RetexturedTableGeometry.Unbaked(variant(model, 0, turns * 90)))).toUnbaked();
+        });
+        items.accept(ForgeweaveBlocks.DRYING_RACK.get().asItem(),
+                new RetexturedTableItemModel.Unbaked(blockItemModel(ForgeweaveBlocks.DRYING_RACK.get(), ceiling)));
+    }
+
+    /**
+     * One rack bar as raw model JSON (26.1 has no element builder in datagen). The retexturing
+     * happens in the blockstate type and client item, as for the tables, so the model carries no loader.
+     */
+    private Identifier rackModel(String name, int y, int fromZ, int toZ, boolean inventoryTransform) {
+        JsonObject json = new JsonObject();
+        json.addProperty("parent", mcLoc("block/block").toString());
+        if (inventoryTransform) {
+            JsonObject gui = new JsonObject();
+            gui.add("rotation", ints(30, 225, 0));
+            gui.add("scale", floats(0.625F, 0.625F, 0.625F));
+            gui.add("translation", ints(0, -3, 0));
+            JsonObject display = new JsonObject();
+            display.add("gui", gui);
+            json.add("display", display);
+        }
+        JsonObject faces = new JsonObject();
+        faces.add("down", rackFace(0, 0, 16, 4));
+        faces.add("east", rackFace(0, 0, 4, 4));
+        faces.add("north", rackFace(0, 0, 16, 4));
+        faces.add("south", rackFace(0, 0, 16, 4));
+        faces.add("up", rackFace(0, 12, 16, 16));
+        faces.add("west", rackFace(12, 0, 16, 4));
+        JsonObject element = new JsonObject();
+        element.add("faces", faces);
+        element.add("from", ints(0, y, fromZ));
+        element.add("to", ints(16, y + 4, toZ));
+        JsonArray elements = new JsonArray();
+        elements.add(element);
+        json.add("elements", elements);
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", "#texture");
+        textures.addProperty("texture", mcLoc("block/oak_planks").toString());
+        json.add("textures", textures);
+        Identifier id = modLoc("block/" + name);
+        models.accept(id, () -> json);
+        return id;
+    }
+
+    private static JsonObject rackFace(float u0, float v0, float u1, float v1) {
+        JsonObject face = new JsonObject();
+        face.addProperty("texture", "#texture");
+        face.add("uv", floats(u0, v0, u1, v1));
+        return face;
+    }
+
+    private static JsonArray ints(int... values) {
+        JsonArray array = new JsonArray();
+        for (int value : values) {
+            array.add(value);
+        }
+        return array;
+    }
+
+    private static JsonArray floats(float... values) {
+        JsonArray array = new JsonArray();
+        for (float value : values) {
+            array.add(value);
+        }
+        return array;
     }
 }

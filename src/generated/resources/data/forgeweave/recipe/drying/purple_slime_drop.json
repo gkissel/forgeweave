@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "forgeweave:purple_slime_ball",
+  "result": {
+    "id": "forgeweave:purple_slime_drop"
+  },
+  "time": 6000
+}

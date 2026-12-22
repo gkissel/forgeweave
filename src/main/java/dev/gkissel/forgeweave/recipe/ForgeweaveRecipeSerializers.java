@@ -10,6 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -54,6 +55,23 @@ public final class ForgeweaveRecipeSerializers {
     /** {@link GatedShapedRecipe}: the coloured Slimeslings' shaped recipes, behind the {@code gadgets} toggle. */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedShapedRecipe>> GATED_SHAPED =
             RECIPE_SERIALIZERS.register("gated_shaped", () -> GatedShapedRecipe.Serializer.INSTANCE);
+
+    /** {@link DryingRecipe}: the Drying Rack's rows. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DryingRecipe>> DRYING =
+            RECIPE_SERIALIZERS.register("drying", () -> DryingRecipe.Serializer.INSTANCE);
+
+    /** {@link MomsSpaghettiRecipe}: sauce, meat and wheat on Mom's Spaghetti in a crafting grid. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MomsSpaghettiRecipe>>
+            MOMS_SPAGHETTI = RECIPE_SERIALIZERS.register("moms_spaghetti",
+                    () -> simpleCrafting(MomsSpaghettiRecipe::new));
+
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, Forgeweave.MODID);
+
+    /** The Drying Rack's recipe type, looked up by {@link DryingRecipe#find}. */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<DryingRecipe>> DRYING_TYPE =
+            RECIPE_TYPES.register("drying", () -> RecipeType.simple(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(Forgeweave.MODID, "drying")));
 
     /**
      * 1.21.1's {@code SimpleCraftingRecipeSerializer}, which 26.1 removed: a recipe whose only data is

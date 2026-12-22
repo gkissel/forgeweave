@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:pufferfish",
+  "result": {
+    "id": "forgeweave:pufferfish_jerky"
+  },
+  "time": 6000
+}

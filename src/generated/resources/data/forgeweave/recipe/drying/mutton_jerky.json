@@ -1,0 +1,8 @@
+{
+  "type": "forgeweave:drying",
+  "input": "minecraft:mutton",
+  "result": {
+    "id": "forgeweave:mutton_jerky"
+  },
+  "time": 6000
+}

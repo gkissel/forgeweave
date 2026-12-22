@@ -74,6 +74,21 @@ public final class JeiCategoryGeometry {
      * #MODIFIER_APPLICATION}'s panel and slot ring rather than a bespoke row.
      */
     public static final Panel EMBOSSING = MODIFIER_APPLICATION;
+    /**
+     * Upstream 1.12 {@code DryingRecipeCategory}: `createDrawable(dryingrack.png, 0, 0, 160, 60)`.
+     * Upstream 1.20 has no drying rack, so this one panel comes from the 1.12 clone.
+     */
+    public static final Panel DRYING = new Panel(derived("drying_rack.png"), 0, 0, 160, 60);
+    /** Its arrow, `createDrawable(dryingrack.png, 160, 0, 24, 17)`, drawn at (67, 18). */
+    public static final int DRYING_ARROW_U = 160;
+    public static final int DRYING_ARROW_WIDTH = 24;
+    public static final int DRYING_ARROW_HEIGHT = 17;
+    public static final int DRYING_ARROW_X = 67;
+    public static final int DRYING_ARROW_Y = 18;
+    /** Upstream's {@code items.init} slot corners (43,17) and (97,17), plus JEI's 1px slot border. */
+    public static final int DRYING_INPUT_X = 44;
+    public static final int DRYING_OUTPUT_X = 98;
+    public static final int DRYING_SLOT_Y = 18;
 
     /**
      * Upstream {@code ToolBuildingCategory}'s own {@code slotBorder}, `createDrawable(

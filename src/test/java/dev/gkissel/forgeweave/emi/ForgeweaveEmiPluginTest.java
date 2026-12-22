@@ -45,10 +45,11 @@ import dev.gkissel.forgeweave.recipe.CoreTransformRecipe;
  */
 class ForgeweaveEmiPluginTest {
 
-    /** The 14 JEI recipe-type ids; the EMI categories reuse them one for one. */
+    /** The 15 JEI recipe-type ids; the EMI categories reuse them one for one. */
     private static final List<String> JEI_TYPES = List.of("part_crafting", "tool_assembly", "large_tool_assembly",
             "tool_repair", "modifier_worktable", "melting", "alloying", "casting_table", "casting_basin",
-            "modifier_application", "embossing", "smeltery_fuel", "core_transform", "entity_melting");
+            "modifier_application", "embossing", "smeltery_fuel", "core_transform", "entity_melting",
+            "drying");
 
     @BeforeAll
     static void bootstrapMinecraft() {
@@ -103,7 +104,7 @@ class ForgeweaveEmiPluginTest {
     }
 
     @Test
-    void registersAllFourteenCategoriesUnderTheJeiIds() {
+    void registersAllFifteenCategoriesUnderTheJeiIds() {
         Recorder recorder = new Recorder();
         ForgeweaveEmiPlugin.register(recorder.registry(), sampleContent(), false);
 
@@ -144,7 +145,7 @@ class ForgeweaveEmiPluginTest {
         // loads, which a unit test never does, so this counts rather than naming the two categories:
         // the Crafting Station on crafting and the seared furnace controller on smelting.
         assertEquals(2, alone.workstationCategories.size() - bridged.workstationCategories.size());
-        assertEquals(14, bridged.categories.size(), "the bridge skips Forgeweave's own categories, so these stay");
+        assertEquals(15, bridged.categories.size(), "the bridge skips Forgeweave's own categories, so these stay");
     }
 
     /**

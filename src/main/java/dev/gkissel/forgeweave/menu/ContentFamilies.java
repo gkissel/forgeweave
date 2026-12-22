@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.SlimeSlingItem;
 import dev.gkissel.forgeweave.item.ToolItem;
@@ -101,7 +102,7 @@ public final class ContentFamilies {
                     .map(ContentFamilies::toolEnabled)
                     .orElse(true);
         }
-        if (item instanceof SlimeSlingItem) {
+        if (item instanceof SlimeSlingItem || item == ForgeweaveItems.DRYING_RACK.get()) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.GADGETS);
         }
         Identifier id = BuiltInRegistries.ITEM.getKey(item);
