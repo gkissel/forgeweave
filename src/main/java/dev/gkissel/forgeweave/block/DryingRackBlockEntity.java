@@ -1,10 +1,17 @@
 package dev.gkissel.forgeweave.block;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.Set;
 
 import javax.annotation.Nonnull;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -47,6 +54,8 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
     private static final int FULL_SIGNAL = 15;
+    /** The most racks one click reaches, the clicked one included, so a huge wall of racks stays cheap. */
+    public static final int MAX_CONNECTED_RACKS = 64;
 
     private ItemStack input = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
@@ -87,16 +96,71 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
         return output.isEmpty() ? 0 : FULL_SIGNAL;
     }
 
-    /** Upstream {@code TileItemRack#interact}: hang one item from the hand, or take back what hangs there. */
+    /** Drying progress of the current input, 0 to 100, or -1 when nothing is drying. Read by the Jade/WTHIT overlays. */
+    public int dryingPercent() {
+        if (input.isEmpty() || maxTime <= 0) {
+            return -1;
+        }
+        return CastingBlockEntity.coolingPercent(time, maxTime);
+    }
+
+    private boolean isEmpty() {
+        return input.isEmpty() && output.isEmpty();
+    }
+
+    /**
+     * Upstream {@code TileItemRack#interact}: on an empty rack, hang one item from the hand, and one
+     * more on each empty connected rack until the stack runs out (see {@link #emptyConnectedRacks}).
+     * On a filled rack, take back what hangs there. A player with infinite materials (creative) keeps
+     * the stack.
+     */
     public void interact(Player player, InteractionHand hand) {
-        if (input.isEmpty() && output.isEmpty()) {
+        if (isEmpty()) {
             ItemStack held = player.getItemInHand(hand);
-            if (!held.isEmpty()) {
-                insert(held.split(1));
+            if (held.isEmpty()) {
+                return;
+            }
+            boolean keepStack = player.hasInfiniteMaterials();
+            for (DryingRackBlockEntity rack : emptyConnectedRacks(held.getCount())) {
+                rack.insert(keepStack ? held.copyWithCount(1) : held.split(1));
             }
             return;
         }
         ItemHandlerHelper.giveItemToPlayer(player, take());
+    }
+
+    /**
+     * This rack first, then up to {@code limit} empty racks in all, found by a flood fill through
+     * drying racks touching face to face, nearest first. The fill stops after visiting
+     * {@link #MAX_CONNECTED_RACKS} racks. Filled racks still connect the racks beyond them.
+     */
+    List<DryingRackBlockEntity> emptyConnectedRacks(int limit) {
+        List<DryingRackBlockEntity> found = new ArrayList<>();
+        if (level == null) {
+            return found;
+        }
+        Set<BlockPos> visited = new HashSet<>();
+        Queue<BlockPos> queue = new ArrayDeque<>();
+        visited.add(worldPosition);
+        queue.add(worldPosition);
+        while (!queue.isEmpty() && found.size() < limit) {
+            BlockPos pos = queue.remove();
+            if (!(level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack)) {
+                continue;
+            }
+            if (rack.isEmpty()) {
+                found.add(rack);
+            }
+            for (Direction side : Direction.values()) {
+                BlockPos next = pos.relative(side);
+                if (visited.size() < MAX_CONNECTED_RACKS && level.isLoaded(next)
+                        && level.getBlockState(next).getBlock() instanceof DryingRackBlock
+                        && visited.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+        return found;
     }
 
     /** Hangs {@code stack} (one item) on an empty rack. */

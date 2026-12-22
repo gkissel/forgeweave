@@ -473,6 +473,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // since the two overlays show identical wording.
         add("waila.forgeweave.casting.cooling", "Cooling: %s");
         add("waila.forgeweave.smeltery.fluid", "%s: %s");
+        // The Drying Rack: what hangs there and how far along it is.
+        add("waila.forgeweave.drying_rack.drying", "Drying %s: %s");
+        add("waila.forgeweave.drying_rack.holding", "Holding %s");
+        // Jade's config screen names each provider by these keys, and refuses to load without them.
+        add("config.jade.plugin_forgeweave.casting_cooling", "Casting Cooling");
+        add("config.jade.plugin_forgeweave.smeltery_fluids", "Smeltery Fluids");
+        add("config.jade.plugin_forgeweave.mining_level", "Mining Level");
+        add("config.jade.plugin_forgeweave.drying_rack", "Drying Rack");
         // #968 (D-M8-9): the mining level the looked-at block needs, beside the level of the tool in
         // hand. Two keys rather than one with a blank slot, so nothing reads "holding" with nothing
         // after it when the player has no tool out.
@@ -3796,13 +3804,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Lay 3 wooden slabs in a row in a crafting grid to make a Drying Rack. The rack takes the look of the wood you made it from, so oak slabs give an oak rack and crimson slabs a crimson one.\n\nA rack goes wherever you click: on the floor, flat against a wall, or hanging from a ceiling. It needs nothing to hold it up, and a rack you place against another rack copies its direction, so you can run a long row of them through the air.");
         add("book.forgeweave.gadgets.using_the_rack.title", "Hanging Things Up");
         add("book.forgeweave.gadgets.using_the_rack.text",
-                "Right-click an empty rack with an item in your hand to hang 1 of it up. Right-click again to take it back, dried or not. A rack holds 1 item at a time.\n\nThe item dries on its own while it hangs, and the dried result stays on the rack until you take it.\n\nA comparator next to a rack reads 15 once the item has dried and 0 while it is still drying or the rack is empty, so a row of racks can tell you when they are ready.");
+                "Right-click an empty rack with an item in your hand to hang 1 of it up. Racks that touch it, side by side or stacked, are filled too: each empty one gets 1 item until your stack runs out. One click reaches up to 64 racks, and racks that already hold something keep it. Right-click a rack again to take its item back, dried or not. A rack holds 1 item at a time.\n\nThe item dries on its own while it hangs, and the dried result stays on the rack until you take it. With Jade or WTHIT installed, looking at a rack shows its item and how far it has dried, in percent.\n\nA comparator next to a rack reads 15 once the item has dried and 0 while it is still drying or the rack is empty, so a row of racks can tell you when they are ready.");
         add("book.forgeweave.gadgets.drying_times.title", "What Dries, and How Long");
         add("book.forgeweave.gadgets.drying_times.text",
-                "Raw meat or raw fish: jerky, 5 minutes.\nRotten flesh: Monster Jerky, 5 minutes.\nAny slimeball or coagulated blood: the matching slime drop, 5 minutes.\nCooked meat or cooked cod: leather, 8 minutes 30 seconds.\nWet sponge: sponge, 2 minutes.\nAny sapling: dead bush, 6 minutes.\nSoggy Noodles: Cold Dried Noodles, 15 minutes.\n\nThe leather recipes come from the addLeatherDryingRecipe config option, which is on by default. Turn it off and cooked meat no longer dries.");
+                "Raw meat or raw fish: jerky, 5 minutes.\nRotten flesh: Monster Jerky, 5 minutes.\nAny slimeball or coagulated blood: the matching slime drop, 5 minutes.\nCooked meat or cooked cod: leather, 8 minutes 30 seconds.\nWet sponge: sponge, 2 minutes.\nAny sapling: dead bush, 6 minutes.\nGrass or fern, short or tall: dead bush, 6 minutes.\nKelp: dried kelp, 1 minute.\nMud: clay block, 5 minutes.\nClay ball: brick, 5 minutes.\nSoggy Noodles: Cold Dried Noodles, 15 minutes.\n\nA server setting, on by default, can turn off the cooked meat to leather recipes.");
         add("book.forgeweave.gadgets.jerky.title", "Jerky");
         add("book.forgeweave.gadgets.jerky.text",
-                "Jerky only comes from a Drying Rack. Each kind gives this much hunger, then saturation:\n\nMonster: 4, 3.2\nBeef: 8, 16\nChicken: 6, 9.6\nBacon: 8, 16\nMutton: 6, 12\nRabbit: 5, 8\nFish: 5, 8\nSalmon: 6, 12\nClownfish: 3, 4.8\nFugu: 3, 4.8\n\n2 hunger is 1 shank on the hunger bar. Monster Jerky has none of rotten flesh's hunger effect.");
+                "Jerky only comes from a Drying Rack. Each kind gives this much hunger, then saturation:\n\nMonster: 4, 3.2\nBeef: 8, 16\nChicken: 6, 9.6\nBacon: 8, 16\nMutton: 6, 12\nRabbit: 5, 8\nFish: 5, 8\nSalmon: 6, 12\nClownfish: 3, 4.8\nFugu: 3, 4.8\n\n2 hunger is 1 shank on the hunger bar. Monster Jerky has none of rotten flesh's hunger effect, and 10 seconds in a furnace turn it into leather.");
         add("book.forgeweave.gadgets.hard_spaghetti.title", "Impossibly Hard Wheat Sticks");
         add("book.forgeweave.gadgets.hard_spaghetti.text",
                 "Desert pyramid, jungle temple and stronghold crossing chests each have a 5% chance to hold Impossibly Hard Wheat Sticks. You cannot eat them as they are.\n\nSet them on a Casting Table as the cast and pour in 3 buckets of water. After 15 minutes of soaking they come out as Soggy Noodles; the sticks are used up.\n\nHang the Soggy Noodles on a Drying Rack for 15 minutes to get Cold Dried Noodles, then smelt those in a furnace. 10 seconds later you have Mom's Spaghetti, and 2 experience.");

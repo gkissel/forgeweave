@@ -1153,6 +1153,12 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
         drying(recipeOutput, "sponge", Ingredient.of(Items.WET_SPONGE), Items.SPONGE, 20 * 60 * 2, false);
         drying(recipeOutput, "dead_bush", Ingredient.of(ItemTags.SAPLINGS), Items.DEAD_BUSH, 20 * 60 * 6, false);
+        // Not upstream: maintainer-requested rows for vanilla items that plainly dry out.
+        drying(recipeOutput, "dead_bush_from_grass", Ingredient.of(Items.SHORT_GRASS, Items.TALL_GRASS, Items.FERN,
+                Items.LARGE_FERN), Items.DEAD_BUSH, 20 * 60 * 6, false);
+        drying(recipeOutput, "dried_kelp", Ingredient.of(Items.KELP), Items.DRIED_KELP, 20 * 60, false);
+        drying(recipeOutput, "clay", Ingredient.of(Items.MUD), Items.CLAY, 20 * 60 * 5, false);
+        drying(recipeOutput, "brick", Ingredient.of(Items.CLAY_BALL), Items.BRICK, 20 * 60 * 5, false);
         drying(recipeOutput, "cold_spaghetti", Ingredient.of(ForgeweaveItems.SOGGY_SPAGHETTI.get()),
                 ForgeweaveItems.COLD_SPAGHETTI.get(), 15 * 60 * 20, false);
 
@@ -1160,6 +1166,12 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                         ForgeweaveItems.MOMS_SPAGHETTI.get(), 2.0f, 200)
                 .unlockedBy("has_cold_spaghetti", has(ForgeweaveItems.COLD_SPAGHETTI.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "moms_spaghetti"));
+        // Not upstream: Monster Jerky finishes in a furnace as leather. Rotten flesh itself still only
+        // dries into the jerky, so leather from zombies takes both steps.
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(ForgeweaveItems.MONSTER_JERKY.get()), RecipeCategory.MISC,
+                        Items.LEATHER, 0.35f, 200)
+                .unlockedBy("has_monster_jerky", has(ForgeweaveItems.MONSTER_JERKY.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "leather_from_monster_jerky"));
         SpecialRecipeBuilder.special(MomsSpaghettiRecipe::new)
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "moms_spaghetti_toppings").toString());
     }
