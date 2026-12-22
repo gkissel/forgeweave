@@ -66,8 +66,6 @@ public final class BookContent {
     public static final String MATERIALS_AZ_TITLE = "book.forgeweave.materials.a_to_z";
     public static final String MATERIALS_AZ_INDEX_TEXT = "book.forgeweave.materials.a_to_z_index";
 
-    /** {@code IndexTranformer}: one {@code ContentSectionList} page holds at most nine sections. */
-    private static final int SECTIONS_PER_INDEX_PAGE = 9;
 
     /**
      * Every assembled tool the book lists, in {@code book/sections/tools.json}'s order -- the 1.12
@@ -201,17 +199,18 @@ public final class BookContent {
      * {@code ContentSectionList} of up to nine section buttons per page, every section but the
      * index itself getting a button that jumps to its first page. The buttons' targets are
      * book-global page indices (the index section starts at page 0, so the screen's
-     * section-relative arithmetic still holds).
+     * section-relative arithmetic still holds). Public for {@code BookIndexPagesTest}, which feeds it
+     * more sections than the shipped book has.
      */
-    private static BookSection indexSection(List<BookSection> others) {
+    public static BookSection indexSection(List<BookSection> others) {
         int indexPages = Math.max(1,
-                (others.size() + SECTIONS_PER_INDEX_PAGE - 1) / SECTIONS_PER_INDEX_PAGE);
+                (others.size() + BookLayout.INDEX_PAGE_SECTIONS - 1) / BookLayout.INDEX_PAGE_SECTIONS);
         List<BookPage> pages = new ArrayList<>();
         int firstPage = indexPages;
         int section = 0;
         for (int page = 0; page < indexPages; page++) {
             List<BookLink> links = new ArrayList<>();
-            for (int i = 0; i < SECTIONS_PER_INDEX_PAGE && section < others.size(); i++, section++) {
+            for (int i = 0; i < BookLayout.INDEX_PAGE_SECTIONS && section < others.size(); i++, section++) {
                 BookSection target = others.get(section);
                 links.add(new BookLink(target.titleKey(), null, target.icon(), firstPage));
                 firstPage += target.pages().size();
@@ -244,9 +243,8 @@ public final class BookContent {
      * same arithmetic the old single grid did, once per stage.
      *
      * <p>The traits reference sits at the back of this chapter rather than in a section of its own
-     * because the chapter list is the tutorial order (issue #1105) and holds exactly the nine
-     * sections one generated index page fits. It is the same material data read the other way
-     * round, so this is where it belongs anyway.
+     * because the chapter list is the tutorial order (issue #1105). It is the same material data
+     * read the other way round, so this is where it belongs anyway.
      */
     private static List<BookPage> withMaterials(List<BookPage> authored,
             List<BookMaterialOrder.Stage> ladder, List<BookTraits.Family> families,
