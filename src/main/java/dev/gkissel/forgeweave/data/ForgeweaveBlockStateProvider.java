@@ -13,7 +13,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
 import net.neoforged.neoforge.client.model.generators.ModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
@@ -32,6 +35,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
+import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
 import dev.gkissel.forgeweave.block.FaucetBlock;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -312,6 +316,8 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
             case EAST -> ConfiguredModel.builder().modelFile(woodenHopperSide).rotationY(90).build();
             default -> ConfiguredModel.builder().modelFile(woodenHopperDown).build();
         });
+
+        dryingRack();
 
         // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): plain cube_all geometry,
         // like the seared brick family, with one composited derived texture per ore (NOTICE.md).
@@ -899,5 +905,52 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
                     .build();
         });
         simpleBlockItem(block, models.get("0"));
+    }
+
+    /**
+     * The Drying Rack: upstream 1.12's {@code rack.json} (bar at the top, centre: the ceiling rack),
+     * {@code rack_down.json} (floor) and {@code rack_side.json} (wall), one 16x4x4 bar each with
+     * upstream's own face UVs. Upstream retextures the {@code #leg} slot from the crafting slab; here
+     * the slot is the retexture loader's {@code #texture}, oak planks by default. The ceiling model
+     * carries upstream's inventory transform and doubles as the item model. Each facing turns the
+     * bar clockwise from north, as {@code DryingRackBlock}'s shapes do.
+     */
+    private void dryingRack() {
+        ModelFile ceiling = rackModel("drying_rack", 12, 6, 10, true);
+        ModelFile floor = rackModel("drying_rack_floor", 0, 6, 10, false);
+        ModelFile wall = rackModel("drying_rack_wall", 12, 12, 16, false);
+        getVariantBuilder(ForgeweaveBlocks.DRYING_RACK.get()).forAllStates(state -> {
+            ModelFile model = switch (state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE)) {
+                case FLOOR -> floor;
+                case WALL -> wall;
+                case CEILING -> ceiling;
+            };
+            int turns = DryingRackBlock.quarterTurns(state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING));
+            return ConfiguredModel.builder().modelFile(model).rotationY(turns * 90).build();
+        });
+        simpleBlockItem(ForgeweaveBlocks.DRYING_RACK.get(), ceiling);
+    }
+
+    private ModelFile rackModel(String name, int y, int fromZ, int toZ, boolean inventoryTransform) {
+        var builder = models().getBuilder(name)
+                .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
+                .texture("texture", mcLoc("block/oak_planks"))
+                .texture("particle", "#texture")
+                .customLoader((parent, helper) -> new CustomLoaderBuilder<>(
+                        modLoc("retextured_table"), parent, helper, true) {})
+                .end();
+        builder.element().from(0, y, fromZ).to(16, y + 4, toZ)
+                .face(Direction.NORTH).uvs(0, 0, 16, 4).texture("#texture").end()
+                .face(Direction.EAST).uvs(0, 0, 4, 4).texture("#texture").end()
+                .face(Direction.SOUTH).uvs(0, 0, 16, 4).texture("#texture").end()
+                .face(Direction.WEST).uvs(12, 0, 16, 4).texture("#texture").end()
+                .face(Direction.UP).uvs(0, 12, 16, 16).texture("#texture").end()
+                .face(Direction.DOWN).uvs(0, 0, 16, 4).texture("#texture").end()
+                .end();
+        if (inventoryTransform) {
+            builder.transforms().transform(ItemDisplayContext.GUI)
+                    .rotation(30, 225, 0).translation(0, -3, 0).scale(0.625f).end().end();
+        }
+        return builder;
     }
 }

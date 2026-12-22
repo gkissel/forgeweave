@@ -394,6 +394,15 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
             singleLayerModel(drop.item(), derivedItem(drop.colour().id() + "_slime_drop"));
         }
 
+        // Upstream's jerky and spaghetti stages, items/food/*.png copied unmodified (NOTICE.md).
+        for (DeferredItem<Item> jerky : ForgeweaveItems.JERKY) {
+            singleLayerModel(jerky, derivedItem(jerky.getId().getPath()));
+        }
+        singleLayerModel(ForgeweaveItems.HARD_SPAGHETTI, derivedItem("hard_spaghetti"));
+        singleLayerModel(ForgeweaveItems.SOGGY_SPAGHETTI, derivedItem("soggy_spaghetti"));
+        singleLayerModel(ForgeweaveItems.COLD_SPAGHETTI, derivedItem("cold_spaghetti"));
+        momsSpaghetti();
+
         singleLayerModel(ForgeweaveItems.INGOT_KNIGHTSLIME, derivedItem("knightslime_ingot"));
         singleLayerModel(ForgeweaveItems.NUGGET_KNIGHTSLIME, derivedItem("knightslime_nugget"));
 
@@ -884,5 +893,26 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                 .rotation(0, 90, -25).translation(1.13F, 3.2F, 1.13F).scale(0.68F).end()
                 .end();
+    }
+
+    /**
+     * Mom's Spaghetti: upstream drew its sauce and meat modifiers as overlay layers on the bowl
+     * ({@code moms_spaghetti.mod.json}). Here the {@code forgeweave:toppings} item property picks
+     * a model with those overlays stacked on: 0.5 adds the sauce, 1 adds the meat over it.
+     */
+    private void momsSpaghetti() {
+        ResourceLocation bowl = derivedItem("moms_spaghetti");
+        ResourceLocation sauce = derivedItem("moms_spaghetti_sauce");
+        ResourceLocation meat = derivedItem("moms_spaghetti_meat");
+        ResourceLocation toppings = modLoc("toppings");
+        ItemModelBuilder sauced = withExistingParent("moms_spaghetti_sauced", mcLoc("item/generated"))
+                .texture("layer0", bowl).texture("layer1", sauce);
+        ItemModelBuilder done = withExistingParent("moms_spaghetti_done", mcLoc("item/generated"))
+                .texture("layer0", bowl).texture("layer1", sauce).texture("layer2", meat);
+        getBuilder(ForgeweaveItems.MOMS_SPAGHETTI.getId().toString())
+                .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                .texture("layer0", bowl)
+                .override().predicate(toppings, 0.5f).model(sauced).end()
+                .override().predicate(toppings, 1f).model(done).end();
     }
 }

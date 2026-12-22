@@ -1,0 +1,12 @@
+{
+  "type": "forgeweave:drying",
+  "input": {
+    "item": "minecraft:cooked_mutton"
+  },
+  "leather_toggle": true,
+  "result": {
+    "count": 1,
+    "id": "minecraft:leather"
+  },
+  "time": 10200
+}

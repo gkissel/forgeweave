@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:drying",
+  "input": {
+    "tag": "minecraft:saplings"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:dead_bush"
+  },
+  "time": 7200
+}
