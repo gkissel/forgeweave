@@ -194,8 +194,28 @@ public final class AoeHarvest {
             return;
         }
         ItemStack tool = player.getMainHandItem();
+        Plan plan = plan(tool, player, event.getPos(), event.getState(), VeinmineKey.held(player));
+        List<BlockPos> extra = plan.extra();
+        // A tree fell spreads its extra blocks over ticks (issue #299, upstream's own TreeChopTask);
+        // every other shape still breaks synchronously with the origin, as before.
+        if (plan.shape() == Shape.TREE_FELL && player.level() instanceof ServerLevel level && !extra.isEmpty()) {
+            activeChops.add(new TreeChopTask(tool, player, level, extra));
+        } else {
+            breakAll(tool, player, extra);
+        }
+    }
+
+    /**
+     * What one break with {@code tool} at {@code origin} decides: the shape it runs, and every extra
+     * block it takes along. {@link #onBlockBreak} breaks exactly this list, and the client's {@code
+     * AoePreview} outlines and cracks exactly this list, so the two can never disagree about which
+     * blocks go. Side-effect free. {@code veinKeyHeld} is passed in because the server knows it from
+     * {@link VeinmineKey} and the client from its own key mapping.
+     */
+    public static Plan plan(ItemStack tool, Player player, BlockPos origin, BlockState originState,
+            boolean veinKeyHeld) {
         if (!(tool.getItem() instanceof ToolItem item) || ToolItem.isBroken(tool)) {
-            return;
+            return Plan.EMPTY;
         }
         Shape shape = item.aoeShape();
         // #719 -- a vein runs only while the veinmine key is held, and only on the blocks the tool
@@ -206,12 +226,12 @@ public final class AoeHarvest {
         if (shape == Shape.VEIN || shape == Shape.NONE || shape == Shape.SINGLE || shape == Shape.MATTOCK) {
             int modifierLevel = ForgeweaveModifiers.veinmineLevel(tool);
             boolean veins = (shape == Shape.VEIN || modifierLevel > 0)
-                    && VeinmineKey.held(player) && VeinmineKey.whitelisted(tool, event.getState());
+                    && veinKeyHeld && VeinmineKey.whitelisted(tool, originState);
             if (veins && shape != Shape.VEIN) {
                 shape = Shape.VEIN;
                 veinLimit = modifierLevel * ForgeweaveModifiers.VEINMINE_BLOCKS_PER_LEVEL;
             } else if (!veins && shape == Shape.VEIN) {
-                return;
+                return Plan.EMPTY;
             }
         }
         // #993: a Mekanism vein mining unit's own findPositions, broken through the one breaker below
@@ -219,7 +239,7 @@ public final class AoeHarvest {
         // where issue #993's table names it: mineBlock runs inside breakAll's own destroyBlock loop, so
         // veining from there would recurse. Empty without Mekanism, without the module, or without the
         // power to run it.
-        List<BlockPos> mekanismVein = MekanismGearModules.veinPositions(tool, player.level(), event.getPos());
+        List<BlockPos> mekanismVein = MekanismGearModules.veinPositions(tool, player.level(), origin);
         // #956: a Draconic Evolution area module gives a shape to a tool that has none of its own,
         // the way it does for DE's own tools -- the box below then widens from a single block.
         // #993: a Mekanism blasting unit's radius does the same.
@@ -227,20 +247,17 @@ public final class AoeHarvest {
                 && (DraconicModules.miningAoe(tool) > 0 || MekanismGearModules.miningAoe(tool) > 0)) {
             shape = Shape.SINGLE;
         }
-        if (shape == Shape.NONE) {
-            breakAll(tool, player, mekanismVein);
-            return;
-        }
         // A small harvest tool with no expander on it still breaks exactly one block, so bail before
         // the re-trace extraBlocks would otherwise do on every pickaxe swing (issue #438).
-        if (isBareSingleBlock(tool, shape)) {
-            breakAll(tool, player, mekanismVein);
-            return;
+        List<BlockPos> extra;
+        if (shape == Shape.NONE || isBareSingleBlock(tool, shape)) {
+            extra = List.of();
+        } else if (shape == Shape.VEIN) {
+            extra = breakable(tool, player.level(), player, origin, originState,
+                    vein(player.level(), origin, originState, veinLimit));
+        } else {
+            extra = extraBlocks(tool, player.level(), player, origin, originState, shape);
         }
-        List<BlockPos> extra = shape == Shape.VEIN
-                ? breakable(tool, player.level(), player, event.getPos(), event.getState(),
-                        vein(player.level(), event.getPos(), event.getState(), veinLimit))
-                : extraBlocks(tool, player.level(), player, event.getPos(), event.getState(), shape);
         if (!mekanismVein.isEmpty()) {
             List<BlockPos> merged = new ArrayList<>(extra);
             for (BlockPos pos : mekanismVein) {
@@ -250,13 +267,12 @@ public final class AoeHarvest {
             }
             extra = merged;
         }
-        // A tree fell spreads its extra blocks over ticks (issue #299, upstream's own TreeChopTask);
-        // every other shape still breaks synchronously with the origin, as before.
-        if (shape == Shape.TREE_FELL && player.level() instanceof ServerLevel level && !extra.isEmpty()) {
-            activeChops.add(new TreeChopTask(tool, player, level, extra));
-        } else {
-            breakAll(tool, player, extra);
-        }
+        return new Plan(shape, extra);
+    }
+
+    /** {@link #plan}'s answer. {@code shape} can differ from the tool's own (a held veinmine key, an area module). */
+    public record Plan(Shape shape, List<BlockPos> extra) {
+        static final Plan EMPTY = new Plan(Shape.NONE, List.of());
     }
 
     /**
