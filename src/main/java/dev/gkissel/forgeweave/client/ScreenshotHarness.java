@@ -742,7 +742,19 @@ public final class ScreenshotHarness {
             new BookScene("book_gadgets_hard_spaghetti", -1, "gadgets.hard_spaghetti"),
             new BookScene("book_gadgets_moms_spaghetti", -1, "gadgets.moms_spaghetti"),
             new BookScene("book_gadgets_toppings", -1, "gadgets.toppings"),
-            new BookScene("book_gadgets_toppings_2", 1, "gadgets.toppings"));
+            new BookScene("book_gadgets_toppings_2", 1, "gadgets.toppings"),
+            // The 1.12 book's arrow and shuriken tool pages and its Seared Furnace and Tinker Tank
+            // pages (parity gap list, guide book rows).
+            new BookScene("book_tool_arrow", -1, "tools.arrow"),
+            new BookScene("book_tool_shuriken", -1, "tools.shuriken"),
+            new BookScene("book_furnace", -1, "smeltery.furnace"),
+            new BookScene("book_furnace_structure", -1, "smeltery.furnace_structure"),
+            new BookScene("book_furnace_structure_2", 1, "smeltery.furnace_structure"),
+            new BookScene("book_furnace_multiblock", -1, "smeltery.furnace_multiblock"),
+            new BookScene("book_reservoir", -1, "smeltery.reservoir"),
+            new BookScene("book_reservoir_structure", -1, "smeltery.reservoir_structure"),
+            new BookScene("book_reservoir_structure_2", 1, "smeltery.reservoir_structure"),
+            new BookScene("book_reservoir_multiblock", -1, "smeltery.reservoir_multiblock"));
 
     private ScreenshotHarness() {}
 
