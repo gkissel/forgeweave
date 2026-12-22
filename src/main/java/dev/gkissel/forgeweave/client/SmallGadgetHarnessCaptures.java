@@ -18,11 +18,13 @@ import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.PunjiBlock;
+import dev.gkissel.forgeweave.item.ForgeweaveCreativeTab;
 
 /**
  * {@link ScreenshotHarness}'s pictures of the small gadgets placed in the world,
  * {@code small_gadgets_<angle>.png}: stone torches on the floor and a wall, a stone ladder, a curved
  * wooden rail and punji sticks on the floor (a joined 2x2 patch), on a wall and on the ceiling.
+ * Then the Gadgets creative tab, {@code small_gadgets_creative_tab.png}.
  * {@code -PharnessSmallGadgetsOnly} runs these after the creative tab captures and exits.
  */
 final class SmallGadgetHarnessCaptures {
@@ -37,8 +39,11 @@ final class SmallGadgetHarnessCaptures {
     private static int ticks;
     private static BlockPos centre;
 
-    /** @return whether every angle is taken */
+    /** @return whether every angle and the creative tab are taken */
     static boolean tick(Minecraft mc, BlockPos origin, BiConsumer<String, Object[]> failCheck) {
+        if (index == ANGLES.size()) {
+            return creativeTab(mc);
+        }
         mc.options.hideGui = true;
         Angle angle = ANGLES.get(index);
         if (ticks++ == 0) {
@@ -58,7 +63,22 @@ final class SmallGadgetHarnessCaptures {
         ScreenshotHarness.capture(mc, "small_gadgets_" + angle.name());
         ticks = 0;
         index++;
-        return index >= ANGLES.size();
+        return false;
+    }
+
+    /** The Gadgets tab of the creative inventory, {@code small_gadgets_creative_tab.png}. */
+    private static boolean creativeTab(Minecraft mc) {
+        if (ticks++ == 0) {
+            mc.options.hideGui = false;
+            HarnessChecks.showCreativeTab(mc, HarnessChecks.forgeweaveTabs().indexOf(ForgeweaveCreativeTab.GADGETS.get()));
+            return false;
+        }
+        if (ticks < SETTLE_TICKS) {
+            return false;
+        }
+        ScreenshotHarness.capture(mc, "small_gadgets_creative_tab");
+        mc.screen.onClose();
+        return true;
     }
 
     private static void build(Minecraft mc, BlockPos centre) {
