@@ -263,6 +263,10 @@ neoForge {
             if (project.hasProperty('harnessPlannerOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_planner_only', 'true'
             }
+            // -PharnessAoeOnly: capture the area tools' extra-block outlines and cracks and exit.
+            if (project.hasProperty('harnessAoeOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_aoe_only', 'true'
+            }
             // -PharnessTwoHandedOnly: capture how players hold the broadsword and exit.
             if (project.hasProperty('harnessTwoHandedOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_two_handed_only', 'true'
