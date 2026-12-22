@@ -3828,6 +3828,21 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.gadgets.toppings.text",
                 "All three happen in a crafting grid, with the spaghetti and nothing but the topping.\n\nSauce: 1 beetroot soup. Each bite then gives 1.6 saturation.\n\nMeat: once it has sauce, add cooked meat of at least 3 different kinds, from beef, chicken, cod, mutton, porkchop and rabbit. Each bite then gives 3 hunger and 2.4 saturation.\n\nWheat: each wheat puts back 1 bite. The grid refuses more wheat than there are bites missing, so none goes to waste.");
 
+        // The small gadgets' pages. Every number is read off ForgeweaveRecipeProvider#smallGadgetRecipes,
+        // ForgeweaveBlocks and PunjiBlock.
+        add("book.forgeweave.gadgets.stone_torch.title", "Stone Torches");
+        add("book.forgeweave.gadgets.stone_torch.text",
+                "Stack 2 cobblestone or stone in a crafting grid to make 4 Stone Rods. Put coal or charcoal on top of a Stone Rod to make 4 Stone Torches.\n\nA Stone Torch gives light level 14, like a wooden torch, and stands on floors or hangs on walls the same way. A carved pumpkin on top of a Stone Torch makes a jack o'lantern.");
+        add("book.forgeweave.gadgets.stone_ladder.title", "Stone Ladders");
+        add("book.forgeweave.gadgets.stone_ladder.text",
+                "7 Stone Rods laid out like a ladder, 3 down each side and 1 in the middle, make 3 Stone Ladders. They climb like wooden ladders and break almost at once by hand.");
+        add("book.forgeweave.gadgets.wooden_rail.title", "Wooden Rails");
+        add("book.forgeweave.gadgets.wooden_rail.text",
+                "6 planks in 2 columns of 3, with a stick in the middle between them, make 4 Wooden Rails. They need no iron. Minecarts ride them like ordinary rails: they curve, climb slopes and join up with other rails. They break almost at once.");
+        add("book.forgeweave.gadgets.punji_sticks.title", "Punji Sticks");
+        add("book.forgeweave.gadgets.punji_sticks.text",
+                "5 sugar cane in an X make 3 Punji Sticks. They stick to floors, walls and ceilings, and fall off when the block they sit on is gone.\n\nAnything that walks into them takes 3 damage and gets Slowness II for 1 second. Falling onto them hurts more: 1.5 damage per block fallen, plus 2. Punji Sticks next to each other on the same face join up with extra sticks between them.");
+
         // Issue #651: the tool pages' "Properties:" and modifier pages' "Effects:" bullet lists --
         // upstream ContentTool#properties / ContentModifier#effects, headers from the 1.12 book's
         // language file (tool.properties / modifier.effect), bullets ported per tool/modifier from

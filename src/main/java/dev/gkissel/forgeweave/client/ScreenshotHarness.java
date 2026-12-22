@@ -746,7 +746,11 @@ public final class ScreenshotHarness {
             new BookScene("book_gadgets_hard_spaghetti", -1, "gadgets.hard_spaghetti"),
             new BookScene("book_gadgets_moms_spaghetti", -1, "gadgets.moms_spaghetti"),
             new BookScene("book_gadgets_toppings", -1, "gadgets.toppings"),
-            new BookScene("book_gadgets_toppings_2", 1, "gadgets.toppings"));
+            new BookScene("book_gadgets_toppings_2", 1, "gadgets.toppings"),
+            new BookScene("book_gadgets_stone_torch", -1, "gadgets.stone_torch"),
+            new BookScene("book_gadgets_stone_ladder", -1, "gadgets.stone_ladder"),
+            new BookScene("book_gadgets_wooden_rail", -1, "gadgets.wooden_rail"),
+            new BookScene("book_gadgets_punji_sticks", -1, "gadgets.punji_sticks"));
 
     private ScreenshotHarness() {}
 
