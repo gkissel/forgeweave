@@ -257,6 +257,8 @@ public final class ForgeweaveCreativeTab {
         ForgeweaveItems.slimeBalls().forEach(ball -> output.accept(ball.item().get()));
         // #649 (T57): the slime drops, metas of the same upstream edibles item.
         ForgeweaveItems.slimeDrops().forEach(drop -> output.accept(drop.item().get()));
+        // Upstream's jerky, more metas of the same edibles item, also in tabGeneral.
+        ForgeweaveItems.JERKY.forEach(jerky -> output.accept(jerky.get()));
 
         output.accept(ForgeweaveItems.GREEN_SLIME_CRYSTAL.get());
         output.accept(ForgeweaveItems.BLUE_SLIME_CRYSTAL.get());
@@ -477,6 +479,10 @@ public final class ForgeweaveCreativeTab {
                 enabledOnly(rawOutput).accept(sling.item().get());
             }
         }
+        // Upstream's drying rack, in tabGadgets, one per wooden slab like the tables. The spaghetti
+        // items stay out of every tab, as upstream.
+        addTableVariants(enabledOnly(rawOutput), ForgeweaveItems.DRYING_RACK.get(), ItemTags.WOODEN_SLABS,
+                clientOption(ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS));
     }
 
     /**

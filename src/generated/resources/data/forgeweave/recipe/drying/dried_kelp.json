@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:drying",
+  "input": {
+    "item": "minecraft:kelp"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:dried_kelp"
+  },
+  "time": 1200
+}

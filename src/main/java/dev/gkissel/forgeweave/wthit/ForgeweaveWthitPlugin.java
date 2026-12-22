@@ -7,6 +7,7 @@ import mcp.mobius.waila.api.TooltipPosition;
 import net.minecraft.world.level.block.Block;
 
 import dev.gkissel.forgeweave.block.CastingBlock;
+import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 
 /**
@@ -31,6 +32,8 @@ public final class ForgeweaveWthitPlugin implements IWailaPlugin {
     public void register(IRegistrar registrar) {
         registrar.addBlockData(CastingCoolingProvider.INSTANCE, CastingBlock.class);
         registrar.addComponent(CastingCoolingProvider.INSTANCE, TooltipPosition.BODY, CastingBlock.class);
+        registrar.addBlockData(DryingRackProvider.INSTANCE, DryingRackBlock.class);
+        registrar.addComponent(DryingRackProvider.INSTANCE, TooltipPosition.BODY, DryingRackBlock.class);
         registrar.addComponent(SmelteryFluidComponentProvider.INSTANCE, TooltipPosition.BODY, SmelteryControllerBlock.class);
         // D-M8-9 (issue #968) -- see the Jade plugin for why this one is against Block itself.
         registrar.addComponent(MiningLevelProvider.INSTANCE, TooltipPosition.BODY, Block.class);

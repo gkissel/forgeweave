@@ -35,7 +35,7 @@ class ClassicPresetTest {
     private static final Set<String> CLASSIC_KEEPS = Set.of(
             // general: upstream 1.12 Config options
             "ALLOW_VANILLA_ENCHANTING", "REUSE_STENCILS", "CHESTS_KEEP_INVENTORY", "SPAWN_WITH_BOOK",
-            "OBSIDIAN_ALLOY", "ADD_FLINT_RECIPE", "MATCH_VANILLA_SLIMEBLOCK", "ENABLE_CLAY_CASTS",
+            "OBSIDIAN_ALLOY", "ADD_FLINT_RECIPE", "LEATHER_DRYING_RECIPE", "MATCH_VANILLA_SLIMEBLOCK", "ENABLE_CLAY_CASTS",
             "CRAFT_CASTABLE_MATERIALS",
             // content: families upstream had, and a behaviour option rather than a family
             "HARVEST_TOOLS", "MELEE_WEAPONS", "RANGED_WEAPONS", "GADGETS", "SMELTERY", "MODIFIERS",

@@ -24,8 +24,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
+import net.minecraft.world.level.Level;
 
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
  * A shaped recipe that also copies whichever {@link BlockItem} ingredient was used into the
@@ -99,6 +101,12 @@ public class RetexturedShapedRecipe extends ShapedRecipe {
     @Override
     public RecipeSerializer<? extends RetexturedShapedRecipe> getSerializer() {
         return ForgeweaveRecipeSerializers.RETEXTURED_SHAPED.get();
+    }
+
+    /** Refuses while the result's content family is off (the Drying Rack and {@code gadgets}); see {@link GatedShapedRecipe}. */
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        return ContentFamilies.itemEnabled(result) && super.matches(input, level);
     }
 
     @Override

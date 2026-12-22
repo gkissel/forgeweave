@@ -20,6 +20,7 @@ import dev.gkissel.forgeweave.config.HeldBowPose;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.MomsSpaghettiItem;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
@@ -87,10 +88,18 @@ public final class ForgeweaveItemProperties {
 
     private static final String BETTER_COMBAT = "bettercombat";
 
+    /**
+     * Mom's Spaghetti's toppings: 0 plain, 0.5 sauced, 1 sauced with meat. Its item model stacks
+     * upstream's sauce and meat overlays on top for the last two, as upstream's modifier layers did.
+     */
+    private static final ResourceLocation TOPPINGS = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "toppings");
+
     @SubscribeEvent
     static void registerItemProperties(FMLClientSetupEvent event) {
         // ItemProperties' map is not thread-safe; enqueueWork is the documented way onto the main thread.
         event.enqueueWork(() -> {
+            ItemProperties.register(ForgeweaveItems.MOMS_SPAGHETTI.get(), TOPPINGS,
+                    (stack, level, holder, seed) -> toppings(stack));
             for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
                 Item tool = entry.tool().get();
                 ItemProperties.register(tool, BROKEN, (stack, level, holder, seed) -> broken(stack));
@@ -117,6 +126,12 @@ public final class ForgeweaveItemProperties {
                 }
             }
         });
+    }
+
+    /** {@code forgeweave:toppings}, see {@link #TOPPINGS}. */
+    static float toppings(ItemStack stack) {
+        MomsSpaghettiItem.Toppings toppings = MomsSpaghettiItem.toppings(stack);
+        return toppings.meat() ? 1.0F : toppings.sauce() ? 0.5F : 0.0F;
     }
 
     /** {@code forgeweave:broken}: 1 once the tool's {@code BROKEN} component is set. */

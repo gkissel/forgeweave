@@ -25,6 +25,7 @@ import dev.gkissel.forgeweave.block.SearedDuctBlockEntity;
 import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.item.PatternItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
@@ -55,6 +56,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // vanilla-slime-block replacement recipe matches on. `c:slimeballs` is that entry's modern
         // spelling -- NeoForge already puts vanilla's slime ball in it, so this only adds the five.
         ForgeweaveItems.slimeBalls().forEach(ball -> tag("slimeballs").add(ball.item().get()));
+
+        // Upstream's listAllmeatcooked (TinkerOredict.COOKED_MEAT): the cooked meats Mom's
+        // Spaghetti takes for its meat topping.
+        tag(MomsSpaghettiRecipe.MEATS).add(Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_COD,
+                Items.COOKED_MUTTON, Items.COOKED_PORKCHOP, Items.COOKED_RABBIT);
 
         tag("ingots/cobalt").add(ForgeweaveItems.INGOT_COBALT.get());
         tag("nuggets/cobalt").add(ForgeweaveItems.NUGGET_COBALT.get());

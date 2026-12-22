@@ -513,7 +513,9 @@ public class ContentFamilyGameTests {
         Set<ResourceLocation> gated = recipes.getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(holder -> holder.value() instanceof GatedShapedRecipe)
                 .map(RecipeHolder::id)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(java.util.HashSet::new));
+        // The Drying Rack's retextured recipe sits behind the same toggle.
+        gated.add(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "drying_rack"));
         Set<ResourceLocation> slings = Stream.of("slime_sling", "blue_slime_sling", "purple_slime_sling",
                         "magma_slime_sling", "blood_slime_sling")
                 .map(path -> ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path))

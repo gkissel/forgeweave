@@ -38,6 +38,7 @@ import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.block.CastingBlockEntity;
+import dev.gkissel.forgeweave.block.DryingRackBlockEntity;
 import dev.gkissel.forgeweave.block.ChestBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlockEntities;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -170,6 +171,7 @@ public class Forgeweave {
         // T22 (#453) -- the Slimesling's launch sound, upstream's own slimesling.ogg.
         ForgeweaveSounds.SOUND_EVENTS.register(modEventBus);
         ForgeweaveRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        ForgeweaveRecipeSerializers.RECIPE_TYPES.register(modEventBus);
         // #110 -- the M2 advancement chain's custom criteria (docs/SCOPE.md M2 issue #110).
         ForgeweaveCriteriaTriggers.TRIGGERS.register(modEventBus);
         // #995 -- the neoforge:conditions predicate the generated Create/Immersive Engineering/
@@ -213,6 +215,7 @@ public class Forgeweave {
         modEventBus.addListener(SearedFurnaceBlockEntity::registerCapabilities);
         // #100 -- a faucet pours into a casting table/basin through its fluid handler.
         modEventBus.addListener(CastingBlockEntity::registerCapabilities);
+        modEventBus.addListener(DryingRackBlockEntity::registerCapabilities);
         // #830 -- a tool carrying the energized trait exposes a Forge-Energy buffer any mod's
         // charger can fill.
         modEventBus.addListener(ToolItem::registerCapabilities);

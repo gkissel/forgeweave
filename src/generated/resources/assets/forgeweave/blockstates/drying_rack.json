@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "face=ceiling,facing=east": {
+      "model": "forgeweave:block/drying_rack",
+      "y": 90
+    },
+    "face=ceiling,facing=north": {
+      "model": "forgeweave:block/drying_rack"
+    },
+    "face=ceiling,facing=south": {
+      "model": "forgeweave:block/drying_rack",
+      "y": 180
+    },
+    "face=ceiling,facing=west": {
+      "model": "forgeweave:block/drying_rack",
+      "y": 270
+    },
+    "face=floor,facing=east": {
+      "model": "forgeweave:block/drying_rack_floor",
+      "y": 90
+    },
+    "face=floor,facing=north": {
+      "model": "forgeweave:block/drying_rack_floor"
+    },
+    "face=floor,facing=south": {
+      "model": "forgeweave:block/drying_rack_floor",
+      "y": 180
+    },
+    "face=floor,facing=west": {
+      "model": "forgeweave:block/drying_rack_floor",
+      "y": 270
+    },
+    "face=wall,facing=east": {
+      "model": "forgeweave:block/drying_rack_wall",
+      "y": 90
+    },
+    "face=wall,facing=north": {
+      "model": "forgeweave:block/drying_rack_wall"
+    },
+    "face=wall,facing=south": {
+      "model": "forgeweave:block/drying_rack_wall",
+      "y": 180
+    },
+    "face=wall,facing=west": {
+      "model": "forgeweave:block/drying_rack_wall",
+      "y": 270
+    }
+  }
+}
