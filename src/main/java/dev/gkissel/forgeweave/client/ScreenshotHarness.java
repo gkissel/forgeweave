@@ -746,7 +746,9 @@ public final class ScreenshotHarness {
             // The 1.12 book's arrow and shuriken tool pages and its Seared Furnace and Tinker Tank
             // pages (parity gap list, guide book rows).
             new BookScene("book_tool_arrow", -1, "tools.arrow"),
+            new BookScene("book_tool_arrow_2", 1, "tools.arrow"),
             new BookScene("book_tool_shuriken", -1, "tools.shuriken"),
+            new BookScene("book_tool_shuriken_2", 1, "tools.shuriken"),
             new BookScene("book_furnace", -1, "smeltery.furnace"),
             new BookScene("book_furnace_structure", -1, "smeltery.furnace_structure"),
             new BookScene("book_furnace_structure_2", 1, "smeltery.furnace_structure"),
