@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "forgeweave:block/brownstone_slab_cracked_bricks"
+    },
+    "type=double": {
+      "model": "forgeweave:block/brownstone_cracked_bricks"
+    },
+    "type=top": {
+      "model": "forgeweave:block/brownstone_slab_cracked_bricks_top"
+    }
+  }
+}

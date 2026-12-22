@@ -714,6 +714,15 @@ public final class ForgeweaveItems {
     public static final DeferredItem<BlockItem> SEARED_SLAB_TILE = ITEMS.registerSimpleBlockItem("seared_slab_tile", ForgeweaveBlocks.SEARED_SLAB_TILE);
     public static final DeferredItem<BlockItem> SEARED_SLAB_CREEPER = ITEMS.registerSimpleBlockItem("seared_slab_creeper", ForgeweaveBlocks.SEARED_SLAB_CREEPER);
 
+    // The brownstone family (ForgeweaveBlocks#BROWNSTONE): a plain block item per block, stairs and slab.
+    static {
+        for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
+            ITEMS.registerSimpleBlockItem(brownstone.block());
+            ITEMS.registerSimpleBlockItem(brownstone.stairs());
+            ITEMS.registerSimpleBlockItem(brownstone.slab());
+        }
+    }
+
     // The smeltery multiblock's blocks (docs/SCOPE.md M2 issue #95).
     public static final DeferredItem<BlockItem> STANDARD_CORE = ITEMS.registerSimpleBlockItem("standard_core", ForgeweaveBlocks.STANDARD_CORE);
     // #442 -- the seared furnace controller.

@@ -230,6 +230,30 @@ public final class ForgeweaveBlocks {
     public static final DeferredBlock<SlabBlock> SEARED_SLAB_TILE = searedSlab("seared_slab_tile");
     public static final DeferredBlock<SlabBlock> SEARED_SLAB_CREEPER = searedSlab("seared_slab_creeper");
 
+    // The brownstone family, upstream 1.12's BlockBrownstone, BlockBrownstoneSlab(2) and its 12
+    // registerBlockStairsFrom stairs (TinkerGadgets, NOTICE.md). Same split as the seared family: one
+    // block, one StairBlock and one slab per BrownstoneType instead of upstream's PropertyEnum blocks.
+    // BROWNSTONE lists them in upstream's BrownstoneType order, which is also its creative-tab order.
+    private static final List<Brownstone> BROWNSTONE_VARIANTS = new ArrayList<>();
+    public static final List<Brownstone> BROWNSTONE = Collections.unmodifiableList(BROWNSTONE_VARIANTS);
+
+    public static final Brownstone BROWNSTONE_SMOOTH = brownstone("smooth");
+    public static final Brownstone BROWNSTONE_ROUGH = brownstone("rough");
+    public static final Brownstone BROWNSTONE_PAVER = brownstone("paver");
+    public static final Brownstone BROWNSTONE_BRICKS = brownstone("bricks");
+    public static final Brownstone BROWNSTONE_CRACKED_BRICKS = brownstone("cracked_bricks");
+    public static final Brownstone BROWNSTONE_FANCY_BRICKS = brownstone("fancy_bricks");
+    public static final Brownstone BROWNSTONE_SQUARE_BRICKS = brownstone("square_bricks");
+    public static final Brownstone BROWNSTONE_ROAD = brownstone("road");
+    public static final Brownstone BROWNSTONE_CREEPER = brownstone("creeper");
+    public static final Brownstone BROWNSTONE_TRIANGLE_BRICKS = brownstone("triangle_bricks");
+    public static final Brownstone BROWNSTONE_SMALL_BRICKS = brownstone("small_bricks");
+    public static final Brownstone BROWNSTONE_TILE = brownstone("tile");
+
+    /** One brownstone variant: {@code brownstone_<variant>}, its stairs and its slab. */
+    public record Brownstone(String variant, DeferredBlock<BrownstoneBlock> block,
+            DeferredBlock<BrownstoneStairBlock> stairs, DeferredBlock<BrownstoneSlabBlock> slab) {}
+
     // The smeltery multiblock's own blocks (docs/SCOPE.md M2 issue #95). All share BlockSeared's
     // strength and sound so a smeltery mines as one material.
     public static final DeferredBlock<SmelteryControllerBlock> STANDARD_CORE = BLOCKS.register("standard_core",
@@ -913,6 +937,30 @@ public final class ForgeweaveBlocks {
 
     private static DeferredBlock<SearedTankBlock> tankBlock(String name) {
         return BLOCKS.register(name, () -> new SearedTankBlock(searedProperties().noOcclusion()));
+    }
+
+    private static Brownstone brownstone(String variant) {
+        DeferredBlock<BrownstoneBlock> block = BLOCKS.registerBlock("brownstone_" + variant,
+                BrownstoneBlock::new, brownstoneProperties());
+        Brownstone brownstone = new Brownstone(variant, block,
+                BLOCKS.register("brownstone_stairs_" + variant,
+                        () -> new BrownstoneStairBlock(block.get().defaultBlockState(), brownstoneProperties())),
+                BLOCKS.registerBlock("brownstone_slab_" + variant, BrownstoneSlabBlock::new, brownstoneProperties()));
+        BROWNSTONE_VARIANTS.add(brownstone);
+        return brownstone;
+    }
+
+    /**
+     * Upstream's BlockBrownstone constructor: Material.ROCK, hardness 3, resistance 20, stone sound.
+     * Material.ROCK also needs the right tool to drop anything, hence requiresCorrectToolForDrops;
+     * the stone sound puts every shape in mineable/pickaxe (ForgeweaveBlockTagsProvider).
+     */
+    private static BlockBehaviour.Properties brownstoneProperties() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE)
+                .strength(3.0F, 20.0F)
+                .sound(SoundType.STONE)
+                .requiresCorrectToolForDrops();
     }
 
     private static BlockBehaviour.Properties searedProperties() {

@@ -460,6 +460,18 @@ public final class ForgeweaveCreativeTab {
      * purple, blood, magma -- leaving the pink fallback sling out of creative (#649).
      */
     static void addGadgetItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output rawOutput) {
+        // Brownstone comes first, in TinkerGadgets#registerItems order: the 12 blocks, the 12 slabs
+        // (both in BrownstoneType order), then the stairs, which upstream registers in its own order.
+        CreativeModeTab.Output output = enabledOnly(rawOutput);
+        ForgeweaveBlocks.BROWNSTONE.forEach(brownstone -> output.accept(brownstone.block().get()));
+        ForgeweaveBlocks.BROWNSTONE.forEach(brownstone -> output.accept(brownstone.slab().get()));
+        List.of(ForgeweaveBlocks.BROWNSTONE_SMOOTH, ForgeweaveBlocks.BROWNSTONE_ROUGH, ForgeweaveBlocks.BROWNSTONE_PAVER,
+                ForgeweaveBlocks.BROWNSTONE_BRICKS, ForgeweaveBlocks.BROWNSTONE_CRACKED_BRICKS,
+                ForgeweaveBlocks.BROWNSTONE_FANCY_BRICKS, ForgeweaveBlocks.BROWNSTONE_SQUARE_BRICKS,
+                ForgeweaveBlocks.BROWNSTONE_TRIANGLE_BRICKS, ForgeweaveBlocks.BROWNSTONE_SMALL_BRICKS,
+                ForgeweaveBlocks.BROWNSTONE_ROAD, ForgeweaveBlocks.BROWNSTONE_TILE, ForgeweaveBlocks.BROWNSTONE_CREEPER)
+                .forEach(brownstone -> output.accept(brownstone.stairs().get()));
+
         for (ForgeweaveItems.SlimeSling sling : ForgeweaveItems.slimeSlings()) {
             if (sling.colour() != SlimeColour.PINK) {
                 enabledOnly(rawOutput).accept(sling.item().get());

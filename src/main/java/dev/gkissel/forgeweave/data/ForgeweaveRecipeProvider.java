@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.data;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -710,6 +711,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
         buildSearedStairsSlabRecipes(recipeOutput);
 
+        buildBrownstoneRecipes(recipeOutput);
+
         // #502 (T71 parity audit): mud brick block, upstream's recipes/common/soil/mud_bricks_block.json
         // (NOTICE.md) -- four mud brick items, 2x2, craft one mud brick block. Slab/stairs variants
         // are out of scope here (no Forgeweave mud brick slab/stairs blocks exist).
@@ -827,6 +830,57 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .define('A', ForgeweaveItems.SEARED_BRICK.get())
                 .unlockedBy("has_seared_brick", has(ForgeweaveItems.SEARED_BRICK.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_slab_bricks_from_seared_brick"));
+    }
+
+    /**
+     * Brownstone, from upstream 1.12's {@code recipes/gadgets/brownstone/**} and
+     * {@code TinkerGadgets#registerSmelting} (NOTICE.md). Rough brownstone is the entry point: 3
+     * sandstone in a column with a redstone dust either side of the middle one makes 3. Smelting turns rough into smooth and bricks into cracked bricks, each for
+     * 0.1 experience. Everything else is upstream's one-to-one shapeless cycle, smooth into paver,
+     * then paver, bricks, fancy, square, triangle, creeper, small, tile, road and back to paver.
+     * Upstream's ore-dict {@code sandstone} and {@code dustRedstone} become the common tags. Stairs
+     * and slabs use the seared family's helper, stonecutter recipes included (see
+     * {@link #buildSearedStairsSlabRecipes} for that deviation).
+     */
+    private void buildBrownstoneRecipes(RecipeOutput recipeOutput) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ForgeweaveBlocks.BROWNSTONE_ROUGH.block().get(), 3)
+                .pattern(" B ")
+                .pattern("ABA")
+                .pattern(" B ")
+                .define('A', Tags.Items.DUSTS_REDSTONE)
+                .define('B', Tags.Items.SANDSTONE_BLOCKS)
+                .unlockedBy("has_redstone", has(Tags.Items.DUSTS_REDSTONE))
+                .save(recipeOutput);
+
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(ForgeweaveBlocks.BROWNSTONE_ROUGH.block().get()),
+                        RecipeCategory.BUILDING_BLOCKS, ForgeweaveBlocks.BROWNSTONE_SMOOTH.block().get(), 0.1F, 200)
+                .unlockedBy("has_brownstone_rough", has(ForgeweaveBlocks.BROWNSTONE_ROUGH.block().get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "brownstone_smooth_from_smelting"));
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(ForgeweaveBlocks.BROWNSTONE_BRICKS.block().get()),
+                        RecipeCategory.BUILDING_BLOCKS, ForgeweaveBlocks.BROWNSTONE_CRACKED_BRICKS.block().get(), 0.1F, 200)
+                .unlockedBy("has_brownstone_bricks", has(ForgeweaveBlocks.BROWNSTONE_BRICKS.block().get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "brownstone_cracked_bricks_from_smelting"));
+
+        List<ForgeweaveBlocks.Brownstone> cycle = List.of(ForgeweaveBlocks.BROWNSTONE_SMOOTH,
+                ForgeweaveBlocks.BROWNSTONE_PAVER, ForgeweaveBlocks.BROWNSTONE_BRICKS,
+                ForgeweaveBlocks.BROWNSTONE_FANCY_BRICKS, ForgeweaveBlocks.BROWNSTONE_SQUARE_BRICKS,
+                ForgeweaveBlocks.BROWNSTONE_TRIANGLE_BRICKS, ForgeweaveBlocks.BROWNSTONE_CREEPER,
+                ForgeweaveBlocks.BROWNSTONE_SMALL_BRICKS, ForgeweaveBlocks.BROWNSTONE_TILE,
+                ForgeweaveBlocks.BROWNSTONE_ROAD, ForgeweaveBlocks.BROWNSTONE_PAVER);
+        for (int i = 0; i + 1 < cycle.size(); i++) {
+            ForgeweaveBlocks.Brownstone from = cycle.get(i);
+            ForgeweaveBlocks.Brownstone to = cycle.get(i + 1);
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, to.block().get())
+                    .requires(from.block().get())
+                    .group("forgeweave:brownstone")
+                    .unlockedBy("has_brownstone_" + from.variant(), has(from.block().get()))
+                    .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
+                            "brownstone_" + to.variant() + "_from_" + from.variant()));
+        }
+
+        for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
+            searedStairsAndSlab(recipeOutput, brownstone.block().get(), brownstone.stairs().get(), brownstone.slab().get());
+        }
     }
 
     /** One seared variant's stairs + slab crafting and stonecutting recipes -- see {@link #buildSearedStairsSlabRecipes}. */
