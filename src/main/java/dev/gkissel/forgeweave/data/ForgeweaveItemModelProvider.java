@@ -80,6 +80,14 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
         // vanilla's own hopper item and upstream 1.12's items/wooden_hopper.png (NOTICE.md), not the
         // 3D block model -- see ForgeweaveBlockStateProvider's own wooden hopper block models.
         singleLayerModel(ForgeweaveItems.WOODEN_HOPPER, derivedItem("wooden_hopper"));
+        // The small gadgets: upstream's item models are flat sprites of the block texture, and the
+        // stone rod a handheld one (NOTICE.md). The punji sticks use their block model.
+        singleLayerModel(ForgeweaveItems.STONE_TORCH, modLoc("derived/block/stone_torch"));
+        singleLayerModel(ForgeweaveItems.STONE_LADDER, modLoc("derived/block/stone_ladder"));
+        singleLayerModel(ForgeweaveItems.WOODEN_RAIL, modLoc("derived/block/wooden_rail"));
+        getBuilder(ForgeweaveItems.STONE_STICK.getId().toString())
+                .parent(new ModelFile.UncheckedModelFile("item/handheld"))
+                .texture("layer0", derivedItem("stone_stick"));
 
         // M3 tool parts + patterns (docs/SCOPE.md M3 issue #151). All patterns are composited PNGs
         // (scripts/generate_pattern_textures.py, same algorithm as the five above). Every part's base

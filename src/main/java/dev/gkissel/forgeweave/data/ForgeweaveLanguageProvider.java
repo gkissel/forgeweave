@@ -201,6 +201,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.PART_CHEST, "Part Chest");
         addBlock(ForgeweaveBlocks.WOODEN_HOPPER, "Wooden Hopper"); // #822
         addBlock(ForgeweaveBlocks.DRYING_RACK, "Drying Rack");
+        // The small gadgets, upstream's own names (en_us.lang).
+        addBlock(ForgeweaveBlocks.STONE_TORCH, "Stone Torch");
+        addBlock(ForgeweaveBlocks.STONE_LADDER, "Stone Ladder");
+        addBlock(ForgeweaveBlocks.WOODEN_RAIL, "Wooden Rail");
+        addBlock(ForgeweaveBlocks.PUNJI_STICKS, "Punji Sticks");
+        add("tooltip.forgeweave.punji_sticks", "Pointy! Also sticks to walls.");
+        addItem(ForgeweaveItems.STONE_STICK, "Stone Rod");
 
         // Grout (docs/SCOPE.md M2 issue #93; block per issue #129), name ported from upstream 1.12's
         // tile.tconstruct.soil.grout.name entry (NOTICE.md).
