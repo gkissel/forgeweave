@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -30,15 +31,18 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.ModifierWorktableBlockEntity;
 import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
 import dev.gkissel.forgeweave.block.SlimeColour;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.jei.RecipeViewerContent;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
+import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.SmelteryMenu;
 import dev.gkissel.forgeweave.menu.StationMenu;
@@ -46,6 +50,8 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.menu.ToolStationTabs;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.modifier.Worktable;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -506,8 +512,8 @@ public class ContentFamilyGameTests {
 
     /**
      * Issue #1153, the viewer side of the test above: with gadgets off, the list JEI and EMI hide
-     * from their crafting category holds every gated crafting recipe, all five Slimesling colours
-     * among them, and with gadgets on it is empty.
+     * from their crafting category holds every gated crafting recipe of that family, all five
+     * Slimesling colours among them, and with gadgets on it is empty.
      */
     @GameTest(template = "empty")
     public static void gadgetsOffHidesTheSlimeslingFromRecipeViewers(GameTestHelper helper) {
@@ -517,6 +523,8 @@ public class ContentFamilyGameTests {
                 .filter(holder -> holder.value() instanceof GatedShapedRecipe)
                 .map(holder -> holder.id().identifier())
                 .collect(Collectors.toCollection(java.util.HashSet::new));
+        // Gated too, but by its own toggle: see modifierWorktableOffLeavesAPlacedTableIdleButIntact.
+        gated.remove(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "modifier_worktable"));
         // The Drying Rack's retextured recipe sits behind the same toggle.
         gated.add(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "drying_rack"));
         Set<Identifier> slings = Stream.of("slime_sling", "blue_slime_sling", "purple_slime_sling",
@@ -537,6 +545,66 @@ public class ContentFamilyGameTests {
         } finally {
             ForgeweaveConfig.GADGETS.set(true);
         }
+        helper.succeed();
+    }
+
+    /**
+     * Modifier Worktable off (issue #1336): it cannot be crafted, both viewers lose its recipe and its
+     * category, and one already placed stays put, keeps the tool and sponge it holds, offers no
+     * modifier, makes nothing and says why. Back on, the same loaded table works with no reload.
+     */
+    @GameTest(template = "empty")
+    public static void modifierWorktableOffLeavesAPlacedTableIdleButIntact(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, POS.east(), "stone", "wood", "wood");
+        pickaxe.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(
+                new ModifierEntry(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "silky"), 1)));
+        ModifierApplication.rebake(pickaxe);
+
+        helper.setBlock(POS, ForgeweaveBlocks.MODIFIER_WORKTABLE.get());
+        ModifierWorktableBlockEntity table = helper.getBlockEntity(POS, ModifierWorktableBlockEntity.class);
+        table.container().setItem(Worktable.TOOL_SLOT, pickaxe.copy());
+        table.container().setItem(Worktable.INPUT_START, new ItemStack(Items.WET_SPONGE));
+        ModifierWorktableMenu menu = new ModifierWorktableMenu(0, player.getInventory(), table.container(),
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(POS)), null);
+        menu.clickMenuButton(player, 0);
+        helper.assertFalse(menu.getSlot(ModifierWorktableMenu.RESULT_SLOT).getItem().isEmpty(),
+                "with the toggle on, the table must strip silky, or this test proves nothing");
+
+        ItemStack bricks = new ItemStack(ForgeweaveBlocks.SEARED_BRICKS.get());
+        ItemStack stone = new ItemStack(Items.STONE);
+        CraftingInput grid = CraftingInput.of(3, 3, List.of(bricks, bricks.copy(), bricks.copy(),
+                stone, ItemStack.EMPTY, stone.copy(), stone.copy(), ItemStack.EMPTY, stone.copy()));
+        helper.assertTrue(crafts(helper, grid).is(ForgeweaveItems.MODIFIER_WORKTABLE.get()),
+                "with the toggle on, the grid must craft the table");
+        helper.assertFalse(RecipeViewerContent.build(helper.getLevel().registryAccess()).worktable().isEmpty(),
+                "with the toggle on, the viewers must list its functions");
+
+        ForgeweaveConfig.MODIFIER_WORKTABLE.set(false);
+        try {
+            helper.assertTrue(crafts(helper, grid).isEmpty(), "with it off, the grid must craft nothing");
+            helper.assertTrue(RecipeViewerContent.build(helper.getLevel().registryAccess()).worktable().isEmpty(),
+                    "with it off, the viewers must list none of its functions");
+            helper.assertTrue(RecipeViewerContent.disabledCrafting(helper.getLevel().recipeAccess().recipeMap()
+                            .byType(RecipeType.CRAFTING)).stream()
+                            .map(holder -> holder.id().identifier().getPath()).toList().equals(List.of("modifier_worktable")),
+                    "with it off, the viewers must hide its crafting recipe and no other");
+
+            menu.broadcastChanges();
+            helper.assertBlockPresent(ForgeweaveBlocks.MODIFIER_WORKTABLE.get(), POS);
+            helper.assertTrue(menu.getSlot(ModifierWorktableMenu.RESULT_SLOT).getItem().isEmpty()
+                    && menu.options().isEmpty(), "a placed table must offer and make nothing");
+            helper.assertTrue(menu.outcome().rejection() != null, "and must say why");
+            helper.assertTrue(ItemStack.isSameItemSameComponents(menu.tool(), pickaxe)
+                    && menu.inputs().get(0).is(Items.WET_SPONGE), "and must keep what it holds, got "
+                            + menu.tool() + " and " + menu.inputs());
+        } finally {
+            ForgeweaveConfig.MODIFIER_WORKTABLE.set(true);
+        }
+
+        menu.clickMenuButton(player, 0);
+        helper.assertFalse(menu.getSlot(ModifierWorktableMenu.RESULT_SLOT).getItem().isEmpty(),
+                "turning it back on must restore the placed table with no reload");
         helper.succeed();
     }
 

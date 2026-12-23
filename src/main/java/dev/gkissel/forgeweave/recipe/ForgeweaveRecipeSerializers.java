@@ -12,8 +12,10 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 
+import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import dev.gkissel.forgeweave.Forgeweave;
 
@@ -52,9 +54,13 @@ public final class ForgeweaveRecipeSerializers {
             MIXED_SLIME_SLING = RECIPE_SERIALIZERS.register("mixed_slime_sling",
                     () -> simpleCrafting(MixedSlimeSlingRecipe::new));
 
-    /** {@link GatedShapedRecipe}: the coloured Slimeslings' shaped recipes, behind the {@code gadgets} toggle. */
+    /** {@link GatedShapedRecipe}: shaped recipes behind a content toggle, such as {@code gadgets}. */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedShapedRecipe>> GATED_SHAPED =
             RECIPE_SERIALIZERS.register("gated_shaped", () -> GatedShapedRecipe.Serializer.INSTANCE);
+
+    /** {@link GatedStonecutterRecipe}: the borderless glass cuts, behind the {@code borderlessGlass} toggle. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedStonecutterRecipe>> GATED_STONECUTTING =
+            RECIPE_SERIALIZERS.register("gated_stonecutting", () -> GatedStonecutterRecipe.Serializer.INSTANCE);
 
     /** {@link DryingRecipe}: the Drying Rack's rows. */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DryingRecipe>> DRYING =
@@ -64,6 +70,13 @@ public final class ForgeweaveRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MomsSpaghettiRecipe>>
             MOMS_SPAGHETTI = RECIPE_SERIALIZERS.register("moms_spaghetti",
                     () -> simpleCrafting(MomsSpaghettiRecipe::new));
+
+    public static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES =
+            DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, Forgeweave.MODID);
+
+    /** {@link FamilyGatedIngredient}: what a {@link GatedStonecutterRecipe} hands the stonecutter. */
+    public static final DeferredHolder<IngredientType<?>, IngredientType<FamilyGatedIngredient>> FAMILY_GATED_INGREDIENT =
+            INGREDIENT_TYPES.register("family_gated", () -> FamilyGatedIngredient.TYPE);
 
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
             DeferredRegister.create(Registries.RECIPE_TYPE, Forgeweave.MODID);

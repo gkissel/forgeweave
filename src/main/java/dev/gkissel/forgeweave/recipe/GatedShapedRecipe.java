@@ -17,9 +17,9 @@ import net.minecraft.world.level.Level;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
- * A vanilla shaped recipe that stops matching while its result's content family is off. The
- * Slimesling is the one family item a crafting table makes, so this is how the {@code gadgets}
- * toggle reaches it: read at match time, so flipping the config needs no reload, the same as every
+ * A vanilla shaped recipe that stops matching while its result's content family is off. This is how
+ * the {@code gadgets} toggle reaches the Slimeslings and small gadgets and {@code modifierWorktable} reaches the
+ * Modifier Worktable: read at match time, so flipping the config needs no reload, the same as every
  * station gate in {@link ContentFamilies}. The JSON is a plain {@code minecraft:crafting_shaped}
  * body under another type.
  */
