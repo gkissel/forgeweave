@@ -6,13 +6,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
@@ -200,22 +198,15 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         dropSelf(ForgeweaveBlocks.CASTING_BASIN.get());
         dropSelf(ForgeweaveBlocks.FAUCET.get());
 
-        // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): always drops one raw
-        // item, matching upstream 1.12's BlockOre (no getDrops override there -- unconditional
-        // self-drop, no fortune scaling). Forgeweave's adaptation (#103) is dropping the raw-ore item
-        // rather than the ore block itself, and SCOPE.md's "no separate silk-touch yield axis" means
-        // that stays true even under Silk Touch -- createOreDrop's silk-touch/fortune split is
-        // deliberately not used here.
-        add(ForgeweaveBlocks.COBALT_ORE.get(), oreDrop(ForgeweaveBlocks.COBALT_ORE.get(), ForgeweaveItems.RAW_COBALT.get()));
-        add(ForgeweaveBlocks.ARDITE_ORE.get(), oreDrop(ForgeweaveBlocks.ARDITE_ORE.get(), ForgeweaveItems.RAW_ARDITE.get()));
-
-        // #903 -- brimspar drops crystals rather than a raw ore item, and unlike every ore above it
-        // scales with Fortune (the issue's own call: a vein you might lose to its own blast should pay
-        // more when it does not). Still no silk-touch branch -- SCOPE.md's "no separate silk-touch
-        // yield axis" holds, and UnstableOreBlock's harvest blast is rolled before any tool is
-        // consulted, so Silk Touch cannot defuse it either.
-        add(ForgeweaveBlocks.BRIMSPAR_ORE.get(),
-                fortuneOreDrop(ForgeweaveBlocks.BRIMSPAR_ORE.get(), ForgeweaveItems.BRIMSPAR_CRYSTAL.get()));
+        // #104 / #903 / #1368 -- every ore uses vanilla's createOreDrop: Silk Touch drops the ore
+        // block, anything else drops the raw item (brimspar: its crystal) with the ore Fortune bonus
+        // and explosion decay, the same shape vanilla's iron and diamond ores use. Upstream 1.12's
+        // BlockOre dropped the ore block itself; the raw item is Forgeweave's adaptation (#103). The
+        // smeltery melts the ore block and the raw item the same, so Silk Touch adds no yield.
+        // Brimspar's harvest blast is rolled in UnstableOreBlock before any loot, Silk Touch or not.
+        add(ForgeweaveBlocks.COBALT_ORE.get(), block -> createOreDrop(block, ForgeweaveItems.RAW_COBALT.get()));
+        add(ForgeweaveBlocks.ARDITE_ORE.get(), block -> createOreDrop(block, ForgeweaveItems.RAW_ARDITE.get()));
+        add(ForgeweaveBlocks.BRIMSPAR_ORE.get(), block -> createOreDrop(block, ForgeweaveItems.BRIMSPAR_CRYSTAL.get()));
 
         // #206 -- storage blocks for cobalt/ardite/manyullyn/rose gold: plain self-drops, matching
         // vanilla's own iron/gold/copper/netherite storage blocks (no component worth keeping).
@@ -247,22 +238,16 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
             dropSelf(color.glinting().get());
         }
 
-        // #839 -- Track B's ore family (M6 epic #824): each ore always drops one raw item, same
-        // unconditional self-drop cobalt/ardite use above (SCOPE.md's "no separate silk-touch yield
-        // axis"); storage and raw-storage blocks are plain self-drops like every other metal block.
-        //
-        // #929 -- fulmenite (TrackBOre#dropsCrystal) departs from that shape: fortune-scaled crystal
-        // count, and silk touch yields the ore block instead -- vanilla's own createOreDrop is exactly
-        // this shape (createSilkTouchDispatchTable + addOreBonusCount(FORTUNE)), so it is used
-        // directly rather than the hand-rolled oreDrop/fortuneOreDrop helpers below. No raw-storage
-        // block to self-drop for it either.
+        // #839 / #929 -- Track B's ore family: createOreDrop like the ores above (#1368), dropping
+        // the raw item, or the crystal for fulmenite (TrackBOre#dropsCrystal), which has no raw
+        // storage block. Storage and raw-storage blocks are plain self-drops like every metal block.
         for (TrackBOre ore : TrackBOre.ALL) {
             if (ore.dropsCrystal()) {
                 add(ForgeweaveBlocks.trackBOre(ore.id()).get(),
                         block -> createOreDrop(block, ForgeweaveItems.trackBCrystal(ore.id()).get()));
             } else {
                 add(ForgeweaveBlocks.trackBOre(ore.id()).get(),
-                        oreDrop(ForgeweaveBlocks.trackBOre(ore.id()).get(), ForgeweaveItems.trackBRawItem(ore.id()).get()));
+                        block -> createOreDrop(block, ForgeweaveItems.trackBRawItem(ore.id()).get()));
                 dropSelf(ForgeweaveBlocks.trackBRawBlock(ore.id()).get());
             }
             dropSelf(ForgeweaveBlocks.trackBStorageBlock(ore.id()).get());
@@ -273,20 +258,6 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         for (TrackBAlloy alloy : TrackBAlloy.ALL) {
             dropSelf(ForgeweaveBlocks.trackBAlloyBlock(alloy.id()).get());
         }
-    }
-
-    private LootTable.Builder oreDrop(Block block, Item item) {
-        return LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ContextIntProviders.exactly(1))
-                .add(LootItem.lootTableItem(item))));
-    }
-
-    /** {@link #oreDrop} plus vanilla's own ore Fortune curve (#903, brimspar's crystals). */
-    private LootTable.Builder fortuneOreDrop(Block block, Item item) {
-        return LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
-                .setRolls(ContextIntProviders.exactly(1))
-                .add(LootItem.lootTableItem(item)
-                        .apply(ApplyBonusCount.addOreBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE))))));
     }
 
     private LootTable.Builder tankDrop(Block block) {
