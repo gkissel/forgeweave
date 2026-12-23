@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:amethyst_bronze_plate"
+    {
+      "id": "forgeweave:amethyst_bronze_plate",
+      "required": false
+    }
   ]
 }

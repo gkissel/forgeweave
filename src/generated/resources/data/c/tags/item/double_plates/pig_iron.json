@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:pig_iron_double_plate"
+    {
+      "id": "forgeweave:pig_iron_double_plate",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:murkiron_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:murkiron_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_murkiron_small_dust": {

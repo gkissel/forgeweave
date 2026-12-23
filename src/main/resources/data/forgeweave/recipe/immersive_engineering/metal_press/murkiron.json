@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "immersiveEngineeringRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:murkiron_plate"
     }
   ],
   "type": "immersiveengineering:metal_press",

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ironbrand_dust"
+    {
+      "id": "forgeweave:ironbrand_dust",
+      "required": false
+    }
   ]
 }

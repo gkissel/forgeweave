@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:osmiridium_tiny_dust"
+    {
+      "id": "forgeweave:osmiridium_tiny_dust",
+      "required": false
+    }
   ]
 }

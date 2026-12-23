@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:dreadalloy_gear"
+    {
+      "id": "forgeweave:dreadalloy_gear",
+      "required": false
+    }
   ]
 }

@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "immersiveEngineeringRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:amethyst_bronze_plate"
     }
   ],
   "type": "immersiveengineering:metal_press",

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:starfall_stone_wire"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_nuggets_starfall_stone": {

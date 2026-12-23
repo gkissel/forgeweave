@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidglass_double_plate"
+    {
+      "id": "forgeweave:voidglass_double_plate",
+      "required": false
+    }
   ]
 }

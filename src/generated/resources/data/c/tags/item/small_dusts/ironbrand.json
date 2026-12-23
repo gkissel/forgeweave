@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ironbrand_small_dust"
+    {
+      "id": "forgeweave:ironbrand_small_dust",
+      "required": false
+    }
   ]
 }

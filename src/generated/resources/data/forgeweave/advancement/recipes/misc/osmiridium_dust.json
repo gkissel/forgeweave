@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:osmiridium_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:osmiridium_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_osmiridium_small_dust": {

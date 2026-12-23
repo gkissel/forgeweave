@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:cobalt_wire"
+    {
+      "id": "forgeweave:cobalt_wire",
+      "required": false
+    }
   ]
 }

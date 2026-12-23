@@ -2,5 +2,13 @@
   "input": "#c:tiny_dusts/faultsteel",
   "fluid": "forgeweave:molten_faultsteel",
   "amount": 16,
-  "temperature": 1400
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/faultsteel"
+      ]
+    }
+  ]
 }

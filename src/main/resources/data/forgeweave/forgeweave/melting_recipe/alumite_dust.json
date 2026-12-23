@@ -7,6 +7,12 @@
     {
       "type": "neoforge:registered",
       "value": "immersiveengineering:ingot_aluminum"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/alumite"
+      ]
     }
   ]
 }

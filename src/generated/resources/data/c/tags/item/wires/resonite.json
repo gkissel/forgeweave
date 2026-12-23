@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:resonite_wire"
+    {
+      "id": "forgeweave:resonite_wire",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:queens_slime_rod"
+    {
+      "id": "forgeweave:queens_slime_rod",
+      "required": false
+    }
   ]
 }

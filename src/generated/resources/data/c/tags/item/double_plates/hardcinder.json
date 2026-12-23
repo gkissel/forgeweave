@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hardcinder_double_plate"
+    {
+      "id": "forgeweave:hardcinder_double_plate",
+      "required": false
+    }
   ]
 }

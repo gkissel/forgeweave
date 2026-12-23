@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:queens_slime_tiny_dust"
+    {
+      "id": "forgeweave:queens_slime_tiny_dust",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:cinderforge_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:cinderforge_tiny_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:cinderforge_small_dust"

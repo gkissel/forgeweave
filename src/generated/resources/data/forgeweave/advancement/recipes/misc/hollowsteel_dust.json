@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hollowsteel_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hollowsteel_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_hollowsteel_small_dust": {

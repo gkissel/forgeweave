@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:osgloglas_gear"
+    {
+      "id": "forgeweave:osgloglas_gear",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:duskspar_gear"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": "#c:ingots/duskspar"

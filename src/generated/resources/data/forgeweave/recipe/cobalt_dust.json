@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:cobalt_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:cobalt_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:cobalt_small_dust",

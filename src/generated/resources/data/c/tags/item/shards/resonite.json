@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:resonite_shard"
+    {
+      "id": "forgeweave:resonite_shard",
+      "required": false
+    }
   ]
 }

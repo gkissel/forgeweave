@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hepatizon_tiny_dust"
+    {
+      "id": "forgeweave:hepatizon_tiny_dust",
+      "required": false
+    }
   ]
 }

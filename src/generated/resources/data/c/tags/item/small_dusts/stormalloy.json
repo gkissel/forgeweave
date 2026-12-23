@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:stormalloy_small_dust"
+    {
+      "id": "forgeweave:stormalloy_small_dust",
+      "required": false
+    }
   ]
 }

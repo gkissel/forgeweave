@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:fulmenite_clump"
+    {
+      "id": "forgeweave:fulmenite_clump",
+      "required": false
+    }
   ]
 }

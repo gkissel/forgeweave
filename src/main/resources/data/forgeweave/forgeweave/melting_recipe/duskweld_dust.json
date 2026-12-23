@@ -7,6 +7,12 @@
     {
       "type": "neoforge:registered",
       "value": "draconicevolution:draconium_core"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/duskweld"
+      ]
     }
   ]
 }

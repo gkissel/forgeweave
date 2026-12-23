@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hardcinder_shard"
+    {
+      "id": "forgeweave:hardcinder_shard",
+      "required": false
+    }
   ]
 }
