@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -13,16 +14,20 @@ import org.junit.jupiter.api.Test;
 
 import io.netty.buffer.Unpooled;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.registries.RegistryManager;
 import net.neoforged.neoforge.registries.RegistrySnapshot;
 
+import dev.gkissel.forgeweave.TestTags;
 import dev.gkissel.forgeweave.material.CompatMaterialAvailability;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
@@ -42,12 +47,16 @@ class FormsHiddenOnServerTest {
         assertFalse(gears.isEmpty());
         assertEquals(Set.of(), hidden());
 
+        // Applying a snapshot drops the item tags earlier tests in this JVM bound, so put them back after.
+        Map<TagKey<Item>, List<Holder<Item>>> tags = BuiltInRegistries.ITEM.getTags()
+                .collect(Collectors.toMap(HolderSet.Named::key, named -> named.stream().toList()));
         RegistrySnapshot own = new RegistrySnapshot(BuiltInRegistries.ITEM, false);
         try {
             assertEquals(Set.of(), apply(serverWithout(gears)));
             assertEquals(gears, hidden());
         } finally {
             apply(own);
+            TestTags.bindItemTags(tags);
         }
         assertEquals(Set.of(), hidden());
         assertEquals(own.getIds(), new RegistrySnapshot(BuiltInRegistries.ITEM, false).getIds());
