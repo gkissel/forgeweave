@@ -9,6 +9,12 @@
     {
       "type": "neoforge:item_exists",
       "item": "draconicevolution:draconium_core"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/duskweld"
+      ]
     }
   ]
 }

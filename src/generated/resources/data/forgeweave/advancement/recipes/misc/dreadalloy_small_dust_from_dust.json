@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/dreadalloy"
+      }
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:dreadalloy_small_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_dusts_dreadalloy": {

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:faultsteel_dust"
+    {
+      "id": "forgeweave:faultsteel_dust",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:duskspar_clump"
+    {
+      "id": "forgeweave:duskspar_clump",
+      "required": false
+    }
   ]
 }

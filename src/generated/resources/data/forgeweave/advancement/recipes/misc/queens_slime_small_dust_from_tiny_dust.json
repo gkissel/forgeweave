@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:tiny_dusts/queens_slime"
+      }
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:queens_slime_small_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:skipalloy_gear"
+    {
+      "id": "forgeweave:skipalloy_gear",
+      "required": false
+    }
   ]
 }

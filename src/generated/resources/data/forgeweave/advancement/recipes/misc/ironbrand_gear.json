@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:ironbrand_gear"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_ingots_ironbrand": {

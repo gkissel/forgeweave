@@ -3,5 +3,13 @@
     "tag": "c:dusts/cobalt"
   },
   "fluid": "forgeweave:molten_cobalt",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/cobalt"
+      ]
+    }
+  ]
 }

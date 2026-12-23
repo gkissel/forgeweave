@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:queens_slime_wire"
+    {
+      "id": "forgeweave:queens_slime_wire",
+      "required": false
+    }
   ]
 }

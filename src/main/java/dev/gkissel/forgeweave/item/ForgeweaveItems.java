@@ -33,6 +33,7 @@ import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 // their own constructors, so a mod that needs Forgeweave gear to implement its interface gets a
 // subclass without ToolItem or ArmorPieceItem naming that mod. See CompatItems.
 import dev.gkissel.forgeweave.compat.CompatItems;
+import dev.gkissel.forgeweave.config.ForgeweaveStartupConfig; // #1370
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
@@ -1277,6 +1278,9 @@ public final class ForgeweaveItems {
         Map<String, DeferredItem<Item>> forms = new LinkedHashMap<>();
         for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
             for (MaterialForm form : material.forms()) {
+                if (!ForgeweaveStartupConfig.registers(form)) {
+                    continue; // #1370
+                }
                 String id = form.itemId(material.id());
                 forms.put(id, ITEMS.registerSimpleItem(id));
             }
@@ -1284,7 +1288,7 @@ public final class ForgeweaveItems {
         return Collections.unmodifiableMap(forms);
     }
 
-    /** A material form item, e.g. {@code materialForm("steel", MaterialForm.GEAR)}; null when that material has no such form. */
+    /** A material form item, e.g. {@code materialForm("steel", MaterialForm.GEAR)}; null when that material has no such form or its toggle is off (#1370). */
     public static DeferredItem<Item> materialForm(String materialId, MaterialForm form) {
         return MATERIAL_FORMS.get(form.itemId(materialId));
     }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ardite_double_plate"
+    {
+      "id": "forgeweave:ardite_double_plate",
+      "required": false
+    }
   ]
 }

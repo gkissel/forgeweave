@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:sunsteel_rod"
+    {
+      "id": "forgeweave:sunsteel_rod",
+      "required": false
+    }
   ]
 }

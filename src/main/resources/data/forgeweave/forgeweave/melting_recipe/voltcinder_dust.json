@@ -3,5 +3,13 @@
     "tag": "c:dusts/voltcinder"
   },
   "fluid": "forgeweave:molten_voltcinder",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/voltcinder"
+      ]
+    }
+  ]
 }

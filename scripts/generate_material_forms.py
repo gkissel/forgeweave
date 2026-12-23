@@ -213,7 +213,10 @@ def write_melting_rows() -> None:
             ingot = gated_ingot_row(mat_id)
             if ingot is not None:
                 data["temperature"] = ingot["temperature"]
-                data["neoforge:conditions"] = ingot["neoforge:conditions"]
+            # Issue #1370: a pack can switch our dusts off, and a row on an empty tag would show up as an
+            # "Empty Tag" barrier in the recipe viewers and melt one. Our own dust fills the tag otherwise.
+            data["neoforge:conditions"] = (ingot["neoforge:conditions"] if ingot is not None else []) + [
+                {"type": "forgeweave:common_tag_filled", "tags": [data["input"]["tag"]]}]
             (MELTING_DIR / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
             written += 1
     print(f"wrote {written} dust melting rows")

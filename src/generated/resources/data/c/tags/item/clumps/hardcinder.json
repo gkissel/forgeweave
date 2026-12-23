@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hardcinder_clump"
+    {
+      "id": "forgeweave:hardcinder_clump",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:resonite_wire"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_nuggets_resonite": {

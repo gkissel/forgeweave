@@ -45,6 +45,9 @@ import net.minecraft.world.level.block.Blocks;
 
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -316,13 +319,14 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
      */
     private void dustStep(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material, MaterialForm result,
             int resultCount, TagKey<Item> input, int inputCount, String suffix) {
-        dustStep(recipeOutput, material, result, resultCount, Ingredient.of(input), inputCount, suffix,
+        // The input tag is empty when its form is switched off and no other mod fills it (#1370).
+        dustStep(recipeOutput.withConditions(new NotCondition(new TagEmptyCondition(input))), material, result, resultCount, Ingredient.of(input), inputCount, suffix,
                 "has_" + input.location().getPath().replace('/', '_'), has(input));
     }
 
     private void dustStep(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material, MaterialForm result,
             int resultCount, Item input, int inputCount, String suffix) {
-        dustStep(recipeOutput, material, result, resultCount, Ingredient.of(input), inputCount, suffix,
+        dustStep(recipeOutput.withConditions(exists(input)), material, result, resultCount, Ingredient.of(input), inputCount, suffix,
                 getHasName(input), has(input));
     }
 
@@ -332,8 +336,13 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, item, resultCount)
                 .requires(input, inputCount)
                 .unlockedBy(criterionName, criterion)
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
+                .save(recipeOutput.withConditions(exists(item)), ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
                         result.itemId(material.id()) + suffix));
+    }
+
+    /** #1370 -- a recipe naming an item its config switched off would fail to parse without this. */
+    private static ICondition exists(Item form) {
+        return new ItemExistsCondition(BuiltInRegistries.ITEM.getKey(form));
     }
 
     private void plateFamilyRecipes(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material) {
@@ -359,7 +368,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         }
         builder.define('#', input)
                 .unlockedBy("has_" + input.location().getPath().replace('/', '_'), has(input))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
+                .save(recipeOutput.withConditions(exists(item)), ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
                         result.itemId(material.id())));
     }
 

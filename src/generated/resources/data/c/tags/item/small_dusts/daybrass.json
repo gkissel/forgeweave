@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:daybrass_small_dust"
+    {
+      "id": "forgeweave:daybrass_small_dust",
+      "required": false
+    }
   ]
 }

@@ -82,11 +82,15 @@ def write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-def conditions(mod_id: str, toggle: str) -> list:
-    return [
+def conditions(mod_id: str, toggle: str, form_item: str | None = None) -> list:
+    """`form_item` is the material form a row makes. A pack can switch it off (issue #1370)."""
+    rows = [
         {"type": "neoforge:mod_loaded", "modid": mod_id},
         {"type": "forgeweave:compat_toggle", "toggle": toggle},
     ]
+    if form_item is not None:
+        rows.append({"type": "neoforge:item_exists", "item": f"forgeweave:{form_item}"})
+    return rows
 
 
 def ingot_tag(material_id: str) -> dict:
@@ -111,7 +115,7 @@ def create_crushing_recipes() -> int:
     count = 0
     for ore_id in TRACK_B_ORES:
         write_json(RECIPE_DIR / "create/crushing" / f"{ore_id}.json", {
-            "neoforge:conditions": conditions("create", "createRecipes"),
+            "neoforge:conditions": conditions("create", "createRecipes", f"{ore_id}_dust"),
             "type": "create:crushing",
             "ingredients": [{"tag": f"c:ores/{ore_id}"}],
             "processing_time": 200,
@@ -125,7 +129,7 @@ def create_pressing_recipes() -> int:
     count = 0
     for material_id in PLATE_MATERIALS:
         write_json(RECIPE_DIR / "create/pressing" / f"{material_id}.json", {
-            "neoforge:conditions": conditions("create", "createRecipes"),
+            "neoforge:conditions": conditions("create", "createRecipes", f"{material_id}_plate"),
             "type": "create:pressing",
             "ingredients": [ingot_tag(material_id)],
             "results": [{"id": f"forgeweave:{material_id}_plate"}],
@@ -154,7 +158,7 @@ def ie_crusher_recipes() -> int:
     count = 0
     for ore_id in TRACK_B_ORES:
         write_json(RECIPE_DIR / "immersive_engineering/crusher" / f"{ore_id}.json", {
-            "neoforge:conditions": conditions("immersiveengineering", "immersiveEngineeringRecipes"),
+            "neoforge:conditions": conditions("immersiveengineering", "immersiveEngineeringRecipes", f"{ore_id}_dust"),
             "type": "immersiveengineering:crusher",
             "input": {"tag": f"c:ores/{ore_id}"},
             "result": {"id": f"forgeweave:{ore_id}_dust", "count": 2},
@@ -168,7 +172,7 @@ def ie_metal_press_recipes() -> int:
     count = 0
     for material_id in PLATE_MATERIALS:
         write_json(RECIPE_DIR / "immersive_engineering/metal_press" / f"{material_id}.json", {
-            "neoforge:conditions": conditions("immersiveengineering", "immersiveEngineeringRecipes"),
+            "neoforge:conditions": conditions("immersiveengineering", "immersiveEngineeringRecipes", f"{material_id}_plate"),
             "type": "immersiveengineering:metal_press",
             "input": ingot_tag(material_id),
             "mold": "immersiveengineering:mold_plate",
@@ -201,7 +205,7 @@ def enderio_sag_milling_recipes() -> int:
     count = 0
     for ore_id in TRACK_B_ORES:
         write_json(RECIPE_DIR / "enderio/sag_milling" / f"{ore_id}.json", {
-            "neoforge:conditions": conditions("enderio", "enderIoRecipes"),
+            "neoforge:conditions": conditions("enderio", "enderIoRecipes", f"{ore_id}_dust"),
             "type": "enderio:sag_milling",
             "input": {"tag": f"c:ores/{ore_id}"},
             "outputs": [{"item": {"id": f"forgeweave:{ore_id}_dust", "count": 2}}],
@@ -230,7 +234,11 @@ def mekanism_ore_chain_recipes() -> int:
     count = 0
     for ore_id in TRACK_B_ORES:
         for name, recipe in mekanism_chain_rows(ore_id):
-            recipe["neoforge:conditions"] = conditions("mekanism", "mekanismModules")
+            gate = conditions("mekanism", "mekanismModules", recipe["output"]["id"].removeprefix("forgeweave:"))
+            source = (recipe.get("input") or recipe["item_input"])["tag"]
+            if not source.startswith("c:ores/"):
+                gate.append({"type": "neoforge:not", "value": {"type": "neoforge:tag_empty", "tag": source}})
+            recipe["neoforge:conditions"] = gate
             write_json(RECIPE_DIR / "mekanism" / ore_id / f"{name}.json", recipe)
             count += 1
     return count

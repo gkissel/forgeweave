@@ -3,5 +3,13 @@
     "tag": "c:dusts/queens_slime"
   },
   "fluid": "forgeweave:molten_queens_slime",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/queens_slime"
+      ]
+    }
+  ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:truesteel_gear"
+    {
+      "id": "forgeweave:truesteel_gear",
+      "required": false
+    }
   ]
 }

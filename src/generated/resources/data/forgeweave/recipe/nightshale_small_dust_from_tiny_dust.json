@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:tiny_dusts/nightshale"
+      }
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:nightshale_small_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

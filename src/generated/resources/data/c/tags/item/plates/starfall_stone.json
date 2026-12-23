@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:starfall_stone_plate"
+    {
+      "id": "forgeweave:starfall_stone_plate",
+      "required": false
+    }
   ]
 }

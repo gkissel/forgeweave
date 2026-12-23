@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:hollowstone_small_dust"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:hollowstone_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

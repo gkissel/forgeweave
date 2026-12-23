@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:manyullyn_rod"
+    {
+      "id": "forgeweave:manyullyn_rod",
+      "required": false
+    }
   ]
 }

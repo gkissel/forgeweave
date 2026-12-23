@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:nightshale_clump"
+    {
+      "id": "forgeweave:nightshale_clump",
+      "required": false
+    }
   ]
 }

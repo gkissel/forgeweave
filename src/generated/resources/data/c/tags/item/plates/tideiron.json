@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:tideiron_plate"
+    {
+      "id": "forgeweave:tideiron_plate",
+      "required": false
+    }
   ]
 }

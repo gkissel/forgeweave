@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voltcinder_shard"
+    {
+      "id": "forgeweave:voltcinder_shard",
+      "required": false
+    }
   ]
 }

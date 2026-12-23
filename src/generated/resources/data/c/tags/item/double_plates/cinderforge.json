@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:cinderforge_double_plate"
+    {
+      "id": "forgeweave:cinderforge_double_plate",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:knightslime_small_dust"
+    {
+      "id": "forgeweave:knightslime_small_dust",
+      "required": false
+    }
   ]
 }

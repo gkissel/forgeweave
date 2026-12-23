@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:duskspar_dirty_dust"
+    {
+      "id": "forgeweave:duskspar_dirty_dust",
+      "required": false
+    }
   ]
 }

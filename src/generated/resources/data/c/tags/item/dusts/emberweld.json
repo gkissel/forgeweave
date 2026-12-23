@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:emberweld_dust"
+    {
+      "id": "forgeweave:emberweld_dust",
+      "required": false
+    }
   ]
 }

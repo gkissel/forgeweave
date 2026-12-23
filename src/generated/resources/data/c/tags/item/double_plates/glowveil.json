@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:glowveil_double_plate"
+    {
+      "id": "forgeweave:glowveil_double_plate",
+      "required": false
+    }
   ]
 }

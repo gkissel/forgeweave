@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:atomic_matter_alloy_double_plate"
+    {
+      "id": "forgeweave:atomic_matter_alloy_double_plate",
+      "required": false
+    }
   ]
 }

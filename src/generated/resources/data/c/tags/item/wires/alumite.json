@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:alumite_wire"
+    {
+      "id": "forgeweave:alumite_wire",
+      "required": false
+    }
   ]
 }

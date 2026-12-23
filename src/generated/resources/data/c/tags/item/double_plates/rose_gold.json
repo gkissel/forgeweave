@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:rose_gold_double_plate"
+    {
+      "id": "forgeweave:rose_gold_double_plate",
+      "required": false
+    }
   ]
 }
