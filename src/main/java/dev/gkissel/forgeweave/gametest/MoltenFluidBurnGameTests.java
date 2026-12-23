@@ -14,7 +14,7 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 
 /**
  * 1.12's {@code BlockMolten} uses {@code Material.LAVA}, so a molten fluid burns like lava: 4 damage
- * and 15 seconds of fire. Fluids on {@code Material.WATER} (blood, the slime fluids) never burn.
+ * and 15 seconds of fire. Fluids on {@code Material.WATER} (blood, blue and purple slime) never burn.
  * Each test drops a pig into a real source block and lets the server tick it.
  */
 @GameTestHolder(Forgeweave.MODID)
@@ -59,10 +59,12 @@ public class MoltenFluidBurnGameTests {
         assertColdFluidDoesNotBurn(helper, ForgeweaveFluids.BLUE_SLIME);
     }
 
-    /** Molten slime has no 1.12 block; like upstream's slime fluids it stays cold. */
+    /** Molten slime has no 1.12 block; the maintainer chose to have it burn like the metals. */
     @GameTest(template = "empty")
-    public static void aPigInMoltenSlimeDoesNotBurn(GameTestHelper helper) {
-        assertColdFluidDoesNotBurn(helper, ForgeweaveFluids.SLIME);
+    public static void aPigInMoltenSlimeCatchesFire(GameTestHelper helper) {
+        helper.setBlock(POOL, ForgeweaveFluids.SLIME.block().get());
+        Pig pig = helper.spawn(EntityType.PIG, POOL);
+        helper.succeedWhen(() -> helper.assertTrue(pig.isOnFire(), "molten slime must set the pig alight"));
     }
 
     private static void assertColdFluidDoesNotBurn(GameTestHelper helper, ForgeweaveFluids.MoltenMetal fluid) {

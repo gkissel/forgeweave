@@ -16,8 +16,9 @@ import net.minecraft.world.level.material.FlowingFluid;
  * itself. The fluid-height check is the 1.20 clone's {@code BurningLiquidBlock} idiom: only an
  * entity actually in the fluid burns, not one merely brushing the block's bounds.
  *
- * <p>Temperature plays no part, as in 1.12: molten gold at 532 burns, blood at 336 and the slime
- * fluids do not, because only the lava-material fluids get this block.
+ * <p>Temperature plays no part, as in 1.12: molten gold at 532 burns, blood at 336 and the blue and
+ * purple slime fluids do not, because only the lava-material fluids get this block. Molten slime,
+ * which 1.12 does not have, gets it by maintainer decision.
  */
 public class MoltenLiquidBlock extends LiquidBlock {
 

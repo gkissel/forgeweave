@@ -137,8 +137,8 @@ public final class ForgeweaveFluids {
     // #285: molten slime gets its own FluidType, de-tuned from the shared lava-tier density/viscosity
     // the same way upstream's TinkerFluids#slime does (cool(name).density(1600).viscosity(1600) vs.
     // hot()'s density(2000).viscosity(10000)) -- lava-like movement like every other molten fluid
-    // here, just thinner. It does not burn: upstream's slime fluids (1.12 purpleslime/blueslime on
-    // Material.WATER, 1.20 earth_slime) never set anything alight.
+    // here, just thinner. It burns like them too, a maintainer decision (PR #1360): upstream has no
+    // molten slime, and its own slime fluids (1.12 purpleslime/blueslime on Material.WATER) are cold.
     public static final MoltenMetal SLIME = register("molten_slime", 0x82c873, 310,
             () -> slimeFluidType(310), STILL_TEXTURE, FLOWING_TEXTURE);
     // #285: seared stone rides the stone still/flowing texture pair too (see OBSIDIAN above).
@@ -620,7 +620,7 @@ public final class ForgeweaveFluids {
         FluidType probe = typeFactory.get();
         int lightLevel = probe.getLightLevel();
         // 1.12's BlockMolten (Material.LAVA) burns whatever stands in it; BlockTinkerFluid
-        // (Material.WATER) does not. moltenFluidType is the one factory that ports BlockMolten.
+        // (Material.WATER) does not. moltenFluidType and slimeFluidType build the burning ones.
         boolean burns = probe instanceof MoltenFluidType;
 
         stillRef[0] = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(properties.get()));
@@ -698,9 +698,9 @@ public final class ForgeweaveFluids {
                 .density(viscosityAndDensity));
     }
 
-    /** #285: molten slime's own {@link FluidType} -- the same lava-like movement as every other molten fluid, de-tuned density/viscosity, and no burning (see {@link #SLIME}'s field comment). */
+    /** #285: molten slime's own {@link FluidType} -- the same lava-like movement as every other molten fluid, de-tuned density/viscosity (see {@link #SLIME}'s field comment). */
     private static FluidType slimeFluidType(int temperature) {
-        return new FluidType(lavaLikeProperties(temperature)
+        return new MoltenFluidType(lavaLikeProperties(temperature)
                 .density(1600)
                 .viscosity(1600));
     }
