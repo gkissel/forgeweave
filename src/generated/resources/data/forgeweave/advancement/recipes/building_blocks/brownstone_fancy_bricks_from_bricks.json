@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_fancy_bricks_from_bricks"
+        "recipes": "forgeweave:brownstone_fancy_bricks_from_bricks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

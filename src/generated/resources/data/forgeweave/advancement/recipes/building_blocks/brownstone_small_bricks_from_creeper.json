@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_small_bricks_from_creeper"
+        "recipes": "forgeweave:brownstone_small_bricks_from_creeper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

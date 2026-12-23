@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "forgeweave:derived/block/stone_ladder",
+    "texture": "forgeweave:derived/block/stone_ladder"
+  }
+}

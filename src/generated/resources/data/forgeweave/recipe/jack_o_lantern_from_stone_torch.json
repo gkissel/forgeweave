@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:carved_pumpkin",
+    "B": "forgeweave:stone_torch"
+  },
+  "pattern": [
+    "A",
+    "B"
+  ],
+  "result": {
+    "id": "minecraft:jack_o_lantern"
+  }
+}

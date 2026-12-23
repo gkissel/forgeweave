@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "forgeweave:brownstone_small_bricks"
-    }
+    "#": "forgeweave:brownstone_small_bricks"
   },
   "pattern": [
     "#  ",

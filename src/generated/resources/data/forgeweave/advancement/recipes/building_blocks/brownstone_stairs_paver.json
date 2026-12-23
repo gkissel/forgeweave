@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_stairs_paver"
+        "recipes": "forgeweave:brownstone_stairs_paver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

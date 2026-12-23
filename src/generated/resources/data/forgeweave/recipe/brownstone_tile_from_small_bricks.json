@@ -3,12 +3,9 @@
   "category": "building",
   "group": "forgeweave:brownstone",
   "ingredients": [
-    {
-      "item": "forgeweave:brownstone_small_bricks"
-    }
+    "forgeweave:brownstone_small_bricks"
   ],
   "result": {
-    "count": 1,
     "id": "forgeweave:brownstone_tile"
   }
 }

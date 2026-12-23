@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "forgeweave:brownstone_triangle_bricks"
-    }
+    "#": "forgeweave:brownstone_triangle_bricks"
   },
   "pattern": [
     "#  ",

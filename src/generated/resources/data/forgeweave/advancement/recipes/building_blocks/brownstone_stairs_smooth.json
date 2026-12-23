@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_stairs_smooth"
+        "recipes": "forgeweave:brownstone_stairs_smooth"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

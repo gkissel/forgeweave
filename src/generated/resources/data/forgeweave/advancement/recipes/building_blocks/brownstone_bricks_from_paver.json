@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_bricks_from_paver"
+        "recipes": "forgeweave:brownstone_bricks_from_paver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

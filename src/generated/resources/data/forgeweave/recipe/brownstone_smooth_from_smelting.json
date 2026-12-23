@@ -3,11 +3,8 @@
   "category": "blocks",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "forgeweave:brownstone_rough"
-  },
+  "ingredient": "forgeweave:brownstone_rough",
   "result": {
-    "count": 1,
     "id": "forgeweave:brownstone_smooth"
   }
 }

@@ -3,12 +3,9 @@
   "category": "building",
   "group": "forgeweave:brownstone",
   "ingredients": [
-    {
-      "item": "forgeweave:brownstone_smooth"
-    }
+    "forgeweave:brownstone_smooth"
   ],
   "result": {
-    "count": 1,
     "id": "forgeweave:brownstone_paver"
   }
 }

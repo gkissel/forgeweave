@@ -1,10 +1,7 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "forgeweave:brownstone_road"
-  },
+  "ingredient": "forgeweave:brownstone_road",
   "result": {
-    "count": 1,
     "id": "forgeweave:brownstone_stairs_road"
   }
 }

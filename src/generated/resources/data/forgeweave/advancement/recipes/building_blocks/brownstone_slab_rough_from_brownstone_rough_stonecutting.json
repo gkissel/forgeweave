@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_slab_rough_from_brownstone_rough_stonecutting"
+        "recipes": "forgeweave:brownstone_slab_rough_from_brownstone_rough_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

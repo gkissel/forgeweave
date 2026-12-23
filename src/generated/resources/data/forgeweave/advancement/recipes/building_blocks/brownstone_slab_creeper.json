@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_slab_creeper"
+        "recipes": "forgeweave:brownstone_slab_creeper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

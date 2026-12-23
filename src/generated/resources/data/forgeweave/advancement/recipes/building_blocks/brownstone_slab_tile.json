@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_slab_tile"
+        "recipes": "forgeweave:brownstone_slab_tile"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

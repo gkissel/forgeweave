@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_creeper_from_triangle_bricks"
+        "recipes": "forgeweave:brownstone_creeper_from_triangle_bricks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "forgeweave:brownstone_tile_from_small_bricks"
+        "recipes": "forgeweave:brownstone_tile_from_small_bricks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
