@@ -165,6 +165,14 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         add(ForgeweaveBlocks.SEARED_SLAB_TILE.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_TILE.get()));
         add(ForgeweaveBlocks.SEARED_SLAB_CREEPER.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_CREEPER.get()));
 
+        // Brownstone: upstream's BlockBrownstone and its slabs and stairs override no loot, so each
+        // drops itself, and a double slab drops 2 like every vanilla slab.
+        for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
+            dropSelf(brownstone.block().get());
+            dropSelf(brownstone.stairs().get());
+            add(brownstone.slab().get(), createSlabItemTable(brownstone.slab().get()));
+        }
+
         // The smeltery multiblock (docs/SCOPE.md M2 issue #95). The cores and the drain carry no
         // component worth keeping, but a broken tank keeps whatever fluid it held -- upstream 1.12's
         // BlockTank#getDrops writes the same thing onto the dropped stack (NOTICE.md).

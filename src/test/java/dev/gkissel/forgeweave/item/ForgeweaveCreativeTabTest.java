@@ -89,6 +89,22 @@ class ForgeweaveCreativeTabTest {
         }
     }
 
+    /**
+     * Upstream's brownstone blocks, slabs and stairs all set {@code TinkerRegistry.tabGadgets}, and
+     * {@code TinkerGadgets#registerItems} registers them before the Slimesling, so they lead the tab.
+     */
+    @Test
+    void theGadgetsTabLeadsWithAllThirtySixBrownstoneShapes() {
+        List<Item> gadgets = tab(ForgeweaveCreativeTab::addGadgetItems).stream().map(ItemStack::getItem).toList();
+        List<Item> brownstone = dev.gkissel.forgeweave.block.ForgeweaveBlocks.BROWNSTONE.stream()
+                .flatMap(b -> java.util.stream.Stream.of(b.block().get(), b.stairs().get(), b.slab().get()))
+                .map(net.minecraft.world.level.block.Block::asItem)
+                .toList();
+
+        assertTrue(brownstone.size() == 36, "12 variants, each a block, a stairs and a slab");
+        assertTrue(gadgets.subList(0, 36).containsAll(brownstone), () -> "brownstone should fill the first 36 slots, got " + gadgets);
+    }
+
     /** No item may be filed under two tabs -- upstream picks exactly one per item class. */
     @Test
     void noItemIsListedByTwoTabs() {
