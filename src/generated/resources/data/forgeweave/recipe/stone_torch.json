@@ -1,0 +1,25 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "category": "misc",
+  "key": {
+    "A": [
+      {
+        "item": "minecraft:coal"
+      },
+      {
+        "item": "minecraft:charcoal"
+      }
+    ],
+    "B": {
+      "tag": "c:rods/stone"
+    }
+  },
+  "pattern": [
+    "A",
+    "B"
+  ],
+  "result": {
+    "count": 4,
+    "id": "forgeweave:stone_torch"
+  }
+}

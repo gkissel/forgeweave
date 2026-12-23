@@ -1,6 +1,12 @@
 package dev.gkissel.forgeweave.item;
 
+import java.util.List;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,6 +16,7 @@ import net.minecraft.world.item.context.UseOnContext;
 
 import net.neoforged.neoforge.common.IShearable;
 
+import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.tool.AoeHarvest;
 import dev.gkissel.forgeweave.tool.CropHarvest;
@@ -29,19 +36,25 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  *       {@code doHarvestCrop}, NOTICE.md): {@link CropHarvest}.
  * </ul>
  *
- * <p>The kama's {@code mineable/*} tag (docs/SCOPE.md issue #298) is {@code minecraft:mineable/hoe}:
- * upstream's own {@code Kama#effective_materials} (web, leaves, plants, vine, gourd, cactus, via
- * {@code setHarvestLevel("shears", 0)}) has no single 1.21 equivalent -- vanilla ships no block tag
- * for cobweb/vine/gourd/cactus at all -- but every leaf block sits in {@code mineable/hoe}, and it is
- * the same tag the scythe already registers under ({@link ForgeweaveItems#TOOL_SCYTHE}), so
- * {@link ToolItem}'s {@code tool} component gets a real effective-block rule and the kama digs
- * leaves at bonus speed instead of the flat default.
+ * <p>The kama digs two block tags: {@code minecraft:mineable/hoe} (docs/SCOPE.md issue #298, the
+ * scythe's tag too, which keeps hay bales, sculk and the rest of vanilla's hoe set fast) and
+ * {@link #EFFECTIVE}, upstream's own {@code Kama#effective_materials}, for cobweb, vines, plants,
+ * gourds and cactus, which no vanilla tag covers.
  */
 public class KamaItem extends ToolItem {
 
+    /**
+     * Upstream's {@code Kama#effective_materials}: web, leaves, plants, vine, gourd and cactus, as
+     * 1.21 blocks ({@code ForgeweaveBlockTagsProvider}). The kama digs them at full speed and shears
+     * them, see {@code ToolItem#abilitiesFor}; extra blocks an expander adds are sheared the same
+     * way, as upstream's {@code breakExtraBlock} -> {@code shearExtraBlock} does.
+     */
+    public static final TagKey<Block> EFFECTIVE = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "kama_effective"));
+
     public KamaItem(Properties properties) {
-        super(properties, ToolConstants.KAMA, BlockTags.MINEABLE_WITH_HOE, true, ForgeweaveInnates.REAP,
-                AoeHarvest.Shape.SINGLE);
+        super(properties, ToolConstants.KAMA, List.of(BlockTags.MINEABLE_WITH_HOE, EFFECTIVE), true,
+                ForgeweaveInnates.REAP, AoeHarvest.Shape.SINGLE);
     }
 
     /** Shears {@link IShearable} entities (sheep, mooshroom, snow golem, ...); see the class javadoc. */

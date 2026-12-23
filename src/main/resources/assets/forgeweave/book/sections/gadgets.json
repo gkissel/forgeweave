@@ -32,5 +32,25 @@
     "name": "toppings",
     "type": "text",
     "items": ["minecraft:beetroot_soup", "minecraft:cooked_beef", "minecraft:cooked_porkchop", "minecraft:cooked_chicken", "minecraft:wheat"]
+  },
+  {
+    "name": "stone_torch",
+    "type": "text",
+    "items": ["forgeweave:stone_stick", "forgeweave:stone_torch", "minecraft:jack_o_lantern"]
+  },
+  {
+    "name": "stone_ladder",
+    "type": "text",
+    "items": ["forgeweave:stone_ladder"]
+  },
+  {
+    "name": "wooden_rail",
+    "type": "text",
+    "items": ["forgeweave:wooden_rail"]
+  },
+  {
+    "name": "punji_sticks",
+    "type": "text",
+    "items": ["forgeweave:punji_sticks"]
   }
 ]
