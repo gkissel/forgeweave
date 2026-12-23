@@ -83,8 +83,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Also hides the gated crafting recipes whose family is off (issue #1153). They sit in JEI's own
-     * crafting category, which JEI fills itself, and the pinned JEI can only hide a recipe from the
+     * Also hides the crafting and stonecutting recipes whose family is off (issues #1153, #1336). They
+     * sit in JEI's own categories, which JEI fills itself, and the pinned JEI can only hide a recipe from the
      * runtime, not at registration. Same once-per-session read as {@link #registerRecipes}.
      */
     @Override
@@ -94,6 +94,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         if (level != null) {
             jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING,
                     RecipeViewerContent.disabledCrafting(level.getRecipeManager()));
+            jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.STONECUTTING,
+                    RecipeViewerContent.disabledStonecutting(level.getRecipeManager()));
         }
     }
 

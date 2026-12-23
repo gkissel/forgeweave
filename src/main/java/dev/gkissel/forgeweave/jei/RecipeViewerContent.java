@@ -14,6 +14,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -123,7 +124,9 @@ public record RecipeViewerContent(
                 assembly.stream().filter(AssemblyRecipes::isLarge).toList(),
                 RepairRecipes.build(materials),
                 // #1057: gated by the modifiers key -- taking a modifier off is one of the things it covers.
-                modifiers ? worktable(registries) : List.of(),
+                // #1336: and by the table's own toggle, which Worktable#recipeFor checks too.
+                modifiers && ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIER_WORKTABLE)
+                        ? worktable(registries) : List.of(),
                 smeltery ? MeltingRecipes.build(entries(registries, MeltingRecipe.REGISTRY), fuels) : List.of(),
                 smeltery ? AlloyingRecipes.build(entries(registries, AlloyRecipe.REGISTRY)) : List.of(),
                 castingEnabled(CastingRecipes.table(casting)),
@@ -147,7 +150,8 @@ public record RecipeViewerContent(
 
     /**
      * Issue #1153: the vanilla crafting recipes a viewer must hide, i.e. every {@link
-     * GatedShapedRecipe} whose result's family is off (today the Slimeslings under {@code gadgets}).
+     * GatedShapedRecipe} whose result's family is off (the gadgets under {@code gadgets}, the
+     * Modifier Worktable under its own toggle).
      * The 14 lists above (and {@link #drying}, read straight off the recipe manager) are Forgeweave's own; these live in the viewers' own crafting category, so
      * each plugin hides them there instead ({@link ForgeweaveJeiPlugin#onRuntimeAvailable}, and the EMI
      * plugin's {@code register}).
@@ -162,6 +166,21 @@ public record RecipeViewerContent(
                 .filter(holder -> (holder.value() instanceof GatedShapedRecipe
                                 || holder.value() instanceof RetexturedShapedRecipe)
                         && !ContentFamilies.itemEnabled(holder.value().getResultItem(RegistryAccess.EMPTY)))
+                .toList();
+    }
+
+    /**
+     * {@link #disabledCrafting} for the viewers' stonecutting category (issue #1336): every recipe that
+     * makes an item of an off family or cuts one up. The second half still works at the stonecutter, so
+     * borderless glass a player already owns can go back to clear glass, but listing it would show the
+     * item the toggle hides.
+     */
+    public static List<RecipeHolder<StonecutterRecipe>> disabledStonecutting(RecipeManager recipes) {
+        return recipes.getAllRecipesFor(RecipeType.STONECUTTING).stream()
+                .filter(holder -> !ContentFamilies.itemEnabled(holder.value().getResultItem(RegistryAccess.EMPTY))
+                        || holder.value().getIngredients().stream()
+                                .anyMatch(input -> !input.isEmpty()
+                                        && Arrays.stream(input.getItems()).noneMatch(ContentFamilies::itemEnabled)))
                 .toList();
     }
 

@@ -45,9 +45,13 @@ public final class ForgeweaveRecipeSerializers {
             MIXED_SLIME_SLING = RECIPE_SERIALIZERS.register("mixed_slime_sling",
                     () -> new SimpleCraftingRecipeSerializer<>(MixedSlimeSlingRecipe::new));
 
-    /** {@link GatedShapedRecipe}: the coloured Slimeslings' shaped recipes, behind the {@code gadgets} toggle. */
+    /** {@link GatedShapedRecipe}: shaped recipes behind a content toggle, such as {@code gadgets}. */
     public static final DeferredHolder<RecipeSerializer<?>, GatedShapedRecipe.Serializer> GATED_SHAPED =
             RECIPE_SERIALIZERS.register("gated_shaped", () -> GatedShapedRecipe.Serializer.INSTANCE);
+
+    /** {@link GatedStonecutterRecipe}: the borderless glass cuts, behind the {@code borderlessGlass} toggle. */
+    public static final DeferredHolder<RecipeSerializer<?>, GatedStonecutterRecipe.Serializer> GATED_STONECUTTING =
+            RECIPE_SERIALIZERS.register("gated_stonecutting", () -> GatedStonecutterRecipe.Serializer.INSTANCE);
 
     /** {@link DryingRecipe}: the Drying Rack's rows. */
     public static final DeferredHolder<RecipeSerializer<?>, DryingRecipe.Serializer> DRYING =

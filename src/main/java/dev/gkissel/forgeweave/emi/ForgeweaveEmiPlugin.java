@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -109,7 +110,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         if (!jeiBridged) {
             registerRetexturedCrafting(registry);
         }
-        hideDisabledCrafting(registry);
+        hideDisabledRecipes(registry);
 
         // Issue #752: Mending Moss is made at a bookshelf, by no datapack recipe, so without this page
         // it would have an empty recipe tab and no clue how it is made.
@@ -139,13 +140,15 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
     }
 
     /**
-     * Issue #1153: drops the gated crafting recipes whose family is off from EMI's crafting category,
-     * by id. Unconditional, unlike the retextured swap above: EMI applies a removal to every plugin's
+     * Issues #1153 and #1336: drops the crafting and stonecutting recipes whose family is off from
+     * EMI's own categories, by id. Unconditional, unlike the retextured swap above: EMI applies a removal to every plugin's
      * recipes, so it also covers the copies the JEI bridge forwards. Read once per EMI reload; see
      * {@link RecipeViewerContent#disabledCrafting} for a toggle flipped mid-session.
      */
-    private static void hideDisabledCrafting(EmiRegistry registry) {
-        Set<ResourceLocation> ids = RecipeViewerContent.disabledCrafting(registry.getRecipeManager()).stream()
+    private static void hideDisabledRecipes(EmiRegistry registry) {
+        Set<ResourceLocation> ids = Stream.concat(
+                        RecipeViewerContent.disabledCrafting(registry.getRecipeManager()).stream(),
+                        RecipeViewerContent.disabledStonecutting(registry.getRecipeManager()).stream())
                 .map(RecipeHolder::id)
                 .collect(Collectors.toSet());
         if (!ids.isEmpty()) {

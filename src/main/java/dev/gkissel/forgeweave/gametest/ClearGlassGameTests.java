@@ -8,9 +8,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.Block;
@@ -23,6 +27,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.item.ForgeweaveCreativeTab;
+import dev.gkissel.forgeweave.jei.RecipeViewerContent;
+import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
  * Covers issue #275: clear glass and its 16 clear stained glass colors, upstream 1.12's {@code
@@ -137,15 +145,83 @@ public class ClearGlassGameTests {
         helper.succeed();
     }
 
+    /**
+     * Issue #1336, {@code borderlessGlass} off: no glass cuts into a borderless one, not even for
+     * Create's saw, which reads only the ingredient. The viewers hide all 102 conversions and the
+     * creative tab lists no borderless glass. A borderless glass a player already has still places,
+     * drops itself and cuts back into the ordinary glass. Back on, everything cuts again with no reload.
+     */
+    @GameTest(template = "empty")
+    public static void borderlessGlassOffStopsCuttingItButKeepsWhatExists(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        RecipeManager recipes = helper.getLevel().getRecipeManager();
+        List<String> failures = new ArrayList<>();
+        helper.assertTrue(RecipeViewerContent.disabledStonecutting(recipes).isEmpty(),
+                "with the toggle on, the viewers must hide nothing");
+        helper.assertValueEqual(borderlessInTab(helper), 34L, "borderless glasses in the creative tab");
+
+        ForgeweaveConfig.BORDERLESS_GLASS.set(false);
+        try {
+            for (List<Block> forms : glassForms()) {
+                Block ordinary = forms.get(0);
+                for (Block from : forms) {
+                    List<ItemStack> cuts = cuts(helper, from);
+                    boolean expected = from == ordinary ? cuts.isEmpty()
+                            : cuts.size() == 1 && cuts.get(0).is(ordinary.asItem());
+                    if (!expected) {
+                        failures.add(from + " cuts into " + cuts);
+                    }
+                }
+                Block borderless = forms.get(1);
+                helper.setBlock(pos, borderless);
+                List<ItemStack> drops = Block.getDrops(helper.getBlockState(pos), helper.getLevel(),
+                        helper.absolutePos(pos), null);
+                if (drops.size() != 1 || !drops.get(0).is(borderless.asItem())) {
+                    failures.add(borderless + " dropped " + drops);
+                }
+            }
+            long open = recipes.getAllRecipesFor(RecipeType.STONECUTTING).stream()
+                    .filter(holder -> !ContentFamilies.itemEnabled(
+                            holder.value().getResultItem(helper.getLevel().registryAccess())))
+                    .filter(holder -> holder.value().getIngredients().get(0).getItems().length > 0)
+                    .count();
+            helper.assertValueEqual(open, 0L, "switched-off cuts with an ingredient something can satisfy");
+            helper.assertValueEqual(RecipeViewerContent.disabledStonecutting(recipes).size(), 102,
+                    "stonecutting recipes the viewers hide");
+            helper.assertValueEqual(borderlessInTab(helper), 0L, "borderless glasses in the creative tab");
+        } finally {
+            ForgeweaveConfig.BORDERLESS_GLASS.set(true);
+        }
+        for (List<Block> forms : glassForms()) {
+            assertCuts(helper, forms.get(0), forms.get(1), failures);
+            assertCuts(helper, forms.get(0), forms.get(2), failures);
+        }
+        helper.assertTrue(failures.isEmpty(), failures.toString());
+        helper.succeed();
+    }
+
+    private static long borderlessInTab(GameTestHelper helper) {
+        List<ItemStack> shown = new ArrayList<>();
+        ForgeweaveCreativeTab.addGeneralItems(new CreativeModeTab.ItemDisplayParameters(FeatureFlags.VANILLA_SET, true,
+                helper.getLevel().registryAccess()), (stack, visibility) -> shown.add(stack), false);
+        List<Item> borderless = glassForms().stream().flatMap(forms -> forms.stream().skip(1)).map(Block::asItem).toList();
+        return shown.stream().filter(stack -> borderless.contains(stack.getItem())).count();
+    }
+
     private static void assertCuts(GameTestHelper helper, Block from, Block to, List<String> failures) {
-        SingleRecipeInput input = new SingleRecipeInput(new ItemStack(from));
-        List<ItemStack> results = helper.getLevel().getRecipeManager()
-                .getRecipesFor(RecipeType.STONECUTTING, input, helper.getLevel()).stream()
-                .map(match -> match.value().assemble(input, helper.getLevel().registryAccess()))
-                .toList();
+        List<ItemStack> results = cuts(helper, from);
         if (results.stream().noneMatch(result -> result.is(to.asItem()) && result.getCount() == 1)) {
             failures.add(from + " -> " + to + ", got " + results);
         }
+    }
+
+    /** Everything a stonecutter makes of {@code from}. */
+    private static List<ItemStack> cuts(GameTestHelper helper, Block from) {
+        SingleRecipeInput input = new SingleRecipeInput(new ItemStack(from));
+        return helper.getLevel().getRecipeManager()
+                .getRecipesFor(RecipeType.STONECUTTING, input, helper.getLevel()).stream()
+                .map(match -> match.value().assemble(input, helper.getLevel().registryAccess()))
+                .toList();
     }
 
     /** Issue #1282: all 34 borderless glasses place, drop themselves by hand and hide the faces they share. */
