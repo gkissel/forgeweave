@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:nightshale_plate"
+    {
+      "id": "forgeweave:nightshale_plate",
+      "required": false
+    }
   ]
 }

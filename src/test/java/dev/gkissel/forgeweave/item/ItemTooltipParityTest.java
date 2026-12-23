@@ -18,11 +18,9 @@ import org.junit.jupiter.api.Test;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
@@ -37,6 +35,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.SlimeColour;
+import dev.gkissel.forgeweave.TestRegistries;
 import dev.gkissel.forgeweave.client.StationText;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
@@ -72,9 +71,7 @@ class ItemTooltipParityTest {
         Material iron;
         try (Reader json = new InputStreamReader(ItemTooltipParityTest.class.getResourceAsStream(
                 "/data/forgeweave/forgeweave/material/iron.json"), StandardCharsets.UTF_8)) {
-            iron = Material.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE,
-                    RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)),
-                    JsonParser.parseReader(json)).getOrThrow();
+            iron = Material.CODEC.parse(TestRegistries.ops(JsonOps.INSTANCE), JsonParser.parseReader(json)).getOrThrow();
         }
         Material.Plating plating = iron.plating().orElseThrow();
 

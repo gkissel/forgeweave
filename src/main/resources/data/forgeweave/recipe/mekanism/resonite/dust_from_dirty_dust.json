@@ -16,6 +16,17 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "mekanismModules"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:resonite_dust"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dirty_dusts/resonite"
+      }
     }
   ]
 }

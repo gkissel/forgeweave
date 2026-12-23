@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:mendalloy_tiny_dust"
+    {
+      "id": "forgeweave:mendalloy_tiny_dust",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ardite_gear"
+    {
+      "id": "forgeweave:ardite_gear",
+      "required": false
+    }
   ]
 }

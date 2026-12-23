@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "createRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:duskspar_plate"
     }
   ],
   "type": "create:pressing",

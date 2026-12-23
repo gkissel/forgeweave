@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:amethyst_bronze_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:amethyst_bronze_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:amethyst_bronze_small_dust",

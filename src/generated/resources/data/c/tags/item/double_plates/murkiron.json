@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:murkiron_double_plate"
+    {
+      "id": "forgeweave:murkiron_double_plate",
+      "required": false
+    }
   ]
 }

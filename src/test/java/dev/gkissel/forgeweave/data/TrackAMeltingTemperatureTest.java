@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -83,8 +84,8 @@ class TrackAMeltingTemperatureTest {
         try (Stream<Path> files = Files.list(meltingDir)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
                 JsonObject recipe = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-                if (!recipe.has("neoforge:conditions")) {
-                    continue; // Not existence-gated -- Track B and vanilla recipes are untouched (#954).
+                if (!recipe.has("neoforge:conditions") || isGatedOnItsOwnInputOnly(recipe)) {
+                    continue; // Not gated on another mod -- Track B and vanilla recipes are untouched (#954).
                 }
                 String materialId = materialIdFor(file.getFileName().toString());
                 if (NATIVE_CRUSHED.contains(materialId)) {
@@ -106,6 +107,18 @@ class TrackAMeltingTemperatureTest {
         assertTrue(trackACount > 0, "expected to find at least one Track A (neoforge:conditions) melting recipe");
         assertTrue(failures.isEmpty(), "Track A melting recipe(s) off the #954 temperature table:\n"
                 + String.join("\n", failures));
+    }
+
+    /** One of our own dusts, whose row goes only when its toggle is off and nobody else fills the tag (#1370). */
+    private static boolean isGatedOnItsOwnInputOnly(JsonObject recipe) {
+        JsonObject gate = new JsonObject();
+        gate.addProperty("type", "forgeweave:common_tag_filled");
+        JsonArray tags = new JsonArray();
+        tags.add(recipe.get("input").isJsonPrimitive() ? recipe.get("input").getAsString().replaceFirst("^#", "") : null);
+        gate.add("tags", tags);
+        JsonArray only = new JsonArray();
+        only.add(gate);
+        return recipe.getAsJsonArray("neoforge:conditions").equals(only);
     }
 
     private static String materialIdFor(String fileName) {

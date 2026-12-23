@@ -2,5 +2,13 @@
   "input": "#c:dusts/shardline",
   "fluid": "forgeweave:molten_shardline",
   "amount": 144,
-  "temperature": 1400
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/shardline"
+      ]
+    }
+  ]
 }

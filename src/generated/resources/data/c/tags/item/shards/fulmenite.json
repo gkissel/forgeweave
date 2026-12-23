@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:fulmenite_shard"
+    {
+      "id": "forgeweave:fulmenite_shard",
+      "required": false
+    }
   ]
 }

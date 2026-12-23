@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:cinderforge_wire"
+    {
+      "id": "forgeweave:cinderforge_wire",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:glowveil_wire"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_nuggets_glowveil": {

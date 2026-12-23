@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:mendalloy_wire"
+    {
+      "id": "forgeweave:mendalloy_wire",
+      "required": false
+    }
   ]
 }

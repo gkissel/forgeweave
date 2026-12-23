@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:starfall_stone_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:starfall_stone_tiny_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:starfall_stone_small_dust"

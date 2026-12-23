@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:mendstone_dust"
+    {
+      "id": "forgeweave:mendstone_dust",
+      "required": false
+    }
   ]
 }

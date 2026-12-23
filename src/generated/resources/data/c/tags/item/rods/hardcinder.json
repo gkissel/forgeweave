@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hardcinder_rod"
+    {
+      "id": "forgeweave:hardcinder_rod",
+      "required": false
+    }
   ]
 }

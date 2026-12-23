@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hollowstone_shard"
+    {
+      "id": "forgeweave:hollowstone_shard",
+      "required": false
+    }
   ]
 }

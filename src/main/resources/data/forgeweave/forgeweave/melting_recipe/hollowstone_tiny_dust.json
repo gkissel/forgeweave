@@ -1,5 +1,13 @@
 {
   "input": "#c:tiny_dusts/hollowstone",
   "fluid": "forgeweave:molten_hollowstone",
-  "amount": 16
+  "amount": 16,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/hollowstone"
+      ]
+    }
+  ]
 }

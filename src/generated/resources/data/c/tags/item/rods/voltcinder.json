@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voltcinder_rod"
+    {
+      "id": "forgeweave:voltcinder_rod",
+      "required": false
+    }
   ]
 }

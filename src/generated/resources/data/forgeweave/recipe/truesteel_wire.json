@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:truesteel_wire"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": "#c:nuggets/truesteel"

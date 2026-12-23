@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:queens_slime_gear"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": "#c:ingots/queens_slime"

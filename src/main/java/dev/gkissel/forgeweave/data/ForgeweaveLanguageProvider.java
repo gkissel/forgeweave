@@ -67,6 +67,26 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.section.forgeweave.compat.server.toml.title", "Forgeweave Mod Compatibility Settings");
         add("forgeweave.configuration.section.forgeweave.worldgen.server.toml", "World Generation");
         add("forgeweave.configuration.section.forgeweave.worldgen.server.toml.title", "Forgeweave World Generation Settings");
+        add("forgeweave.configuration.section.forgeweave.forms.startup.toml", "Material Forms");
+        add("forgeweave.configuration.section.forgeweave.forms.startup.toml.title", "Forgeweave Material Form Settings");
+        add("forgeweave.configuration.materialForms", "Material Forms");
+        add("forgeweave.configuration.dusts", "Dusts");
+        add("forgeweave.configuration.smallDusts", "Small and Tiny Dusts");
+        add("forgeweave.configuration.plates", "Plates and Double Plates");
+        add("forgeweave.configuration.rods", "Rods");
+        add("forgeweave.configuration.gears", "Gears");
+        add("forgeweave.configuration.wires", "Wires");
+        add("forgeweave.configuration.oreProcessing", "Clumps, Shards and Dirty Dusts");
+        // The screen a client gets instead of NeoForge's list of missing items (#1370).
+        add("gui.forgeweave.material_forms.disconnect", "Your game is missing material forms this server uses: %s");
+        add("gui.forgeweave.material_forms.title", "Material Forms Needed");
+        add("gui.forgeweave.material_forms.missing", "This server uses material forms that are off in your game:");
+        add("gui.forgeweave.material_forms.explain", "You can turn them on in your settings, restart the game and join again. Your other settings stay the same.");
+        add("gui.forgeweave.material_forms.turn_on", "Turn Them On");
+        add("gui.forgeweave.material_forms.restart_title", "Restart to Join");
+        add("gui.forgeweave.material_forms.turned_on", "These material forms are now on in your settings:");
+        add("gui.forgeweave.material_forms.restart", "Restart the game, then join the server again.");
+        add("gui.forgeweave.material_forms.failed", "The settings file could not be saved. Turn these on in config/%s yourself, then restart the game:");
         add("forgeweave.configuration.section.forgeweave.client.toml", "Client");
         add("forgeweave.configuration.section.forgeweave.client.toml.title", "Forgeweave Client Settings");
         add("forgeweave.configuration.extraTooltips", "Detailed Tooltips on Shift");
@@ -106,6 +126,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.maximumLevels", "Maximum Levels");
         add("forgeweave.configuration.armorOverflow", "Armor Past the Vanilla Limits");
         add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
+        add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
+        add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
         add("forgeweave.configuration.draconicModules", "Draconic Evolution Modules");
         add("forgeweave.configuration.overlays", "Jade and WTHIT Overlays");
@@ -1089,6 +1111,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Pick a modifier for the sponge or compass. The sponge takes a level off it and "
                         + "gives the slots back. The compass moves it up or down the list and is not used up. "
                         + "Paper hides modifier visuals; glass shows them again. Their effects stay active.");
+        // The modifierWorktable toggle is off: a table already placed says why it does nothing.
+        add("gui.forgeweave.worktable.disabled", "The Modifier Worktable is disabled on this server.");
         add("gui.forgeweave.worktable.no_modifiers", "Nothing on this tool can be taken off here.");
         add("gui.forgeweave.worktable.not_enough_modifiers", "Sorting needs at least two modifiers.");
         // The Draconic fusion case: ForgeweaveDataComponents#GRANTED_SLOTS is a bare count with no

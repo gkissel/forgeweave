@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:duskspar_plate"
+    {
+      "id": "forgeweave:duskspar_plate",
+      "required": false
+    }
   ]
 }

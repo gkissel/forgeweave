@@ -21,6 +21,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "mekanismModules"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:warspar_shard"
     }
   ]
 }

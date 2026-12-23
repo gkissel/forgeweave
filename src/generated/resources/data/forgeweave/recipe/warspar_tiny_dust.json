@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:warspar_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:warspar_tiny_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:warspar_small_dust"

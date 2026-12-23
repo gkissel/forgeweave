@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:embercast_rod"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": "#c:ingots/embercast"

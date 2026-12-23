@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:osgloglas_plate"
+    {
+      "id": "forgeweave:osgloglas_plate",
+      "required": false
+    }
   ]
 }

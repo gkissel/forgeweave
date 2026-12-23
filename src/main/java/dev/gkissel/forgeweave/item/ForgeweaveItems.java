@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -34,6 +35,7 @@ import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 // their own constructors, so a mod that needs Forgeweave gear to implement its interface gets a
 // subclass without ToolItem or ArmorPieceItem naming that mod. See CompatItems.
 import dev.gkissel.forgeweave.compat.CompatItems;
+import dev.gkissel.forgeweave.config.ForgeweaveStartupConfig; // #1370
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
@@ -1273,6 +1275,9 @@ public final class ForgeweaveItems {
         Map<String, DeferredItem<Item>> forms = new LinkedHashMap<>();
         for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
             for (MaterialForm form : material.forms()) {
+                if (!ForgeweaveStartupConfig.registers(form)) {
+                    continue; // #1370
+                }
                 String id = form.itemId(material.id());
                 forms.put(id, ITEMS.registerSimpleItem(id));
             }
@@ -1280,9 +1285,19 @@ public final class ForgeweaveItems {
         return Collections.unmodifiableMap(forms);
     }
 
-    /** A material form item, e.g. {@code materialForm("steel", MaterialForm.GEAR)}; null when that material has no such form. */
+    /** A material form item, e.g. {@code materialForm("steel", MaterialForm.GEAR)}; null when that material has no such form or its toggle is off (#1370). */
     public static DeferredItem<Item> materialForm(String materialId, MaterialForm form) {
         return MATERIAL_FORMS.get(form.itemId(materialId));
+    }
+
+    /**
+     * Whether the item list in use has {@code item}. While a client is on a server, NeoForge applies the
+     * server's own item ids to the client and leaves an item the server lacks without one, until the client
+     * disconnects. {@code Registry#getId} answers with air's id for such an item. Always true on a server
+     * and in singleplayer.
+     */
+    public static boolean isOnThisServer(Item item) {
+        return BuiltInRegistries.ITEM.byId(BuiltInRegistries.ITEM.getId(item)) == item;
     }
 
     // #946 -- the weldheart, the catalyst a Draconic Evolution fusion craft puts in the crafting

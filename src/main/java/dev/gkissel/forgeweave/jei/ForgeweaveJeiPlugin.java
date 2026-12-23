@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -88,11 +89,11 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Also hides the gated crafting recipes whose family is off (issue #1153). They sit in JEI's own
-     * crafting category, which JEI fills itself, and the pinned JEI can only hide a recipe from the
+     * Also hides the crafting and stonecutting recipes whose family is off (issues #1153, #1336). They
+     * sit in JEI's own categories, which JEI fills itself, and the pinned JEI can only hide a recipe from the
      * runtime, not at registration. Same once-per-session read as {@link #registerRecipes}. The
-     * client has no recipe manager on 26.3, so the list to filter is JEI's own crafting category,
-     * which the server syncs to it.
+     * client has no recipe manager on 26.3, so the lists to filter are JEI's own categories, which the
+     * server syncs to it.
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
@@ -102,6 +103,11 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                 recipes.createRecipeLookup(RecipeTypes.CRAFTING).get().toList());
         if (!hidden.isEmpty()) {
             recipes.hideRecipes(RecipeTypes.CRAFTING, hidden);
+        }
+        List<RecipeHolder<StonecutterRecipe>> hiddenCuts = RecipeViewerContent.disabledStonecutting(
+                recipes.createRecipeLookup(RecipeTypes.STONECUTTING).get().toList());
+        if (!hiddenCuts.isEmpty()) {
+            recipes.hideRecipes(RecipeTypes.STONECUTTING, hiddenCuts);
         }
     }
 

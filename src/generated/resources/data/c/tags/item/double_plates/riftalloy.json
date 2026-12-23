@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:riftalloy_double_plate"
+    {
+      "id": "forgeweave:riftalloy_double_plate",
+      "required": false
+    }
   ]
 }

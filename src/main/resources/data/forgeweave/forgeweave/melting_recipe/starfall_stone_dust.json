@@ -1,5 +1,13 @@
 {
   "input": "#c:dusts/starfall_stone",
   "fluid": "forgeweave:molten_starfall_stone",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/starfall_stone"
+      ]
+    }
+  ]
 }

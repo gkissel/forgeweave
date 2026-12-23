@@ -12,8 +12,10 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 
+import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import dev.gkissel.forgeweave.Forgeweave;
 
@@ -52,9 +54,20 @@ public final class ForgeweaveRecipeSerializers {
             MIXED_SLIME_SLING = RECIPE_SERIALIZERS.register("mixed_slime_sling",
                     () -> simpleCrafting(MixedSlimeSlingRecipe::new));
 
-    /** {@link GatedShapedRecipe}: the coloured Slimeslings' shaped recipes, behind the {@code gadgets} toggle. */
+    /** {@link GatedShapedRecipe}: shaped recipes behind a content toggle, such as {@code gadgets}. */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedShapedRecipe>> GATED_SHAPED =
             RECIPE_SERIALIZERS.register("gated_shaped", () -> GatedShapedRecipe.Serializer.INSTANCE);
+
+    /** {@link GatedStonecutterRecipe}: the borderless glass cuts, behind the {@code borderlessGlass} toggle. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedStonecutterRecipe>> GATED_STONECUTTING =
+            RECIPE_SERIALIZERS.register("gated_stonecutting", () -> GatedStonecutterRecipe.SERIALIZER);
+
+    public static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES =
+            DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, Forgeweave.MODID);
+
+    /** The live gate inside {@link GatedStonecutterRecipe}. Only ever sent to clients, never written in a recipe. */
+    public static final DeferredHolder<IngredientType<?>, IngredientType<GatedStonecutterRecipe.GatedInput>> GATED_INPUT =
+            INGREDIENT_TYPES.register("gated_input", () -> GatedStonecutterRecipe.GatedInput.TYPE);
 
     /**
      * 1.21.1's {@code SimpleCraftingRecipeSerializer}, which 26.1 removed: a recipe whose only data is

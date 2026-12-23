@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/queens_slime"
+      }
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:queens_slime_small_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "#c:dusts/queens_slime"

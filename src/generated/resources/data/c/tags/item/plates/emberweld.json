@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:emberweld_plate"
+    {
+      "id": "forgeweave:emberweld_plate",
+      "required": false
+    }
   ]
 }

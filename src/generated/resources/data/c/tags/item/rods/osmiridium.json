@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:osmiridium_rod"
+    {
+      "id": "forgeweave:osmiridium_rod",
+      "required": false
+    }
   ]
 }

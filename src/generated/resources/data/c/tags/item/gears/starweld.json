@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:starweld_gear"
+    {
+      "id": "forgeweave:starweld_gear",
+      "required": false
+    }
   ]
 }

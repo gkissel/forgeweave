@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hollowsteel_plate"
+    {
+      "id": "forgeweave:hollowsteel_plate",
+      "required": false
+    }
   ]
 }

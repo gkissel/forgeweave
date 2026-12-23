@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hardcinder_dust"
+    {
+      "id": "forgeweave:hardcinder_dust",
+      "required": false
+    }
   ]
 }

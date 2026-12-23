@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:voltcinder_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:voltcinder_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:voltcinder_small_dust",
