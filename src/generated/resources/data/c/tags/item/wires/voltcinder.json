@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voltcinder_wire"
+    {
+      "id": "forgeweave:voltcinder_wire",
+      "required": false
+    }
   ]
 }

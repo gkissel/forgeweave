@@ -25,17 +25,17 @@ import java.util.Optional;
  * Mekanism ore chain passes an ore through. They go to the Track B ores alone.
  */
 public enum MaterialForm {
-    DUST("dust", "dusts", "%s Dust", 144),
-    SMALL_DUST("small_dust", "small_dusts", "Small %s Dust", 48),
-    TINY_DUST("tiny_dust", "tiny_dusts", "Tiny %s Dust", 16),
-    PLATE("plate", "plates", "%s Plate", 144),
-    DOUBLE_PLATE("double_plate", "double_plates", "%s Double Plate", 576),
-    ROD("rod", "rods", "%s Rod", 144),
-    GEAR("gear", "gears", "%s Gear", 576),
-    WIRE("wire", "wires", "%s Wire", 48),
-    CLUMP("clump", "clumps", "%s Clump", 144),
-    DIRTY_DUST("dirty_dust", "dirty_dusts", "Dirty %s Dust", 144),
-    SHARD("shard", "shards", "%s Shard", 144);
+    DUST("dust", "dusts", "%s Dust", 144, MaterialFormFamily.DUSTS),
+    SMALL_DUST("small_dust", "small_dusts", "Small %s Dust", 48, MaterialFormFamily.SMALL_DUSTS),
+    TINY_DUST("tiny_dust", "tiny_dusts", "Tiny %s Dust", 16, MaterialFormFamily.SMALL_DUSTS),
+    PLATE("plate", "plates", "%s Plate", 144, MaterialFormFamily.PLATES),
+    DOUBLE_PLATE("double_plate", "double_plates", "%s Double Plate", 576, MaterialFormFamily.PLATES),
+    ROD("rod", "rods", "%s Rod", 144, MaterialFormFamily.RODS),
+    GEAR("gear", "gears", "%s Gear", 576, MaterialFormFamily.GEARS),
+    WIRE("wire", "wires", "%s Wire", 48, MaterialFormFamily.WIRES),
+    CLUMP("clump", "clumps", "%s Clump", 144, MaterialFormFamily.ORE_PROCESSING),
+    DIRTY_DUST("dirty_dust", "dirty_dusts", "Dirty %s Dust", 144, MaterialFormFamily.ORE_PROCESSING),
+    SHARD("shard", "shards", "%s Shard", 144, MaterialFormFamily.ORE_PROCESSING);
 
     /** The three dusts, the only forms a gem-type material gets (D-M8-6: brimspar and fulmenite). */
     public static final List<MaterialForm> DUSTS = List.of(DUST, SMALL_DUST, TINY_DUST);
@@ -64,12 +64,14 @@ public enum MaterialForm {
     private final String tagFamily;
     private final String displayPattern;
     private final int meltAmount;
+    private final MaterialFormFamily family;
 
-    MaterialForm(String suffix, String tagFamily, String displayPattern, int meltAmount) {
+    MaterialForm(String suffix, String tagFamily, String displayPattern, int meltAmount, MaterialFormFamily family) {
         this.suffix = suffix;
         this.tagFamily = tagFamily;
         this.displayPattern = displayPattern;
         this.meltAmount = meltAmount;
+        this.family = family;
     }
 
     /** The registry path this form takes for a material, e.g. {@code "steel_double_plate"}. */
@@ -95,6 +97,11 @@ public enum MaterialForm {
     /** The form whose {@code c:} family is {@code family}, e.g. {@code "rods"}. */
     public static Optional<MaterialForm> byTagFamily(String family) {
         return Arrays.stream(values()).filter(form -> form.tagFamily.equals(family)).findFirst();
+    }
+
+    /** The config toggle that covers this form (issue #1370). */
+    public MaterialFormFamily family() {
+        return family;
     }
 
     /** Smeltery value in mB (see the class javadoc). */

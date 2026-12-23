@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:warspar_clump"
+    {
+      "id": "forgeweave:warspar_clump",
+      "required": false
+    }
   ]
 }

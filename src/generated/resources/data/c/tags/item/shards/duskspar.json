@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:duskspar_shard"
+    {
+      "id": "forgeweave:duskspar_shard",
+      "required": false
+    }
   ]
 }

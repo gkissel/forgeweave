@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:pig_iron_small_dust"
+    {
+      "id": "forgeweave:pig_iron_small_dust",
+      "required": false
+    }
   ]
 }

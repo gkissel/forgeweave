@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:emberweld_wire"
+    {
+      "id": "forgeweave:emberweld_wire",
+      "required": false
+    }
   ]
 }

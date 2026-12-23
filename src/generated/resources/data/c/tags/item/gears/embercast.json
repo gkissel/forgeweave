@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:embercast_gear"
+    {
+      "id": "forgeweave:embercast_gear",
+      "required": false
+    }
   ]
 }

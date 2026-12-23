@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:ardite_gear"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_ingots_ardite": {

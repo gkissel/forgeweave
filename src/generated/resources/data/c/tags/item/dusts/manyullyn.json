@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:manyullyn_dust"
+    {
+      "id": "forgeweave:manyullyn_dust",
+      "required": false
+    }
   ]
 }

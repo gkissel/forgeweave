@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:tideiron_wire"
+    {
+      "id": "forgeweave:tideiron_wire",
+      "required": false
+    }
   ]
 }

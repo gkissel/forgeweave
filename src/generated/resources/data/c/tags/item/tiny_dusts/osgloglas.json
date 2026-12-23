@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:osgloglas_tiny_dust"
+    {
+      "id": "forgeweave:osgloglas_tiny_dust",
+      "required": false
+    }
   ]
 }

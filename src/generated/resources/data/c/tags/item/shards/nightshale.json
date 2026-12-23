@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:nightshale_shard"
+    {
+      "id": "forgeweave:nightshale_shard",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,13 @@
 {
   "input": "#c:dusts/manyullyn",
   "fluid": "forgeweave:molten_manyullyn",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/manyullyn"
+      ]
+    }
+  ]
 }

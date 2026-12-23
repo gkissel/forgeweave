@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:manyullyn_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:manyullyn_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_manyullyn_small_dust": {

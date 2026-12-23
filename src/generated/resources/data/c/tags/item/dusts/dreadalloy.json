@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:dreadalloy_dust"
+    {
+      "id": "forgeweave:dreadalloy_dust",
+      "required": false
+    }
   ]
 }

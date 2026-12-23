@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:truesteel_tiny_dust"
+    {
+      "id": "forgeweave:truesteel_tiny_dust",
+      "required": false
+    }
   ]
 }

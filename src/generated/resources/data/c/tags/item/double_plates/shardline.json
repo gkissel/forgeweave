@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:shardline_double_plate"
+    {
+      "id": "forgeweave:shardline_double_plate",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:skipalloy_rod"
+    {
+      "id": "forgeweave:skipalloy_rod",
+      "required": false
+    }
   ]
 }

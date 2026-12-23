@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:rose_gold_wire"
+    {
+      "id": "forgeweave:rose_gold_wire",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidweld_wire"
+    {
+      "id": "forgeweave:voidweld_wire",
+      "required": false
+    }
   ]
 }

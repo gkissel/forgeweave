@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ardite_rod"
+    {
+      "id": "forgeweave:ardite_rod",
+      "required": false
+    }
   ]
 }

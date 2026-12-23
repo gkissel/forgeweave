@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:resonite_small_dust"
+    {
+      "id": "forgeweave:resonite_small_dust",
+      "required": false
+    }
   ]
 }

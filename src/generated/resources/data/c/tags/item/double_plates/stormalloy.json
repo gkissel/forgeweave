@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:stormalloy_double_plate"
+    {
+      "id": "forgeweave:stormalloy_double_plate",
+      "required": false
+    }
   ]
 }

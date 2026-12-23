@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:daybrass_double_plate"
+    {
+      "id": "forgeweave:daybrass_double_plate",
+      "required": false
+    }
   ]
 }

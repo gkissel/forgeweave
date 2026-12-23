@@ -2,5 +2,13 @@
   "input": "#c:dusts/stormalloy",
   "fluid": "forgeweave:molten_stormalloy",
   "amount": 144,
-  "temperature": 1600
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/stormalloy"
+      ]
+    }
+  ]
 }

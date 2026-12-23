@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hardcinder_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hardcinder_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_hardcinder_small_dust": {

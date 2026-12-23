@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hollowsteel_wire"
+    {
+      "id": "forgeweave:hollowsteel_wire",
+      "required": false
+    }
   ]
 }

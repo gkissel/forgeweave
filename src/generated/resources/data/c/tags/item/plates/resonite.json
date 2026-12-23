@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:resonite_plate"
+    {
+      "id": "forgeweave:resonite_plate",
+      "required": false
+    }
   ]
 }

@@ -7,6 +7,12 @@
     {
       "type": "neoforge:registered",
       "value": "draconicevolution:wyvern_core"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/emberweld"
+      ]
     }
   ]
 }

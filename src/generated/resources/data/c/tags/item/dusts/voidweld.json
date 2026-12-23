@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidweld_dust"
+    {
+      "id": "forgeweave:voidweld_dust",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:murkiron_clump"
+    {
+      "id": "forgeweave:murkiron_clump",
+      "required": false
+    }
   ]
 }

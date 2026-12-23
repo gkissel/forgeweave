@@ -7,6 +7,12 @@
     {
       "type": "neoforge:registered",
       "value": "mekanism:alloy_atomic"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/atomic_matter_alloy"
+      ]
     }
   ]
 }

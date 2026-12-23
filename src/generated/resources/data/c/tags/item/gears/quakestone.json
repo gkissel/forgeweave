@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:quakestone_gear"
+    {
+      "id": "forgeweave:quakestone_gear",
+      "required": false
+    }
   ]
 }
