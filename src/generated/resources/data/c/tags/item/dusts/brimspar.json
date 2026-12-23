@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:brimspar_dust"
+    {
+      "id": "forgeweave:brimspar_dust",
+      "required": false
+    }
   ]
 }

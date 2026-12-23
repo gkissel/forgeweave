@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:cinderforge_small_dust"
+    {
+      "id": "forgeweave:cinderforge_small_dust",
+      "required": false
+    }
   ]
 }

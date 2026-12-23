@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/mendalloy"
+      }
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:mendalloy_small_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:sunsteel_gear"
+    {
+      "id": "forgeweave:sunsteel_gear",
+      "required": false
+    }
   ]
 }

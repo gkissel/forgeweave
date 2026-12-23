@@ -9,6 +9,12 @@
     {
       "type": "neoforge:item_exists",
       "item": "mekanism:alloy_atomic"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/atomic_matter_alloy"
+      ]
     }
   ]
 }

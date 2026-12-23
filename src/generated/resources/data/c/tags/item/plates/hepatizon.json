@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hepatizon_plate"
+    {
+      "id": "forgeweave:hepatizon_plate",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:stormalloy_small_dust"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:stormalloy_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_stormalloy_small_dust": {

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ironbrand_rod"
+    {
+      "id": "forgeweave:ironbrand_rod",
+      "required": false
+    }
   ]
 }

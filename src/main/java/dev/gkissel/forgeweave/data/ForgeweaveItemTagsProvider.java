@@ -549,7 +549,9 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
             for (MaterialForm form : material.forms()) {
                 tag(form.tagPath(material.id()))
-                        .add(ForgeweaveItems.materialForm(material.id(), form).get());
+                        // Optional: a pack can switch the form off (#1370), and one missing required
+                        // entry fails the whole tag.
+                        .addOptional(ForgeweaveItems.materialForm(material.id(), form).getId());
                 tag(form.tagFamily()).addTag(cTag(form.tagPath(material.id())));
             }
         }

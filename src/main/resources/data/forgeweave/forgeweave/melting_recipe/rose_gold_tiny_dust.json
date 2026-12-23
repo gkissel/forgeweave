@@ -3,5 +3,13 @@
     "tag": "c:tiny_dusts/rose_gold"
   },
   "fluid": "forgeweave:molten_rose_gold",
-  "amount": 16
+  "amount": 16,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/rose_gold"
+      ]
+    }
+  ]
 }

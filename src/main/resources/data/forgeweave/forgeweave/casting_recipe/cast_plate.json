@@ -9,5 +9,13 @@
     "id": "forgeweave:cast_plate"
   },
   "consumes_cast": true,
-  "result_in_input": true
+  "result_in_input": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates"
+      ]
+    }
+  ]
 }

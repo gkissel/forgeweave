@@ -9,6 +9,12 @@
     {
       "type": "neoforge:item_exists",
       "item": "immersiveengineering:ingot_aluminum"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/alumite"
+      ]
     }
   ]
 }

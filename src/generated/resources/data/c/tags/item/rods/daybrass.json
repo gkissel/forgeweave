@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:daybrass_rod"
+    {
+      "id": "forgeweave:daybrass_rod",
+      "required": false
+    }
   ]
 }

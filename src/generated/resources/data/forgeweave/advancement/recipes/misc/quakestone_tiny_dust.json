@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:quakestone_small_dust"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:quakestone_tiny_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_quakestone_small_dust": {

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:skipalloy_small_dust"
+    {
+      "id": "forgeweave:skipalloy_small_dust",
+      "required": false
+    }
   ]
 }

@@ -3,5 +3,13 @@
     "tag": "c:dusts/embercast"
   },
   "fluid": "forgeweave:molten_embercast",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/embercast"
+      ]
+    }
+  ]
 }

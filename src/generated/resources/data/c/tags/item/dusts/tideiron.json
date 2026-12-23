@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:tideiron_dust"
+    {
+      "id": "forgeweave:tideiron_dust",
+      "required": false
+    }
   ]
 }

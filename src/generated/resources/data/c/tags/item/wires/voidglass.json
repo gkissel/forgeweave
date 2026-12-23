@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidglass_wire"
+    {
+      "id": "forgeweave:voidglass_wire",
+      "required": false
+    }
   ]
 }

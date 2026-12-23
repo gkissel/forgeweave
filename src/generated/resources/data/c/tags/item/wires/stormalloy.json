@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:stormalloy_wire"
+    {
+      "id": "forgeweave:stormalloy_wire",
+      "required": false
+    }
   ]
 }

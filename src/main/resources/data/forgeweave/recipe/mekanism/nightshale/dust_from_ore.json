@@ -16,6 +16,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "mekanismModules"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:nightshale_dust"
     }
   ]
 }

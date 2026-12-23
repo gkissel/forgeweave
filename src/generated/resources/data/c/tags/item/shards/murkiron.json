@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:murkiron_shard"
+    {
+      "id": "forgeweave:murkiron_shard",
+      "required": false
+    }
   ]
 }

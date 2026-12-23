@@ -3,5 +3,13 @@
     "tag": "c:tiny_dusts/amethyst_bronze"
   },
   "fluid": "forgeweave:molten_amethyst_bronze",
-  "amount": 16
+  "amount": 16,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/amethyst_bronze"
+      ]
+    }
+  ]
 }

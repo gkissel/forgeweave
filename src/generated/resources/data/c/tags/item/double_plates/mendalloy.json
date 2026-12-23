@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:mendalloy_double_plate"
+    {
+      "id": "forgeweave:mendalloy_double_plate",
+      "required": false
+    }
   ]
 }

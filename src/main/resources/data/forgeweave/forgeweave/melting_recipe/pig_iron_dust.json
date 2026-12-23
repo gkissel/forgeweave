@@ -3,5 +3,13 @@
     "tag": "c:dusts/pig_iron"
   },
   "fluid": "forgeweave:molten_pig_iron",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/pig_iron"
+      ]
+    }
+  ]
 }

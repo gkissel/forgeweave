@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "immersiveEngineeringRecipes"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:alumite_plate"
     }
   ],
   "type": "immersiveengineering:metal_press",

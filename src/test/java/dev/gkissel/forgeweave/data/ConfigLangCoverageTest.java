@@ -19,6 +19,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.ForgeweaveConfigMigration;
+import dev.gkissel.forgeweave.config.ForgeweaveStartupConfig;
 
 /**
  * Every config entry, section and file has a display name in en_us.json. NeoForge's config screen
@@ -37,6 +38,8 @@ class ConfigLangCoverageTest {
             wanted.add(fileKey(fileName));
             collect(spec.getSpec(), wanted);
         });
+        wanted.add(fileKey(ForgeweaveStartupConfig.FILE_NAME));
+        collect(ForgeweaveStartupConfig.SPEC.getSpec(), wanted);
         wanted.add(fileKey("forgeweave-client.toml"));
         collect(ForgeweaveClientConfig.SPEC.getSpec(), wanted);
 

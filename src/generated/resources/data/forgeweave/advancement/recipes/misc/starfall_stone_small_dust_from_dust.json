@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/starfall_stone"
+      }
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:starfall_stone_small_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_dusts_starfall_stone": {

@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:glowveil_small_dust"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:glowveil_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_glowveil_small_dust": {

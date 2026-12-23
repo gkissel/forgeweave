@@ -64,7 +64,8 @@ class MaterialFormsTest {
         assertTrue(Files.isRegularFile(json), "expected a generated tag file at " + json);
         JsonObject root = JsonParser.parseString(Files.readString(json, StandardCharsets.UTF_8)).getAsJsonObject();
         return StreamSupport.stream(root.getAsJsonArray("values").spliterator(), false)
-                .map(JsonElement::getAsString)
+                // A material form is {"id": ..., "required": false}, since its toggle can be off (#1370).
+                .map(value -> value.isJsonObject() ? value.getAsJsonObject().get("id").getAsString() : value.getAsString())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 

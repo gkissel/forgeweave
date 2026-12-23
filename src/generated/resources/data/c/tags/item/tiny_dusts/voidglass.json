@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidglass_tiny_dust"
+    {
+      "id": "forgeweave:voidglass_tiny_dust",
+      "required": false
+    }
   ]
 }

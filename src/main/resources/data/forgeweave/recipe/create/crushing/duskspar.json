@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "createRecipes"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:duskspar_dust"
     }
   ],
   "type": "create:crushing",

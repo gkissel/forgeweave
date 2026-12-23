@@ -3,5 +3,13 @@
     "tag": "c:dusts/hardcinder"
   },
   "fluid": "forgeweave:molten_hardcinder",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/hardcinder"
+      ]
+    }
+  ]
 }
