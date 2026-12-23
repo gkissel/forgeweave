@@ -108,6 +108,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.maximumLevels", "Maximum Levels");
         add("forgeweave.configuration.armorOverflow", "Armor Past the Vanilla Limits");
         add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
+        add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
+        add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
         add("forgeweave.configuration.draconicModules", "Draconic Evolution Modules");
         add("forgeweave.configuration.overlays", "Jade and WTHIT Overlays");
@@ -1091,6 +1093,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Pick a modifier for the sponge or compass. The sponge takes a level off it and "
                         + "gives the slots back. The compass moves it up or down the list and is not used up. "
                         + "Paper hides modifier visuals; glass shows them again. Their effects stay active.");
+        // The modifierWorktable toggle is off: a table already placed says why it does nothing.
+        add("gui.forgeweave.worktable.disabled", "The Modifier Worktable is disabled on this server.");
         add("gui.forgeweave.worktable.no_modifiers", "Nothing on this tool can be taken off here.");
         add("gui.forgeweave.worktable.not_enough_modifiers", "Sorting needs at least two modifiers.");
         // The Draconic fusion case: ForgeweaveDataComponents#GRANTED_SLOTS is a bare count with no

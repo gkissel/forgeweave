@@ -177,6 +177,7 @@ public class Forgeweave {
         // T22 (#453) -- the Slimesling's launch sound, upstream's own slimesling.ogg.
         ForgeweaveSounds.SOUND_EVENTS.register(modEventBus);
         ForgeweaveRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        ForgeweaveRecipeSerializers.INGREDIENT_TYPES.register(modEventBus);
         ForgeweaveRecipeSerializers.RECIPE_TYPES.register(modEventBus);
         // #110 -- the M2 advancement chain's custom criteria (docs/SCOPE.md M2 issue #110).
         ForgeweaveCriteriaTriggers.TRIGGERS.register(modEventBus);
