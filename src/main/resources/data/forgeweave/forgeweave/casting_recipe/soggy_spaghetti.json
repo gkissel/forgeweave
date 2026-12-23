@@ -1,0 +1,11 @@
+{
+  "station": "table",
+  "cast": { "item": "forgeweave:hard_spaghetti" },
+  "fluid": "minecraft:water",
+  "amount": 3000,
+  "time": 18000,
+  "result": {
+    "id": "forgeweave:soggy_spaghetti"
+  },
+  "consumes_cast": true
+}

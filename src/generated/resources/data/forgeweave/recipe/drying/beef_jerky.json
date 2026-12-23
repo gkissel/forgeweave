@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:drying",
+  "input": {
+    "item": "minecraft:beef"
+  },
+  "result": {
+    "count": 1,
+    "id": "forgeweave:beef_jerky"
+  },
+  "time": 6000
+}

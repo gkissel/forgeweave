@@ -101,9 +101,11 @@ class SavedPageTest {
         assertEquals("intro.welcome", SavedPage.name(sections, sections.get(0).pages().size()));
         // The tools section opens with its generated listing page (#479), then its two authored
         // pages, then the tools in BookContent.TOOLS order -- pickaxe first. #1105 moved the
-        // chapter to the back of the book, so it is the last section rather than the second.
+        // chapter to the back of the book; only the Gadgets side chapter comes after it.
+        int toolsIndex = sections.size() - 2;
+        assertEquals("book.forgeweave.section.tools", sections.get(toolsIndex).titleKey());
         int tools = 0;
-        for (int i = 0; i < sections.size() - 1; i++) {
+        for (int i = 0; i < toolsIndex; i++) {
             tools += sections.get(i).pages().size();
         }
         assertEquals("tools.listing", SavedPage.name(sections, tools));

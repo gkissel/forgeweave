@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "forgeweave:item/moms_spaghetti_sauced",
+      "predicate": {
+        "forgeweave:toppings": 0.5
+      }
+    },
+    {
+      "model": "forgeweave:item/moms_spaghetti_done",
+      "predicate": {
+        "forgeweave:toppings": 1.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "forgeweave:derived/item/moms_spaghetti"
+  }
+}
