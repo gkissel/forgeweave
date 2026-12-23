@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brownstone_rough": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:brownstone_rough"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:brownstone_stairs_rough_from_brownstone_rough_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brownstone_rough"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:brownstone_stairs_rough_from_brownstone_rough_stonecutting"
+    ]
+  }
+}

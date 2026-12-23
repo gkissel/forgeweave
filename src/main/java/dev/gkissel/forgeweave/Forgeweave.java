@@ -41,6 +41,7 @@ import dev.gkissel.forgeweave.block.CastingBlockEntity;
 import dev.gkissel.forgeweave.block.DryingRackBlockEntity;
 import dev.gkissel.forgeweave.block.ChestBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlockEntities;
+import dev.gkissel.forgeweave.block.SlimeJumpBoost;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SearedChannelBlockEntity;
@@ -348,6 +349,7 @@ public class Forgeweave {
         // 1.21.5 moved enchanting-table eligibility onto a static component; the allowVanillaEnchanting
         // and Apotheosis gates close the table here instead. See ToolItem#onEnchantmentLevelSet.
         NeoForge.EVENT_BUS.addListener(ToolItem::onEnchantmentLevelSet);
+        NeoForge.EVENT_BUS.addListener(SlimeJumpBoost::onLivingJump);
         // #452/#453 -- parity audit T21 and T22: the boots' rebound and the momentum a Slimesling-flung
         // player keeps through the arc, both upstream's shared SlimeBounceHandler. See that class.
         NeoForge.EVENT_BUS.addListener(SlimeBounceHandler::onPlayerTickPost);

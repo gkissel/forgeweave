@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brownstone_cracked_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:brownstone_cracked_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:brownstone_stairs_cracked_bricks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brownstone_cracked_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:brownstone_stairs_cracked_bricks"
+    ]
+  }
+}

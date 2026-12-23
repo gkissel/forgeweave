@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": "#c:dusts/redstone",
+    "B": "#c:sandstone/blocks"
+  },
+  "pattern": [
+    " B ",
+    "ABA",
+    " B "
+  ],
+  "result": {
+    "count": 3,
+    "id": "forgeweave:brownstone_rough"
+  }
+}

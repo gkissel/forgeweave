@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "forgeweave:brownstone",
+  "ingredients": [
+    "forgeweave:brownstone_fancy_bricks"
+  ],
+  "result": {
+    "id": "forgeweave:brownstone_square_bricks"
+  }
+}

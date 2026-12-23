@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "forgeweave:brownstone_slab_fancy_bricks",
+                "state": {
+                  "type": "double"
+                }
+              },
+              "count": 2
+            },
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "forgeweave:brownstone_slab_fancy_bricks"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "forgeweave:blocks/brownstone_slab_fancy_bricks"
+}

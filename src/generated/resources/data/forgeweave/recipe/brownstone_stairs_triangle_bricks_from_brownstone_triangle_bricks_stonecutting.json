@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "forgeweave:brownstone_triangle_bricks",
+  "result": {
+    "id": "forgeweave:brownstone_stairs_triangle_bricks"
+  }
+}

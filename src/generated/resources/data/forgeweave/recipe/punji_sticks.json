@@ -1,0 +1,15 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "key": {
+    "A": "minecraft:sugar_cane"
+  },
+  "pattern": [
+    "A A",
+    " A ",
+    "A A"
+  ],
+  "result": {
+    "count": 3,
+    "id": "forgeweave:punji_sticks"
+  }
+}

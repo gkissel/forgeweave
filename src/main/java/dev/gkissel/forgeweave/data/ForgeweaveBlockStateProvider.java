@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
@@ -57,6 +58,7 @@ import dev.gkissel.forgeweave.block.EnergizedTankBlock;
 import dev.gkissel.forgeweave.block.FaucetBlock;
 import dev.gkissel.forgeweave.block.FoliageType;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.PunjiBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
 import dev.gkissel.forgeweave.block.SearedChuteBlock;
@@ -204,6 +206,15 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         searedSlab("seared_slab_road", ForgeweaveBlocks.SEARED_SLAB_ROAD.get(), "seared_road");
         searedSlab("seared_slab_tile", ForgeweaveBlocks.SEARED_SLAB_TILE.get(), "seared_tile");
         searedSlab("seared_slab_creeper", ForgeweaveBlocks.SEARED_SLAB_CREEPER.get(), "seared_creeper");
+
+        // Brownstone (ForgeweaveBlocks#BROWNSTONE): upstream's cube_all blockstate per variant, and
+        // the same stairs and slab helpers as the seared family, all on the one derived texture.
+        for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
+            String name = "brownstone_" + brownstone.variant();
+            cubeAllBlock(name, brownstone.block().get());
+            searedStairs("brownstone_stairs_" + brownstone.variant(), brownstone.stairs().get(), name);
+            searedSlab("brownstone_slab_" + brownstone.variant(), brownstone.slab().get(), name);
+        }
 
         // The smeltery multiblock (docs/SCOPE.md M2 issue #95). Upstream 1.12's smeltery_controller
         // blockstate is the vanilla "orientable" shape with seared brick on every face but the front,
@@ -357,6 +368,7 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         });
 
         dryingRack();
+        smallGadgets();
 
         // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): plain cube_all geometry,
         // like the seared brick family, with one composited derived texture per ore (NOTICE.md).
@@ -1102,5 +1114,89 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
                     new RetexturedTableGeometry.Unbaked(variant(model, 0, turns * 90)))).toUnbaked();
         });
         items.accept(rack.asItem(), new RetexturedTableItemModel.Unbaked(blockItemModel(rack, ceiling)));
+    }
+
+    /**
+     * The small gadgets' block models, upstream's blockstates/{stone_torch,stone_ladder,wood_rail,
+     * punji}.json and models/block/punji*.json (NOTICE.md). The torch, ladder and rail are vanilla's
+     * own models over upstream's textures, as upstream's blockstates are; the rail's corner takes
+     * upstream's separate turn texture.
+     */
+    private void smallGadgets() {
+        Identifier torchTexture = modLoc("derived/block/stone_torch");
+        simpleBlock(ForgeweaveBlocks.STONE_TORCH.get(),
+                model("block/stone_torch", mcLoc("block/template_torch"), textures("torch", torchTexture)));
+        Identifier wallTorch = model("block/stone_wall_torch", mcLoc("block/template_torch_wall"),
+                textures("torch", torchTexture));
+        // The wall torch model is authored facing east, a quarter turn from the north the others face.
+        forAllStates(ForgeweaveBlocks.STONE_WALL_TORCH.get(),
+                state -> variant(wallTorch, 0, (horizontalRotation(state) + 270) % 360));
+
+        Identifier ladderTexture = modLoc("derived/block/stone_ladder");
+        horizontalBlock(ForgeweaveBlocks.STONE_LADDER.get(), model("block/stone_ladder", mcLoc("block/ladder"),
+                textures("texture", ladderTexture, "particle", ladderTexture)));
+
+        Identifier railTexture = modLoc("derived/block/wooden_rail");
+        Identifier flat = railModel("wooden_rail", "rail_flat", railTexture);
+        Identifier corner = railModel("wooden_rail_corner", "rail_curved", modLoc("derived/block/wooden_rail_turn"));
+        Identifier raisedNe = railModel("wooden_rail_raised_ne", "template_rail_raised_ne", railTexture);
+        Identifier raisedSw = railModel("wooden_rail_raised_sw", "template_rail_raised_sw", railTexture);
+        forAllStates(ForgeweaveBlocks.WOODEN_RAIL.get(), state -> switch (state.getValue(RailBlock.SHAPE)) {
+            case NORTH_SOUTH -> variant(flat, 0, 0);
+            case EAST_WEST -> variant(flat, 0, 90);
+            case ASCENDING_EAST -> variant(raisedNe, 0, 90);
+            case ASCENDING_WEST -> variant(raisedSw, 0, 90);
+            case ASCENDING_NORTH -> variant(raisedNe, 0, 0);
+            case ASCENDING_SOUTH -> variant(raisedSw, 0, 0);
+            case SOUTH_EAST -> variant(corner, 0, 0);
+            case SOUTH_WEST -> variant(corner, 0, 90);
+            case NORTH_WEST -> variant(corner, 0, 180);
+            case NORTH_EAST -> variant(corner, 0, 270);
+        });
+
+        punji();
+    }
+
+    private Identifier railModel(String name, String parent, Identifier texture) {
+        return model("block/" + name, mcLoc("block/" + parent), textures("rail", texture));
+    }
+
+    /**
+     * Upstream's punji.json (five sticks, the item model too, with its inventory transforms) and
+     * punji_stick.json, which its blockstate adds once per connection moved half a block towards
+     * the neighbour. Vanilla elements can sit outside the block, so each connection is its own
+     * model with the stick already moved, all hand-written under {@code models/block/punji_sticks*.json}.
+     * The model is turned per {@code PunjiBlock#sides}.
+     */
+    private void punji() {
+        Identifier base = modLoc("block/punji_sticks");
+        Map<BooleanProperty, Identifier> connections = new LinkedHashMap<>();
+        connections.put(PunjiBlock.NORTH, modLoc("block/punji_sticks_north"));
+        connections.put(PunjiBlock.EAST, modLoc("block/punji_sticks_east"));
+        connections.put(PunjiBlock.NORTHEAST, modLoc("block/punji_sticks_northeast"));
+        connections.put(PunjiBlock.NORTHWEST, modLoc("block/punji_sticks_northwest"));
+
+        MultiPartGenerator builder = MultiPartGenerator.multiPart(ForgeweaveBlocks.PUNJI_STICKS.get());
+        for (Direction facing : Direction.values()) {
+            int x = switch (facing) {
+                case DOWN -> 0;
+                case UP -> 180;
+                default -> 90;
+            };
+            int y = switch (facing) {
+                case WEST -> 90;
+                case NORTH -> 180;
+                case EAST -> 270;
+                default -> 0;
+            };
+            builder = builder.with(new ConditionBuilder().term(PunjiBlock.FACING, facing), part(base, x, y, false));
+            for (var connection : connections.entrySet()) {
+                builder = builder.with(
+                        new ConditionBuilder().term(PunjiBlock.FACING, facing).term(connection.getKey(), true),
+                        part(connection.getValue(), x, y, false));
+            }
+        }
+        blockStates.accept(builder);
+        simpleBlockItem(ForgeweaveBlocks.PUNJI_STICKS.get(), base);
     }
 }

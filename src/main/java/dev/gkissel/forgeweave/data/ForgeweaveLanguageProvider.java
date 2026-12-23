@@ -199,6 +199,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.PART_CHEST, "Part Chest");
         addBlock(ForgeweaveBlocks.WOODEN_HOPPER, "Wooden Hopper"); // #822
         addBlock(ForgeweaveBlocks.DRYING_RACK, "Drying Rack");
+        // The small gadgets, upstream's own names (en_us.lang).
+        addBlock(ForgeweaveBlocks.STONE_TORCH, "Stone Torch");
+        addBlock(ForgeweaveBlocks.STONE_LADDER, "Stone Ladder");
+        addBlock(ForgeweaveBlocks.WOODEN_RAIL, "Wooden Rail");
+        addBlock(ForgeweaveBlocks.PUNJI_STICKS, "Punji Sticks");
+        add("tooltip.forgeweave.punji_sticks", "Pointy! Also sticks to walls.");
+        addItem(ForgeweaveItems.STONE_STICK, "Stone Rod");
 
         // Grout (docs/SCOPE.md M2 issue #93; block per issue #129), name ported from upstream 1.12's
         // tile.tconstruct.soil.grout.name entry (NOTICE.md).
@@ -312,6 +319,25 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.SEARED_SLAB_ROAD, "Seared Road Slab");
         addBlock(ForgeweaveBlocks.SEARED_SLAB_TILE, "Seared Tile Slab");
         addBlock(ForgeweaveBlocks.SEARED_SLAB_CREEPER, "Seared Creeperface Slab");
+
+        // Brownstone, names ported from upstream 1.12's tile.tconstruct.brownstone*.name entries
+        // (NOTICE.md). Slabs and stairs append to the block name, except upstream's singular
+        // "Brownstone Tile" against the block's "Brownstone Tiles".
+        brownstone(ForgeweaveBlocks.BROWNSTONE_SMOOTH, "Smooth Brownstone");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_ROUGH, "Rough Brownstone");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_PAVER, "Brownstone Paver");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_BRICKS, "Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_CRACKED_BRICKS, "Cracked Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_FANCY_BRICKS, "Fancy Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_SQUARE_BRICKS, "Square Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_ROAD, "Brownstone Road");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_CREEPER, "Brownstone Creeperface");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_TRIANGLE_BRICKS, "Triangle Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_SMALL_BRICKS, "Small Brownstone Bricks");
+        addBlock(ForgeweaveBlocks.BROWNSTONE_TILE.block(), "Brownstone Tiles");
+        addBlock(ForgeweaveBlocks.BROWNSTONE_TILE.stairs(), "Brownstone Tile Stairs");
+        addBlock(ForgeweaveBlocks.BROWNSTONE_TILE.slab(), "Brownstone Tile Slab");
+        add("tooltip.forgeweave.brownstone", "You move a bit faster on it");
 
         // The smeltery multiblock (docs/SCOPE.md M2 issue #95). Tank/drain names follow upstream
         // 1.12's tile.tconstruct.*.name entries; the two core tiers are SCOPE.md's own vocabulary.
@@ -3578,22 +3604,48 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "An Energized Tank set into a wall heats the smeltery without burning anything. Pour in a bucket of any fuel the smeltery accepts and the tank keeps it as a sample: it is never used up, and it simply tells the tank which fuel to imitate. The smeltery then runs at that fuel's temperature.\n\nWhat the tank does burn is Forge Energy, fed in by any cable. A hotter sample costs proportionally more per melt cycle, an empty buffer means no heat at all rather than slow heat, and among several tanks only the hottest one with energy to spend pays anything.\n\nRight-click the tank to open its panel: the sample in a gauge on the left, the buffer in a bar on the right, and beside them the heat the sample gives and what one melt cycle costs. The button underneath turns overdrive on, which doubles both the melting and the spending.");
 
         // #1105: the two seared multiblocks that are not the smeltery. Both had Ponder scenes and no
-        // book page, so a Forgeweave-only install had no way to learn they exist.
-        add("book.forgeweave.smeltery.furnace.title", "The Furnace and the Reservoir");
+        // book page, so a Forgeweave-only install had no way to learn they exist. The parity gap list
+        // (tcon112-parity-gap.md, guide book rows) then split them the way the 1.12 book does: per
+        // multiblock an intro under its scene image, a page of build rules, and a structure preview.
+        // The text is our own; the numbers come from SearedFurnaceScan/BlockEntity and
+        // SearedReservoirScan/BlockEntity.
+        add("book.forgeweave.smeltery.furnace.title", "The Seared Furnace");
         add("book.forgeweave.smeltery.furnace.text",
-                "Seared blocks build two other multiblocks, and neither of them melts anything.\n\n"
-                        + "A Seared Furnace is a sealed box: seared blocks under the interior, plain "
-                        + "seared walls, a ceiling, at least one tank, and a Seared Furnace Controller "
-                        + "in a wall facing out. It cooks whatever a vanilla furnace cooks and returns "
-                        + "ordinary items, burning smeltery fuel from its tanks and going faster the "
-                        + "hotter that fuel is. Every slot holds sixteen and all of them cook at once: "
-                        + "fifteen slots at the smallest size, three more per block of interior.\n\n"
-                        + "A Seared Reservoir is a sealed box that only stores fluid. It needs no "
-                        + "tank, because the shell is the tank: every block of it holds four buckets. "
-                        + "Put a Seared Drain in a wall to get fluid in and out and finish with a "
-                        + "Seared Reservoir Controller. Fluids layer inside and the controller picks "
-                        + "which one leaves first, so a reservoir is where spare melt waits between "
-                        + "pours.\n\n"
+                "Seared blocks build two more multiblocks, and neither of them melts anything.\n\n"
+                        + "The Seared Furnace cooks whatever a vanilla furnace cooks and hands back "
+                        + "ordinary items. Every slot holds 16 and every slot cooks at the same time, "
+                        + "so one furnace does the work of a wall of vanilla ones.");
+        add("book.forgeweave.smeltery.furnace_structure.title", "Building the Furnace");
+        add("book.forgeweave.smeltery.furnace_structure.text",
+                "The furnace is a sealed box from 3x3 to 11x11 across and at least 3 tall: a floor, "
+                        + "four walls and a ceiling, with air inside. The floor under the interior and "
+                        + "the walls must be plain seared blocks. The ceiling over the interior may "
+                        + "also be bottom-half seared slabs or stairs.\n\n"
+                        + "Put a Seared Furnace Controller in a wall, facing out, and at least one "
+                        + "Seared Tank in a corner column or on the edge of the floor or ceiling. The "
+                        + "tanks hold its fuel: it burns what the smeltery burns and cooks faster the "
+                        + "hotter that fuel is.\n\n"
+                        + "It has 9 slots plus 3 for every block of interior, so 12 at the smallest "
+                        + "and 33 for the 2x2x2 interior on the next page.");
+        add("book.forgeweave.smeltery.reservoir.title", "The Seared Reservoir");
+        add("book.forgeweave.smeltery.reservoir.text",
+                "The Seared Reservoir is a giant tank. It holds far more than a smeltery does but "
+                        + "has no heat, so it never melts, cooks or alloys anything. Fluids layer "
+                        + "inside, and the controller picks which one leaves first, so it is where "
+                        + "spare melt waits between pours.");
+        add("book.forgeweave.smeltery.reservoir_structure.title", "Building the Reservoir");
+        add("book.forgeweave.smeltery.reservoir_structure.text",
+                "The reservoir is the same sealed box as the furnace, 3x3 to 11x11 across and at "
+                        + "least 3 tall, but it takes more blocks. Its walls and corners take any "
+                        + "seared block, Seared Glass, tanks, drains, ducts and chutes. The floor takes "
+                        + "seared blocks, drains, ducts and chutes, plus glass under the interior. The "
+                        + "ceiling takes what the walls take over the interior and what the floor "
+                        + "takes on its edge, and bottom-half seared slabs or stairs anywhere.\n\n"
+                        + "It needs no tank, because the shell is the tank: every block of it, "
+                        + "corners and all, holds 4 buckets. The smallest, 3x3x3, holds 108 buckets; "
+                        + "the 4x4x4 on the next page holds 256. Put the Seared Reservoir Controller "
+                        + "in a wall and a Seared Drain anywhere in the shell to move fluid in and "
+                        + "out.\n\n"
                         + "What next: a melt is worth nothing until you can shape it. Read Casting.");
 
         // #1105: the Casting chapter. The mod's central mechanic had no page of its own -- the only
@@ -3802,6 +3854,21 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.gadgets.toppings.text",
                 "All three happen in a crafting grid, with the spaghetti and nothing but the topping.\n\nSauce: 1 beetroot soup. Each bite then gives 1.6 saturation.\n\nMeat: once it has sauce, add cooked meat of at least 3 different kinds, from beef, chicken, cod, mutton, porkchop and rabbit. Each bite then gives 3 hunger and 2.4 saturation.\n\nWheat: each wheat puts back 1 bite. The grid refuses more wheat than there are bites missing, so none goes to waste.");
 
+        // The small gadgets' pages. Every number is read off ForgeweaveRecipeProvider#smallGadgetRecipes,
+        // ForgeweaveBlocks and PunjiBlock.
+        add("book.forgeweave.gadgets.stone_torch.title", "Stone Torches");
+        add("book.forgeweave.gadgets.stone_torch.text",
+                "Stack 2 cobblestone or stone in a crafting grid to make 4 Stone Rods. Put coal or charcoal on top of a Stone Rod to make 4 Stone Torches.\n\nA Stone Torch gives light level 14, like a wooden torch, and stands on floors or hangs on walls the same way. A carved pumpkin on top of a Stone Torch makes a jack o'lantern.");
+        add("book.forgeweave.gadgets.stone_ladder.title", "Stone Ladders");
+        add("book.forgeweave.gadgets.stone_ladder.text",
+                "7 Stone Rods laid out like a ladder, 3 down each side and 1 in the middle, make 3 Stone Ladders. They climb like wooden ladders and break almost at once by hand.");
+        add("book.forgeweave.gadgets.wooden_rail.title", "Wooden Rails");
+        add("book.forgeweave.gadgets.wooden_rail.text",
+                "6 planks in 2 columns of 3, with a stick in the middle between them, make 4 Wooden Rails. They need no iron. Minecarts ride them like ordinary rails: they curve, climb slopes and join up with other rails. They break almost at once.");
+        add("book.forgeweave.gadgets.punji_sticks.title", "Punji Sticks");
+        add("book.forgeweave.gadgets.punji_sticks.text",
+                "5 sugar cane in an X make 3 Punji Sticks. They stick to floors, walls and ceilings, and fall off when the block they sit on is gone.\n\nAnything that walks into them takes 3 damage and gets Slowness II for 1 second. Falling onto them hurts more: 1.5 damage per block fallen, plus 2. Punji Sticks next to each other on the same face join up with extra sticks between them.");
+
         // Issue #651: the tool pages' "Properties:" and modifier pages' "Effects:" bullet lists --
         // upstream ContentTool#properties / ContentModifier#effects, headers from the 1.12 book's
         // language file (tool.properties / modifier.effect), bullets ported per tool/modifier from
@@ -3859,6 +3926,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Requires a Tool Forge", "Slow but hits hard", "Fires vanilla arrows");
         toolProperties(ForgeweaveItems.TOOL_CROSSBOW,
                 "Requires a Tool Forge", "Needs to be loaded before firing", "Fires vanilla arrows");
+        // Parity gap list (guide book rows): the arrow and shuriken pages, bullets from the 1.12
+        // book's tools/arrow.json and tools/shuriken.json, with numbers from ToolConstants and
+        // ShurikenItem. Upstream's "Deadly" and "Ninja" carried no information and are dropped.
+        toolProperties(ForgeweaveItems.TOOL_ARROW,
+                "Ammo for every bow", "Built at the Tool Station", "10 durability per shot",
+                "Can be picked back up");
+        toolProperties(ForgeweaveItems.TOOL_SHURIKEN,
+                "Requires a Tool Forge", "Four knife blades", "Thrown instantly, 5 per second",
+                "Flies dead straight", "Can be thrown from the off-hand");
         // M4-7 (#682): the four plate pieces, from the 1.20 clone's encyclopedia
         // armor/tconstruct_plate_*.json bullets, minus the slot kinds Forgeweave lacks (D15: one
         // shared slot pool, no defense slots) and the chestplate's unarmed-attack line (no such
@@ -4309,6 +4385,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.leafsprung.description", "A %s%% chance that a shot costs no arrow.");
 
         add("tooltip.forgeweave.trait.banked_strike", "Banked: %s charges, worth %s damage");
+    }
+
+    /** One brownstone variant's block, plus its stairs and slab named after it. */
+    private void brownstone(ForgeweaveBlocks.Brownstone brownstone, String name) {
+        addBlock(brownstone.block(), name);
+        addBlock(brownstone.stairs(), name + " Stairs");
+        addBlock(brownstone.slab(), name + " Slab");
     }
 
     /** One tool's ported {@code ContentTool#properties} bullets, keyed {@code <tool>.property.<n>}. */
