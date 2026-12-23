@@ -69,7 +69,7 @@ final class DryingRackHarnessCaptures {
             stage(mc, base);
         }
         ticks++;
-        hideHud(mc, true);
+        ScreenshotHarness.hideHud(mc, true);
         if (index < SHOTS.size()) {
             Shot shot = SHOTS.get(index);
             ArmorStand camera = new ArmorStand(mc.level, base.getX() + shot.x(), base.getY() + shot.y() - 1.62,
@@ -81,7 +81,7 @@ final class DryingRackHarnessCaptures {
             camera.setXRot(shot.pitch());
             camera.xRotO = shot.pitch();
             mc.setCameraEntity(camera);
-            hideHud(mc, !shot.gui());
+            ScreenshotHarness.hideHud(mc, !shot.gui());
             mc.gui.toastManager().clear();
             if (ticks < SETTLE_TICKS) {
                 return false;
@@ -100,7 +100,7 @@ final class DryingRackHarnessCaptures {
         // The inventory shot: survival inventory, so the items sit in plain slots.
         if (ticks == 1) {
             mc.setCameraEntity(mc.player);
-            hideHud(mc, false);
+            ScreenshotHarness.hideHud(mc, false);
             mc.gui.setScreen(new InventoryScreen(mc.player));
         }
         if (ticks < SETTLE_TICKS) {
@@ -109,13 +109,6 @@ final class DryingRackHarnessCaptures {
         ScreenshotHarness.capture(mc, "drying_rack_items");
         mc.gui.setScreen(null);
         return true;
-    }
-
-    /** 26.1 moved F1's flag off the options onto the HUD, which only toggles. */
-    private static void hideHud(Minecraft mc, boolean hidden) {
-        if (mc.gui.hud.isHidden() != hidden) {
-            mc.gui.hud.toggle();
-        }
     }
 
     private static void stage(Minecraft mc, BlockPos base) {

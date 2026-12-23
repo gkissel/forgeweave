@@ -9,17 +9,22 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -141,6 +146,46 @@ public final class ForgeweaveBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()
                     .ignitedByLava().setId(blockKey("drying_rack"))));
+    // The small gadgets, upstream 1.12's gadgets/block/BlockStoneTorch, BlockStoneLadder,
+    // BlockWoodRail and BlockPunji (NOTICE.md). Each is its vanilla counterpart with upstream's
+    // hardness and sound: the torch 0 and stone, light 14 (upstream's 0.9375); the ladder 0.1 and
+    // stone; the rail 0.2 and wood. Vanilla 1.21 splits a torch into a standing and a wall block,
+    // so the stone torch is two blocks behind one item, as the vanilla torch is.
+    public static final DeferredBlock<TorchBlock> STONE_TORCH = BLOCKS.registerBlock("stone_torch",
+            properties -> new TorchBlock(ParticleTypes.FLAME, properties), () -> stoneTorchProperties());
+    public static final DeferredBlock<WallTorchBlock> STONE_WALL_TORCH = BLOCKS.registerBlock("stone_wall_torch",
+            properties -> new WallTorchBlock(ParticleTypes.FLAME, properties), () -> stoneTorchProperties()
+                    .overrideLootTable(STONE_TORCH.get().getLootTable())
+                    .overrideDescription(STONE_TORCH.get().getDescriptionId()));
+    public static final DeferredBlock<LadderBlock> STONE_LADDER = BLOCKS.registerBlock("stone_ladder",
+            LadderBlock::new, () -> BlockBehaviour.Properties.of()
+                    .forceSolidOff()
+                    .strength(0.1F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RailBlock> WOODEN_RAIL = BLOCKS.registerBlock("wooden_rail",
+            RailBlock::new, () -> BlockBehaviour.Properties.of()
+                    .noCollision()
+                    .strength(0.2F)
+                    .sound(SoundType.WOOD));
+    // Material.PLANTS, hardness 3.0, SoundType.PLANT (1.21's GRASS). See PunjiBlock.
+    public static final DeferredBlock<PunjiBlock> PUNJI_STICKS = BLOCKS.registerBlock("punji_sticks",
+            PunjiBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .strength(3.0F)
+                    .sound(SoundType.GRASS)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+
+    private static BlockBehaviour.Properties stoneTorchProperties() {
+        return BlockBehaviour.Properties.of()
+                .noCollision()
+                .instabreak()
+                .lightLevel(state -> 14)
+                .sound(SoundType.STONE)
+                .pushReaction(PushReaction.DESTROY);
+    }
 
     // Grout (docs/SCOPE.md M2 issue #93; issue #129 fix). Upstream 1.12 ships it as one state of
     // BlockSoil (SoilTypes.GROUT, NOTICE.md): Material.SAND, hardness 3.0, SoundType.SAND, and a
@@ -154,19 +199,19 @@ public final class ForgeweaveBlocks {
     // #339 -- green and magma slimy mud: two more states of the same upstream BlockSoil as grout
     // above (SoilTypes.SLIMY_MUD_GREEN / SLIMY_MUD_MAGMA, NOTICE.md), so they share its properties
     // verbatim. Furnace-smelting one yields its slime crystal (upstream TinkerTools, 0.75 xp) --
-    // that smelt is the whole reason these blocks exist here; upstream's other mud behaviors
-    // (onEntityWalk slowdown, sustaining slime plants) belong to world content and stay out of
-    // scope until #181. Blue mud joined them in #635, once blue slime balls existed to craft it.
-    public static final DeferredBlock<Block> SLIMY_MUD_GREEN =
-            BLOCKS.registerSimpleBlock("slimy_mud_green", () -> soilProperties(MapColor.COLOR_GREEN));
+    // upstream's walk slowdown and jump boost for green and blue mud live in SlimyMudBlock and
+    // SlimeJumpBoost; sustaining slime plants is still out of scope. Blue mud joined in #635,
+    // once blue slime balls existed to craft it.
+    public static final DeferredBlock<SlimyMudBlock> SLIMY_MUD_GREEN = BLOCKS.registerBlock("slimy_mud_green",
+            SlimyMudBlock::new, () -> soilProperties(MapColor.COLOR_GREEN));
     public static final DeferredBlock<Block> SLIMY_MUD_MAGMA =
             BLOCKS.registerSimpleBlock("slimy_mud_magma", () -> soilProperties(MapColor.COLOR_ORANGE));
     // #635 (parity audit T57): blue slimy mud, the third BlockSoil mud state (SoilTypes.SLIMY_MUD_BLUE,
     // NOTICE.md). #339 left it out because upstream's slimy_mud_blue.json wants four blue slime balls
     // and there were none; there are now, so it arrives with them and its furnace smelt replaces
     // #232's interim "green crystal + lapis" craft for the blue slime crystal.
-    public static final DeferredBlock<Block> SLIMY_MUD_BLUE =
-            BLOCKS.registerSimpleBlock("slimy_mud_blue", () -> soilProperties(MapColor.COLOR_LIGHT_BLUE));
+    public static final DeferredBlock<SlimyMudBlock> SLIMY_MUD_BLUE = BLOCKS.registerBlock("slimy_mud_blue",
+            SlimyMudBlock::new, () -> soilProperties(MapColor.COLOR_LIGHT_BLUE));
 
     // #429 -- graveyard soil and consecrated soil, the last two BlockSoil states Forgeweave was
     // missing (SoilTypes.GRAVEYARD / CONSECRATED, NOTICE.md). Same soilProperties() as grout and
@@ -246,6 +291,30 @@ public final class ForgeweaveBlocks {
     public static final DeferredBlock<SlabBlock> SEARED_SLAB_ROAD = searedSlab("seared_slab_road");
     public static final DeferredBlock<SlabBlock> SEARED_SLAB_TILE = searedSlab("seared_slab_tile");
     public static final DeferredBlock<SlabBlock> SEARED_SLAB_CREEPER = searedSlab("seared_slab_creeper");
+
+    // The brownstone family, upstream 1.12's BlockBrownstone, BlockBrownstoneSlab(2) and its 12
+    // registerBlockStairsFrom stairs (TinkerGadgets, NOTICE.md). Same split as the seared family: one
+    // block, one StairBlock and one slab per BrownstoneType instead of upstream's PropertyEnum blocks.
+    // BROWNSTONE lists them in upstream's BrownstoneType order, which is also its creative-tab order.
+    private static final List<Brownstone> BROWNSTONE_VARIANTS = new ArrayList<>();
+    public static final List<Brownstone> BROWNSTONE = Collections.unmodifiableList(BROWNSTONE_VARIANTS);
+
+    public static final Brownstone BROWNSTONE_SMOOTH = brownstone("smooth");
+    public static final Brownstone BROWNSTONE_ROUGH = brownstone("rough");
+    public static final Brownstone BROWNSTONE_PAVER = brownstone("paver");
+    public static final Brownstone BROWNSTONE_BRICKS = brownstone("bricks");
+    public static final Brownstone BROWNSTONE_CRACKED_BRICKS = brownstone("cracked_bricks");
+    public static final Brownstone BROWNSTONE_FANCY_BRICKS = brownstone("fancy_bricks");
+    public static final Brownstone BROWNSTONE_SQUARE_BRICKS = brownstone("square_bricks");
+    public static final Brownstone BROWNSTONE_ROAD = brownstone("road");
+    public static final Brownstone BROWNSTONE_CREEPER = brownstone("creeper");
+    public static final Brownstone BROWNSTONE_TRIANGLE_BRICKS = brownstone("triangle_bricks");
+    public static final Brownstone BROWNSTONE_SMALL_BRICKS = brownstone("small_bricks");
+    public static final Brownstone BROWNSTONE_TILE = brownstone("tile");
+
+    /** One brownstone variant: {@code brownstone_<variant>}, its stairs and its slab. */
+    public record Brownstone(String variant, DeferredBlock<BrownstoneBlock> block,
+            DeferredBlock<BrownstoneStairBlock> stairs, DeferredBlock<BrownstoneSlabBlock> slab) {}
 
     // The smeltery multiblock's own blocks (docs/SCOPE.md M2 issue #95). All share BlockSeared's
     // strength and sound so a smeltery mines as one material.
@@ -689,6 +758,8 @@ public final class ForgeweaveBlocks {
                         () -> new ColouredSlimeBlock(BlockBehaviour.Properties.of()
                                 .mapColor(colour.mapColor())
                                 .friction(0.8F)
+                                // 26.2 moved the slime block's bounce out of SlimeBlock into this property.
+                                .bounceRestitution(1.0F)
                                 .sound(SoundType.SLIME_BLOCK)
                                 .noOcclusion().setId(blockKey(colour.id() + "_slime_block"))))
                 : null;
@@ -930,6 +1001,31 @@ public final class ForgeweaveBlocks {
 
     private static DeferredBlock<SearedTankBlock> tankBlock(String name) {
         return BLOCKS.register(name, () -> new SearedTankBlock(searedProperties().noOcclusion().setId(blockKey(name))));
+    }
+
+    private static Brownstone brownstone(String variant) {
+        DeferredBlock<BrownstoneBlock> block = BLOCKS.registerBlock("brownstone_" + variant,
+                BrownstoneBlock::new, () -> brownstoneProperties());
+        Brownstone brownstone = new Brownstone(variant, block,
+                BLOCKS.registerBlock("brownstone_stairs_" + variant,
+                        properties -> new BrownstoneStairBlock(block.get().defaultBlockState(), properties),
+                        () -> brownstoneProperties()),
+                BLOCKS.registerBlock("brownstone_slab_" + variant, BrownstoneSlabBlock::new, () -> brownstoneProperties()));
+        BROWNSTONE_VARIANTS.add(brownstone);
+        return brownstone;
+    }
+
+    /**
+     * Upstream's BlockBrownstone constructor: Material.ROCK, hardness 3, resistance 20, stone sound.
+     * Material.ROCK also needs the right tool to drop anything, hence requiresCorrectToolForDrops;
+     * the stone sound puts every shape in mineable/pickaxe (ForgeweaveBlockTagsProvider).
+     */
+    private static BlockBehaviour.Properties brownstoneProperties() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE)
+                .strength(3.0F, 20.0F)
+                .sound(SoundType.STONE)
+                .requiresCorrectToolForDrops();
     }
 
     private static BlockBehaviour.Properties searedProperties() {

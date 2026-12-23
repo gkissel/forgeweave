@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -582,6 +584,21 @@ public final class ForgeweaveItems {
     // The Drying Rack (upstream 1.12's BlockRack, drying variant). The item model is the block model,
     // retextured by the wooden slab it was crafted from, like the tables above.
     public static final DeferredItem<BlockItem> DRYING_RACK = ITEMS.registerSimpleBlockItem("drying_rack", ForgeweaveBlocks.DRYING_RACK);
+    // The small gadgets (upstream 1.12's TinkerGadgets, NOTICE.md). The stone torch places
+    // either of its two blocks, the way vanilla's torch item does.
+    public static final DeferredItem<StandingAndWallBlockItem> STONE_TORCH = ITEMS.registerItem("stone_torch",
+            properties -> new StandingAndWallBlockItem(ForgeweaveBlocks.STONE_TORCH.get(),
+                    ForgeweaveBlocks.STONE_WALL_TORCH.get(), Direction.DOWN, properties.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> STONE_LADDER = ITEMS.registerSimpleBlockItem("stone_ladder", ForgeweaveBlocks.STONE_LADDER);
+    public static final DeferredItem<BlockItem> WOODEN_RAIL = ITEMS.registerSimpleBlockItem("wooden_rail", ForgeweaveBlocks.WOODEN_RAIL);
+    public static final DeferredItem<BlockItem> PUNJI_STICKS = ITEMS.registerSimpleBlockItem("punji_sticks", ForgeweaveBlocks.PUNJI_STICKS);
+    /** Upstream's {@code stone_stick} ("Stone Rod"): the stone torch and ladder's rod. */
+    public static final DeferredItem<Item> STONE_STICK = ITEMS.registerSimpleItem("stone_stick");
+
+    /** The small gadgets, in upstream's tabGadgets order; the gadgets toggle gates all of them. */
+    public static List<DeferredItem<? extends Item>> smallGadgets() {
+        return List.of(STONE_TORCH, STONE_LADDER, PUNJI_STICKS, WOODEN_RAIL, STONE_STICK);
+    }
 
     // Grout (docs/SCOPE.md M2 issue #93; placeable block per issue #129, overruling PR #115's
     // "plain item" deviation). Upstream 1.12 ships grout as one state of a multi-purpose "soil"
@@ -712,6 +729,15 @@ public final class ForgeweaveItems {
     public static final DeferredItem<BlockItem> SEARED_SLAB_ROAD = ITEMS.registerSimpleBlockItem("seared_slab_road", ForgeweaveBlocks.SEARED_SLAB_ROAD);
     public static final DeferredItem<BlockItem> SEARED_SLAB_TILE = ITEMS.registerSimpleBlockItem("seared_slab_tile", ForgeweaveBlocks.SEARED_SLAB_TILE);
     public static final DeferredItem<BlockItem> SEARED_SLAB_CREEPER = ITEMS.registerSimpleBlockItem("seared_slab_creeper", ForgeweaveBlocks.SEARED_SLAB_CREEPER);
+
+    // The brownstone family (ForgeweaveBlocks#BROWNSTONE): a plain block item per block, stairs and slab.
+    static {
+        for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
+            ITEMS.registerSimpleBlockItem(brownstone.block());
+            ITEMS.registerSimpleBlockItem(brownstone.stairs());
+            ITEMS.registerSimpleBlockItem(brownstone.slab());
+        }
+    }
 
     // The smeltery multiblock's blocks (docs/SCOPE.md M2 issue #95).
     public static final DeferredItem<BlockItem> STANDARD_CORE = ITEMS.registerSimpleBlockItem("standard_core", ForgeweaveBlocks.STANDARD_CORE);

@@ -1,0 +1,16 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "key": {
+    "A": "#minecraft:planks",
+    "B": "#c:rods/wooden"
+  },
+  "pattern": [
+    "A A",
+    "ABA",
+    "A A"
+  ],
+  "result": {
+    "count": 4,
+    "id": "forgeweave:wooden_rail"
+  }
+}

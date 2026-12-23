@@ -1,0 +1,308 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks"
+      },
+      "when": {
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_north"
+      },
+      "when": {
+        "facing": "down",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_east"
+      },
+      "when": {
+        "east": "true",
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northeast"
+      },
+      "when": {
+        "facing": "down",
+        "northeast": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northwest"
+      },
+      "when": {
+        "facing": "down",
+        "northwest": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks",
+        "x": 180
+      },
+      "when": {
+        "facing": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_north",
+        "x": 180
+      },
+      "when": {
+        "facing": "up",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_east",
+        "x": 180
+      },
+      "when": {
+        "east": "true",
+        "facing": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northeast",
+        "x": 180
+      },
+      "when": {
+        "facing": "up",
+        "northeast": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northwest",
+        "x": 180
+      },
+      "when": {
+        "facing": "up",
+        "northwest": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_north",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "north",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_east",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "east": "true",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northeast",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "north",
+        "northeast": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northwest",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "north",
+        "northwest": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks",
+        "x": 90
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_north",
+        "x": 90
+      },
+      "when": {
+        "facing": "south",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_east",
+        "x": 90
+      },
+      "when": {
+        "east": "true",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northeast",
+        "x": 90
+      },
+      "when": {
+        "facing": "south",
+        "northeast": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northwest",
+        "x": 90
+      },
+      "when": {
+        "facing": "south",
+        "northwest": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_north",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "west",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_east",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northeast",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "west",
+        "northeast": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northwest",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "west",
+        "northwest": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_north",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "east",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_east",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "east": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northeast",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "east",
+        "northeast": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "forgeweave:block/punji_sticks_northwest",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "east",
+        "northwest": "true"
+      }
+    }
+  ]
+}

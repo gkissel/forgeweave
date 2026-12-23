@@ -248,8 +248,9 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue ARMOR;
 
     /**
-     * The gadgets family: the Slimesling in every colour and the Drying Rack. Off, their crafting
-     * recipes stop matching and they leave the creative tab; one already in a world still works.
+     * The gadgets family: the Slimesling in every colour, the Drying Rack, the stone torch, stone
+     * ladder, stone rod, wooden rail and punji sticks. Off, their crafting recipes stop matching and
+     * they leave the creative tab; one already in a world still works.
      *
      * @see #HARVEST_TOOLS
      */
@@ -1033,7 +1034,8 @@ public final class ForgeweaveConfig {
                         "and obtained.")
                 .define("armor", true);
         GADGETS = builder
-                .comment("If true, gadgets (the Slimesling in every colour, and the Drying Rack) can be crafted and obtained.")
+                .comment("If true, gadgets (the Slimesling in every colour, the Drying Rack, and the small stone, wood",
+                        "and punji gadgets) can be crafted and obtained.")
                 .define("gadgets", true);
         SMELTERY = builder
                 .comment("If true, the smeltery melts, alloys and casts. With this off its blocks stay placeable",
