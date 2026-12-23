@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brownstone_tile": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:brownstone_tile"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "forgeweave:brownstone_stairs_tile_from_brownstone_tile_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brownstone_tile"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:brownstone_stairs_tile_from_brownstone_tile_stonecutting"
+    ]
+  }
+}
