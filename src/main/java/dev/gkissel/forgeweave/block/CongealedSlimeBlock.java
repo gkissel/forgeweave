@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -29,9 +30,11 @@ public class CongealedSlimeBlock extends Block {
     /** Upstream's {@code entity.motionY < -0.25}: slower landings just stop. */
     private static final double MIN_BOUNCE_SPEED = -0.25D;
     /** Upstream's {@code entity.motionY *= -1.2F}. */
-    private static final float BOUNCE_FACTOR = 1.2F;
-    /** The engine scales every block's restitution by this for anything that is not a living entity. */
-    private static final float NON_LIVING_FACTOR = 0.8F;
+    private static final double BOUNCE_FACTOR = 1.2D;
+    /** Vanilla's {@code Entity#getAirDrag}, which is protected. */
+    private static final double AIR_DRAG = 0.98D;
+    /** What {@code IEntityExtension#getBlockBounciness} multiplies a block's bounce by for anything not living. */
+    private static final double NON_LIVING_FACTOR = 0.8D;
 
     public CongealedSlimeBlock(Properties properties) {
         super(properties);
@@ -42,32 +45,35 @@ public class CongealedSlimeBlock extends Block {
         return SHAPE;
     }
 
-    /** Upstream's {@code onFallenUpon}: {@code entity.fall(fallDistance, 0.0F)}, so no fall damage. */
+    /**
+     * Upstream's {@code onFallenUpon}: {@code entity.fall(fallDistance, 0.0F)}, so no fall damage. A
+     * bouncing item also leaves the ground here, or {@code ItemEntity#tick} would hold it still.
+     */
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
+        if (entity instanceof ItemEntity && entity.getDeltaMovement().y < MIN_BOUNCE_SPEED) {
+            entity.setOnGround(false);
+        }
     }
 
     /**
-     * Upstream's {@code onLanded}. 26.3 turned the landing hook into a restitution the engine applies
-     * itself, so the bounce is a factor here rather than a new velocity. The engine also takes back the
-     * part of this tick's gravity and drag that fell after the landing, and never bounces a sneaking
-     * entity.
+     * Upstream's {@code onLanded}. 26.2 and later ask a block for a bounce factor instead of letting it set the
+     * entity's motion, and then gives back the gravity and drag of the part of the tick spent falling
+     * ({@code Entity#restituteMovementAfterCollisions}). This divides that out again, so the rebound is
+     * upstream's 1.2 times the landing speed. The game never asks while the entity is sneaking, so a
+     * sneaking player lands without bouncing.
      */
     @Override
     public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
-        boolean bounces = entity instanceof LivingEntity || entity instanceof ItemEntity;
-        if (!bounces || entity.getDeltaMovement().y >= MIN_BOUNCE_SPEED) {
+        double speed = -entity.getDeltaMovement().y;
+        boolean living = entity instanceof LivingEntity;
+        if (!(living || entity instanceof ItemEntity) || speed <= -MIN_BOUNCE_SPEED) {
             return 0.0F;
         }
-        return entity instanceof ItemEntity ? BOUNCE_FACTOR / NON_LIVING_FACTOR : BOUNCE_FACTOR;
-    }
-
-    /** An item left on the ground skips most of its moves ({@link ItemEntity#tick}) and would lose the bounce. */
-    @Override
-    public void bounceOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
-        if (entity instanceof ItemEntity) {
-            entity.setOnGround(false);
-        }
+        double fallen = Mth.clamp((entity.yo - entity.getY()) / speed, 0.0D, 1.0D);
+        double vanillaRebound = (speed + fallen * entity.getGravity()) * Mth.lerp(fallen, 1.0D, AIR_DRAG);
+        double factor = BOUNCE_FACTOR * speed / vanillaRebound;
+        return (float) (living ? factor : factor / NON_LIVING_FACTOR);
     }
 }

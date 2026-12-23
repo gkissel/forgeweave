@@ -4,9 +4,13 @@ import net.minecraft.core.BlockPos;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -27,23 +31,78 @@ import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 public class SlimePhysicsGameTests {
 
     private static final BlockPos FLOOR = new BlockPos(1, 1, 1);
+    /** Congealed slime's collision box is 10 pixels tall. */
+    private static final double CONGEALED_HEIGHT = 0.625;
     private static final double EPSILON = 1.0E-6;
 
     @GameTest(template = "empty")
     public static void congealedSlimeThrowsAFastLandingBackUpAtOnePointTwoTimesItsSpeed(GameTestHelper helper) {
-        Pig pig = land(helper, -0.5);
+        helper.setBlock(FLOOR, ForgeweaveBlocks.GREEN_CONGEALED_SLIME.get());
+        // Touching down at the start, the middle and the end of the tick's fall must not change the rebound.
+        for (double drop : new double[] {0.01, 0.25, 0.49}) {
+            Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, above(CONGEALED_HEIGHT + drop));
+            land(pig, 0.5);
+            assertClose(helper, 0.6, pig.getDeltaMovement().y, "a -0.5 landing must rebound at 0.6 after falling " + drop);
+            helper.assertTrue(pig.fallDistance == 0.0, "the bounce must reset fall distance");
+            pig.discard();
+        }
+        helper.succeed();
+    }
 
-        assertClose(helper, 0.6, pig.getDeltaMovement().y, "a -0.5 landing must rebound at 0.6");
-        helper.assertTrue(pig.fallDistance == 0.0, "the bounce must reset fall distance");
+    @GameTest(template = "empty")
+    public static void congealedSlimeThrowsADroppedItemBackUpToo(GameTestHelper helper) {
+        helper.setBlock(FLOOR, ForgeweaveBlocks.GREEN_CONGEALED_SLIME.get());
+        Vec3 pos = helper.absoluteVec(above(CONGEALED_HEIGHT + 0.25));
+        ItemEntity item = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, new ItemStack(Items.STICK));
+        helper.getLevel().addFreshEntity(item);
+        land(item, 0.5);
+        assertClose(helper, 0.6, item.getDeltaMovement().y, "an item landing at -0.5 must rebound at 0.6");
+        helper.assertFalse(item.onGround(), "a bouncing item must be off the ground");
+        item.discard();
         helper.succeed();
     }
 
     @GameTest(template = "empty")
     public static void congealedSlimeLetsASlowLandingStop(GameTestHelper helper) {
-        Pig pig = land(helper, -0.2);
-
+        helper.setBlock(FLOOR, ForgeweaveBlocks.GREEN_CONGEALED_SLIME.get());
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, above(CONGEALED_HEIGHT + 0.1));
+        land(pig, 0.2);
         assertClose(helper, 0.0, pig.getDeltaMovement().y, "a landing slower than 0.25 must stop like on any block");
         helper.succeed();
+    }
+
+    /** Since 26.2 a slime block only bounces if its properties say so; the coloured ones must match vanilla's. */
+    @GameTest(template = "empty")
+    public static void colouredSlimeBlocksBounceLikeVanillas(GameTestHelper helper) {
+        double vanilla = slimeRebound(helper, Blocks.SLIME_BLOCK);
+        helper.assertTrue(vanilla > 0.4, "vanilla's slime block bounces, got " + vanilla);
+        for (ForgeweaveBlocks.SlimeFamily family : ForgeweaveBlocks.slimeFamilies()) {
+            if (family.slimeBlock() != null) {
+                assertClose(helper, vanilla, slimeRebound(helper, family.slimeBlock().get()),
+                        family.colour() + " slime block must bounce like vanilla's");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static double slimeRebound(GameTestHelper helper, Block block) {
+        helper.setBlock(FLOOR, block);
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, above(1.25));
+        land(pig, 0.5);
+        double rebound = pig.getDeltaMovement().y;
+        pig.discard();
+        return rebound;
+    }
+
+    /** One tick's move at {@code speed} straight down, which is how the game runs a landing. */
+    private static void land(Entity entity, double speed) {
+        entity.setDeltaMovement(0.0, -speed, 0.0);
+        entity.setOldPosAndRot();
+        entity.move(MoverType.SELF, entity.getDeltaMovement());
+    }
+
+    private static Vec3 above(double height) {
+        return new Vec3(FLOOR.getX() + 0.5, FLOOR.getY() + height, FLOOR.getZ() + 0.5);
     }
 
     @GameTest(template = "empty")
@@ -93,25 +152,10 @@ public class SlimePhysicsGameTests {
         helper.succeed();
     }
 
-    /**
-     * A pig resting on the 10/16 tall collision top, moved into it at {@code speed}. Starting in contact
-     * leaves no part of the tick before the landing, so the engine adds no gravity or drag correction.
-     */
-    private static Pig land(GameTestHelper helper, double speed) {
-        helper.setBlock(FLOOR, ForgeweaveBlocks.GREEN_CONGEALED_SLIME.get());
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG,
-                new Vec3(FLOOR.getX() + 0.5, FLOOR.getY() + 0.625, FLOOR.getZ() + 0.5));
-        pig.fallDistance = 5.0;
-        pig.setDeltaMovement(0.0, speed, 0.0);
-        pig.move(MoverType.SELF, pig.getDeltaMovement());
-        return pig;
-    }
-
     /** The upward speed of a pig jumping off a block, standing at {@code height} within the block's space. */
     private static double jumpSpeed(GameTestHelper helper, Block floor, double height) {
         helper.setBlock(FLOOR, floor);
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG,
-                new Vec3(FLOOR.getX() + 0.5, FLOOR.getY() + height, FLOOR.getZ() + 0.5));
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, above(height));
         pig.setDeltaMovement(Vec3.ZERO);
         pig.jumpFromGround();
         double speed = pig.getDeltaMovement().y;

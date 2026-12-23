@@ -758,6 +758,8 @@ public final class ForgeweaveBlocks {
                         () -> new ColouredSlimeBlock(BlockBehaviour.Properties.of()
                                 .mapColor(colour.mapColor())
                                 .friction(0.8F)
+                                // 26.2 moved the slime block's bounce out of SlimeBlock into this property.
+                                .bounceRestitution(1.0F)
                                 .sound(SoundType.SLIME_BLOCK)
                                 .noOcclusion().setId(blockKey(colour.id() + "_slime_block"))))
                 : null;
