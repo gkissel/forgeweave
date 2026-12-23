@@ -47,6 +47,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -194,6 +195,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .save(recipeOutput, id("mixed_slime_sling"));
 
         dryingRecipes(recipeOutput);
+        smallGadgetRecipes(recipeOutput, gatedOutput);
 
         // Stencil Table (docs/SCOPE.md M1 issue #44): upstream 1.12's real stencil_table.json recipe
         // is "blank pattern + #STENCIL_TABLE" where that tag resolves to plankWood (NOTICE.md).
@@ -1071,6 +1073,61 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
      * tag: the first block in the grid is a seared brick, and the appearance a player expects is the
      * metal they built it from.
      */
+    /**
+     * The small gadgets' crafting, upstream's recipes/gadgets/{stone/stone_rod, stone/stone_torch,
+     * stone/stone_ladder, rail/wood_rail, punji_sticks, stone/jack_o_latern}.json (NOTICE.md). Every
+     * one that makes a gadget sits behind the gadgets toggle. Upstream's ore dict keys become tags:
+     * {@code cobblestone}/{@code stone} the c: cobblestones and stones, {@code rodStone} c:rods/stone,
+     * {@code plankWood} minecraft:planks, {@code stickWood} c:rods/wooden; reeds are sugar cane.
+     */
+    private void smallGadgetRecipes(RecipeOutput recipeOutput, RecipeOutput gatedOutput) {
+        TagKey<Item> stoneRod = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "rods/stone"));
+        shaped(RecipeCategory.MISC, ForgeweaveItems.STONE_STICK.get(), 4)
+                .pattern("A")
+                .pattern("A")
+                .define('A', CompoundIngredient.of(tag(Tags.Items.COBBLESTONES), tag(Tags.Items.STONES)))
+                .unlockedBy("has_cobblestone", has(Tags.Items.COBBLESTONES))
+                .save(gatedOutput);
+        shaped(RecipeCategory.DECORATIONS, ForgeweaveItems.STONE_TORCH.get(), 4)
+                .pattern("A")
+                .pattern("B")
+                .define('A', Ingredient.of(Items.COAL, Items.CHARCOAL))
+                .define('B', stoneRod)
+                .unlockedBy("has_stone_stick", has(stoneRod))
+                .save(gatedOutput);
+        shaped(RecipeCategory.DECORATIONS, ForgeweaveItems.STONE_LADDER.get(), 3)
+                .pattern("A A")
+                .pattern("AAA")
+                .pattern("A A")
+                .define('A', stoneRod)
+                .unlockedBy("has_stone_stick", has(stoneRod))
+                .save(gatedOutput);
+        shaped(RecipeCategory.TRANSPORTATION, ForgeweaveItems.WOODEN_RAIL.get(), 4)
+                .pattern("A A")
+                .pattern("ABA")
+                .pattern("A A")
+                .define('A', ItemTags.PLANKS)
+                .define('B', Tags.Items.RODS_WOODEN)
+                .unlockedBy("has_planks", has(ItemTags.PLANKS))
+                .save(gatedOutput);
+        shaped(RecipeCategory.DECORATIONS, ForgeweaveItems.PUNJI_STICKS.get(), 3)
+                .pattern("A A")
+                .pattern(" A ")
+                .pattern("A A")
+                .define('A', Items.SUGAR_CANE)
+                .unlockedBy("has_sugar_cane", has(Items.SUGAR_CANE))
+                .save(gatedOutput);
+        // A vanilla result, so the toggle has nothing to gate; with the gadgets off there is simply
+        // no stone torch to put in it.
+        shaped(RecipeCategory.DECORATIONS, Items.JACK_O_LANTERN)
+                .pattern("A")
+                .pattern("B")
+                .define('A', Items.CARVED_PUMPKIN)
+                .define('B', ForgeweaveItems.STONE_TORCH.get())
+                .unlockedBy("has_stone_torch", has(ForgeweaveItems.STONE_TORCH.get()))
+                .save(recipeOutput, id("jack_o_lantern_from_stone_torch"));
+    }
+
     /** {@code output}, writing each shaped recipe it is handed as a {@link GatedShapedRecipe}. */
     private static RecipeOutput gated(RecipeOutput output) {
         return new RecipeOutput() {

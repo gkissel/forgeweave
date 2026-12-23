@@ -600,7 +600,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, BROWNSTONE, DONE
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -631,6 +631,8 @@ public final class ScreenshotHarness {
     private static final String BOOK_ONLY_PROPERTY = "forgeweave.screenshot_harness_book_only";
     /** Opt-in, {@code -PharnessDryingRackOnly}: capture the Drying Rack and its foods and exit. */
     private static final String DRYING_RACK_ONLY_PROPERTY = "forgeweave.screenshot_harness_drying_rack_only";
+    /** Opt-in, {@code -PharnessSmallGadgetsOnly}: capture the small gadgets placed in the world and exit. */
+    private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
     /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge} and {@code tool_station_sword}. */
     private static final int PLANNER_STATIONS_FROM = 2;
     private static final int PLANNER_STATIONS_TO = 5;
@@ -759,6 +761,10 @@ public final class ScreenshotHarness {
             new BookScene("book_gadgets_moms_spaghetti", -1, "gadgets.moms_spaghetti"),
             new BookScene("book_gadgets_toppings", -1, "gadgets.toppings"),
             new BookScene("book_gadgets_toppings_2", 1, "gadgets.toppings"),
+            new BookScene("book_gadgets_stone_torch", -1, "gadgets.stone_torch"),
+            new BookScene("book_gadgets_stone_ladder", -1, "gadgets.stone_ladder"),
+            new BookScene("book_gadgets_wooden_rail", -1, "gadgets.wooden_rail"),
+            new BookScene("book_gadgets_punji_sticks", -1, "gadgets.punji_sticks"),
             // The 1.12 book's arrow and shuriken tool pages and its Seared Furnace and Tinker Tank
             // pages (parity gap list, guide book rows).
             new BookScene("book_tool_arrow", -1, "tools.arrow"),
@@ -844,6 +850,12 @@ public final class ScreenshotHarness {
             }
             case DRYING_RACK -> {
                 if (DryingRackHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
+            case SMALL_GADGETS -> {
+                if (SmallGadgetHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
                     advance(Stage.DONE);
                 }
@@ -1030,6 +1042,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(AOE_ONLY_PROPERTY)) {
             mc.gui.setScreen(null);
             advance(Stage.AOE_PREVIEW);
+            return;
+        }
+        if (Boolean.getBoolean(SMALL_GADGETS_ONLY_PROPERTY)) {
+            mc.gui.setScreen(null);
+            advance(Stage.SMALL_GADGETS);
             return;
         }
         if (Boolean.getBoolean(TWO_HANDED_ONLY_PROPERTY)) {

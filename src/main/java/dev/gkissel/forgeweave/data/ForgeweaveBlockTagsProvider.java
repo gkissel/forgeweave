@@ -26,6 +26,7 @@ import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SlimeVineBlock;
 import dev.gkissel.forgeweave.block.SmelteryScan;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.KamaItem;
 import dev.gkissel.forgeweave.tool.VeinmineKey;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
@@ -156,6 +157,37 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
                 slimeClimbable.add(vine.get());
             });
         }
+
+        // Upstream Kama#effective_materials: Material.WEB, LEAVES, PLANTS, VINE, GOURD and CACTUS,
+        // spelled as the 1.21 blocks those 1.12 materials covered, the slime island's plants with
+        // them. KamaItem digs these at full speed and shears them.
+        var kama = tag(KamaItem.EFFECTIVE)
+                .add(Blocks.COBWEB)
+                .addTag(BlockTags.LEAVES).addTag(BlockTags.FLOWERS).addTag(BlockTags.SAPLINGS)
+                .addTag(BlockTags.CROPS).addTag(BlockTags.CAVE_VINES)
+                .add(Blocks.SUGAR_CANE, Blocks.NETHER_WART, Blocks.COCOA, Blocks.LILY_PAD,
+                        Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.CRIMSON_FUNGUS, Blocks.WARPED_FUNGUS,
+                        Blocks.SWEET_BERRY_BUSH)
+                .add(Blocks.VINE, Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN,
+                        Blocks.DEAD_BUSH, Blocks.GLOW_LICHEN, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT,
+                        Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT, Blocks.HANGING_ROOTS,
+                        Blocks.CRIMSON_ROOTS, Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS)
+                .add(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN, Blocks.JACK_O_LANTERN, Blocks.MELON)
+                .add(Blocks.CACTUS)
+                // Punji sticks are Material.PLANTS upstream too.
+                .add(ForgeweaveBlocks.PUNJI_STICKS.get());
+        for (ForgeweaveBlocks.SlimePlants plants : ForgeweaveBlocks.slimePlants()) {
+            kama.add(plants.tallGrass().get()).add(plants.fern().get());
+            plants.vines().forEach(vine -> kama.add(vine.get()));
+        }
+
+        // The small gadgets. The ladder climbs and the rail is a rail; the stone ladder is
+        // pickaxe-mineable through the stone-sound sweep above and the wooden rail axe-mineable
+        // through the wood one. Punji sticks were Material.PLANTS upstream, which 1.12's axe was
+        // effective on. The stone torch, like vanilla's, takes no tool (BlockToolCoverageTest).
+        tag(BlockTags.CLIMBABLE).add(ForgeweaveBlocks.STONE_LADDER.get());
+        tag(BlockTags.RAILS).add(ForgeweaveBlocks.WOODEN_RAIL.get());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(ForgeweaveBlocks.PUNJI_STICKS.get());
 
         // #206 -- the block-side counterpart of ForgeweaveItemTagsProvider's c:storage_blocks/*
         // additions (same reasoning: NeoForge's own storage_blocks tag only unions the metals it

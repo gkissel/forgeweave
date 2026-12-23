@@ -306,12 +306,16 @@ public class ToolItem extends Item {
      *       dev.gkissel.forgeweave.combat.BroadswordSweep}); answering vanilla's own gate
      *       ({@code Player#attack}) as well would sweep twice per swing. 1.20 agrees -- not one of its
      *       tool definitions names {@code SWORD_SWEEP};
-     *   <li>{@code mineable/hoe} contributes {@code HOE_DIG}, matching 1.20's kama exactly. Neither
-     *       the tilling nor the shears set is claimed: 1.12's kama tills nothing, and 1.12's shears
-     *       interactions are all {@code instanceof ItemShears} checks a kama never passed, so claiming
-     *       them would add pumpkin carving, beehive harvesting and tripwire disarming upstream never
-     *       had. The kama's own entity shearing is {@code KamaItem#interactLivingEntity}, which needs
-     *       no ability.
+     *   <li>{@code mineable/hoe} contributes {@code HOE_DIG}, matching 1.20's kama exactly. The
+     *       tilling set is not claimed: 1.12's kama tills nothing;
+     *   <li>{@link KamaItem#EFFECTIVE} contributes {@code SHEARS_DIG} alone. 1.12's kama shears every
+     *       block it breaks ({@code Kama#breakBlock} -> {@code ToolHelper#shearBlock}), and
+     *       {@code SHEARS_DIG} is what NeoForge's block loot tables check for a shears drop, so leaves,
+     *       vines, cobweb and grass drop themselves. The rest of the shears set is left out: 1.12's
+     *       other shears interactions are {@code instanceof ItemShears} checks a kama never passed, so
+     *       claiming them would add pumpkin carving, beehive harvesting and tripwire disarming upstream
+     *       never had. The kama's own entity shearing is {@code KamaItem#interactLivingEntity}, which
+     *       needs no ability.
      * </ul>
      *
      */
@@ -349,6 +353,8 @@ public class ToolItem extends Item {
                 abilities.add(HOE_DIG);
             } else if (tag == BlockTags.SWORD_EFFICIENT) {
                 abilities.add(SWORD_DIG);
+            } else if (tag == KamaItem.EFFECTIVE) {
+                abilities.add(ItemAbilities.SHEARS_DIG);
             }
         }
         return Set.copyOf(abilities);

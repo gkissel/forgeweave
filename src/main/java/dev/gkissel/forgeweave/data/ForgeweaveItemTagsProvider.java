@@ -18,6 +18,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
+
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -72,6 +74,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // Spaghetti takes for its meat topping.
         tag(MomsSpaghettiRecipe.MEATS).add(Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_COD,
                 Items.COOKED_MUTTON, Items.COOKED_PORKCHOP, Items.COOKED_RABBIT);
+        // Upstream's oredict(stoneStick, "rodStone") (TinkerOredict), the key its stone torch and
+        // stone ladder recipes take. The wooden rail is a rail.
+        tag(cTag("rods/stone")).add(ForgeweaveItems.STONE_STICK.get());
+        tag(Tags.Items.RODS).addTag(cTag("rods/stone"));
+        tag(ItemTags.RAILS).add(ForgeweaveItems.WOODEN_RAIL.get());
 
         tag("ingots/cobalt").add(ForgeweaveItems.INGOT_COBALT.get());
         tag("nuggets/cobalt").add(ForgeweaveItems.NUGGET_COBALT.get());

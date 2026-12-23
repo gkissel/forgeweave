@@ -457,7 +457,7 @@ public final class ForgeweaveCreativeTab {
      * {@code CastCustom:16}) and the molten metals ({@code BlockTinkerFluid:22} -- buckets here).
      */
     /**
-     * Upstream's {@code tabGadgets} contents: for now the Slimeslings alone ({@code TinkerGadgets:218}).
+     * Upstream's {@code tabGadgets} contents: the Slimeslings ({@code TinkerGadgets:218}) and the small gadgets.
      * {@code ItemSlimeSling#getSubItems} lists {@code SlimeType.VISIBLE_COLORS} -- green, blue,
      * purple, blood, magma -- leaving the pink fallback sling out of creative (#649).
      */
@@ -483,6 +483,8 @@ public final class ForgeweaveCreativeTab {
         // items stay out of every tab, as upstream.
         addTableVariants(enabledOnly(rawOutput), ForgeweaveItems.DRYING_RACK.get(), ItemTags.WOODEN_SLABS,
                 clientOption(ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS));
+        // The small gadgets, upstream's own tabGadgets entries (TinkerGadgets#registerBlocks/Items).
+        ForgeweaveItems.smallGadgets().forEach(gadget -> enabledOnly(rawOutput).accept(gadget.get()));
     }
 
     /**
