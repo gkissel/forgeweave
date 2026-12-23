@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#all",
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            6.0,
+            2.0,
+            8.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            2.0,
+            2.0,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            2.0,
+            2.0,
+            4.0,
+            8.0
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            2.0,
+            6.0,
+            8.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        0,
+        -1
+      ],
+      "to": [
+        9,
+        6,
+        1
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "forgeweave:derived/block/punji_sticks",
+    "particle": "#all"
+  }
+}

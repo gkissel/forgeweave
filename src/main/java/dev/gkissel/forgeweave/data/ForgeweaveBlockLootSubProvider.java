@@ -71,6 +71,12 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         add(ForgeweaveBlocks.DRYING_RACK.get(), retexturedTableDrop(ForgeweaveBlocks.DRYING_RACK.get()));
         // #1057: the Modifier Worktable carries no TEXTURE component, so it drops plainly.
         dropSelf(ForgeweaveBlocks.MODIFIER_WORKTABLE.get());
+        // The small gadgets drop themselves; the stone wall torch drops like the stone torch
+        // (dropsLike in ForgeweaveBlocks), as vanilla's wall torch does.
+        dropSelf(ForgeweaveBlocks.STONE_TORCH.get());
+        dropSelf(ForgeweaveBlocks.STONE_LADDER.get());
+        dropSelf(ForgeweaveBlocks.WOODEN_RAIL.get());
+        dropSelf(ForgeweaveBlocks.PUNJI_STICKS.get());
 
         // The Pattern Chest and Part Chest (issue #66) carry no TEXTURE component, but since issue
         // #478 (parity audit T47) they carry their contents: upstream's chestsKeepInventory, as the

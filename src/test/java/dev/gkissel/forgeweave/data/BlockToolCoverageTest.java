@@ -36,10 +36,11 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
  */
 class BlockToolCoverageTest {
 
-    /** Glass, slime and plants: vanilla's own counterparts are in no mineable tag either. */
+    /** Glass, slime, plants and torches: vanilla's own counterparts are in no mineable tag either. */
     private static final List<Pattern> TOOL_LESS = Stream.of(
             ".*clear_glass", ".*_slime_block", ".*_congealed_slime",
-            ".*_slime_fern", ".*_slime_sapling", ".*_slime_tall_grass")
+            ".*_slime_fern", ".*_slime_sapling", ".*_slime_tall_grass",
+            "stone_torch", "stone_wall_torch")
             .map(Pattern::compile).toList();
 
     private static final List<String> MINEABLE = List.of("axe", "pickaxe", "shovel", "hoe");

@@ -258,6 +258,10 @@ neoForge {
             if (project.hasProperty('harnessDryingRackOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_drying_rack_only', 'true'
             }
+            // -PharnessSmallGadgetsOnly: capture the small gadgets placed in the world and exit.
+            if (project.hasProperty('harnessSmallGadgetsOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_small_gadgets_only', 'true'
+            }
             // A fixed, deterministic window size, per the issue's requirement. Its aspect is what the
             // first-person poses are framed against; -PharnessWindow=1920x1080 keeps that aspect at a
             // full-screen size (scripts/screenshots-headless.sh passes it).

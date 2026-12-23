@@ -1,0 +1,22 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "category": "misc",
+  "key": {
+    "A": [
+      {
+        "tag": "c:cobblestones"
+      },
+      {
+        "tag": "c:stones"
+      }
+    ]
+  },
+  "pattern": [
+    "A",
+    "A"
+  ],
+  "result": {
+    "count": 4,
+    "id": "forgeweave:stone_stick"
+  }
+}
