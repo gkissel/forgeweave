@@ -95,6 +95,13 @@ public final class ModifyPageContent {
     /** {@code BowCore#getMaterialForPartForGuiRendering}: a bowstring slot always renders string. */
     private static final Identifier DEMO_BOWSTRING = id("string");
 
+    /**
+     * The arrow page's fletching slot. Upstream paints its demo parts with render-only materials that
+     * need no stats; this diagram assembles a real arrow, and none of the four demo metals carries
+     * fletching stats, so the slot renders feather.
+     */
+    private static final Identifier DEMO_FLETCHING = id("feather");
+
     private ModifyPageContent() {
     }
 
@@ -102,6 +109,9 @@ public final class ModifyPageContent {
     public static Identifier demoMaterial(PartItem.Kind kind, int index) {
         if (kind == PartItem.Kind.BOWSTRING) {
             return DEMO_BOWSTRING;
+        }
+        if (kind == PartItem.Kind.FLETCHING) {
+            return DEMO_FLETCHING;
         }
         // #682: a plating slot is slot 0 and wood makes no plating (D10), which would throw out of
         // ArmorStats#of at page build; cobalt is the roster's first plating material.

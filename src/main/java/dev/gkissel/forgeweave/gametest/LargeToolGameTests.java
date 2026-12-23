@@ -88,6 +88,34 @@ public class LargeToolGameTests {
     }
 
     /**
+     * The client's AoE outline draws {@link AoeHarvest#plan}; this proves that list is exactly what a
+     * break takes. A stone hammer swung at stone with obsidian in two of its nine spots must plan, and
+     * then break, the six stone neighbours and nothing else in the 5x5x5 around it.
+     */
+    @GameTest(template = "empty")
+    public static void plannedBlocksAreExactlyTheBrokenBlocks(GameTestHelper helper) {
+        ServerPlayer player = holdingLargeTool(helper, ForgeweaveItems.TOOL_HAMMER.get(), "stone");
+        fill(helper, ORIGIN, 2, Blocks.STONE.defaultBlockState());
+        helper.setBlock(ORIGIN.offset(1, 0, 0), Blocks.OBSIDIAN);
+        helper.setBlock(ORIGIN.offset(0, 1, 0), Blocks.OBSIDIAN);
+        BlockPos origin = helper.absolutePos(ORIGIN);
+
+        java.util.Set<BlockPos> planned = new java.util.HashSet<>(AoeHarvest.plan(player.getMainHandItem(), player,
+                origin, helper.getLevel().getBlockState(origin), false).extra());
+        player.gameMode.destroyBlock(origin);
+        java.util.Set<BlockPos> broken = new java.util.HashSet<>();
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-2, -2, -2), origin.offset(2, 2, 2))) {
+            if (!pos.equals(origin) && helper.getLevel().getBlockState(pos).isAir()) {
+                broken.add(pos.immutable());
+            }
+        }
+
+        helper.assertTrue(planned.size() == 6, "the plan must skip the two obsidian, planned " + planned);
+        helper.assertTrue(planned.equals(broken), "planned " + planned + " but broke " + broken);
+        helper.succeed();
+    }
+
+    /**
      * The 3x3 honors tool tier: a stone-headed hammer takes the stone it is swung at and leaves the
      * obsidian beside it, because the head material's {@code incorrect_for_tool} tag denies drops on
      * it -- which is the one check {@link AoeHarvest} makes ({@code ItemStack#isCorrectToolForDrops}).

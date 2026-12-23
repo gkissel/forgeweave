@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
@@ -58,6 +59,7 @@ import dev.gkissel.forgeweave.block.EnergizedTankBlock;
 import dev.gkissel.forgeweave.block.FaucetBlock;
 import dev.gkissel.forgeweave.block.FoliageType;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.PunjiBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
 import dev.gkissel.forgeweave.block.SearedChuteBlock;
@@ -205,6 +207,15 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         searedSlab("seared_slab_road", ForgeweaveBlocks.SEARED_SLAB_ROAD.get(), "seared_road");
         searedSlab("seared_slab_tile", ForgeweaveBlocks.SEARED_SLAB_TILE.get(), "seared_tile");
         searedSlab("seared_slab_creeper", ForgeweaveBlocks.SEARED_SLAB_CREEPER.get(), "seared_creeper");
+
+        // Brownstone (ForgeweaveBlocks#BROWNSTONE): upstream's cube_all blockstate per variant, and
+        // the same stairs and slab helpers as the seared family, all on the one derived texture.
+        for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
+            String name = "brownstone_" + brownstone.variant();
+            cubeAllBlock(name, brownstone.block().get());
+            searedStairs("brownstone_stairs_" + brownstone.variant(), brownstone.stairs().get(), name);
+            searedSlab("brownstone_slab_" + brownstone.variant(), brownstone.slab().get(), name);
+        }
 
         // The smeltery multiblock (docs/SCOPE.md M2 issue #95). Upstream 1.12's smeltery_controller
         // blockstate is the vanilla "orientable" shape with seared brick on every face but the front,
@@ -358,6 +369,7 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         });
 
         dryingRack();
+        smallGadgets();
 
         // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): plain cube_all geometry,
         // like the seared brick family, with one composited derived texture per ore (NOTICE.md).
@@ -1153,5 +1165,156 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             array.add(value);
         }
         return array;
+    }
+
+    /**
+     * The small gadgets' block models, upstream's blockstates/{stone_torch,stone_ladder,wood_rail,
+     * punji}.json and models/block/punji*.json (NOTICE.md). The torch, ladder and rail are vanilla's
+     * own models over upstream's textures, as upstream's blockstates are; the rail's corner takes
+     * upstream's separate turn texture.
+     */
+    private void smallGadgets() {
+        Map<String, Material> torch = textures("torch", modLoc("derived/block/stone_torch"));
+        simpleBlock(ForgeweaveBlocks.STONE_TORCH.get(), model("block/stone_torch", mcLoc("block/template_torch"), torch));
+        // Vanilla's wall torch model is authored facing east, a quarter turn from horizontalBlock's north.
+        Identifier wallTorch = model("block/stone_wall_torch", mcLoc("block/template_torch_wall"), torch);
+        forAllStates(ForgeweaveBlocks.STONE_WALL_TORCH.get(),
+                state -> variant(wallTorch, 0, (horizontalRotation(state) + 270) % 360));
+
+        Identifier ladderTexture = modLoc("derived/block/stone_ladder");
+        horizontalBlock(ForgeweaveBlocks.STONE_LADDER.get(), model("block/stone_ladder", mcLoc("block/ladder"),
+                textures("texture", ladderTexture, "particle", ladderTexture)));
+
+        Identifier railTexture = modLoc("derived/block/wooden_rail");
+        Identifier flat = railModel("wooden_rail", "rail_flat", railTexture);
+        Identifier corner = railModel("wooden_rail_corner", "rail_curved", modLoc("derived/block/wooden_rail_turn"));
+        Identifier raisedNe = railModel("wooden_rail_raised_ne", "template_rail_raised_ne", railTexture);
+        Identifier raisedSw = railModel("wooden_rail_raised_sw", "template_rail_raised_sw", railTexture);
+        forAllStates(ForgeweaveBlocks.WOODEN_RAIL.get(), state -> switch (state.getValue(RailBlock.SHAPE)) {
+            case NORTH_SOUTH -> variant(flat, 0, 0);
+            case EAST_WEST -> variant(flat, 0, 90);
+            case ASCENDING_EAST -> variant(raisedNe, 0, 90);
+            case ASCENDING_WEST -> variant(raisedSw, 0, 90);
+            case ASCENDING_NORTH -> variant(raisedNe, 0, 0);
+            case ASCENDING_SOUTH -> variant(raisedSw, 0, 0);
+            case SOUTH_EAST -> variant(corner, 0, 0);
+            case SOUTH_WEST -> variant(corner, 0, 90);
+            case NORTH_WEST -> variant(corner, 0, 180);
+            case NORTH_EAST -> variant(corner, 0, 270);
+        });
+
+        punji();
+    }
+
+    private Identifier railModel(String name, String parent, Identifier texture) {
+        return model("block/" + name, mcLoc("block/" + parent), textures("rail", texture));
+    }
+
+    /**
+     * Upstream's punji.json (five sticks, the item model too, with its inventory transforms) and
+     * punji_stick.json, which its blockstate adds once per connection moved half a block towards
+     * the neighbour. Vanilla elements can sit outside the block, so each connection is its own
+     * model with the stick already moved. The model is turned per {@code PunjiBlock#sides}.
+     */
+    private void punji() {
+        int[] q00 = quadrant(0, 0);
+        JsonObject display = new JsonObject();
+        display.add("gui", transform(jsonArray(30, 225, 0), jsonArray(0, 2, 0), 0.78125));
+        display.add("thirdperson_righthand", transform(jsonArray(75, 45, 0), jsonArray(0, 2.5, 1.5), 0.375));
+        display.add("firstperson_righthand", transform(jsonArray(-5, 0, 0), jsonArray(0, 3, 0), 0.7));
+        Identifier base = punjiModel("punji_sticks", display,
+                punjiStick(4, 4, q00),
+                punjiStick(4, 12, quadrant(8, 0)),
+                punjiStick(12, 12, quadrant(0, 8)),
+                punjiStick(12, 4, quadrant(8, 8)),
+                // The centre stick mixes quadrants, as upstream's does.
+                punjiStick(8, 8, new int[] {0, 0, 0, 0, 0, 0, 8, 0, 0, 8, 8, 8}));
+        Map<BooleanProperty, Identifier> connections = new LinkedHashMap<>();
+        connections.put(PunjiBlock.NORTH, punjiModel("punji_sticks_north", null, punjiStick(8, 0, q00)));
+        connections.put(PunjiBlock.EAST, punjiModel("punji_sticks_east", null, punjiStick(0, 8, q00)));
+        connections.put(PunjiBlock.NORTHEAST, punjiModel("punji_sticks_northeast", null, punjiStick(0, 0, q00)));
+        connections.put(PunjiBlock.NORTHWEST, punjiModel("punji_sticks_northwest", null, punjiStick(16, 0, q00)));
+
+        MultiPartGenerator punji = MultiPartGenerator.multiPart(ForgeweaveBlocks.PUNJI_STICKS.get());
+        for (Direction facing : Direction.values()) {
+            int x = switch (facing) {
+                case DOWN -> 0;
+                case UP -> 180;
+                default -> 90;
+            };
+            int y = switch (facing) {
+                case WEST -> 90;
+                case NORTH -> 180;
+                case EAST -> 270;
+                default -> 0;
+            };
+            punji = punji.with(new ConditionBuilder().term(PunjiBlock.FACING, facing), part(base, x, y, false));
+            for (var connection : connections.entrySet()) {
+                punji = punji.with(new ConditionBuilder().term(PunjiBlock.FACING, facing).term(connection.getKey(), true),
+                        part(connection.getValue(), x, y, false));
+            }
+        }
+        blockStates.accept(punji);
+        simpleBlockItem(ForgeweaveBlocks.PUNJI_STICKS.get(), base);
+    }
+
+    /** One punji model, written as JSON since 26.1's model templates carry no elements. */
+    private Identifier punjiModel(String name, @Nullable JsonObject display, JsonObject... sticks) {
+        JsonObject json = new JsonObject();
+        json.addProperty("parent", mcLoc("block/block").toString());
+        if (display != null) {
+            json.add("display", display);
+        }
+        JsonObject textures = new JsonObject();
+        textures.addProperty("all", modLoc("derived/block/punji_sticks").toString());
+        textures.addProperty("particle", "#all");
+        json.add("textures", textures);
+        JsonArray elements = new JsonArray();
+        for (JsonObject stick : sticks) {
+            elements.add(stick);
+        }
+        json.add("elements", elements);
+        Identifier id = modLoc("block/" + name);
+        models.accept(id, () -> json);
+        return id;
+    }
+
+    private static JsonObject transform(JsonArray rotation, JsonArray translation, double scale) {
+        JsonObject transform = new JsonObject();
+        transform.add("rotation", rotation);
+        transform.add("translation", translation);
+        transform.add("scale", jsonArray(scale, scale, scale));
+        return transform;
+    }
+
+    /** One face-quadrant origin pair (u, v) per face, in up, down, north, south, west, east order. */
+    private static int[] quadrant(int u, int v) {
+        return new int[] {u, v, u, v, u, v, u, v, u, v, u, v};
+    }
+
+    /**
+     * One 2x6x2 stick centred on (centreX, centreZ) in pixels, with upstream's face layout: each
+     * face reads the same spot of its texture quadrant, the quadrant's origin given per face.
+     */
+    private static JsonObject punjiStick(int centreX, int centreZ, int[] origins) {
+        Direction[] sides = {Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+        int[][] uvs = {{0, 0, 2, 2}, {2, 0, 4, 2}, {0, 2, 2, 8}, {2, 2, 4, 8}, {4, 2, 6, 8}, {6, 2, 8, 8}};
+        JsonObject faces = new JsonObject();
+        for (int i = 0; i < sides.length; i++) {
+            int u = origins[i * 2];
+            int v = origins[i * 2 + 1];
+            JsonObject face = new JsonObject();
+            face.add("uv", jsonArray(u + uvs[i][0], v + uvs[i][1], u + uvs[i][2], v + uvs[i][3]));
+            face.addProperty("texture", "#all");
+            if (sides[i] == Direction.DOWN) {
+                face.addProperty("cullface", Direction.DOWN.getSerializedName());
+            }
+            faces.add(sides[i].getSerializedName(), face);
+        }
+        JsonObject element = new JsonObject();
+        element.add("from", jsonArray(centreX - 1, 0, centreZ - 1));
+        element.add("to", jsonArray(centreX + 1, 6, centreZ + 1));
+        element.add("faces", faces);
+        return element;
     }
 }
