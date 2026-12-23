@@ -1,5 +1,13 @@
 {
   "input": "#c:tiny_dusts/brimspar",
   "fluid": "forgeweave:molten_brimspar",
-  "amount": 16
+  "amount": 16,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/brimspar"
+      ]
+    }
+  ]
 }

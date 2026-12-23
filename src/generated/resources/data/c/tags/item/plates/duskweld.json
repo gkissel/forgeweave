@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:duskweld_plate"
+    {
+      "id": "forgeweave:duskweld_plate",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hollowstone_dirty_dust"
+    {
+      "id": "forgeweave:hollowstone_dirty_dust",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:amethyst_bronze_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:amethyst_bronze_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_amethyst_bronze_small_dust": {

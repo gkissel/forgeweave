@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:stormalloy_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:stormalloy_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

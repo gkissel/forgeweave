@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -23,6 +24,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.config.ForgeweaveConfigCondition;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.jei.RecipeViewerContent;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
@@ -148,6 +150,38 @@ public class ClassicPresetGameTests {
             float lost = TraitPairingGameTests.lost(warded, wither, 10.0F);
             helper.assertTrue(lost < plain,
                     "a worn magic_protection piece must still soften a magic blow under classic, " + lost + " against " + plain);
+        } finally {
+            ForgeweaveConfig.CLASSIC.set(original);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The Modifier Worktable and borderless glass go under classic; ordinary clear glass, the Drying
+     * Rack and Embossing, which 1.12 had, stay. Both return once it is off.
+     */
+    @GameTest(template = "empty")
+    public static void classicHidesTheWorktableAndBorderlessGlassButKeepsEmbossing(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        boolean original = ForgeweaveConfig.CLASSIC.get();
+        ForgeweaveConfig.CLASSIC.set(true);
+        try {
+            helper.assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.MODIFIER_WORKTABLE.get())
+                            || ContentFamilies.itemEnabled(ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get())
+                            || ContentFamilies.itemEnabled(ForgeweaveItems.GLINTING_BORDERLESS_CLEAR_GLASS.get()),
+                    "classic must hide the Modifier Worktable and borderless glass");
+            helper.assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS.get())
+                            && ContentFamilies.itemEnabled(ForgeweaveItems.DRYING_RACK.get()),
+                    "classic must keep clear glass and the Drying Rack");
+            RecipeViewerContent content = RecipeViewerContent.build(registries);
+            helper.assertTrue(content.worktable().isEmpty(), "classic must list no worktable recipe");
+            helper.assertFalse(content.embossing().isEmpty(), "classic must keep embossing");
+
+            ForgeweaveConfig.CLASSIC.set(false);
+            helper.assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.MODIFIER_WORKTABLE.get())
+                            && ContentFamilies.itemEnabled(ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get())
+                            && !RecipeViewerContent.build(registries).worktable().isEmpty(),
+                    "turning classic off must bring both back");
         } finally {
             ForgeweaveConfig.CLASSIC.set(original);
         }

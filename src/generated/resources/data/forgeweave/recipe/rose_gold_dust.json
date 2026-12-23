@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:rose_gold_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:rose_gold_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

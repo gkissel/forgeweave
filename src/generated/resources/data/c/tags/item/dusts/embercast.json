@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:embercast_dust"
+    {
+      "id": "forgeweave:embercast_dust",
+      "required": false
+    }
   ]
 }

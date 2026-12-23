@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidweld_rod"
+    {
+      "id": "forgeweave:voidweld_rod",
+      "required": false
+    }
   ]
 }

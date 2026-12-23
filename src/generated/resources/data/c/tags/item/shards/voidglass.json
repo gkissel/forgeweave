@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidglass_shard"
+    {
+      "id": "forgeweave:voidglass_shard",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:nightshale_rod"
+    {
+      "id": "forgeweave:nightshale_rod",
+      "required": false
+    }
   ]
 }

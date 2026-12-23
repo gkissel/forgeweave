@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:shardline_tiny_dust"
+    {
+      "id": "forgeweave:shardline_tiny_dust",
+      "required": false
+    }
   ]
 }

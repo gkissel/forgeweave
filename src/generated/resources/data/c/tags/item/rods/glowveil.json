@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:glowveil_rod"
+    {
+      "id": "forgeweave:glowveil_rod",
+      "required": false
+    }
   ]
 }

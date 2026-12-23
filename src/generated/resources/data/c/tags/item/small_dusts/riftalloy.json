@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:riftalloy_small_dust"
+    {
+      "id": "forgeweave:riftalloy_small_dust",
+      "required": false
+    }
   ]
 }

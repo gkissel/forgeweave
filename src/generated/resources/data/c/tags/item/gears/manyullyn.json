@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:manyullyn_gear"
+    {
+      "id": "forgeweave:manyullyn_gear",
+      "required": false
+    }
   ]
 }

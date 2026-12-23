@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:resonite_rod"
+    {
+      "id": "forgeweave:resonite_rod",
+      "required": false
+    }
   ]
 }

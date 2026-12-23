@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:murkiron_gear"
+    {
+      "id": "forgeweave:murkiron_gear",
+      "required": false
+    }
   ]
 }

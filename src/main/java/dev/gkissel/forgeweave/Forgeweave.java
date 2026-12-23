@@ -73,6 +73,8 @@ import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.ForgeweaveConfigCondition; // #995
 import dev.gkissel.forgeweave.config.ForgeweaveConfigMigration; // #968 -- and the four SERVER specs
+import dev.gkissel.forgeweave.config.ForgeweaveStartupConfig; // #1370
+import dev.gkissel.forgeweave.config.MaterialFormsPayload; // #1370
 import dev.gkissel.forgeweave.data.ForgeweaveDataGenerators;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
@@ -133,6 +135,9 @@ public class Forgeweave {
         // one, and registering a tool is the first thing such a mod does, so the factory that builds
         // its item classes has to be in place before anything else here can throw.
         RegisteredTools.installItemFactory();
+        // #1370 -- before anything below loads ForgeweaveItems, which asks it which material forms to
+        // register. FML reads a STARTUP file inside this call.
+        modContainer.registerConfig(ModConfig.Type.STARTUP, ForgeweaveStartupConfig.SPEC, ForgeweaveStartupConfig.FILE_NAME);
         ForgeweaveDataComponents.DATA_COMPONENTS.register(modEventBus);
         // #919 -- the melee damage ledger M7 pays tool XP out of, an attachment on every
         // damaged LivingEntity. See DamageXpLedger.
@@ -177,6 +182,7 @@ public class Forgeweave {
         // T22 (#453) -- the Slimesling's launch sound, upstream's own slimesling.ogg.
         ForgeweaveSounds.SOUND_EVENTS.register(modEventBus);
         ForgeweaveRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        ForgeweaveRecipeSerializers.INGREDIENT_TYPES.register(modEventBus);
         ForgeweaveRecipeSerializers.RECIPE_TYPES.register(modEventBus);
         // #110 -- the M2 advancement chain's custom criteria (docs/SCOPE.md M2 issue #110).
         ForgeweaveCriteriaTriggers.TRIGGERS.register(modEventBus);
@@ -195,6 +201,7 @@ public class Forgeweave {
         modEventBus.addListener(this::registerDataPackRegistries);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerPayloads);
+        modEventBus.addListener(MaterialFormsPayload::send); // #1370
         // #796 -- the built-in Legacy resource pack (the pre-Forged look, opt-in). PackType filters
         // itself out on a dedicated server, same as every other CLIENT_RESOURCES-only pack finder.
         modEventBus.addListener(ForgeweaveResourcePacks::addPackFinders);
@@ -512,8 +519,8 @@ public class Forgeweave {
     }
 
     /**
-     * The Tool Station's rename field and planner fill, the guide book's bookmark, the veinmine key and a trait
-     * proc's particle/sound cue ride custom payloads.
+     * The Tool Station's rename field and planner fill, the guide book's bookmark, the veinmine key, a trait
+     * proc's particle/sound cue and the server's material forms ride custom payloads.
      */
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         RenameStationItemPayload.register(event.registrar("1"));
@@ -521,6 +528,7 @@ public class Forgeweave {
         SavedBookPagePayload.register(event.registrar("1"));
         VeinmineKey.Payload.register(event.registrar("1"));
         TraitFeedbackPayload.register(event.registrar("1"));
+        MaterialFormsPayload.register(event.registrar("1"));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

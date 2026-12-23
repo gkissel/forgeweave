@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:atomic_matter_alloy_wire"
+    {
+      "id": "forgeweave:atomic_matter_alloy_wire",
+      "required": false
+    }
   ]
 }

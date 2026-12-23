@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ardite_tiny_dust"
+    {
+      "id": "forgeweave:ardite_tiny_dust",
+      "required": false
+    }
   ]
 }

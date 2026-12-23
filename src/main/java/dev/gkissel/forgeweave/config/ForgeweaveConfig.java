@@ -257,6 +257,26 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue GADGETS;
 
     /**
+     * The Modifier Worktable (issue #1336), which 1.12 never had. Off, its crafting recipe stops
+     * matching, no worktable recipe resolves and the block leaves the creative tab and the recipe
+     * viewers. One already placed still opens, keeps what it holds and says why it is idle, the same
+     * as {@link #SMELTERY}. Read by {@link dev.gkissel.forgeweave.modifier.Worktable}.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue MODIFIER_WORKTABLE;
+
+    /**
+     * Borderless clear glass (issue #1336), which 1.12 never had: the plain and the glinting block
+     * and all 16 colours of each. Off, nothing cuts into them at a stonecutter and they leave the
+     * creative tab and the recipe viewers. One already owned still places, drops itself and cuts back
+     * into ordinary clear glass, which this never touches.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue BORDERLESS_GLASS;
+
+    /**
      * The smeltery as a whole: melting, entity melting, alloying and casting all stop resolving, and
      * the smeltery GUI says why. Its blocks stay registered and a formed structure keeps its fluids
      * -- see {@link #HARVEST_TOOLS} for the shared "unobtainable, never unregistered" rule.
@@ -1001,10 +1021,10 @@ public final class ForgeweaveConfig {
         // Issue #1336. Appended last so an existing general-server.toml keeps its key order.
         CLASSIC = builder
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
-                        "its own option says: armor, tool and armor leveling, Track B ore generation, the",
-                        "energized tank and the integrations with other mods. Recipe viewers, block overlays",
-                        "and pack-defined traits and modifiers stay on. Set it back to false and every option",
-                        "goes back to the value in its own file.")
+                        "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
+                        "clear glass, Track B ore generation, the energized tank and the integrations with",
+                        "other mods. Recipe viewers, block overlays and pack-defined traits and modifiers stay",
+                        "on. Set it back to false and every option goes back to the value in its own file.")
                 .define("classic", false);
         builder.pop();
         GENERAL_SPEC = builder.build();
@@ -1086,6 +1106,16 @@ public final class ForgeweaveConfig {
                 .comment("The largest share of a blow those extra points may bring the total reduction to,",
                         "armor and Protection together. Vanilla armor alone stops at 0.8.")
                 .defineInRange("armorReductionCeiling", ARMOR_REDUCTION_CEILING_DEFAULT, 0.8D, 0.95D);
+        // Issue #1336. Appended last so an existing content-server.toml keeps its key order.
+        MODIFIER_WORKTABLE = builder
+                .comment("If true, the Modifier Worktable can be crafted and used. With this off one already",
+                        "placed still opens and gives back what it holds, but it changes no tool and says so.")
+                .define("modifierWorktable", true);
+        BORDERLESS_GLASS = builder
+                .comment("If true, borderless clear glass (plain and glinting, in every colour) can be cut at a",
+                        "stonecutter. With this off blocks already in a world stay, and still cut back into",
+                        "ordinary clear glass.")
+                .define("borderlessGlass", true);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1418,7 +1448,7 @@ public final class ForgeweaveConfig {
         WORLDGEN_SPEC = builder.build();
 
         CLASSIC_OFF = Set.of(
-                ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING,
+                ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS,
                 GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
