@@ -86,7 +86,7 @@ public final class ContentFamilies {
     /**
      * Whether {@code item} is obtainable under the current family toggles: false for a tool of an off
      * family, for the parts, patterns and casts that serve only off families, and for a Slimesling
-     * while {@code gadgets} is off. Anything else -- every block, ingot, fluid bucket and modifier
+     * or a small gadget while {@code gadgets} is off. Anything else -- every block, ingot, fluid bucket and modifier
      * item -- answers true, since no family owns it.
      *
      * <p>Matched off the item's own registry name rather than off an item-to-family map: part items
@@ -103,6 +103,9 @@ public final class ContentFamilies {
                     .orElse(true);
         }
         if (item instanceof SlimeSlingItem || item == ForgeweaveItems.DRYING_RACK.get()) {
+            return ForgeweaveConfig.enabled(ForgeweaveConfig.GADGETS);
+        }
+        if (ForgeweaveItems.smallGadgets().stream().anyMatch(gadget -> gadget.get() == item)) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.GADGETS);
         }
         Identifier id = BuiltInRegistries.ITEM.getKey(item);

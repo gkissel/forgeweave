@@ -41,9 +41,8 @@ import dev.gkissel.forgeweave.item.ToolItem;
  *       {@code ToolHelper.damageTool(stack, 1, player)}.
  * </ul>
  *
- * <p>ponytail: no shearing of blocks or entities (upstream's kama also shears sheep and leaves).
- * Leaves already come off through the scythe's 3x3x3 area mining and its {@code mineable/hoe} tag;
- * shears-on-entities is its own behavior with its own art and sounds, and no issue asks for it.
+ * <p>Shearing is not here: the kama shears entities in {@code KamaItem#interactLivingEntity} and
+ * blocks through its {@code SHEARS_DIG} ability ({@code KamaItem#EFFECTIVE}).
  */
 public final class CropHarvest {
 

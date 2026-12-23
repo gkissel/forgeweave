@@ -9,17 +9,22 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -141,6 +146,46 @@ public final class ForgeweaveBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()
                     .ignitedByLava().setId(blockKey("drying_rack"))));
+    // The small gadgets, upstream 1.12's gadgets/block/BlockStoneTorch, BlockStoneLadder,
+    // BlockWoodRail and BlockPunji (NOTICE.md). Each is its vanilla counterpart with upstream's
+    // hardness and sound: the torch 0 and stone, light 14 (upstream's 0.9375); the ladder 0.1 and
+    // stone; the rail 0.2 and wood. Vanilla 1.21 splits a torch into a standing and a wall block,
+    // so the stone torch is two blocks behind one item, as the vanilla torch is.
+    public static final DeferredBlock<TorchBlock> STONE_TORCH = BLOCKS.registerBlock("stone_torch",
+            properties -> new TorchBlock(ParticleTypes.FLAME, properties), () -> stoneTorchProperties());
+    public static final DeferredBlock<WallTorchBlock> STONE_WALL_TORCH = BLOCKS.registerBlock("stone_wall_torch",
+            properties -> new WallTorchBlock(ParticleTypes.FLAME, properties), () -> stoneTorchProperties()
+                    .overrideLootTable(STONE_TORCH.get().getLootTable())
+                    .overrideDescription(STONE_TORCH.get().getDescriptionId()));
+    public static final DeferredBlock<LadderBlock> STONE_LADDER = BLOCKS.registerBlock("stone_ladder",
+            LadderBlock::new, () -> BlockBehaviour.Properties.of()
+                    .forceSolidOff()
+                    .strength(0.1F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RailBlock> WOODEN_RAIL = BLOCKS.registerBlock("wooden_rail",
+            RailBlock::new, () -> BlockBehaviour.Properties.of()
+                    .noCollision()
+                    .strength(0.2F)
+                    .sound(SoundType.WOOD));
+    // Material.PLANTS, hardness 3.0, SoundType.PLANT (1.21's GRASS). See PunjiBlock.
+    public static final DeferredBlock<PunjiBlock> PUNJI_STICKS = BLOCKS.registerBlock("punji_sticks",
+            PunjiBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .strength(3.0F)
+                    .sound(SoundType.GRASS)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+
+    private static BlockBehaviour.Properties stoneTorchProperties() {
+        return BlockBehaviour.Properties.of()
+                .noCollision()
+                .instabreak()
+                .lightLevel(state -> 14)
+                .sound(SoundType.STONE)
+                .pushReaction(PushReaction.DESTROY);
+    }
 
     // Grout (docs/SCOPE.md M2 issue #93; issue #129 fix). Upstream 1.12 ships it as one state of
     // BlockSoil (SoilTypes.GROUT, NOTICE.md): Material.SAND, hardness 3.0, SoundType.SAND, and a

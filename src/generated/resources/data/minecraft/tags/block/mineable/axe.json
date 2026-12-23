@@ -9,12 +9,14 @@
     "forgeweave:part_chest",
     "forgeweave:wooden_hopper",
     "forgeweave:drying_rack",
+    "forgeweave:wooden_rail",
     "forgeweave:firewood",
     "forgeweave:blue_slime_vine_end",
     "forgeweave:blue_slime_vine_mid",
     "forgeweave:blue_slime_vine",
     "forgeweave:purple_slime_vine_end",
     "forgeweave:purple_slime_vine_mid",
-    "forgeweave:purple_slime_vine"
+    "forgeweave:purple_slime_vine",
+    "forgeweave:punji_sticks"
   ]
 }
