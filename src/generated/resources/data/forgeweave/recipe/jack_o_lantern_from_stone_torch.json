@@ -2,19 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:carved_pumpkin"
-    },
-    "B": {
-      "item": "forgeweave:stone_torch"
-    }
+    "A": "minecraft:carved_pumpkin",
+    "B": "forgeweave:stone_torch"
   },
   "pattern": [
     "A",
     "B"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:jack_o_lantern"
   }
 }

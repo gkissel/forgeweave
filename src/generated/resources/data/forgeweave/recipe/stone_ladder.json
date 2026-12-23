@@ -2,9 +2,7 @@
   "type": "forgeweave:gated_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:rods/stone"
-    }
+    "A": "#c:rods/stone"
   },
   "pattern": [
     "A A",

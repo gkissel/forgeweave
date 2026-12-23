@@ -2,9 +2,7 @@
   "type": "forgeweave:gated_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:sugar_cane"
-    }
+    "A": "minecraft:sugar_cane"
   },
   "pattern": [
     "A A",

@@ -2,12 +2,8 @@
   "type": "forgeweave:gated_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "minecraft:planks"
-    },
-    "B": {
-      "tag": "c:rods/wooden"
-    }
+    "A": "#minecraft:planks",
+    "B": "#c:rods/wooden"
   },
   "pattern": [
     "A A",

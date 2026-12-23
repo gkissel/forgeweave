@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "forgeweave:brownstone_road"
-    }
+    "#": "forgeweave:brownstone_road"
   },
   "pattern": [
     "#  ",

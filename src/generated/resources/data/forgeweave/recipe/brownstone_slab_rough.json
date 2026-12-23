@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "forgeweave:brownstone_rough"
-    }
+    "#": "forgeweave:brownstone_rough"
   },
   "pattern": [
     "###"

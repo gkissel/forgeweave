@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "forgeweave:brownstone_tile"
-  },
+  "ingredient": "forgeweave:brownstone_tile",
   "result": {
     "count": 2,
     "id": "forgeweave:brownstone_slab_tile"
