@@ -41,6 +41,7 @@ import dev.gkissel.forgeweave.block.CastingBlockEntity;
 import dev.gkissel.forgeweave.block.DryingRackBlockEntity;
 import dev.gkissel.forgeweave.block.ChestBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlockEntities;
+import dev.gkissel.forgeweave.block.SlimeJumpBoost;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SearedChannelBlockEntity;
@@ -338,6 +339,7 @@ public class Forgeweave {
         // #452 -- parity audit T21: the slime boots' bounce and fall-damage cancel, upstream's
         // ItemSlimeBoots#onFall. See SlimeBootsItem for the side split.
         NeoForge.EVENT_BUS.addListener(SlimeBootsItem::onFall);
+        NeoForge.EVENT_BUS.addListener(SlimeJumpBoost::onLivingJump);
         // #452/#453 -- parity audit T21 and T22: the boots' rebound and the momentum a Slimesling-flung
         // player keeps through the arc, both upstream's shared SlimeBounceHandler. See that class.
         NeoForge.EVENT_BUS.addListener(SlimeBounceHandler::onPlayerTickPost);
