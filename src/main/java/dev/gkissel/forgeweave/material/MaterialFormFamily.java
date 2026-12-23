@@ -3,6 +3,8 @@ package dev.gkissel.forgeweave.material;
 import java.util.Arrays;
 import java.util.List;
 
+import net.minecraft.network.chat.Component;
+
 /**
  * The groups of {@link MaterialForm}s a pack can switch off (issue #1370), one toggle each in {@link
  * dev.gkissel.forgeweave.config.ForgeweaveStartupConfig}. A form names its family in its own
@@ -33,6 +35,11 @@ public enum MaterialFormFamily {
     /** The toggle's key in {@code config/forgeweave/forms-startup.toml}. */
     public String configKey() {
         return configKey;
+    }
+
+    /** The toggle's name on NeoForge's config screen, reused wherever a player reads about the family. */
+    public Component displayName() {
+        return Component.translatable("forgeweave.configuration." + configKey);
     }
 
     /** The toggle's comment lines in that file. */
