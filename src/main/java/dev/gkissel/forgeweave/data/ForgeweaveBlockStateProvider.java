@@ -206,6 +206,15 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         searedSlab("seared_slab_tile", ForgeweaveBlocks.SEARED_SLAB_TILE.get(), "seared_tile");
         searedSlab("seared_slab_creeper", ForgeweaveBlocks.SEARED_SLAB_CREEPER.get(), "seared_creeper");
 
+        // Brownstone (ForgeweaveBlocks#BROWNSTONE): upstream's cube_all blockstate per variant, and
+        // the same stairs and slab helpers as the seared family, all on the one derived texture.
+        for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
+            String name = "brownstone_" + brownstone.variant();
+            cubeAllBlock(name, brownstone.block().get());
+            searedStairs("brownstone_stairs_" + brownstone.variant(), brownstone.stairs().get(), name);
+            searedSlab("brownstone_slab_" + brownstone.variant(), brownstone.slab().get(), name);
+        }
+
         // The smeltery multiblock (docs/SCOPE.md M2 issue #95). Upstream 1.12's smeltery_controller
         // blockstate is the vanilla "orientable" shape with seared brick on every face but the front,
         // and the front swapping between a lit and an unlit texture on its `active` property

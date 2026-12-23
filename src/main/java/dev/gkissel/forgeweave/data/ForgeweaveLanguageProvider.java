@@ -313,6 +313,25 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.SEARED_SLAB_TILE, "Seared Tile Slab");
         addBlock(ForgeweaveBlocks.SEARED_SLAB_CREEPER, "Seared Creeperface Slab");
 
+        // Brownstone, names ported from upstream 1.12's tile.tconstruct.brownstone*.name entries
+        // (NOTICE.md). Slabs and stairs append to the block name, except upstream's singular
+        // "Brownstone Tile" against the block's "Brownstone Tiles".
+        brownstone(ForgeweaveBlocks.BROWNSTONE_SMOOTH, "Smooth Brownstone");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_ROUGH, "Rough Brownstone");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_PAVER, "Brownstone Paver");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_BRICKS, "Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_CRACKED_BRICKS, "Cracked Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_FANCY_BRICKS, "Fancy Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_SQUARE_BRICKS, "Square Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_ROAD, "Brownstone Road");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_CREEPER, "Brownstone Creeperface");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_TRIANGLE_BRICKS, "Triangle Brownstone Bricks");
+        brownstone(ForgeweaveBlocks.BROWNSTONE_SMALL_BRICKS, "Small Brownstone Bricks");
+        addBlock(ForgeweaveBlocks.BROWNSTONE_TILE.block(), "Brownstone Tiles");
+        addBlock(ForgeweaveBlocks.BROWNSTONE_TILE.stairs(), "Brownstone Tile Stairs");
+        addBlock(ForgeweaveBlocks.BROWNSTONE_TILE.slab(), "Brownstone Tile Slab");
+        add("tooltip.forgeweave.brownstone", "You move a bit faster on it");
+
         // The smeltery multiblock (docs/SCOPE.md M2 issue #95). Tank/drain names follow upstream
         // 1.12's tile.tconstruct.*.name entries; the two core tiers are SCOPE.md's own vocabulary.
         addBlock(ForgeweaveBlocks.STANDARD_CORE, "Standard Core");
@@ -4344,6 +4363,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.leafsprung.description", "A %s%% chance that a shot costs no arrow.");
 
         add("tooltip.forgeweave.trait.banked_strike", "Banked: %s charges, worth %s damage");
+    }
+
+    /** One brownstone variant's block, plus its stairs and slab named after it. */
+    private void brownstone(ForgeweaveBlocks.Brownstone brownstone, String name) {
+        addBlock(brownstone.block(), name);
+        addBlock(brownstone.stairs(), name + " Stairs");
+        addBlock(brownstone.slab(), name + " Slab");
     }
 
     /** One tool's ported {@code ContentTool#properties} bullets, keyed {@code <tool>.property.<n>}. */

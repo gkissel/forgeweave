@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "forgeweave:block/brownstone_slab_paver"
+    },
+    "type=double": {
+      "model": "forgeweave:block/brownstone_paver"
+    },
+    "type=top": {
+      "model": "forgeweave:block/brownstone_slab_paver_top"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "experience": 0.1,
+  "ingredient": "forgeweave:brownstone_rough",
+  "result": {
+    "id": "forgeweave:brownstone_smooth"
+  }
+}
