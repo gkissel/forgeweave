@@ -48,6 +48,8 @@ public final class ContentFamilies {
     private static final String PATTERN_PREFIX = "pattern_";
     private static final String CAST_PREFIX = "cast_";
     private static final String CLAY_PREFIX = "clay_";
+    /** Ends the id of all 34 borderless glasses, plain and glinting, coloured or not, and of nothing else. */
+    private static final String BORDERLESS_GLASS_SUFFIX = "borderless_clear_glass";
 
     /** Whether {@code category}'s family is currently on. */
     public static boolean enabled(ToolConstants.Category category) {
@@ -85,9 +87,10 @@ public final class ContentFamilies {
 
     /**
      * Whether {@code item} is obtainable under the current family toggles: false for a tool of an off
-     * family, for the parts, patterns and casts that serve only off families, and for a Slimesling
-     * or a small gadget while {@code gadgets} is off. Anything else -- every block, ingot, fluid bucket and modifier
-     * item -- answers true, since no family owns it.
+     * family, for the parts, patterns and casts that serve only off families, for a Slimesling, a
+     * Drying Rack or a small gadget while {@code gadgets} is off, and for the Modifier Worktable and
+     * the borderless clear glasses while their own toggles are. Anything else -- every other block,
+     * ingot, fluid bucket and modifier item -- answers true, since no family owns it.
      *
      * <p>Matched off the item's own registry name rather than off an item-to-family map: part items
      * are registered under the same id {@link ToolConstants.PartSlot#partId()} names, and their
@@ -108,11 +111,17 @@ public final class ContentFamilies {
         if (ForgeweaveItems.smallGadgets().stream().anyMatch(gadget -> gadget.get() == item)) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.GADGETS);
         }
+        if (item == ForgeweaveItems.MODIFIER_WORKTABLE.get()) {
+            return ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIER_WORKTABLE);
+        }
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (!id.getNamespace().equals(Forgeweave.MODID)) {
             return true;
         }
         String path = id.getPath();
+        if (path.endsWith(BORDERLESS_GLASS_SUFFIX)) {
+            return ForgeweaveConfig.enabled(ForgeweaveConfig.BORDERLESS_GLASS);
+        }
         if (item instanceof PartItem) {
             return partEnabled(id);
         }
