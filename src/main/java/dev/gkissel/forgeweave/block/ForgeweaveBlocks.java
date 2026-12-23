@@ -154,19 +154,19 @@ public final class ForgeweaveBlocks {
     // #339 -- green and magma slimy mud: two more states of the same upstream BlockSoil as grout
     // above (SoilTypes.SLIMY_MUD_GREEN / SLIMY_MUD_MAGMA, NOTICE.md), so they share its properties
     // verbatim. Furnace-smelting one yields its slime crystal (upstream TinkerTools, 0.75 xp) --
-    // that smelt is the whole reason these blocks exist here; upstream's other mud behaviors
-    // (onEntityWalk slowdown, sustaining slime plants) belong to world content and stay out of
-    // scope until #181. Blue mud joined them in #635, once blue slime balls existed to craft it.
-    public static final DeferredBlock<Block> SLIMY_MUD_GREEN =
-            BLOCKS.registerSimpleBlock("slimy_mud_green", () -> soilProperties(MapColor.COLOR_GREEN));
+    // upstream's walk slowdown and jump boost for green and blue mud live in SlimyMudBlock and
+    // SlimeJumpBoost; sustaining slime plants is still out of scope. Blue mud joined in #635,
+    // once blue slime balls existed to craft it.
+    public static final DeferredBlock<SlimyMudBlock> SLIMY_MUD_GREEN = BLOCKS.registerBlock("slimy_mud_green",
+            SlimyMudBlock::new, () -> soilProperties(MapColor.COLOR_GREEN));
     public static final DeferredBlock<Block> SLIMY_MUD_MAGMA =
             BLOCKS.registerSimpleBlock("slimy_mud_magma", () -> soilProperties(MapColor.COLOR_ORANGE));
     // #635 (parity audit T57): blue slimy mud, the third BlockSoil mud state (SoilTypes.SLIMY_MUD_BLUE,
     // NOTICE.md). #339 left it out because upstream's slimy_mud_blue.json wants four blue slime balls
     // and there were none; there are now, so it arrives with them and its furnace smelt replaces
     // #232's interim "green crystal + lapis" craft for the blue slime crystal.
-    public static final DeferredBlock<Block> SLIMY_MUD_BLUE =
-            BLOCKS.registerSimpleBlock("slimy_mud_blue", () -> soilProperties(MapColor.COLOR_LIGHT_BLUE));
+    public static final DeferredBlock<SlimyMudBlock> SLIMY_MUD_BLUE = BLOCKS.registerBlock("slimy_mud_blue",
+            SlimyMudBlock::new, () -> soilProperties(MapColor.COLOR_LIGHT_BLUE));
 
     // #429 -- graveyard soil and consecrated soil, the last two BlockSoil states Forgeweave was
     // missing (SoilTypes.GRAVEYARD / CONSECRATED, NOTICE.md). Same soilProperties() as grout and
