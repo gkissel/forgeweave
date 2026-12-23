@@ -35,9 +35,9 @@ import dev.gkissel.forgeweave.worldgen.NetherOrePlacement; // #276
 /**
  * docs/SCOPE.md M2 issue #104's ore-block verification: cobalt and ardite ore gate on the netherite
  * tier that issue #433 maps upstream 1.12's {@code HarvestLevels.COBALT} onto
- * ({@code ForgeweaveBlockTagsProvider} javadoc), and each drops exactly one raw item
- * -- upstream's own unconditional, non-fortuned self-drop (BlockOre, NOTICE.md), adapted to
- * Forgeweave's raw-ore item split (#103) instead of dropping the block.
+ * ({@code ForgeweaveBlockTagsProvider} javadoc), and each drops exactly one raw item to an
+ * unenchanted pickaxe -- Forgeweave's raw-ore item split (#103) instead of upstream's BlockOre
+ * dropping the block. Fortune and Silk Touch are {@link OreLootGameTests}' (#1368).
  *
  * <p>World generation itself was left entirely to the manual release checklist here (locate the ore
  * in a live Nether world), because the configured/placed feature + biome modifier JSON had no code

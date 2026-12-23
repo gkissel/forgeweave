@@ -39,6 +39,30 @@
   },
   {
     "name": "furnace",
+    "type": "image with text below",
+    "image": "forgeweave:textures/derived/gui/book/seared_furnace.png"
+  },
+  {
+    "name": "furnace_structure",
     "type": "text"
+  },
+  {
+    "name": "furnace_multiblock",
+    "type": "structure",
+    "data": "structure/furnace.json"
+  },
+  {
+    "name": "reservoir",
+    "type": "image with text below",
+    "image": "forgeweave:textures/derived/gui/book/seared_reservoir.png"
+  },
+  {
+    "name": "reservoir_structure",
+    "type": "text"
+  },
+  {
+    "name": "reservoir_multiblock",
+    "type": "structure",
+    "data": "structure/reservoir.json"
   }
 ]

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "forgeweave:block/brownstone_slab_triangle_bricks"
+    },
+    "type=double": {
+      "model": "forgeweave:block/brownstone_triangle_bricks"
+    },
+    "type=top": {
+      "model": "forgeweave:block/brownstone_slab_triangle_bricks_top"
+    }
+  }
+}

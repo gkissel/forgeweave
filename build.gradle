@@ -193,6 +193,10 @@ neoForge {
             if (project.hasProperty('harnessSmelteryOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_smeltery_only', 'true'
             }
+            // -PharnessInnerRenderOnly: capture the smeltery and reservoir interiors and exit.
+            if (project.hasProperty('harnessInnerRenderOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_inner_render_only', 'true'
+            }
             // -PharnessPlannerOnly: capture the tool planner scenes (issue #1257) and exit.
             if (project.hasProperty('harnessPlannerOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_planner_only', 'true'
@@ -204,6 +208,10 @@ neoForge {
             // -PharnessTwoHandedOnly: capture how players hold the broadsword and exit.
             if (project.hasProperty('harnessTwoHandedOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_two_handed_only', 'true'
+            }
+            // -PharnessBrownstoneOnly: capture the brownstone blocks and the Gadgets tab and exit.
+            if (project.hasProperty('harnessBrownstoneOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_brownstone_only', 'true'
             }
             // -PharnessBookOnly: capture just the guide-book pages and exit.
             if (project.hasProperty('harnessBookOnly')) {

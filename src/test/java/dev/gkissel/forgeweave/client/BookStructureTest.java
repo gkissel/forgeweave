@@ -25,6 +25,7 @@ import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.client.book.BookStructure;
 import dev.gkissel.forgeweave.client.book.BookStructure.PageDef;
 import dev.gkissel.forgeweave.client.book.BookStructure.SectionDef;
+import dev.gkissel.forgeweave.client.book.StructureInfo;
 
 /**
  * Issue #651, the data-driven slice: the book's section and page structure moves out of hardcoded
@@ -193,10 +194,12 @@ class BookStructureTest {
         List<PageDef> pages = section("smeltery").pages();
 
         assertEquals(List.of("intro", "grout", "structure", "multiblock", "working", "fuel", "cores",
-                "entity_melting", "energized", "furnace"),
+                "entity_melting", "energized", "furnace", "furnace_structure", "furnace_multiblock",
+                "reservoir", "reservoir_structure", "reservoir_multiblock"),
                 pages.stream().map(PageDef::name).toList(),
                 "#1105: bricks, then the rules, then the picture, then melting, heat, cores, what "
-                        + "walks in, energy, and the two non-smeltery seared multiblocks");
+                        + "walks in, energy, and the two non-smeltery seared multiblocks, each as "
+                        + "the 1.12 book has them: intro, rules, structure preview");
         PageDef multiblock = pages.get(3);
 
         assertEquals("multiblock", multiblock.name());
@@ -207,6 +210,13 @@ class BookStructureTest {
         assertFalse(manifest.contains("book.forgeweave.smeltery.multiblock.title"),
                 "upstream's structure page has no title, so the manifest must not demand one");
         assertFalse(manifest.contains("book.forgeweave.smeltery.multiblock.text"));
+        assertEquals("structure/furnace.json", pages.get(11).data());
+        assertEquals("structure/reservoir.json", pages.get(14).data());
+        for (String file : List.of("structure/furnace.json", "structure/reservoir.json")) {
+            StructureInfo info = StructureInfo.load(file);
+            assertEquals(4, info.height(), file + " is upstream's 4x4x4 box");
+            assertNotNull(info.stateAt(2, 1, 3), file + " puts its controller in the front wall");
+        }
     }
 
     /**
