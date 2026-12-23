@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brownstone_creeper": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:brownstone_creeper"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "forgeweave:brownstone_stairs_creeper"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brownstone_creeper"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:brownstone_stairs_creeper"
+    ]
+  }
+}

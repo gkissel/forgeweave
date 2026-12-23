@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brownstone_paver": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:brownstone_paver"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "forgeweave:brownstone_slab_paver_from_brownstone_paver_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brownstone_paver"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:brownstone_slab_paver_from_brownstone_paver_stonecutting"
+    ]
+  }
+}

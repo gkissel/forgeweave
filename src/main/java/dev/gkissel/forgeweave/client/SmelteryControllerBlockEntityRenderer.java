@@ -6,6 +6,7 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -14,14 +15,21 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.FastColor;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryStructure;
@@ -39,13 +47,18 @@ import dev.gkissel.forgeweave.block.SmelteryTank;
  * reuses: still sprite on every face rather than upstream's separate flowing texture for the sides,
  * drawn on {@link RenderType#translucent()}, tinted by the fluid's client extension.
  *
+ * <p>Since the parity gap list's in-world rendering row it also draws the items melting inside, one per
+ * interior block, as upstream's {@code SmelteryRenderer} does (see {@link #renderMeltingItems}), and
+ * its fluid half is shared with {@link SearedReservoirBlockEntityRenderer} through {@link
+ * #renderFluids}.
+ *
  * <p>Only the bottom layer draws a floor and only the top layer a lid -- the boundary between two
  * stacked layers is two coincident quads that nothing can see between, and skipping them costs
  * nothing but the z-fighting they would otherwise flicker with.
  */
 public class SmelteryControllerBlockEntityRenderer implements BlockEntityRenderer<SmelteryControllerBlockEntity> {
     /** Keeps the pool a hair inside the interior walls and floor so it doesn't z-fight them (upstream's {@code FLUID_OFFSET}). */
-    private static final float INSET = 0.01f;
+    static final float INSET = 0.01f;
 
     /**
      * Shortest a fluid layer may render, in blocks. Upstream's {@code calcLiquidHeights} min of 100
@@ -60,28 +73,108 @@ public class SmelteryControllerBlockEntityRenderer implements BlockEntityRendere
     public void render(SmelteryControllerBlockEntity blockEntity, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         SmelteryStructure structure = blockEntity.structure();
-        SmelteryTank tank = blockEntity.tank();
+        Level level = blockEntity.getLevel();
+        if (structure == null || level == null) {
+            return;
+        }
+        BlockPos min = structure.interiorMin();
+        renderFluids(blockEntity.tank(), level, blockEntity.getBlockPos(), min, structure.interiorMax(), INSET, min,
+                poseStack, bufferSource, packedOverlay);
+        renderMeltingItems(blockEntity, level, structure, poseStack, bufferSource);
+    }
+
+    /**
+     * Upstream {@code SmelteryRenderer#render}'s item loop: each melting item drawn in the interior
+     * block its slot maps to (see {@link #slotX}), centred in that block at full size, lit by that
+     * block's own light. Anything that is not a block lies flat, rotated -90 degrees about X, as
+     * upstream does for every non-{@code ItemBlock}; blocks stand as themselves. Upstream renders
+     * with {@code TransformType.NONE}, which is {@link ItemDisplayContext#NONE} here.
+     *
+     * <p>Reads through {@link SmelteryControllerBlockEntity#itemHandler()}, which is one cached
+     * wrapper, so nothing is allocated per item per frame.
+     */
+    private static void renderMeltingItems(SmelteryControllerBlockEntity blockEntity, Level level,
+            SmelteryStructure structure, PoseStack poseStack, MultiBufferSource bufferSource) {
+        IItemHandler items = blockEntity.itemHandler();
+        int width = structure.width();
+        int depth = structure.depth();
+        int height = structure.height();
+        BlockPos origin = blockEntity.getBlockPos();
+        BlockPos min = structure.interiorMin();
+        int dx = min.getX() - origin.getX();
+        int dy = min.getY() - origin.getY();
+        int dz = min.getZ() - origin.getZ();
+        ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
+        BlockPos.MutableBlockPos lightPos = new BlockPos.MutableBlockPos();
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            ItemStack stack = items.getStackInSlot(slot);
+            int x = slotX(slot, width, depth);
+            int y = slotY(slot, width, depth);
+            int z = slotZ(slot, width, depth);
+            // Slots past the interior (an inventory not yet resized after the structure shrank) have
+            // nowhere to draw.
+            if (stack.isEmpty() || y >= height) {
+                continue;
+            }
+            int light = LevelRenderer.getLightColor(level, lightPos.set(min.getX() + x, min.getY() + y, min.getZ() + z));
+            poseStack.pushPose();
+            poseStack.translate(dx + x + 0.5f, dy + y + 0.5f, dz + z + 0.5f);
+            if (!(stack.getItem() instanceof BlockItem)) {
+                poseStack.mulPose(Axis.XP.rotationDegrees(-90f));
+            }
+            itemRenderer.renderStatic(stack, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, poseStack,
+                    bufferSource, level, (int) origin.asLong() + slot);
+            poseStack.popPose();
+        }
+    }
+
+    /**
+     * Which interior column a melting slot sits in along X, counted from {@code interiorMin} --
+     * upstream's {@code i % layer % xd}. Slots fill a whole floor layer, X fastest then Z, before
+     * moving up one block.
+     */
+    static int slotX(int slot, int width, int depth) {
+        return slot % (width * depth) % width;
+    }
+
+    /** The interior layer a melting slot sits in, counted from the floor -- upstream's {@code i / layer}. */
+    static int slotY(int slot, int width, int depth) {
+        return slot / (width * depth);
+    }
+
+    /** Which interior row a melting slot sits in along Z -- upstream's {@code i % layer / xd}. */
+    static int slotZ(int slot, int width, int depth) {
+        return slot % (width * depth) / width;
+    }
+
+    /**
+     * Draws {@code tank}'s fluids stacked bottom-up between {@code min} and {@code max} (inclusive
+     * block positions; only their X/Z and the Y span matter), relative to {@code origin}, the block
+     * entity's own position. Upstream's {@code SmelteryTankRenderer#renderFluids}, which both the
+     * smeltery and the Tinker Tank renderer call: {@code edgeInset} is its {@code
+     * offsetToBlockEdge}, how far the pool stays inside the X/Z edges, while the floor and lid
+     * always keep {@link #INSET}. {@code lightPos} is where the pool takes its light from.
+     */
+    static void renderFluids(SmelteryTank tank, Level level, BlockPos origin, BlockPos min, BlockPos max,
+            float edgeInset, BlockPos lightPos, PoseStack poseStack, MultiBufferSource bufferSource, int packedOverlay) {
         List<FluidStack> fluids = tank.fluids();
-        if (structure == null || fluids.isEmpty() || tank.getCapacity() <= 0 || blockEntity.getLevel() == null) {
+        if (fluids.isEmpty() || tank.getCapacity() <= 0) {
             return;
         }
 
-        BlockPos origin = blockEntity.getBlockPos();
-        BlockPos min = structure.interiorMin();
-        BlockPos max = structure.interiorMax();
-        float x1 = min.getX() - origin.getX() + INSET;
-        float x2 = max.getX() - origin.getX() + 1f - INSET;
-        float z1 = min.getZ() - origin.getZ() + INSET;
-        float z2 = max.getZ() - origin.getZ() + 1f - INSET;
+        float x1 = min.getX() - origin.getX() + edgeInset;
+        float x2 = max.getX() - origin.getX() + 1f - edgeInset;
+        float z1 = min.getZ() - origin.getZ() + edgeInset;
+        float z2 = max.getZ() - origin.getZ() + 1f - edgeInset;
         float y = min.getY() - origin.getY() + INSET;
 
-        float[] heights = layerHeights(fluids, tank.getCapacity(), structure.height() - 2f * INSET);
+        float[] heights = layerHeights(fluids, tank.getCapacity(), max.getY() - min.getY() + 1f - 2f * INSET);
 
         // The controller sits in the wall, so the light handed to a block entity renderer is the
         // wall's -- upstream lights the pool from the interior instead, which is what actually shines
         // on it. Fluid luminosity (molten metal is light level 10) floors the block-light channel the
         // same way upstream's getCombinedLight(pos, luminosity) does.
-        int interiorLight = LevelRenderer.getLightColor(blockEntity.getLevel(), min);
+        int interiorLight = LevelRenderer.getLightColor(level, lightPos);
         int skyLight = LightTexture.sky(interiorLight);
         int blockLight = LightTexture.block(interiorLight);
 

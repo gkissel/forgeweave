@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brownstone_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:brownstone_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "forgeweave:brownstone_stairs_bricks_from_brownstone_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brownstone_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:brownstone_stairs_bricks_from_brownstone_bricks_stonecutting"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "forgeweave:derived/block/brownstone_smooth",
+    "side": "forgeweave:derived/block/brownstone_smooth",
+    "top": "forgeweave:derived/block/brownstone_smooth"
+  }
+}
