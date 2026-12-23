@@ -77,6 +77,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.gears", "Gears");
         add("forgeweave.configuration.wires", "Wires");
         add("forgeweave.configuration.oreProcessing", "Clumps, Shards and Dirty Dusts");
+        // The screen a client gets instead of NeoForge's list of missing items (#1370).
+        add("gui.forgeweave.material_forms.disconnect", "Your game is missing material forms this server uses: %s");
+        add("gui.forgeweave.material_forms.title", "Material Forms Needed");
+        add("gui.forgeweave.material_forms.missing", "This server uses material forms that are off in your game:");
+        add("gui.forgeweave.material_forms.explain", "You can turn them on in your settings, restart the game and join again. Your other settings stay the same.");
+        add("gui.forgeweave.material_forms.turn_on", "Turn Them On");
+        add("gui.forgeweave.material_forms.restart_title", "Restart to Join");
+        add("gui.forgeweave.material_forms.turned_on", "These material forms are now on in your settings:");
+        add("gui.forgeweave.material_forms.restart", "Restart the game, then join the server again.");
+        add("gui.forgeweave.material_forms.failed", "The settings file could not be saved. Turn these on in config/%s yourself, then restart the game:");
         add("forgeweave.configuration.section.forgeweave.client.toml", "Client");
         add("forgeweave.configuration.section.forgeweave.client.toml.title", "Forgeweave Client Settings");
         add("forgeweave.configuration.extraTooltips", "Detailed Tooltips on Shift");

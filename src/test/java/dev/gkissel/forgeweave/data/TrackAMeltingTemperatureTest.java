@@ -114,7 +114,7 @@ class TrackAMeltingTemperatureTest {
         JsonObject gate = new JsonObject();
         gate.addProperty("type", "forgeweave:common_tag_filled");
         JsonArray tags = new JsonArray();
-        tags.add(recipe.get("input").isJsonObject() ? recipe.getAsJsonObject("input").get("tag") : null);
+        tags.add(recipe.get("input").isJsonPrimitive() ? recipe.get("input").getAsString().replaceFirst("^#", "") : null);
         gate.add("tags", tags);
         JsonArray only = new JsonArray();
         only.add(gate);
