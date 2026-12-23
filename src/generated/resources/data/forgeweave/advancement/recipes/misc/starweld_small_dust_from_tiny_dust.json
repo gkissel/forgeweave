@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:tiny_dusts/starweld"
+      }
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:starweld_small_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {

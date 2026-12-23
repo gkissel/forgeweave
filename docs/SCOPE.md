@@ -908,6 +908,10 @@ Each empowered crystal's trait is the plain crystal's own trait family at a high
 
 No item forms (D-M8-6), no toggle (D-M8-5), no Java import of Actually Additions. `MaterialTest`/`ArmorMaterialTest` extend their existing rosters; `EmpoweredCrystalsGameTests` gives the six new materials the same negative-existence proof `PresetBatch5GameTests` gives the plain seven, since `actuallyadditions` is not a build/test dependency.
 
+**D-M8-27: a pack can switch off the material forms (issue #1370).** Maintainer decision, 2026-12-23. `config/forgeweave/forms-startup.toml` has one toggle per form family, all on by default: dusts, small and tiny dusts, plates and double plates, rods, gears, wires, and the Mekanism ore chain's clumps, shards and dirty dusts. A form that is off is not registered, and its recipes do not load.
+
+This is an exception to D-M8-5's "materials are never toggled", for the D-M8-6 forms only. The reason behind that rule still holds: turning a form off deletes its items from an existing world, and the file's comment warns about it. Materials, ingots, nuggets, storage blocks and raw ores still have no toggle. The file is a NeoForge startup config because server configs load after items register, so `general.classic`, a server config, cannot switch these.
+
 ### Create materials (maintainer decision, 2026-10-01)
 
 Create adds four existence-gated tool and armor materials: zinc, brass, andesite alloy and rose quartz. Andesite alloy and rose quartz parts are made at the Part Builder. Zinc and brass parts are cast; both metals melt at 1200, within lava's 1300 temperature. In the smeltery, 1 part copper and 1 part zinc alloy into 2 parts brass, the ratio of Create's heated mixer ([#1278](https://github.com/gkissel/forgeweave/issues/1278)). Create supplies the repair items and metal ingots, nuggets and blocks. Forgeweave adds no solid item forms for these materials.

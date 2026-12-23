@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:resonite_clump"
+    {
+      "id": "forgeweave:resonite_clump",
+      "required": false
+    }
   ]
 }

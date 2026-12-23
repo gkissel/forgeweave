@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:quakestone_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:quakestone_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:quakestone_small_dust",

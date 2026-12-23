@@ -21,6 +21,17 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "mekanismModules"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:nightshale_clump"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:shards/nightshale"
+      }
     }
   ]
 }

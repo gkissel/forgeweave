@@ -334,7 +334,10 @@ public final class ForgeweaveCreativeTab {
                 continue;
             }
             for (MaterialForm form : material.forms()) {
-                output.accept(ForgeweaveItems.materialForm(material.id(), form).get());
+                DeferredItem<Item> item = ForgeweaveItems.materialForm(material.id(), form);
+                if (item != null) { // null when its toggle is off, #1370
+                    output.accept(item.get());
+                }
             }
         }
     }

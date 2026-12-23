@@ -67,6 +67,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.section.forgeweave.compat.server.toml.title", "Forgeweave Mod Compatibility Settings");
         add("forgeweave.configuration.section.forgeweave.worldgen.server.toml", "World Generation");
         add("forgeweave.configuration.section.forgeweave.worldgen.server.toml.title", "Forgeweave World Generation Settings");
+        add("forgeweave.configuration.section.forgeweave.forms.startup.toml", "Material Forms");
+        add("forgeweave.configuration.section.forgeweave.forms.startup.toml.title", "Forgeweave Material Form Settings");
+        add("forgeweave.configuration.materialForms", "Material Forms");
+        add("forgeweave.configuration.dusts", "Dusts");
+        add("forgeweave.configuration.smallDusts", "Small and Tiny Dusts");
+        add("forgeweave.configuration.plates", "Plates and Double Plates");
+        add("forgeweave.configuration.rods", "Rods");
+        add("forgeweave.configuration.gears", "Gears");
+        add("forgeweave.configuration.wires", "Wires");
+        add("forgeweave.configuration.oreProcessing", "Clumps, Shards and Dirty Dusts");
         add("forgeweave.configuration.section.forgeweave.client.toml", "Client");
         add("forgeweave.configuration.section.forgeweave.client.toml.title", "Forgeweave Client Settings");
         add("forgeweave.configuration.extraTooltips", "Detailed Tooltips on Shift");

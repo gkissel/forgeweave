@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:queens_slime_plate"
+    {
+      "id": "forgeweave:queens_slime_plate",
+      "required": false
+    }
   ]
 }

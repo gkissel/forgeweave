@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:hollowstone_clump"
+    {
+      "id": "forgeweave:hollowstone_clump",
+      "required": false
+    }
   ]
 }

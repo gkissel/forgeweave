@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:skipalloy_double_plate"
+    {
+      "id": "forgeweave:skipalloy_double_plate",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:dreadalloy_plate"
+    {
+      "id": "forgeweave:dreadalloy_plate",
+      "required": false
+    }
   ]
 }

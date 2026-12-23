@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voltcinder_plate"
+    {
+      "id": "forgeweave:voltcinder_plate",
+      "required": false
+    }
   ]
 }

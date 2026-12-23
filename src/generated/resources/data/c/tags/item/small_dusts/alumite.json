@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:alumite_small_dust"
+    {
+      "id": "forgeweave:alumite_small_dust",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,17 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:tiny_dusts/hepatizon"
+      }
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hepatizon_small_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "#c:tiny_dusts/hepatizon",

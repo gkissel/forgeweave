@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:osgloglas_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:osgloglas_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:osgloglas_small_dust",

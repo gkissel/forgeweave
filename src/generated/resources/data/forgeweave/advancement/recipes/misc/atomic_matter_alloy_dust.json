@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:atomic_matter_alloy_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:atomic_matter_alloy_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_atomic_matter_alloy_small_dust": {

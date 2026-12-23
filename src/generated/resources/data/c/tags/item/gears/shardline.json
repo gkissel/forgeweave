@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:shardline_gear"
+    {
+      "id": "forgeweave:shardline_gear",
+      "required": false
+    }
   ]
 }

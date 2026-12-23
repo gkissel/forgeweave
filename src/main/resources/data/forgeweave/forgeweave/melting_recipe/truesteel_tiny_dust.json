@@ -2,5 +2,13 @@
   "input": "#c:tiny_dusts/truesteel",
   "fluid": "forgeweave:molten_truesteel",
   "amount": 16,
-  "temperature": 1600
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/truesteel"
+      ]
+    }
+  ]
 }

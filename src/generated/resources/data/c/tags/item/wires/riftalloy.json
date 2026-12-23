@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:riftalloy_wire"
+    {
+      "id": "forgeweave:riftalloy_wire",
+      "required": false
+    }
   ]
 }

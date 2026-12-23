@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:ironbrand_double_plate"
+    {
+      "id": "forgeweave:ironbrand_double_plate",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hepatizon_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hepatizon_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_hepatizon_small_dust": {

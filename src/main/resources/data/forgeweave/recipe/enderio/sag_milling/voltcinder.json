@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "enderIoRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:voltcinder_dust"
     }
   ],
   "type": "enderio:sag_milling",

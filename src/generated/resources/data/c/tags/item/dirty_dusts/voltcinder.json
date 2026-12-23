@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voltcinder_dirty_dust"
+    {
+      "id": "forgeweave:voltcinder_dirty_dust",
+      "required": false
+    }
   ]
 }
