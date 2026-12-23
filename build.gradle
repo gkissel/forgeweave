@@ -193,6 +193,10 @@ neoForge {
             if (project.hasProperty('harnessSmelteryOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_smeltery_only', 'true'
             }
+            // -PharnessInnerRenderOnly: capture the smeltery and reservoir interiors and exit.
+            if (project.hasProperty('harnessInnerRenderOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_inner_render_only', 'true'
+            }
             // -PharnessPlannerOnly: capture the tool planner scenes (issue #1257) and exit.
             if (project.hasProperty('harnessPlannerOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_planner_only', 'true'

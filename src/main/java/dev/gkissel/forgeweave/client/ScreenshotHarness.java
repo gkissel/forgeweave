@@ -89,6 +89,8 @@ import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
+import dev.gkissel.forgeweave.block.SearedReservoirBlockEntity;
+import dev.gkissel.forgeweave.block.SearedReservoirControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryCore;
@@ -580,7 +582,7 @@ public final class ScreenshotHarness {
     private enum Stage {
         AWAIT_TITLE, TITLE_RELOAD, AWAIT_WORLD, SETTLE_WORLD, CREATIVE_TABS, PLACE_TANK_SCENE, SETTLE_TANK_SCENE,
         PLACE_TABLE_SCENE, SETTLE_TABLE_SCENE, PLACE_STATION_ITEMS_SCENE, SETTLE_STATION_ITEMS_SCENE,
-        PLACE_SMELTERY_SCENE, SETTLE_SMELTERY_SCENE, PLACE_SMELTERY_TIER, SETTLE_SMELTERY_TIER,
+        PLACE_SMELTERY_SCENE, SETTLE_SMELTERY_SCENE, PLACE_RESERVOIR_SCENE, SETTLE_RESERVOIR_SCENE, PLACE_SMELTERY_TIER, SETTLE_SMELTERY_TIER,
         PLACE_CASTING_SCENE, SETTLE_CASTING_SCENE, PLACE_MATERIAL_SCENE, SETTLE_MATERIAL_SCENE,
         PLACE_PART_TINT_SCENE, SETTLE_PART_TINT_SCENE,
         PLACE_GLASS_SCENE, SETTLE_GLASS_SCENE,
@@ -606,6 +608,9 @@ public final class ScreenshotHarness {
     private static final String JEI_ONLY_PROPERTY = "forgeweave.screenshot_harness_jei_only";
     /** {@code -PharnessSmelteryOnly}: just the {@link SmelteryTierScene} captures. */
     private static final String SMELTERY_ONLY_PROPERTY = "forgeweave.screenshot_harness_smeltery_only";
+
+    /** Opt-in, {@code -PharnessInnerRenderOnly}: just {@code smeltery_world} and {@code reservoir_world}, then exit. */
+    private static final String INNER_RENDER_ONLY_PROPERTY = "forgeweave.screenshot_harness_inner_render_only";
 
     /** Opt-in, {@code -PharnessPlannerOnly}: capture the tool planner (issue #1257) and exit. */
     private static final String PLANNER_ONLY_PROPERTY = "forgeweave.screenshot_harness_planner_only";
@@ -769,6 +774,8 @@ public final class ScreenshotHarness {
             case SETTLE_STATION_ITEMS_SCENE -> settleStationItemsScene(mc);
             case PLACE_SMELTERY_SCENE -> placeSmelteryScene(mc);
             case SETTLE_SMELTERY_SCENE -> settleSmelteryScene(mc);
+            case PLACE_RESERVOIR_SCENE -> placeReservoirScene(mc);
+            case SETTLE_RESERVOIR_SCENE -> settleReservoirScene(mc);
             case PLACE_SMELTERY_TIER -> placeSmelteryTier(mc);
             case SETTLE_SMELTERY_TIER -> settleSmelteryTier(mc);
             case PLACE_CASTING_SCENE -> placeCastingScene(mc);
@@ -982,6 +989,11 @@ public final class ScreenshotHarness {
             // The two stations the planner opens from come first, to compare its look against.
             screenIndex = PLANNER_STATIONS_FROM;
             advance(Stage.OPEN_SCREEN);
+            return;
+        }
+        if (Boolean.getBoolean(INNER_RENDER_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.PLACE_SMELTERY_SCENE);
             return;
         }
         advance(Boolean.getBoolean(SMELTERY_ONLY_PROPERTY) ? Stage.PLACE_SMELTERY_TIER : Stage.PLACE_TANK_SCENE);
@@ -1265,6 +1277,18 @@ public final class ScreenshotHarness {
                     IFluidHandler.FluidAction.EXECUTE);
             controller.tank().fill(new FluidStack(ForgeweaveFluids.COPPER.still().get(), 2 * 576),
                     IFluidHandler.FluidAction.EXECUTE);
+            // Items melting inside, drawn by the renderer one per interior block: flat items lie down,
+            // blocks stand. Both layers of the 3x3x2 interior get some, so the slot-to-block mapping
+            // shows in the capture. Slots 0-8 are the floor layer, X fastest then Z.
+            var melting = controller.meltingContainer();
+            melting.setItem(0, new ItemStack(Items.IRON_INGOT));
+            melting.setItem(2, new ItemStack(Items.RAW_COPPER));
+            melting.setItem(4, new ItemStack(Items.IRON_BLOCK));
+            melting.setItem(6, new ItemStack(Items.IRON_ORE));
+            melting.setItem(8, new ItemStack(Items.COPPER_INGOT));
+            melting.setItem(10, new ItemStack(Items.IRON_NUGGET));
+            melting.setItem(13, new ItemStack(Items.RAW_IRON_BLOCK));
+            melting.setItem(16, new ItemStack(Items.IRON_SWORD));
             LOGGER.info("{}smeltery scene core={} holding {}/{} mB in {} fluids", LOG_PREFIX, corePos,
                     controller.tank().getFluidAmount(), controller.tank().getCapacity(),
                     controller.tank().fluids().size());
@@ -1302,8 +1326,122 @@ public final class ScreenshotHarness {
                         LOG_PREFIX, smelteryScenePos);
             }
         }
-        capture(mc, "smeltery_world");
-        advance(Stage.PLACE_SMELTERY_TIER);
+        if (!innerCloseUp) {
+            capture(mc, "smeltery_world");
+            // A second, closer look at the items melting in the pool.
+            innerCloseUp = true;
+            BlockPos core = smelteryScenePos;
+            moveCamera(mc, new Vec3(core.getX() + 0.5, core.getY() + 4.5, core.getZ() + 0.2),
+                    new Vec3(core.getX() + 0.5, core.getY() + 0.3, core.getZ() - 2));
+            advance(Stage.SETTLE_SMELTERY_SCENE);
+            return;
+        }
+        innerCloseUp = false;
+        capture(mc, "smeltery_items_world");
+        mc.options.hideGui = false;
+        advance(Stage.PLACE_RESERVOIR_SCENE);
+    }
+
+    /** Whether the smeltery or reservoir scene has taken its wide shot and is now on its close-up. */
+    private static boolean innerCloseUp;
+
+    /** Flies the player to {@code eye}, looking at {@code target}, on the server thread. */
+    private static void moveCamera(Minecraft mc, Vec3 eye, Vec3 target) {
+        mc.options.hideGui = true;
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            player.teleportTo(eye.x, eye.y - player.getEyeHeight(), eye.z);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, target);
+        });
+    }
+
+    /** Where the reservoir scene's controller sits, set by {@link #placeReservoirScene}. */
+    private static BlockPos reservoirScenePos;
+
+    /**
+     * A formed 3x3x3 Seared Reservoir a little under half full of two metals, captured as {@code
+     * reservoir_world.png}. Its south wall and ceiling are seared glass, and the camera looks in
+     * through them from above and in front, so both the pool's level and its reach into the walls
+     * (upstream {@code TinkerTankRenderer}) are visible.
+     */
+    private static void placeReservoirScene(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            ServerPlayer serverPlayer = server.getPlayerList().getPlayers().get(0);
+            ServerLevel level = serverPlayer.serverLevel();
+            BlockPos corePos = origin.offset(2 * SMELTERY_SCENE_DISTANCE, 0, -SMELTERY_SCENE_DISTANCE);
+            reservoirScenePos = corePos;
+            BlockState brick = ForgeweaveBlocks.SEARED_BRICKS.get().defaultBlockState();
+            BlockState glass = ForgeweaveBlocks.SEARED_GLASS.get().defaultBlockState();
+            // Interior x -1..1, y 0..2, z -4..-2; the controller is in the middle of the south wall (z -1).
+            for (int x = -2; x <= 2; x++) {
+                for (int y = -1; y <= 3; y++) {
+                    for (int z = -5; z <= -1; z++) {
+                        boolean shell = x == -2 || x == 2 || y == -1 || y == 3 || z == -5 || z == -1;
+                        boolean window = (z == -1 && y >= 0 && y <= 2 && x > -2 && x < 2) || (y == 3 && x > -2 && x < 2 && z > -5 && z < -1);
+                        level.setBlockAndUpdate(corePos.offset(x, y, z + 1),
+                                !shell ? Blocks.AIR.defaultBlockState() : window ? glass : brick);
+                    }
+                }
+            }
+            level.setBlockAndUpdate(corePos, ForgeweaveBlocks.SEARED_RESERVOIR_CONTROLLER.get().defaultBlockState()
+                    .setValue(SearedReservoirControllerBlock.FACING, Direction.SOUTH));
+            if (!(level.getBlockEntity(corePos) instanceof SearedReservoirBlockEntity reservoir)) {
+                failCheck("{}reservoir scene FAILED: no controller block entity at {}", LOG_PREFIX, corePos);
+                return;
+            }
+            reservoir.updateStructure();
+            LOGGER.info("{}reservoir structure: {}", LOG_PREFIX, reservoir.lastResult().getString());
+            int capacity = reservoir.tank().getCapacity();
+            reservoir.tank().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), capacity * 3 / 10),
+                    IFluidHandler.FluidAction.EXECUTE);
+            reservoir.tank().fill(new FluidStack(ForgeweaveFluids.COPPER.still().get(), capacity / 5),
+                    IFluidHandler.FluidAction.EXECUTE);
+
+            serverPlayer.getAbilities().flying = true;
+            serverPlayer.onUpdateAbilities();
+            serverPlayer.teleportTo(corePos.getX() + 2.5, corePos.getY() + 5, corePos.getZ() + 4.5);
+            serverPlayer.lookAt(EntityAnchorArgument.Anchor.EYES,
+                    new Vec3(corePos.getX() + 0.5, corePos.getY() + 1, corePos.getZ() - 2.5));
+        });
+        advance(Stage.SETTLE_RESERVOIR_SCENE);
+    }
+
+    private static void settleReservoirScene(Minecraft mc) {
+        if (stageTicks < SCREEN_SETTLE_TICKS) {
+            return;
+        }
+        if (mc.level != null && reservoirScenePos != null
+                && mc.level.getBlockEntity(reservoirScenePos) instanceof SearedReservoirBlockEntity reservoir) {
+            LOGGER.info("{}reservoir scene check: client sees structure={} holding {}/{} mB",
+                    LOG_PREFIX, reservoir.structure(), reservoir.tank().getFluidAmount(), reservoir.tank().getCapacity());
+            if (reservoir.structure() == null || reservoir.tank().fluids().isEmpty()) {
+                failCheck("{}reservoir scene check FAILED: client-side reservoir is unformed or empty", LOG_PREFIX);
+            }
+        } else {
+            failCheck("{}reservoir scene check FAILED: client sees no reservoir controller at {}",
+                    LOG_PREFIX, reservoirScenePos);
+        }
+        if (!innerCloseUp) {
+            capture(mc, "reservoir_world");
+            // Straight down through the glass ceiling, onto the top of the pool.
+            innerCloseUp = true;
+            BlockPos core = reservoirScenePos;
+            moveCamera(mc, new Vec3(core.getX() + 0.5, core.getY() + 6, core.getZ() - 1),
+                    new Vec3(core.getX() + 0.5, core.getY(), core.getZ() - 3));
+            advance(Stage.SETTLE_RESERVOIR_SCENE);
+            return;
+        }
+        innerCloseUp = false;
+        capture(mc, "reservoir_top_world");
+        mc.options.hideGui = false;
+        if (Boolean.getBoolean(INNER_RENDER_ONLY_PROPERTY)) {
+            finishHarness(mc);
+            advance(Stage.DONE);
+        } else {
+            advance(Stage.PLACE_SMELTERY_TIER);
+        }
     }
 
     /** Two {@link SmelteryTierScene} shots per tier, well clear of every other scene and with no HUD or hand. */
