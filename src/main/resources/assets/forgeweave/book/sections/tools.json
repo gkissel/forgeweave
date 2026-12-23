@@ -133,6 +133,11 @@
     "item": "forgeweave:cleaver"
   },
   {
+    "name": "arrow",
+    "type": "tool",
+    "item": "forgeweave:arrow"
+  },
+  {
     "name": "shortbow",
     "type": "tool",
     "item": "forgeweave:shortbow"
@@ -146,5 +151,10 @@
     "name": "crossbow",
     "type": "tool",
     "item": "forgeweave:crossbow"
+  },
+  {
+    "name": "shuriken",
+    "type": "tool",
+    "item": "forgeweave:shuriken"
   }
 ]
