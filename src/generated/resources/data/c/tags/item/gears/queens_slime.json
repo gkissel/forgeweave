@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:queens_slime_gear"
+    {
+      "id": "forgeweave:queens_slime_gear",
+      "required": false
+    }
   ]
 }

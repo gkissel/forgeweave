@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:voidglass_clump"
+    {
+      "id": "forgeweave:voidglass_clump",
+      "required": false
+    }
   ]
 }

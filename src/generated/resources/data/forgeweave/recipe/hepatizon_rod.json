@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hepatizon_rod"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": "#c:ingots/hepatizon"

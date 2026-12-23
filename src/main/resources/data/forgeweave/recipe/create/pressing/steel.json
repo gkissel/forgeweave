@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "createRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:steel_plate"
     }
   ],
   "type": "create:pressing",

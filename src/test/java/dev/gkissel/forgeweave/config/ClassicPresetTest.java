@@ -68,6 +68,14 @@ class ClassicPresetTest {
                 "every boolean option must be in ForgeweaveConfig.CLASSIC_OFF or ClassicPresetTest.CLASSIC_KEEPS");
     }
 
+    /** The Worktable and borderless glass go; Embossing is in 1.12, so the toggle that gates it stays. */
+    @Test
+    void theWorktableAndBorderlessGlassGoButEmbossingStays() {
+        assertTrue(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.MODIFIER_WORKTABLE));
+        assertTrue(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.BORDERLESS_GLASS));
+        assertFalse(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.MODIFIERS));
+    }
+
     @Test
     void classicOnDiskTurnsOffACompatConditionBeforeTheSpecLoads(@TempDir Path configDir) throws IOException {
         Path folder = configDir.resolve(ForgeweaveConfigMigration.FOLDER);

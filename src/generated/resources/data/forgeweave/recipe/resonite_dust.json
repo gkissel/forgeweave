@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:resonite_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:resonite_dust"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "forgeweave:resonite_small_dust",

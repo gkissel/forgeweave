@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:starfall_stone_tiny_dust"
+    {
+      "id": "forgeweave:starfall_stone_tiny_dust",
+      "required": false
+    }
   ]
 }

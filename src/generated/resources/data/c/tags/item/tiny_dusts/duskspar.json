@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:duskspar_tiny_dust"
+    {
+      "id": "forgeweave:duskspar_tiny_dust",
+      "required": false
+    }
   ]
 }

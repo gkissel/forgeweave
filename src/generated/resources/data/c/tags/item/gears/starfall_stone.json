@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:starfall_stone_gear"
+    {
+      "id": "forgeweave:starfall_stone_gear",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:faultsteel_double_plate"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": "#c:ingots/faultsteel"

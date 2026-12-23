@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:steel_plate"
+    {
+      "id": "forgeweave:steel_plate",
+      "required": false
+    }
   ]
 }

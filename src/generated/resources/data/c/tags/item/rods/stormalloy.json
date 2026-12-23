@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:stormalloy_rod"
+    {
+      "id": "forgeweave:stormalloy_rod",
+      "required": false
+    }
   ]
 }

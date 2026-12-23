@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:quakestone_tiny_dust"
+    {
+      "id": "forgeweave:quakestone_tiny_dust",
+      "required": false
+    }
   ]
 }

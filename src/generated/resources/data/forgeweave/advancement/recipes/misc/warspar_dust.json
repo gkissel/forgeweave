@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:warspar_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:warspar_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {

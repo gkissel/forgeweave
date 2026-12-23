@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:embercast_rod"
+    {
+      "id": "forgeweave:embercast_rod",
+      "required": false
+    }
   ]
 }

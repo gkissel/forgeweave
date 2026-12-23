@@ -1,5 +1,13 @@
 {
   "input": "#c:dusts/amethyst_bronze",
   "fluid": "forgeweave:molten_amethyst_bronze",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/amethyst_bronze"
+      ]
+    }
+  ]
 }

@@ -11,6 +11,12 @@
     {
       "type": "neoforge:registered",
       "value": "modern_industrialization:iridium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:tiny_dusts/osmiridium"
+      ]
     }
   ]
 }

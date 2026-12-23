@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:mendstone_double_plate"
+    {
+      "id": "forgeweave:mendstone_double_plate",
+      "required": false
+    }
   ]
 }

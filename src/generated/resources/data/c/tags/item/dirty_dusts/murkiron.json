@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:murkiron_dirty_dust"
+    {
+      "id": "forgeweave:murkiron_dirty_dust",
+      "required": false
+    }
   ]
 }

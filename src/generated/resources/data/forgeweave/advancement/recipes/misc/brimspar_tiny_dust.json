@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:brimspar_small_dust"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:brimspar_tiny_dust"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_brimspar_small_dust": {

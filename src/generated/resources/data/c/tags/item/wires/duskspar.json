@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:duskspar_wire"
+    {
+      "id": "forgeweave:duskspar_wire",
+      "required": false
+    }
   ]
 }

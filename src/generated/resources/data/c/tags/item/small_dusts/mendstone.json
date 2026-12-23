@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:mendstone_small_dust"
+    {
+      "id": "forgeweave:mendstone_small_dust",
+      "required": false
+    }
   ]
 }

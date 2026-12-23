@@ -1,5 +1,13 @@
 {
   "input": "#c:dusts/fulmenite",
   "fluid": "forgeweave:molten_fulmenite",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/fulmenite"
+      ]
+    }
+  ]
 }

@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:mendstone_gear"
+    {
+      "id": "forgeweave:mendstone_gear",
+      "required": false
+    }
   ]
 }

@@ -1,5 +1,13 @@
 {
   "input": "#c:dusts/rose_gold",
   "fluid": "forgeweave:molten_rose_gold",
-  "amount": 144
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:dusts/rose_gold"
+      ]
+    }
+  ]
 }

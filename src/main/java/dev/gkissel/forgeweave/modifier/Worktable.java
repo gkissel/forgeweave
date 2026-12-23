@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 
 /**
@@ -89,9 +90,13 @@ public final class Worktable {
      * The recipe the loaded inputs drive, or empty when they drive none. First match wins, and a slot
      * matching nothing simply does not contribute -- a player who leaves an unrelated item in the
      * second slot still gets the first slot's recipe, which is also how the sorting direction is
-     * expressed (a compass in the second slot alone means "backwards").
+     * expressed (a compass in the second slot alone means "backwards"). Always empty while the {@code
+     * modifierWorktable} toggle is off, which also empties the button list.
      */
     public static Optional<WorktableRecipe> recipeFor(HolderLookup.Provider registries, List<ItemStack> inputs) {
+        if (!ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIER_WORKTABLE)) {
+            return Optional.empty();
+        }
         return registries.lookup(WorktableRecipe.REGISTRY)
                 .map(lookup -> lookup.listElements()
                         .map(holder -> holder.value())
@@ -175,6 +180,9 @@ public final class Worktable {
      */
     public static Result resolve(HolderLookup.Provider registries, ItemStack tool, List<ItemStack> inputs,
             int selected) {
+        if (!ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIER_WORKTABLE)) {
+            return Result.rejected(Component.translatable("gui.forgeweave.worktable.disabled"));
+        }
         Optional<WorktableRecipe> found = recipeFor(registries, inputs);
         if (tool.isEmpty() || found.isEmpty()) {
             return Result.rejected(null);

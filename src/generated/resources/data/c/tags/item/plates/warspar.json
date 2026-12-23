@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:warspar_plate"
+    {
+      "id": "forgeweave:warspar_plate",
+      "required": false
+    }
   ]
 }

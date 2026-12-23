@@ -1,5 +1,8 @@
 {
   "values": [
-    "forgeweave:knightslime_rod"
+    {
+      "id": "forgeweave:knightslime_rod",
+      "required": false
+    }
   ]
 }
