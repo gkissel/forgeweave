@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -1291,6 +1292,16 @@ public final class ForgeweaveItems {
     /** A material form item, e.g. {@code materialForm("steel", MaterialForm.GEAR)}; null when that material has no such form or its toggle is off (#1370). */
     public static DeferredItem<Item> materialForm(String materialId, MaterialForm form) {
         return MATERIAL_FORMS.get(form.itemId(materialId));
+    }
+
+    /**
+     * Whether the item list in use has {@code item}. While a client is on a server, NeoForge applies the
+     * server's own item ids to the client and leaves an item the server lacks without one, until the client
+     * disconnects. {@code Registry#getId} answers with air's id for such an item. Always true on a server
+     * and in singleplayer.
+     */
+    public static boolean isOnThisServer(Item item) {
+        return BuiltInRegistries.ITEM.byId(BuiltInRegistries.ITEM.getId(item)) == item;
     }
 
     // #946 -- the weldheart, the catalyst a Draconic Evolution fusion craft puts in the crafting
