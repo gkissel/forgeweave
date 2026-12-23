@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "forgeweave:brownstone",
+  "ingredients": [
+    {
+      "item": "forgeweave:brownstone_creeper"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "forgeweave:brownstone_small_bricks"
+  }
+}

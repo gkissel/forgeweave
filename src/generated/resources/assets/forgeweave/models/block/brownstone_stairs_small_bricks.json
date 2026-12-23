@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "forgeweave:derived/block/brownstone_small_bricks",
+    "side": "forgeweave:derived/block/brownstone_small_bricks",
+    "top": "forgeweave:derived/block/brownstone_small_bricks"
+  }
+}

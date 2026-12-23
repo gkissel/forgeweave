@@ -246,6 +246,10 @@ neoForge {
             if (project.hasProperty('harnessTwoHandedOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_two_handed_only', 'true'
             }
+            // -PharnessBrownstoneOnly: capture the brownstone blocks and the Gadgets tab and exit.
+            if (project.hasProperty('harnessBrownstoneOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_brownstone_only', 'true'
+            }
             // -PharnessBookOnly: capture just the guide-book pages and exit.
             if (project.hasProperty('harnessBookOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_book_only', 'true'
