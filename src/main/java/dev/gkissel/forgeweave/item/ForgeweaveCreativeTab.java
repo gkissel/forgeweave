@@ -335,7 +335,8 @@ public final class ForgeweaveCreativeTab {
             }
             for (MaterialForm form : material.forms()) {
                 DeferredItem<Item> item = ForgeweaveItems.materialForm(material.id(), form);
-                if (item != null) { // null when its toggle is off, #1370
+                // null when its toggle is off here (#1370); not on this server when it is off there
+                if (item != null && ForgeweaveItems.isOnThisServer(item.get())) {
                     output.accept(item.get());
                 }
             }
