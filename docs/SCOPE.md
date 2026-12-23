@@ -912,6 +912,13 @@ No item forms (D-M8-6), no toggle (D-M8-5), no Java import of Actually Additions
 
 This is an exception to D-M8-5's "materials are never toggled", for the D-M8-6 forms only. The reason behind that rule still holds: turning a form off deletes its items from an existing world, and the file's comment warns about it. Materials, ingots, nuggets, storage blocks and raw ores still have no toggle. The file is a NeoForge startup config because server configs load after items register, so `general.classic`, a server config, cannot switch these.
 
+The settings sync when a player joins a server (maintainer decision, 2026-12-22). Items cannot be registered or removed while the game runs, so this works in two ways:
+
+- The player has a form the server has off: they join, and the form is hidden from the creative tab, JEI and EMI until they leave that server.
+- The server has a form the player has off: they cannot join. A screen names the missing families and has a button that turns them on in the player's own `forms-startup.toml`. The player restarts the game and joins again. The button never turns a family off, because that would delete items from the player's own worlds, and nothing is written before the click.
+
+When both are true, the second case comes first and the first applies after the restart. The screen needs a server and a client that both have this feature. If either is older, the player gets NeoForge's own disconnect message, which lists every missing item.
+
 ### Create materials (maintainer decision, 2026-10-01)
 
 Create adds four existence-gated tool and armor materials: zinc, brass, andesite alloy and rose quartz. Andesite alloy and rose quartz parts are made at the Part Builder. Zinc and brass parts are cast; both metals melt at 1200, within lava's 1300 temperature. In the smeltery, 1 part copper and 1 part zinc alloy into 2 parts brass, the ratio of Create's heated mixer ([#1278](https://github.com/gkissel/forgeweave/issues/1278)). Create supplies the repair items and metal ingots, nuggets and blocks. Forgeweave adds no solid item forms for these materials.

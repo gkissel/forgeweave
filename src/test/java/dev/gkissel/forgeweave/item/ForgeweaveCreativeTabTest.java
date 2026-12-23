@@ -243,7 +243,7 @@ class ForgeweaveCreativeTabTest {
         return (parameters, output) -> ForgeweaveCreativeTab.addGeneralItems(parameters, output, true);
     }
 
-    private static List<ItemStack> tab(BiConsumer<CreativeModeTab.ItemDisplayParameters, CreativeModeTab.Output> tab) {
+    static List<ItemStack> tab(BiConsumer<CreativeModeTab.ItemDisplayParameters, CreativeModeTab.Output> tab) {
         List<ItemStack> displayed = new ArrayList<>();
         tab.accept(parameters(List.of()), (stack, visibility) -> displayed.add(stack));
         return displayed;
