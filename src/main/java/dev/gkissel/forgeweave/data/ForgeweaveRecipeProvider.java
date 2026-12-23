@@ -42,6 +42,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
+import net.minecraft.world.item.crafting.SingleItemRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -63,6 +65,7 @@ import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GatedStonecutterRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeSlingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.SharpeningKitRepairRecipe;
@@ -205,6 +208,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         // seared blocks over four stone legs (NOTICE.md). Upstream keys the legs to its
         // workstation_rock tag so the table takes the rock's own look; this block does not retexture
         // (ModifierWorktableBlock), so the legs take neoforge's stones tag and nothing carries over.
+        // Gated so the modifierWorktable toggle can switch it off.
         shaped(RecipeCategory.MISC, ForgeweaveItems.MODIFIER_WORKTABLE.get())
                 .pattern("SSS")
                 .pattern("R R")
@@ -212,7 +216,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .define('S', ForgeweaveBlocks.SEARED_BRICKS.get())
                 .define('R', Tags.Items.STONES)
                 .unlockedBy("has_seared_bricks", has(ForgeweaveBlocks.SEARED_BRICKS.get()))
-                .save(recipeOutput);
+                .save(gatedOutput);
 
         // 3 gravel -> 1 flint (parity audit T55, issue #486): upstream's recipes/common/flint.json,
         // gated by addFlintRecipe -- see GravelFlintRecipe's javadoc for why the gate is a match-time
@@ -401,12 +405,16 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
     }
 
-    /** Issue #1282: the bordered, borderless and glinting forms of one glass all cut into each other, one for one. */
+    /**
+     * Issue #1282: the bordered, borderless and glinting forms of one glass all cut into each other,
+     * one for one. Written as {@link GatedStonecutterRecipe}s so the {@code borderlessGlass} toggle can
+     * switch off the ones that make a borderless form.
+     */
     private void borderlessConversions(RecipeOutput recipeOutput, ItemLike... forms) {
         for (ItemLike from : forms) {
             for (ItemLike to : forms) {
                 if (from != to) {
-                    stonecutting(recipeOutput, from, to, 1);
+                    stonecutting(recipeOutput, GatedStonecutterRecipe::new, from, to, 1);
                 }
             }
         }
@@ -907,8 +915,13 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
      * string, which resolves to {@code minecraft:}.
      */
     private void stonecutting(RecipeOutput recipeOutput, ItemLike base, ItemLike result, int count) {
+        stonecutting(recipeOutput, StonecutterRecipe::new, base, result, count);
+    }
+
+    private void stonecutting(RecipeOutput recipeOutput, SingleItemRecipe.Factory<?> factory, ItemLike base,
+            ItemLike result, int count) {
         String resultName = BuiltInRegistries.ITEM.getKey(result.asItem()).getPath();
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(base), RecipeCategory.BUILDING_BLOCKS, result, count)
+        new SingleItemRecipeBuilder(RecipeCategory.BUILDING_BLOCKS, factory, Ingredient.of(base), result, count)
                 .unlockedBy("has_" + BuiltInRegistries.ITEM.getKey(base.asItem()).getPath(), has(base))
                 .save(recipeOutput, id(resultName + "_from_" + BuiltInRegistries.ITEM.getKey(base.asItem()).getPath() + "_stonecutting"));
     }

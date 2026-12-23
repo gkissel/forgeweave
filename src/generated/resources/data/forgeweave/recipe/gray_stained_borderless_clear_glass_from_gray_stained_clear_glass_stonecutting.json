@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:stonecutting",
+  "type": "forgeweave:gated_stonecutting",
   "ingredient": "forgeweave:gray_stained_clear_glass",
   "result": {
     "id": "forgeweave:gray_stained_borderless_clear_glass"
