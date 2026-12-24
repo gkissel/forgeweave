@@ -17,15 +17,19 @@ standard) and lands in the standard item texture folder, not derived/.
 TEMPLATE_DIR), and every material is recolored from it. All eleven are original Forgeweave pixel art,
 drawn by hand for this script. No vanilla or third-party texture is read, here or in the templates.
 
-  * **Gear**: eight square teeth around a round body with a hole in the middle.
-  * **Plate**: a square sheet with a bevelled edge and four rivets. **Double plate**: two sheets, one
-    in front of the other.
-  * **Rod**: a thick round bar with flat ends, wider than the tool rod part so the two do not mix up.
-  * **Wire**: a stacked coil with one loose end.
-  * **Dust**, **small dust** and **tiny dust**: the same heap at 16, 11 and 6 pixels wide.
-  * **Dirty dust** (#994): a coarser heap with specks of grey rock in it.
-  * **Clump** (#994): two rough lumps of ore stuck together. **Shard** (#994): a jagged splinter,
-    pointed at both ends.
+  * **Gear**: eight blunt teeth around a flat body with a small hole.
+  * **Plate**: a flat square sheet with a light top left edge. **Double plate**: two sheets, one in
+    front of the other.
+  * **Rod**: a plain bar, shorter than the tool rod part so the two do not mix up.
+  * **Wire**: a flat roll with the loose end running out along the bottom.
+  * **Dust**, **small dust** and **tiny dust**: a heap at 12, 8 and 4 pixels wide.
+  * **Dirty dust** (#994): the same kind of heap with specks of grey rock in it.
+  * **Clump** (#994): a large lump of ore with a smaller one in front. **Shard** (#994): a three-sided
+    chip.
+
+They follow the blank cast and the pattern: flat faces, close values, light on the top and left, dark
+on the bottom and right, and a rim in a darker shade of the item's own colour. No near-black outline,
+white glare or diagonal gloss, which made an earlier set look like it came from another game.
 
 **Replacing a template.** Overwrite the form's own file under `scripts/templates/material_forms/`
 and rerun this script; every material regenerates from it. `small_dust.png`/`tiny_dust.png` and
@@ -36,9 +40,10 @@ whole size ladder should change.
 **Value range that survives tinting.** recolor_pixels() only reads each opaque pixel's saturation and
 value (never its hue -- every output pixel takes the *material's* hue). A flat grayscale template
 forces every pixel to one saturation (`flat_sat` in recolor_pixels), so draw in colour. The templates
-use one blue ramp of six values, with saturation falling as value rises: that keeps highlights visible
-on very bright materials, where the lighter values clip to full brightness. Dirty dust's rock specks
-use a second, low-saturation ramp and stay close to grey. Keep clear value separation between
+use one blue ramp of six close values. Dirty dust's rock specks use a second, low-saturation ramp and
+stay close to grey. A very bright material would push the body and the highlight past full brightness
+and flatten them together, so capped_color() darkens such a colour just enough to keep them apart.
+Keep clear value separation between
 a form's body and its shadow so the material's own lightness ratio has something to scale.
 
 Provenance: original art, so no NOTICE.md row.
@@ -53,6 +58,7 @@ Usage: python3 scripts/generate_material_forms.py
 Requires Pillow (`pip install pillow`). No Minecraft install and no client jar needed (issue #1049):
 every template lives under scripts/templates/material_forms/.
 """
+import colorsys
 import json
 from pathlib import Path
 
@@ -66,6 +72,9 @@ ROOT = Path(__file__).resolve().parent.parent
 ITEM_DIR = ROOT / "src/main/resources/assets/forgeweave/textures/item"
 MELTING_DIR = ROOT / "src/main/resources/data/forgeweave/forgeweave/melting_recipe"
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates/material_forms"
+
+# HSV value of the light edge tone in the templates; only the few highlight pixels are brighter.
+LIGHT_EDGE = 0.88
 
 VALUE_NUGGET = 16
 VALUE_INGOT = 144
@@ -140,6 +149,14 @@ def load_templates() -> dict[str, Image.Image]:
     return {form: Image.open(TEMPLATE_DIR / f"{form}.png").convert("RGBA") for form in TEMPLATE_FORMS}
 
 
+def capped_color(src: Image.Image, color: tuple[int, int, int]) -> tuple[int, int, int]:
+    """color, darkened if needed so src's light edge (value LIGHT_EDGE) stays under full brightness."""
+    values = [max(px[:3]) / 255 for px in src.getdata() if px[3]]
+    h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in color))
+    v = min(v, sum(values) / len(values) / LIGHT_EDGE)
+    return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, s, v))
+
+
 def write_sprites() -> None:
     ITEM_DIR.mkdir(parents=True, exist_ok=True)
     templates = load_templates()
@@ -148,7 +165,7 @@ def write_sprites() -> None:
         color = hex_to_rgb(color_hex)
         for form in forms:
             src = templates[form]
-            recolor_pixels(src, full_mask(src), color).save(ITEM_DIR / f"{mat_id}_{form}.png")
+            recolor_pixels(src, full_mask(src), capped_color(src, color)).save(ITEM_DIR / f"{mat_id}_{form}.png")
             written += 1
     print(f"wrote {written} material form sprites for {len(materials())} materials")
 
