@@ -228,6 +228,8 @@ public class ArmorPieceItem extends Item {
         if (entity instanceof LivingEntity holder && !ToolItem.isBroken(stack)) {
             GrantedEnchantments.migrate(serverLevel.registryAccess(), stack);
             ForgeweaveTraits.inventoryTick(stack, serverLevel, holder);
+            // Never selected: glowing lights the held item's way, and mending moss is all armor takes.
+            ForgeweaveModifiers.inventoryTick(stack, serverLevel, holder, false);
         }
         syncGlider(stack);
         // #994: the same seam ToolItem#inventoryTick gives a Mekanism module, for the worn half --
