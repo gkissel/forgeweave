@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.jei;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 
+import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 
 /**
@@ -26,6 +28,19 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  */
 public record MeltingDisplay(List<ItemStack> inputs, Fluid fluid, int amount, int temperature, boolean ore,
         boolean processedOre, List<SmelteryFuel> fuels) {
+
+    /**
+     * Under {@link #coreMultiplierNote()}, how much faster the better cores melt. Empty when they do
+     * not, which is what the classic preset sets.
+     */
+    public Optional<Component> coreSpeedNote() {
+        if (!(ore || processedOre)
+                || Arrays.stream(SmelteryCore.values()).allMatch(core -> core.meltSpeed() == 1.0D)) {
+            return Optional.empty();
+        }
+        return Optional.of(Component.translatable("jei.category.forgeweave.melting.core_speed",
+                (Object[]) Arrays.stream(SmelteryCore.values()).map(SmelteryCore::meltSpeedText).toArray(String[]::new)));
+    }
 
     /** The line both viewers add under the fluid when the core tier changes the amount. */
     public Optional<Component> coreMultiplierNote() {

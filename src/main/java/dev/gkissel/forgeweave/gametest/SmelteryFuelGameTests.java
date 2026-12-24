@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -16,6 +17,7 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.MeltHeat;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -461,6 +463,56 @@ public class SmelteryFuelGameTests {
     }
 
     /**
+     * #986: each core tier melts faster by its {@code coreMeltSpeed} entry. Blazing blood gives a step
+     * of 12, which every default speed scales without rounding: 12, 15, 18 and 24 against the nugget's
+     * 936 progress. Under lava the Nether Core's 12.5 rounds to 13. The classic preset puts every tier
+     * back on the Standard Core's pace.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 200)
+    public static void aBetterCoreMeltsFasterUnlessClassicIsOn(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        Fluid blazingBlood = ForgeweaveFluids.BLAZING_BLOOD.still().get();
+        Block nether = ForgeweaveBlocks.NETHER_CORE.get();
+        Block end = ForgeweaveBlocks.END_CORE.get();
+        Block deep = ForgeweaveBlocks.DEEP_CORE.get();
+        helper.assertValueEqual(ticksToMeltAnIronNugget(helper, blazingBlood), 78, "Standard Core melt ticks");
+        helper.assertValueEqual(ticksToMeltAnIronNugget(helper, blazingBlood, nether), 63, "Nether Core melt ticks");
+        helper.assertValueEqual(ticksToMeltAnIronNugget(helper, blazingBlood, end), 52, "End Core melt ticks");
+        helper.assertValueEqual(ticksToMeltAnIronNugget(helper, blazingBlood, deep), 39, "Deep Core melt ticks");
+        helper.assertValueEqual(ticksToMeltAnIronNugget(helper, Fluids.LAVA, nether), 72, "Nether Core melt ticks on lava");
+
+        boolean original = ForgeweaveConfig.CLASSIC.get();
+        ForgeweaveConfig.CLASSIC.set(true);
+        try {
+            helper.assertValueEqual(ticksToMeltAnIronNugget(helper, blazingBlood, deep), 78,
+                    "a Deep Core under classic melts at the Standard Core's pace");
+        } finally {
+            ForgeweaveConfig.CLASSIC.set(original);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * #986: a step asked for with more heat than the fuel gives lights nothing, a step that is paid
+     * for takes one burn tick, and one that is not paid for takes none.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aHeatStepChargesOnlyWhenBurned(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = lavaFuelledSmeltery(helper);
+        helper.assertTrue(core.heatStep(1001).isCold(), "lava gives 1000 degrees of working heat, not 1001");
+        helper.assertValueEqual(drainedFuel(helper), 0, "a step that was too cold must not light the fuel");
+
+        MeltHeat.Step step = core.heatStep(1000);
+        helper.assertValueEqual(step.progress(), 10, "progress of one step on lava");
+        helper.assertValueEqual(drainedFuel(helper), 50, "the step lit one burn");
+        helper.assertValueEqual(core.fuelBurnTicksRemaining(), 100, "burn ticks before paying");
+        step.burn();
+        core.heatStep(1).burn();
+        helper.assertValueEqual(core.fuelBurnTicksRemaining(), 98, "burn ticks after paying for two steps");
+        helper.succeed();
+    }
+
+    /**
      * Playtest checklist 1.0.0, line 57, first rung: a real glowveil ingot will not melt under lava
      * and melts under blazing blood. Its shipped recipe ({@code melting_recipe/glowveil_ingot.json})
      * asks for 1400, above lava's 1300 and below blazing blood's 1500. Under lava the core makes no
@@ -613,13 +665,17 @@ public class SmelteryFuelGameTests {
      * caller's; only the core and the tank's contents are replaced.
      */
     private static int ticksToMeltAnIronNugget(GameTestHelper helper, Fluid fuel) {
+        return ticksToMeltAnIronNugget(helper, fuel, ForgeweaveBlocks.STANDARD_CORE.get());
+    }
+
+    private static int ticksToMeltAnIronNugget(GameTestHelper helper, Fluid fuel, Block coreBlock) {
         helper.setBlock(SmelteryGameTests.CORE_POS, Blocks.AIR);
 
         SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class);
         tank.tank().drain(Integer.MAX_VALUE, false);
         tank.tank().fill(new FluidStack(fuel, SearedTankBlockEntity.CAPACITY), false);
 
-        BlockPos corePos = SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        BlockPos corePos = SmelteryGameTests.placeCore(helper, coreBlock);
         SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos, SmelteryControllerBlockEntity.class);
         helper.assertTrue(core.isFormed(), "expected the test smeltery to form: " + core.lastResult().getString());
         helper.assertTrue(core.insertForMelting(new ItemStack(Items.IRON_NUGGET)).isEmpty(),
