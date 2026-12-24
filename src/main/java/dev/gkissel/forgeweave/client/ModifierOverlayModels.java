@@ -55,6 +55,7 @@ import dev.gkissel.forgeweave.modifier.Fortification;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ModifierArt;
 import dev.gkissel.forgeweave.tool.ToolArt;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
 
 /**
@@ -68,7 +69,9 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  * <p><b>Upstream behavior, mirrored here:</b> every modifier on the tool that has overlay art
  * renders, in application order, with <b>no cap</b> -- upstream walks the whole base modifiers tag
  * list and appends quads for each id its {@code modifierParts} map knows ({@code
- * addModifierQuads}); a modifier without art simply draws nothing. Every overlay is untinted
+ * addModifierQuads}); a modifier without art simply draws nothing. Forgeweave's own marks ({@link
+ * ModifierArt#hasMark}) draw after the upstream overlays, which are large and would hide them, and on
+ * the solid shield they are painted on its surface ({@link #surfaceQuads}). Every overlay is untinted
  * (upstream bakes it through a plain {@code ItemLayerModel} retexture) <b>except</b> fortification
  * (T70, issue #501): upstream's {@code ModFortify#hasTexturePerMaterial} bakes that one overlay
  * through {@code MaterialModel} instead, tinted to the fortifying material's color -- see
@@ -82,7 +85,7 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  * modifier ({@link UnbakedGeometryHelper#createUnbakedItemElements}, the same quads a model JSON
  * layer would bake to). The overlay sprites are stitched by the existing {@code derived/tools}
  * directory atlas source ({@code assets/minecraft/atlases/blocks.json}), which walks its
- * subdirectories.
+ * subdirectories, and the marks by the {@code tools} one.
  *
  * <p>Every non-armor tool selects a baked finish sprite for each material layer before modifiers
  * are added. Loose part items use the same finishes. Unknown materials, broken tools and the Legacy
@@ -159,7 +162,7 @@ public final class ModifierOverlayModels {
      * stained-glass-pane model recolors correctly per stack), so two fortifications sharing a tool's
      * overlay sprite share one cache entry and still render each other's color correctly.
      */
-    private record TintedOverlay(ResourceLocation sprite, int tint) {}
+    private record TintedOverlay(ResourceLocation sprite, int tint, boolean mark) {}
 
     @SubscribeEvent
     static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
@@ -226,8 +229,9 @@ public final class ModifierOverlayModels {
                 if (!overlays.isEmpty() || ammoModel != null) {
                     BakedModel base = resolved;
                     float[] ammoPosition = ToolArt.ammoPosition(tool, stage);
+                    boolean solid = tool.equals(ToolConstants.SHIELD.id());
                     resolved = COMPOSED.computeIfAbsent(new CacheKey(base, overlays, ammoModel, stage, ammoColor(ammo, 0)),
-                            cacheKey -> compose(base, overlays, ammoModel, ammo, ammoPosition));
+                            cacheKey -> compose(base, overlays, ammoModel, ammo, ammoPosition, solid));
                 }
                 // #1261: a spear is longer in the hand than on its icon.
                 return stack.getItem() instanceof SpearItem
@@ -435,17 +439,19 @@ public final class ModifierOverlayModels {
 
     /**
      * The overlay sprites {@code stack}'s modifiers draw, in application order (upstream's own
-     * order: the base modifiers tag list is append-only). A sprite missing from the atlas is
-     * skipped defensively, as upstream skips ids its {@code modifierParts} map lacks --
-     * {@code ModifierArtTest} is what makes that unreachable for shipped modifiers.
+     * order: the base modifiers tag list is append-only), the marks after the rest. A sprite missing
+     * from the atlas is skipped defensively, as upstream skips ids its {@code modifierParts} map lacks --
+     * {@code ModifierArtTest} and {@code ModifierMarksTest} make that unreachable for shipped modifiers.
      */
     private static List<TintedOverlay> overlaySprites(String tool, ItemStack stack, int stage) {
         if (stack.getOrDefault(ForgeweaveDataComponents.HIDE_MODIFIER_VISUALS.get(), false)) {
             return List.of();
         }
         List<TintedOverlay> overlays = List.of();
+        int marks = 0;
         for (ModifierEntry entry : ForgeweaveModifiers.of(stack)) {
-            String texture = ModifierArt.overlay(tool, entry.id(), stage);
+            String texture = ModifierArt.overlay(tool, entry.id(), stage,
+                    ForgeweaveModifiers.displayLevel(entry.id(), entry.level()));
             if (texture == null) {
                 continue;
             }
@@ -457,7 +463,13 @@ public final class ModifierOverlayModels {
                 overlays = new ArrayList<>(2);
             }
             int tint = Fortification.isFortification(entry.id()) ? ForgeweaveItemColors.FORTIFICATION_TINT_INDEX : -1;
-            overlays.add(new TintedOverlay(sprite, tint));
+            TintedOverlay overlay = new TintedOverlay(sprite, tint, ModifierArt.hasMark(tool, entry.id()));
+            if (overlay.mark()) {
+                overlays.add(overlay);
+                marks++;
+            } else {
+                overlays.add(overlays.size() - marks, overlay);
+            }
         }
         return overlays;
     }
@@ -540,14 +552,21 @@ public final class ModifierOverlayModels {
      * nocked ammo on top.
      */
     private static BakedModel compose(BakedModel base, List<TintedOverlay> overlays, @Nullable BakedModel ammo,
-            ItemStack ammoStack, @Nullable float[] ammoPosition) {
-        List<BakedQuad> quads = new ArrayList<>(base.getQuads(null, null, RandomSource.create(0L)));
+            ItemStack ammoStack, @Nullable float[] ammoPosition, boolean solid) {
+        List<BakedQuad> own = base.getQuads(null, null, RandomSource.create(0L));
+        List<BakedQuad> quads = new ArrayList<>(own);
         for (TintedOverlay overlay : overlays) {
             TextureAtlasSprite sprite = blockAtlasSprite(overlay.sprite());
+            if (solid) {
+                quads.addAll(surfaceQuads(own, sprite));
+                continue;
+            }
             // The part layers' own material tint must never bleed into an untinted (-1) overlay.
-            quads.addAll(UnbakedGeometryHelper.bakeElements(
+            List<BakedQuad> layer = UnbakedGeometryHelper.bakeElements(
                     UnbakedGeometryHelper.createUnbakedItemElements(overlay.tint(), sprite),
-                    material -> sprite, OVERLAY_DEPTH_STATE));
+                    material -> sprite, OVERLAY_DEPTH_STATE);
+            // Many marks reach the tool's outline, where their side faces lie in the tool's own.
+            quads.addAll(overlay.mark() ? layer.stream().map(quad -> lifted(quad, EDGE_LIFT)).toList() : layer);
         }
         if (ammo != null && ammoPosition != null) {
             quads.addAll(nockedQuads(ammo.getQuads(null, null, RandomSource.create(0L)), ammoPosition,
@@ -578,6 +597,68 @@ public final class ModifierOverlayModels {
                 return List.of(this);
             }
         };
+    }
+
+    /** How far a mark floats over the shield's surface, in blocks. */
+    private static final float SURFACE_LIFT = 0.002f;
+    /** How far a mark on a flat tool stands out from the faces it shares with the tool, in blocks. */
+    private static final float EDGE_LIFT = 0.0008f;
+
+    /**
+     * {@code sprite} painted on a solid model instead of laid over it as a flat layer, which would end
+     * up inside the shield's rim and boss. Every face but the back ones is copied with the sprite in
+     * place of its own texture, a hair further out. Faces that would show no pixel are left out.
+     */
+    static List<BakedQuad> surfaceQuads(List<BakedQuad> model, TextureAtlasSprite sprite) {
+        List<BakedQuad> quads = new ArrayList<>();
+        for (BakedQuad quad : model) {
+            if (quad.getDirection() == Direction.NORTH) {
+                continue;
+            }
+            BakedQuad painted = remapFinish(quad, sprite);
+            if (!showsAPixel(painted, sprite)) {
+                continue;
+            }
+            quads.add(lifted(painted, SURFACE_LIFT));
+        }
+        return quads;
+    }
+
+    /** {@code quad} moved {@code distance} blocks the way it faces, so it does not flicker against what it covers. */
+    private static BakedQuad lifted(BakedQuad quad, float distance) {
+        Vector3f offset = quad.getDirection().step().mul(distance);
+        return QuadTransformers.applying(new Transformation(offset, null, null, null)).process(quad);
+    }
+
+    private static boolean showsAPixel(BakedQuad quad, TextureAtlasSprite sprite) {
+        float minU = Float.MAX_VALUE;
+        float minV = Float.MAX_VALUE;
+        float maxU = -Float.MAX_VALUE;
+        float maxV = -Float.MAX_VALUE;
+        for (int vertex = 0; vertex < 4; vertex++) {
+            int offset = vertex * IQuadTransformer.STRIDE + IQuadTransformer.UV0;
+            float u = Float.intBitsToFloat(quad.getVertices()[offset]);
+            float v = Float.intBitsToFloat(quad.getVertices()[offset + 1]);
+            minU = Math.min(minU, u);
+            maxU = Math.max(maxU, u);
+            minV = Math.min(minV, v);
+            maxV = Math.max(maxV, v);
+        }
+        int width = sprite.contents().width();
+        int height = sprite.contents().height();
+        // Rounded, because baking pulls a face's texture corners in by a fraction of a pixel.
+        int left = Math.round((minU - sprite.getU0()) / (sprite.getU1() - sprite.getU0()) * width);
+        int right = Math.round((maxU - sprite.getU0()) / (sprite.getU1() - sprite.getU0()) * width);
+        int top = Math.round((minV - sprite.getV0()) / (sprite.getV1() - sprite.getV0()) * height);
+        int bottom = Math.round((maxV - sprite.getV0()) / (sprite.getV1() - sprite.getV0()) * height);
+        for (int y = Math.max(0, top); y < Math.min(height, bottom); y++) {
+            for (int x = Math.max(0, left); x < Math.min(width, right); x++) {
+                if (!sprite.contents().isTransparent(0, x, y)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static TextureAtlasSprite blockAtlasSprite(ResourceLocation sprite) {

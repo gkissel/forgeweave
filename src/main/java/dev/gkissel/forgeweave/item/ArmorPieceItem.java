@@ -35,6 +35,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.client.WornModifierMarks;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisAffixes; // #970
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.compat.mekanism.modules.MekanismGearModules; // #994
@@ -75,8 +76,9 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * ForgeweaveItemClientExtensions} answers {@code getArmorLayerTintColor} with the {@link
  * #layerMaterial part's} {@code Material.color} -- the flat tint every tool layer gets (ADR-0002) --
  * so a datapack material needs no PNG of its own. No data-driven texture manager, no generated
- * per-material files. The heavy set adds a third pass and extra geometry ({@link #heavyMaterial}). The material's stats are dead weight: defense,
- * toughness, enchantability and repair are all overridden below.
+ * per-material files. The heavy set adds a third pass and extra geometry ({@link #heavyMaterial}), and
+ * a piece with modifiers one more pass for their marks ({@link #MARKS_LAYER}). The material's stats
+ * are dead weight: defense, toughness, enchantability and repair are all overridden below.
  */
 public class ArmorPieceItem extends ArmorItem {
 
@@ -90,13 +92,21 @@ public class ArmorPieceItem extends ArmorItem {
     private static final ArmorMaterial.Layer PLATING_LAYER = new ArmorMaterial.Layer(id("derived/plating"));
 
     /**
+     * The last pass of either set: the marks of the piece's modifiers, all in one texture that {@code
+     * client.WornModifierMarks} puts together. A piece with no marks skips the pass. The layer's own
+     * {@code textures/models/armor/modifier_marks_layer_{1,2}.png} is an empty sheet, for a mod that
+     * draws every layer without asking for its tint or its texture.
+     */
+    public static final ArmorMaterial.Layer MARKS_LAYER = new ArmorMaterial.Layer(id("modifier_marks"));
+
+    /**
      * {@link ForgeweaveItems#PLATE_ARMOR_MATERIAL}'s value -- registered from there rather than here
      * because the armor-material registry event fires before the item one that first loads this
      * class, and a {@code DeferredRegister} entry added after its event is an error.
      */
     public static ArmorMaterial plateMaterial() {
         return new ArmorMaterial(Map.of(), 0, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY,
-                List.of(MAILLE_LAYER, PLATING_LAYER), 0.0F, 0.0F);
+                List.of(MAILLE_LAYER, PLATING_LAYER, MARKS_LAYER), 0.0F, 0.0F);
     }
 
     /**
@@ -106,7 +116,7 @@ public class ArmorPieceItem extends ArmorItem {
      */
     private static final List<ArmorMaterial.Layer> HEAVY_LAYERS = List.of(
             new ArmorMaterial.Layer(id("heavy_maille")), new ArmorMaterial.Layer(id("heavy_plating")),
-            new ArmorMaterial.Layer(id("heavy_plate")));
+            new ArmorMaterial.Layer(id("heavy_plate")), MARKS_LAYER);
 
     /** {@link ForgeweaveItems#HEAVY_ARMOR_MATERIAL}'s value; {@link #plateMaterial} with {@link #HEAVY_LAYERS}. */
     public static ArmorMaterial heavyMaterial() {
@@ -140,6 +150,14 @@ public class ArmorPieceItem extends ArmorItem {
             return null;
         }
         return materials.parts().get(slot);
+    }
+
+    /** Only ever called while rendering, so the client class never loads on a server. */
+    @Nullable
+    @Override
+    public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer,
+            boolean innerModel) {
+        return layer == MARKS_LAYER ? WornModifierMarks.texture(stack) : null;
     }
 
     /** The plating material prefixes the name, as a tool's head does ({@link ToolItem#getName}). */

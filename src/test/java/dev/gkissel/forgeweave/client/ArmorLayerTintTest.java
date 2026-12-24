@@ -53,8 +53,9 @@ class ArmorLayerTintTest {
     @Test
     void everyWornLayerResolvesToAGrayBaseOnDisk() {
         List<ArmorMaterial.Layer> layers = ArmorPieceItem.plateMaterial().layers();
-        assertEquals(2, layers.size(), "maille under plating");
-        for (ArmorMaterial.Layer layer : layers) {
+        assertEquals(3, layers.size(), "maille under plating under the modifier marks");
+        assertEquals(ArmorPieceItem.MARKS_LAYER, layers.getLast());
+        for (ArmorMaterial.Layer layer : layers.subList(0, 2)) {
             for (boolean inner : new boolean[] {false, true}) {
                 ResourceLocation texture = layer.texture(inner);
                 assertTrue(texture.getPath().matches("textures/models/armor/derived/(plating|maille)_layer_[12]\\.png"),
