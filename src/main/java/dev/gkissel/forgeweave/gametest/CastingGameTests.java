@@ -806,20 +806,20 @@ public class CastingGameTests {
         helper.setBlock(CASTING, ForgeweaveBlocks.CASTING_TABLE.get());
         CastingBlockEntity table = helper.getBlockEntity(CASTING, CastingBlockEntity.class);
         insert(helper, table, new ItemStack(ForgeweaveItems.CAST_INGOT.get()));
-        IFluidHandler handler = TransferBridge.fluidAt(helper.getLevel(),
+        ResourceHandler<FluidResource> handler = TransferBridge.fluidAt(helper.getLevel(),
                 helper.absolutePos(CASTING), Direction.UP);
         FluidStack iron = new FluidStack(ForgeweaveFluids.IRON.still().get(), 1000);
 
-        helper.assertValueEqual(handler.getTanks(), 1, "tanks");
-        helper.assertValueEqual(handler.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.SIMULATE), 0,
+        helper.assertValueEqual(handler.size(), 1, "tanks");
+        helper.assertValueEqual(TransferBridge.fill(handler, new FluidStack(Fluids.WATER, 1000), true), 0,
                 "a fluid with no recipe for the cast");
-        helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.SIMULATE), 144, "the quote for an ingot");
-        helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.EXECUTE), 144, "the pour itself");
-        helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.SIMULATE), 0, "a cooling table");
+        helper.assertValueEqual(TransferBridge.fill(handler, iron, true), 144, "the quote for an ingot");
+        helper.assertValueEqual(TransferBridge.fill(handler, iron, false), 144, "the pour itself");
+        helper.assertValueEqual(TransferBridge.fill(handler, iron, true), 0, "a cooling table");
 
         helper.succeedWhen(() -> {
             helper.assertTrue(table.output().is(Items.IRON_INGOT), "expected an iron ingot, found " + table.output());
-            helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.SIMULATE), 0, "a table holding a result");
+            helper.assertValueEqual(TransferBridge.fill(handler, iron, true), 0, "a table holding a result");
         });
     }
 

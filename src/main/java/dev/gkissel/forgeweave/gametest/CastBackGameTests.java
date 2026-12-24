@@ -26,7 +26,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
@@ -125,7 +124,7 @@ public class CastBackGameTests {
         BlockPos corePos = SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.DEEP_CORE.get());
         SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos, SmelteryControllerBlockEntity.class);
         helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class).tank()
-                .fill(new FluidStack(Fluids.LAVA, SearedTankBlockEntity.CAPACITY), IFluidHandler.FluidAction.EXECUTE);
+                .fill(new FluidStack(Fluids.LAVA, SearedTankBlockEntity.CAPACITY), false);
         helper.assertTrue(core.insertForMelting(new ItemStack(Items.NETHERITE_SCRAP)).isEmpty(), "the scrap goes in");
 
         helper.startSequence()
@@ -164,7 +163,7 @@ public class CastBackGameTests {
     private static void assertPours(GameTestHelper helper, Block station, Fluid fluid, Item cast, Item result, boolean castStays) {
         helper.setBlock(TANK, ForgeweaveBlocks.SEARED_TANK.get());
         helper.getBlockEntity(TANK, SearedTankBlockEntity.class).tank()
-                .fill(new FluidStack(fluid, SearedTankBlockEntity.CAPACITY), IFluidHandler.FluidAction.EXECUTE);
+                .fill(new FluidStack(fluid, SearedTankBlockEntity.CAPACITY), false);
         helper.setBlock(CASTING, station);
         helper.setBlock(FAUCET, ForgeweaveBlocks.FAUCET.get().defaultBlockState().setValue(FaucetBlock.FACING, Direction.WEST));
         CastingBlockEntity casting = helper.getBlockEntity(CASTING, CastingBlockEntity.class);
