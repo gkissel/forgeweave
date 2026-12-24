@@ -2040,6 +2040,42 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 + "radiation a mod that models it would deal, so 4 levels stop it entirely.");
         add("modifier.forgeweave.rayward.extra", "Radiation Blocked: %s");
 
+        // #1352 -- the twelve worn upgrades. Forgeweave originals, no upstream counterpart.
+        add("modifier.forgeweave.plated.name", "Plated");
+        add("modifier.forgeweave.plated.description", "Adds 1 armor to the piece, 4 across a full set, for 4 "
+                + "armadillo scutes.");
+        add("modifier.forgeweave.toughened.name", "Toughened");
+        add("modifier.forgeweave.toughened.description", "Adds 1 armor toughness per level, up to 2 levels a "
+                + "piece: 8 across a full set.");
+        add("modifier.forgeweave.vital.name", "Vital");
+        add("modifier.forgeweave.vital.description", "Raises your max health by 2, which is 1 heart, and by 8 "
+                + "with a full set. The new hearts start empty.");
+        add("modifier.forgeweave.swift.name", "Swift");
+        add("modifier.forgeweave.swift.description", "You move 10% faster per level, 30% at level 3. Every 16 "
+                + "sugar is a level.");
+        add("modifier.forgeweave.springy.name", "Springy");
+        add("modifier.forgeweave.springy.description", "You jump 1 block higher per level, 2 at level 2, and "
+                + "can fall that much further unhurt.");
+        add("modifier.forgeweave.high_step.name", "High Step");
+        add("modifier.forgeweave.high_step.description", "You walk up blocks 1 block high without jumping. "
+                + "Works once all 8 scaffolding are in.");
+        add("modifier.forgeweave.soft_landing.name", "Soft Landing");
+        add("modifier.forgeweave.soft_landing.description", "Takes 12% off fall damage per level, 48% at level 4.");
+        add("modifier.forgeweave.tidewalker.name", "Tidewalker");
+        add("modifier.forgeweave.tidewalker.description", "You wade faster, as with Depth Strider: 33% of "
+                + "the water's drag is gone per level, all of it at level 3.");
+        add("modifier.forgeweave.deep_breath.name", "Deep Breath");
+        add("modifier.forgeweave.deep_breath.description", "You hold your breath about 15 seconds longer per "
+                + "level, 45 at level 3.");
+        add("modifier.forgeweave.buoyant.name", "Buoyant");
+        add("modifier.forgeweave.buoyant.description", "You do not sink in water, and sneak to go down. "
+                + "Works once all 16 dried kelp are in.");
+        add("modifier.forgeweave.gilded.name", "Gilded");
+        add("modifier.forgeweave.gilded.description", "Piglins stay neutral, as with gold armor. 1 worn piece is enough.");
+        add("modifier.forgeweave.guarded_gaze.name", "Guarded Gaze");
+        add("modifier.forgeweave.guarded_gaze.description", "Looking at an enderman does not anger it. 1 level, "
+                + "on a helmet.");
+
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
 
@@ -3431,7 +3467,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "the same slot pool. "
                         + "Some fit armor alone: Fire, Blast, Projectile, Magic and Melee Protection each "
                         + "reduce one kind of damage, stacking across the worn set up to a cap; Knockback "
-                        + "Resistance keeps you on your feet; Thorns hurts whatever hits you.\n\nThe "
+                        + "Resistance keeps you on your feet; Thorns hurts whatever hits you.\n\n"
+                        + "Plated, Toughened and Vital make any piece sturdier, and Gilded keeps "
+                        + "piglins calm. The rest fit one piece each. Helmet: Deep Breath and Guarded "
+                        + "Gaze. Chestplate: Buoyant. Leggings: Swift and Springy. Boots: High Step, "
+                        + "Soft Landing and Tidewalker.\n\nThe "
                         + "general modifiers (Reinforced, Mending Moss, Soulbound and the extra "
                         + "modifier slot) fit armor as well. See the Modifiers chapter for each one.");
         // #1105: overslime had one clause inside armor.traits and no explanation as a mechanic
@@ -4323,6 +4363,44 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Four levels on one piece stop it entirely",
                 "Costs 1 lead ingot and 1 modifier slot per level",
                 "Fits any armor piece", "Up to 4 levels");
+
+        // Issue #1352 -- Forgeweave originals. Kept to one book page each, diagram included.
+        modifierEffects("plated",
+                "+1 armor", "Costs 4 armadillo scutes", "Fits any armor piece", "Maximum of 1 level per piece",
+                "Costs 1 modifier slot");
+        modifierEffects("toughened",
+                "+1 armor toughness per level", "Costs 1 netherite scrap per level", "Fits any armor piece",
+                "Up to 2 levels", "Costs 1 modifier slot per level");
+        modifierEffects("vital",
+                "+2 max health, or 1 heart", "Costs 1 golden apple", "Fits any armor piece",
+                "Maximum of 1 level per piece", "Costs 1 modifier slot");
+        modifierEffects("swift",
+                "+10% movement speed per level", "Costs 16 sugar per level", "Only fits leggings, heavy or light",
+                "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("springy",
+                "+1 block of safe fall per level", "Costs 1 rabbit's foot per level",
+                "Only fits leggings, heavy or light", "Up to 2 levels", "Costs 1 modifier slot per level");
+        modifierEffects("high_step",
+                "Walk up 1 full block", "Costs 8 scaffolding", "Only fits boots, heavy or light", "One level only",
+                "Costs 1 modifier slot");
+        modifierEffects("soft_landing",
+                "Adds to Feather Falling and other protection, 80% at most", "Costs 8 feathers per level",
+                "Only fits boots, heavy or light", "Up to 4 levels", "Costs 1 modifier slot per level");
+        modifierEffects("tidewalker",
+                "Half as strong while swimming", "Costs 1 nautilus shell per level",
+                "Only fits boots, heavy or light", "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("deep_breath",
+                "Adds to Respiration", "Costs 1 pufferfish per level", "Only fits a helmet, heavy or light",
+                "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("buoyant",
+                "Costs 16 dried kelp", "Only fits the chestplate, heavy or light", "One level only",
+                "Costs 1 modifier slot");
+        modifierEffects("gilded",
+                "They still mind you opening chests and mining gold", "Costs 1 gilded blackstone",
+                "Fits any armor piece", "One level only", "Costs 1 modifier slot");
+        modifierEffects("guarded_gaze",
+                "Nothing covers your view, unlike a worn pumpkin", "Costs 1 carved pumpkin",
+                "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).
         // Not an item/block/trait key family -- ForgeweaveResourcePacks#addPackFinders is the only

@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:swift",
+  "reagent": {
+    "item": "minecraft:sugar"
+  },
+  "cost": 1,
+  "max_level": 48
+}

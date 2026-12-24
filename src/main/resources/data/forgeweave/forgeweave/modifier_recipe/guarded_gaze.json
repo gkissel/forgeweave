@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:guarded_gaze",
+  "reagent": {
+    "item": "minecraft:carved_pumpkin"
+  },
+  "cost": 1,
+  "max_level": 1
+}

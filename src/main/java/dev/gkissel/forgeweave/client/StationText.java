@@ -153,7 +153,8 @@ public final class StationText {
      * An assembled armor piece's four stats (issue #678, SCOPE.md D14), the 1.20 clone's
      * {@code PlatingMaterialStats#getLocalizedInfo} order: durability, armor, toughness, knockback
      * resistance -- the last shown x10 as upstream does ("as vanilla multiplies toughness by 10
-     * for display"). Shared by the station panel and the piece's own tooltip.
+     * for display"). Shared by the station panel and the piece's own tooltip. What the piece's modifiers
+     * add is in the number (issue #1352), as it is for a tool's stats and for durability here.
      */
     public static List<Component> armorStats(ItemStack piece) {
         ArmorStats stats = piece.get(ForgeweaveDataComponents.ARMOR_STATS.get());
@@ -162,9 +163,10 @@ public final class StationText {
         }
         List<Component> lines = new ArrayList<>(List.of(
                 durabilityStat(piece.getMaxDamage() - piece.getDamageValue(), piece.getMaxDamage()),
-                stat("armor", stats.armor(), ARMOR_COLOR),
-                stat("toughness", stats.toughness(), ARMOR_COLOR),
-                stat("knockback_resistance", stats.knockbackResistance() * 10, ARMOR_COLOR)));
+                stat("armor", stats.armor() + ForgeweaveModifiers.armorBonus(piece), ARMOR_COLOR),
+                stat("toughness", stats.toughness() + ForgeweaveModifiers.armorToughnessBonus(piece), ARMOR_COLOR),
+                stat("knockback_resistance",
+                        (stats.knockbackResistance() + ForgeweaveModifiers.knockbackResistanceBonus(piece)) * 10, ARMOR_COLOR)));
         // #728: the clone shows the pool in the modifier's name ("Overslime 12 / 50"); here it is one
         // more stat row, in the bar's own light blue, only on a piece that has the trait.
         int capacity = ForgeweaveTraits.overslimeCapacity(piece);

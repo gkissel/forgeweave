@@ -4,6 +4,9 @@ import java.util.Optional;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
@@ -161,6 +164,16 @@ public interface Modifier {
         return false;
     }
 
+    /** {@link #helmetOnly} for worn leggings, heavy or light (issue #1352). */
+    default boolean leggingsOnly() {
+        return false;
+    }
+
+    /** {@link #helmetOnly} for worn boots, heavy or light (issue #1352). */
+    default boolean bootsOnly() {
+        return false;
+    }
+
     /**
      * Whether this modifier grants elytra-style gliding to the piece carrying it (issue #737) --
      * read by {@code ArmorPieceItem#canElytraFly}, which NeoForge's {@code LivingEntity#
@@ -206,6 +219,27 @@ public interface Modifier {
     default float knockbackResistanceBonus(int level) {
         return 0.0F;
     }
+
+    /**
+     * Bonus added to the wearer's {@code minecraft:generic.armor} attribute while the piece carrying
+     * this modifier is worn (issue #1352). Read by {@code ArmorPieceItem} next to the plating's own
+     * {@code ArmorStats#armor}.
+     *
+     * @param level accumulated application units (see {@link ModifierEntry#level})
+     */
+    default float armorBonus(int level) {
+        return 0.0F;
+    }
+
+    /**
+     * Any other attribute the piece carrying this modifier grants its wearer (issue #1352), the
+     * modifier's side of {@link Trait#armorAttributes}. Asked only for a piece that is not Broken.
+     *
+     * @param level accumulated application units (see {@link ModifierEntry#level})
+     * @param id the attribute modifier id to use, distinct per modifier and per slot
+     * @param slot the slot the piece is worn in
+     */
+    default void armorAttributes(int level, ResourceLocation id, EquipmentSlot slot, ItemAttributeModifiers.Builder out) {}
 
     /**
      * Bonus added to the wearer's {@code minecraft:generic.armor_toughness} attribute while the
