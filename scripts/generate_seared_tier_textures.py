@@ -39,7 +39,8 @@ UPSTREAM = RESOURCES / "resourcepacks/legacy/assets/forgeweave/textures/derived/
 # because the holes in its core's front are.
 PALETTES = {
     "standard": (
-        [(47, 47, 47), (54, 54, 54), (57, 57, 57), (61, 61, 61), (66, 66, 66), (76, 76, 76), (85, 85, 85), (94, 94, 94)],
+        [(47, 47, 47), (54, 54, 54), (57, 57, 57), (59, 59, 59), (60, 60, 60), (61, 61, 61), (65, 65, 65), (66, 66, 66),
+         (76, 76, 76), (77, 77, 77), (82, 82, 82), (88, 88, 88), (98, 98, 98), (117, 117, 117)],
         (26, 26, 26), (10, 10, 10)),
     "nether": (
         [(38, 16, 20), (38, 18, 23), (41, 21, 25), (46, 23, 27), (48, 24, 28),
@@ -52,6 +53,9 @@ PALETTES = {
         [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)],
         (17, 27, 33), (8, 12, 16)),
 }
+# The lit lip of an opening is the brick's lightest body colour. The standard brick's lightest pixels are
+# only the glint on its corner, too bright for a whole lip, so that tier names its own.
+STANDARD_LIP = (94, 94, 94)
 MORTAR_MAX = 38  # upstream's greys up to here are joints
 
 # The Deep brick's few lit joints. They go on the nearest joint of the block instead of spreading.
@@ -299,7 +303,8 @@ def fitting(base: str, tier: str) -> Image.Image:
 
 
 def opening(base: str, tier: str) -> Image.Image:
-    fill = {".": (0, 0, 0, 0), "+": PALETTES[tier][0][-1] + (255,)}
+    lip = STANDARD_LIP if tier == "standard" else PALETTES[tier][0][-1]
+    fill = {".": (0, 0, 0, 0), "+": lip + (255,)}
     cells = {(x, y): cell for y, row in enumerate(OPENINGS[base].split()) for x, cell in enumerate(row)}
     result = brick(tier)
     for at, cell in cells.items():
