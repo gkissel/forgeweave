@@ -528,10 +528,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("config.jade.plugin_forgeweave.mining_level", "Mining Level");
         add("config.jade.plugin_forgeweave.drying_rack", "Drying Rack");
         // #968 (D-M8-9): the mining level the looked-at block needs, beside the level of the tool in
-        // hand. Two keys rather than one with a blank slot, so nothing reads "holding" with nothing
-        // after it when the player has no tool out.
+        // hand. Separate keys rather than one with a blank slot, so there is no empty bracket when the
+        // player has no tool out.
         add("waila.forgeweave.mining_level", "Mining level: %s");
-        add("waila.forgeweave.mining_level.held", "Mining level: %s (holding %s)");
+        add("waila.forgeweave.mining_level.held", "Mining level: %s (yours: %s)");
+        add("waila.forgeweave.mining_level.wrong_tool", "Mining level: %s (wrong tool)");
 
         // #477/T46: the Pattern Chest's display name once it holds a cast, upstream's gui.castchest.name.
         add("gui.forgeweave.cast_chest.name", "Cast Chest");

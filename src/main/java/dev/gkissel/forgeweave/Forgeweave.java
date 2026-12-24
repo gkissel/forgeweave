@@ -110,6 +110,7 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.sound.ForgeweaveSounds; // #453
 import dev.gkissel.forgeweave.tool.AoeHarvest;
+import dev.gkissel.forgeweave.tool.MiningLevel;
 import dev.gkissel.forgeweave.tool.VeinmineKey;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitDefinition; // #832
@@ -327,6 +328,8 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onTagsUpdated);
         // #973 -- datapack modifier definitions, snapshotted the same way and for the same reason.
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onTagsUpdated);
+        // The Jade and WTHIT mining-level line remembers where other mods' tier tags stand.
+        NeoForge.EVENT_BUS.addListener(MiningLevel::onTagsUpdated);
         // #108 batch: Searing/Magnetic Pull/Resonant key off what a mined block drops, which has no
         // Item hook either (see ForgeweaveModifiers#onBlockDrops).
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onBlockDrops);
