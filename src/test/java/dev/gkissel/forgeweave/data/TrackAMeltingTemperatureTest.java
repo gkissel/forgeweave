@@ -52,10 +52,12 @@ class TrackAMeltingTemperatureTest {
             // #993: atomic matter alloy's resonite-tier tag now has a tier row too, at the same 2000.
             "atomic_matter_alloy", 2000);
 
-    /** Mirrors {@code scripts/generate_common_metal_recipes.py}: metals with no tool material to take a tier from (#1277). */
-    private static final Map<String, Integer> METALS_WITHOUT_A_MATERIAL = Map.of(
-            "lumium", 1200, "signalum", 1200, "cast_iron", 1200, "antimony", 1200,
-            "enderium", 1400, "stainless_steel", 1400, "plutonium", 1400);
+    /** Mirrors {@code scripts/generate_common_metal_recipes.py}: metals with no tool material to take a tier from (#1277, #1335). */
+    private static final Map<String, Integer> METALS_WITHOUT_A_MATERIAL = Map.ofEntries(
+            Map.entry("lumium", 1200), Map.entry("signalum", 1200), Map.entry("cast_iron", 1200),
+            Map.entry("antimony", 1200), Map.entry("lithium", 1200),
+            Map.entry("enderium", 1400), Map.entry("stainless_steel", 1400), Map.entry("plutonium", 1400),
+            Map.entry("nethersteel", 1400), Map.entry("obdurium", 1400), Map.entry("thorium", 1400));
 
     /**
      * The generator's own {@code form_suffix}: a melting recipe file is named {@code
@@ -127,7 +129,8 @@ class TrackAMeltingTemperatureTest {
 
     private static String materialIdFor(String fileName) {
         String stem = fileName.substring(0, fileName.length() - ".json".length());
-        stem = stem.replace("_immersiveengineering", "").replace("_createnuclear", "");
+        stem = stem.replace("_immersiveengineering", "").replace("_createnuclear", "")
+                .replace("_createmetallurgy", "");
         for (String suffix : FORM_SUFFIXES) {
             if (stem.endsWith(suffix)) {
                 return stem.substring(0, stem.length() - suffix.length());

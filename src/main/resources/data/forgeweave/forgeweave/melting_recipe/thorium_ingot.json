@@ -1,0 +1,14 @@
+{
+  "input": "#c:ingots/thorium",
+  "fluid": "forgeweave:molten_thorium",
+  "amount": 144,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/thorium"
+      ]
+    }
+  ]
+}

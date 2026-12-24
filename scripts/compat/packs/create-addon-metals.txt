@@ -1,0 +1,17 @@
+# SKIP on 26.2: Create and these addons have no 26.2 NeoForge build (checked 2026-12-24)
+# Issue #1335, not a checklist group: the Create addons whose metals melt and cast with no Forgeweave tool
+# material. Create Big Cannons: nethersteel. Create: Metallurgy: obdurium, and the lithium fluid. TFMG: the
+# lithium ingot. Create Nuclear: thorium. Create Deco's industrial iron ingot must keep not melting, because
+# one is worth 1/18 of an iron ingot.
+
+mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar
+mod modrinth create-big-cannons 5.11.7 24f414dfbb973a0f4d9c9b2aa059edc7bed4d23b4f39eb1f7d23a1d6b437e3b5d64cca6e4b85ff7eb2815743fa711d54ad652bffe96d1eb1234544716006440d createbigcannons-5.11.7+mc.1.21.1.jar
+mod modrinth rpl 2.1.2 6d64c84505a5a8fbb96d106603065465c5a2314ec09636900c5c1a31014c12fa68f1a41e758313cbf0d6f95d9a1f53bd67339020f7d8db0e184c23f66aee0330 ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar
+mod modrinth create-metallurgy 1.0.3-1.21.1 e052bddbeb39b68c1482cfe2ebf9919db17d40d71e9f46f96375d82ec876dc0abb4e15b2c14cd1a9e7636d7f80166b2ec336507df7fcc452fd871cc4873ef881 createmetallurgy-1.0.3-1.21.1.jar
+mod modrinth create-tfmg 1.2.0 03f2ad28c78ef565ef203c5650280acb0b846d6105dc5c84b2e31187f501be5c59733ef3adb623fbaa32c3233d113d608905259128661ffab06b26b270b1b38c tfmg-1.2.0.jar
+mod modrinth createnuclear 2.0.2 7eaea91831575cc66a87877febe8dc2cd0192b938b3a35bba42cd7a93d6790764b35efbdf6512f8843fd811a63ecbb861b42dee954cd58d8e31071d59eb2d589 createnuclear-2.0.2-neoforge.jar
+mod modrinth create-deco 2.1.3 c536662f9d47ad57a37419165ded14835b23ad6c3e82a920298ecd7ee074244b0b6062ef9cc7ea4501ddd35919a840faccd7fc64e43eb8df31e12076681c3c0d createdeco-2.1.3.jar
+without createbigcannons-* ritchiesprojectilelib-* createmetallurgy-* tfmg-* createnuclear-* createdeco-*
+recipes 6729
+recipes-off 6669
+materials 92

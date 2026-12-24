@@ -138,6 +138,14 @@ class SmelteryTooltipTest {
         assertEquals(List.of(unit(5, "ingot")), breakdown(5 * INGOT, false));
     }
 
+    /** Issue #1335: molten nethersteel is Create Big Cannons' fluid, at 90 mB an ingot and 10 a nugget. */
+    @Test
+    void anotherModsFluidIsCountedInItsOwnIngots() {
+        List<Component> tooltip = new ArrayList<>();
+        SmelteryScreen.addAmount(tooltip, 810 + 90 + 20 + 5, false, 0, 90);
+        assertEquals(List.of(unit(1, "block"), unit(1, "ingot"), unit(2, "nugget"), unit(5, "millibucket")), tooltip);
+    }
+
     @Test
     void shiftDropsTheGemUnitTheSameWayItDropsTheMetalOnes() {
         assertEquals(List.of(unit(1, "bucket"), unit(332, "millibucket")), breakdown(2 * GEM, true, GEM));
