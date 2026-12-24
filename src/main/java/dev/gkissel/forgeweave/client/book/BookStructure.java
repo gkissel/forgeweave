@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.client.book;
 
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -7,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -67,14 +69,41 @@ public record BookStructure(Appearance appearance, List<SectionDef> sections) {
      * pages (upstream's {@code data} reference, minus its one level of indirection through the
      * per-language {@code multiblock.json} -- see {@link StructureInfo}). {@code items} is a
      * text page's optional row of item icons, drawn under its title (Forgeweave's own field, for
-     * the Gadgets chapter, which has no image art to show).
+     * the Gadgets chapter, which has no image art to show). {@code shown} says when the page is in
+     * the book at all.
      */
     public record PageDef(String name, String type, @Nullable String item, @Nullable String image,
-            @Nullable String data, List<String> items) {
+            @Nullable String data, List<String> items, Shown shown) {
 
         public PageDef(String name, String type, @Nullable String item, @Nullable String image,
                 @Nullable String data) {
-            this(name, type, item, image, data, List.of());
+            this(name, type, item, image, data, List.of(), Shown.ALWAYS);
+        }
+    }
+
+    /**
+     * When a page, or a rung of the mining ladder, is in the book (issue #1336, Forgeweave's own
+     * fields). {@code "needs": ["modern"]} shows it while every named {@link MaterialFamily} is on;
+     * {@code "unless": ["modern"]} shows it while they are not all on. A page that names materials of
+     * a group carries the first, and the version written without them carries the second under the
+     * same list, so exactly one of the two is ever there. Asked each time the book is built, so a
+     * config change shows the next time a player opens it.
+     */
+    public record Shown(List<MaterialFamily> needs, List<MaterialFamily> unless) {
+        public static final Shown ALWAYS = new Shown(List.of(), List.of());
+
+        static Shown parse(JsonObject json) {
+            return new Shown(families(json, "needs"), families(json, "unless"));
+        }
+
+        private static List<MaterialFamily> families(JsonObject json, String field) {
+            return json.has(field) ? json.getAsJsonArray(field).asList().stream()
+                    .map(name -> MaterialFamily.valueOf(name.getAsString().toUpperCase(Locale.ROOT))).toList() : List.of();
+        }
+
+        public boolean now() {
+            return needs.stream().allMatch(MaterialFamily::enabled)
+                    && (unless.isEmpty() || !unless.stream().allMatch(MaterialFamily::enabled));
         }
     }
 
@@ -117,7 +146,8 @@ public record BookStructure(Appearance appearance, List<SectionDef> sections) {
                     page.has("image") ? page.get("image").getAsString() : null,
                     page.has("data") ? page.get("data").getAsString() : null,
                     page.has("items") ? page.getAsJsonArray("items").asList().stream()
-                            .map(JsonElement::getAsString).toList() : List.of()));
+                            .map(JsonElement::getAsString).toList() : List.of(),
+                    Shown.parse(page)));
         }
         return List.copyOf(pages);
     }

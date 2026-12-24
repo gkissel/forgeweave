@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +40,7 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.jei.RecipeViewerContent;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
@@ -518,6 +520,9 @@ public class ContentFamilyGameTests {
         RecipeManager recipes = helper.getLevel().getRecipeManager();
         Set<ResourceLocation> gated = recipes.getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(holder -> holder.value() instanceof GatedShapedRecipe)
+                // The switched-off metals' blocks and forms are gated too, by issue #1336's toggles.
+                .filter(holder -> MaterialFamily.ofItem(BuiltInRegistries.ITEM.getKey(
+                        holder.value().getResultItem(helper.getLevel().registryAccess()).getItem())) == null)
                 .map(RecipeHolder::id)
                 .collect(Collectors.toCollection(java.util.HashSet::new));
         // Gated too, but by its own toggle: see modifierWorktableOffLeavesAPlacedTableIdleButIntact.

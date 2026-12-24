@@ -97,7 +97,7 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * <p>A core whose smeltery broke keeps that once-a-second scan until it is repaired, removed or
  * unloaded (see {@link #recheckUntil}). Only a core that has not formed since it loaded costs nothing.
  */
-public class SmelteryControllerBlockEntity extends BlockEntity implements StationMenuHost, TankOwner, SmelteryTankHost {
+public class SmelteryControllerBlockEntity extends BlockEntity implements StationMenuHost, TankOwner, SmelteryTankHost, MeltHeat {
     /**
      * Fluid capacity each interior block contributes, upstream's {@code CAPACITY_PER_BLOCK} of eight
      * ingots at 144 mB each.
@@ -618,6 +618,51 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return paying < 0 ? null : tanks.get(paying);
     }
 
+    @Override
+    public Step heatStep(int needed) {
+        // #972: settle which heat source pays before anything is drained. The energized tank and a
+        // lit wall-tank fuel compete, the hotter one wins, and only the winner spends anything -- so
+        // an energized tank at or above the liquid fuel's temperature means no fuel is consumed at
+        // all this tick. A burn already locked in keeps its remaining ticks untouched while the tank
+        // is winning, and picks up where it left off once the buffer runs dry. Ties go to the tank,
+        // which is the cheaper answer to resolve and the one a player who built it expects.
+        EnergizedTankBlockEntity energized = payingEnergizedTank();
+        boolean energizedPays = energized != null && energized.temperature() >= liquidTemperature();
+        // Upstream converts the fuel's temperature to its own zero-is-300 scale the moment it burns it.
+        int offered = currentTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
+        if (offered < needed) {
+            return Step.cold(offered);
+        }
+        // #97: refuel before heating, upstream's own needsFuel-driven consumeFuel call. Nothing asks
+        // for a step without something to heat, so a burn never starts for an idle smeltery.
+        if (!energizedPays && fuelBurnTicksRemaining <= 0) {
+            consumeFuel();
+            if (fuelBurnTicksRemaining <= 0) {
+                return Step.cold(0); // the last drops of a tank are worth no melt tick at all
+            }
+        }
+        int heat = currentTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
+        // Upstream heatSlot: "if your smeltery has <100 heat then it deserves to not create any heat".
+        // #847: ForgeweaveConfig.MELT_SPEED_MULTIPLIER scales this whole-number step (not the raw
+        // heat/100.0 division) so the default 1.0 reproduces upstream's step exactly; a step of 0
+        // (heat under 100) stays 0 at every multiplier. The core's tier scales it the same way.
+        // #972: overdrive multiplies the same step, and only when the overdriven tank is the one
+        // paying -- overdrive is a property of the paying tank, not of the smeltery, so a second
+        // tank standing idle in the wall with its button pressed changes nothing.
+        double overdrive = energizedPays && energized.overdrive()
+                ? ForgeweaveConfig.energizedTankOverdriveProgress() : 1.0D;
+        int progress = (int) Math.round((heat / 100) * ForgeweaveConfig.read(ForgeweaveConfig.MELT_SPEED_MULTIPLIER)
+                * core.meltSpeed() * overdrive);
+        return new Step(heat, progress, energizedPays ? energized::payMeltTick : this::burnFuelTick);
+    }
+
+    private void burnFuelTick() {
+        if (fuelBurnTicksRemaining > 0) {
+            fuelBurnTicksRemaining--;
+            setChanged();
+        }
+    }
+
     /**
      * One melt step, driven by the scheduled block tick in {@link SmelteryControllerBlock#tick}.
      * Returns whether there is still work, i.e. whether the caller should schedule another.
@@ -631,57 +676,32 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         if (level == null || level.isClientSide || structure() == null) {
             return false;
         }
-        // #972: settle which heat source pays before anything is drained. The energized tank and a
-        // lit wall-tank fuel compete, the hotter one wins, and only the winner spends anything -- so
-        // an energized tank at or above the liquid fuel's temperature means no fuel is consumed at
-        // all this tick. A burn already locked in keeps its remaining ticks untouched while the tank
-        // is winning, and picks up where it left off once the buffer runs dry. Ties go to the tank,
-        // which is the cheaper answer to resolve and the one a player who built it expects.
-        EnergizedTankBlockEntity energized = payingEnergizedTank();
-        boolean energizedPays = energized != null && energized.temperature() >= liquidTemperature();
-        // #97: refuel before heating, upstream's own needsFuel-driven consumeFuel call. This method
-        // only ever runs while armed (see armMeltTick), i.e. while there is melting work queued, so a
-        // burn never starts for an idle smeltery.
-        if (!energizedPays && fuelBurnTicksRemaining <= 0 && hasMeltableItem()) {
-            consumeFuel();
-        }
-        // Upstream converts the fuel's temperature to its own zero-is-300 scale the moment it burns it.
-        int heat = currentTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
-        if (heat <= 0) {
+        if (!hasMeltableItem()) {
+            refreshFuelDisplay();
             return false;
         }
-        // Upstream heatSlot: "if your smeltery has <100 heat then it deserves to not create any heat".
-        // #847: ForgeweaveConfig.MELT_SPEED_MULTIPLIER scales this whole-number step (not the raw
-        // heat/100.0 division) so the default 1.0 reproduces upstream's step exactly; a step of 0
-        // (heat under 100) stays 0 at every multiplier.
-        // #972: overdrive multiplies the same step, and only when the overdriven tank is the one
-        // paying -- overdrive is a property of the paying tank, not of the smeltery, so a second
-        // tank standing idle in the wall with its button pressed changes nothing.
-        double overdrive = energizedPays && energized.overdrive()
-                ? ForgeweaveConfig.energizedTankOverdriveProgress() : 1.0D;
-        int step = (int) Math.round((heat / 100) * ForgeweaveConfig.read(ForgeweaveConfig.MELT_SPEED_MULTIPLIER) * overdrive);
+        Step step = heatStep(1);
+        if (step.isCold()) {
+            return false;
+        }
         boolean working = false;
         for (int slot = 0; slot < meltingItems.size(); slot++) {
             MeltingRecipe recipe = recipeFor(slot);
-            if (recipe == null || heat < recipe.heatRequired() / MeltingRecipe.TIME_FACTOR) {
+            if (recipe == null || step.heat() < recipe.heatRequired() / MeltingRecipe.TIME_FACTOR) {
                 continue;
             }
             if (meltProgress[slot] >= recipe.heatRequired()) {
                 finishMelting(slot, recipe);
             } else {
                 working = true;
-                meltProgress[slot] += step;
+                meltProgress[slot] += step.progress();
             }
         }
         if (working) {
             // Upstream's fuel-- inside heatItems: the burn only counts down on a tick that actually
             // heated something. #972 puts the tank's charge on the same footing -- energy is spent
             // for melt progress, never for standing still.
-            if (energizedPays) {
-                energized.payMeltTick();
-            } else if (fuelBurnTicksRemaining > 0) {
-                fuelBurnTicksRemaining--;
-            }
+            step.burn();
             // #101: was setChanged(). The GUI's heat bars and fuel gauge read melt progress and the
             // remaining burn off the client-side copy of this block entity, so a melt that never
             // syncs renders as a grid of frozen bars over a full fuel gauge. Coalesced here rather
@@ -968,7 +988,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             return null;
         }
         MeltingRecipe cached = meltRecipes[slot];
-        if (cached == null || !cached.input().test(stack)) {
+        // enabled(): a material group switched off mid-melt (issue #1336) stops this slot too.
+        if (cached == null || !cached.enabled() || !cached.input().test(stack)) {
             cached = MeltingRecipe.find(level.registryAccess(), stack).orElse(null);
             meltRecipes[slot] = cached;
         }
@@ -1129,20 +1150,16 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * {@link #fuelBurnTicksRemaining}/{@link #fuelTemperature} for that burn -- upstream's {@code
      * consumeFuel}/{@code searchForFuel}. Called only from {@link #meltTick()}, itself only scheduled
      * while there is melting work (see {@link #armMeltTick()}), so an idle or unfuelled smeltery never
-     * touches a tank. A tank with less than a full {@link SmelteryFuel#amount()} simply is not burned
-     * yet -- ponytail: no partial-fuel accounting, matching how upstream itself only bothers with it
-     * once a tank is close to fully drained; add it if a playtest tank ever runs that dry mid-melt.
+     * touches a tank. A tank with less than a full {@link SmelteryFuel#amount()} burns what it has, for
+     * as long as {@link SmelteryFuel#burnTicks} says.
      */
     private void consumeFuel() {
         SmelteryFuel fuel = peekFuel();
         if (fuel == null || !(level.getBlockEntity(fuelTank) instanceof SearedTankBlockEntity tank)) {
             return;
         }
-        if (tank.tank().drain(fuel.amount(), IFluidHandler.FluidAction.SIMULATE).getAmount() != fuel.amount()) {
-            return;
-        }
+        fuelBurnTicksRemaining = fuel.burnTicks(tank.tank().getFluidAmount());
         tank.tank().drain(fuel.amount(), IFluidHandler.FluidAction.EXECUTE);
-        fuelBurnTicksRemaining = fuel.duration();
         fuelTemperature = fuel.temperature();
     }
 
@@ -1369,11 +1386,15 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * skip them at lookup time instead -- the runtime-check bucket #276 asks to prefer, and the only
      * one that can react without a restart. Keyed on the produced fluid rather than the shipped
      * recipe's id, because "the creation of obsidian in the smeltery" is what the option names, and
-     * a pack that re-authors the recipe under another id still means it.
+     * a pack that re-authors the recipe under another id still means it. {@link AlloyRecipe#enabled}
+     * keys on the produced fluid for the same reason.
      */
     private static boolean alloyEnabled(AlloyRecipe recipe) {
         if (!ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY)) {
             return false; // content-family toggles ticket: the whole smeltery family is off
+        }
+        if (!recipe.enabled()) {
+            return false;
         }
         return ForgeweaveConfig.read(ForgeweaveConfig.OBSIDIAN_ALLOY)
                 || !recipe.result().is(ForgeweaveFluids.OBSIDIAN.still().get());

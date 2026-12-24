@@ -3,7 +3,9 @@ package dev.gkissel.forgeweave.menu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -22,6 +24,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 
 /**
  * The Part Builder's crafting table: which pattern produces which part, how many crafting-value
@@ -258,7 +261,8 @@ public final class PartBuilderRecipes {
 
     /**
      * Why the loaded slots produce nothing, in the shape the info panel takes over with (issue #378,
-     * upstream {@code GuiPartBuilder:143-189}). Two answers, and upstream's own error/warning split:
+     * upstream {@code GuiPartBuilder:143-189}). Upstream's two answers, plus the two for a switched-off
+     * part family ({@link ContentFamilies}) and a switched-off material group (issue #1336), and upstream's own error/warning split:
      *
      * <ul>
      *   <li><b>{@code invalid_pattern}</b> ({@link StationMenu.Rejection#error}) -- the pattern slot
@@ -275,7 +279,7 @@ public final class PartBuilderRecipes {
      * </ul>
      */
     public static Optional<StationMenu.Rejection> rejection(@Nullable HolderLookup.Provider registries,
-            ItemStack pattern, ItemStack output) {
+            ItemStack pattern, ItemStack material1, ItemStack material2, ItemStack output) {
         if (!pattern.isEmpty() && !isPattern(pattern)) {
             return Optional.of(StationMenu.Rejection.error(
                     Component.translatable("gui.forgeweave.part_builder.invalid_pattern")));
@@ -285,6 +289,10 @@ public final class PartBuilderRecipes {
         // attempted and refused, not a loadout that merely can never work out.
         if (!ContentFamilies.itemEnabled(pattern)) {
             return Optional.of(StationMenu.Rejection.error(ContentFamilies.disabledMessage()));
+        }
+        if (registries != null && output.isEmpty() && Stream.of(material1, material2)
+                .anyMatch(stack -> onlyDisabledMaterial(registries, stack))) {
+            return Optional.of(StationMenu.Rejection.error(ContentFamilies.materialDisabledMessage()));
         }
         ResourceLocation materialId = output.get(ForgeweaveDataComponents.MATERIAL.get());
         if (materialId != null && PartItem.hasUnusableMaterial(registries, output)) {
@@ -298,6 +306,12 @@ public final class PartBuilderRecipes {
                             new ItemStack(output.getItem()).getHoverName())));
         }
         return Optional.empty();
+    }
+
+    /** Whether {@code stack} would count as a material here if that material's group were on. */
+    private static boolean onlyDisabledMaterial(HolderLookup.Provider registries, ItemStack stack) {
+        return !stack.isEmpty() && materialValue(registries, stack).isEmpty()
+                && materialValue(registries, stack, id -> !MaterialFamily.materialEnabled(id)).isPresent();
     }
 
     /**
@@ -364,9 +378,16 @@ public final class PartBuilderRecipes {
      * answer, and there must be exactly one place that decides it.
      */
     public static Optional<MaterialMatch> materialValue(HolderLookup.Provider registries, ItemStack stack) {
+        return materialValue(registries, stack, MaterialFamily::materialEnabled);
+    }
+
+    /** {@link #materialValue(HolderLookup.Provider, ItemStack)} over the materials {@code counts} keeps. */
+    private static Optional<MaterialMatch> materialValue(HolderLookup.Provider registries, ItemStack stack,
+            Predicate<ResourceLocation> counts) {
         if (stack.is(ForgeweaveItems.SHARD.get())) {
             ResourceLocation materialId = stack.get(ForgeweaveDataComponents.MATERIAL.get());
             return Optional.ofNullable(materialId)
+                    .filter(counts)
                     // A shard of a material this world has no definition for keeps matching, which is
                     // what leaves the useless_tool_part warning in #rejection reachable; only a
                     // material that exists and says cast_only is turned away.
@@ -380,7 +401,7 @@ public final class PartBuilderRecipes {
             return Optional.empty();
         }
         for (var holder : lookup.get().listElements().toList()) {
-            if (!craftableInPartBuilder(holder.value())) {
+            if (!craftableInPartBuilder(holder.value()) || !counts.test(holder.key().location())) {
                 continue;
             }
             for (Material.CraftingItem craftingItem : holder.value().craftingItems()) {

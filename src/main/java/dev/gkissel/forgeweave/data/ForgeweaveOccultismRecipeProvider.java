@@ -25,7 +25,8 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  * {@code mod_loaded} gate, so a Forgeweave-only datapack drops the lot and the mod boots with no
  * Occultism installed at all -- which is what {@code runGameTestServer} proves on every build. That
  * gate is load-bearing rather than tidy: all three are Occultism's own recipe types, so without the
- * condition an install without it would fail to load the file rather than skip it.
+ * condition an install without it would fail to load the file rather than skip it. The
+ * crushing and miner rows also carry the Track B materials toggle (issue #1336).
  *
  * <p><b>Crushing.</b> Two {@code occultism:crushing} rows per Track B ore, 22 in all: the ore block
  * tag and the ore's raw form, each grinding to the metal's own ingot. {@code min_tier} comes from
@@ -144,7 +145,7 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
         json.addProperty("min_tier", minTier);
         json.addProperty("crushing_time", crushingTime);
         json.addProperty("ignore_crushing_multiplier", ignoreMultiplier);
-        json.add("neoforge:conditions", conditions());
+        json.add("neoforge:conditions", trackBConditions());
         return json;
     }
 
@@ -163,7 +164,7 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
         json.addProperty("type", MINER_TYPE);
         json.add("ingredient", ingredient(MINER_POOL));
         json.add("result", result);
-        json.add("neoforge:conditions", conditions());
+        json.add("neoforge:conditions", trackBConditions());
         return json;
     }
 
@@ -214,6 +215,16 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
         JsonObject json = new JsonObject();
         json.addProperty(id.startsWith("#") ? "tag" : "item", id.startsWith("#") ? id.substring(1) : id);
         return json;
+    }
+
+    /** {@link #conditions} plus the Track B material group's own toggle (issue #1336). */
+    private static JsonArray trackBConditions() {
+        JsonObject toggle = new JsonObject();
+        toggle.addProperty("type", Forgeweave.MODID + ":compat_toggle");
+        toggle.addProperty("toggle", "trackBMaterials");
+        JsonArray array = conditions();
+        array.add(toggle);
+        return array;
     }
 
     private static JsonArray conditions() {

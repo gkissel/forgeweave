@@ -23,6 +23,10 @@
       "toggle": "mekanismModules"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
       "type": "neoforge:item_exists",
       "item": "forgeweave:fulmenite_shard"
     }

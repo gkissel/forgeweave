@@ -14,6 +14,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +39,7 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
@@ -56,10 +58,12 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SlimeColour;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.recipe.EnergizedTankRecipe;
 import dev.gkissel.forgeweave.recipe.DryingRecipe;
+import dev.gkissel.forgeweave.recipe.GatedShapelessRecipe;
 import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
@@ -272,10 +276,12 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
         buildSearedRecipes(recipeOutput);
         buildModifierRecipes(recipeOutput);
-        buildStorageBlockRecipes(recipeOutput);
-        buildSlimeCrystalRecipes(recipeOutput);
+        // The three that make things out of the metals a material group can switch off.
+        RecipeOutput byMaterial = gatedByMaterial(recipeOutput);
+        buildStorageBlockRecipes(byMaterial);
+        buildSlimeCrystalRecipes(byMaterial);
         buildClearGlassRecipes(recipeOutput);
-        buildMaterialFormRecipes(recipeOutput);
+        buildMaterialFormRecipes(byMaterial);
     }
 
     /**
@@ -1161,6 +1167,31 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
             @Override
             public void accept(ResourceLocation id, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
                 output.accept(id, new GatedShapedRecipe((ShapedRecipe) recipe), advancement, conditions);
+            }
+        };
+    }
+
+    /**
+     * Issue #1336: writes a recipe under its gated serializer when its result belongs to a metal
+     * {@link MaterialFamily} can switch off, and as a plain vanilla recipe otherwise. Decided by the
+     * result, so a metal added to a group there needs nothing here.
+     */
+    private static RecipeOutput gatedByMaterial(RecipeOutput output) {
+        return new RecipeOutput() {
+            @Override
+            public Advancement.Builder advancement() {
+                return output.advancement();
+            }
+
+            @Override
+            public void accept(ResourceLocation id, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
+                Item result = recipe.getResultItem(RegistryAccess.EMPTY).getItem();
+                Recipe<?> written = recipe;
+                if (MaterialFamily.ofItem(BuiltInRegistries.ITEM.getKey(result)) != null) {
+                    written = recipe instanceof ShapedRecipe shaped
+                            ? new GatedShapedRecipe(shaped) : new GatedShapelessRecipe((ShapelessRecipe) recipe);
+                }
+                output.accept(id, written, advancement, conditions);
             }
         };
     }

@@ -29,6 +29,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveClientConfig; // #276
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.CompatMaterialAvailability;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
@@ -438,7 +439,10 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.PATTERN_SHARD.get());
 
         List<Holder.Reference<Material>> allMaterials =
-                parameters.holders().lookupOrThrow(Material.REGISTRY).listElements().toList();
+                parameters.holders().lookupOrThrow(Material.REGISTRY).listElements()
+                        // Before the single-material pick below, which would otherwise land on amethyst.
+                        .filter(material -> MaterialFamily.materialEnabled(material.key().location()))
+                        .toList();
         List<Holder.Reference<Material>> materials =
                 listAllPartMaterials ? allMaterials : allMaterials.stream().limit(1).toList();
         for (DeferredItem<PartItem> partItem : PART_ITEMS) {

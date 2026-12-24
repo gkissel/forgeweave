@@ -9,10 +9,12 @@ import net.minecraft.world.item.ItemStack;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.SlimeSlingItem;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -86,7 +88,16 @@ public final class ContentFamilies {
     }
 
     /**
-     * Whether {@code item} is obtainable under the current family toggles: false for a tool of an off
+     * Whether {@code item} is obtainable under the current toggles: its gear family's
+     * ({@link #gearEnabled}) and its material group's, which covers the ingots, blocks, ores, forms and
+     * buckets {@link MaterialFamily} lists.
+     */
+    public static boolean itemEnabled(Item item) {
+        return gearEnabled(item) && MaterialFamily.itemEnabled(item);
+    }
+
+    /**
+     * Whether {@code item} is obtainable under the current family toggles, whatever it is made of: false for a tool of an off
      * family, for the parts, patterns and casts that serve only off families, for a Slimesling, a
      * Drying Rack or a small gadget while {@code gadgets} is off, and for the Modifier Worktable and
      * the borderless clear glasses while their own toggles are. Anything else -- every other block,
@@ -97,7 +108,7 @@ public final class ContentFamilies {
      * pattern and (gold and clay) cast counterparts under that id with a fixed prefix, which is what
      * {@code ForgeweaveItems} already builds them from.
      */
-    public static boolean itemEnabled(Item item) {
+    public static boolean gearEnabled(Item item) {
         if (item instanceof ToolItem || item instanceof ArmorPieceItem) {
             return ToolAssemblyRecipes.ENTRIES.stream()
                     .filter(entry -> entry.tool().get() == item)
@@ -137,9 +148,18 @@ public final class ContentFamilies {
         return true;
     }
 
-    /** {@link #itemEnabled(Item)} for a stack; an empty stack is never gated. */
+    /**
+     * {@link #itemEnabled(Item)} for a stack; an empty stack is never gated. A part also answers for
+     * the material it is made of ({@link MaterialFamily}).
+     */
     public static boolean itemEnabled(ItemStack stack) {
-        return stack.isEmpty() || itemEnabled(stack.getItem());
+        return stack.isEmpty() || (itemEnabled(stack.getItem()) && partMaterialEnabled(stack));
+    }
+
+    /** Whether the material {@code stack} is made of may be put into anything new; true if it names none. */
+    public static boolean partMaterialEnabled(ItemStack stack) {
+        ResourceLocation material = stack.get(ForgeweaveDataComponents.MATERIAL.get());
+        return material == null || MaterialFamily.materialEnabled(material);
     }
 
     /**
@@ -150,6 +170,11 @@ public final class ContentFamilies {
      */
     public static Component disabledMessage() {
         return Component.translatable("gui.forgeweave.tool_station.family_disabled");
+    }
+
+    /** Why a station refuses a part, or an ingredient, of a material whose group is off (issue #1336). */
+    public static Component materialDisabledMessage() {
+        return Component.translatable("gui.forgeweave.tool_station.material_disabled");
     }
 
     private ContentFamilies() {}

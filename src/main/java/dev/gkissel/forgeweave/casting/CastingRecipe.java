@@ -26,6 +26,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ClayCastItem;
 import dev.gkissel.forgeweave.material.CommonTagCondition;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -166,8 +167,18 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
         }
         // ...and the family gate on what is being poured: a cast or a part that serves only tool
         // families the server switched off cannot be moulded or cast through. Asked of both sides
-        // because a table pour either shapes a cast around a part or a part inside a cast.
-        return ContentFamilies.itemEnabled(held) && ContentFamilies.itemEnabled(result);
+        // because a table pour either shapes a cast around a part or a part inside a cast. A held
+        // ingot or part of a switched-off material may still shape a cast: that makes nothing of it.
+        return ContentFamilies.gearEnabled(held.getItem()) && enabled();
+    }
+
+    /**
+     * Whether this row's result, and the fluid it names, may be made under the current toggles. The
+     * fluid counts because a switched-off material's metal is not to be poured into anything (issue
+     * #1336). A bucket pour names no fluid, so it still drains a tank that already holds some.
+     */
+    public boolean enabled() {
+        return ContentFamilies.itemEnabled(result) && fluid.map(MaterialFamily::fluidEnabled).orElse(true);
     }
 
     /**
@@ -215,12 +226,13 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
 
     /**
      * Every fluid this recipe accepts, for JEI to cycle through: the one it names, or -- fluid-agnostic
-     * -- every source fluid the container can hold.
+     * -- every source fluid the container can hold, less those of a switched-off material group.
      */
     public List<Fluid> displayFluids() {
         return fluid.map(List::of).orElseGet(() -> BuiltInRegistries.FLUID.stream()
                 .filter(candidate -> candidate.isSource(candidate.defaultFluidState()))
                 .filter(this::containerHolds)
+                .filter(MaterialFamily::fluidEnabled)
                 .toList());
     }
 

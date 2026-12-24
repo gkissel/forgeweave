@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -143,10 +144,22 @@ public final class ModifierApplication {
      * the free slots (no registry access) so it is unit-testable without a running server.
      */
     static List<ModifierRecipe> mostSpecific(List<ModifierRecipe> recipes, List<ItemStack> freeSlots) {
+        return mostSpecific(recipes, freeSlots, recipe -> true);
+    }
+
+    /**
+     * {@link #mostSpecific(List, List)} with the tool in hand: between two recipes that would claim the
+     * same number of items, the one whose modifier {@code fits} the tool wins (issue #1352). A
+     * pufferfish is both a fish for Fins, which only an ammo tool takes, and Deep Breath, which only a
+     * helmet takes.
+     */
+    static List<ModifierRecipe> mostSpecific(List<ModifierRecipe> recipes, List<ItemStack> freeSlots,
+            Predicate<ModifierRecipe> fits) {
         List<ModifierRecipe> candidates = recipes.stream()
                 .filter(recipe -> recipe.isSatisfiedBy(freeSlots))
                 .sorted(Comparator.comparingInt((ModifierRecipe recipe) -> recipe.matchingSlots(freeSlots).cardinality())
-                        .reversed())
+                        .reversed()
+                        .thenComparingInt(recipe -> fits.test(recipe) ? 0 : 1))
                 .toList();
         List<ModifierRecipe> accepted = new ArrayList<>();
         BitSet claimed = new BitSet(freeSlots.size());
@@ -205,7 +218,10 @@ public final class ModifierApplication {
             }
         }
         // Issue #776: which recipes the slots complete, specificity-resolved -- see #mostSpecific.
-        List<ModifierRecipe> recipes = mostSpecific(allRecipes, freeSlots);
+        List<ModifierRecipe> recipes = mostSpecific(allRecipes, freeSlots, recipe -> {
+            Modifier modifier = ForgeweaveModifiers.get(recipe.modifier());
+            return modifier == null || acceptsToolShape(registries, modifier, tool);
+        });
         if (recipes.isEmpty()) {
             return Optional.empty();
         }
@@ -352,18 +368,9 @@ public final class ModifierApplication {
                 Arrays.stream(perSet).map(units -> units * bought).boxed().toList());
     }
 
-    /** {@link Modifier#chestplateOnly}'s gate: a chestplate slot specifically, heavy or light alike (issue #1005). */
-    private static boolean isChestplate(ItemStack tool) {
-        return tool.getItem() instanceof ArmorPieceItem armor && armor.getType() == ArmorItem.Type.CHESTPLATE;
-    }
-
-    /**
-     * {@link Modifier#helmetOnly}'s gate (issue #1007) -- any helmet-slot {@code ArmorPieceItem},
-     * heavy or light alike, the same weight-blind shape {@link #isChestplate} above has had since
-     * #1005.
-     */
-    private static boolean isHelmet(ItemStack tool) {
-        return tool.getItem() instanceof ArmorPieceItem armor && armor.getType() == ArmorItem.Type.HELMET;
+    /** The gate behind {@link Modifier#chestplateOnly} and its siblings: the slot, heavy or light alike (issue #1005). */
+    private static boolean isPiece(ItemStack tool, ArmorItem.Type type) {
+        return tool.getItem() instanceof ArmorPieceItem armor && armor.getType() == type;
     }
 
     /**
@@ -435,12 +442,19 @@ public final class ModifierApplication {
         // Issue #737: elytra flight / creative flight -- narrower than armorOnly above, gating on the
         // specific worn slot (a runtime item property) rather than the whole ARMOR category. Issue
         // #1005: weight no longer matters here, only the slot.
-        if (modifier.chestplateOnly() && !isChestplate(tool)) {
+        if (modifier.chestplateOnly() && !isPiece(tool, ArmorItem.Type.CHESTPLATE)) {
             return false;
         }
         // Issue #1007: Create's goggles -- the same worn-slot narrowing as chestplateOnly above, but
         // on either helmet item.
-        if (modifier.helmetOnly() && !isHelmet(tool)) {
+        if (modifier.helmetOnly() && !isPiece(tool, ArmorItem.Type.HELMET)) {
+            return false;
+        }
+        // Issue #1352: the other two worn slots.
+        if (modifier.leggingsOnly() && !isPiece(tool, ArmorItem.Type.LEGGINGS)) {
+            return false;
+        }
+        if (modifier.bootsOnly() && !isPiece(tool, ArmorItem.Type.BOOTS)) {
             return false;
         }
         // The level passed here only decides whether a grant exists at all (every shipped grant is

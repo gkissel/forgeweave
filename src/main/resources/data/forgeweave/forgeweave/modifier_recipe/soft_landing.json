@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:soft_landing",
+  "reagent": {
+    "item": "minecraft:feather"
+  },
+  "cost": 1,
+  "max_level": 32
+}

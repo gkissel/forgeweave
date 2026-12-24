@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:deep_breath",
+  "reagent": {
+    "item": "minecraft:pufferfish"
+  },
+  "cost": 1,
+  "max_level": 3
+}
