@@ -131,7 +131,7 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
             FluidStack fluid = fluids.get(hovered);
             tooltip.add(fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE));
             SmelteryScreen.addAmount(tooltip, fluid.getAmount(), Minecraft.getInstance().hasShiftDown(),
-                    SmelteryScreen.gemValue(level(), fluid));
+                    SmelteryScreen.gemValue(level(), fluid), SmelteryScreen.ingotValue(level(), fluid));
             return tooltip;
         }
 

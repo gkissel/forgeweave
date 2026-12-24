@@ -1,0 +1,18 @@
+{
+  "input": "#c:ingots/nethersteel",
+  "fluid": "createbigcannons:molten_nethersteel",
+  "amount": 90,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/nethersteel"
+      ]
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "createbigcannons:molten_nethersteel_bucket"
+    }
+  ]
+}

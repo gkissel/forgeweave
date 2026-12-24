@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_nugget",
+  "fluid": "forgeweave:molten_thorium",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "c:nuggets/thorium"
+    ],
+    "prefer": [
+      "createnuclear"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/thorium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/thorium"
+      ]
+    }
+  ]
+}

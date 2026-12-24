@@ -190,7 +190,17 @@ public final class CompatMaterialAvailability {
             entry("cast_iron", "c:ingots/cast_iron"),
             entry("stainless_steel", "c:ingots/stainless_steel"),
             entry("plutonium", "c:ingots/plutonium"),
-            entry("antimony", "c:ingots/antimony"));
+            entry("antimony", "c:ingots/antimony"),
+            // Issue #1335, the same.
+            entry("lithium", "c:ingots/lithium"),
+            entry("thorium", "c:ingots/thorium"));
+
+    /**
+     * Metals that melt into another mod's fluid while it is installed (issue #1335), by that fluid's bucket,
+     * which is what the rows ask for. Ours has no use then, so its bucket hides.
+     */
+    private static final Map<String, List<Identifier>> REPLACED_BY = Map.ofEntries(
+            entry("lithium", "createmetallurgy:molten_lithium_bucket"));
 
     private static final String ELEMENTARIUM_PREFIX = "elementarium_";
 
@@ -229,6 +239,9 @@ public final class CompatMaterialAvailability {
         if (materialId.startsWith(ELEMENTARIUM_PREFIX)) {
             return ModList.get().isLoaded("elementarium")
                     && ForgeweaveConfig.enabled(ForgeweaveConfig.ELEMENTARIUM_MATERIALS);
+        }
+        if (REPLACED_BY.getOrDefault(materialId, List.of()).stream().anyMatch(CompatMaterialAvailability::itemRegistered)) {
+            return false;
         }
         List<Identifier> anyOf = ANY_OF.get(materialId);
         List<Identifier> commonTags = COMMON_TAGS.get(materialId);
