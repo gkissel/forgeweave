@@ -2280,18 +2280,18 @@ public final class ForgeweaveTraits {
      * Hepatizon plating/maille (issue #843, closes #180). Upstream's {@code recurrent_protection.json}
      * ({@code percent.flat(0.5)}, {@code duration.each_level(100)}): taking damage grants a stacking
      * "momentum" buff that reduces future damage for 5 seconds per level. Forgeweave has no such buff
-     * mob effect, so this ports the 50%-of-damage magnitude onto {@link DefendedBlow#addFlatReduction}
-     * for the blow that triggered it instead of a forward-looking buff -- an instantaneous half-damage
-     * ward rather than a persistent one, the same simplification shape {@link #WARDED} already uses.
+     * mob effect, so this takes the upstream 50% off the blow itself, before armor, and splits it over
+     * the four worn slots: {@link #RECURRENT_PROTECTION_PERCENT} of the original blow per piece. It used
+     * to be 50% of the full blow per piece, taken after armor, and 2 pieces brought any blow down to 1.
      */
     public static final Trait RECURRENT_PROTECTION = new Trait() {
         @Override
         public void onDefend(CombatDefense defense, DefendedBlow blow) {
-            blow.addFlatReduction(RECURRENT_PROTECTION_PERCENT * blow.damage());
+            blow.setDamage(blow.damage() - RECURRENT_PROTECTION_PERCENT * blow.originalDamage());
         }
     };
 
-    private static final float RECURRENT_PROTECTION_PERCENT = 0.5F;
+    private static final float RECURRENT_PROTECTION_PERCENT = 0.125F;
 
     /**
      * Bone maille. {@code ModifierIds.piercingGuard}: the pierce counter -- a direct hit's living
@@ -2767,7 +2767,7 @@ public final class ForgeweaveTraits {
         @Override
         public void combatSeams(Consumer<CombatSeam> out) {
             out.accept(new ConditionalSeam(HitCondition.ANY, 0.4F,
-                    new PotionEffectOnHitSeam(MobEffects.MOVEMENT_SPEED, 1, 100)));
+                    new EffectOnSelfOnHit(MobEffects.MOVEMENT_SPEED, 100, 1)));
         }
     };
 
@@ -2776,7 +2776,7 @@ public final class ForgeweaveTraits {
         @Override
         public void combatSeams(Consumer<CombatSeam> out) {
             out.accept(new ConditionalSeam(HitCondition.BURNING, 1.0F,
-                    new PotionEffectOnHitSeam(MobEffects.MOVEMENT_SPEED, 0, 40)));
+                    new EffectOnSelfOnHit(MobEffects.MOVEMENT_SPEED, 40, 0)));
         }
     };
 
@@ -2829,7 +2829,7 @@ public final class ForgeweaveTraits {
         @Override
         public void combatSeams(Consumer<CombatSeam> out) {
             out.accept(new ConditionalSeam(HitCondition.ANY, 0.4F,
-                    new PotionEffectOnHitSeam(MobEffects.DIG_SPEED, 1, 100)));
+                    new EffectOnSelfOnHit(MobEffects.DIG_SPEED, 100, 1)));
         }
     };
 

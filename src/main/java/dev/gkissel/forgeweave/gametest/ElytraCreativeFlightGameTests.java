@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +24,7 @@ import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CreativeFlightHandler;
+import dev.gkissel.forgeweave.item.FlightSpeedHandler;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -294,6 +296,56 @@ public class ElytraCreativeFlightGameTests {
         tick(player);
         helper.assertTrue(CreativeFlightHandler.isGranted(player), "a mixed light/heavy full set must grant flight too");
         helper.assertTrue(player.getAbilities().mayfly, "and mayfly must follow");
+        helper.succeed();
+    }
+
+    private static ItemStack levityPiece(GameTestHelper helper, Player player, ToolConstants.Entry entry) {
+        ItemStack piece = lightPiece(helper, player, entry);
+        piece.set(ForgeweaveDataComponents.TRAITS.get(), List.of(id("gravitite_levity")));
+        return piece;
+    }
+
+    private static void assertFlyingSpeed(GameTestHelper helper, Player player, float expected, String when) {
+        FlightSpeedHandler.onPlayerTickPost(new PlayerTickEvent.Post(player));
+        float speed = player.getAbilities().getFlyingSpeed();
+        helper.assertTrue(Math.abs(speed - expected) < 1.0E-5F, when + ": expected flying speed " + expected + ", got " + speed);
+    }
+
+    /** Gravitite levity: 15% per worn piece on the speed a player's flight reads, and all of it given back. */
+    @GameTest(template = "empty")
+    public static void levityMakesPlayerFlightFaster(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        assertFlyingSpeed(helper, player, 0.05F, "nothing worn");
+        player.setItemSlot(EquipmentSlot.HEAD, levityPiece(helper, player, ToolConstants.HELMET));
+        assertFlyingSpeed(helper, player, 0.0575F, "1 piece");
+        player.setItemSlot(EquipmentSlot.CHEST, levityPiece(helper, player, ToolConstants.CHESTPLATE));
+        player.setItemSlot(EquipmentSlot.LEGS, levityPiece(helper, player, ToolConstants.LEGGINGS));
+        player.setItemSlot(EquipmentSlot.FEET, levityPiece(helper, player, ToolConstants.BOOTS));
+        assertFlyingSpeed(helper, player, 0.08F, "full set");
+        assertFlyingSpeed(helper, player, 0.08F, "a second tick must not stack");
+
+        // Saved and loaded, as on a logout in the armor: abilities and what was applied travel together.
+        CompoundTag saved = player.saveWithoutId(new CompoundTag());
+        Player back = helper.makeMockPlayer(GameType.SURVIVAL);
+        back.load(saved);
+        assertFlyingSpeed(helper, back, 0.08F, "back after a relog");
+        for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+            back.setItemSlot(slot, ItemStack.EMPTY);
+        }
+        assertFlyingSpeed(helper, back, 0.05F, "all taken off");
+        helper.succeed();
+    }
+
+    /** A speed something else set while the armor was on is the new base, not something to undo. */
+    @GameTest(template = "empty")
+    public static void levityKeepsAFlyingSpeedAnotherModSet(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemSlot(EquipmentSlot.HEAD, levityPiece(helper, player, ToolConstants.HELMET));
+        assertFlyingSpeed(helper, player, 0.0575F, "1 piece");
+        player.getAbilities().setFlyingSpeed(0.1F);
+        assertFlyingSpeed(helper, player, 0.1F, "set by another mod");
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        assertFlyingSpeed(helper, player, 0.1F, "armor off");
         helper.succeed();
     }
 
