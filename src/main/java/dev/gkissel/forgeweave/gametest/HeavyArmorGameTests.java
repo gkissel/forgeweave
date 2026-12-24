@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.gametest;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,6 +25,8 @@ import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
+import dev.gkissel.forgeweave.modifier.Embossing;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
@@ -137,6 +140,38 @@ public class HeavyArmorGameTests {
             helper.assertTrue(traits.contains("crystalstrike") && !traits.contains("crumbling"),
                     entry.id() + " with an amethyst bronze plate must have crystalstrike and not crumbling, got " + traits);
         }
+        helper.succeed();
+    }
+
+    /**
+     * A chestplate saved before issue #1349 holds the plate's tool trait. The first tick swaps it for
+     * the armor trait and keeps the damage, and an embossment's copy of that same trait stays.
+     */
+    @GameTest(template = "empty")
+    public static void anOldHeavyPieceSwapsItsPlateTraitOnce(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack current = ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_FORGE.get(),
+                ToolAssembly.entryOf(ToolConstants.HEAVY_CHESTPLATE), List.of("cobalt", "iron", "amethyst_bronze"));
+        List<ResourceLocation> now = current.get(ForgeweaveDataComponents.TRAITS.get());
+        ResourceLocation crumbling = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "crumbling");
+        ResourceLocation crystalstrike = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "crystalstrike");
+
+        ItemStack old = current.copy();
+        old.set(ForgeweaveDataComponents.TRAITS.get(),
+                now.stream().map(trait -> trait.equals(crystalstrike) ? crumbling : trait).toList());
+        old.set(DataComponents.DAMAGE, 7);
+        ItemStack embossed = old.copy();
+        embossed.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(
+                Embossing.idFor(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "amethyst_bronze")), 1)));
+
+        old.inventoryTick(helper.getLevel(), player, 0, false);
+        helper.assertTrue(now.equals(old.get(ForgeweaveDataComponents.TRAITS.get())),
+                "an old piece must end up with today's traits " + now + ", got " + old.get(ForgeweaveDataComponents.TRAITS.get()));
+        helper.assertValueEqual(old.getDamageValue(), 7, "damage after the swap");
+
+        embossed.inventoryTick(helper.getLevel(), player, 0, false);
+        helper.assertTrue(embossed.get(ForgeweaveDataComponents.TRAITS.get()).contains(crumbling),
+                "an amethyst bronze embossment must keep its Crumbling");
         helper.succeed();
     }
 

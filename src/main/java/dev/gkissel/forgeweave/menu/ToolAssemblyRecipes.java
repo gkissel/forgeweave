@@ -48,6 +48,7 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.Fortification;
 import dev.gkissel.forgeweave.modifier.GrantedEnchantments;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
 import dev.gkissel.forgeweave.tool.ProjectileStats;
@@ -775,7 +776,7 @@ public final class ToolAssemblyRecipes {
      *
      * <p>Only a stat difference starts a refresh, so a trait a pack adds to a material arrives on old
      * tools only when a stat changes too, and one it removes stays, because an embossment's traits
-     * look the same on the stack. The slot budget is not re-checked: a tool keeps its modifiers.
+     * look the same on the stack. Old heavy armor is the exception ({@link #dropOldPlateTraits}). The slot budget is not re-checked: a tool keeps its modifiers.
      */
     public static void refreshStats(HolderLookup.Provider registries, ItemStack stack) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
@@ -785,8 +786,12 @@ public final class ToolAssemblyRecipes {
         ItemStack fresh = FRESH_BUILDS.computeIfAbsent(registries, ignored -> new HashMap<>())
                 .computeIfAbsent(new BuildKey(stack.getItem(), materials.parts()),
                         key -> freshBuild(registries, stack, key.parts()));
-        if (fresh.isEmpty()
-                || derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type), fresh.get(type)))) {
+        if (fresh.isEmpty()) {
+            return;
+        }
+        boolean traitsMoved = dropOldPlateTraits(registries, stack, materials.parts(), fresh);
+        if (!traitsMoved
+                && derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type), fresh.get(type)))) {
             return;
         }
         rebuildFrom(registries, stack, fresh, fresh);
@@ -795,6 +800,35 @@ public final class ToolAssemblyRecipes {
         int brokenAt = stack.getMaxDamage() - 1;
         stack.set(DataComponents.DAMAGE,
                 ToolItem.isBroken(stack) ? brokenAt : Math.min(stack.getOrDefault(DataComponents.DAMAGE, 0), brokenAt));
+    }
+
+    /**
+     * Heavy armor built up to 1.1.4 carries its large plate's tool traits (issue #1349). A piece built
+     * now never gets those from its parts, so they are taken off here, except the ones an embossment
+     * on the piece can account for. Answers whether anything was taken off.
+     */
+    private static boolean dropOldPlateTraits(HolderLookup.Provider registries, ItemStack stack,
+            List<ResourceLocation> parts, ItemStack fresh) {
+        Entry entry = entryFor(stack).orElse(null);
+        if (entry == null || !ToolConstants.isHeavy(entry.constants().id())) {
+            return false;
+        }
+        List<ResourceLocation> now = fresh.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        ModifierEntry embossment = Embossing.on(stack);
+        List<ResourceLocation> embossed = embossment == null ? List.of()
+                : lookupMaterial(registries, Embossing.materialOf(embossment.id()))
+                        .map(donor -> donor.traits().all()).orElse(List.of());
+        List<ResourceLocation> old = lookupMaterial(registries, parts.getLast())
+                .map(plate -> plate.traits().forPart(PartItem.Kind.EXTRA)).orElse(List.of()).stream()
+                .filter(trait -> !now.contains(trait) && !embossed.contains(trait))
+                .toList();
+        List<ResourceLocation> carried = stack.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        List<ResourceLocation> kept = carried.stream().filter(trait -> !old.contains(trait)).toList();
+        if (kept.size() == carried.size()) {
+            return false;
+        }
+        stack.set(ForgeweaveDataComponents.TRAITS.get(), kept);
+        return true;
     }
 
     /** Empty when this part set no longer builds this item. The cache remembers that too. */
