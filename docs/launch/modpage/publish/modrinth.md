@@ -118,7 +118,7 @@ Forgeweave adds 11 ores and 18 alloys that need no other mod. The ores generate 
 - End, outer islands only: duskspar, nightshale, hollowstone and voidglass.
 - Overworld: hardcinder, voltcinder and resonite in deepslate, and starfall stone in surface stone.
 
-3 of them define mining tiers above netherite: hardcinder, then warspar, then resonite. Fulmenite ore is unstable and can explode.
+3 of them name mining levels above what a netherite tool reaches: hardcinder, then warspar, then resonite. Fulmenite ore is unstable and can explode.
 
 The Nether also has cobalt and ardite, plus brimspar, which is a smeltery fuel. Slime islands generate too, with magma slime islands in the Nether.
 

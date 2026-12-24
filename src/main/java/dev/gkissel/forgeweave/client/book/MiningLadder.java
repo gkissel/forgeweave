@@ -43,6 +43,8 @@ public record MiningLadder(List<Rung> rungs) {
      */
     public record Ore(Identifier item, @Nullable String where) {}
 
+    /** The sentence under a level, keyed by its tier: an example head, what it mines, what to make next. */
+    public static final String NOTE = "book.forgeweave.ladder.note.";
     public static final String WHERE = "book.forgeweave.ladder.where.";
     public static final String Y_RANGE = "book.forgeweave.ladder.y_range";
     public static final String OPEN_PAGE = "book.forgeweave.ladder.open_page";
@@ -76,6 +78,10 @@ public record MiningLadder(List<Rung> rungs) {
             rungs.add(new Rung(rung.get("tier").getAsString(), List.copyOf(heads), List.copyOf(ores)));
         }
         return new MiningLadder(List.copyOf(rungs));
+    }
+
+    public static Component note(String tier) {
+        return Component.translatable(NOTE + tier);
     }
 
     public static Component tierName(String tier) {

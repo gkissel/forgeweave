@@ -71,6 +71,23 @@ public class MiningLevelGameTests {
     }
 
     /**
+     * Issue #1353: each level is named after a block it mines (Stone, Iron, Diamond, Obsidian,
+     * Cobalt, Hardcinder, Warspar, Resonite), so that block has to need exactly that level. Ardite
+     * rides cobalt's. A tag change that moved one would leave the name lying.
+     */
+    @GameTest(template = "empty")
+    public static void theBlockEachLevelIsNamedAfterNeedsThatLevel(GameTestHelper helper) {
+        List<Block> namesakes = List.of(Blocks.STONE, Blocks.IRON_ORE, Blocks.DIAMOND_ORE, Blocks.OBSIDIAN,
+                ForgeweaveBlocks.COBALT_ORE.get(), ForgeweaveBlocks.trackBOre("hardcinder").get(),
+                ForgeweaveBlocks.trackBOre("warspar").get(), ForgeweaveBlocks.trackBOre("resonite").get());
+        for (int rung = 0; rung < namesakes.size(); rung++) {
+            assertRequired(helper, namesakes.get(rung).defaultBlockState(), rung);
+        }
+        assertRequired(helper, ForgeweaveBlocks.ARDITE_ORE.get().defaultBlockState(), 4);
+        helper.succeed();
+    }
+
+    /**
      * A block that needs no tool at all reports the bottom rung and, more to the point, produces no
      * overlay line -- "why does this bounce off" has no answer to give for dirt, and the overlays
      * must not grow a line on every block in the game.
@@ -114,6 +131,8 @@ public class MiningLevelGameTests {
         assertHeld(helper, new ItemStack(Items.NETHERITE_PICKAXE), 4);
         // Gold has a tag of its own, with the same blocks in it as wood's.
         assertHeld(helper, new ItemStack(Items.GOLDEN_PICKAXE), 0);
+        // So does copper, which 26.1 has as a tool material, with the same blocks in it as stone's.
+        assertHeld(helper, new ItemStack(Items.COPPER_PICKAXE), 1);
         assertHeld(helper, ItemStack.EMPTY, MiningLevel.NO_TOOL);
         assertHeld(helper, new ItemStack(Items.STICK), MiningLevel.NO_TOOL);
 
