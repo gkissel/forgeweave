@@ -266,11 +266,10 @@ public final class ToolTooltip {
             return;
         }
 
-        for (int slot = 0; slot < entry.slotCount(); slot++) {
+        for (int i = 0; i < entry.slotCount(); i++) {
+            int slot = i;
             ResourceLocation materialId = materialIds.get(slot);
             PartItem part = entry.part(slot);
-            PartItem.Kind traitScope = stack.getItem() instanceof PlateShieldItem
-                    ? ToolAssemblyRecipes.SHIELD_TRAITS : part.kind();
             Optional<Material> material = MaterialDisplay.lookup(registries, materialId);
             TextColor color = material.map(Material::color).orElse(null);
 
@@ -279,7 +278,7 @@ public final class ToolTooltip {
             material.ifPresent(resolved -> {
                 tooltip.addAll(part.stats(resolved));
                 // Upstream's usedTraits set: a trait its material grants twice is named once.
-                for (ResourceLocation traitId : resolved.traits().forPart(traitScope).stream().distinct().toList()) {
+                for (ResourceLocation traitId : ToolAssemblyRecipes.slotTraits(entry, slot, resolved)) {
                     tooltip.add(traitLine(traitId, color));
                     appendTraitStateLines(traitId, stack, tooltip);
                 }

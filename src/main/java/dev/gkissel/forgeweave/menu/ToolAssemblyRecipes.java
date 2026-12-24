@@ -1145,7 +1145,7 @@ public final class ToolAssemblyRecipes {
      * and stone can make one, but what it does is defend, so a material gives it the traits it gives
      * worn armor and falls back to its general ones where it has none.
      */
-    public static final PartItem.Kind SHIELD_TRAITS = PartItem.Kind.PLATING;
+    private static final PartItem.Kind SHIELD_TRAITS = PartItem.Kind.PLATING;
 
     /**
      * Every part's traits, deduplicated, in the same head/extra/handle precedence M1 used. A tool
@@ -1158,14 +1158,24 @@ public final class ToolAssemblyRecipes {
         for (ToolConstants.Role role : ToolConstants.Role.values()) {
             for (int i = 0; i < slots.size(); i++) {
                 if (slots.get(i).role() == role) {
-                    for (PartItem.Kind kind : entry.constants() == ToolConstants.SHIELD
-                            ? List.of(SHIELD_TRAITS) : kindsOf(role)) {
-                        traits.addAll(materials.get(i).traits().forPart(kind));
-                    }
+                    traits.addAll(slotTraits(entry, i, materials.get(i)));
                 }
             }
         }
         return traits.stream().distinct().toList();
+    }
+
+    /**
+     * The traits {@code material} gives the built item from {@code entry}'s slot {@code slot}, each
+     * once. {@link #resolveTraits} builds the item's list from this, so anything that names traits
+     * per part (the planner's picker, the item tooltip) has to ask here too. The part's own
+     * {@link PartItem#kind()} is not enough: a large plate is a hammer's head and a longbow's
+     * grip (issue #1349).
+     */
+    public static List<ResourceLocation> slotTraits(Entry entry, int slot, Material material) {
+        List<PartItem.Kind> scopes = entry.constants() == ToolConstants.SHIELD
+                ? List.of(SHIELD_TRAITS) : kindsOf(entry.constants().parts().get(slot).role());
+        return scopes.stream().flatMap(kind -> material.traits().forPart(kind).stream()).distinct().toList();
     }
 
     /**
