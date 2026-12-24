@@ -117,7 +117,8 @@ public class GlowingGameTests {
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void aHeldGlowingToolLightsOnlyTheDark(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, STATION, "stone", "wood", "wood");
+        // No wood: its self-repair can mend the one point of damage this test counts.
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, STATION, "stone", "stone", "stone");
         pickaxe.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(GLOWING, 1)));
 
         seal(helper, DARK, Blocks.STONE);
