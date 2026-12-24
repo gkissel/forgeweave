@@ -16,9 +16,15 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+
+import dev.gkissel.forgeweave.TestRegistries;
 
 /** Every material JSON the mod ships, in a registry the assembly code can look them up in. */
 public final class ShippedMaterials {
@@ -28,8 +34,8 @@ public final class ShippedMaterials {
         while (!Files.exists(root.resolve("settings.gradle"))) {
             root = root.getParent();
         }
-        RegistryOps<JsonElement> ops =
-                RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        RegistryAccess builtIn = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        RegistryOps<JsonElement> ops = TestRegistries.ops(JsonOps.INSTANCE, builtIn);
         MappedRegistry<Material> materials = new MappedRegistry<>(Material.REGISTRY, Lifecycle.stable());
         try (Stream<Path> files = Files.list(root.resolve("src/main/resources/data/forgeweave/forgeweave/material"))) {
             for (Path file : files.sorted().toList()) {
@@ -41,6 +47,12 @@ public final class ShippedMaterials {
             }
         }
         materials.freeze();
+        // 26.1: building a tool looks its tier tag and its mineable tags up in the block registry, and
+        // no datapack is loaded here. Bind every block tag the mod has data for, empty.
+        HolderLookup<Block> blocks = TestRegistries.lenient(builtIn).lookupOrThrow(Registries.BLOCK);
+        FileToIdConverter blockTags = FileToIdConverter.json(Registries.tagsDirPath(Registries.BLOCK));
+        blockTags.listMatchingResources(TestRegistries.serverData()).keySet()
+                .forEach(file -> blocks.get(TagKey.create(Registries.BLOCK, blockTags.fileToId(file))));
         return new RegistryAccess.ImmutableRegistryAccess(List.of(materials)).freeze();
     }
 

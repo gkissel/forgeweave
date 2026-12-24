@@ -3237,5 +3237,6 @@
   "waila.forgeweave.casting.cooling": "冷却中：%s",
   "waila.forgeweave.mining_level": "采掘等级：%s",
   "waila.forgeweave.mining_level.held": "采掘等级：%s（手持 %s）",
+  "waila.forgeweave.mining_level.wrong_tool": "采掘等级：%s（工具类型不符）",
   "waila.forgeweave.smeltery.fluid": "%s：%s"
 }
