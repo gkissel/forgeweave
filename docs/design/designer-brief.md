@@ -58,17 +58,17 @@ Todo material do Forgeweave, 46 deles, tem um conjunto de itens intermediários:
 
 | Forma | O que é | Quantidade | Arte atual |
 | --- | --- | --- | --- |
-| dust | Material moído, o insumo de fundição | 48 | Arte própria: uma pilha de pó de 12 px de largura |
-| small dust | Um terço de um dust, 48 mB contra 144 | 48 | Arte própria: a mesma pilha, com 8 px |
-| tiny dust | Um nono de um dust, 16 mB | 48 | Arte própria: a mesma pilha, com 4 px |
-| plate | Chapa prensada, saída de crafting | 46 | Arte própria: chapa quadrada lisa, com a borda de cima e da esquerda mais clara |
+| dust | Material moído, o insumo de fundição | 48 | Arte própria: uma pilha de pó de 16 px de largura |
+| small dust | Um terço de um dust, 48 mB contra 144 | 48 | Arte própria: a mesma pilha, com 11 px |
+| tiny dust | Um nono de um dust, 16 mB | 48 | Arte própria: a mesma pilha, com 6 px |
+| plate | Chapa prensada, saída de crafting | 46 | Arte própria: chapa quadrada com borda chanfrada e quatro rebites |
 | double plate | Duas plates prensadas juntas | 46 | Arte própria: duas chapas, uma na frente da outra |
-| rod | Vareta de metal | 46 | Arte própria: barra simples, mais curta que a vareta de ferramenta |
-| gear | Engrenagem | 46 | Arte própria: oito dentes retos, corpo liso e furo pequeno no meio |
-| wire | Fio puxado | 46 | Arte própria: rolo chato com a ponta solta embaixo |
-| clump | Um punhado bruto do minério, antes da lavagem (issue #994) | 11 | Arte própria: um pedaço grande de minério com um menor na frente |
-| dirty dust | Dust ainda sujo, um passo antes do dust limpo (issue #994) | 11 | Arte própria: a mesma pilha, com pedrinhas cinza |
-| shard | Estilhaço do minério, uma etapa da cadeia de britagem (issue #994) | 11 | Arte própria: lasca de três lados |
+| rod | Vareta de metal | 46 | Arte própria: barra redonda grossa, de pontas retas |
+| gear | Engrenagem | 46 | Arte própria: oito dentes quadrados e furo no meio |
+| wire | Fio puxado | 46 | Arte própria: rolo de fio com uma ponta solta |
+| clump | Um punhado bruto do minério, antes da lavagem (issue #994) | 11 | Arte própria: dois pedaços brutos de minério grudados |
+| dirty dust | Dust ainda sujo, um passo antes do dust limpo (issue #994) | 11 | Arte própria: pilha mais grossa, com pedrinhas cinza |
+| shard | Estilhaço do minério, uma etapa da cadeia de britagem (issue #994) | 11 | Arte própria: lasca serrilhada, pontuda dos dois lados |
 
 `clump`, `dirty dust` e `shard` só existem para os onze minérios Track B que passam pela cadeia de processamento do Mekanism (issue #1060); os outros materiais não têm essas três formas.
 
