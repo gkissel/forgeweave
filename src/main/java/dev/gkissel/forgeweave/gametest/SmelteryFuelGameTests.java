@@ -513,6 +513,41 @@ public class SmelteryFuelGameTests {
     }
 
     /**
+     * Less than one burn's worth of lava burns for less time, as in 1.12, and then the smeltery is out
+     * of fuel. It used to give heat for ever and never leave the tank.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theLastOfTheLavaBurnsShorterAndThenRunsOut(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = lavaFuelledSmeltery(helper);
+        SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS);
+        tank.tank().drain(SearedTankBlockEntity.CAPACITY - 25, IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(core.insertForMelting(new ItemStack(Items.IRON_BLOCK)).isEmpty(), "the core takes a block");
+
+        int heated = 0;
+        while (heated < 1000 && core.meltTick()) {
+            heated++;
+        }
+        helper.assertValueEqual(heated, 13, "melt ticks that 25 mB of lava pay for");
+        helper.assertTrue(tank.tank().isEmpty(), "the lava was burned");
+        helper.assertValueEqual(core.currentTemperature(), 0, "heat without fuel");
+        helper.succeed();
+    }
+
+    /** 1 mB is worth no melt tick at all, so it is gone and nothing melted. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aSingleMillibucketMeltsNothing(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = lavaFuelledSmeltery(helper);
+        SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS);
+        tank.tank().drain(SearedTankBlockEntity.CAPACITY - 1, IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(core.insertForMelting(new ItemStack(Items.IRON_BLOCK)).isEmpty(), "the core takes a block");
+        for (int tick = 0; tick < 200; tick++) {
+            helper.assertFalse(core.meltTick(), "melt tick " + tick + " heated on 1 mB of lava");
+        }
+        helper.assertTrue(core.meltProgress(0) == 0f, "progress of the block");
+        helper.succeed();
+    }
+
+    /**
      * Playtest checklist 1.0.0, line 57, first rung: a real glowveil ingot will not melt under lava
      * and melts under blazing blood. Its shipped recipe ({@code melting_recipe/glowveil_ingot.json})
      * asks for 1400, above lava's 1300 and below blazing blood's 1500. Under lava the core makes no

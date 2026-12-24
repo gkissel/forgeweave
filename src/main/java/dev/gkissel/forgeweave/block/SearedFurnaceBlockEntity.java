@@ -530,7 +530,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         currentTank = null;
     }
 
-    /** Upstream {@code consumeFuel}: one fuel unit out of the current tank buys its duration at its temperature. */
+    /** Upstream {@code consumeFuel}: one fuel unit, or what is left of one, buys its {@link SmelteryFuel#burnTicks} at its temperature. */
     private void consumeFuel() {
         if (fuel > 0 || level == null) {
             return;
@@ -542,15 +542,9 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
             fuelQuality = 0;
             return;
         }
-        FluidStack drained = tank.tank().drain(found.amount(), true);
-        if (drained.getAmount() != found.amount()) {
-            fuelQuality = 0;
-            return;
-        }
-        tank.tank().drain(found.amount(), false);
-        currentFuel = drained.copy();
-        fuelQuality = found.duration();
-        fuel += found.duration();
+        fuelQuality = found.burnTicks(tank.tank().getFluidAmount());
+        fuel += fuelQuality;
+        currentFuel = tank.tank().drain(found.amount(), false);
         fuelTemperature = found.temperature();
         refreshFuelDisplay();
     }
