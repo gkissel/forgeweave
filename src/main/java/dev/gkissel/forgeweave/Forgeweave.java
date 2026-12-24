@@ -376,11 +376,11 @@ public class Forgeweave {
         if (ModList.get().isLoaded(ForgeweaveDraconicCompat.MODID)) {
             ForgeweaveDraconicCompat.register(modEventBus);
         }
-        // #1007 -- Create's goggles as a helmet modifier (docs/SCOPE.md M8), the same soft-dependency
-        // idiom again. The guard is load-bearing: ForgeweaveCreateCompat's registration call names a
+        // #1007 -- Create's goggles as a helmet modifier (docs/SCOPE.md M8), and #1333 -- its spout
+        // pouring into the casting table and basin: the same soft-dependency idiom again. The guard is load-bearing: ForgeweaveCreateCompat's registration call names a
         // com.simibubi.create type and cannot link without the mod present.
         if (ModList.get().isLoaded(ForgeweaveCreateCompat.MODID)) {
-            ForgeweaveCreateCompat.register();
+            ForgeweaveCreateCompat.register(modEventBus);
         }
         // #969 -- Apotheosis gem sockets (docs/SCOPE.md M8, D-M8-1). Same load-bearing guard: the
         // bridge behind this call names dev.shadowsoffire types and cannot link without the mod,
