@@ -539,6 +539,9 @@ public final class ForgeweaveConfig {
      * untouched either way, so a modpack loses nothing by flipping this and gains the rows back the
      * moment it flips back and reloads.
      *
+     * <p>Issue #1333: also whether Create's spout pours into the casting table and basin. That half is
+     * read on every pour, so it needs no reload.
+     *
      * @see #DRACONIC_FUSION
      */
     public static final ModConfigSpec.BooleanValue CREATE_RECIPES;
@@ -1264,7 +1267,8 @@ public final class ForgeweaveConfig {
                 .comment("If true, Forgeweave's generated Create recipes resolve: the heated mixer for",
                         "the basic alloys, crushing wheels for Track B ores, and the mechanical press for",
                         "ingot-to-plate. With this off none of those rows match; nothing Forgeweave owns",
-                        "changes either way.")
+                        "changes either way. Also lets Create's spout pour into the casting table and casting",
+                        "basin, which Create's own allowCastingBySpout option can turn off as well.")
                 .define("createRecipes", true);
         IMMERSIVE_ENGINEERING_RECIPES = builder
                 .comment("If true, Forgeweave's generated Immersive Engineering recipes resolve: the arc",

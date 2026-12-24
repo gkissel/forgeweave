@@ -396,9 +396,10 @@ public class Forgeweave {
         if (ModList.get().isLoaded(ForgeweaveDraconicCompat.MODID)) {
             ForgeweaveDraconicCompat.register(modEventBus);
         }
-        // #1007 -- Create's goggles as a helmet modifier (docs/SCOPE.md M8), the same soft-dependency
-        // idiom again. The guard is load-bearing: ForgeweaveCreateCompat's registration call names a
-        // com.simibubi.create type and cannot link without the mod present.
+        // #1007 -- Create's goggles as a helmet modifier (docs/SCOPE.md M8), and #1333 -- its spout
+        // pouring into the casting table and basin: the same soft-dependency idiom again. The guard is
+        // load-bearing: ForgeweaveCreateCompat's registration call names a com.simibubi.create type and
+        // cannot link without the mod present.
         // 26.1.2: Create has no build for this Minecraft yet, so ForgeweaveCreateCompat is left out of
         // the compile (build.gradle's COMPAT_DISABLED) and the guard only says so.
         if (ModList.get().isLoaded("create")) {

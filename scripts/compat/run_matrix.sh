@@ -109,6 +109,20 @@ computer_pass() { # fixtures/<name>/place.cmds, then <id>.lua on the computer wi
   row computer "$OK" "$passed Lua checks passed. $NOTE"
 }
 
+rig_pass() { # fixtures/<name>.cmds, 60 s to run, then every command in <name>.check.cmds must `say` its PASS label
+  local rig=$HERE/fixtures/$1 log=$DIR/logs/rig.log label passed=0 total=0
+  OK=PASS NOTE=
+  boot rig || { row rig FAIL "no boot"; return; }
+  send "$rig.cmds"; sleep 60; send "$rig.check.cmds"
+  finish rig rig
+  while IFS= read -r label; do
+    total=$((total + 1))
+    if grep -qF "$label" "$log"; then passed=$((passed + 1)); else OK=FAIL; NOTE="missing: $label. $NOTE"; fi
+  done < <(grep -v '^#' "$rig.check.cmds" | sed 's/.* run say //')
+  [ "$total" -gt 0 ] || OK=FAIL
+  row rig "$OK" "$passed of $total checks passed. $NOTE"
+}
+
 upgrade_pass() { # the corpus placed under the previous release, then loaded by this one
   local prev; prev=$(python3 -I "$HERE/pack.py" jar "$PACK" upgrade-from) || { row upgrade FAIL "previous jar not resolved"; return; }
   local SRV=$DIR/upgrade/server; OK=PASS NOTE=
@@ -170,6 +184,8 @@ run_pack() {
   python3 -I "$HERE/pack.py" get "$PACK" spark | grep -q . && spark_pass
   local rig; rig=$(python3 -I "$HERE/pack.py" get "$PACK" computer)
   [ -n "$rig" ] && computer_pass "$rig"
+  rig=$(python3 -I "$HERE/pack.py" get "$PACK" rig)
+  [ -n "$rig" ] && rig_pass "$rig"
   python3 -I "$HERE/pack.py" get "$PACK" upgrade-from | grep -q . && upgrade_pass
 }
 

@@ -1,0 +1,29 @@
+# Issue #1333, for the rig pass, at x 64-111 and clear of the corpus. Each column is a casting table or basin
+# at y=-60 with a spout two blocks above it. The first two are fed by a tank and a powered faucet; the rest
+# start with a spout that already holds its fluid. The table at x=88 holds a full pour with no block tick
+# booked, so it stays cooling for as long as the check needs.
+forceload add 64 0 111 15
+setblock 68 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 68 -58 1 create:spout replace
+setblock 68 -57 0 forgeweave:seared_tank replace
+data merge block 68 -57 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_iron"}}}
+setblock 68 -57 1 forgeweave:faucet[facing=north] replace
+setblock 68 -56 1 minecraft:redstone_block replace
+setblock 72 -60 1 forgeweave:casting_basin{} replace
+setblock 72 -58 1 create:spout replace
+setblock 72 -57 0 forgeweave:seared_tank replace
+data merge block 72 -57 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_iron"}}}
+setblock 72 -57 1 forgeweave:faucet[facing=north] replace
+setblock 72 -56 1 minecraft:redstone_block replace
+setblock 76 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 76 -58 1 create:spout{Tanks:[{Level:{Speed:0.25f,Target:1.0f,Value:1.0f},TankContent:{Fluid:{amount:1000,id:"minecraft:water"}}}]} replace
+setblock 80 -60 1 forgeweave:casting_table{} replace
+setblock 80 -58 1 create:spout{Tanks:[{Level:{Speed:0.25f,Target:1.0f,Value:1.0f},TankContent:{Fluid:{amount:1000,id:"forgeweave:molten_iron"}}}]} replace
+setblock 84 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"},output:{count:1,id:"minecraft:iron_ingot"}} replace
+setblock 84 -58 1 create:spout{Tanks:[{Level:{Speed:0.25f,Target:1.0f,Value:1.0f},TankContent:{Fluid:{amount:1000,id:"forgeweave:molten_iron"}}}]} replace
+setblock 88 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"},tank:{Fluid:{amount:144,id:"forgeweave:molten_iron"}}} replace
+setblock 88 -58 1 create:spout{Tanks:[{Level:{Speed:0.25f,Target:1.0f,Value:1.0f},TankContent:{Fluid:{amount:1000,id:"forgeweave:molten_iron"}}}]} replace
+setblock 92 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 92 -58 1 create:spout{Tanks:[{Level:{Speed:0.25f,Target:1.0f,Value:1.0f},TankContent:{Fluid:{amount:143,id:"forgeweave:molten_iron"}}}]} replace
+setblock 96 -60 1 forgeweave:casting_basin{} replace
+setblock 96 -58 1 create:spout{Tanks:[{Level:{Speed:0.25f,Target:1.0f,Value:1.0f},TankContent:{Fluid:{amount:1000,id:"minecraft:water"}}}]} replace
