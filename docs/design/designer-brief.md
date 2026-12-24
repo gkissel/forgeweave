@@ -48,7 +48,7 @@ O `NOTICE.md` da raiz do Forgeweave carrega uma linha por arquivo que veio de ou
 
 A auditoria cobriu todo PNG do mod: 1.872 arquivos no total, contra os 1.837 da auditoria anterior. 1.111 têm uma linha no `NOTICE.md`. Os 761 restantes são do Forgeweave, 685 deles nos caminhos padrão e 76 dentro do pacote Legacy (composites de molde e molde de ouro construídos por script que só existem porque os dois conjuntos têm bases diferentes; não são de ninguém desenhar).
 
-Boa parte desses 685 continua sendo placeholder nunca desenhado por um humano: as formas de material e a família de lingote/minério (seção 1 e 2 abaixo) somam 554 arquivos escritos por um script Python recolorindo uma textura vanilla do Minecraft, a partir de pouco mais de uma dúzia de templates que um designer realmente desenha.
+Boa parte desses 685 continua sendo placeholder nunca desenhado por um humano: a família de lingote/minério (seção 2 abaixo) soma 147 arquivos escritos por um script Python recolorindo uma textura vanilla do Minecraft. As formas de material (seção 1) são outros 407 arquivos gerados por script, mas a partir de 11 templates originais do Forgeweave.
 
 ## 1. Formas de material
 
@@ -56,25 +56,25 @@ O maior grupo da lista, e o mais barato de resolver.
 
 Todo material do Forgeweave, 46 deles, tem um conjunto de itens intermediários: dust que você mói, plate que você prensa, um rod, uma gear, um wire. Um jogador vê isso o tempo todo em slots de inventário, no livro de receitas, e em máquinas de outros mods. São 11 formas, todas as mesmas silhuetas em cores diferentes.
 
-| Forma | O que é | Quantidade | Placeholder atual |
+| Forma | O que é | Quantidade | Arte atual |
 | --- | --- | --- | --- |
-| dust | Material moído, o insumo de fundição | 48 | vanilla `glowstone_dust`, recolorido |
-| small dust | Um terço de um dust, 48 mB contra 144 | 48 | O mesmo, encolhido para 10x10 numa tela 16x16 |
-| tiny dust | Um nono de um dust, 16 mB | 48 | O mesmo, encolhido para 6x6 |
-| plate | Chapa prensada, saída de crafting | 46 | vanilla `paper`, recolorido |
-| double plate | Duas plates prensadas juntas | 46 | Duas cópias de `paper` a 13x13, deslocadas 3px |
-| rod | Vareta de metal | 46 | vanilla `blaze_rod`, recolorido |
-| gear | Engrenagem | 46 | vanilla `nether_star`, recolorido |
-| wire | Fio puxado | 46 | vanilla `string`, recolorido |
-| clump | Um punhado bruto do minério, antes da lavagem (issue #994) | 11 | vanilla `clay_ball`, recolorido |
-| dirty dust | Dust ainda sujo, um passo antes do dust limpo (issue #994) | 11 | vanilla `gunpowder`, recolorido |
-| shard | Estilhaço do minério, uma etapa da cadeia de britagem (issue #994) | 11 | vanilla `prismarine_shard`, recolorido |
+| dust | Material moído, o insumo de fundição | 48 | Arte própria: uma pilha de pó de 16 px de largura |
+| small dust | Um terço de um dust, 48 mB contra 144 | 48 | Arte própria: a mesma pilha, com 11 px |
+| tiny dust | Um nono de um dust, 16 mB | 48 | Arte própria: a mesma pilha, com 6 px |
+| plate | Chapa prensada, saída de crafting | 46 | Arte própria: chapa quadrada com borda chanfrada e quatro rebites |
+| double plate | Duas plates prensadas juntas | 46 | Arte própria: duas chapas, uma na frente da outra |
+| rod | Vareta de metal | 46 | Arte própria: barra redonda grossa, de pontas retas |
+| gear | Engrenagem | 46 | Arte própria: oito dentes quadrados e furo no meio |
+| wire | Fio puxado | 46 | Arte própria: rolo de fio com uma ponta solta |
+| clump | Um punhado bruto do minério, antes da lavagem (issue #994) | 11 | Arte própria: dois pedaços brutos de minério grudados |
+| dirty dust | Dust ainda sujo, um passo antes do dust limpo (issue #994) | 11 | Arte própria: pilha mais grossa, com pedrinhas cinza |
+| shard | Estilhaço do minério, uma etapa da cadeia de britagem (issue #994) | 11 | Arte própria: lasca serrilhada, pontuda dos dois lados |
 
 `clump`, `dirty dust` e `shard` só existem para os onze minérios Track B que passam pela cadeia de processamento do Mekanism (issue #1060); os outros materiais não têm essas três formas.
 
 Caminhos: `src/main/resources/assets/forgeweave/textures/item/<material>_<forma>.png`. Todos 16x16. [Abra a pasta](https://github.com/gkissel/forgeweave/tree/ef1ca1afc03b2ffae6a4937164112171e25039b7/src/main/resources/assets/forgeweave/textures/item).
 
-O que você realmente desenha: 11 sprites, um por forma, uma vez cada. A gear é a pior das oito originais e a que mais merece atenção: uma nether star recolorida não lê como engrenagem em nenhum tamanho.
+O que você realmente desenha: 11 sprites, um por forma, uma vez cada. Os 11 templates atuais são arte original do Forgeweave, desenhada à mão, sem pixel nenhum do Minecraft vanilla. Eles substituíram os placeholders recoloridos e aguardam a aprovação visual do mantenedor.
 
 Cada forma tem seu próprio arquivo em [`scripts/templates/material_forms/`](https://github.com/gkissel/forgeweave/tree/ef1ca1afc03b2ffae6a4937164112171e25039b7/scripts/templates/material_forms): `dust.png`, `small_dust.png`, `tiny_dust.png`, `plate.png`, `double_plate.png`, `rod.png`, `gear.png`, `wire.png`, `clump.png`, `dirty_dust.png`, `shard.png`. Abra um, substitua por um sprite 16x16 RGBA seu no mesmo nome de arquivo, e rode de novo `scripts/generate_material_forms.py`: todo material se regenera a partir dele, sem instalação do Minecraft e sem client jar envolvido. `small_dust.png`/`tiny_dust.png` e `double_plate.png` são arquivos independentes, não derivados de `dust.png`/`plate.png` na hora de gerar, então redesenhar a forma de tamanho cheio não redesenha os tamanhos menores nem o par empilhado: troque os três juntos se a escala inteira de uma forma deve mudar.
 
