@@ -1,5 +1,6 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
+  "category": "misc",
   "ingredients": [
     "forgeweave:duskspar_block"
   ],

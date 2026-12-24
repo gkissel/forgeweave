@@ -9,6 +9,10 @@
       "toggle": "createRecipes"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
       "type": "neoforge:registered",
       "value": "forgeweave:voidglass_dust"
     }

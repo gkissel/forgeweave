@@ -5,7 +5,8 @@
       "value": "forgeweave:hollowsteel_plate"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
+  "category": "misc",
   "key": {
     "#": "#c:ingots/hollowsteel"
   },

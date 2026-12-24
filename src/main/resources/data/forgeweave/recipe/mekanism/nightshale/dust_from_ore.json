@@ -18,6 +18,10 @@
       "toggle": "mekanismModules"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
       "type": "neoforge:registered",
       "value": "forgeweave:nightshale_dust"
     }

@@ -9,6 +9,10 @@
       "toggle": "immersiveEngineeringRecipes"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modernMaterials"
+    },
+    {
       "type": "neoforge:registered",
       "value": "forgeweave:queens_slime_plate"
     }

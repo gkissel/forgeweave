@@ -54,6 +54,11 @@ class BookStructureTest {
     }
 
     /** Tinkers' {@code appearance.json} sets coverColor 0xffce85 and drawSectionListText true. */
+    /** The pages a server with both material groups on shows (issue #1336 gives some a second version). */
+    private static List<PageDef> shown(String name) {
+        return section(name).pages().stream().filter(def -> def.shown().now()).toList();
+    }
+
     @Test
     void theAppearanceJsonCarriesUpstreamsValues() {
         BookStructure.Appearance appearance = structure().appearance();
@@ -127,7 +132,7 @@ class BookStructureTest {
      */
     @Test
     void theIntroSectionCarriesThePerStationPages() {
-        List<PageDef> pages = section("intro").pages();
+        List<PageDef> pages = shown("intro");
 
         assertEquals(List.of("welcome", "progression", "workshop", "blank_pattern", "stencil_table",
                 "part_builder", "tool_station", "first_pickaxe", "repairing", "part_exchange",
@@ -152,7 +157,7 @@ class BookStructureTest {
      */
     @Test
     void theArmorSectionListsThePiecesBetweenItsTextPages() {
-        List<PageDef> pages = section("armor").pages();
+        List<PageDef> pages = shown("armor");
 
         assertEquals(List.of("intro", "parts", "first_set", "casting", "helmet", "chestplate",
                 "leggings", "boots", "heavy_helmet", "heavy_chestplate", "heavy_leggings",

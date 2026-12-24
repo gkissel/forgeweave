@@ -9,6 +9,10 @@
       "toggle": "immersiveEngineeringRecipes"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
       "type": "neoforge:registered",
       "value": "forgeweave:hollowstone_dust"
     }

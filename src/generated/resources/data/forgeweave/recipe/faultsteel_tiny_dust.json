@@ -9,7 +9,8 @@
       "value": "forgeweave:faultsteel_tiny_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
+  "category": "misc",
   "ingredients": [
     "forgeweave:faultsteel_small_dust"
   ],
