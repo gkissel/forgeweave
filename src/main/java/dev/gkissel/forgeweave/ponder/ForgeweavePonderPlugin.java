@@ -3,10 +3,14 @@ package dev.gkissel.forgeweave.ponder;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
@@ -33,6 +37,9 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
  * player-facing string still flows through datagen.
  */
 public final class ForgeweavePonderPlugin implements PonderPlugin {
+
+    /** Whether the last {@link #registerScenes} included the energized tank's scene. */
+    private static volatile boolean energizedTankRegistered = true;
 
     @Override
     public String getModId() {
@@ -69,6 +76,30 @@ public final class ForgeweavePonderPlugin implements PonderPlugin {
         helper.addStoryBoard(ForgeweaveItems.NETHER_CORE.getId(), "core_tiers", ForgeweaveSmelteryScenes::cores);
         helper.addStoryBoard(ForgeweaveItems.END_CORE.getId(), "core_tiers", ForgeweaveSmelteryScenes::cores);
         helper.addStoryBoard(ForgeweaveItems.DEEP_CORE.getId(), "core_tiers", ForgeweaveSmelteryScenes::cores);
+        // The energized tank, only while it is switched on. Before a world is joined the option has no
+        // value and counts as on; onConfigChanged registers again once a server says otherwise.
+        energizedTankRegistered = ForgeweaveConfig.enabled(ForgeweaveConfig.ENERGIZED_TANK);
+        if (energizedTankRegistered) {
+            helper.addStoryBoard(ForgeweaveItems.ENERGIZED_TANK.getId(), "energized_tank",
+                    ForgeweaveEnergizedTankScenes::heating);
+        }
+    }
+
+    /**
+     * {@link ModConfigEvent} listener, client only. Ponder registers scenes once, at load complete, and
+     * the energized tank's switch arrives later, with the server config of the world being joined. When
+     * the switch no longer matches what was registered, this has Ponder register everything again, as
+     * its own reload command does. The event can fire off the main thread.
+     */
+    public static void onConfigChanged(ModConfigEvent event) {
+        if (event instanceof ModConfigEvent.Unloading || event.getConfig().getType() != ModConfig.Type.SERVER) {
+            return;
+        }
+        Minecraft.getInstance().execute(() -> {
+            if (ForgeweaveConfig.enabled(ForgeweaveConfig.ENERGIZED_TANK) != energizedTankRegistered) {
+                PonderIndex.reload();
+            }
+        });
     }
 
     /**

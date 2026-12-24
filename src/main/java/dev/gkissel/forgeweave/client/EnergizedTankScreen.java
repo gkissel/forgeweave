@@ -230,7 +230,7 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
     }
 
     /** A config multiplier without trailing zeros: 2.0 is "2", 1.25 is "1.25". */
-    static String factor(double value) {
+    public static String factor(double value) {
         String text = String.format(Locale.ROOT, "%.2f", value);
         return text.replaceAll("\\.?0+$", "");
     }

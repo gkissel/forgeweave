@@ -12,7 +12,7 @@ import dev.gkissel.forgeweave.Forgeweave;
  * A Forge Energy buffer drawn as a column of {@value #CELLS} cells that light from the bottom up:
  * amber, or orange while the machine runs in overdrive. For any screen with a buffer to show.
  */
-final class EnergyCells {
+public final class EnergyCells {
     static final int WIDTH = 18;
     static final int HEIGHT = 54;
     static final int CELLS = 9;
@@ -54,7 +54,7 @@ final class EnergyCells {
         return Component.translatable("gui.forgeweave.energized_tank.energy", exact(stored), exact(capacity));
     }
 
-    static String exact(int amount) {
+    public static String exact(int amount) {
         return String.format(Locale.ROOT, "%,d", amount);
     }
 

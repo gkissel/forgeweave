@@ -39,7 +39,8 @@ final class PonderHarnessCaptures {
             // ladder is on every core, captured through the Nether Core's (its only scene).
             new Capture(ForgeweaveItems.SEARED_FURNACE_CONTROLLER.getId(), 0, "ponder_seared_furnace"),
             new Capture(ForgeweaveItems.SEARED_RESERVOIR_CONTROLLER.getId(), 0, "ponder_seared_reservoir"),
-            new Capture(ForgeweaveItems.NETHER_CORE.getId(), 0, "ponder_core_tiers"));
+            new Capture(ForgeweaveItems.NETHER_CORE.getId(), 0, "ponder_core_tiers"),
+            new Capture(ForgeweaveItems.ENERGIZED_TANK.getId(), 0, "ponder_energized_tank"));
 
     /** {@link PonderUI}'s constructor and scene paging are protected; this is the harness's way in. */
     private static final class HarnessPonderUI extends PonderUI {
