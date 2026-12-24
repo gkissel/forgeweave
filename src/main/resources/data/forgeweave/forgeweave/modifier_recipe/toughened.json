@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:toughened",
+  "reagent": {
+    "item": "minecraft:netherite_scrap"
+  },
+  "cost": 1,
+  "max_level": 2
+}
