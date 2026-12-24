@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 import dev.gkissel.forgeweave.block.TransferBridge;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -793,6 +794,33 @@ public class CastingGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * Issue #1333: what Create's spout relies on. It simulates a fill from above with 1 mB more than it
+     * holds and pours only if the answer fits, so the table has to answer with the exact amount it still
+     * wants, and with 0 for a fluid it has no recipe for, while cooling, and while holding a result.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aFillFromAboveIsQuotedExactlyAndRefusedOnceFull(GameTestHelper helper) {
+        helper.setBlock(CASTING, ForgeweaveBlocks.CASTING_TABLE.get());
+        CastingBlockEntity table = helper.getBlockEntity(CASTING, CastingBlockEntity.class);
+        insert(helper, table, new ItemStack(ForgeweaveItems.CAST_INGOT.get()));
+        IFluidHandler handler = TransferBridge.fluidAt(helper.getLevel(),
+                helper.absolutePos(CASTING), Direction.UP);
+        FluidStack iron = new FluidStack(ForgeweaveFluids.IRON.still().get(), 1000);
+
+        helper.assertValueEqual(handler.getTanks(), 1, "tanks");
+        helper.assertValueEqual(handler.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.SIMULATE), 0,
+                "a fluid with no recipe for the cast");
+        helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.SIMULATE), 144, "the quote for an ingot");
+        helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.EXECUTE), 144, "the pour itself");
+        helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.SIMULATE), 0, "a cooling table");
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(table.output().is(Items.IRON_INGOT), "expected an iron ingot, found " + table.output());
+            helper.assertValueEqual(handler.fill(iron, IFluidHandler.FluidAction.SIMULATE), 0, "a table holding a result");
+        });
+    }
+
     /** A tank of {@code fluid}, a faucet on its east side pointing back at it, and a casting block below. */
     private static CastingBlockEntity rig(GameTestHelper helper, net.minecraft.world.level.block.Block casting, Fluid fluid) {
         helper.setBlock(TANK, ForgeweaveBlocks.SEARED_TANK.get());
@@ -819,7 +847,8 @@ public class CastingGameTests {
 
     /**
      * Hovering a cast quotes the ingots one pour uses, read from the loaded recipes: the seared brick's
-     * half ingot does not outvote the ingot cast's metals, and the gem cast's tied amounts quote nothing.
+     * half ingot does not outvote the ingot cast's metals, and the gem cast, where no amount covers more
+     * than half the gems, quotes nothing.
      */
     @GameTest(template = "empty")
     public static void castsQuoteTheIngotsOnePourUses(GameTestHelper helper) {
@@ -832,7 +861,7 @@ public class CastingGameTests {
         helper.assertTrue(castHover(helper, ForgeweaveItems.CLAY_CASTS.get("cast_hammer_head").get()).contains(castCost("8")),
                 "the clay hammer head cast should quote 8 ingots");
         helper.assertValueEqual(castHover(helper, ForgeweaveItems.CAST_GEM.get()).size(), 1,
-                "lines on the gem cast, whose two recipes tie");
+                "lines on the gem cast, whose gems all cost something different");
         helper.succeed();
     }
 

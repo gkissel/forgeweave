@@ -79,6 +79,7 @@ import dev.gkissel.forgeweave.data.ForgeweaveDataGenerators;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.CreativeFlightHandler;
+import dev.gkissel.forgeweave.item.FlightSpeedHandler;
 import dev.gkissel.forgeweave.item.ForgeweaveCreativeTab;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -112,6 +113,7 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.sound.ForgeweaveSounds; // #453
 import dev.gkissel.forgeweave.tool.AoeHarvest;
+import dev.gkissel.forgeweave.tool.MiningLevel;
 import dev.gkissel.forgeweave.tool.VeinmineKey;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitDefinition; // #832
@@ -328,6 +330,8 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onTagsUpdated);
         // #973 -- datapack modifier definitions, snapshotted the same way and for the same reason.
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onTagsUpdated);
+        // The Jade and WTHIT mining-level line remembers where other mods' tier tags stand.
+        NeoForge.EVENT_BUS.addListener(MiningLevel::onTagsUpdated);
         // #108 batch: Searing/Magnetic Pull/Resonant key off what a mined block drops, which has no
         // Item hook either (see ForgeweaveModifiers#onBlockDrops).
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onBlockDrops);
@@ -366,6 +370,7 @@ public class Forgeweave {
         // once, which no per-item hook sees, so it rides the same per-player tick idiom as the bounce
         // handler just above. See CreativeFlightHandler.
         NeoForge.EVENT_BUS.addListener(CreativeFlightHandler::onPlayerTickPost);
+        NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
         // #110/#664 -- Ponder is jar-in-jar embedded now (issue #664), but its API is still only
         // touched behind this ModList guard, so a repackaged install that strips the embedded jars
         // degrades to the ForgeweavePonderHint fallback instead of crashing. See
@@ -395,9 +400,10 @@ public class Forgeweave {
         if (ModList.get().isLoaded(ForgeweaveDraconicCompat.MODID)) {
             ForgeweaveDraconicCompat.register(modEventBus);
         }
-        // #1007 -- Create's goggles as a helmet modifier (docs/SCOPE.md M8), the same soft-dependency
-        // idiom again. The guard is load-bearing: ForgeweaveCreateCompat's registration call names a
-        // com.simibubi.create type and cannot link without the mod present.
+        // #1007 -- Create's goggles as a helmet modifier (docs/SCOPE.md M8), and #1333 -- its spout
+        // pouring into the casting table and basin: the same soft-dependency idiom again. The guard is
+        // load-bearing: ForgeweaveCreateCompat's registration call names a com.simibubi.create type and
+        // cannot link without the mod present.
         // 26.1.2: Create has no build for this Minecraft yet, so ForgeweaveCreateCompat is left out of
         // the compile (build.gradle's COMPAT_DISABLED) and the guard only says so.
         if (ModList.get().isLoaded("create")) {

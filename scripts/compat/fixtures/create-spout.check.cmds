@@ -1,0 +1,11 @@
+# Every line must print its PASS label. What left the tank and the spout together is what the cast needed.
+execute if data block 68 -60 1 {output:{count:1,id:"minecraft:iron_ingot"},input:{id:"forgeweave:cast_ingot"}} run say PASS table casts an iron ingot
+execute if data block 68 -58 1 {Tanks:[{TankContent:{Fluid:{amount:1000}}}]} if data block 68 -57 0 {tank:{Fluid:{amount:2856}}} run say PASS table took 144 mB of 4000
+execute if data block 72 -60 1 {output:{count:1,id:"minecraft:iron_block"}} run say PASS basin casts an iron block
+execute if data block 72 -58 1 {Tanks:[{TankContent:{Fluid:{amount:1000}}}]} if data block 72 -57 0 {tank:{Fluid:{amount:1704}}} run say PASS basin took 1296 mB of 4000
+execute if data block 76 -58 1 {Tanks:[{TankContent:{Fluid:{amount:1000}}}]} unless data block 76 -60 1 output unless data block 76 -60 1 tank.Fluid run say PASS a fluid with no recipe stays in the spout
+execute if data block 80 -58 1 {Tanks:[{TankContent:{Fluid:{amount:1000}}}]} unless data block 80 -60 1 output unless data block 80 -60 1 tank.Fluid run say PASS a table with no cast takes nothing
+execute if data block 84 -58 1 {Tanks:[{TankContent:{Fluid:{amount:1000}}}]} unless data block 84 -60 1 tank.Fluid run say PASS a table holding a result takes nothing
+execute if data block 88 -58 1 {Tanks:[{TankContent:{Fluid:{amount:1000}}}]} if data block 88 -60 1 {tank:{Fluid:{amount:144}}} run say PASS a cooling table takes nothing
+execute if data block 92 -58 1 {Tanks:[{TankContent:{Fluid:{amount:143}}}]} unless data block 92 -60 1 output unless data block 92 -60 1 tank.Fluid run say PASS a spout one mB short waits
+execute if data block 96 -58 1 {Tanks:[{TankContent:{Fluid:{amount:1000}}}]} unless data block 96 -60 1 output unless data block 96 -60 1 tank.Fluid run say PASS a basin refuses a fluid with no recipe

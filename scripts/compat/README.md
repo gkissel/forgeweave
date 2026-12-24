@@ -28,6 +28,7 @@ Every pack goes through these, in order, on one world:
 | `without` | Only with a `without` directive: those jars removed and a restart. No item stack vanishes (components owned by the removed mod may go). Vanilla's "Missing data pack mod/forgeweave:datapacks/<mod>" WARN is allowed in this pass only: the removed mod's built-in pack goes with it and comes back with it. | 215 |
 | `spark` | Only with `spark`: a formed, fuelled, melting smeltery, a 60 s profile. TPS over the last minute is at least `FW_SPARK_MIN_TPS` (19.5) and Forgeweave's share of the server thread at most `FW_SPARK_MAX_SHARE` percent (2). | 20 |
 | `computer` | Only with `computer`: the rig in `fixtures/<dir>/place.cmds`, then each `<id>.lua` there as the startup file of the CC:Tweaked computer with that id. The script writes `PASS`, `FAIL` and `INFO` lines to `result.txt` and ends with `DONE`. Any `FAIL`, or no `DONE` within 180 s, fails the pass. The files are kept as `computer-<id>.txt`. | none |
+| `rig` | Only with `rig`: `fixtures/<name>.cmds`, 60 s for it to run, then `fixtures/<name>.check.cmds`. Each check is an `execute if ... run say PASS <label>`, and a label missing from the log fails the pass. | none |
 | `upgrade` | Only with `upgrade-from`: a second server places the corpus under the previous release, then boots this jar on that world. The two dumps match, and the log check follows the config rule below. | 17, 18 |
 
 ### Config changes on upgrade
@@ -57,8 +58,11 @@ runs with the rest. `base.txt` is the `run/mods` base pack, included by g8 and g
 `create-ores.txt` and `create-gunsmithing.txt` belong to no group and only run when you name them: Create with
 one, then two, lead providers that no Forgeweave gate lists (issue #1250). `open-forms.txt` runs the same
 way: several mods that each add their own plates, gears, rods, wires and dusts of the same metals.
+`create-addon-metals.txt` does too: the Create addons that add nethersteel, obdurium, lithium and thorium
+(issue #1335). None of them has a 26.1.2 build, so on this branch it is a SKIP.
 `common-metals.txt` runs the same way too: one real provider for each metal that melts and casts without a
-Forgeweave tool material (issue #1277).
+Forgeweave tool material (issue #1277). `create-spout.txt` also runs only by name: Create's spout pouring
+into the casting table and basin (issue #1333). Create has no 26.1.2 build, so on this branch it is a SKIP.
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |
@@ -73,6 +77,7 @@ One directive per line; `#` starts a comment.
 | `without <glob>...` | Run the `without` pass with these jar names removed. |
 | `upgrade-from modrinth ...` | Run the `upgrade` pass from this earlier Forgeweave jar. |
 | `computer <dir>` | Run the `computer` pass with the rig in `fixtures/<dir>/`. |
+| `rig <name>` | Run the `rig` pass with `fixtures/<name>.cmds` and `fixtures/<name>.check.cmds`. |
 | `spark` | Run the `spark` pass (the pack must list the spark jar). |
 
 The runner refuses a pack that loads JEI with EMI, Jade with WTHIT, or Better Combat with Epic Fight. A

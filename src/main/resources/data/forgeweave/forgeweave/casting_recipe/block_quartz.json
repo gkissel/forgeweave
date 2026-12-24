@@ -1,0 +1,8 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_quartz",
+  "amount": 400,
+  "result": {
+    "id": "minecraft:quartz_block"
+  }
+}

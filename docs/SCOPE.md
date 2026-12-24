@@ -697,7 +697,20 @@ All sprites come from the existing vanilla-donor recolor scripts (`generate_trac
 
 **D-M8-8 — config becomes a folder.** `config/forgeweave/` holding separate files (compat, smeltery, leveling, materials, and whatever else the split falls out to) instead of one growing file. Two standing rules come with it. Everything numeric is a config value, not a constant in Java. And every integration beyond materials has a toggle, which is D-M8-5 restated now that the integration count has roughly tripled. Materials are never toggled, for D-M8-5's own reason: a preset that vanishes takes a material out of a world built with it.
 
-**D-M8-9 — Jade and WTHIT show mining level.** The looked-at block's required level and the held tool's level, side by side, so a player can see why a pick bounces off an ore instead of guessing. This matters more now than it did at M6: Track B put three rungs above netherite and nothing in the game explains them.
+**D-M8-9 — Jade and WTHIT show mining level.** The looked-at block's required level and the held tool's level, side by side, so a player can see why a pick bounces off an ore instead of guessing. This matters more now than it did at M6: Track B put three rungs above netherite and nothing in the game explains them. Extended for 1.2.0 (maintainer, 2026-12-24): the needed level is green when the held tool makes the block drop and red when it does not, by the game's own check, and a tool of the wrong kind says so. Gold tools and other mods' tools show a level too, worked out from what their tier tag denies.
+
+**Mining level names (maintainer decision on [#1353](https://github.com/gkissel/forgeweave/issues/1353)).** A level is named after what it mines, as in Tinkers' Construct 2, and the tooltip line is "Mining Level". Only the names changed. The tier tags and what mines what did not.
+
+| Tier tag `incorrect_for_*_tool` | Mining level | Example head | Mines |
+| --- | --- | --- | --- |
+| `wooden` | Stone | wood | stone, coal ore |
+| `stone` | Iron | flint, stone | iron, copper and lapis ore |
+| `iron` | Diamond | iron | diamond, gold, redstone and fulmenite ore |
+| `diamond` | Obsidian | amethyst, steel | obsidian, ancient debris |
+| `netherite` | Cobalt | obsidian, cobalt | cobalt, ardite, brimspar, voltcinder, starfall stone, duskspar and voidglass ore |
+| `hardcinder` | Hardcinder | manyullyn | hardcinder, murkiron and nightshale ore |
+| `warspar` | Warspar | glowveil | warspar and hollowstone ore |
+| `resonite` | Resonite | sunsteel | resonite ore |
 
 **D-M8-10 — no new harvest tiers.** The welds, the Draconic cores and `atomic_matter_alloy` all sit on `resonite`, the existing top rung. A fourth rung above it would need its own `incorrect_for_*_tool` tag, its own block tagging pass, and its own explanation to the player, in exchange for ordering four materials that nothing needs ordered.
 

@@ -1,0 +1,20 @@
+{
+  "input": [
+    "createnuclear:thorium_ore",
+    "createnuclear:deepslate_thorium_ore"
+  ],
+  "fluid": "forgeweave:molten_thorium",
+  "amount": 63,
+  "temperature": 1400,
+  "ore": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "createnuclear:thorium_ore"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "createnuclear:deepslate_thorium_ore"
+    }
+  ]
+}
