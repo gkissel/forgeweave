@@ -695,7 +695,7 @@ All sprites come from the existing vanilla-donor recolor scripts (`generate_trac
 
 **D-M8-7 — the ten own-item materials and the four welds get the `c:` tags they are missing today.** Cobalt and ardite have ores and storage blocks tagged but no plate or dust family, because neither existed. The welds have nothing. This is the same work as D-M8-6 and ships in the same pass rather than as a follow-up nobody files.
 
-**D-M8-8 — config becomes a folder.** `config/forgeweave/` holding separate files (compat, smeltery, leveling, materials, and whatever else the split falls out to) instead of one growing file. Two standing rules come with it. Everything numeric is a config value, not a constant in Java. And every integration beyond materials has a toggle, which is D-M8-5 restated now that the integration count has roughly tripled. Materials are never toggled, for D-M8-5's own reason: a preset that vanishes takes a material out of a world built with it.
+**D-M8-8 — config becomes a folder.** `config/forgeweave/` holding separate files (compat, smeltery, leveling, materials, and whatever else the split falls out to) instead of one growing file. Two standing rules come with it. Everything numeric is a config value, not a constant in Java. And every integration beyond materials has a toggle, which is D-M8-5 restated now that the integration count has roughly tripled. Materials are never toggled, for D-M8-5's own reason: a preset that vanishes takes a material out of a world built with it. (D-M8-28 later added two group options that hide materials without removing them.)
 
 **D-M8-9 — Jade and WTHIT show mining level.** The looked-at block's required level and the held tool's level, side by side, so a player can see why a pick bounces off an ore instead of guessing. This matters more now than it did at M6: Track B put three rungs above netherite and nothing in the game explains them. Extended for 1.2.0 (maintainer, 2026-12-24): the needed level is green when the held tool makes the block drop and red when it does not, by the game's own check, and a tool of the wrong kind says so. Gold tools and other mods' tools show a level too, worked out from what their tier tag denies.
 
@@ -931,6 +931,17 @@ The settings sync when a player joins a server (maintainer decision, 2026-12-22)
 - The server has a form the player has off: they cannot join. A screen names the missing families and has a button that turns them on in the player's own `forms-startup.toml`. The player restarts the game and joins again. The button never turns a family off, because that would delete items from the player's own worlds, and nothing is written before the click.
 
 When both are true, the second case comes first and the first applies after the restart. The screen needs a server and a client that both have this feature. If either is older, the player gets NeoForge's own disconnect message, which lists every missing item.
+
+**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 44 of the 80 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
+
+- `modernMaterials`: amethyst, amethyst bronze, ancient, basalt, chorus, emerald, hepatizon, nahuatl, necrotic bone, netherite, queen's slime, rose gold, seared stone and slimewood.
+- `trackBMaterials`: the 11 Track B ores, their 18 alloys and atomic matter alloy. Off also stops the ores from generating, whatever `genTrackBOres` says.
+
+This is a second exception to D-M8-5's "materials are never toggled", and it keeps the reason for that rule. A material is never removed from the registry. With its group off, the stations, the smeltery, the crafting table and the planner refuse to make anything new of it, and the creative tabs, recipe viewers and book stop listing it. Tools, armor and parts that already exist keep their look and stats and can be repaired. No single material has an option, and a compat material is still gated by its own mod.
+
+The gate is checked when something is made, not when data loads, so changing the option needs no restart. Two places lag: recipe viewers build their lists once per session, and the rows in other mods' machines carry a datapack condition, so they follow after `/reload`.
+
+`MaterialFamily` holds both lists. `ClassicPresetTest` fails when a new unconditional material is in neither list and not among upstream's 36. Some names are shared with things that stay on: seared stone blocks and molten seared stone (knightslime needs it), molten emerald, the necrotic bone item, and every vanilla item.
 
 ### Create materials (maintainer decision, 2026-10-01)
 

@@ -9,7 +9,8 @@
       "value": "forgeweave:mendstone_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
+  "category": "misc",
   "ingredients": [
     "forgeweave:mendstone_small_dust",
     "forgeweave:mendstone_small_dust",

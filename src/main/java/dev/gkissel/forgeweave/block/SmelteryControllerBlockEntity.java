@@ -995,7 +995,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             return null;
         }
         MeltingRecipe cached = meltRecipes[slot];
-        if (cached == null || !cached.input().test(stack)) {
+        // enabled(): a material group switched off mid-melt (issue #1336) stops this slot too.
+        if (cached == null || !cached.enabled() || !cached.input().test(stack)) {
             cached = MeltingRecipe.find(level.registryAccess(), stack).orElse(null);
             meltRecipes[slot] = cached;
         }
@@ -1391,11 +1392,15 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * skip them at lookup time instead -- the runtime-check bucket #276 asks to prefer, and the only
      * one that can react without a restart. Keyed on the produced fluid rather than the shipped
      * recipe's id, because "the creation of obsidian in the smeltery" is what the option names, and
-     * a pack that re-authors the recipe under another id still means it.
+     * a pack that re-authors the recipe under another id still means it. {@link AlloyRecipe#enabled}
+     * keys on the produced fluid for the same reason.
      */
     private static boolean alloyEnabled(AlloyRecipe recipe) {
         if (!ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY)) {
             return false; // content-family toggles ticket: the whole smeltery family is off
+        }
+        if (!recipe.enabled()) {
+            return false;
         }
         return ForgeweaveConfig.read(ForgeweaveConfig.OBSIDIAN_ALLOY)
                 || !recipe.result().is(ForgeweaveFluids.OBSIDIAN.still().get());

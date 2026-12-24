@@ -9,7 +9,8 @@
       "value": "forgeweave:hollowsteel_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
+  "category": "misc",
   "ingredients": [
     "forgeweave:hollowsteel_small_dust",
     "forgeweave:hollowsteel_small_dust",

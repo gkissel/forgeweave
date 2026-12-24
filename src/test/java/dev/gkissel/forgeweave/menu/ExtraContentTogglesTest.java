@@ -5,13 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.lang.reflect.Constructor;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.electronwill.nightconfig.core.CommentedConfig;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -20,9 +18,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
 
-import net.neoforged.fml.config.IConfigSpec;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import org.junit.jupiter.api.AfterEach;
@@ -31,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.config.LoadedServerConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
@@ -39,9 +35,6 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
  * in-memory configs, which are unloaded again after each test because the specs are static.
  */
 class ExtraContentTogglesTest {
-
-    private static final List<ModConfigSpec> SPECS = List.of(ForgeweaveConfig.GENERAL_SPEC,
-            ForgeweaveConfig.CONTENT_SPEC, ForgeweaveConfig.COMPAT_SPEC, ForgeweaveConfig.WORLDGEN_SPEC);
 
     private static Path recipes() {
         for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
@@ -52,14 +45,6 @@ class ExtraContentTogglesTest {
         throw new AssertionError("could not locate the project root");
     }
 
-    /** FML's own config holder: package-private, and the only class its sealed interface permits. */
-    private static IConfigSpec.ILoadedConfig inMemory(CommentedConfig config) throws ReflectiveOperationException {
-        Constructor<?> constructor = Class.forName("net.neoforged.fml.config.LoadedConfig")
-                .getDeclaredConstructor(CommentedConfig.class, Path.class, ModConfig.class);
-        constructor.setAccessible(true);
-        return (IConfigSpec.ILoadedConfig) constructor.newInstance(config, null, null);
-    }
-
     @BeforeAll
     static void bootstrapMinecraft() {
         SharedConstants.tryDetectVersion();
@@ -68,16 +53,12 @@ class ExtraContentTogglesTest {
 
     @BeforeEach
     void loadDefaults() throws ReflectiveOperationException {
-        for (ModConfigSpec spec : SPECS) {
-            CommentedConfig config = CommentedConfig.inMemory();
-            spec.correct(config);
-            spec.acceptConfig(inMemory(config));
-        }
+        LoadedServerConfig.load();
     }
 
     @AfterEach
     void unload() {
-        SPECS.forEach(spec -> spec.acceptConfig(null));
+        LoadedServerConfig.unload();
     }
 
     /** Every registered item the current config hides. */

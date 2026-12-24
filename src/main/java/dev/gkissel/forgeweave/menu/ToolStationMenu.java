@@ -45,6 +45,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.modifier.Embossing;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.Fortification;
@@ -409,8 +410,14 @@ public class ToolStationMenu extends StationMenu {
         // the head slot is being repaired, modified or embossed, and an existing tool of an off
         // family keeps every one of those.
         if (!ToolAssemblyRecipes.isAssembled(tool)
-                && inputSlots().stream().anyMatch(stack -> !ContentFamilies.itemEnabled(stack))) {
+                && inputSlots().stream().anyMatch(stack -> !ContentFamilies.gearEnabled(stack.getItem()))) {
             return Rejection.error(ContentFamilies.disabledMessage());
+        }
+        // Issue #1336: the same stop for a part of a switched-off material. Not on the repair tab
+        // before its tool is in, where a part of that material may be there to repair one.
+        if (!ToolAssemblyRecipes.isAssembled(tool) && (!tab().isRepair() || !tool.isEmpty())
+                && inputSlots().stream().anyMatch(stack -> !ContentFamilies.partMaterialEnabled(stack))) {
+            return Rejection.error(ContentFamilies.materialDisabledMessage());
         }
         // #378, upstream GuiToolStation:296-301: a part of the right shape whose material this world
         // has no definition for. Sits here because it is the same kind of hard stop as the one above
@@ -649,13 +656,14 @@ public class ToolStationMenu extends StationMenu {
     /**
      * The one-click assembly plan for {@code blueprint} against this station's slots and
      * {@code inventory} (issue #1240), or empty when this block cannot build that tool at all -- a
-     * Tool Station asked for a Tool Forge-tier tool, or a family switched off. Read on both sides:
+     * Tool Station asked for a Tool Forge-tier tool, or a gear family or material group switched off. Read on both sides:
      * the screen marks the parts still missing, the server acts on it in {@link #fillFromBlueprint}.
      */
     public Optional<BlueprintFill> blueprintFill(Blueprint blueprint, List<ItemStack> inventory) {
         Optional<ToolAssemblyRecipes.Entry> found = blueprint.entry();
         if (found.isEmpty() || !visibleTabs().contains(ToolStationTabs.indexOfTool(found.get().tool().get()))
-                || !ContentFamilies.toolEnabled(found.get())) {
+                || !ContentFamilies.toolEnabled(found.get())
+                || !blueprint.materials().stream().allMatch(MaterialFamily::materialEnabled)) {
             return Optional.empty();
         }
         ToolAssemblyRecipes.Entry entry = found.get();

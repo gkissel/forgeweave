@@ -27,6 +27,7 @@ import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PartItem;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
 
 /**
@@ -265,7 +266,15 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
                 .map(Map.Entry::getValue)
                 .or(() -> MeltingForms.find(recipes, stack))
                 .or(() -> meltBackOfACastPart(registries, stack))
-                .or(() -> meltBackOfStonePart(stack));
+                .or(() -> meltBackOfStonePart(stack))
+                // Last, so an item whose own row is off melts into nothing instead of a broader row.
+                .filter(MeltingRecipe::enabled);
+    }
+
+    /** Whether the group the melted fluid's material is in is on ({@link MaterialFamily}, issue #1336). */
+    public boolean enabled() {
+        return MaterialFamily.fluidEnabled(fluid)
+                && byproduct.map(extra -> MaterialFamily.fluidEnabled(extra.fluid())).orElse(true);
     }
 
     /**

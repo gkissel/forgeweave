@@ -9,7 +9,8 @@
       "value": "forgeweave:fulmenite_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
+  "category": "misc",
   "ingredients": [
     "forgeweave:fulmenite_small_dust",
     "forgeweave:fulmenite_small_dust",

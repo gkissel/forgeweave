@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -44,6 +46,7 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.jei.RecipeViewerContent;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
@@ -73,7 +76,6 @@ import dev.gkissel.forgeweave.worldgen.SlimeIslandStructure;
  * no other test to ever observe the flipped value.
  */
 @GameTestHolder(Forgeweave.MODID)
-@PrefixGameTestTemplate(false)
 public class ContentFamilyGameTests {
 
     private static final BlockPos POS = new BlockPos(1, 1, 1);
@@ -523,7 +525,9 @@ public class ContentFamilyGameTests {
         Collection<RecipeHolder<CraftingRecipe>> crafting =
                 helper.getLevel().recipeAccess().recipeMap().byType(RecipeType.CRAFTING);
         Set<ResourceKey<Recipe<?>>> gated = crafting.stream()
-                .filter(holder -> holder.value() instanceof GatedShapedRecipe)
+                // The switched-off metals' blocks and forms are gated too, by issue #1336's toggles.
+                .filter(holder -> holder.value() instanceof GatedShapedRecipe recipe && MaterialFamily.ofItem(
+                        BuiltInRegistries.ITEM.getKey(((ShapedRecipe) recipe).result.item().value())) == null)
                 .map(RecipeHolder::id)
                 .collect(Collectors.toCollection(java.util.HashSet::new));
         // Gated too, but by its own toggle: see modifierWorktableOffLeavesAPlacedTableIdleButIntact.

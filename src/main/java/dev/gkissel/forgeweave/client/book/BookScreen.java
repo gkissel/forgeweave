@@ -708,7 +708,7 @@ public class BookScreen extends Screen {
         }
         int rows = Math.max(1, (rung.ores().size() + columns - 1) / columns);
         int noteY = rowY + rows * LADDER_CELL + 1;
-        List<FormattedCharSequence> note = this.font.split(MiningLadder.note(rung.tier()), PAGE_TEXT_W);
+        List<FormattedCharSequence> note = this.font.split(MiningLadder.note(rung), PAGE_TEXT_W);
         int height = noteY + note.size() * (this.font.lineHeight + 1) + 6;
         regions.add(Region.of(0, 0, PAGE_TEXT_W, height - 2, NO_TARGET, null));
 

@@ -9,7 +9,8 @@
       "value": "forgeweave:dreadalloy_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
+  "category": "misc",
   "ingredients": [
     "forgeweave:dreadalloy_small_dust",
     "forgeweave:dreadalloy_small_dust",

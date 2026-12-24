@@ -23,6 +23,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 
 /**
  * The config-aware vein count for Track B's ore family (issue #839, epic #824). Same seam as
@@ -91,9 +92,12 @@ public class TrackBOrePlacement implements PlacementModifier {
      * is directly unit- and GameTestable with no {@code WorldGenLevel} to construct
      * ({@code AllthemodiumElementariumGameTests}). {@code dimension} is {@code null}-tolerant, read
      * as "not the mining dimension" -- see {@link #getPositions}'s own javadoc for why that matters.
+     * An ore of a switched-off material group would be a block nothing accepts, so
+     * {@link MaterialFamily#TRACK_B} stops the ores too (issue #1336).
      */
     public static boolean allowed(@Nullable ResourceKey<Level> dimension) {
-        boolean trackBOn = ForgeweaveConfig.read(ForgeweaveConfig.GEN_TRACK_B_ORES);
+        boolean trackBOn = ForgeweaveConfig.read(ForgeweaveConfig.GEN_TRACK_B_ORES)
+                && MaterialFamily.TRACK_B.enabled();
         boolean inAllthemodiumMining = ALLTHEMODIUM_MINING.equals(dimension);
         boolean allowedHere = !inAllthemodiumMining || ForgeweaveConfig.enabled(ForgeweaveConfig.ALLTHEMODIUM_TIERS);
         return trackBOn && allowedHere;
