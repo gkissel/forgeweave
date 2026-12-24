@@ -1,0 +1,15 @@
+{
+  "input": {
+    "item": "createnuclear:raw_thorium"
+  },
+  "fluid": "forgeweave:molten_thorium",
+  "amount": 18,
+  "temperature": 1400,
+  "ore": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "createnuclear:raw_thorium"
+    }
+  ]
+}

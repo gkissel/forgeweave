@@ -1,0 +1,20 @@
+{
+  "input": {
+    "tag": "c:ingots/lithium"
+  },
+  "fluid": "createmetallurgy:molten_lithium",
+  "amount": 90,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lithium"
+      ]
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createmetallurgy:molten_lithium_bucket"
+    }
+  ]
+}

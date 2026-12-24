@@ -235,7 +235,12 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
      * above the 300 K room temperature its fluids are measured against.
      */
     public static int cooldownTicks(Fluid fluid, int amount) {
-        return 24 + ((fluid.getFluidType().getTemperature() - 300) * amount) / 1600;
+        return cooldownTicks(fluid.getFluidType().getTemperature(), amount);
+    }
+
+    /** A fluid colder than the room takes the 24 ticks. Create: Metallurgy gives its molten lithium 180 K. */
+    static int cooldownTicks(int temperature, int amount) {
+        return 24 + Math.max(0, (temperature - 300) * amount) / 1600;
     }
 
     /**

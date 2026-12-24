@@ -1,0 +1,14 @@
+{
+  "input": {
+    "item": "createnuclear:thorium_dust"
+  },
+  "fluid": "forgeweave:molten_thorium",
+  "amount": 18,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "createnuclear:thorium_dust"
+    }
+  ]
+}

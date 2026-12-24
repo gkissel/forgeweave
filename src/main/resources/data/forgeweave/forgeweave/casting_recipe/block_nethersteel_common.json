@@ -1,0 +1,31 @@
+{
+  "station": "basin",
+  "fluid": "createbigcannons:molten_nethersteel",
+  "amount": 810,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/nethersteel"
+    ],
+    "prefer": [
+      "createbigcannons"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/nethersteel"
+      ]
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createbigcannons:molten_nethersteel_bucket"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/nethersteel"
+      ]
+    }
+  ]
+}

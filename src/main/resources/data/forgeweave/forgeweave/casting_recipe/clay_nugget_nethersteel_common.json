@@ -1,0 +1,35 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "createbigcannons:molten_nethersteel",
+  "amount": 10,
+  "result": {
+    "common_tag": [
+      "c:nuggets/nethersteel"
+    ],
+    "prefer": [
+      "createbigcannons"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/nethersteel"
+      ]
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createbigcannons:molten_nethersteel_bucket"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:nuggets/nethersteel"
+      ]
+    }
+  ]
+}

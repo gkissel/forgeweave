@@ -1,0 +1,27 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_thorium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/thorium"
+    ],
+    "prefer": [
+      "createnuclear"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/thorium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/thorium"
+      ]
+    }
+  ]
+}
