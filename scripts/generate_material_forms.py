@@ -13,58 +13,35 @@ generate_track_b_alloy_textures.py (#888): hue-recolor a template to the materia
 reusing that script's recolor_pixels/full_mask verbatim. Output stays 16x16 (CLAUDE.md's sprite
 standard) and lands in the standard item texture folder, not derived/.
 
-**Donor choice, now checked in (issue #1049).** Each of these eight forms has exactly one sensible
-template, so the donor is fixed per form rather than per material. Every template below started as a
-real vanilla item texture and is now a committed file under scripts/templates/material_forms/ (see
-TEMPLATE_DIR) rather than something read out of the client jar at generation time -- issue #1049's
-designer-brief gap: a designer had no file to open and replace. This script no longer touches a
-Minecraft install or a client jar at all.
+**Templates.** Each form has one template, a 16x16 PNG under scripts/templates/material_forms/ (see
+TEMPLATE_DIR), and every material is recolored from it. All eleven are original Forgeweave pixel art,
+drawn by hand for this script. No vanilla or third-party texture is read, here or in the templates.
 
-  * **Dust** <- `dust.png`, seeded from vanilla `glowstone_dust`, the loose pile of granules vanilla's
-    dust icons are all drawn from.
-  * **Small dust** and **tiny dust** <- `small_dust.png`/`tiny_dust.png`, seeded from the same
-    `glowstone_dust` scaled to 10x10 and 6x6 with nearest-neighbour and centred on a transparent
-    16x16 canvas (the pre-#1049 script did this scaling itself at generation time; the scaled result
-    is now baked into the checked-in file, so a designer replacing `dust.png` does not also need to
-    replace these two -- see the module's "Replacing a template" note below).
-  * **Plate** <- `plate.png`, seeded from vanilla `paper`, the only vanilla item drawn as a flat
-    rectangular sheet.
-  * **Double plate** <- `double_plate.png`, seeded from two copies of `paper` scaled to 13x13 and
-    offset three pixels, so the pair reads as one sheet lying on another rather than as a plate with
-    a thicker edge (also baked in, same reasoning as the two dust sizes above).
-  * **Rod** <- `rod.png`, seeded from vanilla `blaze_rod`, vanilla's one straight vertical rod.
-  * **Gear** <- `gear.png`, seeded from vanilla `nether_star`, the only vanilla item with an evenly
-    toothed radial silhouette, which is the gear read. (`clock` would be the other round candidate,
-    but vanilla's clock is animated -- there is no `item/clock.png` to diff against, only
-    `clock_00` .. `clock_63`.)
-  * **Wire** <- `wire.png`, seeded from vanilla `string`, a tangle of thin strands that recolors into
-    a coil of wire.
-  * **Clump** (#994) <- `clump.png`, seeded from vanilla `clay_ball`, vanilla's one lumpy round
-    handful of material.
-  * **Dirty dust** (#994) <- `dirty_dust.png`, seeded from vanilla `gunpowder`, a coarser and darker
-    pile than glowstone dust, so the dirty form reads as a step behind the clean one at a glance in
-    the inventory.
-  * **Shard** (#994) <- `shard.png`, seeded from vanilla `prismarine_shard`, which is literally
-    vanilla's shard silhouette.
+  * **Gear**: eight square teeth around a round body with a hole in the middle.
+  * **Plate**: a square sheet with a bevelled edge and four rivets. **Double plate**: two sheets, one
+    in front of the other.
+  * **Rod**: a thick round bar with flat ends, wider than the tool rod part so the two do not mix up.
+  * **Wire**: a stacked coil with one loose end.
+  * **Dust**, **small dust** and **tiny dust**: the same heap at 16, 11 and 6 pixels wide.
+  * **Dirty dust** (#994): a coarser heap with specks of grey rock in it.
+  * **Clump** (#994): two rough lumps of ore stuck together. **Shard** (#994): a jagged splinter,
+    pointed at both ends.
 
 **Replacing a template.** Overwrite the form's own file under `scripts/templates/material_forms/`
 and rerun this script; every material regenerates from it. `small_dust.png`/`tiny_dust.png` and
-`double_plate.png` are independent files, not derived from `dust.png`/`plate.png` at generation time
-any more, so redrawing the full-size form does not also redraw its derived sizes/stack -- replace all
-three if a form's whole size ladder should change.
+`double_plate.png` are independent files, not derived from `dust.png`/`plate.png`, so redrawing the
+full-size form does not also redraw its smaller sizes or its stack. Replace all of them if a form's
+whole size ladder should change.
 
 **Value range that survives tinting.** recolor_pixels() only reads each opaque pixel's saturation and
-value (never its hue -- every output pixel takes the *material's* hue); a template drawn in flat
-grayscale forces every pixel to one saturation (`flat_sat` below), discarding the per-pixel color
-variation these particular templates carry, so the checked-in files stay the mid-saturation color the
-brief already told a designer to draw in (see docs/design/designer-brief.md section 1), not a
-desaturated grayscale copy. A future replacement should do the same: colour, not grey, with clear
-value separation between a form's body and its shadow so the material's own lightness ratio has
-something to scale.
+value (never its hue -- every output pixel takes the *material's* hue). A flat grayscale template
+forces every pixel to one saturation (`flat_sat` in recolor_pixels), so draw in colour. The templates
+use one blue ramp of six values, with saturation falling as value rises: that keeps highlights visible
+on very bright materials, where the lighter values clip to full brightness. Dirty dust's rock specks
+use a second, low-saturation ramp and stay close to grey. Keep clear value separation between
+a form's body and its shadow so the material's own lightness ratio has something to scale.
 
-Provenance: vanilla-derived, like both scripts it builds on, so no NOTICE.md row -- see
-generate_track_b_ore_textures.py's own Provenance note for the full reasoning. The checked-in
-templates are frozen copies of that same vanilla-derived pixel data, not new art.
+Provenance: original art, so no NOTICE.md row.
 
 **Melting rows.** D-M8-6 keys dust melting off `c:dusts/<id>` rather than the Forgeweave item, so
 another mod's dust of the same material melts in a Forgeweave smeltery with no second recipe -- the
@@ -74,7 +51,7 @@ melts too, with no row here: MeltingForms.java prices it from the ingot row.
 
 Usage: python3 scripts/generate_material_forms.py
 Requires Pillow (`pip install pillow`). No Minecraft install and no client jar needed (issue #1049):
-every donor template lives under scripts/templates/material_forms/.
+every template lives under scripts/templates/material_forms/.
 """
 import json
 from pathlib import Path
@@ -157,18 +134,15 @@ def materials() -> list[tuple[str, int, list[str]]]:
     return rows
 
 
-def donors() -> dict[str, Image.Image]:
+def load_templates() -> dict[str, Image.Image]:
     """The fixed per-form template image, loaded from the checked-in files under TEMPLATE_DIR -- see
-    the module docstring's donor-choice section. Issue #1049: each file already carries whatever
-    scaling/offset the pre-#1049 script used to compute at generation time (small_dust/tiny_dust's
-    downscale, double_plate's offset stack), so this is a plain load with no per-form transform left.
-    """
+    the module docstring's Templates section."""
     return {form: Image.open(TEMPLATE_DIR / f"{form}.png").convert("RGBA") for form in TEMPLATE_FORMS}
 
 
 def write_sprites() -> None:
     ITEM_DIR.mkdir(parents=True, exist_ok=True)
-    templates = donors()
+    templates = load_templates()
     written = 0
     for mat_id, color_hex, forms in materials():
         color = hex_to_rgb(color_hex)
