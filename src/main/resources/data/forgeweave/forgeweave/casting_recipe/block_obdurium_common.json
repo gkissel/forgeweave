@@ -1,0 +1,31 @@
+{
+  "station": "basin",
+  "fluid": "createmetallurgy:molten_obdurium",
+  "amount": 810,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/obdurium"
+    ],
+    "prefer": [
+      "createmetallurgy"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/obdurium"
+      ]
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createmetallurgy:molten_obdurium_bucket"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/obdurium"
+      ]
+    }
+  ]
+}

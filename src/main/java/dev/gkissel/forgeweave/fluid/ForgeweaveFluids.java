@@ -456,11 +456,16 @@ public final class ForgeweaveFluids {
     public static final MoltenMetal STAINLESS_STEEL = register("stainless_steel", 0xBEC3F0, 1104);
     public static final MoltenMetal PLUTONIUM = register("plutonium", 0xE000F0, 1146);
     public static final MoltenMetal ANTIMONY = register("antimony", 0xDCDCF0, 780);
+    // Issue #1335, same rule. Nethersteel and obdurium have no fluid here: they melt into their own mod's.
+    // Lithium uses Create: Metallurgy's while that mod is installed, and this one otherwise.
+    public static final MoltenMetal LITHIUM = register("lithium", 0xDCC4A4, 620);
+    public static final MoltenMetal THORIUM = register("thorium", 0x00D8F0, 1180);
 
     private static final Map<String, MoltenMetal> COMPAT_METAL_FLUIDS = Map.ofEntries(
             Map.entry("lumium", LUMIUM), Map.entry("signalum", SIGNALUM), Map.entry("enderium", ENDERIUM),
             Map.entry("cast_iron", CAST_IRON), Map.entry("stainless_steel", STAINLESS_STEEL),
             Map.entry("plutonium", PLUTONIUM), Map.entry("antimony", ANTIMONY),
+            Map.entry("lithium", LITHIUM), Map.entry("thorium", THORIUM),
             Map.entry("zinc", ZINC), Map.entry("brass", BRASS),
             Map.entry("manasteel", MANASTEEL), Map.entry("elementium", ELEMENTIUM),
             Map.entry("terrasteel", TERRASTEEL),

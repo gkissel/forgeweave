@@ -84,7 +84,9 @@ public class CompatSmelteryGameTests {
             "hellforged",
             "thaumium", "void_metal",
             // Issue #1277. Antimony is left out: a fixture supplies it, see aTaggedIngotMeltsAndCastsWithoutAMaterial.
-            "lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium");
+            "lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium",
+            // Issue #1335. Lithium is left out: a fixture supplies it, see lithiumUsesOurFluidWithoutCreateMetallurgy.
+            "nethersteel", "obdurium", "thorium");
 
     /**
      * The negative path: tin's molten fluid exists (unconditional Java registration) but is
@@ -177,6 +179,31 @@ public class CompatSmelteryGameTests {
         }
         helper.assertTrue(smelteryTabItems(helper).stream()
                 .anyMatch(stack -> stack.is(ForgeweaveFluids.ANTIMONY.bucket().get())), "expected the antimony bucket to be listed");
+        helper.succeed();
+    }
+
+    /**
+     * Issue #1335: lithium melts into Create: Metallurgy's fluid when that mod is installed and into ours
+     * when it is not, which is this server. The fixture datapack tags {@code minecraft:music_disc_5} as its
+     * ingot.
+     */
+    @GameTest(template = "empty")
+    public static void lithiumUsesOurFluidWithoutCreateMetallurgy(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        Fluid lithium = ForgeweaveFluids.LITHIUM.still().get();
+        MeltingRecipe melting = MeltingRecipe.find(registries, new ItemStack(Items.MUSIC_DISC_5)).orElse(null);
+        helper.assertTrue(melting != null && melting.fluid() == lithium && melting.amount() == 144,
+                "expected the tagged ingot to melt into 144 mB of lithium, found " + melting);
+        Registry<CastingRecipe> casting = registries.registryOrThrow(CastingRecipe.REGISTRY);
+        CastingRecipe pour = CastingRecipe.find(casting, CastingRecipe.Station.TABLE,
+                new ItemStack(ForgeweaveItems.CAST_INGOT.get()), lithium);
+        helper.assertTrue(pour != null && pour.result().is(Items.MUSIC_DISC_5) && pour.amount() == 144,
+                "expected the ingot cast to pour the tagged ingot, found " + pour);
+        helper.assertTrue(casting.get(id("ingot_lithium_createmetallurgy_common")) == null
+                        && registries.registryOrThrow(MeltingRecipe.REGISTRY).get(id("lithium_ingot_createmetallurgy")) == null,
+                "the Create: Metallurgy rows should not load without it");
+        helper.assertTrue(smelteryTabItems(helper).stream()
+                .anyMatch(stack -> stack.is(ForgeweaveFluids.LITHIUM.bucket().get())), "expected the lithium bucket to be listed");
         helper.succeed();
     }
 

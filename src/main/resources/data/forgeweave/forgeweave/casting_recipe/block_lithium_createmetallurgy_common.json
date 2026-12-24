@@ -1,0 +1,31 @@
+{
+  "station": "basin",
+  "fluid": "createmetallurgy:molten_lithium",
+  "amount": 810,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/lithium"
+    ],
+    "prefer": [
+      "tfmg"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lithium"
+      ]
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createmetallurgy:molten_lithium_bucket"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/lithium"
+      ]
+    }
+  ]
+}
