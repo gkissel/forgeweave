@@ -1,14 +1,28 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -17,7 +31,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.tool.MiningLevel;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -95,6 +111,8 @@ public class MiningLevelGameTests {
         assertHeld(helper, new ItemStack(Items.IRON_PICKAXE), 2);
         assertHeld(helper, new ItemStack(Items.DIAMOND_PICKAXE), 3);
         assertHeld(helper, new ItemStack(Items.NETHERITE_PICKAXE), 4);
+        // Gold has a tag of its own, with the same blocks in it as wood's.
+        assertHeld(helper, new ItemStack(Items.GOLDEN_PICKAXE), 0);
         assertHeld(helper, ItemStack.EMPTY, MiningLevel.NO_TOOL);
         assertHeld(helper, new ItemStack(Items.STICK), MiningLevel.NO_TOOL);
 
@@ -129,20 +147,113 @@ public class MiningLevelGameTests {
         helper.succeed();
     }
 
+    /** Another mod's tool stands where the contents of its tag put it, and an empty tag denies nothing. */
+    @GameTest(template = "empty")
+    public static void foreignTagsArePlacedByTheirContents(GameTestHelper helper) {
+        ItemStack foreign = pickaxeDenying("incorrect_for_foreign_tool");
+        assertHeld(helper, foreign, 2);
+        assertHeld(helper, foreign, 2); // the remembered answer
+        assertLine(helper, Blocks.DIAMOND_ORE, foreign, HELD, 2, ChatFormatting.GREEN, 2);
+        assertLine(helper, Blocks.OBSIDIAN, foreign, HELD, 3, ChatFormatting.RED, 2);
+
+        ItemStack unlimited = pickaxeDenying("incorrect_for_empty_tool");
+        int top = ForgeweaveModifiers.tierCount() - 1;
+        assertHeld(helper, unlimited, top);
+        assertLine(helper, ForgeweaveBlocks.trackBOre("hardcinder").get(), unlimited, HELD, 5,
+                ChatFormatting.GREEN, top);
+        helper.succeed();
+    }
+
     /**
-     * The line itself carries both facts side by side when a tool is held, and only the block's when
-     * one is not. Asserted on the argument lists rather than on rendered text, since no lang file is
-     * loaded on a server.
+     * Green when the held tool makes the block drop, red when its level is too low. Asserted on
+     * keys, arguments and colors rather than on rendered text, since no lang file is loaded on a
+     * server.
      */
     @GameTest(template = "empty")
-    public static void theLineCarriesBothFactsWhenAToolIsHeld(GameTestHelper helper) {
-        BlockState ore = Blocks.DIAMOND_ORE.defaultBlockState();
+    public static void theNeededLevelIsGreenOrRed(GameTestHelper helper) {
+        ItemStack iron = new ItemStack(Items.IRON_PICKAXE);
+        assertLine(helper, Blocks.DIAMOND_ORE, iron, HELD, 2, ChatFormatting.GREEN, 2);
+        assertLine(helper, Blocks.OBSIDIAN, iron, HELD, 3, ChatFormatting.RED, 2);
 
-        helper.assertTrue(argumentCount(helper, ore, new ItemStack(Items.IRON_PICKAXE)) == 2,
-                "with a tool in hand the line must name the block's rung and the tool's");
-        helper.assertTrue(argumentCount(helper, ore, ItemStack.EMPTY) == 1,
-                "with no tool in hand the line must name the block's rung alone");
+        ItemStack gold = new ItemStack(Items.GOLDEN_PICKAXE);
+        assertLine(helper, Blocks.STONE, gold, HELD, 0, ChatFormatting.GREEN, 0);
+        assertLine(helper, Blocks.IRON_ORE, gold, HELD, 1, ChatFormatting.RED, 0);
+
+        ItemStack forgeweave = ToolAssembly.pickaxe(helper, helper.makeMockPlayer(GameType.SURVIVAL), POS,
+                "iron", "wood", "wood");
+        assertLine(helper, Blocks.DIAMOND_ORE, forgeweave, HELD, 2, ChatFormatting.GREEN, 2);
+        assertLine(helper, Blocks.OBSIDIAN, forgeweave, HELD, 3, ChatFormatting.RED, 2);
         helper.succeed();
+    }
+
+    /**
+     * Enough level on the wrong kind of tool says so. A shovel that also lacks the level shows its
+     * level, and a Broken pickaxe is the right kind, so it is red without being called wrong.
+     */
+    @GameTest(template = "empty")
+    public static void aToolOfTheWrongKindIsNamedAsSuch(GameTestHelper helper) {
+        ItemStack shovel = new ItemStack(Items.IRON_SHOVEL);
+        assertLine(helper, Blocks.DIAMOND_ORE, shovel, WRONG_TOOL, 2, ChatFormatting.RED);
+        assertLine(helper, Blocks.OBSIDIAN, shovel, HELD, 3, ChatFormatting.RED, 2);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack broken = ToolAssembly.pickaxe(helper, player, POS, "iron", "wood", "wood");
+        broken.hurtAndBreak(10_000, helper.getLevel(), player, item -> {});
+        helper.assertTrue(ToolItem.isBroken(broken), "the pickaxe must be Broken, or this test proves nothing");
+        assertLine(helper, Blocks.DIAMOND_ORE, broken, HELD, 2, ChatFormatting.RED, 2);
+        helper.succeed();
+    }
+
+    /**
+     * With no tool in hand the line is the plain one, uncolored. A tool that has no level but does
+     * the job is green, since the color is the game's answer and not ours.
+     */
+    @GameTest(template = "empty")
+    public static void withoutALevelThereIsNoBracket(GameTestHelper helper) {
+        for (ItemStack stack : List.of(ItemStack.EMPTY, new ItemStack(Items.STICK), new ItemStack(Items.IRON_SWORD))) {
+            assertLine(helper, Blocks.DIAMOND_ORE, stack, PLAIN, 2, null);
+        }
+        ItemStack levelless = new ItemStack(Items.IRON_PICKAXE);
+        levelless.set(DataComponents.TOOL,
+                new Tool(List.of(Tool.Rule.minesAndDrops(BlockTags.MINEABLE_WITH_PICKAXE, 6.0F)), 1.0F, 1));
+        assertHeld(helper, levelless, MiningLevel.NO_TOOL);
+        assertLine(helper, Blocks.OBSIDIAN, levelless, PLAIN, 3, ChatFormatting.GREEN);
+        helper.succeed();
+    }
+
+    private static final String PLAIN = "waila.forgeweave.mining_level";
+    private static final String HELD = "waila.forgeweave.mining_level.held";
+    private static final String WRONG_TOOL = "waila.forgeweave.mining_level.wrong_tool";
+
+    /** A pickaxe whose deny-drops rule names one of the {@code gametest_addon} fixture tags. */
+    private static ItemStack pickaxeDenying(String tag) {
+        ItemStack stack = new ItemStack(Items.IRON_PICKAXE);
+        stack.set(DataComponents.TOOL, new Tool(List.of(
+                Tool.Rule.deniesDrops(TagKey.create(Registries.BLOCK,
+                        ResourceLocation.fromNamespaceAndPath("gametest_addon", tag))),
+                Tool.Rule.minesAndDrops(BlockTags.MINEABLE_WITH_PICKAXE, 6.0F)), 1.0F, 1));
+        return stack;
+    }
+
+    /**
+     * The whole line: its key, the needed rung with its color ({@code null} for the uncolored line),
+     * and the tool's rung where the key has one.
+     */
+    private static void assertLine(GameTestHelper helper, Block block, ItemStack held, String key, int needed,
+            @Nullable ChatFormatting color, int... toolRung) {
+        MutableComponent level = MiningLevel.name(needed).copy();
+        List<Object> args = new ArrayList<>();
+        args.add(color == null ? level : level.withStyle(color));
+        for (int rung : toolRung) {
+            args.add(MiningLevel.name(rung));
+        }
+        MutableComponent expected = Component.translatable(key, args.toArray());
+        if (color != null) {
+            expected.withStyle(ChatFormatting.GRAY);
+        }
+        Component actual = MiningLevel.line(block.defaultBlockState(), held);
+        helper.assertTrue(expected.equals(actual),
+                held + " on " + block + " must read " + expected + ", got " + actual);
     }
 
     /** The rung a {@link TrackBOre.Tier} requires, i.e. its position on the eight-rung ladder. */
@@ -168,13 +279,5 @@ public class MiningLevelGameTests {
         int actual = MiningLevel.held(stack);
         helper.assertTrue(actual == expected,
                 stack + " must stand on rung " + expected + ", got " + actual);
-    }
-
-    private static int argumentCount(GameTestHelper helper, BlockState state, ItemStack held) {
-        net.minecraft.network.chat.Component line = MiningLevel.line(state, held);
-        helper.assertTrue(line != null && line.getContents()
-                        instanceof net.minecraft.network.chat.contents.TranslatableContents,
-                "the line must be a translatable component, got " + line);
-        return ((net.minecraft.network.chat.contents.TranslatableContents) line.getContents()).getArgs().length;
     }
 }

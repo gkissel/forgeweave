@@ -1,14 +1,23 @@
 package dev.gkissel.forgeweave.tool;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -26,7 +35,8 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
  * deny it, and a tool's level is the rung its own deny-drops rule names. Vanilla blocks and vanilla
  * tools work unchanged: vanilla's {@code incorrect_for_*_tool} tags are the bottom five rungs of the
  * same ladder, and a vanilla tool's {@code TOOL} component carries exactly the deny-drops rule this
- * reads.
+ * reads. A tool whose rule names some other tag (gold, or another mod's tier) is placed on the
+ * ladder by what that tag contains.
  *
  * <p>Nothing here knows about Jade or WTHIT, so the two plugins share one implementation and this
  * class stays unit- and GameTestable without either mod present
@@ -34,8 +44,14 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
  */
 public final class MiningLevel {
 
-    /** A held stack that is not a tool with a rung on the ladder: a bare hand, a block, a sword. */
+    /** A held stack with no deny-drops rule: a bare hand, a block, a vanilla sword. */
     public static final int NO_TOOL = -1;
+
+    /**
+     * Rungs of deny-drops tags that are not on the ladder, by tag. Concurrent because single player
+     * reads it from the render thread while the server thread clears it.
+     */
+    private static final Map<TagKey<Block>, Integer> FOREIGN_RUNGS = new ConcurrentHashMap<>();
 
     /**
      * The rung {@code state} needs, 0 for a block nothing on the ladder denies. Read as "the first
@@ -55,25 +71,62 @@ public final class MiningLevel {
     }
 
     /**
-     * The rung {@code stack} stands on, or {@link #NO_TOOL}. Read off the stack's own deny-drops
-     * rule rather than its head material, the same choice {@code ToolTooltip#effectiveTierTag}
-     * makes: a diamond or emerald modifier, or a fortification, rewrites that rule without touching
-     * the material record, and the rewritten rule is what the game actually enforces.
+     * The rung {@code stack} stands on, or {@link #NO_TOOL} for a stack with no deny-drops rule.
+     * Read off that rule rather than the head material, the same choice
+     * {@code ToolTooltip#effectiveTierTag} makes: a diamond or emerald modifier, or a fortification,
+     * rewrites the rule without touching the material record, and the rewritten rule is what the
+     * game enforces.
      */
     public static int held(ItemStack stack) {
         Tool tool = stack.get(DataComponents.TOOL);
         if (tool == null) {
             return NO_TOOL;
         }
+        int lowest = NO_TOOL;
         for (Tool.Rule rule : tool.rules()) {
-            if (rule.speed().isEmpty()) {
-                int rung = ForgeweaveModifiers.tierIndexOf(rule.blocks());
-                if (rung >= 0) {
-                    return rung;
-                }
+            if (rule.correctForDrops().isPresent() && !rule.correctForDrops().get()) {
+                int rung = rungOf(rule.blocks());
+                lowest = lowest == NO_TOOL ? rung : Math.min(lowest, rung);
             }
         }
-        return NO_TOOL;
+        return lowest;
+    }
+
+    /**
+     * The rung of a deny-drops rule. One of the ladder's own tags answers directly. Gold and other
+     * mods' tools bring a tag of their own, which is placed by its contents and remembered, because
+     * the overlays ask on every frame.
+     */
+    private static int rungOf(HolderSet<Block> denied) {
+        int ladderRung = ForgeweaveModifiers.tierIndexOf(denied);
+        if (ladderRung >= 0) {
+            return ladderRung;
+        }
+        return denied.unwrapKey()
+                .map(tag -> FOREIGN_RUNGS.computeIfAbsent(tag, key -> rungByContents(denied)))
+                .orElseGet(() -> rungByContents(denied));
+    }
+
+    /**
+     * The highest rung that denies everything {@code denied} does. {@link #required} is one above
+     * the last rung that denies a block, so the block needing the least decides. Blocks no rung
+     * denies say nothing about the ladder and are skipped, and a set with nothing else in it, an
+     * empty tag included, stands on the top rung.
+     */
+    private static int rungByContents(HolderSet<Block> denied) {
+        int rung = ForgeweaveModifiers.tierCount() - 1;
+        for (Holder<Block> block : denied) {
+            int required = required(block.value().defaultBlockState());
+            if (required > 0) {
+                rung = Math.min(rung, required - 1);
+            }
+        }
+        return rung;
+    }
+
+    /** Registered on the game event bus in {@code Forgeweave}: a reload can change what any tag holds. */
+    public static void onTagsUpdated(TagsUpdatedEvent event) {
+        FOREIGN_RUNGS.clear();
     }
 
     /**
@@ -102,6 +155,14 @@ public final class MiningLevel {
      * tool, since "why does this bounce off" has no answer to give for dirt and the overlays should
      * not grow a line on every block in the game.
      *
+     * <p>The needed level is green when {@code heldStack} makes the block drop and red when it does
+     * not. That is {@link ItemStack#isCorrectToolForDrops}, the check vanilla makes, and not a
+     * comparison of the two rungs, so it holds for any mod's tool. The bracket then says why: the
+     * tool's level, or "wrong tool" when the level is enough and the tool's own rules still do not
+     * cover the block. A Broken tool's rules do cover it, so that one is red with its level shown.
+     *
+     * <p>A stack with no rung keeps the plain line, unless the game says it does the job.
+     *
      * <p>Also silent while {@code compat.overlays} is off (#968, D-M8-5). The toggle is read here
      * rather than only in the two providers so that it has a site no overlay mod's classes reach:
      * both plugins are compiled against APIs that are absent from {@code runGameTestServer}, so a
@@ -113,11 +174,22 @@ public final class MiningLevel {
         if (!ForgeweaveConfig.enabled(ForgeweaveConfig.OVERLAYS) || !state.requiresCorrectToolForDrops()) {
             return null;
         }
-        Component block = name(required(state));
+        int required = required(state);
         int rung = held(heldStack);
-        return rung == NO_TOOL
-                ? Component.translatable("waila.forgeweave.mining_level", block)
-                : Component.translatable("waila.forgeweave.mining_level.held", block, name(rung));
+        boolean drops = heldStack.isCorrectToolForDrops(state);
+        if (rung == NO_TOOL && !drops) {
+            return Component.translatable("waila.forgeweave.mining_level", name(required));
+        }
+        Component needed = name(required).copy().withStyle(drops ? ChatFormatting.GREEN : ChatFormatting.RED);
+        MutableComponent line;
+        if (rung == NO_TOOL) {
+            line = Component.translatable("waila.forgeweave.mining_level", needed);
+        } else if (!drops && rung >= required && !heldStack.get(DataComponents.TOOL).isCorrectForDrops(state)) {
+            line = Component.translatable("waila.forgeweave.mining_level.wrong_tool", needed);
+        } else {
+            line = Component.translatable("waila.forgeweave.mining_level.held", needed, name(rung));
+        }
+        return line.withStyle(ChatFormatting.GRAY);
     }
 
     private MiningLevel() {}
