@@ -233,7 +233,7 @@ public final class ForgeweaveSmelteryScenes {
         pourOntoCore(scene, util, BLAZING_BLOOD, ForgeweaveBlocks.NETHER_CORE.get());
         scene.overlay().showText(90)
                 .attachKeyFrame()
-                .text("A Nether Core melts two ingots' worth per ore. The smeltery stays formed and keeps its melt and fuel, and its walls take on the new core's look, spreading out from it")
+                .text("A Nether Core melts two ingots' worth per ore, 1.25x as fast. The smeltery stays formed and keeps its melt and fuel, and its walls take on the new core's look, spreading out from it")
                 .pointAt(util.vector().blockSurface(TIERS_CORE, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(100);
@@ -242,7 +242,7 @@ public final class ForgeweaveSmelteryScenes {
         scene.idle(10);
         scene.overlay().showText(90)
                 .attachKeyFrame()
-                .text("A full bucket of molten dragon breath poured over a Nether Core makes an End Core: two and a half ingots' worth per ore")
+                .text("A full bucket of molten dragon breath poured over a Nether Core makes an End Core: two and a half ingots' worth per ore, 1.5x as fast")
                 .pointAt(util.vector().blockSurface(TIERS_FAUCET, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(100);
@@ -252,7 +252,7 @@ public final class ForgeweaveSmelteryScenes {
         scene.idle(10);
         scene.overlay().showText(90)
                 .attachKeyFrame()
-                .text("Two buckets of deep blood poured the same way over an End Core make a Deep Core, the top tier: three ingots' worth from every ore")
+                .text("Two buckets of deep blood poured the same way over an End Core make a Deep Core, the top tier: three ingots' worth from every ore, 2x as fast")
                 .pointAt(util.vector().blockSurface(TIERS_FAUCET, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(100);

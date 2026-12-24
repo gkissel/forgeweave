@@ -34,6 +34,9 @@ public final class SmelteryFluidComponentProvider implements IBlockComponentProv
         if (!(accessor.getBlockEntity() instanceof SmelteryControllerBlockEntity smeltery)) {
             return;
         }
+        if (smeltery.core().meltSpeed() != 1.0D) {
+            tooltip.addLine(Component.translatable("waila.forgeweave.smeltery.melt_speed", smeltery.core().meltSpeedText()));
+        }
         if (!Minecraft.getInstance().hasShiftDown()) {
             if (!smeltery.tank().fluids().isEmpty()) {
                 tooltip.addLine(Component.translatable("tooltip.forgeweave.hold_shift"));
