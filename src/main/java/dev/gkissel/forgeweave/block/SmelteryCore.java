@@ -1,10 +1,14 @@
 package dev.gkissel.forgeweave.block;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import java.util.function.Supplier;
 
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
  * The two smeltery core tiers (docs/SCOPE.md M2 content manifest and acceptance test step 4:
@@ -50,6 +54,19 @@ public enum SmelteryCore implements StringRepresentable {
     /** Ore yield multiplier applied to a melting recipe's base amount. */
     public float yieldMultiplier() {
         return yieldMultiplier;
+    }
+
+    /**
+     * How many times faster than a Standard Core this one melts, from {@code content.coreMeltSpeed}.
+     * 1 on every tier under the classic preset, since Tinkers' Construct 2 had one core.
+     */
+    public double meltSpeed() {
+        return ForgeweaveConfig.coreMeltSpeed(this);
+    }
+
+    /** {@link #meltSpeed()} for a tooltip, such as {@code 1.25}. */
+    public String meltSpeedText() {
+        return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(meltSpeed());
     }
 
     public Supplier<BlockEntityType<SmelteryControllerBlockEntity>> blockEntityType() {

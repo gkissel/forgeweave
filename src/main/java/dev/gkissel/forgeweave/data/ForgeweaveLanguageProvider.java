@@ -119,6 +119,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.craftingStationBlacklist", "Crafting Station Blacklist");
         add("forgeweave.configuration.classic", "Classic Preset");
         add("forgeweave.configuration.meltSpeedMultiplier", "Melt Speed Multiplier");
+        add("forgeweave.configuration.coreMeltSpeed", "Melt Speed per Core");
         add("forgeweave.configuration.returnExchangedParts", "Return Exchanged Parts");
         add("forgeweave.configuration.toolLeveling", "Tool Leveling");
         add("forgeweave.configuration.defaultBaseXP", "Base XP per Level");
@@ -519,6 +520,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // since the two overlays show identical wording.
         add("waila.forgeweave.casting.cooling", "Cooling: %s");
         add("waila.forgeweave.smeltery.fluid", "%s: %s");
+        add("waila.forgeweave.smeltery.melt_speed", "Melt speed: %sx");
         // The Drying Rack: what hangs there and how far along it is.
         add("waila.forgeweave.drying_rack.drying", "Drying %s: %s");
         add("waila.forgeweave.drying_rack.holding", "Holding %s");
@@ -2106,6 +2108,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Base yield: your smeltery's core tier multiplies ore inputs (Standard 1.5x, Nether 2x, End 2.5x, Deep 3x).");
         add("jei.category.forgeweave.melting.processed_ore_multiplier",
                 "Standard Core yield: a better core gives more from crushed ore (Nether 1.33x, End 1.67x, Deep 2x).");
+        add("jei.category.forgeweave.melting.core_speed",
+                "Melt speed by core: Standard %sx, Nether %sx, End %sx, Deep %sx.");
         // #893: the fuel column's tooltip, one per cycling smeltery_fuel entry hot enough for the recipe.
         add("jei.category.forgeweave.melting.fuel_temperature", "Burns at %s");
         add("jei.category.forgeweave.alloying", "Alloying");
@@ -3625,19 +3629,21 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "comes down to.");
         add("book.forgeweave.smeltery.cores.title", "The Four Cores");
         add("book.forgeweave.smeltery.cores.text",
-                "The core in the wall decides how much metal an ore gives. There are four, and only "
-                        + "the first is crafted.\n\n"
+                "The core in the wall decides how much metal an ore gives and how fast everything "
+                        + "melts. There are four, and only the first is crafted.\n\n"
                         + "Standard Core, eight seared bricks: one and a half ingots' worth per ore.\n\n"
-                        + "Nether Core: two ingots' worth. Made by setting a Faucet over a Standard "
+                        + "Nether Core: two ingots' worth, melted 1.25 times as fast. Made by setting a Faucet over a Standard "
                         + "Core and pouring half a bucket of blazing blood onto it.\n\n"
-                        + "End Core: two and a half. A full bucket of molten dragon breath, poured the "
+                        + "End Core: two and a half, 1.5 times as fast. A full bucket of molten dragon breath, poured the "
                         + "same way over a Nether Core. Dragon breath melts at 250 per bottle, so a "
                         + "bucket is four bottles.\n\n"
-                        + "Deep Core: three, the top. Two buckets of deep blood over an End Core. "
+                        + "Deep Core: three, twice as fast, the top. Two buckets of deep blood over an End Core. "
                         + "Deep blood comes out of a warden standing in a smeltery.\n\n"
                         + "Pouring is one way only, and the wrong fluid on a core is simply refused. "
                         + "The smeltery stays formed through an upgrade and keeps its melt and its "
                         + "fuel; its walls just take on the new core's look, spreading out from it.\n\n"
+                        + "Faster melting also saves fuel. A burn lasts as long under any core, and a "
+                        + "better one gets more melted before it runs out.\n\n"
                         + "A Deep Core returns twice what a Standard Core does, so it is worth "
                         + "upgrading before you mine the late ores rather than after.\n\n"
                         + "Create's crushed ores follow the same steps from a lower start: one ingot "
