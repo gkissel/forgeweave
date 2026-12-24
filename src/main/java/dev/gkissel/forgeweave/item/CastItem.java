@@ -49,9 +49,10 @@ public class CastItem extends DescribedItem {
     }
 
     /**
-     * The amount most recipes through {@code cast} pour. Most rather than only, because the ingot cast
-     * also makes a seared brick from half an ingot of seared stone, and that should not hide the 1 every
-     * metal uses. Empty on a tie: the gem cast's 100 and 666 have no honest single answer.
+     * The amount more than half the recipes through {@code cast} pour. Most rather than only, because
+     * the ingot cast also makes a seared brick from half an ingot of seared stone, and that should not
+     * hide the 1 every metal uses. Empty without such a majority: the gem cast pours 666 for an emerald,
+     * 100 for quartz and 72 for coal, and no one of those is an honest single answer.
      */
     static OptionalInt mostUsedAmount(Iterable<CastingRecipe> recipes, ItemStack cast) {
         Map<Integer, Integer> uses = new HashMap<>();
@@ -60,8 +61,7 @@ public class CastItem extends DescribedItem {
                 uses.merge(recipe.amount(), 1, Integer::sum);
             }
         }
-        int top = uses.values().stream().mapToInt(Integer::intValue).max().orElse(0);
-        List<Integer> winners = uses.keySet().stream().filter(amount -> uses.get(amount) == top).toList();
-        return winners.size() == 1 ? OptionalInt.of(winners.get(0)) : OptionalInt.empty();
+        int total = uses.values().stream().mapToInt(Integer::intValue).sum();
+        return uses.keySet().stream().filter(amount -> uses.get(amount) * 2 > total).mapToInt(Integer::intValue).findFirst();
     }
 }

@@ -208,7 +208,7 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
             return tooltip;
         }
         tooltip.add(sample.getHoverName().copy().withStyle(ChatFormatting.WHITE));
-        SmelteryScreen.addAmount(tooltip, sample.getAmount(), Screen.hasShiftDown(), false);
+        SmelteryScreen.addAmount(tooltip, sample.getAmount(), Screen.hasShiftDown(), 0);
         return tooltip;
     }
 

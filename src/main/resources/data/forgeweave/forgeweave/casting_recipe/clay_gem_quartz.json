@@ -1,0 +1,12 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gem"
+  },
+  "fluid": "forgeweave:molten_quartz",
+  "amount": 100,
+  "result": {
+    "id": "minecraft:quartz"
+  },
+  "consumes_cast": true
+}

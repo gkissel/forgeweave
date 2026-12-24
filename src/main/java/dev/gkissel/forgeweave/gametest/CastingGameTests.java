@@ -818,7 +818,8 @@ public class CastingGameTests {
 
     /**
      * Hovering a cast quotes the ingots one pour uses, read from the loaded recipes: the seared brick's
-     * half ingot does not outvote the ingot cast's metals, and the gem cast's tied amounts quote nothing.
+     * half ingot does not outvote the ingot cast's metals, and the gem cast, where no amount covers more
+     * than half the gems, quotes nothing.
      */
     @GameTest(template = "empty")
     public static void castsQuoteTheIngotsOnePourUses(GameTestHelper helper) {
@@ -831,7 +832,7 @@ public class CastingGameTests {
         helper.assertTrue(castHover(helper, ForgeweaveItems.CLAY_CASTS.get("cast_hammer_head").get()).contains(castCost("8")),
                 "the clay hammer head cast should quote 8 ingots");
         helper.assertValueEqual(castHover(helper, ForgeweaveItems.CAST_GEM.get()).size(), 1,
-                "lines on the gem cast, whose two recipes tie");
+                "lines on the gem cast, whose gems all cost something different");
         helper.succeed();
     }
 

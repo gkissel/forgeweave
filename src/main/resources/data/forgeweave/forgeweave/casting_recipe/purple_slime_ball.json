@@ -1,0 +1,8 @@
+{
+  "station": "table",
+  "fluid": "forgeweave:purple_slime",
+  "amount": 250,
+  "result": {
+    "id": "forgeweave:purple_slime_ball"
+  }
+}

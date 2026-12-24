@@ -1,0 +1,8 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_basalt",
+  "amount": 144,
+  "result": {
+    "id": "minecraft:basalt"
+  }
+}

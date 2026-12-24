@@ -1,0 +1,12 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "minecraft:glass_bottle"
+  },
+  "fluid": "forgeweave:molten_dragon_breath",
+  "amount": 250,
+  "result": {
+    "id": "minecraft:dragon_breath"
+  },
+  "consumes_cast": true
+}

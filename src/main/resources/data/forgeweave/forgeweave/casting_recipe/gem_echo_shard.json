@@ -1,0 +1,11 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gem"
+  },
+  "fluid": "forgeweave:molten_deepalloy",
+  "amount": 32,
+  "result": {
+    "id": "minecraft:echo_shard"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_magma",
+  "amount": 1000,
+  "result": {
+    "id": "minecraft:magma_block"
+  }
+}
