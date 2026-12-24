@@ -45,6 +45,8 @@ import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.jei.PartCraftingRecipe;
 import dev.gkissel.forgeweave.jei.RecipeViewerContent;
 import dev.gkissel.forgeweave.jei.SubtypeKeys;
+import dev.gkissel.forgeweave.material.MaterialFamily;
+import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.CraftingStationMenu;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
@@ -111,6 +113,11 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
             registerRetexturedCrafting(registry);
         }
         hideDisabledRecipes(registry);
+        // Issue #1336: EMI indexes fluids off the registry and items off the creative tabs as they were
+        // last built, so both go through the toggles again here.
+        registry.removeEmiStacks(stack -> stack.getKey() instanceof Fluid fluid
+                ? !MaterialFamily.fluidEnabled(fluid)
+                : !ContentFamilies.itemEnabled(stack.getItemStack()));
 
         // Issue #752: Mending Moss is made at a bookshelf, by no datapack recipe, so without this page
         // it would have an empty recipe tab and no clue how it is made.

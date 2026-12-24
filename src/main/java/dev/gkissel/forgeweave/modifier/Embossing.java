@@ -19,6 +19,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
+import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
  * Embossing: spending a spare tool part to give a finished tool that part material's traits, without
@@ -172,6 +173,9 @@ public final class Embossing {
 
         if (on(tool) != null) {
             return Optional.of(rejected("gui.forgeweave.embossment.already_embossed"));
+        }
+        if (!ContentFamilies.partMaterialEnabled(donor)) {
+            return Optional.of(new Outcome(ItemStack.EMPTY, ContentFamilies.materialDisabledMessage())); // #1336
         }
         ResourceLocation materialId = donor.get(ForgeweaveDataComponents.MATERIAL.get());
         Optional<Material> material = registries.lookup(Material.REGISTRY)

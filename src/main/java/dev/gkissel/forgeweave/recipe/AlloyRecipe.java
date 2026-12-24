@@ -15,6 +15,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 
 /**
  * Which molten metals combine into which alloy inside a smeltery's tank, defined entirely in datapack
@@ -113,6 +114,11 @@ public record AlloyRecipe(List<FluidStack> inputs, FluidStack result, int priori
             }
         }
         return times;
+    }
+
+    /** Whether the group the produced metal's material is in is on ({@link MaterialFamily}, issue #1336). */
+    public boolean enabled() {
+        return MaterialFamily.fluidEnabled(result.getFluid());
     }
 
     /** Total input volume of one application, i.e. how much fluid {@code times = 1} consumes. */

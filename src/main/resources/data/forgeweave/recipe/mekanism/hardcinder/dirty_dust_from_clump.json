@@ -18,6 +18,10 @@
       "toggle": "mekanismModules"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
       "type": "neoforge:item_exists",
       "item": "forgeweave:hardcinder_dirty_dust"
     },

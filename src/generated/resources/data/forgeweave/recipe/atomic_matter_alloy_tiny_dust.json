@@ -9,7 +9,7 @@
       "item": "forgeweave:atomic_matter_alloy_tiny_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "category": "misc",
   "ingredients": [
     {

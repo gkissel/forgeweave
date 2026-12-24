@@ -9,6 +9,10 @@
       "toggle": "createRecipes"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modernMaterials"
+    },
+    {
       "type": "neoforge:item_exists",
       "item": "forgeweave:queens_slime_plate"
     }

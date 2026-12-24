@@ -91,7 +91,7 @@ public class ForgeweaveMekanismRecipeProvider implements DataProvider {
     }
 
     /**
-     * Two gates, both of which have to pass. {@code mod_loaded} is the one that makes the metal
+     * Three gates, all of which have to pass. {@code mod_loaded} is the one that makes the metal
      * unobtainable without Mekanism; {@code forgeweave:compat_toggle} is issue #993's
      * "off means the nucleosynthesizing recipe is absent", reached through issue #995's own condition
      * because this row is Mekanism's recipe type and so has no Forgeweave lookup site to filter at.
@@ -103,9 +103,13 @@ public class ForgeweaveMekanismRecipeProvider implements DataProvider {
         JsonObject toggle = new JsonObject();
         toggle.addProperty("type", Forgeweave.MODID + ":compat_toggle");
         toggle.addProperty("toggle", "mekanismModules");
+        JsonObject materials = new JsonObject(); // #1336: the metal belongs to the Track B group
+        materials.addProperty("type", Forgeweave.MODID + ":compat_toggle");
+        materials.addProperty("toggle", "trackBMaterials");
         JsonArray array = new JsonArray();
         array.add(modLoaded);
         array.add(toggle);
+        array.add(materials);
         return array;
     }
 
