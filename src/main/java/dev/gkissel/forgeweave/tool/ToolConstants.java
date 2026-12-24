@@ -742,9 +742,9 @@ public final class ToolConstants {
      * positional {@code large_plate} third slot. Stats are the plating row's with armor at
      * {@link #HEAVY_ARMOR_FACTOR} ({@link ArmorStats#of}); each worn piece adds
      * {@link #heavyArmorSpeed} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
-     * large plate is an EXTRA slot -- statless here, its material's EXTRA/general traits attach --
-     * and it never repairs ({@link Entry#repairSlots()} defaults to the plating). No upstream
-     * counterpart: a Forgeweave feature, no NOTICE row.
+     * large plate is an EXTRA slot, statless here. Its material gives the traits it gives any armor
+     * part (issue #1349), and it never repairs ({@link Entry#repairSlots()} defaults to the plating).
+     * No upstream counterpart: a Forgeweave feature, no NOTICE row.
      */
     public static final String HEAVY_PREFIX = "heavy_";
     public static final float HEAVY_ARMOR_FACTOR = 1.4f;
