@@ -255,7 +255,7 @@ class TraitDefinitionAuditTest {
      * piece's value four times. Evasion and an effect on the attacker roll once per piece, so a set
      * answers {@code 1 - (1 - chance)^4} of the blows, quoted as a whole percent. Knockback
      * resistance pays each piece {@link ForgeweaveTraits#WORN_KNOCKBACK_RESISTANCE_SHARE} of the held
-     * figure, so the one number the sentence gives is the set's as well as the held tool's.
+     * figure, so a set reaches the held figure again. Healing and detection range multiply per piece.
      */
     @Test
     void everyWornSetFigureADescriptionQuotesIsWhatFourPiecesReach() throws IOException {
@@ -404,7 +404,16 @@ class TraitDefinitionAuditTest {
                     (double) Math.round(100.0 * compounded(effect.chance())));
         }
         if (trait instanceof KnockbackResistance knockback) {
-            return List.of(100.0 * 4 * knockback.resistance() * ForgeweaveTraits.WORN_KNOCKBACK_RESISTANCE_SHARE);
+            double piece = 100.0 * knockback.resistance() * ForgeweaveTraits.WORN_KNOCKBACK_RESISTANCE_SHARE;
+            return List.of(100.0 * knockback.resistance(), (double) Math.round(piece), 4 * piece);
+        }
+        if (trait instanceof AmplifyIncomingHealing healing) {
+            return List.of(100.0 * (healing.factor() - 1.0),
+                    (double) Math.round(100.0 * (Math.pow(healing.factor(), 4) - 1.0)));
+        }
+        if (trait instanceof ConcealInDarkness conceal) {
+            return List.of((double) conceal.lightThreshold(), 100.0 * conceal.visibility(),
+                    (double) Math.round(100.0 * Math.pow(conceal.visibility(), 4)));
         }
         return null;
     }

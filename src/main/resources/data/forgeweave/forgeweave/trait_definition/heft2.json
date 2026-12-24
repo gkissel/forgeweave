@@ -5,6 +5,8 @@
   "level": 2,
   "max_level": 3,
   "description_args": [
+    "40",
+    "10",
     "40"
   ]
 }
