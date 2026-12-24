@@ -21,7 +21,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig; // #968
  * transport over piggybacking the block entity's existing network sync, which only fires on a
  * content change and would leave the percentage frozen between pours.
  */
-public final class CastingCoolingProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public final class CastingCoolingProvider implements IBlockComponentProvider {
     public static final CastingCoolingProvider INSTANCE = new CastingCoolingProvider();
 
     private static final Identifier UID = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "casting_cooling");
@@ -35,18 +35,6 @@ public final class CastingCoolingProvider implements IBlockComponentProvider, IS
     }
 
     @Override
-    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-        // #968 (D-M8-5): compat.overlays off means this provider answers nothing, so the
-        // overlay still works and simply carries no Forgeweave line.
-        if (!ForgeweaveConfig.enabled(ForgeweaveConfig.OVERLAYS)) {
-            return;
-        }
-        if (accessor.getBlockEntity() instanceof CastingBlockEntity casting) {
-            data.putInt(TAG_PERCENT, casting.coolingPercent());
-        }
-    }
-
-    @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         // #968 (D-M8-5): compat.overlays off means this provider answers nothing, so the
         // overlay still works and simply carries no Forgeweave line.
@@ -56,6 +44,33 @@ public final class CastingCoolingProvider implements IBlockComponentProvider, IS
         int percent = accessor.getServerData().getIntOr(TAG_PERCENT, 0);
         if (percent > 0) {
             tooltip.add(Component.translatable("waila.forgeweave.casting.cooling", percent + "%"));
+        }
+    }
+
+    /**
+     * The server half. Since Minecraft 1.21.6 Jade refuses a data provider that also draws the tooltip,
+     * and one refusal drops the mod's whole plugin on the client.
+     */
+    public static final class Data implements IServerDataProvider<BlockAccessor> {
+        public static final Data INSTANCE = new Data();
+
+        private Data() {}
+
+        @Override
+        public Identifier getUid() {
+            return UID;
+        }
+
+        @Override
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            // #968 (D-M8-5): compat.overlays off means this provider answers nothing, so the
+            // overlay still works and simply carries no Forgeweave line.
+            if (!ForgeweaveConfig.enabled(ForgeweaveConfig.OVERLAYS)) {
+                return;
+            }
+            if (accessor.getBlockEntity() instanceof CastingBlockEntity casting) {
+                data.putInt(TAG_PERCENT, casting.coolingPercent());
+            }
         }
     }
 }

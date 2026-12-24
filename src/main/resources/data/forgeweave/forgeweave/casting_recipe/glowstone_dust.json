@@ -1,0 +1,8 @@
+{
+  "station": "table",
+  "fluid": "forgeweave:molten_sparkalloy",
+  "amount": 32,
+  "result": {
+    "id": "minecraft:glowstone_dust"
+  }
+}

@@ -5,11 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 /**
  * Binds item tags by hand in plain JUnit, where no datapack is loaded.
@@ -26,9 +27,18 @@ public final class TestTags {
 
     /** Binds {@code tags}; every other known item tag is left present and empty. */
     public static void bindItemTags(Map<TagKey<Item>, List<Holder<Item>>> tags) {
-        Map<TagKey<Item>, List<Holder<Item>>> all = new HashMap<>();
-        BuiltInRegistries.ITEM.getTags().forEach(named -> all.put(named.key(), List.of()));
+        bind(BuiltInRegistries.ITEM, tags);
+    }
+
+    /** The same for block tags. */
+    public static void bindBlockTags(Map<TagKey<Block>, List<Holder<Block>>> tags) {
+        bind(BuiltInRegistries.BLOCK, tags);
+    }
+
+    private static <T> void bind(Registry<T> registry, Map<TagKey<T>, List<Holder<T>>> tags) {
+        Map<TagKey<T>, List<Holder<T>>> all = new HashMap<>();
+        registry.getTags().forEach(named -> all.put(named.key(), List.of()));
         all.putAll(tags);
-        BuiltInRegistries.ITEM.prepareTagReload(new TagLoader.LoadResult<>(Registries.ITEM, all)).apply();
+        registry.prepareTagReload(new TagLoader.LoadResult<>(registry.key(), all)).apply();
     }
 }

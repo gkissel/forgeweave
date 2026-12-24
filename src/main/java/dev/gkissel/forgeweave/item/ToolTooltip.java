@@ -266,11 +266,10 @@ public final class ToolTooltip {
             return;
         }
 
-        for (int slot = 0; slot < entry.slotCount(); slot++) {
+        for (int i = 0; i < entry.slotCount(); i++) {
+            int slot = i;
             Identifier materialId = materialIds.get(slot);
             PartItem part = entry.part(slot);
-            PartItem.Kind traitScope = stack.getItem() instanceof PlateShieldItem
-                    ? ToolAssemblyRecipes.SHIELD_TRAITS : part.kind();
             Optional<Material> material = MaterialDisplay.lookup(registries, materialId);
             TextColor color = material.map(Material::color).orElse(null);
 
@@ -279,7 +278,7 @@ public final class ToolTooltip {
             material.ifPresent(resolved -> {
                 tooltip.addAll(part.stats(resolved));
                 // Upstream's usedTraits set: a trait its material grants twice is named once.
-                for (Identifier traitId : resolved.traits().forPart(traitScope).stream().distinct().toList()) {
+                for (Identifier traitId : ToolAssemblyRecipes.slotTraits(entry, slot, resolved)) {
                     tooltip.add(traitLine(traitId, color));
                     appendTraitStateLines(traitId, stack, tooltip);
                 }
@@ -434,7 +433,7 @@ public final class ToolTooltip {
     }
 
     /**
-     * The "Tool Tier" line on its own, for the planner's stat panel (issue #1240): the same line the
+     * The "Mining Level" line on its own, for the planner's stat panel (issue #1240): the same line the
      * tooltip shows, or empty for a bow, a shield or an armor piece, which mine nothing.
      */
     public static Optional<Component> tierLine(@Nullable HolderLookup.Provider registries, ItemStack stack) {
@@ -503,7 +502,7 @@ public final class ToolTooltip {
             TrackBOre.INCORRECT_FOR_RESONITE_TOOL, "resonite");
 
     /**
-     * The {@code Tool Tier: X} line for a bare {@code incorrect_for_tool} tag -- head-part tooltips
+     * The {@code Mining Level: X} line for a bare {@code incorrect_for_tool} tag -- head-part tooltips
      * (issue #254), where there is no assembled stack whose Modifiers could have retuned the tier,
      * so the material's own tag is the whole answer. Empty for a tag off the ladder above.
      */

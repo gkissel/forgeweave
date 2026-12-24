@@ -19,6 +19,7 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.planner.Blueprint;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolStats;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /** The planner's material list: which materials fit a part, filtered and sorted (issue #1240). */
 final class PlannerChoices {
@@ -48,7 +49,7 @@ final class PlannerChoices {
         }
     }
 
-    /** One row of the material picker: the material and what the tool would read with it in this slot. */
+    /** One row of the material picker: the material, the traits it gives the tool from this slot, and the sorted stat. */
     record Choice(Identifier id, Component name, List<Component> traits, float value) {}
 
     private PlannerChoices() {}
@@ -60,7 +61,8 @@ final class PlannerChoices {
         for (Identifier id : Blueprint.materialsFor(registries, entry, slot)) {
             Component name = MaterialDisplay.name(registries, id);
             Material material = MaterialDisplay.lookup(registries, id).orElseThrow();
-            List<Component> traits = StationText.traits(null, material.traits().all());
+            List<Component> traits = StationText.traits(null,
+                    ForgeweaveTraits.canonical(ToolAssemblyRecipes.slotTraits(entry, slot, material)));
             if (!matches(name, traits, query)) {
                 continue;
             }
@@ -74,7 +76,7 @@ final class PlannerChoices {
         return List.copyOf(list);
     }
 
-    /** Name or any trait the material grants, so "jagged" finds every jagged material. */
+    /** Name or any trait the material grants in this slot, so "jagged" finds every jagged material. */
     private static boolean matches(Component name, List<Component> traits, String query) {
         return name.getString().toLowerCase(Locale.ROOT).contains(query)
                 || traits.stream().anyMatch(trait -> trait.getString().toLowerCase(Locale.ROOT).contains(query));

@@ -47,14 +47,15 @@ class SmelteryTooltipTest {
     private static final int NUGGET = 16;
     private static final int BLOCK = 1296;
     private static final int GEM = 666;
+    private static final int QUARTZ = 100;
 
     private static List<Component> breakdown(int amount, boolean bucketsOnly) {
-        return breakdown(amount, bucketsOnly, false);
+        return breakdown(amount, bucketsOnly, 0);
     }
 
-    private static List<Component> breakdown(int amount, boolean bucketsOnly, boolean gemValued) {
+    private static List<Component> breakdown(int amount, boolean bucketsOnly, int gemValue) {
         List<Component> tooltip = new ArrayList<>();
-        SmelteryScreen.addAmount(tooltip, amount, bucketsOnly, gemValued);
+        SmelteryScreen.addAmount(tooltip, amount, bucketsOnly, gemValue);
         return tooltip;
     }
 
@@ -107,7 +108,13 @@ class SmelteryTooltipTest {
     void aGemFluidIsCountedInGemsNotIngots() {
         // Upstream Material.VALUE_Gem: one emerald is 666 mB, and the metal cascade has no unit that
         // divides it -- 666 through blocks/ingots/nuggets reads "4 Ingots, 5 Nuggets, 10 mb".
-        assertEquals(List.of(unit(1, "gem")), breakdown(GEM, false, true));
+        assertEquals(List.of(unit(1, "gem")), breakdown(GEM, false, GEM));
+    }
+
+    /** Issue #1350: quartz pours into the gem cast at 100 mB, so 700 mB is seven gems and not one emerald's worth. */
+    @Test
+    void eachGemFluidIsCountedAtItsOwnSize() {
+        assertEquals(List.of(unit(7, "gem")), breakdown(7 * QUARTZ, false, QUARTZ));
     }
 
     @Test
@@ -115,7 +122,7 @@ class SmelteryTooltipTest {
         // The regression a flat "add 666 to the shared cascade" would have shipped, from the other
         // side: nothing casts molten emerald into a block or an ingot, so neither unit may appear.
         for (int gems = 1; gems <= 20; gems++) {
-            for (Component line : breakdown(gems * GEM, false, true)) {
+            for (Component line : breakdown(gems * GEM, false, GEM)) {
                 String key = line.getSiblings().get(0).getContents().toString();
                 assertTrue(!key.contains("liquid.block") && !key.contains("liquid.ingot")
                                 && !key.contains("liquid.nugget"),
@@ -131,9 +138,17 @@ class SmelteryTooltipTest {
         assertEquals(List.of(unit(5, "ingot")), breakdown(5 * INGOT, false));
     }
 
+    /** Issue #1335: molten nethersteel is Create Big Cannons' fluid, at 90 mB an ingot and 10 a nugget. */
+    @Test
+    void anotherModsFluidIsCountedInItsOwnIngots() {
+        List<Component> tooltip = new ArrayList<>();
+        SmelteryScreen.addAmount(tooltip, 810 + 90 + 20 + 5, false, 0, 90);
+        assertEquals(List.of(unit(1, "block"), unit(1, "ingot"), unit(2, "nugget"), unit(5, "millibucket")), tooltip);
+    }
+
     @Test
     void shiftDropsTheGemUnitTheSameWayItDropsTheMetalOnes() {
-        assertEquals(List.of(unit(1, "bucket"), unit(332, "millibucket")), breakdown(2 * GEM, true, true));
+        assertEquals(List.of(unit(1, "bucket"), unit(332, "millibucket")), breakdown(2 * GEM, true, GEM));
     }
 
     /**
@@ -144,33 +159,33 @@ class SmelteryTooltipTest {
     @Test
     void everyAmountDecomposesWithoutLosingOrInventingMillibuckets() {
         for (boolean bucketsOnly : new boolean[] {false, true}) {
-            for (boolean gemValued : new boolean[] {false, true}) {
+            for (int gemValue : new int[] {0, GEM, QUARTZ}) {
                 for (int amount = 0; amount <= 20_000; amount++) {
                     int total = 0;
-                    for (Component line : breakdown(amount, bucketsOnly, gemValued)) {
-                        total += valueOf(line, bucketsOnly);
+                    for (Component line : breakdown(amount, bucketsOnly, gemValue)) {
+                        total += valueOf(line, bucketsOnly, gemValue);
                     }
                     assertEquals(amount, total, "breakdown of " + amount + " mb (bucketsOnly="
-                            + bucketsOnly + ", gemValued=" + gemValued + ") does not add back up");
+                            + bucketsOnly + ", gemValue=" + gemValue + ") does not add back up");
                 }
             }
         }
     }
 
     /** Re-multiplies one emitted line back into millibuckets. */
-    private static int valueOf(Component line, boolean bucketsOnly) {
+    private static int valueOf(Component line, boolean bucketsOnly, int gemValue) {
         String count = line.getContents().toString();
         // The line is literal("<n> ") + translatable(key); pull both back out of the component tree.
         int n = Integer.parseInt(count.replaceAll("\\D", ""));
         String key = line.getSiblings().get(0).getContents().toString();
         int unit = key.contains("liquid.block") ? BLOCK
-                : key.contains("liquid.gem") ? GEM
+                : key.contains("liquid.gem") ? gemValue
                 : key.contains("liquid.ingot") ? INGOT
                 : key.contains("liquid.nugget") ? NUGGET
                 : key.contains("liquid.kilobucket") ? 1_000_000
                 : key.contains("liquid.bucket") ? 1_000
                 : 1;
-        assertTrue(!bucketsOnly || (unit != BLOCK && unit != GEM && unit != INGOT && unit != NUGGET),
+        assertTrue(!bucketsOnly || (unit != BLOCK && unit != gemValue && unit != INGOT && unit != NUGGET),
                 "shift is meant to drop the material units, but got " + key);
         return n * unit;
     }

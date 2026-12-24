@@ -1,0 +1,8 @@
+{
+  "station": "table",
+  "fluid": "forgeweave:molten_magma_cream",
+  "amount": 250,
+  "result": {
+    "id": "minecraft:magma_cream"
+  }
+}

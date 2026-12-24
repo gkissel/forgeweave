@@ -36,8 +36,8 @@ public final class ForgeweaveJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(CastingCoolingProvider.INSTANCE, CastingBlock.class);
-        registration.registerBlockDataProvider(DryingRackProvider.INSTANCE, DryingRackBlock.class);
+        registration.registerBlockDataProvider(CastingCoolingProvider.Data.INSTANCE, CastingBlock.class);
+        registration.registerBlockDataProvider(DryingRackProvider.Data.INSTANCE, DryingRackBlock.class);
     }
 
     @Override
