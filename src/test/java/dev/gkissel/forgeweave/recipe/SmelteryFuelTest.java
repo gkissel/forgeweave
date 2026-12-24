@@ -112,4 +112,15 @@ class SmelteryFuelTest {
             throw new AssertionError("could not read " + path, e);
         }
     }
+
+    /** Upstream {@code TinkerRegistry.consumeSmelteryFuel}: {@code round(held / amount * held)} below a full amount. */
+    @Test
+    void lessThanOneAmountBurnsShorter() {
+        SmelteryFuel lava = new SmelteryFuel(Fluids.LAVA, 50, 100, 1300);
+        assertEquals(100, lava.burnTicks(4000));
+        assertEquals(100, lava.burnTicks(50));
+        assertEquals(48, lava.burnTicks(49));
+        assertEquals(13, lava.burnTicks(25));
+        assertEquals(0, lava.burnTicks(1));
+    }
 }
