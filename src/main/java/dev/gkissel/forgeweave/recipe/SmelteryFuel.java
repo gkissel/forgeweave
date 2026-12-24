@@ -59,6 +59,16 @@ public record SmelteryFuel(Fluid fluid, int amount, int duration, int temperatur
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("temperature").forGetter(fuel -> Optional.of(fuel.temperature())))
             .apply(instance, SmelteryFuel::withDerivedTemperature));
 
+    /**
+     * How many melt ticks one burn lasts with {@code held} mB in the tank. A full {@link #amount} lasts
+     * {@link #duration}. Less than that burns whole and lasts for as many ticks as upstream's {@code
+     * consumeSmelteryFuel} gives it: the mB held times the share of an amount they make up. That is 0
+     * for the last drops.
+     */
+    public int burnTicks(int held) {
+        return held >= amount ? duration : Math.round((float) held / amount * held);
+    }
+
     private static SmelteryFuel withDerivedTemperature(Fluid fluid, int amount, int duration, Optional<Integer> temperature) {
         return new SmelteryFuel(fluid, amount, duration, temperature.orElseGet(() -> fluid.getFluidType().getTemperature()));
     }
