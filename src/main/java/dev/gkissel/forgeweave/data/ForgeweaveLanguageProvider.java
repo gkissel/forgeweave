@@ -3884,9 +3884,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "the shape's cost.\n\n"
                         + "An ingot cast works the same way, except the thing you pour over is any "
                         + "ingot at all, or a seared, clay or nether brick. Two gold, and you can cast "
-                        + "ingots of everything you ever melt. A plate or a gear makes a cast too. A "
-                        + "plate then takes 1 ingot and a gear 4, or fewer when the mod that adds the "
-                        + "gear makes it from fewer.\n\n"
+                        + "ingots of everything you ever melt. A plate (1 ingot) or a gear (up to 4) "
+                        + "makes a cast too.\n\n"
                         + "So the metal era costs two gold ingots per part shape you intend to use. "
                         + "Carve the shape first, in the cheapest material you have.");
         add("book.forgeweave.casting.clay_casts.title", "Clay Casts");
