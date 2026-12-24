@@ -74,11 +74,11 @@ class DescriptionScopeTest {
         }
     }
 
-    /** {@code PotionEffectOnHitSeam} puts its effect on the target, never on the wielder. */
+    /** These three run on {@code EffectOnSelfOnHit}, so the buff is the wielder's. */
     @Test
-    void anEffectPutOnTheTargetIsNotPromisedToTheWielder() throws IOException {
+    void anOnHitBuffIsPromisedToTheWielder() throws IOException {
         for (String id : List.of("amberflow", "emberwake", "sparkforge")) {
-            assertTrue(description(id).contains("target") && !description(id).contains("wielder"), id);
+            assertTrue(description(id).contains("grants the wielder") || description(id).contains("grant the wielder"), id);
         }
     }
 

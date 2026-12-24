@@ -9,12 +9,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
@@ -30,6 +32,7 @@ import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.api.combat.DefendedBlow;
 import dev.gkissel.forgeweave.combat.Protection;
 import dev.gkissel.forgeweave.combat.ThornsCounterSeam;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -324,6 +327,36 @@ public class ArmorModifierGameTests {
                 "fire protection is armor-only, so a pickaxe must produce nothing");
         assertRefused(helper, load(helper, player, pickaxe, new ItemStack(Items.ANVIL)),
                 "knockback resistance is armor-only too");
+        helper.succeed();
+    }
+
+    /** Modifiers that only act on a swing, a kill or a mined block are refused on armor, and cost nothing. */
+    @GameTest(template = "empty")
+    public static void aChestplateRefusesModifiersThatWouldDoNothing(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack piece = chestplate(helper, player);
+        assertRefused(helper, load(helper, player, piece, new ItemStack(Items.REDSTONE, 50)), "haste does nothing on armor");
+        assertRefused(helper, load(helper, player, piece, new ItemStack(Items.QUARTZ, 36)), "sharpness does nothing on armor");
+        assertRefused(helper, load(helper, player, piece, new ItemStack(Items.BLAZE_POWDER, 25)), "fiery does nothing on armor");
+        helper.succeed();
+    }
+
+    /** The guide book lists mending moss among armor's modifiers: worn, it banks experience and repairs. */
+    @GameTest(template = "empty")
+    public static void mendingMossBanksAndRepairsWhileWorn(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack piece = apply(helper, player, chestplate(helper, player), new ItemStack(ForgeweaveItems.MENDING_MOSS.get()));
+        piece.setDamageValue(50);
+        player.setItemSlot(EquipmentSlot.CHEST, piece);
+        ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), 0.0, 0.0, 0.0, 30);
+        ForgeweaveModifiers.onXpPickup(new PlayerXpEvent.PickupXp(player, orb));
+        helper.assertValueEqual(piece.getOrDefault(ForgeweaveDataComponents.MENDING_MOSS_XP.get(), 0), 30, "banked experience");
+        helper.assertValueEqual(orb.getValue(), 0, "experience left in the orb");
+        // P(no 1 in 150 roll in 6000 ticks) is about 4e-18.
+        for (int i = 0; i < 6000 && piece.getDamageValue() == 50; i++) {
+            piece.inventoryTick(helper.getLevel(), player, EquipmentSlot.CHEST);
+        }
+        helper.assertValueEqual(piece.getDamageValue(), 47, "damage left after one repair of 3");
         helper.succeed();
     }
 
