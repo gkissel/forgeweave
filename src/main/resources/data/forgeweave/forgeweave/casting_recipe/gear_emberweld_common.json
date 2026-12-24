@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_emberweld",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/emberweld"
+    ],
+    "prefer": [
+      "forgeweave",
+      "draconicevolution"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "draconicevolution:wyvern_core"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/emberweld"
+      ]
+    }
+  ]
+}

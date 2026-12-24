@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_knightmetal",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/knightmetal"
+    ],
+    "prefer": [
+      "twilightforest"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "twilightforest:knightmetal_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/knightmetal"
+      ]
+    }
+  ]
+}

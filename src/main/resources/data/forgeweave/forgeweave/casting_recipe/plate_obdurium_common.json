@@ -1,0 +1,34 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "createmetallurgy:molten_obdurium",
+  "amount": 90,
+  "result": {
+    "common_tag": [
+      "c:plates/obdurium"
+    ],
+    "prefer": [
+      "createmetallurgy"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/obdurium"
+      ]
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createmetallurgy:molten_obdurium_bucket"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/obdurium"
+      ]
+    }
+  ]
+}

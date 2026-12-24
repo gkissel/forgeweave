@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_compressed_iron",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/compressed_iron"
+    ],
+    "prefer": [
+      "pneumaticcraft"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "pneumaticcraft:ingot_iron_compressed"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/compressed_iron"
+      ]
+    }
+  ]
+}

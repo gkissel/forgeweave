@@ -1,0 +1,24 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_stormalloy",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/stormalloy"
+    ],
+    "prefer": [
+      "forgeweave"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/stormalloy"
+      ]
+    }
+  ]
+}

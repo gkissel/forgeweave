@@ -1,0 +1,24 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_glowveil",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/glowveil"
+    ],
+    "prefer": [
+      "forgeweave"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/glowveil"
+      ]
+    }
+  ]
+}

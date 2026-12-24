@@ -1,0 +1,24 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_starfall_stone",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/starfall_stone"
+    ],
+    "prefer": [
+      "forgeweave"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/starfall_stone"
+      ]
+    }
+  ]
+}

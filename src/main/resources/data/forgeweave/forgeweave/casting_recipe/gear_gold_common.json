@@ -1,0 +1,21 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_gold",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/gold"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/gold"
+      ]
+    }
+  ]
+}

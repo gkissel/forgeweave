@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_void_metal",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/void_metal"
+    ],
+    "prefer": [
+      "thaumaturge"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/void_metal"
+      ]
+    }
+  ]
+}

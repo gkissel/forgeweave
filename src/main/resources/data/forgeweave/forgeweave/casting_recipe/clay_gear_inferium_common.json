@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_inferium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/inferium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mysticalagriculture:inferium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/inferium"
+      ]
+    }
+  ]
+}

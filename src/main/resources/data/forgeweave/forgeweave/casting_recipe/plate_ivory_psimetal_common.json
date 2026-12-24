@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_ivory_psimetal",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/ivory_psimetal"
+    ],
+    "prefer": [
+      "psi"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "psi:ivory_psimetal"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/ivory_psimetal"
+      ]
+    }
+  ]
+}
