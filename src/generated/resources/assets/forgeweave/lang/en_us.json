@@ -3438,6 +3438,7 @@
   "waila.forgeweave.drying_rack.drying": "Drying %s: %s",
   "waila.forgeweave.drying_rack.holding": "Holding %s",
   "waila.forgeweave.mining_level": "Mining level: %s",
-  "waila.forgeweave.mining_level.held": "Mining level: %s (holding %s)",
+  "waila.forgeweave.mining_level.held": "Mining level: %s (yours: %s)",
+  "waila.forgeweave.mining_level.wrong_tool": "Mining level: %s (wrong tool)",
   "waila.forgeweave.smeltery.fluid": "%s: %s"
 }
