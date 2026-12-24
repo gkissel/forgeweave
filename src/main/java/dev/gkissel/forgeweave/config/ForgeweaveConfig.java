@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import dev.gkissel.forgeweave.block.EnergizedHeat;
+import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.compat.mekanism.ForgeweaveMekanismCompat;
 import dev.gkissel.forgeweave.compat.mekanism.modules.MekanismGearModules;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -83,6 +84,8 @@ public final class ForgeweaveConfig {
      * exactly upstream's 2 ingots per ore. See {@link #ORE_TO_INGOT_RATIO}.
      */
     public static final double ORE_TO_INGOT_BASELINE = 2.0D;
+
+    private static final int CORES = SmelteryCore.values().length;
 
     /** {@code config/forgeweave/general-server.toml} -- the {@code general} section. */
     public static final ModConfigSpec GENERAL_SPEC;
@@ -297,6 +300,13 @@ public final class ForgeweaveConfig {
      * under 100) stays {@code 0} at every multiplier, same as upstream's own heat floor.
      */
     public static final ModConfigSpec.DoubleValue MELT_SPEED_MULTIPLIER;
+
+    /**
+     * How much faster each core tier melts than a Standard Core, one entry per {@link SmelteryCore} in
+     * tier order. Multiplies the same whole-number heat step {@link #MELT_SPEED_MULTIPLIER} does and is
+     * rounded with it, so a step of 10 (lava) at 1.25 lands on 13. Read through {@link #coreMeltSpeed}.
+     */
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> CORE_MELT_SPEED;
 
     /**
      * Everything that alters a tool at the Tool Station beyond repair and part exchange (maintainer
@@ -796,6 +806,25 @@ public final class ForgeweaveConfig {
     }
 
     /**
+     * What {@link #CORE_MELT_SPEED} says for {@code core}. The classic preset reads 1 for every tier:
+     * Tinkers' Construct 2 had one core, and nothing about it changed how fast a smeltery melts.
+     */
+    public static double coreMeltSpeed(SmelteryCore core) {
+        if (loaded() && CLASSIC.get()) {
+            return 1.0D;
+        }
+        // A hand-edited file can hold "2", which parses as an Integer, or fewer than four entries.
+        List<?> speeds = read(CORE_MELT_SPEED);
+        return core.ordinal() < speeds.size() && speeds.get(core.ordinal()) instanceof Number speed
+                ? speed.doubleValue()
+                : CORE_MELT_SPEED.getDefault().get(core.ordinal());
+    }
+
+    private static boolean isMeltSpeed(Object value) {
+        return value instanceof Number speed && speed.doubleValue() >= 0.01D && speed.doubleValue() <= 100.0D;
+    }
+
+    /**
      * One of the {@code content} flags, answering "on" whenever the spec is not loaded.
      *
      * <p>A {@code SERVER} spec exists only once a world is running, and three of the callers here
@@ -1025,9 +1054,10 @@ public final class ForgeweaveConfig {
         CLASSIC = builder
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
-                        "clear glass, Track B ore generation, the energized tank and the integrations with",
-                        "other mods. Recipe viewers, block overlays and pack-defined traits and modifiers stay",
-                        "on. Set it back to false and every option goes back to the value in its own file.")
+                        "clear glass, Track B ore generation, the energized tank, the faster melting of better",
+                        "cores and the integrations with other mods. Recipe viewers, block overlays and",
+                        "pack-defined traits and modifiers stay on. Set it back to false and every option",
+                        "goes back to the value in its own file.")
                 .define("classic", false);
         builder.pop();
         GENERAL_SPEC = builder.build();
@@ -1119,6 +1149,12 @@ public final class ForgeweaveConfig {
                         "stonecutter. With this off blocks already in a world stay, and still cut back into",
                         "ordinary clear glass.")
                 .define("borderlessGlass", true);
+        CORE_MELT_SPEED = builder
+                .comment("How many times faster each smeltery core melts than a Standard Core: Standard, Nether,",
+                        "End, Deep. Applies on top of meltSpeedMultiplier. Keep all four entries, each from 0.01",
+                        "to 100. Every core melts at 1.0 while the classic preset is on.")
+                .defineList(List.of("coreMeltSpeed"), () -> List.of(1.0D, 1.25D, 1.5D, 2.0D), () -> 1.0D,
+                        ForgeweaveConfig::isMeltSpeed, ModConfigSpec.Range.of(CORES, CORES));
         builder.pop();
         CONTENT_SPEC = builder.build();
 
