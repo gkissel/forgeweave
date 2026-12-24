@@ -1,0 +1,8 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_slime",
+  "amount": 2250,
+  "result": {
+    "id": "minecraft:slime_block"
+  }
+}
