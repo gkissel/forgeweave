@@ -1,0 +1,8 @@
+{
+  "station": "table",
+  "fluid": "forgeweave:molten_pearlcinder",
+  "amount": 32,
+  "result": {
+    "id": "minecraft:ender_pearl"
+  }
+}

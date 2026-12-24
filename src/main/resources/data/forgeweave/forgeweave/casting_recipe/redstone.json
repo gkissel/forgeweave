@@ -1,0 +1,8 @@
+{
+  "station": "table",
+  "fluid": "forgeweave:molten_redcinder",
+  "amount": 32,
+  "result": {
+    "id": "minecraft:redstone"
+  }
+}
