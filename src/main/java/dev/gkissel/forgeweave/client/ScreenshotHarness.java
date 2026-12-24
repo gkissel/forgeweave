@@ -731,15 +731,16 @@ public final class ScreenshotHarness {
             new BookScene("book_material_stages", -1, "materials.stages"),
             new BookScene("book_material_stage_grid", -1, "materials.first_smeltery"),
             new BookScene("book_material_manyullyn", -1, "materials.manyullyn"),
-            // The mining ladder pages, both long enough to continue onto a second leaf, and the
+            // The mining ladder pages, both long enough to continue past their first leaf, and the
             // smeltery page that explains clicking a fluid to pour it first.
             new BookScene("book_mining_ladder", -1, "materials.mining_ladder"),
             new BookScene("book_mining_ladder_2", 1, "materials.mining_ladder"),
+            new BookScene("book_mining_ladder_3", 2, "materials.mining_ladder"),
             // The ladder's hover states: a rung's pickaxe, an alloy head with its recipe, and an
             // ore with where it generates.
-            new BookScene("book_mining_ladder_hover_pickaxe", -1, "materials.mining_ladder", new int[] {1, 60, 102}),
-            new BookScene("book_mining_ladder_hover_alloy", 1, "materials.mining_ladder", new int[] {0, 10, 72}),
-            new BookScene("book_mining_ladder_hover_ore", 1, "materials.mining_ladder", new int[] {0, 91, 20}),
+            new BookScene("book_mining_ladder_hover_pickaxe", 1, "materials.mining_ladder", new int[] {1, 58, 20}),
+            new BookScene("book_mining_ladder_hover_alloy", 2, "materials.mining_ladder", new int[] {0, 10, 104}),
+            new BookScene("book_mining_ladder_hover_ore", 2, "materials.mining_ladder", new int[] {0, 91, 20}),
             new BookScene("book_raising_tier", -1, "materials.raising_tier"),
             new BookScene("book_raising_tier_2", 1, "materials.raising_tier"),
             new BookScene("book_smeltery_working", -1, "smeltery.working"),

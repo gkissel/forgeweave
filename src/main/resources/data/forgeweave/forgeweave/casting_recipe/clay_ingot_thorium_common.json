@@ -1,0 +1,23 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_ingot",
+  "fluid": "forgeweave:molten_thorium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/thorium"
+    ],
+    "prefer": [
+      "createnuclear"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/thorium"
+      ]
+    }
+  ]
+}

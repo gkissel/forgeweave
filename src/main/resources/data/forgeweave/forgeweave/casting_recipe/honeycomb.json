@@ -1,0 +1,8 @@
+{
+  "station": "table",
+  "fluid": "forgeweave:molten_ambercinder",
+  "amount": 32,
+  "result": {
+    "id": "minecraft:honeycomb"
+  }
+}

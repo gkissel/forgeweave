@@ -19,7 +19,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
  * when the rack's contents change, so the percentage comes through Jade's server data, the same way
  * {@link CastingCoolingProvider} sends the casting cooldown. The item itself is already on the client.
  */
-public final class DryingRackProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public final class DryingRackProvider implements IBlockComponentProvider {
     public static final DryingRackProvider INSTANCE = new DryingRackProvider();
 
     private static final Identifier UID = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "drying_rack");
@@ -30,16 +30,6 @@ public final class DryingRackProvider implements IBlockComponentProvider, IServe
     @Override
     public Identifier getUid() {
         return UID;
-    }
-
-    @Override
-    public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-        if (!ForgeweaveConfig.enabled(ForgeweaveConfig.OVERLAYS)) {
-            return;
-        }
-        if (accessor.getBlockEntity() instanceof DryingRackBlockEntity rack && rack.dryingPercent() >= 0) {
-            data.putInt(TAG_PERCENT, rack.dryingPercent());
-        }
     }
 
     @Override
@@ -54,6 +44,31 @@ public final class DryingRackProvider implements IBlockComponentProvider, IServe
                     rack.input().getHoverName(), data.getIntOr(TAG_PERCENT, 0) + "%"));
         } else if (!rack.output().isEmpty()) {
             tooltip.add(Component.translatable("waila.forgeweave.drying_rack.holding", rack.output().getHoverName()));
+        }
+    }
+
+    /**
+     * The server half. Since Minecraft 1.21.6 Jade refuses a data provider that also draws the tooltip,
+     * and one refusal drops the mod's whole plugin on the client.
+     */
+    public static final class Data implements IServerDataProvider<BlockAccessor> {
+        public static final Data INSTANCE = new Data();
+
+        private Data() {}
+
+        @Override
+        public Identifier getUid() {
+            return UID;
+        }
+
+        @Override
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!ForgeweaveConfig.enabled(ForgeweaveConfig.OVERLAYS)) {
+                return;
+            }
+            if (accessor.getBlockEntity() instanceof DryingRackBlockEntity rack && rack.dryingPercent() >= 0) {
+                data.putInt(TAG_PERCENT, rack.dryingPercent());
+            }
         }
     }
 }

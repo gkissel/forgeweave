@@ -1,0 +1,10 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gem",
+  "fluid": "forgeweave:molten_brimspar",
+  "amount": 144,
+  "result": {
+    "id": "forgeweave:brimspar_crystal"
+  },
+  "consumes_cast": true
+}

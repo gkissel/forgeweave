@@ -8,6 +8,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -46,11 +47,21 @@ final class GameTestCompat {
         blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
     }
 
+    /** {@code Entity#saveWithoutId(tag)}. */
+    static CompoundTag save(Entity entity) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
+        entity.saveWithoutId(output);
+        return output.buildResult();
+    }
+
+    /** {@code Entity#load(tag)}. */
+    static void load(Entity entity, CompoundTag tag) {
+        entity.load(TagValueInput.create(ProblemReporter.DISCARDING, entity.registryAccess(), tag));
+    }
+
     /** {@code AbstractArrow#getBaseDamage}, gone in 26.1: read back from the arrow's own save. */
     static double baseDamage(AbstractArrow arrow) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, arrow.registryAccess());
-        arrow.saveWithoutId(output);
-        return output.buildResult().getDoubleOr("damage", Double.NaN);
+        return save(arrow).getDoubleOr("damage", Double.NaN);
     }
 
     /**

@@ -203,7 +203,7 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
             return tooltip;
         }
         tooltip.add(sample.getHoverName().copy().withStyle(ChatFormatting.WHITE));
-        SmelteryScreen.addAmount(tooltip, sample.getAmount(), Minecraft.getInstance().hasShiftDown(), false);
+        SmelteryScreen.addAmount(tooltip, sample.getAmount(), Minecraft.getInstance().hasShiftDown(), 0);
         return tooltip;
     }
 

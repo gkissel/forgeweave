@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -141,23 +142,21 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
      * <p>Upstream derives these per fluid by scanning every registered casting recipe for one that
      * casts it with no cast (a block), with an ingot cast, and so on ({@code
      * GuiUtil#calcFluidGuiEntries}). Casting has since landed (#100), so that scan is possible here
-     * -- and still not worth doing in full: every recipe it would find uses exactly these numbers, so
-     * a full scan is a per-tooltip registry walk that can only ever return the constants below.
+     * -- and still not worth doing in full: for our own fluids every recipe it would find uses exactly
+     * these numbers. Another mod's fluid can have its own ingot (issue #1335), which is the one case
+     * {@link #ingotValue} looks up.
      *
      * <p>What the scan does still decide is <em>which</em> of them apply, and #361 made that a real
      * question: molten emerald casts gems and nothing else, so running the metal cascade over it
-     * would report a gem and a half as "1 Blocks" and change. {@link #gemValued} asks the registry
-     * that one question -- does this fluid cast gems -- and the cascade picks a unit family from the
-     * answer. Split the families further (a fluid that casts both gems and ingots) only when one
+     * would report a gem and a half as "1 Blocks" and change. {@link #gemValue} asks the registry
+     * that one question -- does this fluid cast gems, and at how much each -- and the cascade picks a
+     * unit family from the answer. Split the families further (a fluid that casts both gems and ingots) only when one
      * ships; today no fluid does.
      *
      * <p>Deliberately not {@code FaucetBlockEntity.TRANSACTION_AMOUNT}, which is also 144: that is a
      * faucet's pour rate, a different quantity that happens to coincide.
      */
-    private static final int VALUE_BLOCK = 1296;
-    private static final int VALUE_GEM = 666;
     private static final int VALUE_INGOT = 144;
-    private static final int VALUE_NUGGET = 16;
     private static final int VALUE_KILOBUCKET = 1_000_000;
     private static final int VALUE_BUCKET = 1_000;
 
@@ -694,7 +693,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
      *
      * <p>Those three are also always the metal cascade: they are properties of the <em>tank</em>,
      * which can hold any mix of fluids at once, so there is no one fluid whose unit family they could
-     * follow. Only the hovered-fluid branch, which does have a fluid, asks {@link #gemValued}.
+     * follow. Only the hovered-fluid branch, which does have a fluid, asks {@link #gemValue}.
      */
     private List<Component> tankTooltip(int mouseX, int mouseY) {
         List<FluidStack> fluids = menu.fluids(level());
@@ -703,7 +702,8 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
         if (hovered >= 0) {
             FluidStack fluid = fluids.get(hovered);
             tooltip.add(fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE));
-            addAmount(tooltip, fluid.getAmount(), Minecraft.getInstance().hasShiftDown(), gemValued(level(), fluid));
+            addAmount(tooltip, fluid.getAmount(), Minecraft.getInstance().hasShiftDown(), gemValue(level(), fluid),
+                    ingotValue(level(), fluid));
             return tooltip;
         }
 
@@ -713,11 +713,11 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
         }
         int capacity = menu.capacity(level());
         tooltip.add(translate("capacity").withStyle(ChatFormatting.WHITE));
-        addAmount(tooltip, capacity, Minecraft.getInstance().hasShiftDown(), false);
+        addAmount(tooltip, capacity, Minecraft.getInstance().hasShiftDown(), 0);
         tooltip.add(translate("capacity_available"));
-        addAmount(tooltip, capacity - used, Minecraft.getInstance().hasShiftDown(), false);
+        addAmount(tooltip, capacity - used, Minecraft.getInstance().hasShiftDown(), 0);
         tooltip.add(translate("capacity_used"));
-        addAmount(tooltip, used, Minecraft.getInstance().hasShiftDown(), false);
+        addAmount(tooltip, used, Minecraft.getInstance().hasShiftDown(), 0);
         if (!Minecraft.getInstance().hasShiftDown()) {
             tooltip.add(Component.empty());
             tooltip.add(Component.translatable("tooltip.forgeweave.hold_shift").withStyle(ChatFormatting.GRAY));
@@ -763,7 +763,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
             return tooltip;
         }
         tooltip.add(fuel.getHoverName().copy());
-        addAmount(tooltip, fuel.getAmount(), Minecraft.getInstance().hasShiftDown(), gemValued(level(), fuel));
+        addAmount(tooltip, fuel.getAmount(), Minecraft.getInstance().hasShiftDown(), gemValue(level(), fuel));
         tooltip.add(Component.translatable(KEY_PREFIX + "fuel.heat",
                         TemperatureText.format(menu.smelteryTemperature(level())))
                 .withStyle(ChatFormatting.GRAY));
@@ -783,17 +783,22 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
      *
      * @param bucketsOnly the shift state, passed in rather than read from {@link Screen} so the
      *                    cascade is exercisable without a client
-     * @param gemValued   whether this is a gem fluid rather than a metal one ({@link #gemValued}),
+     * @param gemValue    how much of this fluid one gem takes ({@link #gemValue}), or 0 for a metal,
      *                    likewise passed in so the cascade needs no registry to be exercisable
      */
-    static void addAmount(List<Component> tooltip, int amount, boolean bucketsOnly, boolean gemValued) {
+    static void addAmount(List<Component> tooltip, int amount, boolean bucketsOnly, int gemValue) {
+        addAmount(tooltip, amount, bucketsOnly, gemValue, VALUE_INGOT);
+    }
+
+    /** @param ingot the fluid's mB per ingot ({@link #ingotValue}); a block is nine of them and a nugget a ninth */
+    static void addAmount(List<Component> tooltip, int amount, boolean bucketsOnly, int gemValue, int ingot) {
         if (!bucketsOnly) {
-            if (gemValued) {
-                amount = addUnit(tooltip, amount, VALUE_GEM, "liquid.gem");
+            if (gemValue > 0) {
+                amount = addUnit(tooltip, amount, gemValue, "liquid.gem");
             } else {
-                amount = addUnit(tooltip, amount, VALUE_BLOCK, "liquid.block");
-                amount = addUnit(tooltip, amount, VALUE_INGOT, "liquid.ingot");
-                amount = addUnit(tooltip, amount, VALUE_NUGGET, "liquid.nugget");
+                amount = addUnit(tooltip, amount, ingot * 9, "liquid.block");
+                amount = addUnit(tooltip, amount, ingot, "liquid.ingot");
+                amount = addUnit(tooltip, amount, ingot / 9, "liquid.nugget");
             }
         }
         amount = addUnit(tooltip, amount, VALUE_KILOBUCKET, "liquid.kilobucket");
@@ -802,9 +807,10 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
     }
 
     /**
-     * Whether {@code fluid} is measured in gems rather than in blocks and ingots -- upstream's gem
-     * branch in {@code GuiUtil#calcFluidGuiEntries}, asked as the one registry question the constant
-     * cascade above cannot answer for itself.
+     * The millibuckets in one gem of {@code fluid}, or 0 when it is measured in blocks and ingots --
+     * upstream's gem branch in {@code GuiUtil#calcFluidGuiEntries}, asked as the one registry question
+     * the constant cascade above cannot answer for itself. Gems do not share one size: an emerald is
+     * 666 mB, a quartz 100 and a piece of coal 72 (issue #1350).
      *
      * <p>A fluid qualifies by having a table casting recipe that pours it into the gem cast, which is
      * exactly upstream's own test ({@code recipe.cast.matches(castGem)}). {@link CastingRecipe} is a
@@ -812,12 +818,28 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
      * walk is a registry scan per hovered tooltip, which is what upstream does too (behind a per-fluid
      * cache it can afford because its recipe lists never reload).
      */
-    static boolean gemValued(@Nullable Level level, FluidStack fluid) {
+    static int gemValue(@Nullable Level level, FluidStack fluid) {
         if (level == null || fluid.isEmpty()) {
-            return false;
+            return 0;
         }
-        return CastingRecipe.find(level.registryAccess().lookupOrThrow(CastingRecipe.REGISTRY),
-                CastingRecipe.Station.TABLE, new ItemStack(ForgeweaveItems.CAST_GEM.get()), fluid.getFluid()) != null;
+        CastingRecipe gem = CastingRecipe.find(level.registryAccess().lookupOrThrow(CastingRecipe.REGISTRY),
+                CastingRecipe.Station.TABLE, new ItemStack(ForgeweaveItems.CAST_GEM.get()), fluid.getFluid());
+        return gem == null ? 0 : gem.amount();
+    }
+
+    /**
+     * How many millibuckets of {@code fluid} make an ingot: 144 for ours, and what the ingot cast takes for
+     * another mod's (issue #1335). Create: Metallurgy's molten obdurium is 90 mB an ingot, so counting it in
+     * 144s would show one melted ingot as five nuggets.
+     */
+    static int ingotValue(@Nullable Level level, FluidStack fluid) {
+        if (level == null || fluid.isEmpty()
+                || BuiltInRegistries.FLUID.getKey(fluid.getFluid()).getNamespace().equals(Forgeweave.MODID)) {
+            return VALUE_INGOT;
+        }
+        CastingRecipe cast = CastingRecipe.find(level.registryAccess().lookupOrThrow(CastingRecipe.REGISTRY),
+                CastingRecipe.Station.TABLE, new ItemStack(ForgeweaveItems.CAST_INGOT.get()), fluid.getFluid());
+        return cast == null || cast.amount() < 9 ? VALUE_INGOT : cast.amount();
     }
 
     /** @return what is left of {@code amount} after taking out whole {@code unit}s. */

@@ -1,0 +1,8 @@
+{
+  "station": "table",
+  "fluid": "forgeweave:molten_clay",
+  "amount": 144,
+  "result": {
+    "id": "minecraft:clay_ball"
+  }
+}
