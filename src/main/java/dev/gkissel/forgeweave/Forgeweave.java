@@ -79,6 +79,7 @@ import dev.gkissel.forgeweave.data.ForgeweaveDataGenerators;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.CreativeFlightHandler;
+import dev.gkissel.forgeweave.item.FlightSpeedHandler;
 import dev.gkissel.forgeweave.item.ForgeweaveCreativeTab;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -369,6 +370,7 @@ public class Forgeweave {
         // once, which no per-item hook sees, so it rides the same per-player tick idiom as the bounce
         // handler just above. See CreativeFlightHandler.
         NeoForge.EVENT_BUS.addListener(CreativeFlightHandler::onPlayerTickPost);
+        NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
         // #110/#664 -- Ponder is jar-in-jar embedded now (issue #664), but its API is still only
         // touched behind this ModList guard, so a repackaged install that strips the embedded jars
         // degrades to the ForgeweavePonderHint fallback instead of crashing. See

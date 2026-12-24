@@ -1909,6 +1909,20 @@ public final class ForgeweaveModifiers {
     }
 
     /**
+     * The modifiers a worn armor piece refuses, for the reason {@link #NOT_ON_SHIELDS} gives: each one
+     * acts on a swing, a kill, a mined block or the held item, so it would take a slot and do nothing.
+     * Pinned by {@code ArmorAcceptedModifiersTest}. A piece that already carries one keeps it.
+     */
+    private static final Set<Modifier> NOT_ON_ARMOR = Set.of(HASTE, SEARING, MAGNETIC_PULL, AQUADYNAMIC,
+            RESONANT, FAR_REACH, SILKY, LUCK, SHARPNESS, KNOCKBACK, SHULKING, WEBBED, SMITE,
+            BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, GLOWING);
+
+    /** Whether {@code modifier} has anything to do on worn armor; see {@link #NOT_ON_ARMOR}. */
+    static boolean fitsArmor(Modifier modifier) {
+        return !NOT_ON_ARMOR.contains(modifier);
+    }
+
+    /**
      * Ids a {@code modifier_recipe} names that are never stored on a tool, so have no behavior:
      * fortification's flint half, the overslime refill and seating an Apotheosis gem. JEI and the
      * Tool Station still look them up, and that must not log them as unknown (playtest 1.0.0 line 8).
@@ -2703,7 +2717,8 @@ public final class ForgeweaveModifiers {
     }
 
     /**
-     * The per-tick modifier behaviors, called from {@code ToolItem#inventoryTick} alongside
+     * The per-tick modifier behaviors, called from {@code ToolItem#inventoryTick} and {@code
+     * ArmorPieceItem#inventoryTick} alongside
      * {@code ForgeweaveTraits#inventoryTick}, which has already ruled out clients and Broken tools.
      * A no-op for a tool carrying neither {@link #MENDING_MOSS} nor {@link #GLOWING}.
      *
@@ -2770,7 +2785,8 @@ public final class ForgeweaveModifiers {
 
     /**
      * Mending moss banking XP as it's picked up (issue #107), upstream {@code ModMendingMoss#onPickupXp}
-     * ported whole: tries the main hand then the off hand, and only ever takes as much of the orb's
+     * ported whole: tries the main hand, the off hand, then each worn piece (the armor half is
+     * Forgeweave's, since upstream had no armor), and only ever takes as much of the orb's
      * value as the tool still has room for ({@link #mendingMossXpCap}), leaving the remainder for the
      * vanilla pickup that runs right after this event ({@code ExperienceOrb#playerTouch} reads
      * {@code value} again once the event returns).
@@ -2778,7 +2794,8 @@ public final class ForgeweaveModifiers {
     public static void onXpPickup(PlayerXpEvent.PickupXp event) {
         Player player = event.getEntity();
         ExperienceOrb orb = event.getOrb();
-        for (ItemStack stack : List.of(player.getMainHandItem(), player.getOffhandItem())) {
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            ItemStack stack = player.getItemBySlot(slot);
             ModifierEntry entry = entry(stack, MENDING_MOSS_ID);
             if (entry == null) {
                 continue;

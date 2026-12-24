@@ -917,6 +917,27 @@ public class CombatTraitGameTests {
         helper.succeed();
     }
 
+    /** Amberflow, emberwake and sparkforge buff whoever swings, never the enemy, as they first did. */
+    @GameTest(template = "empty")
+    public static void theOnHitBuffsGoToTheWielderAndNotTheTarget(GameTestHelper helper) {
+        for (var buff : List.of(java.util.Map.entry("amberflow", MobEffects.SPEED),
+                java.util.Map.entry("emberwake", MobEffects.SPEED),
+                java.util.Map.entry("sparkforge", MobEffects.HASTE))) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            ItemStack hatchet = tool(ForgeweaveItems.TOOL_HATCHET.get(), List.of(traitId(buff.getKey())), 3.0F);
+            Pig pig = noAi(helper.spawn(EntityType.PIG, new BlockPos(2, 2, 2)));
+            pig.igniteForSeconds(60);
+            // P(no proc in 200 hits at 40%) = 0.6^200, about 4e-45.
+            for (int i = 0; i < 200 && !player.hasEffect(buff.getValue()); i++) {
+                onHit(helper, player, hatchet, pig);
+            }
+            helper.assertTrue(player.hasEffect(buff.getValue()), buff.getKey() + " must buff the wielder");
+            helper.assertFalse(pig.hasEffect(buff.getValue()), buff.getKey() + " must not buff the target");
+            pig.discard();
+        }
+        helper.succeed();
+    }
+
     /** {@code forgeweave:quickstep}: a fully-charged hit grants the wielder Speed II, briefly. */
     @GameTest(template = "empty")
     public static void quickstepGrantsSpeedOnlyOnAFullyChargedHit(GameTestHelper helper) {
