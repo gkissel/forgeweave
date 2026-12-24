@@ -1,0 +1,6 @@
+{
+  "modifier": "forgeweave:tidewalker",
+  "reagent": "minecraft:nautilus_shell",
+  "cost": 1,
+  "max_level": 3
+}

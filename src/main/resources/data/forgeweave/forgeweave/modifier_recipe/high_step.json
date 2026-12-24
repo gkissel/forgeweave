@@ -1,0 +1,6 @@
+{
+  "modifier": "forgeweave:high_step",
+  "reagent": "minecraft:scaffolding",
+  "cost": 1,
+  "max_level": 8
+}

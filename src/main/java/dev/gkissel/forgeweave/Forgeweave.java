@@ -101,6 +101,7 @@ import dev.gkissel.forgeweave.modifier.GrantedEnchantments;
 import dev.gkissel.forgeweave.modifier.ModifierDefinition; // #973
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
 import dev.gkissel.forgeweave.modifier.WorktableRecipe; // #1057
+import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles; // #482
 import dev.gkissel.forgeweave.recipe.AlloyRecipe; // #98
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe; // #845
@@ -368,6 +369,11 @@ public class Forgeweave {
         // once, which no per-item hook sees, so it rides the same per-player tick idiom as the bounce
         // handler just above. See CreativeFlightHandler.
         NeoForge.EVENT_BUS.addListener(CreativeFlightHandler::onPlayerTickPost);
+        // #1352 -- Buoyant, and the health above 20 a Vital set carries through a relog or the End.
+        NeoForge.EVENT_BUS.addListener(WornModifiers::onPlayerTickPost);
+        NeoForge.EVENT_BUS.addListener(WornModifiers::onLoggedOut);
+        NeoForge.EVENT_BUS.addListener(WornModifiers::onLoggedIn);
+        NeoForge.EVENT_BUS.addListener(WornModifiers::onClone);
         NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
         // #110/#664 -- Ponder is jar-in-jar embedded now (issue #664), but its API is still only
         // touched behind this ModList guard, so a repackaged install that strips the embedded jars

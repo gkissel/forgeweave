@@ -50,7 +50,6 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * {@code .../upgrade/thorns.json}, {@code tools/data/ModifierProvider.java}.
  */
 @GameTestHolder(Forgeweave.MODID)
-@PrefixGameTestTemplate(false)
 public class ArmorModifierGameTests {
 
     private static final BlockPos STATION = new BlockPos(1, 1, 1);
@@ -70,7 +69,7 @@ public class ArmorModifierGameTests {
     }
 
     /** The station loaded with {@code tool} and one reagent stack, output untaken. */
-    private static ToolStationMenu load(GameTestHelper helper, Player player, ItemStack tool, ItemStack reagent) {
+    static ToolStationMenu load(GameTestHelper helper, Player player, ItemStack tool, ItemStack reagent) {
         ToolStationBlockEntity blockEntity = helper.getBlockEntity(STATION, ToolStationBlockEntity.class);
         for (int i = 0; i < ToolStationMenu.INPUT_SLOTS; i++) {
             blockEntity.container().setItem(i, ItemStack.EMPTY);
@@ -82,7 +81,7 @@ public class ArmorModifierGameTests {
         return menu;
     }
 
-    private static ItemStack apply(GameTestHelper helper, Player player, ItemStack tool, ItemStack reagent) {
+    static ItemStack apply(GameTestHelper helper, Player player, ItemStack tool, ItemStack reagent) {
         ToolStationMenu menu = load(helper, player, tool, reagent);
         ItemStack output = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().copy();
         helper.assertFalse(output.isEmpty(), "the station must apply " + reagent
@@ -116,7 +115,7 @@ public class ArmorModifierGameTests {
         return output;
     }
 
-    private static void assertRefused(GameTestHelper helper, ToolStationMenu menu, String why) {
+    static void assertRefused(GameTestHelper helper, ToolStationMenu menu, String why) {
         helper.assertTrue(menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().isEmpty(), why);
         helper.assertTrue(menu.rejection() != null, "and the station must say why");
     }
