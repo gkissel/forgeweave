@@ -647,6 +647,9 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         // for a step without something to heat, so a burn never starts for an idle smeltery.
         if (!energizedPays && fuelBurnTicksRemaining <= 0) {
             consumeFuel();
+            if (fuelBurnTicksRemaining <= 0) {
+                return Step.cold(0); // the last drops of a tank are worth no melt tick at all
+            }
         }
         int heat = currentTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
         // Upstream heatSlot: "if your smeltery has <100 heat then it deserves to not create any heat".
@@ -1156,20 +1159,16 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * {@link #fuelBurnTicksRemaining}/{@link #fuelTemperature} for that burn -- upstream's {@code
      * consumeFuel}/{@code searchForFuel}. Called only from {@link #meltTick()}, itself only scheduled
      * while there is melting work (see {@link #armMeltTick()}), so an idle or unfuelled smeltery never
-     * touches a tank. A tank with less than a full {@link SmelteryFuel#amount()} simply is not burned
-     * yet -- ponytail: no partial-fuel accounting, matching how upstream itself only bothers with it
-     * once a tank is close to fully drained; add it if a playtest tank ever runs that dry mid-melt.
+     * touches a tank. A tank with less than a full {@link SmelteryFuel#amount()} burns what it has, for
+     * as long as {@link SmelteryFuel#burnTicks} says.
      */
     private void consumeFuel() {
         SmelteryFuel fuel = peekFuel();
         if (fuel == null || !(level.getBlockEntity(fuelTank) instanceof SearedTankBlockEntity tank)) {
             return;
         }
-        if (tank.tank().drain(fuel.amount(), IFluidHandler.FluidAction.SIMULATE).getAmount() != fuel.amount()) {
-            return;
-        }
+        fuelBurnTicksRemaining = fuel.burnTicks(tank.tank().getFluidAmount());
         tank.tank().drain(fuel.amount(), IFluidHandler.FluidAction.EXECUTE);
-        fuelBurnTicksRemaining = fuel.duration();
         fuelTemperature = fuel.temperature();
     }
 
