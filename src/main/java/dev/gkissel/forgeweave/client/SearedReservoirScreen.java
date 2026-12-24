@@ -133,7 +133,7 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
             FluidStack fluid = fluids.get(hovered);
             tooltip.add(fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE));
             SmelteryScreen.addAmount(tooltip, fluid.getAmount(), Screen.hasShiftDown(),
-                    SmelteryScreen.gemValued(level(), fluid));
+                    SmelteryScreen.gemValue(level(), fluid));
             return tooltip;
         }
 
@@ -143,11 +143,11 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
         }
         int capacity = menu.capacity(level());
         tooltip.add(translate("capacity").withStyle(ChatFormatting.WHITE));
-        SmelteryScreen.addAmount(tooltip, capacity, Screen.hasShiftDown(), false);
+        SmelteryScreen.addAmount(tooltip, capacity, Screen.hasShiftDown(), 0);
         tooltip.add(translate("capacity_available"));
-        SmelteryScreen.addAmount(tooltip, capacity - used, Screen.hasShiftDown(), false);
+        SmelteryScreen.addAmount(tooltip, capacity - used, Screen.hasShiftDown(), 0);
         tooltip.add(translate("capacity_used"));
-        SmelteryScreen.addAmount(tooltip, used, Screen.hasShiftDown(), false);
+        SmelteryScreen.addAmount(tooltip, used, Screen.hasShiftDown(), 0);
         if (!Screen.hasShiftDown()) {
             tooltip.add(Component.empty());
             tooltip.add(Component.translatable("tooltip.forgeweave.hold_shift").withStyle(ChatFormatting.GRAY));

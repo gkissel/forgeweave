@@ -208,7 +208,7 @@ public class SearedFurnaceScreen extends StationScreen<SearedFurnaceMenu> {
             return tooltip;
         }
         tooltip.add(fuel.getHoverName().copy());
-        SmelteryScreen.addAmount(tooltip, fuel.getAmount(), Screen.hasShiftDown(), SmelteryScreen.gemValued(level(), fuel));
+        SmelteryScreen.addAmount(tooltip, fuel.getAmount(), Screen.hasShiftDown(), SmelteryScreen.gemValue(level(), fuel));
         tooltip.add(Component.translatable(SMELTERY_PREFIX + "fuel.heat", TemperatureText.format(menu.temperature(level())))
                 .withStyle(ChatFormatting.GRAY));
         return tooltip;

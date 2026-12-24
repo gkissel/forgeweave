@@ -1,0 +1,8 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_dirt",
+  "amount": 576,
+  "result": {
+    "id": "minecraft:dirt"
+  }
+}

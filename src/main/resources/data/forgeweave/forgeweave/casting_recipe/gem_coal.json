@@ -1,0 +1,11 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gem"
+  },
+  "fluid": "forgeweave:molten_carbon",
+  "amount": 72,
+  "result": {
+    "id": "minecraft:coal"
+  }
+}
