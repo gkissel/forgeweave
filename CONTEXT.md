@@ -31,5 +31,5 @@ Forgeweave is an independent NeoForge mod inspired by the Minecraft 1.12.2 gener
 ## Avoided terminology
 
 - **"Tinkers"/"TiC"** in mod id, player-facing names, or code identifiers — Forgeweave is an independent identity (see README). Upstream references belong only in attribution and provenance docs.
-- **"Harvest level"** — implies the retired numeric system; say *tool tier* (vanilla tags).
+- **"Harvest level"**: implies the retired numeric system. Say *mining level* in anything a player reads, and *tier tag* for the block tag behind it. A mining level is named after what it mines, not after the tool: an iron head has the Diamond level (issue #1353).
 - **"Upgrade"** as a synonym for Modifier — use *Modifier*; use *Trait* for material-inherent behavior. The two are different systems.

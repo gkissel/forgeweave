@@ -433,7 +433,7 @@ public final class ToolTooltip {
     }
 
     /**
-     * The "Tool Tier" line on its own, for the planner's stat panel (issue #1240): the same line the
+     * The "Mining Level" line on its own, for the planner's stat panel (issue #1240): the same line the
      * tooltip shows, or empty for a bow, a shield or an armor piece, which mine nothing.
      */
     public static Optional<Component> tierLine(@Nullable HolderLookup.Provider registries, ItemStack stack) {
@@ -502,7 +502,7 @@ public final class ToolTooltip {
             TrackBOre.INCORRECT_FOR_RESONITE_TOOL, "resonite");
 
     /**
-     * The {@code Tool Tier: X} line for a bare {@code incorrect_for_tool} tag -- head-part tooltips
+     * The {@code Mining Level: X} line for a bare {@code incorrect_for_tool} tag -- head-part tooltips
      * (issue #254), where there is no assembled stack whose Modifiers could have retuned the tier,
      * so the material's own tag is the whole answer. Empty for a tag off the ladder above.
      */
