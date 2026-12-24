@@ -54,7 +54,11 @@ class ArmorModifiersTest {
             id("goggles"),
             // #994 (M8-10): any armour piece, no slot narrowing -- radiation is not a thing one slot
             // blocks and another does not.
-            id("rayward"));
+            id("rayward"),
+            // #1352: the twelve worn upgrades (WornModifiersTest).
+            id("plated"), id("toughened"), id("vital"), id("swift"),
+            id("springy"), id("high_step"), id("soft_landing"), id("tidewalker"),
+            id("deep_breath"), id("buoyant"), id("gilded"), id("guarded_gaze"));
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath("forgeweave", path);

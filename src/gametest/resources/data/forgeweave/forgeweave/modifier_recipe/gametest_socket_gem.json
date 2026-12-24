@@ -2,7 +2,7 @@
   "modifier": "forgeweave:socket_gem",
   "reagents": [
     {
-      "ingredient": "minecraft:nautilus_shell"
+      "ingredient": "minecraft:pitcher_pod"
     }
   ],
   "cost": 1,
