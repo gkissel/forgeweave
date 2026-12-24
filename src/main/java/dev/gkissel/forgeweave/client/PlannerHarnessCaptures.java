@@ -202,19 +202,18 @@ final class PlannerHarnessCaptures {
         Blueprint plan = screen.plan();
         screen.pick(2);
         screen.setFocused(screen.filter);
-        for (char letter : "re".toCharArray()) {
-            screen.keyPressed(new KeyEvent(InputConstants.KEY_E, 0, 0));
-            screen.charTyped(new CharacterEvent(letter));
-        }
+        // One common letter, so the list stays long enough to scroll.
+        screen.keyPressed(new KeyEvent(InputConstants.KEY_E, 0, 0));
+        screen.charTyped(new CharacterEvent('e'));
         check(mc.gui.screen() == screen, "the inventory key types in the filter instead of closing", fail);
-        check(screen.filter.getValue().equals("re"), "typing reaches the filter", fail);
+        check(screen.filter.getValue().equals("e"), "typing reaches the filter", fail);
         screen.picker.reveal(0);
         screen.picker.mouseScrolled(0, 0, 0, -1);
         int scroll = screen.picker.scroll();
         check(scroll == 1, "the picker scrolls", fail);
         resize(mc, 1920, 1080, 4);
         check(plan.equals(screen.plan()), "a resize keeps the plan", fail);
-        check(screen.filter.getValue().equals("re"), "a resize keeps the filter text", fail);
+        check(screen.filter.getValue().equals("e"), "a resize keeps the filter text", fail);
         check(screen.getFocused() == screen.filter, "a resize keeps the focus", fail);
         check(screen.picker.scroll() == scroll, "a resize keeps the picker's scroll", fail);
         resize(mc, 960, 720, 3);

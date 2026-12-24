@@ -49,6 +49,7 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.Fortification;
 import dev.gkissel.forgeweave.modifier.GrantedEnchantments;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
 import dev.gkissel.forgeweave.tool.ProjectileStats;
@@ -778,7 +779,7 @@ public final class ToolAssemblyRecipes {
      *
      * <p>Only a stat difference starts a refresh, so a trait a pack adds to a material arrives on old
      * tools only when a stat changes too, and one it removes stays, because an embossment's traits
-     * look the same on the stack. The slot budget is not re-checked: a tool keeps its modifiers.
+     * look the same on the stack. Old heavy armor is the exception ({@link #dropOldPlateTraits}). The slot budget is not re-checked: a tool keeps its modifiers.
      */
     public static void refreshStats(HolderLookup.Provider registries, ItemStack stack) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
@@ -788,8 +789,12 @@ public final class ToolAssemblyRecipes {
         ItemStack fresh = FRESH_BUILDS.computeIfAbsent(registries, ignored -> new HashMap<>())
                 .computeIfAbsent(new BuildKey(stack.getItem(), materials.parts()),
                         key -> freshBuild(registries, stack, key.parts()));
-        if (fresh.isEmpty()
-                || derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type), fresh.get(type)))) {
+        if (fresh.isEmpty()) {
+            return;
+        }
+        boolean traitsMoved = dropOldPlateTraits(registries, stack, materials.parts(), fresh);
+        if (!traitsMoved
+                && derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type), fresh.get(type)))) {
             return;
         }
         rebuildFrom(registries, stack, fresh, fresh);
@@ -798,6 +803,35 @@ public final class ToolAssemblyRecipes {
         int brokenAt = stack.getMaxDamage() - 1;
         stack.set(DataComponents.DAMAGE,
                 ToolItem.isBroken(stack) ? brokenAt : Math.min(stack.getOrDefault(DataComponents.DAMAGE, 0), brokenAt));
+    }
+
+    /**
+     * Heavy armor built up to 1.1.4 carries its large plate's tool traits (issue #1349). A piece built
+     * now never gets those from its parts, so they are taken off here, except the ones an embossment
+     * on the piece can account for. Answers whether anything was taken off.
+     */
+    private static boolean dropOldPlateTraits(HolderLookup.Provider registries, ItemStack stack,
+            List<Identifier> parts, ItemStack fresh) {
+        Entry entry = entryFor(stack).orElse(null);
+        if (entry == null || !ToolConstants.isHeavy(entry.constants().id())) {
+            return false;
+        }
+        List<Identifier> now = fresh.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        ModifierEntry embossment = Embossing.on(stack);
+        List<Identifier> embossed = embossment == null ? List.of()
+                : lookupMaterial(registries, Embossing.materialOf(embossment.id()))
+                        .map(donor -> donor.traits().all()).orElse(List.of());
+        List<Identifier> old = lookupMaterial(registries, parts.getLast())
+                .map(plate -> plate.traits().forPart(PartItem.Kind.EXTRA)).orElse(List.of()).stream()
+                .filter(trait -> !now.contains(trait) && !embossed.contains(trait))
+                .toList();
+        List<Identifier> carried = stack.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        List<Identifier> kept = carried.stream().filter(trait -> !old.contains(trait)).toList();
+        if (kept.size() == carried.size()) {
+            return false;
+        }
+        stack.set(ForgeweaveDataComponents.TRAITS.get(), kept);
+        return true;
     }
 
     /** Empty when this part set no longer builds this item. The cache remembers that too. */
@@ -1136,7 +1170,7 @@ public final class ToolAssemblyRecipes {
         ToolStats.Stats base = ToolConstants.compute(entry.constants(), materials);
         List<Identifier> headTraits = heads.stream()
                 .flatMap(head -> head.traits().forPart(
-                        entry.constants() == ToolConstants.SHIELD ? SHIELD_TRAITS : PartItem.Kind.HEAD).stream())
+                        entry.constants() == ToolConstants.SHIELD ? DEFENSIVE_TRAITS : PartItem.Kind.HEAD).stream())
                 .distinct()
                 .toList();
         int durability = ForgeweaveTraits.headDurability(headTraits, base.durability());
@@ -1144,11 +1178,12 @@ public final class ToolAssemblyRecipes {
     }
 
     /**
-     * The trait scope every part of a shield grants (issue #1261). It is built from tool parts, so wood
-     * and stone can make one, but what it does is defend, so a material gives it the traits it gives
-     * worn armor and falls back to its general ones where it has none.
+     * The trait scope every part of a shield (issue #1261) or an armor piece grants. A shield and a
+     * heavy piece's large plate (issue #1349) are tool parts, but what they do is defend, so a
+     * material gives them the traits it gives worn armor and falls back to its general ones where it
+     * has none.
      */
-    public static final PartItem.Kind SHIELD_TRAITS = PartItem.Kind.PLATING;
+    private static final PartItem.Kind DEFENSIVE_TRAITS = PartItem.Kind.PLATING;
 
     /**
      * Every part's traits, deduplicated, in the same head/extra/handle precedence M1 used. A tool
@@ -1161,14 +1196,26 @@ public final class ToolAssemblyRecipes {
         for (ToolConstants.Role role : ToolConstants.Role.values()) {
             for (int i = 0; i < slots.size(); i++) {
                 if (slots.get(i).role() == role) {
-                    for (PartItem.Kind kind : entry.constants() == ToolConstants.SHIELD
-                            ? List.of(SHIELD_TRAITS) : kindsOf(role)) {
-                        traits.addAll(materials.get(i).traits().forPart(kind));
-                    }
+                    traits.addAll(slotTraits(entry, i, materials.get(i)));
                 }
             }
         }
         return traits.stream().distinct().toList();
+    }
+
+    /**
+     * The traits {@code material} gives the built item from {@code entry}'s slot {@code slot}, each
+     * once. {@link #resolveTraits} builds the item's list from this, so anything that names traits
+     * per part (the planner's picker, the item tooltip) has to ask here too. The part's own
+     * {@link PartItem#kind()} is not enough: a large plate is a hammer's head, a longbow's grip
+     * and part of heavy armor (issue #1349).
+     */
+    public static List<Identifier> slotTraits(Entry entry, int slot, Material material) {
+        boolean defends = entry.constants() == ToolConstants.SHIELD
+                || entry.constants().category() == ToolConstants.Category.ARMOR;
+        List<PartItem.Kind> scopes = defends
+                ? List.of(DEFENSIVE_TRAITS) : kindsOf(entry.constants().parts().get(slot).role());
+        return scopes.stream().flatMap(kind -> material.traits().forPart(kind).stream()).distinct().toList();
     }
 
     /**
