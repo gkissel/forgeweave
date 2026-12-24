@@ -19,8 +19,8 @@ import dev.gkissel.forgeweave.client.EnergyCells;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
- * The energized tank scene, on the tank's item: the assembly scene's smeltery with the energized tank
- * where the seared tank would be. Positions mirror {@code assets/forgeweave/ponder/energized_tank.nbt}
+ * The energized tank scene, on the tank's item: a 1x1x2 smeltery whose only tank is
+ * the energized one, in the north wall where the camera sees its battery best. Positions mirror {@code assets/forgeweave/ponder/energized_tank.nbt}
  * ({@code scripts/generate_ponder_schematics.py}); {@code PonderSchematicGameTests} rebuilds the
  * layout, charges the tank and asserts the real core heats from it with no liquid fuel.
  *
@@ -33,10 +33,10 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
  */
 public final class ForgeweaveEnergizedTankScenes {
 
-    private static final BlockPos CORE = new BlockPos(2, 2, 1);
-    private static final BlockPos TANK = new BlockPos(1, 2, 2);
-    /** Outside the tank's west face, where a cable or a generator would stand. */
-    private static final BlockPos CABLE = new BlockPos(0, 2, 2);
+    private static final BlockPos CORE = new BlockPos(2, 3, 1);
+    private static final BlockPos TANK = new BlockPos(2, 2, 1);
+    /** In front of the tank, where a cable or a generator would stand. */
+    private static final BlockPos CABLE = new BlockPos(2, 2, 0);
 
     /** The heat of the scene's lava sample, the ladder rung {@code SmelteryFuelGameTests} pins. */
     private static final int LAVA_TEMPERATURE = 1300;
@@ -50,31 +50,31 @@ public final class ForgeweaveEnergizedTankScenes {
         Selection tank = util.select().position(TANK);
         scene.world().showSection(util.select().fromTo(1, 1, 1, 3, 3, 3).substract(tank), Direction.DOWN);
         scene.idle(15);
-        scene.world().showSection(tank, Direction.EAST);
+        scene.world().showSection(tank, Direction.SOUTH);
         scene.idle(15);
         scene.world().modifyBlock(CORE, state -> state.setValue(SmelteryControllerBlock.ACTIVE, true), false);
         scene.effects().indicateSuccess(CORE);
         scene.overlay().showText(80)
                 .attachKeyFrame()
                 .text("An Energized Tank goes in a smeltery's wall in place of a Seared Tank")
-                .pointAt(util.vector().blockSurface(TANK, Direction.WEST))
+                .pointAt(util.vector().blockSurface(TANK, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(90);
 
-        scene.overlay().showControls(util.vector().topOf(TANK.above()), Pointing.DOWN, 60)
+        scene.overlay().showControls(util.vector().blockSurface(TANK, Direction.NORTH), Pointing.RIGHT, 90)
                 .rightClick()
                 .withItem(new ItemStack(Items.LAVA_BUCKET));
         scene.idle(5);
         scene.overlay().showText(90)
                 .attachKeyFrame()
                 .text("Pour in one bucket of fuel, such as lava. It sets the heat and is never used up")
-                .pointAt(util.vector().blockSurface(TANK, Direction.WEST))
+                .pointAt(util.vector().blockSurface(TANK, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(100);
 
         scene.overlay().showOutline(PonderPalette.OUTPUT, CABLE, util.select().position(CABLE), 90);
-        scene.overlay().showBigLine(PonderPalette.OUTPUT, util.vector().blockSurface(CABLE, Direction.WEST),
-                util.vector().blockSurface(TANK, Direction.WEST), 90);
+        scene.overlay().showBigLine(PonderPalette.OUTPUT, util.vector().blockSurface(CABLE, Direction.NORTH),
+                util.vector().blockSurface(TANK, Direction.NORTH), 90);
         scene.effects().indicateRedstone(CABLE);
         scene.overlay().showText(90)
                 .attachKeyFrame()
@@ -87,7 +87,7 @@ public final class ForgeweaveEnergizedTankScenes {
 
         int cost = EnergizedHeat.costPerMeltTick(LAVA_TEMPERATURE, ForgeweaveConfig.energizedTankRfPerMeltTickBase(),
                 ForgeweaveConfig.energizedTankTemperatureDivisor(), false, 1.0D);
-        scene.overlay().showControls(util.vector().blockSurface(CORE, Direction.NORTH), Pointing.RIGHT, 60)
+        scene.overlay().showControls(util.vector().blockSurface(CORE, Direction.NORTH), Pointing.RIGHT, 100)
                 .withItem(new ItemStack(Items.RAW_IRON));
         scene.overlay().showText(100)
                 .attachKeyFrame()
@@ -97,7 +97,7 @@ public final class ForgeweaveEnergizedTankScenes {
                 .placeNearTarget();
         scene.idle(110);
 
-        scene.overlay().showControls(util.vector().topOf(TANK.above()), Pointing.DOWN, 50).rightClick();
+        scene.overlay().showControls(util.vector().blockSurface(TANK, Direction.NORTH), Pointing.RIGHT, 40).rightClick();
         scene.idle(20);
         scene.world().modifyBlock(TANK, state -> state.setValue(EnergizedTankBlock.OVERDRIVE, true), false);
         scene.overlay().showText(100)
@@ -106,7 +106,7 @@ public final class ForgeweaveEnergizedTankScenes {
                         EnergizedTankScreen.factor(ForgeweaveConfig.energizedTankOverdriveProgress()),
                         EnergizedTankScreen.factor(ForgeweaveConfig.energizedTankOverdriveCost()))
                 .colored(PonderPalette.OUTPUT)
-                .pointAt(util.vector().blockSurface(TANK, Direction.WEST))
+                .pointAt(util.vector().blockSurface(TANK, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(110);
 

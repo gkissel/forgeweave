@@ -192,7 +192,7 @@ public class PonderSchematicGameTests {
         helper.assertValueEqual(cores.size(), 1, "cores in energized_tank.nbt");
         assertFormed(helper, cores.get(0), 1, 1, 2);
 
-        EnergizedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(1, 2, 2).offset(OFFSET));
+        EnergizedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(2, 2, 1).offset(OFFSET));
         tank.sample().fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
         tank.buffer().receiveEnergy(Integer.MAX_VALUE, false);
         int full = tank.buffer().getEnergyStored();

@@ -271,15 +271,15 @@ def core_tiers_scene() -> Structure:
 
 
 def energized_tank_scene() -> Structure:
-    """The assembly scene's smeltery with an energized tank as its only tank, mid-west where the camera
-    sees the battery. The plate cell west of it stays empty: the scene draws the cable there.
+    """A 1x1x2 smeltery with an energized tank as its only tank, mid-north where the camera sees the
+    battery best, and the core above it. The cell in front stays empty: the scene draws the cable there.
     """
     s = Structure((5, 4, 5))
     s.base_plate()
     s.smeltery(2, 2, 1, 1, 2, {
-        (2, 2, 1): core("north"),
-        (1, 2, 2): ENERGIZED_TANK,
-        (2, 3, 1): drain("north"),
+        (2, 3, 1): core("north"),
+        (2, 2, 1): ENERGIZED_TANK,
+        (1, 2, 2): drain("west"),
         (1, 3, 2): GLASS,
     })
     return s

@@ -264,7 +264,7 @@ class PonderSceneWiringTest {
         assertTrue(energizedTankSceneRegistered(), "the scene is there before any server config is loaded");
         assertFacings("energized_tank", Map.of(
                 "forgeweave:standard_core", "north",
-                "forgeweave:seared_drain", "north"));
+                "forgeweave:seared_drain", "west"));
         ListTag palette = readSchematic("energized_tank").getList("palette", Tag.TAG_COMPOUND);
         List<String> names = new ArrayList<>();
         for (int i = 0; i < palette.size(); i++) {
