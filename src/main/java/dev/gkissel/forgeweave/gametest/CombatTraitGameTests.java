@@ -925,7 +925,7 @@ public class CombatTraitGameTests {
                 java.util.Map.entry("sparkforge", MobEffects.HASTE))) {
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             ItemStack hatchet = tool(ForgeweaveItems.TOOL_HATCHET.get(), List.of(traitId(buff.getKey())), 3.0F);
-            Pig pig = noAi(helper.spawn(EntityType.PIG, new BlockPos(2, 2, 2)));
+            Pig pig = noAi(helper.spawn(EntityTypes.PIG, new BlockPos(2, 2, 2)));
             pig.igniteForSeconds(60);
             // P(no proc in 200 hits at 40%) = 0.6^200, about 4e-45.
             for (int i = 0; i < 200 && !player.hasEffect(buff.getValue()); i++) {
