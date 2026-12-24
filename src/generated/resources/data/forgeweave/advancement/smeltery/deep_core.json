@@ -1,0 +1,59 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
+  "parent": "forgeweave:smeltery/end_core",
+  "criteria": {
+    "formed": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "forgeweave:deep_core",
+                "state": {
+                  "active": "true"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:default_block_use"
+    },
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:deep_core"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.deep_core.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:deep_core"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.deep_core.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item",
+      "formed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

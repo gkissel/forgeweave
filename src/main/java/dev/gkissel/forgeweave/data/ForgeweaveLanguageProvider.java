@@ -2696,7 +2696,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.build_smeltery.title", "Under Construction");
         add("advancements.forgeweave.build_smeltery.description", "Form a working smeltery structure");
         add("advancements.forgeweave.first_melt.title", "Liquid Assets");
-        add("advancements.forgeweave.first_melt.description", "Melt an ore in the smeltery");
+        add("advancements.forgeweave.first_melt.description", "Melt an ore or a metal in the smeltery");
         add("advancements.forgeweave.first_cast.title", "Cast in Metal");
         add("advancements.forgeweave.first_cast.description", "Collect a finished casting table result");
         add("advancements.forgeweave.first_alloy.title", "Mixed Metallurgy");
@@ -2719,7 +2719,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // family as the ten above. Each description is one sentence naming the next thing to do, so
         // the advancement screen reads as a to-do list rather than as flavor text.
         add("advancements.forgeweave.guide_book.title", "Forgeweave");
-        add("advancements.forgeweave.guide_book.description", "Open the guide book and read the first page");
+        add("advancements.forgeweave.guide_book.description", "Get the guide book, Materials and You");
         add("advancements.forgeweave.pattern.title", "Blank Slate");
         add("advancements.forgeweave.pattern.description", "Craft a blank pattern");
         add("advancements.forgeweave.part_builder.title", "Carving Bench");
@@ -2733,7 +2733,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.part_exchange.title", "Swap a Part");
         add("advancements.forgeweave.part_exchange.description", "Swap a part on an assembled tool at the station");
 
-        add("advancements.forgeweave.armor_piece.title", "Plated");
+        add("advancements.forgeweave.armor_piece.title", "Suit Up");
         add("advancements.forgeweave.armor_piece.description", "Assemble an armor piece from plating and maille");
         add("advancements.forgeweave.armor_set.title", "Head to Toe");
         add("advancements.forgeweave.armor_set.description", "Assemble all four armor pieces");
@@ -2756,14 +2756,64 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.cast.title", "Cast in Gold");
         add("advancements.forgeweave.cast.description", "Pour molten gold over a tool part to get a reusable cast");
         add("advancements.forgeweave.core_tier.title", "Hotter Core");
-        add("advancements.forgeweave.core_tier.description", "Swap the smeltery core for a nether, end or deep one");
+        add("advancements.forgeweave.core_tier.description", "Pour blazing blood over a Standard Core to make a Nether Core");
         add("advancements.forgeweave.hotter_fuel.title", "Past Lava");
         add("advancements.forgeweave.hotter_fuel.description", "Fill a bucket with a smeltery fuel hotter than lava");
         add("advancements.forgeweave.deep_alloy.title", "Alloy of an Alloy");
         add("advancements.forgeweave.deep_alloy.description", "Cast an ingot of a metal that takes two rounds of alloying");
         add("advancements.forgeweave.deepest_alloy.title", "Deep Metallurgy");
         add("advancements.forgeweave.deepest_alloy.description",
-                "Cast an ingot of a metal that takes three rounds of alloying");
+                "Cast a truesteel ingot from resonite and sunsteel");
+
+        // The steps the 1.2.0 path adds. Same rule as above: one plain line that says what to do.
+        // Manyullyn names no next ore, because the classic preset ends the path there.
+        add("advancements.forgeweave.drying.title", "Hung Out to Dry");
+        add("advancements.forgeweave.drying.description", "Dry something on a Drying Rack");
+        add("advancements.forgeweave.moms_spaghetti.title", "Mom's Cooking");
+        add("advancements.forgeweave.moms_spaghetti.description", "Cook Mom's Spaghetti");
+        add("advancements.forgeweave.slimesling.title", "Slingshot");
+        add("advancements.forgeweave.slimesling.description", "Craft a Slimesling");
+        add("advancements.forgeweave.slime_boots.title", "Bounce Back");
+        add("advancements.forgeweave.slime_boots.description", "Put on Slime Boots");
+        add("advancements.forgeweave.heavy_set.title", "Walking Fortress");
+        add("advancements.forgeweave.heavy_set.description", "Assemble all four heavy armor pieces at the Tool Forge");
+        add("advancements.forgeweave.polearm.title", "Arm's Length");
+        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd or a glaive");
+        add("advancements.forgeweave.seared_furnace.title", "Batch Cooking");
+        add("advancements.forgeweave.seared_furnace.description", "Build a Seared Furnace and open its controller");
+        add("advancements.forgeweave.seared_reservoir.title", "Deep Storage");
+        add("advancements.forgeweave.seared_reservoir.description", "Build a Seared Reservoir and open its controller");
+        add("advancements.forgeweave.melted_creature.title", "What Walked In");
+        add("advancements.forgeweave.melted_creature.description", "Melt a creature inside the smeltery");
+        add("advancements.forgeweave.energized.title", "Plugged In");
+        add("advancements.forgeweave.energized.description", "Melt something with the heat of an Energized Tank");
+        add("advancements.forgeweave.end_core.title", "Last Breath");
+        add("advancements.forgeweave.end_core.description",
+                "Pour molten dragon breath over a Nether Core to make an End Core");
+        add("advancements.forgeweave.deep_core.title", "Heart of the Deep");
+        add("advancements.forgeweave.deep_core.description", "Pour deep blood over an End Core to make a Deep Core");
+        add("advancements.forgeweave.iron_head.title", "Iron at Heart");
+        add("advancements.forgeweave.iron_head.description", "Give a tool an iron head. An iron pickaxe mines diamond");
+        add("advancements.forgeweave.obsidian_head.title", "Black Glass");
+        add("advancements.forgeweave.obsidian_head.description",
+                "Give a tool an obsidian head. An obsidian pickaxe mines cobalt and ardite");
+        add("advancements.forgeweave.cobalt_and_ardite.title", "Blue and Orange");
+        add("advancements.forgeweave.cobalt_and_ardite.description", "Mine cobalt and ardite in the Nether");
+        add("advancements.forgeweave.manyullyn.title", "Violet Edge");
+        add("advancements.forgeweave.manyullyn.description", "Alloy cobalt with ardite and cast a manyullyn ingot");
+        add("advancements.forgeweave.hardcinder.title", "Hard to Crack");
+        add("advancements.forgeweave.hardcinder.description",
+                "Mine hardcinder in the deepslate with a manyullyn pickaxe");
+        add("advancements.forgeweave.glowveil.title", "Thin Veil");
+        add("advancements.forgeweave.glowveil.description",
+                "Cast a glowveil ingot. A glowveil pickaxe mines warspar and hollowstone");
+        add("advancements.forgeweave.warspar_and_hollowstone.title", "War Footing");
+        add("advancements.forgeweave.warspar_and_hollowstone.description",
+                "Mine warspar in the Nether and hollowstone in the End");
+        add("advancements.forgeweave.sunsteel.title", "Bottled Daylight");
+        add("advancements.forgeweave.sunsteel.description", "Cast a sunsteel ingot. A sunsteel pickaxe mines resonite");
+        add("advancements.forgeweave.resonite.title", "The Last Ore");
+        add("advancements.forgeweave.resonite.description", "Mine resonite deep in the Overworld");
 
         // The Ponder soft dependency's one-time chat hint (issue #110): shown on a player's first
         // smeltery controller interaction only when Ponder isn't installed (ForgeweavePonderHint).

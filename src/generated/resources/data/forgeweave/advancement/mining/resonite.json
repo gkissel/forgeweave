@@ -1,0 +1,50 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "genTrackBOres"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    }
+  ],
+  "parent": "forgeweave:mining/sunsteel",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:raw_resonite",
+              "forgeweave:resonite_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.resonite.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:raw_resonite"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.resonite.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

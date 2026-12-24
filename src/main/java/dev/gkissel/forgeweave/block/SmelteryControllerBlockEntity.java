@@ -53,6 +53,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import dev.gkissel.forgeweave.menu.SmelteryMenu;
 
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
+import dev.gkissel.forgeweave.advancement.SimpleForgeweaveTrigger;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig; // #276
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids; // #276
 import dev.gkissel.forgeweave.recipe.AlloyRecipe; // #98
@@ -468,34 +469,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * Puts {@code stack} into the melting inventory, one item per free slot, and returns whatever did
      * not fit. Server-side; items with no melting recipe are refused outright, the way upstream's
      * {@code interactWithEntitiesInside} only picks up what {@code getMelting} recognises.
-     *
-     * <p>#110: equivalent to {@link #insertForMelting(ItemStack, ServerPlayer)} with a {@code null}
-     * player -- automation (a hopper feeding a smeltery, once that exists) has no player to attribute
-     * the "first melt" advancement to.
      */
     public ItemStack insertForMelting(ItemStack stack) {
-        return insertForMelting(stack, null);
-    }
-
-    /**
-     * #110: player-aware overload backing the M2 advancement chain's {@code first_melt} step. Fires
-     * {@link ForgeweaveCriteriaTriggers#FIRST_MELT} when {@code player} is non-null, at least one item
-     * actually found a free slot, and the smeltery is hot ({@link #currentTemperature()} {@code > 0})
-     * at the moment of insertion -- "a player inserts an item with a valid melting recipe into a
-     * formed, hot smeltery" is this method's own chosen reading of "first melt", picked because it's
-     * the one moment in the melting flow that already has both a real player and a completed action to
-     * hang the criterion on. {@link #finishMelting} (when an item actually finishes) has neither: it
-     * runs off {@link #meltTick}'s scheduled block tick, with no player anywhere in that call chain,
-     * and attributing it correctly would mean tracking which player inserted each slot's item across
-     * however many ticks it takes to finish -- more bookkeeping than a milestone gate needs.
-     *
-     * <p>Known gap from that choice: inserting into a <em>cold</em> smeltery (no lava yet) and having
-     * it start melting once fuel later arrives does not retroactively grant the advancement. Acceptable
-     * for M2's "the chain completes" bar. Until #101's GUI lands as the real caller (always with a
-     * player) this overload has no production caller either -- see {@code AdvancementGameTests} for
-     * the one exercising it today.
-     */
-    public ItemStack insertForMelting(ItemStack stack, @Nullable ServerPlayer player) {
         if (level == null || level.isClientSide || stack.isEmpty() || !isFormed()
                 || MeltingRecipe.find(level.registryAccess(), stack).isEmpty()) {
             return stack;
@@ -505,9 +480,6 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             if (meltingItems.get(slot).isEmpty()) {
                 setMeltingItem(slot, remaining.split(1));
             }
-        }
-        if (player != null && remaining.getCount() < stack.getCount() && currentTemperature() > 0) {
-            ForgeweaveCriteriaTriggers.FIRST_MELT.get().trigger(player);
         }
         return remaining;
     }
@@ -617,6 +589,11 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return paying < 0 ? null : tanks.get(paying);
     }
 
+    /** Whether {@code energized}, from {@link #payingEnergizedTank()}, is the heat this smeltery runs on. */
+    private boolean beatsLiquidFuel(@Nullable EnergizedTankBlockEntity energized) {
+        return energized != null && energized.temperature() >= liquidTemperature();
+    }
+
     @Override
     public Step heatStep(int needed) {
         // #972: settle which heat source pays before anything is drained. The energized tank and a
@@ -626,7 +603,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         // is winning, and picks up where it left off once the buffer runs dry. Ties go to the tank,
         // which is the cheaper answer to resolve and the one a player who built it expects.
         EnergizedTankBlockEntity energized = payingEnergizedTank();
-        boolean energizedPays = energized != null && energized.temperature() >= liquidTemperature();
+        boolean energizedPays = beatsLiquidFuel(energized);
         // Upstream converts the fuel's temperature to its own zero-is-300 scale the moment it burns it.
         int offered = currentTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
         if (offered < needed) {
@@ -684,16 +661,23 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             return false;
         }
         boolean working = false;
+        boolean melted = false;
         for (int slot = 0; slot < meltingItems.size(); slot++) {
             MeltingRecipe recipe = recipeFor(slot);
             if (recipe == null || step.heat() < recipe.heatRequired() / MeltingRecipe.TIME_FACTOR) {
                 continue;
             }
             if (meltProgress[slot] >= recipe.heatRequired()) {
-                finishMelting(slot, recipe);
+                melted |= finishMelting(slot, recipe);
             } else {
                 working = true;
                 meltProgress[slot] += step.progress();
+            }
+        }
+        if (melted) {
+            grantNearby(ForgeweaveCriteriaTriggers.FIRST_MELT.get());
+            if (beatsLiquidFuel(payingEnergizedTank())) {
+                grantNearby(ForgeweaveCriteriaTriggers.MELTED_WITH_ENERGY.get());
             }
         }
         if (working) {
@@ -722,8 +706,10 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * a drain makes room. #290: that silent retry is now also flagged in {@link #meltStalled}, the
      * GUI-visible version of upstream's own overheat state, set the moment a retry first fails and
      * cleared the moment one finally succeeds (via {@link #setMeltingItem}).
+     *
+     * @return whether the item melted, false when the tank had no room for it
      */
-    private void finishMelting(int slot, MeltingRecipe recipe) {
+    private boolean finishMelting(int slot, MeltingRecipe recipe) {
         // None of the shipped ore-class amounts land fractional at 1.5x/2x (see #99's amounts
         // table), so oreAmount's flooring is unexercised by any shipped recipe at the default ratio.
         int amount = recipe.amount();
@@ -745,11 +731,12 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
                 meltStalled[slot] = true;
                 syncToClients();
             }
-            return;
+            return false;
         }
         tank.fill(result, IFluidHandler.FluidAction.EXECUTE);
         recipe.byproduct().ifPresent(byproduct -> tank.fill(byproduct.result(), IFluidHandler.FluidAction.EXECUTE));
         setMeltingItem(slot, ItemStack.EMPTY);
+        return true;
     }
 
     /**
@@ -916,6 +903,9 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         ResourceKey<DamageType> type = entity.fireImmune() ? DamageTypes.MAGIC : DamageTypes.IN_FIRE;
         if (entity.hurt(level.damageSources().source(type), EntityMeltingRecipe.DAMAGE)) {
             tank.fill(result, IFluidHandler.FluidAction.EXECUTE);
+            if (!(entity instanceof Player)) {
+                grantNearby(ForgeweaveCriteriaTriggers.ENTITY_MELTED.get());
+            }
         }
     }
 
@@ -1288,11 +1278,11 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     // ------------------------------------------------------------------ #98: in-tank alloying
 
     /**
-     * How far a player may be from the core and still be credited with an alloy for the {@code
-     * first_alloy} advancement (#110's seam; see {@link #alloyTankContents()}). Sixteen blocks is
+     * How far a player may be from the core and still be credited with what it does (#110's seam; see
+     * {@link #grantNearby}). Sixteen blocks is
      * vanilla's usual "in the room with it" distance and comfortably covers standing at a 9x9's wall.
      */
-    private static final int ALLOY_ADVANCEMENT_RADIUS = 16;
+    private static final int ADVANCEMENT_RADIUS = 16;
 
     /**
      * How many times {@link #alloyOnce()} may fire before the pass gives up.
@@ -1344,7 +1334,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         }
         if (alloyed) {
             syncToClients();
-            grantFirstAlloy();
+            grantNearby(ForgeweaveCriteriaTriggers.FIRST_ALLOY.get());
         }
     }
 
@@ -1416,23 +1406,20 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     }
 
     /**
-     * #110's {@code first_alloy} seam, fired for every player near the core when an alloy forms.
+     * Fires {@code trigger} for every player within {@value #ADVANCEMENT_RADIUS} blocks of the core.
      *
-     * <p>Alloying is the one M2 milestone with no player in its call chain at all -- it happens
-     * because the tank's own contents became alloyable, which can be many ticks after the player who
-     * caused it last touched anything (the melt that completes it runs off a scheduled block tick).
-     * Rather than track an "owner" through NBT for one advancement, this grants it to every {@link
-     * ServerPlayer} within {@value #ALLOY_ADVANCEMENT_RADIUS} blocks, which is the player watching
-     * their smeltery in every case the advancement chain is meant to gate on.
+     * <p>Melting and alloying have no player in their call chain (#110): both run off a scheduled
+     * block tick, long after the player who loaded the smeltery last touched it. Rather than track an
+     * owner through NBT for an advancement, this credits the players standing by, which is the one
+     * watching their smeltery in every case that matters.
      *
-     * <p>Known gap, the same shape as {@link #insertForMelting(ItemStack, ServerPlayer)}'s: a player
-     * who loads a smeltery and walks off before the melt completes is not credited. Alloying again
-     * later while nearby grants it, so the chain is never permanently stuck.
+     * <p>Known gap: a player who loads a smeltery and walks off before the melt is done is not
+     * credited. Doing it again while nearby is, so no step is ever stuck.
      */
-    private void grantFirstAlloy() {
+    private void grantNearby(SimpleForgeweaveTrigger trigger) {
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class,
-                new AABB(worldPosition).inflate(ALLOY_ADVANCEMENT_RADIUS))) {
-            ForgeweaveCriteriaTriggers.FIRST_ALLOY.get().trigger(player);
+                new AABB(worldPosition).inflate(ADVANCEMENT_RADIUS))) {
+            trigger.trigger(player);
         }
     }
 

@@ -1,0 +1,49 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "meleeWeapons"
+    }
+  ],
+  "parent": "forgeweave:tools/first_tool",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:battlesign"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.battlesign.description"
+    },
+    "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "handle": "forgeweave:wood",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:wood",
+            "forgeweave:iron"
+          ]
+        }
+      },
+      "count": 1,
+      "id": "forgeweave:battlesign"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.battlesign.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "rangedWeapons"
+    }
+  ],
   "parent": "forgeweave:tools/first_tool",
   "criteria": {
     "bow": {
@@ -21,6 +27,16 @@
       "translate": "advancements.forgeweave.bow.description"
     },
     "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "head": "forgeweave:wood",
+          "parts": [
+            "forgeweave:wood",
+            "forgeweave:wood",
+            "forgeweave:string"
+          ]
+        }
+      },
       "count": 1,
       "id": "forgeweave:shortbow"
     },
