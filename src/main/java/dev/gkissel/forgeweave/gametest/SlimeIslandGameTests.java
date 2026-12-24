@@ -308,6 +308,9 @@ public class SlimeIslandGameTests {
         BlockPos dirtPos = new BlockPos(2, 1, 1);
         helper.setBlock(grassPos, ForgeweaveBlocks.GREEN_SLIME_SOIL.grass().get());
         helper.setBlock(dirtPos, ForgeweaveBlocks.PURPLE_SLIME_SOIL.dirt().get());
+        // Its own light: other tests in the batch set the shared level to midnight, and the spread
+        // then never happens on sky light alone.
+        helper.setBlock(new BlockPos(1, 2, 2), Blocks.GLOWSTONE);
 
         ServerLevel level = helper.getLevel();
         BlockPos absoluteGrass = helper.absolutePos(grassPos);

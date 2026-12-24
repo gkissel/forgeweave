@@ -294,7 +294,8 @@ public class PartBuilderGameTests {
         PartBuilderMenu menu = openMenu(helper, pos, player);
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
 
-        helper.assertTrue(PartBuilderRecipes.rejection(registries, ItemStack.EMPTY, ItemStack.EMPTY).isEmpty(),
+        helper.assertTrue(PartBuilderRecipes.rejection(registries, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY,
+                        ItemStack.EMPTY).isEmpty(),
                 "an empty station has nothing to complain about");
 
         // The menu's slot filter turns a blank pattern away, but the block's inventory is a real
@@ -303,7 +304,7 @@ public class PartBuilderGameTests {
         helper.assertFalse(menu.getSlot(PartBuilderMenu.PATTERN_SLOT).mayPlace(blank),
                 "the slot filter is the first line of defence and must still turn a blank pattern away");
         StationMenu.Rejection badPattern =
-                PartBuilderRecipes.rejection(registries, blank, ItemStack.EMPTY).orElseThrow();
+                PartBuilderRecipes.rejection(registries, blank, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY).orElseThrow();
         helper.assertTrue(badPattern.message().getContents() instanceof TranslatableContents t
                         && t.getKey().equals("gui.forgeweave.part_builder.invalid_pattern"),
                 "expected the invalid_pattern message, got " + badPattern.message());
@@ -315,7 +316,8 @@ public class PartBuilderGameTests {
         ItemStack part = new ItemStack(ForgeweaveItems.PART_PICKAXE_HEAD.get());
         part.set(ForgeweaveDataComponents.MATERIAL.get(), materialId("unobtainium"));
         StationMenu.Rejection useless = PartBuilderRecipes
-                .rejection(registries, new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get()), part).orElseThrow();
+                .rejection(registries, new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get()), ItemStack.EMPTY,
+                        ItemStack.EMPTY, part).orElseThrow();
         helper.assertTrue(useless.message().getContents() instanceof TranslatableContents t
                         && t.getKey().equals("gui.forgeweave.part_builder.useless_tool_part"),
                 "expected the useless_tool_part message, got " + useless.message());
@@ -326,7 +328,8 @@ public class PartBuilderGameTests {
         ItemStack good = new ItemStack(ForgeweaveItems.PART_PICKAXE_HEAD.get());
         good.set(ForgeweaveDataComponents.MATERIAL.get(), materialId("stone"));
         helper.assertTrue(PartBuilderRecipes
-                        .rejection(registries, new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get()), good).isEmpty(),
+                        .rejection(registries, new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get()), ItemStack.EMPTY,
+                                ItemStack.EMPTY, good).isEmpty(),
                 "a stone pickaxe head is exactly what this station is for");
 
         helper.succeed();

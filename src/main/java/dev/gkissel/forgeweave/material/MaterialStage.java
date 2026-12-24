@@ -107,8 +107,14 @@ public enum MaterialStage {
         return "book.forgeweave.stage." + this.id + ".name";
     }
 
+    /** {@link #PAST_NETHERITE}'s sentence while the Track B ores it is named after are off (issue #1336). */
+    public static final String UNLOCK_NO_TRACK_B = "book.forgeweave.stage.past_netherite.unlock_no_track_b";
+
     /** One sentence saying what a player has to have before this stage opens. */
     public String unlockKey() {
+        if (this == PAST_NETHERITE && !MaterialFamily.TRACK_B.enabled()) {
+            return UNLOCK_NO_TRACK_B;
+        }
         return "book.forgeweave.stage." + this.id + ".unlock";
     }
 

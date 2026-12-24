@@ -10,10 +10,23 @@
   },
   {
     "name": "raising_tier",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "track_b"
+    ]
+  },
+  {
+    "name": "raising_tier_no_track_b",
+    "type": "text",
+    "unless": [
+      "track_b"
+    ]
   },
   {
     "name": "tier_equivalence",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "track_b"
+    ]
   }
 ]

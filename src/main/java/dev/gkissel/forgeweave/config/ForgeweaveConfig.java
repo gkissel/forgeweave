@@ -47,7 +47,8 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
  *
  * <p>The split follows the sections the options already grouped into rather than the compat /
  * smeltery / leveling / materials / worldgen shape D-M8-8 sketched, which the options did not bear
- * out: there is no materials option at all (materials are never toggled, D-M8-5), and the smeltery
+ * out: materials have only the two group toggles of D-M8-28 ({@link #MODERN_MATERIALS} and
+ * {@link #TRACK_B_MATERIALS}; no single material is ever toggled, D-M8-5), and the smeltery
  * and leveling keys are members of the {@code content} family roster
  * ({@link #SMELTERY}, {@link #TOOL_LEVELING}), so lifting them into files of their own would split
  * a family from its siblings. Every option therefore keeps the path it already had inside its
@@ -278,6 +279,22 @@ public final class ForgeweaveConfig {
      * @see #HARVEST_TOOLS
      */
     public static final ModConfigSpec.BooleanValue BORDERLESS_GLASS;
+
+    /**
+     * Issue #1336 (D-M8-28): the 14 built-in materials that later Minecraft versions brought, from
+     * amethyst to slimewood. {@link dev.gkissel.forgeweave.material.MaterialFamily#MODERN} has the
+     * list and every question about it. Off, nothing new is made of them; what exists keeps working
+     * and can be repaired. Nothing is unregistered, so the toggle follows a live config change.
+     */
+    public static final ModConfigSpec.BooleanValue MODERN_MATERIALS;
+
+    /**
+     * Issue #1336 (D-M8-28): the 30 materials of the Track B ores and alloys, under the same rules
+     * as {@link #MODERN_MATERIALS}. The ores also stop generating, whatever
+     * {@link #GEN_TRACK_B_ORES} says. See
+     * {@link dev.gkissel.forgeweave.material.MaterialFamily#TRACK_B}.
+     */
+    public static final ModConfigSpec.BooleanValue TRACK_B_MATERIALS;
 
     /**
      * The smeltery as a whole: melting, entity melting, alloying and casting all stop resolving, and
@@ -1054,10 +1071,10 @@ public final class ForgeweaveConfig {
         CLASSIC = builder
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
-                        "clear glass, Track B ore generation, the energized tank, the faster melting of better",
-                        "cores and the integrations with other mods. Recipe viewers, block overlays and",
-                        "pack-defined traits and modifiers stay on. Set it back to false and every option",
-                        "goes back to the value in its own file.")
+                        "clear glass, the modern and Track B materials, Track B ore generation, the energized",
+                        "tank, the faster melting of better cores and the integrations with other mods. Recipe",
+                        "viewers, block overlays and pack-defined traits and modifiers stay on. Set it back to",
+                        "false and every option goes back to the value in its own file.")
                 .define("classic", false);
         builder.pop();
         GENERAL_SPEC = builder.build();
@@ -1155,6 +1172,22 @@ public final class ForgeweaveConfig {
                         "to 100. Every core melts at 1.0 while the classic preset is on.")
                 .defineList(List.of("coreMeltSpeed"), () -> List.of(1.0D, 1.25D, 1.5D, 2.0D), () -> 1.0D,
                         ForgeweaveConfig::isMeltSpeed, ModConfigSpec.Range.of(CORES, CORES));
+        MODERN_MATERIALS = builder
+                .comment("If true, tools and armor can be made of the materials that newer Minecraft versions",
+                        "brought: amethyst, amethyst bronze, ancient, basalt, chorus, emerald, hepatizon,",
+                        "nahuatl, necrotic bone, netherite, queen's slime, rose gold, seared stone and slimewood.",
+                        "With this off nothing new is made of them. Tools, armor and parts that already exist",
+                        "keep working and can be repaired. The vanilla items and seared blocks are not affected.",
+                        "Recipes in other mods' machines follow after /reload.")
+                .define("modernMaterials", true);
+        TRACK_B_MATERIALS = builder
+                .comment("If true, the Track B ores and alloys can be used: fulmenite, murkiron, warspar, duskspar,",
+                        "nightshale, hollowstone, voidglass, hardcinder, voltcinder, resonite, starfall stone and",
+                        "the 19 alloys above them, from ironbrand to atomic matter alloy. With this off the ores",
+                        "stop generating in new chunks and nothing new is made of these materials. Tools, armor",
+                        "and parts that already exist keep working and can be repaired. Recipes in other mods'",
+                        "machines follow after /reload.")
+                .define("trackBMaterials", true);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1489,7 +1522,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS,
-                GEN_TRACK_B_ORES,
+                MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
                 POWAH_HEAT_SOURCES, OCCULTISM_RITUALS, IMMERSIVE_ENGINEERING_RECIPES, ENDER_IO_RECIPES,

@@ -43,6 +43,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.modifier.Embossing;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.Fortification;
@@ -666,6 +667,12 @@ public final class ToolAssemblyRecipes {
             assigned.put(input, candidate);
         }
 
+        // Only the parts going in: a tool already made of a switched-off material may have that part
+        // swapped out, and keeps its other ones (issue #1336).
+        if (loaded.stream().anyMatch(input -> !ContentFamilies.partMaterialEnabled(freeSlots.get(input)))) {
+            return Optional.of(new Exchange(ItemStack.EMPTY, List.of(), List.of(), ContentFamilies.materialDisabledMessage()));
+        }
+
         List<ResourceLocation> newIds = new ArrayList<>(ids);
         assigned.forEach((input, slot) ->
                 newIds.set(slot, freeSlots.get(input).get(ForgeweaveDataComponents.MATERIAL.get())));
@@ -980,7 +987,9 @@ public final class ToolAssemblyRecipes {
         List<ResourceLocation> materialIds = new ArrayList<>(entry.slotCount());
         for (int i = 0; i < entry.slotCount(); i++) {
             ResourceLocation id = inputs.get(i).get(ForgeweaveDataComponents.MATERIAL.get());
-            if (id == null) {
+            if (id == null || !MaterialFamily.materialEnabled(id)) {
+                // A switched-off material group (issue #1336) builds nothing new. Refused here and not
+                // in #assemble, which also re-derives the stats of tools that already exist.
                 return Optional.empty();
             }
             materialIds.add(id);

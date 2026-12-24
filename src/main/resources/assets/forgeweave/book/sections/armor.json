@@ -9,7 +9,17 @@
   },
   {
     "name": "first_set",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "modern"
+    ]
+  },
+  {
+    "name": "first_set_no_modern",
+    "type": "text",
+    "unless": [
+      "modern"
+    ]
   },
   {
     "name": "casting",
@@ -57,7 +67,17 @@
   },
   {
     "name": "traits",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "modern"
+    ]
+  },
+  {
+    "name": "traits_no_modern",
+    "type": "text",
+    "unless": [
+      "modern"
+    ]
   },
   {
     "name": "modifiers",

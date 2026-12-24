@@ -19,6 +19,19 @@
     },
     {
       "tier": "iron",
+      "needs": ["modern", "track_b"],
+      "heads": ["forgeweave:iron", "forgeweave:seared_stone"],
+      "mines": [
+        {"item": "minecraft:diamond_ore"},
+        {"item": "minecraft:gold_ore"},
+        {"item": "minecraft:redstone_ore"},
+        {"item": "forgeweave:fulmenite_ore"}
+      ]
+    },
+    {
+      "tier": "iron",
+      "unless": ["modern", "track_b"],
+      "note": "iron_short",
       "heads": ["forgeweave:iron", "forgeweave:seared_stone"],
       "mines": [
         {"item": "minecraft:diamond_ore"},
@@ -29,7 +42,18 @@
     },
     {
       "tier": "diamond",
+      "needs": ["modern", "track_b"],
       "heads": ["forgeweave:amethyst", "forgeweave:emerald", "forgeweave:fulmenite"],
+      "mines": [
+        {"item": "minecraft:obsidian"},
+        {"item": "minecraft:ancient_debris", "where": "nether"}
+      ]
+    },
+    {
+      "tier": "diamond",
+      "unless": ["modern", "track_b"],
+      "note": "diamond_short",
+      "heads": ["forgeweave:steel", "forgeweave:amethyst", "forgeweave:emerald", "forgeweave:fulmenite"],
       "mines": [
         {"item": "minecraft:obsidian"},
         {"item": "minecraft:ancient_debris", "where": "nether"}

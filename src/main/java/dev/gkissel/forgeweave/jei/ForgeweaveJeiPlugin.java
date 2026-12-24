@@ -1,6 +1,8 @@
 package dev.gkissel.forgeweave.jei;
 
 
+import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
@@ -13,6 +15,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter;
+import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -22,6 +25,8 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -96,6 +101,11 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                     RecipeViewerContent.disabledCrafting(level.getRecipeManager()));
             jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.STONECUTTING,
                     RecipeViewerContent.disabledStonecutting(level.getRecipeManager()));
+            List<FluidStack> fluids = RecipeViewerContent.disabledFluids().stream()
+                    .map(fluid -> new FluidStack(fluid, FluidType.BUCKET_VOLUME)).toList();
+            if (!fluids.isEmpty()) {
+                jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, fluids);
+            }
         }
     }
 

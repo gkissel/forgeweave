@@ -161,7 +161,9 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
         // Issue #378: upstream's GuiPartBuilder#error/#warning (:179-189) takes this panel over the
         // same way GuiToolStation's does -- caption ERROR/WARNING, message as the whole body -- and
         // the Part Builder had neither call. PartBuilderRecipes owns which of the two applies.
-        PartBuilderRecipes.rejection(registries(), pattern, menu.getSlot(PartBuilderMenu.OUTPUT_SLOT).getItem())
+        PartBuilderRecipes.rejection(registries(), pattern, menu.getSlot(PartBuilderMenu.MATERIAL_SLOT).getItem(),
+                        menu.getSlot(PartBuilderMenu.MATERIAL_SLOT_2).getItem(),
+                        menu.getSlot(PartBuilderMenu.OUTPUT_SLOT).getItem())
                 .ifPresent(rejection -> {
                     caption = rejection.caption();
                     lines = rejection.body();
