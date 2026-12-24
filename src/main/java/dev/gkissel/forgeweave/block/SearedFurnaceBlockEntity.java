@@ -192,6 +192,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
 
     /** The formed structure, or {@code null}; rescans a stale answer on the server (see {@link SmelteryControllerBlockEntity#structure()}). */
     @Nullable
+    @Override
     public SmelteryStructure structure() {
         if (level != null && !level.isClientSide
                 && (lastScanTick == NEVER || level.getGameTime() - lastScanTick >= RESCAN_INTERVAL_TICKS)) {
