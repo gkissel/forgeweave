@@ -1,0 +1,8 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_carbon",
+  "amount": 648,
+  "result": {
+    "id": "minecraft:coal_block"
+  }
+}
