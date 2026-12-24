@@ -1126,7 +1126,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.durability", "Durability");
         add("tooltip.forgeweave.mining_speed", "Mining Speed");
         add("tooltip.forgeweave.attack_damage", "Attack Damage");
-        add("tooltip.forgeweave.tool_tier", "Tool Tier");
+        add("tooltip.forgeweave.tool_tier", "Mining Level");
         // Mattock only (parity audit T66): upstream's stat.mattock.axelevel.name/shovellevel.name
         // replace the generic tool_tier line above with these two -- see ToolTooltip#appendMattockTierLines.
         add("tooltip.forgeweave.axe_level", "Axe Level");
@@ -1271,26 +1271,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.crushing_blow.name", "Crushing Blow");
         add("tooltip.forgeweave.innate.crushing_blow.description", "Knocks armored targets back harder.");
 
-        // Tool tier names (issue #65), keyed off the vanilla incorrect_for_<tier>_tool block tag each
-        // material's incorrect_for_tool points at (ToolTooltip#tierName) -- only the tiers M1's
-        // materials actually use; an unmapped tier degrades to a visible untranslated key, same as an
-        // unknown trait id (MaterialDisplay).
-        // Issue #79: M1's four materials are upstream's STONE (wood) and IRON (stone/flint/bone)
-        // harvest levels. Issue #433: those constants name the block each level unlocks, not the
-        // vanilla tool tier of the same name, so STONE is the wooden tier -- wood-headed tools start
-        // on `wooden` and stone/flint/bone on `stone`.
-        // #254: head-part tooltips map the whole vanilla ladder (ToolTooltip#tierLine(TagKey));
-        // wooden is worded "Wood" to match vanilla's tier vocabulary rather than the tag path.
-        add("tooltip.forgeweave.tier.wooden", "Wood");
-        add("tooltip.forgeweave.tier.stone", "Stone");
-        add("tooltip.forgeweave.tier.iron", "Iron");
-        // #106 batch: diamond/emerald can bump a tool onto these two tiers in play, unlike the pair
-        // above which are the only ones M1's own materials start on.
-        add("tooltip.forgeweave.tier.diamond", "Diamond");
-        add("tooltip.forgeweave.tier.netherite", "Netherite");
-        // Issue #877 (the JC10 reversal): three rungs above netherite, each named after the Track B
-        // material anchoring it (research doc §7.3's renaming of the reference ladder's own
-        // "duranite"/"valyrium"/"vibranium" steps -- TrackBOre.Tier's own javadoc has the mapping).
+        // Mining level names, keyed by the incorrect_for_<tier>_tool block tag a tool's head points at
+        // (MiningLevel#name). The key names the tag and the value names what a tool with it can mine,
+        // which is how Tinkers' 1.12 words it (HarvestLevels, ui.mininglevel.*): a wooden head reads
+        // Stone and an iron head reads Diamond (issue #1353). The top three are Forgeweave's own
+        // levels (#877), and there the tag is already named after the ore.
+        add("tooltip.forgeweave.tier.wooden", "Stone");
+        add("tooltip.forgeweave.tier.stone", "Iron");
+        add("tooltip.forgeweave.tier.iron", "Diamond");
+        add("tooltip.forgeweave.tier.diamond", "Obsidian");
+        add("tooltip.forgeweave.tier.netherite", "Cobalt");
         add("tooltip.forgeweave.tier.hardcinder", "Hardcinder");
         add("tooltip.forgeweave.tier.warspar", "Warspar");
         add("tooltip.forgeweave.tier.resonite", "Resonite");
@@ -1775,7 +1765,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.crumbling.description", "On a block that needs no tool, multiplies break speed by 50% of the "
                 + "tool's own mining speed, so a speed-7 tool goes 3.5 times as fast.");
         add("trait.forgeweave.unnatural.name", "Unnatural");
-        add("trait.forgeweave.unnatural.description", "Adds 1 break speed for every mining tier the tool sits above the "
+        add("trait.forgeweave.unnatural.description", "Adds 1 break speed for every mining level the tool has above the "
                 + "block's requirement.");
         add("trait.forgeweave.dense.name", "Dense");
         add("trait.forgeweave.dense.description", "A chance to pay 50% of the durability cost, growing as the tool wears: "
@@ -1891,9 +1881,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.sharpness.name5", "Sharpestest");
         add("modifier.forgeweave.diamond.name", "Diamond");
         add("modifier.forgeweave.diamond.description", "Adds 500 durability, 1 attack damage and 0.5 mining speed, and raises "
-                + "the tool 1 mining tier.");
+                + "the tool's mining level by 1, up to Obsidian.");
         add("modifier.forgeweave.emerald.name", "Emerald");
-        add("modifier.forgeweave.emerald.description", "Adds 50% durability and raises the tool's mining tier to iron.");
+        add("modifier.forgeweave.emerald.description", "Adds 50% durability and raises the tool's mining level by 1, "
+                + "up to Diamond.");
 
         // #223 -- wind burst. Breeze rod, one per level, up to vanilla's own Wind Burst III cap.
         // #438 -- Width++ / Height++, descriptions ported from upstream's modifier.harvestwidth.desc
@@ -1953,8 +1944,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #736, the 1.20 clone's modifier.tconstruct.netherite rows.
         add("modifier.forgeweave.netherite.name", "Netherite");
         add("modifier.forgeweave.netherite.description", "Adds 20% durability, 20% attack damage, 25% mining speed, 5% "
-                + "knockback resistance and 1 armor toughness, raises the tool to netherite tier and keeps it from burning "
-                + "when dropped.");
+                + "knockback resistance and 1 armor toughness, raises the tool's mining level to Cobalt and keeps it from "
+                + "burning when dropped.");
 
         // #737 (epic #730 slice 2) -- Forgeweave originals, no upstream counterpart: elytra flight and
         // creative flight, both chestplate-only. #1005 widened both off heavy-only to any weight.
@@ -3061,7 +3052,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "What next: the page after this one lays out the whole ladder, from a wooden "
                         + "pickaxe to the deepest alloy.");
         // #1105: the progression page the review asked for. Every number on it is read from data --
-        // the fuel temperatures from ForgeweaveFluids, the rungs from ForgeweaveModifiers.TIER_TAGS
+        // the fuel temperatures from ForgeweaveFluids, the mining levels from ForgeweaveModifiers.TIER_TAGS
         // and their names from the tooltip.forgeweave.tier.* family above.
         add("book.forgeweave.intro.progression.title", "The Whole Ladder");
         add("book.forgeweave.intro.progression.text",
@@ -3084,9 +3075,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "blazing blood at 1500 for a second-stage alloy, molten magma at 1700 for a "
                         + "third or a fourth. Molten brimspar at 1900 and molten pyrealloy at 2100 are "
                         + "for what other mods add. The Smeltery chapter has that page.\n\n"
-                        + "Mining rungs, lowest first: Wood, Stone, Iron, Diamond, Netherite, "
-                        + "Hardcinder, Warspar, Resonite. A tool mines at its head material's rung. The "
-                        + "Materials chapter says which materials sit on which.\n\n"
+                        + "Mining levels, lowest first: Stone, Iron, Diamond, Obsidian, Cobalt, "
+                        + "Hardcinder, Warspar, Resonite. Each is named after something it mines, so an "
+                        + "iron pickaxe has the Diamond level. A tool's level comes from its head, and "
+                        + "the Materials chapter says which heads reach which level.\n\n"
                         + "What next: the workshop that makes all of this. Read on.");
         add("book.forgeweave.intro.workshop.title", "The Tool Workshop");
         add("book.forgeweave.intro.workshop.text",
@@ -3348,8 +3340,24 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // question players ask, which the tier tags alone never told them.
         add("book.forgeweave.materials.mining_ladder.title", "The Mining Ladder");
         add("book.forgeweave.materials.mining_ladder.text",
-                "A tool's mining level comes from its head. Every material sits on one rung of an eight-rung ladder, and a tool harvests anything at its own rung or below. A block that needs a higher rung still breaks at the tool's normal speed, but it drops nothing. The Tool Tier line on a tool's tooltip names its rung.\n\n"
-                        + "Each rung below reads left to right: the first heads that reach it, the pickaxe they make, and the ores that pickaxe opens. Hover any icon for details, and click a head to open its page.");
+                "A tool's mining level comes from its head and is named after something it mines. An iron pickaxe says Mining Level: Diamond. It also mines everything at lower levels. A block that needs a higher level still breaks at the tool's normal speed, but drops nothing.\n\n"
+                        + "Each level below shows the first heads that reach it, their pickaxe and what it mines. Hover any icon for details, and click a head to open its page.");
+        // The sentence under each level of the diagram: an example head, what it mines and the next
+        // head to make. BookLadderTest holds each one to book/ladder/mining.json.
+        add("book.forgeweave.ladder.note.wooden", "A wooden head mines stone and coal. Next: a flint or stone head.");
+        add("book.forgeweave.ladder.note.stone",
+                "A flint or stone head mines iron, copper and lapis. Next: cast an iron head.");
+        add("book.forgeweave.ladder.note.iron",
+                "An iron head mines diamond, gold, redstone and fulmenite. Next: an amethyst, emerald or fulmenite head.");
+        add("book.forgeweave.ladder.note.diamond",
+                "An amethyst head mines obsidian and ancient debris. Next: an obsidian or netherite head.");
+        add("book.forgeweave.ladder.note.netherite",
+                "An obsidian head mines cobalt, ardite and more. Next: alloy those two into manyullyn.");
+        add("book.forgeweave.ladder.note.hardcinder",
+                "A manyullyn head mines hardcinder, murkiron and nightshale. Next: glowveil, an alloy that starts from hardcinder and murkiron.");
+        add("book.forgeweave.ladder.note.warspar",
+                "A glowveil head mines warspar and hollowstone. Next: alloy both with more glowveil into sunsteel.");
+        add("book.forgeweave.ladder.note.resonite", "A sunsteel head mines resonite. No ore needs a higher level.");
         // The ladder diagram's hover text (MiningLadder): where an ore generates, and the hints on
         // a head and a pickaxe.
         add("book.forgeweave.ladder.where.overworld", "Overworld");
@@ -3357,20 +3365,20 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.ladder.where.end", "The End");
         add("book.forgeweave.ladder.y_range", "y %s to %s");
         add("book.forgeweave.ladder.open_page", "Click to open its page");
-        add("book.forgeweave.ladder.mines_below", "Mines everything on its rung and below");
-        add("book.forgeweave.materials.raising_tier.title", "Raising a Tool's Rung");
+        add("book.forgeweave.ladder.mines_below", "Mines everything at this level and below");
+        add("book.forgeweave.materials.raising_tier.title", "Raising a Tool's Mining Level");
         add("book.forgeweave.materials.raising_tier.text",
-                "You can also climb the ladder without a new head. Four things change a tool's rung. Each one is applied at the Tool Station or Tool Forge and costs a modifier slot.\n\n"
-                        + "The Diamond modifier raises a tool 1 rung, but never past diamond. The Emerald modifier raises it 1 rung, but never past iron. A stone pickaxe with Diamond mines what an iron one does, and an iron pickaxe with Diamond mines obsidian.\n\n"
-                        + "The Netherite modifier takes a netherite upgrade template and a netherite ingot together, and lifts any tool to the netherite rung however cheap its head.\n\n"
-                        + "Fortification sets the rung outright. A sharpening kit of any material plus a flint makes the tool mine at that material's rung. It works on harvest tools only, and it works both ways: a kit of a lower material lowers the tool. A tool holds one fortification, and a kit of a new material replaces the old one. That way a favourite pickaxe keeps up with the ladder without being rebuilt.\n\n"
-                        + "A tool with more than one head part, such as a hammer, mines at the rung of its best head. One cobalt plate makes the whole hammer a netherite-rung tool.\n\n"
-                        + "Above netherite, only a head or a fortification moves a tool, and both need the material first. So each of the top three rungs opens with an alloy of ores that the rung below can mine.");
+                "You can also raise a tool's mining level without a new head. Four things change it, all applied at the Tool Station or Tool Forge. Diamond and Emerald cost a modifier slot each. Netherite and fortification cost none.\n\n"
+                        + "The Diamond modifier raises a tool 1 level, but never past Obsidian. The Emerald modifier raises it 1 level, but never past Diamond. A stone pickaxe with Diamond mines what an iron one does, and an iron pickaxe with Diamond mines obsidian.\n\n"
+                        + "The Netherite modifier takes a netherite upgrade template and a netherite ingot together, and raises any tool to the Cobalt level however cheap its head.\n\n"
+                        + "Fortification sets the level outright. A sharpening kit of any material plus a flint gives the tool that material's mining level. It works on harvest tools only, and it works both ways: a kit of a lower material lowers the tool. A tool holds one fortification, and a kit of a new material replaces the old one. That way a favourite pickaxe keeps up with the ladder without being rebuilt.\n\n"
+                        + "A tool with more than one head part, such as a hammer, mines at the level of its best head. One cobalt plate gives the whole hammer the Cobalt level.\n\n"
+                        + "Above Cobalt, only a head or a fortification moves a tool, and both need the material first. So each of the top three levels opens with an alloy of ores that the level below can mine.");
         // #998 (D-M8-19): the Allthemodium tier equivalence, so a player who mines unobtainium with a
         // resonite pick (or the reverse) knows that is expected rather than a bug.
         add("book.forgeweave.materials.tier_equivalence.title", "Beyond Resonite");
         add("book.forgeweave.materials.tier_equivalence.text",
-                "Allthemodium adds three metals above netherite of its own, and this workshop's tools reach the same three rungs. The two ladders line up: Allthemodium, Vibranium and Unobtainium ore mine and are mined by Hardcinder, Warspar and Resonite tools respectively, in either direction, with no rung skipped.\n\nA Resonite pick mining Unobtainium ore is expected, not a bug: the two sit at the same rung. The same tools also find this workshop's ores generating in Allthemodium's own mining dimension.\n\nWhat next: a finished tool is never finished. Read Modifiers.");
+                "Allthemodium adds three metals above netherite of its own, and this workshop's tools reach the same three levels. Allthemodium ore needs the Hardcinder level, vibranium ore needs Warspar and unobtainium ore needs Resonite. It works the other way round too: allthemodium, vibranium and unobtainium tools mine hardcinder, warspar and resonite ore.\n\nA tool with the Resonite level mining unobtainium ore is expected, not a bug: the two sit at the same level. The same tools also find this workshop's ores generating in Allthemodium's own mining dimension.\n\nWhat next: a finished tool is never finished. Read Modifiers.");
         // #1104: the materials chapter is a ladder now, so it opens on the ladder itself -- one row
         // per stage saying what a player needs before that stage opens.
         add("book.forgeweave.materials.stages", "The Material Ladder");
@@ -3452,8 +3460,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Every level is another twenty percent chance that a hit costs the tool no "
                         + "durability at all, and at five levels the tool stops wearing out.\n\n"
                         + "One more worth knowing early: a single diamond adds 500 durability and "
-                        + "raises the tool one mining rung, which is the cheapest way to make a stone "
-                        + "pickaxe mine iron.");
+                        + "raises the tool's mining level by one, which is enough for a stone pickaxe "
+                        + "to mine diamond.");
         // #1057: the Modifier Worktable, the one station that works on modifiers already applied.
         add("book.forgeweave.modifiers.worktable.title", "Modifier Worktable");
         add("book.forgeweave.modifiers.worktable.text",
@@ -3582,7 +3590,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "needs molten magma. That holds for every form of it, ingot, nugget, block and "
                         + "dust alike, so grinding one down is no way round the fuel.\n\n"
                         + "Other mods' materials sit on the same bands: 1200, 1400, 1600, 1800 and 2000 "
-                        + "by rung. Each step up the fuel ladder therefore opens a band of theirs and a "
+                        + "by mining level. Each step up the fuel ladder therefore opens a band of theirs and a "
                         + "stage of this workshop's own chains at once.\n\n"
                         + "Mixing itself asks for no heat beyond what the inputs needed to melt, so a "
                         + "chain walked in one sitting never stalls. The gate bites when you pour a deep "
@@ -3746,7 +3754,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "right-click the faucet once. It pours 144 twice and stops when the cast is "
                         + "full. Take the iron pickaxe head.\n\n"
                         + "Five. Assemble at the Tool Station: iron head, stone handle, stone binding. "
-                        + "The head is what sets the mining rung, so that is an iron-tier pickaxe even "
+                        + "The head is what sets the mining level, so that pickaxe mines diamond even "
                         + "with stone holding it together.\n\n"
                         + "What next: two melts in one smeltery make a third metal. Read Alloys.");
 
@@ -4023,7 +4031,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Extra durability", "Minor stat increase",
                 "Mining level increased by one, up to Obsidian", "One level only", "Fabulous!", "Costs 1 modifier slot");
         modifierEffects("emerald",
-                "50% base durability increase", "Mining level increased to Iron", "One level only",
+                "50% base durability increase", "Mining level increased by one, up to Diamond", "One level only",
                 "Outrageous!", "Costs 1 modifier slot");
         modifierEffects("reinforced",
                 "Adds a chance to not consume durability",
@@ -4130,7 +4138,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // upgrade slot (slotless here, maintainer decision).
         modifierEffects("netherite",
                 "Grants +20% durability, +20% attack damage, +25% mining speed, +5% knockback resistance, and +1 armor toughness",
-                "Increases the mining level to netherite, and makes the tool immune to fire when dropped",
+                "Increases the mining level to Cobalt, and makes the tool immune to fire when dropped",
                 "Tools and armor will only receive applicable stat boosts",
                 "One level only", "Costs no modifier slot");
         // #737 (epic #730 slice 2) -- Forgeweave originals, no upstream source. #1005 widened both
