@@ -58,6 +58,8 @@ runs with the rest. `base.txt` is the `run/mods` base pack, included by g8 and g
 `create-ores.txt` and `create-gunsmithing.txt` belong to no group and only run when you name them: Create with
 one, then two, lead providers that no Forgeweave gate lists (issue #1250). `open-forms.txt` runs the same
 way: several mods that each add their own plates, gears, rods, wires and dusts of the same metals.
+`create-addon-metals.txt` does too: the Create addons that add nethersteel, obdurium, lithium and thorium
+(issue #1335). None of them has a 26.1.2 build, so on this branch it is a SKIP.
 `common-metals.txt` runs the same way too: one real provider for each metal that melts and casts without a
 Forgeweave tool material (issue #1277). `create-spout.txt` also runs only by name: Create's spout pouring
 into the casting table and basin (issue #1333). Create has no 26.1.2 build, so on this branch it is a SKIP.

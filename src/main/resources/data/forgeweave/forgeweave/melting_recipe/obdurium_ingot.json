@@ -1,0 +1,18 @@
+{
+  "input": "#c:ingots/obdurium",
+  "fluid": "createmetallurgy:molten_obdurium",
+  "amount": 90,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/obdurium"
+      ]
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "createmetallurgy:molten_obdurium_bucket"
+    }
+  ]
+}

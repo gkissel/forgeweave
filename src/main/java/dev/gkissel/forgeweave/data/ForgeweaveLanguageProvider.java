@@ -2332,6 +2332,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.STAINLESS_STEEL, "Molten Stainless Steel");
         addFluid(ForgeweaveFluids.PLUTONIUM, "Molten Plutonium");
         addFluid(ForgeweaveFluids.ANTIMONY, "Molten Antimony");
+        // Issue #1335.
+        addFluid(ForgeweaveFluids.LITHIUM, "Molten Lithium");
+        addFluid(ForgeweaveFluids.THORIUM, "Molten Thorium");
         addFluid(ForgeweaveFluids.ZINC, "Molten Zinc");
         addFluid(ForgeweaveFluids.BRASS, "Molten Brass");
         addFluid(ForgeweaveFluids.FERRICORE, "Molten Ferricore");

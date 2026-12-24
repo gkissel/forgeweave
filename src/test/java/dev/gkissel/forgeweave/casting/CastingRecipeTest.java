@@ -249,6 +249,8 @@ class CastingRecipeTest {
                 "molten iron at 769 K, 144 mB");
         assertEquals(24, CastingRecipe.cooldownTicks(Fluids.WATER, 1000),
                 "a room-temperature fluid cools in the faucet's own pour time");
+        assertEquals(24, CastingRecipe.cooldownTicks(180, 810),
+                "Create: Metallurgy's molten lithium is colder than the room and must not cool in negative time");
     }
 
     /**

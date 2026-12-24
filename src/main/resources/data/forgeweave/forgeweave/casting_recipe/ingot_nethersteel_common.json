@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_ingot",
+  "fluid": "createbigcannons:molten_nethersteel",
+  "amount": 90,
+  "result": {
+    "common_tag": [
+      "c:ingots/nethersteel"
+    ],
+    "prefer": [
+      "createbigcannons"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/nethersteel"
+      ]
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "createbigcannons:molten_nethersteel_bucket"
+    }
+  ]
+}

@@ -181,6 +181,38 @@ class CompatMeltingCoverageTest {
     }
 
     /**
+     * Issue #1335: a row that pours or drains another mod's fluid uses that mod's own 90 mB ingot and asks
+     * for the fluid's bucket. At our 144 an ingot, a trip through the smeltery would turn 5 ingots into 8.
+     */
+    @Test
+    void anotherModsFluidKeepsItsOwnIngotPrice() throws IOException {
+        Map<String, Integer> perForm = Map.of("ingot", 90, "nugget", 10, "block", 810);
+        int melting = 0;
+        int casting = 0;
+        for (String folder : List.of("melting_recipe", "casting_recipe")) {
+            try (var files = Files.list(DATA.resolve(folder))) {
+                for (Path path : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                    JsonObject row = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+                    String fluid = row.has("fluid") ? row.get("fluid").getAsString() : "forgeweave:any";
+                    if (fluid.startsWith("forgeweave:") || fluid.startsWith("minecraft:")) {
+                        continue;
+                    }
+                    JsonObject bucket = new JsonObject();
+                    bucket.addProperty("type", "neoforge:registered");
+                    bucket.addProperty("value", fluid + "_bucket");
+                    assertTrue(row.getAsJsonArray("neoforge:conditions").contains(bucket), path + " must ask for the bucket");
+                    String name = path.getFileName().toString().replaceFirst("^clay_", "");
+                    String form = folder.equals("melting_recipe") ? "ingot" : name.substring(0, name.indexOf('_'));
+                    assertEquals(perForm.get(form), row.get("amount").getAsInt(), path.toString());
+                    if (folder.equals("melting_recipe")) melting++; else casting++;
+                }
+            }
+        }
+        assertEquals(3, melting, "nethersteel, obdurium and lithium");
+        assertEquals(15, casting, "five casts for each of them");
+    }
+
+    /**
      * Issue #1250: a metal whose gate opens on a common tag alone must also cast back to an ingot then.
      * The common row needs its own tag filled, and stays off while a listed provider's row exists.
      */
@@ -239,6 +271,9 @@ class CompatMeltingCoverageTest {
                     String name = path.getFileName().toString();
                     String metal = name.substring(form.getKey().length(), name.length() - "_common.json".length());
                     JsonObject row = read("casting_recipe/" + name);
+                    if (!row.get("fluid").getAsString().startsWith("forgeweave:")) {
+                        continue; // Priced by anotherModsFluidKeepsItsOwnIngotPrice above.
+                    }
                     assertEquals(form.getValue(), row.get("amount").getAsInt(), name);
                     assertEquals("forgeweave:molten_" + metal, row.get("fluid").getAsString(), name);
                     List<JsonElement> conditions = row.getAsJsonArray("neoforge:conditions").asList();
@@ -257,7 +292,7 @@ class CompatMeltingCoverageTest {
                 }
             }
         }
-        assertEquals(258, rows); // 267 on 1.21.1, less Botania's three metals, which have no 26.1.2 build
+        assertEquals(264, rows); // 273 on 1.21.1, less Botania's three metals, which have no 26.1.2 build
         assertFalse(Files.exists(DATA.resolve("casting_recipe/block_ludicrite_common.json")),
                 "a ludicrite block holds an end crystal");
         assertEquals(8 * 144, read("melting_recipe/ludicrite_block.json").get("amount").getAsInt());
@@ -269,7 +304,8 @@ class CompatMeltingCoverageTest {
      */
     @Test
     void metalsWithoutAMaterialMeltAndCastByTagAlone() throws IOException {
-        for (String metal : List.of("lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium", "antimony")) {
+        for (String metal : List.of("lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium", "antimony",
+                "thorium")) {
             assertFalse(Files.exists(DATA.resolve("material/" + metal + ".json")), metal);
             JsonObject melting = read("melting_recipe/" + metal + "_ingot.json");
             assertEquals("#c:ingots/" + metal, melting.get("input").getAsString());
@@ -360,7 +396,21 @@ class CompatMeltingCoverageTest {
         }
     }
 
-    /** No two melting rows name the same tag or item, so no stack has two equally specific matches. */
+    /** Issue #1335: Create Nuclear makes a thorium ingot from 8 dusts and a dust from one raw thorium. */
+    @Test
+    void createNuclearThoriumIsNoCheaperThanInItsOwnMod() throws IOException {
+        for (String row : List.of("dust", "raw", "ore")) {
+            JsonObject recipe = read("melting_recipe/thorium_" + row + "_createnuclear.json");
+            // An ore block drops 2 to 5 raw thorium.
+            assertEquals(row.equals("ore") ? 144 / 8 * 7 / 2 : 144 / 8, recipe.get("amount").getAsInt(), row);
+            assertEquals(!row.equals("dust"), recipe.has("ore") && recipe.get("ore").getAsBoolean(), row);
+        }
+    }
+
+    /**
+     * No two melting rows name the same tag or item, so no stack has two equally specific matches. Lithium's
+     * two rows may, because one asks for the very item the other must not find.
+     */
     @Test
     void noTwoMeltingRowsNameTheSameInput() throws IOException {
         Map<String, String> owners = new HashMap<>();
@@ -369,10 +419,24 @@ class CompatMeltingCoverageTest {
                 JsonElement input = read("melting_recipe/" + path.getFileName()).get("input");
                 for (JsonElement value : input.isJsonArray() ? input.getAsJsonArray().asList() : List.of(input)) {
                     String other = owners.put(value.toString(), path.getFileName().toString());
-                    assertTrue(other == null, value + " is named by both " + other + " and " + path.getFileName());
+                    assertTrue(other == null || neverBothLoad(other, path.getFileName().toString()), value + " is named by both " + other + " and " + path.getFileName());
                 }
             }
         }
+    }
+
+    private static boolean neverBothLoad(String one, String other) throws IOException {
+        List<JsonElement> first = read("melting_recipe/" + one).getAsJsonArray("neoforge:conditions").asList();
+        List<JsonElement> second = read("melting_recipe/" + other).getAsJsonArray("neoforge:conditions").asList();
+        return first.stream().anyMatch(condition -> second.contains(not(condition)))
+                || second.stream().anyMatch(condition -> first.contains(not(condition)));
+    }
+
+    private static JsonObject not(JsonElement condition) {
+        JsonObject not = new JsonObject();
+        not.addProperty("type", "neoforge:not");
+        not.add("value", condition);
+        return not;
     }
 
     private static JsonObject findMeltingTag(String tag) throws IOException {
