@@ -1133,7 +1133,7 @@ public final class ToolAssemblyRecipes {
         ToolStats.Stats base = ToolConstants.compute(entry.constants(), materials);
         List<ResourceLocation> headTraits = heads.stream()
                 .flatMap(head -> head.traits().forPart(
-                        entry.constants() == ToolConstants.SHIELD ? SHIELD_TRAITS : PartItem.Kind.HEAD).stream())
+                        entry.constants() == ToolConstants.SHIELD ? DEFENSIVE_TRAITS : PartItem.Kind.HEAD).stream())
                 .distinct()
                 .toList();
         int durability = ForgeweaveTraits.headDurability(headTraits, base.durability());
@@ -1141,11 +1141,12 @@ public final class ToolAssemblyRecipes {
     }
 
     /**
-     * The trait scope every part of a shield grants (issue #1261). It is built from tool parts, so wood
-     * and stone can make one, but what it does is defend, so a material gives it the traits it gives
-     * worn armor and falls back to its general ones where it has none.
+     * The trait scope every part of a shield (issue #1261) or an armor piece grants. A shield and a
+     * heavy piece's large plate (issue #1349) are tool parts, but what they do is defend, so a
+     * material gives them the traits it gives worn armor and falls back to its general ones where it
+     * has none.
      */
-    private static final PartItem.Kind SHIELD_TRAITS = PartItem.Kind.PLATING;
+    private static final PartItem.Kind DEFENSIVE_TRAITS = PartItem.Kind.PLATING;
 
     /**
      * Every part's traits, deduplicated, in the same head/extra/handle precedence M1 used. A tool
@@ -1169,12 +1170,14 @@ public final class ToolAssemblyRecipes {
      * The traits {@code material} gives the built item from {@code entry}'s slot {@code slot}, each
      * once. {@link #resolveTraits} builds the item's list from this, so anything that names traits
      * per part (the planner's picker, the item tooltip) has to ask here too. The part's own
-     * {@link PartItem#kind()} is not enough: a large plate is a hammer's head and a longbow's
-     * grip (issue #1349).
+     * {@link PartItem#kind()} is not enough: a large plate is a hammer's head, a longbow's grip
+     * and part of heavy armor (issue #1349).
      */
     public static List<ResourceLocation> slotTraits(Entry entry, int slot, Material material) {
-        List<PartItem.Kind> scopes = entry.constants() == ToolConstants.SHIELD
-                ? List.of(SHIELD_TRAITS) : kindsOf(entry.constants().parts().get(slot).role());
+        boolean defends = entry.constants() == ToolConstants.SHIELD
+                || entry.constants().category() == ToolConstants.Category.ARMOR;
+        List<PartItem.Kind> scopes = defends
+                ? List.of(DEFENSIVE_TRAITS) : kindsOf(entry.constants().parts().get(slot).role());
         return scopes.stream().flatMap(kind -> material.traits().forPart(kind).stream()).distinct().toList();
     }
 

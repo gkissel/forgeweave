@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -23,6 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import dev.gkissel.forgeweave.material.ShippedMaterials;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.planner.Blueprint;
+import dev.gkissel.forgeweave.tool.ToolConstants;
+import dev.gkissel.forgeweave.trait.TraitFamilies;
 
 /** Issue #1349: the planner's material picker names the traits the built item gets, and no others. */
 class PlannerChoicesTest {
@@ -76,6 +79,33 @@ class PlannerChoicesTest {
         }
     }
 
+    @Test
+    void amethystBronzeInAHeavyLargePlateShowsItsArmorTrait() {
+        String crystalstrike = name("crystalstrike");
+        String crumbling = name("crumbling");
+        for (ToolConstants.Entry piece : ToolConstants.HEAVY_ARMOR) {
+            ToolAssemblyRecipes.Entry entry = ToolAssemblyRecipes.ENTRIES.stream()
+                    .filter(row -> row.constants() == piece).findFirst().orElseThrow();
+            Blueprint plan = plan(entry);
+            assertEquals(Set.of(crystalstrike), names(amethystBronze(entry, plan, 2, "")), piece.id());
+            assertFalse(choices(entry, plan, 2, crumbling).stream().anyMatch(PlannerChoicesTest::isAmethystBronze),
+                    piece.id() + ": searching for Crumbling must not find it");
+            assertEquals(Set.of(crystalstrike), names(amethystBronze(entry, plan, 2, crystalstrike)), piece.id());
+        }
+        ToolAssemblyRecipes.Entry hammer = ToolAssemblyRecipes.ENTRIES.stream()
+                .filter(row -> row.constants() == ToolConstants.HAMMER).findFirst().orElseThrow();
+        assertEquals(Set.of(crumbling), names(amethystBronze(hammer, plan(hammer), 2, "")), "the same part in a hammer");
+    }
+
+    private static List<Component> amethystBronze(ToolAssemblyRecipes.Entry entry, Blueprint plan, int slot, String filter) {
+        return choices(entry, plan, slot, filter).stream().filter(PlannerChoicesTest::isAmethystBronze)
+                .findFirst().orElseThrow().traits();
+    }
+
+    private static boolean isAmethystBronze(PlannerChoices.Choice choice) {
+        return choice.id().getPath().equals("amethyst_bronze");
+    }
+
     private static List<PlannerChoices.Choice> choices(ToolAssemblyRecipes.Entry entry, Blueprint plan, int slot, String filter) {
         return PlannerChoices.list(registries, entry, plan, slot, PlannerChoices.Sort.NAME, filter);
     }
@@ -98,5 +128,9 @@ class PlannerChoicesTest {
         Set<String> names = new LinkedHashSet<>();
         traits.forEach(trait -> names.add(trait.getString()));
         return names;
+    }
+
+    private static String name(String trait) {
+        return TraitFamilies.name(ResourceLocation.fromNamespaceAndPath("forgeweave", trait)).getString();
     }
 }

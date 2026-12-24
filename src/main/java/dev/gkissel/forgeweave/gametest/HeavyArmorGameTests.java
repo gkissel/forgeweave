@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -118,6 +119,24 @@ public class HeavyArmorGameTests {
         output = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem();
         helper.assertTrue(output.is(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get()),
                 "plating + maille + large plate is the heavy chestplate, got " + output);
+        helper.succeed();
+    }
+
+    /**
+     * Issue #1349: the large plate is a tool part, but in armor its material gives its armor trait.
+     * Amethyst bronze's Crumbling only speeds up digging, so it has no place on a chestplate.
+     */
+    @GameTest(template = "empty")
+    public static void theLargePlateGivesItsMaterialsArmorTrait(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (ToolConstants.Entry entry : ToolConstants.HEAVY_ARMOR) {
+            ItemStack piece = ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_FORGE.get(),
+                    ToolAssembly.entryOf(entry), List.of("cobalt", "iron", "amethyst_bronze"));
+            List<String> traits = piece.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.<ResourceLocation>of())
+                    .stream().map(ResourceLocation::getPath).toList();
+            helper.assertTrue(traits.contains("crystalstrike") && !traits.contains("crumbling"),
+                    entry.id() + " with an amethyst bronze plate must have crystalstrike and not crumbling, got " + traits);
+        }
         helper.succeed();
     }
 
