@@ -29,6 +29,7 @@ import dev.gkissel.forgeweave.client.book.BookStructure.PageDef;
 import dev.gkissel.forgeweave.client.book.BookStructure.SectionDef;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.material.MaterialStage;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
@@ -112,7 +113,8 @@ public final class BookContent {
      * whole page tree unit-testable ({@code BookListingTest}) without standing up a datapack
      * registry.
      *
-     * @param materials every material to give a page, in the order the id sort left them; the
+     * @param materials every material to give a page (less those of a switched-off
+     *                  {@link MaterialFamily}), in the order the id sort left them; the
      *                  chapter's own order is {@link BookMaterialOrder}'s, applied here
      */
     public static List<BookSection> sections(List<Map.Entry<Identifier, Material>> materials) {
@@ -135,8 +137,12 @@ public final class BookContent {
      * index handed in (issue #1225), so a test can sort by the shipped English names without a
      * loaded client language.
      */
-    public static List<BookSection> sections(List<Map.Entry<Identifier, Material>> materials,
+    public static List<BookSection> sections(List<Map.Entry<Identifier, Material>> all,
             MaterialStage.Lookup stages, Comparator<Map.Entry<Identifier, Material>> byName) {
+        // Issue #1336: a material whose group is off has no page, no grid cell and no trait row. A
+        // bookmark on it opens the cover, like one on a material a pack removed.
+        List<Map.Entry<Identifier, Material>> materials =
+                all.stream().filter(entry -> MaterialFamily.materialEnabled(entry.getKey())).toList();
         List<BookMaterialOrder.Stage> ladder = BookMaterialOrder.byStage(materials, stages);
         List<BookTraits.Family> traits = BookTraits.families(materials);
         List<BookSection> sections = new ArrayList<>();
@@ -144,7 +150,9 @@ public final class BookContent {
             String titleKey = "book.forgeweave.section." + def.name();
             List<BookPage> authored = new ArrayList<>();
             for (PageDef page : def.pages()) {
-                authored.add(pageOf(def.name(), page));
+                if (page.shown().now()) {
+                    authored.add(pageOf(def.name(), page));
+                }
             }
             // The generated halves, hooked by section name exactly as upstream hooks its
             // SectionTransformers ("tools"/"materials"/"modifiers", TinkerBook:37-40).
@@ -393,6 +401,7 @@ public final class BookContent {
             keys.add(stage.nameKey());
             keys.add(stage.unlockKey());
         }
+        keys.add(MaterialStage.UNLOCK_NO_TRACK_B);
         for (SectionDef def : BookStructure.load().sections()) {
             keys.add("book.forgeweave.section." + def.name());
             for (PageDef page : def.pages()) {

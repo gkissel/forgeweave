@@ -20,6 +20,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
+import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
@@ -253,6 +254,9 @@ public final class Fortification {
         Identifier materialId = kit.get(ForgeweaveDataComponents.MATERIAL.get());
         if (materialId == null) {
             return Optional.empty(); // a kit with no material can't name a tier.
+        }
+        if (!ContentFamilies.partMaterialEnabled(kit)) {
+            return Optional.of(new Outcome(ItemStack.EMPTY, ContentFamilies.materialDisabledMessage())); // #1336
         }
         ModifierEntry existing = on(tool);
         if (existing != null && existing.id().equals(idFor(materialId))) {

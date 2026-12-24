@@ -9,7 +9,7 @@
       "value": "forgeweave:voltcinder_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "category": "misc",
   "ingredients": [
     "forgeweave:voltcinder_small_dust",

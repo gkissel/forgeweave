@@ -58,6 +58,10 @@ public final class ForgeweaveRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedShapedRecipe>> GATED_SHAPED =
             RECIPE_SERIALIZERS.register("gated_shaped", () -> GatedShapedRecipe.Serializer.INSTANCE);
 
+    /** {@link GatedShapelessRecipe}'s serializer, registered as {@code forgeweave:gated_shapeless}. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedShapelessRecipe>> GATED_SHAPELESS =
+            RECIPE_SERIALIZERS.register("gated_shapeless", () -> GatedShapelessRecipe.Serializer.INSTANCE);
+
     /** {@link GatedStonecutterRecipe}: the borderless glass cuts, behind the {@code borderlessGlass} toggle. */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GatedStonecutterRecipe>> GATED_STONECUTTING =
             RECIPE_SERIALIZERS.register("gated_stonecutting", () -> GatedStonecutterRecipe.Serializer.INSTANCE);

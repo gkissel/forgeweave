@@ -5,7 +5,7 @@
       "value": "forgeweave:voltcinder_gear"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
   "category": "misc",
   "key": {
     "#": "#c:ingots/voltcinder"

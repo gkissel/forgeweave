@@ -7,6 +7,10 @@
     {
       "type": "forgeweave:compat_toggle",
       "toggle": "immersiveEngineeringRecipes"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
     }
   ],
   "type": "immersiveengineering:arc_furnace",

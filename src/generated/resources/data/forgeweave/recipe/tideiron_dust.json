@@ -9,7 +9,7 @@
       "value": "forgeweave:tideiron_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "category": "misc",
   "ingredients": [
     "forgeweave:tideiron_small_dust",

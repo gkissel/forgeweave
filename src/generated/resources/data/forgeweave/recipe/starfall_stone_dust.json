@@ -9,7 +9,7 @@
       "value": "forgeweave:starfall_stone_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "category": "misc",
   "ingredients": [
     "forgeweave:starfall_stone_small_dust",

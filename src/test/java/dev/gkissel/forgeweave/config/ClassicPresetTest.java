@@ -14,11 +14,16 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import com.google.gson.JsonParser;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import dev.gkissel.forgeweave.material.MaterialFamily;
 
 /**
  * Issue #1336: the classic preset must cover every on/off option. Each boolean option is either in
@@ -76,6 +81,67 @@ class ClassicPresetTest {
         assertFalse(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.MODIFIERS));
     }
 
+    /**
+     * The 36 materials that load with no other mod installed and that Tinkers' Construct 2 had. The
+     * rest of the unconditional ones are in one of {@link MaterialFamily}'s two groups, below.
+     */
+    private static final Set<String> UPSTREAM_MATERIALS = Set.of(
+            "ardite", "blaze", "blueslime", "bone", "cactus", "cobalt", "copper", "endrod", "endstone",
+            "feather", "firewood", "flint", "ice", "iron", "knightslime", "leaf", "magmaslime", "manyullyn",
+            "netherrack", "obsidian", "paper", "pig_iron", "prismarine", "reed", "slime", "slimeleaf_blue",
+            "slimeleaf_orange", "slimeleaf_purple", "slimevine_blue", "slimevine_purple", "sponge", "steel",
+            "stone", "string", "vine", "wood");
+
+    private static final Set<String> MODERN = Set.of(
+            "amethyst", "amethyst_bronze", "ancient", "basalt", "chorus", "emerald", "hepatizon", "nahuatl",
+            "necrotic_bone", "netherite", "queens_slime", "rose_gold", "seared_stone", "slimewood");
+
+    private static final Set<String> TRACK_B = Set.of(
+            "fulmenite", "murkiron", "warspar", "duskspar", "nightshale", "hollowstone", "voidglass", "hardcinder",
+            "voltcinder", "resonite", "starfall_stone",
+            "ironbrand", "quakestone", "shardline", "embercast", "riftalloy", "tideiron", "cinderforge", "dreadalloy",
+            "sunsteel", "hollowsteel", "truesteel", "stormalloy", "glowveil", "daybrass", "faultsteel", "skipalloy",
+            "mendalloy", "mendstone",
+            "atomic_matter_alloy");
+
+    /**
+     * Every material that loads without another mod is upstream's, or in exactly one of the two groups
+     * classic turns off. A new one fails here until it is put on one side: add it to
+     * {@link MaterialFamily}, or to {@link #UPSTREAM_MATERIALS} if Tinkers' Construct 2 had it.
+     */
+    @Test
+    void everyUnconditionalMaterialIsUpstreamsOrInAGroupClassicTurnsOff() throws IOException {
+        assertEquals(MODERN, Set.copyOf(MaterialFamily.MODERN.materials()));
+        assertEquals(TRACK_B, Set.copyOf(MaterialFamily.TRACK_B.materials()));
+        assertTrue(ForgeweaveConfig.CLASSIC_OFF.containsAll(
+                Set.of(ForgeweaveConfig.MODERN_MATERIALS, ForgeweaveConfig.TRACK_B_MATERIALS)));
+
+        Set<String> unconditional = new TreeSet<>();
+        Path folder = projectRoot().resolve("src/main/resources/data/forgeweave/forgeweave/material");
+        try (Stream<Path> files = Files.list(folder)) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
+                if (!JsonParser.parseString(Files.readString(file)).getAsJsonObject().has("neoforge:conditions")) {
+                    unconditional.add(file.getFileName().toString().replace(".json", ""));
+                }
+            }
+        }
+        Set<String> sorted = new TreeSet<>(UPSTREAM_MATERIALS);
+        sorted.addAll(MODERN);
+        sorted.addAll(TRACK_B);
+        assertEquals(UPSTREAM_MATERIALS.size() + MODERN.size() + TRACK_B.size(), sorted.size(),
+                "a material cannot be on two sides");
+        assertEquals(sorted, unconditional, "sort every unconditional material into upstream's or a MaterialFamily");
+    }
+
+    private static Path projectRoot() {
+        for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
+            if (Files.exists(dir.resolve("settings.gradle"))) {
+                return dir;
+            }
+        }
+        throw new AssertionError("could not locate the project root");
+    }
+
     @Test
     void classicOnDiskTurnsOffACompatConditionBeforeTheSpecLoads(@TempDir Path configDir) throws IOException {
         Path folder = configDir.resolve(ForgeweaveConfigMigration.FOLDER);
@@ -88,5 +154,20 @@ class ClassicPresetTest {
         List.of("immersiveEngineeringRecipes", "enderIoRecipes", "powahHeatSources",
                 "elementariumMaterials", "mekanismModules")
                 .forEach(toggle -> assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, toggle), toggle));
+    }
+
+    /** The two material groups sit in content-server.toml, so the condition has to look there. */
+    @Test
+    void aMaterialGroupConditionReadsTheContentFile(@TempDir Path configDir) throws IOException {
+        Path folder = configDir.resolve(ForgeweaveConfigMigration.FOLDER);
+        Files.createDirectories(folder);
+        assertTrue(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "trackBMaterials"), "on by default");
+
+        Files.writeString(folder.resolve("content-server.toml"), "[content]\ntrackBMaterials = false\n");
+        assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "trackBMaterials"));
+        assertTrue(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "modernMaterials"));
+
+        Files.writeString(folder.resolve("general-server.toml"), "[general]\nclassic = true\n");
+        assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "modernMaterials"));
     }
 }

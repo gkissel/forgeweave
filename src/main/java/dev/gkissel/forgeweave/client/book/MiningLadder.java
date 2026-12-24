@@ -19,6 +19,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -34,8 +35,23 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  */
 public record MiningLadder(List<Rung> rungs) {
 
-    /** One rung: its tier name ({@code tooltip.forgeweave.tier.<tier>}), its heads, its ores. */
-    public record Rung(String tier, List<Identifier> heads, List<Ore> ores) {}
+    /**
+     * One rung: its tier name ({@code tooltip.forgeweave.tier.<tier>}), its heads, its ores, and the
+     * end of its {@link #NOTE} key, which is the tier unless the file says otherwise.
+     */
+    public record Rung(String tier, List<Identifier> heads, List<Ore> ores, String note, BookStructure.Shown shown) {
+
+        /** Whether the current toggles leave this rung in the ladder: its own condition, and an ore to open. */
+        private boolean present() {
+            return shown.now() && !ores.isEmpty();
+        }
+
+        /** This rung without the heads and ores of a switched-off material group (issue #1336). */
+        private Rung enabledOnly() {
+            return new Rung(tier, heads.stream().filter(MaterialFamily::materialEnabled).toList(),
+                    ores.stream().filter(ore -> MaterialFamily.itemEnabled(ore.item())).toList(), note, shown);
+        }
+    }
 
     /**
      * One ore the rung opens. {@code where} names the dimension for an ore that is not a
@@ -52,8 +68,10 @@ public record MiningLadder(List<Rung> rungs) {
     private static final Identifier FALLBACK_MATERIAL =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "wood");
 
+    /** The ladder as the current toggles leave it. */
     public static MiningLadder load(String path) {
-        return parse(BookStructure.read(path).getAsJsonObject());
+        return new MiningLadder(parse(BookStructure.read(path).getAsJsonObject()).rungs().stream()
+                .map(Rung::enabledOnly).filter(Rung::present).toList());
     }
 
     /** The raw-JSON seam, so the parse contract is unit-testable without a data file. */
@@ -75,13 +93,15 @@ public record MiningLadder(List<Rung> rungs) {
                 ores.add(new Ore(Identifier.parse(entry.get("item").getAsString()),
                         entry.has("where") ? entry.get("where").getAsString() : null));
             }
-            rungs.add(new Rung(rung.get("tier").getAsString(), List.copyOf(heads), List.copyOf(ores)));
+            String tier = rung.get("tier").getAsString();
+            rungs.add(new Rung(tier, List.copyOf(heads), List.copyOf(ores),
+                    rung.has("note") ? rung.get("note").getAsString() : tier, BookStructure.Shown.parse(rung)));
         }
         return new MiningLadder(List.copyOf(rungs));
     }
 
-    public static Component note(String tier) {
-        return Component.translatable(NOTE + tier);
+    public static Component note(Rung rung) {
+        return Component.translatable(NOTE + rung.note());
     }
 
     public static Component tierName(String tier) {
