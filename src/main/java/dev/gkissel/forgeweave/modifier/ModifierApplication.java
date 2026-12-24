@@ -429,6 +429,9 @@ public final class ModifierApplication {
         if (tool.getItem() instanceof PlateShieldItem && !ForgeweaveModifiers.fitsShield(modifier)) {
             return false;
         }
+        if (tool.getItem() instanceof ArmorPieceItem && !ForgeweaveModifiers.fitsArmor(modifier)) {
+            return false;
+        }
         // Issue #737: elytra flight / creative flight -- narrower than armorOnly above, gating on the
         // specific worn slot (a runtime item property) rather than the whole ARMOR category. Issue
         // #1005: weight no longer matters here, only the slot.

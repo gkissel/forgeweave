@@ -36,7 +36,10 @@ public record MovementBonus(Kind kind, float magnitude) implements Trait {
     public enum Kind {
         /** Walking and sprinting speed, as a fraction of the wearer's base. */
         MOVEMENT_SPEED(Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
-        /** Creative/elytra-style flight speed, as a fraction ({@code CreativeFlightHandler}'s grant, #737). */
+        /**
+         * Creative-style flight speed, as a fraction. A player neither has this attribute nor reads it
+         * in flight, so {@code item.FlightSpeedHandler} carries the bonus into their abilities.
+         */
         FLYING_SPEED(Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
         /** How high a block the wearer walks up without jumping, flat. */
         STEP_HEIGHT(Attributes.STEP_HEIGHT, AttributeModifier.Operation.ADD_VALUE),

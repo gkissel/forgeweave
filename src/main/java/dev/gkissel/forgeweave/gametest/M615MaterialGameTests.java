@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
@@ -267,16 +269,27 @@ public class M615MaterialGameTests {
         helper.succeed();
     }
 
-    /** Hepatizon -&gt; recurrent_protection: half of a blow's damage is removed as flat reduction for that hit. */
+    /**
+     * Hepatizon -&gt; recurrent_protection: each worn piece takes 12.5% off the blow before armor, so a
+     * full set halves it. 2 pieces used to bring any blow down to 1.
+     */
     @GameTest(template = "empty")
-    public static void recurrentProtectionHalvesTheBlow(GameTestHelper helper) {
+    public static void recurrentProtectionTakesAnEighthOfTheBlowPerPiece(GameTestHelper helper) {
         Player player = wearing(helper, "hepatizon", "hepatizon");
-        float without = lostWithoutTraits(player, explosion(helper), BLOW);
-        float with = lost(player, explosion(helper), BLOW);
-        // flatReduction is floored at 1 and applied after armor/protection (DefendedBlow javadoc).
-        float expected = Math.max(0.0F, without - Math.max(1.0F, 0.5F * without));
-        helper.assertTrue(Math.abs(with - expected) < 0.5F,
-                "expected roughly " + expected + " (half of " + without + " removed), lost " + with);
+        float blow = 10.0F;
+        List<ToolConstants.Entry> others = List.of(ToolConstants.HELMET, ToolConstants.LEGGINGS, ToolConstants.BOOTS);
+        for (int pieces = 1; pieces <= 4; pieces++) {
+            if (pieces > 1) {
+                ItemStack piece = ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_STATION.get(),
+                        ToolAssembly.entryOf(others.get(pieces - 2)), List.of("hepatizon", "hepatizon"));
+                player.setItemSlot(((ArmorPieceItem) piece.getItem()).getEquipmentSlot(), piece);
+                player.tick();
+            }
+            float with = lost(player, explosion(helper), blow);
+            float expected = lostWithoutAnyTraits(player, explosion(helper), blow * (1.0F - 0.125F * pieces));
+            helper.assertTrue(Math.abs(with - expected) < 0.01F,
+                    pieces + " pieces must take " + 12.5F * pieces + "% off, expected " + expected + " lost, got " + with);
+        }
         helper.succeed();
     }
 
@@ -370,6 +383,20 @@ public class M615MaterialGameTests {
         piece.remove(ForgeweaveDataComponents.TRAITS.get());
         float result = lost(player, source, amount);
         piece.set(ForgeweaveDataComponents.TRAITS.get(), traits);
+        return result;
+    }
+
+    /** {@link #lost} with every worn piece's traits taken off for the one blow. */
+    private static float lostWithoutAnyTraits(Player player, DamageSource source, float amount) {
+        List<ItemStack> kept = new ArrayList<>();
+        for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+            ItemStack piece = player.getItemBySlot(slot);
+            kept.add(piece.copy());
+            piece.remove(ForgeweaveDataComponents.TRAITS.get());
+        }
+        float result = lost(player, source, amount);
+        kept.stream().filter(piece -> !piece.isEmpty()).forEach(piece ->
+                player.setItemSlot(((ArmorPieceItem) piece.getItem()).getEquipmentSlot(), piece));
         return result;
     }
 

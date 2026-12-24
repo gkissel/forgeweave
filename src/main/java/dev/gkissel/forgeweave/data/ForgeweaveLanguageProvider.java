@@ -1827,8 +1827,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.reinforced.extra", "Reinforced: %s");
         add("modifier.forgeweave.reinforced.unbreakable", "Unbreakable");
         add("modifier.forgeweave.mending_moss.name", "Mending Moss");
-        add("modifier.forgeweave.mending_moss.description", "Banks the experience you pick up while the tool is "
-                + "in either hand, 100 points at level 1 and 900 at level 3. It spends 1 point about every 7.5 "
+        add("modifier.forgeweave.mending_moss.description", "Banks the experience you pick up while the item is "
+                + "worn or in either hand, 100 points at level 1 and 900 at level 3. It spends 1 point about every 7.5 "
                 + "seconds to repair 3 durability, 5 at level 3.");
         // Upstream modifier.mending_moss.extra ("Stored XP: %d"), parity audit T26 (issue #457).
         add("modifier.forgeweave.mending_moss.extra", "Stored XP: %s");
@@ -2870,9 +2870,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.restore.description", "Each piece worn has a 15% chance when struck to heal 25% "
                 + "of the blow, for 1 durability. A full set answers about 48% of blows.");
         add("trait.forgeweave.recurrent_protection.name", "Recurrent");
-        add("trait.forgeweave.recurrent_protection.description", "Each piece worn takes 50% of a blow's full "
-                + "damage off what gets past armor, never below 1. A full set, or any 2 pieces, brings a blow "
-                + "down to 1.");
+        add("trait.forgeweave.recurrent_protection.description", "Each piece worn takes 12.5% off a blow before armor, 50% with a full "
+                + "set.");
         add("trait.forgeweave.piercing_guard.name", "Piercing Guard");
         add("trait.forgeweave.piercing_guard.description", "A direct blow costs the piece 1 durability and takes 1 armor off "
                 + "the attacker for 4 seconds.");
@@ -2986,8 +2985,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.azure_silver_moonstep.description", "Adds %s jump strength per piece worn, %s across a full "
                 + "set, on top of the wearer's own 0.42.");
         add("trait.forgeweave.gravitite_levity.name", "Gravitite Levity");
-        add("trait.forgeweave.gravitite_levity.description", "Raises the wearer's flying speed attribute %s%% "
-                + "per piece worn, %s%% across a full set. A player's own flight does not use it.");
+        add("trait.forgeweave.gravitite_levity.description", "Creative-style flight is %s%% faster per piece worn, %s%% across a full "
+                + "set. Elytra gliding is not.");
         // Issue #1069 (D-M8-26): the six empowered crystals' traits, each the plain crystal's own
         // trait family at a higher level.
         add("tooltip.forgeweave.energy", "Stored Energy");
@@ -4266,11 +4265,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.steelfast.name", "Steelfast");
         add("trait.forgeweave.steelfast.description", "A quick, disciplined swing: 15% more attack speed.");
         add("trait.forgeweave.amberflow.name", "Amberflow");
-        add("trait.forgeweave.amberflow.description", "A 40% chance on hit to give the target Speed II for 5 "
-                + "seconds.");
+        add("trait.forgeweave.amberflow.description", "A 40% chance on hit to grant the wielder Speed II for 5 seconds.");
         add("trait.forgeweave.emberwake.name", "Emberwake");
-        add("trait.forgeweave.emberwake.description", "Striking a burning target gives that target Speed for 2 "
-                + "seconds.");
+        add("trait.forgeweave.emberwake.description", "Striking a burning target grants the wielder Speed for 2 seconds.");
         add("trait.forgeweave.shieldbreaker.name", "Shieldbreaker");
         add("trait.forgeweave.shieldbreaker.description", "Each melee hit takes 4 times the wielder's attack "
                 + "damage off a Draconic shield.");
@@ -4282,8 +4279,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.quartzheart.description", "Deals up to 1.5 more damage while the wielder is still "
                 + "healthy.");
         add("trait.forgeweave.sparkforge.name", "Sparkforge");
-        add("trait.forgeweave.sparkforge.description", "A 40% chance on hit to give the target Haste II for 5 "
-                + "seconds.");
+        add("trait.forgeweave.sparkforge.description", "A 40% chance on hit to grant the wielder Haste II for 5 seconds.");
         add("trait.forgeweave.steadfast.name", "Steadfast");
         add("trait.forgeweave.steadfast.description", "A stable, oversized durability pool: 20% more than the parts built.");
         add("trait.forgeweave.starforged.name", "Starforged");
