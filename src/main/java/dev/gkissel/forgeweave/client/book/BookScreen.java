@@ -677,7 +677,8 @@ public class BookScreen extends Screen {
     /**
      * One rung: its name and a rule, then left to right the heads that reach it, an arrow into a
      * pickaxe built from the first head, and an arrow into the ores that pickaxe opens, wrapping
-     * under the first ore when they do not fit. Every icon explains itself on hover and a head
+     * under the first ore when they do not fit, and under the icons a sentence saying what the
+     * level mines and how to reach the next one. Every icon explains itself on hover and a head
      * jumps to its material page. The last region spans the whole rung, so the cursor anywhere in
      * it, gaps included, lifts the rung without flickering between icons.
      */
@@ -709,7 +710,9 @@ public class BookScreen extends Screen {
                     LADDER_CELL, LADDER_CELL, NO_TARGET, MiningLadder.oreTooltip(ore, stack)));
         }
         int rows = Math.max(1, (rung.ores().size() + columns - 1) / columns);
-        int height = rowY + rows * LADDER_CELL + 5;
+        int noteY = rowY + rows * LADDER_CELL + 1;
+        List<FormattedCharSequence> note = this.font.split(MiningLadder.note(rung.tier()), PAGE_TEXT_W);
+        int height = noteY + note.size() * (this.font.lineHeight + 1) + 6;
         regions.add(Region.of(0, 0, PAGE_TEXT_W, height - 2, NO_TARGET, null));
 
         Component name = MiningLadder.tierName(rung.tier()).copy().withStyle(ChatFormatting.BOLD);
@@ -734,6 +737,10 @@ public class BookScreen extends Screen {
             }
             ladderArrow(graphics, x + headsEnd + 2, y + arrowY);
             ladderArrow(graphics, x + pickX + LADDER_CELL + 2, y + arrowY);
+            for (int i = 0; i < note.size(); i++) {
+                graphics.drawString(this.font, note.get(i), x, y + noteY + i * (this.font.lineHeight + 1),
+                        TEXT_COLOR, false);
+            }
         }, rungRegions);
     }
 

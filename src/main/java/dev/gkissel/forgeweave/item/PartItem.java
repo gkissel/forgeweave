@@ -265,7 +265,7 @@ public class PartItem extends Item {
     /**
      * The head stat block plus the tool tier the material grants (issue #254) -- heads are what
      * decide a tool's mining capability, so the tier sits with the other head stats behind Shift,
-     * in the same {@code Tool Tier: X} shape {@code ToolTooltip} shows for an assembled tool. A
+     * in the same {@code Mining Level: X} shape {@code ToolTooltip} shows for an assembled tool. A
      * material whose {@code incorrect_for_tool} tag is off the vanilla ladder (gold, modded) gets
      * no tier line rather than a guess.
      */
