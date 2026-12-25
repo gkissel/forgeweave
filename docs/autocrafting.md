@@ -1,10 +1,16 @@
 # Autocrafting with the Casters
 
-Applied Energistics 2 can order from a Seared Caster or an Alloy Caster. It says what it wants, and the Caster picks the cast that makes it, and the alloy if it is one. The default cast doesn't matter, so one Caster can serve many patterns.
+Applied Energistics 2 and Refined Storage 2 can order from a Seared Caster or an Alloy Caster. Both are optional. Forgeweave works with Applied Energistics 2 from 19.2.17 on, and with Refined Storage 2 from 2.0.0 on.
 
-Applied Energistics 2 is optional. Forgeweave works with 19.2.17 or newer.
+| | Applied Energistics 2 | Refined Storage 2 |
+| --- | --- | --- |
+| Tells the Caster what it wants | Yes | No, only the items it gives |
+| The Caster uses | The cast and the alloy that make the pattern's result | The only cast that fits the items, or the default cast if several fit |
+| Recipes for one Caster | Many | Many, as long as only one cast fits each |
+| Results go back | Into the Pattern Provider | Into an Interface, or out through an Importer |
+| A pattern that asks for more than comes out | Isn't taken | Is taken, and the task waits for the rest |
 
-## Setting it up
+## Setting up Applied Energistics 2
 
 1. Build the Caster into the wall of a smeltery or Seared Furnace, put the casts on its rack and give it fuel.
 2. Put an ME Pattern Provider against the Caster's front.
@@ -12,6 +18,22 @@ Applied Energistics 2 is optional. Forgeweave works with 19.2.17 or newer.
 4. Encode processing patterns and put them in the provider.
 
 The provider needs a side that takes items in, so Input or In and out. Results leave through a side set to Output or In and out. On a side set to Input the orders work too, but the results go wherever the Caster's Output sides push them, and you have to bring them back into the network yourself.
+
+## Setting up Refined Storage 2
+
+1. Build the Caster into the wall of a smeltery or Seared Furnace, put the casts on its rack and give it fuel.
+2. Put an Autocrafter against the Caster's front, facing the Caster. Set the front to Input.
+3. Put an Interface with nothing set in it against a side set to Output, and connect it to the network. An Importer on that side works too.
+4. Encode processing patterns and put them in the Autocrafter.
+
+An Autocrafter gives the Caster the items of a pattern and doesn't say what they are for. The Caster looks for casts that make something of them:
+
+- If one cast fits, it uses that one, whatever the default is.
+- If several fit, it uses the default cast. 4 iron ingots with an ingot and a gear cast on the rack are such a case.
+- If several fit and the default cast isn't one of them, it doesn't take the items.
+- The built-in basin is a cast too. It fits anything worth a block or more, so 9 iron ingots fit both an ingot cast and the basin.
+
+So give each recipe that fits several casts an Autocrafter and a Caster of its own, with only the cast it needs on the rack or with that cast as the default. An Alloy Caster tells alloys apart by their metals. If two alloys are made of the same metals, it makes the one picked on its screen.
 
 ## What to write on a pattern
 
@@ -27,14 +49,14 @@ Write what your core gives. The same ore gives a different amount on each core, 
 - The result can be anything a cast on the rack makes, or a block from the built-in basin.
 - For an alloy, put the metals in and the alloy out: 2 raw cobalt and 2 raw ardite give 3 manyullyn ingots on a Standard Core. That takes an Alloy Caster. Metal the alloy has no use for comes back out as the items it went in as.
 - Patterns use items only. A Caster takes no fluid.
-- Crafting table patterns go to a Molecular Assembler, not to a Caster.
+- Crafting table patterns go to a Molecular Assembler or to the Autocrafter itself, not to a Caster.
 
 ## When an order isn't taken
 
 A Caster takes all the items of a pattern or none. While it takes none, they stay in the network, the crafting job waits and you can cancel it. It takes none when:
 
-- the cast isn't on the rack,
-- less comes out than the pattern says, or one of its results never comes out,
+- no cast on the rack fits,
+- less comes out than the pattern says, or one of its results never comes out (Applied Energistics 2 only),
 - the smeltery is cold, or its fuel isn't hot enough for the metal,
 - the output has no room, or the input is full,
 - the smeltery is broken, or a redstone signal pauses the Caster,
@@ -46,7 +68,7 @@ The job goes on by itself once the reason is gone.
 
 A better core gives more than an old pattern says. The pattern keeps working, and the network stores the extra. It still uses as much ore as before, though: a job for 64 ingots on a pattern for 3 orders 22 crafts, so on a Nether Core you get 88 ingots. Encode the pattern again to use less ore.
 
-With a weaker core, a pattern for the better one asks for more than comes out. The Caster stops taking it, and the job waits until you cancel it and encode the pattern again.
+With a weaker core, a pattern for the better one asks for more than comes out. With Applied Energistics 2 the Caster stops taking it, and the job waits until you cancel it and encode the pattern again. Refined Storage 2 can't be told: the Caster makes what it can, and the task waits for the rest until you cancel it.
 
 ## When something goes wrong halfway
 
@@ -62,4 +84,4 @@ The Caster keeps what it has already taken, and nothing is lost.
 
 ## Turning it off
 
-Set `ae2Autocrafting` to false in `config/forgeweave/compat-server.toml`. A Pattern Provider then treats a Caster like a chest: it puts the items in, and they go to the default cast.
+Set `ae2Autocrafting` or `refinedStorageAutocrafting` to false in `config/forgeweave/compat-server.toml`. A Pattern Provider or an Autocrafter then treats a Caster like a chest: it puts the items in, and they go to the default cast.

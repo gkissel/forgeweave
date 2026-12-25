@@ -88,6 +88,10 @@
     "type": "text"
   },
   {
+    "name": "caster_refined_storage",
+    "type": "text"
+  },
+  {
     "name": "caster_stops",
     "type": "text"
   }

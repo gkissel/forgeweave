@@ -658,6 +658,14 @@ public final class ForgeweaveConfig {
      */
     public static final ModConfigSpec.BooleanValue AE2_AUTOCRAFTING;
 
+    /**
+     * Refined Storage 2's Autocrafter ordering from a Caster (issue #1330, {@code compat.rs2}). Off means the
+     * Caster is a plain inventory to it. Read on every order, so it needs no restart.
+     *
+     * @see #DRACONIC_FUSION
+     */
+    public static final ModConfigSpec.BooleanValue REFINED_STORAGE_AUTOCRAFTING;
+
     /** Upstream {@code genCobalt}: cobalt ore generates in the Nether. */
     public static final ModConfigSpec.BooleanValue GEN_COBALT;
     /** Upstream {@code cobaltRate}: approximate cobalt veins per Nether chunk. */
@@ -1511,6 +1519,13 @@ public final class ForgeweaveConfig {
                         "them. Off, a provider only puts items in, and they go to the default cast.",
                         "Has no effect without Applied Energistics 2 installed.")
                 .define("ae2Autocrafting", true);
+        REFINED_STORAGE_AUTOCRAFTING = builder
+                .comment("If true, a Refined Storage Autocrafter facing a Seared Caster or an Alloy Caster gives it",
+                        "all items of a pattern as one order. The Caster uses the one cast that makes something of",
+                        "them, or the default cast if there are several. Off, an Autocrafter only puts items in,",
+                        "and they go to the default cast.",
+                        "Has no effect without Refined Storage installed.")
+                .define("refinedStorageAutocrafting", true);
         builder.pop();
         COMPAT_SPEC = builder.build();
 
@@ -1571,7 +1586,7 @@ public final class ForgeweaveConfig {
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
                 POWAH_HEAT_SOURCES, OCCULTISM_RITUALS, IMMERSIVE_ENGINEERING_RECIPES, ENDER_IO_RECIPES,
                 ALLTHEMODIUM_TIERS, ELEMENTARIUM_MATERIALS, MEKANISM_MODULES, MYSTICAL_AGRICULTURE_AUGMENTS,
-                AE2_AUTOCRAFTING);
+                AE2_AUTOCRAFTING, REFINED_STORAGE_AUTOCRAFTING);
     }
 
     private ForgeweaveConfig() {}

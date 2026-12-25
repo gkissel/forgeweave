@@ -157,18 +157,24 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
     }
 
     @Override
-    public List<ItemStack> resultOf(List<ItemStack> stacks, CastTarget order) {
+    public List<ItemStack> yieldOf(List<ItemStack> stacks, CastTarget order) {
         if (stacks.isEmpty() || !order.isFixed() || !stacks.stream().allMatch(stack -> canTake(stack, order))) {
             return List.of();
         }
         CasterHost host = host();
-        Alloy alloy = alloyOf(order);
-        ItemStack result = recipes().casting(rack.find(order), alloy.product()).result();
-        if (!isReadyFor(host, stacks.stream().map(recipes()::melting)) || output.room(result) < 1) {
+        if (host == null) {
             return List.of();
         }
+        Alloy alloy = alloyOf(order);
+        ItemStack result = recipes().casting(rack.find(order), alloy.product()).result();
         AlloyPlan plan = plan(host, alloy, stacks, order);
         return plan.lacking() >= 0 ? List.of() : List.of(result.copyWithCount(plan.casts() * result.getCount()));
+    }
+
+    @Override
+    public CastTarget defaultOrder() {
+        Alloy alloy = pickedAlloy();
+        return alloy == null ? super.defaultOrder() : super.defaultOrder().withAlloy(alloy.id());
     }
 
     /** All the casts {@code stacks} are enough for by themselves, however many batches that takes. */

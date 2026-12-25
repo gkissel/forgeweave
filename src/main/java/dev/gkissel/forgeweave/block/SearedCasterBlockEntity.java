@@ -103,12 +103,12 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     }
 
     @Override
-    public List<ItemStack> resultOf(List<ItemStack> stacks, CastTarget order) {
+    public List<ItemStack> yieldOf(List<ItemStack> stacks, CastTarget order) {
         if (stacks.isEmpty() || !stacks.stream().allMatch(stack -> canTake(stack, order))) {
             return List.of();
         }
         CasterHost host = host();
-        if (!isReadyFor(host, stacks.stream().map(recipes()::melting))) {
+        if (host == null) {
             return List.of();
         }
         Map<Fluid, Integer> metals = new IdentityHashMap<>();
@@ -124,9 +124,6 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
         for (Map.Entry<Fluid, Integer> metal : metals.entrySet()) {
             CastingRecipe casting = recipes().casting(position, metal.getKey());
             int casts = metal.getValue() / casting.amount();
-            if (output.room(casting.result()) < 1) {
-                return List.of();
-            }
             if (casts > 0) {
                 results.add(casting.result().copyWithCount(casts * casting.result().getCount()));
             }

@@ -260,13 +260,17 @@ Forgeweave weapons come with movesets for both mods, in 24 weapon attribute file
 
 A Pattern Provider can order from a Seared Caster or an Alloy Caster, and the Caster picks the cast and the alloy that make the pattern's result. How to set it up is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). AE2's materials are here too.
 
+### Refined Storage 2
+
+An Autocrafter can order from a Seared Caster or an Alloy Caster. It gives only the items and not the result, so the Caster uses the one cast that fits them, or the default cast if several fit. The setup is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). Refined Storage's materials are here too.
+
 ### CC:Tweaked
 
 With CC:Tweaked installed, computers and turtles can move items and fluids through the smeltery, casting blocks, tanks and chests. They can also read a smeltery's fuel, fluids and melting progress, and start a faucet. The methods and a Lua example are in [docs/computercraft.md](https://github.com/gkissel/forgeweave/blob/master/docs/computercraft.md).
 
 ### ![Material presets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-material-presets.png)
 
-These 19 mods get materials and nothing else: Twilight Forest, Ice and Fire, Neo Vitae, Thaumaturge, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, Psi, The Aether, L_Ender's Cataclysm, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Refined Storage, Modern Industrialization and Eternal Ores.
+These 18 mods get materials and nothing else: Twilight Forest, Ice and Fire, Neo Vitae, Thaumaturge, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, Psi, The Aether, L_Ender's Cataclysm, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Modern Industrialization and Eternal Ores.
 
 
 ## ![What you need](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/section-requirements.png)

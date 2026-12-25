@@ -52,6 +52,7 @@ import dev.gkissel.forgeweave.caster.CasterStatus;
 import dev.gkissel.forgeweave.caster.CasterView;
 import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
+import dev.gkissel.forgeweave.compat.rs2.ForgeweaveRs2Compat;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
@@ -202,15 +203,35 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
      */
     public abstract boolean accept(List<ItemStack> stacks, CastTarget target, @Nullable ResourceLocation alloy, boolean simulate);
 
-    /** Every order {@code stacks} could be for the casts on the rack. {@link #resultOf} says what comes of each. */
+    /** Every order {@code stacks} could be for the casts on the rack. {@link #yieldOf} says what comes of each. */
     public abstract List<CastTarget> ordersFor(List<ItemStack> stacks);
 
     /**
-     * What {@code stacks} would come out as if they were an {@code order} of their own, on the core this
-     * Caster has now. Empty when it couldn't begin on them right away: no multiblock, no cast, too little
-     * heat, a redstone signal or an output with no room.
+     * What {@code stacks} come out as if they are an {@code order} of their own, on the core this Caster has
+     * now. Empty when that is nothing, and without a multiblock or the cast.
      */
-    public abstract List<ItemStack> resultOf(List<ItemStack> stacks, CastTarget order);
+    public abstract List<ItemStack> yieldOf(List<ItemStack> stacks, CastTarget order);
+
+    /**
+     * {@link #yieldOf} for an order this Caster could begin on right away, and empty for any other: too
+     * little heat, a redstone signal, or an output with no room.
+     */
+    public final List<ItemStack> resultOf(List<ItemStack> stacks, CastTarget order) {
+        List<ItemStack> results = yieldOf(stacks, order);
+        return !results.isEmpty() && results.stream().allMatch(result -> output.room(result.copyWithCount(1)) > 0)
+                && isReadyFor(host(), stacks.stream().map(recipes()::melting)) ? results : List.of();
+    }
+
+    /** The default cast by its own name, with the picked alloy if this Caster makes any. */
+    public CastTarget defaultOrder() {
+        CastRack.Position position = rack.find(CastTarget.DEFAULT);
+        return position == null ? CastTarget.DEFAULT : position.target();
+    }
+
+    /** Whether nothing is waiting, melting, cooling or ready to be taken. */
+    public boolean isDone() {
+        return input.isEmpty() && batch == null && pour == null && reserved.isEmpty() && output.isEmpty();
+    }
 
     /** Whether {@code fluid} is a metal that {@code order} is made of, asked when a batch or a pour of it ends. */
     protected abstract boolean isMetalOf(CastTarget order, Fluid fluid);
@@ -853,9 +874,19 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
 
     private static <T extends CasterBlockEntity> void registerCapabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type,
-                (caster, side) -> caster.itemHandler(side == null ? SideMode.IN_AND_OUT : caster.sides().mode(side)));
+                (caster, side) -> side != null && caster.isOrderedFrom(side) ? null
+                        : caster.itemHandler(side == null ? SideMode.IN_AND_OUT : caster.sides().mode(side)));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type,
                 (caster, side) -> caster.fluidHandler(side == null || caster.sides().mode(side).gives()));
+    }
+
+    /**
+     * Whether {@code side} has a Refined Storage Autocrafter, which gives its orders another way (#1330). It
+     * would put the same items into an inventory as well, so there it finds none.
+     */
+    boolean isOrderedFrom(Direction side) {
+        BlockPos pos = worldPosition.relative(side);
+        return level != null && level.isLoaded(pos) && ForgeweaveRs2Compat.isAutocrafter(level.getBlockState(pos));
     }
 
     @Nullable

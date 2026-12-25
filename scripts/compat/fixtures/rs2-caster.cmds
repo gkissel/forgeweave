@@ -1,0 +1,67 @@
+# Issue #1330, for the rig pass, at x 64-111 and clear of the corpus. Three small Refined Storage networks, each with
+# an Autocrafter against the front of every Caster, an empty Interface on top of it for the results, an External
+# Storage on a chest as the stock, and an Interface with an Autocrafting Upgrade that orders what it is set to keep.
+# EnderIO is here for its iron gear.
+# The first network has 3 Casters in one smeltery. One has only an ingot cast. One has an ingot and a gear cast and
+# makes gears, because those are its default. The Alloy Caster is told nothing but its metals. The second network casts
+# iron blocks in the basin, and its other Caster has to refuse: the ingot and the nugget cast both fit its order, and
+# its default, the basin, doesn't. The third has no fuel. The sprint is five minutes of game time.
+forceload add 64 0 111 15
+fill 65 -60 1 69 -60 5 forgeweave:seared_bricks
+fill 65 -59 1 69 -58 5 forgeweave:seared_bricks
+fill 66 -59 2 68 -58 4 minecraft:air
+setblock 65 -59 3 forgeweave:seared_tank replace
+data merge block 65 -59 3 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 66 -58 5 forgeweave:seared_caster[facing=south]{rack:{default:0,Items:[{Slot:0b,count:1,id:"forgeweave:cast_ingot"}]},sides:{front:"input",top:"output"}} replace
+setblock 67 -58 5 forgeweave:seared_caster[facing=south]{rack:{default:1,Items:[{Slot:0b,count:1,id:"forgeweave:cast_ingot"},{Slot:1b,count:1,id:"forgeweave:cast_gear"}]},sides:{front:"input",top:"output"}} replace
+setblock 68 -58 5 forgeweave:alloy_caster[facing=south]{rack:{default:0,Items:[{Slot:0b,count:1,id:"forgeweave:cast_ingot"}]},sides:{front:"input",top:"output"}} replace
+setblock 67 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 66 -58 6 refinedstorage:autocrafter[direction=north]{patterns:{i0:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1330,0,0,1],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:raw_iron",components:{}},amount:2L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:3L}}]}}}}} replace
+setblock 67 -58 6 refinedstorage:autocrafter[direction=north]{patterns:{i0:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1330,0,0,2],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:4L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"enderio:iron_gear",components:{}},amount:1L}}]}}}}} replace
+setblock 68 -58 6 refinedstorage:autocrafter[direction=north]{patterns:{i0:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1330,0,0,3],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"forgeweave:raw_cobalt",components:{}},amount:2L},allowedAlternativeIds:[]}},{input:{input:{resource:{type:"refinedstorage:item",item:"forgeweave:raw_ardite",components:{}},amount:2L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"forgeweave:manyullyn_ingot",components:{}},amount:3L}}]}}}}} replace
+setblock 66 -57 5 refinedstorage:interface replace
+setblock 66 -57 6 refinedstorage:cable replace
+setblock 67 -57 5 refinedstorage:interface replace
+setblock 67 -57 6 refinedstorage:cable replace
+setblock 68 -57 5 refinedstorage:interface replace
+setblock 68 -57 6 refinedstorage:cable replace
+setblock 66 -57 7 refinedstorage:external_storage[direction=up] replace
+setblock 66 -56 7 minecraft:chest{Items:[{Slot:0b,count:64,id:"minecraft:raw_iron"},{Slot:1b,count:64,id:"minecraft:raw_iron"},{Slot:2b,count:64,id:"minecraft:raw_iron"},{Slot:3b,count:64,id:"minecraft:raw_iron"},{Slot:4b,count:64,id:"minecraft:raw_iron"},{Slot:5b,count:64,id:"minecraft:raw_iron"},{Slot:6b,count:64,id:"minecraft:raw_iron"},{Slot:7b,count:64,id:"forgeweave:raw_cobalt"},{Slot:8b,count:64,id:"forgeweave:raw_ardite"}]} replace
+setblock 67 -57 7 refinedstorage:creative_controller replace
+setblock 67 -57 8 refinedstorage:interface{rf:{s0:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:64L},s1:{resource:{type:"refinedstorage:item",item:"enderio:iron_gear",components:{}},amount:3L},s2:{resource:{type:"refinedstorage:item",item:"forgeweave:manyullyn_ingot",components:{}},amount:30L}},upgr:{i0:{id:"refinedstorage:autocrafting_upgrade",count:1}}} replace
+fill 72 -60 1 76 -60 5 forgeweave:seared_bricks
+fill 72 -59 1 76 -58 5 forgeweave:seared_bricks
+fill 73 -59 2 75 -58 4 minecraft:air
+setblock 72 -59 3 forgeweave:seared_tank replace
+data merge block 72 -59 3 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 73 -58 5 forgeweave:seared_caster[facing=south]{rack:{default:0,Items:[]},sides:{front:"input",top:"output"}} replace
+setblock 75 -58 5 forgeweave:seared_caster[facing=south]{rack:{default:8,Items:[{Slot:0b,count:1,id:"forgeweave:cast_ingot"},{Slot:1b,count:1,id:"forgeweave:cast_nugget"}]},sides:{front:"input",top:"output"}} replace
+setblock 74 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 73 -58 6 refinedstorage:autocrafter[direction=north]{patterns:{i0:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1330,0,0,4],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:9L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"minecraft:iron_block",components:{}},amount:1L}}]}}}}} replace
+setblock 75 -58 6 refinedstorage:autocrafter[direction=north]{patterns:{i0:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1330,0,0,5],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:raw_iron",components:{}},amount:2L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:3L}}]}}}}} replace
+setblock 73 -57 5 refinedstorage:interface replace
+setblock 73 -57 6 refinedstorage:cable replace
+setblock 73 -57 7 refinedstorage:external_storage[direction=up] replace
+setblock 73 -56 7 minecraft:chest{Items:[{Slot:0b,count:64,id:"minecraft:iron_ingot"}]} replace
+setblock 72 -57 7 refinedstorage:creative_controller replace
+setblock 72 -57 8 refinedstorage:interface{rf:{s0:{resource:{type:"refinedstorage:item",item:"minecraft:iron_block",components:{}},amount:2L}},upgr:{i0:{id:"refinedstorage:autocrafting_upgrade",count:1}}} replace
+setblock 75 -57 5 refinedstorage:interface replace
+setblock 75 -57 6 refinedstorage:cable replace
+setblock 75 -57 7 refinedstorage:external_storage[direction=up] replace
+setblock 75 -56 7 minecraft:chest{Items:[{Slot:0b,count:64,id:"minecraft:raw_iron"}]} replace
+setblock 76 -57 7 refinedstorage:creative_controller replace
+setblock 76 -57 8 refinedstorage:interface{rf:{s0:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:6L}},upgr:{i0:{id:"refinedstorage:autocrafting_upgrade",count:1}}} replace
+fill 80 -60 1 84 -60 5 forgeweave:seared_bricks
+fill 80 -59 1 84 -58 5 forgeweave:seared_bricks
+fill 81 -59 2 83 -58 4 minecraft:air
+setblock 80 -59 3 forgeweave:seared_tank replace
+setblock 81 -58 5 forgeweave:seared_caster[facing=south]{rack:{default:0,Items:[{Slot:0b,count:1,id:"forgeweave:cast_ingot"}]},sides:{front:"input",top:"output"}} replace
+setblock 82 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 81 -58 6 refinedstorage:autocrafter[direction=north]{patterns:{i0:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1330,0,0,6],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:raw_iron",components:{}},amount:2L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:3L}}]}}}}} replace
+setblock 81 -57 5 refinedstorage:interface replace
+setblock 81 -57 6 refinedstorage:cable replace
+setblock 81 -57 7 refinedstorage:external_storage[direction=up] replace
+setblock 81 -56 7 minecraft:chest{Items:[{Slot:0b,count:64,id:"minecraft:raw_iron"}]} replace
+setblock 82 -57 7 refinedstorage:creative_controller replace
+setblock 82 -57 8 refinedstorage:interface{rf:{s0:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:6L}},upgr:{i0:{id:"refinedstorage:autocrafting_upgrade",count:1}}} replace
+tick sprint 6000

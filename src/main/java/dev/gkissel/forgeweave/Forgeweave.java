@@ -74,6 +74,7 @@ import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.mekanism.ForgeweaveMekanismCompat;
 import dev.gkissel.forgeweave.compat.mysticalagriculture.MysticalAugments;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
+import dev.gkissel.forgeweave.compat.rs2.ForgeweaveRs2Compat;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.ForgeweaveConfigCondition; // #995
 import dev.gkissel.forgeweave.config.ForgeweaveConfigMigration; // #968 -- and the four SERVER specs
@@ -437,6 +438,11 @@ public class Forgeweave {
         // behind this call implements an appeng interface and cannot link without the mod.
         if (ModList.get().isLoaded(ForgeweaveAe2Compat.MODID)) {
             ForgeweaveAe2Compat.register(modEventBus);
+        }
+        // #1330 -- Refined Storage's Autocrafters and the Casters. Same load-bearing guard: the sink behind
+        // this call implements a com.refinedmods interface and cannot link without the mod.
+        if (ModList.get().isLoaded(ForgeweaveRs2Compat.MODID)) {
+            ForgeweaveRs2Compat.register(modEventBus);
         }
     }
 
