@@ -64,5 +64,22 @@
     "name": "reservoir_multiblock",
     "type": "structure",
     "data": "structure/reservoir.json"
+  },
+  {
+    "name": "caster",
+    "type": "image with text below",
+    "image": "forgeweave:textures/gui/book/seared_caster.png"
+  },
+  {
+    "name": "caster_working",
+    "type": "text"
+  },
+  {
+    "name": "caster_casts",
+    "type": "text"
+  },
+  {
+    "name": "caster_stops",
+    "type": "text"
   }
 ]

@@ -105,7 +105,8 @@ public record ForgeweaveConfigCondition(String toggle) implements ICondition {
             Map.entry("modifiers", ForgeweaveConfig.MODIFIERS),
             Map.entry("toolLeveling", ForgeweaveConfig.TOOL_LEVELING),
             Map.entry("genTrackBOres", ForgeweaveConfig.GEN_TRACK_B_ORES),
-            Map.entry("energizedTank", ForgeweaveConfig.ENERGIZED_TANK));
+            Map.entry("energizedTank", ForgeweaveConfig.ENERGIZED_TANK),
+            Map.entry("searedCaster", ForgeweaveConfig.SEARED_CASTER));
 
     public static final MapCodec<ForgeweaveConfigCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
             .group(Codec.STRING.fieldOf("toggle").forGetter(ForgeweaveConfigCondition::toggle))

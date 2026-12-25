@@ -167,6 +167,7 @@ public class EnergyTraitGameTests {
                 helper.runAfterDelay(5, () -> {
                     pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
                     int atNight = EnergyBuffer.stored(pickaxe);
+                    GameTestCompat.setDayTime(level, 6000); // the clock is shared with every other test
                     helper.assertTrue(atNight == afterDaylight, "must not recharge at night, got " + atNight);
                     helper.succeed();
                 });

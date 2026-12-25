@@ -80,7 +80,7 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * something is heating and every {@value #SWEEP_INTERVAL_TICKS} while merely formed, and
  * revalidation-on-read for the structure ({@link #structure()}).
  */
-public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenuHost, TankOwner, MeltHeat {
+public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenuHost, CasterHost, MeltHeat {
     /** Upstream's {@code TileHeatingStructure.TIME_FACTOR}: heat costs are stored at this resolution. */
     public static final int TIME_FACTOR = 8;
     /** Upstream {@code TileSearedFurnace}'s {@code maxStackSize} of 16. */
@@ -182,6 +182,8 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
 
     private long lastSweepTick = NEVER;
 
+    private final CasterWaiters casterWaiters = new CasterWaiters();
+
     public SearedFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ForgeweaveBlockEntities.SEARED_FURNACE.get(), pos, state);
     }
@@ -229,7 +231,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         SmelteryStructure found = result.structure();
         if (!Objects.equals(found, structure)) {
             structure = found;
-            resizeInventory(found == null ? 0 : 9 + 3 * found.interiorVolume());
+            resizeInventory(slotsFor(found));
             setChanged();
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
@@ -242,6 +244,11 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
             }
             if (currentTank != null && !tanks.contains(currentTank)) {
                 currentTank = null;
+            }
+            for (BlockPos pos : result.casters()) {
+                if (level.getBlockEntity(pos) instanceof SearedCasterBlockEntity caster) {
+                    caster.setCore(worldPosition);
+                }
             }
             refreshFuelDisplay();
             armMeltTick();
@@ -485,6 +492,57 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         if (!level.getBlockTicks().hasScheduledTick(worldPosition, block)) {
             level.scheduleTick(worldPosition, block, heating ? HEAT_INTERVAL_TICKS : SWEEP_INTERVAL_TICKS);
         }
+    }
+
+    // ------------------------------------------------------------------ the Caster's side
+
+    private static int slotsFor(@Nullable SmelteryStructure structure) {
+        return structure == null ? 0 : 9 + 3 * structure.interiorVolume();
+    }
+
+    @Override
+    public void fuelArrived() {
+        armMeltTick();
+        casterWaiters.wake(level);
+    }
+
+    @Override
+    public Component casterHostName() {
+        return getDisplayName();
+    }
+
+    @Override
+    public int casterSlots() {
+        return slotsFor(structure());
+    }
+
+    /** The furnace has no tier, so ore pays what a Standard Core pays. */
+    @Override
+    public float casterYield() {
+        return SmelteryCore.STANDARD.yieldMultiplier();
+    }
+
+    @Override
+    public MeltHeat casterHeat() {
+        return this;
+    }
+
+    @Nullable
+    @Override
+    public SmelteryTank casterTank() {
+        return null;
+    }
+
+    @Override
+    public CasterFuel casterFuel() {
+        refreshFuelDisplay();
+        int temperature = fuel > 0 ? fuelTemperature : nextFuelTemperature();
+        return new CasterFuel(fuelDisplayFluid, 0, 0, temperature, false);
+    }
+
+    @Override
+    public CasterWaiters casterWaiters() {
+        return casterWaiters;
     }
 
     // ------------------------------------------------------------------ fuel

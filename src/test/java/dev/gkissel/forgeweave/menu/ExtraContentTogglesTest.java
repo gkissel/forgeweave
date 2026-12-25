@@ -30,7 +30,8 @@ import dev.gkissel.forgeweave.config.LoadedServerConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
- * Issue #1336: {@code modifierWorktable} and {@code borderlessGlass}, on, off and under classic, at
+ * Issue #1336: {@code modifierWorktable} and {@code borderlessGlass}, and #986's {@code searedCaster},
+ * on, off and under classic, at
  * {@link ContentFamilies#itemEnabled}, plus the generated recipes that carry the gate. Runs against
  * in-memory configs, which are unloaded again after each test because the specs are static.
  */
@@ -74,7 +75,8 @@ class ExtraContentTogglesTest {
     }
 
     @Test
-    void bothAreOnByDefaultAndHideNothing() {
+    void allAreOnByDefaultAndHideNothing() {
+        assertTrue(ForgeweaveConfig.SEARED_CASTER.get());
         assertTrue(ForgeweaveConfig.MODIFIER_WORKTABLE.get());
         assertTrue(ForgeweaveConfig.BORDERLESS_GLASS.get());
         assertEquals(List.of(), hidden());
@@ -84,6 +86,12 @@ class ExtraContentTogglesTest {
     void theWorktableToggleHidesTheWorktableAlone() {
         ForgeweaveConfig.MODIFIER_WORKTABLE.set(false);
         assertEquals(List.of(ForgeweaveItems.MODIFIER_WORKTABLE.get()), hidden());
+    }
+
+    @Test
+    void theCasterToggleHidesTheCasterAlone() {
+        ForgeweaveConfig.SEARED_CASTER.set(false);
+        assertEquals(List.of(ForgeweaveItems.SEARED_CASTER.get()), hidden());
     }
 
     @Test
@@ -97,8 +105,9 @@ class ExtraContentTogglesTest {
     }
 
     @Test
-    void classicHidesBothWithoutChangingEitherOption() {
+    void classicHidesThemWithoutChangingAnyOption() {
         ForgeweaveConfig.CLASSIC.set(true);
+        assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.SEARED_CASTER.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.MODIFIER_WORKTABLE.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get()));
         assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS.get()));
@@ -113,6 +122,7 @@ class ExtraContentTogglesTest {
     void everyRecipeForAGatedItemIsAGatedRecipe() throws IOException {
         int glass = 0;
         int worktable = 0;
+        int caster = 0;
         try (Stream<Path> files = Files.walk(recipes())) {
             for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
                 JsonObject recipe = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
@@ -127,10 +137,14 @@ class ExtraContentTogglesTest {
                 } else if (id.equals("forgeweave:modifier_worktable")) {
                     assertEquals("forgeweave:gated_shaped", type, file.toString());
                     worktable++;
+                } else if (id.equals("forgeweave:seared_caster")) {
+                    assertEquals("forgeweave:gated_shaped", type, file.toString());
+                    caster++;
                 }
             }
         }
         assertEquals(68, glass, "two ways into each of the 34 borderless glasses");
         assertEquals(1, worktable);
+        assertEquals(1, caster);
     }
 }

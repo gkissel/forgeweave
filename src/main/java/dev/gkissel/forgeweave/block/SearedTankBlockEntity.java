@@ -82,7 +82,7 @@ public class SearedTankBlockEntity extends BlockEntity {
             // SmelteryControllerBlockEntity#armMeltTick.
             if (corePos != null && tank.getFluidAmount() > lastFluidAmount
                     && level.getBlockEntity(corePos) instanceof TankOwner core) {
-                core.armMeltTick();
+                core.fuelArrived();
             }
             lastFluidAmount = tank.getFluidAmount();
         }

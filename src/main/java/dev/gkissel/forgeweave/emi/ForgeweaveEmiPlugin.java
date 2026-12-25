@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -55,7 +55,7 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 
 /**
- * Forgeweave's native EMI plugin (issue #971): all 14 recipe categories the JEI plugin has, with
+ * Forgeweave's native EMI plugin (issue #971): all 16 recipe categories the JEI plugin has, with
  * their workstations, the part/tool/texture stack comparisons, the station screens' exclusion
  * areas, the smeltery tank's hovered-fluid lookup, the fill buttons, the Mending Moss info page and
  * the retextured stations' every-variant crafting output.
@@ -70,7 +70,7 @@ import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
  * <p>No category shows up twice. Read off EMI 1.1.24's own source: the bridge collects the mod id of
  * every {@code @EmiEntrypoint} class ({@code EmiAgnosNeoForge#getPluginsAgnos}, the id of the mod file
  * the class sits in) and skips any JEI category whose id has one of those namespaces, logging
- * "Skipping recipe category ... because mod is already handled". All 14 of Forgeweave's are {@code
+ * "Skipping recipe category ... because mod is already handled". All 16 of Forgeweave's are {@code
  * forgeweave:*}, so the bridge leaves every one of them to this plugin.
  *
  * <p>That skip only covers Forgeweave-namespaced categories, though. The bridge still forwards what
@@ -124,7 +124,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         if (content.mendingMossInfo() && !jeiBridged) {
             registry.addRecipe(new EmiInfoRecipe(List.of(EmiStack.of(ForgeweaveItems.MENDING_MOSS.get())),
                     List.of(Component.translatable("tooltip.forgeweave.mending_moss.source")),
-                    ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "/info/mending_moss")));
+                    Identifier.fromNamespaceAndPath(Forgeweave.MODID, "/info/mending_moss")));
         }
     }
 
@@ -139,7 +139,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
                 .stream()
                 .filter(holder -> holder.value() instanceof RetexturedShapedRecipe)
                 .toList();
-        Set<ResourceLocation> ids = retextured.stream().map(RecipeHolder::id).collect(Collectors.toSet());
+        Set<Identifier> ids = retextured.stream().map(RecipeHolder::id).collect(Collectors.toSet());
         registry.removeRecipes(recipe -> ids.contains(recipe.getId()) && !(recipe instanceof RetexturedCraftingEmiRecipe));
         for (RecipeHolder<CraftingRecipe> holder : retextured) {
             registry.addRecipe(new RetexturedCraftingEmiRecipe(holder, (RetexturedShapedRecipe) holder.value()));
@@ -153,7 +153,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
      * {@link RecipeViewerContent#disabledCrafting} for a toggle flipped mid-session.
      */
     private static void hideDisabledRecipes(EmiRegistry registry) {
-        Set<ResourceLocation> ids = Stream.concat(
+        Set<Identifier> ids = Stream.concat(
                         RecipeViewerContent.disabledCrafting(
                                 registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)).stream(),
                         RecipeViewerContent.disabledStonecutting(
@@ -194,6 +194,10 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         workstation(registry, ForgeweaveItems.ENERGIZED_TANK.get(), ForgeweaveEmiCategories.SMELTERY_FUEL);
         workstation(registry, ForgeweaveItems.CASTING_TABLE.get(), ForgeweaveEmiCategories.CASTING_TABLE);
         workstation(registry, ForgeweaveItems.CASTING_BASIN.get(), ForgeweaveEmiCategories.CASTING_BASIN);
+        if (RecipeViewerContent.showsCaster()) { // #986
+            workstation(registry, ForgeweaveItems.SEARED_CASTER.get(), ForgeweaveEmiCategories.SEARED_CASTER,
+                    ForgeweaveEmiCategories.MELTING, ForgeweaveEmiCategories.CASTING_TABLE, ForgeweaveEmiCategories.CASTING_BASIN);
+        }
         if (!jeiBridged) {
             workstation(registry, ForgeweaveItems.CRAFTING_STATION.get(), VanillaEmiRecipeCategories.CRAFTING);
             // #442: upstream's JEIPlugin makes the seared furnace controller a catalyst of vanilla smelting.
@@ -225,6 +229,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         add(registry, ForgeweaveEmiCategories.ALLOYING, content.alloying(), AlloyingEmiRecipe::new);
         addCasting(registry, ForgeweaveEmiCategories.CASTING_TABLE, content.castingTable(), CastingEmiRecipe.BLOCK_V_TABLE);
         addCasting(registry, ForgeweaveEmiCategories.CASTING_BASIN, content.castingBasin(), CastingEmiRecipe.BLOCK_V_BASIN);
+        add(registry, ForgeweaveEmiCategories.SEARED_CASTER, content.caster(), CasterEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.MODIFIER_APPLICATION, content.modifierApplication(),
                 ModifierApplicationEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.EMBOSSING, content.embossing(), EmbossingEmiRecipe::new);
@@ -236,7 +241,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
     }
 
     private static <T> void add(EmiRegistry registry, EmiRecipeCategory category, List<T> rows,
-            BiFunction<ResourceLocation, T, EmiRecipe> recipe) {
+            BiFunction<Identifier, T, EmiRecipe> recipe) {
         for (int i = 0; i < rows.size(); i++) {
             registry.addRecipe(recipe.apply(ForgeweaveEmiCategories.recipeId(category, i), rows.get(i)));
         }

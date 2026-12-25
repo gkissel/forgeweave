@@ -56,6 +56,7 @@ def compatDisabledMain = [
         'dev/gkissel/forgeweave/ponder/ForgeweaveCastingScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveEnergizedTankScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweavePonderPlugin.java',
+        'dev/gkissel/forgeweave/ponder/ForgeweaveSearedCasterScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveSearedFurnaceScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveSearedReservoirScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveSmelteryScenes.java',

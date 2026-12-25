@@ -1,0 +1,35 @@
+{
+    decoder: "item_stack",
+    expect: {
+        components: {
+            "forgeweave:fluid_contents": [
+                {
+                    amount: 72,
+                    id: "forgeweave:molten_iron"
+                },
+                {
+                    amount: 48,
+                    id: "forgeweave:molten_steel"
+                }
+            ]
+        },
+        id: "forgeweave:seared_caster"
+    },
+    nbt: {
+        components: {
+            "forgeweave:fluid_contents": [
+                {
+                    amount: 72,
+                    id: "forgeweave:molten_iron"
+                },
+                {
+                    amount: 48,
+                    id: "forgeweave:molten_steel"
+                }
+            ]
+        },
+        count: 1,
+        id: "forgeweave:seared_caster"
+    },
+    what: "Issue #986: a broken seared Caster, which keeps the metal its casts had not used yet. The `fluid_contents` component is new here. It is a list, where the seared tank's `fluid_content` holds a single fluid, because melting one item can leave two metals behind."
+}
