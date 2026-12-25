@@ -5,18 +5,18 @@
   "temperature": 1200,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "create:crushed_raw_osmium"
     },
     {
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "mekanism:ingot_osmium"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:osmium_ingot"
         },
         {

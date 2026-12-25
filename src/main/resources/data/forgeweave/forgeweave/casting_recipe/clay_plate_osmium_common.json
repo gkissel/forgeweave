@@ -17,11 +17,11 @@
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "mekanism:ingot_osmium"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:osmium_ingot"
         },
         {

@@ -58,7 +58,7 @@
   "color": "#8FC2ED",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "bigreactors:cyanite_ingot"
     }
   ]

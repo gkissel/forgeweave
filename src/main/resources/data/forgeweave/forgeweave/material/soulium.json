@@ -58,7 +58,7 @@
   "color": "#8C563C",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mysticalagriculture:soulium_ingot"
     }
   ]

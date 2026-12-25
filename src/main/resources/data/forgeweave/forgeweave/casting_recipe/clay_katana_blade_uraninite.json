@@ -15,11 +15,11 @@
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "powah:uraninite_raw"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:uraninite_ingot"
         }
       ]

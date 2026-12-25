@@ -35,6 +35,6 @@
   "enchantability": 10,
   "color": "#E98219",
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "allthemodium:allthemodium_ingot" }
+    { "type": "forgeweave:item_registered", "value": "allthemodium:allthemodium_ingot" }
   ]
 }

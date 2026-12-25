@@ -34,9 +34,6 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfigCondition;
  */
 class ConditionTypesTest {
 
-    private static final List<Path> ROOTS = List.of(
-            Path.of("src/main/resources"), Path.of("src/generated/resources"), Path.of("src/gametest/resources"));
-
     @Test
     void everyConditionTypeIsRegistered() throws Exception {
         Set<String> known = registeredConditionTypes();
@@ -44,20 +41,30 @@ class ConditionTypesTest {
                 "reading the registered condition types went wrong: " + known);
 
         List<String> unknown = new ArrayList<>();
-        for (Path root : ROOTS) {
-            if (!Files.isDirectory(root)) {
-                continue;
-            }
+        Set<String> used = new HashSet<>();
+        for (Path root : resourceRoots()) {
             try (Stream<Path> files = Files.walk(root)) {
                 for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
                     try (Reader reader = Files.newBufferedReader(file)) {
-                        collect(JsonParser.parseReader(reader), file, known, unknown);
+                        collect(JsonParser.parseReader(reader), file, known, used, unknown);
                     }
                 }
             }
         }
+        assertTrue(used.contains("forgeweave:item_registered") && used.contains("neoforge:mod_loaded"),
+                "non-vacuity: the shipped JSON uses only " + used);
         assertTrue(unknown.isEmpty(), unknown.size() + " conditions of an unregistered type, e.g. "
                 + unknown.subList(0, Math.min(10, unknown.size())));
+    }
+
+    /** The three resource folders, found from the project root: the tests run in a directory of their own. */
+    static List<Path> resourceRoots() {
+        Path root = Path.of("").toAbsolutePath();
+        while (!Files.exists(root.resolve("settings.gradle"))) {
+            root = root.getParent();
+        }
+        return Stream.of("main", "generated", "gametest").map(root.resolve("src")::resolve)
+                .map(source -> source.resolve("resources")).toList();
     }
 
     /** The ids of NeoForge's own condition codec holders and Forgeweave's. */
@@ -73,32 +80,33 @@ class ConditionTypesTest {
         return known;
     }
 
-    private static void collect(JsonElement node, Path file, Set<String> known, List<String> unknown) throws IOException {
+    private static void collect(JsonElement node, Path file, Set<String> known, Set<String> used, List<String> unknown) throws IOException {
         if (node.isJsonArray()) {
             for (JsonElement child : node.getAsJsonArray()) {
-                collect(child, file, known, unknown);
+                collect(child, file, known, used, unknown);
             }
         } else if (node.isJsonObject()) {
             JsonObject object = node.getAsJsonObject();
             for (var entry : object.entrySet()) {
                 if (entry.getKey().equals("neoforge:conditions") && entry.getValue().isJsonArray()) {
                     for (JsonElement condition : entry.getValue().getAsJsonArray()) {
-                        check(condition, file, known, unknown);
+                        check(condition, file, known, used, unknown);
                     }
                 } else {
-                    collect(entry.getValue(), file, known, unknown);
+                    collect(entry.getValue(), file, known, used, unknown);
                 }
             }
         }
     }
 
     /** One condition, and the conditions an {@code and}/{@code or}/{@code not} nests. */
-    private static void check(JsonElement condition, Path file, Set<String> known, List<String> unknown) {
+    private static void check(JsonElement condition, Path file, Set<String> known, Set<String> used, List<String> unknown) {
         if (!condition.isJsonObject() || !condition.getAsJsonObject().has("type")) {
             return;
         }
         JsonObject object = condition.getAsJsonObject();
         String type = object.get("type").getAsString();
+        used.add(type);
         if (!known.contains(type)) {
             unknown.add(type + " in " + file);
         }
@@ -106,7 +114,7 @@ class ConditionTypesTest {
             JsonElement nested = object.get(key);
             if (nested != null && (nested.isJsonObject() || nested.isJsonArray())) {
                 for (JsonElement child : nested.isJsonArray() ? nested.getAsJsonArray() : List.of(nested)) {
-                    check(child, file, known, unknown);
+                    check(child, file, known, used, unknown);
                 }
             }
         }

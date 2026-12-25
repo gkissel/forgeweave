@@ -297,7 +297,7 @@ class AlloyRecipeTest {
                     .flatMap(value -> conditionItems(value.getAsJsonObject()).stream())
                     .toList();
         }
-        assertEquals("neoforge:registered", condition.get("type").getAsString());
+        assertEquals("forgeweave:item_registered", condition.get("type").getAsString());
         return List.of(condition.get("value").getAsString());
     }
 
@@ -324,7 +324,7 @@ class AlloyRecipeTest {
         assertEquals(2, json.getAsJsonObject("result").get("amount").getAsInt());
         assertEquals(priority, json.has("priority") ? json.get("priority").getAsInt() : 0);
         JsonObject condition = json.getAsJsonArray("neoforge:conditions").get(0).getAsJsonObject();
-        assertEquals("neoforge:registered", condition.get("type").getAsString());
+        assertEquals("forgeweave:item_registered", condition.get("type").getAsString());
         assertEquals("allthemodium:" + alloy + "_ingot", condition.get("value").getAsString());
     }
 

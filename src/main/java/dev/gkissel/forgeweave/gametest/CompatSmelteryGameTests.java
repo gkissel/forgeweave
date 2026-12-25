@@ -213,7 +213,7 @@ public class CompatSmelteryGameTests {
      * Neo Vitae's hellforged are not in the material registry, and no melting, casting or alloy row
      * of theirs loaded. A row counts as theirs when its id names the material, or when it pours or
      * makes the material's own molten fluid. Each material JSON is gated on an item from its
-     * provider, for example {@code neoforge:registered mekanism:alloy_infused}.
+     * provider, for example {@code forgeweave:item_registered mekanism:alloy_infused}.
      */
     @GameTest(template = "empty")
     public static void unsuppliedCompatMaterialsAndTheirSmelteryRowsDoNotLoad(GameTestHelper helper) {

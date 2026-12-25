@@ -54,7 +54,7 @@
   "color": "#E3D6A0",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "iceandfire:dragonbone"
     }
   ]

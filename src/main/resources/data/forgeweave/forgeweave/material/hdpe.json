@@ -53,7 +53,7 @@
   "color": "#EDE7D9",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:hdpe_stick"
     }
   ]

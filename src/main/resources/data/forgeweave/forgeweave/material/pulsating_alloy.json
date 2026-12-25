@@ -62,7 +62,7 @@
   "color": "#43CBB0",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "enderio:pulsating_alloy_ingot"
     }
   ]

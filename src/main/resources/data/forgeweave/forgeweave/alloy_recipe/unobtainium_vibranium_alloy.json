@@ -16,7 +16,7 @@
   "priority": 2,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "allthemodium:unobtainium_vibranium_alloy_ingot"
     }
   ]

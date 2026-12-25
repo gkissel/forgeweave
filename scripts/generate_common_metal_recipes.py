@@ -74,7 +74,7 @@ def write(path: Path, row: dict) -> None:
 
 
 def registered(item: str) -> dict:
-    return {"type": "neoforge:registered", "value": item}
+    return {"type": "forgeweave:item_registered", "value": item}
 
 
 def sources(metal: str) -> list[tuple[str, str, int, list[dict]]]:

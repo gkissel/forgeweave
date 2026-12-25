@@ -14,7 +14,7 @@
   "consumes_cast": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "enderio:conductive_alloy_ingot"
     },
     {

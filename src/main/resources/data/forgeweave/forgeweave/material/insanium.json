@@ -62,7 +62,7 @@
   "color": "#7100B2",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mysticalagradditions:insanium_ingot"
     }
   ]
