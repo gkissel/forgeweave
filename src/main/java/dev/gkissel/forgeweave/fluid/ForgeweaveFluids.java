@@ -89,6 +89,10 @@ public final class ForgeweaveFluids {
     private static final Identifier STONE_STILL = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "derived/block/liquid_stone");
     private static final Identifier STONE_FLOWING = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "derived/block/liquid_stone_flow");
 
+    // #1331: a melt with stars in it, original art (scripts/generate_star_metal_texture.py), tinted per fluid.
+    private static final Identifier STAR_STILL = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "block/molten_star_metal");
+    private static final Identifier STAR_FLOWING = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "block/molten_star_metal_flow");
+
     /** A registered smeltery fluid: its registry name, its client tint and textures, its {@link BucketItem} (#286), and the smeltery-fuel-gating temperature that governs it (upstream's {@code FluidType#getTemperature}). */
     public record MoltenMetal(String name, DeferredHolder<FluidType, FluidType> fluidType, DeferredHolder<Fluid, FlowingFluid> still,
             DeferredHolder<Fluid, FlowingFluid> flowing, DeferredBlock<LiquidBlock> block, DeferredItem<BucketItem> bucket,
@@ -437,6 +441,11 @@ public final class ForgeweaveFluids {
     public static final MoltenMetal PROSPERITY = register("prosperity", 0x84A6A2, 1124);
     public static final MoltenMetal SOULIUM = register("soulium", 0x8C5A30, 1278);
 
+    // Issue #1331: Super Cool Calculator's three metals. Temperatures are scripts/_compat_smeltery_data.py's.
+    public static final MoltenMetal STELLAR_STEEL = registerStarMetal("stellar_steel", 0x4A64B8, 1352);
+    public static final MoltenMetal STELLAR_NEUTRONIUM = registerStarMetal("stellar_neutronium", 0xD2CEF8, 1364);
+    public static final MoltenMetal STELLAR_DARK_MATTER = registerStarMetal("stellar_dark_matter", 0x8E3A82, 1376);
+
     public static final MoltenMetal ZINC = register("zinc", 0xA9C7C2, 1200);
     public static final MoltenMetal BRASS = register("brass", 0xCCB66A, 1200);
 
@@ -461,6 +470,8 @@ public final class ForgeweaveFluids {
             Map.entry("cast_iron", CAST_IRON), Map.entry("stainless_steel", STAINLESS_STEEL),
             Map.entry("plutonium", PLUTONIUM), Map.entry("antimony", ANTIMONY),
             Map.entry("lithium", LITHIUM), Map.entry("thorium", THORIUM),
+            Map.entry("stellar_steel", STELLAR_STEEL), Map.entry("stellar_neutronium", STELLAR_NEUTRONIUM),
+            Map.entry("stellar_dark_matter", STELLAR_DARK_MATTER),
             Map.entry("zinc", ZINC), Map.entry("brass", BRASS),
             Map.entry("aluminium", ALUMINIUM), Map.entry("bronze", BRONZE),
             Map.entry("conductive_alloy", CONDUCTIVE_ALLOY), Map.entry("constantan", CONSTANTAN),
@@ -572,6 +583,10 @@ public final class ForgeweaveFluids {
     private static MoltenMetal register(String metalId, int color, int temperature) {
         return register("molten_" + metalId, color, temperature, () -> moltenFluidType(temperature),
                 STILL_TEXTURE, FLOWING_TEXTURE);
+    }
+
+    private static MoltenMetal registerStarMetal(String metalId, int color, int temperature) {
+        return register("molten_" + metalId, color, temperature, () -> moltenFluidType(temperature), STAR_STILL, STAR_FLOWING);
     }
 
     private static MoltenMetal register(String name, int color, int temperature,

@@ -218,18 +218,25 @@ public final class BlockSides {
 
     // ------------------------------------------------------------------ the inventories next door
 
+    /**
+     * An inventory next door.
+     *
+     * @param network whose it is, see {@link OrderNetworks}, or {@code null}
+     */
+    public record Neighbour(IItemHandler items, @Nullable String network) {}
+
     /** Where finished items may go right now, front first. Empty while Push is off. */
-    public List<IItemHandler> pushTargets() {
+    public List<Neighbour> pushTargets() {
         return push ? neighbours(SideMode::gives, true) : List.of();
     }
 
     /** Where items may be taken from right now. A face that also gives doesn't pull, or it would take back what it gave. */
     public List<IItemHandler> pullSources() {
-        return pull ? neighbours(mode -> mode == SideMode.INPUT, false) : List.of();
+        return pull ? neighbours(mode -> mode == SideMode.INPUT, false).stream().map(Neighbour::items).toList() : List.of();
     }
 
-    private List<IItemHandler> neighbours(Predicate<SideMode> wanted, boolean pushing) {
-        List<IItemHandler> found = new ArrayList<>();
+    private List<Neighbour> neighbours(Predicate<SideMode> wanted, boolean pushing) {
+        List<Neighbour> found = new ArrayList<>();
         if (!(owner.getLevel() instanceof ServerLevel level)) {
             return found;
         }
@@ -245,7 +252,7 @@ public final class BlockSides {
                     Capabilities.Item.BLOCK, level, pos, key.getOpposite(), () -> !owner.isRemoved(),
                     onNeighbourChanged)).getCapability();
             if (handler != null) {
-                found.add(TransferBridge.oldItems(handler));
+                found.add(new Neighbour(TransferBridge.oldItems(handler), OrderNetworks.at(level, pos, side.getOpposite())));
             }
         }
         return found;

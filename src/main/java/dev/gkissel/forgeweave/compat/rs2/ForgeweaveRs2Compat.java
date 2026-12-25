@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
+import dev.gkissel.forgeweave.caster.OrderNetworks;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
@@ -39,6 +40,7 @@ public final class ForgeweaveRs2Compat {
     /** Called only once Refined Storage is confirmed present. */
     public static void register() {
         patterns = AutocrafterPatterns::sentThrough;
+        OrderNetworks.register(MODID, NetworkBlocks::isNetwork);
     }
 
     /** Whether {@code state} is an Autocrafter. */

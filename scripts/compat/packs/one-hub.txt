@@ -1,0 +1,16 @@
+# Issue #1328, not a checklist group: Applied Energistics 2 and Refined Storage ordering through one Caster Hub at the
+# same time, on real networks. EnderIO is the gear the rig casts.
+mod modrinth ae2 26.1.16-beta d11f9c7da0c962720ca04a28a39df070133d5a034d96ec053657dbf386651d87f3d76a05822835a170b444324eac09fdd8b6da6cd9da9b30311836f90c65d5f3 appliedenergistics2-26.1.16-beta.jar
+mod modrinth guideme 26.1.17-beta 9f341f066fad0b49e8d6818f54e0711fa55630abf5c284d9814bf8f5855989e04c51441fea916cae9ea87d699560c43b920cdf06e946251f100e911cd31a7b51 guideme-26.1.17-beta.jar
+mod modrinth refined-storage 3.3.2 cb6bc53de1dcff558fb34bcbb3fa6c5e48fa2858b9c3dcc5a32f10391fec5603d0e84d606af0c2b1c667d2abb4766e94417f35db6260df1c9761f9574f24ea0c refinedstorage-neoforge-3.3.2.jar
+mod modrinth enderio 9.0.8-alpha 2f9138d234ceb7bc534e72ba4113d0ac70d6f5fae45b98e97475bd054ac550d043c17569bb905af27360690c08521a0d09f826eac65cf2dfadf596e47483d662 enderio-9.0.8-alpha.jar
+# 1.21.1:
+# mod modrinth ae2 19.2.20 5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9 appliedenergistics2-19.2.20.jar
+# mod modrinth guideme 21.1.22 2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24 guideme-21.1.22.jar
+# mod modrinth refined-storage 2.0.9 b98a938b8af859f1952bfb35fb6db712835a7dead88fa15258ac0f4f06b26b08ebfa49fd9a35b2c81f7a745b3cd4370ced98c242d0fe7473ba019d92da8f6c57 refinedstorage-neoforge-2.0.9.jar
+# mod modrinth enderio v8.2.12-beta c4415c1e835fa7eaf7f4528fd685412151968b092e9be91528add11dd981943ba6243eee41ff73923df64d59d8f907901cb006edcb5c02783e73ab656524c995 enderio-8.2.12-beta.jar
+recipes 4616
+recipes-off 4601
+materials 93
+materials-off 93
+rig one-hub

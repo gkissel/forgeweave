@@ -21,6 +21,8 @@ import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.steps;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import dev.gkissel.forgeweave.block.CasterBlockEntity;
@@ -30,6 +32,7 @@ import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -84,7 +87,7 @@ import dev.gkissel.forgeweave.menu.SearedCasterMenu;
 @GameTestHolder(Forgeweave.MODID)
 @PrefixGameTestTemplate(false)
 public class CasterHubGameTests {
-    private static final BlockPos HUB = CASTER.west();
+    static final BlockPos HUB = CASTER.west();
     private static final BlockPos BEFORE_HUB = HUB.south();
     /** A Hub's own slots start with the one items go in through. */
     private static final int INPUTS = 1;
@@ -220,17 +223,16 @@ public class CasterHubGameTests {
         SearedCasterBlockEntity[] casters = twoSeared(helper);
         CasterHubBlockEntity hub = hub(helper);
         List<ItemStack> tooMuch = Collections.nCopies(10, new ItemStack(Items.RAW_IRON, 64));
-        helper.assertFalse(hub.accept(tooMuch, AlloyCasterGameTests.ingotCast(), null, false), "ten stacks fit in both, but not in one");
+        helper.assertFalse(accept(hub, tooMuch, AlloyCasterGameTests.ingotCast(), null, false), "ten stacks fit in both, but not in one");
         helper.assertValueEqual(rawIronInside(casters), 0, "raw iron taken from a refused order");
-        helper.assertFalse(hub.accept(List.of(), AlloyCasterGameTests.ingotCast(), null, false), "an empty order");
-        helper.assertFalse(hub.accept(List.of(new ItemStack(Items.RAW_IRON)), CastTarget.of(ForgeweaveItems.CAST_GEM.get()), null,
+        helper.assertFalse(accept(hub, List.of(new ItemStack(Items.RAW_IRON)), CastTarget.of(ForgeweaveItems.CAST_GEM.get()), null,
                 false), "an order for a cast that takes no iron");
-        helper.assertTrue(hub.accept(List.of(new ItemStack(Items.RAW_IRON, 9)), AlloyCasterGameTests.ingotCast(), null, true), "room for nine");
+        helper.assertTrue(accept(hub, List.of(new ItemStack(Items.RAW_IRON, 9)), AlloyCasterGameTests.ingotCast(), null, true), "room for nine");
         helper.assertValueEqual(rawIronInside(casters), 0, "raw iron taken while only asking");
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         assertStatus(helper, hub.view(player), "no_orders");
         for (int orders = 1; orders <= 2; orders++) {
-            helper.assertTrue(hub.accept(List.of(new ItemStack(Items.RAW_IRON, 9)), AlloyCasterGameTests.ingotCast(), null, false), "an order");
+            helper.assertTrue(accept(hub, List.of(new ItemStack(Items.RAW_IRON, 9)), AlloyCasterGameTests.ingotCast(), null, false), "an order");
             assertStatus(helper, hub.view(player), orders == 1 ? "one_order" : "orders");
         }
         helper.assertValueEqual(rawIronInside(casters[0]), 9, "raw iron in the first Caster");
@@ -244,10 +246,10 @@ public class CasterHubGameTests {
         CasterHubBlockEntity hub = hub(helper);
         CastTarget ingots = AlloyCasterGameTests.ingotCast();
         List<ItemStack> metals = List.of(AlloyCasterGameTests.cobalt(4), AlloyCasterGameTests.ardite(4));
-        helper.assertFalse(hub.accept(List.of(AlloyCasterGameTests.cobalt(4)), ingots, AlloyCasterGameTests.MANYULLYN, false),
+        helper.assertFalse(accept(hub, List.of(AlloyCasterGameTests.cobalt(4)), ingots, AlloyCasterGameTests.MANYULLYN, false),
                 "an order without its ardite");
-        helper.assertTrue(hub.accept(metals, ingots, AlloyCasterGameTests.MANYULLYN, false), "an order for manyullyn");
-        helper.assertTrue(hub.accept(metals, ingots, null, false), "an order for plain ingots");
+        helper.assertTrue(accept(hub, metals, ingots, AlloyCasterGameTests.MANYULLYN, false), "an order for manyullyn");
+        helper.assertTrue(accept(hub, metals, ingots, null, false), "an order for plain ingots");
         helper.assertTrue(rig.alloy.input().getItems().stream().mapToInt(ItemStack::getCount).sum() == 8
                 && rig.seared.input().getItems().stream().mapToInt(ItemStack::getCount).sum() == 8, "each went to its own kind");
         run(rig.seared, rig.alloy);
@@ -262,20 +264,20 @@ public class CasterHubGameTests {
         SearedCasterBlockEntity[] casters = twoSeared(helper);
         PatternOrder ingots = new PatternOrder(List.of(new ItemStack(Items.RAW_IRON, 2)), List.of(new ItemStack(Items.IRON_INGOT, 3)));
         for (int time = 0; time < 4; time++) {
-            helper.assertTrue(ingots.placeIn(hub(helper), false), "an order for ingots");
+            helper.assertTrue(ingots.placeIn(hub(helper), "ae2", false), "an order for ingots");
         }
         helper.assertValueEqual(rawIronInside(casters[0]), 4, "raw iron in the first Caster, shared evenly");
         helper.assertValueEqual(rawIronInside(casters[1]), 4, "raw iron in the second Caster, shared evenly");
 
         hub(helper).setFillsFirst(true);
-        helper.assertTrue(ingots.placeIn(hub(helper), false) && ingots.placeIn(hub(helper), false), "two more orders");
+        helper.assertTrue(ingots.placeIn(hub(helper), "ae2", false) && ingots.placeIn(hub(helper), "ae2", false), "two more orders");
         helper.assertValueEqual(rawIronInside(casters[0]), 8, "raw iron in the first Caster, filled first");
         helper.setBlock(BEFORE_CASTER, Blocks.REDSTONE_BLOCK);
-        helper.assertTrue(ingots.placeIn(hub(helper), false), "one more order while redstone holds the first Caster");
+        helper.assertTrue(ingots.placeIn(hub(helper), "ae2", false), "one more order while redstone holds the first Caster");
         helper.assertValueEqual(rawIronInside(casters[1]), 6, "raw iron in the second Caster, the only one that can start");
 
         PatternOrder gear = new PatternOrder(List.of(new ItemStack(Items.IRON_INGOT, 4)), List.of(new ItemStack(Items.OMINOUS_TRIAL_KEY)));
-        helper.assertTrue(gear.placeIn(hub(helper), false), "a gear, although both Casters have ingots selected");
+        helper.assertTrue(gear.placeIn(hub(helper), "ae2", false), "a gear, although both Casters have ingots selected");
         helper.setBlock(BEFORE_CASTER, Blocks.AIR);
         run(casters);
         helper.assertValueEqual(takeAll(helper, HUB, Items.IRON_INGOT), 21, "ingots for 7 orders");
@@ -290,13 +292,13 @@ public class CasterHubGameTests {
         casters[1].selectCast(CastTarget.of(ForgeweaveItems.CAST_GEAR.get()));
         IngredientOrder order = new IngredientOrder(List.of(new ItemStack(Items.IRON_INGOT, 4)));
         for (int time = 0; time < 2; time++) {
-            helper.assertTrue(order.placeIn(hub(helper), true) && order.placeIn(hub(helper), false), "an order");
+            helper.assertTrue(order.placeIn(hub(helper), "ae2", true) && order.placeIn(hub(helper), "ae2", false), "an order");
         }
         for (SearedCasterBlockEntity caster : casters) {
             helper.assertValueEqual(count(caster.input(), Items.IRON_INGOT), 4, "iron ingots in each Caster");
         }
         helper.setBlock(BEFORE_CASTER, Blocks.REDSTONE_BLOCK);
-        helper.assertTrue(order.placeIn(hub(helper), false), "an order while the first Caster can't take it");
+        helper.assertTrue(order.placeIn(hub(helper), "ae2", false), "an order while the first Caster can't take it");
         helper.assertFalse(hub(helper).isDone(), "it isn't done yet");
         helper.setBlock(BEFORE_CASTER, Blocks.AIR);
         run(casters);
@@ -314,17 +316,17 @@ public class CasterHubGameTests {
                 List.of(ForgeweaveItems.INGOT_MANYULLYN.toStack()));
         IngredientOrder items = new IngredientOrder(pattern.inputs());
         for (int time = 0; time < 2; time++) {
-            helper.assertTrue(pattern.placeIn(hub(helper), false), "an order for manyullyn");
-            helper.assertTrue(items.placeIn(hub(helper), false), "cobalt and ardite");
+            helper.assertTrue(pattern.placeIn(hub(helper), "ae2", false), "an order for manyullyn");
+            helper.assertTrue(items.placeIn(hub(helper), "ae2", false), "cobalt and ardite");
         }
         helper.assertTrue(rig.seared.input().isEmpty(), "none of it went to the seared Caster");
         run(rig.seared, rig.alloy);
         helper.assertValueEqual(takeAll(helper, HUB, ForgeweaveItems.INGOT_MANYULLYN.get()), 4, "manyullyn");
 
         helper.getLevel().destroyBlock(helper.absolutePos(SECOND), true);
-        helper.assertFalse(pattern.placeIn(hub(helper), false), "manyullyn without an Alloy Caster");
-        helper.assertFalse(items.placeIn(hub(helper), true) || items.placeIn(hub(helper), false), "nor its metals");
-        helper.assertTrue(new IngredientOrder(List.of(AlloyCasterGameTests.cobalt(1))).placeIn(hub(helper), false), "cobalt alone is fine");
+        helper.assertFalse(pattern.placeIn(hub(helper), "ae2", false), "manyullyn without an Alloy Caster");
+        helper.assertFalse(items.placeIn(hub(helper), "ae2", true) || items.placeIn(hub(helper), "ae2", false), "nor its metals");
+        helper.assertTrue(new IngredientOrder(List.of(AlloyCasterGameTests.cobalt(1))).placeIn(hub(helper), "ae2", false), "cobalt alone is fine");
         helper.succeed();
     }
 
@@ -504,7 +506,7 @@ public class CasterHubGameTests {
             steps(casters[1], 5);
             assertStatus(helper, hub.view(helper.makeMockPlayer(GameType.SURVIVAL)), "disabled");
             helper.assertValueEqual(give(helper, new ItemStack(Items.RAW_IRON, 4)).getCount(), 4, "raw iron nobody took");
-            helper.assertFalse(hub.accept(List.of(new ItemStack(Items.RAW_IRON)), AlloyCasterGameTests.ingotCast(), null, false), "nor an order");
+            helper.assertFalse(accept(hub, List.of(new ItemStack(Items.RAW_IRON)), AlloyCasterGameTests.ingotCast(), null, false), "nor an order");
             helper.assertValueEqual(rawIronInside(casters), 20, "raw iron given back to the inputs");
             helper.assertValueEqual(takeAll(helper, HUB, Items.IRON_INGOT), 3, "ingots that were ready");
         } finally {
@@ -778,19 +780,19 @@ public class CasterHubGameTests {
         player.snapTo(helper.absoluteVec(BEFORE_HUB.getCenter()));
         twoSeared(helper);
         IngredientOrder order = new IngredientOrder(List.of(new ItemStack(Items.RAW_IRON, 2)));
-        order.placeIn(hub(helper), true);
+        order.placeIn(hub(helper), "ae2", true);
         helper.assertFalse(AdvancementGameTests.isGranted(helper, player, "smeltery/caster_hub"), "only asked so far");
-        order.placeIn(hub(helper), false);
+        order.placeIn(hub(helper), "ae2", false);
         helper.assertTrue(AdvancementGameTests.isGranted(helper, player, "smeltery/caster_hub"), "an order that went in must grant it");
         helper.succeed();
     }
 
     // ------------------------------------------------------------------ rigs
 
-    private record Mixed(SearedCasterBlockEntity seared, AlloyCasterBlockEntity alloy) {}
+    record Mixed(SearedCasterBlockEntity seared, AlloyCasterBlockEntity alloy) {}
 
     /** A lit 3x3x1 smeltery with a Hub and two seared Casters in a row, each with an ingot cast. */
-    private static SearedCasterBlockEntity[] twoSeared(GameTestHelper helper) {
+    static SearedCasterBlockEntity[] twoSeared(GameTestHelper helper) {
         SmelteryGameTests.buildWalls(helper, 3, 3, 1);
         SearedCasterBlockEntity[] both = {SearedCasterGameTests.placeCaster(helper, CASTER, Direction.SOUTH),
                 SearedCasterGameTests.placeCaster(helper, SECOND, Direction.SOUTH)};
@@ -800,7 +802,7 @@ public class CasterHubGameTests {
     }
 
     /** The same with an Alloy Caster for manyullyn in the second place. */
-    private static Mixed mixed(GameTestHelper helper) {
+    static Mixed mixed(GameTestHelper helper) {
         SmelteryGameTests.buildWalls(helper, 3, 3, 1);
         Mixed rig = new Mixed(SearedCasterGameTests.placeCaster(helper, CASTER, Direction.SOUTH),
                 AlloyCasterGameTests.placeCaster(helper, SECOND, Direction.SOUTH));
@@ -815,7 +817,13 @@ public class CasterHubGameTests {
         return helper.getBlockEntity(pos, CasterHubBlockEntity.class);
     }
 
-    private static CasterHubBlockEntity hub(GameTestHelper helper) {
+    /** An order through the Hub that names its cast. */
+    private static boolean accept(CasterHubBlockEntity hub, List<ItemStack> stacks, CastTarget target, @Nullable Identifier alloy,
+            boolean simulate) {
+        return hub.offer(caster -> caster.accept(stacks, target, alloy, simulate), simulate);
+    }
+
+    static CasterHubBlockEntity hub(GameTestHelper helper) {
         return helper.getBlockEntity(HUB, CasterHubBlockEntity.class);
     }
 

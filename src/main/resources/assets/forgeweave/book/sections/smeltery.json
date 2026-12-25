@@ -97,6 +97,10 @@
     "type": "text"
   },
   {
+    "name": "caster_network",
+    "type": "text"
+  },
+  {
     "name": "caster_stops",
     "type": "text"
   }

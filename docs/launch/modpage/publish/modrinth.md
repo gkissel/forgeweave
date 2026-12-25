@@ -264,6 +264,10 @@ A Pattern Provider can order from a Seared Caster or an Alloy Caster, or from al
 
 An Autocrafter can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub. The Caster finds the cast and the alloy in the Autocrafter's patterns. The setup is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). Refined Storage's materials are here too.
 
+### Super Cool Calculator
+
+A Processing Calculator can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub. The setup is in [docs/super-cool-calculator.md](https://github.com/gkissel/forgeweave/blob/master/docs/super-cool-calculator.md). Its Stellar Steel, Neutronium, Dark Matter and Star Shards make tool parts.
+
 ### CC:Tweaked
 
 With CC:Tweaked installed, computers and turtles can move items and fluids through the smeltery, casting blocks, tanks and chests. They can also read a smeltery's fuel, fluids and melting progress, and start a faucet. The methods and a Lua example are in [docs/computercraft.md](https://github.com/gkissel/forgeweave/blob/master/docs/computercraft.md).

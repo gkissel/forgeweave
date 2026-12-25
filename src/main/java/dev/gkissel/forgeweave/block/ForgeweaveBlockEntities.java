@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.compat.CompatBlockEntities;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 
@@ -115,17 +116,17 @@ public final class ForgeweaveBlockEntities {
     /** The seared Caster (#986). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SearedCasterBlockEntity>> SEARED_CASTER =
             BLOCK_ENTITIES.register("seared_caster", () -> new BlockEntityType<>(
-                    SearedCasterBlockEntity::new, ForgeweaveBlocks.SEARED_CASTER.get()));
+                    CompatBlockEntities::searedCaster, ForgeweaveBlocks.SEARED_CASTER.get()));
 
     /** The Alloy Caster (#986). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlloyCasterBlockEntity>> ALLOY_CASTER =
             BLOCK_ENTITIES.register("alloy_caster", () -> new BlockEntityType<>(
-                    AlloyCasterBlockEntity::new, ForgeweaveBlocks.ALLOY_CASTER.get()));
+                    CompatBlockEntities::alloyCaster, ForgeweaveBlocks.ALLOY_CASTER.get()));
 
     /** The Caster Hub (#986). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CasterHubBlockEntity>> CASTER_HUB =
             BLOCK_ENTITIES.register("caster_hub", () -> new BlockEntityType<>(
-                    CasterHubBlockEntity::new, ForgeweaveBlocks.CASTER_HUB.get()));
+                    CompatBlockEntities::casterHub, ForgeweaveBlocks.CASTER_HUB.get()));
 
     // #441 (parity audit T9) -- the channel's fluid buffer and flow flags.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SearedChannelBlockEntity>> SEARED_CHANNEL =
