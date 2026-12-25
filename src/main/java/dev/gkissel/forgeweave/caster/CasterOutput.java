@@ -1,0 +1,91 @@
+package dev.gkissel.forgeweave.caster;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/** Finished casts waiting to be taken out or pushed on. */
+public final class CasterOutput extends SimpleContainer {
+    public static final int SLOTS = 9;
+
+    private final Runnable onChanged;
+
+    public CasterOutput(Runnable onChanged) {
+        super(SLOTS);
+        this.onChanged = onChanged;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        onChanged.run();
+    }
+
+    /** How many more times {@code result} fits. */
+    public int room(ItemStack result) {
+        if (result.isEmpty()) {
+            return 0;
+        }
+        int free = 0;
+        for (ItemStack held : getItems()) {
+            if (held.isEmpty()) {
+                free += getMaxStackSize(result);
+            } else if (ItemStack.isSameItemSameComponents(held, result)) {
+                free += Math.max(0, getMaxStackSize(result) - held.getCount());
+            }
+        }
+        return free / result.getCount();
+    }
+
+    /** Adds {@code result} {@code times} over. Ask {@link #room} first. */
+    public void add(ItemStack result, int times) {
+        int left = result.getCount() * times;
+        for (boolean empty : new boolean[] {false, true}) {
+            for (int slot = 0; slot < SLOTS && left > 0; slot++) {
+                ItemStack held = getItem(slot);
+                if (held.isEmpty() != empty || !empty && !ItemStack.isSameItemSameComponents(held, result)) {
+                    continue;
+                }
+                int fits = Math.min(left, getMaxStackSize(result) - held.getCount());
+                if (fits > 0) {
+                    getItems().set(slot, result.copyWithCount(held.getCount() + fits));
+                    left -= fits;
+                }
+            }
+        }
+        setChanged();
+    }
+
+    /** Moves what fits into {@code destination}. */
+    public void pushInto(IItemHandler destination) {
+        boolean moved = false;
+        for (int slot = 0; slot < SLOTS; slot++) {
+            ItemStack held = getItem(slot);
+            if (held.isEmpty()) {
+                continue;
+            }
+            ItemStack rest = ItemHandlerHelper.insertItemStacked(destination, held.copy(), false);
+            if (rest.getCount() != held.getCount()) {
+                getItems().set(slot, rest);
+                moved = true;
+            }
+        }
+        if (moved) {
+            setChanged();
+        }
+    }
+
+    public CompoundTag save(HolderLookup.Provider registries) {
+        return ContainerHelper.saveAllItems(new CompoundTag(), getItems(), true, registries);
+    }
+
+    public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        getItems().clear();
+        ContainerHelper.loadAllItems(tag, getItems(), registries);
+    }
+}

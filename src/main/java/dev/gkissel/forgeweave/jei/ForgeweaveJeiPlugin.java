@@ -33,6 +33,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.client.ChestScreen;
 import dev.gkissel.forgeweave.client.CraftingStationScreen;
 import dev.gkissel.forgeweave.client.PartBuilderScreen;
+import dev.gkissel.forgeweave.client.SearedCasterScreen;
 import dev.gkissel.forgeweave.client.SearedFurnaceScreen;
 import dev.gkissel.forgeweave.client.SmelteryScreen;
 import dev.gkissel.forgeweave.client.ModifierWorktableScreen; // #1057
@@ -77,10 +78,10 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
 
     /**
      * Issue #804: {@link JeiScreenshotHarness} needs a live runtime to open a category's real
-     * Recipes GUI for a capture. Rebuilt every session (class javadoc above), so this is cleared on
+     * Recipes GUI for a capture, and {@link CasterCategory} needs one to show its pages again. Rebuilt every session (class javadoc above), so this is cleared on
      * {@link #onRuntimeUnavailable} the same way JEI itself tears the rest of its runtime down.
      */
-    private static volatile IJeiRuntime runtimeForHarness;
+    private static volatile IJeiRuntime runtime;
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -94,7 +95,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
-        runtimeForHarness = jeiRuntime;
+        runtime = jeiRuntime;
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
             jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING,
@@ -111,12 +112,12 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeUnavailable() {
-        runtimeForHarness = null;
+        runtime = null;
     }
 
-    /** Package-private: only {@link JeiScreenshotHarness} reads this. */
-    static IJeiRuntime runtimeForHarness() {
-        return runtimeForHarness;
+    /** For {@link JeiScreenshotHarness} and the core buttons of {@link CasterCategory}, or {@code null} between sessions. */
+    static IJeiRuntime runtime() {
+        return runtime;
     }
 
     /**
@@ -184,6 +185,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                 new AlloyingCategory(helper),
                 new CastingTableCategory(helper),
                 new CastingBasinCategory(helper),
+                new CasterCategory(helper), // #986
                 new ModifierApplicationCategory(helper),
                 // #165: embossing (issue #154's mechanic), the repair tab's fourth recipe.
                 new EmbossingCategory(helper),
@@ -231,6 +233,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addRecipes(AlloyingCategory.TYPE, content.alloying());
         registration.addRecipes(CastingTableCategory.TYPE, content.castingTable());
         registration.addRecipes(CastingBasinCategory.TYPE, content.castingBasin());
+        registration.addRecipes(CasterCategory.TYPE, content.caster());
         registration.addRecipes(ModifierApplicationCategory.TYPE, content.modifierApplication());
         registration.addRecipes(EmbossingCategory.TYPE, content.embossing());
         registration.addRecipes(SmelteryFuelCategory.TYPE, content.smelteryFuel());
@@ -282,6 +285,10 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(ForgeweaveItems.SEARED_FURNACE_CONTROLLER.get(), RecipeTypes.SMELTING);
         registration.addRecipeCatalyst(ForgeweaveItems.CASTING_TABLE.get(), CastingTableCategory.TYPE);
         registration.addRecipeCatalyst(ForgeweaveItems.CASTING_BASIN.get(), CastingBasinCategory.TYPE);
+        if (RecipeViewerContent.showsCaster()) { // #986
+            registration.addRecipeCatalyst(ForgeweaveItems.SEARED_CASTER.get(), CasterCategory.TYPE, MeltingCategory.TYPE,
+                    CastingTableCategory.TYPE, CastingBasinCategory.TYPE);
+        }
 
         // #890: fuel powers the smeltery regardless of which core tier it is built around, so all
         // four cores catalyse the fuel category, same reasoning as the melting/alloying catalysts
@@ -324,6 +331,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(ChestScreen.class, new StationGuiHandler<>());
         registration.addGuiContainerHandler(SmelteryScreen.class, new SmelteryTankGuiHandler());
         registration.addGuiContainerHandler(SearedFurnaceScreen.class, new StationGuiHandler<>()); // #442
+        registration.addGuiContainerHandler(SearedCasterScreen.class, new StationGuiHandler<>()); // #986
     }
 
     /**

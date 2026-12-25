@@ -271,6 +271,21 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue MODIFIER_WORKTABLE;
 
     /**
+     * The seared Caster (issue #986), which 1.12 never had. Off, its crafting recipe stops matching and
+     * it leaves the creative tab and the recipe viewers. One already placed does no work and takes
+     * nothing in, but it opens, gives back what it holds and says why it is idle.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue SEARED_CASTER;
+
+    /** The most items one Caster cycle may melt or cast, whatever the size of its multiblock. */
+    public static final ModConfigSpec.IntValue SEARED_CASTER_MAX_BATCH;
+
+    /** {@link #SEARED_CASTER_MAX_BATCH}'s default: as much as the input or the output holds, 9 stacks of 64. */
+    public static final int SEARED_CASTER_MAX_BATCH_DEFAULT = 576;
+
+    /**
      * Borderless clear glass (issue #1336), which 1.12 never had: the plain and the glinting block
      * and all 16 colours of each. Off, nothing cuts into them at a stonecutter and they leave the
      * creative tab and the recipe viewers. One already owned still places, drops itself and cuts back
@@ -837,6 +852,11 @@ public final class ForgeweaveConfig {
                 : CORE_MELT_SPEED.getDefault().get(core.ordinal());
     }
 
+    /** {@link #SEARED_CASTER_MAX_BATCH}, or its default while no server has spoken yet. */
+    public static int searedCasterMaxBatch() {
+        return loaded() ? SEARED_CASTER_MAX_BATCH.get() : SEARED_CASTER_MAX_BATCH_DEFAULT;
+    }
+
     private static boolean isMeltSpeed(Object value) {
         return value instanceof Number speed && speed.doubleValue() >= 0.01D && speed.doubleValue() <= 100.0D;
     }
@@ -1072,9 +1092,9 @@ public final class ForgeweaveConfig {
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
                         "clear glass, the modern and Track B materials, Track B ore generation, the energized",
-                        "tank, the faster melting of better cores and the integrations with other mods. Recipe",
-                        "viewers, block overlays and pack-defined traits and modifiers stay on. Set it back to",
-                        "false and every option goes back to the value in its own file.")
+                        "tank, the Seared Caster, the faster melting of better cores and the integrations with",
+                        "other mods. Recipe viewers, block overlays and pack-defined traits and modifiers stay",
+                        "on. Set it back to false and every option goes back to the value in its own file.")
                 .define("classic", false);
         builder.pop();
         GENERAL_SPEC = builder.build();
@@ -1188,6 +1208,15 @@ public final class ForgeweaveConfig {
                         "and parts that already exist keep working and can be repaired. Recipes in other mods'",
                         "machines follow after /reload.")
                 .define("trackBMaterials", true);
+        SEARED_CASTER = builder
+                .comment("If true, the Seared Caster can be crafted and works. With this off one already placed",
+                        "melts and casts nothing and takes nothing in, but it still opens and gives back what",
+                        "it holds.")
+                .define("searedCaster", true);
+        SEARED_CASTER_MAX_BATCH = builder
+                .comment("The most items a Seared Caster melts or casts in one cycle. Below this the size of the",
+                        "smeltery, furnace or reservoir decides.")
+                .defineInRange("searedCasterMaxBatch", SEARED_CASTER_MAX_BATCH_DEFAULT, 1, SEARED_CASTER_MAX_BATCH_DEFAULT);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1521,7 +1550,7 @@ public final class ForgeweaveConfig {
         WORLDGEN_SPEC = builder.build();
 
         CLASSIC_OFF = Set.of(
-                ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS,
+                ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, SEARED_CASTER,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,

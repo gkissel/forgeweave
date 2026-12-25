@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
@@ -32,13 +33,16 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceControllerBlock;
 import dev.gkissel.forgeweave.block.SearedReservoirBlockEntity;
 import dev.gkissel.forgeweave.block.SearedReservoirControllerBlock;
+import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryStructure;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
  * Issues #664, #700 and #891: the multiblock Ponder scenes must teach structures the real scans
@@ -179,6 +183,21 @@ public class PonderSchematicGameTests {
         helper.assertBlockPresent(ForgeweaveBlocks.FAUCET.get(), new BlockPos(0, 2, 2).offset(OFFSET));
         helper.assertBlockPresent(ForgeweaveBlocks.CASTING_TABLE.get(), new BlockPos(0, 1, 2).offset(OFFSET));
         helper.succeed();
+    }
+
+    /** #986: the Caster's scene forms, and what the scene says happens: iron from the hopper ends up as ingots in the chest. */
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
+    public static void ponderSearedCasterSchematicCastsFromTheHopperIntoTheChest(GameTestHelper helper) {
+        List<BlockPos> cores = build(helper, "seared_caster");
+        assertFormed(helper, cores.get(0), 2, 2, 2);
+        SearedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(1, 3, 2).offset(OFFSET));
+        tank.tank().fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+        BlockPos casterPos = new BlockPos(3, 3, 1).offset(OFFSET);
+        SearedCasterBlockEntity caster = helper.getBlockEntity(casterPos);
+        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
+        HopperBlockEntity hopper = helper.getBlockEntity(casterPos.above());
+        hopper.setItem(0, new ItemStack(Items.RAW_IRON, 2));
+        helper.succeedWhen(() -> helper.assertContainerContains(casterPos.north(), Items.IRON_INGOT));
     }
 
     /**

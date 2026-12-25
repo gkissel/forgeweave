@@ -1000,6 +1000,19 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         ioRecipe(recipeOutput, ForgeweaveItems.SEARED_CHUTE.get(), Tags.Items.INGOTS_COPPER, "has_copper_ingot",
                 "ABA", "   ", "ABA");
 
+        // #986 -- the seared Caster: a casting table over a basin, fed by a hopper. Original shape.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ForgeweaveItems.SEARED_CASTER.get())
+                .pattern("AHA")
+                .pattern("ATA")
+                .pattern("ABA")
+                .define('A', ForgeweaveItems.SEARED_BRICK.get())
+                .define('H', Items.HOPPER)
+                .define('T', ForgeweaveItems.CASTING_TABLE.get())
+                .define('B', ForgeweaveItems.CASTING_BASIN.get())
+                .unlockedBy("has_casting_table", has(ForgeweaveItems.CASTING_TABLE.get()))
+                .unlockedBy("has_casting_basin", has(ForgeweaveItems.CASTING_BASIN.get()))
+                .save(gated(unlockedByAll(recipeOutput, "has_casting_table", "has_casting_basin")));
+
         // #972 (M8, D-M8-11) -- the energized tank: a seared tank's ring of bricks around a redstone
         // block, with a pair of copper ingots for the coil. Original shape; the 1.12 generation has
         // no energized tank to port a recipe from.
@@ -1155,6 +1168,23 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .define('B', ForgeweaveItems.STONE_TORCH.get())
                 .unlockedBy("has_stone_torch", has(ForgeweaveItems.STONE_TORCH.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "jack_o_lantern_from_stone_torch"));
+    }
+
+    /** Shows a recipe once every one of {@code criteria} is met. The recipe builders themselves settle for any. */
+    private static RecipeOutput unlockedByAll(RecipeOutput output, String... criteria) {
+        AdvancementRequirements requirements = new AdvancementRequirements(
+                Stream.of(criteria).map(criterion -> List.of("has_the_recipe", criterion)).toList());
+        return new RecipeOutput() {
+            @Override
+            public Advancement.Builder advancement() {
+                return output.advancement().requirements(requirements);
+            }
+
+            @Override
+            public void accept(ResourceLocation id, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
+                output.accept(id, recipe, advancement, conditions);
+            }
+        };
     }
 
     private static RecipeOutput gated(RecipeOutput output) {

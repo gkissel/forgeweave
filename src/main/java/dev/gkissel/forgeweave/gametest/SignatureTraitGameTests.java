@@ -375,6 +375,8 @@ public class SignatureTraitGameTests {
         level.setDayTime(MIDNIGHT);
         level.updateSkyBrightness();
         float dark = speed(helper, player, pos);
+        level.setDayTime(NOON); // the clock is shared with every other test
+        level.updateSkyBrightness();
         helper.assertTrue(Math.abs(dark - 1.8F) < 0.001F, "expected 2 - 10% = 1.8 out of the sun, got " + dark);
         helper.succeed();
     }

@@ -22,4 +22,12 @@ public interface TankOwner {
 
     /** A tank in this owner's structure was just filled; resume heating if that is what it was waiting on. */
     void armMeltTick();
+
+    /**
+     * Fuel or energy just reached one of this owner's tanks. Beyond the owner's own melt, that may be
+     * what a Caster in its walls is waiting for.
+     */
+    default void fuelArrived() {
+        armMeltTick();
+    }
 }
