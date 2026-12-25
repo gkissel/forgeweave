@@ -129,7 +129,7 @@ public final class ToolItemModel implements ItemModel {
     /** Lengthened before it is finished: a finish drops the tint index that marks the handle layer. */
     private List<BakedQuad> compose(Key key) {
         List<BakedQuad> base = key.held() ? heldQuads : quads;
-        List<BakedQuad> overlays = ModifierOverlayModels.overlayQuads(key.overlays(), layerCount);
+        List<BakedQuad> overlays = ModifierOverlayModels.overlayQuads(tool, quads, key.overlays(), layerCount);
         List<BakedQuad> layer = new ArrayList<>(key.finish().isEmpty() ? base
                 : ModifierOverlayModels.finish(tool, base, key.finish(), key.stage()));
         layer.addAll(key.held() ? held(overlays) : overlays);

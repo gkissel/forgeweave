@@ -81,8 +81,9 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * ForgeweaveItemClientExtensions} answers {@code getArmorLayerTintColor} with the {@link
  * #layerMaterial part's} {@code Material.color} -- the flat tint every tool layer gets (ADR-0002) --
  * so a datapack material needs no PNG of its own. No data-driven texture manager, no generated
- * per-material files. The heavy set adds a third pass and extra geometry ({@link #HEAVY_LAYERS}). The material's stats are dead weight: defense,
- * toughness, enchantability and repair are all overridden below.
+ * per-material files. The heavy set adds a third pass and extra geometry ({@link #HEAVY_LAYERS}), and
+ * a piece with modifiers one more pass for their marks ({@link #MARKS_LAYER}). The material's stats
+ * are dead weight: defense, toughness, enchantability and repair are all overridden below.
  */
 public class ArmorPieceItem extends Item {
 
@@ -94,8 +95,15 @@ public class ArmorPieceItem extends Item {
     public static final Identifier MAILLE_LAYER = id("derived/maille");
     /** {@code textures/entity/equipment/humanoid{,_leggings}/derived/plating.png}, the clone's {@code plating_{armor,leggings}.png}. */
     public static final Identifier PLATING_LAYER = id("derived/plating");
-    /** The worn passes in draw order: maille first, plating on top (see the class javadoc). */
-    public static final List<Identifier> PLATE_LAYERS = List.of(MAILLE_LAYER, PLATING_LAYER);
+    /**
+     * The last pass of either set: the marks of the piece's modifiers, all in one texture that {@code
+     * client.WornModifierMarks} puts together. A piece with no marks skips the pass. The layer's own
+     * {@code textures/entity/equipment/humanoid{,_leggings}/modifier_marks.png} is an empty sheet, for
+     * a mod that draws every layer without asking for its tint or its texture.
+     */
+    public static final Identifier MARKS_LAYER = id("modifier_marks");
+    /** The worn passes in draw order: maille first, plating on top, marks last (see the class javadoc). */
+    public static final List<Identifier> PLATE_LAYERS = List.of(MAILLE_LAYER, PLATING_LAYER, MARKS_LAYER);
     /** Every piece's worn-texture asset, {@code assets/forgeweave/equipment/plate.json}. */
     public static final ResourceKey<EquipmentAsset> PLATE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, id("plate"));
 
@@ -104,7 +112,8 @@ public class ArmorPieceItem extends Item {
      * original Forgeweave art, with the large plate as a third tinted pass over the same two. The
      * extra geometry those sheets also cover is {@code client.HeavyArmorModel}'s.
      */
-    public static final List<Identifier> HEAVY_LAYERS = List.of(id("heavy_maille"), id("heavy_plating"), id("heavy_plate"));
+    public static final List<Identifier> HEAVY_LAYERS = List.of(id("heavy_maille"), id("heavy_plating"), id("heavy_plate"),
+            MARKS_LAYER);
     /** The heavy pieces' worn-texture asset, {@code assets/forgeweave/equipment/heavy.json}. */
     public static final ResourceKey<EquipmentAsset> HEAVY_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, id("heavy"));
 
