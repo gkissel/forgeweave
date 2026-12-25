@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "toolLeveling"
+    }
+  ],
+  "parent": "forgeweave:tools/first_tool",
+  "criteria": {
+    "triggered": {
+      "trigger": "forgeweave:tool_level_up"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.first_level.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:experience_bottle"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.first_level.title"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

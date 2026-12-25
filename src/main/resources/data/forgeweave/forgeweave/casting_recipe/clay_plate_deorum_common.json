@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_deorum",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/deorum"
+    ],
+    "prefer": [
+      "forbidden_arcanus"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "forbidden_arcanus:deorum_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/deorum"
+      ]
+    }
+  ]
+}

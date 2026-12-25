@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_crimson_steel",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/crimson_steel"
+    ],
+    "prefer": [
+      "silentgear"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "silentgear:crimson_steel_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/crimson_steel"
+      ]
+    }
+  ]
+}

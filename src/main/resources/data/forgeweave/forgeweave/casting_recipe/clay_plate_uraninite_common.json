@@ -1,0 +1,38 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_uraninite",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/uraninite"
+    ],
+    "prefer": [
+      "powah"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "powah:uraninite_raw"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:uraninite_ingot"
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/uraninite"
+      ]
+    }
+  ]
+}

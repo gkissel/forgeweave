@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "toolLeveling"
+    }
+  ],
   "parent": "forgeweave:smeltery/first_modifier",
   "criteria": {
     "triggered": {

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
   "parent": "forgeweave:smeltery/build_smeltery",
   "criteria": {
     "triggered": {

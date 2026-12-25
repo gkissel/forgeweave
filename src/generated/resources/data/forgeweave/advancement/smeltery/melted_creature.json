@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
+  "parent": "forgeweave:smeltery/first_melt",
+  "criteria": {
+    "triggered": {
+      "trigger": "forgeweave:entity_melted"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.melted_creature.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:blood_bucket"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.melted_creature.title"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

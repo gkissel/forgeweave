@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modifiers"
+    }
+  ],
   "parent": "forgeweave:smeltery/large_tool",
   "criteria": {
     "triggered": {
@@ -10,8 +16,11 @@
       "translate": "advancements.forgeweave.emboss.description"
     },
     "icon": {
+      "components": {
+        "forgeweave:material": "forgeweave:iron"
+      },
       "count": 1,
-      "id": "forgeweave:tool_handle"
+      "id": "forgeweave:tough_binding"
     },
     "title": {
       "translate": "advancements.forgeweave.emboss.title"

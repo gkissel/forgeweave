@@ -486,7 +486,7 @@ public class EnergizedTankGameTests {
     }
 
     /** {@code SmelteryFuelGameTests#meltToCompletion}'s shape: heat to 1.0, then the finish-only tick. */
-    private static void meltToCompletion(GameTestHelper helper, SmelteryControllerBlockEntity core) {
+    static void meltToCompletion(GameTestHelper helper, SmelteryControllerBlockEntity core) {
         meltToCompletion(helper, core, null);
     }
 

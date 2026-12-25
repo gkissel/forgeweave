@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_iesnium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/iesnium"
+    ],
+    "prefer": [
+      "occultism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "occultism:iesnium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/iesnium"
+      ]
+    }
+  ]
+}

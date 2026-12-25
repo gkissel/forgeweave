@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_eclipsealloy",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/eclipsealloy"
+    ],
+    "prefer": [
+      "justdirethings"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "justdirethings:eclipsealloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/eclipsealloy"
+      ]
+    }
+  ]
+}

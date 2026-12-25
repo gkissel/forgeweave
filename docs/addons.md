@@ -66,7 +66,9 @@ A top-level `neoforge:conditions` array gates whether the material exists at all
 
 The condition reads mod files only. An ingot tagged by a world datapack or a KubeJS script does not turn a metal on: these registries load before datapack tags, and KubeJS tag scripts run later still. To open a metal from a datapack, override its files under `data/forgeweave/forgeweave/` without the condition. You need `material/<metal>.json`, `melting_recipe/<metal>_ingot.json` and the casting rows you want.
 
-A casting recipe's result can name tags the same way, `"result": {"common_tag": ["c:ingots/lead"]}`. Pair it with the condition above. When several mods supply the tag, the recipe pours the item of the first mod in the optional `"prefer": ["mekanism", "create"]` list. After those it takes a mod that also ships the metal's ingot, then the first item by id.
+A casting recipe's result can name tags the same way, `"result": {"common_tag": ["c:ingots/lead"]}`. Pair it with the condition above. When several mods supply the tag, the recipe pours the item of the first mod in the optional `"prefer": ["mekanism", "create"]` list. After those it takes a mod that also ships the metal's ingot, then the first item by id, with Eternal Ores last.
+
+Every metal Forgeweave melts also pours plates at 144 mB and gears at 576, taking the item from `c:plates/<metal>` and `c:gears/<metal>`. Tag yours there and the row loads with no extra work. In a row of your own, write `amount` as the form's usual price. When the recipe picks an item that melts for less, such as a two-ingot Modern Industrialization gear, it charges that much less too.
 
 ### Forms that melt without a row
 

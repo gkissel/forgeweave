@@ -1,0 +1,50 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "genTrackBOres"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    }
+  ],
+  "parent": "forgeweave:mining/manyullyn",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:raw_hardcinder",
+              "forgeweave:hardcinder_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.hardcinder.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:raw_hardcinder"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.hardcinder.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

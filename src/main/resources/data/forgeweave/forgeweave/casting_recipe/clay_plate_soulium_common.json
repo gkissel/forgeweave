@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_soulium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/soulium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mysticalagriculture:soulium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/soulium"
+      ]
+    }
+  ]
+}

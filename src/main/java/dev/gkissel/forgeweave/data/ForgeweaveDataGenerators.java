@@ -1,13 +1,11 @@
 package dev.gkissel.forgeweave.data;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 
-import net.neoforged.neoforge.common.data.AdvancementProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
@@ -59,10 +57,9 @@ public final class ForgeweaveDataGenerators {
                 new ForgeweaveDamageTypeTagsProvider(output, lookupProvider, existingFileHelper));
         generator.addProvider(event.includeServer(),
                 new ForgeweaveFluidTagsProvider(output, lookupProvider, existingFileHelper)); // #992
-        // #110 -- the M2 advancement chain (docs/SCOPE.md M2 issue #110): build smeltery -> first
-        // melt -> first cast -> first alloy -> first modifier.
-        generator.addProvider(event.includeServer(),
-                new AdvancementProvider(output, lookupProvider, existingFileHelper, List.of(new ForgeweaveAdvancementProvider())));
+        // The advancement tree, and the pack.mcmeta overlays that re-hang it when content is off. A
+        // provider of its own because vanilla's writes no neoforge:conditions.
+        generator.addProvider(event.includeServer(), new ForgeweaveAdvancementProvider(output, lookupProvider));
     }
 
     private ForgeweaveDataGenerators() {}

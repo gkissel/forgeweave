@@ -1,0 +1,37 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_uraninite",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/uraninite"
+    ],
+    "prefer": [
+      "powah"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "powah:uraninite_raw"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:uraninite_ingot"
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/uraninite"
+      ]
+    }
+  ]
+}
