@@ -71,11 +71,21 @@ class EnergizedHeatTest {
     @Test
     void theBufferLastsOneMeltIntervalPerPaymentItCanCover() {
         assertEquals(4, SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS, "the interval the numbers below assume");
-        assertEquals(110, EnergizedHeat.secondsLeft(72_000, 130), "553 payments, 4 ticks apart");
-        assertEquals(55, EnergizedHeat.secondsLeft(72_000, 260), "overdrive halves it");
-        assertEquals(0, EnergizedHeat.secondsLeft(129, 130), "a payment it cannot cover lasts no time");
-        assertEquals(0, EnergizedHeat.secondsLeft(72_000, 0), "no cost, no answer");
-        assertEquals(429_496_729L, EnergizedHeat.secondsLeft(Integer.MAX_VALUE, 1), "no overflow");
+        assertEquals(110, EnergizedHeat.secondsLeft(72_000, 130, 0), "553 payments, 4 ticks apart");
+        assertEquals(55, EnergizedHeat.secondsLeft(72_000, 260, 0), "overdrive halves it");
+        assertEquals(0, EnergizedHeat.secondsLeft(129, 130, 0), "a payment it cannot cover lasts no time");
+        assertEquals(0, EnergizedHeat.secondsLeft(72_000, 0, 0), "no cost, no answer");
+        assertEquals(429_496_729L, EnergizedHeat.secondsLeft(Integer.MAX_VALUE, 1, 0), "no overflow");
+    }
+
+    /** Casters pay the same tank, so the estimate follows what was really paid once that is more than one melt. */
+    @Test
+    void theBufferLastsLessWhileCastersPayFromItToo() {
+        int alone = EnergizedHeat.PAYMENT_WINDOW_TICKS / SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS;
+        assertEquals(110, EnergizedHeat.secondsLeft(72_000, 130, alone), "the core alone changes nothing");
+        assertEquals(110, EnergizedHeat.secondsLeft(72_000, 130, alone / 2), "nor does a core that pauses");
+        assertEquals(55, EnergizedHeat.secondsLeft(72_000, 130, 2 * alone), "the core and a Caster");
+        assertEquals(36, EnergizedHeat.secondsLeft(72_000, 130, 3 * alone), "the core and two Casters");
     }
 
     @Test

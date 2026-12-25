@@ -1225,6 +1225,48 @@ public final class ToolAssemblyRecipes {
     }
 
     /**
+     * Every trait a loose {@code part} of {@code material} can give, each once: its own kind's first,
+     * then those of every slot that takes it, for the tools that are switched on.
+     */
+    public static List<ResourceLocation> partTraits(PartItem part, Material material) {
+        ResourceLocation partId = BuiltInRegistries.ITEM.getKey(part);
+        List<ResourceLocation> traits = new ArrayList<>(material.traits().forPart(part.kind()));
+        for (Entry entry : ENTRIES) {
+            for (int slot = 0; slot < entry.slotCount(); slot++) {
+                if (entry.constants().parts().get(slot).partId().equals(partId) && ContentFamilies.toolEnabled(entry)) {
+                    traits.addAll(slotTraits(entry, slot, material));
+                }
+            }
+        }
+        return ForgeweaveTraits.canonical(traits);
+    }
+
+    /**
+     * The material that gives {@code stack} the trait {@code traitId}: that of the first part whose
+     * slot grants it, else the embossment's. A material that has the trait but not for the slot it is
+     * in gives nothing.
+     */
+    public static Optional<ResourceLocation> traitGiver(HolderLookup.Provider registries, ItemStack stack,
+            ResourceLocation traitId) {
+        ResourceLocation wanted = ForgeweaveTraits.canonical(traitId);
+        ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        Entry entry = entryFor(stack).orElse(null);
+        if (materials != null && entry != null) {
+            List<ResourceLocation> ids = materials.all();
+            for (int slot = 0; slot < Math.min(ids.size(), entry.slotCount()); slot++) {
+                Optional<Material> material = lookupMaterial(registries, ids.get(slot));
+                if (material.isPresent()
+                        && ForgeweaveTraits.canonical(slotTraits(entry, slot, material.get())).contains(wanted)) {
+                    return Optional.of(ids.get(slot));
+                }
+            }
+        }
+        return Optional.ofNullable(Embossing.on(stack)).map(embossment -> Embossing.materialOf(embossment.id()))
+                .filter(donor -> lookupMaterial(registries, donor)
+                        .filter(material -> ForgeweaveTraits.canonical(material.traits().all()).contains(wanted)).isPresent());
+    }
+
+    /**
      * The stat blocks -- and so the trait scopes -- a slot of {@code role} reads. One each, except a
      * limb (M3.5 #394) and the crossbow's body (#395): upstream's {@code PartMaterialType.bow} names
      * both {@code BOW} and {@code HEAD} and its {@code PartMaterialType.crossbow} both {@code HANDLE}
