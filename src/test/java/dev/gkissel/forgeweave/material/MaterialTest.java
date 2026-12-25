@@ -269,8 +269,8 @@ class MaterialTest {
         for (JsonElement condition : json.getAsJsonArray("neoforge:conditions")) {
             assertTrue(condition.isJsonObject(), name + "'s condition entries must be objects, got " + condition);
             String type = condition.getAsJsonObject().get("type").getAsString();
-            assertTrue(type.startsWith("neoforge:"),
-                    name + "'s condition type must be a neoforge: primitive (issue #826, tags throw), got " + type);
+            assertTrue(type.equals("forgeweave:item_registered") || type.equals("neoforge:or"),
+                    name + " must wait for an item, or for one of several (issue #826, tags throw), got " + type);
         }
 
         // The codec ignores the extra key rather than rejecting it -- see the class javadoc above.
@@ -1503,13 +1503,13 @@ class MaterialTest {
         for (JsonElement entry : conditions) {
             JsonObject node = entry.getAsJsonObject();
             String type = node.get("type").getAsString();
-            if (type.equals("neoforge:registered") && node.get("value").getAsString().equals(item)) {
+            if (type.equals("forgeweave:item_registered") && node.get("value").getAsString().equals(item)) {
                 return true;
             }
             if (type.equals("neoforge:or")) {
                 for (JsonElement branch : node.getAsJsonArray("values")) {
                     JsonObject branchNode = branch.getAsJsonObject();
-                    if (branchNode.get("type").getAsString().equals("neoforge:registered")
+                    if (branchNode.get("type").getAsString().equals("forgeweave:item_registered")
                             && branchNode.get("value").getAsString().equals(item)) {
                         return true;
                     }

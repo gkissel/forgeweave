@@ -17,7 +17,7 @@
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "create:brass_ingot"
         },
         {

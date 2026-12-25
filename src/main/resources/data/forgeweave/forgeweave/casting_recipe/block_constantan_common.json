@@ -16,11 +16,11 @@
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "immersiveengineering:ingot_constantan"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:constantan_ingot"
         },
         {

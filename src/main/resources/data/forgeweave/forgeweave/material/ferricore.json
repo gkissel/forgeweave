@@ -64,7 +64,7 @@
   "color": "#88B9BC",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "justdirethings:ferricore_ingot"
     }
   ]

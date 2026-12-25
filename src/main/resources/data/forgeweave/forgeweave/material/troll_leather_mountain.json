@@ -54,7 +54,7 @@
   "color": "#7A6B5C",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "iceandfire:troll_leather_mountain"
     }
   ]

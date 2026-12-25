@@ -55,7 +55,7 @@
   "color": "#9EACEB",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "psi:psimetal"
     }
   ]

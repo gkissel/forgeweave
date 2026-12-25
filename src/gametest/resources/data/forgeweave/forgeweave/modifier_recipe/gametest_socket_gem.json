@@ -8,6 +8,6 @@
   "cost": 1,
   "max_level": 1,
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "minecraft:diamond" }
+    { "type": "forgeweave:item_registered", "value": "minecraft:diamond" }
   ]
 }

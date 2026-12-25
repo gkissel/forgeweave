@@ -9,11 +9,11 @@
   "consumes_cast": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "justdirethings:blazegold_ingot"
     },
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:ingot_tin"
     }
   ]

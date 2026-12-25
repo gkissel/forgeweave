@@ -8,7 +8,7 @@
   },
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "immersiveengineering:ingot_uranium"
     }
   ],

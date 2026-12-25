@@ -54,7 +54,7 @@
   "color": "#DCEEF5",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "twilightforest:arctic_fur"
     }
   ]

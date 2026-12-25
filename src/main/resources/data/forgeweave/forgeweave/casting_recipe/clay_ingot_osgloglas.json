@@ -9,11 +9,11 @@
   "consumes_cast": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:ingot_osmium"
     },
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:ingot_refined_obsidian"
     }
   ]

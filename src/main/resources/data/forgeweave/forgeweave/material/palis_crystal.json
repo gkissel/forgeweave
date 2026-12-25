@@ -61,7 +61,7 @@
   "color": "#3B6FC2",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "actuallyadditions:palis_crystal"
     }
   ]

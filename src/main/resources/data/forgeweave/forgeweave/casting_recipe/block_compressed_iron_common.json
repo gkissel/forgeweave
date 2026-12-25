@@ -12,7 +12,7 @@
   },
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "pneumaticcraft:ingot_iron_compressed"
     },
     {

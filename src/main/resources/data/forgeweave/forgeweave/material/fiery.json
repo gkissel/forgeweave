@@ -63,7 +63,7 @@
   "color": "#861540",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "twilightforest:fiery_ingot"
     }
   ]

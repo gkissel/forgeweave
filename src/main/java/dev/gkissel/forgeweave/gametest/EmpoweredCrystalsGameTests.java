@@ -16,7 +16,7 @@ import dev.gkissel.forgeweave.material.Material;
  * plain-crystal roster as Track A material presets, and every one of the mod's thirteen materials
  * (the seven #837 already ships plus these six) is proven buildable at the Part Builder from its own
  * item. {@code actuallyadditions} is not a build/test dependency (see build.gradle), so every
- * material's {@code neoforge:registered} condition fails in this GameTest server exactly as it would
+ * material's {@code forgeweave:item_registered} condition fails in this GameTest server exactly as it would
  * in a Forgeweave-only install -- the same negative-existence proof {@link PresetBatch5GameTests} and
  * {@link AetherGameTests} give their own batches. The positive existence path is generic
  * infrastructure already covered by {@code ConditionalMaterialGameTests}.
