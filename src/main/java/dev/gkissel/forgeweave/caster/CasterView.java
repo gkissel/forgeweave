@@ -30,16 +30,17 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * @param defaultPosition the rack position marked as the default
  * @param targets         the target of each input slot
  * @param sides           the side settings
+ * @param alloy           an Alloy Caster's alloy and tanks
  */
 public record CasterView(Component host, boolean fromTank, boolean canUseInput, boolean canUseTank,
         List<FluidStack> fluids, int capacity, int picked, boolean hasFuel, FluidStack fuel, int energy,
         int energyCapacity, int temperature, ItemStack batch, int progress, boolean heating, int activePosition,
-        int defaultPosition, List<CastTarget> targets, CasterStatus status, SidesView sides) {
+        int defaultPosition, List<CastTarget> targets, CasterStatus status, SidesView sides, AlloyView alloy) {
     public static final int FULL = 1000;
 
     public static final CasterView EMPTY = new CasterView(Component.empty(), false, false, false, List.of(), 1, -1,
             false, FluidStack.EMPTY, 0, 0, 0, ItemStack.EMPTY, 0, false, -1, 0, List.of(), CasterStatus.NONE,
-            SidesView.EMPTY);
+            SidesView.EMPTY, AlloyView.NONE);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CasterView> STREAM_CODEC =
             StreamCodec.ofMember(CasterView::write, CasterView::read);
@@ -75,6 +76,7 @@ public record CasterView(Component host, boolean fromTank, boolean canUseInput, 
         TARGETS.encode(buf, targets);
         CasterStatus.STREAM_CODEC.encode(buf, status);
         SidesView.STREAM_CODEC.encode(buf, sides);
+        AlloyView.STREAM_CODEC.encode(buf, alloy);
     }
 
     private static CasterView read(RegistryFriendlyByteBuf buf) {
@@ -83,6 +85,6 @@ public record CasterView(Component host, boolean fromTank, boolean canUseInput, 
                 FluidStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                 ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(),
                 buf.readVarInt(), TARGETS.decode(buf), CasterStatus.STREAM_CODEC.decode(buf),
-                SidesView.STREAM_CODEC.decode(buf));
+                SidesView.STREAM_CODEC.decode(buf), AlloyView.STREAM_CODEC.decode(buf));
     }
 }

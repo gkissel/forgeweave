@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.material.Fluid;
 
+import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.material.Material;
@@ -40,7 +41,7 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 
 /**
- * Every recipe list a recipe viewer shows, for 15 of the 16 Forgeweave categories, built once per session
+ * Every recipe list a recipe viewer shows, for 16 of the 17 Forgeweave categories, built once per session
  * from that session's synced registries (issue #971). {@link ForgeweaveJeiPlugin} and the EMI plugin
  * ({@code dev.gkissel.forgeweave.emi.ForgeweaveEmiPlugin}) both read this, so the two viewers can
  * never disagree about what a category holds.
@@ -69,6 +70,7 @@ public record RecipeViewerContent(
         List<CastingRecipe> castingTable,
         List<CastingRecipe> castingBasin,
         List<CasterDisplay> caster,
+        List<CasterDisplay> alloyCaster,
         List<ModifierRecipe> modifierApplication,
         List<EmbossingDisplay> embossing,
         List<SmelteryFuelDisplay> smelteryFuel,
@@ -79,7 +81,7 @@ public record RecipeViewerContent(
     /** Nothing at all: what a session with no world yet has to show. */
     public static final RecipeViewerContent EMPTY = new RecipeViewerContent(List.of(), List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-            List.of(), List.of(), List.of(), false);
+            List.of(), List.of(), List.of(), List.of(), false);
 
     /**
      * The EMI plugin's whole input (issue #971): empty when the {@code emiPlugin} compat toggle is
@@ -135,6 +137,10 @@ public record RecipeViewerContent(
         List<CastingRecipe> table = castingEnabled(CastingRecipes.table(casting));
         List<CastingRecipe> basin = castingEnabled(CastingRecipes.basin(casting));
 
+        List<CastingRecipe> cast = Stream.concat(table.stream(), basin.stream()).toList();
+        List<AlloyRecipe> alloys = AlloyingRecipes.build(entries(registries, AlloyRecipe.REGISTRY)).stream()
+                .filter(SmelteryControllerBlockEntity::alloyEnabled).toList();
+
         return new RecipeViewerContent(
                 PartCraftingRecipes.build(materials).stream()
                         .filter(recipe -> ContentFamilies.itemEnabled(recipe.result()))
@@ -151,7 +157,8 @@ public record RecipeViewerContent(
                         .filter(AlloyRecipe::enabled).toList() : List.of(),
                 table,
                 basin,
-                showsCaster() ? CasterRows.build(melts, Stream.concat(table.stream(), basin.stream()).toList()) : List.of(),
+                showsCaster() ? CasterRows.build(melts, cast) : List.of(),
+                showsCaster() ? CasterRows.buildAlloys(melts, cast, alloys) : List.of(),
                 modifiers ? ModifierApplicationRecipes.build(entries(registries, ModifierRecipe.REGISTRY)) : List.of(),
                 // #165: embossing is one of the things `modifiers` covers (maintainer decision:
                 // everything that alters a tool at the station beyond repair and part exchange).
@@ -169,7 +176,7 @@ public record RecipeViewerContent(
                 modifiers);
     }
 
-    /** Whether the seared Caster is listed next to the blocks whose recipes it uses (#986). */
+    /** Whether the Casters are listed next to the blocks whose recipes they use (#986). */
     public static boolean showsCaster() {
         return ForgeweaveConfig.enabled(ForgeweaveConfig.SEARED_CASTER);
     }
@@ -179,7 +186,7 @@ public record RecipeViewerContent(
      * GatedShapedRecipe} and {@link GatedShapelessRecipe} whose result is off (the gadgets under
      * {@code gadgets}, the Modifier Worktable under its own toggle, the blocks, dusts and plates of a
      * switched-off material group).
-     * The 15 lists above (and {@link #drying}, read from the recipes the server sent) are Forgeweave's own; these live in the viewers' own crafting category, so
+     * The 16 lists above (and {@link #drying}, read from the recipes the server sent) are Forgeweave's own; these live in the viewers' own crafting category, so
      * each plugin hides them there instead ({@link ForgeweaveJeiPlugin#onRuntimeAvailable}, and the EMI
      * plugin's {@code register}).
      *
@@ -230,10 +237,11 @@ public record RecipeViewerContent(
                 .toList();
     }
 
-    /** Every recipe in all 15 lists, for a quick "did anything get built" check. */
+    /** Every recipe in all 16 lists, for a quick "did anything get built" check. */
     public int recipeCount() {
         return partCrafting.size() + toolAssembly.size() + largeToolAssembly.size() + repair.size() + worktable.size()
                 + melting.size() + alloying.size() + castingTable.size() + castingBasin.size() + caster.size()
+                + alloyCaster.size()
                 + modifierApplication.size() + embossing.size() + smelteryFuel.size() + coreTransform.size()
                 + entityMelting.size();
     }

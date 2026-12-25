@@ -1,0 +1,18 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "category": "misc",
+  "key": {
+    "A": "forgeweave:seared_brick",
+    "K": "forgeweave:seared_tank",
+    "M": "#c:ingots/manyullyn",
+    "X": "forgeweave:seared_caster"
+  },
+  "pattern": [
+    "KKK",
+    "MXM",
+    "AMA"
+  ],
+  "result": {
+    "id": "forgeweave:alloy_caster"
+  }
+}

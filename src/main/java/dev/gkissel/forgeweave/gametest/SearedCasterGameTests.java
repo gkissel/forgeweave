@@ -36,6 +36,7 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.CasterBlockEntity;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedCasterBlock;
@@ -777,7 +778,7 @@ public class SearedCasterGameTests {
         return caster;
     }
 
-    private static void lightUp(GameTestHelper helper, Block core) {
+    static void lightUp(GameTestHelper helper, Block core) {
         wallTank(helper).fill(new FluidStack(Fluids.LAVA, SearedTankBlockEntity.CAPACITY), IFluidHandler.FluidAction.EXECUTE);
         SmelteryGameTests.placeCore(helper, core);
         helper.assertTrue(core(helper).isFormed(), "expected a smeltery: " + core(helper).lastResult().getString());
@@ -815,7 +816,7 @@ public class SearedCasterGameTests {
     }
 
     /** Empties the area for a second rig in the same test. */
-    private static void clear(GameTestHelper helper) {
+    static void clear(GameTestHelper helper) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 5, 8)) {
             helper.getLevel().removeBlockEntity(helper.absolutePos(pos)); // or it would spill its items
             helper.setBlock(pos, Blocks.AIR);
@@ -823,13 +824,14 @@ public class SearedCasterGameTests {
     }
 
     /** Saves the block entity, throws it away and loads what was saved, the way a chunk does. */
-    static SearedCasterBlockEntity reload(GameTestHelper helper, BlockPos pos) {
+    @SuppressWarnings("unchecked")
+    static <T extends CasterBlockEntity> T reload(GameTestHelper helper, BlockPos pos) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
-        CompoundTag saved = helper.getBlockEntity(pos, SearedCasterBlockEntity.class).saveWithFullMetadata(registries);
         BlockPos at = helper.absolutePos(pos);
+        CompoundTag saved = helper.getLevel().getBlockEntity(at).saveWithFullMetadata(registries);
         helper.getLevel().removeBlockEntity(at);
         helper.getLevel().setBlockEntity(BlockEntity.loadStatic(at, helper.getBlockState(pos), saved, registries));
-        return helper.getBlockEntity(pos, SearedCasterBlockEntity.class);
+        return (T) helper.getLevel().getBlockEntity(at);
     }
 
     // ------------------------------------------------------------------ driving it
@@ -839,19 +841,19 @@ public class SearedCasterGameTests {
                 "expected the Caster to take " + stack.getCount() + " " + stack.getItem());
     }
 
-    static void steps(SearedCasterBlockEntity caster, int steps) {
+    static void steps(CasterBlockEntity caster, int steps) {
         for (int step = 0; step < steps; step++) {
             caster.workTick();
         }
     }
 
     /** Works until the Casters stop asking for the next step. */
-    static void run(SearedCasterBlockEntity... casters) {
+    static void run(CasterBlockEntity... casters) {
         boolean busy = true;
         for (int step = 0; step < MANY_STEPS && busy; step++) {
             busy = false;
-            for (SearedCasterBlockEntity caster : casters) {
-                busy |= caster.workTick() == SearedCasterBlockEntity.WORK_INTERVAL_TICKS;
+            for (CasterBlockEntity caster : casters) {
+                busy |= caster.workTick() == CasterBlockEntity.WORK_INTERVAL_TICKS;
             }
         }
     }
@@ -876,7 +878,7 @@ public class SearedCasterGameTests {
         return helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class).tank();
     }
 
-    private static int burnTicks(GameTestHelper helper) {
+    static int burnTicks(GameTestHelper helper) {
         return burnTicks(helper, SearedTankBlockEntity.CAPACITY);
     }
 
@@ -915,7 +917,7 @@ public class SearedCasterGameTests {
         return rawIronInside(caster) * RAW_IRON_STANDARD + ingots(caster) * INGOT + caster.leftovers().getFluidAmount();
     }
 
-    private static int dropped(GameTestHelper helper, Item item) {
+    static int dropped(GameTestHelper helper, Item item) {
         return helper.getEntities(EntityType.ITEM).stream().map(ItemEntity::getItem).filter(stack -> stack.is(item))
                 .mapToInt(ItemStack::getCount).sum();
     }
@@ -939,7 +941,7 @@ public class SearedCasterGameTests {
         return false;
     }
 
-    private static void assertStatus(GameTestHelper helper, SearedCasterBlockEntity caster, String key) {
+    static void assertStatus(GameTestHelper helper, CasterBlockEntity caster, String key) {
         String actual = caster.status().text().getContents() instanceof TranslatableContents contents
                 ? contents.getKey() : "<none>";
         helper.assertValueEqual(actual, "gui.forgeweave.seared_caster.status." + key, "status");

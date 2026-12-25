@@ -16,11 +16,16 @@ import net.minecraft.world.item.Items;
  * What a stack in a Caster's input should be cast with: whatever the player marked as the default, the
  * basin, or one particular cast. It names the cast item and never a rack position, so moving casts
  * around the rack changes nothing about an order that is already waiting.
+ *
+ * @param alloy the alloy recipe an order for an Alloy Caster asks for, or {@code null} for the picked one.
+ *              A seared Caster has no use for it
  */
-public record CastTarget(@Nullable Item cast, boolean isBasin) {
+public record CastTarget(@Nullable Item cast, boolean isBasin, @Nullable Identifier alloy) {
     public static final CastTarget DEFAULT = new CastTarget(null, false);
     public static final CastTarget BASIN = new CastTarget(null, true);
 
+    /** Between the cast and the alloy in {@link #key}. No id contains it. */
+    private static final char KEY_ALLOY = '@';
     private static final String KEY_DEFAULT = "default";
     private static final String KEY_BASIN = "basin";
 
@@ -28,6 +33,10 @@ public record CastTarget(@Nullable Item cast, boolean isBasin) {
     public static final Codec<CastTarget> CODEC = Codec.STRING.xmap(CastTarget::parse, CastTarget::key);
     public static final StreamCodec<RegistryFriendlyByteBuf, CastTarget> STREAM_CODEC =
             ByteBufCodecs.STRING_UTF8.map(CastTarget::parse, CastTarget::key).cast();
+
+    public CastTarget(@Nullable Item cast, boolean isBasin) {
+        this(cast, isBasin, null);
+    }
 
     public static CastTarget of(Item cast) {
         return cast == Items.AIR ? DEFAULT : new CastTarget(cast, false);
@@ -38,11 +47,21 @@ public record CastTarget(@Nullable Item cast, boolean isBasin) {
         return isBasin || cast != null;
     }
 
+    /** The same cast for {@code alloy}. */
+    public CastTarget withAlloy(@Nullable Identifier alloy) {
+        return new CastTarget(cast, isBasin, alloy);
+    }
+
     public String key() {
-        return isBasin ? KEY_BASIN : cast == null ? KEY_DEFAULT : BuiltInRegistries.ITEM.getKey(cast).toString();
+        String key = isBasin ? KEY_BASIN : cast == null ? KEY_DEFAULT : BuiltInRegistries.ITEM.getKey(cast).toString();
+        return alloy == null ? key : key + KEY_ALLOY + alloy;
     }
 
     public static CastTarget parse(String key) {
+        int at = key.indexOf(KEY_ALLOY);
+        if (at >= 0) {
+            return parse(key.substring(0, at)).withAlloy(Identifier.tryParse(key.substring(at + 1)));
+        }
         if (key.equals(KEY_BASIN)) {
             return BASIN;
         }
