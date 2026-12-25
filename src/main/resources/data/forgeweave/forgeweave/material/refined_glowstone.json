@@ -58,7 +58,7 @@
   "color": "#F9E75B",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:ingot_refined_glowstone"
     }
   ]

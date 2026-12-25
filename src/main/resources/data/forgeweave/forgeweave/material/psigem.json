@@ -33,6 +33,6 @@
   "enchantability": 16,
   "color": "#9574D5",
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "psi:psigem" }
+    { "type": "forgeweave:item_registered", "value": "psi:psigem" }
   ]
 }

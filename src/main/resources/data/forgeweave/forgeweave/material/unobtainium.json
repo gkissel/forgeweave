@@ -63,7 +63,7 @@
   "color": "#8C36C8",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "allthemodium:unobtainium_ingot"
     }
   ]

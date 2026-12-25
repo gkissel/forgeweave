@@ -57,7 +57,7 @@
   "color": "#8A3FA0",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "ae2:fluix_crystal"
     }
   ]

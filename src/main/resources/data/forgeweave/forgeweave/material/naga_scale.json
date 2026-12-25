@@ -54,7 +54,7 @@
   "color": "#5C7A3D",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "twilightforest:naga_scale"
     }
   ]

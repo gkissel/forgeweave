@@ -5,7 +5,7 @@
   "temperature": 2000,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "allthemodium:unobtainium_ingot"
     }
   ]

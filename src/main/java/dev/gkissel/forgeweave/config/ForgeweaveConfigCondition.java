@@ -24,6 +24,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.material.CommonTagCondition;
+import dev.gkissel.forgeweave.material.ItemRegisteredCondition;
 
 /**
  * Issue #995 (D-M8-16, D-M8-13): a {@code neoforge:conditions} predicate reading one of the {@code
@@ -121,6 +122,9 @@ public record ForgeweaveConfigCondition(String toggle) implements ICondition {
     /** Issue #1250: registered here because this is the mod's one condition register. */
     public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<CommonTagCondition>> COMMON_TAG_FILLED =
             CONDITION_CODECS.register("common_tag_filled", () -> CommonTagCondition.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<ItemRegisteredCondition>> ITEM_REGISTERED =
+            CONDITION_CODECS.register("item_registered", () -> ItemRegisteredCondition.CODEC);
 
     @Override
     public boolean test(IContext context) {

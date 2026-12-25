@@ -58,7 +58,7 @@
   "color": "#C78370",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "enderio:conductive_alloy_ingot"
     }
   ]

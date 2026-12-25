@@ -19,14 +19,14 @@
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "mekanism:ingot_bronze"
       }
     },
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "eternalores:bronze_ingot"
       }
     }

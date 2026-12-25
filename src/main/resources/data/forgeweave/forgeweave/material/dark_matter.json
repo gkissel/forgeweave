@@ -58,7 +58,7 @@
   "color": "#1A0A26",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "projecte:dark_matter"
     }
   ]

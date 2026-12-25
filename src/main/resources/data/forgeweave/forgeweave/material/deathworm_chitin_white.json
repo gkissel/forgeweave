@@ -57,7 +57,7 @@
   "color": "#E8E4D0",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "iceandfire:deathworm_chitin_white"
     }
   ]

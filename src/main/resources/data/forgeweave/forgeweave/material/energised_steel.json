@@ -54,7 +54,7 @@
   "color": "#BA9566",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "powah:steel_energized"
     }
   ]

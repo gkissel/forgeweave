@@ -5,14 +5,14 @@
   "temperature": 1200,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "create:crushed_raw_zinc"
     },
     {
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "create:zinc_ingot"
         },
         {

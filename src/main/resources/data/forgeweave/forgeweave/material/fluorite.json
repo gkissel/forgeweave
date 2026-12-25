@@ -54,7 +54,7 @@
   "color": "#8FB8E0",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:fluorite_gem"
     }
   ]

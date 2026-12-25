@@ -57,7 +57,7 @@
   "color": "#62BAC8",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:alloy_reinforced"
     }
   ]

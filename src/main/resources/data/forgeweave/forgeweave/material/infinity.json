@@ -59,7 +59,7 @@
   "color": "#F5E9C8",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "avaritia:infinity_ingot"
     }
   ]

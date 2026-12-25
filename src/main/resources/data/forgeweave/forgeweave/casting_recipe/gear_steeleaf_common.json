@@ -13,7 +13,7 @@
   },
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "twilightforest:steeleaf_ingot"
     },
     {

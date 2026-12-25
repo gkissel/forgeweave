@@ -18,11 +18,11 @@
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "refinedstorage:quartz_enriched_iron"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:quartz_enriched_iron_ingot"
         }
       ]

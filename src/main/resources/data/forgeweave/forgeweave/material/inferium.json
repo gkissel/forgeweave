@@ -58,7 +58,7 @@
   "color": "#94B200",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mysticalagriculture:inferium_ingot"
     }
   ]

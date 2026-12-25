@@ -58,7 +58,7 @@
   "color": "#7A36E0",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "aether:zanite_gemstone"
     }
   ]

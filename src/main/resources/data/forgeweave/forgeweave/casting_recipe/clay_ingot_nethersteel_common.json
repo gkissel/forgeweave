@@ -20,7 +20,7 @@
       ]
     },
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "createbigcannons:molten_nethersteel_bucket"
     }
   ]

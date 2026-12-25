@@ -34,6 +34,6 @@
   "enchantability": 10,
   "color": "#B75A75",
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "allthemodium:unobtainium_allthemodium_alloy_ingot" }
+    { "type": "forgeweave:item_registered", "value": "allthemodium:unobtainium_allthemodium_alloy_ingot" }
   ]
 }

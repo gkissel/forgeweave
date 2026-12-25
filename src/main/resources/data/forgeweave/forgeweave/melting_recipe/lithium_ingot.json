@@ -13,7 +13,7 @@
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "createmetallurgy:molten_lithium_bucket"
       }
     }
