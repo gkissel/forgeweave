@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.compat.scc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -12,6 +13,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.Test;
 
@@ -27,8 +31,10 @@ class SccSourceIsolationTest {
     private static final String API = "de.scc.calculator.api.";
     /** The one package allowed to name the API. */
     private static final String ALLOWED_DIR = "dev/gkissel/forgeweave/compat/scc/";
-    /** Loaded without the mod, by {@code Forgeweave}, {@code CompatBlockEntities} and the GameTests. */
-    private static final List<String> SCC_FREE = List.of("SccPort.java");
+    /** The one mixin, which has to name the class it changes and what that class works with. */
+    private static final String MIXIN = ALLOWED_DIR + "mixin/OrderCheckMixin.java";
+    /** Loaded without the mod, by {@code Forgeweave}, {@code CompatBlockEntities}, the GameTests and the mixin config. */
+    private static final List<String> SCC_FREE = List.of("SccPort.java", "SccMixinPlugin.java");
 
     private static Path projectRoot() {
         Path dir = Path.of("").toAbsolutePath();
@@ -77,7 +83,8 @@ class SccSourceIsolationTest {
 
     @Test
     void onlyTheApiPackageIsUsed() throws IOException {
-        assertEquals(List.of(), mentions(file -> true, type -> !type.startsWith(API)), "only " + API + " is meant for other mods");
+        assertEquals(List.of(), mentions(file -> !file.endsWith(MIXIN), type -> !type.startsWith(API)),
+                "only " + API + " is meant for other mods");
         assertTrue(!mentions(file -> true, type -> type.startsWith(API)).isEmpty(), "or this test looks for the wrong thing");
     }
 
@@ -85,5 +92,16 @@ class SccSourceIsolationTest {
     void theHalfThatLoadsWithoutTheModNamesNone() throws IOException {
         assertEquals(List.of(), mentions(file -> SCC_FREE.stream().anyMatch(name -> file.endsWith("/" + name)), type -> true),
                 SCC_FREE + " load on every install");
+    }
+
+    /** A mixin that can't be applied must not stop the game, and a dedicated server must not see it at all. */
+    @Test
+    void theMixinIsOptionalAndClientOnly() throws IOException {
+        JsonObject config = JsonParser.parseString(Files.readString(projectRoot().resolve("src/main/resources/forgeweave.mixins.json"))).getAsJsonObject();
+        assertFalse(config.get("required").getAsBoolean(), "a mixin that fails must be skipped");
+        assertEquals(0, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt(), "a method that is gone must be skipped");
+        assertEquals("[\"OrderCheckMixin\"]", config.getAsJsonArray("client").toString(), "one client mixin");
+        assertFalse(config.has("mixins") || config.has("server"), "nothing on a server");
+        assertEquals("dev.gkissel.forgeweave.compat.scc.SccMixinPlugin", config.get("plugin").getAsString(), "nothing without SCC");
     }
 }

@@ -1004,6 +1004,8 @@ The seven pieces of Stellar gear melt into 288 mB of molten stellar steel each, 
 
 **Stellar Modules are not supported on Forgeweave armor.** SCC 1.7.3's API package has one class about modules, `SccModuleSlots`, and it covers the module slots of network blocks. The modules of worn gear live in SCC's internal `gear` package, which has no entry point for another mod's items. So there is no "Stellar Modular" trait yet. It needs either an API from SCC's author or Forgeweave modifiers that take the module items and do the same with our own code.
 
+**One client mixin, in SCC's terminal.** Forgeweave tells SCC through its API that a Caster holds its own tool, and SCC's planner counts that tool. The check behind the Order button in SCC 1.7.3 doesn't: it looks for the tool in the network's storage and refuses every order for a Caster. No way of describing the step through the API gets past it. The maintainer approved a mixin for 1.3.0 that corrects this one check. `OrderCheckMixin` is the only mixin in Forgeweave. It loads only on a client with SCC installed, and if SCC renames what it changes, the game still starts and the terminal refuses the orders again. SCC's **Only with ingredients** filter has the same gap in another method and stays as it is. Remove the mixin once SCC counts held tools itself.
+
 ### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
 
 The first of the four weapon types #1261 asks for. Forgeweave design, no Tinkers' counterpart.
