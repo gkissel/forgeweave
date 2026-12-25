@@ -422,16 +422,34 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.SEARED_CHUTE, "Seared Chute");
 
         // #972 (M8, D-M8-11) -- the energized tank. Original Forgeweave block, so the name is ours
-        // rather than a clone's. #1018 moved its overdrive button onto a screen, so the three
-        // action-bar lines the old press printed are gone and these are the screen's own labels.
+        // rather than a clone's, and the rest are the labels, hovers and status lines of its screen.
         addBlock(ForgeweaveBlocks.ENERGIZED_TANK, "Energized Tank");
-        add("gui.forgeweave.energized_tank.heat", "Heat %s");
-        add("gui.forgeweave.energized_tank.cost", "%s FE per cycle");
+        add("gui.forgeweave.energized_tank.heat", "Heat");
+        add("gui.forgeweave.energized_tank.heat.tooltip", "How hot this fuel sample makes the smeltery");
+        add("gui.forgeweave.energized_tank.cost", "Cost");
+        add("gui.forgeweave.energized_tank.cost.value", "%s FE");
+        add("gui.forgeweave.energized_tank.cost.tooltip", "Spends %s FE every %s seconds while it melts something");
+        add("gui.forgeweave.energized_tank.cost.tooltip.none", "What melting costs once the tank holds a fuel sample");
+        add("gui.forgeweave.energized_tank.lasts", "Lasts");
+        add("gui.forgeweave.energized_tank.lasts.tooltip",
+                "How long the stored energy lasts at this cost if the smeltery melts without stopping");
+        add("gui.forgeweave.energized_tank.duration.minutes", "%sm %ss");
+        add("gui.forgeweave.energized_tank.duration.hours", "%sh %sm");
+        add("gui.forgeweave.energized_tank.duration.days", "%sd %sh");
         add("gui.forgeweave.energized_tank.energy", "%s/%s FE");
         add("gui.forgeweave.energized_tank.no_sample", "No fuel sample");
-        add("gui.forgeweave.energized_tank.disabled", "Switched off in the config");
+        add("gui.forgeweave.energized_tank.overdrive", "Overdrive");
         add("gui.forgeweave.energized_tank.overdrive.on", "Overdrive on");
         add("gui.forgeweave.energized_tank.overdrive.off", "Overdrive off");
+        add("gui.forgeweave.energized_tank.overdrive.tooltip", "Melts %sx as fast for %sx the energy");
+        add("gui.forgeweave.energized_tank.status.disabled", "Switched off in the config");
+        add("gui.forgeweave.energized_tank.status.no_sample", "Pour in a bucket of fuel");
+        add("gui.forgeweave.energized_tank.status.no_energy", "No energy");
+        add("gui.forgeweave.energized_tank.status.low_energy", "Not enough energy");
+        add("gui.forgeweave.energized_tank.status.not_formed", "Not in a formed structure");
+        add("gui.forgeweave.energized_tank.status.overdrive", "Overdrive: %sx speed, %sx cost");
+        add("gui.forgeweave.energized_tank.status.idle", "Idle, spending no energy");
+        add("gui.forgeweave.energized_tank.status.heating", "Heating the smeltery");
 
         // #441 (parity audit T9) -- the channel, upstream's tile.tconstruct.channel.name, plus the
         // five action-bar messages its connection cycle prints (upstream's channel.connected.*
@@ -3840,7 +3858,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // has no upstream counterpart, so nothing here is derived.
         add("book.forgeweave.smeltery.energized.title", "Heating It With Energy");
         add("book.forgeweave.smeltery.energized.text",
-                "An Energized Tank set into a wall heats the smeltery without burning anything. Pour in a bucket of any fuel the smeltery accepts and the tank keeps it as a sample: it is never used up, and it simply tells the tank which fuel to imitate. The smeltery then runs at that fuel's temperature.\n\nWhat the tank does burn is Forge Energy, fed in by any cable. A hotter sample costs proportionally more per melt cycle, an empty buffer means no heat at all rather than slow heat, and among several tanks only the hottest one with energy to spend pays anything.\n\nRight-click the tank to open its panel: the sample in a gauge on the left, the buffer in a bar on the right, and beside them the heat the sample gives and what one melt cycle costs. The button underneath turns overdrive on, which doubles both the melting and the spending.");
+                "An Energized Tank set into a wall heats the smeltery without burning anything. Pour in a bucket of any fuel the smeltery accepts and the tank keeps it as a sample: it is never used up, and it simply tells the tank which fuel to imitate. The smeltery then runs at that fuel's temperature.\n\nWhat the tank does burn is Forge Energy, fed in by any cable. A hotter sample costs proportionally more per melt cycle, an empty buffer means no heat at all rather than slow heat, and among several tanks only the hottest one with energy to spend pays anything.\n\nRight-click the tank to open its panel. The gauge on the left holds the sample, and the column of cells beside it is the energy stored. Next to them are the heat the sample gives, what each melt cycle costs and how long the energy lasts if the smeltery never stops melting. The line underneath says what the tank is doing, or what it is missing.\n\nThe switch with the bolt turns overdrive on, which by default doubles both the melting and the spending. The battery on the block is red, and turns blue while it is on.");
 
         // #1105: the two seared multiblocks that are not the smeltery. Both had Ponder scenes and no
         // book page, so a Forgeweave-only install had no way to learn they exist. The parity gap list

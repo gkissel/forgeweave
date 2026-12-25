@@ -69,6 +69,16 @@ class EnergizedHeatTest {
     }
 
     @Test
+    void theBufferLastsOneMeltIntervalPerPaymentItCanCover() {
+        assertEquals(4, SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS, "the interval the numbers below assume");
+        assertEquals(110, EnergizedHeat.secondsLeft(72_000, 130), "553 payments, 4 ticks apart");
+        assertEquals(55, EnergizedHeat.secondsLeft(72_000, 260), "overdrive halves it");
+        assertEquals(0, EnergizedHeat.secondsLeft(129, 130), "a payment it cannot cover lasts no time");
+        assertEquals(0, EnergizedHeat.secondsLeft(72_000, 0), "no cost, no answer");
+        assertEquals(429_496_729L, EnergizedHeat.secondsLeft(Integer.MAX_VALUE, 1), "no overflow");
+    }
+
+    @Test
     void aTankAffordsATickOnlyWithAValidSampleAndEnoughStored() {
         assertTrue(new EnergizedHeat.Source(LAVA, 130, 130).affordable(), "exactly enough is enough");
         assertFalse(new EnergizedHeat.Source(LAVA, 130, 129).affordable(), "one short is not partial heat");

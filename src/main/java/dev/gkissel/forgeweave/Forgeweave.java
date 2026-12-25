@@ -390,6 +390,8 @@ public class Forgeweave {
             modEventBus.addListener(PonderClientRepairs::onLoadComplete);
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 modEventBus.addListener(PonderClientRepairs::registerSceneRenderer);
+                // Config events fire on a dedicated server too, where there is no Ponder index to reload.
+                modEventBus.addListener(ForgeweavePonderPlugin::onConfigChanged);
             }
         }
         // #335 -- DarkModeEverywhere compat is a soft dependency too, same idiom as ponder just above.
