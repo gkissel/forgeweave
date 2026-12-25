@@ -147,6 +147,8 @@ public abstract class SmelteryIoBlockEntity extends BlockEntity {
                 for (BlockEntity blockEntity : List.copyOf(level.getChunk(x, z).getBlockEntities().values())) {
                     if (blockEntity instanceof SmelteryTankHost host) {
                         host.updateStructure();
+                    } else if (blockEntity instanceof SearedFurnaceBlockEntity furnace) {
+                        furnace.updateStructure(); // the Caster is the one I/O block a furnace takes
                     }
                 }
             }

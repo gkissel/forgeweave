@@ -140,9 +140,9 @@ Uma parede de fundição que queima Forge Energy em vez de lava, adicionada na P
 
 ### Texturas de bloco, 3 arquivos
 
-`textures/block/energized_tank_side.png`, `energized_tank_side_overdrive.png`, `energized_tank_top.png`. Todos 16x16. O gauge, a lâmpada e a grade são desenhados à mão por um agente; a placa em volta é o tijolo do tier, e os arquivos `_nether`, `_end` e `_deep` saem de `scripts/generate_seared_tier_textures.py`.
+`textures/block/energized_tank_side.png`, `energized_tank_side_overdrive.png`, `energized_tank_top.png`, `energized_tank_top_overdrive.png`. Todos 16x16. Uma bateria com moldura de ferro encaixada no tijolo do tier, com as células em vermelho, ou em azul no overdrive. O desenho da bateria está em `scripts/generate_seared_tier_textures.py`, que gera os 16 arquivos (padrão, `_nether`, `_end` e `_deep`), então o tijolo pode mudar sem redesenhar nada.
 
-Ele mostra dois estados, não três: o blockstate tem um único booleano, `overdrive`, e `energized_tank_top` serve tanto de topo quanto de base. A tela mostra calor e carga como números, mas o bloco em si não muda com o nível de carga. Se devesse mudar, isso é arte nova e uma propriedade nova de blockstate: levante isso antes de desenhar.
+Ele mostra dois estados, não três: o blockstate tem um único booleano, `overdrive`, e a textura `top` de cada estado serve tanto de topo quanto de base. A tela mostra calor e carga como números, mas o bloco em si não muda com o nível de carga nem mostra o fluido da amostra: o mantenedor avaliou e decidiu que não.
 
 - [energized_tank_side.png](https://github.com/gkissel/forgeweave/blob/ef1ca1afc03b2ffae6a4937164112171e25039b7/src/main/resources/assets/forgeweave/textures/block/energized_tank_side.png)
 - [energized_tank_side_overdrive.png](https://github.com/gkissel/forgeweave/blob/ef1ca1afc03b2ffae6a4937164112171e25039b7/src/main/resources/assets/forgeweave/textures/block/energized_tank_side_overdrive.png)
@@ -150,25 +150,16 @@ Ele mostra dois estados, não três: o blockstate tem um único booleano, `overd
 
 Prioridade: às vezes.
 
-### A tela dele, e o único widget desenhado à mão do mod
+### A tela dele
 
-A PR #1026 deu uma tela ao tanque. Cada pixel dela vem emprestado de outra tela, exceto uma barra.
+Arte original do Forgeweave, desenhada por `scripts/generate_station_gui.py`: o painel de 176x177 em `textures/gui/energized_tank.png` e os sprites em `textures/gui/sprites/`. Mude o script e rode de novo, ou substitua os PNGs mantendo nome e tamanho.
 
-O fundo é o painel de estação em branco da Tinkers', [`derived/gui/blank.png`](https://github.com/gkissel/forgeweave/blob/ef1ca1afc03b2ffae6a4937164112171e25039b7/src/main/resources/assets/forgeweave/textures/derived/gui/blank.png), 256x256 desenhado como uma janela de 176x166, o mesmo arquivo do baú de padrões. A metade de cima inteira dele está vazia. O medidor de combustível e sua sobreposição de escala 52x52 vêm da folha de sprites da tela da fundição.
+- `sprites/station/`: a linha de status, a coluna de células de energia e as marcas do medidor. São peças para qualquer máquina da mesma família. As que têm `.mcmeta` são cortadas em nove partes, então servem em qualquer tamanho.
+- `sprites/energized_tank/`: o trilho, o botão e o raio da chave de overdrive.
 
-A barra de energia é desenhada como dois retângulos preenchidos direto no código, sem sprite por trás:
+As posições estão nas constantes de `EnergizedTankScreen`. O harness de captura de tela tem quatro quadros dela (`energized_tank`, `_overdrive`, `_no_energy` e `_no_sample`, em `ScreenshotHarness.SCREENS`).
 
-- Trilho: 102 de largura por 8 de altura, nas coordenadas do painel (66, 36), cor `#373737`.
-- Preenchimento: recuado um pixel em cada lado, então 100 por 6 em (67, 37), cor `#E8620E`, o laranja padrão da Forge Energy.
-- Sem borda, sem ponta, sem gradiente.
-
-O comentário da classe explica o motivo: um nível de carga não é um fluido, e nenhuma das folhas portadas tem uma barra horizontal.
-
-O resto da coluna direita, para referência de layout: calor em y=16, custo em y=26, a barra em y=36, os números de carga em y=46, e o botão de overdrive em y=56, todos em x=66 e 102 de largura.
-
-A PR #1056 adicionou um quadro no harness de captura de tela para essa tela (`energized_tank`, em `ScreenshotHarness.SCREENS`), então ela já pode ser revisada sem abrir o jogo, como qualquer outra estação.
-
-Prioridade: às vezes. É a única tela que ainda parece inacabada, então talvez valha mais do que sua frequência de uso sugere.
+Prioridade: às vezes.
 
 ## 5. Armadura pesada
 
@@ -214,7 +205,7 @@ Todos 16x16, não tingidos, pinte em cor cheia. Prioridade: raro.
 
 Vale dizer isso para ninguém passar um dia em cima de algo que não é uma lacuna.
 
-- Toda folha de GUI: as 21 são arte da Tinkers' ou da Mantle, com linha no `NOTICE.md`: a bancada de ferramentas, a bancada de peças, a mesa de estêncil, a fundição, o forno seared, o reservatório e o duto, o painel do baú, o painel lateral e o painel de informações compartilhados, a folha de ícones das estações, as duas miras de arco. A estação de crafting usa de propósito o painel da mesa de crafting do vanilla, igual a própria Tinkers' faz. Os únicos pixels de GUI que o Forgeweave desenha são a barra de energia do tanque energizado (seção 4) e um realce de hover chapado no livro.
+- As folhas de GUI: 21 são arte da Tinkers' ou da Mantle, com linha no `NOTICE.md`: a bancada de ferramentas, a bancada de peças, a mesa de estêncil, a fundição, o forno seared, o reservatório e o duto, o painel do baú, o painel lateral e o painel de informações compartilhados, a folha de ícones das estações, as duas miras de arco. A estação de crafting usa de propósito o painel da mesa de crafting do vanilla, igual a própria Tinkers' faz. A tela do tanque energizado (seção 4) é a exceção, com arte original; fora dela o Forgeweave só desenha um realce de hover chapado no livro.
 - O Modifier Worktable inteiro (#1064): a folha da tela (256x256), o topo do bloco e a lateral do bloco vêm copiados sem alteração da branch 1.20 upstream, cada um com linha no `NOTICE.md`. Nada para desenhar aqui, pelo mesmo motivo das folhas de GUI acima.
 - O anel de rotação do preview no armor stand (#1053): `StandPreview.java` desenha esse anel a partir de um recorte de `icons.png` da branch 1.20, com linha no `NOTICE.md`. Também nada para desenhar.
 - As quatro camadas de fundição (standard, Nether, End, Deep): a padrão usa o `seared_bricks.png` de dezembro de 2026, que substituiu o do lote de 2026-09-06, e o vidro, o tanque, o gauge, a janela e o dreno são recortados desse tijolo; as variantes de padrão (cobblestone, paver e as outras) ainda são arte da Tinkers'. As outras três (`seared_bricks_{nether,end,deep}.png` e os arquivos do core de cada uma) já são Forged, desenhadas nas PRs #983 e #987. O script que deriva as outras faces de cada tier a partir de um único tijolo está documentado no guia de arte, para quando uma quinta camada for cogitada.

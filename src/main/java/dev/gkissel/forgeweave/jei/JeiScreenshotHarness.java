@@ -25,7 +25,7 @@ public final class JeiScreenshotHarness {
             AssemblyCategory.TYPE, AssemblyCategory.LARGE_TYPE,
             RepairCategory.TYPE,
             MeltingCategory.TYPE, AlloyingCategory.TYPE,
-            CastingTableCategory.TYPE, CastingBasinCategory.TYPE,
+            CastingTableCategory.TYPE, CastingBasinCategory.TYPE, CasterCategory.TYPE,
             ModifierApplicationCategory.TYPE, EmbossingCategory.TYPE,
             // #931
             EntityMeltingCategory.TYPE,
@@ -51,7 +51,7 @@ public final class JeiScreenshotHarness {
      * up yet; the caller logs that itself, since this class stays free of a logger dependency too.
      */
     public static boolean openCategory(int index) {
-        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtimeForHarness();
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
         if (runtime == null) {
             return false;
         }

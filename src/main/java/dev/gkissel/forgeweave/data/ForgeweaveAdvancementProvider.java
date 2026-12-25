@@ -91,7 +91,7 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  *      |- ranged/bow -> ranged/battlesign, melee/polearm
  *      '- smeltery/root -> build_smeltery -> seared_furnace, seared_reservoir
  *           '- first_melt -> melted_creature
- *                '- first_cast -> cast
+ *                '- first_cast -> cast, caster
  *                     |- core_tier -> end_core -> deep_core
  *                     |- hotter_fuel -> energized
  *                     |- first_alloy -> alloys/deep
@@ -142,6 +142,7 @@ public final class ForgeweaveAdvancementProvider implements DataProvider {
     private static final String MODIFIERS = "modifiers";
     private static final String LEVELING = "toolLeveling";
     private static final String ENERGIZED_TANK = "energizedTank";
+    private static final String SEARED_CASTER = "searedCaster";
     private static final String TRACK_B_MATERIALS = "trackBMaterials";
     private static final String TRACK_B_ORES = "genTrackBOres";
 
@@ -342,6 +343,8 @@ public final class ForgeweaveAdvancementProvider implements DataProvider {
                 .fires(ForgeweaveCriteriaTriggers.FIRST_CAST);
         firstCast.task("smeltery/cast", "cast", ForgeweaveItems.CAST_PICKAXE_HEAD)
                 .criterion("cast", owns(tagged(ForgeweaveItemTagsProvider.CASTS_GOLD)));
+        firstCast.task("smeltery/caster", "hands_off", ForgeweaveItems.SEARED_CASTER).needs(SEARED_CASTER)
+                .fires(ForgeweaveCriteriaTriggers.CASTER_CAST);
 
         cores(firstCast);
 

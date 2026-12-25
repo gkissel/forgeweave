@@ -1,0 +1,17 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "key": {
+    "A": "forgeweave:seared_brick",
+    "B": "forgeweave:casting_basin",
+    "H": "minecraft:hopper",
+    "T": "forgeweave:casting_table"
+  },
+  "pattern": [
+    "AHA",
+    "ATA",
+    "ABA"
+  ],
+  "result": {
+    "id": "forgeweave:seared_caster"
+  }
+}

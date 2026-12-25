@@ -4,6 +4,7 @@ import java.util.Set;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
@@ -201,6 +202,9 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         // #277 -- the duct's filter item is dropped by SearedDuctBlock#onRemove, not by this table.
         dropSelf(ForgeweaveBlocks.SEARED_DUCT.get());
         dropSelf(ForgeweaveBlocks.SEARED_CHUTE.get());
+        // #986 -- the leftover fluid stays with the block; SearedCasterBlock#onRemove spills the items.
+        add(ForgeweaveBlocks.SEARED_CASTER.get(),
+                tankDrop(ForgeweaveBlocks.SEARED_CASTER.get(), ForgeweaveDataComponents.FLUID_CONTENTS.get()));
         dropSelf(ForgeweaveBlocks.SEARED_CHANNEL.get()); // #441, parity audit T9
         add(ForgeweaveBlocks.SEARED_TANK.get(), tankDrop(ForgeweaveBlocks.SEARED_TANK.get()));
         add(ForgeweaveBlocks.SEARED_GAUGE.get(), tankDrop(ForgeweaveBlocks.SEARED_GAUGE.get()));
@@ -279,11 +283,15 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     private LootTable.Builder tankDrop(Block block) {
+        return tankDrop(block, ForgeweaveDataComponents.FLUID_CONTENT.get());
+    }
+
+    private LootTable.Builder tankDrop(Block block, DataComponentType<?> contents) {
         return LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0F))
                 .add(LootItem.lootTableItem(block)
                         .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
-                                .include(ForgeweaveDataComponents.FLUID_CONTENT.get())))));
+                                .include(contents)))));
     }
 
     /**
