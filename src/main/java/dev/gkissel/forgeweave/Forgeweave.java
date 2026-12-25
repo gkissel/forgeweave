@@ -372,6 +372,10 @@ public class Forgeweave {
         // ForgeweavePonderPlugin's javadoc for why this isn't an @EventBusSubscriber instead.
         if (ModList.get().isLoaded("ponder")) {
             modEventBus.addListener(ForgeweavePonderPlugin::onClientSetup);
+            // Config events fire on a dedicated server too, where there is no Ponder index to reload.
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                modEventBus.addListener(ForgeweavePonderPlugin::onConfigChanged);
+            }
         }
         // #335 -- DarkModeEverywhere compat is a soft dependency too, same idiom as ponder just above.
         // Unlike FMLClientSetupEvent (inherently client-only), InterModEnqueueEvent is a mod-bus

@@ -33,9 +33,9 @@ import net.neoforged.neoforge.fluids.FluidUtil;
  *       the smeltery cannot burn is refused, so the container comes back full. No screen opens, so a
  *       player topping the sample up never has one in the way.
  *   <li><b>With anything else, an empty hand included</b> -- opens the tank's screen, which is where
- *       the sample gauge, the energy buffer, the heat and cost readouts and the overdrive button
+ *       the sample gauge, the energy cells, the heat and cost readouts and the overdrive switch
  *       live. Maintainer decision of 2026-09-18 (issue #1018): the tank is a GUI block, and the
- *       overdrive button is a button on that screen rather than a press on the block face.
+ *       overdrive switch is on that screen rather than a press on the block face.
  * </ul>
  *
  * <p>{@link #OVERDRIVE} is the block state the model reads to show which way the button sits. The
@@ -44,7 +44,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
  * view of it, the same relationship {@link SmelteryControllerBlock#HOT} has with the fuel.
  *
  * <p>The tank is a wall block, so it follows its core's tier like the rest of the shell
- * ({@link SearedTier}): the plate changes, the gauge, button and grille do not.
+ * ({@link SearedTier}): the brick changes, the battery let into it does not.
  *
  * <p>Original Forgeweave design: the 1.12 generation has no energized tank, so neither this block
  * nor its art derives from either clone.
