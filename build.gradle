@@ -590,6 +590,18 @@ dependencies {
     // (ForgeweaveComputerCraftCompat), which runGameTestServer proves by loading without the mod.
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}"
 
+    // Applied Energistics 2 (issue #1329): compileOnly against the API jar, from Maven Central, with no test
+    // or run classpath pair, as with CC:Tweaked above. Which cast a pattern gets is decided in the AE2-free
+    // PatternOrder, which GameTests run, and the AE2 half runs in scripts/compat's ae2 pack, on a real ME
+    // network. Everything naming an appeng type is guarded by ModList (ForgeweaveAe2Compat).
+    compileOnly("org.appliedenergistics:appliedenergistics2:${ae2_version}:api") { transitive = false }
+
+    // Refined Storage (issue #1330): compileOnly like AE2 above, but the whole mod jar, from Modrinth. Its own
+    // Maven is on GitHub Packages, which needs a token even to read. GameTests run what is free of the mod,
+    // down to how AutocrafterItems takes a transaction, and scripts/compat's rs2 pack runs the rest on a real
+    // network. Everything naming a com.refinedmods type is guarded by ModList (ForgeweaveRs2Compat).
+    compileOnly("maven.modrinth:refined-storage:${refined_storage_version}") { transitive = false }
+
     testImplementation platform('org.junit:junit-bom:6.1.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
