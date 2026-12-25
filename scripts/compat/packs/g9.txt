@@ -17,7 +17,7 @@ material forgeweave:blazing_crystal forgeweave:niotic_crystal forgeweave:spirite
 material forgeweave:energised_steel forgeweave:zinc forgeweave:brass forgeweave:andesite_alloy forgeweave:rose_quartz
 material forgeweave:hellforged forgeweave:alumite forgeweave:dark_steel forgeweave:osmium forgeweave:tin
 without Apotheosis-*.jar Apothic*.jar
-upgrade-from modrinth forgeweave mc1.21.1-v0.6.0-beta.12 90b14bfe45344b014069e87e87790b1be410d4550d79574436cdb69acc61768f558aa5a8ae96cc88579c34702fea79d7638d887a1e0b5ca179eb73f7da06e3fd forgeweave-0.6.0-beta.12.jar
-recipes 10965
-recipes-off 10763
+upgrade-from modrinth forgeweave mc1.21.1-v1.1.4 cf0319436d2662032e0b019892ecbb8365e279f8742c1d853f37109d32fd80f91a63a928ca2eba3279dd715f8db1911dd34ec6f213b898f9aa6d4412b3dae90b forgeweave-1.1.4.jar
+recipes 11071
+recipes-off 10869
 materials 131
