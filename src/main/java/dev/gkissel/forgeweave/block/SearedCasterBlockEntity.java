@@ -106,13 +106,10 @@ public class SearedCasterBlockEntity extends SmelteryIoBlockEntity implements Me
 
     private final BlockSides sides = new BlockSides(this, SideMode.OUTPUT, this::wake, this::contentsChanged);
     private final Map<SideMode, IItemHandler> itemHandlers = new EnumMap<>(Map.of(
-            SideMode.INPUT, new ItemAccess(SideMode.INPUT, false),
-            SideMode.OUTPUT, new ItemAccess(SideMode.OUTPUT, false),
-            SideMode.IN_AND_OUT, new ItemAccess(SideMode.IN_AND_OUT, false)));
-    private final IFluidHandler fluidHandler = new LeftoverAccess(false);
-    /** For whoever asks without a side: they may look, not touch. */
-    private final IItemHandler itemsInside = new ItemAccess(SideMode.IN_AND_OUT, true);
-    private final IFluidHandler fluidInside = new LeftoverAccess(true);
+            SideMode.INPUT, new ItemAccess(SideMode.INPUT),
+            SideMode.OUTPUT, new ItemAccess(SideMode.OUTPUT),
+            SideMode.IN_AND_OUT, new ItemAccess(SideMode.IN_AND_OUT)));
+    private final IFluidHandler fluidHandler = new LeftoverAccess();
 
     @Nullable
     private CasterBatch batch;
@@ -856,13 +853,15 @@ public class SearedCasterBlockEntity extends SmelteryIoBlockEntity implements Me
 
     // ------------------------------------------------------------------ capabilities
 
-    /** Wires items and leftover fluid, face by face; called from {@code Forgeweave}'s constructor. */
+    /**
+     * Wires items and leftover fluid, face by face; called from {@code Forgeweave}'s constructor. CC:Tweaked asks
+     * without a side, so that works like an In and out face whatever the six faces are set to.
+     */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.SEARED_CASTER.get(),
-                (caster, side) -> side == null ? caster.itemsInside : caster.itemHandlers.get(caster.sides.mode(side)));
+                (caster, side) -> caster.itemHandlers.get(side == null ? SideMode.IN_AND_OUT : caster.sides.mode(side)));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ForgeweaveBlockEntities.SEARED_CASTER.get(),
-                (caster, side) -> side == null ? caster.fluidInside
-                        : caster.sides.mode(side).gives() ? caster.fluidHandler : null);
+                (caster, side) -> side == null || caster.sides.mode(side).gives() ? caster.fluidHandler : null);
     }
 
     /** The faces are named from the front, so a turned block answers differently on every side. */
@@ -881,12 +880,10 @@ public class SearedCasterBlockEntity extends SmelteryIoBlockEntity implements Me
     private final class ItemAccess implements IItemHandler {
         private final int inputs;
         private final int outputs;
-        private final boolean readOnly;
 
-        private ItemAccess(SideMode mode, boolean readOnly) {
+        private ItemAccess(SideMode mode) {
             this.inputs = mode.accepts() ? CasterInput.SLOTS : 0;
             this.outputs = mode.gives() ? CasterOutput.SLOTS : 0;
-            this.readOnly = readOnly;
         }
 
         @Override
@@ -910,7 +907,7 @@ public class SearedCasterBlockEntity extends SmelteryIoBlockEntity implements Me
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (readOnly || isInput(slot) || amount <= 0) {
+            if (isInput(slot) || amount <= 0) {
                 return ItemStack.EMPTY;
             }
             ItemStack held = output.getItem(slot - inputs);
@@ -925,7 +922,7 @@ public class SearedCasterBlockEntity extends SmelteryIoBlockEntity implements Me
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return !readOnly && isInput(slot) && canTake(stack, CastTarget.DEFAULT);
+            return isInput(slot) && canTake(stack, CastTarget.DEFAULT);
         }
 
         private boolean isInput(int slot) {
@@ -935,12 +932,6 @@ public class SearedCasterBlockEntity extends SmelteryIoBlockEntity implements Me
 
     /** The leftovers, for a pipe to empty. Out of sight while a batch still has casts to fill from them. */
     private final class LeftoverAccess implements IFluidHandler {
-        private final boolean readOnly;
-
-        private LeftoverAccess(boolean readOnly) {
-            this.readOnly = readOnly;
-        }
-
         private boolean isOpen() {
             return batch == null || !batch.isMolten();
         }
@@ -972,12 +963,12 @@ public class SearedCasterBlockEntity extends SmelteryIoBlockEntity implements Me
 
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
-            return !readOnly && isOpen() ? leftovers.drain(resource, action) : FluidStack.EMPTY;
+            return isOpen() ? leftovers.drain(resource, action) : FluidStack.EMPTY;
         }
 
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
-            return !readOnly && isOpen() ? leftovers.drain(maxDrain, action) : FluidStack.EMPTY;
+            return isOpen() ? leftovers.drain(maxDrain, action) : FluidStack.EMPTY;
         }
     }
 

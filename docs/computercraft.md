@@ -12,7 +12,7 @@ CC:Tweaked adds its [inventory](https://tweaked.cc/generic_peripheral/inventory.
 | Seared chute | inventory | The core's slots, while the smeltery is formed. |
 | Seared drain | fluid_storage | The smeltery's or reservoir's fluids, while it is formed. |
 | Seared duct | inventory, fluid_storage | The inventory is the filter slot. Only the fluid in the filter container passes, and nothing passes while the slot is empty. |
-| Seared Caster | inventory, fluid_storage | Slots 1 to 9 are the input, slots 10 to 18 the results, and `tanks()` is the leftover fluid. CC:Tweaked can read all of it but not move it, because it doesn't say which side it comes from and each side of a Caster has its own setting. Use hoppers or pipes. |
+| Seared Caster | inventory, fluid_storage | Slots 1 to 9 take items the default cast can cast, and slots 10 to 18 give the results. `tanks()` is the leftover fluid, which `pushFluid` empties. The side settings don't apply to a computer: it can do all of this even with every side set to Off. The casts on the rack can't be reached. |
 | Seared tank | fluid_storage | Any fluid. |
 | Energized tank | fluid_storage, energy_storage | A fuel sample. CC:Tweaked can read energy but not move it. |
 | Casting table and basin | inventory, fluid_storage | Slot 1 takes a cast or part, slot 2 gives the result. The cast in slot 1 stays, and nothing moves while there is fluid in the block. |

@@ -96,21 +96,26 @@ public class CasterSidesGameTests {
         helper.succeed();
     }
 
-    /** What a probe or a computer without a side gets. */
+    /** CC:Tweaked asks without a side, so a computer has to get by whatever the faces are set to. */
     @GameTest(template = "smeltery", timeoutTicks = 100)
-    public static void withoutASideYouMayLookButNotTouch(GameTestHelper helper) {
+    public static void aCallerWithoutASideMovesItemsAndLeftovers(GameTestHelper helper) {
         SearedCasterBlockEntity caster = caster(helper);
         for (Face face : Face.values()) {
             caster.sides().setMode(face, SideMode.OFF);
         }
-        caster.output().setItem(0, new ItemStack(Items.IRON_INGOT));
-        caster.leftovers().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), 100), IFluidHandler.FluidAction.EXECUTE);
         IItemHandler items = items(helper, CASTER, null);
+        helper.assertValueEqual(items.getSlots(), 18, "slots, so input and output but not the casts");
+        helper.assertFalse(takes(items, new ItemStack(Items.STICK)), "takes a stick, which nothing casts");
+        helper.assertTrue(items.insertItem(0, new ItemStack(Items.RAW_IRON, 2), false).isEmpty(), "raw iron goes in");
+        helper.assertTrue(items.extractItem(0, 64, true).isEmpty(), "the input doesn't come back out");
+        run(caster);
+        helper.assertTrue(items.extractItem(9, 64, false).is(Items.IRON_INGOT), "the default cast's ingots come out");
+        helper.assertTrue(caster.output().isEmpty(), "and none stay behind");
+
+        caster.leftovers().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), 100), IFluidHandler.FluidAction.EXECUTE);
         IFluidHandler fluid = fluid(helper, null);
-        helper.assertTrue(items.getStackInSlot(9).is(Items.IRON_INGOT), "the ingot is in view");
-        helper.assertFalse(takes(items, new ItemStack(Items.RAW_IRON)) || gives(items), "but nothing moves");
-        helper.assertValueEqual(fluid.getFluidInTank(0).getAmount(), 100, "mB in view");
-        helper.assertTrue(fluid.drain(100, IFluidHandler.FluidAction.SIMULATE).isEmpty(), "but none comes out");
+        helper.assertValueEqual(fluid.drain(100, IFluidHandler.FluidAction.EXECUTE).getAmount(), 100, "mB drained");
+        helper.assertTrue(caster.leftovers().fluids().isEmpty(), "no leftovers stay behind");
         helper.succeed();
     }
 
