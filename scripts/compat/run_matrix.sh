@@ -158,11 +158,11 @@ run_pack() {
   row boot "$OK" "$(grep '^missing' "$DIR/corpus.txt"). $NOTE"
 
   pass restart on "$DIR/dump-placed.txt" || return
-  n=$(set_key compat-server.toml '[A-Za-z]+' false)
-  # The checklist (line 139) lists 20; #1136's emiPlugin came after it.
-  [ "$n" = 21 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin"
+  n=$(set_key compat-server.toml '[A-Za-z0-9]+' false)
+  # The checklist (line 139) lists 20; #1136's emiPlugin and #1329's ae2Autocrafting came after it.
+  [ "$n" = 22 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin and ae2Autocrafting"
   pass toggles-off off "$DIR/dump-restart.txt"
-  set_key compat-server.toml '[A-Za-z]+' true > /dev/null
+  set_key compat-server.toml '[A-Za-z0-9]+' true > /dev/null
   pass toggles-on on "$DIR/dump-restart.txt"
   [ "$(set_key content-server.toml toolLeveling false)" = 1 ] || row tool-leveling-off FAIL "no toolLeveling key"
   pass tool-leveling-off on "$DIR/dump-restart.txt"

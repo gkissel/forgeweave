@@ -206,6 +206,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.mekanismTeleportMaxDistance", "Mekanism Teleport Range");
         add("forgeweave.configuration.radiationShieldingPerLevel", "Radiation Shielding per Level");
         add("forgeweave.configuration.mysticalAgricultureAugments", "Mystical Agriculture Augments");
+        add("forgeweave.configuration.ae2Autocrafting", "Applied Energistics 2 Autocrafting");
         add("forgeweave.configuration.genCobalt", "Generate Cobalt");
         add("forgeweave.configuration.cobaltRate", "Cobalt Rate");
         add("forgeweave.configuration.genArdite", "Generate Ardite");
@@ -4038,6 +4039,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.smeltery.alloy_caster.title", "The Alloy Caster");
         add("book.forgeweave.smeltery.alloy_caster.text",
                 "An Alloy Caster melts up to 3 metals, mixes them and casts the alloy.");
+        // #1329: how to wire a Caster to a storage network, and why a pattern isn't taken.
+        add("book.forgeweave.smeltery.caster_networks.title", "Storage Networks");
+        add("book.forgeweave.smeltery.caster_networks.text",
+                "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it and set "
+                        + "that side to In and out.\n\n"
+                        + "Use processing patterns. The Caster picks the cast and alloy.\n\n"
+                        + "Encode what your core gives: 2 raw iron make 3 ingots on a Standard Core and 4 on "
+                        + "a Nether Core. If a pattern wants more, or its cast is missing, its items stay in "
+                        + "the network.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
                 "Missing cast: put that cast in the rack. Other items keep going.\n\n"

@@ -67,6 +67,7 @@ import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.combat.ProjectileReflect;
 import dev.gkissel.forgeweave.combat.SpearAttack;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
+import dev.gkissel.forgeweave.compat.ae2.ForgeweaveAe2Compat;
 import dev.gkissel.forgeweave.compat.computercraft.ForgeweaveComputerCraftCompat;
 import dev.gkissel.forgeweave.compat.create.ForgeweaveCreateCompat;
 import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
@@ -431,6 +432,11 @@ public class Forgeweave {
         // dan200.computercraft interfaces and cannot link without the mod.
         if (ModList.get().isLoaded(ForgeweaveComputerCraftCompat.MODID)) {
             ForgeweaveComputerCraftCompat.register();
+        }
+        // #1329 -- AE2's Pattern Providers and the Casters. Same load-bearing guard: the crafting machine
+        // behind this call implements an appeng interface and cannot link without the mod.
+        if (ModList.get().isLoaded(ForgeweaveAe2Compat.MODID)) {
+            ForgeweaveAe2Compat.register(modEventBus);
         }
     }
 

@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.gametest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -337,15 +338,17 @@ public class AlloyCasterGameTests {
                         insert(helper, items.stream().map(ItemStack::copy).toArray(ItemStack[]::new));
                     }
                     run(caster);
+                    // What an order had too many of is in the output, still as the items it came as.
+                    Item cast = CasterRecipes.of(helper.getLevel().registryAccess())
+                            .casting(caster.rack().find(INGOTS), alloy.product()).result().getItem();
                     int waiting = 0;
-                    for (int slot = 0; slot < caster.input().getContainerSize(); slot++) {
-                        ItemStack stack = caster.input().getItem(slot);
-                        if (!stack.isEmpty()) {
+                    for (ItemStack stack : Stream.concat(caster.input().getItems().stream(), caster.output().getItems().stream()).toList()) {
+                        if (!stack.isEmpty() && !stack.is(cast)) {
                             waiting += SmelteryControllerBlockEntity.meltAmount(CasterRecipes.of(helper.getLevel().registryAccess())
                                     .melting(stack), core.core().yieldMultiplier()) * stack.getCount() * metalWorth(alloy);
                         }
                     }
-                    int ingots = caster.output().getItems().stream().mapToInt(ItemStack::getCount).sum() * INGOT;
+                    int ingots = count(caster.output(), cast) * INGOT;
                     helper.assertTrue(ingots > 0, "the Caster made something");
                     helper.assertValueEqual(worth(caster.leftovers(), alloy, ingots) + waiting, expected,
                             "worth of " + alloy.id() + " on " + tier);
@@ -536,7 +539,7 @@ public class AlloyCasterGameTests {
         return caster;
     }
 
-    private static AlloyCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
+    static AlloyCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos, ForgeweaveBlocks.ALLOY_CASTER.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing));
         AlloyCasterBlockEntity caster = helper.getBlockEntity(pos);
