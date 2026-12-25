@@ -45,11 +45,11 @@ import dev.gkissel.forgeweave.recipe.CoreTransformRecipe;
  */
 class ForgeweaveEmiPluginTest {
 
-    /** The 16 JEI recipe-type ids; the EMI categories reuse them one for one. */
+    /** The 17 JEI recipe-type ids; the EMI categories reuse them one for one. */
     private static final List<String> JEI_TYPES = List.of("part_crafting", "tool_assembly", "large_tool_assembly",
             "tool_repair", "modifier_worktable", "melting", "alloying", "casting_table", "casting_basin",
-            "seared_caster", "modifier_application", "embossing", "smeltery_fuel", "core_transform", "entity_melting",
-            "drying");
+            "seared_caster", "alloy_caster", "modifier_application", "embossing", "smeltery_fuel", "core_transform",
+            "entity_melting", "drying");
 
     @BeforeAll
     static void bootstrapMinecraft() {
@@ -97,14 +97,14 @@ class ForgeweaveEmiPluginTest {
                 List.of(new MeltingDisplay(List.of(new ItemStack(Items.IRON_ORE)), Fluids.LAVA, 144, 800, true, false, List.of())),
                 List.of(new AlloyRecipe(List.of(new FluidStack(Fluids.WATER, 10), new FluidStack(Fluids.LAVA, 10)),
                         new FluidStack(Fluids.LAVA, 20), 0)),
-                empty.castingTable(), empty.castingBasin(), empty.caster(), empty.modifierApplication(), empty.embossing(),
-                empty.smelteryFuel(),
+                empty.castingTable(), empty.castingBasin(), empty.caster(), empty.alloyCaster(),
+                empty.modifierApplication(), empty.embossing(), empty.smelteryFuel(),
                 List.of(new CoreTransformRecipe(Fluids.LAVA, Blocks.STONE, Blocks.NETHERRACK, 1000)),
                 empty.entityMelting(), false);
     }
 
     @Test
-    void registersAllSixteenCategoriesUnderTheJeiIds() {
+    void registersAllSeventeenCategoriesUnderTheJeiIds() {
         Recorder recorder = new Recorder();
         ForgeweaveEmiPlugin.register(recorder.registry(), sampleContent(), false);
 
@@ -145,7 +145,7 @@ class ForgeweaveEmiPluginTest {
         // loads, which a unit test never does, so this counts rather than naming the two categories:
         // the Crafting Station on crafting and the seared furnace controller on smelting.
         assertEquals(2, alone.workstationCategories.size() - bridged.workstationCategories.size());
-        assertEquals(16, bridged.categories.size(), "the bridge skips Forgeweave's own categories, so these stay");
+        assertEquals(17, bridged.categories.size(), "the bridge skips Forgeweave's own categories, so these stay");
     }
 
     /**

@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.caster;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.mojang.serialization.Codec;
 
@@ -11,8 +12,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.ResourceKey;
 
-import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 
 /**
  * What Jade and WTHIT say about a Caster. The server writes the finished lines, because nothing here
@@ -25,16 +28,17 @@ public final class CasterOverlay {
 
     private CasterOverlay() {}
 
-    public static void write(CompoundTag data, SearedCasterBlockEntity caster, HolderLookup.Provider registries) {
-        data.store(TAG_LINES, LINES, registries.createSerializationContext(NbtOps.INSTANCE), lines(caster.view(), caster.rack()));
+    public static void write(CompoundTag data, CasterBlockEntity caster, HolderLookup.Provider registries) {
+        data.store(TAG_LINES, LINES, registries.createSerializationContext(NbtOps.INSTANCE),
+                lines(caster.view(), caster.rack(), registries));
     }
 
     public static List<Component> read(CompoundTag data, HolderLookup.Provider registries) {
         return data.read(TAG_LINES, LINES, registries.createSerializationContext(NbtOps.INSTANCE)).orElse(List.of());
     }
 
-    /** What is being cast and how far it is, or why nothing is, and then the cast. */
-    private static List<Component> lines(CasterView view, CastRack rack) {
+    /** What is being cast and how far it is, or why nothing is, and then the cast or an Alloy Caster's tanks. */
+    private static List<Component> lines(CasterView view, CastRack rack, HolderLookup.Provider registries) {
         List<Component> lines = new ArrayList<>();
         CasterStatus status = view.status();
         if (status.product().equals(Component.empty())) {
@@ -46,6 +50,10 @@ public final class CasterOverlay {
             lines.add(line("progress", Component.literal(100 * view.progress() / CasterView.FULL + "%")
                     .withStyle(ChatFormatting.WHITE)));
         }
+        if (view.alloy() != AlloyView.NONE) {
+            tanks(view.alloy(), registries, lines);
+            return lines;
+        }
         int position = view.activePosition() >= 0 ? view.activePosition() : view.defaultPosition();
         if (position == CastRack.BASIN) {
             lines.add(line("cast", Component.translatable("gui.forgeweave.seared_caster.basin").withStyle(ChatFormatting.WHITE)));
@@ -53,6 +61,18 @@ public final class CasterOverlay {
             lines.add(line("cast", CasterStatus.castName(rack.getItem(position).getItem()).withStyle(ChatFormatting.WHITE)));
         }
         return lines;
+    }
+
+    private static void tanks(AlloyView view, HolderLookup.Provider registries, List<Component> lines) {
+        registries.lookupOrThrow(AlloyRecipe.REGISTRY).get(ResourceKey.create(AlloyRecipe.REGISTRY, view.active())).ifPresent(alloy -> {
+            for (int tank = 0; tank < view.tanks().size(); tank++) {
+                if (view.tanks().get(tank) > 0) {
+                    lines.add(Component.translatable(PREFIX + "tank", alloy.value().inputs().get(tank).getHoverName(),
+                            Component.literal(String.format(Locale.ROOT, "%,d", view.tanks().get(tank))).withStyle(ChatFormatting.WHITE))
+                            .withStyle(ChatFormatting.GRAY));
+                }
+            }
+        });
     }
 
     private static Component line(String key, Component value) {

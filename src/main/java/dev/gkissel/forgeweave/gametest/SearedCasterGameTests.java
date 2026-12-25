@@ -37,6 +37,8 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.EnergizedHeat;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedCasterBlock;
@@ -51,6 +53,7 @@ import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.menu.EnergizedTankMenu;
 import dev.gkissel.forgeweave.menu.SearedCasterMenu;
 
 /**
@@ -629,6 +632,47 @@ public class SearedCasterGameTests {
         helper.succeed();
     }
 
+    /** The tank's screen counts what the core and both Casters really pay, and goes back once they stop. */
+    @GameTest(template = "smeltery", timeoutTicks = 700)
+    public static void theTimeLeftCountsEveryoneWhoPays(GameTestHelper helper) {
+        SearedCasterBlockEntity[] both = energized(helper, EnergizedTankGameTests.FULL);
+        EnergizedTankBlockEntity tank = EnergizedTankGameTests.tank(helper, EnergizedTankGameTests.TANK_A);
+        EnergizedTankMenu menu = EnergizedTankGameTests.openMenu(helper, EnergizedTankGameTests.TANK_A,
+                helper.makeMockPlayer(GameType.SURVIVAL));
+        for (int slot = 0; slot < 2; slot++) {
+            core(helper).insertForMelting(new ItemStack(Items.EMERALD_BLOCK));
+        }
+        int window = EnergizedHeat.PAYMENT_WINDOW_TICKS;
+        helper.startSequence()
+                .thenIdle(window + 20)
+                .thenExecute(() -> {
+                    helper.assertTrue(menu.heating(), "the core must still be melting, or this proves nothing");
+                    helper.assertValueEqual(menu.secondsLeft(helper.getLevel()), alone(tank), "seconds with only the core at work");
+                    for (SearedCasterBlockEntity caster : both) {
+                        order(helper, caster, new ItemStack(Items.RAW_IRON, 64), CastTarget.DEFAULT);
+                    }
+                    tank.buffer().receiveEnergy(EnergizedTankGameTests.FULL, false);
+                })
+                .thenIdle(window + 20)
+                .thenExecute(() -> {
+                    long left = menu.secondsLeft(helper.getLevel());
+                    helper.assertTrue(Math.abs(left - alone(tank) / 3) <= 3,
+                            "three payers must cut " + alone(tank) + " s to about a third, got " + left);
+                    core(helper).meltingContainer().clearContent();
+                    for (SearedCasterBlockEntity caster : both) {
+                        helper.getLevel().setBlockAndUpdate(caster.getBlockPos(), ForgeweaveBlocks.SEARED_BRICKS.get().defaultBlockState());
+                    }
+                })
+                .thenIdle(window + 20)
+                .thenExecute(() -> helper.assertValueEqual(menu.secondsLeft(helper.getLevel()), alone(tank), "seconds once nothing works"))
+                .thenSucceed();
+    }
+
+    /** What the tank's screen says while only the core melts. */
+    private static long alone(EnergizedTankBlockEntity tank) {
+        return EnergizedHeat.secondsLeft(tank.buffer().getEnergyStored(), tank.costPerMeltTick(), 0);
+    }
+
     // ------------------------------------------------------------------ switches
 
     @GameTest(template = "smeltery", timeoutTicks = 100)
@@ -778,7 +822,7 @@ public class SearedCasterGameTests {
         return caster;
     }
 
-    private static void lightUp(GameTestHelper helper, Block core) {
+    static void lightUp(GameTestHelper helper, Block core) {
         wallTank(helper).fill(new FluidStack(Fluids.LAVA, SearedTankBlockEntity.CAPACITY), IFluidHandler.FluidAction.EXECUTE);
         SmelteryGameTests.placeCore(helper, core);
         helper.assertTrue(core(helper).isFormed(), "expected a smeltery: " + core(helper).lastResult().getString());
@@ -816,7 +860,7 @@ public class SearedCasterGameTests {
     }
 
     /** Empties the area for a second rig in the same test. */
-    private static void clear(GameTestHelper helper) {
+    static void clear(GameTestHelper helper) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 5, 8)) {
             helper.getLevel().removeBlockEntity(helper.absolutePos(pos)); // or it would spill its items
             helper.setBlock(pos, Blocks.AIR);
@@ -824,13 +868,14 @@ public class SearedCasterGameTests {
     }
 
     /** Saves the block entity, throws it away and loads what was saved, the way a chunk does. */
-    static SearedCasterBlockEntity reload(GameTestHelper helper, BlockPos pos) {
+    @SuppressWarnings("unchecked")
+    static <T extends CasterBlockEntity> T reload(GameTestHelper helper, BlockPos pos) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
-        CompoundTag saved = helper.getBlockEntity(pos, SearedCasterBlockEntity.class).saveWithFullMetadata(registries);
         BlockPos at = helper.absolutePos(pos);
+        CompoundTag saved = helper.getLevel().getBlockEntity(at).saveWithFullMetadata(registries);
         helper.getLevel().removeBlockEntity(at);
         helper.getLevel().setBlockEntity(BlockEntity.loadStatic(at, helper.getBlockState(pos), saved, registries));
-        return helper.getBlockEntity(pos, SearedCasterBlockEntity.class);
+        return (T) helper.getLevel().getBlockEntity(at);
     }
 
     // ------------------------------------------------------------------ driving it
@@ -840,19 +885,19 @@ public class SearedCasterGameTests {
                 "expected the Caster to take " + stack.getCount() + " " + stack.getItem());
     }
 
-    static void steps(SearedCasterBlockEntity caster, int steps) {
+    static void steps(CasterBlockEntity caster, int steps) {
         for (int step = 0; step < steps; step++) {
             caster.workTick();
         }
     }
 
     /** Works until the Casters stop asking for the next step. */
-    static void run(SearedCasterBlockEntity... casters) {
+    static void run(CasterBlockEntity... casters) {
         boolean busy = true;
         for (int step = 0; step < MANY_STEPS && busy; step++) {
             busy = false;
-            for (SearedCasterBlockEntity caster : casters) {
-                busy |= caster.workTick() == SearedCasterBlockEntity.WORK_INTERVAL_TICKS;
+            for (CasterBlockEntity caster : casters) {
+                busy |= caster.workTick() == CasterBlockEntity.WORK_INTERVAL_TICKS;
             }
         }
     }
@@ -877,7 +922,7 @@ public class SearedCasterGameTests {
         return helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class).tank();
     }
 
-    private static int burnTicks(GameTestHelper helper) {
+    static int burnTicks(GameTestHelper helper) {
         return burnTicks(helper, SearedTankBlockEntity.CAPACITY);
     }
 
@@ -916,7 +961,7 @@ public class SearedCasterGameTests {
         return rawIronInside(caster) * RAW_IRON_STANDARD + ingots(caster) * INGOT + caster.leftovers().getFluidAmount();
     }
 
-    private static int dropped(GameTestHelper helper, Item item) {
+    static int dropped(GameTestHelper helper, Item item) {
         return helper.getEntities(EntityTypes.ITEM).stream().map(ItemEntity::getItem).filter(stack -> stack.is(item))
                 .mapToInt(ItemStack::getCount).sum();
     }
@@ -940,7 +985,7 @@ public class SearedCasterGameTests {
         return false;
     }
 
-    private static void assertStatus(GameTestHelper helper, SearedCasterBlockEntity caster, String key) {
+    static void assertStatus(GameTestHelper helper, CasterBlockEntity caster, String key) {
         String actual = caster.status().text().getContents() instanceof TranslatableContents contents
                 ? contents.getKey() : "<none>";
         helper.assertValueEqual(actual, "gui.forgeweave.seared_caster.status." + key, "status");

@@ -63,8 +63,8 @@ def reservoir_controller(facing: str) -> dict:
     return {"Name": "forgeweave:seared_reservoir_controller", "Properties": {"facing": facing, "active": "false"}}
 
 
-def caster(facing: str) -> dict:
-    return {"Name": "forgeweave:seared_caster", "Properties": {"facing": facing, "tier": "standard", "working": "false"}}
+def caster(name: str, facing: str) -> dict:
+    return {"Name": f"forgeweave:{name}", "Properties": {"facing": facing, "tier": "standard", "working": "false"}}
 
 
 def drain(facing: str) -> dict:
@@ -281,18 +281,24 @@ SEARED_CASTER_CORE = (2, 3, 1)
 SEARED_CASTER_TANK = (1, 3, 2)
 
 
-def seared_caster_scene() -> Structure:
-    """A 2x2x2 smeltery with the seared Caster beside the core in the north wall. Both are in the top
-    wall course, so a hopper can stand on the Caster. The chest it pushes into needs a post to stand on.
+def caster_scene(name: str) -> Structure:
+    """A 2x2x2 smeltery with the Caster ``name`` beside the core in the north wall. Both are in the top
+    wall course, so a hopper can stand on the Caster.
     """
     s = Structure((6, 5, 6))
     s.base_plate()
     s.smeltery(2, 2, 2, 2, 2, {
         SEARED_CASTER_CORE: core("north"),
-        SEARED_CASTER: caster("north"),
+        SEARED_CASTER: caster(name, "north"),
         SEARED_CASTER_TANK: TANK,
     })
     s.place(3, 4, 1, HOPPER)
+    return s
+
+
+def seared_caster_scene() -> Structure:
+    """The seared Caster with the chest it pushes into, which needs a post to stand on."""
+    s = caster_scene("seared_caster")
     s.place(3, 1, 0, CONCRETE)
     s.place(3, 2, 0, CONCRETE)
     s.place(3, 3, 0, CHEST)
@@ -372,6 +378,7 @@ def main() -> None:
     write_structure("core_tiers", core_tiers_scene())
     write_structure("seared_caster", seared_caster_scene())
     write_structure("energized_tank", energized_tank_scene())
+    write_structure("alloy_caster", caster_scene("alloy_caster"))
 
 
 if __name__ == "__main__":

@@ -34,26 +34,6 @@ public final class MaterialDisplay {
                 .map(holder -> holder.value());
     }
 
-    /**
-     * The colour of the first of {@code materialIds} that grants {@code traitId}, or {@code null}
-     * when none of them granted it (or the registry is unreachable). Upstream 1.12 renders a trait
-     * name in its granting material's colour ({@code Material#getTextColor}, applied by
-     * {@code ToolPart#getTooltipTraitInfo} and {@code GuiPartBuilder#setDisplayForMaterial}); issue
-     * #64 wants that everywhere a trait is named, so the lookup lives here rather than once per
-     * tooltip and once per info panel.
-     */
-    @Nullable
-    public static TextColor traitColor(@Nullable HolderLookup.Provider registries, List<Identifier> materialIds,
-            Identifier traitId) {
-        for (Identifier materialId : materialIds) {
-            Optional<Material> material = lookup(registries, materialId);
-            if (material.isPresent() && material.get().traits().all().contains(traitId)) {
-                return material.get().color();
-            }
-        }
-        return null;
-    }
-
     /** The material's translated name, tinted with its own colour when the registry is reachable. */
     public static MutableComponent name(@Nullable HolderLookup.Provider registries, Identifier materialId) {
         MutableComponent name = plainName(materialId);

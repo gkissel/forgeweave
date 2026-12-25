@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.annotation.Nullable;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
@@ -74,9 +76,12 @@ public final class DamageXpLedger {
         return byPlayer.isEmpty();
     }
 
-    /** Damage {@code tool} has banked against this entity for {@code player}, {@code 0} if none. */
-    public float damage(UUID player, UUID tool) {
-        return byPlayer.getOrDefault(player, Map.of()).getOrDefault(tool, 0.0F);
+    /**
+     * Damage {@code tool} has banked against this entity for {@code player}, {@code 0} if none. A tool gets its id with
+     * its first banked blow, so one that never banked any, as with tool leveling off, has {@code null} here.
+     */
+    public float damage(UUID player, @Nullable UUID tool) {
+        return tool == null ? 0.0F : byPlayer.getOrDefault(player, Map.of()).getOrDefault(tool, 0.0F);
     }
 
     /** Upstream's {@code DamageXpHandler#addDamageFromTool}: accumulate, never overwrite. */

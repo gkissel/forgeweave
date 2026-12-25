@@ -38,6 +38,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.client.ChestScreen;
 import dev.gkissel.forgeweave.client.CraftingStationScreen;
 import dev.gkissel.forgeweave.client.PartBuilderScreen;
+import dev.gkissel.forgeweave.client.AlloyCasterScreen;
 import dev.gkissel.forgeweave.client.SearedCasterScreen;
 import dev.gkissel.forgeweave.client.SearedFurnaceScreen;
 import dev.gkissel.forgeweave.client.SmelteryScreen;
@@ -192,7 +193,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                 new AlloyingCategory(helper),
                 new CastingTableCategory(helper),
                 new CastingBasinCategory(helper),
-                new CasterCategory(helper), // #986
+                new CasterCategory(helper, CasterCategory.SEARED, ForgeweaveItems.SEARED_CASTER.get()), // #986
+                new CasterCategory(helper, CasterCategory.ALLOY, ForgeweaveItems.ALLOY_CASTER.get()),
                 new ModifierApplicationCategory(helper),
                 // #165: embossing (issue #154's mechanic), the repair tab's fourth recipe.
                 new EmbossingCategory(helper),
@@ -240,7 +242,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addRecipes(AlloyingCategory.TYPE, content.alloying());
         registration.addRecipes(CastingTableCategory.TYPE, content.castingTable());
         registration.addRecipes(CastingBasinCategory.TYPE, content.castingBasin());
-        registration.addRecipes(CasterCategory.TYPE, content.caster());
+        registration.addRecipes(CasterCategory.SEARED, content.caster());
+        registration.addRecipes(CasterCategory.ALLOY, content.alloyCaster());
         registration.addRecipes(ModifierApplicationCategory.TYPE, content.modifierApplication());
         registration.addRecipes(EmbossingCategory.TYPE, content.embossing());
         registration.addRecipes(SmelteryFuelCategory.TYPE, content.smelteryFuel());
@@ -291,8 +294,10 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(ForgeweaveItems.CASTING_TABLE.get(), CastingTableCategory.TYPE);
         registration.addRecipeCatalyst(ForgeweaveItems.CASTING_BASIN.get(), CastingBasinCategory.TYPE);
         if (RecipeViewerContent.showsCaster()) { // #986
-            registration.addRecipeCatalyst(ForgeweaveItems.SEARED_CASTER.get(), CasterCategory.TYPE, MeltingCategory.TYPE,
+            registration.addRecipeCatalyst(ForgeweaveItems.SEARED_CASTER.get(), CasterCategory.SEARED, MeltingCategory.TYPE,
                     CastingTableCategory.TYPE, CastingBasinCategory.TYPE);
+            registration.addRecipeCatalyst(ForgeweaveItems.ALLOY_CASTER.get(), CasterCategory.ALLOY, MeltingCategory.TYPE,
+                    AlloyingCategory.TYPE, CastingTableCategory.TYPE, CastingBasinCategory.TYPE);
         }
 
         // #890: fuel powers the smeltery regardless of which core tier it is built around, so all
@@ -337,6 +342,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(SmelteryScreen.class, new SmelteryTankGuiHandler());
         registration.addGuiContainerHandler(SearedFurnaceScreen.class, new StationGuiHandler<>()); // #442
         registration.addGuiContainerHandler(SearedCasterScreen.class, new StationGuiHandler<>()); // #986
+        registration.addGuiContainerHandler(AlloyCasterScreen.class, new StationGuiHandler<>());
     }
 
     /**
