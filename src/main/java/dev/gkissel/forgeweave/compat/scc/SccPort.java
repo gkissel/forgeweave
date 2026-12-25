@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -15,8 +16,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -58,7 +63,7 @@ public final class SccPort {
     private static final String TAG_TOKEN = "forgeweave_scc";
     private static final String TAG_CASTER = "caster";
     private static final String TAG_CORE = "core";
-    private static final String TAG_LAST = "scc_step";
+    private static final String TAG_GIVEN = "scc_given";
 
     private final CasterBlockEntity caster;
     private final Consumer<List<ItemStack>> handBack;
@@ -68,9 +73,11 @@ public final class SccPort {
     /** What SCC has inserted of a step it hasn't named yet. */
     private final List<ItemStack> staged = new ArrayList<>();
     private long stagedTick;
-    /** The step that went in last, which is what a Caster with nothing but metal in it is working on. */
-    @Nullable
-    private ResourceLocation last;
+    /**
+     * What SCC put in that the Caster hasn't finished. It looks for just those items, and of an ore's many
+     * forms only it knows which one it took.
+     */
+    private final Set<Item> given = new LinkedHashSet<>();
 
     /** @param handBack where items go that turn out to belong to no step */
     public SccPort(CasterBlockEntity caster, Consumer<List<ItemStack>> handBack) {
@@ -173,7 +180,7 @@ public final class SccPort {
         List<ItemStack> items = List.copyOf(staged);
         staged.clear();
         if (step != null && CasterOrders.accept(caster, step, items, false)) {
-            last = step.id();
+            items.forEach(item -> given.add(item.getItem()));
         } else {
             handBack.accept(items);
         }
@@ -223,13 +230,14 @@ public final class SccPort {
 
     public void save(CompoundTag tag) {
         settle();
-        if (last != null) {
-            tag.putString(TAG_LAST, last.toString());
-        }
+        ListTag work = new ListTag();
+        given.forEach(item -> work.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(item).toString())));
+        tag.put(TAG_GIVEN, work);
     }
 
     public void load(CompoundTag tag) {
-        last = tag.contains(TAG_LAST) ? ResourceLocation.tryParse(tag.getString(TAG_LAST)) : null;
+        given.clear();
+        tag.getList(TAG_GIVEN, Tag.TAG_STRING).forEach(id -> given.add(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id.getAsString()))));
     }
 
     /** The slots of {@code face}, then what is being worked on, then the tokens. */
@@ -246,9 +254,10 @@ public final class SccPort {
 
         private List<ItemStack> look() {
             List<ItemStack> shown = new ArrayList<>(caster.itemsInWork());
-            CasterStep pouring = shown.isEmpty() && caster.isPouring() && last != null ? step(last.toString()) : null;
-            if (pouring != null) {
-                pouring.inputs().forEach(input -> shown.add(input.items().getFirst().copyWithCount(1)));
+            if (shown.isEmpty() && caster.isPouring()) {
+                given.forEach(item -> shown.add(new ItemStack(item)));
+            } else if (shown.isEmpty() && caster.input().isEmpty()) {
+                given.clear();
             }
             if (isOffering()) {
                 List<ItemStack> wanted = offered.stream().flatMap(step -> tokens(step).stream()).toList();

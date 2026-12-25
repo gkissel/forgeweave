@@ -14,9 +14,11 @@ import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -228,7 +230,7 @@ public class SccPortGameTests {
         helper.succeed();
     }
 
-    /** Raw iron makes 2 casts of nuggets here, and SCC looks in between them too. */
+    /** An ore makes 2 casts of nuggets here. SCC looks in between them too, and for the form of the ore that it sent. */
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void aStepOfSeveralCastsShowsUntilTheLastOne(GameTestHelper helper) {
         SearedCasterBlockEntity caster = SearedCasterGameTests.smeltery(helper, ForgeweaveBlocks.NETHER_CORE.get());
@@ -236,13 +238,16 @@ public class SccPortGameTests {
         CasterStep step = find(helper, Items.IRON_NUGGET, Items.RAW_IRON, SmelteryCore.NETHER);
         int wanted = step.outputs().getFirst().getCount();
         Network network = new Network(caster);
-        helper.assertTrue(network.push(step), "a run");
-        for (int look = 0; look < 1000 && count(caster.output(), Items.IRON_NUGGET) < wanted; look++) {
-            helper.assertTrue(network.shows(step), "it shows with " + count(caster.output(), Items.IRON_NUGGET) + " of " + wanted + " nuggets cast");
-            caster.workTick();
+        for (ItemStack form : step.inputs().getFirst().items()) {
+            caster.output().clearContent();
+            helper.assertTrue(network.push(step, step.orderFor(form.copyWithCount(step.inputs().getFirst().count())), SideMode.IN_AND_OUT), "a run of " + form);
+            for (int look = 0; look < 1000 && count(caster.output(), Items.IRON_NUGGET) < wanted; look++) {
+                helper.assertTrue(network.shows(form), form + " shows with " + count(caster.output(), Items.IRON_NUGGET) + " of " + wanted + " nuggets cast");
+                caster.workTick();
+            }
+            helper.assertValueEqual(count(caster.output(), Items.IRON_NUGGET), wanted, "nuggets from " + form);
+            helper.assertFalse(network.shows(form), form + " is gone once they are all cast");
         }
-        helper.assertValueEqual(count(caster.output(), Items.IRON_NUGGET), wanted, "nuggets");
-        helper.assertFalse(network.shows(step), "it is gone once they are all cast");
         helper.succeed();
     }
 
@@ -264,7 +269,7 @@ public class SccPortGameTests {
 
     /** A world saved while the last metal cools must not look idle to SCC when it comes back. */
     @GameTest(template = "smeltery", timeoutTicks = 100)
-    public static void theStepAtWorkIsSavedAndNothingHeldBackIsLost(GameTestHelper helper) {
+    public static void theWorkIsSavedAndNothingHeldBackIsLost(GameTestHelper helper) {
         SearedCasterBlockEntity caster = SearedCasterGameTests.smeltery(helper, ForgeweaveBlocks.NETHER_CORE.get());
         CasterStep step = iron(helper, SmelteryCore.NETHER);
         Network network = new Network(caster);
@@ -273,7 +278,8 @@ public class SccPortGameTests {
         network.face(SideMode.INPUT).insertItem(0, order(step).getFirst(), false);
         CompoundTag tag = new CompoundTag();
         network.port.save(tag);
-        helper.assertValueEqual(tag.getString("scc_step"), step.id().toString(), "the saved step");
+        helper.assertValueEqual(tag.getList("scc_given", Tag.TAG_STRING).getString(0),
+                BuiltInRegistries.ITEM.getKey(order(step).getFirst().getItem()).toString(), "the saved work");
         helper.assertValueEqual(network.handedBack.size(), 1, "a save in the middle of a push gives the items back");
         helper.succeed();
     }
@@ -324,13 +330,17 @@ public class SccPortGameTests {
 
         /** One run, the way SCC does it: ask, offer everything, insert everything, name the step. */
         boolean push(CasterStep step, SideMode mode) {
+            return push(step, order(step), mode);
+        }
+
+        boolean push(CasterStep step, List<ItemStack> order, SideMode mode) {
             if (!port.runsStep(step.id().toString())) {
                 return false;
             }
             IItemHandler face = face(mode);
             face.getSlots();
             for (boolean simulate : new boolean[] {true, false}) {
-                for (ItemStack stack : order(step)) {
+                for (ItemStack stack : order) {
                     if (!insert(face, stack, simulate).isEmpty()) {
                         return false;
                     }
@@ -348,10 +358,9 @@ public class SccPortGameTests {
             return left;
         }
 
-        /** Whether anything {@code step} takes is in a slot. */
-        boolean shows(CasterStep step) {
+        boolean shows(ItemStack item) {
             IItemHandler face = face(SideMode.IN_AND_OUT);
-            return IntStream.range(0, face.getSlots()).anyMatch(slot -> step.inputs().getFirst().takes(face.getStackInSlot(slot)));
+            return IntStream.range(0, face.getSlots()).anyMatch(slot -> ItemStack.isSameItemSameComponents(face.getStackInSlot(slot), item));
         }
 
         List<ItemStack> takeAll(SideMode mode) {
