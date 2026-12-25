@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "gadgets"
+    }
+  ],
+  "parent": "forgeweave:gadgets/drying",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:moms_spaghetti"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.moms_spaghetti.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:moms_spaghetti"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.moms_spaghetti.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

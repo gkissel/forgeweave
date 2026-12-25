@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_inferium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/inferium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mysticalagriculture:inferium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/inferium"
+      ]
+    }
+  ]
+}

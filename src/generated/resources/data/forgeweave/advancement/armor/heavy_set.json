@@ -1,0 +1,90 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "armor"
+    }
+  ],
+  "parent": "forgeweave:armor/full_set",
+  "criteria": {
+    "boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:heavy_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "chestplate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:heavy_chestplate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "helmet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:heavy_helmet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "leggings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:heavy_leggings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.heavy_set.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "binding": "forgeweave:iron",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:iron",
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
+      "count": 1,
+      "id": "forgeweave:heavy_chestplate"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.heavy_set.title"
+    }
+  },
+  "requirements": [
+    [
+      "helmet"
+    ],
+    [
+      "chestplate"
+    ],
+    [
+      "leggings"
+    ],
+    [
+      "boots"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

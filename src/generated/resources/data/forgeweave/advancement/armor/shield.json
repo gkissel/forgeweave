@@ -1,5 +1,11 @@
 {
-  "parent": "forgeweave:tools/first_tool",
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "meleeWeapons"
+    }
+  ],
+  "parent": "forgeweave:armor/first_piece",
   "criteria": {
     "has_item": {
       "conditions": {
@@ -17,6 +23,18 @@
       "translate": "advancements.forgeweave.shield.description"
     },
     "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "binding": "forgeweave:iron",
+          "handle": "forgeweave:iron",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:iron",
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
       "count": 1,
       "id": "forgeweave:shield"
     },

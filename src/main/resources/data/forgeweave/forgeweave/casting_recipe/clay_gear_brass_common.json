@@ -1,0 +1,40 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_brass",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/brass"
+    ],
+    "prefer": [
+      "create"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "create:brass_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/brass"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/brass"
+      ]
+    }
+  ]
+}

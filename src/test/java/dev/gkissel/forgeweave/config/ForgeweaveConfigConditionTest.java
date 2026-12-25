@@ -47,10 +47,14 @@ class ForgeweaveConfigConditionTest {
     }
 
     private static void writeCompatToml(Path configDir, String key, boolean value) throws IOException {
-        Path file = configDir.resolve(ForgeweaveConfigMigration.FOLDER).resolve("compat-server.toml");
+        writeToml(configDir, List.of("compat", key), value);
+    }
+
+    private static void writeToml(Path configDir, List<String> path, boolean value) throws IOException {
+        Path file = configDir.resolve(ForgeweaveConfigMigration.FOLDER).resolve(path.getFirst() + "-server.toml");
         Files.createDirectories(file.getParent());
         CommentedConfig config = TomlFormat.newConfig();
-        config.set(List.of("compat", key), value);
+        config.set(path, value);
         TomlFormat.instance().createWriter().write(config, file, WritingMode.REPLACE);
     }
 
@@ -113,6 +117,28 @@ class ForgeweaveConfigConditionTest {
             throws IOException {
         writeCompatToml(configDir, "elementariumMaterials", false);
         assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "elementariumMaterials"));
+    }
+
+    /**
+     * The advancement tree is read on the first datapack load too, so its toggles have to be found in
+     * whichever file holds them, and classic has to switch off the ones it covers.
+     */
+    @Test
+    void theAdvancementTogglesAreReadFromTheirOwnFiles(@TempDir Path configDir) throws IOException {
+        writeToml(configDir, List.of("content", "armor"), false);
+        writeToml(configDir, List.of("worldgen", "genTrackBOres"), false);
+        assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "armor"));
+        assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "genTrackBOres"));
+        assertTrue(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "toolLeveling"));
+        assertTrue(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "energizedTank"));
+
+        writeToml(configDir, List.of("general", "classic"), true);
+        for (String off : List.of("toolLeveling", "energizedTank", "trackBMaterials")) {
+            assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, off), off);
+        }
+        for (String on : List.of("smeltery", "modifiers", "gadgets", "meleeWeapons", "rangedWeapons")) {
+            assertTrue(ForgeweaveConfigCondition.readToggleFromDisk(configDir, on), on);
+        }
     }
 
     /**

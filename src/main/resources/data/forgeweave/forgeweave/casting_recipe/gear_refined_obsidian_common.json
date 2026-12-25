@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_refined_obsidian",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/refined_obsidian"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mekanism:ingot_refined_obsidian"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/refined_obsidian"
+      ]
+    }
+  ]
+}

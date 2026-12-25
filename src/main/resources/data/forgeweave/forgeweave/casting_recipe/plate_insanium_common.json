@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_insanium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/insanium"
+    ],
+    "prefer": [
+      "mysticalagradditions"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mysticalagradditions:insanium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/insanium"
+      ]
+    }
+  ]
+}

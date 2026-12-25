@@ -1,5 +1,5 @@
 {
-  "parent": "forgeweave:tools/first_tool",
+  "parent": "forgeweave:tools/repair",
   "criteria": {
     "triggered": {
       "trigger": "forgeweave:part_exchanged"
@@ -10,6 +10,9 @@
       "translate": "advancements.forgeweave.part_exchange.description"
     },
     "icon": {
+      "components": {
+        "forgeweave:material": "forgeweave:iron"
+      },
       "count": 1,
       "id": "forgeweave:pickaxe_head"
     },

@@ -10,6 +10,18 @@
       "translate": "advancements.forgeweave.large_tool.description"
     },
     "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "handle": "forgeweave:wood",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:wood",
+            "forgeweave:iron",
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
       "count": 1,
       "id": "forgeweave:hammer"
     },

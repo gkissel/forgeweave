@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "genTrackBOres"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    }
+  ],
+  "parent": "forgeweave:mining/hardcinder",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/glowveil"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.glowveil.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:glowveil_ingot"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.glowveil.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

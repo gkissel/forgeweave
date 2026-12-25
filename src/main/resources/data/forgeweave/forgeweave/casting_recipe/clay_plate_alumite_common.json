@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_alumite",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/alumite"
+    ],
+    "prefer": [
+      "forgeweave",
+      "immersiveengineering"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "immersiveengineering:ingot_aluminum"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/alumite"
+      ]
+    }
+  ]
+}

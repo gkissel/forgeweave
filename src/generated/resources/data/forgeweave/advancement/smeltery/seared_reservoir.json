@@ -1,0 +1,41 @@
+{
+  "parent": "forgeweave:smeltery/build_smeltery",
+  "criteria": {
+    "formed": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "forgeweave:seared_reservoir_controller",
+                "state": {
+                  "active": "true"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:default_block_use"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.seared_reservoir.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:seared_reservoir_controller"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.seared_reservoir.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

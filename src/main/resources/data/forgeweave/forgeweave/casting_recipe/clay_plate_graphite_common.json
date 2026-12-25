@@ -1,0 +1,51 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_graphite",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/graphite",
+      "c:plates/hop_graphite"
+    ],
+    "prefer": [
+      "bigreactors",
+      "immersiveengineering"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "bigreactors:graphite_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:graphite_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "immersiveengineering:ingot_hop_graphite"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/graphite"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/graphite",
+        "c:plates/hop_graphite"
+      ]
+    }
+  ]
+}

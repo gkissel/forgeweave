@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_terrasteel",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/terrasteel"
+    ],
+    "prefer": [
+      "botania"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "botania:terrasteel_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/terrasteel"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_draconium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/draconium"
+    ],
+    "prefer": [
+      "draconicevolution"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "draconicevolution:draconium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/draconium"
+      ]
+    }
+  ]
+}
