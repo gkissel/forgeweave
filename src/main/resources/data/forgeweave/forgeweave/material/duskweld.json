@@ -73,7 +73,7 @@
   "color": "#7E2A6E",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "draconicevolution:draconium_core"
     }
   ]

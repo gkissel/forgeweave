@@ -67,7 +67,7 @@
   "color": "#B1B48A",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "enderio:end_steel_ingot"
     }
   ]

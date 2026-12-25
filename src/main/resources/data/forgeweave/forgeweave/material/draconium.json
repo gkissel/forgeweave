@@ -71,7 +71,7 @@
   "color": "#5B4BC4",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "draconicevolution:draconium_ingot"
     }
   ]

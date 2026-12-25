@@ -62,7 +62,7 @@
   "color": "#7FD9E8",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "actuallyadditions:diamatine_crystal"
     }
   ]

@@ -57,7 +57,7 @@
   "color": "#2B2B2E",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "actuallyadditions:black_quartz"
     }
   ]

@@ -5,7 +5,7 @@
   ],
   "result": { "fluid": "forgeweave:molten_osmiridium", "amount": 216 },
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "mekanism:ingot_osmium" },
-    { "type": "neoforge:registered", "value": "modern_industrialization:iridium_ingot" }
+    { "type": "forgeweave:item_registered", "value": "mekanism:ingot_osmium" },
+    { "type": "forgeweave:item_registered", "value": "modern_industrialization:iridium_ingot" }
   ]
 }

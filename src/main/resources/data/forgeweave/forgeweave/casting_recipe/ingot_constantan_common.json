@@ -18,14 +18,14 @@
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "immersiveengineering:ingot_constantan"
       }
     },
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "eternalores:constantan_ingot"
       }
     }

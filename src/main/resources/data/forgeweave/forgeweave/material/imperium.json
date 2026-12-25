@@ -62,7 +62,7 @@
   "color": "#0085DD",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mysticalagriculture:imperium_ingot"
     }
   ]

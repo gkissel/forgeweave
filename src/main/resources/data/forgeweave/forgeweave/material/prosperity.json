@@ -50,7 +50,7 @@
   "color": "#84A2A2",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mysticalagriculture:prosperity_ingot"
     }
   ]

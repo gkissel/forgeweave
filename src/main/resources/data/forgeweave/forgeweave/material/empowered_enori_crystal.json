@@ -61,7 +61,7 @@
   "color": "#CEDDD4",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "actuallyadditions:empowered_enori_crystal"
     }
   ]

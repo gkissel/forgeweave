@@ -59,7 +59,7 @@
   "color": "#19B1AD",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "justdirethings:celestigem"
     }
   ]

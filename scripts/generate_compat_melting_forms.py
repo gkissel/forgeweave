@@ -49,7 +49,7 @@ def crushed_rows():
         recipe["input"] = item
         recipe["processed_ore"] = True
         recipe["neoforge:conditions"] = [
-            {"type": "neoforge:registered", "value": item}, *recipe.get("neoforge:conditions", [])]
+            {"type": "forgeweave:item_registered", "value": item}, *recipe.get("neoforge:conditions", [])]
         (DATA / "melting_recipe" / f"{name}_crushed.json").write_text(json.dumps(recipe, indent=2) + "\n")
         count += 1
     print(f"wrote {count} Create crushed ore rows")
@@ -60,7 +60,7 @@ def uranium_powder_row():
     recipe = json.loads((DATA / "melting_recipe/uranium_dust.json").read_text())
     item = "createnuclear:uranium_powder"
     recipe |= {"input": item, "amount": 16}
-    recipe["neoforge:conditions"] = [{"type": "neoforge:registered", "value": item}, *recipe["neoforge:conditions"]]
+    recipe["neoforge:conditions"] = [{"type": "forgeweave:item_registered", "value": item}, *recipe["neoforge:conditions"]]
     (DATA / "melting_recipe/uranium_dust_createnuclear.json").write_text(json.dumps(recipe, indent=2) + "\n")
 
 

@@ -13,7 +13,7 @@
   },
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:ingot_refined_obsidian"
     },
     {
@@ -25,7 +25,7 @@
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "mekanism:nugget_refined_obsidian"
       }
     }
