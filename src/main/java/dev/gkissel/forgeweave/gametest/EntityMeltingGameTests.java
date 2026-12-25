@@ -234,7 +234,7 @@ public class EntityMeltingGameTests {
      * whatever it holds, and gold's only two alloy partners -- molten copper and molten netherite scrap
      * -- appear nowhere in the #270 entity table.
      */
-    private static SmelteryControllerBlockEntity primedSmeltery(GameTestHelper helper) {
+    static SmelteryControllerBlockEntity primedSmeltery(GameTestHelper helper) {
         SmelteryControllerBlockEntity core = lavaFuelled(helper);
         core.tank().fill(new FluidStack(ForgeweaveFluids.GOLD.still().get(), PRIMER), IFluidHandler.FluidAction.EXECUTE);
         return core;
@@ -250,7 +250,7 @@ public class EntityMeltingGameTests {
      * against the entity's own bounding box, and so does {@code Level#getEntitiesOfClass}.
      */
     @SuppressWarnings("unchecked")
-    private static <T extends LivingEntity> T spawnInside(GameTestHelper helper, EntityType<T> type) {
+    static <T extends LivingEntity> T spawnInside(GameTestHelper helper, EntityType<T> type) {
         Vec3 pos = helper.absoluteVec(new BlockPos(1, 2, 1).getCenter());
         T entity = type.create(helper.getLevel());
         helper.assertTrue(entity != null, "expected " + type + " to be creatable");

@@ -1,5 +1,5 @@
 {
-  "parent": "forgeweave:root",
+  "parent": "forgeweave:tools/first_tool",
   "criteria": {
     "has_item": {
       "conditions": {

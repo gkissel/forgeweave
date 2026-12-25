@@ -1,6 +1,34 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
   "parent": "forgeweave:smeltery/first_cast",
   "criteria": {
+    "formed": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": [
+                  "forgeweave:nether_core",
+                  "forgeweave:end_core",
+                  "forgeweave:deep_core"
+                ],
+                "state": {
+                  "active": "true"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:default_block_use"
+    },
     "hotter_core": {
       "conditions": {
         "items": [
@@ -31,7 +59,8 @@
   },
   "requirements": [
     [
-      "hotter_core"
+      "hotter_core",
+      "formed"
     ]
   ],
   "sends_telemetry_event": true

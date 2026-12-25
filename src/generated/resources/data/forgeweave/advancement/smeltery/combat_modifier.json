@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modifiers"
+    }
+  ],
   "parent": "forgeweave:smeltery/first_modifier",
   "criteria": {
     "triggered": {
@@ -11,7 +17,7 @@
     },
     "icon": {
       "count": 1,
-      "id": "forgeweave:manyullyn_ingot"
+      "id": "minecraft:quartz"
     },
     "title": {
       "translate": "advancements.forgeweave.combat_modifier.title"

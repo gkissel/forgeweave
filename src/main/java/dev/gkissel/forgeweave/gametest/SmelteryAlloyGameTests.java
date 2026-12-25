@@ -267,14 +267,14 @@ public class SmelteryAlloyGameTests {
     /**
      * #110's {@code first_alloy}, with issue #98's chosen attribution: alloying has no player in its
      * call chain, so every player near the core when one forms is credited (see {@code
-     * SmelteryControllerBlockEntity#grantFirstAlloy}).
+     * SmelteryControllerBlockEntity#grantNearby}).
      */
     @GameTest(template = "smeltery", timeoutTicks = 1200)
     public static void anAlloyGrantsFirstAlloyToThePlayerWatchingIt(GameTestHelper helper) {
         SmelteryControllerBlockEntity core = smeltery(helper);
         ServerPlayer player = playerAtTheSmeltery(helper);
 
-        // grantFirstAlloy finds its audience through an entity-index query, so the alloy must not
+        // grantNearby finds its audience through an entity-index query, so the alloy must not
         // form before the index can serve the freshly spawned player (see SpawnCapture -- same
         // defect class as magnetic's zero pull).
         helper.startSequence()
@@ -439,7 +439,7 @@ public class SmelteryAlloyGameTests {
      * test structure -- and proximity is the whole of issue #98's advancement attribution, so the
      * player has to actually be moved there.
      */
-    private static ServerPlayer playerAtTheSmeltery(GameTestHelper helper) {
+    static ServerPlayer playerAtTheSmeltery(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         BlockPos pos = helper.absolutePos(SmelteryGameTests.CORE_POS);
         player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);

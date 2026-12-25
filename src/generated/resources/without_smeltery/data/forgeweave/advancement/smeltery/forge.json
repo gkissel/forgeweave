@@ -1,0 +1,33 @@
+{
+  "parent": "forgeweave:smeltery/root",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:tool_forge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.forge.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:tool_forge"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.forge.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

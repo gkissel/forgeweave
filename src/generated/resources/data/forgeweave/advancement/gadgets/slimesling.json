@@ -1,0 +1,46 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "gadgets"
+    }
+  ],
+  "parent": "forgeweave:root",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:slime_sling",
+              "forgeweave:blue_slime_sling",
+              "forgeweave:purple_slime_sling",
+              "forgeweave:blood_slime_sling",
+              "forgeweave:magma_slime_sling",
+              "forgeweave:pink_slime_sling"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.slimesling.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:slime_sling"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.slimesling.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
