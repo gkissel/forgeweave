@@ -59,7 +59,7 @@
   "color": "#E3A645",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "silentgear:blaze_gold_ingot"
     }
   ]

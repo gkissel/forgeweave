@@ -9,19 +9,19 @@
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "mekanism:ingot_uranium"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "immersiveengineering:ingot_uranium"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "bigreactors:yellorium_ingot"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:uranium_ingot"
         },
         {

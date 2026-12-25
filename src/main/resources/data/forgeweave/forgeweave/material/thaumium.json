@@ -62,7 +62,7 @@
   "color": "#6A4FB0",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "thaumaturge:ingot_thaumium"
     }
   ]

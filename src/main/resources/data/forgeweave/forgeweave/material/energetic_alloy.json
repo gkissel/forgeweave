@@ -58,7 +58,7 @@
   "color": "#E57E34",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "enderio:energetic_alloy_ingot"
     }
   ]

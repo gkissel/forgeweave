@@ -63,7 +63,7 @@
   "color": "#B23A1E",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "iceandfire:dragonsteel_fire_ingot"
     }
   ]

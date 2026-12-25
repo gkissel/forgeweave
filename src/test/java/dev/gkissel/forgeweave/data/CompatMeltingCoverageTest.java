@@ -40,7 +40,7 @@ class CompatMeltingCoverageTest {
                 boolean guarded = false;
                 for (var condition : recipe.getAsJsonArray("neoforge:conditions")) {
                     var object = condition.getAsJsonObject();
-                    guarded |= object.get("type").getAsString().equals("neoforge:registered")
+                    guarded |= object.get("type").getAsString().equals("forgeweave:item_registered")
                             && object.has("value") && object.get("value").getAsString().equals(output);
                 }
                 assertTrue(guarded, path + " must require its own output item " + output);
@@ -198,7 +198,7 @@ class CompatMeltingCoverageTest {
                         continue;
                     }
                     JsonObject bucket = new JsonObject();
-                    bucket.addProperty("type", "neoforge:registered");
+                    bucket.addProperty("type", "forgeweave:item_registered");
                     bucket.addProperty("value", fluid + "_bucket");
                     assertTrue(row.getAsJsonArray("neoforge:conditions").contains(bucket), path + " must ask for the bucket");
                     String name = path.getFileName().toString().replaceFirst("^clay_", "");

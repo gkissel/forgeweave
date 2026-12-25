@@ -21,20 +21,20 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
  *
  * <p>Table entries mirror each material's own {@code neoforge:conditions} exactly (same item ids the
  * material JSON, its melting recipes and its casting recipes key on): {@link #ANY_OF} for a plain
- * {@code neoforge:registered} or an {@code neoforge:or} across providers (lead, uranium -- JC2's
+ * {@code forgeweave:item_registered} or an {@code neoforge:or} across providers (lead, uranium -- JC2's
  * "gate by material name, not by mod"), {@link #ALL_OF} for the three alloys' AND-of-inputs gate
  * (deliverable 4). A material id absent from both tables is unconditional (every native and Track B
  * material, plus the two new gem materials) and always reports available.
  *
  * <p>Checked against the live item registry rather than re-evaluating the datapack condition tree:
  * by the time the creative tab or JEI builds its listing, every mod's items are already registered,
- * so {@code BuiltInRegistries.ITEM.containsKey} answers exactly what {@code neoforge:registered}
+ * so {@code BuiltInRegistries.ITEM.containsKey} answers exactly what {@code forgeweave:item_registered}
  * itself answers at registry-sync time -- without this class needing its own JSON parser.
  */
 public final class CompatMaterialAvailability {
 
     // Mirrors each material JSON's own `neoforge:conditions`. Multi-entry lists are an
-    // `neoforge:or` (any one provider is enough); every other entry is a plain `registered`.
+    // `neoforge:or` (any one provider is enough); every other entry is a plain `item_registered`.
     private static final Map<String, List<Identifier>> ANY_OF = Map.ofEntries(
             entry("zinc", "create:zinc_ingot"),
             entry("brass", "create:brass_ingot"),
@@ -99,7 +99,7 @@ public final class CompatMaterialAvailability {
             entry("ludicrite", "bigreactors:ludicrite_ingot"),
             entry("uraninite", "powah:uraninite_raw", "eternalores:uraninite_ingot"),
             // #946 -- the three fusion metals. Each one's gate is the Draconic Evolution core its own
-            // fusion recipe consumes, which is also what its material JSON's `neoforge:registered`
+            // fusion recipe consumes, which is also what its material JSON's `forgeweave:item_registered`
             // names; no DE, no core item, no metal.
             // #965 -- the draconium core material and duskweld, the inert rung under the three
             // fusion metals. Both gate on draconicevolution:draconium_core, the item Draconic

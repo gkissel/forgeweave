@@ -61,7 +61,7 @@
   "color": "#241933",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "actuallyadditions:void_crystal"
     }
   ]

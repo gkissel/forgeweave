@@ -73,7 +73,7 @@
   "color": "#2832D2",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "draconicevolution:awakened_core"
     }
   ]

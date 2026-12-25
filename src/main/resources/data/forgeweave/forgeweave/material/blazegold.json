@@ -64,7 +64,7 @@
   "color": "#D66C4C",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "justdirethings:blazegold_ingot"
     }
   ]

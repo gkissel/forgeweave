@@ -5,18 +5,18 @@
   "temperature": 1400,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "create:crushed_raw_platinum"
     },
     {
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "modern_industrialization:platinum_ingot"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:platinum_ingot"
         },
         {

@@ -5,7 +5,7 @@
   "temperature": 1200,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mysticalagriculture:prosperity_ingot"
     }
   ]
