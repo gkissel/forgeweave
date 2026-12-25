@@ -75,7 +75,7 @@ class AdvancementTreeTest {
     @Test
     void everyStepLeadsBackToTheGuideBook() {
         Map<String, Step> loaded = loadedWith(Set.of());
-        assertEquals(53, loaded.size(), "steps with everything on");
+        assertEquals(54, loaded.size(), "steps with everything on");
         for (String id : loaded.keySet()) {
             Set<String> seen = new HashSet<>();
             for (String at = id; at != null; at = loaded.get(at).parent()) {

@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -152,12 +151,19 @@ final class SideSettingsPanel {
 
     /** Whatever the block shows on its front right now, tier and all. */
     private static TextureAtlasSprite front(BlockState block) {
-        BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(block);
+        List<TextureAtlasSprite> layers = frontLayers(block);
+        return layers.isEmpty() ? Minecraft.getInstance().getBlockRenderer().getBlockModel(block).getParticleIcon(ModelData.EMPTY)
+                : layers.getFirst();
+    }
+
+    /** The textures on the front of {@code block}, the outermost first. An Alloy Caster has two. */
+    static List<TextureAtlasSprite> frontLayers(BlockState block) {
         if (!block.hasProperty(HorizontalDirectionalBlock.FACING)) {
-            return model.getParticleIcon(ModelData.EMPTY);
+            return List.of();
         }
-        return model.getQuads(block, block.getValue(HorizontalDirectionalBlock.FACING), RandomSource.create(0), ModelData.EMPTY, null)
-                .stream().findFirst().map(quad -> quad.getSprite()).orElseGet(() -> model.getParticleIcon(ModelData.EMPTY));
+        return Minecraft.getInstance().getBlockRenderer().getBlockModel(block)
+                .getQuads(block, block.getValue(HorizontalDirectionalBlock.FACING), RandomSource.create(0), ModelData.EMPTY, null)
+                .stream().map(quad -> quad.getSprite()).toList();
     }
 
     private static void blit(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {

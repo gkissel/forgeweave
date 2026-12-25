@@ -45,6 +45,7 @@ GLASS = {"Name": "forgeweave:seared_glass"}
 TOOL_STATION = {"Name": "forgeweave:tool_station", "Properties": {"facing": "south"}}
 HOPPER = {"Name": "minecraft:hopper", "Properties": {"facing": "down", "enabled": "true"}}
 CHEST = {"Name": "minecraft:chest", "Properties": {"facing": "north", "type": "single", "waterlogged": "false"}}
+BARREL = {"Name": "minecraft:barrel", "Properties": {"facing": "up", "open": "false"}}
 CASTING_TABLE = {"Name": "forgeweave:casting_table"}
 CASTING_BASIN = {"Name": "forgeweave:casting_basin"}
 # #891: a bottom-half seared slab, the one non-full block a seared furnace or reservoir ceiling takes (#369).
@@ -305,6 +306,26 @@ def seared_caster_scene() -> Structure:
     return s
 
 
+def caster_hub_scene() -> Structure:
+    """A 5x1x2 smeltery with a Hub and both Casters in its north wall. The scan never looks at a corner,
+    so the wall is two blocks longer than what stands in it. The barrel is for the finished items.
+    """
+    s = Structure((7, 5, 7))
+    s.base_plate()
+    s.smeltery(1, 3, 5, 1, 2, {
+        (5, 3, 2): caster("caster_hub", "north"),
+        (4, 3, 2): TANK,
+        (3, 3, 2): core("north"),
+        (2, 3, 2): caster("seared_caster", "north"),
+        (1, 3, 2): caster("alloy_caster", "north"),
+    })
+    s.place(5, 4, 2, HOPPER)
+    s.place(5, 1, 1, CONCRETE)
+    s.place(5, 2, 1, CONCRETE)
+    s.place(5, 3, 1, BARREL)
+    return s
+
+
 def energized_tank_scene() -> Structure:
     """A 1x1x2 smeltery with an energized tank as its only tank, mid-north where the camera sees the
     battery best, and the core above it. The cell in front stays empty: the scene draws the cable there.
@@ -379,6 +400,7 @@ def main() -> None:
     write_structure("seared_caster", seared_caster_scene())
     write_structure("energized_tank", energized_tank_scene())
     write_structure("alloy_caster", caster_scene("alloy_caster"))
+    write_structure("caster_hub", caster_hub_scene())
 
 
 if __name__ == "__main__":

@@ -1025,6 +1025,19 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_seared_caster", has(ForgeweaveItems.SEARED_CASTER.get()))
                 .unlockedBy("has_manyullyn", has(manyullyn))
                 .save(gated(unlockedByAll(recipeOutput, "has_seared_caster", "has_manyullyn")));
+        // The Caster Hub: one chute in on top, three out below, and a comparator to choose. Original shape.
+        TagKey<Item> cobalt = conventionTag("ingots/cobalt");
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ForgeweaveItems.CASTER_HUB.get())
+                .pattern("AUA")
+                .pattern("CRC")
+                .pattern("UUU")
+                .define('A', ForgeweaveItems.SEARED_BRICK.get())
+                .define('U', ForgeweaveItems.SEARED_CHUTE.get())
+                .define('C', cobalt)
+                .define('R', Items.COMPARATOR)
+                .unlockedBy("has_seared_caster", has(ForgeweaveItems.SEARED_CASTER.get()))
+                .unlockedBy("has_cobalt", has(cobalt))
+                .save(gated(unlockedByAll(recipeOutput, "has_seared_caster", "has_cobalt")));
 
         // #972 (M8, D-M8-11) -- the energized tank: a seared tank's ring of bricks around a redstone
         // block, with a pair of copper ingots for the coil. Original shape; the 1.12 generation has

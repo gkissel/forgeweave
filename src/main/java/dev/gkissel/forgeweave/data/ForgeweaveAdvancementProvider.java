@@ -87,7 +87,7 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  *      |- ranged/bow -> ranged/battlesign, melee/polearm
  *      '- smeltery/root -> build_smeltery -> seared_furnace, seared_reservoir
  *           '- first_melt -> melted_creature
- *                '- first_cast -> cast, caster -> alloy_caster
+ *                '- first_cast -> cast, caster -> alloy_caster, caster_hub
  *                     |- core_tier -> end_core -> deep_core
  *                     |- hotter_fuel -> energized
  *                     |- first_alloy -> alloys/deep
@@ -326,10 +326,12 @@ public final class ForgeweaveAdvancementProvider implements DataProvider {
                 .fires(ForgeweaveCriteriaTriggers.FIRST_CAST);
         firstCast.task("smeltery/cast", "cast", ForgeweaveItems.CAST_PICKAXE_HEAD)
                 .criterion("cast", owns(tagged(ForgeweaveItemTagsProvider.CASTS_GOLD)));
-        firstCast.task("smeltery/caster", "hands_off", ForgeweaveItems.SEARED_CASTER).needs(SEARED_CASTER)
-                .fires(ForgeweaveCriteriaTriggers.CASTER_CAST)
-                .task("smeltery/alloy_caster", "mixed_inside", ForgeweaveItems.ALLOY_CASTER)
+        Node caster = firstCast.task("smeltery/caster", "hands_off", ForgeweaveItems.SEARED_CASTER).needs(SEARED_CASTER)
+                .fires(ForgeweaveCriteriaTriggers.CASTER_CAST);
+        caster.task("smeltery/alloy_caster", "mixed_inside", ForgeweaveItems.ALLOY_CASTER)
                 .fires(ForgeweaveCriteriaTriggers.ALLOY_CASTER_CAST);
+        caster.task("smeltery/caster_hub", "one_door", ForgeweaveItems.CASTER_HUB)
+                .fires(ForgeweaveCriteriaTriggers.CASTER_HUB_INSERT);
 
         cores(firstCast);
 

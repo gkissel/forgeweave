@@ -40,7 +40,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
-import dev.gkissel.forgeweave.block.CasterBlock;
+import dev.gkissel.forgeweave.block.CasterPartBlock;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
 import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
@@ -227,9 +227,12 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         tieredDrainLike("seared_duct", ForgeweaveBlocks.SEARED_DUCT.get(), "seared_duct_front");
 
         // #986 -- the Casters: a plain cube per tier with its own front, which lights up on
-        // CasterBlock.WORKING. Original art in textures/block, never in the Legacy pack.
-        caster(ForgeweaveBlocks.SEARED_CASTER.get(), this::searedCasterModel);
-        simpleBlockItem(ForgeweaveBlocks.SEARED_CASTER.get(), searedCasterModel("", SmelteryCore.STANDARD));
+        // CasterPartBlock.WORKING. Original art in textures/block, never in the Legacy pack.
+        for (Block block : List.of(ForgeweaveBlocks.SEARED_CASTER.get(), ForgeweaveBlocks.CASTER_HUB.get())) {
+            String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            caster(block, (active, tier) -> casterModel(name, active, tier));
+            simpleBlockItem(block, casterModel(name, "", SmelteryCore.STANDARD));
+        }
         caster(ForgeweaveBlocks.ALLOY_CASTER.get(), this::alloyCasterModel);
         // The item has no fluids to show, so it takes the front without holes.
         simpleBlockItem(ForgeweaveBlocks.ALLOY_CASTER.get(), models().orientable("alloy_caster_item",
@@ -678,15 +681,15 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
 
     private void caster(Block caster, BiFunction<String, SmelteryCore, ModelFile> model) {
         getVariantBuilder(caster).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(model.apply(state.getValue(CasterBlock.WORKING) ? "_active" : "", state.getValue(SearedTier.TIER)))
+                .modelFile(model.apply(state.getValue(CasterPartBlock.WORKING) ? "_active" : "", state.getValue(SearedTier.TIER)))
                 .rotationY(((int) state.getValue(HorizontalDirectionalBlock.FACING).toYRot() + 180) % 360)
                 .build());
     }
 
-    private ModelFile searedCasterModel(String active, SmelteryCore tier) {
+    private ModelFile casterModel(String name, String active, SmelteryCore tier) {
         ResourceLocation side = tierTexture("seared_bricks", tier);
-        return models().orientable(tierName("seared_caster" + active, tier), side,
-                modLoc("block/" + tierName("seared_caster_front" + active, tier)), side);
+        return models().orientable(tierName(name + active, tier), side,
+                modLoc("block/" + tierName(name + "_front" + active, tier)), side);
     }
 
     /** How far the dark back of the Alloy Caster's tanks is behind its front, in pixels. */

@@ -11,11 +11,11 @@ import snownee.jade.api.JadeIds;
 import snownee.jade.api.config.IPluginConfig;
 
 import dev.gkissel.forgeweave.Forgeweave;
-import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
 import dev.gkissel.forgeweave.caster.CasterOverlay;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
-/** What a seared Caster is doing, or why it isn't (issue #986). The lines come from {@link CasterOverlay}. */
+/** What a Caster is doing, or why it isn't, and how many a Hub serves (issue #986). The lines come from {@link CasterOverlay}. */
 public final class CasterProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
     public static final CasterProvider INSTANCE = new CasterProvider();
 
@@ -38,8 +38,8 @@ public final class CasterProvider implements IBlockComponentProvider, IServerDat
     public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         // #968 (D-M8-5): compat.overlays off means this provider answers nothing.
         if (ForgeweaveConfig.enabled(ForgeweaveConfig.OVERLAYS)
-                && accessor.getBlockEntity() instanceof CasterBlockEntity caster) {
-            CasterOverlay.write(data, caster, accessor.getLevel().registryAccess());
+                && accessor.getBlockEntity() instanceof CasterPartBlockEntity part) {
+            CasterOverlay.write(data, part, accessor.getLevel().registryAccess());
         }
     }
 

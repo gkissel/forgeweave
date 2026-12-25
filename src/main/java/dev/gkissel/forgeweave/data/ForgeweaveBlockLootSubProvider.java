@@ -206,6 +206,7 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
                 tankDrop(ForgeweaveBlocks.SEARED_CASTER.get(), ForgeweaveDataComponents.FLUID_CONTENTS.get()));
         add(ForgeweaveBlocks.ALLOY_CASTER.get(),
                 tankDrop(ForgeweaveBlocks.ALLOY_CASTER.get(), ForgeweaveDataComponents.FLUID_CONTENTS.get()));
+        dropSelf(ForgeweaveBlocks.CASTER_HUB.get());
         dropSelf(ForgeweaveBlocks.SEARED_CHANNEL.get()); // #441, parity audit T9
         add(ForgeweaveBlocks.SEARED_TANK.get(), tankDrop(ForgeweaveBlocks.SEARED_TANK.get()));
         add(ForgeweaveBlocks.SEARED_GAUGE.get(), tankDrop(ForgeweaveBlocks.SEARED_GAUGE.get()));
