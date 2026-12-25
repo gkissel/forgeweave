@@ -291,7 +291,7 @@ public class WornModifierGameTests {
         return top - floor;
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", skyAccess = true)
     public static void springyJumpsOneBlockHigherPerLevelAndLandsSafely(GameTestHelper helper) {
         Player player = player(helper);
         double plain = jump(helper, player);

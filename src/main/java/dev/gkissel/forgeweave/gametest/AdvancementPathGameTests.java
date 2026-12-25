@@ -144,7 +144,7 @@ public class AdvancementPathGameTests {
      */
     @GameTest(template = "empty")
     public static void eachHeadOnThePathMinesTheNextOreAndTheOneBeforeDoesNot(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         assertRung(helper, player, "stone", "iron", Blocks.DIAMOND_ORE);
         assertRung(helper, player, "iron", "obsidian", ForgeweaveBlocks.COBALT_ORE.get(), ForgeweaveBlocks.ARDITE_ORE.get());
         assertRung(helper, player, "obsidian", "manyullyn", ForgeweaveBlocks.trackBOre("hardcinder").get());
@@ -157,7 +157,7 @@ public class AdvancementPathGameTests {
     /** The two head steps read the head slot: an iron handle, a bow limb or a plated helmet is no iron head. */
     @GameTest(template = "empty")
     public static void onlyTheHeadMaterialGrantsTheHeadSteps(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         AdvancementGameTests.give(player, ToolAssembly.pickaxe(helper, player, STATION, "stone", "iron", "iron"));
         AdvancementGameTests.give(player, ToolAssembly.assemble(helper, player, STATION,
                 ToolAssembly.entryOf(ToolConstants.HELMET), List.of("iron", "iron")));
@@ -175,7 +175,7 @@ public class AdvancementPathGameTests {
     /** From cobalt to truesteel, each step on the pickup its text names, and the two double ones on both. */
     @GameTest(template = "empty")
     public static void theOreStepsUnlockOnPickup(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         AdvancementGameTests.give(player, new ItemStack(ForgeweaveItems.RAW_COBALT.get()));
         assertGranted(helper, player, "mining/cobalt_and_ardite", false);
         AdvancementGameTests.give(player, new ItemStack(ForgeweaveItems.ARDITE_ORE.get()));
@@ -196,7 +196,7 @@ public class AdvancementPathGameTests {
     /** A mixed set is a full set, but only four heavy pieces are a Walking Fortress. */
     @GameTest(template = "empty")
     public static void theHeavySetNeedsFourHeavyPieces(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         AdvancementGameTests.give(player, new ItemStack(ForgeweaveItems.ARMOR_HEAVY_HELMET.get()));
         AdvancementGameTests.give(player, new ItemStack(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get()));
         AdvancementGameTests.give(player, new ItemStack(ForgeweaveItems.ARMOR_HEAVY_LEGGINGS.get()));
@@ -210,7 +210,7 @@ public class AdvancementPathGameTests {
     /** Any one polearm, any colour of sling, the cooked spaghetti, and boots on the feet rather than in the bag. */
     @GameTest(template = "empty")
     public static void theSideStepsUnlockOnTheirItems(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         assertPickup(helper, player, new ItemStack(ForgeweaveItems.TOOL_GLAIVE.get()), "melee/polearm");
         assertPickup(helper, player, new ItemStack(ForgeweaveItems.slimeSlings().getLast().item().get()), "gadgets/slimesling");
         assertPickup(helper, player, new ItemStack(ForgeweaveItems.MOMS_SPAGHETTI.get()), "gadgets/moms_spaghetti");
@@ -227,7 +227,7 @@ public class AdvancementPathGameTests {
     /** Taking down something with no drying row, or something still raw, is not drying it. */
     @GameTest(template = "empty")
     public static void onlyAFinishedItemGrantsTheDryingStep(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         helper.setBlock(STATION, ForgeweaveBlocks.DRYING_RACK.get());
         DryingRackBlockEntity rack = helper.getBlockEntity(STATION, DryingRackBlockEntity.class);
 
@@ -243,7 +243,7 @@ public class AdvancementPathGameTests {
     /** Opening the controller counts once the structure stands, not before. */
     @GameTest(template = "smeltery")
     public static void openingAFormedSearedFurnaceGrantsItsStep(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         SearedFurnaceGameTests.placeController(helper);
         rightClick(helper, player, SearedFurnaceGameTests.CORE_POS);
         assertGranted(helper, player, "smeltery/seared_furnace", false);
@@ -258,7 +258,7 @@ public class AdvancementPathGameTests {
     /** As the furnace, for the Seared Reservoir. */
     @GameTest(template = "smeltery")
     public static void openingAFormedSearedReservoirGrantsItsStep(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         SearedReservoirGameTests.placeController(helper);
         rightClick(helper, player, SearedReservoirGameTests.CORE_POS);
         assertGranted(helper, player, "smeltery/seared_reservoir", false);
@@ -273,7 +273,7 @@ public class AdvancementPathGameTests {
     /** A core changes where it stands, so opening the smeltery has to count for a player who never holds one. */
     @GameTest(template = "smeltery")
     public static void openingASmelteryGrantsTheStepOfItsCore(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = player(helper);
         SmelteryGameTests.buildWalls(helper, 1, 1, 2);
         List<Block> cores = List.of(ForgeweaveBlocks.STANDARD_CORE.get(), ForgeweaveBlocks.NETHER_CORE.get(),
                 ForgeweaveBlocks.END_CORE.get(), ForgeweaveBlocks.DEEP_CORE.get());
@@ -324,6 +324,16 @@ public class AdvancementPathGameTests {
     }
 
     // ---------------------------------------------------------------- the tree under a toggle
+
+    /**
+     * A player who joins in the test's own structure. Left at the world origin, where every mock player
+     * starts, this class's players push the tests around it past vanilla's 24 entity cramming limit.
+     */
+    private static ServerPlayer player(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(STATION.above())));
+        return player;
+    }
 
     /** Sets {@code toggle} and expects exactly {@code gone} to be missing from an otherwise whole tree. */
     private static void assertGone(GameTestHelper helper, ModConfigSpec.BooleanValue toggle, boolean value, Set<String> gone) {

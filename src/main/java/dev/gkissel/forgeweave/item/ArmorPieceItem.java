@@ -23,7 +23,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -359,16 +358,6 @@ public class ArmorPieceItem extends Item {
     @Override
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
         return WornModifiers.complete(stack, WornModifiers.GILDED_ID);
-    }
-
-    /**
-     * Guarded Gaze (issue #1352). The pumpkin's screen overlay belongs to the pumpkin item, so none shows.
-     * NeoForge asks the same hook for creakings here. Those stay frozen under the wearer's gaze, because
-     * the modifier only promises endermen.
-     */
-    @Override
-    public boolean isGazeDisguise(ItemStack stack, Player player, @Nullable LivingEntity entity) {
-        return entity instanceof Enderman && WornModifiers.complete(stack, WornModifiers.GUARDED_GAZE_ID);
     }
 
     // Repair is the station's, off the plating material's repair_item (D19) -- never the anvil's iron

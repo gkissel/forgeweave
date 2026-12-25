@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.phys.Vec3;
 
+import net.neoforged.neoforge.event.entity.living.EndermanAngerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -43,8 +44,8 @@ import dev.gkissel.forgeweave.item.ToolItem;
  *   <li>Soft Landing is {@link Protection} against falls, so it is exactly 12% a level and shares the
  *       80% cap with Feather Falling. {@code fall_damage_multiplier} would not be: vanilla rounds up
  *       after it, which turns 12% off a 7 damage fall into nothing.
- *   <li>Gilded and Guarded Gaze answer NeoForge's {@code makesPiglinsNeutral} and {@code isGazeDisguise}
- *       item hooks.
+ *   <li>Gilded answers NeoForge's {@code makesPiglinsNeutral} item hook, and Guarded Gaze its enderman
+ *       anger event ({@link #onEndermanAnger}).
  *   <li>Buoyant is {@link #onPlayerTickPost}: there is no attribute or hook for sinking in water alone.
  * </ul>
  *
@@ -237,7 +238,7 @@ public final class WornModifiers {
     public static final Modifier GILDED = new Worn(null, 1) {};
 
     public static final Identifier GUARDED_GAZE_ID = id("guarded_gaze");
-    /** 1 carved pumpkin: {@code ArmorPieceItem#isGazeDisguise}. */
+    /** 1 carved pumpkin: {@link #onEndermanAnger}. */
     public static final Modifier GUARDED_GAZE = new Worn(EquipmentSlot.HEAD, 1) {};
 
     /** Whether {@code piece} works and carries at least one whole level of {@code id}. */
@@ -245,6 +246,16 @@ public final class WornModifiers {
         ModifierEntry entry = ForgeweaveModifiers.entry(piece, id);
         Modifier modifier = entry == null ? null : ForgeweaveModifiers.get(id);
         return modifier != null && entry.level() >= modifier.unitsPerLevel() && !ToolItem.isBroken(piece);
+    }
+
+    /**
+     * An enderman ignores the stare of a player in a Guarded Gaze helmet. NeoForge 26.3 only checks an item
+     * tag for a gaze disguise and never asks {@code IItemExtension#isGazeDisguise}, so this uses its event.
+     */
+    public static void onEndermanAnger(EndermanAngerEvent event) {
+        if (complete(event.getPlayer().getItemBySlot(EquipmentSlot.HEAD), GUARDED_GAZE_ID)) {
+            event.setCanceled(true);
+        }
     }
 
     // ---------------------------------------------------------------- buoyant

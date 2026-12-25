@@ -373,6 +373,7 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(CreativeFlightHandler::onPlayerTickPost);
         // #1352 -- Buoyant, and the health above 20 a Vital set carries through a relog or the End.
         NeoForge.EVENT_BUS.addListener(WornModifiers::onPlayerTickPost);
+        NeoForge.EVENT_BUS.addListener(WornModifiers::onEndermanAnger);
         NeoForge.EVENT_BUS.addListener(WornModifiers::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(WornModifiers::onLoggedIn);
         NeoForge.EVENT_BUS.addListener(WornModifiers::onClone);
