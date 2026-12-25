@@ -250,6 +250,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * without scanning.
      */
     @Nullable
+    @Override
     public SmelteryStructure structure() {
         if (level != null && !level.isClientSide()
                 && (lastScanTick == NEVER_SCANNED || level.getGameTime() - lastScanTick >= RESCAN_INTERVAL_TICKS)) {

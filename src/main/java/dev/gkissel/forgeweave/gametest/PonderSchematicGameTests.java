@@ -18,13 +18,20 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceControllerBlock;
@@ -172,6 +179,35 @@ public class PonderSchematicGameTests {
         helper.assertBlockPresent(ForgeweaveBlocks.SEARED_DRAIN.get(), new BlockPos(1, 2, 2).offset(OFFSET));
         helper.assertBlockPresent(ForgeweaveBlocks.FAUCET.get(), new BlockPos(0, 2, 2).offset(OFFSET));
         helper.assertBlockPresent(ForgeweaveBlocks.CASTING_TABLE.get(), new BlockPos(0, 1, 2).offset(OFFSET));
+        helper.succeed();
+    }
+
+    /**
+     * The energized tank scene's claims: the smeltery forms with that tank as its only one, a bucket of
+     * lava and a charge heat the core to lava's temperature, and the melt spends the FE the scene
+     * quotes and none of the lava.
+     */
+    @GameTest(template = "smeltery")
+    public static void ponderEnergizedTankSchematicMeltsOnEnergyAlone(GameTestHelper helper) {
+        List<BlockPos> cores = build(helper, "energized_tank");
+        helper.assertValueEqual(cores.size(), 1, "cores in energized_tank.nbt");
+        assertFormed(helper, cores.get(0), 1, 1, 2);
+
+        EnergizedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(2, 2, 1).offset(OFFSET), EnergizedTankBlockEntity.class);
+        tank.sample().fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+        tank.buffer().receiveEnergy(Integer.MAX_VALUE, false);
+        int full = tank.buffer().getEnergyStored();
+        helper.assertValueEqual(full, 100_000, "stored FE");
+
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(cores.get(0), SmelteryControllerBlockEntity.class);
+        helper.assertValueEqual(core.currentTemperature(), 1300, "heat from the lava sample");
+        core.insertForMelting(new ItemStack(Items.RAW_IRON));
+        core.meltTick();
+        helper.assertValueEqual(full - tank.buffer().getEnergyStored(), 130, "FE for one melt tick");
+        tank.toggleOverdrive();
+        core.meltTick();
+        helper.assertValueEqual(full - tank.buffer().getEnergyStored(), 130 + 260, "FE after an overdriven one");
+        helper.assertValueEqual(tank.sample().getFluidAmount(), 1000, "lava left in the tank");
         helper.succeed();
     }
 

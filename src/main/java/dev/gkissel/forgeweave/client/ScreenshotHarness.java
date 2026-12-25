@@ -358,11 +358,16 @@ public final class ScreenshotHarness {
             // The fuel gauge fed by an energized tank instead of a wall tank of lava, charged and flat.
             new HarnessScreen("smeltery_energized", ForgeweaveBlocks.STANDARD_CORE, (level, pos) -> buildEnergizedSmeltery(level, pos, 60_000)),
             new HarnessScreen("smeltery_energized_flat", ForgeweaveBlocks.STANDARD_CORE, (level, pos) -> buildEnergizedSmeltery(level, pos, 0)),
-            // Issue #1049 (designer-brief section 5): the energized tank's screen had no harness
-            // frame at all, so reviewing its one hand-drawn widget (the energy bar) meant building a
-            // tank in game. A single block like every M1 station -- EnergizedTankBlockEntity
-            // implements StationMenuHost the same way -- so no prepare/afterOpen step is needed.
-            new HarnessScreen("energized_tank", ForgeweaveBlocks.ENERGIZED_TANK),
+            // Issue #1049: the energized tank's screen, in a working Nether smeltery so the core's name
+            // and the status line have something to say. Heating, overdriven, out of energy, no sample.
+            new HarnessScreen("energized_tank", ForgeweaveBlocks.ENERGIZED_TANK,
+                    (level, pos) -> buildEnergizedTank(level, pos, true, 72_000, false)),
+            new HarnessScreen("energized_tank_overdrive", ForgeweaveBlocks.ENERGIZED_TANK,
+                    (level, pos) -> buildEnergizedTank(level, pos, true, 72_000, true)),
+            new HarnessScreen("energized_tank_no_energy", ForgeweaveBlocks.ENERGIZED_TANK,
+                    (level, pos) -> buildEnergizedTank(level, pos, true, 0, false)),
+            new HarnessScreen("energized_tank_no_sample", ForgeweaveBlocks.ENERGIZED_TANK,
+                    (level, pos) -> buildEnergizedTank(level, pos, false, 72_000, false)),
             // #1057: the Modifier Worktable mid-removal -- a two-modifier pickaxe and a wet sponge
             // loaded, the first modifier picked. That is the one state where every part of the screen
             // is doing something at once: the button grid with a selection on it, the result slot
@@ -3305,6 +3310,32 @@ public final class ScreenshotHarness {
         controller.updateStructure();
         for (int i = 0; i < 7; i++) {
             controller.insertForMelting(new ItemStack(Items.EMERALD));
+        }
+    }
+
+    /** An energized tank in the front wall of a Nether smeltery full of emeralds, beside its core. */
+    static void buildEnergizedTank(ServerLevel level, BlockPos tankPos, boolean sampled, int energy,
+            boolean overdrive) {
+        BlockPos corePos = tankPos.west();
+        buildSmeltery(level, corePos, 1, 3);
+        level.setBlockAndUpdate(corePos, ForgeweaveBlocks.NETHER_CORE.get().defaultBlockState()
+                .setValue(SmelteryControllerBlock.FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(tankPos, ForgeweaveBlocks.ENERGIZED_TANK.get().defaultBlockState());
+        if (level.getBlockEntity(tankPos) instanceof EnergizedTankBlockEntity tank) {
+            if (sampled) {
+                tank.sample().fill(new FluidStack(Fluids.LAVA, EnergizedTankBlockEntity.SAMPLE_CAPACITY),
+                        IFluidHandler.FluidAction.EXECUTE);
+            }
+            tank.buffer().receiveEnergy(energy, false);
+            if (overdrive) {
+                tank.toggleOverdrive();
+            }
+        }
+        if (level.getBlockEntity(corePos) instanceof SmelteryControllerBlockEntity controller) {
+            controller.updateStructure();
+            for (int i = 0; i < 18; i++) {
+                controller.insertForMelting(new ItemStack(Items.EMERALD_BLOCK));
+            }
         }
     }
 
