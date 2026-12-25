@@ -143,8 +143,11 @@ of its blocks the release touched, plus these three, which are standing:
 A release that touches the Casters or `compat/scc` also needs this pass with Super Cool Calculator installed:
 
 - **SCC orders**, on a network with a Processing Calculator against a Seared Caster on a Nether core and one
-  against an Alloy Caster, each with that side on In and out. Order 64 iron ingots, a gear, a block and an
-  alloy. Every order finishes with the exact raw iron and alloy yield. Do it once more through a Caster Hub that
+  against an Alloy Caster, each with that side on In and out. Place every order by hand in SCC's terminal, with
+  **Only with ingredients** off. `/scc order` skips the terminal's own check, so it can work while the terminal
+  refuses. Order 64 iron ingots, a gear, a block and an alloy. Every order finishes with the exact raw iron and
+  alloy yield. Take the Alloy Caster away and order the alloy again: the terminal says "Missing: 1x Alloy Caster".
+  Do it once more through a Caster Hub that
   AE2 and Refined Storage 2 order from at the same time: each network gets its own results. Then turn `sccOrders` off,
   restart, and check that the network offers none of them.
 
