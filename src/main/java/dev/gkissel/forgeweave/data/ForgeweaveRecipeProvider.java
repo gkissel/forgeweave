@@ -1210,14 +1210,17 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
             @Override
             public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement,
                     ICondition... conditions) {
-                ItemStackTemplate result = recipe instanceof ShapedRecipe shaped
-                        ? shaped.result : ((ShapelessRecipe) recipe).result();
                 Recipe<?> written = recipe;
-                if (MaterialFamily.ofItem(BuiltInRegistries.ITEM.getKey(result.item().value())) != null) {
-                    written = recipe instanceof ShapedRecipe shaped
-                            ? new GatedShapedRecipe(shaped) : new GatedShapelessRecipe((ShapelessRecipe) recipe);
+                if (recipe instanceof ShapedRecipe shaped && gated(shaped.result)) {
+                    written = new GatedShapedRecipe(shaped);
+                } else if (recipe instanceof ShapelessRecipe shapeless && gated(shapeless.result())) {
+                    written = new GatedShapelessRecipe(shapeless);
                 }
                 output.accept(id, written, advancement, conditions);
+            }
+
+            private boolean gated(ItemStackTemplate result) {
+                return MaterialFamily.ofItem(BuiltInRegistries.ITEM.getKey(result.item().value())) != null;
             }
         };
     }

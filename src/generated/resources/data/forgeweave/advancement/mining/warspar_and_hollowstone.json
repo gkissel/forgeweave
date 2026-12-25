@@ -1,0 +1,65 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "genTrackBOres"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    }
+  ],
+  "parent": "forgeweave:mining/glowveil",
+  "criteria": {
+    "hollowstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:raw_hollowstone",
+              "forgeweave:hollowstone_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "warspar": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:raw_warspar",
+              "forgeweave:warspar_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.warspar_and_hollowstone.description"
+    },
+    "icon": {
+      "id": "forgeweave:raw_warspar"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.warspar_and_hollowstone.title"
+    }
+  },
+  "requirements": [
+    [
+      "warspar"
+    ],
+    [
+      "hollowstone"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

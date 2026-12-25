@@ -27,6 +27,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
+import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -59,6 +60,7 @@ import dev.gkissel.forgeweave.worldgen.TrackBOrePlacement;
  * global and GameTests in a batch tick together).
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class MaterialToggleGameTests {
 
     private static final BlockPos POS = new BlockPos(1, 1, 1);

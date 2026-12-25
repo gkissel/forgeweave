@@ -1,0 +1,40 @@
+{
+  "parent": "forgeweave:root",
+  "criteria": {
+    "worn": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "feet": {
+                  "items": "forgeweave:slime_boots"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.slime_boots.description"
+    },
+    "icon": {
+      "id": "forgeweave:slime_boots"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.slime_boots.title"
+    }
+  },
+  "requirements": [
+    [
+      "worn"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

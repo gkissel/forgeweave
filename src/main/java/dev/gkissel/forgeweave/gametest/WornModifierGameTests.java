@@ -26,7 +26,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
@@ -42,6 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
+import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -59,6 +60,7 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * are {@code modifier.WornModifiersTest}.
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class WornModifierGameTests {
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -111,7 +113,7 @@ public class WornModifierGameTests {
 
     private static void place(GameTestHelper helper, Player player, double above) {
         Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(STAND));
-        player.moveTo(at.x, at.y + above, at.z, 0.0F, 0.0F);
+        player.snapTo(at.x, at.y + above, at.z, 0.0F, 0.0F);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
     }
@@ -245,9 +247,9 @@ public class WornModifierGameTests {
             near(helper, before.getHealth(), health, 0.0, "the player's health");
 
             WornModifiers.onLoggedOut(new PlayerEvent.PlayerLoggedOutEvent(before));
-            CompoundTag saved = before.saveWithoutId(new CompoundTag());
+            CompoundTag saved = GameTestCompat.save(before);
             ServerPlayer relogged = helper.makeMockServerPlayerInLevel();
-            relogged.load(saved);
+            GameTestCompat.load(relogged, saved);
             WornModifiers.onLoggedIn(new PlayerEvent.PlayerLoggedInEvent(relogged));
             near(helper, relogged.getHealth(), health, 0.0, "health after a relog");
             relogged.doTick();
@@ -490,11 +492,11 @@ public class WornModifierGameTests {
         for (EquipmentSlot slot : SLOTS) {
             Player player = player(helper);
             player.setItemSlot(slot, assemble(helper, player, slot, "iron"));
-            helper.assertFalse(PiglinAi.isWearingGold(player), "a plain " + slot + " piece is not gold");
+            helper.assertFalse(PiglinAi.isWearingSafeArmor(player), "a plain " + slot + " piece is not gold");
             player.setItemSlot(slot, piece(helper, player, slot, new ItemStack(Items.GILDED_BLACKSTONE)));
-            helper.assertTrue(PiglinAi.isWearingGold(player), "a gilded " + slot + " piece is");
+            helper.assertTrue(PiglinAi.isWearingSafeArmor(player), "a gilded " + slot + " piece is");
             breakPiece(helper, player, slot);
-            helper.assertFalse(PiglinAi.isWearingGold(player), "a Broken one is not");
+            helper.assertFalse(PiglinAi.isWearingSafeArmor(player), "a Broken one is not");
         }
         helper.succeed();
     }
@@ -538,7 +540,7 @@ public class WornModifierGameTests {
         helper.assertTrue(player.getDeltaMovement().equals(falling), "a flying player is left alone");
         player.getAbilities().flying = false;
         Pig pig = helper.spawn(EntityType.PIG, STAND.above(2));
-        helper.assertTrue(player.startRiding(pig, true), "the player must mount");
+        helper.assertTrue(player.startRiding(pig, true, true), "the player must mount");
         WornModifiers.onPlayerTickPost(new PlayerTickEvent.Post(player));
         helper.assertTrue(player.getDeltaMovement().equals(falling), "a riding player is left alone");
         player.stopRiding();

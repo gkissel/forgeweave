@@ -1,249 +1,469 @@
 package dev.gkissel.forgeweave.data;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-import java.util.function.Consumer;
+import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.criterion.BlockPredicate;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.DefaultBlockInteractionTrigger;
+import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.InventoryChangeTrigger;
 import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.PlayerTrigger;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.metadata.PackMetadataGenerator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.OverlayMetadataSection;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
 
-import net.minecraft.data.advancements.AdvancementSubProvider;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.WithConditions;
+import net.neoforged.neoforge.common.data.GeneratingOverlayMetadataSection;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
+import dev.gkissel.forgeweave.advancement.HeadMaterialPredicate;
 import dev.gkissel.forgeweave.advancement.SimpleForgeweaveTrigger;
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
+import dev.gkissel.forgeweave.config.ForgeweaveConfigCondition;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ToolMaterials;
 
 /**
  * The advancement tree, generated as datapack JSON the same way {@code ForgeweaveRecipeProvider}
- * generates recipes (ADR-0002).
- *
- * <p>Issue #1106 re-rooted it. M2/M3 (#110, #166) shipped ten advancements in one strand from "craft
- * a seared brick" to "apply a combat modifier", which told a player exactly one next step at a time
- * and said nothing about the book, the Part Builder, a first tool, armor, bows or leveling. The root
- * is now the guide book, the way 1.20's own tree is rooted at having its first book, and the tree
- * branches per system so the advancement screen doubles as a reading order:
+ * generates recipes (ADR-0002). One tab, one path through the mod: the guide book, the workshop, a
+ * first tool, the smeltery, an iron head, then the guide book's mining ladder
+ * ({@code book/ladder/mining.json}) up to truesteel. Everything else hangs off the step that makes it
+ * possible.
  *
  * <pre>
- * root (have the guide book)
- * |- tools/pattern -> part_builder -> tool_station -> first_tool (goal)
- * |    |- tools/repair, tools/part_exchange
- * |    |- armor/first_piece -> armor/full_set (goal) -> armor/leveled (challenge)
- * |    |- armor/shield
- * |    |- ranged/bow -> ranged/battlesign
- * |    '- smeltery/first_modifier
- * |         |- smeltery/combat_modifier
- * |         |- modifiers/slots_filled (challenge)
- * |         '- leveling/first_level (goal)
- * '- smeltery/root -> build_smeltery -> first_melt -> first_cast
- *      |- smeltery/cast, smeltery/core_tier (goal), smeltery/hotter_fuel
- *      |- smeltery/first_alloy -> alloys/deep (goal) -> alloys/deepest (challenge)
- *      '- smeltery/forge -> large_tool -> emboss
+ * root (guide book)
+ * |- gadgets/drying -> gadgets/moms_spaghetti
+ * |- gadgets/slimesling -> gadgets/slime_boots
+ * '- tools/pattern -> part_builder -> tool_station -> first_tool
+ *      |- tools/repair -> tools/part_exchange
+ *      |- smeltery/first_modifier -> leveling/first_level
+ *      |    '- smeltery/combat_modifier -> modifiers/slots_filled
+ *      |- armor/first_piece -> armor/shield
+ *      |    '- armor/full_set -> armor/leveled, armor/heavy_set
+ *      |- ranged/bow -> ranged/battlesign, melee/polearm
+ *      '- smeltery/root -> build_smeltery -> seared_furnace, seared_reservoir
+ *           '- first_melt -> melted_creature
+ *                '- first_cast -> cast
+ *                     |- core_tier -> end_core -> deep_core
+ *                     |- hotter_fuel -> energized
+ *                     |- first_alloy -> alloys/deep
+ *                     |- forge -> large_tool -> emboss
+ *                     '- mining/iron_head -> obsidian_head -> cobalt_and_ardite -> manyullyn
+ *                          -> hardcinder -> glowveil -> warspar_and_hollowstone -> sunsteel
+ *                          -> resonite -> alloys/deepest
  * </pre>
  *
- * <p><b>All ten M2/M3 ids are kept.</b> {@code PlayerAdvancements} keys progress by advancement id
- * and re-parenting does not touch that, so a world that already earned {@code
- * forgeweave:smeltery/first_melt} keeps it; only three parents move ({@code smeltery/root} gains the
- * book root, {@code smeltery/first_modifier} moves under the first tool, {@code smeltery/forge} moves
- * under the first cast, which is where its seared bricks come from anyway). Nothing is renamed and
- * nothing needs migrating.
+ * <p><b>An id never changes.</b> {@code PlayerAdvancements} keys progress by advancement id and
+ * criterion name, and re-parenting touches neither, so a world keeps what it earned however the tree
+ * moves. That is why some ids no longer sit in the folder their branch suggests.
  *
- * <p>Criteria stay on vanilla triggers wherever one fits -- {@code InventoryChangeTrigger} covers
- * every "own the thing" step, which is most of the new tree. The six steps no vanilla trigger can see
- * (a tool assembled, repaired or part-swapped at a station, a tool whose last modifier slot went, and
- * a tool or armor piece leveling up) are the six {@link ForgeweaveCriteriaTriggers} added for this
- * issue, each fired from the single server-side path that already handles the event; see that class
- * for where. Every criterion here therefore fires on a dedicated server with no client involvement.
+ * <h2>Content that is switched off</h2>
  *
- * <p>Alloy depth comes from the data rather than a hand list: {@link
- * ForgeweaveItemTagsProvider#ALLOYS_DEEP} and {@link
- * ForgeweaveItemTagsProvider#ALLOYS_DEEPEST} are built from the shipped {@code alloy_recipe} JSON
- * ({@link AlloyDepths}), so rebalancing the alloy graph moves the two alloy advancements with it.
+ * <p>A step whose content a config toggle turns off must not load, and vanilla drops every
+ * advancement whose parent did not load. Two rules keep the rest of the tree standing:
  *
- * <p>One tab, reusing vanilla's stone background: SCOPE.md has no derived-art budget for a bespoke
- * one, which is the same reasoning #110 recorded. Titles and descriptions are Forgeweave's own text
- * under vanilla's {@code advancements.<namespace>.<path>.title}/{@code .description} key convention
- * (see {@code ForgeweaveLanguageProvider} at the same keys), one plain sentence each naming the next
- * thing to do.
+ * <ul>
+ *   <li>{@link Node#needs} gates a step on a toggle, and every step below it inherits the gate.
+ *   <li>{@link Node#whenOff} names the parent a step takes instead while a toggle above it is off. It
+ *       lifts that gate for the step and all below it. An advancement file holds one parent, so the
+ *       second one goes in a pack overlay, a folder {@code pack.mcmeta} adds only while the toggle is
+ *       off.
+ * </ul>
+ *
+ * <p>Both are {@link ForgeweaveConfigCondition}s read when the datapack loads, so a toggle changed in
+ * a running world reaches the tree on {@code /reload}. {@code AdvancementTreeTest} walks every
+ * combination of toggles.
+ *
+ * <h2>Criteria</h2>
+ *
+ * <p>Vanilla triggers wherever one fits: {@code inventory_changed} for owning a thing,
+ * {@code default_block_use} for opening a formed structure, {@code location} for wearing one. The
+ * steps none of them can see use {@link ForgeweaveCriteriaTriggers}. All of them fire on the server.
+ *
+ * <p>Titles and descriptions follow vanilla's {@code advancements.<namespace>.<path>.title} keys (see
+ * {@code ForgeweaveLanguageProvider}). The background is vanilla's stone.
  */
-public final class ForgeweaveAdvancementProvider implements AdvancementSubProvider {
+public final class ForgeweaveAdvancementProvider implements DataProvider {
     private static final String ROOT_BACKGROUND = "gui/advancements/backgrounds/stone";
 
+    private static final String MELEE = "meleeWeapons";
+    private static final String RANGED = "rangedWeapons";
+    private static final String ARMOR = "armor";
+    private static final String GADGETS = "gadgets";
+    private static final String SMELTERY = "smeltery";
+    private static final String MODIFIERS = "modifiers";
+    private static final String LEVELING = "toolLeveling";
+    private static final String ENERGIZED_TANK = "energizedTank";
+    private static final String TRACK_B_MATERIALS = "trackBMaterials";
+    private static final String TRACK_B_ORES = "genTrackBOres";
+
+    private final PackOutput output;
+    private final CompletableFuture<HolderLookup.Provider> registries;
+    /** What 26.1's item and block predicates resolve their tags against; {@link #run} sets both. */
+    private HolderGetter<Item> items;
+    private HolderGetter<Block> blocks;
+
+    public ForgeweaveAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        this.output = output;
+        this.registries = registries;
+    }
+
     @Override
-    public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> saver) {
-        Saver save = new Saver(saver, registries.lookupOrThrow(Registries.ITEM));
+    public CompletableFuture<?> run(CachedOutput cache) {
+        return registries.thenCompose(lookup -> {
+            items = lookup.lookupOrThrow(Registries.ITEM);
+            blocks = lookup.lookupOrThrow(Registries.BLOCK);
+            List<Node> tree = tree();
+            List<CompletableFuture<?>> writes = new ArrayList<>();
+            TreeSet<String> overlaid = new TreeSet<>();
+            for (Node node : tree) {
+                writes.add(write(cache, lookup, output, node, node.parent));
+                node.fallbacks.forEach((toggle, parent) -> {
+                    overlaid.add(toggle);
+                    PackOutput overlay = new PackOutput(output.getOutputFolder().resolve(overlayFolder(toggle)));
+                    writes.add(write(cache, lookup, overlay, node, parent));
+                });
+            }
+            writes.add(packMetadata(overlaid).run(cache));
+            return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+        });
+    }
 
-        AdvancementHolder root = Advancement.Builder.advancement()
-                .display(ForgeweaveItems.GUIDE_BOOK.get(),
-                        title("guide_book"), description("guide_book"),
-                        Identifier.withDefaultNamespace(ROOT_BACKGROUND),
-                        AdvancementType.TASK, true, true, false)
-                .addCriterion("guide_book", owns(ForgeweaveItems.GUIDE_BOOK.get()))
-                .save(saver, id("root").toString());
+    @Override
+    public String getName() {
+        return "Forgeweave Advancements";
+    }
 
-        buildToolsBranch(save, root);
-        buildSmelteryBranch(save, root);
+    private static CompletableFuture<?> write(CachedOutput cache, HolderLookup.Provider lookup, PackOutput output,
+            Node node, Node parent) {
+        List<ICondition> conditions = node.gates.stream().<ICondition>map(ForgeweaveConfigCondition::new).toList();
+        return DataProvider.saveStable(cache, lookup, Advancement.CONDITIONAL_CODEC,
+                Optional.of(new WithConditions<>(conditions, node.build(parent))),
+                output.createRegistryElementsPathProvider(Registries.ADVANCEMENT).json(node.id));
     }
 
     /**
-     * The first-tools branch and everything a Tool Station unlocks: repair, part exchange, armor,
-     * bows, and the modifier/leveling sub-branch that M3's {@code smeltery/first_modifier} heads.
+     * Every pack format from 82 up. The game reads {@code pack.mcmeta} once as a resource pack and once
+     * as a data pack, and 82 is the first format where neither reading wants the pre-1.21.9 fields.
      */
-    private static void buildToolsBranch(Saver save, AdvancementHolder root) {
-        AdvancementHolder pattern = save.owning(root, "tools/pattern", "pattern",
-                ForgeweaveItems.PATTERN_BLANK.get(), AdvancementType.TASK, ForgeweaveItems.PATTERN_BLANK.get());
-        AdvancementHolder partBuilder = save.owning(pattern, "tools/part_builder", "part_builder",
-                ForgeweaveItems.PART_BUILDER.get(), AdvancementType.TASK, ForgeweaveItems.PART_BUILDER.get());
-        AdvancementHolder toolStation = save.owning(partBuilder, "tools/tool_station", "tool_station",
-                ForgeweaveItems.TOOL_STATION.get(), AdvancementType.TASK, ForgeweaveItems.TOOL_STATION.get());
+    private static final InclusiveRange<PackFormat> ANY_FORMAT = new InclusiveRange<>(
+            PackFormat.of(PackFormat.lastPreMinorVersion(PackType.SERVER_DATA) + 1),
+            PackFormat.of(Integer.MAX_VALUE, Integer.MAX_VALUE));
 
-        AdvancementHolder firstTool = save.triggered(toolStation, "tools/first_tool", "first_tool",
-                ForgeweaveItems.TOOL_PICKAXE.get(), AdvancementType.GOAL,
-                ForgeweaveCriteriaTriggers.TOOL_ASSEMBLED);
-        save.triggered(firstTool, "tools/repair", "repair",
-                ForgeweaveItems.PART_SHARPENING_KIT.get(), AdvancementType.TASK,
-                ForgeweaveCriteriaTriggers.TOOL_REPAIRED);
-        save.triggered(firstTool, "tools/part_exchange", "part_exchange",
-                ForgeweaveItems.PART_PICKAXE_HEAD.get(), AdvancementType.TASK,
-                ForgeweaveCriteriaTriggers.PART_EXCHANGED);
-
-        buildArmorBranch(save, firstTool);
-        buildRangedBranch(save, firstTool);
-        buildModifierBranch(save, firstTool);
+    /** The mod's own {@code pack.mcmeta}, which it needs only to switch the overlays on. */
+    private PackMetadataGenerator packMetadata(TreeSet<String> overlaid) {
+        List<WithConditions<OverlayMetadataSection.OverlayEntry>> entries = overlaid.stream()
+                .map(toggle -> new WithConditions<>(
+                        new OverlayMetadataSection.OverlayEntry(ANY_FORMAT, overlayFolder(toggle)),
+                        new NotCondition(new ForgeweaveConfigCondition(toggle))))
+                .toList();
+        return new PackMetadataGenerator(output)
+                .add(PackMetadataSection.SERVER_TYPE,
+                        new PackMetadataSection(Component.literal(Forgeweave.MODID), ANY_FORMAT))
+                .add(GeneratingOverlayMetadataSection.neoforgeType(PackType.SERVER_DATA),
+                        new GeneratingOverlayMetadataSection(entries));
     }
 
-    /** Armor: any piece, then one of each slot, then a piece that has taken enough hits to level. */
-    private static void buildArmorBranch(Saver save, AdvancementHolder firstTool) {
-        AdvancementHolder firstPiece = save.finish(save.advancement(firstTool, "armor_piece",
-                ForgeweaveItems.ARMOR_HELMET.get(), AdvancementType.TASK)
-                .addCriterion("armor_piece", owns(save.anyOf(
-                        ForgeweaveItems.ARMOR_HELMET.get(), ForgeweaveItems.ARMOR_CHESTPLATE.get(),
-                        ForgeweaveItems.ARMOR_LEGGINGS.get(), ForgeweaveItems.ARMOR_BOOTS.get(),
-                        ForgeweaveItems.ARMOR_HEAVY_HELMET.get(), ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get(),
-                        ForgeweaveItems.ARMOR_HEAVY_LEGGINGS.get(), ForgeweaveItems.ARMOR_HEAVY_BOOTS.get()))),
-                "armor/first_piece");
+    /** {@code rangedWeapons} is {@code without_ranged_weapons}. */
+    private static String overlayFolder(String toggle) {
+        return "without_" + toggle.replaceAll("([A-Z])", "_$1").toLowerCase(Locale.ROOT);
+    }
+
+    /** Every step, each after its parent. */
+    private List<Node> tree() {
+        List<Node> nodes = new ArrayList<>();
+        Node root = new Node(nodes, null, "root", "guide_book", new ItemStackTemplate(ForgeweaveItems.GUIDE_BOOK.get()), AdvancementType.TASK)
+                .criterion("guide_book", owns(ForgeweaveItems.GUIDE_BOOK.get()));
+        gadgets(root);
+        Node firstTool = workshop(root);
+        toolCare(firstTool);
+        armor(firstTool);
+        weapons(firstTool);
+        Node searedBrick = firstTool.owning("smeltery/root", "smeltery_root", ForgeweaveItems.SEARED_BRICK);
+        ladder(searedBrick, smeltery(searedBrick));
+        return nodes;
+    }
+
+    /** The two side branches that need no tool at all. */
+    private void gadgets(Node root) {
+        root.task("gadgets/drying", "drying", ForgeweaveItems.BEEF_JERKY).needs(GADGETS)
+                .fires(ForgeweaveCriteriaTriggers.ITEM_DRIED)
+                .challenge("gadgets/moms_spaghetti", "moms_spaghetti", ForgeweaveItems.MOMS_SPAGHETTI)
+                .criterion("has_item", owns(ForgeweaveItems.MOMS_SPAGHETTI));
+
+        root.task("gadgets/slimesling", "slimesling", ForgeweaveItems.SLIME_SLING).needs(GADGETS)
+                .criterion("has_item", owns(anyOf(ForgeweaveItems.slimeSlings().stream()
+                        .map(sling -> (ItemLike) sling.item()).toArray(ItemLike[]::new))))
+                // The boots are not one of the gadgets toggle's items, so they outlive it.
+                .task("gadgets/slime_boots", "slime_boots", ForgeweaveItems.SLIME_BOOTS).whenOff(GADGETS, root)
+                .criterion("worn", PlayerTrigger.TriggerInstance.located(EntityPredicate.Builder.entity()
+                        .equipment(EntityEquipmentPredicate.Builder.equipment().feet(anyOf(ForgeweaveItems.SLIME_BOOTS)))));
+    }
+
+    /** The start of the path: pattern, Part Builder, Tool Station, first tool. */
+    private Node workshop(Node root) {
+        return root.owning("tools/pattern", "pattern", ForgeweaveItems.PATTERN_BLANK)
+                .owning("tools/part_builder", "part_builder", ForgeweaveItems.PART_BUILDER)
+                .owning("tools/tool_station", "tool_station", ForgeweaveItems.TOOL_STATION)
+                .goal("tools/first_tool", "first_tool", tool(ForgeweaveItems.TOOL_PICKAXE, "stone", "wood", "wood"))
+                .fires(ForgeweaveCriteriaTriggers.TOOL_ASSEMBLED);
+    }
+
+    /** What one tool can go through: repair, a swapped part, modifiers and levels. */
+    private void toolCare(Node firstTool) {
+        firstTool.task("tools/repair", "repair", ForgeweaveItems.PART_SHARPENING_KIT)
+                .fires(ForgeweaveCriteriaTriggers.TOOL_REPAIRED)
+                .task("tools/part_exchange", "part_exchange", part(ForgeweaveItems.PART_PICKAXE_HEAD, "iron"))
+                .fires(ForgeweaveCriteriaTriggers.PART_EXCHANGED);
+
+        Node firstModifier = firstTool.task("smeltery/first_modifier", "first_modifier", ForgeweaveItems.EXTRA_MODIFIER)
+                .needs(MODIFIERS)
+                .fires(ForgeweaveCriteriaTriggers.FIRST_MODIFIER);
+        firstModifier.task("smeltery/combat_modifier", "combat_modifier", Items.QUARTZ)
+                .fires(ForgeweaveCriteriaTriggers.COMBAT_MODIFIER_APPLIED)
+                .challenge("modifiers/slots_filled", "slots_filled", Items.DIAMOND)
+                .fires(ForgeweaveCriteriaTriggers.MODIFIER_SLOTS_FILLED);
+        firstModifier.goal("leveling/first_level", "first_level", new ItemStackTemplate(Items.EXPERIENCE_BOTTLE))
+                .needs(LEVELING).whenOff(MODIFIERS, firstTool)
+                .fires(ForgeweaveCriteriaTriggers.TOOL_LEVEL_UP);
+    }
+
+    private void armor(Node firstTool) {
+        Node firstPiece = firstTool.task("armor/first_piece", "armor_piece", tool(ForgeweaveItems.ARMOR_HELMET, "iron", "iron"))
+                .needs(ARMOR)
+                .criterion("armor_piece", owns(anyOf(
+                        ForgeweaveItems.ARMOR_HELMET, ForgeweaveItems.ARMOR_CHESTPLATE,
+                        ForgeweaveItems.ARMOR_LEGGINGS, ForgeweaveItems.ARMOR_BOOTS,
+                        ForgeweaveItems.ARMOR_HEAVY_HELMET, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE,
+                        ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)));
 
         // Four criteria, one per slot, each satisfied by either weight -- the light set is a Tool
         // Station build and the heavy set a Tool Forge one (#1006), and a mixed set is a real loadout.
-        AdvancementHolder fullSet = save.finish(save.advancement(firstPiece, "armor_set",
-                ForgeweaveItems.ARMOR_CHESTPLATE.get(), AdvancementType.GOAL)
-                .addCriterion("helmet", owns(save.anyOf(
-                        ForgeweaveItems.ARMOR_HELMET.get(), ForgeweaveItems.ARMOR_HEAVY_HELMET.get())))
-                .addCriterion("chestplate", owns(save.anyOf(
-                        ForgeweaveItems.ARMOR_CHESTPLATE.get(), ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get())))
-                .addCriterion("leggings", owns(save.anyOf(
-                        ForgeweaveItems.ARMOR_LEGGINGS.get(), ForgeweaveItems.ARMOR_HEAVY_LEGGINGS.get())))
-                .addCriterion("boots", owns(save.anyOf(
-                        ForgeweaveItems.ARMOR_BOOTS.get(), ForgeweaveItems.ARMOR_HEAVY_BOOTS.get()))),
-                "armor/full_set");
+        Node fullSet = firstPiece.goal("armor/full_set", "armor_set", tool(ForgeweaveItems.ARMOR_CHESTPLATE, "iron", "iron"))
+                .criterion("helmet", owns(anyOf(ForgeweaveItems.ARMOR_HELMET, ForgeweaveItems.ARMOR_HEAVY_HELMET)))
+                .criterion("chestplate", owns(anyOf(ForgeweaveItems.ARMOR_CHESTPLATE, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE)))
+                .criterion("leggings", owns(anyOf(ForgeweaveItems.ARMOR_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_LEGGINGS)))
+                .criterion("boots", owns(anyOf(ForgeweaveItems.ARMOR_BOOTS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)));
+        fullSet.challenge("armor/leveled", "armor_level", tool(ForgeweaveItems.ARMOR_BOOTS, "iron", "iron"))
+                .needs(LEVELING)
+                .fires(ForgeweaveCriteriaTriggers.ARMOR_LEVEL_UP);
+        fullSet.goal("armor/heavy_set", "heavy_set", tool(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE, "iron", "iron", "iron"))
+                .criterion("helmet", owns(ForgeweaveItems.ARMOR_HEAVY_HELMET))
+                .criterion("chestplate", owns(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE))
+                .criterion("leggings", owns(ForgeweaveItems.ARMOR_HEAVY_LEGGINGS))
+                .criterion("boots", owns(ForgeweaveItems.ARMOR_HEAVY_BOOTS));
 
-        save.triggered(fullSet, "armor/leveled", "armor_level",
-                ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get(), AdvancementType.CHALLENGE,
-                ForgeweaveCriteriaTriggers.ARMOR_LEVEL_UP);
-
-        save.owning(firstTool, "armor/shield", "shield",
-                ForgeweaveItems.TOOL_SHIELD.get(), AdvancementType.TASK, ForgeweaveItems.TOOL_SHIELD.get());
+        // A shield is a melee weapon to the config, so it stays when armor goes.
+        firstPiece.task("armor/shield", "shield", tool(ForgeweaveItems.TOOL_SHIELD, "iron", "iron", "iron"))
+                .needs(MELEE).whenOff(ARMOR, firstTool)
+                .criterion("has_item", owns(ForgeweaveItems.TOOL_SHIELD));
     }
 
-    /** Ranged: any of the three drawn weapons, then the battlesign. */
-    private static void buildRangedBranch(Saver save, AdvancementHolder firstTool) {
-        AdvancementHolder bow = save.finish(save.advancement(firstTool, "bow",
-                ForgeweaveItems.TOOL_SHORTBOW.get(), AdvancementType.TASK)
-                .addCriterion("bow", owns(save.anyOf(ForgeweaveItems.TOOL_SHORTBOW.get(),
-                        ForgeweaveItems.TOOL_LONGBOW.get(), ForgeweaveItems.TOOL_CROSSBOW.get()))),
-                "ranged/bow");
-
-        save.owning(bow, "ranged/battlesign", "battlesign",
-                ForgeweaveItems.TOOL_BATTLESIGN.get(), AdvancementType.TASK, ForgeweaveItems.TOOL_BATTLESIGN.get());
+    private void weapons(Node firstTool) {
+        Node bow = firstTool.task("ranged/bow", "bow", tool(ForgeweaveItems.TOOL_SHORTBOW, "wood", "wood", "string"))
+                .needs(RANGED)
+                .criterion("bow", owns(anyOf(ForgeweaveItems.TOOL_SHORTBOW,
+                        ForgeweaveItems.TOOL_LONGBOW, ForgeweaveItems.TOOL_CROSSBOW)));
+        bow.task("ranged/battlesign", "battlesign", tool(ForgeweaveItems.TOOL_BATTLESIGN, "wood", "iron"))
+                .needs(MELEE).whenOff(RANGED, firstTool)
+                .criterion("has_item", owns(ForgeweaveItems.TOOL_BATTLESIGN));
+        bow.task("melee/polearm", "polearm", tool(ForgeweaveItems.TOOL_SPEAR, "wood", "iron", "iron"))
+                .needs(MELEE).whenOff(RANGED, firstTool)
+                .criterion("has_item", owns(anyOf(ForgeweaveItems.TOOL_SPEAR,
+                        ForgeweaveItems.TOOL_HALBERD, ForgeweaveItems.TOOL_GLAIVE)));
     }
 
-    /** M3's {@code smeltery/first_modifier}, kept at its own id, plus the two ends #1106 hangs on it. */
-    private static void buildModifierBranch(Saver save, AdvancementHolder firstTool) {
-        AdvancementHolder firstModifier = save.triggered(firstTool, "smeltery/first_modifier", "first_modifier",
-                ForgeweaveItems.EXTRA_MODIFIER.get(), AdvancementType.TASK,
-                ForgeweaveCriteriaTriggers.FIRST_MODIFIER);
+    /** From the seared brick to the first cast part, which it returns, and the branches that grow on the way. */
+    private Node smeltery(Node searedBrick) {
+        Node build = searedBrick.task("smeltery/build_smeltery", "build_smeltery", ForgeweaveItems.STANDARD_CORE)
+                .needs(SMELTERY)
+                .fires(ForgeweaveCriteriaTriggers.SMELTERY_FORMED);
+        build.task("smeltery/seared_furnace", "seared_furnace", ForgeweaveItems.SEARED_FURNACE_CONTROLLER)
+                .criterion("formed", opensFormed(ForgeweaveBlocks.SEARED_FURNACE_CONTROLLER.get()));
+        // The Seared Reservoir only stores fluid, so it still works while the smeltery toggle is off.
+        build.task("smeltery/seared_reservoir", "seared_reservoir", ForgeweaveItems.SEARED_RESERVOIR_CONTROLLER)
+                .whenOff(SMELTERY, searedBrick)
+                .criterion("formed", opensFormed(ForgeweaveBlocks.SEARED_RESERVOIR_CONTROLLER.get()));
 
-        save.triggered(firstModifier, "smeltery/combat_modifier", "combat_modifier",
-                ForgeweaveItems.INGOT_MANYULLYN.get(), AdvancementType.TASK,
-                ForgeweaveCriteriaTriggers.COMBAT_MODIFIER_APPLIED);
-        save.triggered(firstModifier, "modifiers/slots_filled", "slots_filled",
-                ForgeweaveItems.EXTRA_MODIFIER.get(), AdvancementType.CHALLENGE,
-                ForgeweaveCriteriaTriggers.MODIFIER_SLOTS_FILLED);
-        save.triggered(firstModifier, "leveling/first_level", "first_level",
-                Items.EXPERIENCE_BOTTLE, AdvancementType.GOAL, ForgeweaveCriteriaTriggers.TOOL_LEVEL_UP);
-    }
+        Node firstMelt = build.task("smeltery/first_melt", "first_melt", Items.RAW_IRON)
+                .fires(ForgeweaveCriteriaTriggers.FIRST_MELT);
+        firstMelt.task("smeltery/melted_creature", "melted_creature", ForgeweaveFluids.BLOOD.bucket().get())
+                .fires(ForgeweaveCriteriaTriggers.ENTITY_MELTED);
 
-    /** M2's smeltery line, kept at its own ids, plus casts, hotter cores, hotter fuel and alloy depth. */
-    private static void buildSmelteryBranch(Saver save, AdvancementHolder root) {
-        AdvancementHolder smelteryRoot = save.owning(root, "smeltery/root", "smeltery_root",
-                ForgeweaveItems.SEARED_BRICK.get(), AdvancementType.TASK, ForgeweaveItems.SEARED_BRICK.get());
-        AdvancementHolder buildSmeltery = save.triggered(smelteryRoot, "smeltery/build_smeltery", "build_smeltery",
-                ForgeweaveItems.STANDARD_CORE.get(), AdvancementType.TASK,
-                ForgeweaveCriteriaTriggers.SMELTERY_FORMED);
-        AdvancementHolder firstMelt = save.triggered(buildSmeltery, "smeltery/first_melt", "first_melt",
-                Items.RAW_IRON, AdvancementType.TASK, ForgeweaveCriteriaTriggers.FIRST_MELT);
-        AdvancementHolder firstCast = save.triggered(firstMelt, "smeltery/first_cast", "first_cast",
-                ForgeweaveItems.CAST_INGOT.get(), AdvancementType.TASK, ForgeweaveCriteriaTriggers.FIRST_CAST);
+        Node firstCast = firstMelt.task("smeltery/first_cast", "first_cast", ForgeweaveItems.CAST_INGOT)
+                .fires(ForgeweaveCriteriaTriggers.FIRST_CAST);
+        firstCast.task("smeltery/cast", "cast", ForgeweaveItems.CAST_PICKAXE_HEAD)
+                .criterion("cast", owns(tagged(ForgeweaveItemTagsProvider.CASTS_GOLD)));
 
-        save.finish(save.advancement(firstCast, "cast",
-                ForgeweaveItems.CAST_PICKAXE_HEAD.get(), AdvancementType.TASK)
-                .addCriterion("cast", owns(ItemPredicate.Builder.item().of(save.items(), ForgeweaveItemTagsProvider.CASTS_GOLD))),
-                "smeltery/cast");
-
-        save.finish(save.advancement(firstCast, "core_tier",
-                ForgeweaveItems.NETHER_CORE.get(), AdvancementType.GOAL)
-                .addCriterion("hotter_core", owns(save.anyOf(ForgeweaveItems.NETHER_CORE.get(),
-                        ForgeweaveItems.END_CORE.get(), ForgeweaveItems.DEEP_CORE.get()))),
-                "smeltery/core_tier");
+        cores(firstCast);
 
         // The four rungs above lava (1300) on ForgeweaveFluids' own fuel ladder. A bucket, because
         // every molten fluid is bucketable (#286) and a seared tank fills one both ways -- there is no
         // vanilla criterion for "this smeltery is burning something hotter".
-        save.finish(save.advancement(firstCast, "hotter_fuel",
-                ForgeweaveFluids.BLAZING_BLOOD.bucket().get(), AdvancementType.TASK)
-                .addCriterion("hotter_fuel", owns(save.anyOf(
+        firstCast.task("smeltery/hotter_fuel", "hotter_fuel", ForgeweaveFluids.BLAZING_BLOOD.bucket().get())
+                .criterion("hotter_fuel", owns(anyOf(
                         ForgeweaveFluids.BLAZING_BLOOD.bucket().get(), ForgeweaveFluids.MOLTEN_MAGMA.bucket().get(),
-                        ForgeweaveFluids.BRIMSPAR.bucket().get(), ForgeweaveFluids.PYREALLOY.bucket().get()))),
-                "smeltery/hotter_fuel");
+                        ForgeweaveFluids.BRIMSPAR.bucket().get(), ForgeweaveFluids.PYREALLOY.bucket().get())))
+                .task("smeltery/energized", "energized", ForgeweaveItems.ENERGIZED_TANK).needs(ENERGIZED_TANK)
+                .fires(ForgeweaveCriteriaTriggers.MELTED_WITH_ENERGY);
 
-        AdvancementHolder firstAlloy = save.triggered(firstCast, "smeltery/first_alloy", "first_alloy",
-                Items.NETHERITE_INGOT, AdvancementType.TASK, ForgeweaveCriteriaTriggers.FIRST_ALLOY);
+        // Icon only: which metals are two alloys deep is whatever the alloy_recipe graph says today
+        // (AlloyDepths), and the tag is what decides the criterion.
+        firstCast.task("smeltery/first_alloy", "first_alloy", ForgeweaveItems.INGOT_ROSE_GOLD)
+                .fires(ForgeweaveCriteriaTriggers.FIRST_ALLOY)
+                .goal("alloys/deep", "deep_alloy", new ItemStackTemplate(ForgeweaveItems.trackBAlloyIngot("tideiron").get()))
+                .needs(TRACK_B_MATERIALS)
+                .criterion("deep_alloy", owns(tagged(ForgeweaveItemTagsProvider.ALLOYS_DEEP)));
 
-        // Icons only: which metals sit at each depth is whatever the alloy_recipe graph says
-        // today, and the tag is what decides the criterion.
-        AdvancementHolder deepAlloy = save.finish(save.advancement(firstAlloy, "deep_alloy",
-                ForgeweaveItems.trackBAlloyIngot("tideiron").get(), AdvancementType.GOAL)
-                .addCriterion("deep_alloy",
-                        owns(ItemPredicate.Builder.item().of(save.items(), ForgeweaveItemTagsProvider.ALLOYS_DEEP))),
-                "alloys/deep");
-        save.finish(save.advancement(deepAlloy, "deepest_alloy",
-                ForgeweaveItems.trackBAlloyIngot("truesteel").get(), AdvancementType.CHALLENGE)
-                .addCriterion("deepest_alloy",
-                        owns(ItemPredicate.Builder.item().of(save.items(), ForgeweaveItemTagsProvider.ALLOYS_DEEPEST))),
-                "alloys/deepest");
+        firstCast.task("smeltery/forge", "forge", ForgeweaveItems.TOOL_FORGE).whenOff(SMELTERY, searedBrick)
+                .criterion("has_item", owns(ForgeweaveItems.TOOL_FORGE))
+                .task("smeltery/large_tool", "large_tool", tool(ForgeweaveItems.TOOL_HAMMER, "wood", "iron", "iron", "iron"))
+                .fires(ForgeweaveCriteriaTriggers.LARGE_TOOL_ASSEMBLED)
+                .task("smeltery/emboss", "emboss", part(ForgeweaveItems.PART_TOUGH_BINDING, "iron")).needs(MODIFIERS)
+                .fires(ForgeweaveCriteriaTriggers.FIRST_EMBOSSMENT);
+        return firstCast;
+    }
 
-        AdvancementHolder forge = save.owning(firstCast, "smeltery/forge", "forge",
-                ForgeweaveItems.TOOL_FORGE.get(), AdvancementType.TASK, ForgeweaveItems.TOOL_FORGE.get());
-        AdvancementHolder largeTool = save.triggered(forge, "smeltery/large_tool", "large_tool",
-                ForgeweaveItems.TOOL_HAMMER.get(), AdvancementType.TASK,
-                ForgeweaveCriteriaTriggers.LARGE_TOOL_ASSEMBLED);
-        save.triggered(largeTool, "smeltery/emboss", "emboss",
-                ForgeweaveItems.PART_TOOL_HANDLE.get(), AdvancementType.TASK,
-                ForgeweaveCriteriaTriggers.FIRST_EMBOSSMENT);
+    /**
+     * The three better cores. A core turns into the next one where it stands (#845), so a player may
+     * never hold one: opening a smeltery that has it counts as well.
+     */
+    private void cores(Node firstCast) {
+        firstCast.goal("smeltery/core_tier", "core_tier", new ItemStackTemplate(ForgeweaveItems.NETHER_CORE.get()))
+                .criterion("hotter_core", owns(anyOf(ForgeweaveItems.NETHER_CORE,
+                        ForgeweaveItems.END_CORE, ForgeweaveItems.DEEP_CORE)))
+                .criterion("formed", opensFormed(ForgeweaveBlocks.NETHER_CORE.get(),
+                        ForgeweaveBlocks.END_CORE.get(), ForgeweaveBlocks.DEEP_CORE.get()))
+                .anyCriterion()
+                .goal("smeltery/end_core", "end_core", new ItemStackTemplate(ForgeweaveItems.END_CORE.get()))
+                .criterion("has_item", owns(anyOf(ForgeweaveItems.END_CORE, ForgeweaveItems.DEEP_CORE)))
+                .criterion("formed", opensFormed(ForgeweaveBlocks.END_CORE.get(), ForgeweaveBlocks.DEEP_CORE.get()))
+                .anyCriterion()
+                .challenge("smeltery/deep_core", "deep_core", ForgeweaveItems.DEEP_CORE)
+                .criterion("has_item", owns(ForgeweaveItems.DEEP_CORE))
+                .criterion("formed", opensFormed(ForgeweaveBlocks.DEEP_CORE.get()))
+                .anyCriterion();
+    }
+
+    /**
+     * The guide book's mining ladder, one step per head or ore. Each head mines the ore after it.
+     * Manyullyn is where 1.12 stopped, so the classic preset ends the path there.
+     */
+    private void ladder(Node searedBrick, Node firstCast) {
+        firstCast.goal("mining/iron_head", "iron_head", tool(ForgeweaveItems.TOOL_PICKAXE, "iron", "wood", "wood"))
+                .criterion("has_item", owns(anyToolWithHead("iron")))
+                // An iron head has to be cast. An obsidian one can be cut at the Part Builder.
+                .task("mining/obsidian_head", "obsidian_head", tool(ForgeweaveItems.TOOL_PICKAXE, "obsidian", "wood", "wood"))
+                .whenOff(SMELTERY, searedBrick)
+                .criterion("has_item", owns(anyToolWithHead("obsidian")))
+                .task("mining/cobalt_and_ardite", "cobalt_and_ardite", ForgeweaveItems.RAW_COBALT)
+                .criterion("cobalt", owns(anyOf(ForgeweaveItems.RAW_COBALT, ForgeweaveItems.COBALT_ORE)))
+                .criterion("ardite", owns(anyOf(ForgeweaveItems.RAW_ARDITE, ForgeweaveItems.ARDITE_ORE)))
+                .goal("mining/manyullyn", "manyullyn", new ItemStackTemplate(ForgeweaveItems.INGOT_MANYULLYN.get())).needs(SMELTERY)
+                .criterion("has_item", owns(tagged(common("ingots/manyullyn"))))
+                .task("mining/hardcinder", "hardcinder", ForgeweaveItems.trackBRawItem("hardcinder"))
+                .needs(TRACK_B_MATERIALS).needs(TRACK_B_ORES)
+                .criterion("has_item", owns(ore("hardcinder")))
+                .goal("mining/glowveil", "glowveil", new ItemStackTemplate(ForgeweaveItems.trackBAlloyIngot("glowveil").get()))
+                .criterion("has_item", owns(tagged(common("ingots/glowveil"))))
+                .task("mining/warspar_and_hollowstone", "warspar_and_hollowstone", ForgeweaveItems.trackBRawItem("warspar"))
+                .criterion("warspar", owns(ore("warspar")))
+                .criterion("hollowstone", owns(ore("hollowstone")))
+                .goal("mining/sunsteel", "sunsteel", new ItemStackTemplate(ForgeweaveItems.trackBAlloyIngot("sunsteel").get()))
+                .criterion("has_item", owns(tagged(common("ingots/sunsteel"))))
+                .task("mining/resonite", "resonite", ForgeweaveItems.trackBRawItem("resonite"))
+                .criterion("has_item", owns(ore("resonite")))
+                // Truesteel alone, not every three-step alloy: sunsteel is one too, and it is two steps back.
+                .challenge("alloys/deepest", "deepest_alloy", ForgeweaveItems.trackBAlloyIngot("truesteel"))
+                .criterion("deepest_alloy", owns(tagged(common("ingots/truesteel"))));
+    }
+
+    /** An assembled tool or armor piece for an icon, made of {@code materials} in its slot order. */
+    private static ItemStackTemplate tool(ItemLike item, String... materials) {
+        ToolAssemblyRecipes.Entry entry = ToolAssemblyRecipes.ENTRIES.stream()
+                .filter(candidate -> candidate.tool().get() == item.asItem()).findFirst().orElseThrow();
+        return icon(item, ForgeweaveDataComponents.TOOL_MATERIALS.get(), ToolMaterials.of(entry.constants().parts(),
+                Stream.of(materials).map(ForgeweaveAdvancementProvider::id).toList()));
+    }
+
+    private static ItemStackTemplate part(ItemLike item, String material) {
+        return icon(item, ForgeweaveDataComponents.MATERIAL.get(), id(material));
+    }
+
+    /** Datagen runs before 26.1 binds item components, so an icon is a template and never a stack. */
+    private static <T> ItemStackTemplate icon(ItemLike item, DataComponentType<T> type, T value) {
+        return new ItemStackTemplate(item.asItem(), DataComponentPatch.builder().set(type, value).build());
+    }
+
+    /** One {@code items} predicate satisfied by any of {@code items} -- an OR inside a single criterion. */
+    private ItemPredicate.Builder anyOf(ItemLike... items) {
+        return ItemPredicate.Builder.item().of(this.items, items);
+    }
+
+    private ItemPredicate.Builder tagged(TagKey<Item> tag) {
+        return ItemPredicate.Builder.item().of(items, tag);
+    }
+
+    private ItemPredicate.Builder anyToolWithHead(String material) {
+        return ItemPredicate.Builder.item().withComponents(DataComponentMatchers.Builder.components()
+                .partial(HeadMaterialPredicate.TYPE.get(), new HeadMaterialPredicate(id(material))).build());
+    }
+
+    /** A Track B ore's raw drop, or the ore itself: a silk-touched one can go straight into the smeltery. */
+    private ItemPredicate.Builder ore(String id) {
+        return anyOf(ForgeweaveItems.trackBRawItem(id), ForgeweaveItems.trackBOreItem(id));
+    }
+
+    private static TagKey<Item> common(String path) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
     }
 
     private static Criterion<InventoryChangeTrigger.TriggerInstance> owns(ItemLike item) {
@@ -254,51 +474,117 @@ public final class ForgeweaveAdvancementProvider implements AdvancementSubProvid
         return InventoryChangeTrigger.TriggerInstance.hasItems(predicate);
     }
 
-    private static Component title(String key) {
-        return Component.translatable("advancements.forgeweave." + key + ".title");
-    }
-
-    private static Component description(String key) {
-        return Component.translatable("advancements.forgeweave." + key + ".description");
+    /** Right-clicking one of {@code controllers} while its structure stands, which is what opens its screen. */
+    private Criterion<DefaultBlockInteractionTrigger.TriggerInstance> opensFormed(Block... controllers) {
+        ContextAwarePredicate formed = ContextAwarePredicate.create(LocationCheck.checkLocation(
+                LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(blocks, controllers)
+                        .setProperties(StatePropertiesPredicate.Builder.properties()
+                                .hasProperty(SmelteryControllerBlock.ACTIVE, true)))).build());
+        return CriteriaTriggers.DEFAULT_BLOCK_USE.createCriterion(
+                new DefaultBlockInteractionTrigger.TriggerInstance(Optional.empty(), Optional.of(formed)));
     }
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(Forgeweave.MODID, path);
     }
 
-    /**
-     * The saver plus the two builder shapes every node in the tree is one of: "own this item" and
-     * "this custom trigger fired". Nodes that need more than one criterion (a full armor set, an
-     * either-weight slot) call {@link #advancement} and finish the builder themselves.
-     */
-    private record Saver(Consumer<AdvancementHolder> saver, HolderGetter<Item> items) {
+    /** One step of the tree. Its child methods return the child, so a strand reads top to bottom. */
+    private static final class Node {
+        private final List<Node> tree;
+        private final Node parent;
+        private final Identifier id;
+        private final String langKey;
+        private final ItemStackTemplate icon;
+        private final AdvancementType type;
+        private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+        private AdvancementRequirements.Strategy strategy = AdvancementRequirements.Strategy.AND;
+        /** The toggles this step needs on, its own and those it inherits. */
+        private final TreeSet<String> gates = new TreeSet<>();
+        /** The parent to use while a toggle is off, by toggle. */
+        private final Map<String, Node> fallbacks = new LinkedHashMap<>();
 
-        /** One {@code items} predicate satisfied by any of {@code items} -- an OR inside a single criterion. */
-        ItemPredicate.Builder anyOf(ItemLike... members) {
-            return ItemPredicate.Builder.item().of(items, members);
+        private Node(List<Node> tree, Node parent, String path, String langKey, ItemStackTemplate icon, AdvancementType type) {
+            this.tree = tree;
+            this.parent = parent;
+            this.id = id(path);
+            this.langKey = langKey;
+            this.icon = icon;
+            this.type = type;
+            if (parent != null) {
+                gates.addAll(parent.gates);
+            }
+            tree.add(this);
         }
 
-        /** A node with its display set and no criteria yet; the caller adds them and calls {@link #finish}. */
-        Advancement.Builder advancement(AdvancementHolder parent, String langKey, ItemLike icon, AdvancementType type) {
-            return Advancement.Builder.advancement()
-                    .parent(parent)
-                    .display(icon, title(langKey), description(langKey), null, type, true, true, false);
+        Node task(String path, String langKey, ItemLike icon) {
+            return task(path, langKey, new ItemStackTemplate(icon.asItem()));
         }
 
-        AdvancementHolder finish(Advancement.Builder builder, String path) {
-            return builder.save(saver, id(path).toString());
+        Node task(String path, String langKey, ItemStackTemplate icon) {
+            return new Node(tree, this, path, langKey, icon, AdvancementType.TASK);
         }
 
-        AdvancementHolder owning(AdvancementHolder parent, String path, String langKey, ItemLike icon,
-                AdvancementType type, ItemLike required) {
-            return finish(advancement(parent, langKey, icon, type).addCriterion("has_item", owns(required)), path);
+        Node goal(String path, String langKey, ItemStackTemplate icon) {
+            return new Node(tree, this, path, langKey, icon, AdvancementType.GOAL);
         }
 
-        AdvancementHolder triggered(AdvancementHolder parent, String path, String langKey, ItemLike icon,
-                AdvancementType type,
-                DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> trigger) {
-            return finish(advancement(parent, langKey, icon, type).addCriterion("triggered",
-                    trigger.get().createCriterion(new SimpleForgeweaveTrigger.TriggerInstance(Optional.empty()))), path);
+        Node challenge(String path, String langKey, ItemLike icon) {
+            return challenge(path, langKey, new ItemStackTemplate(icon.asItem()));
+        }
+
+        Node challenge(String path, String langKey, ItemStackTemplate icon) {
+            return new Node(tree, this, path, langKey, icon, AdvancementType.CHALLENGE);
+        }
+
+        /** A task to have {@code item}, which is also its icon. */
+        Node owning(String path, String langKey, ItemLike item) {
+            return task(path, langKey, item).criterion("has_item", owns(item));
+        }
+
+        /** Not loaded, along with everything below it, while {@code toggle} is off. Call before adding children. */
+        Node needs(String toggle) {
+            gates.add(toggle);
+            return this;
+        }
+
+        /** Hangs from {@code fallback} while {@code toggle} is off, instead of going away with its parent. */
+        Node whenOff(String toggle, Node fallback) {
+            gates.remove(toggle);
+            fallbacks.put(toggle, fallback);
+            return this;
+        }
+
+        Node criterion(String name, Criterion<?> criterion) {
+            criteria.put(name, criterion);
+            return this;
+        }
+
+        Node fires(DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> trigger) {
+            return criterion("triggered",
+                    trigger.get().createCriterion(new SimpleForgeweaveTrigger.TriggerInstance(Optional.empty())));
+        }
+
+        /** One criterion is enough, rather than all of them. */
+        Node anyCriterion() {
+            strategy = AdvancementRequirements.Strategy.OR;
+            return this;
+        }
+
+        private Advancement build(Node parent) {
+            Advancement.Builder builder = Advancement.Builder.advancement()
+                    .display(icon, text("title"), text("description"),
+                            parent == null ? Identifier.withDefaultNamespace(ROOT_BACKGROUND) : null,
+                            type, true, true, false)
+                    .requirements(strategy);
+            if (parent != null) {
+                builder.parent(new AdvancementHolder(parent.id, null));
+            }
+            criteria.forEach(builder::addCriterion);
+            return builder.build(id).value();
+        }
+
+        private Component text(String suffix) {
+            return Component.translatable("advancements.forgeweave." + langKey + "." + suffix);
         }
     }
 }

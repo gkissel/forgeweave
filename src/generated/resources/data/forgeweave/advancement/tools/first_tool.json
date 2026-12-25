@@ -11,6 +11,18 @@
     },
     "frame": "goal",
     "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "binding": "forgeweave:wood",
+          "handle": "forgeweave:wood",
+          "head": "forgeweave:stone",
+          "parts": [
+            "forgeweave:stone",
+            "forgeweave:wood",
+            "forgeweave:wood"
+          ]
+        }
+      },
       "id": "forgeweave:pickaxe"
     },
     "title": {
