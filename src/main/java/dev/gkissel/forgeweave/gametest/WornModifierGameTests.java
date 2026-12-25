@@ -174,7 +174,7 @@ public class WornModifierGameTests {
 
     private static float taken(Player player, DamageSource source, float amount) {
         player.setHealth(player.getMaxHealth());
-        player.invulnerableTime = 0;
+        player.damageCooldownTime = 0;
         float before = player.getHealth();
         player.hurt(source, amount);
         return before - player.getHealth();
@@ -339,7 +339,7 @@ public class WornModifierGameTests {
     /** A 13 block fall is 10 damage bare. */
     private static float fall(Player player) {
         player.setHealth(player.getMaxHealth());
-        player.invulnerableTime = 0;
+        player.damageCooldownTime = 0;
         float before = player.getHealth();
         player.causeFallDamage(13.0F, 1.0F, player.damageSources().fall());
         return before - player.getHealth();
@@ -461,7 +461,7 @@ public class WornModifierGameTests {
 
     private static boolean angers(Enderman enderman, Player player) {
         try {
-            Method looking = Enderman.class.getDeclaredMethod("isLookingAtMe", Player.class);
+            Method looking = Enderman.class.getDeclaredMethod("isBeingStaredBy", Player.class);
             looking.setAccessible(true);
             return (boolean) looking.invoke(enderman, player);
         } catch (ReflectiveOperationException e) {

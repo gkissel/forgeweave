@@ -24,6 +24,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryDataLoader;
+import net.minecraft.resources.RegistryValidator;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
@@ -366,9 +368,9 @@ public class AdvancementPathGameTests {
                 .filter(registry -> !registry.key().equals(Registries.ADVANCEMENT))
                 .collect(Collectors.toList());
         RegistryAccess loaded;
-        try (MultiPackResourceManager resources = new MultiPackResourceManager(PackType.SERVER_DATA, List.of(pack.open()))) {
+        try (MultiPackResourceManager resources = new MultiPackResourceManager(PackType.SERVER_DATA, pack.open().toList())) {
             loaded = RegistryDataLoader.load(resources, context,
-                    List.of(new RegistryDataLoader.RegistryData<>(Registries.ADVANCEMENT, Advancement.CODEC)),
+                    List.of(new RegistryDataLoader.RegistryData<>(Registries.ADVANCEMENT, Advancement.CODEC, RegistryValidator.none())),
                     Runnable::run, List.of()).join();
         }
         ServerAdvancementManager manager = new ServerAdvancementManager(
@@ -426,7 +428,7 @@ public class AdvancementPathGameTests {
     private static void rightClick(GameTestHelper helper, ServerPlayer player, BlockPos pos) {
         BlockPos absolute = helper.absolutePos(pos);
         player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
-                new BlockHitResult(absolute.getCenter(), Direction.WEST, absolute, false));
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.WEST, absolute, false));
         player.closeContainer();
     }
 

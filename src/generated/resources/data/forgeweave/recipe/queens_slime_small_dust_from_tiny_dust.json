@@ -13,7 +13,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "#c:tiny_dusts/queens_slime",
     "#c:tiny_dusts/queens_slime",

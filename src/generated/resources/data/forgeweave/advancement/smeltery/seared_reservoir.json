@@ -3,19 +3,17 @@
   "criteria": {
     "formed": {
       "conditions": {
-        "location": [
-          {
-            "condition": "minecraft:location_check",
-            "predicate": {
-              "block": {
-                "blocks": "forgeweave:seared_reservoir_controller",
-                "state": {
-                  "active": "true"
-                }
+        "location": {
+          "type": "minecraft:location_check",
+          "predicate": {
+            "block": {
+              "blocks": "forgeweave:seared_reservoir_controller",
+              "state": {
+                "active": "true"
               }
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:default_block_use"
     }

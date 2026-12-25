@@ -1195,8 +1195,14 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
             }
 
             @Override
-            public void includeRootAdvancement() {
-                output.includeRootAdvancement();
+            public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> key) {
+                return output.lookup(key);
+            }
+
+            @Deprecated
+            @Override
+            public <S> Stream<Holder.Reference<S>> listContextElements(ResourceKey<? extends Registry<? extends S>> key) {
+                return output.listContextElements(key);
             }
 
             @Override

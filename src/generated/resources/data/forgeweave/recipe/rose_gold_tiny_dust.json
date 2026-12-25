@@ -10,7 +10,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "forgeweave:rose_gold_small_dust"
   ],

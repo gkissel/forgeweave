@@ -10,7 +10,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "forgeweave:hollowstone_small_dust",
     "forgeweave:hollowstone_small_dust",

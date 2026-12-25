@@ -3,19 +3,17 @@
   "criteria": {
     "worn": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "equipment": {
-                "feet": {
-                  "items": "forgeweave:slime_boots"
-                }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "feet": {
+                "items": "forgeweave:slime_boots"
               }
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }

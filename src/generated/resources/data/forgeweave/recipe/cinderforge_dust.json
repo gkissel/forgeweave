@@ -10,7 +10,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "forgeweave:cinderforge_small_dust",
     "forgeweave:cinderforge_small_dust",
