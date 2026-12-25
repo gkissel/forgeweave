@@ -261,9 +261,10 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
                 : batch.parts().stream().map(part -> part.item().copyWithCount(part.count())).toList();
     }
 
-    /** Whether metal is cooling in a cast that no batch accounts for. */
+    /** Whether there is metal to cast that no batch accounts for: in a cast already, or still to go into one. */
     public boolean isPouring() {
-        return pour != null;
+        CasterHost host = pour == null ? host() : null;
+        return pour != null || host != null && pourLeftovers(host, lastTarget) != null;
     }
 
     /** Hands back items that were taken and can't be used after all: into the output if they fit, or else onto the floor. */

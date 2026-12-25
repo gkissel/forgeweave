@@ -36,6 +36,7 @@ Orders use ores, raw ores, dusts, ingots, nuggets, gems and blocks, and items li
 | The order starts, but no machine takes it | The smeltery is too cold or out of fuel, the Caster casts from the tank, or its side is set to Off or Output. Nothing goes into the Caster until that is fixed, and then the order goes on. |
 | The order stops halfway | The Caster's screen says why. If somebody took the cast off the rack, put it back. |
 | Results stay in the Caster | The network's storage is full, or the side is set to Input. |
+| A slow order uses more items than it should, or fails near the end | SCC waits 1 minute for the next result and then takes the rest for lost, so it sends more. That happens when one melt takes longer, like a block of emerald over lava. Set a longer Order patience at the Calculator Controller, or use a hotter fuel. |
 
 If you break a Caster in the middle of an order, the items it was melting and its casts drop. Metal that had already melted stays in the block you pick up.
 

@@ -228,6 +228,24 @@ public class SccPortGameTests {
         helper.succeed();
     }
 
+    /** Raw iron makes 2 casts of nuggets here, and SCC looks in between them too. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aStepOfSeveralCastsShowsUntilTheLastOne(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = SearedCasterGameTests.smeltery(helper, ForgeweaveBlocks.NETHER_CORE.get());
+        caster.rack().setItem(1, ForgeweaveItems.CAST_NUGGET.toStack());
+        CasterStep step = find(helper, Items.IRON_NUGGET, Items.RAW_IRON, SmelteryCore.NETHER);
+        int wanted = step.outputs().getFirst().getCount();
+        Network network = new Network(caster);
+        helper.assertTrue(network.push(step), "a run");
+        for (int look = 0; look < 1000 && count(caster.output(), Items.IRON_NUGGET) < wanted; look++) {
+            helper.assertTrue(network.shows(step), "it shows with " + count(caster.output(), Items.IRON_NUGGET) + " of " + wanted + " nuggets cast");
+            caster.workTick();
+        }
+        helper.assertValueEqual(count(caster.output(), Items.IRON_NUGGET), wanted, "nuggets");
+        helper.assertFalse(network.shows(step), "it is gone once they are all cast");
+        helper.succeed();
+    }
+
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void theSideSettingsHoldForSccToo(GameTestHelper helper) {
         SearedCasterBlockEntity caster = SearedCasterGameTests.smeltery(helper, ForgeweaveBlocks.NETHER_CORE.get());
@@ -328,6 +346,12 @@ public class SccPortGameTests {
                 left = face.insertItem(slot, left, simulate);
             }
             return left;
+        }
+
+        /** Whether anything {@code step} takes is in a slot. */
+        boolean shows(CasterStep step) {
+            IItemHandler face = face(SideMode.IN_AND_OUT);
+            return IntStream.range(0, face.getSlots()).anyMatch(slot -> step.inputs().getFirst().takes(face.getStackInSlot(slot)));
         }
 
         List<ItemStack> takeAll(SideMode mode) {
