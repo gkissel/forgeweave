@@ -57,12 +57,11 @@ public final class ForgeweaveSearedCasterScenes {
                 .placeNearTarget();
         scene.idle(90);
 
-        scene.overlay().showControls(util.vector().blockSurface(CASTER, Direction.NORTH), Pointing.RIGHT, 40)
-                .withItem(new ItemStack(ForgeweaveItems.CAST_INGOT.get())).rightClick();
+        scene.overlay().showControls(util.vector().blockSurface(CASTER, Direction.NORTH), Pointing.RIGHT, 40).rightClick();
         scene.idle(10);
         scene.overlay().showText(90)
                 .attachKeyFrame()
-                .text("Right-click it and put up to 8 casts in its rack. The basin is built in")
+                .text("Right-click it and choose a cast. Every cast is built in, and so is the basin")
                 .pointAt(util.vector().blockSurface(CASTER, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(40);

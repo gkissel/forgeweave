@@ -56,12 +56,11 @@ public final class ForgeweaveAlloyCasterScenes {
                 .placeNearTarget();
         scene.idle(90);
 
-        scene.overlay().showControls(util.vector().blockSurface(CASTER, Direction.NORTH), Pointing.RIGHT, 40)
-                .withItem(new ItemStack(ForgeweaveItems.CAST_INGOT.get())).rightClick();
+        scene.overlay().showControls(util.vector().blockSurface(CASTER, Direction.NORTH), Pointing.RIGHT, 40).rightClick();
         scene.idle(10);
         scene.overlay().showText(80)
                 .attachKeyFrame()
-                .text("Pick the alloy on its screen and put a cast in the rack")
+                .text("Pick the alloy and a cast on its screen. Every cast is built in")
                 .pointAt(util.vector().blockSurface(CASTER, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(90);

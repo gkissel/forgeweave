@@ -41,6 +41,7 @@ import dev.gkissel.forgeweave.caster.Alloy;
 import dev.gkissel.forgeweave.caster.AlloyLook;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterRecipes;
+import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -132,12 +133,40 @@ public class AlloyCasterGameTests {
         helper.succeed();
     }
 
+    // ------------------------------------------------------------------ casts
+
+    /** Every cast is there, like in a seared Caster, and all that an alloy fits make something. */
+    @GameTest(template = "smeltery", timeoutTicks = 400)
+    public static void everyCastIsBuiltInAndCasts(GameTestHelper helper) {
+        AlloyCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        CasterRecipes recipes = CasterRecipes.of(helper.getLevel().registryAccess());
+        helper.assertValueEqual(caster.selectedCast(), INGOTS, "the cast a new Caster starts on");
+        List<String> without = new ArrayList<>();
+        for (CastTarget cast : caster.casts()) {
+            helper.assertTrue(caster.selectCast(cast) && caster.selectedCast().equals(cast), "selected: " + cast.key());
+            Alloy alloy = recipes.alloys().stream().filter(each -> recipes.casting(cast, each.product()) != null).findFirst().orElse(null);
+            if (alloy == null) {
+                without.add(cast.key());
+                continue;
+            }
+            CastingRecipe recipe = recipes.casting(cast, alloy.product());
+            caster.pickAlloy(alloy.id());
+            fill(caster, alloy.product(), recipe.amount());
+            run(caster);
+            helper.assertValueEqual(count(caster.output(), recipe.result().getItem()), recipe.result().getCount(), "made with " + cast.key());
+            caster.output().clearContent();
+        }
+        helper.assertValueEqual(without, List.of("forgeweave:cast_gem"), "casts that no alloy is made for");
+        caster.selectCast(CastTarget.BASIN);
+        helper.assertValueEqual(SearedCasterGameTests.<AlloyCasterBlockEntity>reload(helper, CASTER).selectedCast(), CastTarget.BASIN, "selected after a reload");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ orders
 
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void anOrderCarriesItsAlloyAndItsCast(GameTestHelper helper) {
         AlloyCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
-        caster.rack().setItem(1, ForgeweaveItems.CAST_NUGGET.toStack());
         CastTarget nuggets = CastTarget.of(ForgeweaveItems.CAST_NUGGET.get());
         order(helper, caster, nuggets, ROSE_GOLD, new ItemStack(Items.COPPER_INGOT), new ItemStack(Items.GOLD_INGOT));
         order(helper, caster, INGOTS, MANYULLYN, cobalt(1), ardite(1));
@@ -146,6 +175,7 @@ public class AlloyCasterGameTests {
         helper.assertValueEqual(count(caster.output(), ForgeweaveItems.NUGGET_ROSE_GOLD.get()), 18, "nuggets of the first order");
         helper.assertValueEqual(count(caster.output(), manyullyn()), 1, "ingots of the second");
         helper.assertValueEqual(caster.pickedAlloy().id(), MANYULLYN, "the player's pick is left alone");
+        helper.assertValueEqual(caster.selectedCast(), INGOTS, "and so is the selected cast");
         helper.succeed();
     }
 
@@ -155,8 +185,8 @@ public class AlloyCasterGameTests {
         helper.assertFalse(caster.accept(List.of(cobalt(1)), INGOTS, MANYULLYN, false), "half an alloy");
         helper.assertFalse(caster.accept(List.of(cobalt(1), ardite(1), new ItemStack(Items.IRON_INGOT)), INGOTS, MANYULLYN, false),
                 "an item that is no part of it");
-        helper.assertFalse(caster.accept(List.of(cobalt(1), ardite(1)), CastTarget.of(ForgeweaveItems.CAST_GEAR.get()), MANYULLYN, false),
-                "a cast that isn't on the rack");
+        helper.assertFalse(caster.accept(List.of(cobalt(1), ardite(1)), CastTarget.of(ForgeweaveItems.CAST_GEM.get()), MANYULLYN, false),
+                "a cast the alloy has no recipe for");
         helper.assertFalse(caster.accept(List.of(cobalt(1), ardite(1)), CastTarget.DEFAULT, MANYULLYN, false), "no cast named");
         helper.assertFalse(caster.accept(List.of(cobalt(1), ardite(1)), INGOTS, alloy("obsidian"), false), "an alloy nobody offers");
         helper.assertFalse(caster.accept(List.of(cobalt(64 * 5), ardite(64 * 5)), INGOTS, MANYULLYN, false), "more than fits");
@@ -211,22 +241,28 @@ public class AlloyCasterGameTests {
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void aStuckOrderKeepsItsMetalAndHoldsUpNobody(GameTestHelper helper) {
         AlloyCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
-        caster.rack().setItem(1, ForgeweaveItems.CAST_HAMMER_HEAD.toStack());
-        order(helper, caster, CastTarget.of(ForgeweaveItems.CAST_HAMMER_HEAD.get()), MANYULLYN, cobalt(8), ardite(8));
+        CastTarget hammer = CastTarget.of(ForgeweaveItems.CAST_HAMMER_HEAD.get());
+        order(helper, caster, hammer, MANYULLYN, cobalt(8), ardite(8));
         do {
             caster.workTick();
         } while (caster.batch() != null);
         helper.assertTrue(amount(caster, ForgeweaveFluids.COBALT) > 0 && !caster.input().isEmpty(), "half the order has melted");
-        caster.rack().setItem(1, ItemStack.EMPTY);
+        int taken = count(caster.input(), ForgeweaveItems.INGOT_ARDITE.get()) - 1;
+        helper.assertTrue(taken > 0, "more ardite is still waiting");
+        for (int slot : caster.input().queue()) {
+            if (caster.input().getItem(slot).is(ForgeweaveItems.INGOT_ARDITE.get())) {
+                caster.input().removeItem(slot, taken); // by a player, who leaves one
+            }
+        }
 
         order(helper, caster, INGOTS, QUEENS_SLIME, cobalt(1), new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.MAGMA_CREAM));
         caster = reload(helper, CASTER);
         run(caster);
         helper.assertValueEqual(count(caster.output(), ForgeweaveItems.INGOT_QUEENS_SLIME.get()), 1, "the order behind is done");
-        assertStatus(helper, caster, "missing_cast");
+        assertStatus(helper, caster, "needs_fluid");
         helper.assertValueEqual(count(caster.input(), ForgeweaveItems.INGOT_COBALT.get()), 0, "cobalt ingots left, so it melted its own");
 
-        caster.rack().setItem(1, ForgeweaveItems.CAST_HAMMER_HEAD.toStack());
+        helper.assertTrue(caster.input().insertAll(List.of(ardite(taken)), hammer.withAlloy(MANYULLYN), false), "the ardite is back");
         run(caster);
         helper.assertTrue(caster.input().isEmpty(), "the first order has all it needs");
         helper.assertValueEqual(caster.output().countItem(ForgeweaveItems.PART_HAMMER_HEAD.get()), 1, "hammer heads");
@@ -528,7 +564,7 @@ public class AlloyCasterGameTests {
 
     // ------------------------------------------------------------------ rigs
 
-    /** A formed 3x3x1 smeltery full of lava, its Caster set to manyullyn with an ingot cast. */
+    /** A formed 3x3x1 smeltery full of lava, its Caster set to manyullyn ingots. */
     static AlloyCasterBlockEntity smeltery(GameTestHelper helper, Block core) {
         SmelteryGameTests.buildWalls(helper, 3, 3, 1);
         AlloyCasterBlockEntity caster = placeCaster(helper, CASTER, Direction.SOUTH);
@@ -540,7 +576,6 @@ public class AlloyCasterGameTests {
         helper.setBlock(pos, ForgeweaveBlocks.ALLOY_CASTER.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing));
         AlloyCasterBlockEntity caster = helper.getBlockEntity(pos);
-        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
         helper.assertTrue(caster.pickAlloy(MANYULLYN), "manyullyn is on offer");
         return caster;
     }

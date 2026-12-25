@@ -46,7 +46,7 @@ public final class CasterOverlay {
     }
 
     /** What is being cast and how far it is, or why nothing is, and then the cast or an Alloy Caster's tanks. */
-    public static List<Component> lines(CasterView view, CastRack rack, HolderLookup.Provider registries) {
+    public static List<Component> lines(CasterView view, HolderLookup.Provider registries) {
         List<Component> lines = new ArrayList<>();
         CasterStatus status = view.status();
         if (status.product().equals(Component.empty())) {
@@ -62,12 +62,8 @@ public final class CasterOverlay {
             tanks(view.alloy(), registries, lines);
             return lines;
         }
-        int position = view.activePosition() >= 0 ? view.activePosition() : view.defaultPosition();
-        if (position == CastRack.BASIN) {
-            lines.add(line("cast", Component.translatable("gui.forgeweave.seared_caster.basin").withStyle(ChatFormatting.WHITE)));
-        } else if (!rack.getItem(position).isEmpty()) {
-            lines.add(line("cast", CasterStatus.castName(rack.getItem(position).getItem()).withStyle(ChatFormatting.WHITE)));
-        }
+        CastTarget cast = view.active().isFixed() ? view.active() : view.selected();
+        lines.add(line("cast", (cast.isBasin() ? cast.name().copy() : CasterStatus.castName(cast.cast())).withStyle(ChatFormatting.WHITE)));
         return lines;
     }
 

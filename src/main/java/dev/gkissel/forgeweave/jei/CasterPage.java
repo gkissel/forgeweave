@@ -161,7 +161,7 @@ public final class CasterPage {
             graphics.drawString(font, Component.translatable(KEY + "multiplier", display.multiplier(core)),
                     SmelteryCore.values().length * BUTTON_STEP + 4, NOTE_Y, TEXT, false);
         } else {
-            graphics.drawString(font, Component.translatable(KEY + (display.usesBasin() ? "built_in_basin" : "cast_kept")),
+            graphics.drawString(font, Component.translatable(KEY + (display.usesBasin() ? "built_in_basin" : "built_in_cast")),
                     0, NOTE_Y, NOTE, false);
         }
     }

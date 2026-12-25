@@ -458,13 +458,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // longer one is cut there and shown whole in a tooltip.
         addBlock(ForgeweaveBlocks.SEARED_CASTER, "Seared Caster");
         add("tooltip.forgeweave.seared_caster.info", "Goes in the wall of a smeltery, seared furnace or "
-                + "seared reservoir. Melts items and casts them, using the 8 casts inside it.");
+                + "seared reservoir. Melts items and casts them. Every cast is built in.");
         addBlock(ForgeweaveBlocks.ALLOY_CASTER, "Alloy Caster");
         add("tooltip.forgeweave.alloy_caster.info", "Goes in the wall of a smeltery or seared furnace. "
-                + "Melts up to 3 metals, mixes them and casts the alloy.");
+                + "Melts up to 3 metals, mixes them and casts the alloy. Every cast is built in.");
         addBlock(ForgeweaveBlocks.CASTER_HUB, "Caster Hub");
         add("tooltip.forgeweave.caster_hub.info", "Goes in the wall with your Casters. Items put in here go "
-                + "to a Caster that has the right cast.");
+                + "to a Caster that can cast them.");
         // The side settings, for any block that has them.
         add("gui.forgeweave.sides.title", "Configuration");
         add("gui.forgeweave.sides.face", "%s: %s");
@@ -492,10 +492,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.seared_caster.own_input", "Own input");
         add("gui.forgeweave.seared_caster.from_tank", "From tank");
         add("gui.forgeweave.seared_caster.host.reservoir", "Reservoir");
-        add("gui.forgeweave.seared_caster.basin", "Casting Basin");
-        add("gui.forgeweave.seared_caster.is_default", "Used unless an item asks for another cast");
-        add("gui.forgeweave.seared_caster.make_default", "Click to use this by default");
-        add("gui.forgeweave.seared_caster.take_cast", "Right-click to take it out");
+        add("gui.forgeweave.seared_caster.choose_a_cast", "Choose a cast");
+        add("gui.forgeweave.seared_caster.selected_cast", "Selected cast: %s");
+        add("gui.forgeweave.seared_caster.selected_cast.hint", "Used unless an order asks for another cast");
+        add("gui.forgeweave.seared_caster.change_cast", "Click to choose another");
         add("gui.forgeweave.seared_caster.ordered_with", "To be cast with: %s");
         add("gui.forgeweave.seared_caster.pick_fluid", "Click to cast this fluid");
         add("gui.forgeweave.seared_caster.tank", "Tank");
@@ -508,8 +508,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.seared_caster.status.melting", "Melting %s");
         add("gui.forgeweave.seared_caster.status.from_tank", "From tank: %s");
         add("gui.forgeweave.seared_caster.status.from_leftovers", "From leftovers: %s");
-        add("gui.forgeweave.seared_caster.status.missing_cast", "Missing cast: %s");
-        add("gui.forgeweave.seared_caster.status.no_cast", "No default cast");
+        add("gui.forgeweave.seared_caster.status.unused_cast", "No recipe uses %s");
         add("gui.forgeweave.seared_caster.status.cannot_cast", "%s has no recipe for %s");
         add("gui.forgeweave.seared_caster.status.cannot_melt", "%s no longer melts");
         add("gui.forgeweave.seared_caster.status.too_cold", "Too cold for %s");
@@ -538,7 +537,6 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.caster_hub.evenly.hint", "Items go to the Caster with the least to do");
         add("gui.forgeweave.caster_hub.fill_first", "Fill first");
         add("gui.forgeweave.caster_hub.fill_first.hint", "Items go to the first Caster in the list with room");
-        add("gui.forgeweave.caster_hub.casts", "Casts on this wall");
         add("gui.forgeweave.caster_hub.open", "Click to open");
         add("gui.forgeweave.caster_hub.too_far", "Too far away to open from here");
         add("gui.forgeweave.alloy_caster.previous", "Previous alloy");
@@ -2340,7 +2338,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("jei.category.forgeweave.alloy_caster", "Alloy Caster");
         add("jei.category.forgeweave.seared_caster.fluid", "%s mB");
         add("jei.category.forgeweave.seared_caster.multiplier", "x%s");
-        add("jei.category.forgeweave.seared_caster.cast_kept", "The cast is kept");
+        add("jei.category.forgeweave.seared_caster.built_in_cast", "Built-in cast");
         add("jei.category.forgeweave.seared_caster.built_in_basin", "Built-in basin");
         add("jei.category.forgeweave.modifier_application", "Modifier Application");
         add("jei.category.forgeweave.modifier_application.level_cap", "Level cap: %s");
@@ -4053,10 +4051,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "it only casts what the tank holds.");
         add("book.forgeweave.smeltery.caster_casts.title", "Casts and Orders");
         add("book.forgeweave.smeltery.caster_casts.text",
-                "The rack holds 8 casts, and the basin is always there. Casts are never used up.\n\n"
-                        + "Click a cast to make it the default. Hoppers and pipes use the default.\n\n"
-                        + "A machine that orders a gear gets the gear cast by itself, whatever the default "
-                        + "is.\n\n"
+                "Every cast is built in, and so is the basin. None of them is ever used up.\n\n"
+                        + "Click the cast on the screen to choose another. Hoppers and pipes use the one you "
+                        + "chose.\n\n"
+                        + "A machine that orders a gear gets the gear cast by itself, whatever you chose.\n\n"
                         + "Own input melts what you put in. From tank casts what the smeltery already "
                         + "holds.");
         add("book.forgeweave.smeltery.alloy_caster.title", "The Alloy Caster");
@@ -4064,10 +4062,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "An Alloy Caster melts up to 3 metals, mixes them and casts the alloy.");
         add("book.forgeweave.smeltery.caster_hub.title", "The Caster Hub");
         add("book.forgeweave.smeltery.caster_hub.text",
-                "One door for every Caster in the wall. Items go in here and it finds a Caster with the right cast.");
+                "One door for every Caster in the wall. Items go in here and it finds a Caster that can cast them.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
-                "Missing cast: put that cast in the rack. Other items keep going.\n\n"
+                "No recipe: the chosen cast does not take this metal. Choose another.\n\n"
                         + "Too cold: the fuel is not hot enough for this metal.\n\n"
                         + "No fuel or energy: fill a Seared Tank or power the Energized Tank.\n\n"
                         + "Output is full: empty the output, or put a chest where the Caster faces.\n\n"

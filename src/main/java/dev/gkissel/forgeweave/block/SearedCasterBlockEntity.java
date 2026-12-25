@@ -25,7 +25,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
 import dev.gkissel.forgeweave.advancement.SimpleForgeweaveTrigger;
 import dev.gkissel.forgeweave.caster.AlloyView;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterBatch;
 import dev.gkissel.forgeweave.caster.CasterStatus;
@@ -76,9 +75,9 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     /**
      * Takes every one of {@code stacks} to be cast with {@code target}, or none of them. This is the
      * door for automation that knows what it wants; hoppers and pipes come in through the item
-     * capability and get the default cast.
+     * capability and get the selected cast.
      *
-     * <p>Refuses when the cast is not on the rack, when an item melts into a fluid that cast can't
+     * <p>Refuses when no recipe uses the cast, when an item melts into a fluid that cast can't
      * take, when there is no room, and when this Caster casts from the tank or is switched off.
      *
      * @param simulate answers without taking anything
@@ -96,11 +95,7 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
 
     @Override
     public boolean canTake(ItemStack stack, CastTarget target) {
-        if (level == null || level.isClientSide || fromTank || !isEnabled()) {
-            return false;
-        }
-        CastRack.Position position = rack.find(target);
-        return position != null && recipes().canCast(stack, position);
+        return level != null && !level.isClientSide && !fromTank && isEnabled() && recipes().canCast(stack, castFor(target));
     }
 
     // ------------------------------------------------------------------ settings
@@ -144,11 +139,11 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     @Nullable
     @Override
     protected Pour pourLeftovers(CasterHost host, CastTarget target) {
-        CastRack.Position position = rack.find(target);
+        CastTarget cast = castFor(target);
         for (FluidStack fluid : leftovers.fluids()) {
-            CastingRecipe recipe = position == null ? null : recipes().casting(position, fluid.getFluid());
+            CastingRecipe recipe = recipes().casting(cast, fluid.getFluid());
             if (recipe != null && fluid.getAmount() >= recipe.amount() && output.room(recipe.result()) > 0) {
-                return new Pour(fluid.getFluid(), position.target());
+                return new Pour(fluid.getFluid(), cast);
             }
         }
         return null;
@@ -159,15 +154,15 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     protected CasterStatus tryStart(CasterHost host, MeltHeat heat, int slot) {
         ItemStack stack = input.getItem(slot);
         CastTarget target = input.target(slot);
-        CastRack.Position position = rack.find(target);
-        if (position == null) {
-            return missing(target);
+        CastTarget cast = castFor(target);
+        if (!recipes().hasCast(cast)) {
+            return unusedCast(cast);
         }
         MeltingRecipe melting = recipes().melting(stack);
-        if (melting == null || !recipes().canCast(stack, position)) {
-            return CasterStatus.stopped("cannot_cast", stack.getHoverName(), name(position));
+        if (melting == null || !recipes().canCast(stack, cast)) {
+            return CasterStatus.stopped("cannot_cast", stack.getHoverName(), cast.name());
         }
-        CastingRecipe casting = recipes().casting(position, melting.fluid());
+        CastingRecipe casting = recipes().casting(cast, melting.fluid());
         if (output.room(casting.result()) < 1) {
             return CasterStatus.waiting("output_full");
         }
@@ -182,7 +177,7 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
         }
         int size = CasterBatch.size(input.available(slot), slots(host), held,
                 SmelteryControllerBlockEntity.meltAmount(melting, host.casterYield()), casting.amount());
-        batch = new CasterBatch(stack, size, position.target(), target.isFixed());
+        batch = new CasterBatch(stack, size, cast, target.isFixed());
         input.take(slot, size);
         return null;
     }
@@ -190,8 +185,7 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     @Override
     protected CasterStatus melting(CasterHost host) {
         MeltingRecipe melting = recipes().melting(batch.item());
-        CastRack.Position position = rack.find(batch.target());
-        CastingRecipe recipe = position == null ? null : recipes().casting(position, melting.fluid());
+        CastingRecipe recipe = recipes().casting(castFor(batch.target()), melting.fluid());
         if (recipe == null) {
             return CasterStatus.melting(batch.item().getHoverName());
         }
@@ -210,15 +204,14 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
 
     @Override
     protected void fillCasts() {
-        CastRack.Position position = rack.find(batch.target());
         MeltingRecipe melting = recipes().melting(batch.item());
-        if (position == null || melting == null) {
+        if (melting == null) {
             batch = null;
             return;
         }
-        boolean stuck = pourBatch(position, melting.fluid());
+        boolean stuck = pourBatch(melting.fluid());
         if (melting.byproduct().isPresent()) {
-            stuck |= pourBatch(position, melting.byproduct().get().fluid());
+            stuck |= pourBatch(melting.byproduct().get().fluid());
         }
         if (!stuck) {
             batch = null;
@@ -243,15 +236,11 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
             return cool(tank, host);
         }
         pour = null;
-        CastRack.Position position = rack.find(CastTarget.DEFAULT);
-        if (position == null) {
-            status = missing(CastTarget.DEFAULT);
-            return rest();
-        }
+        CastTarget cast = selectedCast();
         Component name = fluid.getFluidType().getDescription();
-        CastingRecipe recipe = recipes().casting(position, fluid);
+        CastingRecipe recipe = recipes().casting(cast, fluid);
         if (recipe == null) {
-            status = CasterStatus.stopped("cannot_cast", name, name(position));
+            status = CasterStatus.stopped("cannot_cast", name, cast.name());
             return restUntilTankChanges(host);
         }
         if (amountOf(tank, fluid) < recipe.amount()) {
@@ -262,7 +251,7 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
             status = CasterStatus.waiting("output_full");
             return rest();
         }
-        pour = new Pour(fluid, position.target());
+        pour = new Pour(fluid, cast);
         return cool(tank, host);
     }
 
