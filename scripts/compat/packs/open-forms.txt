@@ -16,6 +16,6 @@ mod modrinth guideme 21.1.17 8b5d8cf7592d7b4759f5347c5acd1b0eb46403437b10b900f53
 mod modrinth oritech 1.2.12 86f4a79dcba3d9e1ddd14c4576edd229ce57fa6325333c293e1ebc080e2d8c9795d7ee3138666c44a1aa331b21510dcfcc511f77a9e02e9b415392506a41ec5a oritech-neoforge-1.21.1-1.2.12.jar
 mod modrinth owo-lib 0.12.15.6-beta.1+1.21 fc843ef350c4af6748d9fd6ecd3c28f96262cf46d46a8329029f49ea4f9eb87238113a8a415e8bba2c4f346c718bf450194f6f5823dfbf1ae7312529a81c3e5c owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar
 material forgeweave:lead forgeweave:titanium forgeweave:uranium forgeweave:tin forgeweave:silver forgeweave:nickel
-recipes 9635
-recipes-off 9515
+recipes 9839
+recipes-off 9719
 materials 101

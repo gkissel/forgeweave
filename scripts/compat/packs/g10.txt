@@ -18,7 +18,7 @@ material forgeweave:allthemodium forgeweave:vibranium forgeweave:unobtainium for
 material forgeweave:unobtainium_allthemodium_alloy forgeweave:unobtainium_vibranium_alloy
 no-material-off forgeweave:elementarium_chromium forgeweave:elementarium_hafnium forgeweave:elementarium_molybdenum
 no-material-off forgeweave:elementarium_palladium forgeweave:elementarium_tantalum forgeweave:elementarium_vanadium
-recipes 3117
-recipes-off 3117
+recipes 3219
+recipes-off 3219
 materials 92
 materials-off 86
