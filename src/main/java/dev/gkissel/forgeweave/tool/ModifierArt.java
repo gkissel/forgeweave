@@ -1,6 +1,9 @@
 package dev.gkissel.forgeweave.tool;
 
+import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
@@ -21,12 +24,11 @@ import dev.gkissel.forgeweave.modifier.Fortification;
  * copies live at {@code textures/derived/tools/mods/<tool>_<modifier>.png}
  * (scripts/derive_modifier_overlays.py, NOTICE.md).
  *
- * <p>The set below is exactly the Forgeweave modifiers with an upstream overlay. The Forgeweave
- * originals (searing, magnetic_pull, aquadynamic, resonant, far_reach, extra_slot, wind_burst) and
- * the generated embossment ids deliberately have <b>no</b> overlay: upstream itself ships
- * overlay-less modifiers (its creative modifier renders nothing), and a freshly-authored
- * approximation is what the 1.12-parity default forbids -- recorded per modifier in issue #257's PR
- * for maintainer review.
+ * <p>{@link #OVERLAY_MODIFIERS} is exactly the Forgeweave modifiers with an upstream overlay. Every
+ * other modifier an item takes has a <b>mark</b>: a few original pixels in a spot of their own, drawn
+ * by {@code scripts/generate_modifier_marks.py} to {@code textures/tools/mods/} for the item and, for
+ * armor, to {@code textures/models/armor/mods/} for the worn piece. Only the per-material embossments
+ * draw nothing: they add a material's traits and have no look of their own upstream either.
  */
 public final class ModifierArt {
 
@@ -61,12 +63,11 @@ public final class ModifierArt {
         // Every forgeweave:fortification.<material> id shares one overlay file per tool; see
         // {@link #FORTIFICATION}.
         ResourceLocation family = Fortification.isFortification(modifier) ? FORTIFICATION : modifier;
-        // #679: upstream 1.12 has no armor, so no armor piece has any modifier overlay art to derive
-        // (M4's defense modifier family renders through the worn layers, not item overlays). #735's
-        // heavy set is the same story -- no upstream counterpart at all.
-        if (ToolConstants.ARMOR.stream().anyMatch(piece -> piece.id().equals(tool))
-                || ToolConstants.HEAVY_ARMOR.stream().anyMatch(piece -> piece.id().equals(tool))
-                || ToolConstants.SHIELD.id().equals(tool)) { // #1261: the shield has no upstream overlay either.
+        if (hasMark(tool, family)) {
+            return MARKS + tool + "_" + family.getPath();
+        }
+        // Upstream 1.12 has no armor and no such shield, so all their art is marks.
+        if (WORN_PIECES.contains(tool) || ToolConstants.SHIELD.id().equals(tool)) {
             return null;
         }
         if (!OVERLAY_MODIFIERS.contains(family) || NO_UPSTREAM_ART.contains(tool + "_" + family.getPath())) {
@@ -74,7 +75,7 @@ public final class ModifierArt {
         }
         // #1261: the spear's overlays are drawn for it (scripts/generate_spear_art.py). It has no donor
         // tool, so there is nothing derived about them and they sit with its layers.
-        String directory = tool.equals(ToolConstants.SPEAR.id()) ? "tools/mods/" : "derived/tools/mods/";
+        String directory = tool.equals(ToolConstants.SPEAR.id()) ? MARKS : "derived/tools/mods/";
         return directory + tool + "_" + family.getPath();
     }
 
@@ -95,7 +96,8 @@ public final class ModifierArt {
      * the same fourteen non-harvest tools are listed again below. Mattock is the one addition:
      * unlike blasting, upstream's {@code items/mattock/} folder ships every other harvest-only
      * modifier's overlay but genuinely has no {@code mod_fortified.png} -- an upstream art gap, not a
-     * Forgeweave omission, verified against the pinned commit and mirrored rather than patched over.
+     * Forgeweave omission, verified against the pinned commit. The mattock's fortification and the
+     * two projectiles' haste are applicable all the same, so those three draw a mark instead.
      */
     private static final Set<String> NO_UPSTREAM_ART = Set.of(
             "shortbow_luck", "longbow_luck",
@@ -181,6 +183,103 @@ public final class ModifierArt {
             "crossbow_fiery_draw2", "crossbow_fiery_draw3",
             "crossbow_haste_draw1", "crossbow_haste_draw2", "crossbow_haste_draw3",
             "crossbow_sharpness_draw2", "crossbow_sharpness_draw3");
+
+    /** Where original overlays live: every mark, and all of the spear's art. */
+    private static final String MARKS = "tools/mods/";
+    /** The armor pieces, light and heavy, by their item id. */
+    private static final Set<String> WORN_PIECES = Set.of("helmet", "chestplate", "leggings", "boots",
+            "heavy_helmet", "heavy_chestplate", "heavy_leggings", "heavy_boots");
+
+    // What takes a mark, by the kind of item. ModifierMarksTest compares these with what the Tool
+    // Station accepts, so a modifier added without art fails there.
+    private static final Set<ResourceLocation> TOOL_MARKS = ids("knowledge_of_the_ages", "searing", "magnetic_pull",
+            "aquadynamic", "resonant", "far_reach", "extra_slot", "surgebound", "netherite", "socketed");
+    private static final Set<ResourceLocation> PROTECTION_MARKS = ids("melee_protection", "fire_protection",
+            "blast_protection", "projectile_protection", "magic_protection");
+    private static final Set<ResourceLocation> ARMOR_MARKS = ids("diamond", "emerald", "netherite", "reinforced",
+            "mending_moss", "soulbound", "extra_slot", "knowledge_of_the_ages", "knockback_resistance", "thorns",
+            "socketed", "surgebound", "rayward", "plated", "toughened", "vital", "gilded");
+    private static final Set<ResourceLocation> SHIELD_MARKS = ids("diamond", "emerald", "netherite", "reinforced",
+            "mending_moss", "soulbound", "extra_slot", "thorns", "surgebound");
+    /** The marks only some items take, by item id; armor pieces share the light piece's row. */
+    private static final Map<String, Set<ResourceLocation>> OWN_MARKS = Map.ofEntries(
+            Map.entry("helmet", ids("deep_breath", "guarded_gaze", "goggles")),
+            Map.entry("chestplate", ids("elytra_flight", "creative_flight", "buoyant")),
+            Map.entry("leggings", ids("swift", "springy")),
+            Map.entry("boots", ids("high_step", "soft_landing", "tidewalker")),
+            Map.entry("warmace", ids("wind_burst")),
+            Map.entry("arrow", ids("haste")),
+            Map.entry("shuriken", ids("haste")),
+            Map.entry("vein_hammer", ids("veinmine")),
+            Map.entry("mattock", ids("veinmine", "harvest_width", "harvest_height", "fortification")),
+            Map.entry("pickaxe", ids("veinmine", "harvest_width", "harvest_height")),
+            Map.entry("shovel", ids("veinmine", "harvest_width", "harvest_height")),
+            Map.entry("hatchet", ids("veinmine", "harvest_width", "harvest_height")),
+            Map.entry("kama", ids("veinmine", "harvest_width", "harvest_height")),
+            Map.entry("hammer", ids("veinmine", "harvest_width", "harvest_height")),
+            Map.entry("excavator", ids("veinmine", "harvest_width", "harvest_height")),
+            Map.entry("lumberaxe", ids("veinmine", "harvest_width", "harvest_height")),
+            Map.entry("scythe", ids("veinmine", "harvest_width", "harvest_height")));
+    /** The marked items that take no protection: the digging tools and the ranged ones. */
+    private static final Set<String> NO_PROTECTION = Set.of("pickaxe", "shovel", "hatchet", "mattock", "kama",
+            "hammer", "excavator", "lumberaxe", "scythe", "vein_hammer", "shortbow", "longbow", "crossbow",
+            "arrow", "shuriken");
+
+    /**
+     * How many sprites a mark has where it changes with the level. Level 1 is the plain file and level
+     * n is {@code _n}; a level past the last sprite keeps the last one.
+     */
+    private static final Map<ResourceLocation, Integer> LEVEL_SPRITES = Map.of(id("knowledge_of_the_ages"), 3);
+
+    /**
+     * Whether {@code modifier} draws one of Forgeweave's own marks on {@code tool}. Marks are drawn
+     * over the upstream overlays, which are large and would cover them.
+     */
+    public static boolean hasMark(String tool, ResourceLocation modifier) {
+        ResourceLocation family = Fortification.isFortification(modifier) ? FORTIFICATION : modifier;
+        String shape = WORN_PIECES.contains(tool) && ToolConstants.isHeavy(tool)
+                ? tool.substring(ToolConstants.HEAVY_PREFIX.length()) : tool;
+        if (OWN_MARKS.getOrDefault(shape, Set.of()).contains(family)) {
+            return true;
+        }
+        if (PROTECTION_MARKS.contains(family)) {
+            return !NO_PROTECTION.contains(tool);
+        }
+        return (WORN_PIECES.contains(tool) ? ARMOR_MARKS
+                : tool.equals(ToolConstants.SHIELD.id()) ? SHIELD_MARKS : TOOL_MARKS).contains(family);
+    }
+
+    /** How many level sprites {@code modifier} has; 1 for a mark that looks the same at every level. */
+    public static int levelSprites(ResourceLocation modifier) {
+        return LEVEL_SPRITES.getOrDefault(modifier, 1);
+    }
+
+    /** {@link #overlay(String, ResourceLocation, int)} at the level a player sees. */
+    @Nullable
+    public static String overlay(String tool, ResourceLocation modifier, int stage, int displayLevel) {
+        String base = overlay(tool, modifier, stage);
+        return base == null ? null : base + levelSuffix(modifier, displayLevel);
+    }
+
+    /**
+     * The sheet that holds {@code modifier}'s mark on a worn {@code piece}, from {@code textures/} on
+     * and without {@code .png}; {@code null} if it has none. One sheet per piece, because parts of the
+     * heavy model share texture space between the helmet and the chestplate.
+     */
+    @Nullable
+    public static String wornMark(String piece, ResourceLocation modifier, int displayLevel) {
+        return WORN_PIECES.contains(piece) && hasMark(piece, modifier)
+                ? "models/armor/mods/" + piece + "_" + modifier.getPath() + levelSuffix(modifier, displayLevel) : null;
+    }
+
+    private static String levelSuffix(ResourceLocation modifier, int displayLevel) {
+        int level = Math.min(displayLevel, levelSprites(modifier));
+        return level <= 1 ? "" : "_" + level;
+    }
+
+    private static Set<ResourceLocation> ids(String... paths) {
+        return Arrays.stream(paths).map(ModifierArt::id).collect(Collectors.toUnmodifiableSet());
+    }
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);

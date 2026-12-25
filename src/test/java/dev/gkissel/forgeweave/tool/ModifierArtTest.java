@@ -1,6 +1,5 @@
 package dev.gkissel.forgeweave.tool;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -26,7 +25,8 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * {@code textures/derived/tools/mods/} must describe each other exactly, in both directions, so a
  * future modifier (or tool) cannot point the renderer at art that was never derived -- and a stray
  * file cannot sit on disk with a name no modifier will ever resolve. Rendering correctness itself is
- * the screenshot harness's release-checklist job ({@code weapon_broadsword_modified*.png}).
+ * the screenshot harness's release-checklist job ({@code weapon_broadsword_modified*.png}). The
+ * original marks under {@code textures/tools/mods/} are {@link ModifierMarksTest}'s.
  */
 class ModifierArtTest {
 
@@ -101,7 +101,7 @@ class ModifierArtTest {
                 .flatMap(entry -> ModifierArt.OVERLAY_MODIFIERS.stream()
                         .flatMap(modifier -> IntStream.rangeClosed(0, ToolArt.DRAW_STAGES)
                                 .mapToObj(stage -> ModifierArt.overlay(entry.constants().id(), modifier, stage))))
-                .filter(java.util.Objects::nonNull)
+                .filter(texture -> texture != null && texture.startsWith("derived/"))
                 .map(texture -> texture.substring(texture.lastIndexOf('/') + 1) + ".png")
                 .collect(Collectors.toSet());
         Path mods = texturesRoot().resolve("derived/tools/mods");
@@ -112,17 +112,6 @@ class ModifierArtTest {
                     .toList();
             assertTrue(orphans.isEmpty(), "files under " + mods + " no (tool, modifier) pair resolves:\n"
                     + String.join("\n", orphans));
-        }
-    }
-
-    /** The Forgeweave-original modifiers deliberately draw nothing (issue #257 maintainer table). */
-    @Test
-    void forgeweaveOriginalModifiersHaveNoOverlay() {
-        for (String original : List.of("searing", "magnetic_pull", "aquadynamic", "resonant",
-                "far_reach", "extra_slot", "wind_burst")) {
-            assertNull(ModifierArt.overlay("broadsword",
-                    ResourceLocation.fromNamespaceAndPath("forgeweave", original)),
-                    original + " should have no overlay art");
         }
     }
 }

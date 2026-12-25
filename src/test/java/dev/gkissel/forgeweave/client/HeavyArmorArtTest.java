@@ -123,9 +123,10 @@ class HeavyArmorArtTest {
     void wornSheetsAreTheSetsOwn() throws IOException {
         assertEquals(ForgeweaveItems.HEAVY_ARMOR_MATERIAL, ForgeweaveItems.ARMOR_HEAVY_HELMET.get().getMaterial());
         assertEquals(ForgeweaveItems.PLATE_ARMOR_MATERIAL, ForgeweaveItems.ARMOR_HELMET.get().getMaterial());
-        List<ArmorMaterial.Layer> light = ArmorPieceItem.plateMaterial().layers();
-        List<ArmorMaterial.Layer> heavy = ArmorPieceItem.heavyMaterial().layers();
-        assertEquals(3, heavy.size(), "maille, plating, large plate");
+        List<ArmorMaterial.Layer> light = new ArrayList<>(ArmorPieceItem.plateMaterial().layers());
+        List<ArmorMaterial.Layer> heavy = new ArrayList<>(ArmorPieceItem.heavyMaterial().layers());
+        assertEquals(4, heavy.size(), "maille, plating, large plate, modifier marks");
+        assertEquals(light.removeLast(), heavy.removeLast(), "both sets draw the marks the same way, last");
         for (boolean inner : new boolean[] {false, true}) {
             for (int layer = 0; layer < heavy.size(); layer++) {
                 ResourceLocation texture = heavy.get(layer).texture(inner);
