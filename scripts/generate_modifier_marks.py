@@ -199,11 +199,11 @@ scythe
   far_reach: a41 b40 c40 c52
   extra_slot: 3a1 2b2 3b0 4b3 3c3
   surgebound: 7a1 8a0 9a1
-  veinmine: 500 601 411 512
-  netherite: 610 711 621 722
+  veinmine: 500 601 612
+  netherite: 711 621 722
   socketed: c60 b71 c73 d72 c82
   knowledge_of_the_ages: 810 911 a12 821 925 a23 832 933 a34
-  harvest_width: 060 161 052 173 e20 d21 e32 c13
+  harvest_width: 410 511 e20 d21 e32 c13
   harvest_height: 980 891 5b0 6a1 792 a72 4c2
 vein_hammer
   searing: d50 c60 d61 e61 d71 e72
