@@ -4,11 +4,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import io.netty.channel.embedded.EmbeddedChannel;
+
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -37,8 +41,8 @@ import dev.gkissel.forgeweave.tool.ToolLeveling;
 /**
  * Issue #110's GameTest coverage: the advancement grants that have a real hook to exercise
  * headlessly (structure forming, a melted item, a modifier application), and the Ponder chat hint's
- * silence now that issue #664 embeds Ponder. {@code first_alloy} is covered in {@link SmelteryAlloyGameTests}
- * instead, next to the alloying pass that fires it (#98).
+ * silence while Ponder has no build for this Minecraft. {@code first_alloy} is covered in
+ * {@link SmelteryAlloyGameTests} instead, next to the alloying pass that fires it (#98).
  *
  * <p>Issue #166's M3-17 tail (forge -> large tool -> emboss -> combat modifier) adds a structural
  * check that all four exist and parent correctly ({@link
@@ -68,6 +72,50 @@ public class AdvancementGameTests {
         helper.assertTrue(isGranted(helper, player, "smeltery/build_smeltery"),
                 "expected forming the smeltery through a real player interaction to grant the advancement");
         helper.succeed();
+    }
+
+    /**
+     * Ponder has no build for this Minecraft, so {@code ForgeweavePonderHint.PONDER_HAS_A_BUILD} is off
+     * and a player's first click on a core must not tell them to install it. The advancement is granted
+     * up front because its own chat announcement would otherwise be the one message the click sends.
+     */
+    @GameTest(template = "smeltery")
+    public static void theFirstCoreInteractionSendsNoMessage(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        BlockPos corePos = SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        AdvancementHolder built = helper.getLevel().getServer().getAdvancements()
+                .get(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "smeltery/build_smeltery"));
+        for (String criterion : built.value().criteria().keySet()) {
+            player.getAdvancements().award(built, criterion);
+        }
+        // Proves the capture sees chat at all, and drops what joining and the advancement sent.
+        player.sendSystemMessage(Component.literal("control"));
+        helper.assertTrue(drainSystemChat(player).contains("control"), "expected the test to see chat sent to the player");
+
+        helper.useBlock(SmelteryGameTests.CORE_POS, player);
+
+        List<String> sent = drainSystemChat(player);
+        helper.assertTrue(helper.getBlockEntity(corePos, SmelteryControllerBlockEntity.class).isFormed(),
+                "expected the click to form the smeltery");
+        helper.assertTrue(sent.isEmpty(), "expected the first core interaction to send no message, got " + sent);
+        helper.assertFalse(player.getPersistentData().getCompoundOrEmpty("PlayerPersisted")
+                        .contains("forgeweave_ponder_hint_shown"),
+                "expected the hint to stay unrecorded, so the player still gets it once Ponder has a build");
+        helper.succeed();
+    }
+
+    /** The system chat sent to a mock player since the last call, taken off its embedded channel. */
+    private static List<String> drainSystemChat(ServerPlayer player) {
+        EmbeddedChannel channel = (EmbeddedChannel) player.connection.getConnection().channel();
+        channel.runPendingTasks();
+        List<String> messages = new ArrayList<>();
+        for (Object packet = channel.readOutbound(); packet != null; packet = channel.readOutbound()) {
+            if (packet instanceof ClientboundSystemChatPacket chat) {
+                messages.add(chat.content().getString());
+            }
+        }
+        return messages;
     }
 
     /**

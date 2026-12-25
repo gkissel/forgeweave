@@ -32,7 +32,7 @@ sourceSets.main.resources {
 //   Create (create) -- the goggles helmet modifier.
 //   Mekanism (mekanism) -- MekaTool/MekaSuit module container.
 //   Ponder, Catnip, Flywheel (ponder) -- no longer embedded; the in-game build tutorial scenes go
-//     dark and the smeltery controller's one-time "install Ponder" chat hint shows instead.
+//     dark, and ForgeweavePonderHint.PONDER_HAS_A_BUILD keeps the "install Ponder" chat hint off.
 //   KubeJS, Rhino, Better Advanced Tooltips (kubejs) -- script-defined traits; datapack traits still load.
 //   Apotheosis, Placebo, Apothic Attributes (apotheosis) -- gems seated in sockets grant nothing;
 //     the socket bookkeeping and the affix/enchanting gates stay, as on an install without it.
