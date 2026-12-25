@@ -18,7 +18,7 @@
       ]
     },
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "createmetallurgy:molten_obdurium_bucket"
     },
     {

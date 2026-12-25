@@ -63,7 +63,7 @@
   "color": "#FF4500",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "cataclysm:ignitium_ingot"
     }
   ]

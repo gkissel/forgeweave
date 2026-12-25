@@ -39,7 +39,7 @@ import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
  * (see src/gametest/resources/README.md) since a GameTest server can fake a {@code c:} tag but not a
  * modid or another mod's item id (docs/research/m6-material-expansion-references.md &sect;1.4): the
  * negative material conditions on {@code neoforge:mod_loaded} for a modid nothing supplies, the
- * positive one on {@code neoforge:registered} for {@code minecraft:diamond} (always true). Both
+ * positive one on {@code forgeweave:item_registered} for {@code minecraft:diamond} (always true). Both
  * halves are proven across every consumer the mechanism claims needs zero code changes at (the M6
  * epic #824 / issue #826): the material registry itself, the creative tab's part expansion
  * ({@link ForgeweaveCreativeTab#addPartItems}), the guide book's material listing

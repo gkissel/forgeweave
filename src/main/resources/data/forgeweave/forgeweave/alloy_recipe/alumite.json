@@ -6,6 +6,6 @@
   ],
   "result": { "fluid": "forgeweave:molten_alumite", "amount": 216 },
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "immersiveengineering:ingot_aluminum" }
+    { "type": "forgeweave:item_registered", "value": "immersiveengineering:ingot_aluminum" }
   ]
 }

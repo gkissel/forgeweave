@@ -70,7 +70,7 @@
   "color": "#A88863",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "enderio:soularium_ingot"
     }
   ]

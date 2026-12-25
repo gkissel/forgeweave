@@ -62,7 +62,7 @@
   "color": "#D37B00",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mysticalagriculture:awakened_supremium_ingot"
     }
   ]

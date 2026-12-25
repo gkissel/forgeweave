@@ -71,7 +71,7 @@
   "color": "#75ACB3",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "occultism:iesnium_ingot"
     }
   ]

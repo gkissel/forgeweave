@@ -62,7 +62,7 @@
   "color": "#3B2A5E",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "thaumaturge:ingot_void"
     }
   ]

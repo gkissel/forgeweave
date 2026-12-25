@@ -5,7 +5,7 @@
   "temperature": 1400,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "enderio:vibrant_alloy_ingot"
     }
   ]

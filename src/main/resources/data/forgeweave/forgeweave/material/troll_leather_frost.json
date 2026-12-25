@@ -54,7 +54,7 @@
   "color": "#A8C4D6",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "iceandfire:troll_leather_frost"
     }
   ]

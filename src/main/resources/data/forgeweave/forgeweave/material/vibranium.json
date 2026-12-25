@@ -63,7 +63,7 @@
   "color": "#18A878",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "allthemodium:vibranium_ingot"
     }
   ]

@@ -54,7 +54,7 @@
   "color": "#C9D6DC",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "twilightforest:alpha_yeti_fur"
     }
   ]

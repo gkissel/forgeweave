@@ -54,7 +54,7 @@
   "color": "#7E5BA6",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "occultism:spirit_attuned_gem"
     }
   ]

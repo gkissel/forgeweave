@@ -59,7 +59,7 @@
   "color": "#7FD9F5",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "avaritia:crystal_matrix_ingot"
     }
   ]

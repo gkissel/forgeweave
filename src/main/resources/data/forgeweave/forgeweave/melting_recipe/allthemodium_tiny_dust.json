@@ -5,7 +5,7 @@
   "temperature": 1800,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "allthemodium:allthemodium_ingot"
     }
   ]
