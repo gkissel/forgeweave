@@ -1,9 +1,10 @@
 """Draws the seared Caster's screen, `gui/seared_caster.png`: the main panel, the side panel, the fuel
 gauge's frame, the arrow, the flame and the three button faces, at the places SearedCasterScreen reads
 them from. Also draws the Alloy Caster's panel, `gui/alloy_caster.png`, with only the arrow buttons
-beside it since that screen takes everything else from the seared Caster's sheet, the Caster Hub's,
-`gui/caster_hub.png`, and `gui/side_settings.png`, the pieces of the panel that SideSettingsPanel puts
-next to any screen. All four are original art, so NOTICE.md has no row for them.
+beside it since that screen takes everything else from the seared Caster's sheet, `gui/caster_casts.png`,
+the row with the selected cast and the window with every cast that both of those screens use, the Caster
+Hub's, `gui/caster_hub.png`, and `gui/side_settings.png`, the pieces of the panel that SideSettingsPanel
+puts next to any screen. All five are original art, so NOTICE.md has no row for them.
 
 The block's own faces come from generate_seared_tier_textures.py.
 
@@ -17,7 +18,7 @@ from PIL import Image, ImageDraw
 TEXTURES = Path(__file__).resolve().parent.parent / "src/main/resources/assets/forgeweave/textures"
 
 OUTLINE, FACE, LIGHT, DARK = (0, 0, 0), (198, 198, 198), (255, 255, 255), (85, 85, 85)
-SLOT, SLOT_SHADE, BASIN_SLOT, SCREEN = (139, 139, 139), (55, 55, 55), (96, 104, 112), (24, 24, 24)
+SLOT, SLOT_SHADE, SCREEN = (139, 139, 139), (55, 55, 55), (24, 24, 24)
 
 # Row by row, one letter per colour: the flame and what is left of it when it's out.
 FLAME = [
@@ -114,11 +115,23 @@ def main_panel(draw):
     panel(draw, 0, 0, 176, 200)
     well(draw, 84, 17, 18, 18)           # what is melting, or the alloy
     well(draw, 149, 17, 18, 18)          # the cast in use
-    grid(draw, 7, 76, 8, 1)              # the rack
-    well(draw, 151, 76, 18, 18, BASIN_SLOT)
     well(draw, 7, 99, 162, 13, SCREEN)   # the status line
     grid(draw, 7, 116, 9, 3)
     grid(draw, 7, 174, 9, 1)
+
+
+def casts():
+    sheet = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(sheet)
+    panel(draw, 0, 0, 176, 105)
+    for index in range(45):              # a pixel tighter than slots, to fit five rows
+        well(draw, 7 + index % 9 * 18, 14 + index // 9 * 17, 18, 18)
+    well(draw, 0, 105, 18, 18)           # the row: the cast, its name and the arrow
+    well(draw, 20, 105, 124, 18, SCREEN)
+    for x, border, face in ((144, OUTLINE, (111, 111, 111)), (162, LIGHT, (82, 110, 148))):   # closed and open
+        button(draw, x, 105, border, face, 18, 18)
+        draw.polygon([(x + 5, 112), (x + 13, 112), (x + 9, 116)], fill=LIGHT)
+    return sheet
 
 
 def alloy_screen():
@@ -155,8 +168,7 @@ def hub_screen():
     sheet = Image.new("RGBA", (256, 256))
     draw = ImageDraw.Draw(sheet)
     panel(draw, 0, 0, 176, 208)
-    well(draw, 163, 17, 6, 114, SCREEN)  # the scroll bar
-    grid(draw, 7, 163, 9, 1)             # the casts on this wall
+    well(draw, 163, 17, 6, 137, SCREEN)  # the scroll bar
     well(draw, 7, 185, 162, 13, SCREEN)  # the status line
     well(draw, 0, 208, 154, 22, (170, 170, 170))   # a row of the list
     well(draw, 0, 230, 154, 22, (190, 190, 200))   # the row under the mouse
@@ -190,6 +202,7 @@ def main():
     (TEXTURES / "gui").mkdir(exist_ok=True)
     screen().save(TEXTURES / "gui/seared_caster.png")
     alloy_screen().save(TEXTURES / "gui/alloy_caster.png")
+    casts().save(TEXTURES / "gui/caster_casts.png")
     hub_screen().save(TEXTURES / "gui/caster_hub.png")
     side_settings().save(TEXTURES / "gui/side_settings.png")
 
