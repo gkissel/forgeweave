@@ -381,6 +381,10 @@ public final class ForgeweaveBlocks {
     public static final DeferredBlock<SearedCasterBlock> SEARED_CASTER = BLOCKS.register("seared_caster",
             () -> new SearedCasterBlock(searedProperties().setId(blockKey("seared_caster"))));
 
+    // #986 -- the Alloy Caster: the same with three tanks, for alloys. Original Forgeweave design.
+    public static final DeferredBlock<AlloyCasterBlock> ALLOY_CASTER = BLOCKS.register("alloy_caster",
+            () -> new AlloyCasterBlock(searedProperties().setId(blockKey("alloy_caster"))));
+
     // #441 (parity audit T9) -- the seared channel, upstream 1.12's BlockChannel (NOTICE.md). Same
     // seared strength and sound as the rest of the smeltery family; a channel is a thin trough
     // rather than a cube, so it skips occlusion culling.

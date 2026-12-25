@@ -1,0 +1,189 @@
+{
+    block: "forgeweave:alloy_caster",
+    decoder: "block_entity",
+    expect: {
+        batch: {
+            casts_left: -1,
+            count: 45,
+            item: {
+                count: 1,
+                id: "forgeweave:raw_cobalt"
+            },
+            more: [
+                {
+                    count: 45,
+                    item: {
+                        count: 1,
+                        id: "forgeweave:raw_ardite"
+                    }
+                }
+            ],
+            order: 1b,
+            progress: 1230,
+            target: "forgeweave:cast_ingot@forgeweave:manyullyn"
+        },
+        alloy: "forgeweave:rose_gold",
+        core: [I;
+            10,
+            64,
+            -20
+        ],
+        id: "forgeweave:alloy_caster",
+        input: {
+            items: [
+                {
+                    arrival: 5L,
+                    due: 7,
+                    slot: 0,
+                    stack: {
+                        count: 7,
+                        id: "forgeweave:raw_ardite"
+                    },
+                    target: "basin@forgeweave:manyullyn"
+                }
+            ]
+        },
+        last_target: "forgeweave:cast_ingot@forgeweave:manyullyn",
+        leftovers: {
+            fluids: [
+                {
+                    amount: 72,
+                    id: "forgeweave:molten_cobalt"
+                },
+                {
+                    amount: 48,
+                    id: "forgeweave:molten_iron"
+                }
+            ]
+        },
+        order_pour: 1b,
+        output: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 40,
+                    id: "forgeweave:manyullyn_ingot"
+                }
+            ]
+        },
+        pour: {
+            fluid: "forgeweave:molten_manyullyn",
+            progress: 24,
+            target: "forgeweave:cast_ingot@forgeweave:manyullyn"
+        },
+        rack: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "forgeweave:cast_ingot"
+                }
+            ],
+            default: 0
+        },
+        reserved: [
+            {
+                fluids: [
+                    {
+                        amount: 72,
+                        id: "forgeweave:molten_cobalt"
+                    }
+                ],
+                target: "basin@forgeweave:manyullyn"
+            }
+        ]
+    },
+    nbt: {
+        batch: {
+            casts_left: -1,
+            count: 45,
+            item: {
+                count: 1,
+                id: "forgeweave:raw_cobalt"
+            },
+            more: [
+                {
+                    count: 45,
+                    item: {
+                        count: 1,
+                        id: "forgeweave:raw_ardite"
+                    }
+                }
+            ],
+            order: 1b,
+            progress: 1230,
+            target: "forgeweave:cast_ingot@forgeweave:manyullyn"
+        },
+        alloy: "forgeweave:rose_gold",
+        core: [I;
+            10,
+            64,
+            -20
+        ],
+        id: "forgeweave:alloy_caster",
+        input: {
+            items: [
+                {
+                    arrival: 5L,
+                    due: 7,
+                    slot: 0,
+                    stack: {
+                        count: 7,
+                        id: "forgeweave:raw_ardite"
+                    },
+                    target: "basin@forgeweave:manyullyn"
+                }
+            ]
+        },
+        last_target: "forgeweave:cast_ingot@forgeweave:manyullyn",
+        leftovers: {
+            fluids: [
+                {
+                    amount: 72,
+                    id: "forgeweave:molten_cobalt"
+                },
+                {
+                    amount: 48,
+                    id: "forgeweave:molten_iron"
+                }
+            ]
+        },
+        order_pour: 1b,
+        output: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 40,
+                    id: "forgeweave:manyullyn_ingot"
+                }
+            ]
+        },
+        pour: {
+            fluid: "forgeweave:molten_manyullyn",
+            progress: 24,
+            target: "forgeweave:cast_ingot@forgeweave:manyullyn"
+        },
+        rack: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "forgeweave:cast_ingot"
+                }
+            ],
+            default: 0
+        },
+        reserved: [
+            {
+                fluids: [
+                    {
+                        amount: 72,
+                        id: "forgeweave:molten_cobalt"
+                    }
+                ],
+                target: "basin@forgeweave:manyullyn"
+            }
+        ]
+    },
+    what: "Issue #986: an Alloy Caster in the middle of an ordered batch, with every field set that it saves on top of the seared Caster's. `alloy` is the picked recipe's id. An order's target is its cast, an at sign and its alloy's recipe id. A batch lists the metals after the first under `more`. `reserved` is what an order that needs several batches has melted so far, which no other alloy may use, and `order_pour` tells whether the running pour belongs to an order. A batch and a pour never run together in play, but both are here so one fixture covers the whole format."
+}

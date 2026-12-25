@@ -23,6 +23,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
@@ -257,8 +258,45 @@ class PartItemTest {
                 Component.translatable("tooltip.forgeweave.part.missing_stats",
                         Component.translatable("material.forgeweave.stone").withStyle(Style.EMPTY.withColor(STONE_COLOR))),
                 Component.empty(),
-                traitLine("cheap", STONE_COLOR)),
+                traitLine("cheap", STONE_COLOR),
+                traitLine("cheapskate", STONE_COLOR)),
                 tooltip);
+    }
+
+    /**
+     * A part goes into slots that read other trait scopes than its own kind's: a large plate is a
+     * hammer's head, a longbow's grip and heavy armor's third part, a limb is also a head, and an
+     * arrow head also gives the projectile traits. The loose part names them all.
+     */
+    @Test
+    void aLoosePartNamesEveryTraitItCanGive() {
+        assertEquals(List.of("fractured", "melee_protection", "lightweight"), traitsOf(ForgeweaveItems.PART_LARGE_PLATE.get()));
+        assertEquals(List.of("lightweight", "fractured"), traitsOf(ForgeweaveItems.PART_BOW_LIMB.get()));
+        assertEquals(List.of("fractured", "enderference"), traitsOf(ForgeweaveItems.PART_ARROW_HEAD.get()));
+        // The shield reads the armor scope in every slot, its handle and binding included.
+        assertEquals(List.of("lightweight", "melee_protection"), traitsOf(ForgeweaveItems.PART_TOOL_HANDLE.get()));
+        assertEquals(List.of("fractured"), traitsOf(ForgeweaveItems.PART_PICKAXE_HEAD.get()));
+        assertEquals(List.of("melee_protection"), traitsOf(ForgeweaveItems.PART_MAILLE.get()));
+    }
+
+    /** The trait ids at the bottom of a loose part's tooltip, for a material with a different trait in every scope. */
+    private static List<String> traitsOf(PartItem part) {
+        Material stone = stone();
+        Material material = new Material(stone.head(), stone.handle(), stone.extraDurability(), stone.incorrectForTool(),
+                new Material.Traits(List.of(trait("lightweight")), List.of(trait("fractured")), List.of(),
+                        List.of(trait("enderference")), List.of(trait("melee_protection"))),
+                stone.craftingItems(), stone.repairItem(), stone.color(), stone.bow(), stone.bowstring());
+        List<Component> tooltip = new ArrayList<>();
+        part.append(partOf(part), registriesWith(STONE_ID, material), false, tooltip);
+        return tooltip.stream()
+                .filter(line -> line.getContents() instanceof TranslatableContents text && text.getKey().startsWith("trait."))
+                .peek(line -> assertEquals(STONE_COLOR, line.getStyle().getColor(), "in the material's own colour"))
+                .map(line -> ((TranslatableContents) line.getContents()).getKey().split("\\.")[2])
+                .toList();
+    }
+
+    private static Identifier trait(String path) {
+        return Identifier.fromNamespaceAndPath("forgeweave", path);
     }
 
     /** The compact tier never shows stats at all, so the missing-stats line stays a detailed-only thing. */

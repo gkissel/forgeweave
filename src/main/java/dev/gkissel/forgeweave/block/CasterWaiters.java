@@ -28,7 +28,7 @@ public final class CasterWaiters {
         List<BlockPos> woken = List.copyOf(waiting);
         waiting.clear();
         for (BlockPos pos : woken) {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SearedCasterBlockEntity caster) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CasterBlockEntity caster) {
                 caster.wake();
             }
         }

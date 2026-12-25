@@ -442,7 +442,7 @@ public class EnergizedTankGameTests {
     // ------------------------------------------------------------------ rig
 
     /** The tank's menu as the server builds it, the shape {@code ChestGameTests#openMenu} uses. */
-    private static EnergizedTankMenu openMenu(GameTestHelper helper, BlockPos pos, Player player) {
+    static EnergizedTankMenu openMenu(GameTestHelper helper, BlockPos pos, Player player) {
         BlockPos absolute = helper.absolutePos(pos);
         return new EnergizedTankMenu(0, player.getInventory(),
                 ContainerLevelAccess.create(helper.getLevel(), absolute), absolute);
