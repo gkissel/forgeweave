@@ -57,7 +57,7 @@ class PlateGearCastingTest {
             if (form == null) {
                 continue;
             }
-            String cast = row.getAsJsonObject("cast").get("item").getAsString();
+            String cast = row.get("cast").getAsString();
             boolean clay = cast.contains(":clay_");
             assertEquals("table", row.get("station").getAsString(), entry.getKey());
             assertEquals(clay, row.has("consumes_cast") && row.get("consumes_cast").getAsBoolean(), entry.getKey());
@@ -99,7 +99,7 @@ class PlateGearCastingTest {
                     String made = tag.replace("c:ingots/", "c:" + form + "s/");
                     for (String cast : List.of("forgeweave:cast_" + form, "forgeweave:clay_cast_" + form)) {
                         long found = casts.values().stream().filter(row -> form.equals(form(row))
-                                && row.getAsJsonObject("cast").get("item").getAsString().equals(cast)
+                                && row.get("cast").getAsString().equals(cast)
                                 && row.get("fluid").equals(melt.get("fluid"))
                                 && row.getAsJsonObject("result").getAsJsonArray("common_tag").toString().contains('"' + made + '"')
                                 && row.getAsJsonArray("neoforge:conditions").asList().containsAll(gate(melt))).count();
@@ -138,9 +138,11 @@ class PlateGearCastingTest {
 
     private static List<String> ingotTags(JsonObject melt) {
         JsonElement input = melt.get("input");
-        List<JsonElement> values = input.isJsonArray() ? input.getAsJsonArray().asList() : List.of(input);
-        return values.stream().map(JsonElement::getAsJsonObject).filter(value -> value.has("tag"))
-                .map(value -> value.get("tag").getAsString()).filter(tag -> tag.startsWith("c:ingots/")).toList();
+        List<JsonElement> values = input.isJsonArray() ? input.getAsJsonArray().asList()
+                : input.isJsonObject() && input.getAsJsonObject().has("children")
+                ? input.getAsJsonObject().getAsJsonArray("children").asList() : List.of(input);
+        return values.stream().filter(JsonElement::isJsonPrimitive).map(JsonElement::getAsString)
+                .filter(value -> value.startsWith("#c:ingots/")).map(value -> value.substring(1)).toList();
     }
 
     private static List<JsonElement> gate(JsonObject melt) {

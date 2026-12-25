@@ -136,7 +136,7 @@ public class PlateGearCastingGameTests {
                         new ItemStack(ForgeweaveItems.CAST_GEAR.get()), steel).result()
                         .is(ForgeweaveItems.materialForm("steel", MaterialForm.GEAR).get()), "molten steel must pour our steel gear");
         for (String absent : List.of("plate_tin_common", "clay_gear_tin_common", "gear_copper_common")) {
-            helper.assertTrue(casting(registries).get(Identifier.fromNamespaceAndPath(Forgeweave.MODID, absent)) == null,
+            helper.assertTrue(!casting(registries).containsKey(Identifier.fromNamespaceAndPath(Forgeweave.MODID, absent)),
                     absent + " must not load with nothing to pour");
         }
         helper.succeed();

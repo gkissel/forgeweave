@@ -23,6 +23,9 @@ public @interface GameTest {
     /** Ticks to wait after placing the structure, before the test function runs. */
     int setupTicks() default 0;
 
+    /** Leaves out the barrier ceiling, which since 1.21.5 sits right on top of the structure. */
+    boolean skyAccess() default false;
+
     /** Whether a failure fails the run. */
     boolean required() default true;
 }
