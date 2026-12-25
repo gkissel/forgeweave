@@ -3846,8 +3846,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "selected, one ingot's worth (144) at a time, until whatever is below is "
                         + "full. Right-click it again to stop it once the 144 in flight lands.\n\n"
                         + "Under the faucet goes one of two blocks. A Casting Table holds a cast and "
-                        + "makes ingots and tool parts. A Casting Basin holds nothing and makes full "
-                        + "blocks, at 1296 each, which is nine ingots.\n\n"
+                        + "makes ingots, plates, gears and tool parts. A Casting Basin holds nothing "
+                        + "and makes full blocks, at 1296 each, which is nine ingots.\n\n"
                         + "Once the table or basin is full, let it cool, then right-click to take the "
                         + "result. The cast stays behind for the next pour.\n\n"
                         + "A cast is the one thing on this page you cannot buy or mine. The next page "
@@ -3865,7 +3865,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "the shape's cost.\n\n"
                         + "An ingot cast works the same way, except the thing you pour over is any "
                         + "ingot at all, or a seared, clay or nether brick. Two gold, and you can cast "
-                        + "ingots of everything you ever melt.\n\n"
+                        + "ingots of everything you ever melt. A plate (1 ingot) or a gear (up to 4) "
+                        + "makes a cast too.\n\n"
                         + "So the metal era costs two gold ingots per part shape you intend to use. "
                         + "Carve the shape first, in the cheapest material you have.");
         add("book.forgeweave.casting.clay_casts.title", "Clay Casts");

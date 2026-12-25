@@ -1,0 +1,38 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_zinc",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/zinc"
+    ],
+    "prefer": [
+      "create"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "create:zinc_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/zinc"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/zinc"
+      ]
+    }
+  ]
+}

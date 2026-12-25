@@ -1,0 +1,42 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_invar",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/invar"
+    ],
+    "prefer": [
+      "modern_industrialization"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:invar_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:invar_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/invar"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/invar"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_titanium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/titanium"
+    ],
+    "prefer": [
+      "modern_industrialization"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:titanium_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:titanium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/titanium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/titanium"
+      ]
+    }
+  ]
+}

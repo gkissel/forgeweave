@@ -1,0 +1,31 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_hellforged",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/hellforged"
+    ],
+    "prefer": [
+      "neovitae"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/hellforged"
+      ]
+    }
+  ]
+}

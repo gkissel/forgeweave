@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_pulsating_alloy",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/pulsating_alloy"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "enderio:pulsating_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/pulsating_alloy"
+      ]
+    }
+  ]
+}

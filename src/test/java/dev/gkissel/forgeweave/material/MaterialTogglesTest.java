@@ -230,10 +230,11 @@ class MaterialTogglesTest {
                     names(recipe.remove(key), made);
                 }
             }
-            // Vanilla's own amethyst, basalt and netherite have their vanilla sources either way.
+            // Vanilla's own amethyst, basalt and netherite have their vanilla sources either way, and only other
+            // mods make a netherite nugget, plate or gear, each with a recipe of its own.
             boolean stays = made.stream().noneMatch(MaterialTogglesTest::gated)
                     && made.stream().filter(name -> name.indexOf(':') > 0)
-                            .noneMatch(name -> name.startsWith("minecraft:") || name.startsWith("c:nuggets/netherite"))
+                            .noneMatch(name -> name.startsWith("minecraft:") || name.matches("c:(nuggets|plates|gears)/netherite"))
                     && made.stream().noneMatch(name -> MaterialFamily.of(tryParse(name)) != null);
             if (stays) {
                 List<String> taken = new ArrayList<>();

@@ -1,0 +1,22 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_hollowsteel",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/hollowsteel"
+    ],
+    "prefer": [
+      "forgeweave"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/hollowsteel"
+      ]
+    }
+  ]
+}

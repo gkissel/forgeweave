@@ -1,0 +1,20 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_netherite",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/netherite"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/netherite"
+      ]
+    }
+  ]
+}

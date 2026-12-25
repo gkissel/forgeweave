@@ -12,6 +12,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.math.Fraction;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,7 +40,8 @@ import dev.gkissel.forgeweave.material.MaterialForm;
  * a pack changes a price. The {@link #EXCLUDED} tag turns the rule off for an item.
  *
  * <p>Prices never exceed the cheapest way a surveyed 1.21.1 mod makes the form. Where one mod is
- * cheaper than the rest, {@link #CHEAPER} prices that mod's own items instead of lowering everyone's.
+ * cheaper than the rest, {@link #CHEAPER} prices that mod's own items instead of lowering everyone's, and
+ * {@link #shareOfUsualPrice} carries the same discount to the casting table.
  * Only ores, raw ores and raw blocks take the ore bonus, and a raw form only when its metal has an ore:
  * the raw steel some mods craft from iron is not a mined thing to multiply.
  */
@@ -257,6 +260,26 @@ public final class MeltingForms {
         match(Identifier.parse(id), false, matches);
         match(Identifier.parse(id), true, matches);
         return matches.stream().map(match -> share(match.form, mod).price(unit)).min(Comparator.naturalOrder());
+    }
+
+    /**
+     * What {@code item} melts for as a form {@code tags} name, next to what that form usually melts for:
+     * 1/2 for a Modern Industrialization gear, 1 for nearly everything else. Casting charges the same
+     * share, so pouring an item and melting it always agree.
+     */
+    public static Fraction shareOfUsualPrice(Item item, List<Identifier> tags) {
+        return shareOfUsualPrice(BuiltInRegistries.ITEM.getKey(item).getNamespace(), tags);
+    }
+
+    /** Package-private for tests, which have no other mod's items. */
+    static Fraction shareOfUsualPrice(String mod, List<Identifier> tags) {
+        List<Match> matches = new ArrayList<>();
+        tags.forEach(tag -> match(tag, false, matches));
+        return matches.stream().findFirst().map(match -> {
+            Share usual = match.form.share;
+            Share own = share(match.form, mod);
+            return Fraction.getReducedFraction(own.of * usual.in, own.in * usual.of);
+        }).orElse(Fraction.ONE);
     }
 
     private static Share share(Form form, String mod) {
