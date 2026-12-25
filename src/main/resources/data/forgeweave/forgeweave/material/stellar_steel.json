@@ -1,0 +1,73 @@
+{
+  "head": {
+    "durability": 1400,
+    "mining_speed": 9.6,
+    "attack_damage": 8.5
+  },
+  "handle": {
+    "durability_modifier": 1.1,
+    "durability": 200
+  },
+  "extra_durability": 450,
+  "bow": {
+    "drawspeed": 0.4,
+    "range": 2.1,
+    "bonus_damage": 11.0
+  },
+  "plating": {
+    "helmet": {
+      "durability": 468,
+      "armor": 3.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
+    },
+    "chestplate": {
+      "durability": 681,
+      "armor": 8.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
+    },
+    "leggings": {
+      "durability": 638,
+      "armor": 6.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 553,
+      "armor": 3.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:energized2"
+    ],
+    "armor": [
+      "forgeweave:star_hull"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "scc:stellar_steel_ingot"
+      },
+      "value": 144
+    }
+  ],
+  "repair_item": {
+    "item": "scc:stellar_steel_ingot"
+  },
+  "cast_only": true,
+  "enchantability": 15,
+  "color": "#4A64B8",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "scc:stellar_steel_ingot"
+    }
+  ]
+}

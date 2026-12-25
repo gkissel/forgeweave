@@ -146,8 +146,8 @@ class ForgeweaveConfigConditionTest {
      * toggles" of {@code compat-server.toml} and lists them by name. This pins that list, in the
      * checklist's own order, against every on/off option {@link ForgeweaveConfig#COMPAT_SPEC}
      * defines. The checklist was written before #1136 added {@code emiPlugin}, #1329
-     * {@code ae2Autocrafting} and #1330 {@code refinedStorageAutocrafting}, so the shipped spec has those
-     * three on top of the checklist's twenty. The file's numeric tuning values (energy costs, buffer sizes and the like) are not toggles and are left out. A toggle
+     * {@code ae2Autocrafting}, #1330 {@code refinedStorageAutocrafting} and #1328 {@code sccOrders}, so the shipped spec has those
+     * four on top of the checklist's twenty. The file's numeric tuning values (energy costs, buffer sizes and the like) are not toggles and are left out. A toggle
      * added to or renamed in the spec fails here until this list names it too.
      */
     @Test
@@ -157,13 +157,13 @@ class ForgeweaveConfigConditionTest {
                 "apotheosisAffixes", "apotheosisEnchanting", "createRecipes", "immersiveEngineeringRecipes",
                 "enderIoRecipes", "powahHeatSources", "modifierDefinitions", "allthemodiumTiers",
                 "elementariumMaterials", "mekanismModules", "mysticalAgricultureAugments", "emiPlugin",
-                "ae2Autocrafting", "refinedStorageAutocrafting");
+                "ae2Autocrafting", "refinedStorageAutocrafting", "sccOrders");
         List<String> spec = new ArrayList<>();
         collectOptions(ForgeweaveConfig.COMPAT_SPEC.getSpec(), "", spec);
 
-        assertEquals(23, toggles.size());
+        assertEquals(24, toggles.size());
         assertEquals(toggles.stream().map(key -> "compat." + key).sorted().toList(), spec.stream().sorted().toList(),
-                "compat-server.toml's options must be exactly these twenty-three, all under [compat]");
+                "compat-server.toml's options must be exactly these twenty-four, all under [compat]");
     }
 
     private static void collectOptions(UnmodifiableConfig level, String prefix, List<String> out) {

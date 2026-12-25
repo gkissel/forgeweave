@@ -293,7 +293,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
                 int count = Math.min(input.available(slot), output.room(surplus));
                 if (count > 0) {
                     input.take(slot, count);
-                    output.add(surplus, count);
+                    output.add(surplus, count, forLatest(order, surplus, count));
                 }
             }
         }

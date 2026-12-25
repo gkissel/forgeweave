@@ -140,6 +140,14 @@ of its blocks the release touched, plus these three, which are standing:
 - **The acceptance playthrough** from SCOPE.md's M8 section, on a fresh dedicated server with the
   integrated mods installed and no cheats.
 
+A release that touches the Casters or `compat/scc` also needs this pass with Super Cool Calculator installed:
+
+- **SCC orders**, on a network with a Processing Calculator against a Seared Caster on a Nether core and one
+  against an Alloy Caster, each with that side on In and out. Order 64 iron ingots, a gear, a block and an
+  alloy. Every order finishes with the exact raw iron and alloy yield. Do it once more through a Caster Hub that
+  AE2 and Refined Storage 2 order from at the same time: each network gets its own results. Then turn `sccOrders` off,
+  restart, and check that the network offers none of them.
+
 None of the integrated mods is on the build or test classpath (JC-B), so no automated test ever sees
 one. These lines are the only check those integrations get.
 

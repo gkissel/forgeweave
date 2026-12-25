@@ -2,10 +2,9 @@ package dev.gkissel.forgeweave.block;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -13,13 +12,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -30,6 +29,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
+import dev.gkissel.forgeweave.caster.BlockSides;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterHubView;
 import dev.gkissel.forgeweave.caster.CasterOutput;
@@ -57,10 +57,6 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     private boolean fillFirst;
     private long lastPushTick = Long.MIN_VALUE / 2;
 
-    private final Map<SideMode, IItemHandler> itemHandlers = new EnumMap<>(Map.of(
-            SideMode.INPUT, new ItemAccess(SideMode.INPUT),
-            SideMode.OUTPUT, new ItemAccess(SideMode.OUTPUT),
-            SideMode.IN_AND_OUT, new ItemAccess(SideMode.IN_AND_OUT)));
     private final IFluidHandler fluidHandler = new LeftoverAccess();
 
     public CasterHubBlockEntity(BlockPos pos, BlockState state) {
@@ -97,7 +93,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
         }
         ItemStack rest = stack;
         for (CasterBlockEntity caster : able) {
-            rest = ItemHandlerHelper.insertItemStacked(caster.itemHandler(SideMode.INPUT), rest, simulate);
+            rest = ItemHandlerHelper.insertItemStacked(caster.itemsIn(), rest, simulate);
             if (rest.isEmpty()) {
                 break;
             }
@@ -106,18 +102,6 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
             handedOver();
         }
         return rest;
-    }
-
-    /**
-     * Gives an order to one Caster, whole or not at all, see {@link CasterBlockEntity#accept}. This is
-     * the door for SCC. AE2 and Refined Storage don't name a cast, see {@code PatternOrder} and
-     * {@code IngredientOrder}.
-     */
-    public boolean accept(List<ItemStack> stacks, CastTarget target, @Nullable ResourceLocation alloy, boolean simulate) {
-        if (stacks.stream().allMatch(ItemStack::isEmpty)) {
-            return false;
-        }
-        return offer(caster -> caster.accept(stacks, target, alloy, simulate), simulate);
     }
 
     /** From the top down to fill the first, or else the least busy one first and whoever stands still last. */
@@ -141,6 +125,13 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
         return casters().stream().allMatch(CasterBlockEntity::isDone);
     }
 
+    /** Into the first Caster, whose output comes out here, or else onto the floor. */
+    @Override
+    protected void handBack(List<ItemStack> stacks, String network) {
+        casters().stream().findFirst().ifPresentOrElse(caster -> caster.handBack(stacks, network),
+                () -> stacks.forEach(stack -> Block.popResource(level, worldPosition, stack)));
+    }
+
     private void handedOver() {
         ForgeweaveCriteriaTriggers.CASTER_HUB_INSERT.get().triggerNear(level, worldPosition);
     }
@@ -160,7 +151,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
             push(casters);
         }
         if (!casters.isEmpty()) {
-            pullInto(itemHandlers.get(SideMode.INPUT));
+            pullInto(new ItemAccess(SideMode.INPUT, () -> null));
         }
         working = casters.stream().anyMatch(CasterPartBlockEntity::isWorking);
         boolean waits = casters.stream().anyMatch(caster -> !caster.output().isEmpty()) && !sides.pushTargets().isEmpty()
@@ -173,9 +164,9 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
         if (level.getGameTime() - lastPushTick < RECHECK_INTERVAL_TICKS) {
             return;
         }
-        for (IItemHandler destination : sides.pushTargets()) {
+        for (BlockSides.Neighbour destination : sides.pushTargets()) {
             lastPushTick = level.getGameTime();
-            casters.forEach(caster -> caster.output().pushInto(destination));
+            casters.forEach(caster -> caster.output().pushInto(destination.items(), destination.network()));
         }
     }
 
@@ -225,10 +216,20 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     /** Face by face like the Casters' own, and like an In and out face for whoever asks without a side. */
     static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.CASTER_HUB.get(),
-                (hub, side) -> side != null && hub.isOrderedFrom(side) ? null
-                        : hub.itemHandlers.get(side == null ? SideMode.IN_AND_OUT : hub.sides().mode(side)));
+                (hub, side) -> hub.itemHandlerAt(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ForgeweaveBlockEntities.CASTER_HUB.get(),
-                (hub, side) -> side == null || hub.sides().mode(side).gives() ? hub.fluidHandler : null);
+                (hub, side) -> hub.fluidHandlerAt(side));
+    }
+
+    @Override
+    @Nullable
+    protected final IItemHandler itemHandler(SideMode mode, Supplier<String> network) {
+        return mode == SideMode.OFF ? null : new ItemAccess(mode, network);
+    }
+
+    @Override
+    protected final IFluidHandler fluidHandler() {
+        return fluidHandler;
     }
 
     /**
@@ -238,10 +239,12 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     private final class ItemAccess implements IItemHandler {
         private final int inputs;
         private final boolean gives;
+        private final Supplier<String> network;
 
-        private ItemAccess(SideMode mode) {
+        private ItemAccess(SideMode mode, Supplier<String> network) {
             this.inputs = mode.accepts() ? 1 : 0;
             this.gives = mode.gives();
+            this.network = network;
         }
 
         /** The output that {@code slot} belongs to, or {@code null}. Casters come and go, so any number can come in. */
@@ -260,7 +263,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
         @Override
         public ItemStack getStackInSlot(int slot) {
             CasterOutput output = output(slot);
-            return output == null ? ItemStack.EMPTY : output.getItem((slot - inputs) % CasterOutput.SLOTS);
+            return output == null ? ItemStack.EMPTY : output.visible((slot - inputs) % CasterOutput.SLOTS, output.networkOf(network));
         }
 
         @Override
@@ -274,9 +277,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
             if (output == null || amount <= 0) {
                 return ItemStack.EMPTY;
             }
-            int from = (slot - inputs) % CasterOutput.SLOTS;
-            ItemStack held = output.getItem(from);
-            return simulate ? held.copyWithCount(Math.min(amount, held.getCount())) : output.removeItem(from, amount);
+            return output.take((slot - inputs) % CasterOutput.SLOTS, amount, output.networkOf(network), simulate);
         }
 
         @Override
@@ -293,7 +294,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     /** The leftovers of every Caster in turn, for one pipe to empty. */
     private final class LeftoverAccess implements IFluidHandler {
         private List<IFluidHandler> handlers() {
-            return casters().stream().map(caster -> caster.fluidHandler(true)).toList();
+            return casters().stream().map(CasterBlockEntity::fluidHandler).toList();
         }
 
         private FluidStack fluidIn(int tank) {

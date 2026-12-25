@@ -589,6 +589,14 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue CREATE_RECIPES;
 
     /**
+     * Issue #1328: Super Cool Calculator orders through the Casters. Read on every question the mod asks,
+     * in {@code SccPort}, so off takes effect at once and nothing that waits in a Caster is lost.
+     *
+     * @see #DRACONIC_FUSION
+     */
+    public static final ModConfigSpec.BooleanValue SCC_ORDERS;
+
+    /**
      * Issue #995 (D-M8-12, D-M8-16): Immersive Engineering's arc furnace, crusher and metal press
      * carrying the same generated rows as {@link #CREATE_RECIPES}, for Immersive Engineering's recipe
      * types instead of Create's.
@@ -1526,6 +1534,14 @@ public final class ForgeweaveConfig {
                         "selected cast. Off, an Autocrafter only puts items in, and they go to the selected cast.",
                         "Has no effect without Refined Storage installed.")
                 .define("refinedStorageAutocrafting", true);
+        // Issue #1328. Appended for the same key-order reason the ones above are.
+        SCC_ORDERS = builder
+                .comment("If true, the Seared Caster and the Alloy Caster work as machines of Super Cool Calculator:",
+                        "a Processing Calculator at a Caster melts, alloys and casts whatever the network orders,",
+                        "whichever cast is selected there. Off, a calculator sees a Caster like a hopper does, and",
+                        "everything goes to the selected cast. Turning it off in a running game also needs a",
+                        "restart before Super Cool Calculator reads Forgeweave's pages out of the recipe viewer again.")
+                .define("sccOrders", true);
         builder.pop();
         COMPAT_SPEC = builder.build();
 
@@ -1586,7 +1602,7 @@ public final class ForgeweaveConfig {
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
                 POWAH_HEAT_SOURCES, OCCULTISM_RITUALS, IMMERSIVE_ENGINEERING_RECIPES, ENDER_IO_RECIPES,
                 ALLTHEMODIUM_TIERS, ELEMENTARIUM_MATERIALS, MEKANISM_MODULES, MYSTICAL_AGRICULTURE_AUGMENTS,
-                AE2_AUTOCRAFTING, REFINED_STORAGE_AUTOCRAFTING);
+                AE2_AUTOCRAFTING, REFINED_STORAGE_AUTOCRAFTING, SCC_ORDERS);
     }
 
     private ForgeweaveConfig() {}

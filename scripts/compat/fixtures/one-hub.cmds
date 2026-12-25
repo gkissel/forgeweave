@@ -1,0 +1,45 @@
+# Issue #1328, for the rig pass, at x 64-72 and clear of the corpus. One Caster Hub with two seared Casters and an Alloy
+# Caster, and two networks that order through it at the same time: an AE2 Pattern Provider on its right side, and an RS2
+# Autocrafter on top with an RS2 Interface under it to take the results. Both want 64 iron ingots and 3 iron gears, so
+# only the note of who ordered what tells the results apart. AE2 wants 6 manyullyn as well, and RS2 30 gold.
+# Every Caster has the nugget cast selected, which no pattern asks for. The sprint is ten minutes of game time.
+forceload add 48 -16 95 31
+fill 66 -60 2 68 -60 4 forgeweave:seared_bricks
+fill 66 -59 1 68 -59 1 forgeweave:seared_bricks
+fill 66 -59 5 68 -59 5 forgeweave:seared_bricks
+setblock 65 -59 2 forgeweave:seared_tank
+data merge block 65 -59 2 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 65 -59 3 forgeweave:seared_tank
+data merge block 65 -59 3 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 65 -59 4 forgeweave:seared_tank
+data merge block 65 -59 4 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 69 -59 2 forgeweave:seared_caster[facing=east]{cast:"forgeweave:cast_nugget"}
+setblock 69 -59 3 forgeweave:seared_caster[facing=east]{cast:"forgeweave:cast_nugget"}
+setblock 69 -59 4 forgeweave:alloy_caster[facing=east]{cast:"forgeweave:cast_nugget"}
+setblock 68 -59 5 forgeweave:caster_hub[facing=south]{sides:{front:"in_and_out",right:"in_and_out",top:"input",bottom:"output"}}
+setblock 67 -59 1 forgeweave:standard_core[facing=north,active=false]
+setblock 70 -59 5 ae2:creative_energy_cell
+setblock 71 -59 5 ae2:drive[facing=east]{inv:{item0:{count:1,id:"ae2:item_storage_cell_64k",components:{"ae2:storage_cell_inv":[{"#":500L,"#t":"ae2:i",id:"minecraft:raw_iron"},{"#":100L,"#t":"ae2:i",id:"minecraft:raw_gold"},{"#":100L,"#t":"ae2:i",id:"forgeweave:raw_cobalt"},{"#":100L,"#t":"ae2:i",id:"forgeweave:raw_ardite"}]}}}}
+setblock 70 -58 5 ae2:1k_crafting_storage
+setblock 72 -59 5 ae2:1k_crafting_storage
+setblock 71 -60 5 ae2:1k_crafting_storage
+setblock 69 -59 5 ae2:pattern_provider{patterns:[{Slot:0,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"minecraft:raw_iron"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"minecraft:iron_ingot"}]}}},{Slot:1,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":4L,"#t":"ae2:i",id:"minecraft:iron_ingot"}],sparseOutputs:[{"#":1L,"#t":"ae2:i",id:"enderio:iron_gear"}]}}},{Slot:2,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"forgeweave:raw_cobalt"},{"#":2L,"#t":"ae2:i",id:"forgeweave:raw_ardite"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"forgeweave:manyullyn_ingot"}]}}},{Slot:3,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"minecraft:raw_gold"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"minecraft:gold_ingot"}]}}}]}
+setblock 68 -60 5 refinedstorage:interface
+setblock 68 -60 6 refinedstorage:cable
+setblock 68 -60 7 refinedstorage:cable
+setblock 67 -60 7 refinedstorage:cable
+setblock 66 -60 7 refinedstorage:cable
+setblock 66 -60 8 refinedstorage:creative_controller
+setblock 65 -60 7 refinedstorage:external_storage[direction=up]
+setblock 65 -59 7 minecraft:barrel{Items:[{Slot:0b,count:64,id:"minecraft:raw_iron"},{Slot:1b,count:64,id:"minecraft:raw_iron"},{Slot:2b,count:64,id:"minecraft:raw_iron"},{Slot:3b,count:64,id:"minecraft:raw_iron"},{Slot:4b,count:64,id:"minecraft:raw_iron"},{Slot:5b,count:64,id:"minecraft:raw_iron"},{Slot:6b,count:64,id:"minecraft:raw_iron"},{Slot:7b,count:64,id:"minecraft:raw_gold"},{Slot:8b,count:64,id:"forgeweave:raw_cobalt"},{Slot:9b,count:64,id:"forgeweave:raw_ardite"}]}
+setblock 66 -59 7 refinedstorage:cable
+setblock 66 -58 7 refinedstorage:cable
+setblock 66 -57 7 refinedstorage:cable
+setblock 66 -57 6 refinedstorage:cable
+setblock 66 -57 5 refinedstorage:cable
+setblock 67 -57 5 refinedstorage:cable
+setblock 68 -57 5 refinedstorage:cable
+setblock 68 -58 5 refinedstorage:autocrafter[direction=down]{patterns:{i0:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1328,0,0,1],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:raw_iron",components:{}},amount:2L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:3L}}]}}},i1:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1328,0,0,2],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:4L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"enderio:iron_gear",components:{}},amount:1L}}]}}},i2:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1328,0,0,3],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"forgeweave:raw_cobalt",components:{}},amount:2L},allowedAlternativeIds:[]}},{input:{input:{resource:{type:"refinedstorage:item",item:"forgeweave:raw_ardite",components:{}},amount:2L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"forgeweave:manyullyn_ingot",components:{}},amount:3L}}]}}},i3:{id:"refinedstorage:pattern",count:1,components:{"refinedstorage:pattern_state":{id:[I;1328,0,0,4],type:"processing"},"refinedstorage:processing_pattern_state":{ingredients:[{input:{input:{resource:{type:"refinedstorage:item",item:"minecraft:raw_gold",components:{}},amount:2L},allowedAlternativeIds:[]}}],outputs:[{resource:{resource:{type:"refinedstorage:item",item:"minecraft:gold_ingot",components:{}},amount:3L}}]}}}}}
+setblock 71 -59 6 ae2:interface{config:[{"#":64L,"#t":"ae2:i",id:"minecraft:iron_ingot"},{"#":3L,"#t":"ae2:i",id:"enderio:iron_gear"},{"#":6L,"#t":"ae2:i",id:"forgeweave:manyullyn_ingot"}],upgrades:[{Slot:0,count:1,id:"ae2:crafting_card"}]}
+setblock 64 -60 7 refinedstorage:interface{rf:{s0:{resource:{type:"refinedstorage:item",item:"minecraft:iron_ingot",components:{}},amount:64L},s1:{resource:{type:"refinedstorage:item",item:"enderio:iron_gear",components:{}},amount:3L},s2:{resource:{type:"refinedstorage:item",item:"minecraft:gold_ingot",components:{}},amount:30L}},upgr:{i0:{id:"refinedstorage:autocrafting_upgrade",count:1}}}
+tick sprint 12000

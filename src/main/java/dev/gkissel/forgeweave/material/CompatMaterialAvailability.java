@@ -165,7 +165,11 @@ public final class CompatMaterialAvailability {
             entry("awakened_supremium", "mysticalagriculture:awakened_supremium_ingot"),
             entry("insanium", "mysticalagradditions:insanium_ingot"),
             entry("prosperity", "mysticalagriculture:prosperity_ingot"),
-            entry("soulium", "mysticalagriculture:soulium_ingot"));
+            entry("soulium", "mysticalagriculture:soulium_ingot"),
+            // #1331: Super Cool Calculator. Its star shard is a Part Builder material with nothing of ours to hide.
+            entry("stellar_steel", "scc:stellar_steel_ingot"),
+            entry("stellar_neutronium", "scc:neutronium"),
+            entry("stellar_dark_matter", "scc:dark_matter"));
 
     // Elementarium's six presets gate on neoforge:mod_loaded plus the elementariumMaterials toggle
     // rather than on an item, so they get this check instead of an ANY_OF row.
