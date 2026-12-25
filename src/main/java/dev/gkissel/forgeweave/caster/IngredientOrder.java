@@ -26,12 +26,13 @@ public record IngredientOrder(List<ItemStack> inputs) {
      * Gives the whole order to one Caster that can make it, {@code block} itself or one behind a Hub. Returns
      * whether one took it.
      *
+     * @param network  who the results are for, see {@link OrderNetworks}
      * @param simulate answers without giving anything. The real thing then goes through in the same tick
      */
-    public boolean placeIn(CasterPartBlockEntity block, boolean simulate) {
+    public boolean placeIn(CasterPartBlockEntity block, String network, boolean simulate) {
         CastTarget order = pickFrom(block.casters());
         return order != null && block.offer(caster -> !caster.resultOf(inputs, order).isEmpty()
-                && caster.accept(inputs, order, order.alloy(), simulate), simulate);
+                && caster.accept(inputs, order, network, simulate), simulate);
     }
 
     /**

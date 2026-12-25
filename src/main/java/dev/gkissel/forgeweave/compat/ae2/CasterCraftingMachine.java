@@ -5,10 +5,12 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -43,6 +45,11 @@ record CasterCraftingMachine(CasterPartBlockEntity caster) implements ICraftingM
         event.registerBlockEntity(AECapabilities.CRAFTING_MACHINE, ForgeweaveBlockEntities.CASTER_HUB.get(), CasterCraftingMachine::at);
     }
 
+    /** Every block with a cable connection, cables and the parts on them too, whichever add-on it is from. */
+    static boolean isNetwork(Level level, BlockPos pos, Direction side) {
+        return level.getCapability(AECapabilities.IN_WORLD_GRID_NODE_HOST, pos) != null;
+    }
+
     /** Nothing on a face that takes no items, and nothing with the toggle off, which leaves the plain item handler. */
     @Nullable
     private static ICraftingMachine at(CasterPartBlockEntity caster, @Nullable Direction side) {
@@ -71,7 +78,7 @@ record CasterCraftingMachine(CasterPartBlockEntity caster) implements ICraftingM
         handedOver.forEach(entry -> items.add(new GenericStack(entry.getKey(), entry.getLongValue())));
         List<ItemStack> in = stacks(items, CasterInput.SLOTS * Item.ABSOLUTE_MAX_STACK_SIZE);
         List<ItemStack> out = stacks(pattern.getOutputs(), Integer.MAX_VALUE);
-        return in != null && out != null && new PatternOrder(in, out).placeIn(caster, false);
+        return in != null && out != null && new PatternOrder(in, out).placeIn(caster, ForgeweaveAe2Compat.MODID, false);
     }
 
     /** {@code null} if anything isn't an item, or if there are more than {@code most} of it. */

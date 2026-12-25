@@ -54,7 +54,7 @@ def family_of(material: str) -> str:
         return "pedra"
     if material in {"dragonstone", "mana_diamond", "mana_pearl"}:
         return "cristal"
-    if material == "ice":
+    if material in {"ice", "star_shard"}:
         return "cristal"
     if material == "blaze":
         return "energia"
@@ -74,7 +74,8 @@ def family_of(material: str) -> str:
     if material in {"draconium", "draconium_awakened", "draconium_core", "wyvern",
                     "awakened", "chaotic", "dark_matter", "red_matter", "infinity",
                     "cosmic_neutronium", "awakened_supremium", "infused_alloy",
-                    "reinforced_alloy", "atomic_alloy"}:
+                    "reinforced_alloy", "atomic_alloy",
+                    "stellar_neutronium", "stellar_dark_matter"}:
         return "energia"
     return "metal"
 

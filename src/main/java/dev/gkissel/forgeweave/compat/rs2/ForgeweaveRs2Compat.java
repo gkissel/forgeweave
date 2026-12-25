@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
+import dev.gkissel.forgeweave.caster.OrderNetworks;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
@@ -30,6 +31,7 @@ public final class ForgeweaveRs2Compat {
     public static void register(IEventBus modEventBus) {
         // Refined Storage keeps its factories in a plain set, so not from a parallel worker.
         modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CasterPatternSink::register));
+        OrderNetworks.register(MODID, CasterPatternSink::isNetwork);
     }
 
     /** Whether {@code state} is an Autocrafter that orders from a Caster next to it, as long as the toggle is on. */

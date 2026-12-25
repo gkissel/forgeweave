@@ -44,6 +44,15 @@ A Pattern Provider or an Autocrafter against a Caster Hub reaches every Caster i
 - Metals that make an alloy together wait in the network while there is no Alloy Caster.
 - A Caster in a chunk that isn't loaded gets no orders. Casters added later take part as soon as they are in the wall.
 
+## Several networks at once
+
+Applied Energistics 2, Refined Storage 2 and [Super Cool Calculator](super-cool-calculator.md) can all order from the same Caster or through the same Hub at the same time. The Caster notes which network each order came from. That network gets the results, and the others neither see nor get them, even if two have ordered the same ingots.
+
+- Give each network a side of its own that lets items out: the Pattern Provider's side, one with a Refined Storage 2 Interface or Importer, and the calculator's side. Results for a network with no such side stay in the Caster.
+- A chest, a hopper or a pipe next to the block belongs to no network and takes whatever comes out, so don't put one on an Output side.
+- Whatever a hopper or a player put in belongs to nobody, and goes to the first side that takes it.
+- Two networks of the same mod count as one. Give them Casters in different walls.
+
 ## What to write on a pattern
 
 Write what your core gives. The same ore gives a different amount on each core, and ingots always give the same.

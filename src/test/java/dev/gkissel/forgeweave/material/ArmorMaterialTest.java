@@ -148,7 +148,9 @@ class ArmorMaterialTest {
             // no armor, like wood, stone and string.
             Stream.of("manasteel", "elementium", "terrasteel", "mana_diamond", "mana_pearl", "dragonstone"),
             // Thaumaturge's thaumium and void metal.
-            Stream.of("thaumium", "void_metal"))
+            Stream.of("thaumium", "void_metal"),
+            // #1331: Super Cool Calculator's three metals. Its star shard builds no armor.
+            Stream.of("stellar_steel", "stellar_neutronium", "stellar_dark_matter"))
             .flatMap(java.util.function.Function.identity())
             .collect(java.util.stream.Collectors.toSet());
 

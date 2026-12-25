@@ -202,7 +202,7 @@ class BookStructureTest {
                 "entity_melting", "energized", "furnace", "furnace_structure", "furnace_multiblock",
                 "reservoir", "reservoir_structure", "reservoir_multiblock", "caster", "caster_working",
                 "caster_casts", "alloy_caster", "caster_hub", "caster_networks",
-                "caster_refined_storage", "caster_stops"),
+                "caster_refined_storage", "caster_network", "caster_stops"),
                 pages.stream().map(PageDef::name).toList(),
                 "#1105: bricks, then the rules, then the picture, then melting, heat, cores, what "
                         + "walks in, energy, and the two non-smeltery seared multiblocks, each as "

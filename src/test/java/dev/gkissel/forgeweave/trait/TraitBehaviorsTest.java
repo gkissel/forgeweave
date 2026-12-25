@@ -95,6 +95,8 @@ class TraitBehaviorsTest {
             "{\"behavior\":\"forgeweave:stat_scales_with_wear\",\"stat\":\"protection\",\"coefficient\":0.5}",
             "{\"behavior\":\"forgeweave:damage_type_immunity\",\"damage_type\":\"minecraft:is_lightning\"}",
             "{\"behavior\":\"forgeweave:vent_explosions\",\"knockback_factor\":0.05}",
+            // #1331.
+            "{\"behavior\":\"forgeweave:star_hull\",\"amount\":1.25}",
             // #1091.
             "{\"behavior\":\"forgeweave:knockback_resistance\",\"resistance\":0.3}",
             // #1093, both shapes: a tagged protection and the untagged one.
@@ -126,7 +128,7 @@ class TraitBehaviorsTest {
     /** Every registered behaviour id has a row above -- a new entry without a round-trip case fails here. */
     @Test
     void everyRegisteredBehaviorIsCoveredAbove() {
-        assertEquals(41, TraitBehaviors.ids().size(), "add a round-trip case for the new behaviour: " + TraitBehaviors.ids());
+        assertEquals(42, TraitBehaviors.ids().size(), "add a round-trip case for the new behaviour: " + TraitBehaviors.ids());
     }
 
     /**

@@ -1,10 +1,10 @@
 package dev.gkissel.forgeweave.block;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -37,6 +37,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.advancement.SimpleForgeweaveTrigger;
 import dev.gkissel.forgeweave.caster.AlloyView;
+import dev.gkissel.forgeweave.caster.BlockSides;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterBatch;
 import dev.gkissel.forgeweave.caster.CasterInput;
@@ -45,6 +46,7 @@ import dev.gkissel.forgeweave.caster.CasterOverlay;
 import dev.gkissel.forgeweave.caster.CasterRecipes;
 import dev.gkissel.forgeweave.caster.CasterStatus;
 import dev.gkissel.forgeweave.caster.CasterView;
+import dev.gkissel.forgeweave.caster.Promises;
 import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -91,6 +93,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     private static final String TAG_LAST_TARGET = "last_target";
     private static final String TAG_RESERVED = "reserved";
     private static final String TAG_FLUIDS = "fluids";
+    private static final String TAG_PROMISED = "promised";
     private static final String TAG_ORDER_POUR = "order_pour";
 
     protected final CasterInput input = new CasterInput(this::contentsChanged);
@@ -98,10 +101,8 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     /** Bottomless, because the metal of a batch has to land somewhere. {@link #LEFTOVER_LIMIT} is what keeps it small. */
     protected final SmelteryTank leftovers = new SmelteryTank(Integer.MAX_VALUE, this::contentsChanged);
 
-    private final Map<SideMode, IItemHandler> itemHandlers = new EnumMap<>(Map.of(
-            SideMode.INPUT, new ItemAccess(SideMode.INPUT),
-            SideMode.OUTPUT, new ItemAccess(SideMode.OUTPUT),
-            SideMode.IN_AND_OUT, new ItemAccess(SideMode.IN_AND_OUT)));
+    /** Where a Hub and Pull put things in, which nobody takes anything out of. */
+    private final IItemHandler itemsIn = new ItemAccess(SideMode.INPUT, () -> null);
     private final IFluidHandler fluidHandler = new LeftoverAccess();
 
     /** The cast for whatever comes in without asking for one. Always names a cast of its own. */
@@ -121,8 +122,15 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
      */
     private final Map<CastTarget, List<FluidStack>> reserved = new LinkedHashMap<>();
 
+    /** Which network waits for what, for each order that isn't finished. */
+    private final Map<CastTarget, Promises> promised = new LinkedHashMap<>();
+
     protected CasterStatus status = CasterStatus.NONE;
     private long lastPushTick = Long.MIN_VALUE / 2;
+    private int temperature;
+    private long temperatureTick = Long.MIN_VALUE / 2;
+    @Nullable
+    private CasterHost temperatureHost;
 
     /** A cast cooling without a melt: leftovers, or the multiblock's tank. The fluid stays put until it is done. */
     protected static final class Pour {
@@ -190,8 +198,9 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
      */
     public final List<ItemStack> resultOf(List<ItemStack> stacks, CastTarget order) {
         List<ItemStack> results = yieldOf(stacks, order);
-        return !results.isEmpty() && results.stream().allMatch(result -> output.room(result.copyWithCount(1)) > 0)
-                && isReadyFor(host(), stacks.stream().map(recipes()::melting)) ? results : List.of();
+        CasterHost host = host();
+        return host != null && !results.isEmpty() && results.stream().allMatch(result -> output.room(result.copyWithCount(1)) > 0)
+                && isReadyFor(stacks, host, host.casterFuel().temperature()) ? results : List.of();
     }
 
     @Override
@@ -224,6 +233,28 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
      * @param simulate answers without taking anything
      */
     public abstract boolean accept(List<ItemStack> stacks, CastTarget target, @Nullable ResourceLocation alloy, boolean simulate);
+
+    /**
+     * Takes every one of {@code stacks} for {@code order}, or none of them, and keeps what they come out as
+     * for {@code network}. Another one at the same Caster or Hub would otherwise get it.
+     */
+    public final boolean accept(List<ItemStack> stacks, CastTarget order, String network, boolean simulate) {
+        List<ItemStack> results = simulate ? List.of() : yieldOf(stacks, order);
+        if (!accept(stacks, order, order.alloy(), simulate)) {
+            return false;
+        }
+        if (!results.isEmpty()) {
+            Promises owed = promised.computeIfAbsent(order, key -> new Promises());
+            results.forEach(result -> owed.add(network, result, result.getCount()));
+        }
+        return true;
+    }
+
+    /** Says that {@code count} of {@code item}, which {@code order} had no use for, go back to whoever ordered it last. */
+    protected final List<Promises.Promise> forLatest(CastTarget order, ItemStack item, int count) {
+        Promises owed = promised.get(order);
+        return owed == null || owed.latest() == null ? List.of() : List.of(new Promises.Promise(owed.latest(), item, count));
+    }
 
     /** Tells whoever stands near that a cast is done. */
     protected abstract SimpleForgeweaveTrigger castTrigger();
@@ -295,15 +326,77 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
                 && (batch == null || !batch.askedFor().equals(entry.getKey()))
                 && (pour == null || !pour.askedFor().equals(entry.getKey()))
                 && !isOwed(entry.getKey(), entry.getValue()));
+        promised.keySet().removeIf(order -> !isWaiting(order) && !reserved.containsKey(order)
+                && (batch == null || !batch.askedFor().equals(order)) && (pour == null || !pour.askedFor().equals(order)));
     }
 
-    /** Whether an order for {@code metals} could begin melting now, see {@link #resultOf}. */
-    protected boolean isReadyFor(@Nullable CasterHost host, Stream<MeltingRecipe> metals) {
-        if (host == null || host.casterHeat() == null || level.hasNeighborSignal(worldPosition)) {
+    /**
+     * Whether an order for {@code stacks} could begin melting now, leaving out how much room there is. Lights
+     * nothing, and is cheap enough to ask every tick: the heat it goes by is up to one melt tick old.
+     */
+    public final boolean isReadyFor(List<ItemStack> stacks) {
+        CasterHost host = host();
+        return host != null && isReadyFor(stacks, host, temperatureOf(host));
+    }
+
+    private boolean isReadyFor(List<ItemStack> stacks, CasterHost host, int temperature) {
+        int heat = temperature - MeltingRecipe.AMBIENT_TEMPERATURE;
+        return host.casterHeat() != null && heat >= MIN_HEAT && !level.hasNeighborSignal(worldPosition)
+                && stacks.stream().map(recipes()::melting).allMatch(melting -> melting != null && heat >= neededHeat(melting));
+    }
+
+    /** Asking the multiblock can send its fuel gauge to every client nearby, which is too much for every tick. */
+    private int temperatureOf(CasterHost host) {
+        long now = level.getGameTime();
+        if (now < temperatureTick || now - temperatureTick >= WORK_INTERVAL_TICKS || temperatureHost != host) {
+            temperatureTick = now;
+            temperatureHost = host;
+            temperature = host.casterFuel().temperature();
+        }
+        return temperature;
+    }
+
+    // ------------------------------------------------------------------ orders
+
+    /** Whether an order that comes in now would be worked on: switched on, melting items, in a standing multiblock with heat. */
+    public boolean takesOrders() {
+        if (level == null || level.isClientSide || !isEnabled() || !takesItems()) {
             return false;
         }
-        int heat = host.casterFuel().temperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
-        return heat >= MIN_HEAT && metals.allMatch(melting -> heat >= neededHeat(melting));
+        CasterHost host = host();
+        return host != null && host.casterHeat() != null;
+    }
+
+    /** What an ore's metal is multiplied by here, or 0 without a multiblock. */
+    public float oreYield() {
+        CasterHost host = host();
+        return host == null ? 0 : host.casterYield();
+    }
+
+    /** The items that are melting, and those that have melted and wait for room to be cast. */
+    public List<ItemStack> itemsInWork() {
+        return batch == null ? List.of()
+                : batch.parts().stream().map(part -> part.item().copyWithCount(part.count())).toList();
+    }
+
+    /** Whether there is metal to cast that no batch accounts for: in a cast already, or still to go into one. */
+    public boolean isPouring() {
+        CasterHost host = pour == null ? host() : null;
+        return pour != null || host != null && pourLeftovers(host, lastTarget) != null;
+    }
+
+    /** Into the output if they fit, or else onto the floor. */
+    @Override
+    protected void handBack(List<ItemStack> stacks, String network) {
+        for (ItemStack stack : stacks) {
+            int fits = Math.min(stack.getCount(), output.room(stack.copyWithCount(1)));
+            if (fits > 0) {
+                output.add(stack.copyWithCount(1), fits, List.of(new Promises.Promise(network, stack.copyWithCount(1), fits)));
+            }
+            if (fits < stack.getCount()) {
+                Block.popResource(level, worldPosition, stack.copyWithCount(stack.getCount() - fits));
+            }
+        }
     }
 
     // ------------------------------------------------------------------ what's inside
@@ -362,7 +455,8 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     }
 
     /** The items this block spills when it breaks. The leftover fluid stays with the block instead. */
-    List<ItemStack> itemsToDrop() {
+    @Override
+    protected List<ItemStack> itemsToDrop() {
         List<ItemStack> drops = new ArrayList<>();
         drops.addAll(input.getItems());
         drops.addAll(output.getItems());
@@ -392,7 +486,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         }
         push();
         if (takesItems()) {
-            pullInto(itemHandlers.get(SideMode.INPUT));
+            pullInto(itemsIn);
         }
         CasterHost host = host();
         homeless = host == null;
@@ -545,14 +639,15 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         int casts = Math.min(wanted, output.room(recipe.result()));
         if (casts > 0) {
             take(leftovers, fluid, casts * recipe.amount());
-            finish(recipe, casts);
+            finish(recipe, casts, batch.askedFor());
             batch.poured(casts);
         }
         return casts < wanted;
     }
 
-    private void finish(CastingRecipe recipe, int casts) {
-        output.add(recipe.result(), casts);
+    private void finish(CastingRecipe recipe, int casts, CastTarget askedFor) {
+        Promises owed = promised.get(askedFor);
+        output.add(recipe.result(), casts, owed == null ? List.of() : owed.take(recipe.result(), casts * recipe.result().getCount(), null));
         castTrigger().triggerNear(level, worldPosition);
     }
 
@@ -578,7 +673,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             return rest();
         }
         take(tank, pour.fluid, casts * recipe.amount());
-        finish(recipe, casts);
+        finish(recipe, casts, pour.askedFor());
         endPour();
         working = true;
         push();
@@ -639,9 +734,9 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         if (output.isEmpty() || level.getGameTime() - lastPushTick < RECHECK_INTERVAL_TICKS) {
             return;
         }
-        for (IItemHandler destination : sides.pushTargets()) {
+        for (BlockSides.Neighbour destination : sides.pushTargets()) {
             lastPushTick = level.getGameTime();
-            output.pushInto(destination);
+            output.pushInto(destination.items(), destination.network());
         }
     }
 
@@ -780,30 +875,37 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
 
     private static <T extends CasterBlockEntity> void registerCapabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type,
-                (caster, side) -> side != null && caster.isOrderedFrom(side) ? null
-                        : caster.itemHandler(side == null ? SideMode.IN_AND_OUT : caster.sides().mode(side)));
+                (caster, side) -> caster.itemHandlerAt(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type,
-                (caster, side) -> caster.fluidHandler(side == null || caster.sides().mode(side).gives()));
+                (caster, side) -> caster.fluidHandlerAt(side));
     }
 
-    @Nullable
-    IItemHandler itemHandler(SideMode mode) {
-        return itemHandlers.get(mode);
+    /** See {@link #itemsIn}. */
+    IItemHandler itemsIn() {
+        return itemsIn;
     }
 
+    @Override
     @Nullable
-    IFluidHandler fluidHandler(boolean open) {
-        return open ? fluidHandler : null;
+    protected final IItemHandler itemHandler(SideMode mode, Supplier<String> network) {
+        return mode == SideMode.OFF ? null : new ItemAccess(mode, network);
+    }
+
+    @Override
+    protected final IFluidHandler fluidHandler() {
+        return fluidHandler;
     }
 
     /** The input, which only takes items, then the output, which only gives them. */
     private final class ItemAccess implements IItemHandler {
         private final int inputs;
         private final int outputs;
+        private final Supplier<String> network;
 
-        private ItemAccess(SideMode mode) {
+        private ItemAccess(SideMode mode, Supplier<String> network) {
             this.inputs = mode.accepts() ? CasterInput.SLOTS : 0;
             this.outputs = mode.gives() ? CasterOutput.SLOTS : 0;
+            this.network = network;
         }
 
         @Override
@@ -813,7 +915,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return isInput(slot) ? input.getItem(slot) : output.getItem(slot - inputs);
+            return isInput(slot) ? input.getItem(slot) : output.visible(slot - inputs, output.networkOf(network));
         }
 
         @Override
@@ -831,9 +933,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             if (isInput(slot) || amount <= 0) {
                 return ItemStack.EMPTY;
             }
-            ItemStack held = output.getItem(slot - inputs);
-            return simulate ? held.copyWithCount(Math.min(amount, held.getCount()))
-                    : output.removeItem(slot - inputs, amount);
+            return output.take(slot - inputs, amount, output.networkOf(network), simulate);
         }
 
         @Override
@@ -932,6 +1032,11 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             });
             tag.put(TAG_RESERVED, orders);
         }
+        if (!promised.isEmpty()) {
+            CompoundTag owed = new CompoundTag();
+            promised.forEach((order, promises) -> owed.put(order.key(), promises.save(registries)));
+            tag.put(TAG_PROMISED, owed);
+        }
     }
 
     @Override
@@ -956,6 +1061,13 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             CompoundTag entry = (CompoundTag) order;
             reserved.put(CastTarget.parse(entry.getString(TAG_TARGET)), entry.getList(TAG_FLUIDS, Tag.TAG_COMPOUND).stream()
                     .map(fluid -> FluidStack.parseOptional(registries, (CompoundTag) fluid)).filter(fluid -> !fluid.isEmpty()).toList());
+        }
+        promised.clear();
+        CompoundTag owed = tag.getCompound(TAG_PROMISED);
+        for (String order : owed.getAllKeys()) {
+            Promises promises = new Promises();
+            promises.load(owed.getList(order, Tag.TAG_COMPOUND), registries);
+            promised.put(CastTarget.parse(order), promises);
         }
         lastTarget = CastTarget.parse(tag.getString(TAG_LAST_TARGET));
     }

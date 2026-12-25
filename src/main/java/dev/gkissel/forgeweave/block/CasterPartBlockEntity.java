@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.block;
 
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -17,10 +18,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import dev.gkissel.forgeweave.caster.BlockSides;
+import dev.gkissel.forgeweave.caster.CasterOutput;
+import dev.gkissel.forgeweave.caster.OrderNetworks;
 import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.compat.rs2.ForgeweaveRs2Compat;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -113,6 +117,11 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
         }
     }
 
+    /** Whether the multiblock it is part of stands. */
+    public boolean isInStructure() {
+        return host() != null;
+    }
+
     /** What the multiblock is called, or nothing without one. */
     public Component hostName() {
         CasterHost host = host();
@@ -150,6 +159,14 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
     protected boolean isOrderedFrom(Direction side) {
         BlockPos pos = worldPosition.relative(side);
         return level != null && level.isLoaded(pos) && ForgeweaveRs2Compat.isAutocrafter(level.getBlockState(pos));
+    }
+
+    /** Hands items back to {@code network} that were taken for an order and can't be used after all. */
+    protected abstract void handBack(List<ItemStack> stacks, String network);
+
+    /** The items this block spills when it breaks. */
+    protected List<ItemStack> itemsToDrop() {
+        return List.of();
     }
 
     // ------------------------------------------------------------------ ticking
@@ -245,6 +262,34 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
     }
 
     // ------------------------------------------------------------------ menu, capabilities, persistence
+
+    /** What {@code side} is set to let through. No side at all works like an In and out face. */
+    private SideMode modeAt(@Nullable Direction side) {
+        return side == null ? SideMode.IN_AND_OUT : sides.mode(side);
+    }
+
+    /** What pipes and machines at {@code side} get for items. */
+    @Nullable
+    protected IItemHandler itemHandlerAt(@Nullable Direction side) {
+        return side != null && isOrderedFrom(side) ? null : itemHandler(modeAt(side),
+                () -> side == null ? null : OrderNetworks.at(level, worldPosition.relative(side), side.getOpposite()));
+    }
+
+    /** What pipes and machines at {@code side} get for leftover metal. */
+    @Nullable
+    protected IFluidHandler fluidHandlerAt(@Nullable Direction side) {
+        return modeAt(side).gives() ? fluidHandler() : null;
+    }
+
+    /**
+     * The items as a face with {@code mode} gives and takes them, or {@code null} for a closed one.
+     *
+     * @param network who takes from it, which decides what there is to take, see {@link CasterOutput}
+     */
+    @Nullable
+    protected abstract IItemHandler itemHandler(SideMode mode, Supplier<String> network);
+
+    protected abstract IFluidHandler fluidHandler();
 
     @Override
     public Component getDisplayName() {

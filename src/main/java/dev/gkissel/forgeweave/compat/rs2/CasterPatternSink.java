@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import com.mojang.logging.LogUtils;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
@@ -20,6 +21,7 @@ import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PlatformPatternProviderExternalPatternSink;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
+import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApi;
 
 import org.slf4j.Logger;
 
@@ -62,6 +64,10 @@ final class CasterPatternSink implements PlatformPatternProviderExternalPatternS
         RefinedStorageApi.INSTANCE.addPatternProviderExternalPatternSinkFactory(CasterPatternSink::new);
     }
 
+    static boolean isNetwork(Level level, BlockPos pos, Direction side) {
+        return level.getCapability(RefinedStorageNeoForgeApi.INSTANCE.getNetworkNodeContainerProviderCapability(), pos, side) != null;
+    }
+
     @Nullable
     private CasterPartBlockEntity caster() {
         return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CasterPartBlockEntity caster ? caster : null;
@@ -90,8 +96,8 @@ final class CasterPatternSink implements PlatformPatternProviderExternalPatternS
     }
 
     private boolean order(CasterPartBlockEntity caster, List<ItemStack> items, Collection<ResourceAmount> resources, boolean simulate) {
-        return resultOf(resources).map(wanted -> new PatternOrder(items, wanted).placeIn(caster, simulate))
-                .orElseGet(() -> new IngredientOrder(items).placeIn(caster, simulate));
+        return resultOf(resources).map(wanted -> new PatternOrder(items, wanted).placeIn(caster, ForgeweaveRs2Compat.MODID, simulate))
+                .orElseGet(() -> new IngredientOrder(items).placeIn(caster, ForgeweaveRs2Compat.MODID, simulate));
     }
 
     /** What the Autocrafter wants for {@code resources}, if that can be told. */

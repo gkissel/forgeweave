@@ -1,0 +1,73 @@
+{
+  "head": {
+    "durability": 3600,
+    "mining_speed": 16.5,
+    "attack_damage": 15.0
+  },
+  "handle": {
+    "durability_modifier": 1.12,
+    "durability": 190
+  },
+  "extra_durability": 480,
+  "bow": {
+    "drawspeed": 0.4,
+    "range": 2.4,
+    "bonus_damage": 13.0
+  },
+  "plating": {
+    "helmet": {
+      "durability": 732,
+      "armor": 4.5,
+      "toughness": 4.5,
+      "knockback_resistance": 0.15
+    },
+    "chestplate": {
+      "durability": 1065,
+      "armor": 10.0,
+      "toughness": 4.5,
+      "knockback_resistance": 0.15
+    },
+    "leggings": {
+      "durability": 1000,
+      "armor": 8.0,
+      "toughness": 4.5,
+      "knockback_resistance": 0.15
+    },
+    "boots": {
+      "durability": 866,
+      "armor": 4.5,
+      "toughness": 4.5,
+      "knockback_resistance": 0.15
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:soulrend3"
+    ],
+    "armor": [
+      "forgeweave:voidward2"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "scc:dark_matter"
+      },
+      "value": 144
+    }
+  ],
+  "repair_item": {
+    "item": "scc:dark_matter"
+  },
+  "cast_only": true,
+  "enchantability": 18,
+  "color": "#8E3A82",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "scc:dark_matter"
+    }
+  ]
+}

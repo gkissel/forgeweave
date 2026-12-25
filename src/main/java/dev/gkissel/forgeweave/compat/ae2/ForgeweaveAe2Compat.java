@@ -2,6 +2,8 @@ package dev.gkissel.forgeweave.compat.ae2;
 
 import net.neoforged.bus.api.IEventBus;
 
+import dev.gkissel.forgeweave.caster.OrderNetworks;
+
 /**
  * The half of Forgeweave's Applied Energistics 2 integration (issue #1329) that is safe to load without
  * AE2. It names no {@code appeng} type: {@link CasterCraftingMachine} does, and only {@link #register}
@@ -16,6 +18,7 @@ public final class ForgeweaveAe2Compat {
     /** Called only once AE2 is confirmed present. */
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(CasterCraftingMachine::registerCapabilities);
+        OrderNetworks.register(MODID, CasterCraftingMachine::isNetwork);
     }
 
     private ForgeweaveAe2Compat() {}
