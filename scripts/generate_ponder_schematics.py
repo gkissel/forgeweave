@@ -40,6 +40,7 @@ SNOW = {"Name": "minecraft:snow_block"}
 CONCRETE = {"Name": "minecraft:white_concrete"}
 BRICKS = {"Name": "forgeweave:seared_bricks"}
 TANK = {"Name": "forgeweave:seared_tank"}
+ENERGIZED_TANK = {"Name": "forgeweave:energized_tank", "Properties": {"overdrive": "false", "tier": "standard"}}
 GLASS = {"Name": "forgeweave:seared_glass"}
 TOOL_STATION = {"Name": "forgeweave:tool_station", "Properties": {"facing": "south"}}
 HOPPER = {"Name": "minecraft:hopper", "Properties": {"facing": "down", "enabled": "true"}}
@@ -298,6 +299,21 @@ def seared_caster_scene() -> Structure:
     return s
 
 
+def energized_tank_scene() -> Structure:
+    """A 1x1x2 smeltery with an energized tank as its only tank, mid-north where the camera sees the
+    battery best, and the core above it. The cell in front stays empty: the scene draws the cable there.
+    """
+    s = Structure((5, 4, 5))
+    s.base_plate()
+    s.smeltery(2, 2, 1, 1, 2, {
+        (2, 3, 1): core("north"),
+        (2, 2, 1): ENERGIZED_TANK,
+        (1, 2, 2): drain("west"),
+        (1, 3, 2): GLASS,
+    })
+    return s
+
+
 # --- minimal big-endian NBT writer (stdlib only, same idiom as the other scripts/ generators) ---
 
 def _tag(value) -> int:
@@ -355,6 +371,7 @@ def main() -> None:
     write_structure("seared_reservoir", seared_reservoir_scene())
     write_structure("core_tiers", core_tiers_scene())
     write_structure("seared_caster", seared_caster_scene())
+    write_structure("energized_tank", energized_tank_scene())
 
 
 if __name__ == "__main__":

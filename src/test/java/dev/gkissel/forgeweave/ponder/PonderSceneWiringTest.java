@@ -23,8 +23,11 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.config.LoadedServerConfig;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -88,9 +91,9 @@ class PonderSceneWiringTest {
         RecordingHelper helper = new RecordingHelper();
         new ForgeweavePonderPlugin().registerScenes(helper);
 
-        assertEquals(12, helper.scenes.size(),
+        assertEquals(13, helper.scenes.size(),
                 "#664's smeltery scene, #700's sizes and casting scenes (casting on faucet and channel), #682's armor scene, "
-                        + "#891's furnace and reservoir scenes, the core tiers scene on all four cores and #986's Caster scene");
+                        + "#891's furnace and reservoir scenes, the core tiers scene on all four cores, the energized tank scene and #986's Caster scene");
         RegisteredScene scene = helper.scenes.get(0);
         assertEquals(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "standard_core"), scene.component(),
                 "the scene is registered on the smeltery controller item");
@@ -269,6 +272,43 @@ class PonderSceneWiringTest {
                 "forgeweave:seared_caster", "north",
                 "minecraft:hopper", "down",
                 "minecraft:chest", "north"));
+    }
+
+    @Test
+    void energizedTankSceneShowsTheTankAndNoLiquidFuelTank() throws IOException {
+        assertTrue(energizedTankSceneRegistered(), "the scene is there before any server config is loaded");
+        assertFacings("energized_tank", Map.of(
+                "forgeweave:standard_core", "north",
+                "forgeweave:seared_drain", "west"));
+        ListTag palette = readSchematic("energized_tank").getList("palette", Tag.TAG_COMPOUND);
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < palette.size(); i++) {
+            names.add(palette.getCompound(i).getString("Name"));
+        }
+        assertTrue(names.contains("forgeweave:energized_tank"), names.toString());
+        assertFalse(names.contains("forgeweave:seared_tank"), "the scene says no lava is burned: " + names);
+    }
+
+    @Test
+    void energizedTankSceneIsNotRegisteredWhileTheTankIsSwitchedOff() throws ReflectiveOperationException {
+        LoadedServerConfig.load();
+        try {
+            assertTrue(energizedTankSceneRegistered(), "on by default");
+            ForgeweaveConfig.ENERGIZED_TANK.set(false);
+            assertFalse(energizedTankSceneRegistered(), "energizedTank = false");
+            ForgeweaveConfig.ENERGIZED_TANK.set(true);
+            ForgeweaveConfig.CLASSIC.set(true);
+            assertFalse(energizedTankSceneRegistered(), "the classic preset switches the tank off");
+        } finally {
+            LoadedServerConfig.unload();
+        }
+    }
+
+    private static boolean energizedTankSceneRegistered() {
+        RecordingHelper helper = new RecordingHelper();
+        new ForgeweavePonderPlugin().registerScenes(helper);
+        return helper.scenes.stream().anyMatch(s -> s.component().getPath().equals("energized_tank")
+                && s.schematic().getPath().equals("energized_tank"));
     }
 
     private static void assertFacings(String schematic, Map<String, String> expected) throws IOException {

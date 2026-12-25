@@ -31,6 +31,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
@@ -197,6 +198,35 @@ public class PonderSchematicGameTests {
         HopperBlockEntity hopper = helper.getBlockEntity(casterPos.above());
         hopper.setItem(0, new ItemStack(Items.RAW_IRON, 2));
         helper.succeedWhen(() -> helper.assertContainerContains(casterPos.north(), Items.IRON_INGOT));
+    }
+
+    /**
+     * The energized tank scene's claims: the smeltery forms with that tank as its only one, a bucket of
+     * lava and a charge heat the core to lava's temperature, and the melt spends the FE the scene
+     * quotes and none of the lava.
+     */
+    @GameTest(template = "smeltery")
+    public static void ponderEnergizedTankSchematicMeltsOnEnergyAlone(GameTestHelper helper) {
+        List<BlockPos> cores = build(helper, "energized_tank");
+        helper.assertValueEqual(cores.size(), 1, "cores in energized_tank.nbt");
+        assertFormed(helper, cores.get(0), 1, 1, 2);
+
+        EnergizedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(2, 2, 1).offset(OFFSET));
+        tank.sample().fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+        tank.buffer().receiveEnergy(Integer.MAX_VALUE, false);
+        int full = tank.buffer().getEnergyStored();
+        helper.assertValueEqual(full, 100_000, "stored FE");
+
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(cores.get(0));
+        helper.assertValueEqual(core.currentTemperature(), 1300, "heat from the lava sample");
+        core.insertForMelting(new ItemStack(Items.RAW_IRON));
+        core.meltTick();
+        helper.assertValueEqual(full - tank.buffer().getEnergyStored(), 130, "FE for one melt tick");
+        tank.toggleOverdrive();
+        core.meltTick();
+        helper.assertValueEqual(full - tank.buffer().getEnergyStored(), 130 + 260, "FE after an overdriven one");
+        helper.assertValueEqual(tank.sample().getFluidAmount(), 1000, "lava left in the tank");
+        helper.succeed();
     }
 
     /** Places every block of the schematic, controllers last; returns the controller positions in schematic order. */

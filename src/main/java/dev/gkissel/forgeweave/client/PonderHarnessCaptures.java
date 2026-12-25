@@ -41,7 +41,8 @@ final class PonderHarnessCaptures {
             new Capture(ForgeweaveItems.SEARED_RESERVOIR_CONTROLLER.getId(), 0, "ponder_seared_reservoir"),
             new Capture(ForgeweaveItems.NETHER_CORE.getId(), 0, "ponder_core_tiers"),
             // Issue #986: the seared Caster in a smeltery's wall.
-            new Capture(ForgeweaveItems.SEARED_CASTER.getId(), 0, "ponder_seared_caster"));
+            new Capture(ForgeweaveItems.SEARED_CASTER.getId(), 0, "ponder_seared_caster"),
+            new Capture(ForgeweaveItems.ENERGIZED_TANK.getId(), 0, "ponder_energized_tank"));
 
     /** {@link PonderUI}'s constructor and scene paging are protected; this is the harness's way in. */
     private static final class HarnessPonderUI extends PonderUI {

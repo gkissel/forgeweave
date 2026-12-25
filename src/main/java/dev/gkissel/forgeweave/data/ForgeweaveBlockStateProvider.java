@@ -651,8 +651,8 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
     }
 
     /**
-     * The energized tank (#972): a plain six-face cube per tier whose side texture swaps on
-     * {@link EnergizedTankBlock#OVERDRIVE}, so the button on the block reads as pressed or not. The
+     * The energized tank (#972): a plain six-face cube per tier whose textures all swap on
+     * {@link EnergizedTankBlock#OVERDRIVE}, so its battery is red or blue from every side. The
      * block item takes the standard un-pressed model, the state a freshly placed tank is in.
      */
     private void energizedTank() {
@@ -664,7 +664,7 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
     }
 
     private ModelFile energizedTankModel(String overdrive, SmelteryCore tier) {
-        ResourceLocation top = modLoc("block/" + tierName("energized_tank_top", tier));
+        ResourceLocation top = modLoc("block/" + tierName("energized_tank_top" + overdrive, tier));
         return models().cubeBottomTop(tierName("energized_tank" + overdrive, tier),
                 modLoc("block/" + tierName("energized_tank_side" + overdrive, tier)), top, top);
     }
