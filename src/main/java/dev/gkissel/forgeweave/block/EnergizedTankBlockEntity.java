@@ -1,5 +1,8 @@
 package dev.gkissel.forgeweave.block;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -88,8 +91,11 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
     private int energy;
     private boolean overdrive;
 
-    /** When this tank last paid for a melt tick. Not saved: a reloaded tank is not heating until it pays again. */
-    private long lastPaidTick = Long.MIN_VALUE;
+    /**
+     * The game time of each payment in the last {@link EnergizedHeat#PAYMENT_WINDOW_TICKS}, oldest first.
+     * Not saved: a reloaded tank is not heating until it pays again.
+     */
+    private final Deque<Long> payments = new ArrayDeque<>();
 
     private final FluidTank sample = new FluidTank(SAMPLE_CAPACITY, this::isValidSample) {
         @Override
@@ -171,8 +177,24 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
 
     /** Whether this tank is the one paying for the melt right now. Server-side, like the payment itself. */
     public boolean heating() {
-        return level != null && lastPaidTick != Long.MIN_VALUE
-                && level.getGameTime() - lastPaidTick <= HEATING_WINDOW_TICKS;
+        return level != null && !payments.isEmpty()
+                && level.getGameTime() - payments.getLast() <= HEATING_WINDOW_TICKS;
+    }
+
+    /**
+     * How many payments this tank made in the last {@link EnergizedHeat#PAYMENT_WINDOW_TICKS}, from the
+     * core and every Caster together. Server-side.
+     */
+    public int recentPayments() {
+        dropOldPayments();
+        return payments.size();
+    }
+
+    private void dropOldPayments() {
+        while (level != null && !payments.isEmpty()
+                && level.getGameTime() - payments.getFirst() >= EnergizedHeat.PAYMENT_WINDOW_TICKS) {
+            payments.removeFirst();
+        }
     }
 
     /**
@@ -213,7 +235,8 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
         }
         energy -= cost;
         if (level != null) {
-            lastPaidTick = level.getGameTime();
+            payments.addLast(level.getGameTime());
+            dropOldPayments();
         }
         changed();
     }

@@ -30,6 +30,7 @@ import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
+import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
@@ -406,21 +407,25 @@ public final class StationText {
     }
 
     /**
-     * An assembled tool's traits, each in the colour of whichever of its three materials granted it
-     * -- the same resolution {@code ToolTooltip} does, so a tool's tooltip and the Tool Station's
-     * trait panel never disagree about which material a trait came from.
+     * An assembled tool's traits, each in the colour of the material that gives it
+     * ({@link ToolAssemblyRecipes#traitGiver}), so a tool's tooltip and the Tool Station's trait
+     * panel never disagree about which material a trait came from.
      *
      * <p>Takes the stack since parity audit T26 (issue #457): a trait's extra-info line rides its
      * row's hover, and three of the eight upstream ports read live stack state (jagged and stonebound
      * their wear, alien its distributed pool). {@link #traits}, whose caller is the Part Builder and
      * has no assembled tool at all, keeps showing the constant-valued ones only.
      */
-    public static List<Component> toolTraits(@Nullable HolderLookup.Provider registries, ToolMaterials materials,
-            List<Identifier> traitIds, ItemStack tool) {
-        List<Identifier> materialIds = materials.all();
-        return traitIds.stream()
-                .map(id -> traitLine(MaterialDisplay.traitColor(registries, materialIds, id), id, tool))
-                .toList();
+    public static List<Component> toolTraits(@Nullable HolderLookup.Provider registries, List<Identifier> traitIds,
+            ItemStack tool) {
+        return traitIds.stream().map(id -> traitLine(traitColor(registries, tool, id), id, tool)).toList();
+    }
+
+    /** The colour of the material giving {@code tool} this trait, or {@code null} when nothing accounts for it. */
+    @Nullable
+    private static TextColor traitColor(@Nullable HolderLookup.Provider registries, ItemStack tool, Identifier id) {
+        return registries == null ? null : ToolAssemblyRecipes.traitGiver(registries, tool, id)
+                .flatMap(giver -> MaterialDisplay.lookup(registries, giver)).map(Material::color).orElse(null);
     }
 
     /**

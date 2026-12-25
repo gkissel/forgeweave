@@ -28,7 +28,7 @@ public record CasterViewPayload(int containerId, CasterView view) implements Cus
 
     public static void register(PayloadRegistrar registrar) {
         registrar.playToClient(TYPE, STREAM_CODEC, (payload, context) -> {
-            if (context.player().containerMenu instanceof SearedCasterMenu menu && menu.containerId == payload.containerId()) {
+            if (context.player().containerMenu instanceof CasterMenu menu && menu.containerId == payload.containerId()) {
                 menu.setView(payload.view());
             }
         });

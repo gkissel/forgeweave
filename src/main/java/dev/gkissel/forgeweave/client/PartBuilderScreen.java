@@ -34,6 +34,7 @@ import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
 import dev.gkissel.forgeweave.menu.StencilTableMenu;
+import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
  * The Part Builder's GUI. The background is upstream 1.12's real {@code partbuilder.png} (issue
@@ -148,8 +149,9 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
             body.add(null);
             // Scoped to the part the loaded pattern makes, as upstream's GuiPartBuilder is (it renders
             // the part's own tooltip trait info); with no pattern in, the material's general traits.
-            PartItem.Kind kind = patternPart.map(PartItem::kind).orElse(PartItem.Kind.NONE);
-            body.addAll(StationText.traits(loaded.get().color(), loaded.get().traits().forPart(kind)));
+            body.addAll(StationText.traits(loaded.get().color(), patternPart
+                    .map(part -> ToolAssemblyRecipes.partTraits(part, loaded.get()))
+                    .orElseGet(() -> loaded.get().traits().forPart(PartItem.Kind.NONE))));
         } else {
             caption = title;
             if (body.isEmpty()) {

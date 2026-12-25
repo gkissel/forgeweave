@@ -79,6 +79,11 @@
     "type": "text"
   },
   {
+    "name": "alloy_caster",
+    "type": "image with text below",
+    "image": "forgeweave:textures/gui/book/alloy_caster.png"
+  },
+  {
     "name": "caster_stops",
     "type": "text"
   }

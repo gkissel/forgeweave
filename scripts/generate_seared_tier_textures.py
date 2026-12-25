@@ -12,7 +12,8 @@ everything else is made here from that brick:
 - patterns (cobblestone, paver and the rest, plus the faucet and the channel's arrows): upstream's
   pattern in the tier's colours. The standard tier keeps upstream's file;
 - the Standard Core's idle front, and the energized tank's battery on the brick;
-- the seared Caster's press, drawn here on the tier's brick (original art, in `textures/block/`).
+- the press of the seared Caster and of the Alloy Caster, drawn here on the tier's brick (original art,
+  in `textures/block/`).
 
 Mortar is never invented: every mortar pixel takes the colour of the nearest mortar pixel of the tier's
 brick, so a glow fades at the same place on every block and joints meet at the edges.
@@ -143,6 +144,12 @@ PRESS_MELT = {
     "deep": [(7, 96, 111), (43, 224, 238), (165, 247, 251)],
 }
 PRESS_STROKE = [0, 2, 3]  # how far the head is down in each frame of the working Caster
+
+# The Alloy Caster is the same press with a tank window on each side and one on top. The game draws the
+# real fluids behind the windows and the mould (AlloyCasterBlockEntityRenderer), so they are holes.
+ALLOY_STROKE = [0, 1, 3]
+ALLOY_WINDOWS = [(1, 5, 2, 10), (13, 5, 14, 10), (4, 1, 10, 2)]  # x0, y0, x1, y1
+ALLOY_MELT = (6, 10, 9, 10)
 
 # Openings cut in the tier's brick, the way the designer's `seared_tank_side_nether.png` is: `.` is
 # see-through, `o` a dark hole and `+` a lit lip. Two pixels of brick are left all round, so
@@ -376,6 +383,10 @@ def energized(base: str, tier: str) -> Image.Image:
     return result
 
 
+def box(x0: int, y0: int, x1: int, y1: int) -> list:
+    return [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
+
+
 def caster_press(tier: str, drop: int, lit: bool) -> Image.Image:
     """An iron frame with a press head over a gold cast; `drop` lowers the head, `lit` fills the cast."""
     result, iron, gold, melt = brick(tier), PRESS_IRON, PRESS_GOLD, PRESS_MELT[tier]
@@ -412,6 +423,48 @@ def caster_fronts(tier: str) -> None:
         strip.paste(caster_press(tier, drop, True), (0, SIZE * frame))
     strip.save(ENERGIZED_ASSETS / f"seared_caster_front_active{suffix(tier)}.png")
     print(f"wrote seared_caster_front{suffix(tier)}.png and its working strip")
+
+
+def alloy_press(tier: str, drop: int) -> Image.Image:
+    """The Alloy Caster with nothing in its tanks and its mould."""
+    result, iron = caster_press(tier, drop, False), PRESS_IRON
+    _, inside, shadow = PALETTES[tier]
+    for x0, y0, x1, y1 in ALLOY_WINDOWS:
+        for x, y in box(x0, y0, x1, y1):
+            # The left window is all in the shadow of its edge, the right one half.
+            dark = y == y0 or x < 3 or x == x0 and y0 > 1
+            result.putpixel((x, y), (shadow if dark else inside) + (255,))
+    for x in (1, 2, 13, 14):
+        result.putpixel((x, 4), iron[1] + (255,))
+        result.putpixel((x, 11), iron[4] + (255,))
+    for y in (1, 2):
+        result.putpixel((3, y), iron[1] + (255,))
+        result.putpixel((11, y), iron[4] + (255,))
+    return result
+
+
+def without(image: Image.Image, *boxes: tuple) -> Image.Image:
+    """``image`` with holes where ``boxes`` are."""
+    result = image.copy()
+    for area in boxes:
+        for at in box(*area):
+            result.putpixel(at, (0, 0, 0, 0))
+    return result
+
+
+def alloy_fronts(tier: str) -> None:
+    """The whole front, which lies behind the fluids, and the idle and working fronts with the holes."""
+    name = f"alloy_caster_front%s{suffix(tier)}.png"
+    alloy_press(tier, 0).save(ENERGIZED_ASSETS / (name % ""))
+    without(alloy_press(tier, 0), *ALLOY_WINDOWS).save(ENERGIZED_ASSETS / (name % "_open"))
+    strip = Image.new("RGBA", (SIZE, SIZE * len(ALLOY_STROKE)))
+    for frame, drop in enumerate(ALLOY_STROKE):
+        x0, y0, x1, y1 = ALLOY_MELT
+        # The melt lights the row above it, until the press head covers that row.
+        melt = (x0, y0 if drop == max(ALLOY_STROKE) else y0 - 1, x1, y1)
+        strip.paste(without(alloy_press(tier, drop), *ALLOY_WINDOWS, melt), (0, SIZE * frame))
+    strip.save(ENERGIZED_ASSETS / (name % "_active"))
+    print(f"wrote {name % ''} and its open and working fronts")
 
 
 def tank_top(tier: str) -> Image.Image:
@@ -453,6 +506,7 @@ def main() -> None:
             energized(base, tier).save(ENERGIZED_ASSETS / f"{base}{suffix(tier)}.png")
             print(f"wrote {base}{suffix(tier)}.png")
         caster_fronts(tier)
+        alloy_fronts(tier)
     save(unlit_core_front(), "standard_core_front_inactive")
 
 

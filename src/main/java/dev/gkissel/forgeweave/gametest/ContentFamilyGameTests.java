@@ -531,6 +531,7 @@ public class ContentFamilyGameTests {
         // Gated too, but by its own toggle: see modifierWorktableOffLeavesAPlacedTableIdleButIntact.
         gated.remove(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "modifier_worktable"));
         gated.remove(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "seared_caster")); // #986, likewise
+        gated.remove(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "alloy_caster"));
         // The Drying Rack's retextured recipe sits behind the same toggle.
         gated.add(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "drying_rack"));
         Set<Identifier> slings = Stream.of("slime_sling", "blue_slime_sling", "purple_slime_sling",

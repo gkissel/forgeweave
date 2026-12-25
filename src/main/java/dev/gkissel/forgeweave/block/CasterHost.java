@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * A multiblock a {@link SearedCasterBlock} can sit in: the smeltery cores, the seared furnace and the
+ * A multiblock a {@link CasterBlock} can sit in: the smeltery cores, the seared furnace and the
  * seared reservoir. It lends the Caster its size, its heat and its tank, and wakes it when fuel or
  * fluid it was waiting for turns up.
  */

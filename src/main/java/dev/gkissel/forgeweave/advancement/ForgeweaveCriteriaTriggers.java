@@ -134,5 +134,9 @@ public final class ForgeweaveCriteriaTriggers {
     public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> CASTER_CAST =
             TRIGGERS.register("caster_cast", SimpleForgeweaveTrigger::new);
 
+    /** Issue #986: an Alloy Caster finished casting an alloy, for everyone near it. */
+    public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> ALLOY_CASTER_CAST =
+            TRIGGERS.register("alloy_caster_cast", SimpleForgeweaveTrigger::new);
+
     private ForgeweaveCriteriaTriggers() {}
 }
