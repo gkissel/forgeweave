@@ -3,34 +3,43 @@ package dev.gkissel.forgeweave.menu;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import dev.gkissel.forgeweave.block.EnergizedHeat;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
  * The energized tank's menu (docs/SCOPE.md M8, D-M8-11; issue #1018). The tank is a GUI block by
- * maintainer decision of 2026-09-18: the overdrive button lives on a screen rather than on the block
+ * maintainer decision of 2026-09-18: the overdrive switch lives on a screen rather than on the block
  * face, which is what {@link #OVERDRIVE_BUTTON} carries.
  *
  * <p>The only slots here are the player's own inventory, which the panel art draws anyway. A tank
  * holds a fluid and a charge, so there is nothing to put an item into, and nothing can be shift
  * clicked anywhere -- see {@link #quickMoveStack}.
  *
- * <p>Where the displayed state comes from is {@link SearedReservoirMenu}'s answer: not from the
- * menu. The sample, the buffer and the overdrive flag all ride {@link EnergizedTankBlockEntity}'s
+ * <p>Where the displayed state comes from is mostly {@link SearedReservoirMenu}'s answer: not from
+ * the menu. The sample, the buffer and the overdrive flag all ride {@link EnergizedTankBlockEntity}'s
  * own block-entity sync, and both sides resolve the block entity from the position this menu
- * carries. So there is no data slot and no extra packet; the screen reads live values off the same
- * block entity the server mutates.
+ * carries.
+ *
+ * <p>Two things only the server knows travel as {@link ContainerData}: which formed core the tank
+ * stands in, and whether this tank is the one paying for the melt. Vanilla compares a data slot every
+ * tick and sends it only when it changed, so neither costs a packet per tick.
  */
 public class EnergizedTankMenu extends AbstractContainerMenu {
     /** The one button id this menu accepts: press overdrive. */
@@ -38,30 +47,75 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
 
     /** The plain station panel this screen is drawn on, player inventory and all. */
     public static final int PANEL_WIDTH = 176;
-    public static final int PANEL_HEIGHT = 166;
+    public static final int PANEL_HEIGHT = 177;
 
-    /** Vanilla's own layout for a 166px-tall container panel. */
     private static final int INVENTORY_X = 8;
-    private static final int INVENTORY_Y = 84;
-    private static final int HOTBAR_Y = 142;
+    private static final int INVENTORY_Y = 93;
+    private static final int HOTBAR_Y = 151;
+
+    /** The formed core's block, as its registry id; air's id when there is no core. */
+    private static final int DATA_CORE = 0;
+    private static final int DATA_HEATING = 1;
+    private static final int DATA_COUNT = 2;
 
     /** How far a player may stray from the tank before the screen closes; vanilla's own container reach. */
     private static final double MAX_DISTANCE_SQR = 64.0D;
 
     private final ContainerLevelAccess access;
     private final BlockPos tankPos;
+    private final ContainerData data;
+
+    /**
+     * What the tank is doing, worst news first: {@link #of} answers with the first one that applies.
+     * {@link #LOW_ENERGY} is a bar with cells lit that still cannot cover one melt tick.
+     */
+    public enum Status {
+        DISABLED, NO_SAMPLE, NO_ENERGY, LOW_ENERGY, NOT_FORMED, OVERDRIVE, IDLE, HEATING;
+
+        /**
+         * @param cellsLit whether the energy bar shows anything, so the words never contradict it
+         * @param formed   whether the tank stands in a formed multiblock
+         * @param heating  whether this tank is the one paying for the melt
+         */
+        public static Status of(boolean active, EnergizedHeat.Source source, boolean cellsLit, boolean formed,
+                boolean overdrive, boolean heating) {
+            if (!active) {
+                return DISABLED;
+            }
+            if (source.temperature() <= 0) {
+                return NO_SAMPLE;
+            }
+            if (!source.affordable()) {
+                return cellsLit ? LOW_ENERGY : NO_ENERGY;
+            }
+            if (!formed) {
+                return NOT_FORMED;
+            }
+            if (overdrive) {
+                return OVERDRIVE;
+            }
+            return heating ? HEATING : IDLE;
+        }
+    }
 
     /** Client-side: built from the open-menu packet, which carries only the tank's position. */
     public EnergizedTankMenu(int containerId, Inventory playerInventory, BlockPos tankPos) {
-        this(containerId, playerInventory, ContainerLevelAccess.NULL, tankPos);
+        this(containerId, playerInventory, ContainerLevelAccess.NULL, tankPos, new SimpleContainerData(DATA_COUNT));
     }
 
     /** Server-side: built by {@link EnergizedTankBlockEntity#createMenu}. */
     public EnergizedTankMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access,
             BlockPos tankPos) {
+        this(containerId, playerInventory, access, tankPos, new ServerData(access));
+    }
+
+    private EnergizedTankMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access,
+            BlockPos tankPos, ContainerData data) {
         super(ForgeweaveMenus.ENERGIZED_TANK.get(), containerId);
         this.access = access;
         this.tankPos = tankPos;
+        this.data = data;
+        addDataSlots(data);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9,
@@ -70,6 +124,28 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
         }
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
+        }
+    }
+
+    /** Reads the live tank each time vanilla asks whether a value changed. */
+    private record ServerData(ContainerLevelAccess access) implements ContainerData {
+        @Override
+        public int get(int index) {
+            return access.evaluate((level, pos) -> {
+                if (!(level.getBlockEntity(pos) instanceof EnergizedTankBlockEntity tank)) {
+                    return 0;
+                }
+                return index == DATA_CORE ? BuiltInRegistries.BLOCK.getId(tank.formedCore())
+                        : tank.heating() ? 1 : 0;
+            }, 0);
+        }
+
+        @Override
+        public void set(int index, int value) {}
+
+        @Override
+        public int getCount() {
+            return DATA_COUNT;
         }
     }
 
@@ -87,6 +163,29 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
         return level != null && level.getBlockEntity(tankPos) instanceof EnergizedTankBlockEntity tank
                 ? tank
                 : null;
+    }
+
+    /** The controller of the formed multiblock the tank stands in, or {@code null} when there is none. */
+    @Nullable
+    public Block core() {
+        Block core = BuiltInRegistries.BLOCK.byId(data.get(DATA_CORE));
+        return core == Blocks.AIR ? null : core;
+    }
+
+    /** Whether this tank is the one paying for the melt right now. */
+    public boolean heating() {
+        return data.get(DATA_HEATING) != 0;
+    }
+
+    /** See {@link Status}. */
+    public Status status(@Nullable Level level, boolean cellsLit) {
+        return Status.of(active(), new EnergizedHeat.Source(temperature(level), costPerMeltTick(level), energy(level)),
+                cellsLit, core() != null, overdrive(level), heating());
+    }
+
+    /** Whether the buffer covers at least one melt tick. */
+    public boolean affordable(@Nullable Level level) {
+        return new EnergizedHeat.Source(temperature(level), costPerMeltTick(level), energy(level)).affordable();
     }
 
     /** The fuel sample, or empty when the tank holds none or is already gone. */
@@ -119,7 +218,7 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
         return tank == null ? 0 : tank.costPerMeltTick();
     }
 
-    /** Whether the overdrive button reads as pressed. */
+    /** Whether the overdrive switch is on. */
     public boolean overdrive(@Nullable Level level) {
         EnergizedTankBlockEntity tank = tank(level);
         return tank != null && tank.overdrive();
@@ -128,13 +227,13 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
     /**
      * Whether energized tanks are switched on at all. A dormant tank still opens its screen and
      * still shows its preserved sample and buffer (D-M8-5's inert-not-destructive contract); only the
-     * button goes dead, here and on the server both.
+     * switch goes dead, here and on the server both.
      */
     public boolean active() {
         return ForgeweaveConfig.enabled(ForgeweaveConfig.ENERGIZED_TANK);
     }
 
-    /** The overdrive button, and the only mutation this menu has. */
+    /** The overdrive switch, and the only mutation this menu has. */
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id != OVERDRIVE_BUTTON || !active()) {

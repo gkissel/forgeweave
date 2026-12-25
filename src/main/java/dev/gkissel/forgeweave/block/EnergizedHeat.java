@@ -36,6 +36,15 @@ public final class EnergizedHeat {
     }
 
     /**
+     * How long {@code stored} lasts at {@code cost} per melt tick while the smeltery melts without
+     * stopping, in whole seconds. Only whole melt ticks count, because a buffer that cannot cover one
+     * pays nothing. A cost of zero has no answer and gives {@code 0}.
+     */
+    public static long secondsLeft(int stored, int cost) {
+        return cost <= 0 ? 0 : (long) (stored / cost) * SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS / 20;
+    }
+
+    /**
      * One energized tank as the selection sees it: the temperature of its fuel sample, what a melt
      * tick would cost it, and what its buffer currently holds.
      */

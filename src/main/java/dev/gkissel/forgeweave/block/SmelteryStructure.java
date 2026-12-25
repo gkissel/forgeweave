@@ -49,6 +49,14 @@ public record SmelteryStructure(BlockPos interiorMin, BlockPos interiorMax) {
                 && pos.getZ() >= interiorMin.getZ() && pos.getZ() <= interiorMax.getZ();
     }
 
+    /** Whether {@code pos} is part of the floor, walls or ceiling around the interior. */
+    public boolean containsShell(BlockPos pos) {
+        return !containsInterior(pos)
+                && pos.getX() >= interiorMin.getX() - 1 && pos.getX() <= interiorMax.getX() + 1
+                && pos.getY() >= interiorMin.getY() - 1 && pos.getY() <= interiorMax.getY() + 1
+                && pos.getZ() >= interiorMin.getZ() - 1 && pos.getZ() <= interiorMax.getZ() + 1;
+    }
+
     /**
      * The interior as a world-space box covering every full block from {@link #interiorMin} to
      * {@link #interiorMax} inclusive -- upstream's {@code interactWithEntitiesInside} entity scan

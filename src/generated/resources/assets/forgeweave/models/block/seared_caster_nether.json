@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "forgeweave:block/seared_caster_front_nether",
+    "side": "forgeweave:derived/block/seared_bricks_nether",
+    "top": "forgeweave:derived/block/seared_bricks_nether"
+  }
+}

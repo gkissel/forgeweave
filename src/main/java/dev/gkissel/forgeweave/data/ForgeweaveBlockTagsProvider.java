@@ -368,7 +368,8 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
         tag(SmelteryScan.IO)
                 .add(ForgeweaveBlocks.SEARED_DRAIN.get())
                 .add(ForgeweaveBlocks.SEARED_DUCT.get())
-                .add(ForgeweaveBlocks.SEARED_CHUTE.get());
+                .add(ForgeweaveBlocks.SEARED_CHUTE.get())
+                .add(ForgeweaveBlocks.SEARED_CASTER.get());
         tag(SmelteryScan.ENERGIZED).add(ForgeweaveBlocks.ENERGIZED_TANK.get());
         // WALL is FLOOR + TANKS + IO + seared glass, same union SmelteryScan.Valid.WALL used to
         // build in Java (energized stays out on purpose, see SmelteryScan#ENERGIZED's javadoc),

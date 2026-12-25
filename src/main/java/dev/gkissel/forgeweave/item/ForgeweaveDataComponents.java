@@ -339,6 +339,12 @@ public final class ForgeweaveDataComponents {
             DATA_COMPONENTS.registerComponentType("fluid_content",
                     builder -> builder.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
 
+    /** The leftover fluids a dropped seared Caster keeps (#986). Absent when it held none. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<SimpleFluidContent>>> FLUID_CONTENTS =
+            DATA_COMPONENTS.registerComponentType("fluid_contents",
+                    builder -> builder.persistent(SimpleFluidContent.CODEC.listOf())
+                            .networkSynchronized(SimpleFluidContent.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
     /**
      * The guide book's bookmark (issue #623): the {@code section.page} name of the page the book
      * was last closed on, written by {@code SavedBookPagePayload} when {@code BookScreen} closes

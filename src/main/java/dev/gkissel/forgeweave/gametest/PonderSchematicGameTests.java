@@ -20,21 +20,31 @@ import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceControllerBlock;
 import dev.gkissel.forgeweave.block.SearedReservoirBlockEntity;
 import dev.gkissel.forgeweave.block.SearedReservoirControllerBlock;
+import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryStructure;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
  * Issues #664, #700 and #891: the multiblock Ponder scenes must teach structures the real scans
@@ -174,6 +184,50 @@ public class PonderSchematicGameTests {
         helper.assertBlockPresent(ForgeweaveBlocks.SEARED_DRAIN.get(), new BlockPos(1, 2, 2).offset(OFFSET));
         helper.assertBlockPresent(ForgeweaveBlocks.FAUCET.get(), new BlockPos(0, 2, 2).offset(OFFSET));
         helper.assertBlockPresent(ForgeweaveBlocks.CASTING_TABLE.get(), new BlockPos(0, 1, 2).offset(OFFSET));
+        helper.succeed();
+    }
+
+    /** #986: the Caster's scene forms, and what the scene says happens: iron from the hopper ends up as ingots in the chest. */
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
+    public static void ponderSearedCasterSchematicCastsFromTheHopperIntoTheChest(GameTestHelper helper) {
+        List<BlockPos> cores = build(helper, "seared_caster");
+        assertFormed(helper, cores.get(0), 2, 2, 2);
+        SearedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(1, 3, 2).offset(OFFSET), SearedTankBlockEntity.class);
+        tank.tank().fill(new FluidStack(Fluids.LAVA, 1000), false);
+        BlockPos casterPos = new BlockPos(3, 3, 1).offset(OFFSET);
+        SearedCasterBlockEntity caster = helper.getBlockEntity(casterPos, SearedCasterBlockEntity.class);
+        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
+        HopperBlockEntity hopper = helper.getBlockEntity(casterPos.above(), HopperBlockEntity.class);
+        hopper.setItem(0, new ItemStack(Items.RAW_IRON, 2));
+        helper.succeedWhen(() -> helper.assertContainerContains(casterPos.north(), Items.IRON_INGOT));
+    }
+
+    /**
+     * The energized tank scene's claims: the smeltery forms with that tank as its only one, a bucket of
+     * lava and a charge heat the core to lava's temperature, and the melt spends the FE the scene
+     * quotes and none of the lava.
+     */
+    @GameTest(template = "smeltery")
+    public static void ponderEnergizedTankSchematicMeltsOnEnergyAlone(GameTestHelper helper) {
+        List<BlockPos> cores = build(helper, "energized_tank");
+        helper.assertValueEqual(cores.size(), 1, "cores in energized_tank.nbt");
+        assertFormed(helper, cores.get(0), 1, 1, 2);
+
+        EnergizedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(2, 2, 1).offset(OFFSET), EnergizedTankBlockEntity.class);
+        tank.sample().fill(new FluidStack(Fluids.LAVA, 1000), false);
+        tank.buffer().receiveEnergy(Integer.MAX_VALUE, false);
+        int full = tank.buffer().getEnergyStored();
+        helper.assertValueEqual(full, 100_000, "stored FE");
+
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(cores.get(0), SmelteryControllerBlockEntity.class);
+        helper.assertValueEqual(core.currentTemperature(), 1300, "heat from the lava sample");
+        core.insertForMelting(new ItemStack(Items.RAW_IRON));
+        core.meltTick();
+        helper.assertValueEqual(full - tank.buffer().getEnergyStored(), 130, "FE for one melt tick");
+        tank.toggleOverdrive();
+        core.meltTick();
+        helper.assertValueEqual(full - tank.buffer().getEnergyStored(), 130 + 260, "FE after an overdriven one");
+        helper.assertValueEqual(tank.sample().getFluidAmount(), 1000, "lava left in the tank");
         helper.succeed();
     }
 

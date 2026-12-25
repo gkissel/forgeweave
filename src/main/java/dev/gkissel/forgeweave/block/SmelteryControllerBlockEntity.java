@@ -44,7 +44,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB; // #98
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -106,7 +105,7 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * <p>A core whose smeltery broke keeps that once-a-second scan until it is repaired, removed or
  * unloaded (see {@link #recheckUntil}). Only a core that has not formed since it loaded costs nothing.
  */
-public class SmelteryControllerBlockEntity extends BlockEntity implements StationMenuHost, TankOwner, SmelteryTankHost, MeltHeat {
+public class SmelteryControllerBlockEntity extends BlockEntity implements StationMenuHost, CasterHost, SmelteryTankHost, MeltHeat {
     /**
      * Fluid capacity each interior block contributes, upstream's {@code CAPACITY_PER_BLOCK} of eight
      * ingots at 144 mB each.
@@ -193,6 +192,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      */
     private List<BlockPos> energizedTanks = List.of();
 
+    private final CasterWaiters casterWaiters = new CasterWaiters();
+
     // #845 -- accumulated mB of whatever CoreTransformRecipe fluid is currently being poured over
     // this core, towards that recipe's own amount(). Reset to 0 by transformTo(); a mismatched fluid
     // never reaches this at all (the handler rejects it before accumulating anything).
@@ -247,6 +248,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * without scanning.
      */
     @Nullable
+    @Override
     public SmelteryStructure structure() {
         if (level != null && !level.isClientSide()
                 && (lastScanTick == NEVER_SCANNED || level.getGameTime() - lastScanTick >= RESCAN_INTERVAL_TICKS)) {
@@ -720,13 +722,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     private boolean finishMelting(int slot, MeltingRecipe recipe) {
         // None of the shipped ore-class amounts land fractional at 1.5x/2x (see #99's amounts
         // table), so oreAmount's flooring is unexercised by any shipped recipe at the default ratio.
-        int amount = recipe.amount();
-        if (recipe.ore()) {
-            amount = oreAmount(amount, core.yieldMultiplier(), ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO));
-        } else if (recipe.processedOre()) {
-            amount = processedOreAmount(amount, core.yieldMultiplier(),
-                    ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO));
-        }
+        int amount = meltAmount(recipe, core.yieldMultiplier());
         var result = new FluidStack(recipe.fluid(), amount);
         // #639: a byproduct (chainmail's molten steel) shares the tank's one capacity pool with the
         // main result, so the whole yield must fit or the melt parks -- the same refusal a partial
@@ -745,6 +741,15 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         recipe.byproduct().ifPresent(byproduct -> tank.fill(byproduct.result(), false));
         setMeltingItem(slot, ItemStack.EMPTY);
         return true;
+    }
+
+    /** How much of its fluid {@code recipe} gives in a multiblock that multiplies ore by {@code yieldMultiplier}. */
+    public static int meltAmount(MeltingRecipe recipe, float yieldMultiplier) {
+        double ratio = ForgeweaveConfig.read(ForgeweaveConfig.ORE_TO_INGOT_RATIO);
+        if (recipe.ore()) {
+            return oreAmount(recipe.amount(), yieldMultiplier, ratio);
+        }
+        return recipe.processedOre() ? processedOreAmount(recipe.amount(), yieldMultiplier, ratio) : recipe.amount();
     }
 
     /**
@@ -1280,16 +1285,56 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         }
         syncToClients();
         alloyTankContents();
+        casterWaiters.wake(level);
+    }
+
+    // ------------------------------------------------------------------ #986: the Caster's side
+
+    @Override
+    public void fuelArrived() {
+        armMeltTick();
+        casterWaiters.wake(level);
+    }
+
+    @Override
+    public Component casterHostName() {
+        return getBlockState().getBlock().getName();
+    }
+
+    @Override
+    public int casterSlots() {
+        SmelteryStructure formed = structure();
+        return formed == null ? 0 : formed.interiorVolume();
+    }
+
+    @Override
+    public float casterYield() {
+        return core.yieldMultiplier();
+    }
+
+    @Override
+    public MeltHeat casterHeat() {
+        return this;
+    }
+
+    @Override
+    public SmelteryTank casterTank() {
+        return tank;
+    }
+
+    @Override
+    public CasterFuel casterFuel() {
+        refreshFuelDisplay();
+        return new CasterFuel(fuelDisplayFluid, fuelDisplayEnergy, fuelDisplayEnergyCapacity,
+                fuelDisplayTemperature, !energizedTanks.isEmpty());
+    }
+
+    @Override
+    public CasterWaiters casterWaiters() {
+        return casterWaiters;
     }
 
     // ------------------------------------------------------------------ #98: in-tank alloying
-
-    /**
-     * How far a player may be from the core and still be credited with what it does (#110's seam; see
-     * {@link #grantNearby}). Sixteen blocks is
-     * vanilla's usual "in the room with it" distance and comfortably covers standing at a 9x9's wall.
-     */
-    private static final int ADVANCEMENT_RADIUS = 16;
 
     /**
      * How many times {@link #alloyOnce()} may fire before the pass gives up.
@@ -1413,7 +1458,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     }
 
     /**
-     * Fires {@code trigger} for every player within {@value #ADVANCEMENT_RADIUS} blocks of the core.
+     * Fires {@code trigger} for every player near the core.
      *
      * <p>Melting and alloying have no player in their call chain (#110): both run off a scheduled
      * block tick, long after the player who loaded the smeltery last touched it. Rather than track an
@@ -1424,10 +1469,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * credited. Doing it again while nearby is, so no step is ever stuck.
      */
     private void grantNearby(SimpleForgeweaveTrigger trigger) {
-        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class,
-                new AABB(worldPosition).inflate(ADVANCEMENT_RADIUS))) {
-            trigger.trigger(player);
-        }
+        trigger.triggerNear(level, worldPosition);
     }
 
     /**
@@ -1472,6 +1514,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         alloyingEnabled = !alloyingEnabled;
         syncToClients();
         alloyTankContents();
+        casterWaiters.wake(level);
     }
 
     @Override

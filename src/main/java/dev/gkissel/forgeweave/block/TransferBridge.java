@@ -71,6 +71,20 @@ public final class TransferBridge {
                 }
             };
         }
+
+        /**
+         * Runs one change to the storage inside a transaction, after its snapshot. An owner that tells the
+         * world about its changes can hold that back here and catch up in {@link #onRootCommit}, so an aborted
+         * transaction leaves no trace outside the storage either.
+         */
+        protected <T> T change(Supplier<T> move) {
+            return move.get();
+        }
+
+        private <T> T change(TransactionContext transaction, Supplier<T> move) {
+            updateSnapshots(transaction);
+            return change(move);
+        }
     }
 
     /** A {@link FluidTank}'s contents; {@code changed} runs after a rollback, as the tank's own change hook would. */
@@ -200,6 +214,20 @@ public final class TransferBridge {
             for (int slot = 0; slot < handler.size() && inserted < stack.getCount(); slot++) {
                 inserted += handler.insert(slot, resource, stack.getCount() - inserted, transaction);
             }
+            if (!simulate) {
+                transaction.commit();
+            }
+            return inserted == stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - inserted);
+        }
+    }
+
+    /** Inserts into slots that hold something first and empty ones after; the remainder that did not fit. */
+    public static ItemStack insertStacked(ResourceHandler<ItemResource> handler, ItemStack stack, boolean simulate) {
+        if (stack.isEmpty()) {
+            return stack;
+        }
+        try (Transaction transaction = openNested()) {
+            int inserted = ResourceHandlerUtil.insertStacking(handler, ItemResource.of(stack), stack.getCount(), transaction);
             if (!simulate) {
                 transaction.commit();
             }
@@ -351,11 +379,9 @@ public final class TransferBridge {
             return FluidStack.EMPTY;
         }
 
-        private void updateSnapshots(TransactionContext transaction) {
+        private <T> T change(TransactionContext transaction, Supplier<T> move) {
             State<?> state = state();
-            if (state != null) {
-                state.updateSnapshots(transaction);
-            }
+            return state == null ? move.get() : state.change(transaction, move);
         }
 
         @Override
@@ -395,8 +421,7 @@ public final class TransferBridge {
             if (amount == 0 || fill(resource.toStack(amount), true) <= 0) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return fill(resource.toStack(amount), false);
+            return change(transaction, () -> fill(resource.toStack(amount), false));
         }
 
         @Override
@@ -410,8 +435,7 @@ public final class TransferBridge {
             if (amount == 0 || drain(resource.toStack(amount), true).isEmpty()) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return drain(resource.toStack(amount), false).getAmount();
+            return change(transaction, () -> drain(resource.toStack(amount), false).getAmount());
         }
     }
 
@@ -575,8 +599,7 @@ public final class TransferBridge {
             if (insertItem(index, offered.copy(), true).getCount() >= amount) {
                 return 0;
             }
-            state().updateSnapshots(transaction);
-            return amount - insertItem(index, offered, false).getCount();
+            return state().change(transaction, () -> amount - insertItem(index, offered, false).getCount());
         }
 
         @Override
@@ -585,8 +608,7 @@ public final class TransferBridge {
             if (amount == 0 || !resource.matches(getStackInSlot(index)) || extractItem(index, amount, true).isEmpty()) {
                 return 0;
             }
-            state().updateSnapshots(transaction);
-            return extractItem(index, amount, false).getCount();
+            return state().change(transaction, () -> extractItem(index, amount, false).getCount());
         }
     }
 
