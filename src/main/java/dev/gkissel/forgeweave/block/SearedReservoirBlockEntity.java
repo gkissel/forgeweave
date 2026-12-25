@@ -89,6 +89,7 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
 
     private final SmelteryTank tank = new SmelteryTank(0, this::onTankChanged);
     private final CasterWaiters casterWaiters = new CasterWaiters();
+    private final CasterCrew casterCrew = new CasterCrew(this);
 
     public SearedReservoirBlockEntity(BlockPos pos, BlockState state) {
         super(ForgeweaveBlockEntities.SEARED_RESERVOIR.get(), pos, state);
@@ -254,6 +255,11 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
     @Override
     public CasterWaiters casterWaiters() {
         return casterWaiters;
+    }
+
+    @Override
+    public CasterCrew casterCrew() {
+        return casterCrew;
     }
 
     private void onTankChanged() {

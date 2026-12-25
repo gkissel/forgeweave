@@ -1,0 +1,27 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "forgeweave:seared_brick"
+    },
+    "C": {
+      "tag": "c:ingots/cobalt"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    },
+    "U": {
+      "item": "forgeweave:seared_chute"
+    }
+  },
+  "pattern": [
+    "AUA",
+    "CRC",
+    "UUU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "forgeweave:caster_hub"
+  }
+}

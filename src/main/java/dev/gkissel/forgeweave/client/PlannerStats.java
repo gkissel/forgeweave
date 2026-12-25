@@ -58,7 +58,7 @@ final class PlannerStats {
         lines.add(Component.translatable("gui.forgeweave.tool_station.traits").withStyle(ChatFormatting.UNDERLINE));
         ToolMaterials materials = built.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
         List<Component> traits = materials == null ? List.of()
-                : StationText.toolTraits(registries, materials, StationText.traitIdsOf(built), built);
+                : StationText.toolTraits(registries, StationText.traitIdsOf(built), built);
         lines.addAll(traits.isEmpty()
                 ? List.of(Component.translatable("gui.forgeweave.tool_station.no_traits").withStyle(ChatFormatting.GRAY))
                 : traits);

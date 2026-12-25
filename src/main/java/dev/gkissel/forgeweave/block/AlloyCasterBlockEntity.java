@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.block;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -226,6 +227,36 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         return melting == null ? Fluids.EMPTY : melting.fluid();
     }
 
+    /**
+     * The metal this Caster is short of comes here first, or a Hub could leave the cobalt in one Caster and
+     * the ardite in the next. The one it has more of than it can use goes to the others.
+     */
+    @Override
+    int turnFor(ItemStack stack) {
+        CasterHost host = host();
+        Alloy alloy = pickedAlloy();
+        if (host == null || alloy == null) {
+            return super.turnFor(stack);
+        }
+        List<FluidStack> metals = alloy.recipe().inputs();
+        double[] parts = new double[metals.size()];
+        for (int metal = 0; metal < parts.length; metal++) {
+            parts[metal] = amountFor(leftovers, metals.get(metal).getFluid(), CastTarget.DEFAULT);
+        }
+        for (int slot : input.queue()) {
+            ItemStack held = input.getItem(slot);
+            if (!input.target(slot).isFixed() && isPartOf(held, alloy)) {
+                AlloyPlan.Supply supply = supply(host, alloy, held, held.getCount());
+                parts[supply.fluid()] += (double) supply.count() * supply.perItem();
+            }
+        }
+        for (int metal = 0; metal < parts.length; metal++) {
+            parts[metal] /= metals.get(metal).getAmount();
+        }
+        double mine = parts[alloy.input(recipes().melting(stack).fluid())];
+        return mine < Arrays.stream(parts).max().orElse(0) ? 0 : mine > Arrays.stream(parts).min().orElse(0) ? 2 : super.turnFor(stack);
+    }
+
     // ------------------------------------------------------------------ working
 
     @Override
@@ -408,6 +439,12 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
 
     private static int amountIn(List<FluidStack> metal, Fluid fluid) {
         return metal.stream().filter(held -> held.is(fluid)).mapToInt(FluidStack::getAmount).sum();
+    }
+
+    @Override
+    protected Fluid batchFluid() {
+        Alloy alloy = alloyOf(batch.target());
+        return alloy == null ? Fluids.EMPTY : alloy.product();
     }
 
     @Override

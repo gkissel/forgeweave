@@ -84,6 +84,11 @@
     "image": "forgeweave:textures/gui/book/alloy_caster.png"
   },
   {
+    "name": "caster_hub",
+    "type": "image with text below",
+    "image": "forgeweave:textures/gui/book/caster_hub.png"
+  },
+  {
     "name": "caster_networks",
     "type": "text"
   },

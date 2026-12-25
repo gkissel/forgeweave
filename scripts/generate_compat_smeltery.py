@@ -2,13 +2,13 @@
 """Generates issue #873's compat-metal smeltery rows (M6 epic #824, JC3 reversal): melting recipes,
 casting recipes and the cast_only flip for every Track A / recovery compat metal, plus melting/
 casting for the three new PlusTiC-inspiration alloys (alumite, osgloglas, osmiridium). Sibling to
-scripts/generate_track_b_recipes.py -- same 73-file cobalt casting template, same clone-by-substitution
+scripts/generate_track_b_recipes.py -- same cobalt casting template, same clone-by-substitution
 approach -- extended with per-recipe `neoforge:conditions` (compat metals are gated; Track B never was)
 and, for compat metals only, a concrete-item-id fix on the ingot casting row (see CONCRETE_INGOT below).
 
-Casting scope note (disclosed, not silent): a compat metal's tool-part casting rows (68 of the 73
-template files -- pickaxe head, sword blade, plating, etc.) all cast into Forgeweave's own generic part
-items, so they clone unchanged. Only the ingot row casts into the *provider's* own item, and only that
+Casting scope note (disclosed, not silent): a compat metal's tool-part casting rows (every
+template but the ingot, nugget and block ones) all cast into Forgeweave's own generic part items, so
+they clone unchanged. Only the ingot row casts into the *provider's* own item, and only that
 one concrete id is independently verified (it is the same id the material's own `neoforge:item_exists`
 condition already names). Nugget and block rows never name an item: common_form_casting_recipes
 writes them with a `common_tag` result, which pours whichever tagged nugget or block is installed, and
@@ -49,7 +49,7 @@ OR_MATERIALS = {
 }
 
 # The three new alumite/osgloglas/osmiridium alloys: Forgeweave-owned ingot/nugget/block items (added
-# to dev.gkissel.forgeweave.trackb.TrackBAlloy.ALL), so their full 73-file casting template needs no
+# to dev.gkissel.forgeweave.trackb.TrackBAlloy.ALL), so their full casting template needs no
 # result-id surgery -- only the condition injection every compat recipe gets.
 ALLOYS = {
     "alumite": [{"type": "neoforge:item_exists", "item": "immersiveengineering:ingot_aluminum"}],
@@ -62,7 +62,7 @@ ALLOYS = {
         {"type": "neoforge:item_exists", "item": "modern_industrialization:iridium_ingot"},
     ],
     # Issue #946: the three Draconic Evolution fusion metals. Same treatment as the three alloys
-    # above -- Forgeweave-owned ingot/nugget/block items, so the 73-file casting template clones
+    # above -- Forgeweave-owned ingot/nugget/block items, so the full casting template clones
     # unchanged and only the condition is injected -- gated on the DE core each metal's fusion
     # recipe consumes. They deliberately get no alloy_recipe row anywhere: a fusion craft on DE's
     # own multiblock is the only thing that makes the ingot, and melting it back down and recasting
@@ -188,7 +188,6 @@ def alloy_melting_recipes() -> None:
 def casting_recipes() -> None:
     table = build_table()
     templates = sorted(CASTING_DIR.glob("*_cobalt.json"))
-    assert len(templates) == 73, f"expected 73 cobalt casting recipes, found {len(templates)}"
 
     total = 0
     for material_id in SMELTERY_METALS:
@@ -327,7 +326,7 @@ def alloy_casting_recipes() -> None:
             data["neoforge:conditions"] = condition
             write_json(CASTING_DIR / out_name, data)
             total += 1
-        print(f"cloned 73 casting recipes for {alloy_id}")
+        print(f"cloned {len(templates)} casting recipes for {alloy_id}")
     print(f"wrote {total} alloy casting recipes")
 
 

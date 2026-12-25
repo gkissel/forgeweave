@@ -243,6 +243,12 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     }
 
     @Override
+    protected Fluid batchFluid() {
+        MeltingRecipe melting = recipes().melting(batch.item());
+        return melting == null ? Fluids.EMPTY : melting.fluid();
+    }
+
+    @Override
     protected void fillCasts() {
         CastRack.Position position = rack.find(batch.target());
         MeltingRecipe melting = recipes().melting(batch.item());

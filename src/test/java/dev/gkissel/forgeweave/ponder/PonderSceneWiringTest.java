@@ -91,9 +91,9 @@ class PonderSceneWiringTest {
         RecordingHelper helper = new RecordingHelper();
         new ForgeweavePonderPlugin().registerScenes(helper);
 
-        assertEquals(14, helper.scenes.size(),
+        assertEquals(15, helper.scenes.size(),
                 "#664's smeltery scene, #700's sizes and casting scenes (casting on faucet and channel), #682's armor scene, "
-                        + "#891's furnace and reservoir scenes, the core tiers scene on all four cores, the energized tank scene and #986's two Caster scenes");
+                        + "#891's furnace and reservoir scenes, the core tiers scene on all four cores, the energized tank scene and #986's three Caster scenes");
         RegisteredScene scene = helper.scenes.get(0);
         assertEquals(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "standard_core"), scene.component(),
                 "the scene is registered on the smeltery controller item");
@@ -278,6 +278,15 @@ class PonderSceneWiringTest {
                 "forgeweave:standard_core", "north",
                 "forgeweave:alloy_caster", "north",
                 "minecraft:hopper", "down"));
+        assertTrue(helper.scenes.stream().anyMatch(s -> s.component().getPath().equals("caster_hub")
+                && s.schematic().getPath().equals("caster_hub")), helper.scenes.toString());
+        assertFacings("caster_hub", Map.of(
+                "forgeweave:standard_core", "north",
+                "forgeweave:caster_hub", "north",
+                "forgeweave:seared_caster", "north",
+                "forgeweave:alloy_caster", "north",
+                "minecraft:hopper", "down",
+                "minecraft:barrel", "up"));
     }
 
     @Test

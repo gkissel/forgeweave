@@ -73,6 +73,8 @@ public final class MaterialPageContent {
     public static final String MADE_BY_ALLOYING = "book.forgeweave.material.made_by_alloying";
     /** Issue #1104: one alloy input, "%1$s parts %2$s". */
     public static final String ALLOY_INPUT = "book.forgeweave.material.alloy_input";
+    /** The heading of the block with the traits a material gives worn armor. */
+    public static final String ARMOR_TRAITS = "book.forgeweave.material.armor_traits";
     /** Issue #1104: the header over the materials that grant one level of a trait. */
     public static final String TRAIT_GRANTED_BY = "book.forgeweave.trait.granted_by";
     /** Issue #1104: a trait family's level heading, "%s" being the roman numeral. */
@@ -124,8 +126,9 @@ public final class MaterialPageContent {
 
     /**
      * The stat blocks this material carries, in upstream's {@code HEAD, HANDLE, EXTRA} order with
-     * the two ranged blocks after them. A material with no block of a kind contributes no group at
-     * all -- upstream's {@code addStatsDisplay} returns early on a {@code null} stat.
+     * the ranged blocks after them, then the traits it gives armor if it can make any. A material with
+     * no block of a kind contributes no group at all -- upstream's {@code addStatsDisplay} returns
+     * early on a {@code null} stat.
      *
      * <p>Deviation from upstream's page, deliberate: the {@code BOW}/{@code BOWSTRING} groups are
      * here rather than in a separate bow-materials section, which is where upstream's
@@ -140,6 +143,11 @@ public final class MaterialPageContent {
         group(groups, material, PartItem.Kind.BOWSTRING, "bowstring", StationText.bowstringStats(material));
         group(groups, material, PartItem.Kind.SHAFT, "shaft", StationText.shaftStats(material));
         group(groups, material, PartItem.Kind.FLETCHING, "fletching", StationText.fletchingStats(material));
+        // Traits only: plating's stats differ per piece, and maille has none. Both give the same traits.
+        if (material.hasStatsFor(PartItem.Kind.PLATING) || material.hasStatsFor(PartItem.Kind.MAILLE)) {
+            PartItem.Kind kind = material.hasStatsFor(PartItem.Kind.PLATING) ? PartItem.Kind.PLATING : PartItem.Kind.MAILLE;
+            groups.add(new StatGroup(kind, ARMOR_TRAITS, List.of(), traitLines(material, kind)));
+        }
         return List.copyOf(groups);
     }
 

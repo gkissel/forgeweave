@@ -7,24 +7,37 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.SharedConstants;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.Bootstrap;
 
 import dev.gkissel.forgeweave.client.book.BookGeometry;
 import dev.gkissel.forgeweave.client.book.BookLayout;
+import dev.gkissel.forgeweave.client.book.MaterialPageContent;
+import dev.gkissel.forgeweave.material.Material;
 
 /**
  * Playtest 1.0.0 line 98: the cover subtitle ran off the cover and the index labels ran into each
@@ -44,6 +57,8 @@ class BookTextFitTest {
 
     @BeforeAll
     static void loadGlyphsAndLang() throws IOException {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         // Through a Minecraft class: the test runs as the forgeweave module, which cannot see another
         // module's resources by its own class.
         try (InputStream in = Bootstrap.class.getResourceAsStream("/assets/minecraft/textures/font/ascii.png")) {
@@ -111,6 +126,57 @@ class BookTextFitTest {
                 "\"" + subtitle + "\" starts " + left + "px from the centre, past the cover's left edge");
         assertTrue(right <= arrowLeft,
                 "\"" + subtitle + "\" ends " + right + "px from the centre, under the next arrow at " + arrowLeft);
+    }
+
+    /** A trait line is one unwrapped line, so its name has to fit, in every block of every material's page. */
+    @Test
+    void everyMaterialPagesTraitLinesFitTheLeaf() throws IOException {
+        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE,
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        int armorBlocks = 0;
+        try (Stream<Path> files = Files.list(projectRoot().resolve("src/main/resources/data/forgeweave/forgeweave/material"))) {
+            for (Path file : files.sorted().toList()) {
+                Material material = Material.CODEC.parse(ops, JsonParser.parseString(Files.readString(file))).getOrThrow();
+                for (MaterialPageContent.StatGroup group : MaterialPageContent.statGroups(material)) {
+                    // The heading sits right of a half-size icon.
+                    assertFits(file, 10, lang.get(group.nameKey()).getAsString());
+                    for (MaterialPageContent.TraitLine trait : group.traits()) {
+                        assertFits(file, 0, text(trait.line()));
+                    }
+                    armorBlocks += group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS) ? 1 : 0;
+                }
+            }
+        }
+        assertTrue(armorBlocks > 100, "non-vacuity: only " + armorBlocks + " materials show armor traits");
+    }
+
+    private static void assertFits(Path file, int x, String line) {
+        assertTrue(x + width(line) <= BookLayout.PAGE_TEXT_W,
+                file.getFileName() + ": \"" + line + "\" runs past the leaf's " + BookLayout.PAGE_TEXT_W + "px");
+    }
+
+    /** A component in the mod's own English, which the test's language table does not hold. */
+    private static String text(Component line) {
+        String own = line.getContents() instanceof TranslatableContents text ? english(text.getKey()) : line.getString();
+        return own + line.getSiblings().stream().map(BookTextFitTest::text).collect(Collectors.joining());
+    }
+
+    /** A trait defined in the datapack has no name of its own until the server loads it, so its file gives the family. */
+    private static String english(String key) {
+        if (lang.has(key)) {
+            return lang.get(key).getAsString();
+        }
+        if (!key.startsWith("trait.")) {
+            return Component.translatable(key).getString();
+        }
+        try {
+            JsonObject definition = JsonParser.parseString(Files.readString(projectRoot().resolve(
+                    "src/main/resources/data/forgeweave/forgeweave/trait_definition/" + key.split("\\.")[2] + ".json"))).getAsJsonObject();
+            return lang.get("trait.forgeweave." + definition.get("family").getAsString() + ".name").getAsString()
+                    + " " + Component.translatable("enchantment.level." + definition.get("level").getAsInt()).getString();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Test

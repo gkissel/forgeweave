@@ -35,13 +35,22 @@ public final class EnergizedHeat {
         return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, cost));
     }
 
+    /** How far back a tank counts its payments: 10 seconds, so a Caster changing batches barely moves the estimate. */
+    public static final int PAYMENT_WINDOW_TICKS = 200;
+
     /**
-     * How long {@code stored} lasts at {@code cost} per melt tick while the smeltery melts without
-     * stopping, in whole seconds. Only whole melt ticks count, because a buffer that cannot cover one
-     * pays nothing. A cost of zero has no answer and gives {@code 0}.
+     * How long {@code stored} lasts at {@code cost} per payment, in whole seconds. One smeltery that
+     * melts without stopping makes one payment per melt tick, and the estimate never assumes less.
+     * Casters pay on top of that, so a higher {@code recentPayments}, the count over the last
+     * {@link #PAYMENT_WINDOW_TICKS}, shortens it. Only whole payments count, because a buffer that
+     * cannot cover one pays nothing. A cost of zero has no answer and gives {@code 0}.
      */
-    public static long secondsLeft(int stored, int cost) {
-        return cost <= 0 ? 0 : (long) (stored / cost) * SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS / 20;
+    public static long secondsLeft(int stored, int cost, int recentPayments) {
+        if (cost <= 0) {
+            return 0;
+        }
+        int nonstopMelt = PAYMENT_WINDOW_TICKS / SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS;
+        return (long) (stored / cost) * PAYMENT_WINDOW_TICKS / Math.max(recentPayments, nonstopMelt) / 20;
     }
 
     /**

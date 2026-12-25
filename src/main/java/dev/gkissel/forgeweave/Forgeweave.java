@@ -96,6 +96,7 @@ import dev.gkissel.forgeweave.item.SlimeBounceHandler;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.loot.AssembleTool; // #970
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.menu.CasterHubViewPayload;
 import dev.gkissel.forgeweave.menu.CasterViewPayload;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.RegisteredTools;
@@ -542,6 +543,7 @@ public class Forgeweave {
         TraitFeedbackPayload.register(event.registrar("1"));
         MaterialFormsPayload.register(event.registrar("1"));
         CasterViewPayload.register(event.registrar("1"));
+        CasterHubViewPayload.register(event.registrar("1"));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

@@ -35,6 +35,7 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.MiningLevel; // #968
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolLevel;
 import dev.gkissel.forgeweave.tool.ToolLevelName;
 import dev.gkissel.forgeweave.tool.ToolLeveling;
@@ -276,7 +277,7 @@ public final class ToolTooltip {
             tooltip.add(Component.empty());
             tooltip.add(partNameLine(registries, materialId, part, color));
             material.ifPresent(resolved -> {
-                tooltip.addAll(part.stats(resolved));
+                tooltip.addAll(slotStats(entry, slot, resolved));
                 // Upstream's usedTraits set: a trait its material grants twice is named once.
                 for (ResourceLocation traitId : ToolAssemblyRecipes.slotTraits(entry, slot, resolved)) {
                     tooltip.add(traitLine(traitId, color));
@@ -284,6 +285,19 @@ public final class ToolTooltip {
                 }
             });
         }
+    }
+
+    /**
+     * The stats slot {@code slot} adds to the finished item. That is the part's own block, except in
+     * an EXTRA slot: a longbow's large plate or a cleaver's second rod adds only binding durability,
+     * and a heavy armor piece's large plate adds no stats at all.
+     */
+    private static List<Component> slotStats(ToolAssemblyRecipes.Entry entry, int slot, Material material) {
+        if (entry.constants().parts().get(slot).role() != ToolConstants.Role.EXTRA) {
+            return entry.part(slot).stats(material);
+        }
+        return entry.constants().category() == ToolConstants.Category.ARMOR
+                ? List.of() : StationText.extraStats(material);
     }
 
     /**

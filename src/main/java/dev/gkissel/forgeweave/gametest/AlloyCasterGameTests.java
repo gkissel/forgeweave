@@ -75,11 +75,11 @@ public class AlloyCasterGameTests {
     private static final int INGOT = 144;
     private static final int RAW_STANDARD = 216;
 
-    private static final ResourceLocation MANYULLYN = alloy("manyullyn");
+    static final ResourceLocation MANYULLYN = alloy("manyullyn");
     private static final ResourceLocation ROSE_GOLD = alloy("rose_gold");
     private static final ResourceLocation PIG_IRON = alloy("pig_iron");
     private static final ResourceLocation QUEENS_SLIME = alloy("queens_slime");
-    private static final CastTarget INGOTS = CastTarget.of(ForgeweaveItems.CAST_INGOT.get());
+    static final CastTarget INGOTS = CastTarget.of(ForgeweaveItems.CAST_INGOT.get());
 
     // ------------------------------------------------------------------ mixing
 
@@ -583,11 +583,11 @@ public class AlloyCasterGameTests {
         return metal.still().get();
     }
 
-    private static ItemStack cobalt(int count) {
+    static ItemStack cobalt(int count) {
         return ForgeweaveItems.INGOT_COBALT.toStack(count);
     }
 
-    private static ItemStack ardite(int count) {
+    static ItemStack ardite(int count) {
         return ForgeweaveItems.INGOT_ARDITE.toStack(count);
     }
 

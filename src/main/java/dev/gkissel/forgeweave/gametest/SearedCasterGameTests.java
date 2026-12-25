@@ -37,6 +37,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
+import dev.gkissel.forgeweave.block.EnergizedHeat;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedCasterBlock;
@@ -51,6 +53,7 @@ import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.menu.EnergizedTankMenu;
 import dev.gkissel.forgeweave.menu.SearedCasterMenu;
 
 /**
@@ -68,10 +71,10 @@ public class SearedCasterGameTests {
     static final BlockPos SECOND = new BlockPos(3, 2, 4);
     static final BlockPos BEFORE_CASTER = CASTER.south();
     /** A wall block nobody needs until it is gone. */
-    private static final BlockPos LOOSE_BRICK = new BlockPos(4, 2, 2);
+    static final BlockPos LOOSE_BRICK = new BlockPos(4, 2, 2);
 
-    private static final int RAW_IRON_STANDARD = 216;
-    private static final int INGOT = 144;
+    static final int RAW_IRON_STANDARD = 216;
+    static final int INGOT = 144;
     /** A 1300 degree sample at the default cost, per melt tick. */
     private static final int LAVA_COST = 130;
     private static final int MANY_STEPS = 20_000;
@@ -630,6 +633,47 @@ public class SearedCasterGameTests {
         helper.succeed();
     }
 
+    /** The tank's screen counts what the core and both Casters really pay, and goes back once they stop. */
+    @GameTest(template = "smeltery", timeoutTicks = 700)
+    public static void theTimeLeftCountsEveryoneWhoPays(GameTestHelper helper) {
+        SearedCasterBlockEntity[] both = energized(helper, EnergizedTankGameTests.FULL);
+        EnergizedTankBlockEntity tank = EnergizedTankGameTests.tank(helper, EnergizedTankGameTests.TANK_A);
+        EnergizedTankMenu menu = EnergizedTankGameTests.openMenu(helper, EnergizedTankGameTests.TANK_A,
+                helper.makeMockPlayer(GameType.SURVIVAL));
+        for (int slot = 0; slot < 2; slot++) {
+            core(helper).insertForMelting(new ItemStack(Items.EMERALD_BLOCK));
+        }
+        int window = EnergizedHeat.PAYMENT_WINDOW_TICKS;
+        helper.startSequence()
+                .thenIdle(window + 20)
+                .thenExecute(() -> {
+                    helper.assertTrue(menu.heating(), "the core must still be melting, or this proves nothing");
+                    helper.assertValueEqual(menu.secondsLeft(helper.getLevel()), alone(tank), "seconds with only the core at work");
+                    for (SearedCasterBlockEntity caster : both) {
+                        order(helper, caster, new ItemStack(Items.RAW_IRON, 64), CastTarget.DEFAULT);
+                    }
+                    tank.buffer().receiveEnergy(EnergizedTankGameTests.FULL, false);
+                })
+                .thenIdle(window + 20)
+                .thenExecute(() -> {
+                    long left = menu.secondsLeft(helper.getLevel());
+                    helper.assertTrue(Math.abs(left - alone(tank) / 3) <= 3,
+                            "three payers must cut " + alone(tank) + " s to about a third, got " + left);
+                    core(helper).meltingContainer().clearContent();
+                    for (SearedCasterBlockEntity caster : both) {
+                        helper.getLevel().setBlockAndUpdate(caster.getBlockPos(), ForgeweaveBlocks.SEARED_BRICKS.get().defaultBlockState());
+                    }
+                })
+                .thenIdle(window + 20)
+                .thenExecute(() -> helper.assertValueEqual(menu.secondsLeft(helper.getLevel()), alone(tank), "seconds once nothing works"))
+                .thenSucceed();
+    }
+
+    /** What the tank's screen says while only the core melts. */
+    private static long alone(EnergizedTankBlockEntity tank) {
+        return EnergizedHeat.secondsLeft(tank.buffer().getEnergyStored(), tank.costPerMeltTick(), 0);
+    }
+
     // ------------------------------------------------------------------ switches
 
     @GameTest(template = "smeltery", timeoutTicks = 100)
@@ -808,7 +852,7 @@ public class SearedCasterGameTests {
         return SearedReservoirGameTests.placeController(helper);
     }
 
-    private static SearedCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
+    static SearedCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos, ForgeweaveBlocks.SEARED_CASTER.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing));
         SearedCasterBlockEntity caster = helper.getBlockEntity(pos);
@@ -825,7 +869,7 @@ public class SearedCasterGameTests {
     }
 
     /** Saves the block entity, throws it away and loads what was saved, the way a chunk does. */
-    static <T extends CasterBlockEntity> T reload(GameTestHelper helper, BlockPos pos) {
+    static <T extends CasterPartBlockEntity> T reload(GameTestHelper helper, BlockPos pos) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
         CompoundTag saved = helper.getBlockEntity(pos).saveWithFullMetadata(registries);
         BlockPos at = helper.absolutePos(pos);
@@ -895,7 +939,7 @@ public class SearedCasterGameTests {
         return container.countItem(item);
     }
 
-    private static int ingots(SearedCasterBlockEntity... casters) {
+    static int ingots(SearedCasterBlockEntity... casters) {
         int total = 0;
         for (SearedCasterBlockEntity caster : casters) {
             total += count(caster.output(), Items.IRON_INGOT);
@@ -903,7 +947,7 @@ public class SearedCasterGameTests {
         return total;
     }
 
-    private static int rawIronInside(SearedCasterBlockEntity... casters) {
+    static int rawIronInside(SearedCasterBlockEntity... casters) {
         int total = 0;
         for (SearedCasterBlockEntity caster : casters) {
             total += count(caster.input(), Items.RAW_IRON);
@@ -913,7 +957,7 @@ public class SearedCasterGameTests {
     }
 
     /** All the iron in a Standard Core's Caster, in mB, whatever shape it is in. */
-    private static int iron(SearedCasterBlockEntity caster) {
+    static int iron(SearedCasterBlockEntity caster) {
         return rawIronInside(caster) * RAW_IRON_STANDARD + ingots(caster) * INGOT + caster.leftovers().getFluidAmount();
     }
 
