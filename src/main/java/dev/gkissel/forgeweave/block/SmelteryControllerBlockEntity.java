@@ -1423,7 +1423,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
      * a pack that re-authors the recipe under another id still means it. {@link AlloyRecipe#enabled}
      * keys on the produced fluid for the same reason.
      */
-    private static boolean alloyEnabled(AlloyRecipe recipe) {
+    public static boolean alloyEnabled(AlloyRecipe recipe) {
         if (!ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY)) {
             return false; // content-family toggles ticket: the whole smeltery family is off
         }

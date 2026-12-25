@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.Block;
 
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
-/** The seared Caster in an inventory, listing the leftover fluid it was picked up with. */
-public class SearedCasterItem extends BlockItem {
-    public SearedCasterItem(Block block, Properties properties) {
+/** A Caster in an inventory, listing the leftover fluid it was picked up with. */
+public class CasterItem extends BlockItem {
+    public CasterItem(Block block, Properties properties) {
         super(block, properties);
     }
 

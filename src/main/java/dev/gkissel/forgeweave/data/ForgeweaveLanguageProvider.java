@@ -458,6 +458,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.SEARED_CASTER, "Seared Caster");
         add("tooltip.forgeweave.seared_caster.info", "Goes in the wall of a smeltery, seared furnace or "
                 + "seared reservoir. Melts items and casts them, using the 8 casts inside it.");
+        addBlock(ForgeweaveBlocks.ALLOY_CASTER, "Alloy Caster");
+        add("tooltip.forgeweave.alloy_caster.info", "Goes in the wall of a smeltery or seared furnace. "
+                + "Melts up to 3 metals, mixes them and casts the alloy.");
         // The side settings, for any block that has them.
         add("gui.forgeweave.sides.title", "Configuration");
         add("gui.forgeweave.sides.face", "%s: %s");
@@ -516,6 +519,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.seared_caster.status.redstone", "Paused by redstone");
         add("gui.forgeweave.seared_caster.status.no_structure", "Not in a finished structure");
         add("gui.forgeweave.seared_caster.status.disabled", "Switched off in the config");
+        add("gui.forgeweave.seared_caster.status.needs_fluid", "Needs %s");
+        add("gui.forgeweave.seared_caster.status.not_in_alloy", "%s is not in this alloy");
+        add("gui.forgeweave.seared_caster.status.no_alloy", "No alloy to make");
+        add("gui.forgeweave.seared_caster.status.no_heat", "A reservoir has no heat");
+        add("gui.forgeweave.alloy_caster.previous", "Previous alloy");
+        add("gui.forgeweave.alloy_caster.next", "Next alloy");
+        add("gui.forgeweave.alloy_caster.part", "%s x %s");
+        add("gui.forgeweave.alloy_caster.picked", "Used unless an order asks for another alloy");
+        add("gui.forgeweave.alloy_caster.unused", "Not used by this alloy");
+        add("gui.forgeweave.alloy_caster.empty", "Empty");
 
         // #441 (parity audit T9) -- the channel, upstream's tile.tconstruct.channel.name, plus the
         // five action-bar messages its connection cycle prints (upstream's channel.connected.*
@@ -644,6 +657,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("waila.forgeweave.seared_caster.cast", "Cast: %s");
         ForgeweaveItems.CLAY_CASTS.keySet().forEach(cast ->
                 add("gui.forgeweave.seared_caster.cast." + cast, titleCase(cast.substring("cast_".length()))));
+        add("waila.forgeweave.seared_caster.tank", "%s: %s mB");
         add("waila.forgeweave.seared_caster.progress", "Progress: %s");
         // The Drying Rack: what hangs there and how far along it is.
         add("waila.forgeweave.drying_rack.drying", "Drying %s: %s");
@@ -2302,6 +2316,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("jei.category.forgeweave.casting.cast_consumed", "Cast is consumed");
         // #986: the seared Caster, from the item straight to the cast.
         add("jei.category.forgeweave.seared_caster", "Seared Caster");
+        add("jei.category.forgeweave.alloy_caster", "Alloy Caster");
         add("jei.category.forgeweave.seared_caster.fluid", "%s mB");
         add("jei.category.forgeweave.seared_caster.multiplier", "x%s");
         add("jei.category.forgeweave.seared_caster.cast_kept", "The cast is kept");
@@ -2853,6 +2868,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.cast.description", "Pour molten gold over a tool part to get a reusable cast");
         add("advancements.forgeweave.hands_off.title", "Hands Off");
         add("advancements.forgeweave.hands_off.description", "Cast your first item in a Seared Caster");
+        add("advancements.forgeweave.mixed_inside.title", "Mixed Inside");
+        add("advancements.forgeweave.mixed_inside.description", "Cast your first alloy in an Alloy Caster");
         add("advancements.forgeweave.core_tier.title", "Hotter Core");
         add("advancements.forgeweave.core_tier.description", "Pour blazing blood over a Standard Core to make a Nether Core");
         add("advancements.forgeweave.hotter_fuel.title", "Past Lava");
@@ -4018,6 +4035,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "is.\n\n"
                         + "Own input melts what you put in. From tank casts what the smeltery already "
                         + "holds.");
+        add("book.forgeweave.smeltery.alloy_caster.title", "The Alloy Caster");
+        add("book.forgeweave.smeltery.alloy_caster.text",
+                "An Alloy Caster melts up to 3 metals, mixes them and casts the alloy.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
                 "Missing cast: put that cast in the rack. Other items keep going.\n\n"

@@ -9,6 +9,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
@@ -39,6 +40,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
+import dev.gkissel.forgeweave.block.CasterBlock;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
 import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
@@ -46,7 +48,6 @@ import dev.gkissel.forgeweave.block.FaucetBlock;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedChannelBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
-import dev.gkissel.forgeweave.block.SearedCasterBlock;
 import dev.gkissel.forgeweave.block.SearedChuteBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryCore;
@@ -225,9 +226,15 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         // drain_active share a template and differ only in the "drain" texture slot, NOTICE.md).
         tieredDrainLike("seared_duct", ForgeweaveBlocks.SEARED_DUCT.get(), "seared_duct_front");
 
-        // #986 -- the seared Caster: a plain cube per tier with its own front, which lights up on
-        // SearedCasterBlock.WORKING. Original art in textures/block, never in the Legacy pack.
-        searedCaster();
+        // #986 -- the Casters: a plain cube per tier with its own front, which lights up on
+        // CasterBlock.WORKING. Original art in textures/block, never in the Legacy pack.
+        caster(ForgeweaveBlocks.SEARED_CASTER.get(), this::searedCasterModel);
+        simpleBlockItem(ForgeweaveBlocks.SEARED_CASTER.get(), searedCasterModel("", SmelteryCore.STANDARD));
+        caster(ForgeweaveBlocks.ALLOY_CASTER.get(), this::alloyCasterModel);
+        // The item has no fluids to show, so it takes the front without holes.
+        simpleBlockItem(ForgeweaveBlocks.ALLOY_CASTER.get(), models().orientable("alloy_caster_item",
+                tierTexture("seared_bricks", SmelteryCore.STANDARD), modLoc("block/alloy_caster_front"),
+                tierTexture("seared_bricks", SmelteryCore.STANDARD)));
 
         // #972 (M8, D-M8-11) -- the energized tank. Original Forgeweave art in the standard
         // textures/block folder (no 1.12 equivalent exists to derive from), and not tiered: one look
@@ -669,19 +676,37 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
                 modLoc("block/" + tierName("energized_tank_side" + overdrive, tier)), top, top);
     }
 
-    private void searedCaster() {
-        Block caster = ForgeweaveBlocks.SEARED_CASTER.get();
+    private void caster(Block caster, BiFunction<String, SmelteryCore, ModelFile> model) {
         getVariantBuilder(caster).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(searedCasterModel(state.getValue(SearedCasterBlock.WORKING) ? "_active" : "", state.getValue(SearedTier.TIER)))
+                .modelFile(model.apply(state.getValue(CasterBlock.WORKING) ? "_active" : "", state.getValue(SearedTier.TIER)))
                 .rotationY(((int) state.getValue(HorizontalDirectionalBlock.FACING).toYRot() + 180) % 360)
                 .build());
-        simpleBlockItem(caster, searedCasterModel("", SmelteryCore.STANDARD));
     }
 
     private ModelFile searedCasterModel(String active, SmelteryCore tier) {
         ResourceLocation side = tierTexture("seared_bricks", tier);
         return models().orientable(tierName("seared_caster" + active, tier), side,
                 modLoc("block/" + tierName("seared_caster_front" + active, tier)), side);
+    }
+
+    /** How far the dark back of the Alloy Caster's tanks is behind its front, in pixels. */
+    private static final float ALLOY_CASTER_DEPTH = 0.3F;
+
+    /**
+     * The Alloy Caster: a front with holes for its three tanks and the mould, and the same front without
+     * holes a little further in. AlloyCasterBlockEntityRenderer draws the fluids between the two.
+     */
+    private ModelFile alloyCasterModel(String active, SmelteryCore tier) {
+        ResourceLocation side = tierTexture("seared_bricks", tier);
+        ResourceLocation behind = modLoc("block/" + tierName("alloy_caster_front", tier));
+        return models().withExistingParent(tierName("alloy_caster" + active, tier), mcLoc("block/block"))
+                .renderType("minecraft:cutout")
+                .texture("particle", behind).texture("side", side).texture("behind", behind)
+                .texture("front", modLoc("block/" + tierName("alloy_caster_front" + (active.isEmpty() ? "_open" : active), tier)))
+                .element().from(0, 0, 0).to(16, 16, 16).allFaces((direction, face) ->
+                        face.texture(direction == Direction.NORTH ? "#front" : "#side").cullface(direction)).end()
+                .element().from(0, 0, ALLOY_CASTER_DEPTH).to(16, 16, 16).face(Direction.NORTH)
+                        .texture("#behind").cullface(Direction.NORTH).end().end();
     }
 
     /** The tank family: side and top textures per type, cutout for the fluid windows (see tankBlock's note). */

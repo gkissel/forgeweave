@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.AlloyCasterBlockEntity;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
@@ -227,6 +229,23 @@ public class PonderSchematicGameTests {
         helper.assertValueEqual(full - tank.buffer().getEnergyStored(), 130 + 260, "FE after an overdriven one");
         helper.assertValueEqual(tank.sample().getFluidAmount(), 1000, "lava left in the tank");
         helper.succeed();
+    }
+
+    /** #986: the Alloy Caster's scene forms, and cobalt and ardite from the hopper end up as manyullyn. */
+    @GameTest(template = "smeltery", timeoutTicks = 2400)
+    public static void ponderAlloyCasterSchematicMakesManyullyn(GameTestHelper helper) {
+        List<BlockPos> cores = build(helper, "alloy_caster");
+        assertFormed(helper, cores.get(0), 2, 2, 2);
+        SearedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(1, 3, 2).offset(OFFSET));
+        tank.tank().fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+        BlockPos casterPos = new BlockPos(3, 3, 1).offset(OFFSET);
+        AlloyCasterBlockEntity caster = helper.getBlockEntity(casterPos);
+        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
+        caster.pickAlloy(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "manyullyn"));
+        HopperBlockEntity hopper = helper.getBlockEntity(casterPos.above());
+        hopper.setItem(0, ForgeweaveItems.RAW_COBALT.toStack(2));
+        hopper.setItem(1, ForgeweaveItems.RAW_ARDITE.toStack(2));
+        helper.succeedWhen(() -> helper.assertFalse(caster.output().isEmpty(), "still no manyullyn"));
     }
 
     /** Places every block of the schematic, controllers last; returns the controller positions in schematic order. */
