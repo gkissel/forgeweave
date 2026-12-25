@@ -98,6 +98,7 @@ public class UtilityTraitGameTests {
         tick(helper, player, pickaxe, 8000);
         helper.assertTrue(pickaxe.getDamageValue() < 500,
                 "duskmend should have healed over 8000 ticks of midnight, still at " + pickaxe.getDamageValue());
+        daytime(helper, NOON); // the clock is shared with every other test
         helper.succeed();
     }
 

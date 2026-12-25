@@ -236,6 +236,7 @@ public class ArmorTraitLibraryGameTests {
         double lit = player.getVisibilityPercent(looker);
         daytime(helper, MIDNIGHT);
         double dark = player.getVisibilityPercent(looker);
+        daytime(helper, NOON); // the clock is shared with every other test
 
         helper.assertTrue(Math.abs(lit - 1.0) < 0.01, "broad daylight must not conceal anyone, got " + lit);
         helper.assertTrue(Math.abs(dark - 0.5) < 0.01, "darkness must halve visibility, got " + dark);

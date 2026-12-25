@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,tier=deep,working=false": {
+      "model": "forgeweave:block/seared_caster_deep",
+      "y": 90
+    },
+    "facing=east,tier=deep,working=true": {
+      "model": "forgeweave:block/seared_caster_active_deep",
+      "y": 90
+    },
+    "facing=east,tier=end,working=false": {
+      "model": "forgeweave:block/seared_caster_end",
+      "y": 90
+    },
+    "facing=east,tier=end,working=true": {
+      "model": "forgeweave:block/seared_caster_active_end",
+      "y": 90
+    },
+    "facing=east,tier=nether,working=false": {
+      "model": "forgeweave:block/seared_caster_nether",
+      "y": 90
+    },
+    "facing=east,tier=nether,working=true": {
+      "model": "forgeweave:block/seared_caster_active_nether",
+      "y": 90
+    },
+    "facing=east,tier=standard,working=false": {
+      "model": "forgeweave:block/seared_caster",
+      "y": 90
+    },
+    "facing=east,tier=standard,working=true": {
+      "model": "forgeweave:block/seared_caster_active",
+      "y": 90
+    },
+    "facing=north,tier=deep,working=false": {
+      "model": "forgeweave:block/seared_caster_deep"
+    },
+    "facing=north,tier=deep,working=true": {
+      "model": "forgeweave:block/seared_caster_active_deep"
+    },
+    "facing=north,tier=end,working=false": {
+      "model": "forgeweave:block/seared_caster_end"
+    },
+    "facing=north,tier=end,working=true": {
+      "model": "forgeweave:block/seared_caster_active_end"
+    },
+    "facing=north,tier=nether,working=false": {
+      "model": "forgeweave:block/seared_caster_nether"
+    },
+    "facing=north,tier=nether,working=true": {
+      "model": "forgeweave:block/seared_caster_active_nether"
+    },
+    "facing=north,tier=standard,working=false": {
+      "model": "forgeweave:block/seared_caster"
+    },
+    "facing=north,tier=standard,working=true": {
+      "model": "forgeweave:block/seared_caster_active"
+    },
+    "facing=south,tier=deep,working=false": {
+      "model": "forgeweave:block/seared_caster_deep",
+      "y": 180
+    },
+    "facing=south,tier=deep,working=true": {
+      "model": "forgeweave:block/seared_caster_active_deep",
+      "y": 180
+    },
+    "facing=south,tier=end,working=false": {
+      "model": "forgeweave:block/seared_caster_end",
+      "y": 180
+    },
+    "facing=south,tier=end,working=true": {
+      "model": "forgeweave:block/seared_caster_active_end",
+      "y": 180
+    },
+    "facing=south,tier=nether,working=false": {
+      "model": "forgeweave:block/seared_caster_nether",
+      "y": 180
+    },
+    "facing=south,tier=nether,working=true": {
+      "model": "forgeweave:block/seared_caster_active_nether",
+      "y": 180
+    },
+    "facing=south,tier=standard,working=false": {
+      "model": "forgeweave:block/seared_caster",
+      "y": 180
+    },
+    "facing=south,tier=standard,working=true": {
+      "model": "forgeweave:block/seared_caster_active",
+      "y": 180
+    },
+    "facing=west,tier=deep,working=false": {
+      "model": "forgeweave:block/seared_caster_deep",
+      "y": 270
+    },
+    "facing=west,tier=deep,working=true": {
+      "model": "forgeweave:block/seared_caster_active_deep",
+      "y": 270
+    },
+    "facing=west,tier=end,working=false": {
+      "model": "forgeweave:block/seared_caster_end",
+      "y": 270
+    },
+    "facing=west,tier=end,working=true": {
+      "model": "forgeweave:block/seared_caster_active_end",
+      "y": 270
+    },
+    "facing=west,tier=nether,working=false": {
+      "model": "forgeweave:block/seared_caster_nether",
+      "y": 270
+    },
+    "facing=west,tier=nether,working=true": {
+      "model": "forgeweave:block/seared_caster_active_nether",
+      "y": 270
+    },
+    "facing=west,tier=standard,working=false": {
+      "model": "forgeweave:block/seared_caster",
+      "y": 270
+    },
+    "facing=west,tier=standard,working=true": {
+      "model": "forgeweave:block/seared_caster_active",
+      "y": 270
+    }
+  }
+}
