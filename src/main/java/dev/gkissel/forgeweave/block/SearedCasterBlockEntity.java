@@ -1,7 +1,12 @@
 package dev.gkissel.forgeweave.block;
 
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -94,6 +99,47 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     }
 
     @Override
+    public List<CastTarget> ordersMaking(ItemStack result, List<ItemStack> stacks) {
+        return stacks.stream().map(recipes()::melting).filter(Objects::nonNull)
+                .flatMap(melting -> Stream.concat(Stream.of(melting.fluid()), melting.byproduct().map(MeltingRecipe.Byproduct::fluid).stream()))
+                .distinct().flatMap(fluid -> recipes().castsMaking(result, fluid).stream()).distinct().toList();
+    }
+
+    @Override
+    public CastTarget selectedOrder(List<ItemStack> stacks) {
+        return selectedCast();
+    }
+
+    @Override
+    public List<ItemStack> yieldOf(List<ItemStack> stacks, CastTarget order) {
+        if (stacks.isEmpty() || !stacks.stream().allMatch(stack -> canTake(stack, order))) {
+            return List.of();
+        }
+        CasterHost host = host();
+        if (host == null) {
+            return List.of();
+        }
+        Map<Fluid, Integer> metals = new IdentityHashMap<>();
+        for (ItemStack stack : stacks) {
+            MeltingRecipe melting = recipes().melting(stack);
+            metals.merge(melting.fluid(),
+                    SmelteryControllerBlockEntity.meltAmount(melting, host.casterYield()) * stack.getCount(), Integer::sum);
+            melting.byproduct().ifPresent(byproduct ->
+                    metals.merge(byproduct.fluid(), byproduct.amount() * stack.getCount(), Integer::sum));
+        }
+        CastTarget cast = castFor(order);
+        List<ItemStack> results = new ArrayList<>();
+        for (Map.Entry<Fluid, Integer> metal : metals.entrySet()) {
+            CastingRecipe casting = recipes().casting(cast, metal.getKey());
+            int casts = metal.getValue() / casting.amount();
+            if (casts > 0) {
+                results.add(casting.result().copyWithCount(casts * casting.result().getCount()));
+            }
+        }
+        return results;
+    }
+
+    @Override
     public boolean canTake(ItemStack stack, CastTarget target) {
         return level != null && !level.isClientSide && !fromTank && isEnabled() && recipes().canCast(stack, castFor(target));
     }
@@ -142,8 +188,10 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
         CastTarget cast = castFor(target);
         for (FluidStack fluid : leftovers.fluids()) {
             CastingRecipe recipe = recipes().casting(cast, fluid.getFluid());
-            if (recipe != null && fluid.getAmount() >= recipe.amount() && output.room(recipe.result()) > 0) {
-                return new Pour(fluid.getFluid(), cast);
+            if (recipe != null && amountFor(leftovers, fluid.getFluid(), target) >= recipe.amount() && output.room(recipe.result()) > 0) {
+                Pour started = new Pour(fluid.getFluid(), cast);
+                started.order = target.isFixed();
+                return started;
             }
         }
         return null;
@@ -166,9 +214,10 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
         if (output.room(casting.result()) < 1) {
             return CasterStatus.waiting("output_full");
         }
-        int held = amountOf(leftovers, melting.fluid());
+        int held = amountFor(leftovers, melting.fluid(), target);
+        int all = leftovers.fluids().stream().mapToInt(fluid -> amountFor(leftovers, fluid.getFluid(), target)).sum();
         // A fluid still short of one cast never counts against itself, or it could never get there.
-        if (leftovers.getFluidAmount() - (held < casting.amount() ? held : 0) >= LEFTOVER_LIMIT) {
+        if (all - (held < casting.amount() ? held : 0) >= LEFTOVER_LIMIT) {
             return CasterStatus.waiting("leftovers_full");
         }
         MeltHeat.Step step = heat.heatStep(neededHeat(melting));
@@ -190,7 +239,7 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
             return CasterStatus.melting(batch.item().getHoverName());
         }
         long fluid = (long) SmelteryControllerBlockEntity.meltAmount(melting, host.casterYield()) * batch.count()
-                + amountOf(leftovers, melting.fluid());
+                + amountFor(leftovers, melting.fluid(), batch.askedFor());
         int casts = (int) Math.min(slots(host), fluid / recipe.amount());
         return CasterStatus.working(batch.isOrder() ? "order" : "casting", casts * recipe.result().getCount(),
                 recipe.result().getHoverName());
@@ -206,7 +255,7 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     protected void fillCasts() {
         MeltingRecipe melting = recipes().melting(batch.item());
         if (melting == null) {
-            batch = null;
+            endBatch();
             return;
         }
         boolean stuck = pourBatch(melting.fluid());
@@ -214,8 +263,26 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
             stuck |= pourBatch(melting.byproduct().get().fluid());
         }
         if (!stuck) {
-            batch = null;
+            endBatch();
         }
+    }
+
+    @Override
+    protected boolean isMetalOf(CastTarget order, Fluid fluid) {
+        if (pour != null) {
+            return pour.fluid == fluid;
+        }
+        MeltingRecipe melting = batch == null ? null : recipes().melting(batch.item());
+        return melting != null && (melting.fluid() == fluid
+                || melting.byproduct().map(byproduct -> byproduct.fluid() == fluid).orElse(false));
+    }
+
+    @Override
+    protected boolean fillsACast(CastTarget order, List<FluidStack> metal) {
+        return metal.stream().anyMatch(fluid -> {
+            CastingRecipe casting = recipes().casting(castFor(order), fluid.getFluid());
+            return casting != null && fluid.getAmount() >= casting.amount();
+        });
     }
 
     // ------------------------------------------------------------------ casting from the tank

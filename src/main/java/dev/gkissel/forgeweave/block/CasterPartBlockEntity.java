@@ -1,10 +1,12 @@
 package dev.gkissel.forgeweave.block;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,6 +22,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import dev.gkissel.forgeweave.caster.BlockSides;
 import dev.gkissel.forgeweave.caster.SideMode;
+import dev.gkissel.forgeweave.compat.rs2.ForgeweaveRs2Compat;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
@@ -108,6 +111,45 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
             wake();
             host.casterCrew().wakeHubs();
         }
+    }
+
+    /** What the multiblock is called, or nothing without one. */
+    public Component hostName() {
+        CasterHost host = host();
+        return host == null ? Component.empty() : host.casterHostName();
+    }
+
+    // ------------------------------------------------------------------ orders
+
+    /** The Casters that can be reached through this block, from the top of the wall down. A Caster is its own only one. */
+    public abstract List<CasterBlockEntity> casters();
+
+    /** {@link #casters()} in the order they are asked to take an order. */
+    protected List<CasterBlockEntity> castersInTurn() {
+        return casters();
+    }
+
+    /**
+     * Asks one Caster after the other to take an order whole, until one does. Everything that orders from a
+     * Caster or a Hub comes through here, so there is one rule for whose turn it is.
+     *
+     * @param order    what each Caster is asked. True if it took the order, or would with {@code simulate}
+     * @param simulate whether {@code order} only asks
+     */
+    public boolean offer(Predicate<CasterBlockEntity> order, boolean simulate) {
+        return castersInTurn().stream().anyMatch(order);
+    }
+
+    /** Whether nothing is waiting, melting, cooling or ready to be taken. */
+    public abstract boolean isDone();
+
+    /**
+     * Whether {@code side} has a Refined Storage Autocrafter, which gives its orders another way (#1330). It
+     * would put the same items into an inventory as well, so there it finds none.
+     */
+    protected boolean isOrderedFrom(Direction side) {
+        BlockPos pos = worldPosition.relative(side);
+        return level != null && level.isLoaded(pos) && ForgeweaveRs2Compat.isAutocrafter(level.getBlockState(pos));
     }
 
     // ------------------------------------------------------------------ ticking

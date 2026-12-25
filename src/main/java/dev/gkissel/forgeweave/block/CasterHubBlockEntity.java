@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -66,7 +67,8 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
         super(ForgeweaveBlockEntities.CASTER_HUB.get(), pos, state, SideMode.IN_AND_OUT);
     }
 
-    /** The Casters it serves right now, from the top of the wall down. */
+    /** The Casters it serves right now. One in an unloaded chunk isn't among them. */
+    @Override
     public List<CasterBlockEntity> casters() {
         CasterHost host = host();
         return host == null ? List.of() : host.casterCrew().casters();
@@ -108,25 +110,35 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
 
     /**
      * Gives an order to one Caster, whole or not at all, see {@link CasterBlockEntity#accept}. This is
-     * the door for AE2, SCC and Refined Storage.
+     * the door for SCC. AE2 and Refined Storage don't name a cast, see {@code PatternOrder} and
+     * {@code IngredientOrder}.
      */
     public boolean accept(List<ItemStack> stacks, CastTarget target, @Nullable ResourceLocation alloy, boolean simulate) {
         if (stacks.stream().allMatch(ItemStack::isEmpty)) {
             return false;
         }
-        List<CasterBlockEntity> order = new ArrayList<>(casters());
-        if (!fillFirst) {
-            order.sort(Comparator.comparing(CasterBlockEntity::standsStill).thenComparingInt(CasterBlockEntity::load));
+        return offer(caster -> caster.accept(stacks, target, alloy, simulate), simulate);
+    }
+
+    /** From the top down to fill the first, or else the least busy one first and whoever stands still last. */
+    @Override
+    protected List<CasterBlockEntity> castersInTurn() {
+        return fillFirst ? casters() : casters().stream()
+                .sorted(Comparator.comparing(CasterBlockEntity::standsStill).thenComparingInt(CasterBlockEntity::load)).toList();
+    }
+
+    @Override
+    public boolean offer(Predicate<CasterBlockEntity> order, boolean simulate) {
+        boolean taken = super.offer(order, simulate);
+        if (taken && !simulate) {
+            handedOver();
         }
-        for (CasterBlockEntity caster : order) {
-            if (caster.accept(stacks, target, alloy, simulate)) {
-                if (!simulate) {
-                    handedOver();
-                }
-                return true;
-            }
-        }
-        return false;
+        return taken;
+    }
+
+    @Override
+    public boolean isDone() {
+        return casters().stream().allMatch(CasterBlockEntity::isDone);
     }
 
     private void handedOver() {
@@ -213,7 +225,8 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     /** Face by face like the Casters' own, and like an In and out face for whoever asks without a side. */
     static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.CASTER_HUB.get(),
-                (hub, side) -> hub.itemHandlers.get(side == null ? SideMode.IN_AND_OUT : hub.sides().mode(side)));
+                (hub, side) -> side != null && hub.isOrderedFrom(side) ? null
+                        : hub.itemHandlers.get(side == null ? SideMode.IN_AND_OUT : hub.sides().mode(side)));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ForgeweaveBlockEntities.CASTER_HUB.get(),
                 (hub, side) -> side == null || hub.sides().mode(side).gives() ? hub.fluidHandler : null);
     }

@@ -182,6 +182,13 @@ public final class CasterRecipes {
                 cast.isBasin() ? CastingRecipe.Station.BASIN : CastingRecipe.Station.TABLE, held, fluid);
     }
 
+    /** Every cast in which {@code fluid} becomes {@code result}. */
+    public List<CastTarget> castsMaking(ItemStack result, Fluid fluid) {
+        List<CastingRecipe> making = byFluid.getOrDefault(fluid, List.of()).stream()
+                .filter(recipe -> ItemStack.isSameItemSameComponents(recipe.result(), result)).toList();
+        return making.isEmpty() ? List.of() : casts.stream().filter(cast -> making.contains(casting(cast, fluid))).toList();
+    }
+
     /** What {@code stack} melts into, or {@code null}. */
     @Nullable
     public MeltingRecipe melting(ItemStack stack) {
@@ -197,6 +204,19 @@ public final class CasterRecipes {
             melts.put(stack.copyWithCount(1), known);
         }
         return known.orElse(null);
+    }
+
+    /** Whether {@code stack} melts into nothing but fluids that go into {@code alloy}. */
+    public boolean isPartOf(ItemStack stack, Alloy alloy) {
+        MeltingRecipe melting = melting(stack);
+        return melting != null && alloy.input(melting.fluid()) >= 0
+                && melting.byproduct().map(byproduct -> alloy.input(byproduct.fluid()) >= 0).orElse(true);
+    }
+
+    /** Whether {@code stacks} are all the metals of some alloy, in whatever amounts, and nothing else. */
+    public boolean makeAnAlloy(List<ItemStack> stacks) {
+        return stacks.size() > 1 && alloys().stream().anyMatch(alloy -> stacks.stream().allMatch(stack -> isPartOf(stack, alloy))
+                && alloy.recipe().inputs().stream().allMatch(metal -> stacks.stream().anyMatch(stack -> metal.is(melting(stack).fluid()))));
     }
 
     /** Whether {@code stack} melts into nothing but fluids that can be cast in {@code cast}. */
