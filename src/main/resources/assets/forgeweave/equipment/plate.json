@@ -2,11 +2,13 @@
   "layers": {
     "humanoid": [
       { "texture": "forgeweave:derived/maille" },
-      { "texture": "forgeweave:derived/plating" }
+      { "texture": "forgeweave:derived/plating" },
+      { "texture": "forgeweave:modifier_marks" }
     ],
     "humanoid_leggings": [
       { "texture": "forgeweave:derived/maille" },
-      { "texture": "forgeweave:derived/plating" }
+      { "texture": "forgeweave:derived/plating" },
+      { "texture": "forgeweave:modifier_marks" }
     ]
   }
 }
