@@ -434,7 +434,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.energized_tank.cost.tooltip.none", "What melting costs once the tank holds a fuel sample");
         add("gui.forgeweave.energized_tank.lasts", "Lasts");
         add("gui.forgeweave.energized_tank.lasts.tooltip",
-                "How long the stored energy lasts at this cost if the smeltery melts without stopping");
+                "How long the stored energy lasts if the smeltery melts without stopping. "
+                        + "Casters spend from it too, so it runs out sooner while they work");
         add("gui.forgeweave.energized_tank.duration.minutes", "%sm %ss");
         add("gui.forgeweave.energized_tank.duration.hours", "%sh %sm");
         add("gui.forgeweave.energized_tank.duration.days", "%sd %sh");
@@ -3767,6 +3768,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.material.stage", "Stage: %s");
         add("book.forgeweave.material.made_by_melting", "Melts from:");
         add("book.forgeweave.material.made_by_alloying", "Alloyed from:");
+        add("book.forgeweave.material.armor_traits", "Armor");
         add("book.forgeweave.material.alloy_input", "%1$s parts %2$s");
         // #1104: the traits reference at the back of the chapter, the other direction from a
         // material page's trait list.

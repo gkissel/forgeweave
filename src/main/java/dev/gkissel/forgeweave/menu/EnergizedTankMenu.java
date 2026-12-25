@@ -37,9 +37,10 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
  * own block-entity sync, and both sides resolve the block entity from the position this menu
  * carries.
  *
- * <p>Two things only the server knows travel as {@link ContainerData}: which formed core the tank
- * stands in, and whether this tank is the one paying for the melt. Vanilla compares a data slot every
- * tick and sends it only when it changed, so neither costs a packet per tick.
+ * <p>Three things only the server knows travel as {@link ContainerData}: which formed core the tank
+ * stands in, whether this tank is the one paying for the melt, and how many payments it made lately.
+ * Vanilla compares a data slot every tick and sends it only when it changed, and steady work keeps the
+ * count steady, so none costs a packet per tick.
  */
 public class EnergizedTankMenu extends AbstractContainerMenu {
     /** The one button id this menu accepts: press overdrive. */
@@ -56,7 +57,8 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
     /** The formed core's block, as its registry id; air's id when there is no core. */
     private static final int DATA_CORE = 0;
     private static final int DATA_HEATING = 1;
-    private static final int DATA_COUNT = 2;
+    private static final int DATA_PAYMENTS = 2;
+    private static final int DATA_COUNT = 3;
 
     /** How far a player may stray from the tank before the screen closes; vanilla's own container reach. */
     private static final double MAX_DISTANCE_SQR = 64.0D;
@@ -135,8 +137,11 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
                 if (!(level.getBlockEntity(pos) instanceof EnergizedTankBlockEntity tank)) {
                     return 0;
                 }
-                return index == DATA_CORE ? BuiltInRegistries.BLOCK.getId(tank.formedCore())
-                        : tank.heating() ? 1 : 0;
+                return switch (index) {
+                    case DATA_CORE -> BuiltInRegistries.BLOCK.getId(tank.formedCore());
+                    case DATA_HEATING -> tank.heating() ? 1 : 0;
+                    default -> tank.recentPayments();
+                };
             }, 0);
         }
 
@@ -175,6 +180,11 @@ public class EnergizedTankMenu extends AbstractContainerMenu {
     /** Whether this tank is the one paying for the melt right now. */
     public boolean heating() {
         return data.get(DATA_HEATING) != 0;
+    }
+
+    /** How long the stored energy lasts, in seconds -- see {@link EnergizedHeat#secondsLeft}. */
+    public long secondsLeft(@Nullable Level level) {
+        return EnergizedHeat.secondsLeft(energy(level), costPerMeltTick(level), data.get(DATA_PAYMENTS));
     }
 
     /** See {@link Status}. */

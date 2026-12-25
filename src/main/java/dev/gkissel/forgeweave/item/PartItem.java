@@ -21,6 +21,7 @@ import dev.gkissel.forgeweave.client.StationText;
 import dev.gkissel.forgeweave.entity.IndestructibleItemEntity;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
+import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
  * A tool part item (pickaxe head, tool binding, ...). Carries the material it was crafted from as
@@ -227,7 +228,7 @@ public class PartItem extends Item {
         // (ToolPart#getTooltipTraitInfo passes the part's stat type to getAllTraitsForStats). One
         // line per trait since issue #376, which is also what upstream's part tooltip shows -- names
         // only, no descriptions (the descriptions are hover text, which an item tooltip cannot show).
-        tooltip.addAll(StationText.traits(material.get().color(), material.get().traits().forPart(kind)));
+        tooltip.addAll(StationText.traits(material.get().color(), ToolAssemblyRecipes.partTraits(this, material.get())));
     }
 
     /**
