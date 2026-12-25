@@ -93,7 +93,7 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
 
     private static final int TEXT_COLOR = 0x404040;
     private static final int LABEL_COLOR = 0x6E6E6E;
-    private static final int OVERDRIVE_COLOR = 0xC23A10;
+    private static final int OVERDRIVE_COLOR = 0x165CC8;
 
     private static final Component DASH = Component.literal("-");
 

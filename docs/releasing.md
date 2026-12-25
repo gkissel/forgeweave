@@ -88,7 +88,7 @@ Also review the Ponder frames (issues #664, #700, #891): `ponder_smeltery.png`, 
 default camera. Every core, controller, drain and faucet must show its front (Ponder looks from the north-west,
 so directional blocks sit in north and west walls -- #700's defect was a core showing its back), the
 channel run must end over the table and the basin, the core tiers frame must end on a lit Deep Core
-under its faucet, the energized tank frame must end on an orange battery, and no scene may be an empty plate (a schematic
+under its faucet, the energized tank frame must end on a blue battery, and no scene may be an empty plate (a schematic
 that failed to load). New scenes register themselves in `PonderHarnessCaptures`.
 
 ## Release-checklist: manual dedicated-server pass (from M4)

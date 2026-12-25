@@ -24,11 +24,11 @@ MARK = (140, 20, 20)
 
 # The energy column. Each cell is lit from the top left: highlight, body, shaded bottom row.
 CELL_BACK, CELL_EMPTY = (40, 36, 32), (70, 62, 54)
-AMBER = [(255, 210, 74), (237, 162, 28), (168, 98, 14)]
-HOT = [(255, 194, 122), (255, 122, 42), (194, 58, 16)]
+RED = [(255, 128, 108), (222, 52, 44), (138, 18, 24)]
+BLUE = [(150, 222, 255), (52, 148, 246), (20, 78, 176)]
 
 # The overdrive switch.
-TRACK_OFF, TRACK_ON = (60, 56, 52), (150, 62, 18)
+TRACK_OFF, TRACK_ON = (60, 56, 52), (22, 72, 146)
 KNOB, KNOB_LIGHT, KNOB_SHADE = (111, 111, 111), (161, 161, 161), (55, 55, 55)
 KNOB_DEAD, KNOB_DEAD_LIGHT, KNOB_DEAD_SHADE = (70, 70, 70), (96, 96, 96), (42, 42, 42)
 BOLT = """
@@ -39,7 +39,7 @@ WXXXY
 ..XY.
 .XY..
 .Y..."""
-BOLT_ON = [(255, 251, 232), (255, 194, 122), (255, 122, 42)]
+BOLT_ON = [(236, 250, 255), (150, 222, 255), (52, 148, 246)]
 BOLT_OFF = [(150, 150, 150)] * 3
 
 # Panel layout, the same numbers EnergizedTankMenu and EnergizedTankScreen use.
@@ -142,8 +142,8 @@ def main() -> None:
     save(boxed(SLOT, 13, STATUS_BACK), "station/status_line", sliced=True)
     save(boxed(SLOT, 54, CELL_BACK), "station/energy_cells", sliced=True)
     save(cell(CELL_EMPTY, CELL_EMPTY, CELL_EMPTY), "station/energy_cell_empty", sliced=True)
-    save(cell(*AMBER), "station/energy_cell", sliced=True)
-    save(cell(*HOT), "station/energy_cell_overdrive", sliced=True)
+    save(cell(*RED), "station/energy_cell", sliced=True)
+    save(cell(*BLUE), "station/energy_cell_overdrive", sliced=True)
     save(gauge_marks(), "station/gauge_marks")
     save(boxed(30, 17, TRACK_OFF), "energized_tank/switch_off")
     save(boxed(30, 17, TRACK_ON), "energized_tank/switch_on")

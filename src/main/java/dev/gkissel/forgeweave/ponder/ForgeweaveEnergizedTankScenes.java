@@ -102,10 +102,10 @@ public final class ForgeweaveEnergizedTankScenes {
         scene.world().modifyBlock(TANK, state -> state.setValue(EnergizedTankBlock.OVERDRIVE, true), false);
         scene.overlay().showText(100)
                 .attachKeyFrame()
-                .text("Overdrive is a switch on its screen. It melts %sx as fast for %sx the FE, and the battery turns orange",
+                .text("Overdrive is a switch on its screen. It melts %sx as fast for %sx the FE, and the battery turns blue",
                         EnergizedTankScreen.factor(ForgeweaveConfig.energizedTankOverdriveProgress()),
                         EnergizedTankScreen.factor(ForgeweaveConfig.energizedTankOverdriveCost()))
-                .colored(PonderPalette.OUTPUT)
+                .colored(PonderPalette.BLUE)
                 .pointAt(util.vector().blockSurface(TANK, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(110);

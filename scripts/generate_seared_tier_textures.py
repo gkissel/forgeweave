@@ -87,10 +87,10 @@ STANDARD_FITTINGS = [
 
 # The energized tank (`textures/block/`, original art): a battery let into the tier's brick. `A` to `F`
 # are its iron frame from lit to shadow, `W` to `Y` the charge from bright to dark, `k` the gap between
-# two cells and `.` the brick. The charge is amber, or hot orange while overdrive is on.
+# two cells and `.` the brick. The charge is red, or blue while overdrive is on.
 IRON = [(211, 214, 217), (185, 189, 193), (151, 156, 161), (123, 128, 134), (98, 103, 109), (67, 71, 76)]
-AMBER = [(255, 240, 168), (255, 210, 74), (237, 162, 28)]
-HOT = [(255, 251, 232), (255, 194, 122), (255, 122, 42)]
+RED = [(255, 196, 176), (244, 74, 58), (178, 26, 30)]
+BLUE = [(222, 248, 255), (96, 200, 255), (34, 112, 232)]
 BATTERY_SIDE = """
 ................
 ................
@@ -126,9 +126,10 @@ BATTERY_TOP = """
 ................
 ................"""
 ENERGIZED = {
-    "energized_tank_side": (BATTERY_SIDE, AMBER),
-    "energized_tank_side_overdrive": (BATTERY_SIDE, HOT),
-    "energized_tank_top": (BATTERY_TOP, AMBER),
+    "energized_tank_side": (BATTERY_SIDE, RED),
+    "energized_tank_side_overdrive": (BATTERY_SIDE, BLUE),
+    "energized_tank_top": (BATTERY_TOP, RED),
+    "energized_tank_top_overdrive": (BATTERY_TOP, BLUE),
 }
 
 # Openings cut in the tier's brick, the way the designer's `seared_tank_side_nether.png` is: `.` is

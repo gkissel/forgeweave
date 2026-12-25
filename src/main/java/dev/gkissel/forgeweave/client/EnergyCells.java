@@ -10,7 +10,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 
 /**
  * A Forge Energy buffer drawn as a column of {@value #CELLS} cells that light from the bottom up:
- * amber, or orange while the machine runs in overdrive. For any screen with a buffer to show.
+ * red, or blue while the machine runs in overdrive. For any screen with a buffer to show.
  */
 public final class EnergyCells {
     static final int WIDTH = 18;
