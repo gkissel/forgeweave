@@ -8,7 +8,7 @@ With [Super Cool Calculator](https://www.curseforge.com/minecraft/mc-mods/scc-su
 2. Place a Processing Calculator that faces the Caster and is connected to the network.
 3. On the Caster's screen, open the side settings and set the side that touches the calculator to In and out.
 
-In the terminal, turn off **Only with ingredients**, the check mark to the left of the list. It is on by default, and SCC then hides everything that only a Caster can make. Search for the item, click it and place the order.
+Then order from the terminal as usual. With **Only with ingredients** on, which is the default, SCC lists what the Casters can make from what is in storage. It works that out after you open the terminal, so the list can take a few seconds to fill.
 
 ## What the network can order
 
@@ -42,8 +42,8 @@ If you break a Caster in the middle of an order, the smeltery has a hole in its 
 | What SCC says or does | Why |
 | --- | --- |
 | Missing: 1x Alloy Caster | No calculator of the network faces an Alloy Caster, or a Hub with one in its wall. One in the network's storage doesn't count. SCC also says this when the smeltery isn't complete, and for a Seared Caster that casts from the tank. |
-| Missing: 1x Seared Caster, although the Caster works | Forgeweave corrects a check in SCC's terminal, which would otherwise refuse every order for a Caster. It was tested with SCC 1.7.3. If another version of SCC says this, please report it with that version. |
-| The item isn't in the terminal's list | **Only with ingredients** is on. SCC 1.7.3 only counts a Caster there if one lies in the network's storage. |
+| Missing: 1x Seared Caster, although the Caster works, or no casts in the list with **Only with ingredients** on | Forgeweave corrects two checks in SCC's terminal, which would otherwise refuse and hide every order for a Caster. This was tested with SCC 1.7.3. If it happens with another version of SCC, please report it with that version. |
+| The item isn't in the terminal's list | With **Only with ingredients** on, an ingredient or the Alloy Caster is missing. Turn it off and click the item to see which. |
 | The order starts, but no machine takes it | The smeltery is too cold or out of fuel, the side of the Caster is set to Off or Output, or a redstone signal stops it. Nothing goes into the Caster until that is fixed, and then the order goes on. |
 | The order stops halfway | The Caster's screen says why. |
 | Results stay in the Caster | The network's storage is full, or the side is set to Input. |
