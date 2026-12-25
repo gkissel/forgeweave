@@ -1,0 +1,32 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_hellforged",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/hellforged"
+    ],
+    "prefer": [
+      "neovitae"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/hellforged"
+      ]
+    }
+  ]
+}

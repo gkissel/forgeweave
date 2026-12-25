@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_elementium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/elementium"
+    ],
+    "prefer": [
+      "botania"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "botania:elementium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/elementium"
+      ]
+    }
+  ]
+}

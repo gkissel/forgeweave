@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_end_steel",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/end_steel"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "enderio:end_steel_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/end_steel"
+      ]
+    }
+  ]
+}

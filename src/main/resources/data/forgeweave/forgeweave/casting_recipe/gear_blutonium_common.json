@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_blutonium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/blutonium"
+    ],
+    "prefer": [
+      "bigreactors"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/blutonium"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_conductive_alloy",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/conductive_alloy"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "enderio:conductive_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/conductive_alloy"
+      ]
+    }
+  ]
+}

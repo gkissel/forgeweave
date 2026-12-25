@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_starweld",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/starweld"
+    ],
+    "prefer": [
+      "forgeweave",
+      "draconicevolution"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "draconicevolution:awakened_core"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/starweld"
+      ]
+    }
+  ]
+}

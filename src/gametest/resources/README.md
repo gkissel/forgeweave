@@ -10,6 +10,10 @@ Fixtures that the GameTests need and that must never reach a player's world:
 | `data/c/tags/item/ingots/lithium.json` | Issue #1335: plants `minecraft:music_disc_5` in `c:ingots/lithium`, so `CompatSmelteryGameTests#lithiumUsesOurFluidWithoutCreateMetallurgy` can check which of its two fluids loads. |
 | `data/c/tags/item/plates/bronze.json` | Follow-up to #1250: `minecraft:poisonous_potato` as a plate, 144 mB. For `MeltingFormsGameTests`. |
 | `data/c/tags/item/gears/bronze.json` | Follow-up to #1250: `minecraft:armadillo_scute` as a gear, 576 mB. For `MeltingFormsGameTests`. |
+| `data/c/tags/item/plates/iron.json` | `minecraft:trial_key` as an iron plate, 144 mB. For `PlateGearCastingGameTests`. |
+| `data/c/tags/item/gears/iron.json` | `minecraft:ominous_trial_key` as an iron gear, 576 mB. For `PlateGearCastingGameTests`. |
+| `data/c/tags/item/gears/antimony.json` | `eternalores:gear_antimony`, an item the `ForeignGear` test class registers under Eternal Ores' namespace, because the 144 mB price goes by mod. For `PlateGearCastingGameTests`. |
+| `data/c/tags/item/plates/antimony.json` | `eternalores:plate_antimony` next to `minecraft:music_disc_11`, which sorts after it by id and must still be the one a cast pours. For `PlateGearCastingGameTests`. |
 | `data/c/tags/item/rods/bronze.json` | Follow-up to #1250: `minecraft:fishing_rod` as a rod, 72 mB; a damageable item, so a worn one can be refused. For `MeltingFormsGameTests`. |
 | `data/c/tags/item/nuggets/bronze.json` | Follow-up to #1250: `minecraft:dragon_egg` as a nugget, 16 mB, which also opens the two `nugget_bronze_common` casting rows. For `MeltingFormsGameTests`. |
 | `data/c/tags/item/raw_materials/bronze.json` | Follow-up to #1250: `minecraft:glow_ink_sac` as a raw ore with no `c:ores/bronze` behind it, so no ore bonus. For `MeltingFormsGameTests`. |

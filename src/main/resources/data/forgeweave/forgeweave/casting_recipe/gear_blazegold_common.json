@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_blazegold",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/blazegold"
+    ],
+    "prefer": [
+      "justdirethings"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "justdirethings:blazegold_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/blazegold"
+      ]
+    }
+  ]
+}

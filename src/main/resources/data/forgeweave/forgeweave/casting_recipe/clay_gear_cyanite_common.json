@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_cyanite",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/cyanite"
+    ],
+    "prefer": [
+      "bigreactors"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/cyanite"
+      ]
+    }
+  ]
+}

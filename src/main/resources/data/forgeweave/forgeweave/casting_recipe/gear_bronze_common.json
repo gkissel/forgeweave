@@ -1,0 +1,43 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_bronze",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/bronze"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "mekanism:ingot_bronze"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "eternalores:bronze_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/bronze"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/bronze"
+      ]
+    }
+  ]
+}

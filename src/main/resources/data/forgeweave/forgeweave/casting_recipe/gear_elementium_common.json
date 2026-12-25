@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_gear"
+  },
+  "fluid": "forgeweave:molten_elementium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/elementium"
+    ],
+    "prefer": [
+      "botania"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "botania:elementium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/elementium"
+      ]
+    }
+  ]
+}

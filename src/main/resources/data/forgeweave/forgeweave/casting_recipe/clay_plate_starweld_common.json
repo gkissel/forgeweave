@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_plate"
+  },
+  "fluid": "forgeweave:molten_starweld",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/starweld"
+    ],
+    "prefer": [
+      "forgeweave",
+      "draconicevolution"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "draconicevolution:awakened_core"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/starweld"
+      ]
+    }
+  ]
+}
