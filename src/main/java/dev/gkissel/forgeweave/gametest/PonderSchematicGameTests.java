@@ -250,6 +250,29 @@ public class PonderSchematicGameTests {
         helper.succeedWhen(() -> helper.assertFalse(caster.output().isEmpty(), "still no manyullyn"));
     }
 
+    /** #986: the Hub's scene forms, and iron, cobalt and ardite from its hopper come out in the barrel as both Casters' work. */
+    @GameTest(template = "smeltery", timeoutTicks = 2400)
+    public static void ponderCasterHubSchematicFillsTheBarrelFromBothCasters(GameTestHelper helper) {
+        List<BlockPos> cores = build(helper, "caster_hub");
+        assertFormed(helper, cores.get(0), 5, 1, 2);
+        SearedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(4, 3, 2).offset(OFFSET), SearedTankBlockEntity.class);
+        tank.tank().fill(new FluidStack(Fluids.LAVA, 1000), false);
+        SearedCasterBlockEntity seared = helper.getBlockEntity(new BlockPos(2, 3, 2).offset(OFFSET), SearedCasterBlockEntity.class);
+        seared.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
+        AlloyCasterBlockEntity alloy = helper.getBlockEntity(new BlockPos(1, 3, 2).offset(OFFSET), AlloyCasterBlockEntity.class);
+        alloy.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
+        alloy.pickAlloy(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "manyullyn"));
+        BlockPos hubPos = new BlockPos(5, 3, 2).offset(OFFSET);
+        HopperBlockEntity hopper = helper.getBlockEntity(hubPos.above(), HopperBlockEntity.class);
+        hopper.setItem(0, new ItemStack(Items.RAW_IRON, 2));
+        hopper.setItem(1, ForgeweaveItems.RAW_ARDITE.toStack(4));
+        hopper.setItem(2, ForgeweaveItems.RAW_COBALT.toStack(4));
+        helper.succeedWhen(() -> {
+            helper.assertContainerContains(hubPos.north(), Items.IRON_INGOT);
+            helper.assertContainerContains(hubPos.north(), ForgeweaveItems.INGOT_MANYULLYN.get());
+        });
+    }
+
     /** Places every block of the schematic, controllers last; returns the controller positions in schematic order. */
     private static List<BlockPos> build(GameTestHelper helper, String schematic) {
         CompoundTag root = readSchematic(schematic);

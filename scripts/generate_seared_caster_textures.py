@@ -1,9 +1,9 @@
 """Draws the seared Caster's screen, `gui/seared_caster.png`: the main panel, the side panel, the fuel
 gauge's frame, the arrow, the flame and the three button faces, at the places SearedCasterScreen reads
 them from. Also draws the Alloy Caster's panel, `gui/alloy_caster.png`, with only the arrow buttons
-beside it since that screen takes everything else from the seared Caster's sheet, and
-`gui/side_settings.png`, the pieces of the panel that SideSettingsPanel puts next to any screen. All
-three are original art, so NOTICE.md has no row for them.
+beside it since that screen takes everything else from the seared Caster's sheet, the Caster Hub's,
+`gui/caster_hub.png`, and `gui/side_settings.png`, the pieces of the panel that SideSettingsPanel puts
+next to any screen. All four are original art, so NOTICE.md has no row for them.
 
 The block's own faces come from generate_seared_tier_textures.py.
 
@@ -151,6 +151,21 @@ def screen():
     return sheet
 
 
+def hub_screen():
+    sheet = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(sheet)
+    panel(draw, 0, 0, 176, 208)
+    well(draw, 163, 17, 6, 114, SCREEN)  # the scroll bar
+    grid(draw, 7, 163, 9, 1)             # the casts on this wall
+    well(draw, 7, 185, 162, 13, SCREEN)  # the status line
+    well(draw, 0, 208, 154, 22, (170, 170, 170))   # a row of the list
+    well(draw, 0, 230, 154, 22, (190, 190, 200))   # the row under the mouse
+    for y, w in ((0, 46), (28, 54)):     # "Evenly" and "Fill first"
+        button(draw, 176, y, OUTLINE, (111, 111, 111), w)
+        button(draw, 176, y + 14, LIGHT, (82, 110, 148), w)
+    return sheet
+
+
 def side_settings():
     sheet = Image.new("RGBA", (128, 128))
     draw = ImageDraw.Draw(sheet)
@@ -175,6 +190,7 @@ def main():
     (TEXTURES / "gui").mkdir(exist_ok=True)
     screen().save(TEXTURES / "gui/seared_caster.png")
     alloy_screen().save(TEXTURES / "gui/alloy_caster.png")
+    hub_screen().save(TEXTURES / "gui/caster_hub.png")
     side_settings().save(TEXTURES / "gui/side_settings.png")
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ public final class ForgeweaveAlloyCasterScenes {
     private static final BlockPos TANK = new BlockPos(1, 3, 2);
     private static final BlockPos HOPPER = CASTER.above();
     /** The steps in which the tanks fill while the metals melt. */
-    private static final int MELT_STEPS = 4;
+    static final int MELT_STEPS = 4;
 
     public static void casting(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("alloy_caster", "Using an Alloy Caster");
@@ -80,10 +80,10 @@ public final class ForgeweaveAlloyCasterScenes {
         scene.idle(10);
         scene.world().modifyBlock(CASTER, state -> state.setValue(AlloyCasterBlock.WORKING, true), false);
         for (int step = 1; step <= MELT_STEPS; step++) {
-            show(scene, util, step, ForgeweaveFluids.MANYULLYN.still().get());
+            show(scene, util, CASTER, step, ForgeweaveFluids.MANYULLYN.still().get());
             scene.idle(10);
         }
-        show(scene, util, 0, Fluids.EMPTY);
+        show(scene, util, CASTER, 0, Fluids.EMPTY);
         scene.world().modifyBlock(CASTER, state -> state.setValue(AlloyCasterBlock.WORKING, false), false);
         scene.overlay().showControls(util.vector().blockSurface(CASTER, Direction.NORTH), Pointing.RIGHT, 40)
                 .withItem(PonderStacks.of(ForgeweaveItems.INGOT_MANYULLYN.get()));
@@ -92,12 +92,12 @@ public final class ForgeweaveAlloyCasterScenes {
         scene.markAsFinished();
     }
 
-    /** Puts {@code step} parts of cobalt and ardite in the tanks and {@code mould} in the mould. */
-    private static void show(SceneBuilder scene, SceneBuildingUtil util, int step, Fluid mould) {
+    /** Puts {@code step} parts of cobalt and ardite in the tanks of {@code caster} and {@code mould} in its mould. */
+    static void show(SceneBuilder scene, SceneBuildingUtil util, BlockPos caster, int step, Fluid mould) {
         AlloyLook look = new AlloyLook(List.of(
                 AlloyLook.window(0, ForgeweaveFluids.COBALT.still().get(), step, MELT_STEPS),
                 AlloyLook.window(1, ForgeweaveFluids.ARDITE.still().get(), step, MELT_STEPS)), mould);
-        scene.world().modifyBlockEntityNBT(util.select().position(CASTER), AlloyCasterBlockEntity.class,
+        scene.world().modifyBlockEntityNBT(util.select().position(caster), AlloyCasterBlockEntity.class,
                 tag -> tag.put(AlloyCasterBlockEntity.TAG_LOOK, look.save()));
     }
 

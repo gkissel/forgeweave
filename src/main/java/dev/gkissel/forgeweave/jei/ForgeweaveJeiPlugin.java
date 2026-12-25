@@ -39,6 +39,7 @@ import dev.gkissel.forgeweave.client.ChestScreen;
 import dev.gkissel.forgeweave.client.CraftingStationScreen;
 import dev.gkissel.forgeweave.client.PartBuilderScreen;
 import dev.gkissel.forgeweave.client.AlloyCasterScreen;
+import dev.gkissel.forgeweave.client.CasterHubScreen;
 import dev.gkissel.forgeweave.client.SearedCasterScreen;
 import dev.gkissel.forgeweave.client.SearedFurnaceScreen;
 import dev.gkissel.forgeweave.client.SmelteryScreen;
@@ -299,6 +300,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                     CastingTableCategory.TYPE, CastingBasinCategory.TYPE);
             registration.addRecipeCatalyst(ForgeweaveItems.ALLOY_CASTER.get(), CasterCategory.ALLOY, MeltingCategory.TYPE,
                     AlloyingCategory.TYPE, CastingTableCategory.TYPE, CastingBasinCategory.TYPE);
+            registration.addRecipeCatalyst(ForgeweaveItems.CASTER_HUB.get(), CasterCategory.SEARED, CasterCategory.ALLOY);
         }
 
         // #890: fuel powers the smeltery regardless of which core tier it is built around, so all
@@ -344,6 +346,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(SearedFurnaceScreen.class, new StationGuiHandler<>()); // #442
         registration.addGuiContainerHandler(SearedCasterScreen.class, new StationGuiHandler<>()); // #986
         registration.addGuiContainerHandler(AlloyCasterScreen.class, new StationGuiHandler<>());
+        registration.addGuiContainerHandler(CasterHubScreen.class, new StationGuiHandler<>());
     }
 
     /**

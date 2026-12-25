@@ -151,14 +151,21 @@ final class SideSettingsPanel {
 
     /** Whatever the block shows on its front right now, tier and all. */
     private static TextureAtlasSprite front(BlockState block) {
-        BlockStateModelSet models = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+        List<TextureAtlasSprite> layers = frontLayers(block);
+        return layers.isEmpty() ? Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(block).sprite()
+                : layers.getFirst();
+    }
+
+    /** The textures on the front of {@code block}, the outermost first. An Alloy Caster has two. */
+    static List<TextureAtlasSprite> frontLayers(BlockState block) {
         if (!block.hasProperty(HorizontalDirectionalBlock.FACING)) {
-            return models.getParticleMaterial(block).sprite();
+            return List.of();
         }
         List<BlockStateModelPart> parts = new ArrayList<>();
-        models.get(block).collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, block, RandomSource.create(0), parts);
+        Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(block)
+                .collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, block, RandomSource.create(0), parts);
         return parts.stream().flatMap(part -> part.getQuads(block.getValue(HorizontalDirectionalBlock.FACING)).stream())
-                .findFirst().map(quad -> quad.materialInfo().sprite()).orElseGet(() -> models.getParticleMaterial(block).sprite());
+                .map(quad -> quad.materialInfo().sprite()).toList();
     }
 
     private static void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int width, int height) {
