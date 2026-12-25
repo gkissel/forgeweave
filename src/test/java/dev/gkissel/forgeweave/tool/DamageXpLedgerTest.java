@@ -62,6 +62,15 @@ class DamageXpLedgerTest {
         assertTrue(roundTrip(new DamageXpLedger()).isEmpty());
     }
 
+    /** With tool leveling off no blow is banked, so the tool has no id to ask about. */
+    @Test
+    void aToolWithNoIdOwesNothing() {
+        DamageXpLedger ledger = new DamageXpLedger();
+        assertEquals(0.0F, ledger.damage(PLAYER_A, null));
+        ledger.add(PLAYER_A, TOOL_1, 2.0F);
+        assertEquals(0.0F, ledger.damage(PLAYER_A, null));
+    }
+
     /** Upstream's {@code addDamageFromTool} accumulates rather than overwrites, per player and tool. */
     @Test
     void damageAccumulatesPerPlayerAndTool() {
