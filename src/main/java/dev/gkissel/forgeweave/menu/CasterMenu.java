@@ -1,8 +1,8 @@
 package dev.gkissel.forgeweave.menu;
 
+import java.util.List;
 
 import javax.annotation.Nullable;
-
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,27 +11,26 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import dev.gkissel.forgeweave.block.CasterBlockEntity;
 import dev.gkissel.forgeweave.caster.BlockSides;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterInput;
 import dev.gkissel.forgeweave.caster.CasterOutput;
 import dev.gkissel.forgeweave.caster.CasterView;
 
 /**
- * A Caster's menu: the cast rack, the input on the left, the output on the right and the
- * player's inventory below. Everything else on the screen is one {@link CasterView}, sent to the player
- * whenever it changes.
+ * A Caster's menu: the input on the left, the output on the right and the player's inventory below.
+ * Everything else on the screen is one {@link CasterView}, sent to the player whenever it changes, and the
+ * list of casts, which is sent when the menu opens and again when recipes or the configuration change it.
  *
- * <p>Whether an item may go in depends on the recipes and on the marked cast, so only the server
+ * <p>Whether an item may go in depends on the recipes and on the selected cast, so only the server
  * decides. The client may show a stack in a slot for a moment before the server hands it back.
  */
 public abstract class CasterMenu extends AbstractContainerMenu {
@@ -44,8 +43,6 @@ public abstract class CasterMenu extends AbstractContainerMenu {
     public static final int INPUT_PANEL_X = -SIDE_WIDTH - 1;
     public static final int OUTPUT_PANEL_X = PANEL_WIDTH + 1;
 
-    public static final int RACK_X = 8;
-    public static final int RACK_Y = 77;
     /** Where the side settings go: under the input panel, their right edges in line. */
     public static final int SETTINGS_RIGHT = INPUT_PANEL_X + SIDE_WIDTH;
     public static final int SETTINGS_Y = SIDE_Y + SIDE_HEIGHT + 1;
@@ -55,13 +52,12 @@ public abstract class CasterMenu extends AbstractContainerMenu {
     private static final int INVENTORY_Y = 117;
     private static final int HOTBAR_Y = 175;
 
-    public static final int INPUT_START = CastRack.CASTS;
+    public static final int INPUT_START = 0;
     public static final int OUTPUT_START = INPUT_START + CasterInput.SLOTS;
     private static final int PLAYER_START = OUTPUT_START + CasterOutput.SLOTS;
 
-    /** Button ids: a rack position to mark as the default, then these. */
     /** Plus one of {@link BlockSides}' own ids. */
-    public static final int SIDES_BUTTON = CastRack.POSITIONS;
+    public static final int SIDES_BUTTON = 0;
     /** From here on the ids mean something to one kind of Caster only. */
     protected static final int OWN_BUTTONS = SIDES_BUTTON + BlockSides.BUTTONS;
 
@@ -73,37 +69,27 @@ public abstract class CasterMenu extends AbstractContainerMenu {
     @Nullable
     private final CasterBlockEntity caster;
     private CasterView view = CasterView.EMPTY;
+    /** On the server, the list the player was sent last. */
+    private List<CastTarget> casts = List.of();
     private final ViewSender<CasterView> sender = new ViewSender<>(CasterView.STREAM_CODEC);
 
     /** Client side: throwaway containers that the slot sync fills. */
     protected CasterMenu(MenuType<?> type, int containerId, Inventory playerInventory) {
-        this(type, containerId, playerInventory, ContainerLevelAccess.NULL, null, new SimpleContainer(CastRack.CASTS) {
-            @Override
-            public int getMaxStackSize() {
-                return 1;
-            }
-        }, new SimpleContainer(CasterInput.SLOTS), new SimpleContainer(CasterOutput.SLOTS));
+        this(type, containerId, playerInventory, ContainerLevelAccess.NULL, null,
+                new SimpleContainer(CasterInput.SLOTS), new SimpleContainer(CasterOutput.SLOTS));
     }
 
     protected CasterMenu(MenuType<?> type, int containerId, Inventory playerInventory, ContainerLevelAccess access,
             CasterBlockEntity caster) {
-        this(type, containerId, playerInventory, access, caster, caster.rack(), caster.input(), caster.output());
+        this(type, containerId, playerInventory, access, caster, caster.input(), caster.output());
     }
 
     private CasterMenu(MenuType<?> type, int containerId, Inventory playerInventory, ContainerLevelAccess access,
-            @Nullable CasterBlockEntity caster, Container rack, Container input, Container output) {
+            @Nullable CasterBlockEntity caster, Container input, Container output) {
         super(type, containerId);
         this.access = access;
         this.caster = caster;
         this.player = playerInventory.player;
-        for (int slot = 0; slot < CastRack.CASTS; slot++) {
-            addSlot(new Slot(rack, slot, RACK_X + slot * 18, RACK_Y) {
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return caster == null || caster.isCast(stack);
-                }
-            });
-        }
         for (int slot = 0; slot < CasterInput.SLOTS; slot++) {
             int inputSlot = slot; // not "index", which Slot has a field of its own for
             addSlot(new Slot(input, slot, sideX(INPUT_PANEL_X, slot), sideY(slot)) {
@@ -149,23 +135,21 @@ public abstract class CasterMenu extends AbstractContainerMenu {
         this.view = view;
     }
 
-    /** Which rack position a slot of this menu is, or -1. */
-    public static int rackPosition(int slot) {
-        return slot >= 0 && slot < CastRack.CASTS ? slot : -1;
+    /** Every cast to choose from, in the order to show them. Empty on the client until the server has said. */
+    public List<CastTarget> casts() {
+        return casts;
     }
 
-    /** An empty-handed left click on a cast marks it as the default. Right click still picks it up. */
-    @Override
-    public void clicked(int slotId, int button, ClickType type, Player player) {
-        int position = rackPosition(slotId);
-        if (position >= 0 && type == ClickType.PICKUP && button == 0 && getCarried().isEmpty()
-                && getSlot(slotId).hasItem()) {
-            if (caster != null) {
-                caster.rack().setDefault(position);
-            }
-            return;
-        }
-        super.clicked(slotId, button, type, player);
+    void setCasts(List<CastTarget> casts) {
+        this.casts = casts;
+    }
+
+    /**
+     * Selects a cast on the server. The request comes from a client, so it only counts while that player is
+     * near enough to use the block, and {@link CasterBlockEntity#selectCast} refuses a cast it doesn't have.
+     */
+    boolean selectCast(Player player, CastTarget cast) {
+        return caster != null && !player.isSpectator() && stillValid(player) && caster.selectCast(cast);
     }
 
     /** Only reached while {@link #stillValid} holds, which vanilla checks first: near enough, and still a Caster. */
@@ -174,9 +158,7 @@ public abstract class CasterMenu extends AbstractContainerMenu {
         if (caster == null || id < 0) {
             return false;
         }
-        if (id < CastRack.POSITIONS) {
-            caster.rack().setDefault(id);
-        } else if (!caster.sides().press(id - SIDES_BUTTON)) {
+        if (!caster.sides().press(id - SIDES_BUTTON)) {
             pressOwn(id);
         }
         return true;
@@ -185,7 +167,7 @@ public abstract class CasterMenu extends AbstractContainerMenu {
     /** Does what a button only this kind of Caster has says. Server side; the id comes from a client. */
     protected abstract void pressOwn(int id);
 
-    /** Casts go to the rack, everything else to the input, and what's inside goes to the player. */
+    /** What the selected cast takes goes to the input, and what's inside goes to the player. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
@@ -202,24 +184,16 @@ public abstract class CasterMenu extends AbstractContainerMenu {
             slot.onTake(player, before);
             return ItemStack.EMPTY;
         }
-        if (!caster.isCast(stack) || !moveItemStackTo(stack, 0, INPUT_START, false)) {
-            for (boolean empty : new boolean[] {false, true}) {
-                for (int into = 0; into < CasterInput.SLOTS && !stack.isEmpty(); into++) {
-                    if (caster.input().getItem(into).isEmpty() == empty && caster.canTake(stack, CastTarget.DEFAULT)
-                            && (!empty || caster.mayOpenSlot(stack))) {
-                        stack.shrink(caster.input().insert(into, stack, CastTarget.DEFAULT, false));
-                    }
+        for (boolean empty : new boolean[] {false, true}) {
+            for (int into = 0; into < CasterInput.SLOTS && !stack.isEmpty(); into++) {
+                if (caster.input().getItem(into).isEmpty() == empty && caster.canTake(stack, CastTarget.DEFAULT)
+                        && (!empty || caster.mayOpenSlot(stack))) {
+                    stack.shrink(caster.input().insert(into, stack, CastTarget.DEFAULT, false));
                 }
             }
         }
         slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
         return ItemStack.EMPTY;
-    }
-
-    /** No double-click gathering out of the rack or into an order. */
-    @Override
-    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
-        return slot.index >= INPUT_START && super.canTakeItemForPickAll(stack, slot);
     }
 
     /** Whether {@code player} is near enough to use the block at {@code pos}. */
@@ -231,6 +205,10 @@ public abstract class CasterMenu extends AbstractContainerMenu {
     public void broadcastChanges() {
         super.broadcastChanges();
         if (caster != null && player instanceof ServerPlayer serverPlayer && serverPlayer.connection.hasChannel(CasterViewPayload.TYPE)) {
+            if (casts != caster.casts()) {
+                casts = caster.casts();
+                PacketDistributor.sendToPlayer(serverPlayer, new CasterCastsPayload(containerId, casts));
+            }
             sender.send(serverPlayer, caster.view(), now -> new CasterViewPayload(containerId, now));
         }
     }

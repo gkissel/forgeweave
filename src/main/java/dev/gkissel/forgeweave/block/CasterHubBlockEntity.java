@@ -29,7 +29,6 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterHubView;
 import dev.gkissel.forgeweave.caster.CasterOutput;
@@ -84,7 +83,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
 
     // ------------------------------------------------------------------ handing out work
 
-    /** Hands {@code stack} to the Casters whose default cast takes it. Returns what none of them had room for. */
+    /** Hands {@code stack} to the Casters whose selected cast takes it. Returns what none of them had room for. */
     private ItemStack handOut(ItemStack stack, boolean simulate) {
         List<CasterBlockEntity> able = new ArrayList<>(casters().stream()
                 .filter(caster -> caster.canTake(stack, CastTarget.DEFAULT)).toList());
@@ -176,24 +175,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
         List<CasterHubView.Row> rows = casters.stream().map(caster -> new CasterHubView.Row(caster.getBlockPos(),
                 caster.getBlockState(), caster.shownItem(), caster.progress(), caster.status(),
                 CasterMenu.isInReach(player, caster.getBlockPos()))).toList();
-        return new CasterHubView(rows, casts(casters), fillFirst, summary(casters), sides.view());
-    }
-
-    /** Every different cast on the Casters' racks, and the basin that each of them has. */
-    private static List<ItemStack> casts(List<CasterBlockEntity> casters) {
-        List<ItemStack> casts = new ArrayList<>();
-        for (CasterBlockEntity caster : casters) {
-            for (int slot = 0; slot < CastRack.CASTS; slot++) {
-                ItemStack cast = caster.rack().getItem(slot);
-                if (!cast.isEmpty() && casts.stream().noneMatch(other -> other.is(cast.getItem()))) {
-                    casts.add(cast.copy());
-                }
-            }
-        }
-        if (!casters.isEmpty()) {
-            casts.add(new ItemStack(ForgeweaveBlocks.CASTING_BASIN.get()));
-        }
-        return casts;
+        return new CasterHubView(rows, fillFirst, summary(casters), sides.view());
     }
 
     /** How many orders wait, or what is wrong with the Hub itself. */

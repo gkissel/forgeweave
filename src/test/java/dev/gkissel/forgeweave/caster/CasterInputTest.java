@@ -3,10 +3,10 @@ package dev.gkissel.forgeweave.caster;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /** The Caster's queue and its batch size (issue #986), away from any world. */
 class CasterInputTest {
-    /** Any item will do as a cast here; the rack is what checks that. */
+    /** Any item will do as a cast here; the recipes are what checks that. */
     private static final CastTarget GEAR = new CastTarget(Items.CLOCK, false);
 
     @BeforeAll
@@ -127,16 +127,13 @@ class CasterInputTest {
         assertTrue(CasterBatch.load(batch.save(registries), registries).isMolten());
     }
 
+    /** Forgeweave's own casts need the mod loaded, so {@code SearedCasterGameTests} has those. */
     @Test
-    void theRackFindsACastWhereverItLies() {
-        CastRack rack = new CastRack(() -> {});
-        assertNull(rack.find(CastTarget.DEFAULT), "an empty slot can't cast");
-        assertFalse(rack.setDefault(3), "or be marked");
-        assertNotNull(rack.find(CastTarget.BASIN), "the basin is always there");
-        rack.setItem(6, new ItemStack(Items.CLOCK));
-        assertEquals(6, rack.find(GEAR).index());
-        assertTrue(rack.setDefault(6));
-        assertEquals(GEAR, rack.find(CastTarget.DEFAULT).target());
+    void otherModsCastsComeLastAndById() {
+        CastTarget paper = CastTarget.of(Items.PAPER);
+        CastTarget arrow = CastTarget.of(Items.ARROW);
+        assertEquals(List.of(CastTarget.BASIN, arrow, GEAR, paper),
+                Stream.of(paper, GEAR, CastTarget.BASIN, arrow).sorted(CastOrder.COMPARATOR).toList());
     }
 
     @Test

@@ -6,16 +6,20 @@ import com.mojang.serialization.Codec;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+
 /**
- * What a stack in a Caster's input should be cast with: whatever the player marked as the default, the
- * basin, or one particular cast. It names the cast item and never a rack position, so moving casts
- * around the rack changes nothing about an order that is already waiting.
+ * What a stack in a Caster's input should be cast with: whatever cast the player selected, the basin, or
+ * one particular cast. It names the cast item and never its place in the list, which other mods and
+ * datapacks can change.
  *
  * @param alloy the alloy recipe an order for an Alloy Caster asks for, or {@code null} for the picked one.
  *              A seared Caster has no use for it
@@ -42,7 +46,7 @@ public record CastTarget(@Nullable Item cast, boolean isBasin, @Nullable Resourc
         return cast == Items.AIR ? DEFAULT : new CastTarget(cast, false);
     }
 
-    /** Whether this names its own cast, and so ignores which one is marked as the default. */
+    /** Whether this names its own cast, and so ignores which one is selected. */
     public boolean isFixed() {
         return isBasin || cast != null;
     }
@@ -50,6 +54,15 @@ public record CastTarget(@Nullable Item cast, boolean isBasin, @Nullable Resourc
     /** The same cast for {@code alloy}. */
     public CastTarget withAlloy(@Nullable ResourceLocation alloy) {
         return new CastTarget(cast, isBasin, alloy);
+    }
+
+    /** What the player sees for it. The basin looks like its block. */
+    public ItemStack icon() {
+        return isBasin ? new ItemStack(ForgeweaveBlocks.CASTING_BASIN.get()) : cast == null ? ItemStack.EMPTY : new ItemStack(cast);
+    }
+
+    public Component name() {
+        return icon().getHoverName();
     }
 
     public String key() {

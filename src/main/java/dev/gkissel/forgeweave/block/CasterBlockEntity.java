@@ -34,7 +34,6 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.advancement.SimpleForgeweaveTrigger;
 import dev.gkissel.forgeweave.caster.AlloyView;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterBatch;
 import dev.gkissel.forgeweave.caster.CasterInput;
@@ -47,18 +46,19 @@ import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 
 /**
  * What the seared Caster and the Alloy Caster have in common (issue #986): a wall block that melts items
- * on its multiblock's heat and casts the metal, with its own input, output, cast rack and side settings.
+ * on its multiblock's heat and casts the metal, with every cast there is, its own input and output, and side settings.
  *
  * <p>One batch runs at a time and it is a single counter whatever its size, so a tick costs the same
  * for ninety items as for one. There is no ticker: the block schedules its next tick while it works
  * and sleeps when something stops it. What wakes it again:
  *
  * <ul>
- *   <li>any change to its own items, casts, leftovers or settings,
+ *   <li>any change to its own items, leftovers or settings,
  *   <li>a change next to it, which covers redstone,
  *   <li>fuel, energy or fluid reaching the multiblock, through {@link CasterWaiters},
  *   <li>a look once a second, only while it has something to push, pulls from a neighbour, or has work
@@ -73,7 +73,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     /** Leftover fluid that stops new batches: four blocks' worth. */
     public static final int LEFTOVER_LIMIT = 4 * MeltingRecipe.VALUE_BLOCK;
 
-    private static final String TAG_RACK = "rack";
+    private static final String TAG_CAST = "cast";
     private static final String TAG_INPUT = "input";
     private static final String TAG_OUTPUT = "output";
     private static final String TAG_LEFTOVERS = "leftovers";
@@ -84,7 +84,6 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     private static final String TAG_PROGRESS = "progress";
     private static final String TAG_LAST_TARGET = "last_target";
 
-    protected final CastRack rack = new CastRack(this::contentsChanged);
     protected final CasterInput input = new CasterInput(this::contentsChanged);
     protected final CasterOutput output = new CasterOutput(this::outputChanged);
     /** Bottomless, because the metal of a batch has to land somewhere. {@link #LEFTOVER_LIMIT} is what keeps it small. */
@@ -96,6 +95,8 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             SideMode.IN_AND_OUT, new ItemAccess(SideMode.IN_AND_OUT)));
     private final IFluidHandler fluidHandler = new LeftoverAccess();
 
+    /** The cast for whatever comes in without asking for one. Always names a cast of its own. */
+    private CastTarget selected = CastTarget.of(ForgeweaveItems.CAST_INGOT.get());
     @Nullable
     protected CasterBatch batch;
     @Nullable
@@ -153,7 +154,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     /**
      * Casts a molten batch into the output, as far as there is room, and sets {@link #batch} to
      * {@code null} once nothing is left to cast. Whatever its casts can't use stays behind as leftovers,
-     * and so does everything if somebody took the cast away meanwhile.
+     * and so does everything if a datapack took the cast's recipe away meanwhile.
      */
     protected abstract void fillCasts();
 
@@ -197,8 +198,34 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
 
     // ------------------------------------------------------------------ what's inside
 
-    public CastRack rack() {
-        return rack;
+    /** Every cast this Caster has, which is every cast there is, in the order its screen shows them. */
+    public List<CastTarget> casts() {
+        return recipes().casts();
+    }
+
+    /** Whether this Caster has the cast {@code target} asks for. It always has a selected one. */
+    public boolean hasCast(CastTarget target) {
+        return recipes().hasCast(castFor(target));
+    }
+
+    /** The cast for items that don't ask for one. The first in the list stands in while no recipe uses the player's. */
+    public CastTarget selectedCast() {
+        return recipes().hasCast(selected) ? selected : casts().getFirst();
+    }
+
+    /** Selects one of {@link #casts}. Returns whether {@code cast} is one, since it may come from a client. */
+    public boolean selectCast(CastTarget cast) {
+        if (!recipes().hasCast(cast)) {
+            return false;
+        }
+        selected = cast;
+        contentsChanged();
+        return true;
+    }
+
+    /** The cast {@code target} is cast in: its own, or the selected one. */
+    protected CastTarget castFor(CastTarget target) {
+        return target.isFixed() ? target.withAlloy(null) : selectedCast();
     }
 
     public CasterInput input() {
@@ -227,7 +254,6 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     /** The items this block spills when it breaks. The leftover fluid stays with the block instead. */
     List<ItemStack> itemsToDrop() {
         List<ItemStack> drops = new ArrayList<>();
-        drops.addAll(rack.getItems());
         drops.addAll(input.getItems());
         drops.addAll(output.getItems());
         if (batch != null && !batch.isMolten()) {
@@ -239,11 +265,6 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             }
         }
         return drops;
-    }
-
-    /** Whether {@code stack} may go on the rack. */
-    public boolean isCast(ItemStack stack) {
-        return level != null && !level.isClientSide && isEnabled() && recipes().isCast(stack);
     }
 
     protected CasterRecipes recipes() {
@@ -326,8 +347,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
 
     /**
      * Moves the next stack that can run out of the input and into a batch. Returns {@code null} when
-     * one started, or why none did: the first stack's reason, except that a missing cast is always
-     * the more useful thing to say.
+     * one started, or why none did, which is the first stack's reason.
      */
     @Nullable
     private CasterStatus startBatch(CasterHost host, MeltHeat heat) {
@@ -339,8 +359,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             }
             blocked = blocked == null ? reason : blocked;
         }
-        CasterStatus missing = missingCast();
-        return missing != null ? missing : blocked != null ? blocked : CasterStatus.idle("idle");
+        return blocked != null ? blocked : CasterStatus.idle("idle");
     }
 
     private int melt(CasterHost host, MeltHeat heat) {
@@ -369,8 +388,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             return rest();
         }
         working = true;
-        CasterStatus missing = missingCast();
-        status = missing != null ? missing : melting(host);
+        status = melting(host);
         batch.advance(step.progress());
         step.burn();
         if (batch.progress() >= slowest.heatRequired()) {
@@ -407,8 +425,8 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     }
 
     /** Returns whether casts are left that found no room. */
-    protected boolean pourBatch(CastRack.Position position, Fluid fluid) {
-        CastingRecipe recipe = recipes().casting(position, fluid);
+    protected boolean pourBatch(Fluid fluid) {
+        CastingRecipe recipe = recipes().casting(castFor(batch.target()), fluid);
         if (recipe == null) {
             return false;
         }
@@ -429,8 +447,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
 
     /** Lets the running pour cool, then casts it. {@code tank} gives up exactly what the casts take, at the end. */
     protected int cool(SmelteryTank tank, CasterHost host) {
-        CastRack.Position position = rack.find(pour.target);
-        CastingRecipe recipe = position == null ? null : recipes().casting(position, pour.fluid);
+        CastingRecipe recipe = recipes().casting(castFor(pour.target), pour.fluid);
         if (recipe == null || amountFor(tank, pour.fluid, pour.askedFor()) < recipe.amount()) {
             endPour();
             return WORK_INTERVAL_TICKS;
@@ -482,25 +499,9 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         return CasterStatus.stopped(fuel);
     }
 
-    /** What the rack lacks for the stacks waiting on a cast of their own, or {@code null}. */
-    @Nullable
-    private CasterStatus missingCast() {
-        for (int slot : input.queue()) {
-            if (rack.find(input.target(slot)) == null) {
-                return missing(input.target(slot));
-            }
-        }
-        return null;
-    }
-
-    protected static CasterStatus missing(CastTarget target) {
-        return target.cast() == null ? CasterStatus.stopped("no_cast")
-                : CasterStatus.stopped("missing_cast", CasterStatus.castName(target.cast()));
-    }
-
-    protected static Component name(CastRack.Position position) {
-        return position.index() == CastRack.BASIN ? ForgeweaveBlocks.CASTING_BASIN.get().getName()
-                : position.cast().getHoverName();
+    /** For an order whose cast no recipe uses any more. */
+    protected static CasterStatus unusedCast(CastTarget cast) {
+        return CasterStatus.stopped("unused_cast", cast.name());
     }
 
     protected static int amountOf(SmelteryTank tank, Fluid fluid) {
@@ -593,17 +594,14 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     /** What is being cast, or else the cast it is for. The basin block stands for the basin. */
     ItemStack shownItem() {
         CastTarget active = activeTarget();
-        CastRack.Position position = rack.find(active == null ? CastTarget.DEFAULT : active);
-        if (position == null) {
-            return ItemStack.EMPTY;
-        }
+        CastTarget cast = castFor(active == null ? CastTarget.DEFAULT : active);
         if (active != null && status.level() == CasterStatus.Level.WORKING) {
-            CastingRecipe recipe = recipes().casting(position, takesItems() && batch != null ? batchFluid() : pour.fluid);
+            CastingRecipe recipe = recipes().casting(cast, takesItems() && batch != null ? batchFluid() : pour.fluid);
             if (recipe != null) {
                 return recipe.result().copyWithCount(1);
             }
         }
-        return position.index() == CastRack.BASIN ? new ItemStack(ForgeweaveBlocks.CASTING_BASIN.get()) : position.cast().copy();
+        return cast.icon();
     }
 
     /** The cast at work, or {@code null}. */
@@ -618,7 +616,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
 
     @Override
     public List<Component> overlay(HolderLookup.Provider registries) {
-        return CasterOverlay.lines(view(), rack, registries);
+        return CasterOverlay.lines(view(), registries);
     }
 
     /** The view with everything both Casters show the same way filled in. */
@@ -627,14 +625,13 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         CasterHost.CasterFuel fuel = noHost ? CasterHost.CasterFuel.NONE : host.casterFuel();
         boolean melts = takesItems() && batch != null;
         CastTarget active = activeTarget();
-        CastRack.Position position = active == null ? null : rack.find(active);
         return new CasterView(noHost ? Component.empty() : host.casterHostName(), !takesItems(),
                 noHost || host.casterHeat() != null, noHost || host.casterTank() != null,
                 fluids.stream().map(FluidStack::copy).toList(), capacity, picked,
                 noHost || host.casterHeat() != null, fuel.fluid().copy(), fuel.energy(), fuel.energyCapacity(),
                 fuel.temperature(),
                 melts ? batch.item().copyWithCount(batch.count()) : ItemStack.EMPTY,
-                progress(), melts && working, position == null ? -1 : position.index(), rack.defaultPosition(),
+                progress(), melts && working, active == null ? CastTarget.DEFAULT : castFor(active), selectedCast(),
                 IntStream.range(0, CasterInput.SLOTS).mapToObj(input::target).toList(), status,
                 sides.view(), alloy);
     }
@@ -653,8 +650,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             return batch.isMolten() ? CasterView.FULL
                     : (int) Math.min(CasterView.FULL, (long) CasterView.FULL * batch.progress() / Math.max(1, required));
         }
-        CastRack.Position position = pour == null ? null : rack.find(pour.target);
-        CastingRecipe recipe = position == null ? null : recipes().casting(position, pour.fluid);
+        CastingRecipe recipe = pour == null ? null : recipes().casting(castFor(pour.target), pour.fluid);
         return recipe == null ? 0
                 : Math.min(CasterView.FULL, CasterView.FULL * pour.progress / recipe.cooldownTicks(pour.fluid));
     }
@@ -688,7 +684,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         return open ? fluidHandler : null;
     }
 
-    /** The input, which only takes items, then the output, which only gives them. The casts stay out of reach. */
+    /** The input, which only takes items, then the output, which only gives them. */
     private final class ItemAccess implements IItemHandler {
         private final int inputs;
         private final int outputs;
@@ -796,7 +792,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put(TAG_RACK, rack.save(registries));
+        tag.putString(TAG_CAST, selected.key());
         tag.put(TAG_INPUT, input.save(registries));
         tag.put(TAG_OUTPUT, output.save(registries));
         tag.put(TAG_LEFTOVERS, leftovers.writeToNBT(registries, new CompoundTag()));
@@ -816,7 +812,9 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        rack.load(tag.getCompound(TAG_RACK), registries);
+        // A cast whose mod is gone reads back as no cast at all, and so does a tag from an item with none.
+        CastTarget cast = CastTarget.parse(tag.getString(TAG_CAST));
+        selected = cast.isFixed() ? cast : CastTarget.of(ForgeweaveItems.CAST_INGOT.get());
         input.load(tag.getCompound(TAG_INPUT), registries);
         output.load(tag.getCompound(TAG_OUTPUT), registries);
         leftovers.readFromNBT(registries, tag.getCompound(TAG_LEFTOVERS));

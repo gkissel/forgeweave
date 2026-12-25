@@ -1,6 +1,5 @@
 package dev.gkissel.forgeweave.client;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.ChatFormatting;
@@ -35,8 +34,8 @@ import dev.gkissel.forgeweave.menu.CasterHubMenu;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 
 /**
- * The Caster Hub's screen (issue #986): a list with a row for every Caster, how to share the work, the
- * casts there are and how many orders wait. Clicking a row opens that Caster.
+ * The Caster Hub's screen (issue #986): a list with a row for every Caster, how to share the work and how
+ * many orders wait. Clicking a row opens that Caster.
  *
  * <p>The sheet is original art from {@code scripts/generate_seared_caster_textures.py}, which draws every
  * frame at the coordinates used here.
@@ -48,7 +47,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
     private static final int PANEL_WIDTH = 176;
     private static final int PANEL_HEIGHT = 208;
 
-    private static final int ROWS = 5;
+    private static final int ROWS = 6;
     private static final int LIST_X = 7;
     private static final int LIST_Y = 17;
     private static final int ROW_WIDTH = 154;
@@ -65,15 +64,12 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
     private static final int SCROLL_X = 164;
     private static final int SCROLL_Y = 18;
     private static final int SCROLL_WIDTH = 4;
-    private static final int SCROLL_HEIGHT = 112;
+    private static final int SCROLL_HEIGHT = 135;
 
-    private static final int SHARE_Y = 139;
-    private static final int BUTTON_Y = 135;
+    private static final int SHARE_X = 8;
+    private static final int SHARE_Y = 165;
+    private static final int BUTTON_Y = 161;
     private static final int BUTTON_HEIGHT = 14;
-    private static final int CASTS_LABEL_Y = 153;
-    private static final int CASTS_X = 8;
-    private static final int CASTS_Y = 164;
-    private static final int CAST_SLOTS = 9;
     private static final int STATUS_X = 11;
     private static final int STATUS_Y = 188;
     private static final int STATUS_WIDTH = 154;
@@ -145,16 +141,6 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
         int thumb = thumbHeight();
         int thumbY = topPos + SCROLL_Y + (lastScroll() == 0 ? 0 : (SCROLL_HEIGHT - thumb) * scroll / lastScroll());
         graphics.fill(leftPos + SCROLL_X, thumbY, leftPos + SCROLL_X + SCROLL_WIDTH, thumbY + thumb, THUMB);
-
-        List<ItemStack> casts = view().casts();
-        for (int slot = 0; slot < CAST_SLOTS && slot < casts.size(); slot++) {
-            int x = leftPos + CASTS_X + slot * 18;
-            if (slot == CAST_SLOTS - 1 && casts.size() > CAST_SLOTS) {
-                graphics.drawCenteredString(font, "+" + (casts.size() - slot), x + 8, topPos + CASTS_Y + 4, 0xFFFFFF);
-            } else {
-                renderShown(graphics, casts.get(slot), x, topPos + CASTS_Y);
-            }
-        }
     }
 
     private int thumbHeight() {
@@ -202,7 +188,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
         }
     }
 
-    /** An item, except that the basin shows its flat side as it does on a Caster's rack. */
+    /** An item, except that the basin shows its flat side as it does on a Caster's screen. */
     private static void renderShown(GuiGraphics graphics, ItemStack stack, int x, int y) {
         if (stack.is(ForgeweaveItems.CASTING_BASIN.get())) {
             CasterScreen.basin(graphics, x, y);
@@ -218,8 +204,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
         int casters = view.rows().size();
         Component count = casters == 1 ? translate("one", view.busy()) : translate("count", casters, view.busy());
         graphics.drawString(font, count, 168 - font.width(count), titleLabelY, DIM_COLOR, false);
-        graphics.drawString(font, translate("share"), CASTS_X, SHARE_Y, DIM_COLOR, false);
-        graphics.drawString(font, translate("casts"), CASTS_X, CASTS_LABEL_Y, DIM_COLOR, false);
+        graphics.drawString(font, translate("share"), SHARE_X, SHARE_Y, DIM_COLOR, false);
         graphics.drawString(font, CasterScreen.shorten(font, view.status().text(), STATUS_WIDTH), STATUS_X, STATUS_Y,
                 view.status().level().color(), false);
     }
@@ -308,14 +293,6 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
             return List.of(caster.block().getBlock().getName(), caster.status().text().copy().withStyle(ChatFormatting.GRAY),
                     caster.inReach() ? translate("open").withStyle(ChatFormatting.YELLOW)
                             : translate("too_far").withStyle(ChatFormatting.RED));
-        }
-        for (int slot = 0; slot < CAST_SLOTS && slot < view.casts().size(); slot++) {
-            if (isHovering(CASTS_X + slot * 18, CASTS_Y, 16, 16, mouseX, mouseY)) {
-                boolean last = slot == CAST_SLOTS - 1;
-                List<Component> names = new ArrayList<>();
-                view.casts().subList(slot, last ? view.casts().size() : slot + 1).forEach(cast -> names.add(cast.getHoverName()));
-                return names;
-            }
         }
         return children().stream().filter(child -> child instanceof ShareButton button && button.isHovered())
                 .map(child -> ((ShareButton) child).hint()).findFirst().map(List::of).orElse(List.of());

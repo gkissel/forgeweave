@@ -121,12 +121,11 @@ public class CasterHubGameTests {
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void anItemOnlyGoesWhereItCanBeCast(GameTestHelper helper) {
         SearedCasterBlockEntity[] casters = twoSeared(helper);
-        casters[0].rack().setItem(0, ItemStack.EMPTY);
-        casters[0].rack().setDefault(0);
+        casters[0].selectCast(CastTarget.of(ForgeweaveItems.CAST_GEM.get()));
         helper.assertValueEqual(give(helper, new ItemStack(Items.STICK, 5)).getCount(), 5, "sticks nobody took");
         helper.assertFalse(items(helper, HUB, Direction.UP).isItemValid(0, new ItemStack(Items.STICK)), "a stick is not valid");
         helper.assertTrue(items(helper, HUB, Direction.UP).isItemValid(0, new ItemStack(Items.RAW_IRON)), "raw iron is");
-        helper.assertTrue(give(helper, new ItemStack(Items.RAW_IRON, 5)).isEmpty(), "the Caster with a cast takes it");
+        helper.assertTrue(give(helper, new ItemStack(Items.RAW_IRON, 5)).isEmpty(), "the Caster whose cast fits takes it");
         helper.assertValueEqual(rawIronInside(casters[1]), 5, "raw iron in the Caster with an ingot cast");
         helper.assertTrue(items(helper, HUB, Direction.UP).getStackInSlot(0).isEmpty(), "the Hub itself holds nothing");
         helper.succeed();
@@ -210,8 +209,8 @@ public class CasterHubGameTests {
         helper.assertFalse(hub.accept(tooMuch, AlloyCasterGameTests.INGOTS, null, false), "ten stacks fit in both, but not in one");
         helper.assertValueEqual(rawIronInside(casters), 0, "raw iron taken from a refused order");
         helper.assertFalse(hub.accept(List.of(), AlloyCasterGameTests.INGOTS, null, false), "an empty order");
-        helper.assertFalse(hub.accept(List.of(new ItemStack(Items.RAW_IRON)), CastTarget.of(ForgeweaveItems.CAST_GEAR.get()), null,
-                false), "an order for a cast nobody has");
+        helper.assertFalse(hub.accept(List.of(new ItemStack(Items.RAW_IRON)), CastTarget.of(ForgeweaveItems.CAST_GEM.get()), null,
+                false), "an order for a cast that takes no iron");
         helper.assertTrue(hub.accept(List.of(new ItemStack(Items.RAW_IRON, 9)), AlloyCasterGameTests.INGOTS, null, true), "room for nine");
         helper.assertValueEqual(rawIronInside(casters), 0, "raw iron taken while only asking");
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -516,7 +515,6 @@ public class CasterHubGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.moveTo(helper.absoluteVec(BEFORE_HUB.getCenter()));
         SearedCasterBlockEntity[] casters = twoSeared(helper);
-        casters[1].rack().setItem(1, ForgeweaveItems.CAST_NUGGET.toStack());
         CasterHubBlockEntity hub = hub(helper);
         player.openMenu(hub);
         helper.assertTrue(player.containerMenu instanceof CasterHubMenu, "the Hub's own screen");
@@ -527,8 +525,6 @@ public class CasterHubGameTests {
                 List.of(helper.absolutePos(CASTER), helper.absolutePos(SECOND)), "rows");
         helper.assertTrue(view.rows().stream().allMatch(row -> row.inReach() && row.shown().is(ForgeweaveItems.CAST_INGOT.get())),
                 "both in reach, both on their ingot cast");
-        helper.assertValueEqual(view.casts().stream().map(ItemStack::getItem).toList(), List.of(ForgeweaveItems.CAST_INGOT.get(),
-                ForgeweaveItems.CAST_NUGGET.get(), ForgeweaveBlocks.CASTING_BASIN.get().asItem()), "every cast once");
 
         helper.assertTrue(menu.clickMenuButton(player, CasterHubMenu.FILL_FIRST_BUTTON) && hub.fillsFirst(), "the mode button");
         menu.clickMenuButton(player, CasterHubMenu.EVENLY_BUTTON);
