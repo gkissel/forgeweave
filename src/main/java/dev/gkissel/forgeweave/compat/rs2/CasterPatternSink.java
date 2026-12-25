@@ -19,17 +19,17 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PlatformPatternProviderExternalPatternSink;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 
-import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
 import dev.gkissel.forgeweave.caster.CasterInput;
 import dev.gkissel.forgeweave.caster.IngredientOrder;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
- * What a Refined Storage Autocrafter orders through when it faces a Caster (issue #1330). The Autocrafter
+ * What a Refined Storage Autocrafter orders through when it faces a Caster or a Caster Hub (issue #1330). The Autocrafter
  * hands over the ingredients of a pattern and not its result, so {@link IngredientOrder} finds the cast.
  *
  * <p>An Autocrafter asks every sink there is, its own for inventories included, and each that says yes gets
- * all of the items. So a Caster shows it no inventory, see {@code CasterBlockEntity}'s item capability.
+ * all of the items. So a Caster shows it no inventory, see {@code CasterPartBlockEntity#isOrderedFrom}.
  *
  * <p>It makes a sink for whatever block it faces, once, so this looks at the block again for every order.
  */
@@ -52,8 +52,8 @@ final class CasterPatternSink implements PlatformPatternProviderExternalPatternS
     }
 
     @Nullable
-    private CasterBlockEntity caster() {
-        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CasterBlockEntity caster ? caster : null;
+    private CasterPartBlockEntity caster() {
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CasterPartBlockEntity caster ? caster : null;
     }
 
     /**
@@ -62,7 +62,7 @@ final class CasterPatternSink implements PlatformPatternProviderExternalPatternS
      */
     @Override
     public ExternalPatternSink.Result accept(Collection<ResourceAmount> resources, Action action) {
-        CasterBlockEntity caster = caster();
+        CasterPartBlockEntity caster = caster();
         if (caster == null || !isEnabled()) {
             return ExternalPatternSink.Result.SKIPPED;
         }
@@ -74,7 +74,7 @@ final class CasterPatternSink implements PlatformPatternProviderExternalPatternS
             }
             items.add(item.toItemStack(resource.amount()));
         }
-        return caster.sides().mode(side).accepts() && new IngredientOrder(items).placeIn(List.of(caster), action == Action.SIMULATE)
+        return caster.sides().mode(side).accepts() && new IngredientOrder(items).placeIn(caster, action == Action.SIMULATE)
                 ? ExternalPatternSink.Result.ACCEPTED : ExternalPatternSink.Result.REJECTED;
     }
 
@@ -91,7 +91,7 @@ final class CasterPatternSink implements PlatformPatternProviderExternalPatternS
     /** What the Autocrafter's "until the connected machine is empty" lock mode waits for. */
     @Override
     public boolean isEmpty() {
-        CasterBlockEntity caster = caster();
+        CasterPartBlockEntity caster = caster();
         return caster == null || !isEnabled() || caster.isDone();
     }
 }

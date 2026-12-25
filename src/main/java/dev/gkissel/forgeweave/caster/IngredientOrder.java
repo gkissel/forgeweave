@@ -1,12 +1,14 @@
 package dev.gkissel.forgeweave.caster;
 
 import java.util.List;
+import java.util.Objects;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
 
 /**
  * An order for a Caster from a storage mod that hands over its items but not what it wants for them, unlike
@@ -16,28 +18,41 @@ import dev.gkissel.forgeweave.block.CasterBlockEntity;
  * default cast decides, and the picked alloy does the same between alloys. That may not be what the
  * network waits for, which nothing here can tell.
  *
+ * <p>Behind a Hub, Casters may answer that differently. Then the topmost one decides for all of them, or the
+ * same pattern would come out as something else depending on who is busy.
+ *
  * @param inputs what the network hands over, one stack for each kind however many there are of it
  */
 public record IngredientOrder(List<ItemStack> inputs) {
 
     /**
-     * Gives the whole order to the first of {@code casters} that can make it. Returns whether one did.
+     * Gives the whole order to one Caster that can make it, {@code block} itself or one behind a Hub. Returns
+     * whether one took it.
      *
      * @param simulate answers without giving anything. The real thing then goes through in the same tick
      */
-    public boolean placeIn(List<? extends CasterBlockEntity> casters, boolean simulate) {
-        for (CasterBlockEntity caster : casters) {
-            CastTarget order = pickFrom(caster);
-            if (order != null && !caster.resultOf(inputs, order).isEmpty()
-                    && caster.accept(inputs, order, order.alloy(), simulate)) {
-                return true;
-            }
-        }
-        return false;
+    public boolean placeIn(CasterPartBlockEntity block, boolean simulate) {
+        CastTarget order = pickFrom(block.casters());
+        return order != null && block.offer(caster -> !caster.resultOf(inputs, order).isEmpty()
+                && caster.accept(inputs, order, order.alloy(), simulate), simulate);
     }
 
     /**
-     * The order {@code inputs} are for, or {@code null}. A full output or a cold smeltery has no say in this,
+     * The order {@code inputs} are for, or {@code null}. Metals that make an alloy together are for that
+     * alloy. While no Alloy Caster is there to make it they are for nobody, and not for an ingot of each.
+     */
+    @Nullable
+    private CastTarget pickFrom(List<CasterBlockEntity> casters) {
+        List<CastTarget> picks = casters.stream().map(this::pickFrom).filter(Objects::nonNull).toList();
+        if (picks.stream().allMatch(pick -> pick.alloy() == null)) {
+            return picks.isEmpty() || CasterRecipes.of(casters.getFirst().getLevel().registryAccess()).makeAnAlloy(inputs)
+                    ? null : picks.getFirst();
+        }
+        return picks.stream().filter(pick -> pick.alloy() != null).findFirst().orElseThrow();
+    }
+
+    /**
+     * What {@code caster} takes {@code inputs} for, or {@code null}. A full output or a cold smeltery has no say in this,
      * or it could rule out one of two casts and send the items to the other.
      */
     @Nullable

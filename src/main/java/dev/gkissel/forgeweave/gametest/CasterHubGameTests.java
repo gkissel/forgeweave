@@ -54,6 +54,8 @@ import dev.gkissel.forgeweave.caster.BlockSides;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterHubView;
 import dev.gkissel.forgeweave.caster.CasterOutput;
+import dev.gkissel.forgeweave.caster.IngredientOrder;
+import dev.gkissel.forgeweave.caster.PatternOrder;
 import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
@@ -240,6 +242,98 @@ public class CasterHubGameTests {
         run(rig.seared, rig.alloy);
         helper.assertValueEqual(takeAll(helper, HUB, ForgeweaveItems.INGOT_MANYULLYN.get()), 4, "manyullyn");
         helper.assertValueEqual(takeAll(helper, HUB, ForgeweaveItems.INGOT_COBALT.get()), 4, "cobalt");
+        helper.succeed();
+    }
+
+    /** What AE2 hands over: the Hub shares patterns out like any other order, and only among Casters that can make them. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void patternsAreSharedLikeEverythingElse(GameTestHelper helper) {
+        SearedCasterBlockEntity[] casters = twoSeared(helper);
+        PatternOrder ingots = new PatternOrder(List.of(new ItemStack(Items.RAW_IRON, 2)), List.of(new ItemStack(Items.IRON_INGOT, 3)));
+        for (int time = 0; time < 4; time++) {
+            helper.assertTrue(ingots.placeIn(hub(helper)), "an order for ingots");
+        }
+        helper.assertValueEqual(rawIronInside(casters[0]), 4, "raw iron in the first Caster, shared evenly");
+        helper.assertValueEqual(rawIronInside(casters[1]), 4, "raw iron in the second Caster, shared evenly");
+
+        hub(helper).setFillsFirst(true);
+        helper.assertTrue(ingots.placeIn(hub(helper)) && ingots.placeIn(hub(helper)), "two more orders");
+        helper.assertValueEqual(rawIronInside(casters[0]), 8, "raw iron in the first Caster, filled first");
+        helper.setBlock(BEFORE_CASTER, Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(ingots.placeIn(hub(helper)), "one more order while redstone holds the first Caster");
+        helper.assertValueEqual(rawIronInside(casters[1]), 6, "raw iron in the second Caster, the only one that can start");
+
+        PatternOrder gear = new PatternOrder(List.of(new ItemStack(Items.IRON_INGOT, 4)), List.of(new ItemStack(Items.OMINOUS_TRIAL_KEY)));
+        helper.assertFalse(gear.placeIn(hub(helper)), "a gear without its cast");
+        casters[1].rack().setItem(1, ForgeweaveItems.CAST_GEAR.toStack());
+        helper.assertTrue(gear.placeIn(hub(helper)), "a gear with the cast on one rack");
+        helper.setBlock(BEFORE_CASTER, Blocks.AIR);
+        run(casters);
+        helper.assertValueEqual(takeAll(helper, HUB, Items.IRON_INGOT), 21, "ingots for 7 orders");
+        helper.assertValueEqual(takeAll(helper, HUB, Items.OMINOUS_TRIAL_KEY), 1, "gears");
+        helper.succeed();
+    }
+
+    /** What Refined Storage hands over names no result, so all Casters behind a Hub have to agree on one. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theTopmostCasterDecidesForAll(GameTestHelper helper) {
+        SearedCasterBlockEntity[] casters = twoSeared(helper);
+        casters[1].rack().setItem(1, ForgeweaveItems.CAST_GEAR.toStack());
+        casters[1].rack().setDefault(1);
+        IngredientOrder order = new IngredientOrder(List.of(new ItemStack(Items.IRON_INGOT, 4)));
+        for (int time = 0; time < 2; time++) {
+            helper.assertTrue(order.placeIn(hub(helper), true) && order.placeIn(hub(helper), false), "an order");
+        }
+        for (SearedCasterBlockEntity caster : casters) {
+            helper.assertValueEqual(count(caster.input(), Items.IRON_INGOT), 4, "iron ingots in each Caster");
+        }
+        helper.setBlock(BEFORE_CASTER, Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(order.placeIn(hub(helper), false), "an order while the first Caster can't take it");
+        helper.assertFalse(hub(helper).isDone(), "it isn't done yet");
+        helper.setBlock(BEFORE_CASTER, Blocks.AIR);
+        run(casters);
+        helper.assertFalse(hub(helper).isDone(), "the results are still there");
+        helper.assertValueEqual(takeAll(helper, HUB, Items.IRON_INGOT), 12, "ingots, although one Caster would have made gears");
+        helper.assertTrue(hub(helper).isDone(), "it is done");
+        helper.succeed();
+    }
+
+    /** The seared Caster is idle too and could cast an ingot of each, which nobody means. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void metalsOfAnAlloyAreNotCastApart(GameTestHelper helper) {
+        Mixed rig = mixed(helper);
+        PatternOrder pattern = new PatternOrder(List.of(AlloyCasterGameTests.cobalt(1), AlloyCasterGameTests.ardite(1)),
+                List.of(ForgeweaveItems.INGOT_MANYULLYN.toStack()));
+        IngredientOrder items = new IngredientOrder(pattern.inputs());
+        for (int time = 0; time < 2; time++) {
+            helper.assertTrue(pattern.placeIn(hub(helper)), "an order for manyullyn");
+            helper.assertTrue(items.placeIn(hub(helper), false), "cobalt and ardite");
+        }
+        helper.assertTrue(rig.seared.input().isEmpty(), "none of it went to the seared Caster");
+        run(rig.seared, rig.alloy);
+        helper.assertValueEqual(takeAll(helper, HUB, ForgeweaveItems.INGOT_MANYULLYN.get()), 4, "manyullyn");
+
+        helper.getLevel().destroyBlock(helper.absolutePos(SECOND), true);
+        helper.assertFalse(pattern.placeIn(hub(helper)), "manyullyn without an Alloy Caster");
+        helper.assertFalse(items.placeIn(hub(helper), true) || items.placeIn(hub(helper), false), "nor its metals");
+        helper.assertTrue(new IngredientOrder(List.of(AlloyCasterGameTests.cobalt(1))).placeIn(hub(helper), false), "cobalt alone is fine");
+        helper.succeed();
+    }
+
+    /** The same as at a Caster, or an Autocrafter would put everything in twice. Reinforced deepslate stands in for it. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void anAutocrafterFindsNoInventory(GameTestHelper helper) {
+        twoSeared(helper);
+        BlockPos hub = helper.absolutePos(HUB);
+        helper.setBlock(BEFORE_HUB, Blocks.REINFORCED_DEEPSLATE);
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, hub, Direction.SOUTH) == null, "none for an Autocrafter");
+        helper.assertTrue(items(helper, HUB, Direction.UP) != null, "the other sides stay as they are");
+        try {
+            ForgeweaveConfig.REFINED_STORAGE_AUTOCRAFTING.set(false);
+            helper.assertTrue(items(helper, HUB, Direction.SOUTH) != null, "the inventory is back with the toggle off");
+        } finally {
+            ForgeweaveConfig.REFINED_STORAGE_AUTOCRAFTING.set(true);
+        }
         helper.succeed();
     }
 
@@ -562,6 +656,20 @@ public class CasterHubGameTests {
         helper.assertFalse(AdvancementGameTests.isGranted(helper, player, "smeltery/caster_hub"), "nothing has gone in yet");
         top.insertItem(0, new ItemStack(Items.RAW_IRON), false);
         helper.assertTrue(AdvancementGameTests.isGranted(helper, player, "smeltery/caster_hub"), "an item that went in must grant it");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    @SuppressWarnings("removal")
+    public static void aPatternGrantsOneDoorToo(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(helper.absoluteVec(BEFORE_HUB.getCenter()));
+        twoSeared(helper);
+        IngredientOrder order = new IngredientOrder(List.of(new ItemStack(Items.RAW_IRON, 2)));
+        order.placeIn(hub(helper), true);
+        helper.assertFalse(AdvancementGameTests.isGranted(helper, player, "smeltery/caster_hub"), "only asked so far");
+        order.placeIn(hub(helper), false);
+        helper.assertTrue(AdvancementGameTests.isGranted(helper, player, "smeltery/caster_hub"), "an order that went in must grant it");
         helper.succeed();
     }
 

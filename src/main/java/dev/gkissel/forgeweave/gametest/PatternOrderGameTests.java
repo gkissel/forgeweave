@@ -32,7 +32,6 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.CASTER;
-import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.SECOND;
 import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.assertStatus;
 import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.clear;
 import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.count;
@@ -84,18 +83,6 @@ public class PatternOrderGameTests {
         helper.assertValueEqual(count(caster.output(), ForgeweaveItems.NUGGET_ROSE_GOLD.get()), 18, "rose gold nuggets");
         helper.assertValueEqual(count(caster.output(), ForgeweaveItems.INGOT_MANYULLYN.get()), 3, "manyullyn ingots");
         assertRefused(helper, caster, pattern(new ItemStack(Items.IRON_INGOT), new ItemStack(Items.IRON_INGOT)), "no alloy at all");
-        helper.succeed();
-    }
-
-    /** Something that stands for several Casters asks them in turn. */
-    @GameTest(template = "smeltery", timeoutTicks = 100)
-    public static void theFirstCasterThatCanMakeItGetsIt(GameTestHelper helper) {
-        SearedCasterBlockEntity plain = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
-        AlloyCasterBlockEntity alloys = placeSecond(helper);
-        PatternOrder order = new PatternOrder(List.of(ForgeweaveItems.INGOT_COBALT.toStack(), ForgeweaveItems.INGOT_ARDITE.toStack()),
-                List.of(ForgeweaveItems.INGOT_MANYULLYN.toStack()));
-        helper.assertTrue(order.placeIn(List.of(plain, alloys)), "one of the two can make manyullyn");
-        helper.assertTrue(plain.input().isEmpty() && !alloys.input().isEmpty(), "the Alloy Caster got all of it");
         helper.succeed();
     }
 
@@ -249,7 +236,7 @@ public class PatternOrderGameTests {
             for (int step = 0; step < 3000 || step < 100_000 && !(caster.input().isEmpty() && caster.batch() == null); step++) {
                 if (step < 3000 && random.nextInt(50) == 0) {
                     int which = random.nextInt(patterns.size());
-                    if (patterns.get(which).placeIn(List.of(caster))) {
+                    if (patterns.get(which).placeIn(caster)) {
                         promised[which] += patterns.get(which).outputs().getFirst().getCount();
                         metalIn += worth[which];
                     }
@@ -305,23 +292,17 @@ public class PatternOrderGameTests {
         return caster;
     }
 
-    private static AlloyCasterBlockEntity placeSecond(GameTestHelper helper) {
-        AlloyCasterBlockEntity caster = AlloyCasterGameTests.placeCaster(helper, SECOND, Direction.SOUTH);
-        SearedCasterGameTests.core(helper).updateStructure();
-        return caster;
-    }
-
     private static PatternOrder pattern(ItemStack input, ItemStack output) {
         return new PatternOrder(List.of(input), List.of(output));
     }
 
     private static void assertTaken(GameTestHelper helper, CasterBlockEntity caster, PatternOrder order) {
-        helper.assertTrue(order.placeIn(List.of(caster)), "expected the Caster to take " + order);
+        helper.assertTrue(order.placeIn(caster), "expected the Caster to take " + order);
     }
 
     private static void assertRefused(GameTestHelper helper, CasterBlockEntity caster, PatternOrder order, String why) {
         int before = caster.input().getItems().stream().mapToInt(ItemStack::getCount).sum();
-        helper.assertFalse(order.placeIn(List.of(caster)), "refused: " + why);
+        helper.assertFalse(order.placeIn(caster), "refused: " + why);
         helper.assertValueEqual(caster.input().getItems().stream().mapToInt(ItemStack::getCount).sum(), before, "items inside after " + why);
     }
 }

@@ -11,7 +11,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,7 +48,6 @@ import dev.gkissel.forgeweave.caster.CasterStatus;
 import dev.gkissel.forgeweave.caster.CasterView;
 import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
-import dev.gkissel.forgeweave.compat.rs2.ForgeweaveRs2Compat;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
@@ -198,7 +196,12 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         return position == null ? CastTarget.DEFAULT : position.target();
     }
 
-    /** Whether nothing is waiting, melting, cooling or ready to be taken. */
+    @Override
+    public List<CasterBlockEntity> casters() {
+        return List.of(this);
+    }
+
+    @Override
     public boolean isDone() {
         return input.isEmpty() && batch == null && pour == null && reserved.isEmpty() && output.isEmpty();
     }
@@ -751,7 +754,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         boolean melts = takesItems() && batch != null;
         CastTarget active = activeTarget();
         CastRack.Position position = active == null ? null : rack.find(active);
-        return new CasterView(noHost ? Component.empty() : host.casterHostName(), !takesItems(),
+        return new CasterView(hostName(), !takesItems(),
                 noHost || host.casterHeat() != null, noHost || host.casterTank() != null,
                 fluids.stream().map(FluidStack::copy).toList(), capacity, picked,
                 noHost || host.casterHeat() != null, fuel.fluid().copy(), fuel.energy(), fuel.energyCapacity(),
@@ -800,15 +803,6 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
                         : caster.itemHandler(side == null ? SideMode.IN_AND_OUT : caster.sides().mode(side)));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type,
                 (caster, side) -> caster.fluidHandler(side == null || caster.sides().mode(side).gives()));
-    }
-
-    /**
-     * Whether {@code side} has a Refined Storage Autocrafter, which gives its orders another way (#1330). It
-     * would put the same items into an inventory as well, so there it finds none.
-     */
-    boolean isOrderedFrom(Direction side) {
-        BlockPos pos = worldPosition.relative(side);
-        return level != null && level.isLoaded(pos) && ForgeweaveRs2Compat.isAutocrafter(level.getBlockState(pos));
     }
 
     @Nullable

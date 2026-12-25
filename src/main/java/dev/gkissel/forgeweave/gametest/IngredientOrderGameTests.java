@@ -186,9 +186,9 @@ public class IngredientOrderGameTests {
     private static void assertTaken(GameTestHelper helper, CasterBlockEntity caster, ItemStack... items) {
         IngredientOrder order = new IngredientOrder(List.of(items));
         int before = inside(caster);
-        helper.assertTrue(order.placeIn(List.of(caster), true), "expected the Caster to say yes to " + order);
+        helper.assertTrue(order.placeIn(caster, true), "expected the Caster to say yes to " + order);
         helper.assertValueEqual(inside(caster), before, "items inside after only asking");
-        helper.assertTrue(order.placeIn(List.of(caster), false), "expected the Caster to take " + order);
+        helper.assertTrue(order.placeIn(caster, false), "expected the Caster to take " + order);
         int ordered = List.of(items).stream().mapToInt(ItemStack::getCount).sum();
         helper.assertValueEqual(inside(caster), before + ordered, "items inside after " + order);
     }
@@ -196,8 +196,8 @@ public class IngredientOrderGameTests {
     private static void assertRefused(GameTestHelper helper, CasterBlockEntity caster, String why, ItemStack... items) {
         IngredientOrder order = new IngredientOrder(List.of(items));
         int before = inside(caster);
-        helper.assertFalse(order.placeIn(List.of(caster), true), "says no: " + why);
-        helper.assertFalse(order.placeIn(List.of(caster), false), "refused: " + why);
+        helper.assertFalse(order.placeIn(caster, true), "says no: " + why);
+        helper.assertFalse(order.placeIn(caster, false), "refused: " + why);
         helper.assertValueEqual(inside(caster), before, "items inside after " + why);
     }
 }

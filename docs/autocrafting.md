@@ -1,6 +1,6 @@
 # Autocrafting with the Casters
 
-Applied Energistics 2 and Refined Storage 2 can order from a Seared Caster or an Alloy Caster. Both are optional. Forgeweave works with Applied Energistics 2 from 19.2.17 on, and with Refined Storage 2 from 2.0.0 on.
+Applied Energistics 2 and Refined Storage 2 can order from a Seared Caster or an Alloy Caster, or from a Caster Hub, which passes each order on to one of the Casters in its wall. Both mods are optional. Forgeweave works with Applied Energistics 2 from 19.2.17 on, and with Refined Storage 2 from 2.0.0 on.
 
 | | Applied Energistics 2 | Refined Storage 2 |
 | --- | --- | --- |
@@ -35,6 +35,16 @@ An Autocrafter gives the Caster the items of a pattern and doesn't say what they
 
 So give each recipe that fits several casts an Autocrafter and a Caster of its own, with only the cast it needs on the rack or with that cast as the default. An Alloy Caster tells alloys apart by their metals. If two alloys are made of the same metals, it makes the one picked on its screen.
 
+## Ordering through a Caster Hub
+
+A Pattern Provider or an Autocrafter against a Caster Hub reaches every Caster in the same multiblock. The setup is the same as at a Caster, and the Hub's front is already In and out. The results of all the Casters come out of the Hub's Output and In and out sides.
+
+- One Caster gets the whole order. Set to Evenly, the Hub asks the least busy one first. Set to Fill first, it asks them from the top of the wall down. Either way it goes on to the next one if a Caster can't take the order.
+- Applied Energistics 2 can use every cast in the wall. A gear pattern goes to a Caster with a gear cast, whichever that is.
+- Refined Storage 2 doesn't say what it wants, so the topmost Caster that can use the items picks the cast for all of them. If the top one has an ingot cast as its default, 4 iron ingots come out as ingots, also when a Caster further down makes gears by default.
+- Metals that make an alloy together always go to an Alloy Caster. While there is none, their items stay in the network.
+- A Caster in a chunk that isn't loaded gets no orders. Casters added later take part as soon as they are in the wall.
+
 ## What to write on a pattern
 
 Write what your core gives. The same ore gives a different amount on each core, and ingots always give the same.
@@ -60,7 +70,8 @@ A Caster takes all the items of a pattern or none. While it takes none, they sta
 - the smeltery is cold, or its fuel isn't hot enough for the metal,
 - the output has no room, or the input is full,
 - the smeltery is broken, or a redstone signal pauses the Caster,
-- the Caster casts from the tank, or is switched off in the config.
+- the Caster casts from the tank, or is switched off in the config,
+- the items are metals of an alloy and only a Seared Caster is there (Refined Storage 2 only).
 
 The job goes on by itself once the reason is gone.
 
@@ -81,6 +92,7 @@ The Caster keeps what it has already taken, and nothing is lost.
 | The network is full | The results wait in the Caster's output. |
 | The wall is broken | Waits until the wall is whole again. |
 | The Caster is broken | Drops its items and keeps molten metal inside the block. The job can't finish without them, so cancel it and order again. |
+| The Caster Hub is broken | The Casters finish what they have and keep the results. Put the Hub back and they come out. |
 
 ## Turning it off
 

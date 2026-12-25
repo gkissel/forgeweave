@@ -153,7 +153,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
     @Override
     public List<CastTarget> ordersFor(List<ItemStack> stacks) {
         List<Alloy> alloys = recipes().alloys().stream()
-                .filter(alloy -> stacks.stream().allMatch(stack -> isPartOf(stack, alloy))).toList();
+                .filter(alloy -> stacks.stream().allMatch(stack -> recipes().isPartOf(stack, alloy))).toList();
         return castsOnRack().flatMap(cast -> alloys.stream().map(alloy -> cast.withAlloy(alloy.id()))).toList();
     }
 
@@ -195,13 +195,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         CastRack.Position position = rack.find(target);
         Alloy alloy = alloyOf(target);
         return (host == null || host.casterHeat() != null) && position != null && alloy != null
-                && recipes().casting(position, alloy.product()) != null && isPartOf(stack, alloy);
-    }
-
-    private boolean isPartOf(ItemStack stack, Alloy alloy) {
-        MeltingRecipe melting = recipes().melting(stack);
-        return melting != null && alloy.input(melting.fluid()) >= 0
-                && melting.byproduct().map(byproduct -> alloy.input(byproduct.fluid()) >= 0).orElse(true);
+                && recipes().casting(position, alloy.product()) != null && recipes().isPartOf(stack, alloy);
     }
 
     /**
@@ -245,7 +239,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         }
         for (int slot : input.queue()) {
             ItemStack held = input.getItem(slot);
-            if (!input.target(slot).isFixed() && isPartOf(held, alloy)) {
+            if (!input.target(slot).isFixed() && recipes().isPartOf(held, alloy)) {
                 AlloyPlan.Supply supply = supply(host, alloy, held, held.getCount());
                 parts[supply.fluid()] += (double) supply.count() * supply.perItem();
             }
@@ -314,7 +308,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         if (alloy == null) {
             return CasterStatus.stopped("no_alloy");
         }
-        if (!isPartOf(stack, alloy)) {
+        if (!recipes().isPartOf(stack, alloy)) {
             return CasterStatus.stopped("not_in_alloy", stack.getHoverName());
         }
         CastingRecipe casting = recipes().casting(position, alloy.product());
@@ -369,7 +363,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         List<Integer> kinds = new ArrayList<>();
         for (int slot : input.queue()) {
             ItemStack stack = input.getItem(slot);
-            if (input.target(slot).equals(target) && isPartOf(stack, alloy)
+            if (input.target(slot).equals(target) && recipes().isPartOf(stack, alloy)
                     && kinds.stream().noneMatch(other -> ItemStack.isSameItemSameComponents(input.getItem(other), stack))) {
                 kinds.add(slot);
             }

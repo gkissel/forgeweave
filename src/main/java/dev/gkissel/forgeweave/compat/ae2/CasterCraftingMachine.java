@@ -21,37 +21,38 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 
-import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlockEntities;
 import dev.gkissel.forgeweave.caster.CasterInput;
 import dev.gkissel.forgeweave.caster.PatternOrder;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
- * A Caster as AE2's Pattern Provider sees it (issue #1329). Through the item capability a provider could
+ * A Caster or a Caster Hub as AE2's Pattern Provider sees it (issue #1329). Through the item capability a provider could
  * only drop items in for the default cast. This way it says which pattern they are for, and the Caster
- * picks the cast and the alloy, see {@link PatternOrder}.
+ * picks the cast and the alloy, see {@link PatternOrder}. A Hub passes the order on to one of its Casters.
  *
- * <p>Results need no code here. The Caster's own Push puts them into the provider, which passes them on to
+ * <p>Results need no code here. The block's own Push puts them into the provider, which passes them on to
  * the network, if the face between the two is set to In and out.
  */
-record CasterCraftingMachine(CasterBlockEntity caster) implements ICraftingMachine {
+record CasterCraftingMachine(CasterPartBlockEntity caster) implements ICraftingMachine {
 
     static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(AECapabilities.CRAFTING_MACHINE, ForgeweaveBlockEntities.SEARED_CASTER.get(), CasterCraftingMachine::at);
         event.registerBlockEntity(AECapabilities.CRAFTING_MACHINE, ForgeweaveBlockEntities.ALLOY_CASTER.get(), CasterCraftingMachine::at);
+        event.registerBlockEntity(AECapabilities.CRAFTING_MACHINE, ForgeweaveBlockEntities.CASTER_HUB.get(), CasterCraftingMachine::at);
     }
 
     /** Nothing on a face that takes no items, and nothing with the toggle off, which leaves the plain item handler. */
     @Nullable
-    private static ICraftingMachine at(CasterBlockEntity caster, @Nullable Direction side) {
+    private static ICraftingMachine at(CasterPartBlockEntity caster, @Nullable Direction side) {
         return side != null && caster.sides().mode(side).accepts() && ForgeweaveConfig.enabled(ForgeweaveConfig.AE2_AUTOCRAFTING)
                 ? new CasterCraftingMachine(caster) : null;
     }
 
     @Override
     public PatternContainerGroup getCraftingMachineInfo() {
-        Component multiblock = caster.view().host();
+        Component multiblock = caster.hostName();
         return new PatternContainerGroup(AEItemKey.of(caster.getBlockState().getBlock()), caster.getDisplayName(),
                 multiblock.getString().isEmpty() ? List.of() : List.of(multiblock));
     }
@@ -70,7 +71,7 @@ record CasterCraftingMachine(CasterBlockEntity caster) implements ICraftingMachi
         handedOver.forEach(entry -> items.add(new GenericStack(entry.getKey(), entry.getLongValue())));
         List<ItemStack> in = stacks(items, CasterInput.SLOTS * Item.ABSOLUTE_MAX_STACK_SIZE);
         List<ItemStack> out = stacks(pattern.getOutputs(), Integer.MAX_VALUE);
-        return in != null && out != null && new PatternOrder(in, out).placeIn(List.of(caster));
+        return in != null && out != null && new PatternOrder(in, out).placeIn(caster);
     }
 
     /** {@code null} if anything isn't an item, or if there are more than {@code most} of it. */

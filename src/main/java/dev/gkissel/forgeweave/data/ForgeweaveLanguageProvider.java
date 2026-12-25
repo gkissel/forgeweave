@@ -4070,8 +4070,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1329 and #1330: how to wire a Caster to a storage network, and why a pattern isn't taken.
         add("book.forgeweave.smeltery.caster_networks.title", "Storage Networks");
         add("book.forgeweave.smeltery.caster_networks.text",
-                "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it and set "
-                        + "that side to In and out.\n\n"
+                "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it, or "
+                        + "against a Caster Hub to use them all, and set that side to In and out.\n\n"
                         + "Use processing patterns. The Caster picks the cast and alloy.\n\n"
                         + "Encode what your core gives: 2 raw iron make 3 ingots on a Standard Core and 4 on "
                         + "a Nether Core. If a pattern wants more, or its cast is missing, its items stay in "

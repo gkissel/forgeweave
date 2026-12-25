@@ -565,7 +565,7 @@
   "book.forgeweave.smeltery.caster_casts.title": "Casts and Orders",
   "book.forgeweave.smeltery.caster_hub.text": "One door for every Caster in the wall. Items go in here and it finds a Caster with the right cast.",
   "book.forgeweave.smeltery.caster_hub.title": "The Caster Hub",
-  "book.forgeweave.smeltery.caster_networks.text": "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it and set that side to In and out.\n\nUse processing patterns. The Caster picks the cast and alloy.\n\nEncode what your core gives: 2 raw iron make 3 ingots on a Standard Core and 4 on a Nether Core. If a pattern wants more, or its cast is missing, its items stay in the network.",
+  "book.forgeweave.smeltery.caster_networks.text": "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it, or against a Caster Hub to use them all, and set that side to In and out.\n\nUse processing patterns. The Caster picks the cast and alloy.\n\nEncode what your core gives: 2 raw iron make 3 ingots on a Standard Core and 4 on a Nether Core. If a pattern wants more, or its cast is missing, its items stay in the network.",
   "book.forgeweave.smeltery.caster_networks.title": "Storage Networks",
   "book.forgeweave.smeltery.caster_refined_storage.text": "Refined Storage 2 works too. Point an Autocrafter at a side set to Input, and put an Interface on a side set to Output for the results.\n\nAn Autocrafter doesn't say what it wants. If one cast in the rack fits its items, the Caster uses that. If several fit, it uses the default cast, so give each of those recipes its own Caster.\n\nThe basin fits anything worth a block or more.",
   "book.forgeweave.smeltery.caster_refined_storage.title": "Refined Storage",

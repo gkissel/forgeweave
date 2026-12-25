@@ -258,11 +258,11 @@ Forgeweave weapons come with movesets for both mods, in 24 weapon attribute file
 
 ### Applied Energistics 2
 
-A Pattern Provider can order from a Seared Caster or an Alloy Caster, and the Caster picks the cast and the alloy that make the pattern's result. How to set it up is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). AE2's materials are here too.
+A Pattern Provider can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub, and the Caster picks the cast and the alloy that make the pattern's result. How to set it up is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). AE2's materials are here too.
 
 ### Refined Storage 2
 
-An Autocrafter can order from a Seared Caster or an Alloy Caster. It gives only the items and not the result, so the Caster uses the one cast that fits them, or the default cast if several fit. The setup is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). Refined Storage's materials are here too.
+An Autocrafter can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub. It gives only the items and not the result, so the Caster uses the one cast that fits them, or the default cast if several fit. The setup is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). Refined Storage's materials are here too.
 
 ### CC:Tweaked
 

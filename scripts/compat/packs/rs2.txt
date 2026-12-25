@@ -2,8 +2,8 @@
 # the gear the rig casts.
 mod modrinth refined-storage 2.0.9 b98a938b8af859f1952bfb35fb6db712835a7dead88fa15258ac0f4f06b26b08ebfa49fd9a35b2c81f7a745b3cd4370ced98c242d0fe7473ba019d92da8f6c57 refinedstorage-neoforge-2.0.9.jar
 mod modrinth enderio v8.2.12-beta c4415c1e835fa7eaf7f4528fd685412151968b092e9be91528add11dd981943ba6243eee41ff73923df64d59d8f907901cb006edcb5c02783e73ab656524c995 enderio-8.2.12-beta.jar
-recipes 3873
-recipes-off 3858
+recipes 3874
+recipes-off 3859
 materials 90
 materials-off 90
 rig rs2-caster
