@@ -18,8 +18,11 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -78,13 +81,26 @@ public final class CasterRecipes {
         castStacks.put(CastTarget.BASIN, ItemStack.EMPTY);
         ContextMap context = ContextMap.builder().set(SlotDisplayContext.REGISTRIES, registries).buildAndValidate(SlotDisplayContext.CONTEXT);
         for (Ingredient cast : held) {
-            for (ItemStack stack : cast.display().resolveForStacks(context)) { // none for a tag nothing is in
+            for (ItemStack stack : stacks(cast, context)) {
                 if (ContentFamilies.gearEnabled(stack.getItem())) {
                     castStacks.putIfAbsent(CastTarget.of(stack.getItem()), stack);
                 }
             }
         }
         casts = castStacks.keySet().stream().sorted(CastOrder.COMPARATOR).toList();
+    }
+
+    /**
+     * What can lie in the table for {@code cast}, nothing for an empty tag. A reload gives a tag a new set and
+     * the recipe keeps the old one, so the registry has to say what the tag holds now.
+     */
+    private List<ItemStack> stacks(Ingredient cast, ContextMap context) {
+        Optional<TagKey<Item>> tag = cast.isCustom() ? Optional.empty() : cast.getValues().unwrapKey();
+        if (tag.isEmpty()) {
+            return cast.display().resolveForStacks(context);
+        }
+        return registries.lookupOrThrow(Registries.ITEM).get(tag.get())
+                .map(items -> items.stream().map(ItemStack::new).toList()).orElse(List.of());
     }
 
     public static CasterRecipes of(RegistryAccess registries) {
