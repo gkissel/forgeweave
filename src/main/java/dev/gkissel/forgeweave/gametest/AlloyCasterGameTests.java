@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.gametest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -247,25 +248,39 @@ public class AlloyCasterGameTests {
             caster.workTick();
         } while (caster.batch() != null);
         helper.assertTrue(amount(caster, ForgeweaveFluids.COBALT) > 0 && !caster.input().isEmpty(), "half the order has melted");
-        int taken = count(caster.input(), ForgeweaveItems.INGOT_ARDITE.get()) - 1;
-        helper.assertTrue(taken > 0, "more ardite is still waiting");
-        for (int slot : caster.input().queue()) {
-            if (caster.input().getItem(slot).is(ForgeweaveItems.INGOT_ARDITE.get())) {
-                caster.input().removeItem(slot, taken); // by a player, who leaves one
-            }
+        for (int slot = 1; slot < caster.output().getContainerSize(); slot++) {
+            caster.output().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
         }
+        caster.output().setItem(0, ForgeweaveItems.INGOT_QUEENS_SLIME.toStack()); // no room for a hammer head
 
         order(helper, caster, INGOTS, QUEENS_SLIME, cobalt(1), new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.MAGMA_CREAM));
         caster = reload(helper, CASTER);
         run(caster);
-        helper.assertValueEqual(count(caster.output(), ForgeweaveItems.INGOT_QUEENS_SLIME.get()), 1, "the order behind is done");
-        assertStatus(helper, caster, "needs_fluid");
+        helper.assertValueEqual(count(caster.output(), ForgeweaveItems.INGOT_QUEENS_SLIME.get()), 2, "the order behind is done");
+        assertStatus(helper, caster, "output_full");
         helper.assertValueEqual(count(caster.input(), ForgeweaveItems.INGOT_COBALT.get()), 0, "cobalt ingots left, so it melted its own");
 
-        helper.assertTrue(caster.input().insertAll(List.of(ardite(taken)), hammer.withAlloy(MANYULLYN), false), "the ardite is back");
+        caster.output().clearContent();
         run(caster);
         helper.assertTrue(caster.input().isEmpty(), "the first order has all it needs");
         helper.assertValueEqual(caster.output().countItem(ForgeweaveItems.PART_HAMMER_HEAD.get()), 1, "hammer heads");
+        helper.succeed();
+    }
+
+    /** What is left can't become a hammer head any more, and would stay in the input for good. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void anOrderSomeoneTookFromHandsBackTheRest(GameTestHelper helper) {
+        AlloyCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        order(helper, caster, CastTarget.of(ForgeweaveItems.CAST_HAMMER_HEAD.get()), MANYULLYN, cobalt(8), ardite(8));
+        for (int slot : caster.input().queue()) {
+            if (caster.input().getItem(slot).is(ForgeweaveItems.INGOT_ARDITE.get())) {
+                caster.input().removeItem(slot, 7);
+            }
+        }
+        run(caster);
+        helper.assertTrue(caster.input().isEmpty(), "nothing waits");
+        helper.assertValueEqual(count(caster.output(), ForgeweaveItems.INGOT_COBALT.get()), 8, "cobalt handed back");
+        helper.assertValueEqual(count(caster.output(), ForgeweaveItems.INGOT_ARDITE.get()), 1, "ardite handed back");
         helper.succeed();
     }
 
@@ -373,15 +388,17 @@ public class AlloyCasterGameTests {
                         insert(helper, items.stream().map(ItemStack::copy).toArray(ItemStack[]::new));
                     }
                     run(caster);
+                    // What an order had too many of is in the output, still as the items it came as.
+                    Item cast = CasterRecipes.of(helper.getLevel().registryAccess())
+                            .casting(INGOTS, alloy.product()).result().getItem();
                     int waiting = 0;
-                    for (int slot = 0; slot < caster.input().getContainerSize(); slot++) {
-                        ItemStack stack = caster.input().getItem(slot);
-                        if (!stack.isEmpty()) {
+                    for (ItemStack stack : Stream.concat(caster.input().getItems().stream(), caster.output().getItems().stream()).toList()) {
+                        if (!stack.isEmpty() && !stack.is(cast)) {
                             waiting += SmelteryControllerBlockEntity.meltAmount(CasterRecipes.of(helper.getLevel().registryAccess())
                                     .melting(stack), core.core().yieldMultiplier()) * stack.getCount() * metalWorth(alloy);
                         }
                     }
-                    int ingots = caster.output().getItems().stream().mapToInt(ItemStack::getCount).sum() * INGOT;
+                    int ingots = count(caster.output(), cast) * INGOT;
                     helper.assertTrue(ingots > 0, "the Caster made something");
                     helper.assertValueEqual(worth(caster.leftovers(), alloy, ingots) + waiting, expected,
                             "worth of " + alloy.id() + " on " + tier);

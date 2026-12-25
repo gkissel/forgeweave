@@ -649,6 +649,23 @@ public final class ForgeweaveConfig {
      */
     public static final ModConfigSpec.BooleanValue MYSTICAL_AGRICULTURE_AUGMENTS;
 
+    /**
+     * Applied Energistics 2's Pattern Provider handing whole patterns to a Caster (issue #1329, {@code
+     * compat.ae2}). Off means the Casters offer AE2 no crafting machine, so a provider treats them as a
+     * plain inventory. Read on every push, so it needs no restart.
+     *
+     * @see #DRACONIC_FUSION
+     */
+    public static final ModConfigSpec.BooleanValue AE2_AUTOCRAFTING;
+
+    /**
+     * Refined Storage 2's Autocrafter ordering from a Caster (issue #1330, {@code compat.rs2}). Off means the
+     * Caster is a plain inventory to it. Read on every order, so it needs no restart.
+     *
+     * @see #DRACONIC_FUSION
+     */
+    public static final ModConfigSpec.BooleanValue REFINED_STORAGE_AUTOCRAFTING;
+
     /** Upstream {@code genCobalt}: cobalt ore generates in the Nether. */
     public static final ModConfigSpec.BooleanValue GEN_COBALT;
     /** Upstream {@code cobaltRate}: approximate cobalt veins per Nether chunk. */
@@ -1496,6 +1513,19 @@ public final class ForgeweaveConfig {
                         "Mystical Agriculture itself needs a restart -- installing a mod always does. The",
                         "material presets are unaffected either way: they are never toggled.")
                 .define("mysticalAgricultureAugments", true);
+        AE2_AUTOCRAFTING = builder
+                .comment("If true, an Applied Energistics 2 Pattern Provider next to a Seared Caster or an Alloy",
+                        "Caster gives it whole patterns, and the Caster picks the cast and the alloy that make",
+                        "them. Off, a provider only puts items in, and they go to the selected cast.",
+                        "Has no effect without Applied Energistics 2 installed.")
+                .define("ae2Autocrafting", true);
+        REFINED_STORAGE_AUTOCRAFTING = builder
+                .comment("If true, a Refined Storage Autocrafter facing a Seared Caster or an Alloy Caster gives it",
+                        "all items of a pattern as one order, and the Caster finds the cast and the alloy in the",
+                        "Autocrafter's patterns. If two patterns make different things of the same items, it uses the",
+                        "selected cast. Off, an Autocrafter only puts items in, and they go to the selected cast.",
+                        "Has no effect without Refined Storage installed.")
+                .define("refinedStorageAutocrafting", true);
         builder.pop();
         COMPAT_SPEC = builder.build();
 
@@ -1555,7 +1585,8 @@ public final class ForgeweaveConfig {
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
                 POWAH_HEAT_SOURCES, OCCULTISM_RITUALS, IMMERSIVE_ENGINEERING_RECIPES, ENDER_IO_RECIPES,
-                ALLTHEMODIUM_TIERS, ELEMENTARIUM_MATERIALS, MEKANISM_MODULES, MYSTICAL_AGRICULTURE_AUGMENTS);
+                ALLTHEMODIUM_TIERS, ELEMENTARIUM_MATERIALS, MEKANISM_MODULES, MYSTICAL_AGRICULTURE_AUGMENTS,
+                AE2_AUTOCRAFTING, REFINED_STORAGE_AUTOCRAFTING);
     }
 
     private ForgeweaveConfig() {}
