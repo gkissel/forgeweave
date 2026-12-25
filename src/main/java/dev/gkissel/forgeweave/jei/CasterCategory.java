@@ -86,7 +86,7 @@ final class CasterCategory implements IRecipeCategory<CasterDisplay> {
         recipe.casting().cast().ifPresent(cast -> builder
                 .addSlot(RecipeIngredientRole.CRAFTING_STATION, CasterPage.CAST_X, CasterPage.SLOT_Y).addIngredients(cast)
                 .addRichTooltipCallback((view, tooltip) ->
-                        tooltip.add(Component.translatable("jei.category.forgeweave.seared_caster.cast_kept"))));
+                        tooltip.add(Component.translatable("jei.category.forgeweave.seared_caster.built_in_cast"))));
     }
 
     @Override

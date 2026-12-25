@@ -95,11 +95,13 @@ import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.loot.AssembleTool; // #970
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.CasterHubViewPayload;
+import dev.gkissel.forgeweave.menu.CasterCastsPayload;
 import dev.gkissel.forgeweave.menu.CasterViewPayload;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.RegisteredTools;
 import dev.gkissel.forgeweave.menu.FillBlueprintPayload;
 import dev.gkissel.forgeweave.menu.RenameStationItemPayload;
+import dev.gkissel.forgeweave.menu.SelectCastPayload;
 import dev.gkissel.forgeweave.modifier.EmbossingRecipe;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.GrantedEnchantments;
@@ -549,6 +551,8 @@ public class Forgeweave {
         TraitFeedbackPayload.register(event.registrar("1"));
         MaterialFormsPayload.register(event.registrar("1"));
         CasterViewPayload.register(event.registrar("1"));
+        CasterCastsPayload.register(event.registrar("1"));
+        SelectCastPayload.register(event.registrar("1"));
         CasterHubViewPayload.register(event.registrar("1"));
     }
 

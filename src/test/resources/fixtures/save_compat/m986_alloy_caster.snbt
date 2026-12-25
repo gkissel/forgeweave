@@ -71,16 +71,7 @@
             progress: 24,
             target: "forgeweave:cast_ingot@forgeweave:manyullyn"
         },
-        rack: {
-            Items: [
-                {
-                    Slot: 0b,
-                    count: 1,
-                    id: "forgeweave:cast_ingot"
-                }
-            ],
-            default: 0
-        },
+        cast: "basin",
         reserved: [
             {
                 fluids: [
@@ -163,16 +154,7 @@
             progress: 24,
             target: "forgeweave:cast_ingot@forgeweave:manyullyn"
         },
-        rack: {
-            Items: [
-                {
-                    Slot: 0b,
-                    count: 1,
-                    id: "forgeweave:cast_ingot"
-                }
-            ],
-            default: 0
-        },
+        cast: "basin",
         reserved: [
             {
                 fluids: [

@@ -59,7 +59,7 @@ public final class ForgeweaveCasterHubScenes {
         scene.idle(15);
         scene.overlay().showText(100)
                 .attachKeyFrame()
-                .text("Give it all your items in one place. Each one goes to a Caster with the right cast")
+                .text("Give it all your items in one place. Each one goes to a Caster that can cast it")
                 .pointAt(util.vector().blockSurface(HUB, Direction.NORTH));
         showItem(scene, util, HOPPER, Items.RAW_IRON);
         scene.idle(35);
