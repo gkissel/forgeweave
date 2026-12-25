@@ -52,6 +52,9 @@ public final class ForgeweaveBlockEntityRenderers {
         // #567 (parity audit T75's leftover half) -- whatever sits in a station's input slot(s),
         // lying (or standing) on its top. One registration each; the Tool Station and Tool Forge
         // share ToolStationBlockEntity's own block entity type, so one covers both blocks.
+        // #986 -- the fluids behind the windows of the Alloy Caster's front.
+        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.ALLOY_CASTER.get(),
+                context -> new AlloyCasterBlockEntityRenderer());
         event.registerBlockEntityRenderer(ForgeweaveBlockEntities.CRAFTING_STATION.get(),
                 context -> new CraftingStationBlockEntityRenderer());
         event.registerBlockEntityRenderer(ForgeweaveBlockEntities.STENCIL_TABLE.get(),

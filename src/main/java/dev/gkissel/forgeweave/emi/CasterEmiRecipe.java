@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.emi;
 
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.Bounds;
@@ -23,23 +25,24 @@ import dev.gkissel.forgeweave.jei.CasterDisplay;
 import dev.gkissel.forgeweave.jei.CasterPage;
 
 /**
- * One page of the seared Caster (issue #986), drawn by {@link CasterPage} like its JEI counterpart. The
+ * One page of the seared Caster or the Alloy Caster (issue #986), drawn by {@link CasterPage} like its JEI counterpart. The
  * counts follow the core the player picked, and so do {@link #getInputs} and {@link #getOutputs}, which
  * is where a pattern terminal reads them from.
  */
 final class CasterEmiRecipe extends BasicEmiRecipe {
     private final CasterDisplay display;
 
-    CasterEmiRecipe(ResourceLocation id, CasterDisplay display) {
-        super(ForgeweaveEmiCategories.SEARED_CASTER, id, CasterPage.WIDTH, CasterPage.HEIGHT);
+    CasterEmiRecipe(EmiRecipeCategory category, ResourceLocation id, CasterDisplay display) {
+        super(category, id, CasterPage.WIDTH, CasterPage.HEIGHT);
         this.display = display;
         this.catalysts = display.casting().cast().map(cast -> List.of(EmiIngredient.of(cast))).orElse(List.of());
     }
 
     @Override
     public List<EmiIngredient> getInputs() {
-        int count = CasterPage.counts(display).inputCount();
-        return List.of(EmiIngredient.of(display.inputs().stream().map(EmiStack::of).toList(), count));
+        List<Integer> counts = CasterPage.counts(display).inputCounts();
+        return IntStream.range(0, counts.size()).<EmiIngredient>mapToObj(index ->
+                EmiIngredient.of(display.inputs(index).stream().map(EmiStack::of).toList(), counts.get(index))).toList();
     }
 
     @Override
@@ -51,7 +54,12 @@ final class CasterEmiRecipe extends BasicEmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
         widgets.addDrawable(0, 0, CasterPage.WIDTH, CasterPage.HEIGHT,
                 (graphics, mouseX, mouseY, delta) -> CasterPage.draw(graphics, display));
-        widgets.add(new CountedSlot(() -> getInputs().getFirst(), CasterPage.INPUT_X, CasterPage.SLOT_Y));
+        for (int input = 0; input < display.inputSlots(); input++) {
+            int index = input;
+            widgets.add(new CountedSlot(() -> getInputs().get(index), CasterPage.inputX(display, index), CasterPage.SLOT_Y));
+            EmiArt.tank(widgets, EmiStack.of(display.fluid(index), 1), CasterPage.fluidX(display, index), CasterPage.FLUID_Y,
+                    CasterPage.FLUID_SIZE, CasterPage.FLUID_SIZE, 1);
+        }
         widgets.add(new CountedSlot(() -> getOutputs().getFirst(), CasterPage.OUTPUT_X, CasterPage.SLOT_Y)).recipeContext(this);
         if (getOutputs().size() > 1) {
             widgets.add(new CountedSlot(() -> getOutputs().get(1), CasterPage.BYPRODUCT_X, CasterPage.BYPRODUCT_Y))
@@ -61,8 +69,6 @@ final class CasterEmiRecipe extends BasicEmiRecipe {
             EmiArt.slot(widgets, catalysts.getFirst(), CasterPage.CAST_X, CasterPage.SLOT_Y).catalyst(true)
                     .appendTooltip(Component.translatable("jei.category.forgeweave.seared_caster.cast_kept"));
         }
-        EmiArt.tank(widgets, EmiStack.of(display.fluid(), 1), CasterPage.FLUID_X, CasterPage.FLUID_Y,
-                CasterPage.FLUID_SIZE, CasterPage.FLUID_SIZE, 1);
         if (display.scalesWithCore() || display.usesBasin()) {
             widgets.add(new Buttons());
         }

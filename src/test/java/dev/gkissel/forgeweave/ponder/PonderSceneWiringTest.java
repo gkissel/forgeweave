@@ -91,9 +91,9 @@ class PonderSceneWiringTest {
         RecordingHelper helper = new RecordingHelper();
         new ForgeweavePonderPlugin().registerScenes(helper);
 
-        assertEquals(13, helper.scenes.size(),
+        assertEquals(14, helper.scenes.size(),
                 "#664's smeltery scene, #700's sizes and casting scenes (casting on faucet and channel), #682's armor scene, "
-                        + "#891's furnace and reservoir scenes, the core tiers scene on all four cores, the energized tank scene and #986's Caster scene");
+                        + "#891's furnace and reservoir scenes, the core tiers scene on all four cores, the energized tank scene and #986's two Caster scenes");
         RegisteredScene scene = helper.scenes.get(0);
         assertEquals(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "standard_core"), scene.component(),
                 "the scene is registered on the smeltery controller item");
@@ -259,9 +259,9 @@ class PonderSceneWiringTest {
                 "forgeweave:faucet", "east"));
     }
 
-    /** #986: the Caster's scene is on the Caster's own item, and the camera sees the Caster's face. */
+    /** #986: each Caster's scene is on its own item, and the camera sees the Caster's face. */
     @Test
-    void casterSceneIsRegisteredOnTheCaster() throws IOException {
+    void casterScenesAreRegisteredOnTheirCasters() throws IOException {
         RecordingHelper helper = new RecordingHelper();
         new ForgeweavePonderPlugin().registerScenes(helper);
 
@@ -272,6 +272,12 @@ class PonderSceneWiringTest {
                 "forgeweave:seared_caster", "north",
                 "minecraft:hopper", "down",
                 "minecraft:chest", "north"));
+        assertTrue(helper.scenes.stream().anyMatch(s -> s.component().getPath().equals("alloy_caster")
+                && s.schematic().getPath().equals("alloy_caster")), helper.scenes.toString());
+        assertFacings("alloy_caster", Map.of(
+                "forgeweave:standard_core", "north",
+                "forgeweave:alloy_caster", "north",
+                "minecraft:hopper", "down"));
     }
 
     @Test

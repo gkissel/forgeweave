@@ -201,9 +201,11 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         // #277 -- the duct's filter item is dropped by SearedDuctBlock#onRemove, not by this table.
         dropSelf(ForgeweaveBlocks.SEARED_DUCT.get());
         dropSelf(ForgeweaveBlocks.SEARED_CHUTE.get());
-        // #986 -- the leftover fluid stays with the block; SearedCasterBlock#onRemove spills the items.
+        // #986 -- the fluid stays with the block; CasterBlock#onRemove spills the items.
         add(ForgeweaveBlocks.SEARED_CASTER.get(),
                 tankDrop(ForgeweaveBlocks.SEARED_CASTER.get(), ForgeweaveDataComponents.FLUID_CONTENTS.get()));
+        add(ForgeweaveBlocks.ALLOY_CASTER.get(),
+                tankDrop(ForgeweaveBlocks.ALLOY_CASTER.get(), ForgeweaveDataComponents.FLUID_CONTENTS.get()));
         dropSelf(ForgeweaveBlocks.SEARED_CHANNEL.get()); // #441, parity audit T9
         add(ForgeweaveBlocks.SEARED_TANK.get(), tankDrop(ForgeweaveBlocks.SEARED_TANK.get()));
         add(ForgeweaveBlocks.SEARED_GAUGE.get(), tankDrop(ForgeweaveBlocks.SEARED_GAUGE.get()));

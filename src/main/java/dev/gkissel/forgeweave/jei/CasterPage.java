@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.SmelteryCore;
+import dev.gkissel.forgeweave.caster.Alloy;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
@@ -21,19 +22,29 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 public final class CasterPage {
     public static final int WIDTH = 152;
     public static final int HEIGHT = 66;
-    public static final int INPUT_X = 13;
+    private static final int INPUT_X = 13;
+    /** Where an Alloy Caster's three inputs start, side by side. */
+    private static final int ALLOY_INPUT_X = 1;
+    private static final int SLOT = 18;
     public static final int OUTPUT_X = 105;
     public static final int CAST_X = 135;
     public static final int SLOT_Y = 5;
     /** The byproduct's own slot, under the result. */
     public static final int BYPRODUCT_X = 105;
     public static final int BYPRODUCT_Y = 28;
-    public static final int FLUID_X = 1;
+    private static final int FLUID_X = 1;
+    private static final int FLUID_STEP = 62;
+    /** Three fluids stand closer, and from this many mB on they have no room for the unit. */
+    private static final int THREE_FLUIDS_STEP = 50;
+    private static final int LONG_AMOUNT = 1000;
     public static final int FLUID_Y = 31;
     public static final int FLUID_SIZE = 7;
 
     private static final int BIG_SLOT = 26;
     private static final int FLAME_X = 43;
+    /** How much further right the flame and the arrow are beside three inputs. */
+    private static final int ALLOY_FLAME_SHIFT = 14;
+    private static final int ALLOY_ARROW_SHIFT = 7;
     private static final int FLAME_Y = 6;
     private static final int ARROW_X = 67;
     private static final int ARROW_Y = 5;
@@ -64,6 +75,16 @@ public final class CasterPage {
     private static SmelteryCore core = SmelteryCore.STANDARD;
 
     private CasterPage() {}
+
+    /** The left edge of what is in input slot {@code index}. */
+    public static int inputX(CasterDisplay display, int index) {
+        return display.alloy() == null ? INPUT_X : ALLOY_INPUT_X + index * SLOT;
+    }
+
+    /** The left edge of the little square with input {@code index}'s fluid. */
+    public static int fluidX(CasterDisplay display, int index) {
+        return FLUID_X + index * (display.inputSlots() > 2 ? THREE_FLUIDS_STEP : FLUID_STEP);
+    }
 
     public static CasterDisplay.Counts counts(CasterDisplay display) {
         return display.counts(core);
@@ -102,7 +123,10 @@ public final class CasterPage {
     public static void draw(GuiGraphics graphics, CasterDisplay display) {
         var font = Minecraft.getInstance().font;
         CasterDisplay.Counts counts = counts(display);
-        well(graphics, INPUT_X - 1, SLOT_Y - 1, 18, 18);
+        boolean alloy = display.alloy() != null;
+        for (int slot = 0; slot < (alloy ? Alloy.TANKS : 1); slot++) {
+            well(graphics, inputX(display, slot) - 1, SLOT_Y - 1, SLOT, SLOT);
+        }
         well(graphics, OUTPUT_X - 5, SLOT_Y - 5, BIG_SLOT, BIG_SLOT);
         well(graphics, CAST_X - 1, SLOT_Y - 1, 18, 18);
         if (counts.outputs().size() > 1) {
@@ -111,14 +135,20 @@ public final class CasterPage {
         if (display.usesBasin()) {
             graphics.blit(BASIN, CAST_X, SLOT_Y, 0, 0, 16, 16, 16, 16);
         }
-        graphics.blit(SHEET, FLAME_X, FLAME_Y, 216, 94, 14, 14);
-        graphics.blit(SHEET, ARROW_X, ARROW_Y, 192, 80, ARROW_WIDTH, ARROW_HEIGHT);
-        graphics.blit(SHEET, ARROW_X, ARROW_Y, 192, 97, (int) (Util.getMillis() % ARROW_MILLIS * ARROW_WIDTH / ARROW_MILLIS),
+        int arrowX = ARROW_X + (alloy ? ALLOY_ARROW_SHIFT : 0);
+        graphics.blit(SHEET, FLAME_X + (alloy ? ALLOY_FLAME_SHIFT : 0), FLAME_Y, 216, 94, 14, 14);
+        graphics.blit(SHEET, arrowX, ARROW_Y, 192, 80, ARROW_WIDTH, ARROW_HEIGHT);
+        graphics.blit(SHEET, arrowX, ARROW_Y, 192, 97, (int) (Util.getMillis() % ARROW_MILLIS * ARROW_WIDTH / ARROW_MILLIS),
                 ARROW_HEIGHT);
 
-        graphics.fill(FLUID_X - 1, FLUID_Y - 1, FLUID_X + FLUID_SIZE + 1, FLUID_Y + FLUID_SIZE + 1, SHADE);
-        graphics.drawString(font, Component.translatable(KEY + "fluid", counts.fluidAmount()),
-                FLUID_X + FLUID_SIZE + 4, FLUID_Y, TEXT, false);
+        boolean bare = display.inputSlots() > 2 && counts.fluidAmounts().stream().anyMatch(amount -> amount >= LONG_AMOUNT);
+        for (int index = 0; index < display.inputSlots(); index++) {
+            int amount = counts.fluidAmounts().get(index);
+            int x = fluidX(display, index);
+            graphics.fill(x - 1, FLUID_Y - 1, x + FLUID_SIZE + 1, FLUID_Y + FLUID_SIZE + 1, SHADE);
+            graphics.drawString(font, bare ? Component.literal(Integer.toString(amount)) : Component.translatable(KEY + "fluid", amount),
+                    x + FLUID_SIZE + 4, FLUID_Y, TEXT, false);
+        }
 
         if (display.scalesWithCore()) {
             for (SmelteryCore each : SmelteryCore.values()) {

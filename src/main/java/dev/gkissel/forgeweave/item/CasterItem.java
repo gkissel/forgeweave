@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.Block;
 
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
-/** The seared Caster in an inventory, listing the leftover fluid it was picked up with. */
-public class SearedCasterItem extends BlockItem {
-    public SearedCasterItem(Block block, Properties properties) {
+/** A Caster in an inventory, listing the leftover fluid it was picked up with. */
+public class CasterItem extends BlockItem {
+    public CasterItem(Block block, Properties properties) {
         super(block, properties);
     }
 
@@ -23,7 +23,7 @@ public class SearedCasterItem extends BlockItem {
         for (SimpleFluidContent fluid : stack.getOrDefault(ForgeweaveDataComponents.FLUID_CONTENTS.get(),
                 List.<SimpleFluidContent>of())) {
             tooltip.add(Component.translatable("waila.forgeweave.smeltery.fluid",
-                    fluid.copy().getHoverName(), fluid.getAmount() + " mb").withStyle(ChatFormatting.GRAY));
+                    fluid.copy().getHoverName(), fluid.getAmount() + " mB").withStyle(ChatFormatting.GRAY));
         }
     }
 }

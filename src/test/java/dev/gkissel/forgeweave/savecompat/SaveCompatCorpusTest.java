@@ -171,7 +171,7 @@ class SaveCompatCorpusTest {
                             + "(#993), phase 2's modules and rayward armor (#994), surgebound "
                             + "(#996), the ritual-bound tool (#997) and the augmented tool (#999). "
                             + "#975 audited the set against every M8 child and raised this floor to "
-                            + "the real count, and so did #986 with the seared Caster's two; "
+                            + "the real count, and so did #986 with the seared Caster's two and the Alloy Caster's one; "
                             + "something dropped fixtures");
             return snbt.stream();
         }

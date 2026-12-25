@@ -776,7 +776,9 @@ public final class ForgeweaveItems {
     public static final DeferredItem<BlockItem> SEARED_CHUTE = ITEMS.registerSimpleBlockItem("seared_chute", ForgeweaveBlocks.SEARED_CHUTE);
     // #986 -- keeps its leftover fluid when it is picked up, so it says what it holds.
     public static final DeferredItem<BlockItem> SEARED_CASTER = ITEMS.register("seared_caster",
-            () -> new SearedCasterItem(ForgeweaveBlocks.SEARED_CASTER.get(), new Item.Properties()));
+            () -> new CasterItem(ForgeweaveBlocks.SEARED_CASTER.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> ALLOY_CASTER = ITEMS.register("alloy_caster",
+            () -> new CasterItem(ForgeweaveBlocks.ALLOY_CASTER.get(), new Item.Properties()));
 
     // #441 (parity audit T9) -- the channel needs upstream's own ItemChannel behaviour on placement,
     // see SearedChannelBlockItem.
