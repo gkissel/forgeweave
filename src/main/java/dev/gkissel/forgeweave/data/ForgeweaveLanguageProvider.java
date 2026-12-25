@@ -206,6 +206,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.mekanismTeleportMaxDistance", "Mekanism Teleport Range");
         add("forgeweave.configuration.radiationShieldingPerLevel", "Radiation Shielding per Level");
         add("forgeweave.configuration.mysticalAgricultureAugments", "Mystical Agriculture Augments");
+        add("forgeweave.configuration.ae2Autocrafting", "Applied Energistics 2 Autocrafting");
+        add("forgeweave.configuration.refinedStorageAutocrafting", "Refined Storage 2 Autocrafting");
         add("forgeweave.configuration.genCobalt", "Generate Cobalt");
         add("forgeweave.configuration.cobaltRate", "Cobalt Rate");
         add("forgeweave.configuration.genArdite", "Generate Ardite");
@@ -4049,6 +4051,21 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.smeltery.caster_hub.title", "The Caster Hub");
         add("book.forgeweave.smeltery.caster_hub.text",
                 "One door for every Caster in the wall. Items go in here and it finds a Caster that can cast them.");
+        // #1329 and #1330: how to wire a Caster to a storage network, and why a pattern isn't taken.
+        add("book.forgeweave.smeltery.caster_networks.title", "Storage Networks");
+        add("book.forgeweave.smeltery.caster_networks.text",
+                "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it, or "
+                        + "against a Caster Hub to use them all, and set that side to In and out.\n\n"
+                        + "Use processing patterns. The Caster picks the cast and alloy.\n\n"
+                        + "Encode what your core gives: 2 raw iron make 3 ingots on a Standard Core and 4 on "
+                        + "a Nether Core. If a pattern wants more, its items stay in the network.");
+        add("book.forgeweave.smeltery.caster_refined_storage.title", "Refined Storage");
+        add("book.forgeweave.smeltery.caster_refined_storage.text",
+                "Refined Storage 2 works too. Point an Autocrafter at a side set to Input, and put an "
+                        + "Interface on a side set to Output for the results.\n\n"
+                        + "The Caster finds the cast and alloy in the Autocrafter's patterns.\n\n"
+                        + "If 2 patterns turn the same items into different things, it can't tell which one is "
+                        + "meant and uses the selected cast. Put them in 2 Autocrafters that don't face each other.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
                 "No recipe: the chosen cast does not take this metal. Choose another.\n\n"

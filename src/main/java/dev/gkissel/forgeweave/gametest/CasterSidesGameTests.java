@@ -132,26 +132,35 @@ public class CasterSidesGameTests {
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void anAbortedTransactionLeavesNoTrace(GameTestHelper helper) {
         SearedCasterBlockEntity caster = caster(helper);
+        // 9 of 12 ingots melt at once. That is two gears, and the ninth ingot waits for the other three.
+        order(helper, caster, new ItemStack(Items.IRON_INGOT, 12), CastTarget.of(ForgeweaveItems.CAST_GEAR.get()));
+        do {
+            caster.workTick();
+        } while (caster.batch() != null);
+        helper.assertTrue(caster.saveWithoutMetadata(helper.getLevel().registryAccess()).contains("reserved"), "metal is set aside for the third gear");
+        caster.output().clearContent();
         order(helper, caster, new ItemStack(Items.RAW_IRON, 5), CastTarget.of(ForgeweaveItems.CAST_INGOT.get()));
         order(helper, caster, new ItemStack(Items.RAW_IRON, 3), CastTarget.DEFAULT);
         caster.output().setItem(4, new ItemStack(Items.IRON_INGOT, 10));
-        caster.leftovers().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), 100), IFluidHandler.FluidAction.EXECUTE);
+        caster.leftovers().fill(new FluidStack(ForgeweaveFluids.GOLD.still().get(), 100), IFluidHandler.FluidAction.EXECUTE);
+        int metal = caster.leftovers().getFluidAmount();
         BlockPos at = helper.absolutePos(CASTER);
         helper.getLevel().getBlockTicks().clearArea(new BoundingBox(at));
         CompoundTag before = caster.saveWithoutMetadata(helper.getLevel().registryAccess());
         ResourceHandler<ItemResource> items = helper.getLevel().getCapability(Capabilities.Item.BLOCK, at, null);
         ResourceHandler<FluidResource> fluids = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, at, null);
         ItemResource raw = ItemResource.of(Items.RAW_IRON);
-        FluidResource iron = FluidResource.of(ForgeweaveFluids.IRON.still().get());
+        FluidResource gold = FluidResource.of(ForgeweaveFluids.GOLD.still().get());
         try (Transaction outer = Transaction.openRoot()) {
             helper.assertValueEqual(items.insert(raw, 80, outer), 80, "raw iron taken in the transaction");
             helper.assertValueEqual(items.extract(ItemResource.of(Items.IRON_INGOT), 4, outer), 4, "ingots given");
+            helper.assertValueEqual(fluids.extract(FluidResource.of(ForgeweaveFluids.IRON.still().get()), 1000, outer), 0, "mB of the metal set aside");
             try (Transaction inner = Transaction.open(outer)) {
                 helper.assertValueEqual(items.extract(ItemResource.of(Items.IRON_INGOT), 64, inner), 6, "the other ingots");
-                helper.assertValueEqual(fluids.extract(iron, 1000, inner), 100, "mB drained");
+                helper.assertValueEqual(fluids.extract(gold, 1000, inner), 100, "mB drained");
             }
             helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 6, "ingots after the inner abort");
-            helper.assertValueEqual(caster.leftovers().getFluidAmount(), 100, "mB after the inner abort");
+            helper.assertValueEqual(caster.leftovers().getFluidAmount(), metal, "mB after the inner abort");
         }
         helper.assertValueEqual(caster.saveWithoutMetadata(helper.getLevel().registryAccess()), before, "contents after the abort");
         helper.assertFalse(helper.getLevel().getBlockTicks().hasScheduledTick(at, ForgeweaveBlocks.SEARED_CASTER.get()),
@@ -160,14 +169,16 @@ public class CasterSidesGameTests {
         try (Transaction transaction = Transaction.openRoot()) {
             items.insert(raw, 80, transaction);
             items.extract(ItemResource.of(Items.IRON_INGOT), 4, transaction);
-            fluids.extract(iron, 30, transaction);
+            fluids.extract(gold, 30, transaction);
             transaction.commit();
         }
         helper.assertValueEqual(count(caster.input(), Items.RAW_IRON), 88, "raw iron after the commit");
         helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 6, "ingots after the commit");
-        helper.assertValueEqual(caster.leftovers().getFluidAmount(), 70, "mB after the commit");
+        helper.assertValueEqual(caster.leftovers().getFluidAmount(), metal - 30, "mB after the commit");
         helper.assertTrue(helper.getLevel().getBlockTicks().hasScheduledTick(at, ForgeweaveBlocks.SEARED_CASTER.get()),
                 "a committed one doesn't wake it");
+        run(caster);
+        helper.assertValueEqual(count(caster.output(), Items.OMINOUS_TRIAL_KEY), 1, "gears for the order that was half done");
         helper.succeed();
     }
 

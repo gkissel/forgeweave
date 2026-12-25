@@ -2,10 +2,9 @@ package dev.gkissel.forgeweave.block;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -63,17 +62,11 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
     private static final String TAG_ALLOY = "alloy";
     /** What {@link #look} is under in the tag that clients are sent. */
     public static final String TAG_LOOK = "look";
-    private static final String TAG_RESERVED = "reserved";
-    private static final String TAG_TARGET = "target";
-    private static final String TAG_FLUIDS = "fluids";
-    private static final String TAG_ORDER_POUR = "order_pour";
 
     /** The recipe the player picked, or {@code null} for the first one there is. */
     @Nullable
     private Identifier picked;
     private AlloyLook look = AlloyLook.EMPTY;
-    /** What each unfinished order still has in the tanks, for no one else to use. */
-    private final Map<CastTarget, List<FluidStack>> reserved = new HashMap<>();
 
     public AlloyCasterBlockEntity(BlockPos pos, BlockState state) {
         super(ForgeweaveBlockEntities.ALLOY_CASTER.get(), pos, state);
@@ -155,11 +148,48 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         if (host == null || wantedAlloy == null) {
             return false;
         }
-        CastingRecipe casting = recipes().casting(castFor(order), wantedAlloy.product());
-        List<AlloyPlan.Supply> supplies = wanted.stream().map(stack -> supply(host, wantedAlloy, stack, stack.getCount())).toList();
-        AlloyPlan.Mix empty = new AlloyPlan.Mix(ratio(wantedAlloy), wantedAlloy.recipe().result().getAmount(), casting.amount(),
-                wantedAlloy.recipe().inputs().stream().map(fluid -> 0).toList(), 0);
-        return AlloyPlan.lacking(empty, supplies) < 0 && input.insertAll(wanted, order, simulate);
+        return plan(host, wantedAlloy, wanted, order).lacking() < 0 && input.insertAll(wanted, order, simulate);
+    }
+
+    @Override
+    public List<CastTarget> ordersMaking(ItemStack result, List<ItemStack> stacks) {
+        return alloysOf(stacks).flatMap(alloy -> recipes().castsMaking(result, alloy.product()).stream()
+                .map(cast -> cast.withAlloy(alloy.id()))).toList();
+    }
+
+    /** The selected cast, with the picked alloy if {@code stacks} make several. */
+    @Override
+    public CastTarget selectedOrder(List<ItemStack> stacks) {
+        List<Alloy> alloys = alloysOf(stacks).filter(alloy -> !yieldOf(stacks, selectedCast().withAlloy(alloy.id())).isEmpty()).toList();
+        Alloy alloy = alloys.size() == 1 ? alloys.getFirst() : pickedAlloy();
+        return alloy == null ? selectedCast() : selectedCast().withAlloy(alloy.id());
+    }
+
+    /** Every alloy that all of {@code stacks} go into. */
+    private Stream<Alloy> alloysOf(List<ItemStack> stacks) {
+        return recipes().alloys().stream().filter(alloy -> stacks.stream().allMatch(stack -> recipes().isPartOf(stack, alloy)));
+    }
+
+    @Override
+    public List<ItemStack> yieldOf(List<ItemStack> stacks, CastTarget order) {
+        if (stacks.isEmpty() || !order.isFixed() || !stacks.stream().allMatch(stack -> canTake(stack, order))) {
+            return List.of();
+        }
+        CasterHost host = host();
+        if (host == null) {
+            return List.of();
+        }
+        Alloy alloy = alloyOf(order);
+        ItemStack result = recipes().casting(castFor(order), alloy.product()).result();
+        AlloyPlan plan = plan(host, alloy, stacks, order);
+        return plan.lacking() >= 0 ? List.of() : List.of(result.copyWithCount(plan.casts() * result.getCount()));
+    }
+
+    /** All the casts {@code stacks} are enough for by themselves, however many batches that takes. */
+    private AlloyPlan plan(CasterHost host, Alloy alloy, List<ItemStack> stacks, CastTarget order) {
+        CastingRecipe casting = recipes().casting(castFor(order), alloy.product());
+        return AlloyPlan.ofAll(ratio(alloy), alloy.recipe().result().getAmount(), casting.amount(),
+                stacks.stream().map(stack -> supply(host, alloy, stack, stack.getCount())).toList());
     }
 
     /** Only what the target's alloy is made of. An item with a byproduct needs that to be part of the alloy too. */
@@ -171,13 +201,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         CasterHost host = host();
         Alloy alloy = alloyOf(target);
         return (host == null || host.casterHeat() != null) && alloy != null
-                && recipes().casting(castFor(target), alloy.product()) != null && isPartOf(stack, alloy);
-    }
-
-    private boolean isPartOf(ItemStack stack, Alloy alloy) {
-        MeltingRecipe melting = recipes().melting(stack);
-        return melting != null && alloy.input(melting.fluid()) >= 0
-                && melting.byproduct().map(byproduct -> alloy.input(byproduct.fluid()) >= 0).orElse(true);
+                && recipes().casting(castFor(target), alloy.product()) != null && recipes().isPartOf(stack, alloy);
     }
 
     /**
@@ -221,7 +245,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         }
         for (int slot : input.queue()) {
             ItemStack held = input.getItem(slot);
-            if (!input.target(slot).isFixed() && isPartOf(held, alloy)) {
+            if (!input.target(slot).isFixed() && recipes().isPartOf(held, alloy)) {
                 AlloyPlan.Supply supply = supply(host, alloy, held, held.getCount());
                 parts[supply.fluid()] += (double) supply.count() * supply.perItem();
             }
@@ -242,33 +266,37 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
             status = CasterStatus.stopped("no_heat"); // a reservoir
             return rest();
         }
-        reserved.keySet().removeIf(order -> !isWaiting(order));
+        if (batch == null && pour == null) {
+            giveOutSurplus(host);
+        }
         return castInput(host, heat);
     }
 
-    private boolean isWaiting(CastTarget order) {
-        return input.queue().stream().anyMatch(slot -> input.target(slot).equals(order));
-    }
-
-    @Override
-    protected int amountFor(SmelteryTank tank, Fluid fluid, CastTarget askedFor) {
-        return Math.max(0, amountOf(tank, fluid) - reservedFrom(askedFor, fluid));
-    }
-
-    /** How much of {@code fluid} is reserved for orders other than {@code askedFor}. */
-    private int reservedFrom(CastTarget askedFor, Fluid fluid) {
-        return reserved.entrySet().stream().filter(entry -> !entry.getKey().equals(askedFor))
-                .flatMap(entry -> entry.getValue().stream()).filter(held -> held.is(fluid)).mapToInt(FluidStack::getAmount).sum();
-    }
-
-    /** Sets aside what a batch or a pour of {@code order} left over, if more of the same order is waiting. */
-    private void reserveFor(CastTarget order) {
-        reserved.remove(order);
-        Alloy alloy = alloyOf(order);
-        if (order.isFixed() && alloy != null && isWaiting(order)) {
-            reserved.put(order, leftovers.fluids().stream().filter(fluid -> alloy.uses(fluid.getFluid()))
-                    .map(fluid -> fluid.copyWithAmount(amountFor(leftovers, fluid.getFluid(), order)))
-                    .filter(fluid -> !fluid.isEmpty()).toList());
+    /**
+     * Puts the items an order had too many of into the output. Every order brings enough for its own casts,
+     * so what can't fill one once the casts are made is left over, and would only fill up the input.
+     */
+    private void giveOutSurplus(CasterHost host) {
+        for (CastTarget order : input.queue().stream().map(input::target).filter(CastTarget::isFixed).distinct().toList()) {
+            Alloy alloy = alloyOf(order);
+            CastingRecipe casting = alloy == null ? null : recipes().casting(castFor(order), alloy.product());
+            if (casting == null) {
+                continue;
+            }
+            List<Integer> waiting = kinds(alloy, order);
+            List<AlloyPlan.Supply> supplies = waiting.stream()
+                    .map(from -> supply(host, alloy, input.getItem(from), input.available(from))).toList();
+            if (waiting.isEmpty() || AlloyPlan.lacking(mix(alloy, casting, order), supplies) < 0) {
+                continue;
+            }
+            for (int slot : waiting) {
+                ItemStack surplus = input.getItem(slot).copyWithCount(1);
+                int count = Math.min(input.available(slot), output.room(surplus));
+                if (count > 0) {
+                    input.take(slot, count);
+                    output.add(surplus, count);
+                }
+            }
         }
     }
 
@@ -285,7 +313,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         if (alloy == null) {
             return CasterStatus.stopped("no_alloy");
         }
-        if (!isPartOf(stack, alloy)) {
+        if (!recipes().isPartOf(stack, alloy)) {
             return CasterStatus.stopped("not_in_alloy", stack.getHoverName());
         }
         CastingRecipe casting = recipes().casting(cast, alloy.product());
@@ -340,7 +368,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         List<Integer> kinds = new ArrayList<>();
         for (int slot : input.queue()) {
             ItemStack stack = input.getItem(slot);
-            if (input.target(slot).equals(target) && isPartOf(stack, alloy)
+            if (input.target(slot).equals(target) && recipes().isPartOf(stack, alloy)
                     && kinds.stream().noneMatch(other -> ItemStack.isSameItemSameComponents(input.getItem(other), stack))) {
                 kinds.add(slot);
             }
@@ -394,16 +422,22 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
     }
 
     @Override
-    protected void endPour() {
-        CastTarget askedFor = pour.askedFor();
-        super.endPour();
-        reserveFor(askedFor);
+    protected boolean isMetalOf(CastTarget order, Fluid fluid) {
+        Alloy alloy = alloyOf(order);
+        return alloy != null && alloy.uses(fluid);
     }
 
-    private void endBatch() {
-        CastTarget askedFor = batch.askedFor();
-        batch = null;
-        reserveFor(askedFor);
+    @Override
+    protected boolean fillsACast(CastTarget order, List<FluidStack> metal) {
+        Alloy alloy = alloyOf(order);
+        CastingRecipe casting = alloy == null ? null : recipes().casting(castFor(order), alloy.product());
+        return casting != null && new AlloyPlan.Mix(ratio(alloy), alloy.recipe().result().getAmount(), casting.amount(),
+                alloy.recipe().inputs().stream().map(fluid -> amountIn(metal, fluid.getFluid())).toList(),
+                amountIn(metal, alloy.product())).casts(1) > 0;
+    }
+
+    private static int amountIn(List<FluidStack> metal, Fluid fluid) {
+        return metal.stream().filter(held -> held.is(fluid)).mapToInt(FluidStack::getAmount).sum();
     }
 
     @Override
@@ -469,7 +503,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
     @Override
     protected boolean mayDrain(FluidStack fluid) {
         Alloy alloy = activeAlloy();
-        return (alloy == null || !alloy.uses(fluid.getFluid())) && reservedFrom(CastTarget.DEFAULT, fluid.getFluid()) == 0;
+        return (alloy == null || !alloy.uses(fluid.getFluid())) && super.mayDrain(fluid);
     }
 
     // ------------------------------------------------------------------ what the screen, the overlays and the block show
@@ -554,32 +588,12 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         if (picked != null) {
             output.putString(TAG_ALLOY, picked.toString());
         }
-        if (pour != null && pour.order) {
-            output.putBoolean(TAG_ORDER_POUR, true);
-        }
-        if (!reserved.isEmpty()) {
-            ValueOutput.ValueOutputList orders = output.childrenList(TAG_RESERVED);
-            reserved.forEach((order, fluids) -> {
-                ValueOutput entry = orders.addChild();
-                entry.putString(TAG_TARGET, order.key());
-                ValueOutput.TypedOutputList<FluidStack> held = entry.list(TAG_FLUIDS, FluidStack.CODEC);
-                fluids.forEach(held::add);
-            });
-        }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         picked = input.getString(TAG_ALLOY).map(Identifier::tryParse).orElse(null);
-        if (pour != null) {
-            pour.order = input.getBooleanOr(TAG_ORDER_POUR, false);
-        }
-        reserved.clear();
-        for (ValueInput order : input.childrenListOrEmpty(TAG_RESERVED)) {
-            reserved.put(CastTarget.parse(order.getStringOr(TAG_TARGET, "")),
-                    order.listOrEmpty(TAG_FLUIDS, FluidStack.CODEC).stream().toList());
-        }
         // Only in what clients are sent.
         input.read(TAG_LOOK, CompoundTag.CODEC).ifPresent(tag -> look = AlloyLook.load(tag));
     }
