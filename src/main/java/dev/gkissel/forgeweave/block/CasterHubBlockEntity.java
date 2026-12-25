@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -110,9 +111,9 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     }
 
     /**
-     * Gives an order to one Caster, whole or not at all, see {@link CasterBlockEntity#accept}. This is
-     * the door for SCC. AE2 and Refined Storage don't name a cast, see {@code PatternOrder} and
-     * {@code IngredientOrder}.
+     * Gives an order to one Caster, whole or not at all, see {@link CasterBlockEntity#accept}. AE2 and
+     * Refined Storage don't name a cast, see {@code PatternOrder} and {@code IngredientOrder}. SCC's steps
+     * go in through {@code CasterOrders}.
      */
     public boolean accept(List<ItemStack> stacks, CastTarget target, @Nullable ResourceLocation alloy, boolean simulate) {
         if (stacks.stream().allMatch(ItemStack::isEmpty)) {
@@ -140,6 +141,13 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     @Override
     public boolean isDone() {
         return casters().stream().allMatch(CasterBlockEntity::isDone);
+    }
+
+    /** Into the first Caster, whose output comes out here, or else onto the floor. */
+    @Override
+    protected void handBack(List<ItemStack> stacks) {
+        casters().stream().findFirst().ifPresentOrElse(caster -> caster.handBack(stacks),
+                () -> stacks.forEach(stack -> Block.popResource(level, worldPosition, stack)));
     }
 
     private void handedOver() {
@@ -243,10 +251,20 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     /** Face by face like the Casters' own, and like an In and out face for whoever asks without a side. */
     static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ForgeweaveBlockEntities.CASTER_HUB.get(),
-                (hub, side) -> side != null && hub.isOrderedFrom(side) ? null
-                        : hub.itemHandlers.get(side == null ? SideMode.IN_AND_OUT : hub.sides().mode(side)));
+                (hub, side) -> hub.itemHandlerAt(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ForgeweaveBlockEntities.CASTER_HUB.get(),
-                (hub, side) -> side == null || hub.sides().mode(side).gives() ? hub.fluidHandler : null);
+                (hub, side) -> hub.fluidHandlerAt(side));
+    }
+
+    @Override
+    @Nullable
+    protected final IItemHandler itemHandler(SideMode mode) {
+        return itemHandlers.get(mode);
+    }
+
+    @Override
+    protected final IFluidHandler fluidHandler() {
+        return fluidHandler;
     }
 
     /**
@@ -311,7 +329,7 @@ public class CasterHubBlockEntity extends CasterPartBlockEntity {
     /** The leftovers of every Caster in turn, for one pipe to empty. */
     private final class LeftoverAccess implements IFluidHandler {
         private List<IFluidHandler> handlers() {
-            return casters().stream().map(caster -> caster.fluidHandler(true)).toList();
+            return casters().stream().map(CasterBlockEntity::fluidHandler).toList();
         }
 
         private FluidStack fluidIn(int tank) {

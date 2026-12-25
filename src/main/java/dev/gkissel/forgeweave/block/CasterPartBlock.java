@@ -2,10 +2,13 @@ package dev.gkissel.forgeweave.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -47,6 +50,15 @@ public abstract class CasterPartBlock extends HorizontalDirectionalBlock impleme
         if (level.getBlockEntity(pos) instanceof CasterPartBlockEntity part) {
             part.scheduledTick();
         }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CasterPartBlockEntity part) {
+            Containers.dropContents(level, pos, NonNullList.of(ItemStack.EMPTY, part.itemsToDrop().toArray(ItemStack[]::new)));
+            level.updateNeighbourForOutputSignal(pos, this);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     /** Redstone, and anything else next door that may give a sleeping block something to do. */

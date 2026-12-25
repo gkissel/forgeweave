@@ -675,10 +675,10 @@ public class CasterHubGameTests {
 
     // ------------------------------------------------------------------ rigs
 
-    private record Mixed(SearedCasterBlockEntity seared, AlloyCasterBlockEntity alloy) {}
+    record Mixed(SearedCasterBlockEntity seared, AlloyCasterBlockEntity alloy) {}
 
     /** A lit 3x3x1 smeltery with a Hub and two seared Casters in a row, each with an ingot cast. */
-    private static SearedCasterBlockEntity[] twoSeared(GameTestHelper helper) {
+    static SearedCasterBlockEntity[] twoSeared(GameTestHelper helper) {
         SmelteryGameTests.buildWalls(helper, 3, 3, 1);
         SearedCasterBlockEntity[] both = {SearedCasterGameTests.placeCaster(helper, CASTER, Direction.SOUTH),
                 SearedCasterGameTests.placeCaster(helper, SECOND, Direction.SOUTH)};
@@ -688,7 +688,7 @@ public class CasterHubGameTests {
     }
 
     /** The same with an Alloy Caster for manyullyn in the second place. */
-    private static Mixed mixed(GameTestHelper helper) {
+    static Mixed mixed(GameTestHelper helper) {
         SmelteryGameTests.buildWalls(helper, 3, 3, 1);
         Mixed rig = new Mixed(SearedCasterGameTests.placeCaster(helper, CASTER, Direction.SOUTH),
                 AlloyCasterGameTests.placeCaster(helper, SECOND, Direction.SOUTH));
@@ -703,7 +703,7 @@ public class CasterHubGameTests {
         return helper.getBlockEntity(pos);
     }
 
-    private static CasterHubBlockEntity hub(GameTestHelper helper) {
+    static CasterHubBlockEntity hub(GameTestHelper helper) {
         return helper.getBlockEntity(HUB);
     }
 

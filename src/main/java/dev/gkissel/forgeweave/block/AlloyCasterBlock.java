@@ -21,6 +21,6 @@ public class AlloyCasterBlock extends CasterBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new AlloyCasterBlockEntity(pos, state);
+        return ForgeweaveBlockEntities.ALLOY_CASTER.get().create(pos, state);
     }
 }
