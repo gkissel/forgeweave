@@ -5,6 +5,6 @@
   "amount": 144,
   "result": { "id": "minecraft:gold_ingot" },
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "minecraft:diamond" }
+    { "type": "forgeweave:item_registered", "value": "minecraft:diamond" }
   ]
 }

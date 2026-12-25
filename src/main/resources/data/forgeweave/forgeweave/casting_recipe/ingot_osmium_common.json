@@ -18,14 +18,14 @@
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "mekanism:ingot_osmium"
       }
     },
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "eternalores:osmium_ingot"
       }
     }

@@ -70,7 +70,7 @@
   "color": "#2E1743",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "mekanism:ingot_refined_obsidian"
     }
   ]

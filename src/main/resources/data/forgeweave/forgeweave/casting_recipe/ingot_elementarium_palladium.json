@@ -16,7 +16,7 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "elementarium:palladium_ingot"
     }
   ]

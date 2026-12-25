@@ -61,7 +61,7 @@
   "color": "#7A2E8C",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "occultism:dragonyst_dust"
     }
   ]

@@ -61,7 +61,7 @@
   "color": "#C23B3B",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "actuallyadditions:restonia_crystal"
     }
   ]

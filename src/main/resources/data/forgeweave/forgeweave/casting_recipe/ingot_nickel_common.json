@@ -18,14 +18,14 @@
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "immersiveengineering:ingot_nickel"
       }
     },
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "eternalores:nickel_ingot"
       }
     }

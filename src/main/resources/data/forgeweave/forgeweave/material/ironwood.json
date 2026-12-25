@@ -63,7 +63,7 @@
   "color": "#8A9B5E",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "twilightforest:ironwood_ingot"
     }
   ]

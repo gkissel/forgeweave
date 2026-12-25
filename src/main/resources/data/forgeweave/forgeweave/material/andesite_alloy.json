@@ -57,7 +57,7 @@
   "color": "#829579",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "create:andesite_alloy"
     }
   ]
