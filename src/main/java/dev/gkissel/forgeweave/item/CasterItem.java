@@ -23,7 +23,7 @@ public class CasterItem extends BlockItem {
         for (SimpleFluidContent fluid : stack.getOrDefault(ForgeweaveDataComponents.FLUID_CONTENTS.get(),
                 List.<SimpleFluidContent>of())) {
             tooltip.add(Component.translatable("waila.forgeweave.smeltery.fluid",
-                    fluid.copy().getHoverName(), fluid.getAmount() + " mb").withStyle(ChatFormatting.GRAY));
+                    fluid.copy().getHoverName(), fluid.getAmount() + " mB").withStyle(ChatFormatting.GRAY));
         }
     }
 }
