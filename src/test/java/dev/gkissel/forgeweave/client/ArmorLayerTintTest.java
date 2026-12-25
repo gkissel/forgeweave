@@ -72,8 +72,10 @@ class ArmorLayerTintTest {
             for (JsonElement layer : layers.getAsJsonArray(layerType)) {
                 textures.add(Identifier.parse(layer.getAsJsonObject().get("texture").getAsString()));
             }
-            assertEquals(ArmorPieceItem.PLATE_LAYERS, textures, layerType + ": maille under plating");
-            for (Identifier texture : textures) {
+            assertEquals(ArmorPieceItem.PLATE_LAYERS, textures, layerType + ": maille under plating under the modifier marks");
+            assertEquals(3, textures.size());
+            assertEquals(ArmorPieceItem.MARKS_LAYER, textures.getLast());
+            for (Identifier texture : textures.subList(0, 2)) {
                 assertTrue(texture.getPath().matches("derived/(plating|maille)"), texture.toString());
                 Path png = assets.resolve("textures/entity/equipment/" + layerType + "/" + texture.getPath() + ".png");
                 assertTrue(Files.exists(png), png + " is missing -- run scripts/derive_armor_art.py");

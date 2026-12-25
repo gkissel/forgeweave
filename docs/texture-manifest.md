@@ -107,13 +107,15 @@ When a player applies a modifier with a visual effect (sharpness, diamond, emera
 
 Rules I confirmed in the code:
 
-- The set of modifiers that get an overlay is `ModifierArt.OVERLAY_MODIFIERS`. A modifier outside that list (Forgeweave's own originals: `searing`, `magnetic_pull`, `aquadynamic`, `resonant`, `far_reach`, `extra_slot`, `wind_burst`, plus the generated embossments) draws nothing on purpose. Tinkers' Construct 1.12 itself also has modifiers with no overlay (its own creative modifier, for example), so this is not a gap, it is intentional.
-- An overlay's file lives at `textures/derived/tools/mods/<tool>_<modifier>.png`.
-- Armor pieces **never** get a modifier overlay: 1.12 had no armor to have that art in the first place, and the defense modifier family armor uses today shows through the worn layers, not an item overlay.
+- The modifiers with 1.12 overlay art are in `ModifierArt.OVERLAY_MODIFIERS`. Every other modifier an item takes draws a **mark**: a few original pixels in a spot of their own on that item (`ModifierArt.hasMark`). Only the generated embossments draw nothing, on purpose.
+- An overlay's file lives at `textures/derived/tools/mods/<tool>_<modifier>.png`. A mark's file lives at `textures/tools/mods/<item>_<modifier>.png`, and all of them are drawn by `scripts/generate_modifier_marks.py`.
+- Marks are drawn after the 1.12 overlays, so they stay visible on top of the larger art. Two marks of one item never share a pixel.
+- 1.12 had no armor, so armor pieces and the shield have marks only. Worn armor shows the same modifiers on the body, from `textures/models/armor/mods/<piece>_<modifier>.png` (64x32, laid out like the armor sheets). The game puts a piece's marks together into one texture and draws them in one extra pass.
+- A mark can have one sprite per level: level 1 is the plain name, then `_2`, `_3` (`ModifierArt.levelSprites`). Knowledge of the Ages uses this to go from yellow to green.
 - The three bows (`shortbow`, `longbow`, `crossbow`) have per-draw-stage overlay variants (`_draw1`, `_draw2`, `_draw3`), but not every tool/modifier pair has all three. `ModifierArt.STAGED_OVERLAYS` lists exactly which combinations have staged art; anything outside that list keeps the undrawn overlay at every stage.
-- A (tool, modifier) pair can have no overlay for three reasons, all documented in `ModifierArt.NO_UPSTREAM_ART`: the modifier does not apply to that tool category (luck refuses launchers, for example), or the original Tinkers' Construct simply never drew that pair (a gap in the original game, not in Forgeweave).
+- A (tool, modifier) pair can have no overlay for three reasons, all documented in `ModifierArt.NO_UPSTREAM_ART`: the modifier does not apply to that tool category (luck refuses launchers, for example), or the original Tinkers' Construct simply never drew that pair (a gap in the original game, not in Forgeweave). Where the tool still takes the modifier, as with fortification on the mattock and haste on arrows and shuriken, a mark fills the gap.
 
-**How to add art for a modifier that has none today:** this needs a code change, not just a new file. Draw the file at `textures/derived/tools/mods/<tool>_<modifier>.png` (follow the same 16x16, full-color framing as the files already in that folder) and ask a developer to add the modifier's `ResourceLocation` to `ModifierArt.OVERLAY_MODIFIERS`. Without that second step, the game never loads the file, no matter how correct its name is: an automated test (`ModifierArtTest`) actually fails on purpose if a file sits in that folder that no (tool, modifier) pair resolves to, so an orphaned file does not slip through unnoticed.
+**How to add art for a new modifier:** add its colors and one row per item to the tables in `scripts/generate_modifier_marks.py`, run the script, and add the modifier to the matching set in `ModifierArt`. `ModifierMarksTest` fails for a modifier with no art on an item that takes it, for two marks on the same pixel, and for a file that nothing draws. To change a mark, edit its row in the script: a PNG edited by hand is overwritten by the next run.
 
 ## 6. Forged and Legacy (issue #796)
 

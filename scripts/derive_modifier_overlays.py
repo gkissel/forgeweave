@@ -29,11 +29,7 @@ Two mapping tables below carry the naming differences:
   closest 1.12 tool donates).
 
 - `MODIFIER_SOURCES`: Forgeweave modifier id -> upstream texture stem. Forgeweave modifiers with no
-  upstream overlay art (the Forgeweave originals: searing, magnetic_pull, aquadynamic, resonant,
-  far_reach, extra_slot, wind_burst, embossments) deliberately get NO overlay -- upstream itself
-  ships overlay-less modifiers (e.g. its creative modifier), and a freshly-authored approximation
-  is exactly what the 1.12-parity default forbids. Recorded per modifier in the issue #257 PR for
-  maintainer review.
+  upstream overlay art are not this script's: scripts/generate_modifier_marks.py draws them.
 
 Also writes `build/modifier_overlay_notice_rows.md` with one NOTICE.md row per copied file.
 

@@ -133,12 +133,15 @@ class HeavyArmorArtTest {
         JsonObject layers = JsonParser.parseString(Files.readString(
                 RESOURCES.resolve("assets/forgeweave/equipment/" + ArmorPieceItem.HEAVY_ASSET.identifier().getPath() + ".json")))
                 .getAsJsonObject().getAsJsonObject("layers");
-        List<Identifier> light = ArmorPieceItem.PLATE_LAYERS;
-        List<Identifier> heavy = ArmorPieceItem.HEAVY_LAYERS;
-        assertEquals(3, heavy.size(), "maille, plating, large plate");
+        List<Identifier> light = new ArrayList<>(ArmorPieceItem.PLATE_LAYERS);
+        List<Identifier> heavy = new ArrayList<>(ArmorPieceItem.HEAVY_LAYERS);
+        assertEquals(4, heavy.size(), "maille, plating, large plate, modifier marks");
         for (String layerType : List.of("humanoid", "humanoid_leggings")) {
             assertEquals(heavy, layers.getAsJsonArray(layerType).asList().stream()
                     .map(layer -> Identifier.parse(layer.getAsJsonObject().get("texture").getAsString())).toList());
+        }
+        assertEquals(light.removeLast(), heavy.removeLast(), "both sets draw the marks the same way, last");
+        for (String layerType : List.of("humanoid", "humanoid_leggings")) {
             for (int layer = 0; layer < heavy.size(); layer++) {
                 BufferedImage sheet = wornSheet(layerType, heavy.get(layer));
                 if (layer < light.size()) {
