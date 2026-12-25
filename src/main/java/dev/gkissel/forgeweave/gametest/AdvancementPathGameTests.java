@@ -374,7 +374,7 @@ public class AdvancementPathGameTests {
         Pack pack = Pack.readMetaAndCreate(location, ResourcePackLoader.getPackFor(Forgeweave.MODID).orElseThrow(),
                 PackType.SERVER_DATA, new PackSelectionConfig(true, Pack.Position.TOP, false));
         helper.assertTrue(pack != null, "the mod's pack.mcmeta must be readable");
-        List<HolderLookup.RegistryLookup<?>> context = helper.getLevel().registryAccess().listRegistries()
+        List<HolderLookup.RegistryLookup<?>> context = helper.getLevel().getServer().reloadableRegistries().lookup().listRegistries()
                 .filter(registry -> !registry.key().equals(Registries.ADVANCEMENT))
                 .collect(Collectors.toList());
         RegistryAccess loaded;
