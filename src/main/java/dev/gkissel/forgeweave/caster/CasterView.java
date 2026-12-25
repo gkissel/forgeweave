@@ -26,20 +26,21 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * @param batch           the items being melted, or empty
  * @param progress        how far the cycle is, from 0 to {@link #FULL}
  * @param heating         whether something is melting right now
- * @param activePosition  the rack position in use, or -1
- * @param defaultPosition the rack position marked as the default
+ * @param active          the cast in use, or {@link CastTarget#DEFAULT} while none is
+ * @param selected        the cast for whatever doesn't ask for one of its own
  * @param targets         the target of each input slot
  * @param sides           the side settings
  * @param alloy           an Alloy Caster's alloy and tanks
  */
 public record CasterView(Component host, boolean fromTank, boolean canUseInput, boolean canUseTank,
         List<FluidStack> fluids, int capacity, int picked, boolean hasFuel, FluidStack fuel, int energy,
-        int energyCapacity, int temperature, ItemStack batch, int progress, boolean heating, int activePosition,
-        int defaultPosition, List<CastTarget> targets, CasterStatus status, SidesView sides, AlloyView alloy) {
+        int energyCapacity, int temperature, ItemStack batch, int progress, boolean heating, CastTarget active,
+        CastTarget selected, List<CastTarget> targets, CasterStatus status, SidesView sides, AlloyView alloy) {
     public static final int FULL = 1000;
 
     public static final CasterView EMPTY = new CasterView(Component.empty(), false, false, false, List.of(), 1, -1,
-            false, FluidStack.EMPTY, 0, 0, 0, ItemStack.EMPTY, 0, false, -1, 0, List.of(), CasterStatus.NONE,
+            false, FluidStack.EMPTY, 0, 0, 0, ItemStack.EMPTY, 0, false, CastTarget.DEFAULT,
+            CastTarget.DEFAULT, List.of(), CasterStatus.NONE,
             SidesView.EMPTY, AlloyView.NONE);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CasterView> STREAM_CODEC =
@@ -71,8 +72,8 @@ public record CasterView(Component host, boolean fromTank, boolean canUseInput, 
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, batch);
         buf.writeVarInt(progress);
         buf.writeBoolean(heating);
-        buf.writeVarInt(activePosition);
-        buf.writeVarInt(defaultPosition);
+        CastTarget.STREAM_CODEC.encode(buf, active);
+        CastTarget.STREAM_CODEC.encode(buf, selected);
         TARGETS.encode(buf, targets);
         CasterStatus.STREAM_CODEC.encode(buf, status);
         SidesView.STREAM_CODEC.encode(buf, sides);
@@ -83,8 +84,8 @@ public record CasterView(Component host, boolean fromTank, boolean canUseInput, 
         return new CasterView(ComponentSerialization.STREAM_CODEC.decode(buf), buf.readBoolean(), buf.readBoolean(),
                 buf.readBoolean(), FLUIDS.decode(buf), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
                 FluidStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(),
-                buf.readVarInt(), TARGETS.decode(buf), CasterStatus.STREAM_CODEC.decode(buf),
+                ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readBoolean(),
+                CastTarget.STREAM_CODEC.decode(buf), CastTarget.STREAM_CODEC.decode(buf), TARGETS.decode(buf), CasterStatus.STREAM_CODEC.decode(buf),
                 SidesView.STREAM_CODEC.decode(buf), AlloyView.STREAM_CODEC.decode(buf));
     }
 }
