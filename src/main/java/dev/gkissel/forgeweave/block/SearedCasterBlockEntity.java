@@ -78,11 +78,16 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
      * capability and get the default cast.
      *
      * <p>Refuses when the cast is not on the rack, when an item melts into a fluid that cast can't
-     * take, when there is no room, and when this Caster casts from the tank or is switched off.
+     * take, when there is no room, when it names an alloy, and when this Caster casts from the tank or
+     * is switched off.
      *
      * @param simulate answers without taking anything
      */
+    @Override
     public boolean accept(List<ItemStack> stacks, CastTarget target, boolean simulate) {
+        if (target.alloy() != null) {
+            return false; // it can't mix
+        }
         List<ItemStack> wanted = stacks.stream().filter(stack -> !stack.isEmpty()).toList();
         return wanted.stream().allMatch(stack -> canTake(stack, target)) && input.insertAll(wanted, target, simulate);
     }

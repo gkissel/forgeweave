@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.compat.CompatBlockEntities;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 
@@ -133,13 +134,13 @@ public final class ForgeweaveBlockEntities {
     /** The seared Caster (#986). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SearedCasterBlockEntity>> SEARED_CASTER =
             BLOCK_ENTITIES.register("seared_caster", () -> BlockEntityType.Builder
-                    .of(SearedCasterBlockEntity::new, ForgeweaveBlocks.SEARED_CASTER.get())
+                    .<SearedCasterBlockEntity>of(CompatBlockEntities::searedCaster, ForgeweaveBlocks.SEARED_CASTER.get())
                     .build(null));
 
     /** The Alloy Caster (#986). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlloyCasterBlockEntity>> ALLOY_CASTER =
             BLOCK_ENTITIES.register("alloy_caster", () -> BlockEntityType.Builder
-                    .of(AlloyCasterBlockEntity::new, ForgeweaveBlocks.ALLOY_CASTER.get())
+                    .<AlloyCasterBlockEntity>of(CompatBlockEntities::alloyCaster, ForgeweaveBlocks.ALLOY_CASTER.get())
                     .build(null));
 
     // #441 (parity audit T9) -- the channel's fluid buffer and flow flags.

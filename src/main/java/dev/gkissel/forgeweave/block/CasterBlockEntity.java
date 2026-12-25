@@ -128,6 +128,10 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     /** The multiblock that last claimed this block. A new core in the old one's place knows nothing of who was waiting. */
     @Nullable
     private CasterHost claimedBy;
+    private int temperature;
+    private long temperatureTick = Long.MIN_VALUE / 2;
+    @Nullable
+    private CasterHost temperatureHost;
     /** Set while this block changes its own contents, which must not count as news. */
     private boolean busy;
 
@@ -208,6 +212,73 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         return true;
     }
 
+    // ------------------------------------------------------------------ orders
+
+    /**
+     * Takes every one of {@code stacks} to be cast with {@code target}, or none of them. An Alloy Caster
+     * wants a target that names the alloy, and a seared Caster one that doesn't.
+     *
+     * @param simulate answers without taking anything
+     * @see dev.gkissel.forgeweave.caster.CasterOrders
+     */
+    public abstract boolean accept(List<ItemStack> stacks, CastTarget target, boolean simulate);
+
+    /** Whether an order that comes in now would be worked on: switched on, melting items, in a standing multiblock with heat. */
+    public boolean takesOrders() {
+        if (level == null || level.isClientSide || !isEnabled() || !takesItems()) {
+            return false;
+        }
+        CasterHost host = host();
+        return host != null && host.casterHeat() != null;
+    }
+
+    /** What an ore's metal is multiplied by here, or 0 without a multiblock. */
+    public float oreYield() {
+        CasterHost host = host();
+        return host == null ? 0 : host.casterYield();
+    }
+
+    /** Whether the multiblock's fuel or energy melts {@code stack}. Lights nothing. */
+    public boolean isHotEnoughFor(ItemStack stack) {
+        MeltingRecipe melting = recipes().melting(stack);
+        CasterHost host = host();
+        if (melting == null || host == null) {
+            return false;
+        }
+        // Asking the multiblock can send its fuel gauge to every client nearby, and automation asks every tick.
+        long now = level.getGameTime();
+        if (now < temperatureTick || now - temperatureTick >= WORK_INTERVAL_TICKS || temperatureHost != host) {
+            temperatureTick = now;
+            temperatureHost = host;
+            temperature = host.casterFuel().temperature();
+        }
+        return temperature > 0 && temperature - MeltingRecipe.AMBIENT_TEMPERATURE >= neededHeat(melting);
+    }
+
+    /** The items that are melting, and those that have melted and wait for room to be cast. */
+    public List<ItemStack> itemsInWork() {
+        return batch == null ? List.of()
+                : batch.parts().stream().map(part -> part.item().copyWithCount(part.count())).toList();
+    }
+
+    /** Whether metal is cooling in a cast that no batch accounts for. */
+    public boolean isPouring() {
+        return pour != null;
+    }
+
+    /** Hands back items that were taken and can't be used after all: into the output if they fit, or else onto the floor. */
+    protected void handBack(List<ItemStack> stacks) {
+        for (ItemStack stack : stacks) {
+            int fits = Math.min(stack.getCount(), output.room(stack.copyWithCount(1)));
+            if (fits > 0) {
+                output.add(stack.copyWithCount(1), fits);
+            }
+            if (fits < stack.getCount()) {
+                Block.popResource(level, worldPosition, stack.copyWithCount(stack.getCount() - fits));
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ what's inside
 
     public CastRack rack() {
@@ -243,7 +314,7 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     }
 
     /** The items this block spills when it breaks. The leftover fluid stays with the block instead. */
-    List<ItemStack> itemsToDrop() {
+    protected List<ItemStack> itemsToDrop() {
         List<ItemStack> drops = new ArrayList<>();
         drops.addAll(rack.getItems());
         drops.addAll(input.getItems());
@@ -743,19 +814,29 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
 
     private static <T extends CasterBlockEntity> void registerCapabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type,
-                (caster, side) -> caster.itemHandler(side == null ? SideMode.IN_AND_OUT : caster.sides().mode(side)));
+                (caster, side) -> caster.itemHandlerAt(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type,
-                (caster, side) -> caster.fluidHandler(side == null || caster.sides().mode(side).gives()));
+                (caster, side) -> caster.fluidHandlerAt(side));
+    }
+
+    /** What {@code side} is set to let through. No side at all works like an In and out face. */
+    private SideMode modeAt(@Nullable Direction side) {
+        return side == null ? SideMode.IN_AND_OUT : sides.mode(side);
     }
 
     @Nullable
-    IItemHandler itemHandler(SideMode mode) {
+    protected IItemHandler itemHandlerAt(@Nullable Direction side) {
+        return itemHandler(modeAt(side));
+    }
+
+    @Nullable
+    protected final IItemHandler itemHandler(SideMode mode) {
         return itemHandlers.get(mode);
     }
 
     @Nullable
-    IFluidHandler fluidHandler(boolean open) {
-        return open ? fluidHandler : null;
+    protected IFluidHandler fluidHandlerAt(@Nullable Direction side) {
+        return modeAt(side).gives() ? fluidHandler : null;
     }
 
     /** The faces are named from the front, so a turned block answers differently on every side. */

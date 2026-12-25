@@ -146,23 +146,23 @@ class ForgeweaveConfigConditionTest {
      * toggles" of {@code compat-server.toml} and lists them by name. This pins that list, in the
      * checklist's own order, against every on/off option {@link ForgeweaveConfig#COMPAT_SPEC}
      * defines. The checklist was written before #1136 added {@code emiPlugin}, so the shipped spec
-     * has twenty-one: the checklist's twenty, then {@code emiPlugin}. The file's numeric tuning
+     * has twenty-two: the checklist's twenty, {@code emiPlugin}, and {@code sccOrders} from #1328. The file's numeric tuning
      * values (energy costs, buffer sizes and the like) are not toggles and are left out. A toggle
      * added to or renamed in the spec fails here until this list names it too.
      */
     @Test
-    void theCompatSpecHasExactlyTheChecklistsTwentyTogglesPlusEmiPlugin() {
+    void theCompatSpecHasExactlyTheChecklistsTwentyTogglesPlusTheTwoAfterThem() {
         List<String> toggles = List.of("draconicFusion", "draconicModules", "overlays", "kubejsTraits",
                 "createGoggles", "apotheosisSockets", "energizedTank", "powahModifiers", "occultismRituals",
                 "apotheosisAffixes", "apotheosisEnchanting", "createRecipes", "immersiveEngineeringRecipes",
                 "enderIoRecipes", "powahHeatSources", "modifierDefinitions", "allthemodiumTiers",
-                "elementariumMaterials", "mekanismModules", "mysticalAgricultureAugments", "emiPlugin");
+                "elementariumMaterials", "mekanismModules", "mysticalAgricultureAugments", "emiPlugin", "sccOrders");
         List<String> spec = new ArrayList<>();
         collectOptions(ForgeweaveConfig.COMPAT_SPEC.getSpec(), "", spec);
 
-        assertEquals(21, toggles.size());
+        assertEquals(22, toggles.size());
         assertEquals(toggles.stream().map(key -> "compat." + key).sorted().toList(), spec.stream().sorted().toList(),
-                "compat-server.toml's options must be exactly these twenty-one, all under [compat]");
+                "compat-server.toml's options must be exactly these twenty-two, all under [compat]");
     }
 
     private static void collectOptions(UnmodifiableConfig level, String prefix, List<String> out) {

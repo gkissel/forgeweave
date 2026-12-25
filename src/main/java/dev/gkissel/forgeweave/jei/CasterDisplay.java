@@ -108,6 +108,14 @@ public final class CasterDisplay {
         return casting().station() == CastingRecipe.Station.BASIN;
     }
 
+    /**
+     * Whether {@code item} is a metal or gem as it is stored: an ingot, a nugget, a block, a gem or a dust. Everything
+     * else that melts into one was made of it, like a door or a shield.
+     */
+    public static boolean isRefined(ItemStack item) {
+        return CasterRows.isPlain(item) || CasterRows.is(item, CasterRows.DUSTS);
+    }
+
     /** Whether a better core gives more. */
     public boolean scalesWithCore() {
         return inputs.stream().anyMatch(Input::scalesWithCore);

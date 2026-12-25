@@ -1,0 +1,50 @@
+# Forgeweave and Super Cool Calculator
+
+With [Super Cool Calculator](https://www.curseforge.com/minecraft/mc-mods/scc-super-cool-calculator) (SCC) 1.7.3 or newer installed, an SCC network can order casts and alloys from a Seared Caster and an Alloy Caster. SCC is optional.
+
+## Setting it up
+
+1. Put the Caster in the wall of a finished smeltery or Seared Furnace that has fuel or energy.
+2. Put the casts on the Caster's rack. It holds 8, and the basin is always there.
+3. Place a Processing Calculator that faces the Caster and is connected to the network.
+4. On the Caster's screen, open the side settings and set the side that touches the calculator to In and out.
+
+Then order from the terminal as usual.
+
+## What the network can order
+
+| Order | Needs |
+| --- | --- |
+| An ingot, nugget, plate, gear or tool part | A Seared Caster with that cast on its rack |
+| A block | Any Seared Caster. It uses the built-in basin |
+| An alloy ingot, or anything else cast from an alloy | An Alloy Caster with that cast on its rack |
+| An alloy block | Any Alloy Caster |
+
+An order names its cast and its alloy. The default cast and the alloy picked on the screen stay as they are, and hoppers keep using them.
+
+Ore gives as much as the core allows: 1.5 times its metal under a Standard Core or in a Seared Furnace, 2 times under a Nether Core, 2.5 times under an End Core and 3 times under a Deep Core. SCC plans with the core the Caster has.
+
+The network makes whole casts only, so it can make a few more than you asked for. 3 blocks of gold from raw gold under a Nether Core come out as 4, because 9 raw gold make exactly 2 blocks.
+
+Orders use ores, raw ores, dusts, ingots, nuggets, gems and blocks, and items like sand that have no such form. SCC never melts tools, armor, doors, anvils or anything else that was made from a metal. You can still melt those by hand or with a hopper.
+
+## When an order doesn't run
+
+| What SCC says or does | Why |
+| --- | --- |
+| Missing: 1x Gear Cast in a Seared Caster | No Caster on the network has that cast on its rack. A cast in the network's storage doesn't count. |
+| The order starts, but no machine takes it | The smeltery is too cold or out of fuel, the Caster casts from the tank, or its side is set to Off or Output. Nothing goes into the Caster until that is fixed, and then the order goes on. |
+| The order stops halfway | The Caster's screen says why. If somebody took the cast off the rack, put it back. |
+| Results stay in the Caster | The network's storage is full, or the side is set to Input. |
+
+If you break a Caster in the middle of an order, the items it was melting and its casts drop. Metal that had already melted stays in the block you pick up.
+
+## What it doesn't do
+
+- SCC can't order molten metal from a smeltery. Its API has no way to describe a recipe that gives a fluid.
+- SCC doesn't pour at a casting table or basin, because it leaves the cast in the table and can't find it for the next order. It doesn't make casts either. Pour those by hand.
+- A calculator can't take a Caster's leftover fluid, since it belongs to the casts still to come. A pipe can.
+
+## Turning it off
+
+Set `sccOrders` to `false` in `config/forgeweave/compat-server.toml`. The Casters then treat a calculator like a hopper: everything goes into the default cast. Restart the game afterwards, or SCC won't read Forgeweave's melting and casting recipes from JEI or EMI again.

@@ -84,6 +84,10 @@
     "image": "forgeweave:textures/gui/book/alloy_caster.png"
   },
   {
+    "name": "caster_network",
+    "type": "text"
+  },
+  {
     "name": "caster_stops",
     "type": "text"
   }

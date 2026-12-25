@@ -589,6 +589,14 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue CREATE_RECIPES;
 
     /**
+     * Issue #1328: Super Cool Calculator orders through the Casters. Read on every question the mod asks,
+     * in {@code SccPort}, so off takes effect at once and nothing that waits in a Caster is lost.
+     *
+     * @see #DRACONIC_FUSION
+     */
+    public static final ModConfigSpec.BooleanValue SCC_ORDERS;
+
+    /**
      * Issue #995 (D-M8-12, D-M8-16): Immersive Engineering's arc furnace, crusher and metal press
      * carrying the same generated rows as {@link #CREATE_RECIPES}, for Immersive Engineering's recipe
      * types instead of Create's.
@@ -1496,6 +1504,14 @@ public final class ForgeweaveConfig {
                         "Mystical Agriculture itself needs a restart -- installing a mod always does. The",
                         "material presets are unaffected either way: they are never toggled.")
                 .define("mysticalAgricultureAugments", true);
+        // Issue #1328. Appended for the same key-order reason the ones above are.
+        SCC_ORDERS = builder
+                .comment("If true, the Seared Caster and the Alloy Caster work as machines of Super Cool Calculator:",
+                        "a Processing Calculator at a Caster melts, alloys and casts whatever the network orders,",
+                        "with the casts on that Caster's rack. Off, a calculator sees a Caster like a hopper does,",
+                        "and everything goes into the default cast. Turning it off in a running game also needs a",
+                        "restart before Super Cool Calculator reads Forgeweave's pages out of the recipe viewer again.")
+                .define("sccOrders", true);
         builder.pop();
         COMPAT_SPEC = builder.build();
 
@@ -1555,7 +1571,7 @@ public final class ForgeweaveConfig {
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
                 POWAH_HEAT_SOURCES, OCCULTISM_RITUALS, IMMERSIVE_ENGINEERING_RECIPES, ENDER_IO_RECIPES,
-                ALLTHEMODIUM_TIERS, ELEMENTARIUM_MATERIALS, MEKANISM_MODULES, MYSTICAL_AGRICULTURE_AUGMENTS);
+                ALLTHEMODIUM_TIERS, ELEMENTARIUM_MATERIALS, MEKANISM_MODULES, MYSTICAL_AGRICULTURE_AUGMENTS, SCC_ORDERS);
     }
 
     private ForgeweaveConfig() {}

@@ -160,7 +160,7 @@ run_pack() {
   pass restart on "$DIR/dump-placed.txt" || return
   n=$(set_key compat-server.toml '[A-Za-z]+' false)
   # The checklist (line 139) lists 20; #1136's emiPlugin came after it.
-  [ "$n" = 21 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin"
+  [ "$n" = 22 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin and sccOrders"
   pass toggles-off off "$DIR/dump-restart.txt"
   set_key compat-server.toml '[A-Za-z]+' true > /dev/null
   pass toggles-on on "$DIR/dump-restart.txt"

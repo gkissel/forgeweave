@@ -129,6 +129,11 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
 
     // ------------------------------------------------------------------ orders
 
+    @Override
+    public boolean accept(List<ItemStack> stacks, CastTarget target, boolean simulate) {
+        return target.alloy() != null && accept(stacks, target, target.alloy(), simulate);
+    }
+
     /**
      * Takes every one of {@code stacks} to make {@code alloy} of and cast it with {@code target}, or none
      * of them. The door for automation, see {@link SearedCasterBlockEntity#accept}.

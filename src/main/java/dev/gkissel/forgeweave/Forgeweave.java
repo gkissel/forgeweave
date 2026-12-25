@@ -15,11 +15,13 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
@@ -54,6 +56,7 @@ import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.caster.CasterRecipes;
+import dev.gkissel.forgeweave.caster.CasterSteps;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.client.ForgeweaveDarkModeCompat;
 import dev.gkissel.forgeweave.client.ForgeweaveResourcePacks;
@@ -73,6 +76,8 @@ import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.mekanism.ForgeweaveMekanismCompat;
 import dev.gkissel.forgeweave.compat.mysticalagriculture.MysticalAugments;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
+import dev.gkissel.forgeweave.compat.scc.ForgeweaveSccCompat;
+import dev.gkissel.forgeweave.compat.scc.SccPort;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.ForgeweaveConfigCondition; // #995
 import dev.gkissel.forgeweave.config.ForgeweaveConfigMigration; // #968 -- and the four SERVER specs
@@ -332,6 +337,9 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(MiningLevel::onTagsUpdated);
         // #986 -- the Caster's sorted copy of the casting recipes follows the tags in them.
         NeoForge.EVENT_BUS.addListener(CasterRecipes::onTagsUpdated);
+        // #1328 -- and so do the steps automation can order from one. The configuration changes them too.
+        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> CasterSteps.forget());
+        modEventBus.addListener((ModConfigEvent event) -> CasterSteps.forget());
         // #108 batch: Searing/Magnetic Pull/Resonant key off what a mined block drops, which has no
         // Item hook either (see ForgeweaveModifiers#onBlockDrops).
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onBlockDrops);
@@ -431,6 +439,12 @@ public class Forgeweave {
         // dan200.computercraft interfaces and cannot link without the mod.
         if (ModList.get().isLoaded(ForgeweaveComputerCraftCompat.MODID)) {
             ForgeweaveComputerCraftCompat.register();
+        }
+        // #1328 -- Super Cool Calculator orders from the Casters. Same load-bearing guard: the class behind
+        // this call implements de.scc interfaces and cannot link without the mod. The Casters themselves
+        // get their SCC half from CompatBlockEntities.
+        if (ModList.get().isLoaded(SccPort.MODID)) {
+            ForgeweaveSccCompat.register(modEventBus);
         }
     }
 
