@@ -1,0 +1,22 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_duskspar",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/duskspar"
+    ],
+    "prefer": [
+      "forgeweave"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/duskspar"
+      ]
+    }
+  ]
+}

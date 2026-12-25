@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_ebony_psimetal",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/ebony_psimetal"
+    ],
+    "prefer": [
+      "psi"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "psi:ebony_psimetal"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/ebony_psimetal"
+      ]
+    }
+  ]
+}

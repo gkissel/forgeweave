@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_insanium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/insanium"
+    ],
+    "prefer": [
+      "mysticalagradditions"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mysticalagradditions:insanium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/insanium"
+      ]
+    }
+  ]
+}

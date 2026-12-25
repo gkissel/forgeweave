@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_awakened_supremium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/awakened_supremium"
+    ],
+    "prefer": [
+      "mysticalagriculture"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mysticalagriculture:awakened_supremium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/awakened_supremium"
+      ]
+    }
+  ]
+}

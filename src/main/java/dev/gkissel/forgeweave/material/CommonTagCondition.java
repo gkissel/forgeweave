@@ -65,6 +65,8 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
     private static final Map<Identifier, Identifier> OTHER_METALS = Map.of(
             Identifier.parse("c:ingots/plutonium"), Identifier.parse("bigreactors:blutonium_ingot"));
 
+    private static final String LAST_RESORT = "eternalores";
+
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Mod files and the item registry are both fixed before anything can ask, so one read is enough. */
@@ -91,7 +93,8 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
     /**
      * The one item a casting row pours for {@code tags}: the first from the earliest mod in {@code prefer},
      * else the first by id. Mods that also supply the metal's ingot come before mods that only decorate it,
-     * since Chisel puts its patterned lead blocks in {@code c:storage_blocks/lead} too.
+     * since Chisel puts its patterned lead blocks in {@code c:storage_blocks/lead} too. Eternal Ores comes
+     * after its equals, because it only repeats metals the other mods already add.
      */
     public static Optional<Item> pick(List<Identifier> tags, List<String> prefer) {
         Set<String> suppliers = items(tags.stream()
@@ -104,7 +107,8 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
     static Optional<Item> first(List<Item> items, List<String> prefer, Set<String> suppliers) {
         return items.stream().sorted(Comparator
                 .<Item>comparingInt(item -> prefer.contains(mod(item)) ? prefer.indexOf(mod(item)) : prefer.size())
-                .thenComparing(item -> !suppliers.contains(mod(item)))).findFirst();
+                .thenComparing(item -> !suppliers.contains(mod(item)))
+                .thenComparing(item -> mod(item).equals(LAST_RESORT))).findFirst();
     }
 
     private static String mod(Item item) {

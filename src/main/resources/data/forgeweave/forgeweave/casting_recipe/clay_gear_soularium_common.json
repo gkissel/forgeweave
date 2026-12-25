@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_soularium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/soularium"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "enderio:soularium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/soularium"
+      ]
+    }
+  ]
+}

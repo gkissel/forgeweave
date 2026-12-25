@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_deorum",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/deorum"
+    ],
+    "prefer": [
+      "forbidden_arcanus"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forbidden_arcanus:deorum_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/deorum"
+      ]
+    }
+  ]
+}

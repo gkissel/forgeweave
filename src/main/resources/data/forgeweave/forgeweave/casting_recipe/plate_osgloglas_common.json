@@ -1,0 +1,31 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_osgloglas",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/osgloglas"
+    ],
+    "prefer": [
+      "forgeweave",
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:ingot_osmium"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:ingot_refined_obsidian"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/osgloglas"
+      ]
+    }
+  ]
+}

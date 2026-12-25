@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_atomic_matter_alloy",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/atomic_matter_alloy"
+    ],
+    "prefer": [
+      "forgeweave",
+      "mekanism"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:alloy_atomic"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/atomic_matter_alloy"
+      ]
+    }
+  ]
+}

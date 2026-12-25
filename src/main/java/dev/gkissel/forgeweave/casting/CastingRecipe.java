@@ -7,6 +7,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import org.apache.commons.lang3.math.Fraction;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,6 +35,7 @@ import dev.gkissel.forgeweave.item.ClayCastItem;
 import dev.gkissel.forgeweave.material.CommonTagCondition;
 import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
+import dev.gkissel.forgeweave.recipe.MeltingForms;
 
 /**
  * One casting recipe: what a Casting Table or Casting Basin turns a held item plus a poured fluid
@@ -65,7 +68,9 @@ import dev.gkissel.forgeweave.menu.ContentFamilies;
  *       table fills with water, lava, milk or any molten metal from one row instead of one row per
  *       fluid that could only ever cover the fluids this mod happens to know about.
  *   <li>{@code amount} -- millibuckets, on the same scale as melting (#96): upstream's
- *       {@code Material.VALUE_Ingot} is 144.
+ *       {@code Material.VALUE_Ingot} is 144. With a {@code common_tag} result this is the form's usual
+ *       price: when the item picked is one {@link MeltingForms} melts for less, such as Modern
+ *       Industrialization's two-ingot gears, the pour drops by the same share.
  *   <li>{@code result} -- the finished stack, data components and all, so a metal part is a pure
  *       data row rather than one Java entry per material. For another mod's item whose id is not
  *       known up front, {@code {"common_tag": ["c:ingots/lead"]}} names item tags instead: the first
@@ -139,12 +144,22 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
      * A {@code common_tag} result is settled here, while decoding, so the rest of the mod and the
      * registry sync to clients only ever see a plain stack.
      */
-    private static final Codec<ItemStackTemplate> RESULT_CODEC = Codec.withAlternative(ItemStackTemplate.CODEC,
+    private static final Codec<Result> RESULT_CODEC = Codec.withAlternative(
+            ItemStackTemplate.CODEC.xmap(stack -> new Result(stack, Fraction.ONE), Result::stack),
             CommonResult.CODEC.comapFlatMap(
                     common -> CommonTagCondition.pick(common.tags(), common.prefer())
-                            .map(item -> DataResult.success(new ItemStackTemplate(item)))
+                            .map(item -> DataResult.success(new Result(new ItemStackTemplate(item),
+                                    MeltingForms.shareOfUsualPrice(item, common.tags()))))
                             .orElseGet(() -> DataResult.error(() -> "No installed mod puts an item in " + common.tags())),
-                    stack -> new CommonResult(List.of(), List.of())));
+                    result -> new CommonResult(List.of(), List.of())));
+
+    /** {@code share}: what {@code stack} melts for next to what its form usually does. */
+    private record Result(ItemStackTemplate stack, Fraction share) {
+        /** Rounded up, so a pour never costs less than the item melts for. */
+        int price(int amount) {
+            return Math.ceilDiv(amount * share.getNumerator(), share.getDenominator());
+        }
+    }
 
     private record CommonResult(List<Identifier> tags, List<String> prefer) {
         private static final Codec<CommonResult> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -158,12 +173,14 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
             Ingredient.CODEC.optionalFieldOf("cast").forGetter(CastingRecipe::cast),
             BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("fluid").forGetter(CastingRecipe::fluid),
             ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(CastingRecipe::amount),
-            RESULT_CODEC.fieldOf("result").forGetter(CastingRecipe::output),
+            RESULT_CODEC.fieldOf("result").forGetter(recipe -> new Result(recipe.output, Fraction.ONE)),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("time").forGetter(CastingRecipe::time),
             Codec.BOOL.optionalFieldOf("consumes_cast", false).forGetter(CastingRecipe::consumesCast),
             Codec.BOOL.optionalFieldOf("result_in_input", false).forGetter(CastingRecipe::resultInInput),
             Codec.INT.optionalFieldOf("priority", 0).forGetter(CastingRecipe::priority))
-            .apply(instance, CastingRecipe::new));
+            .apply(instance, (station, cast, fluid, amount, result, time, consumesCast, resultInInput, priority) ->
+                    new CastingRecipe(station, cast, fluid, result.price(amount), result.stack(), time, consumesCast,
+                            resultInInput, priority)));
 
     /** Whether this recipe applies to {@code held} sitting in a {@code station} block being poured {@code fluid}. */
     public boolean matches(Station station, ItemStack held, Fluid fluid) {

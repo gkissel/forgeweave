@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_dark_steel",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/dark_steel"
+    ],
+    "prefer": [
+      "enderio"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "enderio:dark_steel_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/dark_steel"
+      ]
+    }
+  ]
+}

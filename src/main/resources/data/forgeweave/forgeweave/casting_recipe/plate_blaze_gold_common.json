@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_blaze_gold",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/blaze_gold"
+    ],
+    "prefer": [
+      "silentgear"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "silentgear:blaze_gold_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/blaze_gold"
+      ]
+    }
+  ]
+}

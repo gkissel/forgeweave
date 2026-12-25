@@ -1,0 +1,42 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_tin",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/tin"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_tin"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:tin_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/tin"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/tin"
+      ]
+    }
+  ]
+}

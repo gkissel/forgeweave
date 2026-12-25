@@ -186,7 +186,7 @@ class CompatMeltingCoverageTest {
      */
     @Test
     void anotherModsFluidKeepsItsOwnIngotPrice() throws IOException {
-        Map<String, Integer> perForm = Map.of("ingot", 90, "nugget", 10, "block", 810);
+        Map<String, Integer> perForm = Map.of("ingot", 90, "nugget", 10, "block", 810, "plate", 90, "gear", 360);
         int melting = 0;
         int casting = 0;
         for (String folder : List.of("melting_recipe", "casting_recipe")) {
@@ -209,7 +209,7 @@ class CompatMeltingCoverageTest {
             }
         }
         assertEquals(3, melting, "nethersteel, obdurium and lithium");
-        assertEquals(15, casting, "five casts for each of them");
+        assertEquals(27, casting, "nine casts for each of them");
     }
 
     /**

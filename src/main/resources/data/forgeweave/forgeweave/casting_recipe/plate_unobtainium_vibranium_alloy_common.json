@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_unobtainium_vibranium_alloy",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/unobtainium_vibranium_alloy"
+    ],
+    "prefer": [
+      "allthemodium"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "allthemodium:unobtainium_vibranium_alloy_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/unobtainium_vibranium_alloy"
+      ]
+    }
+  ]
+}
