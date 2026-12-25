@@ -45,6 +45,7 @@ import dev.gkissel.forgeweave.client.StationText;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
+import dev.gkissel.forgeweave.modifier.Embossing;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
@@ -490,6 +491,68 @@ class ToolTooltipTest {
                 tooltip.stream().filter(line -> line.getStyle().isUnderlined()).toList());
         // The last slot's traits are wood's, not the head materials' -- per-part attribution.
         assertEquals(traitLine("ecological", WOOD_COLOR), tooltip.get(tooltip.size() - 1));
+    }
+
+    /** The large plate is a head part, but a longbow's grip adds only binding durability. */
+    @Test
+    void aLongbowsLargePlateShowsOnlyItsBindingDurability() {
+        ItemStack stack = assembledTool(ForgeweaveItems.TOOL_LONGBOW.get(), 40, List.of(),
+                new ToolMaterials(WOOD_ID, Optional.of(STONE_ID), Optional.empty(), List.of(WOOD_ID, WOOD_ID, STONE_ID, WOOD_ID)));
+
+        List<Component> tooltip = new ArrayList<>();
+        ToolTooltip.append(stack, registriesWithStoneAndWood(), true, 3.0F, tooltip);
+
+        assertEquals(List.of(guiStat("extra_durability", "20", durabilityColor(1.0F)), traitLine("cheap", STONE_COLOR)),
+                section(tooltip, partName("stone", STONE_COLOR, "large_plate")));
+    }
+
+    /** Heavy armor takes its stats from the plating alone, so its large plate lists traits only. */
+    @Test
+    void heavyArmorsLargePlateShowsNoStats() {
+        ItemStack piece = new ItemStack(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get());
+        piece.set(ForgeweaveDataComponents.TOOL_MATERIALS.get(), new ToolMaterials(WOOD_ID, Optional.of(STONE_ID),
+                Optional.empty(), List.of(WOOD_ID, WOOD_ID, STONE_ID)));
+        piece.set(ForgeweaveDataComponents.ARMOR_STATS.get(), new ArmorStats(6, 0, 0, 200));
+
+        List<Component> tooltip = new ArrayList<>();
+        ToolTooltip.appendArmor(piece, registriesWithStoneAndWood(), true, tooltip);
+
+        assertEquals(List.of(traitLine("cheap", STONE_COLOR)),
+                section(tooltip, partName("stone", STONE_COLOR, "large_plate")));
+    }
+
+    /** The lines under {@code heading}, up to the next blank one. */
+    private static List<Component> section(List<Component> tooltip, Component heading) {
+        assertTrue(tooltip.contains(heading), () -> "no " + heading.getString() + " section in " + tooltip);
+        return tooltip.stream().skip(tooltip.indexOf(heading) + 1L).takeWhile(line -> !line.equals(Component.empty())).toList();
+    }
+
+    /**
+     * A stone handle gives cheap and not cheapskate, which stone keeps for its heads, so a cheapskate
+     * from another part has that part's colour. An embossed trait has its donor's.
+     */
+    @Test
+    void stationPanelColorsATraitAsTheMaterialThatGivesIt() {
+        ItemStack tool = assembledTool(ForgeweaveItems.TOOL_LONGSWORD.get(), 0, List.of(),
+                new ToolMaterials(WOOD_ID, Optional.of(WOOD_ID), Optional.of(STONE_ID), List.of(STONE_ID, WOOD_ID, WOOD_ID)));
+        MappedRegistry<Material> registry = new MappedRegistry<>(Material.REGISTRY, Lifecycle.stable());
+        registry.register(ResourceKey.create(Material.REGISTRY, STONE_ID), stone(), RegistrationInfo.BUILT_IN);
+        Material wood = wood();
+        registry.register(ResourceKey.create(Material.REGISTRY, WOOD_ID), new Material(wood.head(), wood.handle(),
+                wood.extraDurability(), wood.incorrectForTool(), Material.Traits.general(CHEAPSKATE_TRAIT),
+                wood.craftingItems(), wood.repairItem(), WOOD_COLOR, wood.bow(), wood.bowstring()), RegistrationInfo.BUILT_IN);
+        Identifier donor = Identifier.fromNamespaceAndPath("forgeweave", "donor");
+        TextColor donorColor = TextColor.fromRgb(0x123456);
+        registry.register(ResourceKey.create(Material.REGISTRY, donor), new Material(wood.head(), wood.handle(),
+                wood.extraDurability(), wood.incorrectForTool(), Material.Traits.general(LIGHTWEIGHT_TRAIT),
+                wood.craftingItems(), wood.repairItem(), donorColor, wood.bow(), wood.bowstring()), RegistrationInfo.BUILT_IN);
+        tool.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(Embossing.idFor(donor), 1)));
+
+        List<TextColor> colors = StationText.toolTraits(HolderLookup.Provider.create(Stream.of(registry)),
+                        List.of(CHEAP_TRAIT, CHEAPSKATE_TRAIT, LIGHTWEIGHT_TRAIT), tool)
+                .stream().map(line -> line.getStyle().getColor()).toList();
+
+        assertEquals(List.of(STONE_COLOR, WOOD_COLOR, donorColor), colors);
     }
 
     /** Upstream ToolCore.java:328-330: fewer materials than parts is a stack no section can describe. */

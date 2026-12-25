@@ -109,6 +109,21 @@ class BookMaterialPageTest {
                 "a bowstring-only material gets exactly one block -- upstream returns early on a null stat");
     }
 
+    /** Armor closes the page with its traits. Its stats differ per piece, so the block carries none. */
+    @Test
+    void aMaterialThatMakesArmorShowsTheTraitsItGivesIt() {
+        StatGroup cobalt = MaterialPageContent.statGroups(shipped("cobalt")).getLast();
+        assertEquals(MaterialPageContent.ARMOR_TRAITS, cobalt.nameKey());
+        assertEquals(PartItem.Kind.PLATING, cobalt.kind(), "the icon cycles through the plating");
+        assertEquals(List.of(fw("melee_protection")), cobalt.traits().stream().map(MaterialPageContent.TraitLine::id).toList());
+        assertTrue(cobalt.stats().isEmpty());
+
+        assertEquals(PartItem.Kind.MAILLE, MaterialPageContent.statGroups(shipped("bone")).getLast().kind(),
+                "bone makes maille and no plating");
+        assertTrue(MaterialPageContent.statGroups(shipped("stone")).stream()
+                .noneMatch(group -> group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS)), "stone makes no armor");
+    }
+
     @Test
     void everyStatLineExplainsItselfOnHover() {
         for (StatGroup group : MaterialPageContent.statGroups(shipped("wood"))) {
