@@ -3,6 +3,6 @@
   "reagent": "powah:crystal_nitro",
   "max_level": 5,
   "neoforge:conditions": [
-    { "type": "neoforge:registered", "value": "powah:crystal_nitro" }
+    { "type": "forgeweave:item_registered", "value": "powah:crystal_nitro" }
   ]
 }

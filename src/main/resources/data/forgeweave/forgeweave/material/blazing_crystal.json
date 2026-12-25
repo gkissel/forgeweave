@@ -58,7 +58,7 @@
   "color": "#FF7A29",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "powah:crystal_blazing"
     }
   ]

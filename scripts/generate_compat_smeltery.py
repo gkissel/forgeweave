@@ -9,7 +9,7 @@ and, for compat metals only, a concrete-item-id fix on the ingot casting row (se
 Casting scope note (disclosed, not silent): a compat metal's tool-part casting rows (every
 template but the ingot, nugget and block ones) all cast into Forgeweave's own generic part items, so
 they clone unchanged. Only the ingot row casts into the *provider's* own item, and only that
-one concrete id is independently verified (it is the same id the material's own `neoforge:registered`
+one concrete id is independently verified (it is the same id the material's own `forgeweave:item_registered`
 condition already names). Nugget and block rows never name an item: common_form_casting_recipes
 writes them with a `common_tag` result, which pours whichever tagged nugget or block is installed, and
 a condition that keeps the row out when no mod ships one. They are the `*_common.json` files.
@@ -52,14 +52,14 @@ OR_MATERIALS = {
 # to dev.gkissel.forgeweave.trackb.TrackBAlloy.ALL), so their full casting template needs no
 # result-id surgery -- only the condition injection every compat recipe gets.
 ALLOYS = {
-    "alumite": [{"type": "neoforge:registered", "value": "immersiveengineering:ingot_aluminum"}],
+    "alumite": [{"type": "forgeweave:item_registered", "value": "immersiveengineering:ingot_aluminum"}],
     "osgloglas": [
-        {"type": "neoforge:registered", "value": "mekanism:ingot_osmium"},
-        {"type": "neoforge:registered", "value": "mekanism:ingot_refined_obsidian"},
+        {"type": "forgeweave:item_registered", "value": "mekanism:ingot_osmium"},
+        {"type": "forgeweave:item_registered", "value": "mekanism:ingot_refined_obsidian"},
     ],
     "osmiridium": [
-        {"type": "neoforge:registered", "value": "mekanism:ingot_osmium"},
-        {"type": "neoforge:registered", "value": "modern_industrialization:iridium_ingot"},
+        {"type": "forgeweave:item_registered", "value": "mekanism:ingot_osmium"},
+        {"type": "forgeweave:item_registered", "value": "modern_industrialization:iridium_ingot"},
     ],
     # Issue #946: the three Draconic Evolution fusion metals. Same treatment as the three alloys
     # above -- Forgeweave-owned ingot/nugget/block items, so the full casting template clones
@@ -69,16 +69,16 @@ ALLOYS = {
     # it is the only loop the smeltery closes.
     # #965 -- duskweld, the inert-tier weld metal, gated on the Draconic Evolution core its own
     # fusion recipe consumes exactly as the three below it are.
-    "duskweld": [{"type": "neoforge:registered", "value": "draconicevolution:draconium_core"}],
-    "emberweld": [{"type": "neoforge:registered", "value": "draconicevolution:wyvern_core"}],
-    "starweld": [{"type": "neoforge:registered", "value": "draconicevolution:awakened_core"}],
-    "voidweld": [{"type": "neoforge:registered", "value": "draconicevolution:chaotic_core"}],
+    "duskweld": [{"type": "forgeweave:item_registered", "value": "draconicevolution:draconium_core"}],
+    "emberweld": [{"type": "forgeweave:item_registered", "value": "draconicevolution:wyvern_core"}],
+    "starweld": [{"type": "forgeweave:item_registered", "value": "draconicevolution:awakened_core"}],
+    "voidweld": [{"type": "forgeweave:item_registered", "value": "draconicevolution:chaotic_core"}],
     # Issue #993: atomic matter alloy, the same treatment one mod over. It gets no alloy_recipe row
     # either -- a nucleosynthesis run on Mekanism's own Antiprotonic Nucleosynthesizer is the only
     # thing that makes the ingot, and melting it back down and recasting it is the only loop the
     # smeltery closes. Its material JSON deliberately carries no condition (see TrackBAlloy), but
     # these recipes do: a melting or casting row keyed on an absent mod's item is a broken recipe.
-    "atomic_matter_alloy": [{"type": "neoforge:registered", "value": "mekanism:alloy_atomic"}],
+    "atomic_matter_alloy": [{"type": "forgeweave:item_registered", "value": "mekanism:alloy_atomic"}],
 }
 
 VALUE_NUGGET = 16
@@ -153,7 +153,7 @@ def melting_recipes() -> None:
             # (quartz_enriched_iron's RefinedStorage item under Eternal Ores alone).
             is_item = isinstance(entry["ingredient"], str) and not entry["ingredient"].startswith("#")
             item = entry["ingredient"] if is_item else None
-            condition = [{"type": "neoforge:registered", "value": item}] if item else info["condition"]
+            condition = [{"type": "forgeweave:item_registered", "value": item}] if item else info["condition"]
             write_json(MELTING_DIR / name, {
                 "input": entry["ingredient"],
                 "fluid": fluid,
@@ -212,7 +212,7 @@ def casting_recipes() -> None:
                         variant_name = out_name.replace(f"_{material_id}.json", f"_{material_id}_{provider_mod}.json")
                         variant = dict(data)
                         variant["result"] = {"id": provider_item}
-                        variant["neoforge:conditions"] = [{"type": "neoforge:registered", "value": provider_item}]
+                        variant["neoforge:conditions"] = [{"type": "forgeweave:item_registered", "value": provider_item}]
                         if rank == 0:
                             (CASTING_DIR / variant_name).unlink(missing_ok=True)  # Its pre-priority name.
                             variant_name = out_name
@@ -224,7 +224,7 @@ def casting_recipes() -> None:
                 if material_id in INGOT_RESULT_OVERRIDES:
                     ingot = INGOT_RESULT_OVERRIDES[material_id]
                     data["result"] = {"id": ingot}
-                    data["neoforge:conditions"] = condition + [{"type": "neoforge:registered", "value": ingot}]
+                    data["neoforge:conditions"] = condition + [{"type": "forgeweave:item_registered", "value": ingot}]
                 else:
                     data["result"] = {"id": provider_items[0]}
                     data["neoforge:conditions"] = condition
@@ -253,7 +253,7 @@ def common_ingot_casting_recipes() -> None:
             row["priority"] = -len(providers)
             row["neoforge:conditions"] = [
                 {"type": COMMON_TAG_CONDITION, "tags": tags},
-                *({"type": "neoforge:not", "value": {"type": "neoforge:registered", "value": item}}
+                *({"type": "neoforge:not", "value": {"type": "forgeweave:item_registered", "value": item}}
                   for item in providers),
             ]
             write_json(CASTING_DIR / f"{prefix}_{path.stem}_common.json", row)
@@ -309,7 +309,7 @@ def common_form_casting_recipes() -> None:
             if own.exists():
                 item = json.loads(own.read_text())["result"]["id"]
                 data["neoforge:conditions"].append(
-                    {"type": "neoforge:not", "value": {"type": "neoforge:registered", "value": item}})
+                    {"type": "neoforge:not", "value": {"type": "forgeweave:item_registered", "value": item}})
                 data["priority"] = -1
             write_json(CASTING_DIR / f"{form}_{metal}_common.json", data)
             total += 1

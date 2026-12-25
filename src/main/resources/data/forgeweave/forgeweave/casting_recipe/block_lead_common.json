@@ -17,15 +17,15 @@
       "type": "neoforge:or",
       "values": [
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "mekanism:ingot_lead"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "immersiveengineering:ingot_lead"
         },
         {
-          "type": "neoforge:registered",
+          "type": "forgeweave:item_registered",
           "value": "eternalores:lead_ingot"
         },
         {
@@ -45,7 +45,7 @@
     {
       "type": "neoforge:not",
       "value": {
-        "type": "neoforge:registered",
+        "type": "forgeweave:item_registered",
         "value": "mekanism:block_lead"
       }
     }

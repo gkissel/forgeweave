@@ -58,7 +58,7 @@
   "color": "#00A4BD",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "powah:crystal_niotic"
     }
   ]

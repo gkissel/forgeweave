@@ -100,9 +100,9 @@ class MaterialFormFamilyTest {
     }
 
     /**
-     * Recipes, advancements and smeltery rows that name a form item need {@code neoforge:registered} on
-     * it. Tags need it optional. A row reading a tag only the forms fill needs a condition on that tag, or
-     * vanilla puts an "Empty Tag" barrier in its ingredient.
+     * Recipes and advancements that name a form item need {@code neoforge:registered} on it, and smeltery
+     * rows {@code forgeweave:item_registered}. Tags need it optional. A row reading a tag only the forms
+     * fill needs a condition on that tag, or vanilla puts an "Empty Tag" barrier in its ingredient.
      */
     @Test
     void everyShippedFileThatNamesAFormSurvivesWithoutIt() throws IOException {
@@ -156,6 +156,7 @@ class MaterialFormFamilyTest {
     /** Top-level conditions only: a gate inside an {@code or} would not hold on its own. */
     private static void addGate(JsonObject condition, Set<String> gates) {
         switch (condition.get("type").getAsString()) {
+            case "forgeweave:item_registered" -> gates.add(condition.get("value").getAsString());
             case "neoforge:registered" -> {
                 if (!condition.has("registry") || condition.get("registry").getAsString().equals("minecraft:item")) {
                     gates.add(condition.get("value").getAsString());

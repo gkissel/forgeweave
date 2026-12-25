@@ -6,7 +6,7 @@
   "ore": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "neovitae:ingot_hellforged"
     }
   ]

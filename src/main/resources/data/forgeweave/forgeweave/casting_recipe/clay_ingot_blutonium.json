@@ -9,7 +9,7 @@
   "consumes_cast": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "bigreactors:blutonium_ingot"
     }
   ]

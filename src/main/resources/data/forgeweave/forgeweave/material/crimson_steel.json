@@ -63,7 +63,7 @@
   "color": "#DC143C",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "silentgear:crimson_steel_ingot"
     }
   ]

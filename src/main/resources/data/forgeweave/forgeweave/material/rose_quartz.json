@@ -53,7 +53,7 @@
   "color": "#E997B7",
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "create:rose_quartz"
     }
   ]

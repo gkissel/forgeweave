@@ -5,7 +5,7 @@
   "processed_ore": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "create:crushed_raw_iron"
     }
   ]

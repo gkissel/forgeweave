@@ -51,7 +51,7 @@ class CompatProviderCoverageTest {
             element.getAsJsonArray().forEach(value -> collect(value, items));
         } else {
             var object = element.getAsJsonObject();
-            if (object.get("type").getAsString().equals("neoforge:registered")) {
+            if (object.get("type").getAsString().equals("forgeweave:item_registered")) {
                 items.add(object.get("value").getAsString());
             } else if (object.has("tags")) {
                 object.getAsJsonArray("tags").forEach(tag -> items.add("#" + tag.getAsString()));

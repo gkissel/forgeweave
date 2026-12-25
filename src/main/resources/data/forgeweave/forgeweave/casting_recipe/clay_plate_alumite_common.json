@@ -15,7 +15,7 @@
   "consumes_cast": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "immersiveengineering:ingot_aluminum"
     },
     {

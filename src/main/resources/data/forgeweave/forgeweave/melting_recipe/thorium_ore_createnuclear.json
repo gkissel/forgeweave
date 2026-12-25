@@ -9,11 +9,11 @@
   "ore": true,
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "createnuclear:thorium_ore"
     },
     {
-      "type": "neoforge:registered",
+      "type": "forgeweave:item_registered",
       "value": "createnuclear:deepslate_thorium_ore"
     }
   ]
