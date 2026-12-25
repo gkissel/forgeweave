@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_steeleaf",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/steeleaf"
+    ],
+    "prefer": [
+      "twilightforest"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "twilightforest:steeleaf_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/steeleaf"
+      ]
+    }
+  ]
+}

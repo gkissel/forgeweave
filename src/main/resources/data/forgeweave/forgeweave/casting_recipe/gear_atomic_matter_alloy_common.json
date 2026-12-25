@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_atomic_matter_alloy",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/atomic_matter_alloy"
+    ],
+    "prefer": [
+      "forgeweave",
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:alloy_atomic"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/atomic_matter_alloy"
+      ]
+    }
+  ]
+}

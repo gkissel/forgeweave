@@ -5,7 +5,7 @@
       "value": "forgeweave:nightshale_rod"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
   "key": {
     "#": "#c:ingots/nightshale"
   },

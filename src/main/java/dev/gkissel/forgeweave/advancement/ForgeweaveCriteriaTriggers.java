@@ -25,11 +25,8 @@ import dev.gkissel.forgeweave.Forgeweave;
  * <ul>
  *   <li>{@link #SMELTERY_FORMED} from {@code SmelteryControllerBlock#useWithoutItem} (issue #95),
  *       once the structure scan the player just triggered finds the smeltery formed.
- *   <li>{@link #FIRST_MELT} from {@code SmelteryControllerBlockEntity#insertForMelting(ItemStack,
- *       ServerPlayer)} (issue #96), when a player inserts an item with a valid melting recipe into a
- *       formed, hot smeltery -- see that overload's javadoc for why insertion, not completion, is the
- *       chosen moment, and its documented gap (a cold insert that only starts melting once fuel later
- *       arrives doesn't retroactively grant it).
+ *   <li>{@link #FIRST_MELT} from {@code SmelteryControllerBlockEntity#meltTick} (issue #96), when an
+ *       item finishes melting with a player near the core.
  *   <li>{@link #FIRST_CAST} from {@code CastingBlockEntity#interact} (issue #100), when a player
  *       collects a finished casting result.
  *   <li>{@link #FIRST_MODIFIER} from {@code ToolStationMenu.OutputSlot#onTake} (issue #105), when the
@@ -37,7 +34,7 @@ import dev.gkissel.forgeweave.Forgeweave;
  * </ul>
  *
  * <p>The fifth, {@link #FIRST_ALLOY}, fires from {@code
- * SmelteryControllerBlockEntity#grantFirstAlloy} (issue #98) whenever an alloy forms in a smeltery's
+ * SmelteryControllerBlockEntity#grantNearby} (issue #98) whenever an alloy forms in a smeltery's
  * tank. Alloying genuinely has no player in its call chain -- it happens because the tank's own
  * contents became alloyable, which can be many ticks after the player who caused it last touched the
  * smeltery -- so of the options this javadoc originally left open (an NBT-tracked owner, or skipping
@@ -114,6 +111,24 @@ public final class ForgeweaveCriteriaTriggers {
             TRIGGERS.register("tool_level_up", SimpleForgeweaveTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> ARMOR_LEVEL_UP =
             TRIGGERS.register("armor_level_up", SimpleForgeweaveTrigger::new);
+
+    /**
+     * The three steps of the 1.2.0 path no vanilla criterion can see.
+     *
+     * <ul>
+     *   <li>{@link #ITEM_DRIED} from {@code DryingRackBlockEntity#interact}, when a player takes down
+     *       something the rack finished drying.
+     *   <li>{@link #ENTITY_MELTED} from {@code SmelteryControllerBlockEntity#meltEntity} and
+     *       {@link #MELTED_WITH_ENERGY} next to {@link #FIRST_MELT}, when an energized tank gave the
+     *       heat. Both credit the players near the core, as {@link #FIRST_ALLOY} does.
+     * </ul>
+     */
+    public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> ITEM_DRIED =
+            TRIGGERS.register("item_dried", SimpleForgeweaveTrigger::new);
+    public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> ENTITY_MELTED =
+            TRIGGERS.register("entity_melted", SimpleForgeweaveTrigger::new);
+    public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> MELTED_WITH_ENERGY =
+            TRIGGERS.register("melted_with_energy", SimpleForgeweaveTrigger::new);
 
     private ForgeweaveCriteriaTriggers() {}
 }

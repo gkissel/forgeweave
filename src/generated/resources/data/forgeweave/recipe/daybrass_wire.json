@@ -5,7 +5,7 @@
       "value": "forgeweave:daybrass_wire"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
   "key": {
     "#": "#c:nuggets/daybrass"
   },

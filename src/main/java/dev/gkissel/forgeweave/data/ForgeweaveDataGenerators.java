@@ -46,18 +46,19 @@ public final class ForgeweaveDataGenerators {
         // #680 -- the five protection damage-type tags the ARMOR traits and #681's modifiers filter on.
         event.createProvider(ForgeweaveDamageTypeTagsProvider::new);
         event.createProvider(ForgeweaveFluidTagsProvider::new); // #992
+        // The advancement tree, and the pack.mcmeta overlays that re-hang it when content is off. Written
+        // here rather than gathered below: an overlay holds a second version of the same advancement,
+        // and a registry has room for one.
+        event.createProvider(ForgeweaveAdvancementProvider::new);
     }
 
     /**
-     * 26.3 made recipes, loot tables and advancements datapack registries: their providers are
+     * 26.3 made recipes, loot tables and advancements datapack registries: these providers are
      * registry bootstraps now, gathered here and written by NeoForge alongside the providers above.
      */
     public static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
         event.recipe(ForgeweaveRecipeProvider::new)
-                .add(Registries.LOOT_TABLE, new ForgeweaveLootTableProvider())
-                // #110 -- the M2 advancement chain (docs/SCOPE.md M2 issue #110): build smeltery ->
-                // first melt -> first cast -> first alloy -> first modifier.
-                .advancement(ForgeweaveAdvancementProvider::new);
+                .add(Registries.LOOT_TABLE, new ForgeweaveLootTableProvider());
     }
 
     private ForgeweaveDataGenerators() {}

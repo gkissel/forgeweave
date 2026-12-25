@@ -12,7 +12,7 @@
       "value": "forgeweave:duskspar_small_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "#c:dusts/duskspar"
   ],

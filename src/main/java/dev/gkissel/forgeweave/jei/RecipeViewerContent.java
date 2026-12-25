@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -16,10 +17,12 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.level.material.Fluid;
 
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.modifier.EmbossingRecipe;
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
@@ -29,6 +32,7 @@ import dev.gkissel.forgeweave.recipe.CoreTransformRecipe;
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe;
 import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GatedShapelessRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
@@ -88,7 +92,11 @@ public record RecipeViewerContent(
      * Builds every list from {@code registries}, or {@link #EMPTY}'s lists when that is {@code null}
      * (the title screen, before any world is joined and the materials are synced).
      *
-     * <p>Repair and part exchange are deliberately <em>not</em> filtered: both act on a tool that
+     * <p>A material whose group is off ({@link MaterialFamily}, issue #1336) is left out of every list,
+     * repair included: the station still repairs a tool made of it, but a viewer that listed the repair
+     * would show the tool and the metal the toggle hides.
+     *
+     * <p>Repair and part exchange are otherwise deliberately <em>not</em> filtered: both act on a tool that
      * already exists without altering what it is, which the content-family ticket's "items already
      * in the world keep working" rule keeps available whatever a toggle says. Embossing and
      * fortification are the other side of that line -- they change the tool -- and go with {@code
@@ -96,6 +104,7 @@ public record RecipeViewerContent(
      */
     public static RecipeViewerContent build(RegistryAccess registries) {
         Map<Identifier, Material> materials = entries(registries, Material.REGISTRY);
+        materials.keySet().removeIf(id -> !MaterialFamily.materialEnabled(id));
 
         // Split by AssemblyRecipes#isLarge (issue #165) so each half lands in the category whose
         // catalyst list matches where it can actually be built -- see AssemblyCategory's class
@@ -127,8 +136,12 @@ public record RecipeViewerContent(
                 // #1336: and by the table's own toggle, which Worktable#recipeFor checks too.
                 modifiers && ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIER_WORKTABLE)
                         ? worktable(registries) : List.of(),
-                smeltery ? MeltingRecipes.build(entries(registries, MeltingRecipe.REGISTRY), fuels) : List.of(),
-                smeltery ? AlloyingRecipes.build(entries(registries, AlloyRecipe.REGISTRY)) : List.of(),
+                // Filtered after the build: MeltingRecipe#find also picks an item's row first and only
+                // then asks whether that row is on.
+                smeltery ? MeltingRecipes.build(entries(registries, MeltingRecipe.REGISTRY), fuels).stream()
+                        .filter(display -> MaterialFamily.fluidEnabled(display.fluid())).toList() : List.of(),
+                smeltery ? AlloyingRecipes.build(entries(registries, AlloyRecipe.REGISTRY)).stream()
+                        .filter(AlloyRecipe::enabled).toList() : List.of(),
                 castingEnabled(CastingRecipes.table(casting)),
                 castingEnabled(CastingRecipes.basin(casting)),
                 modifiers ? ModifierApplicationRecipes.build(entries(registries, ModifierRecipe.REGISTRY)) : List.of(),
@@ -150,8 +163,9 @@ public record RecipeViewerContent(
 
     /**
      * Issue #1153: the vanilla crafting recipes a viewer must hide, i.e. every {@link
-     * GatedShapedRecipe} whose result's family is off (the gadgets under {@code gadgets}, the
-     * Modifier Worktable under its own toggle).
+     * GatedShapedRecipe} and {@link GatedShapelessRecipe} whose result is off (the gadgets under
+     * {@code gadgets}, the Modifier Worktable under its own toggle, the blocks, dusts and plates of a
+     * switched-off material group).
      * The 14 lists above (and {@link #drying}, read straight off the recipe manager) are Forgeweave's own; these live in the viewers' own crafting category, so
      * each plugin hides them there instead ({@link ForgeweaveJeiPlugin#onRuntimeAvailable}, and the EMI
      * plugin's {@code register}).
@@ -168,6 +182,7 @@ public record RecipeViewerContent(
     public static List<RecipeHolder<CraftingRecipe>> disabledCrafting(Collection<RecipeHolder<CraftingRecipe>> crafting) {
         return crafting.stream()
                 .filter(holder -> holder.value() instanceof GatedShapedRecipe gated && !gated.familyEnabled()
+                        || holder.value() instanceof GatedShapelessRecipe shapeless && !shapeless.familyEnabled()
                         || holder.value() instanceof RetexturedShapedRecipe retextured && !retextured.familyEnabled())
                 .toList();
     }
@@ -185,6 +200,14 @@ public record RecipeViewerContent(
                                 holder.value().assemble(new SingleRecipeInput(ItemStack.EMPTY)))
                         || holder.value().input().items().noneMatch(item -> ContentFamilies.itemEnabled(item.value())))
                 .toList();
+    }
+
+    /**
+     * Every fluid of a switched-off material group (issue #1336), still and flowing. The viewers list
+     * fluids straight off the registry, not off the creative tabs, so each plugin takes these out.
+     */
+    public static List<Fluid> disabledFluids() {
+        return BuiltInRegistries.FLUID.stream().filter(fluid -> !MaterialFamily.fluidEnabled(fluid)).toList();
     }
 
     /**
@@ -207,10 +230,10 @@ public record RecipeViewerContent(
                 + entityMelting.size();
     }
 
-    /** The casting recipes whose cast and result both belong to families that are currently on. */
+    /** The casting recipes whose cast, result and fluid are all currently on. */
     private static List<CastingRecipe> castingEnabled(List<CastingRecipe> recipes) {
         return recipes.stream()
-                .filter(recipe -> ContentFamilies.itemEnabled(recipe.result())
+                .filter(recipe -> recipe.enabled()
                         && recipe.cast().map(cast -> Arrays.stream(IngredientStacks.of(cast))
                                 .anyMatch(ContentFamilies::itemEnabled)).orElse(true))
                 .toList();

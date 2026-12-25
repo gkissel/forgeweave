@@ -1,0 +1,44 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_aluminium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/aluminum",
+      "c:gears/aluminium"
+    ],
+    "prefer": [
+      "immersiveengineering"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_aluminum"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:aluminum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/aluminum",
+            "c:ingots/aluminium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/aluminum",
+        "c:gears/aluminium"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "armor"
+    }
+  ],
   "parent": "forgeweave:armor/first_piece",
   "criteria": {
     "boots": {
@@ -60,6 +66,15 @@
     },
     "frame": "goal",
     "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
       "id": "forgeweave:chestplate"
     },
     "title": {

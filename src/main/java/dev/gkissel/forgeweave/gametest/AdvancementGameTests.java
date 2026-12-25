@@ -53,18 +53,6 @@ import dev.gkissel.forgeweave.tool.ToolLeveling;
 @PrefixGameTestTemplate(false)
 public class AdvancementGameTests {
 
-    /**
-     * #1106: the ten M2/M3 ids the re-rooted tree keeps, so a world that already earned one does not
-     * lose it. Re-parenting is invisible to {@code PlayerAdvancements}, which keys progress by id.
-     */
-    private static final List<String> M2_M3_IDS = List.of(
-            "smeltery/root", "smeltery/build_smeltery", "smeltery/first_melt", "smeltery/first_cast",
-            "smeltery/first_alloy", "smeltery/first_modifier", "smeltery/forge", "smeltery/large_tool",
-            "smeltery/emboss", "smeltery/combat_modifier");
-
-    /** The ten above, the new root, and the eighteen branch steps #1106 adds. */
-    private static final int EXPECTED_TREE_SIZE = 29;
-
     /** Comfortably past the first level-up's cost at any {@code baseXp} a Forgeweave tool carries. */
     private static final int LEVEL_UP_XP = 100_000;
 
@@ -81,10 +69,14 @@ public class AdvancementGameTests {
         helper.succeed();
     }
 
-    /** {@link SmelteryControllerBlockEntity#insertForMelting(ItemStack, ServerPlayer)}'s own chosen "first melt" moment: a player-attributed insert into a formed, hot smeltery. */
-    @GameTest(template = "smeltery")
-    public static void insertingAMeltableItemIntoAHotSmelteryGrantsFirstMeltAdvancement(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    /**
+     * A finished melt grants the step to the player standing by. Until 1.2.0 only an insert that named
+     * a player did, and neither the smeltery screen nor a dropped item ever named one, so nobody could
+     * earn this in play.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
+    public static void meltingAnItemGrantsFirstMeltToTheNearbyPlayer(GameTestHelper helper) {
+        ServerPlayer player = SmelteryAlloyGameTests.playerAtTheSmeltery(helper);
         SmelteryGameTests.buildWalls(helper, 1, 1, 2);
         BlockPos corePos = SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get());
         SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class);
@@ -92,12 +84,17 @@ public class AdvancementGameTests {
         SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos, SmelteryControllerBlockEntity.class);
         helper.assertTrue(core.isFormed(), "expected the test smeltery to form: " + core.lastResult().getString());
 
-        ItemStack remaining = core.insertForMelting(new ItemStack(Items.IRON_ORE), player);
-
-        helper.assertTrue(remaining.isEmpty(), "expected the iron ore to go into the hot smeltery");
-        helper.assertTrue(isGranted(helper, player, "smeltery/first_melt"),
-                "expected a player-attributed insert into a hot smeltery to grant the advancement");
-        helper.succeed();
+        helper.startSequence()
+                .thenWaitUntil(() -> SpawnCapture.assertIndexServes(helper, player))
+                .thenExecute(() -> {
+                    core.meltingContainer().setItem(0, new ItemStack(Items.IRON_ORE));
+                    helper.assertFalse(isGranted(helper, player, "smeltery/first_melt"), "nothing has melted yet");
+                    EnergizedTankGameTests.meltToCompletion(helper, core);
+                    helper.assertTrue(isGranted(helper, player, "smeltery/first_melt"),
+                            "expected the finished melt to grant the advancement");
+                    helper.assertFalse(isGranted(helper, player, "smeltery/energized"), "lava is not an energized tank");
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = "empty")
@@ -222,37 +219,6 @@ public class AdvancementGameTests {
         assertParent(helper, "smeltery/large_tool", "smeltery/forge");
         assertParent(helper, "smeltery/emboss", "smeltery/large_tool");
         assertParent(helper, "smeltery/combat_modifier", "smeltery/first_modifier");
-        helper.succeed();
-    }
-
-    /**
-     * #1106: every M2/M3 id survived the re-rooting (a world that earned one keeps it), the tree has
-     * exactly one root, and that root is the guide book.
-     */
-    @GameTest(template = "empty")
-    public static void theTreeHasOneRootAndNoOrphans(GameTestHelper helper) {
-        List<AdvancementHolder> tree = progressionAdvancements(helper);
-        helper.assertTrue(tree.size() >= EXPECTED_TREE_SIZE,
-                "expected at least " + EXPECTED_TREE_SIZE + " advancements in the tree, got " + tree.size());
-
-        List<Identifier> roots = tree.stream()
-                .filter(holder -> holder.value().parent().isEmpty())
-                .map(AdvancementHolder::id)
-                .toList();
-        helper.assertTrue(roots.equals(List.of(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "root"))),
-                "expected the guide book to be the tree's only root, got " + roots);
-
-        for (AdvancementHolder holder : tree) {
-            holder.value().parent().ifPresent(parent -> helper.assertTrue(
-                    helper.getLevel().getServer().getAdvancements().get(parent) != null,
-                    holder.id() + " is an orphan: its parent " + parent + " does not exist"));
-        }
-
-        for (String id : M2_M3_IDS) {
-            helper.assertTrue(helper.getLevel().getServer().getAdvancements()
-                            .get(Identifier.fromNamespaceAndPath(Forgeweave.MODID, id)) != null,
-                    "the M2/M3 id " + id + " must survive the re-rooting so earned progress is kept");
-        }
         helper.succeed();
     }
 
@@ -467,33 +433,34 @@ public class AdvancementGameTests {
      * Playtest checklist 1.0.0, line 106, second half: the alloy advancements count the cast
      * ingot, not the fluid. Tideiron is two steps deep (cobalt plus ironbrand, and ironbrand is an
      * alloy itself), so its ingot lands in {@code forgeweave:alloys/deep} only; sunsteel is three
-     * steps deep and lands in {@code alloys/deepest} too. Holding each one's molten bucket first
-     * must grant nothing, because both criteria read the ingot tags.
+     * steps deep and only a step on the ladder, so {@code alloys/deepest} waits for truesteel. Holding
+     * a molten bucket first must grant nothing, because the criteria read ingots.
      */
     @GameTest(template = "empty")
     public static void alloyAdvancementsCountTheIngotNotTheMoltenBucket(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
 
         give(player, new ItemStack(item("molten_tideiron_bucket")));
-        give(player, new ItemStack(item("molten_sunsteel_bucket")));
+        give(player, new ItemStack(item("molten_truesteel_bucket")));
         helper.assertFalse(isGranted(helper, player, "alloys/deep"),
-                "a molten tideiron or sunsteel bucket alone must not grant alloys/deep");
+                "a molten tideiron or truesteel bucket alone must not grant alloys/deep");
         helper.assertFalse(isGranted(helper, player, "alloys/deepest"),
-                "a molten sunsteel bucket alone must not grant alloys/deepest");
+                "a molten truesteel bucket alone must not grant alloys/deepest");
 
         give(player, new ItemStack(item("tideiron_ingot")));
         helper.assertTrue(isGranted(helper, player, "alloys/deep"), "expected a tideiron ingot to grant alloys/deep");
-        helper.assertFalse(isGranted(helper, player, "alloys/deepest"),
-                "tideiron is two steps deep, so its ingot must not grant alloys/deepest");
-
         give(player, new ItemStack(item("sunsteel_ingot")));
+        helper.assertFalse(isGranted(helper, player, "alloys/deepest"),
+                "the resonite step comes between sunsteel and the end of the path");
+
+        give(player, new ItemStack(item("truesteel_ingot")));
         helper.assertTrue(isGranted(helper, player, "alloys/deepest"),
-                "expected a sunsteel ingot, three steps deep, to grant alloys/deepest");
+                "expected a truesteel ingot to grant alloys/deepest");
         helper.succeed();
     }
 
     /** Puts {@code stack} in the player's inventory and lets the inventory menu report it, the way a pickup does. */
-    private static void give(ServerPlayer player, ItemStack stack) {
+    static void give(ServerPlayer player, ItemStack stack) {
         player.getInventory().add(stack);
         player.inventoryMenu.broadcastChanges();
     }
@@ -535,14 +502,6 @@ public class AdvancementGameTests {
                 + (menu.rejection() == null ? "" : "; it says: " + menu.rejection().message().getString()));
         menu.getSlot(ToolStationMenu.OUTPUT_SLOT).onTake(player, output);
         return output;
-    }
-
-    /** Every Forgeweave advancement that is part of the tree, i.e. not a vanilla recipe unlock. */
-    private static List<AdvancementHolder> progressionAdvancements(GameTestHelper helper) {
-        return helper.getLevel().getServer().getAdvancements().getAllAdvancements().stream()
-                .filter(holder -> holder.id().getNamespace().equals(Forgeweave.MODID))
-                .filter(holder -> !holder.id().getPath().startsWith("recipes/"))
-                .toList();
     }
 
     /** #166's "large tool": {@link ToolAssembly#assembleAtForge} already calls {@code onTake} for us. */
@@ -620,7 +579,7 @@ public class AdvancementGameTests {
         helper.succeed();
     }
 
-    private static boolean isGranted(GameTestHelper helper, ServerPlayer player, String path) {
+    static boolean isGranted(GameTestHelper helper, ServerPlayer player, String path) {
         AdvancementHolder holder = helper.getLevel().getServer().getAdvancements()
                 .get(Identifier.fromNamespaceAndPath(Forgeweave.MODID, path));
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();

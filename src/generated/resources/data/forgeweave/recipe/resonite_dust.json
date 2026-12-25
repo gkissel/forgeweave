@@ -9,7 +9,7 @@
       "value": "forgeweave:resonite_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "forgeweave:resonite_small_dust",
     "forgeweave:resonite_small_dust",

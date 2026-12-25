@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_alumite",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/alumite"
+    ],
+    "prefer": [
+      "forgeweave",
+      "immersiveengineering"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "immersiveengineering:ingot_aluminum"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/alumite"
+      ]
+    }
+  ]
+}

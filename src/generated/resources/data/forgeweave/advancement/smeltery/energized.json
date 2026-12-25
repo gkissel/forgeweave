@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "energizedTank"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
+  "parent": "forgeweave:smeltery/hotter_fuel",
+  "criteria": {
+    "triggered": {
+      "trigger": "forgeweave:melted_with_energy"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.energized.description"
+    },
+    "icon": {
+      "id": "forgeweave:energized_tank"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.energized.title"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "armor"
+    }
+  ],
   "parent": "forgeweave:tools/first_tool",
   "criteria": {
     "armor_piece": {
@@ -26,6 +32,15 @@
       "translate": "advancements.forgeweave.armor_piece.description"
     },
     "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
       "id": "forgeweave:helmet"
     },
     "title": {

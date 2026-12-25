@@ -1,0 +1,22 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_skipalloy",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/skipalloy"
+    ],
+    "prefer": [
+      "forgeweave"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/skipalloy"
+      ]
+    }
+  ]
+}

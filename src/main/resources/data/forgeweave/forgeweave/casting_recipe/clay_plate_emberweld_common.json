@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_emberweld",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/emberweld"
+    ],
+    "prefer": [
+      "forgeweave",
+      "draconicevolution"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "draconicevolution:wyvern_core"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/emberweld"
+      ]
+    }
+  ]
+}

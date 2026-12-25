@@ -1,0 +1,31 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_hellforged",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/hellforged"
+    ],
+    "prefer": [
+      "neovitae"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "neovitae:ingot_hellforged"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/hellforged"
+      ]
+    }
+  ]
+}

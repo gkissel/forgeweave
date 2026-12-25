@@ -12,7 +12,7 @@
       "value": "forgeweave:quakestone_small_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "#c:tiny_dusts/quakestone",
     "#c:tiny_dusts/quakestone",

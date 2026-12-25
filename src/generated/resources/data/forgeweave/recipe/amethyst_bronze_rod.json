@@ -5,7 +5,7 @@
       "value": "forgeweave:amethyst_bronze_rod"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
   "key": {
     "#": "#c:ingots/amethyst_bronze"
   },

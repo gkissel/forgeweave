@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_ironwood",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/ironwood"
+    ],
+    "prefer": [
+      "twilightforest"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "twilightforest:ironwood_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/ironwood"
+      ]
+    }
+  ]
+}

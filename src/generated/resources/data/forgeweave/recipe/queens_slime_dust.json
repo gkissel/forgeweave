@@ -9,7 +9,7 @@
       "value": "forgeweave:queens_slime_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "forgeweave:queens_slime_small_dust",
     "forgeweave:queens_slime_small_dust",

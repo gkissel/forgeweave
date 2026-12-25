@@ -5,7 +5,7 @@
       "value": "forgeweave:resonite_wire"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
   "key": {
     "#": "#c:nuggets/resonite"
   },

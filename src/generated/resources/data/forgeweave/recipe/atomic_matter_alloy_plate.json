@@ -5,7 +5,7 @@
       "value": "forgeweave:atomic_matter_alloy_plate"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
   "key": {
     "#": "#c:ingots/atomic_matter_alloy"
   },

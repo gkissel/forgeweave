@@ -5,18 +5,73 @@
   },
   {
     "name": "first_alloys",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "modern"
+    ]
+  },
+  {
+    "name": "first_alloys_no_modern",
+    "type": "text",
+    "unless": [
+      "modern"
+    ]
   },
   {
     "name": "classic_alloys",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "modern",
+      "track_b"
+    ]
+  },
+  {
+    "name": "classic_alloys_no_track_b",
+    "type": "text",
+    "needs": [
+      "modern"
+    ],
+    "unless": [
+      "track_b"
+    ]
+  },
+  {
+    "name": "classic_alloys_no_modern",
+    "type": "text",
+    "unless": [
+      "modern"
+    ]
   },
   {
     "name": "catalysts",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "track_b"
+    ]
   },
   {
     "name": "chains",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "modern",
+      "track_b"
+    ]
+  },
+  {
+    "name": "chains_no_modern",
+    "type": "text",
+    "needs": [
+      "track_b"
+    ],
+    "unless": [
+      "modern"
+    ]
+  },
+  {
+    "name": "top_fuel",
+    "type": "text",
+    "unless": [
+      "track_b"
+    ]
   }
 ]

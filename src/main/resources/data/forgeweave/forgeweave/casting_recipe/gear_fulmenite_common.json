@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_fulmenite",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/fulmenite"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/fulmenite"
+      ]
+    }
+  ]
+}

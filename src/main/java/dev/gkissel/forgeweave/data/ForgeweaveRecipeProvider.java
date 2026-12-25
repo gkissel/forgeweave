@@ -41,6 +41,7 @@ import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
@@ -60,10 +61,12 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SlimeColour;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.recipe.EnergizedTankRecipe;
 import dev.gkissel.forgeweave.recipe.DryingRecipe;
+import dev.gkissel.forgeweave.recipe.GatedShapelessRecipe;
 import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
@@ -278,10 +281,12 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
         buildSearedRecipes(recipeOutput);
         buildModifierRecipes(recipeOutput);
-        buildStorageBlockRecipes(recipeOutput);
-        buildSlimeCrystalRecipes(recipeOutput);
+        // The three that make things out of the metals a material group can switch off.
+        RecipeOutput byMaterial = gatedByMaterial(recipeOutput);
+        buildStorageBlockRecipes(byMaterial);
+        buildSlimeCrystalRecipes(byMaterial);
         buildClearGlassRecipes(recipeOutput);
-        buildMaterialFormRecipes(recipeOutput);
+        buildMaterialFormRecipes(byMaterial);
     }
 
     /**
@@ -1173,6 +1178,47 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
             public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement,
                     ICondition... conditions) {
                 output.accept(id, new GatedShapedRecipe((ShapedRecipe) recipe), advancement, conditions);
+            }
+        };
+    }
+
+    /**
+     * Issue #1336: writes a recipe under its gated serializer when its result belongs to a metal
+     * {@link MaterialFamily} can switch off, and as a plain vanilla recipe otherwise. Decided by the
+     * result, so a metal added to a group there needs nothing here.
+     */
+    private static RecipeOutput gatedByMaterial(RecipeOutput output) {
+        return new RecipeOutput() {
+            @Override
+            public Advancement.Builder advancement() {
+                return output.advancement();
+            }
+
+            @Override
+            public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> key) {
+                return output.lookup(key);
+            }
+
+            @Deprecated
+            @Override
+            public <S> Stream<Holder.Reference<S>> listContextElements(ResourceKey<? extends Registry<? extends S>> key) {
+                return output.listContextElements(key);
+            }
+
+            @Override
+            public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement,
+                    ICondition... conditions) {
+                Recipe<?> written = recipe;
+                if (recipe instanceof ShapedRecipe shaped && gated(shaped.result)) {
+                    written = new GatedShapedRecipe(shaped);
+                } else if (recipe instanceof ShapelessRecipe shapeless && gated(shapeless.result())) {
+                    written = new GatedShapelessRecipe(shapeless);
+                }
+                output.accept(id, written, advancement, conditions);
+            }
+
+            private boolean gated(ItemStackTemplate result) {
+                return MaterialFamily.ofItem(BuiltInRegistries.ITEM.getKey(result.item().value())) != null;
             }
         };
     }

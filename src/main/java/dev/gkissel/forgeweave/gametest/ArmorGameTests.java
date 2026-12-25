@@ -228,7 +228,7 @@ public class ArmorGameTests {
                     float before = player.getHealth();
                     player.hurt(source, BLOW);
                     helper.assertTrue(Math.abs(before - player.getHealth() - BLOW) < 0.01F,
-                            "a Broken piece must not attenuate the blow");
+                            "a Broken piece must not attenuate the blow, " + before + " became " + player.getHealth());
                     ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
                     helper.assertTrue(worn.is(ForgeweaveItems.ARMOR_CHESTPLATE.get()) && ToolItem.isBroken(worn),
                             "the Broken piece must stay equipped, got " + worn);

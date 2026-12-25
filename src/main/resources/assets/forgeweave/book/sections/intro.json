@@ -5,7 +5,19 @@
   },
   {
     "name": "progression",
-    "type": "text"
+    "type": "text",
+    "needs": [
+      "modern",
+      "track_b"
+    ]
+  },
+  {
+    "name": "progression_short",
+    "type": "text",
+    "unless": [
+      "modern",
+      "track_b"
+    ]
   },
   {
     "name": "workshop",

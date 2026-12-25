@@ -9,7 +9,7 @@
       "value": "forgeweave:mendalloy_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "forgeweave:mendalloy_small_dust",
     "forgeweave:mendalloy_small_dust",

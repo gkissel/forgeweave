@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_draconium_awakened",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/draconium_awakened"
+    ],
+    "prefer": [
+      "draconicevolution"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "draconicevolution:awakened_draconium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/draconium_awakened"
+      ]
+    }
+  ]
+}

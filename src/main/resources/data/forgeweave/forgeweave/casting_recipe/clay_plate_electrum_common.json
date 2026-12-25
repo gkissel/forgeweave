@@ -1,0 +1,42 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_electrum",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/electrum"
+    ],
+    "prefer": [
+      "immersiveengineering"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_electrum"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:electrum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/electrum"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/electrum"
+      ]
+    }
+  ]
+}
