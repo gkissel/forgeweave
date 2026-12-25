@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.gametest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -343,15 +344,17 @@ public class AlloyCasterGameTests {
                         insert(helper, items.stream().map(ItemStack::copy).toArray(ItemStack[]::new));
                     }
                     run(caster);
+                    // What an order had too many of is in the output, still as the items it came as.
+                    Item cast = CasterRecipes.of(helper.getLevel().registryAccess())
+                            .casting(caster.rack().find(ingotCast()), alloy.product()).result().getItem();
                     int waiting = 0;
-                    for (int slot = 0; slot < caster.input().getContainerSize(); slot++) {
-                        ItemStack stack = caster.input().getItem(slot);
-                        if (!stack.isEmpty()) {
+                    for (ItemStack stack : Stream.concat(caster.input().getItems().stream(), caster.output().getItems().stream()).toList()) {
+                        if (!stack.isEmpty() && !stack.is(cast)) {
                             waiting += SmelteryControllerBlockEntity.meltAmount(CasterRecipes.of(helper.getLevel().registryAccess())
                                     .melting(stack), core.core().yieldMultiplier()) * stack.getCount() * metalWorth(alloy);
                         }
                     }
-                    int ingots = caster.output().getItems().stream().mapToInt(ItemStack::getCount).sum() * INGOT;
+                    int ingots = count(caster.output(), cast) * INGOT;
                     helper.assertTrue(ingots > 0, "the Caster made something");
                     helper.assertValueEqual(worth(caster.leftovers(), alloy, ingots) + waiting, expected,
                             "worth of " + alloy.id() + " on " + tier);
@@ -544,6 +547,7 @@ public class AlloyCasterGameTests {
             caster.workTick();
         } while (caster.batch() != null);
         helper.assertTrue(!caster.input().isEmpty() && amount(caster, ForgeweaveFluids.COBALT) > 0, "half the order has melted");
+        helper.assertTrue(caster.saveWithoutMetadata(helper.getLevel().registryAccess()).contains("reserved"), "and is set aside for the rest");
         insert(helper, cobalt(3), ardite(5));
         caster.output().setItem(4, ForgeweaveItems.INGOT_MANYULLYN.toStack(10));
         fill(caster, fluid(ForgeweaveFluids.IRON), 100);
@@ -585,6 +589,9 @@ public class AlloyCasterGameTests {
         helper.assertValueEqual(caster.leftovers().getFluidAmount(), metal - 30, "mB after the commit");
         helper.assertTrue(helper.getLevel().getBlockTicks().hasScheduledTick(at, ForgeweaveBlocks.ALLOY_CASTER.get()),
                 "a committed one doesn't wake it");
+        run(caster);
+        helper.assertValueEqual(count(caster.output(), ForgeweaveItems.MANYULLYN_BLOCK.get()), 1, "blocks for the order that was half done");
+        helper.assertValueEqual(count(caster.output(), manyullyn()), 6 + 5, "ingots from the ardite that came in after it");
         helper.succeed();
     }
 

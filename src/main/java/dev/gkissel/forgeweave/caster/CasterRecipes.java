@@ -167,6 +167,19 @@ public final class CasterRecipes {
         return known.orElse(null);
     }
 
+    /** Whether {@code stack} melts into nothing but fluids that go into {@code alloy}. */
+    public boolean isPartOf(ItemStack stack, Alloy alloy) {
+        MeltingRecipe melting = melting(stack);
+        return melting != null && alloy.input(melting.fluid()) >= 0
+                && melting.byproduct().map(byproduct -> alloy.input(byproduct.fluid()) >= 0).orElse(true);
+    }
+
+    /** Whether {@code stacks} are all the metals of some alloy, in whatever amounts, and nothing else. */
+    public boolean makeAnAlloy(List<ItemStack> stacks) {
+        return stacks.size() > 1 && alloys().stream().anyMatch(alloy -> stacks.stream().allMatch(stack -> isPartOf(stack, alloy))
+                && alloy.recipe().inputs().stream().allMatch(metal -> stacks.stream().anyMatch(stack -> metal.is(melting(stack).fluid()))));
+    }
+
     /** Whether {@code stack} melts into nothing but fluids that can be cast at {@code position}. */
     public boolean canCast(ItemStack stack, CastRack.Position position) {
         MeltingRecipe melting = melting(stack);

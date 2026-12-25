@@ -1,10 +1,14 @@
 package dev.gkissel.forgeweave.block;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -18,9 +22,13 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import dev.gkissel.forgeweave.caster.BlockSides;
 import dev.gkissel.forgeweave.caster.SideMode;
+import dev.gkissel.forgeweave.compat.rs2.AutocrafterItems;
+import dev.gkissel.forgeweave.compat.rs2.ForgeweaveRs2Compat;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /**
@@ -50,6 +58,8 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
     /** The multiblock that last claimed this block. A new core in the old one's place knows nothing of who was waiting. */
     @Nullable
     private CasterHost claimedBy;
+    /** One for each side that had an Autocrafter, because one that is asked twice in a transaction must still gather everything. */
+    private final Map<Direction, AutocrafterItems> autocrafters = new EnumMap<>(Direction.class);
     /** Set while this block changes its own contents, which must not count as news. */
     private boolean busy;
 
@@ -109,6 +119,56 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
             wake();
             host.casterCrew().wakeHubs();
         }
+    }
+
+    /** What the multiblock is called, or nothing without one. */
+    public Component hostName() {
+        CasterHost host = host();
+        return host == null ? Component.empty() : host.casterHostName();
+    }
+
+    // ------------------------------------------------------------------ orders
+
+    /** The Casters that can be reached through this block, from the top of the wall down. A Caster is its own only one. */
+    public abstract List<CasterBlockEntity> casters();
+
+    /** {@link #casters()} in the order they are asked to take an order. */
+    protected List<CasterBlockEntity> castersInTurn() {
+        return casters();
+    }
+
+    /**
+     * Asks one Caster after the other to take an order whole, until one does. Everything that orders from a
+     * Caster or a Hub comes through here, so there is one rule for whose turn it is.
+     *
+     * @param order    what each Caster is asked. True if it took the order, or would with {@code simulate}
+     * @param simulate whether {@code order} only asks
+     */
+    public boolean offer(Predicate<CasterBlockEntity> order, boolean simulate) {
+        return castersInTurn().stream().anyMatch(order);
+    }
+
+    /** Whether nothing is waiting, melting, cooling or ready to be taken. */
+    public abstract boolean isDone();
+
+    /** What a face in {@code mode} shows of this block's items, or {@code null}. */
+    @Nullable
+    abstract ResourceHandler<ItemResource> itemHandler(SideMode mode);
+
+    /**
+     * The item capability. A Refined Storage Autocrafter on {@code side} finds a door for its orders there and not
+     * the inventory, or its items would end up under the default cast (issue #1330).
+     */
+    @Nullable
+    ResourceHandler<ItemResource> itemsAt(@Nullable Direction side) {
+        if (side == null) {
+            return itemHandler(SideMode.IN_AND_OUT);
+        }
+        BlockPos pos = worldPosition.relative(side);
+        if (level != null && level.isLoaded(pos) && ForgeweaveRs2Compat.isAutocrafter(level.getBlockState(pos))) {
+            return autocrafters.computeIfAbsent(side, face -> new AutocrafterItems(this, face, () -> itemHandler(sides.mode(face))));
+        }
+        return itemHandler(sides.mode(side));
     }
 
     // ------------------------------------------------------------------ ticking

@@ -2,10 +2,12 @@ package dev.gkissel.forgeweave.block;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -79,6 +81,9 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     /** Leftover fluid that stops new batches: four blocks' worth. */
     public static final int LEFTOVER_LIMIT = 4 * MeltingRecipe.VALUE_BLOCK;
 
+    /** Below this a melt tick makes no progress, see {@link MeltHeat#heatStep}. */
+    private static final int MIN_HEAT = 100;
+
     private static final String TAG_RACK = "rack";
     private static final String TAG_INPUT = "input";
     private static final String TAG_OUTPUT = "output";
@@ -89,6 +94,9 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     private static final String TAG_TARGET = "target";
     private static final String TAG_PROGRESS = "progress";
     private static final String TAG_LAST_TARGET = "last_target";
+    private static final String TAG_RESERVED = "reserved";
+    private static final String TAG_FLUIDS = "fluids";
+    private static final String TAG_ORDER_POUR = "order_pour";
 
     protected final CastRack rack = new CastRack(this::contentsChanged);
     protected final CasterInput input = new CasterInput(this::contentsChanged);
@@ -114,6 +122,11 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
      * casts, and what an order leaves over that way still belongs to the order.
      */
     protected CastTarget lastTarget = CastTarget.DEFAULT;
+    /**
+     * The metal set aside for each order that isn't finished, for no one else to use. All stacks that ask
+     * for the same cast and alloy are one order.
+     */
+    private final Map<CastTarget, List<FluidStack>> reserved = new LinkedHashMap<>();
 
     protected CasterStatus status = CasterStatus.NONE;
     private long lastPushTick = Long.MIN_VALUE / 2;
@@ -168,6 +181,47 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
      */
     protected abstract void fillCasts();
 
+    /** Every order {@code stacks} could be for the casts on the rack. {@link #yieldOf} says what comes of each. */
+    public abstract List<CastTarget> ordersFor(List<ItemStack> stacks);
+
+    /**
+     * What {@code stacks} come out as if they are an {@code order} of their own, on the core this Caster has
+     * now. Empty when that is nothing, and without a multiblock or the cast.
+     */
+    public abstract List<ItemStack> yieldOf(List<ItemStack> stacks, CastTarget order);
+
+    /**
+     * {@link #yieldOf} for an order this Caster could begin on right away, and empty for any other: too
+     * little heat, a redstone signal, or an output with no room.
+     */
+    public final List<ItemStack> resultOf(List<ItemStack> stacks, CastTarget order) {
+        List<ItemStack> results = yieldOf(stacks, order);
+        return !results.isEmpty() && results.stream().allMatch(result -> output.room(result.copyWithCount(1)) > 0)
+                && isReadyFor(host(), stacks.stream().map(recipes()::melting)) ? results : List.of();
+    }
+
+    /** The default cast by its own name, with the picked alloy if this Caster makes any. */
+    public CastTarget defaultOrder() {
+        CastRack.Position position = rack.find(CastTarget.DEFAULT);
+        return position == null ? CastTarget.DEFAULT : position.target();
+    }
+
+    @Override
+    public List<CasterBlockEntity> casters() {
+        return List.of(this);
+    }
+
+    @Override
+    public boolean isDone() {
+        return input.isEmpty() && batch == null && pour == null && reserved.isEmpty() && output.isEmpty();
+    }
+
+    /** Whether {@code fluid} is a metal that {@code order} is made of, asked when a batch or a pour of it ends. */
+    protected abstract boolean isMetalOf(CastTarget order, Fluid fluid);
+
+    /** Whether {@code metal} fills another cast for {@code order}. */
+    protected abstract boolean fillsACast(CastTarget order, CastRack.Position position, List<FluidStack> metal);
+
     /** What a melting batch is going to be. */
     protected abstract CasterStatus melting(CasterHost host);
 
@@ -193,17 +247,82 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
 
     /** How much of {@code fluid} in {@code tank} may go into casts for whoever {@code askedFor} them. */
     protected int amountFor(SmelteryTank tank, Fluid fluid, CastTarget askedFor) {
-        return amountOf(tank, fluid);
+        return tank == leftovers ? Math.max(0, amountOf(tank, fluid) - reservedFrom(askedFor, fluid)) : amountOf(tank, fluid);
     }
 
     /** Called when the {@link #pour} is over, whether or not it cast anything. */
-    protected void endPour() {
+    private void endPour() {
+        reserveFor(pour.askedFor());
         pour = null;
+    }
+
+    /** Called when nothing is left to cast from the {@link #batch}. */
+    protected void endBatch() {
+        reserveFor(batch.askedFor());
+        batch = null;
     }
 
     /** Whether a pipe may have {@code fluid} out of the leftovers. */
     protected boolean mayDrain(FluidStack fluid) {
-        return true;
+        return reservedFrom(CastTarget.DEFAULT, fluid.getFluid()) == 0;
+    }
+
+    // ------------------------------------------------------------------ metal that belongs to an order
+
+    /** How much of {@code fluid} is reserved for orders other than {@code askedFor}. */
+    private int reservedFrom(CastTarget askedFor, Fluid fluid) {
+        return reserved.entrySet().stream().filter(entry -> !entry.getKey().equals(askedFor))
+                .flatMap(entry -> entry.getValue().stream()).filter(held -> held.is(fluid)).mapToInt(FluidStack::getAmount).sum();
+    }
+
+    /**
+     * Sets aside what a batch or a pour of {@code order} left over, if the order still has casts coming.
+     * Another order for the same metal would otherwise use it up and leave this one short for good.
+     */
+    private void reserveFor(CastTarget order) {
+        List<FluidStack> before = reserved.remove(order);
+        if (!order.isFixed()) {
+            return;
+        }
+        List<FluidStack> metal = leftovers.fluids().stream()
+                .filter(fluid -> isMetalOf(order, fluid.getFluid()) || before != null && before.stream().anyMatch(held -> held.is(fluid.getFluid())))
+                .map(fluid -> fluid.copyWithAmount(amountFor(leftovers, fluid.getFluid(), order)))
+                .filter(fluid -> !fluid.isEmpty()).toList();
+        if (isWaiting(order) || isOwed(order, metal)) {
+            reserved.put(order, metal);
+        }
+    }
+
+    /** Whether {@code metal} still has to be cast for {@code order}. Without its cast nobody can tell, so it is kept. */
+    private boolean isOwed(CastTarget order, List<FluidStack> metal) {
+        CastRack.Position position = rack.find(order);
+        return !metal.isEmpty() && (position == null || fillsACast(order, position, metal));
+    }
+
+    private boolean isWaiting(CastTarget order) {
+        return input.queue().stream().anyMatch(slot -> input.target(slot).equals(order));
+    }
+
+    private void releaseFinishedOrders() {
+        reserved.entrySet().removeIf(entry -> !isWaiting(entry.getKey())
+                && (batch == null || !batch.askedFor().equals(entry.getKey()))
+                && (pour == null || !pour.askedFor().equals(entry.getKey()))
+                && !isOwed(entry.getKey(), entry.getValue()));
+    }
+
+    /** Whether an order for {@code metals} could begin melting now, see {@link #resultOf}. */
+    protected boolean isReadyFor(@Nullable CasterHost host, Stream<MeltingRecipe> metals) {
+        if (host == null || host.casterHeat() == null || level.hasNeighborSignal(worldPosition)) {
+            return false;
+        }
+        int heat = host.casterFuel().temperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
+        return heat >= MIN_HEAT && metals.allMatch(melting -> heat >= neededHeat(melting));
+    }
+
+    /** Every different cast on the rack, and then the basin. */
+    protected Stream<CastTarget> castsOnRack() {
+        return Stream.concat(rack.getItems().stream().filter(cast -> !cast.isEmpty())
+                .map(cast -> CastTarget.of(cast.getItem())), Stream.of(CastTarget.BASIN)).distinct();
     }
 
     // ------------------------------------------------------------------ what's inside
@@ -309,6 +428,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     // ------------------------------------------------------------------ own input
 
     protected int castInput(CasterHost host, MeltHeat heat) {
+        releaseFinishedOrders();
         if (batch != null && batch.isMolten()) {
             fillCasts();
             if (batch != null) {
@@ -323,8 +443,8 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             return cool(leftovers, host);
         }
         // An order is over: what it melted beyond one cycle goes into its own cast before anything else starts.
-        if (lastTarget.isFixed() && input.queue().stream().noneMatch(slot -> input.target(slot).equals(lastTarget))) {
-            pour = pourLeftovers(host, lastTarget);
+        for (CastTarget order : Stream.concat(Stream.of(lastTarget), List.copyOf(reserved.keySet()).stream()).distinct().toList()) {
+            pour = order.isFixed() && !isWaiting(order) ? pourLeftovers(host, order) : null;
             if (pour != null) {
                 return cool(leftovers, host);
             }
@@ -511,6 +631,11 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
                 return missing(input.target(slot));
             }
         }
+        for (CastTarget order : reserved.keySet()) {
+            if (rack.find(order) == null) {
+                return missing(order);
+            }
+        }
         return null;
     }
 
@@ -656,7 +781,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         boolean melts = takesItems() && batch != null;
         CastTarget active = activeTarget();
         CastRack.Position position = active == null ? null : rack.find(active);
-        return new CasterView(noHost ? Component.empty() : host.casterHostName(), !takesItems(),
+        return new CasterView(hostName(), !takesItems(),
                 noHost || host.casterHeat() != null, noHost || host.casterTank() != null,
                 fluids.stream().map(FluidStack::copy).toList(), capacity, picked,
                 noHost || host.casterHeat() != null, fuel.fluid().copy(), fuel.energy(), fuel.energyCapacity(),
@@ -700,12 +825,12 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     }
 
     private static <T extends CasterBlockEntity> void registerCapabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, type,
-                (caster, side) -> caster.itemHandler(side == null ? SideMode.IN_AND_OUT : caster.sides().mode(side)));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, type, CasterPartBlockEntity::itemsAt);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, type,
                 (caster, side) -> caster.fluidHandler(side == null || caster.sides().mode(side).gives()));
     }
 
+    @Override
     @Nullable
     ResourceHandler<ItemResource> itemHandler(SideMode mode) {
         return itemHandlers.get(mode);
@@ -716,7 +841,8 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         return open ? fluidHandler : null;
     }
 
-    private record Contents(CasterInput.Snapshot input, List<ItemStack> output, List<FluidStack> leftovers) {}
+    private record Contents(CasterInput.Snapshot input, List<ItemStack> output, List<FluidStack> leftovers,
+            Map<CastTarget, List<FluidStack>> reserved) {}
 
     /**
      * What a transaction through the capabilities can change. Nobody hears of a change before it is certain:
@@ -725,7 +851,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     private final class TransferState extends TransferBridge.State<Contents> {
         @Override
         protected Contents createSnapshot() {
-            return new Contents(input.snapshot(), output.snapshot(), leftovers.snapshot());
+            return new Contents(input.snapshot(), output.snapshot(), leftovers.snapshot(), new LinkedHashMap<>(reserved));
         }
 
         @Override
@@ -734,6 +860,8 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
                 input.restore(contents.input());
                 output.restore(contents.output());
                 leftovers.restore(contents.leftovers());
+                reserved.clear();
+                reserved.putAll(contents.reserved());
                 return contents;
             });
         }
@@ -879,8 +1007,18 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
             saved.putString(TAG_FLUID, BuiltInRegistries.FLUID.getKey(pour.fluid).toString());
             saved.putString(TAG_TARGET, pour.target.key());
             saved.putInt(TAG_PROGRESS, pour.progress);
+            output.putBoolean(TAG_ORDER_POUR, pour.order);
         }
         output.putString(TAG_LAST_TARGET, lastTarget.key());
+        if (!reserved.isEmpty()) {
+            ValueOutput.ValueOutputList orders = output.childrenList(TAG_RESERVED);
+            reserved.forEach((order, fluids) -> {
+                ValueOutput entry = orders.addChild();
+                entry.putString(TAG_TARGET, order.key());
+                ValueOutput.TypedOutputList<FluidStack> held = entry.list(TAG_FLUIDS, FluidStack.CODEC);
+                fluids.forEach(held::add);
+            });
+        }
     }
 
     @Override
@@ -896,6 +1034,12 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         pour = poured == Fluids.EMPTY ? null : new Pour(poured, CastTarget.parse(saved.getStringOr(TAG_TARGET, "")));
         if (pour != null) {
             pour.progress = saved.getIntOr(TAG_PROGRESS, 0);
+            pour.order = input.getBooleanOr(TAG_ORDER_POUR, false);
+        }
+        reserved.clear();
+        for (ValueInput order : input.childrenListOrEmpty(TAG_RESERVED)) {
+            reserved.put(CastTarget.parse(order.getStringOr(TAG_TARGET, "")),
+                    order.listOrEmpty(TAG_FLUIDS, FluidStack.CODEC).stream().toList());
         }
         lastTarget = CastTarget.parse(input.getStringOr(TAG_LAST_TARGET, ""));
     }

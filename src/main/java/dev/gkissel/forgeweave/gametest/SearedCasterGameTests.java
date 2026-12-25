@@ -918,7 +918,7 @@ public class SearedCasterGameTests {
         return helper.getBlockEntity(SmelteryGameTests.CORE_POS, SmelteryControllerBlockEntity.class);
     }
 
-    private static FluidTank wallTank(GameTestHelper helper) {
+    static FluidTank wallTank(GameTestHelper helper) {
         return helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class).tank();
     }
 

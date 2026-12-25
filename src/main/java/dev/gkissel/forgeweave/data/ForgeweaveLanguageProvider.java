@@ -206,6 +206,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.mekanismTeleportMaxDistance", "Mekanism Teleport Range");
         add("forgeweave.configuration.radiationShieldingPerLevel", "Radiation Shielding per Level");
         add("forgeweave.configuration.mysticalAgricultureAugments", "Mystical Agriculture Augments");
+        add("forgeweave.configuration.ae2Autocrafting", "Applied Energistics 2 Autocrafting");
+        add("forgeweave.configuration.refinedStorageAutocrafting", "Refined Storage 2 Autocrafting");
         add("forgeweave.configuration.genCobalt", "Generate Cobalt");
         add("forgeweave.configuration.cobaltRate", "Cobalt Rate");
         add("forgeweave.configuration.genArdite", "Generate Ardite");
@@ -4051,6 +4053,23 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.smeltery.caster_hub.title", "The Caster Hub");
         add("book.forgeweave.smeltery.caster_hub.text",
                 "One door for every Caster in the wall. Items go in here and it finds a Caster with the right cast.");
+        // #1329 and #1330: how to wire a Caster to a storage network, and why a pattern isn't taken.
+        add("book.forgeweave.smeltery.caster_networks.title", "Storage Networks");
+        add("book.forgeweave.smeltery.caster_networks.text",
+                "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it, or "
+                        + "against a Caster Hub to use them all, and set that side to In and out.\n\n"
+                        + "Use processing patterns. The Caster picks the cast and alloy.\n\n"
+                        + "Encode what your core gives: 2 raw iron make 3 ingots on a Standard Core and 4 on "
+                        + "a Nether Core. If a pattern wants more, or its cast is missing, its items stay in "
+                        + "the network.");
+        add("book.forgeweave.smeltery.caster_refined_storage.title", "Refined Storage");
+        add("book.forgeweave.smeltery.caster_refined_storage.text",
+                "Refined Storage 2 works too. Point an Autocrafter at a side set to Input, and put an "
+                        + "Interface on a side set to Output for the results.\n\n"
+                        + "An Autocrafter doesn't say what it wants. If one cast in the rack fits its items, the "
+                        + "Caster uses that. If several fit, it uses the default cast, so give each of those "
+                        + "recipes its own Caster.\n\n"
+                        + "The basin fits anything worth a block or more.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
                 "Missing cast: put that cast in the rack. Other items keep going.\n\n"
