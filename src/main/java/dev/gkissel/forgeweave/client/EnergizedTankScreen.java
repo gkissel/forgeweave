@@ -25,7 +25,6 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
-import dev.gkissel.forgeweave.block.EnergizedHeat;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -197,7 +196,7 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
     private List<Row> rows() {
         int heat = menu.temperature(level());
         int cost = menu.costPerMeltTick(level());
-        Component lasts = cost > 0 ? duration(EnergizedHeat.secondsLeft(menu.energy(level()), cost)) : DASH;
+        Component lasts = cost > 0 ? duration(menu.secondsLeft(level())) : DASH;
         return List.of(
                 new Row(translate("heat"), heat > 0 ? TemperatureText.format(heat) : DASH, translate("heat.tooltip")),
                 new Row(translate("cost"), cost > 0 ? costText(cost) : DASH, cost > 0
