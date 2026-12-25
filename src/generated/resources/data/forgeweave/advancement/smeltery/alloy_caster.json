@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "searedCaster"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
+  "parent": "forgeweave:smeltery/caster",
+  "criteria": {
+    "triggered": {
+      "trigger": "forgeweave:alloy_caster_cast"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.mixed_inside.description"
+    },
+    "icon": {
+      "id": "forgeweave:alloy_caster"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.mixed_inside.title"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

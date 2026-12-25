@@ -248,7 +248,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
                 currentTank = null;
             }
             for (BlockPos pos : result.casters()) {
-                if (level.getBlockEntity(pos) instanceof SearedCasterBlockEntity caster) {
+                if (level.getBlockEntity(pos) instanceof CasterBlockEntity caster) {
                     caster.setCore(worldPosition);
                 }
             }

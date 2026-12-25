@@ -1027,6 +1027,19 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_casting_table", has(ForgeweaveItems.CASTING_TABLE.get()))
                 .unlockedBy("has_casting_basin", has(ForgeweaveItems.CASTING_BASIN.get()))
                 .save(gated(unlockedByAll(recipeOutput, "has_casting_table", "has_casting_basin")));
+        // The Alloy Caster: a seared Caster with three tanks over it, held by manyullyn. Original shape.
+        TagKey<Item> manyullyn = conventionTag("ingots/manyullyn");
+        shaped(RecipeCategory.MISC, ForgeweaveItems.ALLOY_CASTER.get())
+                .pattern("KKK")
+                .pattern("MXM")
+                .pattern("AMA")
+                .define('K', ForgeweaveItems.SEARED_TANK.get())
+                .define('M', manyullyn)
+                .define('X', ForgeweaveItems.SEARED_CASTER.get())
+                .define('A', ForgeweaveItems.SEARED_BRICK.get())
+                .unlockedBy("has_seared_caster", has(ForgeweaveItems.SEARED_CASTER.get()))
+                .unlockedBy("has_manyullyn", has(manyullyn))
+                .save(gated(unlockedByAll(recipeOutput, "has_seared_caster", "has_manyullyn")));
 
         // #972 (M8, D-M8-11) -- the energized tank: a seared tank's ring of bricks around a redstone
         // block, with a pair of copper ingots for the coil. Original shape; the 1.12 generation has

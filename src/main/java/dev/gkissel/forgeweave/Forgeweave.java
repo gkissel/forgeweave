@@ -46,7 +46,7 @@ import dev.gkissel.forgeweave.block.SlimeJumpBoost;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SearedChannelBlockEntity;
-import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterBlockEntity;
 import dev.gkissel.forgeweave.block.SearedChuteBlockEntity;
 import dev.gkissel.forgeweave.block.SearedDrainBlockEntity;
 import dev.gkissel.forgeweave.block.SearedDuctBlockEntity;
@@ -223,7 +223,7 @@ public class Forgeweave {
         // chute re-exposes the core's melting inventory.
         modEventBus.addListener(SearedDuctBlockEntity::registerCapabilities);
         modEventBus.addListener(SearedChuteBlockEntity::registerCapabilities);
-        modEventBus.addListener(SearedCasterBlockEntity::registerCapabilities); // #986
+        modEventBus.addListener(CasterBlockEntity::registerCapabilities); // #986
         // #441 (parity audit T9) -- a channel takes fluid on its top and on any side set to `in`.
         modEventBus.addListener(SearedChannelBlockEntity::registerCapabilities);
         // #972 (M8, D-M8-11) -- the energized tank takes Forge Energy from any mod's cable and its

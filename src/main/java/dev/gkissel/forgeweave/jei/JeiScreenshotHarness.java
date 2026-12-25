@@ -25,7 +25,7 @@ public final class JeiScreenshotHarness {
             AssemblyCategory.TYPE, AssemblyCategory.LARGE_TYPE,
             RepairCategory.TYPE,
             MeltingCategory.TYPE, AlloyingCategory.TYPE,
-            CastingTableCategory.TYPE, CastingBasinCategory.TYPE, CasterCategory.TYPE,
+            CastingTableCategory.TYPE, CastingBasinCategory.TYPE, CasterCategory.SEARED, CasterCategory.ALLOY,
             ModifierApplicationCategory.TYPE, EmbossingCategory.TYPE,
             // #931
             EntityMeltingCategory.TYPE,

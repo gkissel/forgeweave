@@ -412,7 +412,7 @@ class JeiRecipesScaleTest {
             "forgeweave:part_crafting", "forgeweave:tool_assembly", "forgeweave:large_tool_assembly",
             "forgeweave:tool_repair", "forgeweave:modifier_worktable", "forgeweave:melting",
             "forgeweave:alloying", "forgeweave:casting_table", "forgeweave:casting_basin", "forgeweave:seared_caster",
-            "forgeweave:modifier_application", "forgeweave:embossing", "forgeweave:smeltery_fuel",
+            "forgeweave:alloy_caster", "forgeweave:modifier_application", "forgeweave:embossing", "forgeweave:smeltery_fuel",
             "forgeweave:core_transform", "forgeweave:entity_melting", "forgeweave:drying");
 
     /**
