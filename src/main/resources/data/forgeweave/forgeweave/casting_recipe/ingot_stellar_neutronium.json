@@ -1,0 +1,15 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_ingot",
+  "fluid": "forgeweave:molten_stellar_neutronium",
+  "amount": 144,
+  "result": {
+    "id": "scc:neutronium"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "scc:neutronium"
+    }
+  ]
+}

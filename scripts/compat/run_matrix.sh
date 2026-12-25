@@ -165,9 +165,9 @@ run_pack() {
 
   pass restart on "$DIR/dump-placed.txt" || return
   n=$(set_key compat-server.toml '[A-Za-z0-9]+' false)
-  # The checklist (line 139) lists 20; #1136's emiPlugin, #1329's ae2Autocrafting and
-  # #1330's refinedStorageAutocrafting came after it.
-  [ "$n" = 23 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin, ae2Autocrafting and refinedStorageAutocrafting"
+  # The checklist (line 139) lists 20; #1136's emiPlugin, #1329's ae2Autocrafting,
+  # #1330's refinedStorageAutocrafting and #1328's sccOrders came after it.
+  [ "$n" = 24 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin, ae2Autocrafting, refinedStorageAutocrafting and sccOrders"
   pass toggles-off off "$DIR/dump-restart.txt"
   set_key compat-server.toml '[A-Za-z0-9]+' true > /dev/null
   pass toggles-on on "$DIR/dump-restart.txt"

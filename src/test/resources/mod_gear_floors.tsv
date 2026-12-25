@@ -57,3 +57,8 @@ draconium_awakened	12.25	2.4	0	25	3	8	6	3	2	0	0	0	0	0
 chaotic	17.5	3.2	0	50	3	8	6	3	2	0	0	0	0	0
 crystal_matrix	51	29	8888	50	0	0	0	0	0	0	0	0	0	0
 infinity	90	104	9999	100	10	10	10	10	0	0	0	0	0	0
+# Super Cool Calculator (#1331): its gear runs on FE and has no durability, so that column is 0. Each material has the
+# drill speed of the tier its star core belongs to: base, Neutron Star and Singularity. The other stats never change.
+stellar_steel	9	1.6	0	9	3	8	6	3	3	0.1	0	0	0	0
+stellar_neutronium	9	1.6	0	14	3	8	6	3	3	0.1	0	0	0	0
+stellar_dark_matter	9	1.6	0	16	3	8	6	3	3	0.1	0	0	0	0

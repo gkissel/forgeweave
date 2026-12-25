@@ -51,7 +51,10 @@ class TrackAMeltingTemperatureTest {
             "starweld", 2000,
             "voidweld", 2000,
             // #993: atomic matter alloy's resonite-tier tag now has a tier row too, at the same 2000.
-            "atomic_matter_alloy", 2000);
+            "atomic_matter_alloy", 2000,
+            // #1331: Super Cool Calculator's two late star tiers.
+            "stellar_neutronium", 1800,
+            "stellar_dark_matter", 2000);
 
     /** Mirrors {@code scripts/generate_common_metal_recipes.py}: metals with no tool material to take a tier from (#1277, #1335). */
     private static final Map<String, Integer> METALS_WITHOUT_A_MATERIAL = Map.ofEntries(
@@ -71,7 +74,9 @@ class TrackAMeltingTemperatureTest {
      */
     private static final List<String> FORM_SUFFIXES = List.of("_raw_block", "_tiny_dust",
             "_dirty_dust", "_ingot", "_nugget", "_block", "_raw", "_ore", "_dust", "_clump",
-            "_shard", "_crystal", "_fragment", "_gravel", "_crushed", "_eternalores");
+            "_shard", "_crystal", "_fragment", "_gravel", "_crushed", "_eternalores",
+            // Super Cool Calculator's gear, which melts back into its stellar steel (#1331).
+            "_exo_helmet", "_exo_chestplate", "_exo_leggings", "_exo_boots", "_blade", "_drill", "_bow");
 
     /** The always-present metals whose only conditioned row is the Create crushed ore (issue #1250). */
     private static final List<String> NATIVE_CRUSHED = List.of("iron", "gold", "copper");

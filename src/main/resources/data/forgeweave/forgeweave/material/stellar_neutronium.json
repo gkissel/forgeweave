@@ -1,0 +1,69 @@
+{
+  "head": {
+    "durability": 2400,
+    "mining_speed": 14.0,
+    "attack_damage": 12.0
+  },
+  "handle": {
+    "durability_modifier": 0.95,
+    "durability": 170
+  },
+  "extra_durability": 420,
+  "bow": {
+    "drawspeed": 0.35,
+    "range": 2.2,
+    "bonus_damage": 12.0
+  },
+  "plating": {
+    "helmet": {
+      "durability": 610,
+      "armor": 4.0,
+      "toughness": 4.0,
+      "knockback_resistance": 0.1
+    },
+    "chestplate": {
+      "durability": 888,
+      "armor": 9.0,
+      "toughness": 4.0,
+      "knockback_resistance": 0.1
+    },
+    "leggings": {
+      "durability": 832,
+      "armor": 7.0,
+      "toughness": 4.0,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 721,
+      "armor": 4.0,
+      "toughness": 4.0,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:kinetic2"
+    ],
+    "armor": [
+      "forgeweave:heavy"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": "scc:neutronium",
+      "value": 144
+    }
+  ],
+  "repair_item": "scc:neutronium",
+  "cast_only": true,
+  "enchantability": 14,
+  "color": "#D2CEF8",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "scc:neutronium"
+    }
+  ]
+}

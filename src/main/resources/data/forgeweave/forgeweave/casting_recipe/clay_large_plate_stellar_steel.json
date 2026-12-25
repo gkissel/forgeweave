@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_large_plate",
+  "fluid": "forgeweave:molten_stellar_steel",
+  "amount": 1152,
+  "result": {
+    "id": "forgeweave:large_plate",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_steel"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "scc:stellar_steel_ingot"
+    }
+  ]
+}

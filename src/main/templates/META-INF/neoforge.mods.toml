@@ -231,6 +231,19 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
     ordering="BEFORE"
     side="BOTH"
 
+# Super Cool Calculator compat (issue #1328, docs/super-cool-calculator.md) is optional: without it the mod
+# is unchanged. With it, a Processing Calculator at a Seared Caster or an Alloy Caster orders casts from it
+# (dev.gkissel.forgeweave.compat.scc). BOTH sides: orders run on the server, and Super Cool Calculator reads
+# recipes and plans on the client.
+#
+# The lower bound is the version this integration was written against and tested with.
+[[dependencies.${mod_id}]]
+    modId="scc"
+    type="optional"
+    versionRange="[1.7.3,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # CC:Tweaked compat (docs/computercraft.md) is optional: without it the mod is unchanged. With it, a
 # computer gets extra peripheral methods on the smeltery cores, the faucet and the casting blocks
 # (dev.gkissel.forgeweave.compat.computercraft). The lower bound is the oldest version the compat pack's Lua has passed on.

@@ -1,0 +1,12 @@
+{
+  "input": "scc:dark_matter",
+  "fluid": "forgeweave:molten_stellar_dark_matter",
+  "amount": 144,
+  "temperature": 2000,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "scc:dark_matter"
+    }
+  ]
+}

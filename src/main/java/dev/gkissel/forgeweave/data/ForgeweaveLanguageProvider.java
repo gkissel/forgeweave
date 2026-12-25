@@ -208,6 +208,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.mysticalAgricultureAugments", "Mystical Agriculture Augments");
         add("forgeweave.configuration.ae2Autocrafting", "Applied Energistics 2 Autocrafting");
         add("forgeweave.configuration.refinedStorageAutocrafting", "Refined Storage 2 Autocrafting");
+        add("forgeweave.configuration.sccOrders", "Super Cool Calculator Orders");
         add("forgeweave.configuration.genCobalt", "Generate Cobalt");
         add("forgeweave.configuration.cobaltRate", "Cobalt Rate");
         add("forgeweave.configuration.genArdite", "Generate Ardite");
@@ -549,6 +550,26 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.alloy_caster.picked", "Used unless an order asks for another alloy");
         add("gui.forgeweave.alloy_caster.unused", "Not used by this alloy");
         add("gui.forgeweave.alloy_caster.empty", "Empty");
+        // #1328: what Super Cool Calculator calls a cast on a rack, as in "Missing: 1x Gear Cast in a Seared
+        // Caster", and the Casters' chapter in its manual.
+        add("gui.forgeweave.scc.held", "%s in a %s");
+        add("scc.guide.chapter.forgeweave_casters", "Forgeweave Casters");
+        add("gui.forgeweave.scc.manual.intro", "A Processing Calculator facing a Caster in the wall of a smeltery or "
+                + "Seared Furnace melts and casts what the network orders. The casts stay on the Caster's rack.");
+        add("gui.forgeweave.scc.manual.seared", "Casts one metal: ingots, nuggets, plates, gears, tool parts and blocks.");
+        add("gui.forgeweave.scc.manual.alloy", "Mixes up to 3 metals and casts the alloy. The order says which alloy, "
+                + "whatever is picked on its screen.");
+        add("gui.forgeweave.scc.manual.hub", "Reaches every Caster in the same wall, with all their casts.");
+        add("gui.forgeweave.scc.manual.setup", "Setting it up");
+        add("gui.forgeweave.scc.manual.setup.casts", "Put the casts on the Caster's rack, up to 8. Casts in the "
+                + "network's storage don't count. Blocks need no cast.");
+        add("gui.forgeweave.scc.manual.setup.side", "On the Caster's screen, set the side that touches the calculator "
+                + "to In and out.");
+        add("gui.forgeweave.scc.manual.setup.core", "Ore gives 1.5 times its metal under a Standard Core, 2 times under "
+                + "a Nether Core, 2.5 times under an End Core and 3 times under a Deep Core. Orders count with the core "
+                + "you have.");
+        add("gui.forgeweave.scc.manual.inputs", "Orders use ores, raw ores, dusts, ingots, nuggets, gems and blocks. "
+                + "They never melt your tools, armor, doors or anvils.");
 
         // #441 (parity audit T9) -- the channel, upstream's tile.tconstruct.channel.name, plus the
         // five action-bar messages its connection cycle prints (upstream's channel.connected.*
@@ -1747,6 +1768,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.reinforced_alloy", "Reinforced Alloy");
         add("material.forgeweave.atomic_alloy", "Atomic Alloy");
         add("material.forgeweave.hellforged", "Hellforged Metal");
+        // #1331: Super Cool Calculator. Its neutronium and dark matter share a name with other mods' metals,
+        // so ours say which one it is, as Cosmic Neutronium does.
+        add("material.forgeweave.stellar_steel", "Stellar Steel");
+        add("material.forgeweave.stellar_neutronium", "Stellar Neutronium");
+        add("material.forgeweave.stellar_dark_matter", "Stellar Dark Matter");
+        add("material.forgeweave.star_shard", "Star Shard");
         add("material.forgeweave.thaumium", "Thaumium");
         add("material.forgeweave.void_metal", "Void Metal");
         add("material.forgeweave.refined_obsidian", "Refined Obsidian");
@@ -2449,6 +2476,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.SOULARIUM, "Molten Soularium");
         addFluid(ForgeweaveFluids.TIN, "Molten Tin");
         addFluid(ForgeweaveFluids.HELLFORGED, "Molten Hellforged Metal");
+        addFluid(ForgeweaveFluids.STELLAR_STEEL, "Molten Stellar Steel");
+        addFluid(ForgeweaveFluids.STELLAR_NEUTRONIUM, "Molten Stellar Neutronium");
+        addFluid(ForgeweaveFluids.STELLAR_DARK_MATTER, "Molten Stellar Dark Matter");
         addFluid(ForgeweaveFluids.THAUMIUM, "Molten Thaumium");
         addFluid(ForgeweaveFluids.VOID_METAL, "Molten Void Metal");
         addFluid(ForgeweaveFluids.TITANIUM, "Molten Titanium");
@@ -4070,6 +4100,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Caster uses that. If several fit, it uses the default cast, so give each of those "
                         + "recipes its own Caster.\n\n"
                         + "The basin fits anything worth a block or more.");
+        add("book.forgeweave.smeltery.caster_network.title", "Super Cool Calculator");
+        add("book.forgeweave.smeltery.caster_network.text",
+                "Super Cool Calculator can order from a Caster. Place a Processing Calculator facing it, or "
+                        + "facing a Caster Hub to use them all, and set that side to In and out.\n\n"
+                        + "Order an ingot, a gear, a block or an alloy, and the network sends the metal in and "
+                        + "takes the result out. It only orders what the casts on the rack can make.\n\n"
+                        + "An order for an alloy needs an Alloy Caster.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
                 "Missing cast: put that cast in the rack. Other items keep going.\n\n"
@@ -4795,6 +4832,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.stormward.name", "Stormward");
         add("trait.forgeweave.stormward.description",
                 "The worn side of a lightning edge: lightning passes through the wearer harmlessly.");
+        add("trait.forgeweave.star_hull.name", "Star Hull");
+        add("trait.forgeweave.star_hull.description", "Takes %s%% less damage from fire and explosions per piece worn, "
+                + "%s%% across a full set. A full set also takes no fall damage under the open sky at night.");
         add("trait.forgeweave.voidward.name", "Voidward");
         add("trait.forgeweave.voidward.description", "The worn side of a void-forged edge: every piece worn or "
                 + "held has a %s%% chance of its own to make a blow miss, so a full set turns aside about %s%% "

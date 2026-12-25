@@ -1,0 +1,12 @@
+{
+  "input": "scc:stellar_exo_chestplate",
+  "fluid": "forgeweave:molten_stellar_steel",
+  "amount": 288,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "scc:stellar_exo_chestplate"
+    }
+  ]
+}

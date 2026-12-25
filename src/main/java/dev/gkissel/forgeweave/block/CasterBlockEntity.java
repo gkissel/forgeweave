@@ -13,13 +13,11 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.Containers;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -132,6 +130,10 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     private long lastPushTick = Long.MIN_VALUE / 2;
     /** Set while a transaction that may still be undone changes the contents. The news goes out when it commits. */
     private boolean unsettled;
+    private int temperature;
+    private long temperatureTick = Long.MIN_VALUE / 2;
+    @Nullable
+    private CasterHost temperatureHost;
 
     /** A cast cooling without a melt: leftovers, or the multiblock's tank. The fluid stays put until it is done. */
     protected static final class Pour {
@@ -196,8 +198,9 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
      */
     public final List<ItemStack> resultOf(List<ItemStack> stacks, CastTarget order) {
         List<ItemStack> results = yieldOf(stacks, order);
-        return !results.isEmpty() && results.stream().allMatch(result -> output.room(result.copyWithCount(1)) > 0)
-                && isReadyFor(host(), stacks.stream().map(recipes()::melting)) ? results : List.of();
+        CasterHost host = host();
+        return host != null && !results.isEmpty() && results.stream().allMatch(result -> output.room(result.copyWithCount(1)) > 0)
+                && isReadyFor(stacks, host, host.casterFuel().temperature()) ? results : List.of();
     }
 
     /** The default cast by its own name, with the picked alloy if this Caster makes any. */
@@ -310,19 +313,79 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
                 && !isOwed(entry.getKey(), entry.getValue()));
     }
 
-    /** Whether an order for {@code metals} could begin melting now, see {@link #resultOf}. */
-    protected boolean isReadyFor(@Nullable CasterHost host, Stream<MeltingRecipe> metals) {
-        if (host == null || host.casterHeat() == null || level.hasNeighborSignal(worldPosition)) {
-            return false;
+    /**
+     * Whether an order for {@code stacks} could begin melting now, leaving out how much room there is. Lights
+     * nothing, and is cheap enough to ask every tick: the heat it goes by is up to one melt tick old.
+     */
+    public final boolean isReadyFor(List<ItemStack> stacks) {
+        CasterHost host = host();
+        return host != null && isReadyFor(stacks, host, temperatureOf(host));
+    }
+
+    private boolean isReadyFor(List<ItemStack> stacks, CasterHost host, int temperature) {
+        int heat = temperature - MeltingRecipe.AMBIENT_TEMPERATURE;
+        return host.casterHeat() != null && heat >= MIN_HEAT && !level.hasNeighborSignal(worldPosition)
+                && stacks.stream().map(recipes()::melting).allMatch(melting -> melting != null && heat >= neededHeat(melting));
+    }
+
+    /** Asking the multiblock can send its fuel gauge to every client nearby, which is too much for every tick. */
+    private int temperatureOf(CasterHost host) {
+        long now = level.getGameTime();
+        if (now < temperatureTick || now - temperatureTick >= WORK_INTERVAL_TICKS || temperatureHost != host) {
+            temperatureTick = now;
+            temperatureHost = host;
+            temperature = host.casterFuel().temperature();
         }
-        int heat = host.casterFuel().temperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
-        return heat >= MIN_HEAT && metals.allMatch(melting -> heat >= neededHeat(melting));
+        return temperature;
     }
 
     /** Every different cast on the rack, and then the basin. */
     protected Stream<CastTarget> castsOnRack() {
         return Stream.concat(rack.getItems().stream().filter(cast -> !cast.isEmpty())
                 .map(cast -> CastTarget.of(cast.getItem())), Stream.of(CastTarget.BASIN)).distinct();
+    }
+
+    // ------------------------------------------------------------------ orders
+
+    /** Whether an order that comes in now would be worked on: switched on, melting items, in a standing multiblock with heat. */
+    public boolean takesOrders() {
+        if (level == null || level.isClientSide() || !isEnabled() || !takesItems()) {
+            return false;
+        }
+        CasterHost host = host();
+        return host != null && host.casterHeat() != null;
+    }
+
+    /** What an ore's metal is multiplied by here, or 0 without a multiblock. */
+    public float oreYield() {
+        CasterHost host = host();
+        return host == null ? 0 : host.casterYield();
+    }
+
+    /** The items that are melting, and those that have melted and wait for room to be cast. */
+    public List<ItemStack> itemsInWork() {
+        return batch == null ? List.of()
+                : batch.parts().stream().map(part -> part.item().copyWithCount(part.count())).toList();
+    }
+
+    /** Whether there is metal to cast that no batch accounts for: in a cast already, or still to go into one. */
+    public boolean isPouring() {
+        CasterHost host = pour == null ? host() : null;
+        return pour != null || host != null && pourLeftovers(host, lastTarget) != null;
+    }
+
+    /** Into the output if they fit, or else onto the floor. */
+    @Override
+    protected void handBack(List<ItemStack> stacks) {
+        for (ItemStack stack : stacks) {
+            int fits = Math.min(stack.getCount(), output.room(stack.copyWithCount(1)));
+            if (fits > 0) {
+                output.add(stack.copyWithCount(1), fits);
+            }
+            if (fits < stack.getCount()) {
+                Block.popResource(level, worldPosition, stack.copyWithCount(stack.getCount() - fits));
+            }
+        }
     }
 
     // ------------------------------------------------------------------ what's inside
@@ -354,18 +417,15 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
         return status;
     }
 
-    /** Spills the items. The leftover fluid stays with the block instead. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null) {
-            Containers.dropContents(level, pos, NonNullList.of(ItemStack.EMPTY, itemsToDrop().toArray(ItemStack[]::new)));
-            tellHubs();
-        }
+        tellHubs();
     }
 
-    /** The items this block spills when it breaks. */
-    List<ItemStack> itemsToDrop() {
+    /** The items this block spills when it breaks. The leftover fluid stays with the block instead. */
+    @Override
+    protected List<ItemStack> itemsToDrop() {
         List<ItemStack> drops = new ArrayList<>();
         drops.addAll(rack.getItems());
         drops.addAll(input.getItems());
@@ -825,20 +885,19 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     }
 
     private static <T extends CasterBlockEntity> void registerCapabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, type, CasterPartBlockEntity::itemsAt);
-        event.registerBlockEntity(Capabilities.Fluid.BLOCK, type,
-                (caster, side) -> caster.fluidHandler(side == null || caster.sides().mode(side).gives()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, type, (caster, side) -> caster.itemHandlerAt(side));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, type, (caster, side) -> caster.fluidHandlerAt(side));
     }
 
     @Override
     @Nullable
-    ResourceHandler<ItemResource> itemHandler(SideMode mode) {
+    protected final ResourceHandler<ItemResource> itemHandler(SideMode mode) {
         return itemHandlers.get(mode);
     }
 
-    @Nullable
-    ResourceHandler<FluidResource> fluidHandler(boolean open) {
-        return open ? fluidHandler : null;
+    @Override
+    protected final ResourceHandler<FluidResource> fluidHandler() {
+        return fluidHandler;
     }
 
     private record Contents(CasterInput.Snapshot input, List<ItemStack> output, List<FluidStack> leftovers,

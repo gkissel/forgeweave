@@ -34,6 +34,8 @@ METALS = [
     "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy",
     "inferium", "prudentium", "tertium", "imperium", "supremium", "awakened_supremium", "insanium",
     "prosperity", "soulium",
+    # Issue #1331: Super Cool Calculator's stellar steel, neutronium and dark matter.
+    "stellar_steel", "stellar_neutronium", "stellar_dark_matter",
 ]
 
 # The ingot a casting table pours for a material whose own condition names no item. Elementarium's
@@ -131,6 +133,9 @@ MATERIAL_MELT_TEMPERATURE_OVERRIDES = {
     # #993: atomic matter alloy sits at the same endgame tier. Its resonite-tier tag now lands on
     # 2000 through TIER_MELT_TEMPERATURE too; the row stays because it is not a TIER_BAND metal.
     "atomic_matter_alloy": 2000,  # pyrealloy
+    # #1331: Super Cool Calculator's two late star tiers. Stellar steel stays on its rung's 1600.
+    "stellar_neutronium": 1800,  # brimspar
+    "stellar_dark_matter": 2000,  # pyrealloy
 }
 
 

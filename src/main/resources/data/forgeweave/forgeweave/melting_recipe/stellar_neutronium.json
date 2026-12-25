@@ -1,0 +1,12 @@
+{
+  "input": "scc:neutronium",
+  "fluid": "forgeweave:molten_stellar_neutronium",
+  "amount": 144,
+  "temperature": 1800,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "scc:neutronium"
+    }
+  ]
+}
