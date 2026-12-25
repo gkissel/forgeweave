@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "searedCaster"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
+  "parent": "forgeweave:smeltery/first_cast",
+  "criteria": {
+    "triggered": {
+      "trigger": "forgeweave:caster_cast"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.hands_off.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "forgeweave:seared_caster"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.hands_off.title"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

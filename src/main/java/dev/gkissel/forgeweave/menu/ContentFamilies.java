@@ -125,6 +125,9 @@ public final class ContentFamilies {
         if (item == ForgeweaveItems.MODIFIER_WORKTABLE.get()) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIER_WORKTABLE);
         }
+        if (item == ForgeweaveItems.SEARED_CASTER.get()) {
+            return ForgeweaveConfig.enabled(ForgeweaveConfig.SEARED_CASTER);
+        }
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (!id.getNamespace().equals(Forgeweave.MODID)) {
             return true;

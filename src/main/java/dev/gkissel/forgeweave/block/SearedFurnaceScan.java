@@ -67,20 +67,22 @@ public final class SearedFurnaceScan {
      * Outcome of one scan: the interior when it formed, every tank position seen in the frame (the
      * furnace's fuel comes out of these; upstream's {@code tanks} list), and a player-facing message.
      */
-    public record Result(@Nullable SmelteryStructure structure, List<BlockPos> tanks, Component message) {
+    public record Result(@Nullable SmelteryStructure structure, List<BlockPos> tanks, List<BlockPos> casters,
+            Component message) {
         public boolean formed() {
             return structure != null;
         }
     }
 
     /** One plane's or layer's verdict, plus the tanks it contributed. */
-    private record Part(@Nullable Component failure, boolean interiorBlocked, List<BlockPos> tanks) {
-        static Part ok(List<BlockPos> tanks) {
-            return new Part(null, false, tanks);
+    private record Part(@Nullable Component failure, boolean interiorBlocked, List<BlockPos> tanks,
+            List<BlockPos> casters) {
+        static Part ok(List<BlockPos> tanks, List<BlockPos> casters) {
+            return new Part(null, false, tanks, casters);
         }
 
         static Part fail(Component failure) {
-            return new Part(failure, false, List.of());
+            return new Part(failure, false, List.of(), List.of());
         }
     }
 
@@ -115,6 +117,7 @@ public final class SearedFurnaceScan {
         }
         tanks.addAll(floor.tanks());
 
+        List<BlockPos> casters = new ArrayList<>();
         Part layerFailure = null;
         int height = 0;
         for (int y = bottom.getY(); y < level.getMaxBuildHeight(); y++) {
@@ -124,6 +127,7 @@ public final class SearedFurnaceScan {
                 break;
             }
             tanks.addAll(layer.tanks());
+            casters.addAll(layer.casters());
             height++;
         }
         if (height < 1 + corePos.getY() - bottom.getY()) {
@@ -150,7 +154,8 @@ public final class SearedFurnaceScan {
         SmelteryStructure structure = new SmelteryStructure(
                 new BlockPos(west + 1, bottom.getY(), north + 1),
                 new BlockPos(east - 1, bottom.getY() + height - 1, south - 1));
-        return new Result(structure, List.copyOf(tanks), Component.translatable(KEY_FORMED, width, depth, height));
+        return new Result(structure, List.copyOf(tanks), List.copyOf(casters),
+                Component.translatable(KEY_FORMED, width, depth, height));
     }
 
     /** Upstream {@code detectPlaneXZ}: the frame ring (any block, tanks noted) and the interior footprint. */
@@ -179,7 +184,7 @@ public final class SearedFurnaceScan {
                 }
             }
         }
-        return Part.ok(tanks);
+        return Part.ok(tanks, List.of());
     }
 
     /**
@@ -197,11 +202,12 @@ public final class SearedFurnaceScan {
             for (int z = north + 1; z < south; z++) {
                 BlockPos pos = new BlockPos(x, y, z);
                 if (!isInterior(level, pos)) {
-                    return new Part(at(KEY_BLOCKED_INTERIOR, pos), true, List.of());
+                    return new Part(at(KEY_BLOCKED_INTERIOR, pos), true, List.of(), List.of());
                 }
             }
         }
         List<BlockPos> tanks = new ArrayList<>();
+        List<BlockPos> casters = new ArrayList<>();
         for (int x = west; x <= east; x++) {
             for (int z = north; z <= south; z++) {
                 boolean xEdge = x == west || x == east;
@@ -219,12 +225,16 @@ public final class SearedFurnaceScan {
                 BlockState state = level.getBlockState(pos);
                 if (xEdge && zEdge && SmelteryScan.isTankBlock(state)) {
                     tanks.add(pos);
+                } else if (state.is(ForgeweaveBlocks.SEARED_CASTER)) {
+                    // Upstream's furnace takes no I/O block at all. The Caster is the one exception,
+                    // a maintainer decision on #986: it needs the furnace's heat and nothing else.
+                    casters.add(pos);
                 } else if (!SmelteryScan.isSearedBlock(state)) {
                     return Part.fail(at(KEY_INVALID_WALL, pos));
                 }
             }
         }
-        return Part.ok(tanks);
+        return Part.ok(tanks, casters);
     }
 
     /**
@@ -245,12 +255,13 @@ public final class SearedFurnaceScan {
         return !(block instanceof StairBlock) || state.getValue(StairBlock.HALF) != Half.TOP;
     }
 
-    /** Upstream {@code MultiblockTinker#isValidSlave}: a tank another still-formed owner claims is refused. */
+    /** Upstream {@code MultiblockTinker#isValidSlave}: a tank or a Caster another still-formed owner claims is refused. */
     private static boolean claimedByAnotherOwner(Level level, BlockPos pos, BlockPos corePos) {
-        if (!(level.getBlockEntity(pos) instanceof SearedTankBlockEntity tank)) {
-            return false;
-        }
-        BlockPos owner = tank.core();
+        BlockPos owner = switch (level.getBlockEntity(pos)) {
+            case SearedTankBlockEntity tank -> tank.core();
+            case SearedCasterBlockEntity caster -> caster.core();
+            case null, default -> null;
+        };
         if (owner == null || owner.equals(corePos)) {
             return false;
         }
@@ -273,7 +284,7 @@ public final class SearedFurnaceScan {
     }
 
     private static Result failure(Component message) {
-        return new Result(null, List.of(), message);
+        return new Result(null, List.of(), List.of(), message);
     }
 
     private static Component at(String key, BlockPos pos) {

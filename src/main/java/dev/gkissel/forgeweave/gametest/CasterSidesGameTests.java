@@ -1,0 +1,368 @@
+package dev.gkissel.forgeweave.gametest;
+
+import io.netty.buffer.Unpooled;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.network.connection.ConnectionType;
+
+import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
+import dev.gkissel.forgeweave.caster.BlockSides;
+import dev.gkissel.forgeweave.caster.BlockSides.Face;
+import dev.gkissel.forgeweave.caster.CastRack;
+import dev.gkissel.forgeweave.caster.CastTarget;
+import dev.gkissel.forgeweave.caster.CasterView;
+import dev.gkissel.forgeweave.caster.SideMode;
+import dev.gkissel.forgeweave.caster.SidesView;
+import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.menu.SearedCasterMenu;
+
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.BEFORE_CASTER;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.CASTER;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.SECOND;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.count;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.items;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.order;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.reload;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.run;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.smeltery;
+import static dev.gkissel.forgeweave.gametest.SearedCasterGameTests.steps;
+
+/**
+ * The side settings (issue #986) on a seared Caster in the +Z wall of a smeltery, front to the south:
+ * which face takes and which gives, and where Push and Pull must keep out of.
+ */
+@GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
+public class CasterSidesGameTests {
+    private static final BlockPos ABOVE_CASTER = CASTER.above();
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aCasterStartsLikeAFurnace(GameTestHelper helper) {
+        BlockSides sides = caster(helper).sides();
+        for (Direction side : new Direction[] {Direction.UP, Direction.EAST, Direction.WEST}) {
+            helper.assertValueEqual(sides.mode(side), SideMode.INPUT, "mode of " + side);
+        }
+        helper.assertValueEqual(sides.mode(Direction.SOUTH), SideMode.OUTPUT, "mode of the front");
+        helper.assertValueEqual(sides.mode(Direction.DOWN), SideMode.OUTPUT, "mode of the bottom");
+        helper.assertValueEqual(sides.mode(Direction.NORTH), SideMode.OFF, "mode of the back");
+        helper.assertTrue(sides.pushes() && !sides.pulls(), "Push starts on and Pull off");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void everyFaceDoesWhatItsModeSays(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        ItemStack raw = new ItemStack(Items.RAW_IRON);
+        for (Face face : Face.values()) {
+            Direction side = face.toward(Direction.SOUTH);
+            for (SideMode mode : SideMode.values()) {
+                String what = face + " on " + mode;
+                caster.sides().setMode(face, mode);
+                caster.output().setItem(0, new ItemStack(Items.IRON_INGOT));
+                IItemHandler items = items(helper, CASTER, side);
+                IFluidHandler fluid = fluid(helper, side);
+                helper.assertValueEqual(items == null, mode == SideMode.OFF, "no item handler: " + what);
+                helper.assertValueEqual(fluid != null, mode.gives(), "leftover fluid on offer: " + what);
+                if (items == null) {
+                    continue;
+                }
+                helper.assertValueEqual(takes(items, raw), mode.accepts(), "takes raw iron: " + what);
+                helper.assertValueEqual(gives(items), mode.gives(), "gives the ingot: " + what);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** What a probe or a computer without a side gets. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void withoutASideYouMayLookButNotTouch(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        for (Face face : Face.values()) {
+            caster.sides().setMode(face, SideMode.OFF);
+        }
+        caster.output().setItem(0, new ItemStack(Items.IRON_INGOT));
+        caster.leftovers().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), 100), IFluidHandler.FluidAction.EXECUTE);
+        IItemHandler items = items(helper, CASTER, null);
+        IFluidHandler fluid = fluid(helper, null);
+        helper.assertTrue(items.getStackInSlot(9).is(Items.IRON_INGOT), "the ingot is in view");
+        helper.assertFalse(takes(items, new ItemStack(Items.RAW_IRON)) || gives(items), "but nothing moves");
+        helper.assertValueEqual(fluid.getFluidInTank(0).getAmount(), 100, "mB in view");
+        helper.assertTrue(fluid.drain(100, IFluidHandler.FluidAction.SIMULATE).isEmpty(), "but none comes out");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aPipeHearsAboutANewModeAndATurnedBlock(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        int[] told = {0};
+        BlockCapabilityCache<IItemHandler, Direction> pipe = BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK,
+                helper.getLevel(), helper.absolutePos(CASTER), Direction.SOUTH, () -> true, () -> told[0]++);
+        helper.assertTrue(gives9(pipe.getCapability()), "the front gives");
+        caster.sides().setMode(Face.FRONT, SideMode.OFF);
+        helper.assertValueEqual(told[0], 1, "calls after the change");
+        helper.assertTrue(pipe.getCapability() == null, "the pipe's old handler is gone");
+
+        // Front to the east now, so the south side is the block's left.
+        helper.setBlock(CASTER, helper.getBlockState(CASTER).setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+        helper.assertTrue(told[0] >= 1 && pipe.getCapability() != null && !gives9(pipe.getCapability()), "that side only takes");
+        helper.assertTrue(items(helper, CASTER, Direction.EAST) == null, "the closed front turned with the block");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theSettingsTurnWithTheBlockAndSurviveAReload(GameTestHelper helper) {
+        BlockSides sides = caster(helper).sides();
+        sides.setMode(Face.LEFT, SideMode.OFF);
+        sides.setMode(Face.RIGHT, SideMode.IN_AND_OUT);
+        sides.setPulls(true);
+        sides.setPushes(false);
+        helper.assertValueEqual(sides.mode(Direction.WEST), SideMode.OFF, "left of a front to the south");
+        helper.assertValueEqual(sides.mode(Direction.EAST), SideMode.IN_AND_OUT, "right of a front to the south");
+
+        helper.setBlock(CASTER, helper.getBlockState(CASTER).setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
+        sides = reload(helper, CASTER).sides();
+        helper.assertValueEqual(sides.mode(Direction.NORTH), SideMode.OFF, "left of a front to the west");
+        helper.assertValueEqual(sides.mode(Direction.SOUTH), SideMode.IN_AND_OUT, "right of a front to the west");
+        helper.assertValueEqual(sides.mode(Direction.WEST), SideMode.OUTPUT, "the front itself");
+        helper.assertTrue(sides.pulls() && !sides.pushes(), "Pull and Push after the reload");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void pullTakesOnlyWhatItCanCastAndOnlyThroughInputFaces(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        Container above = chest(helper, ABOVE_CASTER, new ItemStack(Items.STICK, 5), new ItemStack(Items.RAW_IRON, 2));
+        Container front = chest(helper, BEFORE_CASTER, new ItemStack(Items.RAW_GOLD, 2));
+        caster.sides().setMode(Face.FRONT, SideMode.IN_AND_OUT);
+        caster.sides().setPushes(false);
+        caster.workTick();
+        helper.assertTrue(caster.input().isEmpty() && caster.batch() == null, "Pull is off");
+
+        caster.sides().setPulls(true);
+        run(caster);
+        helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 3, "ingots from the chest on top");
+        helper.assertValueEqual(above.countItem(Items.STICK), 5, "sticks left where they were");
+        helper.assertValueEqual(front.countItem(Items.RAW_GOLD), 2, "raw gold behind a face that also gives");
+        helper.succeed();
+    }
+
+    /** The chest doesn't tell anyone it was filled, so the Caster has to look by itself. */
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
+    public static void aPullingCasterNoticesAChestFillingUp(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        Container above = chest(helper, ABOVE_CASTER);
+        caster.sides().setPulls(true);
+        helper.runAfterDelay(30, () -> above.setItem(4, new ItemStack(Items.RAW_IRON, 2)));
+        helper.succeedWhen(() -> helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 3, "ingots"));
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void pushFillsEveryFaceThatGives(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        Container front = chest(helper, BEFORE_CASTER);
+        Container above = chest(helper, ABOVE_CASTER);
+        caster.sides().setPushes(false);
+        order(helper, caster, new ItemStack(Items.RAW_IRON, 2), CastTarget.DEFAULT);
+        run(caster);
+        helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 3, "ingots kept while Push is off");
+
+        caster.sides().setPushes(true);
+        caster.workTick();
+        helper.assertValueEqual(front.countItem(Items.IRON_INGOT), 3, "ingots in front");
+        for (int slot = 0; slot < front.getContainerSize(); slot++) {
+            front.setItem(slot, new ItemStack(Items.STICK, 64));
+        }
+        caster.sides().setMode(Face.TOP, SideMode.OUTPUT);
+        caster.output().setItem(0, new ItemStack(Items.IRON_INGOT, 7));
+        helper.runAfterDelay(SearedCasterBlockEntity.RECHECK_INTERVAL_TICKS + 5, () -> {
+            helper.assertValueEqual(above.countItem(Items.IRON_INGOT), 7, "ingots on top once the front is full");
+            helper.succeed();
+        });
+    }
+
+    /** A chute would take the ingots back into the melt, and a second Caster would cast them again. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void nothingIsPushedIntoItsOwnMultiblock(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        for (Block neighbour : new Block[] {ForgeweaveBlocks.SEARED_CHUTE.get(),
+                ForgeweaveBlocks.SEARED_CASTER.get()}) {
+            helper.setBlock(SECOND, neighbour.defaultBlockState());
+            SearedCasterGameTests.core(helper).updateStructure();
+            helper.assertTrue(SearedCasterGameTests.core(helper).isFormed(), "the wall still stands");
+            if (helper.getBlockEntity(SECOND) instanceof SearedCasterBlockEntity other) {
+                other.rack().setDefault(CastRack.BASIN);
+                other.output().setItem(0, new ItemStack(Items.RAW_IRON, 9));
+                other.sides().setMode(Face.LEFT, SideMode.IN_AND_OUT);
+                other.sides().setMode(Face.RIGHT, SideMode.IN_AND_OUT);
+                other.sides().setMode(Face.BACK, SideMode.IN_AND_OUT);
+            }
+            helper.assertTrue(items(helper, SECOND, Direction.WEST) != null, "there is a handler to stay out of: " + neighbour);
+            caster.output().setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+            caster.sides().setMode(Face.RIGHT, SideMode.OUTPUT);
+            caster.workTick();
+            helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 5, "ingots kept beside " + neighbour);
+
+            caster.sides().setMode(Face.RIGHT, SideMode.INPUT);
+            caster.sides().setPulls(true);
+            caster.workTick();
+            helper.assertTrue(caster.input().isEmpty() && caster.batch() == null, "nothing pulled out of " + neighbour);
+            caster.sides().setPulls(false);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void nothingIsPushedIntoAHopperThatPointsHere(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        helper.setBlock(BEFORE_CASTER, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.NORTH)
+                .setValue(HopperBlock.ENABLED, false));
+        caster.output().setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+        caster.workTick();
+        helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 5, "ingots kept from a hopper that feeds the Caster");
+
+        helper.setBlock(BEFORE_CASTER, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
+        caster.workTick();
+        helper.assertTrue(caster.output().isEmpty(), "one that points elsewhere takes them");
+        helper.succeed();
+    }
+
+    /** The way an AE2 pattern provider uses it: it inserts through the face its results come back out of. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void oneFaceCanTakeItemsAndPushTheResults(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        Container front = chest(helper, BEFORE_CASTER);
+        caster.sides().setMode(Face.FRONT, SideMode.IN_AND_OUT);
+        caster.sides().setPulls(true);
+        IItemHandler face = items(helper, CASTER, Direction.SOUTH);
+        helper.assertValueEqual(face.insertItem(0, new ItemStack(Items.RAW_IRON, 2), false).getCount(), 0, "raw iron refused");
+        run(caster);
+        helper.assertValueEqual(front.countItem(Items.IRON_INGOT), 3, "ingots pushed back through the same face");
+        steps(caster, 10);
+        helper.assertValueEqual(front.countItem(Items.IRON_INGOT), 3, "ingots a moment later, not pulled in again");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theButtonsStepThroughTheModes(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        BlockSides sides = caster.sides();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SearedCasterMenu menu = (SearedCasterMenu) caster.createMenu(1, player.getInventory(), player);
+
+        press(menu, player, Face.TOP.ordinal());
+        helper.assertValueEqual(sides.mode(Face.TOP), SideMode.OUTPUT, "a left click goes on");
+        press(menu, player, BlockSides.PREVIOUS_BUTTON + Face.TOP.ordinal());
+        press(menu, player, BlockSides.PREVIOUS_BUTTON + Face.TOP.ordinal());
+        helper.assertValueEqual(sides.mode(Face.TOP), SideMode.OFF, "a right click goes back");
+        press(menu, player, BlockSides.PREVIOUS_BUTTON + Face.TOP.ordinal());
+        helper.assertValueEqual(sides.mode(Face.TOP), SideMode.IN_AND_OUT, "and around");
+
+        helper.assertTrue(sides.facesInside(Face.BACK) && !sides.facesInside(Face.FRONT), "only the back looks inside");
+        press(menu, player, Face.BACK.ordinal());
+        helper.assertValueEqual(sides.mode(Face.BACK), SideMode.OFF, "the face inside can't be set");
+
+        press(menu, player, BlockSides.PULL_BUTTON);
+        press(menu, player, BlockSides.PUSH_BUTTON);
+        helper.assertTrue(sides.pulls() && !sides.pushes(), "both switches");
+
+        // What vanilla asks before it hands a click on.
+        BlockPos at = helper.absolutePos(CASTER);
+        player.setPos(at.getX(), at.getY(), at.getZ());
+        helper.assertTrue(menu.stillValid(player), "a player next to it may click");
+        player.setPos(at.getX() + 9, at.getY(), at.getZ());
+        helper.assertFalse(menu.stillValid(player), "one nine blocks away may not");
+        helper.succeed();
+    }
+
+    /** What the panel draws, after the trip to the client. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void thePanelKnowsTheSettingsAndTheNeighbours(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = caster(helper);
+        chest(helper, BEFORE_CASTER);
+        caster.sides().setMode(Face.TOP, SideMode.IN_AND_OUT);
+        caster.sides().setPulls(true);
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess(),
+                ConnectionType.NEOFORGE);
+        CasterView.STREAM_CODEC.encode(buf, caster.view());
+        SidesView view = CasterView.STREAM_CODEC.decode(buf).sides();
+        helper.assertValueEqual(buf.readableBytes(), 0, "bytes left over");
+        for (Face face : Face.values()) {
+            helper.assertValueEqual(view.mode(face), caster.sides().mode(face), "mode of " + face);
+            helper.assertValueEqual(view.isInside(face), face == Face.BACK, face + " faces the inside");
+        }
+        helper.assertTrue(view.pull() && view.push(), "both switches are on");
+        helper.assertTrue(view.block() == helper.getBlockState(CASTER), "the block's own state, for its front");
+        helper.assertValueEqual(view.neighbour(Face.FRONT), Blocks.BARREL.getName(), "neighbour in front");
+        helper.assertTrue(view.neighbour(Face.TOP).getString().isEmpty(), "nothing on top");
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static SearedCasterBlockEntity caster(GameTestHelper helper) {
+        return smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+    }
+
+    private static void press(SearedCasterMenu menu, Player player, int button) {
+        menu.clickMenuButton(player, SearedCasterMenu.SIDES_BUTTON + button);
+    }
+
+    private static Container chest(GameTestHelper helper, BlockPos pos, ItemStack... stacks) {
+        helper.setBlock(pos, Blocks.BARREL);
+        Container chest = helper.getBlockEntity(pos);
+        for (int slot = 0; slot < stacks.length; slot++) {
+            chest.setItem(slot, stacks[slot]);
+        }
+        return chest;
+    }
+
+    private static IFluidHandler fluid(GameTestHelper helper, Direction side) {
+        return helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(CASTER), side);
+    }
+
+    private static boolean takes(IItemHandler items, ItemStack stack) {
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            if (items.insertItem(slot, stack, true).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean gives(IItemHandler items) {
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            if (!items.extractItem(slot, 1, true).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a handler is one that only shows the nine output slots. */
+    private static boolean gives9(IItemHandler items) {
+        return items.getSlots() == 9 && !items.isItemValid(0, new ItemStack(Items.RAW_IRON));
+    }
+}

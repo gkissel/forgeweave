@@ -77,7 +77,7 @@ public class AdvancementPathGameTests {
             "smeltery/emboss", "smeltery/combat_modifier", "smeltery/cast", "smeltery/core_tier",
             "smeltery/hotter_fuel", "alloys/deep", "alloys/deepest");
 
-    private static final int NEW_STEPS = 21;
+    private static final int NEW_STEPS = 22;
 
     private static final Set<String> ARMOR_STEPS =
             Set.of("armor/first_piece", "armor/full_set", "armor/leveled", "armor/heavy_set");
@@ -97,11 +97,12 @@ public class AdvancementPathGameTests {
         helper.succeed();
     }
 
-    /** Classic: no armor, levels, energized tank or Track B, and manyullyn is the end of the path. */
+    /** Classic: no armor, levels, energized tank, seared Caster or Track B, and manyullyn is the end of the path. */
     @GameTest(template = "empty")
     public static void theClassicPresetEndsThePathAtManyullyn(GameTestHelper helper) {
         assertGone(helper, ForgeweaveConfig.CLASSIC, true,
-                union(ARMOR_STEPS, LEVEL_STEPS, TRACK_B_LADDER, Set.of("smeltery/energized", "alloys/deep")));
+                union(ARMOR_STEPS, LEVEL_STEPS, TRACK_B_LADDER, Set.of("smeltery/energized", "smeltery/caster",
+                        "alloys/deep")));
         with(ForgeweaveConfig.CLASSIC, true, () -> {
             AdvancementTree tree = tree(helper);
             helper.assertTrue(!node(tree, "mining/manyullyn").children().iterator().hasNext(),
@@ -116,6 +117,7 @@ public class AdvancementPathGameTests {
     public static void aToggleTakesOnlyItsOwnSteps(GameTestHelper helper) {
         assertGone(helper, ForgeweaveConfig.ARMOR, false, ARMOR_STEPS);
         assertGone(helper, ForgeweaveConfig.ENERGIZED_TANK, false, Set.of("smeltery/energized"));
+        assertGone(helper, ForgeweaveConfig.SEARED_CASTER, false, Set.of("smeltery/caster"));
         assertGone(helper, ForgeweaveConfig.GEN_TRACK_B_ORES, false, TRACK_B_LADDER);
         assertGone(helper, ForgeweaveConfig.TRACK_B_MATERIALS, false, union(TRACK_B_LADDER, Set.of("alloys/deep")));
         assertGone(helper, ForgeweaveConfig.MODERN_MATERIALS, false, Set.of());
@@ -130,7 +132,8 @@ public class AdvancementPathGameTests {
         assertGone(helper, ForgeweaveConfig.SMELTERY, false, union(TRACK_B_LADDER, Set.of("smeltery/build_smeltery",
                 "smeltery/seared_furnace", "smeltery/first_melt", "smeltery/melted_creature", "smeltery/first_cast",
                 "smeltery/cast", "smeltery/core_tier", "smeltery/end_core", "smeltery/deep_core", "smeltery/hotter_fuel",
-                "smeltery/energized", "smeltery/first_alloy", "alloys/deep", "mining/iron_head", "mining/manyullyn")));
+                "smeltery/energized", "smeltery/caster", "smeltery/first_alloy", "alloys/deep", "mining/iron_head",
+                "mining/manyullyn")));
         helper.succeed();
     }
 

@@ -577,6 +577,7 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.ENERGIZED_TANK.get()); // #972, M8 D-M8-11
         output.accept(ForgeweaveItems.SEARED_DUCT.get());
         output.accept(ForgeweaveItems.SEARED_CHUTE.get());
+        output.accept(ForgeweaveItems.SEARED_CASTER.get()); // #986
         output.accept(ForgeweaveItems.SEARED_CHANNEL.get()); // #441, parity audit T9
         output.accept(ForgeweaveItems.SEARED_GLASS.get());
 

@@ -1371,8 +1371,14 @@ public class BookScreen extends Screen {
                 ? null : this.minecraft.level.registryAccess();
     }
 
-    /** A whole centred title is one block: it wraps, but it never splits across leaves. */
+    /**
+     * A whole centred title is one block: it wraps, but it never splits across leaves. An empty one is
+     * upstream's way to say that a page goes on from the one before, and takes no room.
+     */
     private void titleBlock(List<Block> blocks, Component title) {
+        if (title.getString().isEmpty()) {
+            return;
+        }
         List<FormattedCharSequence> lines = this.font.split(title, PAGE_TEXT_W);
         blocks.add(new Block(lines.size() * this.font.lineHeight + 5, (graphics, x, y) -> {
             int cursor = y;

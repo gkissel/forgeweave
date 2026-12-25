@@ -1,0 +1,130 @@
+package dev.gkissel.forgeweave.caster;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackLinkedSet;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluid;
+
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
+
+import dev.gkissel.forgeweave.casting.CastingRecipe;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.material.MaterialFamily;
+import dev.gkissel.forgeweave.recipe.MeltingRecipe;
+
+/**
+ * The casting and melting recipes a Caster may use, sorted so that a lookup doesn't walk the eleven
+ * thousand casting rows. Server side only.
+ *
+ * <p>A casting row counts when it names its fluid, keeps its cast and leaves the result where results
+ * go. That rules out clay casts, making new casts and filling buckets, which stay the casting table's
+ * job. Basin rows count only when they start from an empty basin, because a Caster's basin holds nothing.
+ */
+public final class CasterRecipes {
+    private static final int MELT_CACHE_LIMIT = 1024;
+
+    @Nullable
+    private static CasterRecipes current;
+
+    private final Registry<CastingRecipe> source;
+    private final RegistryAccess registries;
+    private final int materialToggles = materialToggles();
+    private final Map<Fluid, List<CastingRecipe>> byFluid = new IdentityHashMap<>();
+    private final Set<Ingredient> casts = new LinkedHashSet<>();
+    private final Map<Item, Boolean> isCast = new IdentityHashMap<>();
+    private final Map<ItemStack, Optional<MeltingRecipe>> melts =
+            new Object2ObjectOpenCustomHashMap<>(ItemStackLinkedSet.TYPE_AND_TAG);
+
+    private CasterRecipes(RegistryAccess registries, Registry<CastingRecipe> source) {
+        this.registries = registries;
+        this.source = source;
+        for (CastingRecipe recipe : source) {
+            if (!isAllowed(recipe)) {
+                continue;
+            }
+            byFluid.computeIfAbsent(recipe.fluid().orElseThrow(), fluid -> new ArrayList<>()).add(recipe);
+            recipe.cast().ifPresent(casts::add);
+        }
+    }
+
+    public static CasterRecipes of(RegistryAccess registries) {
+        Registry<CastingRecipe> source = registries.registryOrThrow(CastingRecipe.REGISTRY);
+        if (current == null || current.source != source || current.materialToggles != materialToggles()) {
+            current = new CasterRecipes(registries, source);
+        }
+        return current;
+    }
+
+    /** Which material groups are on, a bit each. A pack can flip them while the server runs, and that changes what melts. */
+    private static int materialToggles() {
+        int bits = 0;
+        for (MaterialFamily family : MaterialFamily.values()) {
+            bits |= family.enabled() ? 1 << family.ordinal() : 0;
+        }
+        return bits;
+    }
+
+    /** What a cast or an item matches can follow its tags, and those change with a reload. */
+    public static void onTagsUpdated(TagsUpdatedEvent event) {
+        if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) {
+            current = null;
+        }
+    }
+
+    /** Whether a Caster may cast {@code recipe} at all, see the class javadoc. */
+    public static boolean isAllowed(CastingRecipe recipe) {
+        return recipe.fluid().isPresent() && !recipe.consumesCast() && !recipe.resultInInput()
+                && recipe.cast().isPresent() == (recipe.station() == CastingRecipe.Station.TABLE);
+    }
+
+    /** Whether {@code stack} belongs on a rack: some allowed recipe is cast through it. */
+    public boolean isCast(ItemStack stack) {
+        return !stack.isEmpty() && isCast.computeIfAbsent(stack.getItem(),
+                item -> casts.stream().anyMatch(cast -> cast.test(stack)));
+    }
+
+    /** What {@code fluid} becomes at {@code position}, or {@code null}. */
+    @Nullable
+    public CastingRecipe casting(CastRack.Position position, Fluid fluid) {
+        return CastingRecipe.find(byFluid.getOrDefault(fluid, List.of()), position.station(), position.cast(), fluid);
+    }
+
+    /** What {@code stack} melts into, or {@code null}. */
+    @Nullable
+    public MeltingRecipe melting(ItemStack stack) {
+        if (stack.isEmpty() || !ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY)) {
+            return null;
+        }
+        Optional<MeltingRecipe> known = melts.get(stack);
+        if (known == null) {
+            if (melts.size() >= MELT_CACHE_LIMIT) {
+                melts.clear();
+            }
+            known = MeltingRecipe.find(registries, stack);
+            melts.put(stack.copyWithCount(1), known);
+        }
+        return known.orElse(null);
+    }
+
+    /** Whether {@code stack} melts into nothing but fluids that can be cast at {@code position}. */
+    public boolean canCast(ItemStack stack, CastRack.Position position) {
+        MeltingRecipe melting = melting(stack);
+        return melting != null && casting(position, melting.fluid()) != null
+                && melting.byproduct().map(byproduct -> casting(position, byproduct.fluid()) != null).orElse(true);
+    }
+}
