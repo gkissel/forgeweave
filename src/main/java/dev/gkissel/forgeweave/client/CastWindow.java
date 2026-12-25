@@ -9,6 +9,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.ScreenDirection;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -187,6 +189,12 @@ final class CastWindow {
         @Override
         public void onPress(InputWithModifiers input) {
             screen.selectCast(cast);
+        }
+
+        /** The lines overlap by a pixel, and the border Minecraft starts from lies past the next line's top. */
+        @Override
+        public ScreenRectangle getBorderForArrowNavigation(ScreenDirection direction) {
+            return getRectangle();
         }
 
         @Override
