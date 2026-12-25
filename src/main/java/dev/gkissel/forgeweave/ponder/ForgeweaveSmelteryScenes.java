@@ -276,32 +276,34 @@ public final class ForgeweaveSmelteryScenes {
         scene.idle(60);
         ForgeweaveCastingScenes.faucet(scene, util, TIERS_FAUCET, fluidId, 0);
         ForgeweaveCastingScenes.searedTank(scene, util, TIERS_SOURCE, fluidId, 0);
-        swapCore(scene, toCore);
+        swapCore(scene, TIERS_CORE, toCore, new BlockPos(1, 1, 1), new BlockPos(3, 3, 3));
     }
 
     /**
      * The same wall cell, the next tier's block, facing and lit as before ({@code Block.withPropertiesOf}),
-     * then the walls follow it the way {@link SearedTier#spreadTier} does in the world.
+     * then the walls follow it the way {@link SearedTier#spreadTier} does in the world. {@code from}
+     * and {@code to} are the smeltery's outer corners, floor included.
      */
-    private static void swapCore(SceneBuilder scene, Block toCore) {
-        scene.world().modifyBlock(TIERS_CORE, state -> toCore.withPropertiesOf(state), true);
-        scene.effects().indicateSuccess(TIERS_CORE);
-        spreadTier(scene, ((SmelteryControllerBlock) toCore).core());
+    static void swapCore(SceneBuilder scene, BlockPos core, Block toCore, BlockPos from, BlockPos to) {
+        scene.world().modifyBlock(core, state -> toCore.withPropertiesOf(state), true);
+        scene.effects().indicateSuccess(core);
+        spreadTier(scene, core, ((SmelteryControllerBlock) toCore).core(), from, to);
         scene.idle(10);
     }
 
     /**
-     * The scene's copy of the in-world wave: every tiered block in the 1x1x2 smeltery's shell (bricks,
+     * The scene's copy of the in-world wave: every tiered block in the smeltery's shell (bricks,
      * the tank, the glass) flips to {@code tier}, one Manhattan ring from the core at a time, the
      * last ring landing {@link SearedTier#WAVE_TICKS} after the first. Scripted here because a Ponder
      * scene never runs the core's scan.
      */
-    private static void spreadTier(SceneBuilder scene, SmelteryCore tier) {
+    private static void spreadTier(SceneBuilder scene, BlockPos core, SmelteryCore tier, BlockPos from, BlockPos to) {
         Map<Integer, List<BlockPos>> rings = new TreeMap<>();
-        for (BlockPos pos : BlockPos.betweenClosed(1, 1, 1, 3, 3, 3)) {
-            boolean interior = pos.getX() == 2 && pos.getZ() == 2 && pos.getY() >= 2;
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            boolean interior = pos.getX() > from.getX() && pos.getX() < to.getX() && pos.getZ() > from.getZ()
+                    && pos.getZ() < to.getZ() && pos.getY() > from.getY();
             if (!interior) {
-                rings.computeIfAbsent(TIERS_CORE.distManhattan(pos), key -> new ArrayList<>()).add(pos.immutable());
+                rings.computeIfAbsent(core.distManhattan(pos), key -> new ArrayList<>()).add(pos.immutable());
             }
         }
         int step = SearedTier.WAVE_TICKS / ((TreeMap<Integer, List<BlockPos>>) rings).lastKey();

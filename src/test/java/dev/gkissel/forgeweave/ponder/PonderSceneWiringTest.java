@@ -88,9 +88,9 @@ class PonderSceneWiringTest {
         RecordingHelper helper = new RecordingHelper();
         new ForgeweavePonderPlugin().registerScenes(helper);
 
-        assertEquals(11, helper.scenes.size(),
+        assertEquals(12, helper.scenes.size(),
                 "#664's smeltery scene, #700's sizes and casting scenes (casting on faucet and channel), #682's armor scene, "
-                        + "#891's furnace and reservoir scenes and the core tiers scene on all four cores");
+                        + "#891's furnace and reservoir scenes, the core tiers scene on all four cores and #986's Caster scene");
         RegisteredScene scene = helper.scenes.get(0);
         assertEquals(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "standard_core"), scene.component(),
                 "the scene is registered on the smeltery controller item");
@@ -254,6 +254,21 @@ class PonderSceneWiringTest {
         assertFacings("core_tiers", Map.of(
                 "forgeweave:standard_core", "north",
                 "forgeweave:faucet", "east"));
+    }
+
+    /** #986: the Caster's scene is on the Caster's own item, and the camera sees the Caster's face. */
+    @Test
+    void casterSceneIsRegisteredOnTheCaster() throws IOException {
+        RecordingHelper helper = new RecordingHelper();
+        new ForgeweavePonderPlugin().registerScenes(helper);
+
+        assertTrue(helper.scenes.stream().anyMatch(s -> s.component().getPath().equals("seared_caster")
+                && s.schematic().getPath().equals("seared_caster")), helper.scenes.toString());
+        assertFacings("seared_caster", Map.of(
+                "forgeweave:standard_core", "north",
+                "forgeweave:seared_caster", "north",
+                "minecraft:hopper", "down",
+                "minecraft:chest", "north"));
     }
 
     private static void assertFacings(String schematic, Map<String, String> expected) throws IOException {

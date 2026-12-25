@@ -69,6 +69,8 @@ public final class ForgeweavePonderPlugin implements PonderPlugin {
         helper.addStoryBoard(ForgeweaveItems.NETHER_CORE.getId(), "core_tiers", ForgeweaveSmelteryScenes::cores);
         helper.addStoryBoard(ForgeweaveItems.END_CORE.getId(), "core_tiers", ForgeweaveSmelteryScenes::cores);
         helper.addStoryBoard(ForgeweaveItems.DEEP_CORE.getId(), "core_tiers", ForgeweaveSmelteryScenes::cores);
+        // #986 -- the seared Caster in a smeltery's wall.
+        helper.addStoryBoard(ForgeweaveItems.SEARED_CASTER.getId(), "seared_caster", ForgeweaveSearedCasterScenes::casting);
     }
 
     /**
