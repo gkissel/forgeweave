@@ -198,7 +198,6 @@ public class PonderSchematicGameTests {
         tank.tank().fill(new FluidStack(Fluids.LAVA, 1000), false);
         BlockPos casterPos = new BlockPos(3, 3, 1).offset(OFFSET);
         SearedCasterBlockEntity caster = helper.getBlockEntity(casterPos, SearedCasterBlockEntity.class);
-        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
         HopperBlockEntity hopper = helper.getBlockEntity(casterPos.above(), HopperBlockEntity.class);
         hopper.setItem(0, new ItemStack(Items.RAW_IRON, 2));
         helper.succeedWhen(() -> helper.assertContainerContains(casterPos.north(), Items.IRON_INGOT));
@@ -242,7 +241,6 @@ public class PonderSchematicGameTests {
         tank.tank().fill(new FluidStack(Fluids.LAVA, 1000), false);
         BlockPos casterPos = new BlockPos(3, 3, 1).offset(OFFSET);
         AlloyCasterBlockEntity caster = helper.getBlockEntity(casterPos, AlloyCasterBlockEntity.class);
-        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
         caster.pickAlloy(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "manyullyn"));
         HopperBlockEntity hopper = helper.getBlockEntity(casterPos.above(), HopperBlockEntity.class);
         hopper.setItem(0, ForgeweaveItems.RAW_COBALT.toStack(2));
@@ -258,9 +256,7 @@ public class PonderSchematicGameTests {
         SearedTankBlockEntity tank = helper.getBlockEntity(new BlockPos(4, 3, 2).offset(OFFSET), SearedTankBlockEntity.class);
         tank.tank().fill(new FluidStack(Fluids.LAVA, 1000), false);
         SearedCasterBlockEntity seared = helper.getBlockEntity(new BlockPos(2, 3, 2).offset(OFFSET), SearedCasterBlockEntity.class);
-        seared.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
         AlloyCasterBlockEntity alloy = helper.getBlockEntity(new BlockPos(1, 3, 2).offset(OFFSET), AlloyCasterBlockEntity.class);
-        alloy.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
         alloy.pickAlloy(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "manyullyn"));
         BlockPos hubPos = new BlockPos(5, 3, 2).offset(OFFSET);
         HopperBlockEntity hopper = helper.getBlockEntity(hubPos.above(), HopperBlockEntity.class);

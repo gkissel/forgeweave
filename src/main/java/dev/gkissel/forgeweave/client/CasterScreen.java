@@ -9,7 +9,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -23,16 +25,18 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterView;
 import dev.gkissel.forgeweave.menu.CasterMenu;
+import dev.gkissel.forgeweave.menu.SelectCastPayload;
 
 /**
  * What the seared Caster's screen and the Alloy Caster's share: input on the left, output on the right,
- * and between them the fuel, the flame and the arrow, the cast rack and a line saying what is going on.
+ * and between them the fuel, the flame and the arrow, the selected cast and a line saying what is going on.
  *
  * <p>The sheets are original art from {@code scripts/generate_seared_caster_textures.py}, which draws
  * every frame at the coordinates used here. The pieces both screens use are on the seared Caster's.
@@ -41,7 +45,7 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     static final Identifier SHEET =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/gui/seared_caster.png");
     static final int SHEET_SIZE = 256;
-    /** The basin's position shows the basin block's own side. */
+    /** The basin shows the side of its block. */
     private static final Identifier BASIN =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/block/casting_basin_side.png");
 
@@ -65,7 +69,6 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     private static final int CAST_X = 150;
     static final int LINE_Y = 18;
 
-    private static final int BASIN_X = CasterMenu.RACK_X + CastRack.BASIN * 18;
     private static final int STATUS_X = 7;
     private static final int STATUS_Y = 99;
     private static final int STATUS_WIDTH = 162;
@@ -74,7 +77,6 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     static final int TEXT_COLOR = 0xFF404040;
     private static final int HOST_COLOR = 0xFF6E6E6E;
     static final int DEFAULT_COLOR = 0xFFFFD860;
-    static final int ACTIVE_COLOR = 0xFF28C83C;
     private static final int ORDER_BACKGROUND = 0xE0141414;
 
     private static final String KEY_PREFIX = "gui.forgeweave.seared_caster.";
@@ -82,6 +84,11 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
 
     private final SideSettingsPanel sides =
             new SideSettingsPanel(() -> view().sides(), button -> press(CasterMenu.SIDES_BUTTON + button));
+    private final CastWindow casts = new CastWindow(this);
+    @Nullable
+    private CastRow castRow;
+    /** Whether the mouse button went down on the window with the casts, which may have closed since. */
+    private boolean pressedCasts;
 
     private final Identifier panel;
 
@@ -96,6 +103,8 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     protected void init() {
         super.init();
         sides.place(leftPos + CasterMenu.SETTINGS_RIGHT, topPos + CasterMenu.SETTINGS_Y);
+        castRow = addRenderableWidget(new CastRow(this, leftPos, topPos));
+        casts.init(leftPos, topPos).forEach(this::addRenderableWidget);
     }
 
     final CasterView view() {
@@ -106,6 +115,48 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         if (minecraft != null && minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
         }
+    }
+
+    final Font font() {
+        return font;
+    }
+
+    /* Choosing a cast */
+
+    /** Whether the window with every cast is open. */
+    final boolean choosesCast() {
+        return casts.isOpen();
+    }
+
+    /** Opens or closes that window, and keeps the keyboard's focus in reach. */
+    final void openCasts(boolean open) {
+        casts.setOpen(open);
+        if (!open) {
+            focusCastRow();
+        } else if (minecraft != null && minecraft.getLastInputType().isKeyboard() && casts.selectedCell() != null) {
+            setFocused(casts.selectedCell());
+        }
+    }
+
+    private void focusCastRow() {
+        if (getFocused() instanceof CastWindow.Cell) {
+            setFocused(castRow);
+        }
+    }
+
+    /** A widget keeps the focus after a mouse click, which only means something to whoever uses the keyboard. */
+    static boolean isLit(AbstractWidget widget) {
+        return widget.isHovered() || widget.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
+    }
+
+    final void selectCast(CastTarget cast) {
+        ClientPacketDistributor.sendToServer(new SelectCastPayload(menu.containerId, cast));
+        openCasts(false);
+    }
+
+    /** Whether the side settings lie on top of everything else there. */
+    final boolean isCovered(double mouseX, double mouseY) {
+        return sides.covers(mouseX, mouseY);
     }
 
     /* What each screen has of its own */
@@ -123,7 +174,6 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     @Override
     public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractContents(graphics, mouseX, mouseY, partialTick);
-        renderMarks(graphics, view());
         sides.render(graphics, mouseX, mouseY);
     }
 
@@ -147,11 +197,24 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, leftPos + ARROW_X, topPos + LINE_Y, 192, 97,
                 ARROW_WIDTH * view.progress() / CasterView.FULL, ARROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
 
-        basin(graphics, leftPos + BASIN_X, topPos + CasterMenu.RACK_Y);
-        if (view.activePosition() == CastRack.BASIN) {
-            basin(graphics, leftPos + CAST_X, topPos + LINE_Y);
-        } else if (view.activePosition() >= 0) {
-            graphics.item(menu.getSlot(view.activePosition()).getItem(), leftPos + CAST_X, topPos + LINE_Y);
+        renderCast(graphics, view.active(), leftPos + CAST_X, topPos + LINE_Y);
+        casts.renderBack(graphics);
+    }
+
+    /** A cast as its item, or the flat side of the basin. */
+    static void renderCast(GuiGraphicsExtractor graphics, CastTarget cast, int x, int y) {
+        if (cast.isBasin()) {
+            basin(graphics, x, y);
+        } else {
+            graphics.item(cast.icon(), x, y);
+        }
+    }
+
+    /** Nothing shows through the window with the casts. */
+    @Override
+    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
+        if (!casts.covers(leftPos + slot.x, topPos + slot.y)) {
+            super.extractSlot(graphics, slot, mouseX, mouseY);
         }
     }
 
@@ -184,11 +247,7 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         graphics.fill(0, 0, 9, 9, ORDER_BACKGROUND);
         graphics.pose().translate(0.5F, 0.5F);
         graphics.pose().scale(0.5F, 0.5F);
-        if (target.isBasin()) {
-            basin(graphics, 0, 0);
-        } else {
-            graphics.item(new ItemStack(target.cast()), 0, 0);
-        }
+        renderCast(graphics, target, 0, 0);
         graphics.pose().popMatrix();
     }
 
@@ -201,19 +260,11 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         graphics.text(font, host, HOST_RIGHT - font.width(host), titleLabelY, HOST_COLOR, false);
         graphics.text(font, translate("input"), CasterMenu.INPUT_PANEL_X + 7, SIDE_LABEL_Y, TEXT_COLOR, false);
         graphics.text(font, translate("output"), CasterMenu.OUTPUT_PANEL_X + 7, SIDE_LABEL_Y, TEXT_COLOR, false);
-        graphics.text(font, shorten(view.status().text(), STATUS_WIDTH - 8), STATUS_X + 4, STATUS_Y + 3,
-                ARGB.opaque(view.status().level().color()), false);
-    }
-
-    /** The default cast's frame and the bar under the one in use. Not a label, since the slots are drawn over those. */
-    private void renderMarks(GuiGraphicsExtractor graphics, CasterView view) {
-        int marked = leftPos + CasterMenu.RACK_X - 1 + view.defaultPosition() * 18;
-        int y = topPos + CasterMenu.RACK_Y;
-        graphics.outline(marked, y - 1, 18, 18, DEFAULT_COLOR);
-        graphics.outline(marked + 1, y, 16, 16, DEFAULT_COLOR);
-        if (view.activePosition() >= 0) {
-            int x = leftPos + CasterMenu.RACK_X - 1 + view.activePosition() * 18;
-            graphics.fill(x + 3, y + 18, x + 15, y + 20, ACTIVE_COLOR);
+        if (casts.isOpen()) {
+            graphics.text(font, translate("choose_a_cast"), CastWindow.TITLE_X, CastWindow.TITLE_Y, TEXT_COLOR, false);
+        } else {
+            graphics.text(font, shorten(view.status().text(), STATUS_WIDTH - 8), STATUS_X + 4, STATUS_Y + 3,
+                    ARGB.opaque(view.status().level().color()), false);
         }
     }
 
@@ -241,28 +292,55 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         if (sides.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (button == 0 && menu.getCarried().isEmpty()) {
-            if (isHovering(BASIN_X, CasterMenu.RACK_Y, 16, 16, mouseX, mouseY)) {
-                press(CastRack.BASIN);
-                return true;
-            }
-            if (clickOwn(mouseX, mouseY)) {
-                return true;
-            }
+        pressedCasts = casts.covers(mouseX, mouseY);
+        if (button == 0 && menu.getCarried().isEmpty() && clickOwn(mouseX, mouseY)) {
+            return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        boolean clicked = super.mouseClicked(event, doubleClick);
+        if (!casts.isOpen()) {
+            focusCastRow(); // the clicked cast is gone with its window
+        }
+        return clicked;
     }
 
-    /** In a narrow window the side settings lie on top of some slots, which are out of reach while they do. */
+    /** The slot that appears under the mouse when a pick closes the window must not take the carried stack. */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (pressedCasts) {
+            pressedCasts = false;
+            setDragging(false);
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (casts.covers(mouseX, mouseY)) {
+            casts.scrollBy(-(int) Math.signum(scrollY));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        return casts.keyPressed(event) || super.keyPressed(event);
+    }
+
+    /**
+     * The window with the casts lies on top of the inventory, and in a narrow window the side settings lie on
+     * top of some slots. All of those are out of reach meanwhile.
+     */
     @Override
     protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
-        return !sides.covers(mouseX, mouseY) && super.isHovering(x, y, width, height, mouseX, mouseY);
+        return !sides.covers(mouseX, mouseY) && !casts.covers(mouseX, mouseY) && super.isHovering(x, y, width, height, mouseX, mouseY);
     }
 
     /** The side panels are part of the screen, so dropping a stack on their frame doesn't throw it out. */
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top)
+        return super.hasClickedOutside(mouseX, mouseY, left, top) && !casts.covers(mouseX, mouseY)
                 && extraGuiAreas().stream().noneMatch(area -> area.contains((int) mouseX, (int) mouseY));
     }
 
@@ -295,8 +373,8 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         if (view.hasFuel() && isHovering(FUEL_X, GAUGE_Y, FUEL_WIDTH, GAUGE_HEIGHT, mouseX, mouseY)) {
             return fuelTooltip(view);
         }
-        if (isHovering(BASIN_X, CasterMenu.RACK_Y, 16, 16, mouseX, mouseY)) {
-            return List.of(translate("basin"), hint(view.defaultPosition() == CastRack.BASIN ? "is_default" : "make_default"));
+        if (view.active().isFixed() && isHovering(CAST_X, LINE_Y, 16, 16, mouseX, mouseY)) {
+            return List.of(view.active().name());
         }
         if (font.width(view.status().text()) > STATUS_WIDTH - 8
                 && isHovering(STATUS_X, STATUS_Y, STATUS_WIDTH, STATUS_HEIGHT, mouseX, mouseY)) {
@@ -308,16 +386,9 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     @Override
     protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
         List<Component> tooltip = new ArrayList<>(super.getTooltipFromContainerItem(stack));
-        int slot = hoveredSlot == null ? -1 : hoveredSlot.index;
-        int position = CasterMenu.rackPosition(slot);
-        int input = slot - CasterMenu.INPUT_START;
-        if (position >= 0) {
-            tooltip.add(hint(position == view().defaultPosition() ? "is_default" : "make_default"));
-            tooltip.add(hint("take_cast"));
-        } else if (input >= 0 && input < view().targets().size() && view().target(input).isFixed()) {
-            CastTarget target = view().target(input);
-            tooltip.add(Component.translatable(KEY_PREFIX + "ordered_with",
-                    target.isBasin() ? translate("basin") : target.cast().getName(target.cast().getDefaultInstance())).withStyle(ChatFormatting.GRAY));
+        int input = hoveredSlot == null ? -1 : hoveredSlot.index - CasterMenu.INPUT_START;
+        if (input >= 0 && input < view().targets().size() && view().target(input).isFixed()) {
+            tooltip.add(translate("ordered_with", view().target(input).name()).withStyle(ChatFormatting.GRAY));
         }
         return tooltip;
     }
@@ -351,11 +422,11 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         return minecraft == null ? null : minecraft.level;
     }
 
-    static MutableComponent translate(String key) {
-        return Component.translatable(KEY_PREFIX + key);
+    static MutableComponent translate(String key, Object... args) {
+        return Component.translatable(KEY_PREFIX + key, args);
     }
 
-    static Component hint(String key) {
+    static MutableComponent hint(String key) {
         return translate(key).withStyle(ChatFormatting.GRAY);
     }
 }

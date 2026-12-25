@@ -38,7 +38,6 @@ import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
 import dev.gkissel.forgeweave.caster.BlockSides;
 import dev.gkissel.forgeweave.caster.BlockSides.Face;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterView;
 import dev.gkissel.forgeweave.caster.SideMode;
@@ -117,7 +116,7 @@ public class CasterSidesGameTests {
         helper.assertTrue(TransferBridge.insert(items, 0, new ItemStack(Items.RAW_IRON, 2), false).isEmpty(), "raw iron goes in");
         helper.assertTrue(TransferBridge.extract(items, 0, 64, true).isEmpty(), "the input doesn't come back out");
         run(caster);
-        helper.assertTrue(TransferBridge.extract(items, 9, 64, false).is(Items.IRON_INGOT), "the default cast's ingots come out");
+        helper.assertTrue(TransferBridge.extract(items, 9, 64, false).is(Items.IRON_INGOT), "the selected cast's ingots come out");
         helper.assertTrue(caster.output().isEmpty(), "and none stay behind");
 
         caster.leftovers().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), 100), false);
@@ -286,7 +285,7 @@ public class CasterSidesGameTests {
             SearedCasterGameTests.core(helper).updateStructure();
             helper.assertTrue(SearedCasterGameTests.core(helper).isFormed(), "the wall still stands");
             if (helper.getLevel().getBlockEntity(helper.absolutePos(SECOND)) instanceof SearedCasterBlockEntity other) {
-                other.rack().setDefault(CastRack.BASIN);
+                other.selectCast(CastTarget.BASIN);
                 other.output().setItem(0, new ItemStack(Items.RAW_IRON, 9));
                 other.sides().setMode(Face.LEFT, SideMode.IN_AND_OUT);
                 other.sides().setMode(Face.RIGHT, SideMode.IN_AND_OUT);

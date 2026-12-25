@@ -67,7 +67,7 @@ final class CasterEmiRecipe extends BasicEmiRecipe {
         }
         if (!catalysts.isEmpty()) {
             EmiArt.slot(widgets, catalysts.getFirst(), CasterPage.CAST_X, CasterPage.SLOT_Y).catalyst(true)
-                    .appendTooltip(Component.translatable("jei.category.forgeweave.seared_caster.cast_kept"));
+                    .appendTooltip(Component.translatable("jei.category.forgeweave.seared_caster.built_in_cast"));
         }
         if (display.scalesWithCore() || display.usesBasin()) {
             widgets.add(new Buttons());
