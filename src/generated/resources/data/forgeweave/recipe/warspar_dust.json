@@ -9,7 +9,7 @@
       "value": "forgeweave:warspar_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "forgeweave:warspar_small_dust",
     "forgeweave:warspar_small_dust",

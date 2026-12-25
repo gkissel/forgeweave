@@ -9,7 +9,7 @@
       "value": "forgeweave:sunsteel_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "forgeweave:sunsteel_small_dust",
     "forgeweave:sunsteel_small_dust",

@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_antimony",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/antimony"
+    ],
+    "prefer": [
+      "modern_industrialization",
+      "ftbmaterials"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/antimony"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/antimony"
+      ]
+    }
+  ]
+}

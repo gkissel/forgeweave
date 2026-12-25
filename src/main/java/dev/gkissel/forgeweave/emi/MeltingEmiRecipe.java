@@ -77,6 +77,7 @@ final class MeltingEmiRecipe extends BasicEmiRecipe {
         var output = EmiArt.tank(widgets, result, OUTPUT_X, OUTPUT_Y, OUTPUT_SIZE, OUTPUT_SIZE, display.amount())
                 .recipeContext(this);
         display.coreMultiplierNote().ifPresent(output::appendTooltip);
+        display.coreSpeedNote().ifPresent(output::appendTooltip);
         EmiArt.texture(widgets, PANEL.background(), OVERLAY_U, OVERLAY_V, OUTPUT_SIZE, OUTPUT_SIZE, OUTPUT_X, OUTPUT_Y);
 
         if (!display.fuels().isEmpty()) {

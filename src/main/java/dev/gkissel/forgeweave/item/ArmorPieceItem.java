@@ -48,6 +48,7 @@ import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
@@ -189,7 +190,8 @@ public class ArmorPieceItem extends Item {
         // #969: an Apotheosis gem's armour, toughness or knockback-resistance attribute rides the
         // same three lines the plating and the modifiers already share, rather than adding attribute
         // modifiers of its own. 0 without Apotheosis or without sockets.
-        float armor = stats.armor() + ApotheosisSockets.armorBonus(stack);
+        // #1352: plated's +1 armor rides this line, the way toughness and knockback resistance do below.
+        float armor = stats.armor() + ForgeweaveModifiers.armorBonus(stack) + ApotheosisSockets.armorBonus(stack);
         if (armor > 0) {
             builder.add(Attributes.ARMOR, new AttributeModifier(id, armor, AttributeModifier.Operation.ADD_VALUE), slot);
         }
@@ -215,6 +217,7 @@ public class ArmorPieceItem extends Item {
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot);
         }
         ForgeweaveTraits.armorAttributes(stack, type.getSlot(), builder);
+        ForgeweaveModifiers.armorAttributes(stack, type.getSlot(), builder);
         return builder.build();
     }
 
@@ -349,6 +352,12 @@ public class ArmorPieceItem extends Item {
             }
         }
         return true;
+    }
+
+    /** Gilded (issue #1352): NeoForge asks this of each worn piece, so one is enough. */
+    @Override
+    public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
+        return WornModifiers.complete(stack, WornModifiers.GILDED_ID);
     }
 
     // Repair is the station's, off the plating material's repair_item (D19) -- never the anvil's iron

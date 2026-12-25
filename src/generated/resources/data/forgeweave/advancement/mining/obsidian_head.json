@@ -1,0 +1,46 @@
+{
+  "parent": "forgeweave:mining/iron_head",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "forgeweave:head_material": "forgeweave:obsidian"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.obsidian_head.description"
+    },
+    "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "binding": "forgeweave:wood",
+          "handle": "forgeweave:wood",
+          "head": "forgeweave:obsidian",
+          "parts": [
+            "forgeweave:obsidian",
+            "forgeweave:wood",
+            "forgeweave:wood"
+          ]
+        }
+      },
+      "id": "forgeweave:pickaxe"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.obsidian_head.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

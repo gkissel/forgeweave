@@ -1,0 +1,32 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_osmiridium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/osmiridium"
+    ],
+    "prefer": [
+      "forgeweave",
+      "mekanism",
+      "modern_industrialization"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:ingot_osmium"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "modern_industrialization:iridium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/osmiridium"
+      ]
+    }
+  ]
+}

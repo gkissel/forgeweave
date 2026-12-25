@@ -1,0 +1,6 @@
+{
+  "modifier": "forgeweave:buoyant",
+  "reagent": "minecraft:dried_kelp",
+  "cost": 1,
+  "max_level": 16
+}

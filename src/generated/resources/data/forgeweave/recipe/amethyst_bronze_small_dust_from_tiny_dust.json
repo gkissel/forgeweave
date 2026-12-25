@@ -12,7 +12,7 @@
       "value": "forgeweave:amethyst_bronze_small_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "#c:tiny_dusts/amethyst_bronze",
     "#c:tiny_dusts/amethyst_bronze",

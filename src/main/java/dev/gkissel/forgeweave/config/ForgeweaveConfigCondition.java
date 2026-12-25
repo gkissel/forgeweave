@@ -4,7 +4,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 
 import org.slf4j.Logger;
 
@@ -17,6 +16,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -30,8 +30,9 @@ import dev.gkissel.forgeweave.material.CommonTagCondition;
  * compat} toggles {@link ForgeweaveConfig#CREATE_RECIPES}, {@link
  * ForgeweaveConfig#IMMERSIVE_ENGINEERING_RECIPES}, {@link ForgeweaveConfig#ENDER_IO_RECIPES},
  * {@link ForgeweaveConfig#POWAH_HEAT_SOURCES} and (issue #998) {@link
- * ForgeweaveConfig#ELEMENTARIUM_MATERIALS} gate -- {@code {"type": "forgeweave:compat_toggle",
- * "toggle": "createRecipes"}}.
+ * ForgeweaveConfig#ELEMENTARIUM_MATERIALS} gate, or one of the two material groups of
+ * issue #1336 -- {@code {"type": "forgeweave:compat_toggle", "toggle": "createRecipes"}}. The
+ * advancement tree also names the content toggles its steps belong to.
  *
  * <p>None of the four rows this issue generates is Forgeweave's own recipe type (they are {@code
  * create:mixing}, {@code immersiveengineering:arc_furnace}, {@code enderio:alloy_smelting} and a
@@ -76,20 +77,35 @@ public record ForgeweaveConfigCondition(String toggle) implements ICondition {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final Map<String, BooleanSupplier> TOGGLES = Map.of(
-            "createRecipes", () -> ForgeweaveConfig.enabled(ForgeweaveConfig.CREATE_RECIPES),
-            "immersiveEngineeringRecipes", () -> ForgeweaveConfig.enabled(ForgeweaveConfig.IMMERSIVE_ENGINEERING_RECIPES),
-            "enderIoRecipes", () -> ForgeweaveConfig.enabled(ForgeweaveConfig.ENDER_IO_RECIPES),
-            "powahHeatSources", () -> ForgeweaveConfig.enabled(ForgeweaveConfig.POWAH_HEAT_SOURCES),
+    private static final Map<String, ModConfigSpec.BooleanValue> TOGGLES = Map.ofEntries(
+            Map.entry("createRecipes", ForgeweaveConfig.CREATE_RECIPES),
+            Map.entry("immersiveEngineeringRecipes", ForgeweaveConfig.IMMERSIVE_ENGINEERING_RECIPES),
+            Map.entry("enderIoRecipes", ForgeweaveConfig.ENDER_IO_RECIPES),
+            Map.entry("powahHeatSources", ForgeweaveConfig.POWAH_HEAT_SOURCES),
             // Issue #998 (D-M8-19): the same trap this class's own javadoc explains -- Elementarium's
             // presets are a datapack registry, loaded before ForgeweaveConfig.loaded() is ever true, so
             // ElementariumEnabledCondition (this issue's first attempt) always fell through to
             // ForgeweaveConfig#enabled's permissive default and the toggle never took effect. Folded
             // into this class instead of keeping a second one-off condition around.
-            "elementariumMaterials", () -> ForgeweaveConfig.enabled(ForgeweaveConfig.ELEMENTARIUM_MATERIALS),
+            Map.entry("elementariumMaterials", ForgeweaveConfig.ELEMENTARIUM_MATERIALS),
             // #993 (D-M8-15): the nucleosynthesizing row is mekanism:nucleosynthesizing, Mekanism's
             // own recipe type, so it has no Forgeweave-owned lookup site to filter at either.
-            "mekanismModules", () -> ForgeweaveConfig.enabled(ForgeweaveConfig.MEKANISM_MODULES));
+            Map.entry("mekanismModules", ForgeweaveConfig.MEKANISM_MODULES),
+            // Issue #1336 (D-M8-28): the two material groups, for the rows in other mods' machines that
+            // make one of their metals. These two live in content-server.toml.
+            Map.entry("modernMaterials", ForgeweaveConfig.MODERN_MATERIALS),
+            Map.entry("trackBMaterials", ForgeweaveConfig.TRACK_B_MATERIALS),
+            // The content families and worldgen the advancement tree gates its steps on
+            // (ForgeweaveAdvancementProvider): vanilla loads advancements with the other datapack files.
+            Map.entry("meleeWeapons", ForgeweaveConfig.MELEE_WEAPONS),
+            Map.entry("rangedWeapons", ForgeweaveConfig.RANGED_WEAPONS),
+            Map.entry("armor", ForgeweaveConfig.ARMOR),
+            Map.entry("gadgets", ForgeweaveConfig.GADGETS),
+            Map.entry("smeltery", ForgeweaveConfig.SMELTERY),
+            Map.entry("modifiers", ForgeweaveConfig.MODIFIERS),
+            Map.entry("toolLeveling", ForgeweaveConfig.TOOL_LEVELING),
+            Map.entry("genTrackBOres", ForgeweaveConfig.GEN_TRACK_B_ORES),
+            Map.entry("energizedTank", ForgeweaveConfig.ENERGIZED_TANK));
 
     public static final MapCodec<ForgeweaveConfigCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
             .group(Codec.STRING.fieldOf("toggle").forGetter(ForgeweaveConfigCondition::toggle))
@@ -111,23 +127,23 @@ public record ForgeweaveConfigCondition(String toggle) implements ICondition {
             throw new IllegalArgumentException("unknown forgeweave compat toggle: " + toggle);
         }
         if (ForgeweaveConfig.loaded()) {
-            return TOGGLES.get(toggle).getAsBoolean();
+            return ForgeweaveConfig.enabled(TOGGLES.get(toggle));
         }
         return readToggleFromDisk(FMLPaths.CONFIGDIR.get(), toggle);
     }
 
     /**
-     * {@code compat.<toggle>} out of {@code <configDir>/forgeweave/compat-server.toml}, read directly
-     * because the spec has not loaded that file yet (see this class's own javadoc). Package-private
-     * and taking {@code configDir} as a parameter, rather than reading {@link FMLPaths#CONFIGDIR}
+     * {@code <section>.<toggle>} out of {@code <configDir>/forgeweave/<section>-server.toml}, where the
+     * section is {@code compat}, {@code content} or {@code worldgen}. Read directly because the spec
+     * has not loaded that file yet (see this class's own javadoc). Package-private and taking {@code configDir} as a parameter, rather than reading {@link FMLPaths#CONFIGDIR}
      * itself, purely so a test can point it at a temporary directory instead of the real one.
      */
     static boolean readToggleFromDisk(Path configDir, String toggle) {
-        List<String> path = List.of("compat", toggle);
+        List<String> path = TOGGLES.get(toggle).getPath();
         // Issue #1336: general.classic forces the toggle off here too, the same as ForgeweaveConfig#enabled.
         boolean classicOff = ForgeweaveConfig.CLASSIC_OFF.stream().anyMatch(value -> value.getPath().equals(path))
                 && readBooleanFromDisk(configDir, "general-server.toml", List.of("general", "classic"), false);
-        return !classicOff && readBooleanFromDisk(configDir, "compat-server.toml", path, true);
+        return !classicOff && readBooleanFromDisk(configDir, path.getFirst() + "-server.toml", path, true);
     }
 
     /** One boolean out of {@code <configDir>/forgeweave/<fileName>}, or {@code fallback} if it cannot be read. */

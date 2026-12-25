@@ -12,7 +12,7 @@
       "value": "forgeweave:glowveil_small_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "#c:tiny_dusts/glowveil",
     "#c:tiny_dusts/glowveil",

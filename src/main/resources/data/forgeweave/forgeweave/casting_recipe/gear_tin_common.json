@@ -1,0 +1,41 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_tin",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/tin"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_tin"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:tin_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/tin"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/tin"
+      ]
+    }
+  ]
+}

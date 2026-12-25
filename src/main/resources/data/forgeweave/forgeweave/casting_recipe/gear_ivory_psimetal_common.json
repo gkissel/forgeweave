@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_ivory_psimetal",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/ivory_psimetal"
+    ],
+    "prefer": [
+      "psi"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "psi:ivory_psimetal"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/ivory_psimetal"
+      ]
+    }
+  ]
+}

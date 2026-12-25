@@ -77,7 +77,8 @@ public final class ForgeweaveGameTestRegistrar {
                     spec.timeoutTicks(),
                     spec.setupTicks(),
                     spec.required(),
-                    Rotation.NONE);
+                    Rotation.NONE,
+                    false, 1, 1, spec.skyAccess(), 0);
             event.registerTest(entry.id(), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, entry.id()), data));
         }

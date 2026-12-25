@@ -64,7 +64,7 @@ public class ApotheosisSocketGameTests {
 
     /** {@code gametest_socket_gem.json}'s reagent, standing in for an Apotheosis gem. */
     private static ItemStack gem() {
-        return new ItemStack(Items.NAUTILUS_SHELL);
+        return new ItemStack(Items.PITCHER_POD);
     }
 
     /**
@@ -159,7 +159,7 @@ public class ApotheosisSocketGameTests {
                     "exactly one gem is spent, got " + outcome.firstUsed());
 
             List<ItemStack> gems = ApotheosisSockets.gems(outcome.output());
-            helper.assertTrue(gems.get(0).is(Items.NAUTILUS_SHELL),
+            helper.assertTrue(gems.get(0).is(Items.PITCHER_POD),
                     "the first socket holds the gem, got " + gems.get(0));
             helper.assertTrue(gems.get(1).isEmpty(), "the second socket is untouched");
             helper.assertTrue(ForgeweaveModifiers.freeSlots(outcome.output())

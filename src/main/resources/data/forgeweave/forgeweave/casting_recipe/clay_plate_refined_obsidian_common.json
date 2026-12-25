@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_refined_obsidian",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/refined_obsidian"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:ingot_refined_obsidian"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/refined_obsidian"
+      ]
+    }
+  ]
+}

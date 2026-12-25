@@ -82,7 +82,7 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * something is heating and every {@value #SWEEP_INTERVAL_TICKS} while merely formed, and
  * revalidation-on-read for the structure ({@link #structure()}).
  */
-public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenuHost, TankOwner {
+public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenuHost, TankOwner, MeltHeat {
     /** Upstream's {@code TileHeatingStructure.TIME_FACTOR}: heat costs are stored at this resolution. */
     public static final int TIME_FACTOR = 8;
     /** Upstream {@code TileSearedFurnace}'s {@code maxStackSize} of 16. */
@@ -375,6 +375,31 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         return false;
     }
 
+    @Override
+    public Step heatStep(int needed) {
+        // While nothing burns, the heat on offer is what the next tank would give.
+        int offered = fuel > 0 ? workingHeat() : nextFuelTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
+        if (offered < needed) {
+            return Step.cold(offered);
+        }
+        consumeFuel();
+        if (fuel <= 0) {
+            return Step.cold(0);
+        }
+        return new Step(workingHeat(), workingHeat() / 100, this::burnFuelTick);
+    }
+
+    private void burnFuelTick() {
+        fuel--;
+        setChanged();
+    }
+
+    /** The temperature {@link #consumeFuel()} would light, or 0 with no fuel in any tank. */
+    private int nextFuelTemperature() {
+        searchForFuel();
+        return fuelIn(tankAt(currentTank)).map(SmelteryFuel::temperature).orElse(0);
+    }
+
     /**
      * One heat step, upstream {@code heatItems} -- called every {@value #HEAT_INTERVAL_TICKS} ticks
      * by {@link SearedFurnaceControllerBlock#tick}. Returns whether anything heated, i.e. whether
@@ -384,14 +409,14 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         if (level == null || level.isClientSide() || structure() == null) {
             return false;
         }
-        if (fuel <= 0 && hasHeatWork()) {
-            consumeFuel();
+        if (fuel <= 0 && !hasHeatWork()) {
+            return false;
         }
-        if (fuel <= 0) {
+        Step step = heatStep(1);
+        if (step.isCold()) {
             return false;
         }
         boolean heated = false;
-        int step = workingHeat() / 100;
         for (int slot = 0; slot < items.size(); slot++) {
             ItemStack stack = items.get(slot);
             if (stack.isEmpty()) {
@@ -404,12 +429,12 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
             if (itemTemperatures[slot] >= itemTempRequired[slot]) {
                 finishHeating(slot, stack);
             } else {
-                itemTemperatures[slot] += step;
+                itemTemperatures[slot] += step.progress();
                 heated = true;
             }
         }
         if (heated) {
-            fuel--;
+            step.burn();
         }
         syncToClients();
         return heated;
@@ -507,7 +532,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         currentTank = null;
     }
 
-    /** Upstream {@code consumeFuel}: one fuel unit out of the current tank buys its duration at its temperature. */
+    /** Upstream {@code consumeFuel}: one fuel unit, or what is left of one, buys its {@link SmelteryFuel#burnTicks} at its temperature. */
     private void consumeFuel() {
         if (fuel > 0 || level == null) {
             return;
@@ -519,15 +544,9 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
             fuelQuality = 0;
             return;
         }
-        FluidStack drained = tank.tank().drain(found.amount(), IFluidHandler.FluidAction.SIMULATE);
-        if (drained.getAmount() != found.amount()) {
-            fuelQuality = 0;
-            return;
-        }
-        tank.tank().drain(found.amount(), IFluidHandler.FluidAction.EXECUTE);
-        currentFuel = drained.copy();
-        fuelQuality = found.duration();
-        fuel += found.duration();
+        fuelQuality = found.burnTicks(tank.tank().getFluidAmount());
+        fuel += fuelQuality;
+        currentFuel = tank.tank().drain(found.amount(), IFluidHandler.FluidAction.EXECUTE);
         fuelTemperature = found.temperature();
         refreshFuelDisplay();
     }

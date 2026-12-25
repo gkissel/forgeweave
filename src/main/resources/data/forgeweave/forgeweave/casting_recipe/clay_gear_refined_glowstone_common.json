@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_refined_glowstone",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/refined_glowstone"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "mekanism:ingot_refined_glowstone"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/refined_glowstone"
+      ]
+    }
+  ]
+}

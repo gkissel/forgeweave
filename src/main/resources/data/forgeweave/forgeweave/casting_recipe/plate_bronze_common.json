@@ -1,0 +1,41 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_bronze",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/bronze"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_bronze"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:bronze_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/bronze"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/bronze"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_lead",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/lead"
+    ],
+    "prefer": [
+      "mekanism",
+      "immersiveengineering"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_lead"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_lead"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:lead_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/lead"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/lead"
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
+import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
@@ -156,10 +157,14 @@ public record Blueprint(Identifier tool, List<Identifier> materials) {
         };
     }
 
-    /** Whether {@code material} carries the stat block {@code entry}'s slot {@code slot} draws from. */
+    /**
+     * Whether {@code material} carries the stat block {@code entry}'s slot {@code slot} draws from, and
+     * its group is on ({@link MaterialFamily}): a plan nothing could build is not offered. A bookmark
+     * that names a switched-off material stays saved and opens again once the group is back on.
+     */
     public static boolean fitsSlot(@Nullable HolderLookup.Provider registries, ToolAssemblyRecipes.Entry entry,
             int slot, Identifier material) {
-        return slot >= 0 && slot < entry.slotCount()
+        return slot >= 0 && slot < entry.slotCount() && MaterialFamily.materialEnabled(material)
                 && MaterialDisplay.lookup(registries, material)
                         .filter(found -> found.hasStatsFor(entry.part(slot).kind()))
                         .isPresent();
@@ -184,6 +189,7 @@ public record Blueprint(Identifier tool, List<Identifier> materials) {
                 .flatMap(lookup -> lookup.listElements())
                 .filter(holder -> holder.value().hasStatsFor(entry.part(slot).kind()))
                 .map(holder -> holder.key().identifier())
+                .filter(MaterialFamily::materialEnabled)
                 .sorted()
                 .toList();
     }

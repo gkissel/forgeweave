@@ -9,7 +9,7 @@
       "value": "forgeweave:shardline_tiny_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "forgeweave:shardline_small_dust"
   ],

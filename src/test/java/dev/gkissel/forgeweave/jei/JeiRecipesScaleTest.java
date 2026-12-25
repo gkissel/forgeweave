@@ -234,7 +234,10 @@ class JeiRecipesScaleTest {
     private static final Set<Identifier> ARMOR_ONLY = Set.of(
             fw("fire_protection"), fw("blast_protection"), fw("magic_protection"),
             fw("melee_protection"), fw("projectile_protection"), fw("knockback_resistance"), fw("thorns"),
-            fw("elytra_flight"), fw("creative_flight"), fw("goggles"), fw("rayward"));
+            fw("elytra_flight"), fw("creative_flight"), fw("goggles"), fw("rayward"),
+            fw("plated"), fw("toughened"), fw("vital"), fw("swift"),
+            fw("springy"), fw("high_step"), fw("soft_landing"), fw("tidewalker"),
+            fw("deep_breath"), fw("buoyant"), fw("gilded"), fw("guarded_gaze"));
 
     private static final List<String> ARMOR_CAST_PARTS =
             List.of("plating_helmet", "plating_chestplate", "plating_leggings", "plating_boots", "maille");

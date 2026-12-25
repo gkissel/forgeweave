@@ -9,7 +9,7 @@
       "value": "forgeweave:cinderforge_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "forgeweave:cinderforge_small_dust",
     "forgeweave:cinderforge_small_dust",

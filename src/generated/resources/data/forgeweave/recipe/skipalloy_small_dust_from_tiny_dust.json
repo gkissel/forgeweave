@@ -12,7 +12,7 @@
       "value": "forgeweave:skipalloy_small_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "ingredients": [
     "#c:tiny_dusts/skipalloy",
     "#c:tiny_dusts/skipalloy",

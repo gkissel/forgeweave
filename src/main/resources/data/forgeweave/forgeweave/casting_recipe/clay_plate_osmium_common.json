@@ -1,0 +1,42 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_osmium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/osmium"
+    ],
+    "prefer": [
+      "mekanism"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "mekanism:ingot_osmium"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:osmium_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/osmium"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/osmium"
+      ]
+    }
+  ]
+}

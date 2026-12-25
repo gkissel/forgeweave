@@ -1,0 +1,52 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_silver",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/silver"
+    ],
+    "prefer": [
+      "immersiveengineering",
+      "occultism",
+      "iceandfire"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "immersiveengineering:ingot_silver"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:silver_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "occultism:silver_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "iceandfire:silver_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/silver"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/silver"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "createmetallurgy:molten_lithium",
+  "amount": 90,
+  "result": {
+    "common_tag": [
+      "c:plates/lithium"
+    ],
+    "prefer": [
+      "tfmg"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lithium"
+      ]
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "createmetallurgy:molten_lithium_bucket"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/lithium"
+      ]
+    }
+  ]
+}

@@ -1,8 +1,5 @@
 package dev.gkissel.forgeweave.data;
 
-import java.util.List;
-
-import net.minecraft.data.advancements.AdvancementProvider;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
@@ -50,10 +47,9 @@ public final class ForgeweaveDataGenerators {
         // #680 -- the five protection damage-type tags the ARMOR traits and #681's modifiers filter on.
         event.createProvider(ForgeweaveDamageTypeTagsProvider::new);
         event.createProvider(ForgeweaveFluidTagsProvider::new); // #992
-        // #110 -- the M2 advancement chain (docs/SCOPE.md M2 issue #110): build smeltery -> first
-        // melt -> first cast -> first alloy -> first modifier.
-        event.createProvider((output, lookupProvider) ->
-                new AdvancementProvider(output, lookupProvider, List.of(new ForgeweaveAdvancementProvider())));
+        // The advancement tree, and the pack.mcmeta overlays that re-hang it when content is off. A
+        // provider of its own because vanilla's writes no neoforge:conditions.
+        event.createProvider(ForgeweaveAdvancementProvider::new);
     }
 
     private ForgeweaveDataGenerators() {}
