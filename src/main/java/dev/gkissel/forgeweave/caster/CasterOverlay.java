@@ -13,22 +13,23 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 
-import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 
 /**
- * What Jade and WTHIT say about a Caster. The server writes the finished lines, because nothing here
+ * What Jade and WTHIT say about a Caster or a Caster Hub. The server writes the finished lines, because nothing here
  * reaches the client otherwise; the two overlays only carry them across.
  */
 public final class CasterOverlay {
     private static final String TAG_LINES = "forgeweave_caster";
     private static final String PREFIX = "waila.forgeweave.seared_caster.";
+    private static final String HUB_PREFIX = "waila.forgeweave.caster_hub.";
 
     private CasterOverlay() {}
 
-    public static void write(CompoundTag data, CasterBlockEntity caster, HolderLookup.Provider registries) {
+    public static void write(CompoundTag data, CasterPartBlockEntity part, HolderLookup.Provider registries) {
         ListTag lines = new ListTag();
-        lines(caster.view(), caster.rack(), registries).forEach(line ->
+        part.overlay(registries).forEach(line ->
                 lines.add(StringTag.valueOf(Component.Serializer.toJson(line, registries))));
         data.put(TAG_LINES, lines);
     }
@@ -45,7 +46,7 @@ public final class CasterOverlay {
     }
 
     /** What is being cast and how far it is, or why nothing is, and then the cast or an Alloy Caster's tanks. */
-    private static List<Component> lines(CasterView view, CastRack rack, HolderLookup.Provider registries) {
+    public static List<Component> lines(CasterView view, CastRack rack, HolderLookup.Provider registries) {
         List<Component> lines = new ArrayList<>();
         CasterStatus status = view.status();
         if (status.product().equals(Component.empty())) {
@@ -66,6 +67,21 @@ public final class CasterOverlay {
             lines.add(line("cast", Component.translatable("gui.forgeweave.seared_caster.basin").withStyle(ChatFormatting.WHITE)));
         } else if (!rack.getItem(position).isEmpty()) {
             lines.add(line("cast", CasterStatus.castName(rack.getItem(position).getItem()).withStyle(ChatFormatting.WHITE)));
+        }
+        return lines;
+    }
+
+    /** How many Casters a Hub serves and what waits for them, or what is wrong with it. */
+    public static List<Component> hubLines(CasterStatus status, int casters, int busy, int orders) {
+        if (status.level() == CasterStatus.Level.STOPPED) {
+            return List.of(status.text().copy().withColor(status.level().color()));
+        }
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable(HUB_PREFIX + "casters", Component.translatable(HUB_PREFIX + "count", casters, busy)
+                .withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+        if (orders > 0) {
+            lines.add(Component.translatable(HUB_PREFIX + "orders", Component.literal(Integer.toString(orders))
+                    .withColor(CasterStatus.Level.WAITING.color())).withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }

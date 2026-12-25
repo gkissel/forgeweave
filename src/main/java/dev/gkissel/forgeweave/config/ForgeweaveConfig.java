@@ -1209,9 +1209,9 @@ public final class ForgeweaveConfig {
                         "machines follow after /reload.")
                 .define("trackBMaterials", true);
         SEARED_CASTER = builder
-                .comment("If true, the Seared Caster and the Alloy Caster can be crafted and work. With this off one",
-                        "already placed melts and casts nothing and takes nothing in, but it still opens and",
-                        "gives back what it holds.")
+                .comment("If true, the Seared Caster, the Alloy Caster and the Caster Hub can be crafted and work. With",
+                        "this off a Caster already placed melts and casts nothing and takes nothing in, but it",
+                        "still opens and gives back what it holds, and a Hub hands out nothing.")
                 .define("searedCaster", true);
         SEARED_CASTER_MAX_BATCH = builder
                 .comment("The most items a Seared Caster or an Alloy Caster melts or casts in one cycle. Below this",

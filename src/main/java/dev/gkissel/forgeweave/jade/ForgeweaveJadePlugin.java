@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Block;
 
 import dev.gkissel.forgeweave.block.CastingBlock;
 import dev.gkissel.forgeweave.block.DryingRackBlock;
-import dev.gkissel.forgeweave.block.CasterBlock;
+import dev.gkissel.forgeweave.block.CasterPartBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 
 /**
@@ -39,14 +39,14 @@ public final class ForgeweaveJadePlugin implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(CastingCoolingProvider.INSTANCE, CastingBlock.class);
         registration.registerBlockDataProvider(DryingRackProvider.INSTANCE, DryingRackBlock.class);
-        registration.registerBlockDataProvider(CasterProvider.INSTANCE, CasterBlock.class);
+        registration.registerBlockDataProvider(CasterProvider.INSTANCE, CasterPartBlock.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(CastingCoolingProvider.INSTANCE, CastingBlock.class);
         registration.registerBlockComponent(DryingRackProvider.INSTANCE, DryingRackBlock.class);
-        registration.registerBlockComponent(CasterProvider.INSTANCE, CasterBlock.class);
+        registration.registerBlockComponent(CasterProvider.INSTANCE, CasterPartBlock.class);
         registration.registerBlockComponent(SmelteryFluidComponentProvider.INSTANCE, SmelteryControllerBlock.class);
         // D-M8-9 (issue #968) -- against Block itself, not a Forgeweave block: a vanilla pickaxe held
         // at a vanilla ore has to read correctly too. See MiningLevelProvider.

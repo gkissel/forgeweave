@@ -181,6 +181,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
     private long lastSweepTick = NEVER;
 
     private final CasterWaiters casterWaiters = new CasterWaiters();
+    private final CasterCrew casterCrew = new CasterCrew(this);
 
     public SearedFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ForgeweaveBlockEntities.SEARED_FURNACE.get(), pos, state);
@@ -244,8 +245,8 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
                 currentTank = null;
             }
             for (BlockPos pos : result.casters()) {
-                if (level.getBlockEntity(pos) instanceof CasterBlockEntity caster) {
-                    caster.setCore(worldPosition);
+                if (level.getBlockEntity(pos) instanceof CasterPartBlockEntity part) {
+                    part.setCore(worldPosition);
                 }
             }
             refreshFuelDisplay();
@@ -536,6 +537,11 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
     @Override
     public CasterWaiters casterWaiters() {
         return casterWaiters;
+    }
+
+    @Override
+    public CasterCrew casterCrew() {
+        return casterCrew;
     }
 
     // ------------------------------------------------------------------ fuel

@@ -37,6 +37,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedCasterBlock;
@@ -68,10 +69,10 @@ public class SearedCasterGameTests {
     static final BlockPos SECOND = new BlockPos(3, 2, 4);
     static final BlockPos BEFORE_CASTER = CASTER.south();
     /** A wall block nobody needs until it is gone. */
-    private static final BlockPos LOOSE_BRICK = new BlockPos(4, 2, 2);
+    static final BlockPos LOOSE_BRICK = new BlockPos(4, 2, 2);
 
-    private static final int RAW_IRON_STANDARD = 216;
-    private static final int INGOT = 144;
+    static final int RAW_IRON_STANDARD = 216;
+    static final int INGOT = 144;
     /** A 1300 degree sample at the default cost, per melt tick. */
     private static final int LAVA_COST = 130;
     private static final int MANY_STEPS = 20_000;
@@ -808,7 +809,7 @@ public class SearedCasterGameTests {
         return SearedReservoirGameTests.placeController(helper);
     }
 
-    private static SearedCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
+    static SearedCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos, ForgeweaveBlocks.SEARED_CASTER.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing));
         SearedCasterBlockEntity caster = helper.getBlockEntity(pos);
@@ -825,7 +826,7 @@ public class SearedCasterGameTests {
     }
 
     /** Saves the block entity, throws it away and loads what was saved, the way a chunk does. */
-    static <T extends CasterBlockEntity> T reload(GameTestHelper helper, BlockPos pos) {
+    static <T extends CasterPartBlockEntity> T reload(GameTestHelper helper, BlockPos pos) {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
         CompoundTag saved = helper.getBlockEntity(pos).saveWithFullMetadata(registries);
         BlockPos at = helper.absolutePos(pos);
@@ -895,7 +896,7 @@ public class SearedCasterGameTests {
         return container.countItem(item);
     }
 
-    private static int ingots(SearedCasterBlockEntity... casters) {
+    static int ingots(SearedCasterBlockEntity... casters) {
         int total = 0;
         for (SearedCasterBlockEntity caster : casters) {
             total += count(caster.output(), Items.IRON_INGOT);
@@ -903,7 +904,7 @@ public class SearedCasterGameTests {
         return total;
     }
 
-    private static int rawIronInside(SearedCasterBlockEntity... casters) {
+    static int rawIronInside(SearedCasterBlockEntity... casters) {
         int total = 0;
         for (SearedCasterBlockEntity caster : casters) {
             total += count(caster.input(), Items.RAW_IRON);
@@ -913,7 +914,7 @@ public class SearedCasterGameTests {
     }
 
     /** All the iron in a Standard Core's Caster, in mB, whatever shape it is in. */
-    private static int iron(SearedCasterBlockEntity caster) {
+    static int iron(SearedCasterBlockEntity caster) {
         return rawIronInside(caster) * RAW_IRON_STANDARD + ingots(caster) * INGOT + caster.leftovers().getFluidAmount();
     }
 

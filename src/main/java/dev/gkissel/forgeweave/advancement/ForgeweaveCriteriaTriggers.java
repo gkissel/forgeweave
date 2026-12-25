@@ -138,5 +138,9 @@ public final class ForgeweaveCriteriaTriggers {
     public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> ALLOY_CASTER_CAST =
             TRIGGERS.register("alloy_caster_cast", SimpleForgeweaveTrigger::new);
 
+    /** Issue #986: a Caster Hub handed an item to a Caster, for everyone near the Hub. */
+    public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> CASTER_HUB_INSERT =
+            TRIGGERS.register("caster_hub_insert", SimpleForgeweaveTrigger::new);
+
     private ForgeweaveCriteriaTriggers() {}
 }

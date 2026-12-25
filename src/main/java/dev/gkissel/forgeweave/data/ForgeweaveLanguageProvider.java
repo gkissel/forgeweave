@@ -461,6 +461,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.ALLOY_CASTER, "Alloy Caster");
         add("tooltip.forgeweave.alloy_caster.info", "Goes in the wall of a smeltery or seared furnace. "
                 + "Melts up to 3 metals, mixes them and casts the alloy.");
+        addBlock(ForgeweaveBlocks.CASTER_HUB, "Caster Hub");
+        add("tooltip.forgeweave.caster_hub.info", "Goes in the wall with your Casters. Items put in here go "
+                + "to a Caster that has the right cast.");
         // The side settings, for any block that has them.
         add("gui.forgeweave.sides.title", "Configuration");
         add("gui.forgeweave.sides.face", "%s: %s");
@@ -523,6 +526,20 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.seared_caster.status.not_in_alloy", "%s is not in this alloy");
         add("gui.forgeweave.seared_caster.status.no_alloy", "No alloy to make");
         add("gui.forgeweave.seared_caster.status.no_heat", "A reservoir has no heat");
+        add("gui.forgeweave.seared_caster.status.no_casters", "No Caster in this wall");
+        add("gui.forgeweave.seared_caster.status.no_orders", "No orders waiting");
+        add("gui.forgeweave.seared_caster.status.one_order", "1 order waiting");
+        add("gui.forgeweave.seared_caster.status.orders", "%s orders waiting");
+        add("gui.forgeweave.caster_hub.one", "1 Caster, %s busy");
+        add("gui.forgeweave.caster_hub.count", "%s Casters, %s busy");
+        add("gui.forgeweave.caster_hub.share", "Share work");
+        add("gui.forgeweave.caster_hub.evenly", "Evenly");
+        add("gui.forgeweave.caster_hub.evenly.hint", "Items go to the Caster with the least to do");
+        add("gui.forgeweave.caster_hub.fill_first", "Fill first");
+        add("gui.forgeweave.caster_hub.fill_first.hint", "Items go to the first Caster in the list with room");
+        add("gui.forgeweave.caster_hub.casts", "Casts on this wall");
+        add("gui.forgeweave.caster_hub.open", "Click to open");
+        add("gui.forgeweave.caster_hub.too_far", "Too far away to open from here");
         add("gui.forgeweave.alloy_caster.previous", "Previous alloy");
         add("gui.forgeweave.alloy_caster.next", "Next alloy");
         add("gui.forgeweave.alloy_caster.part", "%s x %s");
@@ -659,6 +676,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 add("gui.forgeweave.seared_caster.cast." + cast, titleCase(cast.substring("cast_".length()))));
         add("waila.forgeweave.seared_caster.tank", "%s: %s mB");
         add("waila.forgeweave.seared_caster.progress", "Progress: %s");
+        add("waila.forgeweave.caster_hub.casters", "Casters: %s");
+        add("waila.forgeweave.caster_hub.count", "%s, %s busy");
+        add("waila.forgeweave.caster_hub.orders", "Orders waiting: %s");
         // The Drying Rack: what hangs there and how far along it is.
         add("waila.forgeweave.drying_rack.drying", "Drying %s: %s");
         add("waila.forgeweave.drying_rack.holding", "Holding %s");
@@ -2870,6 +2890,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.hands_off.description", "Cast your first item in a Seared Caster");
         add("advancements.forgeweave.mixed_inside.title", "Mixed Inside");
         add("advancements.forgeweave.mixed_inside.description", "Cast your first alloy in an Alloy Caster");
+        add("advancements.forgeweave.one_door.title", "One Door");
+        add("advancements.forgeweave.one_door.description", "Send an item to a Caster through a Caster Hub");
         add("advancements.forgeweave.core_tier.title", "Hotter Core");
         add("advancements.forgeweave.core_tier.description", "Pour blazing blood over a Standard Core to make a Nether Core");
         add("advancements.forgeweave.hotter_fuel.title", "Past Lava");
@@ -4038,6 +4060,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.smeltery.alloy_caster.title", "The Alloy Caster");
         add("book.forgeweave.smeltery.alloy_caster.text",
                 "An Alloy Caster melts up to 3 metals, mixes them and casts the alloy.");
+        add("book.forgeweave.smeltery.caster_hub.title", "The Caster Hub");
+        add("book.forgeweave.smeltery.caster_hub.text",
+                "One door for every Caster in the wall. Items go in here and it finds a Caster with the right cast.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
                 "Missing cast: put that cast in the rack. Other items keep going.\n\n"
