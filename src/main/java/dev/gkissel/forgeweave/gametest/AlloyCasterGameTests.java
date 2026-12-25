@@ -82,7 +82,7 @@ public class AlloyCasterGameTests {
     private static final int INGOT = 144;
     private static final int RAW_STANDARD = 216;
 
-    private static final Identifier MANYULLYN = alloy("manyullyn");
+    static final Identifier MANYULLYN = alloy("manyullyn");
     private static final Identifier ROSE_GOLD = alloy("rose_gold");
     private static final Identifier PIG_IRON = alloy("pig_iron");
     private static final Identifier QUEENS_SLIME = alloy("queens_slime");
@@ -618,7 +618,7 @@ public class AlloyCasterGameTests {
         return caster;
     }
 
-    private static AlloyCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
+    static AlloyCasterBlockEntity placeCaster(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos, ForgeweaveBlocks.ALLOY_CASTER.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing));
         AlloyCasterBlockEntity caster = helper.getBlockEntity(pos, AlloyCasterBlockEntity.class);
@@ -662,16 +662,16 @@ public class AlloyCasterGameTests {
         return metal.still().get();
     }
 
-    private static ItemStack cobalt(int count) {
+    static ItemStack cobalt(int count) {
         return ForgeweaveItems.INGOT_COBALT.toStack(count);
     }
 
-    private static ItemStack ardite(int count) {
+    static ItemStack ardite(int count) {
         return ForgeweaveItems.INGOT_ARDITE.toStack(count);
     }
 
     /** Not a constant: the class loads before the items are registered. */
-    private static CastTarget ingotCast() {
+    static CastTarget ingotCast() {
         return CastTarget.of(ForgeweaveItems.CAST_INGOT.get());
     }
 

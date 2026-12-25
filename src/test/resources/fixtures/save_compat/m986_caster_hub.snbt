@@ -1,0 +1,43 @@
+{
+    block: "forgeweave:caster_hub",
+    decoder: "block_entity",
+    expect: {
+        core: [I;
+            10,
+            64,
+            -20
+        ],
+        fill_first: 1b,
+        id: "forgeweave:caster_hub",
+        sides: {
+            back: "off",
+            bottom: "in_and_out",
+            front: "output",
+            left: "input",
+            pull: 1b,
+            push: 0b,
+            right: "off",
+            top: "input"
+        }
+    },
+    nbt: {
+        core: [I;
+            10,
+            64,
+            -20
+        ],
+        fill_first: 1b,
+        id: "forgeweave:caster_hub",
+        sides: {
+            back: "off",
+            bottom: "in_and_out",
+            front: "output",
+            left: "input",
+            pull: 1b,
+            push: 0b,
+            right: "off",
+            top: "input"
+        }
+    },
+    what: "Issue #986: a Caster Hub set to Fill first, with side settings that differ from its defaults. It holds no items and no fluid, so these settings and the position of its core are all it saves."
+}

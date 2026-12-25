@@ -54,7 +54,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
 
 import dev.gkissel.forgeweave.Forgeweave;
-import dev.gkissel.forgeweave.block.CasterBlock;
+import dev.gkissel.forgeweave.block.CasterPartBlock;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
 import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
@@ -260,9 +260,11 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         tieredDrainLike("seared_duct", ForgeweaveBlocks.SEARED_DUCT.get(), "seared_duct_front");
 
         // #986 -- the Casters: a plain cube per tier with its own front, which lights up on
-        // CasterBlock.WORKING. Original art in textures/block, never in the Legacy pack.
-        simpleBlockItem(ForgeweaveBlocks.SEARED_CASTER.get(),
-                caster(ForgeweaveBlocks.SEARED_CASTER.get(), this::searedCasterModel));
+        // CasterPartBlock.WORKING. Original art in textures/block, never in the Legacy pack.
+        for (Block block : List.of(ForgeweaveBlocks.SEARED_CASTER.get(), ForgeweaveBlocks.CASTER_HUB.get())) {
+            String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            simpleBlockItem(block, caster(block, (active, tier) -> casterModel(name, active, tier)));
+        }
         caster(ForgeweaveBlocks.ALLOY_CASTER.get(), this::alloyCasterModel);
         // The item has no fluids to show, so it takes the front without holes.
         simpleBlockItem(ForgeweaveBlocks.ALLOY_CASTER.get(), orientable("alloy_caster_item",
@@ -734,14 +736,14 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             working.put(tier, model.apply("_active", tier));
         }
         forAllStates(caster, state -> variant(
-                (state.getValue(CasterBlock.WORKING) ? working : idle).get(state.getValue(SearedTier.TIER)),
+                (state.getValue(CasterPartBlock.WORKING) ? working : idle).get(state.getValue(SearedTier.TIER)),
                 0, horizontalRotation(state)));
         return idle.get(SmelteryCore.STANDARD);
     }
 
-    private Identifier searedCasterModel(String active, SmelteryCore tier) {
-        return orientable(tierName("seared_caster" + active, tier), tierTexture("seared_bricks", tier),
-                modLoc("block/" + tierName("seared_caster_front" + active, tier)));
+    private Identifier casterModel(String name, String active, SmelteryCore tier) {
+        return orientable(tierName(name + active, tier), tierTexture("seared_bricks", tier),
+                modLoc("block/" + tierName(name + "_front" + active, tier)));
     }
 
     /** How far the dark back of the Alloy Caster's tanks is behind its front, in pixels. */

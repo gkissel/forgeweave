@@ -769,11 +769,13 @@ public final class ForgeweaveItems {
     // #277 -- filtered fluid I/O and item I/O for the smeltery (docs/SCOPE.md M3.4).
     public static final DeferredItem<BlockItem> SEARED_DUCT = ITEMS.registerSimpleBlockItem("seared_duct", ForgeweaveBlocks.SEARED_DUCT);
     public static final DeferredItem<BlockItem> SEARED_CHUTE = ITEMS.registerSimpleBlockItem("seared_chute", ForgeweaveBlocks.SEARED_CHUTE);
-    // #986 -- keeps its leftover fluid when it is picked up, so it says what it holds.
+    // #986 -- the Casters keep their leftover fluid when they are picked up, so the item says what it holds.
     public static final DeferredItem<BlockItem> SEARED_CASTER = ITEMS.registerItem("seared_caster",
             properties -> new CasterItem(ForgeweaveBlocks.SEARED_CASTER.get(), properties.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> ALLOY_CASTER = ITEMS.registerItem("alloy_caster",
             properties -> new CasterItem(ForgeweaveBlocks.ALLOY_CASTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> CASTER_HUB = ITEMS.registerItem("caster_hub",
+            properties -> new CasterItem(ForgeweaveBlocks.CASTER_HUB.get(), properties.useBlockDescriptionPrefix()));
 
     // #441 (parity audit T9) -- the channel needs upstream's own ItemChannel behaviour on placement,
     // see SearedChannelBlockItem.

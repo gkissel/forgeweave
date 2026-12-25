@@ -12,8 +12,8 @@ everything else is made here from that brick:
 - patterns (cobblestone, paver and the rest, plus the faucet and the channel's arrows): upstream's
   pattern in the tier's colours. The standard tier keeps upstream's file;
 - the Standard Core's idle front, and the energized tank's battery on the brick;
-- the press of the seared Caster and of the Alloy Caster, drawn here on the tier's brick (original art,
-  in `textures/block/`).
+- the press of the seared Caster and of the Alloy Caster, and the Caster Hub's mouth and spouts, drawn
+  here on the tier's brick (original art, in `textures/block/`).
 
 Mortar is never invented: every mortar pixel takes the colour of the nearest mortar pixel of the tier's
 brick, so a glow fades at the same place on every block and joints meet at the edges.
@@ -150,6 +150,12 @@ PRESS_STROKE = [0, 2, 3]  # how far the head is down in each frame of the workin
 ALLOY_STROKE = [0, 1, 3]
 ALLOY_WINDOWS = [(1, 5, 2, 10), (13, 5, 14, 10), (4, 1, 10, 2)]  # x0, y0, x1, y1
 ALLOY_MELT = (6, 10, 9, 10)
+
+# The Caster Hub: one mouth over three spouts. The fourth colour of its glow, between the first two of
+# PRESS_MELT, and which spouts run in each frame while a Caster works.
+HUB_GLOW = {"standard": (217, 85, 36), "nether": (224, 112, 26), "end": (23, 138, 120), "deep": (10, 147, 160)}
+HUB_SPOUTS = [2, 6, 10]
+HUB_FLOW = [(True, False, True), (True, True, True)]
 
 # Openings cut in the tier's brick, the way the designer's `seared_tank_side_nether.png` is: `.` is
 # see-through, `o` a dark hole and `+` a lit lip. Two pixels of brick are left all round, so
@@ -467,6 +473,44 @@ def alloy_fronts(tier: str) -> None:
     print(f"wrote {name % ''} and its open and working fronts")
 
 
+def iron_frame(image: Image.Image, x0: int, y0: int, x1: int, y1: int) -> None:
+    """A ring of iron one pixel thick, lit from the top left."""
+    for x, y in box(x0, y0, x1, y1):
+        if x in (x0, x1) or y in (y0, y1):
+            dark = (x == x1 or y == y1) and x != x0 and y != y0
+            shade = (4 if x == x1 else 5) if dark else (1 if (x + y) % 3 == 2 else 0)
+            image.putpixel((x, y), PRESS_IRON[shade] + (255,))
+
+
+def hub_front(tier: str, flow: tuple) -> Image.Image:
+    """The Caster Hub with fluid running out of the spouts `flow` says. With none running the mouth is dark."""
+    result, _, inside, shadow = brick(tier), *PALETTES[tier]
+    first, last, bright = PRESS_MELT[tier]
+    glow = [first, HUB_GLOW[tier], last, bright]
+    iron_frame(result, 2, 2, 12, 6)
+    for x, y in box(3, 3, 11, 5):
+        colour = shadow if y == 3 else inside
+        if any(flow) and y > 3:
+            colour = glow[(x % 3 > 0) + (y == 5) * (1 + (4 < x < 10))]
+        result.putpixel((x, y), colour + (255,))
+    for x, running in zip(HUB_SPOUTS, flow):
+        result.putpixel((x + 1, 7), PRESS_IRON[2] + (255,))
+        result.putpixel((x + 1, 8), PRESS_IRON[3] + (255,))
+        iron_frame(result, x, 9, x + 2, 12)
+        result.putpixel((x + 1, 10), (glow[1] if running else shadow) + (255,))
+        result.putpixel((x + 1, 11), (glow[2] if running else shadow) + (255,))
+    return result
+
+
+def hub_fronts(tier: str) -> None:
+    hub_front(tier, (False,) * 3).save(ENERGIZED_ASSETS / f"caster_hub_front{suffix(tier)}.png")
+    strip = Image.new("RGBA", (SIZE, SIZE * len(HUB_FLOW)))
+    for frame, flow in enumerate(HUB_FLOW):
+        strip.paste(hub_front(tier, flow), (0, SIZE * frame))
+    strip.save(ENERGIZED_ASSETS / f"caster_hub_front_active{suffix(tier)}.png")
+    print(f"wrote caster_hub_front{suffix(tier)}.png and its working strip")
+
+
 def tank_top(tier: str) -> Image.Image:
     """The designer's Nether tank top redrawn in another tier's colours: glow becomes that tier's
     mortar, plate its brick body by brightness rank."""
@@ -507,6 +551,7 @@ def main() -> None:
             print(f"wrote {base}{suffix(tier)}.png")
         caster_fronts(tier)
         alloy_fronts(tier)
+        hub_fronts(tier)
     save(unlit_core_front(), "standard_core_front_inactive")
 
 

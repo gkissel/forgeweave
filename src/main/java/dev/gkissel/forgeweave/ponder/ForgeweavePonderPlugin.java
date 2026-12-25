@@ -79,6 +79,7 @@ public final class ForgeweavePonderPlugin implements PonderPlugin {
         // #986 -- the Casters in a smeltery's wall.
         helper.addStoryBoard(ForgeweaveItems.SEARED_CASTER.getId(), "seared_caster", ForgeweaveSearedCasterScenes::casting);
         helper.addStoryBoard(ForgeweaveItems.ALLOY_CASTER.getId(), "alloy_caster", ForgeweaveAlloyCasterScenes::casting);
+        helper.addStoryBoard(ForgeweaveItems.CASTER_HUB.getId(), "caster_hub", ForgeweaveCasterHubScenes::sharing);
         // The energized tank, only while it is switched on. Before a world is joined the option has no
         // value and counts as on; onConfigChanged registers again once a server says otherwise.
         energizedTankRegistered = ForgeweaveConfig.enabled(ForgeweaveConfig.ENERGIZED_TANK);

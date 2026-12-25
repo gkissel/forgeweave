@@ -1,12 +1,10 @@
 package dev.gkissel.forgeweave.menu;
 
-import java.util.Arrays;
 
 import javax.annotation.Nullable;
 
-import io.netty.buffer.Unpooled;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -19,7 +17,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import dev.gkissel.forgeweave.block.CasterBlockEntity;
 import dev.gkissel.forgeweave.caster.BlockSides;
@@ -76,7 +73,7 @@ public abstract class CasterMenu extends AbstractContainerMenu {
     @Nullable
     private final CasterBlockEntity caster;
     private CasterView view = CasterView.EMPTY;
-    private byte[] sent = {};
+    private final ViewSender<CasterView> sender = new ViewSender<>(CasterView.STREAM_CODEC);
 
     /** Client side: throwaway containers that the slot sync fills. */
     protected CasterMenu(MenuType<?> type, int containerId, Inventory playerInventory) {
@@ -225,34 +222,22 @@ public abstract class CasterMenu extends AbstractContainerMenu {
         return slot.index >= INPUT_START && super.canTakeItemForPickAll(stack, slot);
     }
 
+    /** Whether {@code player} is near enough to use the block at {@code pos}. */
+    public static boolean isInReach(Player player, BlockPos pos) {
+        return player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= MAX_DISTANCE_SQR;
+    }
+
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (caster == null || !(player instanceof ServerPlayer serverPlayer)
-                || !serverPlayer.connection.hasChannel(CasterViewPayload.TYPE)) {
-            return;
-        }
-        CasterView now = caster.view();
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), serverPlayer.registryAccess(),
-                serverPlayer.connection.getConnectionType());
-        byte[] encoded;
-        try {
-            CasterView.STREAM_CODEC.encode(buf, now);
-            encoded = new byte[buf.readableBytes()];
-            buf.readBytes(encoded);
-        } finally {
-            buf.release();
-        }
-        if (!Arrays.equals(encoded, sent)) {
-            sent = encoded;
-            PacketDistributor.sendToPlayer(serverPlayer, new CasterViewPayload(containerId, now));
+        if (caster != null && player instanceof ServerPlayer serverPlayer && serverPlayer.connection.hasChannel(CasterViewPayload.TYPE)) {
+            sender.send(serverPlayer, caster.view(), now -> new CasterViewPayload(containerId, now));
         }
     }
 
     @Override
     public boolean stillValid(Player player) {
         return access.evaluate((level, pos) -> caster != null && !caster.isRemoved()
-                && player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= MAX_DISTANCE_SQR,
-                true);
+                && isInReach(player, pos), true);
     }
 }
