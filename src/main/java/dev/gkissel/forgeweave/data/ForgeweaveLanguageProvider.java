@@ -153,6 +153,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.classic", "Classic Preset");
         add("forgeweave.configuration.meltSpeedMultiplier", "Melt Speed Multiplier");
         add("forgeweave.configuration.coreMeltSpeed", "Melt Speed per Core");
+        add("forgeweave.configuration.searedCaster", "Seared Caster");
+        add("forgeweave.configuration.searedCasterMaxBatch", "Seared Caster Batch Limit");
         add("forgeweave.configuration.returnExchangedParts", "Return Exchanged Parts");
         add("forgeweave.configuration.toolLeveling", "Tool Leveling");
         add("forgeweave.configuration.defaultBaseXP", "Base XP per Level");
@@ -451,6 +453,70 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.energized_tank.status.idle", "Idle, spending no energy");
         add("gui.forgeweave.energized_tank.status.heating", "Heating the smeltery");
 
+        // #986: the seared Caster. The status lines have 154 pixels of screen, about 27 letters; a
+        // longer one is cut there and shown whole in a tooltip.
+        addBlock(ForgeweaveBlocks.SEARED_CASTER, "Seared Caster");
+        add("tooltip.forgeweave.seared_caster.info", "Goes in the wall of a smeltery, seared furnace or "
+                + "seared reservoir. Melts items and casts them, using the 8 casts inside it.");
+        // The side settings, for any block that has them.
+        add("gui.forgeweave.sides.title", "Configuration");
+        add("gui.forgeweave.sides.face", "%s: %s");
+        add("gui.forgeweave.sides.face.front", "Front");
+        add("gui.forgeweave.sides.face.back", "Back");
+        add("gui.forgeweave.sides.face.left", "Left");
+        add("gui.forgeweave.sides.face.right", "Right");
+        add("gui.forgeweave.sides.face.top", "Top");
+        add("gui.forgeweave.sides.face.bottom", "Bottom");
+        add("gui.forgeweave.sides.mode.off", "Off");
+        add("gui.forgeweave.sides.mode.input", "Input");
+        add("gui.forgeweave.sides.mode.output", "Output");
+        add("gui.forgeweave.sides.mode.in_and_out", "In and out");
+        add("gui.forgeweave.sides.next_to", "Next to: %s");
+        add("gui.forgeweave.sides.inside", "Faces the inside");
+        add("gui.forgeweave.sides.change", "Click to change");
+        add("gui.forgeweave.sides.on", "On");
+        add("gui.forgeweave.sides.off", "Off");
+        add("gui.forgeweave.sides.pull", "Pull: %s");
+        add("gui.forgeweave.sides.pull.hint", "Takes items in through Input sides");
+        add("gui.forgeweave.sides.push", "Push: %s");
+        add("gui.forgeweave.sides.push.hint", "Sends results out through Output sides");
+        add("gui.forgeweave.seared_caster.input", "Input");
+        add("gui.forgeweave.seared_caster.output", "Output");
+        add("gui.forgeweave.seared_caster.own_input", "Own input");
+        add("gui.forgeweave.seared_caster.from_tank", "From tank");
+        add("gui.forgeweave.seared_caster.host.reservoir", "Reservoir");
+        add("gui.forgeweave.seared_caster.basin", "Casting Basin");
+        add("gui.forgeweave.seared_caster.is_default", "Used unless an item asks for another cast");
+        add("gui.forgeweave.seared_caster.make_default", "Click to use this by default");
+        add("gui.forgeweave.seared_caster.take_cast", "Right-click to take it out");
+        add("gui.forgeweave.seared_caster.ordered_with", "To be cast with: %s");
+        add("gui.forgeweave.seared_caster.pick_fluid", "Click to cast this fluid");
+        add("gui.forgeweave.seared_caster.tank", "Tank");
+        add("gui.forgeweave.seared_caster.leftovers", "Leftover fluid");
+        add("gui.forgeweave.seared_caster.leftovers.hint", "Joins the next batch, or a pipe can take it");
+        add("gui.forgeweave.seared_caster.status.idle", "Waiting for items");
+        add("gui.forgeweave.seared_caster.status.product", "%s x %s");
+        add("gui.forgeweave.seared_caster.status.casting", "Casting %s");
+        add("gui.forgeweave.seared_caster.status.order", "Order: %s");
+        add("gui.forgeweave.seared_caster.status.melting", "Melting %s");
+        add("gui.forgeweave.seared_caster.status.from_tank", "From tank: %s");
+        add("gui.forgeweave.seared_caster.status.from_leftovers", "From leftovers: %s");
+        add("gui.forgeweave.seared_caster.status.missing_cast", "Missing cast: %s");
+        add("gui.forgeweave.seared_caster.status.no_cast", "No default cast");
+        add("gui.forgeweave.seared_caster.status.cannot_cast", "%s has no recipe for %s");
+        add("gui.forgeweave.seared_caster.status.cannot_melt", "%s no longer melts");
+        add("gui.forgeweave.seared_caster.status.too_cold", "Too cold for %s");
+        add("gui.forgeweave.seared_caster.status.no_fuel", "No fuel in the smeltery");
+        add("gui.forgeweave.seared_caster.status.no_fuel_energy", "No fuel or energy");
+        add("gui.forgeweave.seared_caster.status.no_fuel_furnace", "No fuel in the furnace");
+        add("gui.forgeweave.seared_caster.status.output_full", "Output is full");
+        add("gui.forgeweave.seared_caster.status.leftovers_full", "Leftover fluid is full");
+        add("gui.forgeweave.seared_caster.status.tank_empty", "Waiting for fluid");
+        add("gui.forgeweave.seared_caster.status.tank_low", "Not enough %s");
+        add("gui.forgeweave.seared_caster.status.redstone", "Paused by redstone");
+        add("gui.forgeweave.seared_caster.status.no_structure", "Not in a finished structure");
+        add("gui.forgeweave.seared_caster.status.disabled", "Switched off in the config");
+
         // #441 (parity audit T9) -- the channel, upstream's tile.tconstruct.channel.name, plus the
         // five action-bar messages its connection cycle prints (upstream's channel.connected.*
         // and channel.connected_down.* keys).
@@ -574,6 +640,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("waila.forgeweave.casting.cooling", "Cooling: %s");
         add("waila.forgeweave.smeltery.fluid", "%s: %s");
         add("waila.forgeweave.smeltery.melt_speed", "Melt speed: %sx");
+        add("waila.forgeweave.seared_caster.casting", "Casting: %s");
+        add("waila.forgeweave.seared_caster.cast", "Cast: %s");
+        ForgeweaveItems.CLAY_CASTS.keySet().forEach(cast ->
+                add("gui.forgeweave.seared_caster.cast." + cast, titleCase(cast.substring("cast_".length()))));
+        add("waila.forgeweave.seared_caster.progress", "Progress: %s");
         // The Drying Rack: what hangs there and how far along it is.
         add("waila.forgeweave.drying_rack.drying", "Drying %s: %s");
         add("waila.forgeweave.drying_rack.holding", "Holding %s");
@@ -582,6 +653,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("config.jade.plugin_forgeweave.smeltery_fluids", "Smeltery Fluids");
         add("config.jade.plugin_forgeweave.mining_level", "Mining Level");
         add("config.jade.plugin_forgeweave.drying_rack", "Drying Rack");
+        add("config.jade.plugin_forgeweave.seared_caster", "Seared Caster");
         // #968 (D-M8-9): the mining level the looked-at block needs, beside the level of the tool in
         // hand. Separate keys rather than one with a blank slot, so there is no empty bracket when the
         // player has no tool out.
@@ -2217,6 +2289,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("jei.category.forgeweave.casting.cooling_time", "%s s");
         add("jei.category.forgeweave.casting.cast_reusable", "Cast is not consumed");
         add("jei.category.forgeweave.casting.cast_consumed", "Cast is consumed");
+        // #986: the seared Caster, from the item straight to the cast.
+        add("jei.category.forgeweave.seared_caster", "Seared Caster");
+        add("jei.category.forgeweave.seared_caster.fluid", "%s mB");
+        add("jei.category.forgeweave.seared_caster.multiplier", "x%s");
+        add("jei.category.forgeweave.seared_caster.cast_kept", "The cast is kept");
+        add("jei.category.forgeweave.seared_caster.built_in_basin", "Built-in basin");
         add("jei.category.forgeweave.modifier_application", "Modifier Application");
         add("jei.category.forgeweave.modifier_application.level_cap", "Level cap: %s");
         // #165: embossing category (issue #154's mechanic).
@@ -2759,6 +2837,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
 
         add("advancements.forgeweave.cast.title", "Cast in Gold");
         add("advancements.forgeweave.cast.description", "Pour molten gold over a tool part to get a reusable cast");
+        add("advancements.forgeweave.hands_off.title", "Hands Off");
+        add("advancements.forgeweave.hands_off.description", "Cast your first item in a Seared Caster");
         add("advancements.forgeweave.core_tier.title", "Hotter Core");
         add("advancements.forgeweave.core_tier.description", "Pour blazing blood over a Standard Core to make a Nether Core");
         add("advancements.forgeweave.hotter_fuel.title", "Past Lava");
@@ -3876,8 +3956,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.smeltery.furnace_structure.text",
                 "The furnace is a sealed box from 3x3 to 11x11 across and at least 3 tall: a floor, "
                         + "four walls and a ceiling, with air inside. The floor under the interior and "
-                        + "the walls must be plain seared blocks. The ceiling over the interior may "
-                        + "also be bottom-half seared slabs or stairs.\n\n"
+                        + "the walls must be plain seared blocks, though a wall also takes Seared Casters. "
+                        + "The ceiling over the interior may also be bottom-half seared slabs or stairs.\n\n"
                         + "Put a Seared Furnace Controller in a wall, facing out, and at least one "
                         + "Seared Tank in a corner column or on the edge of the floor or ceiling. The "
                         + "tanks hold its fuel: it burns what the smeltery burns and cooks faster the "
@@ -3894,15 +3974,43 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.smeltery.reservoir_structure.text",
                 "The reservoir is the same sealed box as the furnace, 3x3 to 11x11 across and at "
                         + "least 3 tall, but it takes more blocks. Its walls and corners take any "
-                        + "seared block, Seared Glass, tanks, drains, ducts and chutes. The floor takes "
-                        + "seared blocks, drains, ducts and chutes, plus glass under the interior. The "
+                        + "seared block, Seared Glass, tanks, drains, ducts, chutes and Seared Casters. The "
+                        + "floor takes the same except tanks, and glass only under the interior. The "
                         + "ceiling takes what the walls take over the interior and what the floor "
                         + "takes on its edge, and bottom-half seared slabs or stairs anywhere.\n\n"
                         + "It needs no tank, because the shell is the tank: every block of it, "
                         + "corners and all, holds 4 buckets. The smallest, 3x3x3, holds 108 buckets; "
                         + "the 4x4x4 on the next page holds 256. Put the Seared Reservoir Controller "
                         + "in a wall and a Seared Drain anywhere in the shell to move fluid in and "
-                        + "out.\n\n"
+                        + "out.");
+        // #986: a picture page, then how it works, how it picks a cast and why it stops.
+        add("book.forgeweave.smeltery.caster.title", "The Seared Caster");
+        add("book.forgeweave.smeltery.caster.text",
+                "A Seared Caster is a wall block that melts and casts by itself.");
+        add("book.forgeweave.smeltery.caster_working.title", ""); // goes on from the picture page
+        add("book.forgeweave.smeltery.caster_working.text",
+                "Put items in and it melts them inside, pours them into a cast and hands back the result. "
+                        + "No faucet and no table.\n\n"
+                        + "It runs on the smeltery's fuel or energy and gives the same metal per ore as the "
+                        + "core. A better core also makes it faster. Every Caster at work burns its own "
+                        + "fuel.\n\n"
+                        + "Build it into the wall of a smeltery or a Seared Furnace. In a Seared Reservoir "
+                        + "it only casts what the tank holds.");
+        add("book.forgeweave.smeltery.caster_casts.title", "Casts and Orders");
+        add("book.forgeweave.smeltery.caster_casts.text",
+                "The rack holds 8 casts, and the basin is always there. Casts are never used up.\n\n"
+                        + "Click a cast to make it the default. Hoppers and pipes use the default.\n\n"
+                        + "A machine that orders a gear gets the gear cast by itself, whatever the default "
+                        + "is.\n\n"
+                        + "Own input melts what you put in. From tank casts what the smeltery already "
+                        + "holds.");
+        add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
+        add("book.forgeweave.smeltery.caster_stops.text",
+                "Missing cast: put that cast in the rack. Other items keep going.\n\n"
+                        + "Too cold: the fuel is not hot enough for this metal.\n\n"
+                        + "No fuel or energy: fill a Seared Tank or power the Energized Tank.\n\n"
+                        + "Output is full: empty the output, or put a chest where the Caster faces.\n\n"
+                        + "Leftover fluid waits for the next batch, and a pipe can take it.\n\n"
                         + "What next: a melt is worth nothing until you can shape it. Read Casting.");
 
         // #1105: the Casting chapter. The mod's central mechanic had no page of its own -- the only

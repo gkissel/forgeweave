@@ -130,5 +130,9 @@ public final class ForgeweaveCriteriaTriggers {
     public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> MELTED_WITH_ENERGY =
             TRIGGERS.register("melted_with_energy", SimpleForgeweaveTrigger::new);
 
+    /** Issue #986: a seared Caster finished a cast, from {@code SearedCasterBlockEntity}, for everyone near it. */
+    public static final DeferredHolder<CriterionTrigger<?>, SimpleForgeweaveTrigger> CASTER_CAST =
+            TRIGGERS.register("caster_cast", SimpleForgeweaveTrigger::new);
+
     private ForgeweaveCriteriaTriggers() {}
 }

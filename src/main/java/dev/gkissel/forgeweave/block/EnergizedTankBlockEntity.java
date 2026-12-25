@@ -257,7 +257,7 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
         }
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         if (corePos != null && level.getBlockEntity(corePos) instanceof TankOwner core) {
-            core.armMeltTick();
+            core.fuelArrived();
         }
     }
 

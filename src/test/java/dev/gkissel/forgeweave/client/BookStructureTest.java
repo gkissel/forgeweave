@@ -200,11 +200,13 @@ class BookStructureTest {
 
         assertEquals(List.of("intro", "grout", "structure", "multiblock", "working", "fuel", "cores",
                 "entity_melting", "energized", "furnace", "furnace_structure", "furnace_multiblock",
-                "reservoir", "reservoir_structure", "reservoir_multiblock"),
+                "reservoir", "reservoir_structure", "reservoir_multiblock", "caster", "caster_working",
+                "caster_casts", "caster_stops"),
                 pages.stream().map(PageDef::name).toList(),
                 "#1105: bricks, then the rules, then the picture, then melting, heat, cores, what "
                         + "walks in, energy, and the two non-smeltery seared multiblocks, each as "
-                        + "the 1.12 book has them: intro, rules, structure preview");
+                        + "the 1.12 book has them: intro, rules, structure preview. Then the Caster "
+                        + "(#986), which goes in all three");
         PageDef multiblock = pages.get(3);
 
         assertEquals("multiblock", multiblock.name());

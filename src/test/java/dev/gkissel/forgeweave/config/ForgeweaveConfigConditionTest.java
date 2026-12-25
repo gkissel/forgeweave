@@ -133,7 +133,7 @@ class ForgeweaveConfigConditionTest {
         assertTrue(ForgeweaveConfigCondition.readToggleFromDisk(configDir, "energizedTank"));
 
         writeToml(configDir, List.of("general", "classic"), true);
-        for (String off : List.of("toolLeveling", "energizedTank", "trackBMaterials")) {
+        for (String off : List.of("toolLeveling", "energizedTank", "searedCaster", "trackBMaterials")) {
             assertFalse(ForgeweaveConfigCondition.readToggleFromDisk(configDir, off), off);
         }
         for (String on : List.of("smeltery", "modifiers", "gadgets", "meleeWeapons", "rangedWeapons")) {

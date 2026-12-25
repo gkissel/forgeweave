@@ -72,6 +72,11 @@ public final class ForgeweaveMenus {
             MENUS.register("seared_duct", () -> IMenuTypeExtension.create(
                     (windowId, inventory, buf) -> new SearedDuctMenu(windowId, inventory)));
 
+    // #986: the seared Caster. No payload: slots ride vanilla's slot sync, the rest CasterViewPayload.
+    public static final DeferredHolder<MenuType<?>, MenuType<SearedCasterMenu>> SEARED_CASTER =
+            MENUS.register("seared_caster", () -> IMenuTypeExtension.create(
+                    (windowId, inventory, buf) -> new SearedCasterMenu(windowId, inventory)));
+
     // #1018: the energized tank (docs/SCOPE.md M8, D-M8-11). Same payload shape as the reservoir --
     // the tank's own position and nothing else, since the sample, the buffer and the overdrive flag
     // all ride the block entity's sync; see EnergizedTankMenu.
