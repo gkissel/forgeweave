@@ -93,26 +93,35 @@ public class AlloyCasterBlockEntityRenderer implements BlockEntityRenderer<Alloy
         poseStack.translate(-0.5F, -0.5F, -0.5F);
         int light = state.light;
         float shade = state.shade;
-        collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), (last, buffer) -> {
-            Face face = new Face(buffer, last.pose(), light, shade);
-            for (int index = 0; index < look.windows().size(); index++) {
-                AlloyLook.Window window = look.windows().get(index);
-                if (index == 2) {
-                    face.fill(window.fluid(), TOP_X, TOP_Y, window.step(), TOP_HEIGHT, 1.0F);
-                } else {
-                    face.fill(window.fluid(), index == 0 ? LEFT_X : RIGHT_X, WINDOW_BOTTOM - window.step(), SIDE_WIDTH, window.step(), 1.0F);
-                }
-            }
-            face.fill(look.mould(), MOULD_X, MOULD_Y, MOULD_WIDTH, 1, 1.0F);
-            face.fill(look.mould(), MOULD_X, MOULD_Y - 1, MOULD_WIDTH, 1, GLOW);
-        });
+        collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(),
+                (last, buffer) -> fill(look, new Face(buffer, last.pose(), light, shade)));
         poseStack.popPose();
     }
 
+    /** Fills a rectangle of the front, in pixels, with a fluid. */
+    interface Painter {
+        void fill(Fluid fluid, int x, int y, int width, int height, float brightness);
+    }
+
+    /** Has {@code painter} draw everything {@code look} shows. The Hub's list draws the same front flat. */
+    static void fill(AlloyLook look, Painter painter) {
+        for (int index = 0; index < look.windows().size(); index++) {
+            AlloyLook.Window window = look.windows().get(index);
+            if (index == 2) {
+                painter.fill(window.fluid(), TOP_X, TOP_Y, window.step(), TOP_HEIGHT, 1.0F);
+            } else {
+                painter.fill(window.fluid(), index == 0 ? LEFT_X : RIGHT_X, WINDOW_BOTTOM - window.step(), SIDE_WIDTH, window.step(), 1.0F);
+            }
+        }
+        painter.fill(look.mould(), MOULD_X, MOULD_Y, MOULD_WIDTH, 1, 1.0F);
+        painter.fill(look.mould(), MOULD_X, MOULD_Y - 1, MOULD_WIDTH, 1, GLOW);
+    }
+
     /** The north side of the block, which {@link #submit} has turned to where the front is. */
-    private record Face(VertexConsumer buffer, Matrix4f pose, int light, float shade) {
+    private record Face(VertexConsumer buffer, Matrix4f pose, int light, float shade) implements Painter {
         /** A rectangle of {@code fluid}, showing the part of its texture that a full front would show there. */
-        void fill(Fluid fluid, int x, int y, int width, int height, float brightness) {
+        @Override
+        public void fill(Fluid fluid, int x, int y, int width, int height, float brightness) {
             if (fluid == Fluids.EMPTY || width <= 0 || height <= 0) {
                 return;
             }

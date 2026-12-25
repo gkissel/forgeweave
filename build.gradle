@@ -54,6 +54,7 @@ def compatDisabledMain = [
         'dev/gkissel/forgeweave/ponder/CatnipArgumentTypes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveAlloyCasterScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveArmorScenes.java',
+        'dev/gkissel/forgeweave/ponder/ForgeweaveCasterHubScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveCastingScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweaveEnergizedTankScenes.java',
         'dev/gkissel/forgeweave/ponder/ForgeweavePonderPlugin.java',

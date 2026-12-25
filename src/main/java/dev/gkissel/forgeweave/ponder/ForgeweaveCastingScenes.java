@@ -9,7 +9,6 @@ import net.createmod.ponder.api.client.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -165,12 +164,8 @@ public final class ForgeweaveCastingScenes {
     /** A seared tank's contents ({@code SmelteryTank.writeToNBT}'s {@code fluids} list; empty at zero). Shared with #891's scenes. */
     static void searedTank(SceneBuilder scene, SceneBuildingUtil util, BlockPos pos, String fluidId, int amount) {
         scene.world().modifyBlockEntityNBT(util.select().position(pos), SearedTankBlockEntity.class, tag -> {
-            ListTag fluids = new ListTag();
-            if (amount > 0) {
-                fluids.add(fluid(fluidId, amount));
-            }
             CompoundTag tank = new CompoundTag();
-            tank.put("fluids", fluids);
+            tank.put("Fluid", fluid(fluidId, amount));
             tag.put("tank", tank);
         });
     }

@@ -10,18 +10,18 @@ import mcp.mobius.waila.api.ITooltip;
 import mcp.mobius.waila.api.data.FluidData;
 import mcp.mobius.waila.api.data.ItemData;
 
-import dev.gkissel.forgeweave.block.CasterBlockEntity;
+import dev.gkissel.forgeweave.block.CasterPartBlockEntity;
 import dev.gkissel.forgeweave.caster.CasterOverlay;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 
 /** WTHIT's side of {@code dev.gkissel.forgeweave.jade.CasterProvider} (issue #986). */
-public final class CasterProvider implements IBlockComponentProvider, IDataProvider<CasterBlockEntity> {
+public final class CasterProvider implements IBlockComponentProvider, IDataProvider<CasterPartBlockEntity> {
     public static final CasterProvider INSTANCE = new CasterProvider();
 
     private CasterProvider() {}
 
     @Override
-    public void appendData(IDataWriter data, IServerAccessor<CasterBlockEntity> accessor, IPluginConfig config) {
+    public void appendData(IDataWriter data, IServerAccessor<CasterPartBlockEntity> accessor, IPluginConfig config) {
         // #968 (D-M8-5): compat.overlays off means this provider answers nothing.
         if (ForgeweaveConfig.enabled(ForgeweaveConfig.OVERLAYS)) {
             // WTHIT would list the raw ore waiting inside and an empty tank under what the Caster is doing.
