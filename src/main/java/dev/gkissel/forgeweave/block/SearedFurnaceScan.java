@@ -225,9 +225,10 @@ public final class SearedFurnaceScan {
                 BlockState state = level.getBlockState(pos);
                 if (xEdge && zEdge && SmelteryScan.isTankBlock(state)) {
                     tanks.add(pos);
-                } else if (state.getBlock() instanceof CasterBlock) {
-                    // Upstream's furnace takes no I/O block at all. The Caster is the one exception,
-                    // a maintainer decision on #986: it needs the furnace's heat and nothing else.
+                } else if (state.getBlock() instanceof CasterPartBlock) {
+                    // Upstream's furnace takes no I/O block at all. The Casters are the one
+                    // exception, a maintainer decision on #986: they need the furnace's heat and nothing
+                    // else. The Hub comes along, because it only hands them items.
                     casters.add(pos);
                 } else if (!SmelteryScan.isSearedBlock(state)) {
                     return Part.fail(at(KEY_INVALID_WALL, pos));
@@ -259,7 +260,7 @@ public final class SearedFurnaceScan {
     private static boolean claimedByAnotherOwner(Level level, BlockPos pos, BlockPos corePos) {
         BlockPos owner = switch (level.getBlockEntity(pos)) {
             case SearedTankBlockEntity tank -> tank.core();
-            case CasterBlockEntity caster -> caster.core();
+            case CasterPartBlockEntity part -> part.core();
             case null, default -> null;
         };
         if (owner == null || owner.equals(corePos)) {

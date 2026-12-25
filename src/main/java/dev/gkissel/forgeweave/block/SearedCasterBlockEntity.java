@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -85,6 +86,12 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
     public boolean accept(List<ItemStack> stacks, CastTarget target, boolean simulate) {
         List<ItemStack> wanted = stacks.stream().filter(stack -> !stack.isEmpty()).toList();
         return wanted.stream().allMatch(stack -> canTake(stack, target)) && input.insertAll(wanted, target, simulate);
+    }
+
+    /** An alloy is the Alloy Caster's work. */
+    @Override
+    public boolean accept(List<ItemStack> stacks, CastTarget target, @Nullable Identifier alloy, boolean simulate) {
+        return alloy == null && accept(stacks, target, simulate);
     }
 
     @Override
@@ -193,6 +200,12 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
         int casts = (int) Math.min(slots(host), fluid / recipe.amount());
         return CasterStatus.working(batch.isOrder() ? "order" : "casting", casts * recipe.result().getCount(),
                 recipe.result().getHoverName());
+    }
+
+    @Override
+    protected Fluid batchFluid() {
+        MeltingRecipe melting = recipes().melting(batch.item());
+        return melting == null ? Fluids.EMPTY : melting.fluid();
     }
 
     @Override
