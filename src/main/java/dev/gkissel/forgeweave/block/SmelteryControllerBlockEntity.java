@@ -196,6 +196,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     private List<BlockPos> energizedTanks = List.of();
 
     private final CasterWaiters casterWaiters = new CasterWaiters();
+    private final CasterCrew casterCrew = new CasterCrew(this);
 
     // #845 -- accumulated mB of whatever CoreTransformRecipe fluid is currently being poured over
     // this core, towards that recipe's own amount(). Reset to 0 by transformTo(); a mismatched fluid
@@ -1335,6 +1336,11 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     @Override
     public CasterWaiters casterWaiters() {
         return casterWaiters;
+    }
+
+    @Override
+    public CasterCrew casterCrew() {
+        return casterCrew;
     }
 
     // ------------------------------------------------------------------ #98: in-tank alloying

@@ -89,9 +89,10 @@ class ExtraContentTogglesTest {
     }
 
     @Test
-    void theCasterToggleHidesBothCasters() {
+    void theCasterToggleHidesBothCastersAndTheHub() {
         ForgeweaveConfig.SEARED_CASTER.set(false);
-        assertEquals(List.of(ForgeweaveItems.SEARED_CASTER.get(), ForgeweaveItems.ALLOY_CASTER.get()), hidden());
+        assertEquals(List.of(ForgeweaveItems.SEARED_CASTER.get(), ForgeweaveItems.ALLOY_CASTER.get(),
+                ForgeweaveItems.CASTER_HUB.get()), hidden());
     }
 
     @Test
@@ -109,6 +110,7 @@ class ExtraContentTogglesTest {
         ForgeweaveConfig.CLASSIC.set(true);
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.SEARED_CASTER.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.ALLOY_CASTER.get()));
+        assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.CASTER_HUB.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.MODIFIER_WORKTABLE.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get()));
         assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS.get()));
@@ -138,7 +140,8 @@ class ExtraContentTogglesTest {
                 } else if (id.equals("forgeweave:modifier_worktable")) {
                     assertEquals("forgeweave:gated_shaped", type, file.toString());
                     worktable++;
-                } else if (id.equals("forgeweave:seared_caster") || id.equals("forgeweave:alloy_caster")) {
+                } else if (id.equals("forgeweave:seared_caster") || id.equals("forgeweave:alloy_caster")
+                        || id.equals("forgeweave:caster_hub")) {
                     assertEquals("forgeweave:gated_shaped", type, file.toString());
                     caster++;
                 }
@@ -146,6 +149,6 @@ class ExtraContentTogglesTest {
         }
         assertEquals(68, glass, "two ways into each of the 34 borderless glasses");
         assertEquals(1, worktable);
-        assertEquals(2, caster, "the seared Caster and the Alloy Caster");
+        assertEquals(3, caster, "both Casters and the Hub");
     }
 }

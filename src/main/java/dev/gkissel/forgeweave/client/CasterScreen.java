@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -165,7 +166,7 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
                 FUEL_WIDTH, height);
     }
 
-    private static void basin(GuiGraphicsExtractor graphics, int x, int y) {
+    static void basin(GuiGraphicsExtractor graphics, int x, int y) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, BASIN, x, y, 0, 0, 16, 16, 16, 16);
     }
 
@@ -218,6 +219,10 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
 
     /** {@code text}, cut to {@code width} with an ellipsis when it is longer. */
     final FormattedCharSequence shorten(Component text, int width) {
+        return shorten(font, text, width);
+    }
+
+    static FormattedCharSequence shorten(Font font, Component text, int width) {
         if (font.width(text) <= width) {
             return text.getVisualOrderText();
         }

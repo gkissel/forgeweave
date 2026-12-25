@@ -579,6 +579,7 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.SEARED_CHUTE.get());
         output.accept(ForgeweaveItems.SEARED_CASTER.get()); // #986
         output.accept(ForgeweaveItems.ALLOY_CASTER.get());
+        output.accept(ForgeweaveItems.CASTER_HUB.get());
         output.accept(ForgeweaveItems.SEARED_CHANNEL.get()); // #441, parity audit T9
         output.accept(ForgeweaveItems.SEARED_GLASS.get());
 

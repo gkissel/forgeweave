@@ -10,6 +10,7 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -17,9 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Containers;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,19 +34,18 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import dev.gkissel.forgeweave.advancement.SimpleForgeweaveTrigger;
 import dev.gkissel.forgeweave.caster.AlloyView;
-import dev.gkissel.forgeweave.caster.BlockSides;
 import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterBatch;
 import dev.gkissel.forgeweave.caster.CasterInput;
 import dev.gkissel.forgeweave.caster.CasterOutput;
+import dev.gkissel.forgeweave.caster.CasterOverlay;
 import dev.gkissel.forgeweave.caster.CasterRecipes;
 import dev.gkissel.forgeweave.caster.CasterStatus;
 import dev.gkissel.forgeweave.caster.CasterView;
@@ -77,15 +75,9 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
  *
  * <p>Original Forgeweave design: Tinkers' Construct 2 has no automatic caster.
  */
-public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements MenuProvider {
-    /** The cadence of a working Caster, the same as a melt tick. */
-    public static final int WORK_INTERVAL_TICKS = SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS;
-    /** The cadence of a Caster that waits for something nobody will tell it about. */
-    public static final int RECHECK_INTERVAL_TICKS = 20;
+public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     /** Leftover fluid that stops new batches: four blocks' worth. */
     public static final int LEFTOVER_LIMIT = 4 * MeltingRecipe.VALUE_BLOCK;
-
-    protected static final int ASLEEP = 0;
 
     private static final String TAG_RACK = "rack";
     private static final String TAG_INPUT = "input";
@@ -97,7 +89,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     private static final String TAG_TARGET = "target";
     private static final String TAG_PROGRESS = "progress";
     private static final String TAG_LAST_TARGET = "last_target";
-    private static final String TAG_SIDES = "sides";
 
     protected final CastRack rack = new CastRack(this::contentsChanged);
     protected final CasterInput input = new CasterInput(this::contentsChanged);
@@ -105,7 +96,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     /** Bottomless, because the metal of a batch has to land somewhere. {@link #LEFTOVER_LIMIT} is what keeps it small. */
     protected final SmelteryTank leftovers = new SmelteryTank(Integer.MAX_VALUE, this::contentsChanged);
 
-    protected final BlockSides sides = new BlockSides(this, SideMode.OUTPUT, this::wake, this::contentsChanged);
     private final IItemHandler defaultInput = new ItemAccess(SideMode.INPUT);
     /** One journal for every face, or an aborted transaction could put the same contents back twice. */
     private final TransferState transferState = new TransferState();
@@ -126,18 +116,7 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     protected CastTarget lastTarget = CastTarget.DEFAULT;
 
     protected CasterStatus status = CasterStatus.NONE;
-    /** Whether the last look heated or cooled anything. */
-    protected boolean working;
-    private long lastWorkTick = Long.MIN_VALUE / 2;
     private long lastPushTick = Long.MIN_VALUE / 2;
-    private long lastPullTick = Long.MIN_VALUE / 2;
-    /** Whether the last look found no standing multiblock. */
-    private boolean homeless = true;
-    /** The multiblock that last claimed this block. A new core in the old one's place knows nothing of who was waiting. */
-    @Nullable
-    private CasterHost claimedBy;
-    /** Set while this block changes its own contents, which must not count as news. */
-    private boolean busy;
     /** Set while a transaction that may still be undone changes the contents. The news goes out when it commits. */
     private boolean unsettled;
 
@@ -160,7 +139,7 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     }
 
     protected CasterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state);
+        super(type, pos, state, SideMode.OUTPUT);
     }
 
     // ------------------------------------------------------------------ what each Caster decides for itself
@@ -192,11 +171,20 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     /** What a melting batch is going to be. */
     protected abstract CasterStatus melting(CasterHost host);
 
+    /** The fluid the running batch is cast from. */
+    protected abstract Fluid batchFluid();
+
+    /**
+     * Takes every one of {@code stacks} to be cast with {@code target}, or none of them. The door for
+     * automation that knows what it wants, see each Caster's own {@code accept}.
+     *
+     * @param alloy    what to make of them first, or {@code null} to cast them as they melt
+     * @param simulate answers without taking anything
+     */
+    public abstract boolean accept(List<ItemStack> stacks, CastTarget target, @Nullable Identifier alloy, boolean simulate);
+
     /** Tells whoever stands near that a cast is done. */
     protected abstract SimpleForgeweaveTrigger castTrigger();
-
-    /** Called whenever a multiblock claims this block. */
-    protected void attachedTo(CasterHost host) {}
 
     /** Whether {@code stack} may start a slot of its own when it comes in by pipe, by Pull or by shift-click. */
     public boolean mayOpenSlot(ItemStack stack) {
@@ -237,11 +225,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         return leftovers;
     }
 
-    /** What each face lets through. */
-    public BlockSides sides() {
-        return sides;
-    }
-
     /** What is melting or being cast, or {@code null}. */
     @Nullable
     public CasterBatch batch() {
@@ -258,6 +241,7 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         super.preRemoveSideEffects(pos, state);
         if (level != null) {
             Containers.dropContents(level, pos, NonNullList.of(ItemStack.EMPTY, itemsToDrop().toArray(ItemStack[]::new)));
+            tellHubs();
         }
     }
 
@@ -278,38 +262,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         return drops;
     }
 
-    protected static boolean isEnabled() {
-        return ForgeweaveConfig.enabled(ForgeweaveConfig.SEARED_CASTER) && ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY);
-    }
-
-    // ------------------------------------------------------------------ the multiblock
-
-    /** The multiblock this Caster is part of, while it stands. */
-    @Nullable
-    protected CasterHost host() {
-        BlockPos corePos = core();
-        if (level == null || corePos == null || !level.isLoaded(corePos)) {
-            return null;
-        }
-        return level.getBlockEntity(corePos) instanceof CasterHost host && host.isFormed() ? host : null;
-    }
-
-    /** Called on every scan that finds this block, so once a second on a busy smeltery. */
-    @Override
-    public void setCore(BlockPos corePos) {
-        boolean moved = !corePos.equals(core());
-        super.setCore(corePos);
-        if (level == null || !(level.getBlockEntity(corePos) instanceof CasterHost host)) {
-            return;
-        }
-        attachedTo(host);
-        if (moved || homeless || claimedBy != host) {
-            homeless = false;
-            claimedBy = host;
-            wake();
-        }
-    }
-
     /** Whether {@code stack} may go on the rack. */
     public boolean isCast(ItemStack stack) {
         return level != null && !level.isClientSide() && isEnabled() && recipes().isCast(stack);
@@ -321,58 +273,17 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
 
     // ------------------------------------------------------------------ ticking
 
-    /** Something changed that may let this Caster work. Costs nothing while a tick is already due. */
-    void wake() {
-        if (level == null || level.isClientSide() || isRemoved()) {
-            return;
-        }
-        Block block = getBlockState().getBlock();
-        if (!level.getBlockTicks().hasScheduledTick(worldPosition, block)) {
-            long rest = lastWorkTick + WORK_INTERVAL_TICKS - level.getGameTime();
-            level.scheduleTick(worldPosition, block, (int) Math.clamp(rest, 1, WORK_INTERVAL_TICKS));
-        }
-    }
-
-    /** The scheduled block tick. The tier wave shares it, so it can arrive early. */
-    void scheduledTick() {
-        long now = level.getGameTime();
-        if (now - lastWorkTick < WORK_INTERVAL_TICKS) {
-            wake();
-            return;
-        }
-        lastWorkTick = now;
-        int next = workTick();
-        Block block = getBlockState().getBlock();
-        if (next != ASLEEP && !level.getBlockTicks().hasScheduledTick(worldPosition, block)) {
-            level.scheduleTick(worldPosition, block, next);
-        }
-    }
-
-    /** One step of work. Returns the ticks until the next one, or 0 to sleep. */
-    public int workTick() {
-        if (level == null || level.isClientSide()) {
-            return ASLEEP;
-        }
-        busy = true;
-        working = false;
-        int next;
-        try {
-            next = look();
-        } finally {
-            busy = false;
-        }
-        showWorking();
-        return next;
-    }
-
-    private int look() {
+    @Override
+    protected int step() {
         if (!isEnabled()) {
             status = CasterStatus.stopped("disabled");
             giveBack(); // so the player can take everything out through the screen
             return batch != null || !input.isEmpty() ? RECHECK_INTERVAL_TICKS : ASLEEP;
         }
         push();
-        pull();
+        if (takesItems()) {
+            pullInto(defaultInput);
+        }
         CasterHost host = host();
         homeless = host == null;
         if (host == null) {
@@ -630,7 +541,7 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         return FluidStack.EMPTY;
     }
 
-    // ------------------------------------------------------------------ pushing and pulling
+    // ------------------------------------------------------------------ pushing
 
     /** Moves finished casts into the inventories next door, at most once a second. */
     private void push() {
@@ -643,50 +554,19 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         }
     }
 
-    /** Fetches items to cast with the default cast from the inventories next door, at most once a second. */
-    private void pull() {
-        if (!takesItems() || level.getGameTime() - lastPullTick < RECHECK_INTERVAL_TICKS) {
-            return;
-        }
-        for (IItemHandler source : sides.pullSources()) {
-            lastPullTick = level.getGameTime();
-            pullFrom(source);
-        }
-    }
-
-    /** Takes one stack, the first that can be cast and has room here. */
-    private void pullFrom(IItemHandler source) {
-        for (int slot = 0; slot < source.getSlots(); slot++) {
-            ItemStack offered = source.extractItem(slot, Item.ABSOLUTE_MAX_STACK_SIZE, true);
-            if (offered.isEmpty() || !canTake(offered, CastTarget.DEFAULT)) {
-                continue;
-            }
-            int fits = offered.getCount() - ItemHandlerHelper.insertItemStacked(defaultInput, offered, true).getCount();
-            if (fits > 0) {
-                ItemStack rest = ItemHandlerHelper.insertItemStacked(defaultInput, source.extractItem(slot, fits, false), false);
-                if (!rest.isEmpty()) { // the source gave something other than what it promised
-                    Block.popResource(level, worldPosition, rest);
-                }
-                return;
-            }
-        }
-    }
-
-    /** Shows on the block whether the last look got anything done. */
-    protected void showWorking() {
-        BlockState state = level.getBlockState(worldPosition);
-        if (state.getBlock() instanceof CasterBlock && state.getValue(CasterBlock.WORKING) != working) {
-            level.setBlock(worldPosition, state.setValue(CasterBlock.WORKING, working), Block.UPDATE_CLIENTS);
-        }
-    }
-
+    @Override
     protected void contentsChanged() {
-        if (unsettled) {
-            return;
+        if (!unsettled) {
+            super.contentsChanged();
         }
-        setChanged();
-        if (!busy) {
-            wake();
+    }
+
+    @Override
+    protected void showWorking() {
+        boolean shown = getBlockState().getValue(CasterBlock.WORKING);
+        super.showWorking();
+        if (shown != working) {
+            tellHubs();
         }
     }
 
@@ -694,6 +574,16 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         contentsChanged();
         if (!unsettled && level != null && !level.isClientSide()) {
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            tellHubs();
+        }
+    }
+
+    /** Lets the multiblock's Hubs know there may be something new here for them. */
+    void tellHubs() {
+        BlockPos corePos = core();
+        if (level != null && !level.isClientSide() && corePos != null && level.isLoaded(corePos)
+                && level.getBlockEntity(corePos) instanceof CasterHost host) {
+            host.casterCrew().wakeHubs();
         }
     }
 
@@ -702,16 +592,69 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
         return AbstractContainerMenu.getRedstoneSignalFromContainer(output);
     }
 
+    // ------------------------------------------------------------------ what a Hub asks
+
+    /**
+     * How much {@code stack} should come here when a Hub shares work evenly: 0 if this Caster waits for
+     * just that, 1 if it can use it, 2 if it stands still and any other should have it first.
+     */
+    int turnFor(ItemStack stack) {
+        return standsStill() ? 2 : 1;
+    }
+
+    /** Whether something stops this Caster that more items won't help with. */
+    boolean standsStill() {
+        return !working && (status.level() == CasterStatus.Level.WAITING || status.level() == CasterStatus.Level.STOPPED);
+    }
+
+    /** The items inside that are still to be melted. */
+    int load() {
+        int items = batch == null || batch.isMolten() ? 0 : batch.count();
+        return items + input.getItems().stream().mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** The orders that wait in the input. Stacks for the same cast and alloy count as one. */
+    int ordersWaiting() {
+        return (int) input.queue().stream().map(input::target).filter(CastTarget::isFixed).distinct().count();
+    }
+
+    /** What is being cast, or else the cast it is for. The basin block stands for the basin. */
+    ItemStack shownItem() {
+        CastTarget active = activeTarget();
+        CastRack.Position position = rack.find(active == null ? CastTarget.DEFAULT : active);
+        if (position == null) {
+            return ItemStack.EMPTY;
+        }
+        if (active != null && status.level() == CasterStatus.Level.WORKING) {
+            CastingRecipe recipe = recipes().casting(position, takesItems() && batch != null ? batchFluid() : pour.fluid);
+            if (recipe != null) {
+                return recipe.result().copyWithCount(1);
+            }
+        }
+        return position.index() == CastRack.BASIN ? new ItemStack(ForgeweaveBlocks.CASTING_BASIN.get()) : position.cast().copy();
+    }
+
+    /** The cast at work, or {@code null}. */
+    @Nullable
+    private CastTarget activeTarget() {
+        return takesItems() && batch != null ? batch.target() : pour == null ? null : pour.target;
+    }
+
     // ------------------------------------------------------------------ what the screen and the overlays read
 
     public abstract CasterView view();
+
+    @Override
+    public List<Component> overlay(HolderLookup.Provider registries) {
+        return CasterOverlay.lines(view(), rack, registries);
+    }
 
     /** The view with everything both Casters show the same way filled in. */
     protected CasterView view(@Nullable CasterHost host, List<FluidStack> fluids, int capacity, int picked, AlloyView alloy) {
         boolean noHost = host == null;
         CasterHost.CasterFuel fuel = noHost ? CasterHost.CasterFuel.NONE : host.casterFuel();
         boolean melts = takesItems() && batch != null;
-        CastTarget active = melts ? batch.target() : pour == null ? null : pour.target;
+        CastTarget active = activeTarget();
         CastRack.Position position = active == null ? null : rack.find(active);
         return new CasterView(noHost ? Component.empty() : host.casterHostName(), !takesItems(),
                 noHost || host.casterHeat() != null, noHost || host.casterTank() != null,
@@ -744,13 +687,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
                 : Math.min(CasterView.FULL, CasterView.FULL * pour.progress / recipe.cooldownTicks(pour.fluid));
     }
 
-    // ------------------------------------------------------------------ menu
-
-    @Override
-    public Component getDisplayName() {
-        return getBlockState().getBlock().getName();
-    }
-
     // ------------------------------------------------------------------ capabilities
 
     /**
@@ -760,6 +696,7 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         registerCapabilities(event, ForgeweaveBlockEntities.SEARED_CASTER.get());
         registerCapabilities(event, ForgeweaveBlockEntities.ALLOY_CASTER.get());
+        CasterHubBlockEntity.registerCapabilities(event);
     }
 
     private static <T extends CasterBlockEntity> void registerCapabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
@@ -777,18 +714,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     @Nullable
     ResourceHandler<FluidResource> fluidHandler(boolean open) {
         return open ? fluidHandler : null;
-    }
-
-    /** The faces are named from the front, so a turned block answers differently on every side. */
-    @Override
-    @SuppressWarnings("deprecation")
-    public void setBlockState(BlockState state) {
-        boolean turned = state.getValue(CasterBlock.FACING) != getBlockState().getValue(CasterBlock.FACING);
-        super.setBlockState(state);
-        if (turned && level != null) {
-            level.invalidateCapabilities(worldPosition);
-            wake();
-        }
     }
 
     private record Contents(CasterInput.Snapshot input, List<ItemStack> output, List<FluidStack> leftovers) {}
@@ -940,12 +865,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
     // ------------------------------------------------------------------ persistence
 
     @Override
-    public void onLoad() {
-        super.onLoad();
-        wake();
-    }
-
-    @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         rack.save(output.child(TAG_RACK));
@@ -962,7 +881,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
             saved.putInt(TAG_PROGRESS, pour.progress);
         }
         output.putString(TAG_LAST_TARGET, lastTarget.key());
-        sides.save(output.child(TAG_SIDES));
     }
 
     @Override
@@ -980,7 +898,6 @@ public abstract class CasterBlockEntity extends SmelteryIoBlockEntity implements
             pour.progress = saved.getIntOr(TAG_PROGRESS, 0);
         }
         lastTarget = CastTarget.parse(input.getStringOr(TAG_LAST_TARGET, ""));
-        sides.load(input.childOrEmpty(TAG_SIDES));
     }
 
     protected static Fluid fluid(String id) {
