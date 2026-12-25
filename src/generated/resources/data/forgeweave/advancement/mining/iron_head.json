@@ -1,0 +1,53 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
+  "parent": "forgeweave:smeltery/first_cast",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "forgeweave:head_material": "forgeweave:iron"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.iron_head.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "binding": "forgeweave:wood",
+          "handle": "forgeweave:wood",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:iron",
+            "forgeweave:wood",
+            "forgeweave:wood"
+          ]
+        }
+      },
+      "id": "forgeweave:pickaxe"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.iron_head.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

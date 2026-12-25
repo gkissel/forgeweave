@@ -214,7 +214,7 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
      * #1336). A bucket pour names no fluid, so it still drains a tank that already holds some.
      */
     public boolean enabled() {
-        return ContentFamilies.itemEnabled(result) && fluid.map(MaterialFamily::fluidEnabled).orElse(true);
+        return ContentFamilies.itemEnabled(result()) && fluid.map(MaterialFamily::fluidEnabled).orElse(true);
     }
 
     /**

@@ -76,6 +76,7 @@ import dev.gkissel.forgeweave.worldgen.SlimeIslandStructure;
  * no other test to ever observe the flipped value.
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class ContentFamilyGameTests {
 
     private static final BlockPos POS = new BlockPos(1, 1, 1);

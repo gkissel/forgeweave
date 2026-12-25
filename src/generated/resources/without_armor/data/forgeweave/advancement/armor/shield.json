@@ -1,0 +1,50 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "meleeWeapons"
+    }
+  ],
+  "parent": "forgeweave:tools/first_tool",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:shield"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.shield.description"
+    },
+    "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "binding": "forgeweave:iron",
+          "handle": "forgeweave:iron",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:iron",
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
+      "id": "forgeweave:shield"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.shield.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

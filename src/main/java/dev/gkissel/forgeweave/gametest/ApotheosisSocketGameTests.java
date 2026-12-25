@@ -52,6 +52,7 @@ import dev.gkissel.forgeweave.tool.ToolLevel;
  * tests cover is Forgeweave's own plumbing.
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class ApotheosisSocketGameTests {
 
     private static final BlockPos POS = new BlockPos(1, 1, 1);

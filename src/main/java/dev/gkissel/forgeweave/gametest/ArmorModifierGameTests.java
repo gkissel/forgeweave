@@ -50,6 +50,7 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * {@code .../upgrade/thorns.json}, {@code tools/data/ModifierProvider.java}.
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class ArmorModifierGameTests {
 
     private static final BlockPos STATION = new BlockPos(1, 1, 1);

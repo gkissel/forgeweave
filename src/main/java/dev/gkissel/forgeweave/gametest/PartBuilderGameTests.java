@@ -36,6 +36,7 @@ import dev.gkissel.forgeweave.menu.StationMenu;
  * value table this math is built on).
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class PartBuilderGameTests {
 
     private static PartBuilderMenu openMenu(GameTestHelper helper, BlockPos pos, Player player) {

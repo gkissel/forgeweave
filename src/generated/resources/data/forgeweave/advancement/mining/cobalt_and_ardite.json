@@ -1,0 +1,51 @@
+{
+  "parent": "forgeweave:mining/obsidian_head",
+  "criteria": {
+    "ardite": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:raw_ardite",
+              "forgeweave:ardite_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "cobalt": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:raw_cobalt",
+              "forgeweave:cobalt_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.cobalt_and_ardite.description"
+    },
+    "icon": {
+      "id": "forgeweave:raw_cobalt"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.cobalt_and_ardite.title"
+    }
+  },
+  "requirements": [
+    [
+      "cobalt"
+    ],
+    [
+      "ardite"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

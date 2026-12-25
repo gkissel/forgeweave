@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "gadgets"
+    }
+  ],
+  "parent": "forgeweave:root",
+  "criteria": {
+    "triggered": {
+      "trigger": "forgeweave:item_dried"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.drying.description"
+    },
+    "icon": {
+      "id": "forgeweave:beef_jerky"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.drying.title"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

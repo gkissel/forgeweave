@@ -193,8 +193,8 @@ public class SearedFurnaceGameTests {
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void aFurnaceBurnsTheLastOfItsLavaForLess(GameTestHelper helper) {
         SearedFurnaceBlockEntity furnace = lavaFuelledFurnace(helper);
-        SearedTankBlockEntity tank = helper.getBlockEntity(TANK_POS);
-        tank.tank().drain(SearedTankBlockEntity.CAPACITY - 25, IFluidHandler.FluidAction.EXECUTE);
+        SearedTankBlockEntity tank = helper.getBlockEntity(TANK_POS, SearedTankBlockEntity.class);
+        tank.tank().drain(SearedTankBlockEntity.CAPACITY - 25, false);
         furnace.container().setItem(0, new ItemStack(Items.COBBLESTONE, 16));
 
         int heated = 0;
@@ -214,8 +214,8 @@ public class SearedFurnaceGameTests {
         helper.setBlock(second, ForgeweaveBlocks.SEARED_TANK.get());
         SearedFurnaceBlockEntity furnace = placeController(helper);
         for (BlockPos pos : new BlockPos[] {TANK_POS, second}) {
-            helper.<SearedTankBlockEntity>getBlockEntity(pos).tank().fill(
-                    new FluidStack(Fluids.LAVA, pos == second ? 50 : 25), IFluidHandler.FluidAction.EXECUTE);
+            helper.getBlockEntity(pos, SearedTankBlockEntity.class).tank().fill(
+                    new FluidStack(Fluids.LAVA, pos == second ? 50 : 25), false);
         }
         furnace.container().setItem(0, new ItemStack(Items.COBBLESTONE, 16));
         int heated = 0;

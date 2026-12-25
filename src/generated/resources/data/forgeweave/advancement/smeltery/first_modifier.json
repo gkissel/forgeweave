@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modifiers"
+    }
+  ],
   "parent": "forgeweave:tools/first_tool",
   "criteria": {
     "triggered": {

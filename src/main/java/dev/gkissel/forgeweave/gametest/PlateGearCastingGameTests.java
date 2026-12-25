@@ -20,8 +20,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.material.Fluid;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
+import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.CastingBlockEntity;
@@ -43,6 +43,7 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
  * and covers the metals whose mods are not here.
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class PlateGearCastingGameTests {
     private static final BlockPos TANK = new BlockPos(1, 3, 1);
     private static final BlockPos FAUCET = new BlockPos(2, 3, 1);
@@ -80,7 +81,7 @@ public class PlateGearCastingGameTests {
     @GameTest(template = "empty")
     public static void aModsCheaperGearPoursForWhatItMeltsInto(GameTestHelper helper) {
         RegistryAccess registries = helper.getLevel().registryAccess();
-        ItemStack gear = new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse("eternalores:gear_antimony")));
+        ItemStack gear = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("eternalores:gear_antimony")));
         Fluid antimony = ForgeweaveFluids.ANTIMONY.still().get();
         MeltingRecipe melt = MeltingRecipe.find(registries, gear).orElseThrow();
         helper.assertTrue(melt.fluid() == antimony && melt.amount() == 144, "expected 144 mB of antimony, found " + melt);
@@ -118,10 +119,10 @@ public class PlateGearCastingGameTests {
                     checked++;
                     MeltingRecipe melt = MeltingRecipe.find(registries, row.result()).orElse(null);
                     if (melt == null || melt.fluid() != row.fluid().orElseThrow() || melt.amount() != row.amount() || melt.ore()) {
-                        problems.add(entry.getKey().location() + " costs " + row.amount() + ", melts back as " + melt);
+                        problems.add(entry.getKey().identifier() + " costs " + row.amount() + ", melts back as " + melt);
                     }
                     if (row.consumesCast() == prefix.isEmpty() || !shown.contains(row)) {
-                        problems.add(entry.getKey().location() + " is missing from the viewers or treats its cast wrong");
+                        problems.add(entry.getKey().identifier() + " is missing from the viewers or treats its cast wrong");
                     }
                 }
             }
@@ -152,15 +153,14 @@ public class PlateGearCastingGameTests {
     private static void assertPoursIron(GameTestHelper helper, Item cast, Item result, int amount, boolean castStays) {
         helper.setBlock(TANK, ForgeweaveBlocks.SEARED_TANK.get());
         SearedTankBlockEntity tank = helper.getBlockEntity(TANK, SearedTankBlockEntity.class);
-        tank.tank().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), SearedTankBlockEntity.CAPACITY),
-                IFluidHandler.FluidAction.EXECUTE);
+        tank.tank().fill(new FluidStack(ForgeweaveFluids.IRON.still().get(), SearedTankBlockEntity.CAPACITY), false);
         helper.setBlock(CASTING, ForgeweaveBlocks.CASTING_TABLE.get());
         helper.setBlock(FAUCET, ForgeweaveBlocks.FAUCET.get().defaultBlockState().setValue(FaucetBlock.FACING, Direction.WEST));
         CastingBlockEntity table = helper.getBlockEntity(CASTING, CastingBlockEntity.class);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(cast));
         table.interact(player, InteractionHand.MAIN_HAND);
-        helper.<FaucetBlockEntity>getBlockEntity(FAUCET).activate();
+        helper.getBlockEntity(FAUCET, FaucetBlockEntity.class).activate();
 
         helper.succeedWhen(() -> {
             helper.assertTrue(table.output().is(result), "expected " + result + ", found " + table.output());

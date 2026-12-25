@@ -23,7 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -368,7 +368,7 @@ public class ArmorPieceItem extends Item {
      */
     @Override
     public boolean isGazeDisguise(ItemStack stack, Player player, @Nullable LivingEntity entity) {
-        return entity instanceof EnderMan && WornModifiers.complete(stack, WornModifiers.GUARDED_GAZE_ID);
+        return entity instanceof Enderman && WornModifiers.complete(stack, WornModifiers.GUARDED_GAZE_ID);
     }
 
     // Repair is the station's, off the plating material's repair_item (D19) -- never the anvil's iron

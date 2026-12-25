@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -36,6 +37,7 @@ import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
+import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
 import dev.gkissel.forgeweave.recipe.DryingRecipe;
 
 /**
@@ -51,6 +53,7 @@ import dev.gkissel.forgeweave.recipe.DryingRecipe;
 public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBlockEntity {
     private static final String TAG_INPUT = "input";
     private static final String TAG_OUTPUT = "output";
+    private static final String TAG_DRIED = "dried";
     private static final String TAG_TIME = "time";
     private static final String TAG_MAX_TIME = "max_time";
     public static final int SLOT_INPUT = 0;
@@ -61,6 +64,8 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
 
     private ItemStack input = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
+    /** Whether {@link #output} was dried here, and is not something with no drying row that was only hung up. */
+    private boolean dried;
     private int time;
     private int maxTime;
     @Nonnull
@@ -137,7 +142,11 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
             }
             return;
         }
+        boolean finished = dried;
         TransferBridge.giveItemToPlayer(player, take());
+        if (finished && player instanceof ServerPlayer serverPlayer) {
+            ForgeweaveCriteriaTriggers.ITEM_DRIED.get().trigger(serverPlayer);
+        }
     }
 
     /**
@@ -198,6 +207,7 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
             taken = input;
             input = ItemStack.EMPTY;
         }
+        dried = false;
         time = 0;
         maxTime = 0;
         changed();
@@ -215,10 +225,9 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
         }
         // Looked up again at the end, as upstream does: a row removed or switched off mid-dry leaves
         // the item as it was, moved to the output.
-        ItemStack dried = DryingRecipe.find(level, input)
-                .map(holder -> holder.value().result().create())
-                .orElse(input);
-        output = dried;
+        Optional<RecipeHolder<DryingRecipe>> recipe = DryingRecipe.find(level, input);
+        output = recipe.map(holder -> holder.value().result().create()).orElse(input);
+        dried = recipe.isPresent();
         input = ItemStack.EMPTY;
         time = 0;
         maxTime = 0;
@@ -278,6 +287,9 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
         if (!output.isEmpty()) {
             out.store(TAG_OUTPUT, ItemStack.CODEC, output);
         }
+        if (dried) {
+            out.putBoolean(TAG_DRIED, true);
+        }
         SavedItemFix.writeVersion(out);
         out.putInt(TAG_TIME, time);
         out.putInt(TAG_MAX_TIME, maxTime);
@@ -289,6 +301,7 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
         super.loadAdditional(in);
         input = in.read(TAG_INPUT, SavedItemFix.items(in, ItemStack.CODEC)).orElse(ItemStack.EMPTY);
         output = in.read(TAG_OUTPUT, SavedItemFix.items(in, ItemStack.CODEC)).orElse(ItemStack.EMPTY);
+        dried = in.getBooleanOr(TAG_DRIED, false);
         time = in.getIntOr(TAG_TIME, 0);
         maxTime = in.getIntOr(TAG_MAX_TIME, 0);
         Block previous = texture;

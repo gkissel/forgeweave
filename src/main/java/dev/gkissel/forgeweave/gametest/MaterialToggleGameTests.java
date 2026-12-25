@@ -25,8 +25,8 @@ import net.minecraft.world.level.material.Fluid;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
+import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
@@ -59,6 +59,7 @@ import dev.gkissel.forgeweave.worldgen.TrackBOrePlacement;
  * global and GameTests in a batch tick together).
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class MaterialToggleGameTests {
 
     private static final BlockPos POS = new BlockPos(1, 1, 1);
@@ -360,7 +361,7 @@ public class MaterialToggleGameTests {
                 "amethyst bronze must form once classic is off, the tank holds " + core.tank().fluids());
 
         core.tank().fluids().stream().map(FluidStack::copy).toList()
-                .forEach(held -> core.tank().drain(held, IFluidHandler.FluidAction.EXECUTE));
+                .forEach(held -> core.tank().drain(held, false));
         with(ForgeweaveConfig.CLASSIC, true, () -> {
             fill(core, "molten_iron", 72);
             fill(core, "purple_slime", 125);
@@ -372,7 +373,7 @@ public class MaterialToggleGameTests {
     }
 
     private static void fill(SmelteryControllerBlockEntity core, String fluid, int amount) {
-        core.tank().fill(new FluidStack(fluid(fluid), amount), IFluidHandler.FluidAction.EXECUTE);
+        core.tank().fill(new FluidStack(fluid(fluid), amount), false);
     }
 
     /** The crafting table makes no block, ingot or plate of a switched-off metal and still makes cobalt's. */
