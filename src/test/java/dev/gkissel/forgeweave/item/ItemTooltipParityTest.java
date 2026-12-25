@@ -66,6 +66,19 @@ class ItemTooltipParityTest {
         return new ItemStack(item.get());
     }
 
+    /** #986: both Casters and the Hub say what they are for, and the leftovers of a picked up Caster come after that. */
+    @Test
+    void castersAndTheHubSayWhatTheyAreFor() {
+        for (DeferredItem<? extends Item> item : List.of(ForgeweaveItems.SEARED_CASTER, ForgeweaveItems.ALLOY_CASTER,
+                ForgeweaveItems.CASTER_HUB)) {
+            assertEquals(List.of(Component.translatable("tooltip.forgeweave." + item.getId().getPath() + ".info")
+                    .withStyle(ChatFormatting.GRAY)), hover(stackOf(item)));
+        }
+        ItemStack used = stackOf(ForgeweaveItems.SEARED_CASTER);
+        used.set(ForgeweaveDataComponents.FLUID_CONTENTS.get(), List.of(SimpleFluidContent.copyOf(new FluidStack(Fluids.LAVA, 72))));
+        assertEquals(2, hover(used).size(), "the description and the lava");
+    }
+
     /** Each plating part shows its own piece's numbers, the same rows an assembled armor piece shows. */
     @Test
     void platingPartsShowTheirOwnPiecesStats() throws Exception {

@@ -200,6 +200,8 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
             workstation(registry, ForgeweaveItems.ALLOY_CASTER.get(), ForgeweaveEmiCategories.ALLOY_CASTER,
                     ForgeweaveEmiCategories.MELTING, ForgeweaveEmiCategories.ALLOYING, ForgeweaveEmiCategories.CASTING_TABLE,
                     ForgeweaveEmiCategories.CASTING_BASIN);
+            workstation(registry, ForgeweaveItems.CASTER_HUB.get(), ForgeweaveEmiCategories.SEARED_CASTER,
+                    ForgeweaveEmiCategories.ALLOY_CASTER);
         }
         if (!jeiBridged) {
             workstation(registry, ForgeweaveItems.CRAFTING_STATION.get(), VanillaEmiRecipeCategories.CRAFTING);

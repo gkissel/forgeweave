@@ -122,6 +122,11 @@ public final class ForgeweaveBlockEntities {
             BLOCK_ENTITIES.register("alloy_caster", () -> new BlockEntityType<>(
                     AlloyCasterBlockEntity::new, ForgeweaveBlocks.ALLOY_CASTER.get()));
 
+    /** The Caster Hub (#986). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CasterHubBlockEntity>> CASTER_HUB =
+            BLOCK_ENTITIES.register("caster_hub", () -> new BlockEntityType<>(
+                    CasterHubBlockEntity::new, ForgeweaveBlocks.CASTER_HUB.get()));
+
     // #441 (parity audit T9) -- the channel's fluid buffer and flow flags.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SearedChannelBlockEntity>> SEARED_CHANNEL =
             BLOCK_ENTITIES.register("seared_channel", () -> new BlockEntityType<>(
