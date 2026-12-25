@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -69,6 +70,12 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
     /** One bucket, which is what "a sample" means; vanilla's own bucket volume, not a balance number. */
     public static final int SAMPLE_CAPACITY = 1000;
 
+    /**
+     * How long after a payment {@link #heating()} still answers yes. Two melt ticks, because the
+     * tick that finishes an item pays nothing and a working smeltery would flicker without it.
+     */
+    private static final int HEATING_WINDOW_TICKS = SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS * 2;
+
     private static final String TAG_SAMPLE = "sample";
     private static final String TAG_ENERGY = "energy";
     private static final String TAG_OVERDRIVE = "overdrive";
@@ -80,6 +87,9 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
 
     private int energy;
     private boolean overdrive;
+
+    /** When this tank last paid for a melt tick. Not saved: a reloaded tank is not heating until it pays again. */
+    private long lastPaidTick = Long.MIN_VALUE;
 
     private final FluidTank sample = new FluidTank(SAMPLE_CAPACITY, this::isValidSample) {
         @Override
@@ -141,6 +151,29 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
     }
 
     /**
+     * The controller block of the formed multiblock this tank stands in, or air when there is none.
+     * {@link #core()} alone does not say: a tank keeps its claim after the core is broken or the walls
+     * come down. Server-side. Asking a core for its structure rescans it at most once a second, as an
+     * open smeltery screen does.
+     */
+    public Block formedCore() {
+        if (level == null || corePos == null || !level.isLoaded(corePos)
+                || !(level.getBlockEntity(corePos) instanceof TankOwner owner)) {
+            return Blocks.AIR;
+        }
+        SmelteryStructure structure = owner.structure();
+        return structure != null && structure.containsShell(worldPosition)
+                ? level.getBlockState(corePos).getBlock()
+                : Blocks.AIR;
+    }
+
+    /** Whether this tank is the one paying for the melt right now. Server-side, like the payment itself. */
+    public boolean heating() {
+        return level != null && lastPaidTick != Long.MIN_VALUE
+                && level.getGameTime() - lastPaidTick <= HEATING_WINDOW_TICKS;
+    }
+
+    /**
      * The temperature this tank heats its smeltery to: its fuel sample's own working heat, or
      * {@code 0} when it holds no valid sample, when it is empty, or when the toggle is off.
      */
@@ -177,6 +210,9 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
             return;
         }
         energy -= cost;
+        if (level != null) {
+            lastPaidTick = level.getGameTime();
+        }
         changed();
     }
 

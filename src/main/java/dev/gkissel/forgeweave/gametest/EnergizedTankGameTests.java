@@ -313,6 +313,61 @@ public class EnergizedTankGameTests {
         helper.succeed();
     }
 
+    /**
+     * The two answers only the server has: the core's name and whether this tank is the one paying.
+     * The core has to go with the structure, because a tank never forgets the core that claimed it.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theMenuNamesTheCoreOnlyWhileTheStructureStands(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = energizedSmeltery(helper, Fluids.LAVA, FULL);
+        EnergizedTankMenu menu = openMenu(helper, TANK_A, helper.makeMockPlayer(GameType.SURVIVAL));
+        helper.assertTrue(menu.core() == ForgeweaveBlocks.STANDARD_CORE.get(), "expected the Standard Core, got " + menu.core());
+
+        helper.setBlock(TANK_B, Blocks.AIR);
+        core.updateStructure();
+        helper.assertFalse(core.isFormed(), "a hole in the wall must break the structure, or this proves nothing");
+        helper.assertTrue(menu.core() == null, "a core with no structure is not named");
+        helper.assertValueEqual(menu.status(helper.getLevel(), true), EnergizedTankMenu.Status.NOT_FORMED, "status");
+
+        helper.setBlock(TANK_B, ForgeweaveBlocks.SEARED_BRICKS.get());
+        core.updateStructure();
+        helper.assertTrue(menu.core() == ForgeweaveBlocks.STANDARD_CORE.get(), "and is named again once repaired");
+        helper.setBlock(SmelteryGameTests.CORE_POS, Blocks.AIR);
+        helper.assertTrue(menu.core() == null, "a broken core is not named");
+        helper.succeed();
+    }
+
+    /** "Heating" is for the tank that pays. The cooler one beside it is idle however full it is. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void onlyThePayingTankSaysItIsHeating(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 1, 1, 2);
+        placeTank(helper, TANK_A, Fluids.LAVA, FULL);
+        placeTank(helper, TANK_B, ForgeweaveFluids.BLAZING_BLOOD.still().get(), FULL);
+        SmelteryControllerBlockEntity core = formedCore(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        EnergizedTankMenu cooler = openMenu(helper, TANK_A, player);
+        EnergizedTankMenu hotter = openMenu(helper, TANK_B, player);
+        helper.assertValueEqual(hotter.status(helper.getLevel(), true), EnergizedTankMenu.Status.IDLE,
+                "nothing is melting yet");
+
+        core.insertForMelting(new ItemStack(Items.IRON_ORE));
+        helper.assertTrue(core.meltTick(), "expected the melt to run");
+        helper.assertValueEqual(hotter.status(helper.getLevel(), true), EnergizedTankMenu.Status.HEATING,
+                "the tank that paid");
+        helper.assertValueEqual(cooler.status(helper.getLevel(), true), EnergizedTankMenu.Status.IDLE,
+                "the tank that did not");
+        tank(helper, TANK_B).toggleOverdrive();
+        helper.assertValueEqual(hotter.status(helper.getLevel(), true), EnergizedTankMenu.Status.OVERDRIVE,
+                "overdrive outranks heating");
+        tank(helper, TANK_B).toggleOverdrive();
+        core.meltingContainer().clearContent();
+        helper.runAfterDelay(20, () -> {
+            helper.assertValueEqual(hotter.status(helper.getLevel(), true), EnergizedTankMenu.Status.IDLE,
+                    "and it goes quiet once the melt is over");
+            helper.succeed();
+        });
+    }
+
     /** The empty-hand press #1014 shipped is gone: an empty hand opens the screen and nothing else. */
     @GameTest(template = "empty")
     public static void anEmptyHandNoLongerFlipsOverdrive(GameTestHelper helper) {
