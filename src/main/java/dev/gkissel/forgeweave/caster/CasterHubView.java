@@ -14,12 +14,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * Everything the Caster Hub's screen shows, worked out on the server and sent whole when it changes.
  *
  * @param rows      the Casters, from the top of the wall down
- * @param casts     the different casts they have, with the basin block for the basin
  * @param fillFirst whether the first Caster with room gets everything
  * @param status    how many orders wait, or what is wrong with the Hub
  * @param sides     the side settings
  */
-public record CasterHubView(List<Row> rows, List<ItemStack> casts, boolean fillFirst, CasterStatus status, SidesView sides) {
+public record CasterHubView(List<Row> rows, boolean fillFirst, CasterStatus status, SidesView sides) {
     /**
      * One Caster.
      *
@@ -39,11 +38,10 @@ public record CasterHubView(List<Row> rows, List<ItemStack> casts, boolean fillF
                 Row::new);
     }
 
-    public static final CasterHubView EMPTY = new CasterHubView(List.of(), List.of(), false, CasterStatus.NONE, SidesView.EMPTY);
+    public static final CasterHubView EMPTY = new CasterHubView(List.of(), false, CasterStatus.NONE, SidesView.EMPTY);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CasterHubView> STREAM_CODEC = StreamCodec.composite(
             Row.STREAM_CODEC.apply(ByteBufCodecs.list()), CasterHubView::rows,
-            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), CasterHubView::casts,
             ByteBufCodecs.BOOL, CasterHubView::fillFirst,
             CasterStatus.STREAM_CODEC, CasterHubView::status,
             SidesView.STREAM_CODEC, CasterHubView::sides,

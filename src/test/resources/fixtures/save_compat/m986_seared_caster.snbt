@@ -82,21 +82,7 @@
             progress: 24,
             target: "basin"
         },
-        rack: {
-            Items: [
-                {
-                    Slot: 0b,
-                    count: 1,
-                    id: "forgeweave:cast_ingot"
-                },
-                {
-                    Slot: 3b,
-                    count: 1,
-                    id: "forgeweave:cast_nugget"
-                }
-            ],
-            default: 3
-        }
+        cast: "forgeweave:cast_plate"
     },
     nbt: {
         batch: {
@@ -179,21 +165,7 @@
             progress: 24,
             target: "basin"
         },
-        rack: {
-            Items: [
-                {
-                    Slot: 0b,
-                    count: 1,
-                    id: "forgeweave:cast_ingot"
-                },
-                {
-                    Slot: 3b,
-                    count: 1,
-                    id: "forgeweave:cast_nugget"
-                }
-            ],
-            default: 3
-        }
+        cast: "forgeweave:cast_plate"
     },
-    what: "Issue #986: a seared Caster in the middle of an ordered batch, with every field it saves set. The fields worth freezing are the ones a refactor could drop quietly: each input stack's target is a cast's item id, `default` or `basin` and never a rack slot; `arrival` and `due` keep the queue in order; and the batch stores its count beside the item, because vanilla refuses to save a stack above 99 and a batch may hold 576. A batch and a pour never run together in play, but both are here so one fixture covers the whole format. `casts_left` is -1 until the batch has melted."
+    what: "Issue #986: a seared Caster in the middle of an ordered batch, with every field it saves set. The fields worth freezing are the ones a refactor could drop quietly: each input stack's target is a cast's item id, `default` or `basin`, and so is `cast`, the one the player selected; `arrival` and `due` keep the queue in order; and the batch stores its count beside the item, because vanilla refuses to save a stack above 99 and a batch may hold 576. A batch and a pour never run together in play, but both are here so one fixture covers the whole format. `casts_left` is -1 until the batch has melted."
 }

@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.caster;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,10 +19,11 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.material.Fluid;
 
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
@@ -31,8 +33,10 @@ import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.material.MaterialFamily;
+import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * The casting, melting and alloy recipes a Caster may use, sorted so that a lookup doesn't walk the eleven
@@ -50,40 +54,58 @@ public final class CasterRecipes {
 
     private final Registry<CastingRecipe> source;
     private final RegistryAccess registries;
-    private final int materialToggles = materialToggles();
+    private final int toggles = toggles();
     private final Map<Fluid, List<CastingRecipe>> byFluid = new IdentityHashMap<>();
-    private final Set<Ingredient> casts = new LinkedHashSet<>();
+    /** The stack that lies in the table for each cast. The basin has none. */
+    private final Map<CastTarget, ItemStack> castStacks = new HashMap<>();
+    private final List<CastTarget> casts;
     @Nullable
     private List<Alloy> allAlloys;
-    private final Map<Item, Boolean> isCast = new IdentityHashMap<>();
     private final Map<ItemStack, Optional<MeltingRecipe>> melts =
             new Object2ObjectOpenCustomHashMap<>(ItemStackLinkedSet.TYPE_AND_TAG);
 
     private CasterRecipes(RegistryAccess registries, Registry<CastingRecipe> source) {
         this.registries = registries;
         this.source = source;
+        Set<Ingredient> held = new LinkedHashSet<>();
         for (CastingRecipe recipe : source) {
             if (!isAllowed(recipe)) {
                 continue;
             }
             byFluid.computeIfAbsent(recipe.fluid().orElseThrow(), fluid -> new ArrayList<>()).add(recipe);
-            recipe.cast().ifPresent(casts::add);
+            recipe.cast().ifPresent(held::add);
         }
+        castStacks.put(CastTarget.BASIN, ItemStack.EMPTY);
+        ContextMap context = new ContextMap.Builder().withParameter(SlotDisplayContext.REGISTRIES, registries).create(SlotDisplayContext.CONTEXT);
+        for (Ingredient cast : held) {
+            for (ItemStack stack : cast.display().resolveForStacks(context)) { // none for a tag nothing is in
+                if (ContentFamilies.gearEnabled(stack.getItem())) {
+                    castStacks.putIfAbsent(CastTarget.of(stack.getItem()), stack);
+                }
+            }
+        }
+        casts = castStacks.keySet().stream().sorted(CastOrder.COMPARATOR).toList();
     }
 
     public static CasterRecipes of(RegistryAccess registries) {
         Registry<CastingRecipe> source = registries.lookupOrThrow(CastingRecipe.REGISTRY);
-        if (current == null || current.source != source || current.materialToggles != materialToggles()) {
+        if (current == null || current.source != source || current.toggles != toggles()) {
             current = new CasterRecipes(registries, source);
         }
         return current;
     }
 
-    /** Which material groups are on, a bit each. A pack can flip them while the server runs, and that changes what melts. */
-    private static int materialToggles() {
+    /**
+     * Which material groups and gear families are on, a bit each. A pack can flip them while the server
+     * runs, and that changes what melts and which casts there are.
+     */
+    private static int toggles() {
         int bits = 0;
         for (MaterialFamily family : MaterialFamily.values()) {
-            bits |= family.enabled() ? 1 << family.ordinal() : 0;
+            bits = bits << 1 | (family.enabled() ? 1 : 0);
+        }
+        for (ToolConstants.Category category : ToolConstants.Category.values()) {
+            bits = bits << 1 | (ContentFamilies.enabled(category) ? 1 : 0);
         }
         return bits;
     }
@@ -138,16 +160,25 @@ public final class CasterRecipes {
         return fluids.size() == recipe.inputs().size() && fluids.size() <= Alloy.TANKS && fluids.stream().allMatch(melts);
     }
 
-    /** Whether {@code stack} belongs on a rack: some allowed recipe is cast through it. */
-    public boolean isCast(ItemStack stack) {
-        return !stack.isEmpty() && isCast.computeIfAbsent(stack.getItem(),
-                item -> casts.stream().anyMatch(cast -> cast.test(stack)));
+    /**
+     * Every cast a Caster has, in the order of {@link CastOrder}: the basin and whatever some allowed recipe
+     * is cast through. Always the same list until the recipes or the configuration change.
+     */
+    public List<CastTarget> casts() {
+        return casts;
     }
 
-    /** What {@code fluid} becomes at {@code position}, or {@code null}. */
+    /** Whether {@code cast} is one of {@link #casts}. */
+    public boolean hasCast(CastTarget cast) {
+        return castStacks.containsKey(cast);
+    }
+
+    /** What {@code fluid} becomes in {@code cast}, or {@code null}. */
     @Nullable
-    public CastingRecipe casting(CastRack.Position position, Fluid fluid) {
-        return CastingRecipe.find(byFluid.getOrDefault(fluid, List.of()), position.station(), position.cast(), fluid);
+    public CastingRecipe casting(CastTarget cast, Fluid fluid) {
+        ItemStack held = castStacks.get(cast);
+        return held == null ? null : CastingRecipe.find(byFluid.getOrDefault(fluid, List.of()),
+                cast.isBasin() ? CastingRecipe.Station.BASIN : CastingRecipe.Station.TABLE, held, fluid);
     }
 
     /** What {@code stack} melts into, or {@code null}. */
@@ -167,10 +198,10 @@ public final class CasterRecipes {
         return known.orElse(null);
     }
 
-    /** Whether {@code stack} melts into nothing but fluids that can be cast at {@code position}. */
-    public boolean canCast(ItemStack stack, CastRack.Position position) {
+    /** Whether {@code stack} melts into nothing but fluids that can be cast in {@code cast}. */
+    public boolean canCast(ItemStack stack, CastTarget cast) {
         MeltingRecipe melting = melting(stack);
-        return melting != null && casting(position, melting.fluid()) != null
-                && melting.byproduct().map(byproduct -> casting(position, byproduct.fluid()) != null).orElse(true);
+        return melting != null && casting(cast, melting.fluid()) != null
+                && melting.byproduct().map(byproduct -> casting(cast, byproduct.fluid()) != null).orElse(true);
     }
 }
