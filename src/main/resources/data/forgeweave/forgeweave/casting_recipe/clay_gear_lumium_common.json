@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_lumium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/lumium"
+    ],
+    "prefer": [
+      "alltheores",
+      "ftbmaterials"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/lumium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/lumium"
+      ]
+    }
+  ]
+}

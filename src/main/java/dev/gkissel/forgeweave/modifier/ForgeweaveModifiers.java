@@ -38,6 +38,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -1516,6 +1517,33 @@ public final class ForgeweaveModifiers {
         return bonus;
     }
 
+    /** Combined armor attribute bonus of the piece's modifiers; 0 when nothing touches it (#1352). */
+    public static float armorBonus(ItemStack stack) {
+        float bonus = 0.0F;
+        for (ModifierEntry entry : of(stack)) {
+            Modifier modifier = get(entry.id());
+            if (modifier != null) {
+                bonus += modifier.armorBonus(entry.level());
+            }
+        }
+        return bonus;
+    }
+
+    /**
+     * Every attribute the piece's modifiers grant beyond the plating's own three (#1352), the sibling
+     * of {@link ForgeweaveTraits#armorAttributes}. The slot is in the id because an attribute keeps one
+     * modifier per id, so four pieces with the same modifier would otherwise count once.
+     */
+    public static void armorAttributes(ItemStack piece, EquipmentSlot slot, ItemAttributeModifiers.Builder out) {
+        for (ModifierEntry entry : of(piece)) {
+            Modifier modifier = get(entry.id());
+            if (modifier != null) {
+                modifier.armorAttributes(entry.level(),
+                        entry.id().withPrefix("modifier/").withSuffix("/" + slot.getName()), slot, out);
+            }
+        }
+    }
+
     /** Combined armor-toughness attribute bonus of the piece's modifiers; 0 when nothing touches it (#736). */
     public static float armorToughnessBonus(ItemStack stack) {
         float bonus = 0.0F;
@@ -1863,7 +1891,20 @@ public final class ForgeweaveModifiers {
             // nothing to hold reads the same as any modifier whose reagent a pack has removed.
             Map.entry(ApotheosisSockets.SOCKETED_ID, ApotheosisSockets.SOCKETED),
             Map.entry(SURGEBOUND_ID, SURGEBOUND),
-            Map.entry(RAYWARD_ID, RAYWARD));
+            Map.entry(RAYWARD_ID, RAYWARD),
+            // Issue #1352: the twelve worn upgrades.
+            Map.entry(id("plated"), WornModifiers.PLATED),
+            Map.entry(id("toughened"), WornModifiers.TOUGHENED),
+            Map.entry(id("vital"), WornModifiers.VITAL),
+            Map.entry(id("swift"), WornModifiers.SWIFT),
+            Map.entry(id("springy"), WornModifiers.SPRINGY),
+            Map.entry(id("high_step"), WornModifiers.HIGH_STEP),
+            Map.entry(id("soft_landing"), WornModifiers.SOFT_LANDING),
+            Map.entry(id("tidewalker"), WornModifiers.TIDEWALKER),
+            Map.entry(id("deep_breath"), WornModifiers.DEEP_BREATH),
+            Map.entry(WornModifiers.BUOYANT_ID, WornModifiers.BUOYANT),
+            Map.entry(WornModifiers.GILDED_ID, WornModifiers.GILDED),
+            Map.entry(WornModifiers.GUARDED_GAZE_ID, WornModifiers.GUARDED_GAZE));
 
     /**
      * docs/SCOPE.md's "8 combat modifiers" (M3 acceptance test 4): the #162/#163 batches' seven
@@ -2363,7 +2404,21 @@ public final class ForgeweaveModifiers {
             // Issue #996: Powah's own energized-teal, no upstream class to take a colour from.
             Map.entry(SURGEBOUND_ID, TextColor.fromRgb(0x2FE6B8)),
             // Issue #994: lead's own dull blue-grey, the metal the modifier is lined with.
-            Map.entry(RAYWARD_ID, TextColor.fromRgb(0x7B8B9E)));
+            Map.entry(RAYWARD_ID, TextColor.fromRgb(0x7B8B9E)),
+            // Issue #1352: no upstream class, so each takes its reagent's colour. Sugar and feathers are
+            // white, which the guide book's parchment swallows, so those two are a pale blue and a grey.
+            Map.entry(id("plated"), TextColor.fromRgb(0xC98A6B)),
+            Map.entry(id("toughened"), TextColor.fromRgb(0x9A7563)),
+            Map.entry(id("vital"), TextColor.fromRgb(0xF2C230)),
+            Map.entry(id("swift"), TextColor.fromRgb(0x4FA8C9)),
+            Map.entry(id("springy"), TextColor.fromRgb(0xC9A26A)),
+            Map.entry(id("high_step"), TextColor.fromRgb(0xD9B45B)),
+            Map.entry(id("soft_landing"), TextColor.fromRgb(0x9AA5B1)),
+            Map.entry(id("tidewalker"), TextColor.fromRgb(0xE07A5F)),
+            Map.entry(id("deep_breath"), TextColor.fromRgb(0xE9C23A)),
+            Map.entry(WornModifiers.BUOYANT_ID, TextColor.fromRgb(0x5E8C4A)),
+            Map.entry(WornModifiers.GILDED_ID, TextColor.fromRgb(0xFFC93C)),
+            Map.entry(WornModifiers.GUARDED_GAZE_ID, TextColor.fromRgb(0xE3831F)));
 
     /**
      * The tool's stats with its modifiers applied, or {@code null} if it has no stat block at all.

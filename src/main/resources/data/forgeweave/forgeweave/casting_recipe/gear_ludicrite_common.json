@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_ludicrite",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/ludicrite"
+    ],
+    "prefer": [
+      "bigreactors"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bigreactors:ludicrite_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/ludicrite"
+      ]
+    }
+  ]
+}

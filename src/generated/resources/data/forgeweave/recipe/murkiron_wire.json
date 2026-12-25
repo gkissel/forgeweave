@@ -5,7 +5,7 @@
       "value": "forgeweave:murkiron_wire"
     }
   ],
-  "type": "minecraft:crafting_shaped",
+  "type": "forgeweave:gated_shaped",
   "category": "misc",
   "key": {
     "#": "#c:nuggets/murkiron"

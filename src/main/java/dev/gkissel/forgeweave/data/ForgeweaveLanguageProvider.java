@@ -39,6 +39,37 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  */
 public class ForgeweaveLanguageProvider extends LanguageProvider {
 
+    /** The long chains page. {@code quakestone} is what goes into quakestone besides its 144 fulmenite. */
+    private static String longChains(String quakestone) {
+        return "An alloy can be the input to another alloy. Four of them sit three and four stages "
+                + "deep, and each one is a path you can walk from ore.\n\n"
+                + "Truesteel, at the end of the longest chain in the game. Riftalloy is 144 murkiron, 144 nightshale and 144 "
+                + "voltcinder, out 216. Glowveil is 216 riftalloy, 32 sparkalloy and 32 "
+                + "brimspar, out 216. Sunsteel is 144 warspar, 144 hollowstone and 144 "
+                + "glowveil, out 216. Truesteel is 144 resonite, 216 sunsteel and 32 "
+                + "sparkalloy, out 216. Four stages, and the raw cost is one ingot's worth of "
+                + "each of six ores, one brimspar crystal and two glowstone dust.\n\n"
+                + "Hollowsteel is the same chain with the last catalyst left out: 144 resonite "
+                + "and 216 sunsteel, out 216. If a tank holds resonite, sunsteel and "
+                + "sparkalloy at once, truesteel is the one that forms; leave the sparkalloy "
+                + "out to get hollowsteel.\n\n"
+                + "Stormalloy. Quakestone is 144 fulmenite and " + quakestone
+                + ", out 144. Shardline "
+                + "is 144 quakestone, 144 obsidian and 32 deepalloy, out 144. Faultsteel is "
+                + "144 obsidian, 144 quakestone and 144 voltcinder, out 216. Stormalloy is 144 "
+                + "quakestone, 144 shardline and 216 faultsteel, out 288, so it wants "
+                + "quakestone three separate times.\n\n"
+                + "Glowveil also has a shorter road: dreadalloy is 144 hardcinder, 144 "
+                + "murkiron and 32 deepalloy, and 144 dreadalloy with the same two catalysts "
+                + "gives 144 glowveil. Whichever ores you have found first decides which of "
+                + "the two you use.\n\n"
+                + "Pyrealloy, the top fuel, is its own two-stage chain: 192 molten magma and "
+                + "32 flarealloy, out 144. Magma blocks and blaze powder, both of which the "
+                + "Nether hands out, and no ore at all.\n\n"
+                + "What next: the ladder all these metals climb, and what each one is good "
+                + "for. Read Materials.";
+    }
+
     /** #735: one description for the four heavy pieces. The Tool Forge line is #1006's. */
     private static String heavyArmorDescription(ArmorType type) {
         return "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; wearing it "
@@ -121,6 +152,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.craftingStationBlacklist", "Crafting Station Blacklist");
         add("forgeweave.configuration.classic", "Classic Preset");
         add("forgeweave.configuration.meltSpeedMultiplier", "Melt Speed Multiplier");
+        add("forgeweave.configuration.coreMeltSpeed", "Melt Speed per Core");
         add("forgeweave.configuration.returnExchangedParts", "Return Exchanged Parts");
         add("forgeweave.configuration.toolLeveling", "Tool Leveling");
         add("forgeweave.configuration.defaultBaseXP", "Base XP per Level");
@@ -130,6 +162,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
+        add("forgeweave.configuration.modernMaterials", "Modern Materials");
+        add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
         add("forgeweave.configuration.draconicModules", "Draconic Evolution Modules");
         add("forgeweave.configuration.overlays", "Jade and WTHIT Overlays");
@@ -521,6 +555,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // since the two overlays show identical wording.
         add("waila.forgeweave.casting.cooling", "Cooling: %s");
         add("waila.forgeweave.smeltery.fluid", "%s: %s");
+        add("waila.forgeweave.smeltery.melt_speed", "Melt speed: %sx");
         // The Drying Rack: what hangs there and how far along it is.
         add("waila.forgeweave.drying_rack.drying", "Drying %s: %s");
         add("waila.forgeweave.drying_rack.holding", "Holding %s");
@@ -958,6 +993,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // family or the option -- a player at the station cannot act on either.
         add("gui.forgeweave.tool_station.family_disabled",
                 "This kind of equipment is disabled on this server.");
+        // Issue #1336: the material's group is switched off. The Part Builder, the Tool Station,
+        // embossing and fortification all say this one line.
+        add("gui.forgeweave.tool_station.material_disabled",
+                "This material is disabled on this server. Gear already made of it still works.");
         // #378, upstream gui.error.wrong_material_part: a part of the right shape whose material
         // this world has no definition for, so the station can build nothing from it.
         add("gui.forgeweave.tool_station.wrong_material_part",
@@ -1990,6 +2029,42 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 + "radiation a mod that models it would deal, so 4 levels stop it entirely.");
         add("modifier.forgeweave.rayward.extra", "Radiation Blocked: %s");
 
+        // #1352 -- the twelve worn upgrades. Forgeweave originals, no upstream counterpart.
+        add("modifier.forgeweave.plated.name", "Plated");
+        add("modifier.forgeweave.plated.description", "Adds 1 armor to the piece, 4 across a full set, for 4 "
+                + "armadillo scutes.");
+        add("modifier.forgeweave.toughened.name", "Toughened");
+        add("modifier.forgeweave.toughened.description", "Adds 1 armor toughness per level, up to 2 levels a "
+                + "piece: 8 across a full set.");
+        add("modifier.forgeweave.vital.name", "Vital");
+        add("modifier.forgeweave.vital.description", "Raises your max health by 2, which is 1 heart, and by 8 "
+                + "with a full set. The new hearts start empty.");
+        add("modifier.forgeweave.swift.name", "Swift");
+        add("modifier.forgeweave.swift.description", "You move 10% faster per level, 30% at level 3. Every 16 "
+                + "sugar is a level.");
+        add("modifier.forgeweave.springy.name", "Springy");
+        add("modifier.forgeweave.springy.description", "You jump 1 block higher per level, 2 at level 2, and "
+                + "can fall that much further unhurt.");
+        add("modifier.forgeweave.high_step.name", "High Step");
+        add("modifier.forgeweave.high_step.description", "You walk up blocks 1 block high without jumping. "
+                + "Works once all 8 scaffolding are in.");
+        add("modifier.forgeweave.soft_landing.name", "Soft Landing");
+        add("modifier.forgeweave.soft_landing.description", "Takes 12% off fall damage per level, 48% at level 4.");
+        add("modifier.forgeweave.tidewalker.name", "Tidewalker");
+        add("modifier.forgeweave.tidewalker.description", "You wade faster, as with Depth Strider: 33% of "
+                + "the water's drag is gone per level, all of it at level 3.");
+        add("modifier.forgeweave.deep_breath.name", "Deep Breath");
+        add("modifier.forgeweave.deep_breath.description", "You hold your breath about 15 seconds longer per "
+                + "level, 45 at level 3.");
+        add("modifier.forgeweave.buoyant.name", "Buoyant");
+        add("modifier.forgeweave.buoyant.description", "You do not sink in water, and sneak to go down. "
+                + "Works once all 16 dried kelp are in.");
+        add("modifier.forgeweave.gilded.name", "Gilded");
+        add("modifier.forgeweave.gilded.description", "Piglins stay neutral, as with gold armor. 1 worn piece is enough.");
+        add("modifier.forgeweave.guarded_gaze.name", "Guarded Gaze");
+        add("modifier.forgeweave.guarded_gaze.description", "Looking at an enderman does not anger it. 1 level, "
+                + "on a helmet.");
+
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
 
@@ -2110,6 +2185,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Base yield: your smeltery's core tier multiplies ore inputs (Standard 1.5x, Nether 2x, End 2.5x, Deep 3x).");
         add("jei.category.forgeweave.melting.processed_ore_multiplier",
                 "Standard Core yield: a better core gives more from crushed ore (Nether 1.33x, End 1.67x, Deep 2x).");
+        add("jei.category.forgeweave.melting.core_speed",
+                "Melt speed by core: Standard %sx, Nether %sx, End %sx, Deep %sx.");
         // #893: the fuel column's tooltip, one per cycling smeltery_fuel entry hot enough for the recipe.
         add("jei.category.forgeweave.melting.fuel_temperature", "Burns at %s");
         add("jei.category.forgeweave.alloying", "Alloying");
@@ -2605,7 +2682,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.build_smeltery.title", "Under Construction");
         add("advancements.forgeweave.build_smeltery.description", "Form a working smeltery structure");
         add("advancements.forgeweave.first_melt.title", "Liquid Assets");
-        add("advancements.forgeweave.first_melt.description", "Melt an ore in the smeltery");
+        add("advancements.forgeweave.first_melt.description", "Melt an ore or a metal in the smeltery");
         add("advancements.forgeweave.first_cast.title", "Cast in Metal");
         add("advancements.forgeweave.first_cast.description", "Collect a finished casting table result");
         add("advancements.forgeweave.first_alloy.title", "Mixed Metallurgy");
@@ -2628,7 +2705,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // family as the ten above. Each description is one sentence naming the next thing to do, so
         // the advancement screen reads as a to-do list rather than as flavor text.
         add("advancements.forgeweave.guide_book.title", "Forgeweave");
-        add("advancements.forgeweave.guide_book.description", "Open the guide book and read the first page");
+        add("advancements.forgeweave.guide_book.description", "Get the guide book, Materials and You");
         add("advancements.forgeweave.pattern.title", "Blank Slate");
         add("advancements.forgeweave.pattern.description", "Craft a blank pattern");
         add("advancements.forgeweave.part_builder.title", "Carving Bench");
@@ -2642,7 +2719,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.part_exchange.title", "Swap a Part");
         add("advancements.forgeweave.part_exchange.description", "Swap a part on an assembled tool at the station");
 
-        add("advancements.forgeweave.armor_piece.title", "Plated");
+        add("advancements.forgeweave.armor_piece.title", "Suit Up");
         add("advancements.forgeweave.armor_piece.description", "Assemble an armor piece from plating and maille");
         add("advancements.forgeweave.armor_set.title", "Head to Toe");
         add("advancements.forgeweave.armor_set.description", "Assemble all four armor pieces");
@@ -2665,14 +2742,64 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.cast.title", "Cast in Gold");
         add("advancements.forgeweave.cast.description", "Pour molten gold over a tool part to get a reusable cast");
         add("advancements.forgeweave.core_tier.title", "Hotter Core");
-        add("advancements.forgeweave.core_tier.description", "Swap the smeltery core for a nether, end or deep one");
+        add("advancements.forgeweave.core_tier.description", "Pour blazing blood over a Standard Core to make a Nether Core");
         add("advancements.forgeweave.hotter_fuel.title", "Past Lava");
         add("advancements.forgeweave.hotter_fuel.description", "Fill a bucket with a smeltery fuel hotter than lava");
         add("advancements.forgeweave.deep_alloy.title", "Alloy of an Alloy");
         add("advancements.forgeweave.deep_alloy.description", "Cast an ingot of a metal that takes two rounds of alloying");
         add("advancements.forgeweave.deepest_alloy.title", "Deep Metallurgy");
         add("advancements.forgeweave.deepest_alloy.description",
-                "Cast an ingot of a metal that takes three rounds of alloying");
+                "Cast a truesteel ingot from resonite and sunsteel");
+
+        // The steps the 1.2.0 path adds. Same rule as above: one plain line that says what to do.
+        // Manyullyn names no next ore, because the classic preset ends the path there.
+        add("advancements.forgeweave.drying.title", "Hung Out to Dry");
+        add("advancements.forgeweave.drying.description", "Dry something on a Drying Rack");
+        add("advancements.forgeweave.moms_spaghetti.title", "Mom's Cooking");
+        add("advancements.forgeweave.moms_spaghetti.description", "Cook Mom's Spaghetti");
+        add("advancements.forgeweave.slimesling.title", "Slingshot");
+        add("advancements.forgeweave.slimesling.description", "Craft a Slimesling");
+        add("advancements.forgeweave.slime_boots.title", "Bounce Back");
+        add("advancements.forgeweave.slime_boots.description", "Put on Slime Boots");
+        add("advancements.forgeweave.heavy_set.title", "Walking Fortress");
+        add("advancements.forgeweave.heavy_set.description", "Assemble all four heavy armor pieces at the Tool Forge");
+        add("advancements.forgeweave.polearm.title", "Arm's Length");
+        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd or a glaive");
+        add("advancements.forgeweave.seared_furnace.title", "Batch Cooking");
+        add("advancements.forgeweave.seared_furnace.description", "Build a Seared Furnace and open its controller");
+        add("advancements.forgeweave.seared_reservoir.title", "Deep Storage");
+        add("advancements.forgeweave.seared_reservoir.description", "Build a Seared Reservoir and open its controller");
+        add("advancements.forgeweave.melted_creature.title", "What Walked In");
+        add("advancements.forgeweave.melted_creature.description", "Melt a creature inside the smeltery");
+        add("advancements.forgeweave.energized.title", "Plugged In");
+        add("advancements.forgeweave.energized.description", "Melt something with the heat of an Energized Tank");
+        add("advancements.forgeweave.end_core.title", "Last Breath");
+        add("advancements.forgeweave.end_core.description",
+                "Pour molten dragon breath over a Nether Core to make an End Core");
+        add("advancements.forgeweave.deep_core.title", "Heart of the Deep");
+        add("advancements.forgeweave.deep_core.description", "Pour deep blood over an End Core to make a Deep Core");
+        add("advancements.forgeweave.iron_head.title", "Iron at Heart");
+        add("advancements.forgeweave.iron_head.description", "Give a tool an iron head. An iron pickaxe mines diamond");
+        add("advancements.forgeweave.obsidian_head.title", "Black Glass");
+        add("advancements.forgeweave.obsidian_head.description",
+                "Give a tool an obsidian head. An obsidian pickaxe mines cobalt and ardite");
+        add("advancements.forgeweave.cobalt_and_ardite.title", "Blue and Orange");
+        add("advancements.forgeweave.cobalt_and_ardite.description", "Mine cobalt and ardite in the Nether");
+        add("advancements.forgeweave.manyullyn.title", "Violet Edge");
+        add("advancements.forgeweave.manyullyn.description", "Alloy cobalt with ardite and cast a manyullyn ingot");
+        add("advancements.forgeweave.hardcinder.title", "Hard to Crack");
+        add("advancements.forgeweave.hardcinder.description",
+                "Mine hardcinder in the deepslate with a manyullyn pickaxe");
+        add("advancements.forgeweave.glowveil.title", "Thin Veil");
+        add("advancements.forgeweave.glowveil.description",
+                "Cast a glowveil ingot. A glowveil pickaxe mines warspar and hollowstone");
+        add("advancements.forgeweave.warspar_and_hollowstone.title", "War Footing");
+        add("advancements.forgeweave.warspar_and_hollowstone.description",
+                "Mine warspar in the Nether and hollowstone in the End");
+        add("advancements.forgeweave.sunsteel.title", "Bottled Daylight");
+        add("advancements.forgeweave.sunsteel.description", "Cast a sunsteel ingot. A sunsteel pickaxe mines resonite");
+        add("advancements.forgeweave.resonite.title", "The Last Ore");
+        add("advancements.forgeweave.resonite.description", "Mine resonite deep in the Overworld");
 
         // The Ponder soft dependency's one-time chat hint (issue #110): shown on a player's first
         // smeltery controller interaction only when Ponder isn't installed (ForgeweavePonderHint).
@@ -3086,18 +3213,21 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1105: the progression page the review asked for. Every number on it is read from data --
         // the fuel temperatures from ForgeweaveFluids, the mining levels from ForgeweaveModifiers.TIER_TAGS
         // and their names from the tooltip.forgeweave.tier.* family above.
+        // Issue #1336: progression_short is the same page for a server with either material group off.
+        // It names nothing of either group, so it holds for any combination.
+        String firstThreeSteps = "One. Two planks and two sticks make blank patterns. Stamp a pattern at a "
+                + "Stencil Table, carve wood or stone into a part at a Part Builder, and put "
+                + "the parts together at a Tool Station. This needs no heat and no ore, so it "
+                + "all happens on the first day.\n\n"
+                + "Two. Clay, sand and gravel make grout. A furnace bakes grout into seared "
+                + "bricks, and seared bricks build a smeltery. A bucket of lava heats it.\n\n"
+                + "Three. Metal is poured rather than carved. Pour molten gold over a carved "
+                + "part on a Casting Table and you keep a reusable cast of that shape. Every "
+                + "metal part you ever make comes out of one of those casts.\n\n";
         add("book.forgeweave.intro.progression.title", "The Whole Ladder");
         add("book.forgeweave.intro.progression.text",
                 "Five steps take you from a plank to the deepest metal in the game.\n\n"
-                        + "One. Two planks and two sticks make blank patterns. Stamp a pattern at a "
-                        + "Stencil Table, carve wood or stone into a part at a Part Builder, and put "
-                        + "the parts together at a Tool Station. This needs no heat and no ore, so it "
-                        + "all happens on the first day.\n\n"
-                        + "Two. Clay, sand and gravel make grout. A furnace bakes grout into seared "
-                        + "bricks, and seared bricks build a smeltery. A bucket of lava heats it.\n\n"
-                        + "Three. Metal is poured rather than carved. Pour molten gold over a carved "
-                        + "part on a Casting Table and you keep a reusable cast of that shape. Every "
-                        + "metal part you ever make comes out of one of those casts.\n\n"
+                        + firstThreeSteps
                         + "Four. Two melts sharing one smeltery mix into a third metal. Rose gold and "
                         + "steel are both reachable the day the smeltery lights.\n\n"
                         + "Five. Alloys feed alloys. The deepest metals are four mixing stages and six "
@@ -3111,6 +3241,20 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Hardcinder, Warspar, Resonite. Each is named after something it mines, so an "
                         + "iron pickaxe has the Diamond level. A tool's level comes from its head, and "
                         + "the Materials chapter says which heads reach which level.\n\n"
+                        + "What next: the workshop that makes all of this. Read on.");
+        add("book.forgeweave.intro.progression_short.title", "The Whole Ladder");
+        add("book.forgeweave.intro.progression_short.text",
+                "Four steps take you from a plank to metals no ore in the world produces.\n\n"
+                        + firstThreeSteps
+                        + "Four. Two melts sharing one smeltery mix into a third metal. Steel is reachable "
+                        + "the day the smeltery lights, and the Alloys chapter has the others.\n\n"
+                        + "Fuel. Lava burns at 1300 degrees, which melts every ore and most metals. For the "
+                        + "rest there is blazing blood at 1500, molten magma at 1700, molten brimspar at "
+                        + "1900 and molten pyrealloy at 2100. The Smeltery chapter has that page.\n\n"
+                        + "Mining levels start at Stone and go up through Iron, Diamond, Obsidian and "
+                        + "Cobalt. Each is named after something it mines, so an iron pickaxe has the "
+                        + "Diamond level. A tool's level comes from its head, and the Materials chapter "
+                        + "says which heads reach which level.\n\n"
                         + "What next: the workshop that makes all of this. Read on.");
         add("book.forgeweave.intro.workshop.title", "The Tool Workshop");
         add("book.forgeweave.intro.workshop.text",
@@ -3330,6 +3474,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Casting Table, pour gold over it, and the cast you keep will take any metal "
                         + "afterwards. Obsidian, amethyst, emerald and nahuatl carve into plating too, "
                         + "once you have them.");
+        add("book.forgeweave.armor.first_set_no_modern.title", "Your First Set");
+        add("book.forgeweave.armor.first_set_no_modern.text",
+                "You do not need a smeltery to wear this armor. Obsidian carves into plating in the Part "
+                        + "Builder, and softer materials such as vine, bone and cactus weave into maille.\n\n"
+                        + "Carved parts are also what the metal era is built on: set one on a Casting "
+                        + "Table, pour gold over it, and the cast you keep will take any metal afterwards.");
         add("book.forgeweave.armor.traits.title", "Armor Traits");
         add("book.forgeweave.armor.traits.text",
                 "Some materials carry a trait that only wakes on armor: iron's plating shrugs off "
@@ -3339,13 +3489,25 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "undead, knightslime shields with overslime.\n\nMaille brings traits too: cactus "
                         + "is thorned, bone pierces guards, chorus sends attackers elsewhere, and blue "
                         + "slime vine slows your fall. Each material's page lists what it grants.");
+        add("book.forgeweave.armor.traits_no_modern.title", "Armor Traits");
+        add("book.forgeweave.armor.traits_no_modern.text",
+                "Some materials carry a trait that only wakes on armor: iron's plating shrugs off "
+                        + "projectiles, obsidian's explosions, cobalt's blows in melee, copper's the "
+                        + "crushing dark below sea level. Manyullyn is warded against magic, silver is "
+                        + "consecrated against the undead, knightslime shields with overslime.\n\nMaille "
+                        + "brings traits too: cactus is thorned, bone pierces guards, and blue slime vine "
+                        + "slows your fall. Each material's page lists what it grants.");
         add("book.forgeweave.armor.modifiers.title", "Armor Modifiers");
         add("book.forgeweave.armor.modifiers.text",
                 "Armor takes modifiers at the Tool Station and the Tool Forge the way tools do, from "
                         + "the same slot pool. "
                         + "Some fit armor alone: Fire, Blast, Projectile, Magic and Melee Protection each "
                         + "reduce one kind of damage, stacking across the worn set up to a cap; Knockback "
-                        + "Resistance keeps you on your feet; Thorns hurts whatever hits you.\n\nThe "
+                        + "Resistance keeps you on your feet; Thorns hurts whatever hits you.\n\n"
+                        + "Plated, Toughened and Vital make any piece sturdier, and Gilded keeps "
+                        + "piglins calm. The rest fit one piece each. Helmet: Deep Breath and Guarded "
+                        + "Gaze. Chestplate: Buoyant. Leggings: Swift and Springy. Boots: High Step, "
+                        + "Soft Landing and Tidewalker.\n\nThe "
                         + "general modifiers (Reinforced, Mending Moss, Soulbound and the extra "
                         + "modifier slot) fit armor as well. See the Modifiers chapter for each one.");
         // #1105: overslime had one clause inside armor.traits and no explanation as a mechanic
@@ -3383,6 +3545,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "An iron head mines diamond, gold, redstone and fulmenite. Next: an amethyst, emerald or fulmenite head.");
         add("book.forgeweave.ladder.note.diamond",
                 "An amethyst head mines obsidian and ancient debris. Next: an obsidian or netherite head.");
+        // The two rungs below read differently once either material group is off (issue #1336).
+        add("book.forgeweave.ladder.note.iron_short",
+                "An iron head mines diamond, gold, redstone and more. Next: a steel head.");
+        add("book.forgeweave.ladder.note.diamond_short",
+                "A steel head mines obsidian and ancient debris. Next: an obsidian head.");
         add("book.forgeweave.ladder.note.netherite",
                 "An obsidian head mines cobalt, ardite and more. Next: alloy those two into manyullyn.");
         add("book.forgeweave.ladder.note.hardcinder",
@@ -3399,13 +3566,17 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.ladder.open_page", "Click to open its page");
         add("book.forgeweave.ladder.mines_below", "Mines everything at this level and below");
         add("book.forgeweave.materials.raising_tier.title", "Raising a Tool's Mining Level");
+        String raisingTier = "You can also raise a tool's mining level without a new head. Four things change it, all applied at the Tool Station or Tool Forge. Diamond and Emerald cost a modifier slot each. Netherite and fortification cost none.\n\n"
+                + "The Diamond modifier raises a tool 1 level, but never past Obsidian. The Emerald modifier raises it 1 level, but never past Diamond. A stone pickaxe with Diamond mines what an iron one does, and an iron pickaxe with Diamond mines obsidian.\n\n"
+                + "The Netherite modifier takes a netherite upgrade template and a netherite ingot together, and raises any tool to the Cobalt level however cheap its head.\n\n"
+                + "Fortification sets the level outright. A sharpening kit of any material plus a flint gives the tool that material's mining level. It works on harvest tools only, and it works both ways: a kit of a lower material lowers the tool. A tool holds one fortification, and a kit of a new material replaces the old one. That way a favourite pickaxe keeps up with the ladder without being rebuilt.\n\n"
+                + "A tool with more than one head part, such as a hammer, mines at the level of its best head. One cobalt plate gives the whole hammer the Cobalt level.\n\n"
+                + "Above Cobalt, only a head or a fortification moves a tool, and both need the material first.";
         add("book.forgeweave.materials.raising_tier.text",
-                "You can also raise a tool's mining level without a new head. Four things change it, all applied at the Tool Station or Tool Forge. Diamond and Emerald cost a modifier slot each. Netherite and fortification cost none.\n\n"
-                        + "The Diamond modifier raises a tool 1 level, but never past Obsidian. The Emerald modifier raises it 1 level, but never past Diamond. A stone pickaxe with Diamond mines what an iron one does, and an iron pickaxe with Diamond mines obsidian.\n\n"
-                        + "The Netherite modifier takes a netherite upgrade template and a netherite ingot together, and raises any tool to the Cobalt level however cheap its head.\n\n"
-                        + "Fortification sets the level outright. A sharpening kit of any material plus a flint gives the tool that material's mining level. It works on harvest tools only, and it works both ways: a kit of a lower material lowers the tool. A tool holds one fortification, and a kit of a new material replaces the old one. That way a favourite pickaxe keeps up with the ladder without being rebuilt.\n\n"
-                        + "A tool with more than one head part, such as a hammer, mines at the level of its best head. One cobalt plate gives the whole hammer the Cobalt level.\n\n"
-                        + "Above Cobalt, only a head or a fortification moves a tool, and both need the material first. So each of the top three levels opens with an alloy of ores that the level below can mine.");
+                raisingTier + " So each of the top three levels opens with an alloy of ores that the level below can mine.");
+        add("book.forgeweave.materials.raising_tier_no_track_b.title", "Raising a Tool's Mining Level");
+        add("book.forgeweave.materials.raising_tier_no_track_b.text",
+                raisingTier + "\n\nWhat next: a finished tool is never finished. Read Modifiers.");
         // #998 (D-M8-19): the Allthemodium tier equivalence, so a player who mines unobtainium with a
         // resonite pick (or the reverse) knows that is expected rather than a bug.
         add("book.forgeweave.materials.tier_equivalence.title", "Beyond Resonite");
@@ -3433,6 +3604,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.stage.past_netherite.name", "Past netherite");
         add("book.forgeweave.stage.past_netherite.unlock",
                 "This workshop's own ores above netherite, and alloys of nether metals.");
+        add("book.forgeweave.stage.past_netherite.unlock_no_track_b", "Alloys of nether metals.");
         add("book.forgeweave.stage.deep_alloys.name", "Deep alloys");
         add("book.forgeweave.stage.deep_alloys.unlock",
                 "The top rung of the ladder, and the alloys that need a fuel hotter than lava.");
@@ -3630,19 +3802,21 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "comes down to.");
         add("book.forgeweave.smeltery.cores.title", "The Four Cores");
         add("book.forgeweave.smeltery.cores.text",
-                "The core in the wall decides how much metal an ore gives. There are four, and only "
-                        + "the first is crafted.\n\n"
+                "The core in the wall decides how much metal an ore gives and how fast everything "
+                        + "melts. There are four, and only the first is crafted.\n\n"
                         + "Standard Core, eight seared bricks: one and a half ingots' worth per ore.\n\n"
-                        + "Nether Core: two ingots' worth. Made by setting a Faucet over a Standard "
+                        + "Nether Core: two ingots' worth, melted 1.25 times as fast. Made by setting a Faucet over a Standard "
                         + "Core and pouring half a bucket of blazing blood onto it.\n\n"
-                        + "End Core: two and a half. A full bucket of molten dragon breath, poured the "
+                        + "End Core: two and a half, 1.5 times as fast. A full bucket of molten dragon breath, poured the "
                         + "same way over a Nether Core. Dragon breath melts at 250 per bottle, so a "
                         + "bucket is four bottles.\n\n"
-                        + "Deep Core: three, the top. Two buckets of deep blood over an End Core. "
+                        + "Deep Core: three, twice as fast, the top. Two buckets of deep blood over an End Core. "
                         + "Deep blood comes out of a warden standing in a smeltery.\n\n"
                         + "Pouring is one way only, and the wrong fluid on a core is simply refused. "
                         + "The smeltery stays formed through an upgrade and keeps its melt and its "
                         + "fuel; its walls just take on the new core's look, spreading out from it.\n\n"
+                        + "Faster melting also saves fuel. A burn lasts as long under any core, and a "
+                        + "better one gets more melted before it runs out.\n\n"
                         + "A Deep Core returns twice what a Standard Core does, so it is worth "
                         + "upgrading before you mine the late ores rather than after.\n\n"
                         + "Create's crushed ores follow the same steps from a lower start: one ingot "
@@ -3727,8 +3901,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "selected, one ingot's worth (144) at a time, until whatever is below is "
                         + "full. Right-click it again to stop it once the 144 in flight lands.\n\n"
                         + "Under the faucet goes one of two blocks. A Casting Table holds a cast and "
-                        + "makes ingots and tool parts. A Casting Basin holds nothing and makes full "
-                        + "blocks, at 1296 each, which is nine ingots.\n\n"
+                        + "makes ingots, plates, gears and tool parts. A Casting Basin holds nothing "
+                        + "and makes full blocks, at 1296 each, which is nine ingots.\n\n"
                         + "Once the table or basin is full, let it cool, then right-click to take the "
                         + "result. The cast stays behind for the next pour.\n\n"
                         + "A cast is the one thing on this page you cannot buy or mine. The next page "
@@ -3746,7 +3920,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "the shape's cost.\n\n"
                         + "An ingot cast works the same way, except the thing you pour over is any "
                         + "ingot at all, or a seared, clay or nether brick. Two gold, and you can cast "
-                        + "ingots of everything you ever melt.\n\n"
+                        + "ingots of everything you ever melt. A plate (1 ingot) or a gear (up to 4) "
+                        + "makes a cast too.\n\n"
                         + "So the metal era costs two gold ingots per part shape you intend to use. "
                         + "Carve the shape first, in the cheapest material you have.");
         add("book.forgeweave.casting.clay_casts.title", "Clay Casts");
@@ -3807,36 +3982,52 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "than its inputs suggest.\n\n"
                         + "Ratios below are quoted in the units the smeltery counts, where 144 is one "
                         + "ingot's worth. The next page is the three you can make on day one.");
+        // Issue #1336: a page that names materials of a switched-off group has a second version for a
+        // server with that group off (BookStructure's needs/unless). Paragraphs both share are written
+        // once, here.
+        String steelAndObsidian = "Steel. Two iron to one carbon, out two. Carbon is what coal and charcoal "
+                + "melt into, at 72 each, so one coal and one iron ingot make one steel "
+                + "ingot.\n\n"
+                + "Obsidian. 125 water to 125 lava, out 36. The ratio is deliberately poor, "
+                + "and it is still the easiest way to keep obsidian coming without a diamond "
+                + "pickaxe.\n\n";
+        String manyullyn = "The next tier up. Every one of them needs a smeltery.\n\n"
+                + "Manyullyn. One cobalt to one ardite, out one. Both come out of the Nether, "
+                + "and manyullyn hits harder than anything else you can reach without leaving "
+                + "it.";
+        String pigIron = "Pig iron. 144 iron, 40 blood and 72 molten clay, out 144. Blood is what an "
+                + "ordinary mob leaves when it melts, so the smeltery makes its own.\n\n";
+        String knightslime = "Knightslime. 72 iron, 125 purple slime and 144 molten seared stone, out 72.";
         add("book.forgeweave.alloys.first_alloys.title", "The First Three");
         add("book.forgeweave.alloys.first_alloys.text",
                 "Rose gold. One copper to one gold, out two. The cheapest alloy in the game, and one "
                         + "of the fastest-mining head materials in it at 10.0 mining speed, though 90 "
                         + "durability means it wears out quickly. That makes it worth a pickaxe far "
                         + "earlier than it sounds.\n\n"
-                        + "Steel. Two iron to one carbon, out two. Carbon is what coal and charcoal "
-                        + "melt into, at 72 each, so one coal and one iron ingot make one steel "
-                        + "ingot.\n\n"
-                        + "Obsidian. 125 water to 125 lava, out 36. The ratio is deliberately poor, "
-                        + "and it is still the easiest way to keep obsidian coming without a diamond "
-                        + "pickaxe.\n\n"
+                        + steelAndObsidian
                         + "All three are reachable the day the smeltery lights. Try rose gold first: "
                         + "one copper ingot and one gold ingot is the whole cost.");
+        add("book.forgeweave.alloys.first_alloys_no_modern.title", "The First Three");
+        add("book.forgeweave.alloys.first_alloys_no_modern.text",
+                steelAndObsidian
+                        + pigIron
+                        + "All three are reachable the day the smeltery lights. Try steel first: one coal "
+                        + "and one iron ingot is the whole cost.");
+        String theOtherClassics = "Hepatizon. 180 copper, 90 cobalt and 100 molten quartz, out 180.\n\n"
+                + "Amethyst bronze. 90 copper and 100 molten amethyst, out 90.\n\n"
+                + pigIron
+                + knightslime + "\n\n"
+                + "Queen's slime. 90 cobalt, 90 gold and 250 molten magma cream, out 180.\n\n"
+                + "Netherite. Four molten netherite scrap to four molten gold, out one. The "
+                + "same four-to-one loss vanilla charges, done in bulk.";
         add("book.forgeweave.alloys.classic_alloys.title", "The Classics");
         add("book.forgeweave.alloys.classic_alloys.text",
-                "The next tier up. Every one of them needs a smeltery.\n\n"
-                        + "Manyullyn. One cobalt to one ardite, out one. Both come out of the Nether, "
-                        + "and manyullyn hits harder than anything else you can reach without leaving "
-                        + "it. The ores above netherite, and the alloys poured out of them, pass it "
-                        + "later.\n\n"
-                        + "Hepatizon. 180 copper, 90 cobalt and 100 molten quartz, out 180.\n\n"
-                        + "Amethyst bronze. 90 copper and 100 molten amethyst, out 90.\n\n"
-                        + "Pig iron. 144 iron, 40 blood and 72 molten clay, out 144. Blood is what an "
-                        + "ordinary mob leaves when it melts, so the smeltery makes its own.\n\n"
-                        + "Knightslime. 72 iron, 125 purple slime and 144 molten seared stone, out "
-                        + "72.\n\n"
-                        + "Queen's slime. 90 cobalt, 90 gold and 250 molten magma cream, out 180.\n\n"
-                        + "Netherite. Four molten netherite scrap to four molten gold, out one. The "
-                        + "same four-to-one loss vanilla charges, done in bulk.");
+                manyullyn + " The ores above netherite, and the alloys poured out of them, pass it later.\n\n"
+                        + theOtherClassics);
+        add("book.forgeweave.alloys.classic_alloys_no_track_b.title", "The Classics");
+        add("book.forgeweave.alloys.classic_alloys_no_track_b.text", manyullyn + "\n\n" + theOtherClassics);
+        add("book.forgeweave.alloys.classic_alloys_no_modern.title", "The Classics");
+        add("book.forgeweave.alloys.classic_alloys_no_modern.text", manyullyn + "\n\n" + knightslime);
         add("book.forgeweave.alloys.catalysts.title", "Catalysts");
         add("book.forgeweave.alloys.catalysts.text",
                 "The deep alloys all take a small measure of something that is not a metal at all. "
@@ -3854,31 +4045,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "is what keeps the long chains affordable: the deep recipes are mostly ore, "
                         + "with a pinch of one of these.");
         add("book.forgeweave.alloys.chains.title", "The Long Chains");
-        add("book.forgeweave.alloys.chains.text",
-                "An alloy can be the input to another alloy. Four of them sit three and four stages "
-                        + "deep, and each one is a path you can walk from ore.\n\n"
-                        + "Truesteel, at the end of the longest chain in the game. Riftalloy is 144 murkiron, 144 nightshale and 144 "
-                        + "voltcinder, out 216. Glowveil is 216 riftalloy, 32 sparkalloy and 32 "
-                        + "brimspar, out 216. Sunsteel is 144 warspar, 144 hollowstone and 144 "
-                        + "glowveil, out 216. Truesteel is 144 resonite, 216 sunsteel and 32 "
-                        + "sparkalloy, out 216. Four stages, and the raw cost is one ingot's worth of "
-                        + "each of six ores, one brimspar crystal and two glowstone dust.\n\n"
-                        + "Hollowsteel is the same chain with the last catalyst left out: 144 resonite "
-                        + "and 216 sunsteel, out 216. If a tank holds resonite, sunsteel and "
-                        + "sparkalloy at once, truesteel is the one that forms; leave the sparkalloy "
-                        + "out to get hollowsteel.\n\n"
-                        + "Stormalloy. Quakestone is 144 fulmenite and 144 basalt, out 144. Shardline "
-                        + "is 144 quakestone, 144 obsidian and 32 deepalloy, out 144. Faultsteel is "
-                        + "144 obsidian, 144 quakestone and 144 voltcinder, out 216. Stormalloy is 144 "
-                        + "quakestone, 144 shardline and 216 faultsteel, out 288, so it wants "
-                        + "quakestone three separate times.\n\n"
-                        + "Glowveil also has a shorter road: dreadalloy is 144 hardcinder, 144 "
-                        + "murkiron and 32 deepalloy, and 144 dreadalloy with the same two catalysts "
-                        + "gives 144 glowveil. Whichever ores you have found first decides which of "
-                        + "the two you use.\n\n"
-                        + "Pyrealloy, the top fuel, is its own two-stage chain: 192 molten magma and "
-                        + "32 flarealloy, out 144. Magma blocks and blaze powder, both of which the "
-                        + "Nether hands out, and no ore at all.\n\n"
+        add("book.forgeweave.alloys.chains.text", longChains("144 basalt"));
+        add("book.forgeweave.alloys.chains_no_modern.title", "The Long Chains");
+        add("book.forgeweave.alloys.chains_no_modern.text", longChains("32 brimspar"));
+        add("book.forgeweave.alloys.top_fuel.title", "The Hottest Fuel");
+        add("book.forgeweave.alloys.top_fuel.text",
+                "One mix here is a fuel, not a metal. Blaze powder melts to 32 of flarealloy, and a magma "
+                        + "block to 1000 of molten magma. 192 molten magma and 32 flarealloy make 144 of "
+                        + "pyrealloy, which burns hotter than any other fuel. The Nether hands out both, "
+                        + "and no ore goes into it.\n\n"
                         + "What next: the ladder all these metals climb, and what each one is good "
                         + "for. Read Materials.");
 
@@ -4225,6 +4400,44 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Four levels on one piece stop it entirely",
                 "Costs 1 lead ingot and 1 modifier slot per level",
                 "Fits any armor piece", "Up to 4 levels");
+
+        // Issue #1352 -- Forgeweave originals. Kept to one book page each, diagram included.
+        modifierEffects("plated",
+                "+1 armor", "Costs 4 armadillo scutes", "Fits any armor piece", "Maximum of 1 level per piece",
+                "Costs 1 modifier slot");
+        modifierEffects("toughened",
+                "+1 armor toughness per level", "Costs 1 netherite scrap per level", "Fits any armor piece",
+                "Up to 2 levels", "Costs 1 modifier slot per level");
+        modifierEffects("vital",
+                "+2 max health, or 1 heart", "Costs 1 golden apple", "Fits any armor piece",
+                "Maximum of 1 level per piece", "Costs 1 modifier slot");
+        modifierEffects("swift",
+                "+10% movement speed per level", "Costs 16 sugar per level", "Only fits leggings, heavy or light",
+                "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("springy",
+                "+1 block of safe fall per level", "Costs 1 rabbit's foot per level",
+                "Only fits leggings, heavy or light", "Up to 2 levels", "Costs 1 modifier slot per level");
+        modifierEffects("high_step",
+                "Walk up 1 full block", "Costs 8 scaffolding", "Only fits boots, heavy or light", "One level only",
+                "Costs 1 modifier slot");
+        modifierEffects("soft_landing",
+                "Adds to Feather Falling and other protection, 80% at most", "Costs 8 feathers per level",
+                "Only fits boots, heavy or light", "Up to 4 levels", "Costs 1 modifier slot per level");
+        modifierEffects("tidewalker",
+                "Half as strong while swimming", "Costs 1 nautilus shell per level",
+                "Only fits boots, heavy or light", "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("deep_breath",
+                "Adds to Respiration", "Costs 1 pufferfish per level", "Only fits a helmet, heavy or light",
+                "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("buoyant",
+                "Costs 16 dried kelp", "Only fits the chestplate, heavy or light", "One level only",
+                "Costs 1 modifier slot");
+        modifierEffects("gilded",
+                "They still mind you opening chests and mining gold", "Costs 1 gilded blackstone",
+                "Fits any armor piece", "One level only", "Costs 1 modifier slot");
+        modifierEffects("guarded_gaze",
+                "Nothing covers your view, unlike a worn pumpkin", "Costs 1 carved pumpkin",
+                "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).
         // Not an item/block/trait key family -- ForgeweaveResourcePacks#addPackFinders is the only

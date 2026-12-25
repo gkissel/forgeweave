@@ -9,7 +9,7 @@
       "value": "forgeweave:stormalloy_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "category": "misc",
   "ingredients": [
     "forgeweave:stormalloy_small_dust",

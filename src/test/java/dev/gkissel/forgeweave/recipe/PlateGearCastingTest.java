@@ -1,0 +1,180 @@
+package dev.gkissel.forgeweave.recipe;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import org.apache.commons.lang3.math.Fraction;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.Bootstrap;
+
+/**
+ * Every shipped plate and gear row against the melting row of its metal, in both directions, for the mods
+ * that are not installed here too. {@code PlateGearCastingGameTests} runs the rows that load.
+ */
+class PlateGearCastingTest {
+    private static final Path DATA = projectRoot()
+            .resolve("src/main/resources/data/forgeweave/forgeweave");
+
+    /** Ours, one that charges the usual price, and the four that make a gear from less than four ingots. */
+    private static final List<String> MODS = List.of("forgeweave", "alltheores", "energizedpower",
+            "modern_industrialization", "eternalores", "mifa");
+
+    private static final Map<String, Integer> INGOTS = Map.of("plate", 1, "gear", 4);
+
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    /** Whichever mod's plate or gear a row picks, it charges exactly what that item melts back into. */
+    @Test
+    void everyRowChargesWhatItsItemMeltsInto() {
+        Map<String, JsonObject> melts = rows("melting_recipe");
+        int checked = 0;
+        for (var entry : rows("casting_recipe").entrySet()) {
+            JsonObject row = entry.getValue();
+            String form = form(row);
+            if (form == null) {
+                continue;
+            }
+            String cast = row.get("cast").getAsString();
+            boolean clay = cast.contains(":clay_");
+            assertEquals("table", row.get("station").getAsString(), entry.getKey());
+            assertEquals(clay, row.has("consumes_cast") && row.get("consumes_cast").getAsBoolean(), entry.getKey());
+            JsonArray tags = row.getAsJsonObject("result").getAsJsonArray("common_tag");
+            assertTrue(row.getAsJsonArray("neoforge:conditions").contains(filled(tags)), entry.getKey() + " must wait for an item");
+            for (JsonElement tag : tags) {
+                String metal = tag.getAsString().substring(("c:" + form + "s/").length());
+                JsonObject melt = melts.entrySet().stream()
+                        .filter(found -> found.getValue().get("fluid").equals(row.get("fluid")))
+                        .filter(found -> ingotTags(found.getValue()).contains("c:ingots/" + metal)
+                                || found.getKey().equals(metal) || found.getKey().equals(metal + "_ingot"))
+                        .map(Map.Entry::getValue).findFirst()
+                        .orElseThrow(() -> new AssertionError(entry.getKey() + ": no " + metal + " ingot melts into its fluid"));
+                int ingot = melt.get("amount").getAsInt();
+                assertEquals(ingot * INGOTS.get(form), row.get("amount").getAsInt(), entry.getKey());
+                for (String mod : MODS) {
+                    Fraction price = MeltingForms.shareOfUsualPrice(mod, List.of(Identifier.parse(tag.getAsString())))
+                            .multiplyBy(Fraction.getFraction(row.get("amount").getAsInt(), 1));
+                    int back = MeltingForms.priceOf(mod, tag.getAsString(), ingot).orElseThrow();
+                    assertEquals(Fraction.getFraction(back, 1), price, entry.getKey() + " from " + mod);
+                    checked++;
+                }
+            }
+        }
+        assertTrue(checked > 3000, "expected every metal's four rows, checked " + checked);
+    }
+
+    /** Every metal whose ingot melts by its common tag pours a plate and a gear, through both casts, under its own gate. */
+    @Test
+    void everyMetalThatMeltsPoursAPlateAndAGear() {
+        Map<String, JsonObject> casts = rows("casting_recipe");
+        List<String> missing = new ArrayList<>();
+        int metals = 0;
+        for (var entry : rows("melting_recipe").entrySet()) {
+            JsonObject melt = entry.getValue();
+            for (String tag : ingotTags(melt)) {
+                metals++;
+                for (String form : INGOTS.keySet()) {
+                    String made = tag.replace("c:ingots/", "c:" + form + "s/");
+                    for (String cast : List.of("forgeweave:cast_" + form, "forgeweave:clay_cast_" + form)) {
+                        long found = casts.values().stream().filter(row -> form.equals(form(row))
+                                && row.get("cast").getAsString().equals(cast)
+                                && row.get("fluid").equals(melt.get("fluid"))
+                                && row.getAsJsonObject("result").getAsJsonArray("common_tag").toString().contains('"' + made + '"')
+                                && row.getAsJsonArray("neoforge:conditions").asList().containsAll(gate(melt))).count();
+                        if (found != 1) {
+                            missing.add(entry.getKey() + ": " + found + " rows pour " + made + " through " + cast);
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), missing);
+        assertTrue(metals > 120, "expected the whole roster, found " + metals);
+    }
+
+    /** What the pour charges for each surveyed mod's gear. A plate is one ingot everywhere. */
+    @Test
+    void aGearCostsWhatItsModPaysForIt() {
+        for (var gear : Map.of("forgeweave", 576, "enderio", 576, "modern_industrialization", 288, "energizedpower", 288,
+                "eternalores", 144, "mifa", 144).entrySet()) {
+            assertEquals(Fraction.getReducedFraction(gear.getValue(), 576),
+                    MeltingForms.shareOfUsualPrice(gear.getKey(), List.of(Identifier.parse("c:gears/iron"))), gear.getKey());
+            assertEquals(Fraction.ONE,
+                    MeltingForms.shareOfUsualPrice(gear.getKey(), List.of(Identifier.parse("c:plates/iron"))), gear.getKey());
+        }
+    }
+
+    /** {@code plate} or {@code gear} for a row that pours one of those by tag, else {@code null}. */
+    private static String form(JsonObject row) {
+        JsonObject result = row.getAsJsonObject("result");
+        if (!result.has("common_tag")) {
+            return null;
+        }
+        String tag = result.getAsJsonArray("common_tag").get(0).getAsString();
+        return INGOTS.keySet().stream().filter(form -> tag.startsWith("c:" + form + "s/")).findFirst().orElse(null);
+    }
+
+    private static List<String> ingotTags(JsonObject melt) {
+        JsonElement input = melt.get("input");
+        List<JsonElement> values = input.isJsonArray() ? input.getAsJsonArray().asList()
+                : input.isJsonObject() && input.getAsJsonObject().has("children")
+                ? input.getAsJsonObject().getAsJsonArray("children").asList() : List.of(input);
+        return values.stream().filter(JsonElement::isJsonPrimitive).map(JsonElement::getAsString)
+                .filter(value -> value.startsWith("#c:ingots/")).map(value -> value.substring(1)).toList();
+    }
+
+    private static List<JsonElement> gate(JsonObject melt) {
+        return melt.has("neoforge:conditions") ? melt.getAsJsonArray("neoforge:conditions").asList() : List.of();
+    }
+
+    private static JsonObject filled(JsonArray tags) {
+        JsonObject condition = new JsonObject();
+        condition.addProperty("type", "forgeweave:common_tag_filled");
+        condition.add("tags", tags);
+        return condition;
+    }
+
+    private static Path projectRoot() {
+        for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
+            if (Files.exists(dir.resolve("settings.gradle"))) {
+                return dir;
+            }
+        }
+        throw new AssertionError("no settings.gradle above " + Path.of("").toAbsolutePath());
+    }
+
+    private static Map<String, JsonObject> rows(String registry) {
+        Map<String, JsonObject> rows = new TreeMap<>();
+        try (Stream<Path> files = Files.list(DATA.resolve(registry))) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
+                rows.put(file.getFileName().toString().replace(".json", ""),
+                        JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+            }
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+        return rows;
+    }
+}

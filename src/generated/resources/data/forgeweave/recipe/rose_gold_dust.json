@@ -9,7 +9,7 @@
       "value": "forgeweave:rose_gold_dust"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "forgeweave:gated_shapeless",
   "category": "misc",
   "ingredients": [
     "forgeweave:rose_gold_small_dust",

@@ -189,6 +189,43 @@ public class SearedFurnaceGameTests {
         });
     }
 
+    /** Less than one burn's worth of lava burns for less time, as in 1.12. It used to sit in the tank and do nothing. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aFurnaceBurnsTheLastOfItsLavaForLess(GameTestHelper helper) {
+        SearedFurnaceBlockEntity furnace = lavaFuelledFurnace(helper);
+        SearedTankBlockEntity tank = helper.getBlockEntity(TANK_POS, SearedTankBlockEntity.class);
+        tank.tank().drain(SearedTankBlockEntity.CAPACITY - 25, IFluidHandler.FluidAction.EXECUTE);
+        furnace.container().setItem(0, new ItemStack(Items.COBBLESTONE, 16));
+
+        int heated = 0;
+        while (heated < 1000 && furnace.heatTick()) {
+            heated++;
+        }
+        helper.assertValueEqual(heated, 13, "heat steps that 25 mB of lava pay for");
+        helper.assertTrue(tank.tank().isEmpty(), "the lava was burned");
+        helper.succeed();
+    }
+
+    /** A nearly empty tank must not hide the full one next to it. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aFurnaceGoesOnToItsNextTank(GameTestHelper helper) {
+        buildFurnace(helper, 1, 1, 1);
+        BlockPos second = new BlockPos(2, 2, 0);
+        helper.setBlock(second, ForgeweaveBlocks.SEARED_TANK.get());
+        SearedFurnaceBlockEntity furnace = placeController(helper);
+        for (BlockPos pos : new BlockPos[] {TANK_POS, second}) {
+            helper.getBlockEntity(pos, SearedTankBlockEntity.class).tank().fill(
+                    new FluidStack(Fluids.LAVA, pos == second ? 50 : 25), IFluidHandler.FluidAction.EXECUTE);
+        }
+        furnace.container().setItem(0, new ItemStack(Items.COBBLESTONE, 16));
+        int heated = 0;
+        while (heated < 1000 && furnace.heatTick()) {
+            heated++;
+        }
+        helper.assertValueEqual(heated, 113, "heat steps that 25 mB and 50 mB of lava pay for");
+        helper.succeed();
+    }
+
     /** Upstream's no-recipe and no-space markers: sticks cannot smelt; two iron shovels would make two nuggets in a max-1 slot. */
     @GameTest(template = "smeltery")
     public static void unsmeltableAndOversizedStacksAreFlagged(GameTestHelper helper) {

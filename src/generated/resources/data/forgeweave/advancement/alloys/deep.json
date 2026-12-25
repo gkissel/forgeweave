@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    }
+  ],
   "parent": "forgeweave:smeltery/first_alloy",
   "criteria": {
     "deep_alloy": {

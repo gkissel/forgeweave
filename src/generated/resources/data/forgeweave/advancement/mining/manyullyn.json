@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
+  "parent": "forgeweave:mining/cobalt_and_ardite",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/manyullyn"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.manyullyn.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "forgeweave:manyullyn_ingot"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.manyullyn.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,27 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_plate",
+  "fluid": "forgeweave:molten_ebony_psimetal",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/ebony_psimetal"
+    ],
+    "prefer": [
+      "psi"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "psi:ebony_psimetal"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/ebony_psimetal"
+      ]
+    }
+  ]
+}

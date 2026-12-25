@@ -23,6 +23,10 @@
       "toggle": "mekanismModules"
     },
     {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
       "type": "neoforge:registered",
       "value": "forgeweave:duskspar_clump"
     },

@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_pink_slime",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/pink_slime"
+    ],
+    "prefer": [
+      "industrialforegoing"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:pink_slime_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/pink_slime"
+      ]
+    }
+  ]
+}

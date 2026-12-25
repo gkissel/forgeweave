@@ -1,0 +1,81 @@
+{
+  "neoforge:overlays": {
+    "entries": [
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "forgeweave:compat_toggle",
+              "toggle": "armor"
+            }
+          }
+        ],
+        "directory": "without_armor",
+        "max_format": 2147483647,
+        "min_format": 82
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "forgeweave:compat_toggle",
+              "toggle": "gadgets"
+            }
+          }
+        ],
+        "directory": "without_gadgets",
+        "max_format": 2147483647,
+        "min_format": 82
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "forgeweave:compat_toggle",
+              "toggle": "modifiers"
+            }
+          }
+        ],
+        "directory": "without_modifiers",
+        "max_format": 2147483647,
+        "min_format": 82
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "forgeweave:compat_toggle",
+              "toggle": "rangedWeapons"
+            }
+          }
+        ],
+        "directory": "without_ranged_weapons",
+        "max_format": 2147483647,
+        "min_format": 82
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "forgeweave:compat_toggle",
+              "toggle": "smeltery"
+            }
+          }
+        ],
+        "directory": "without_smeltery",
+        "max_format": 2147483647,
+        "min_format": 82
+      }
+    ]
+  },
+  "pack": {
+    "description": "forgeweave",
+    "max_format": 2147483647,
+    "min_format": 82
+  }
+}
