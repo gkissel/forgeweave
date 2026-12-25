@@ -1,4 +1,4 @@
-"""Generates the Ponder scene schematics (issues #664, #682, #700, #754, #891).
+"""Generates the Ponder scene schematics (issues #664, #682, #700, #754, #891, #986).
 
 Ponder (net.createmod.ponder, the standalone library extracted from Create) loads a scene's world
 from a gzipped vanilla structure-template NBT at ``assets/<namespace>/ponder/<path>.nbt``
@@ -40,8 +40,11 @@ SNOW = {"Name": "minecraft:snow_block"}
 CONCRETE = {"Name": "minecraft:white_concrete"}
 BRICKS = {"Name": "forgeweave:seared_bricks"}
 TANK = {"Name": "forgeweave:seared_tank"}
+ENERGIZED_TANK = {"Name": "forgeweave:energized_tank", "Properties": {"overdrive": "false", "tier": "standard"}}
 GLASS = {"Name": "forgeweave:seared_glass"}
 TOOL_STATION = {"Name": "forgeweave:tool_station", "Properties": {"facing": "south"}}
+HOPPER = {"Name": "minecraft:hopper", "Properties": {"facing": "down", "enabled": "true"}}
+CHEST = {"Name": "minecraft:chest", "Properties": {"facing": "north", "type": "single", "waterlogged": "false"}}
 CASTING_TABLE = {"Name": "forgeweave:casting_table"}
 CASTING_BASIN = {"Name": "forgeweave:casting_basin"}
 # #891: a bottom-half seared slab, the one non-full block a seared furnace or reservoir ceiling takes (#369).
@@ -58,6 +61,10 @@ def furnace_controller(facing: str) -> dict:
 
 def reservoir_controller(facing: str) -> dict:
     return {"Name": "forgeweave:seared_reservoir_controller", "Properties": {"facing": facing, "active": "false"}}
+
+
+def caster(facing: str) -> dict:
+    return {"Name": "forgeweave:seared_caster", "Properties": {"facing": facing, "tier": "standard", "working": "false"}}
 
 
 def drain(facing: str) -> dict:
@@ -269,6 +276,44 @@ def core_tiers_scene() -> Structure:
     return s
 
 
+SEARED_CASTER = (3, 3, 1)
+SEARED_CASTER_CORE = (2, 3, 1)
+SEARED_CASTER_TANK = (1, 3, 2)
+
+
+def seared_caster_scene() -> Structure:
+    """A 2x2x2 smeltery with the seared Caster beside the core in the north wall. Both are in the top
+    wall course, so a hopper can stand on the Caster. The chest it pushes into needs a post to stand on.
+    """
+    s = Structure((6, 5, 6))
+    s.base_plate()
+    s.smeltery(2, 2, 2, 2, 2, {
+        SEARED_CASTER_CORE: core("north"),
+        SEARED_CASTER: caster("north"),
+        SEARED_CASTER_TANK: TANK,
+    })
+    s.place(3, 4, 1, HOPPER)
+    s.place(3, 1, 0, CONCRETE)
+    s.place(3, 2, 0, CONCRETE)
+    s.place(3, 3, 0, CHEST)
+    return s
+
+
+def energized_tank_scene() -> Structure:
+    """A 1x1x2 smeltery with an energized tank as its only tank, mid-north where the camera sees the
+    battery best, and the core above it. The cell in front stays empty: the scene draws the cable there.
+    """
+    s = Structure((5, 4, 5))
+    s.base_plate()
+    s.smeltery(2, 2, 1, 1, 2, {
+        (2, 3, 1): core("north"),
+        (2, 2, 1): ENERGIZED_TANK,
+        (1, 2, 2): drain("west"),
+        (1, 3, 2): GLASS,
+    })
+    return s
+
+
 # --- minimal big-endian NBT writer (stdlib only, same idiom as the other scripts/ generators) ---
 
 def _tag(value) -> int:
@@ -325,6 +370,8 @@ def main() -> None:
     write_structure("seared_furnace", seared_furnace_scene())
     write_structure("seared_reservoir", seared_reservoir_scene())
     write_structure("core_tiers", core_tiers_scene())
+    write_structure("seared_caster", seared_caster_scene())
+    write_structure("energized_tank", energized_tank_scene())
 
 
 if __name__ == "__main__":

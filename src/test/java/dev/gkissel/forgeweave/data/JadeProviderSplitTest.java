@@ -35,6 +35,6 @@ class JadeProviderSplitTest {
                 }
             }
         }
-        assertEquals(2, dataProviders, "the casting and Drying Rack data providers");
+        assertEquals(3, dataProviders, "the casting, Drying Rack and Caster data providers");
     }
 }

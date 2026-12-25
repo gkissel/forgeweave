@@ -1,0 +1,199 @@
+{
+    block: "forgeweave:seared_caster",
+    decoder: "block_entity",
+    expect: {
+        batch: {
+            casts_left: -1,
+            count: 90,
+            item: {
+                count: 1,
+                id: "minecraft:raw_gold"
+            },
+            order: 1b,
+            progress: 1230,
+            target: "forgeweave:cast_ingot"
+        },
+        core: [I;
+            10,
+            64,
+            -20
+        ],
+        from_tank: 0b,
+        id: "forgeweave:seared_caster",
+        input: {
+            items: [
+                {
+                    arrival: 5L,
+                    due: 7,
+                    slot: 0,
+                    stack: {
+                        count: 7,
+                        id: "minecraft:raw_iron"
+                    },
+                    target: "forgeweave:cast_nugget"
+                },
+                {
+                    arrival: 4L,
+                    due: 12,
+                    slot: 2,
+                    stack: {
+                        count: 18,
+                        id: "minecraft:raw_iron"
+                    },
+                    target: "default"
+                },
+                {
+                    arrival: 6L,
+                    due: 9,
+                    slot: 5,
+                    stack: {
+                        count: 9,
+                        id: "minecraft:raw_iron"
+                    },
+                    target: "basin"
+                }
+            ]
+        },
+        last_target: "forgeweave:cast_ingot",
+        leftovers: {
+            fluids: [
+                {
+                    amount: 72,
+                    id: "forgeweave:molten_iron"
+                },
+                {
+                    amount: 48,
+                    id: "forgeweave:molten_steel"
+                }
+            ]
+        },
+        output: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 40,
+                    id: "minecraft:iron_ingot"
+                }
+            ]
+        },
+        picked_fluid: "forgeweave:molten_gold",
+        pour: {
+            fluid: "forgeweave:molten_iron",
+            progress: 24,
+            target: "basin"
+        },
+        rack: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "forgeweave:cast_ingot"
+                },
+                {
+                    Slot: 3b,
+                    count: 1,
+                    id: "forgeweave:cast_nugget"
+                }
+            ],
+            default: 3
+        }
+    },
+    nbt: {
+        batch: {
+            casts_left: -1,
+            count: 90,
+            item: {
+                count: 1,
+                id: "minecraft:raw_gold"
+            },
+            order: 1b,
+            progress: 1230,
+            target: "forgeweave:cast_ingot"
+        },
+        core: [I;
+            10,
+            64,
+            -20
+        ],
+        from_tank: 0b,
+        id: "forgeweave:seared_caster",
+        input: {
+            items: [
+                {
+                    arrival: 5L,
+                    due: 7,
+                    slot: 0,
+                    stack: {
+                        count: 7,
+                        id: "minecraft:raw_iron"
+                    },
+                    target: "forgeweave:cast_nugget"
+                },
+                {
+                    arrival: 4L,
+                    due: 12,
+                    slot: 2,
+                    stack: {
+                        count: 18,
+                        id: "minecraft:raw_iron"
+                    },
+                    target: "default"
+                },
+                {
+                    arrival: 6L,
+                    due: 9,
+                    slot: 5,
+                    stack: {
+                        count: 9,
+                        id: "minecraft:raw_iron"
+                    },
+                    target: "basin"
+                }
+            ]
+        },
+        last_target: "forgeweave:cast_ingot",
+        leftovers: {
+            fluids: [
+                {
+                    amount: 72,
+                    id: "forgeweave:molten_iron"
+                },
+                {
+                    amount: 48,
+                    id: "forgeweave:molten_steel"
+                }
+            ]
+        },
+        output: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 40,
+                    id: "minecraft:iron_ingot"
+                }
+            ]
+        },
+        picked_fluid: "forgeweave:molten_gold",
+        pour: {
+            fluid: "forgeweave:molten_iron",
+            progress: 24,
+            target: "basin"
+        },
+        rack: {
+            Items: [
+                {
+                    Slot: 0b,
+                    count: 1,
+                    id: "forgeweave:cast_ingot"
+                },
+                {
+                    Slot: 3b,
+                    count: 1,
+                    id: "forgeweave:cast_nugget"
+                }
+            ],
+            default: 3
+        }
+    },
+    what: "Issue #986: a seared Caster in the middle of an ordered batch, with every field it saves set. The fields worth freezing are the ones a refactor could drop quietly: each input stack's target is a cast's item id, `default` or `basin` and never a rack slot; `arrival` and `due` keep the queue in order; and the batch stores its count beside the item, because vanilla refuses to save a stack above 99 and a batch may hold 576. A batch and a pour never run together in play, but both are here so one fixture covers the whole format. `casts_left` is -1 until the batch has melted."
+}

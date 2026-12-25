@@ -3,7 +3,7 @@ package dev.gkissel.forgeweave.emi;
 import java.util.List;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
@@ -16,7 +16,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.jei.JeiCategoryGeometry;
 
 /**
- * The 14 EMI recipe categories (issue #971), one per JEI {@code RecipeType}, under the very same ids:
+ * The 16 EMI recipe categories (issue #971), one per JEI {@code RecipeType}, under the very same ids:
  * {@code forgeweave:part_crafting} in EMI is {@code forgeweave:part_crafting} in JEI. Icons are the
  * JEI categories' own.
  *
@@ -41,6 +41,7 @@ final class ForgeweaveEmiCategories {
     static final EmiRecipeCategory ALLOYING = category("alloying", EmiStack.of(ForgeweaveItems.STANDARD_CORE.get()));
     static final EmiRecipeCategory CASTING_TABLE = category("casting_table", EmiStack.of(ForgeweaveItems.CASTING_TABLE.get()));
     static final EmiRecipeCategory CASTING_BASIN = category("casting_basin", EmiStack.of(ForgeweaveItems.CASTING_BASIN.get()));
+    static final EmiRecipeCategory SEARED_CASTER = category("seared_caster", EmiStack.of(ForgeweaveItems.SEARED_CASTER.get()));
     static final EmiRecipeCategory MODIFIER_APPLICATION = category("modifier_application", EmiStack.of(ForgeweaveItems.TOOL_STATION.get()));
     static final EmiRecipeCategory EMBOSSING = category("embossing", EmiStack.of(ForgeweaveItems.TOOL_STATION.get()));
     static final EmiRecipeCategory SMELTERY_FUEL = category("smeltery_fuel", EmiStack.of(Items.LAVA_BUCKET));
@@ -48,10 +49,10 @@ final class ForgeweaveEmiCategories {
     static final EmiRecipeCategory ENTITY_MELTING = category("entity_melting", new EmiTexture(
             JeiCategoryGeometry.ENTITY_MELTING.background(), ENTITY_MELTING_ICON_U, ENTITY_MELTING_ICON_V, ICON_SIZE, ICON_SIZE));
 
-    /** All 15, in the order the JEI plugin registers its categories. */
+    /** All 16, in the order the JEI plugin registers its categories. */
     static final List<EmiRecipeCategory> ALL = List.of(PART_CRAFTING, TOOL_ASSEMBLY, LARGE_TOOL_ASSEMBLY, TOOL_REPAIR,
-            MODIFIER_WORKTABLE, MELTING, ALLOYING, CASTING_TABLE, CASTING_BASIN, MODIFIER_APPLICATION, EMBOSSING,
-            SMELTERY_FUEL, CORE_TRANSFORM, ENTITY_MELTING, DRYING);
+            MODIFIER_WORKTABLE, MELTING, ALLOYING, CASTING_TABLE, CASTING_BASIN, SEARED_CASTER, MODIFIER_APPLICATION,
+            EMBOSSING, SMELTERY_FUEL, CORE_TRANSFORM, ENTITY_MELTING, DRYING);
 
     private ForgeweaveEmiCategories() {}
 
@@ -62,13 +63,13 @@ final class ForgeweaveEmiCategories {
      * the row's place in its {@code RecipeViewerContent} list, which is registry order, so it holds
      * steady across sessions for the same set of datapacks.
      */
-    static ResourceLocation recipeId(EmiRecipeCategory category, int index) {
-        return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "/" + category.getId().getPath() + "/" + index);
+    static Identifier recipeId(EmiRecipeCategory category, int index) {
+        return Identifier.fromNamespaceAndPath(Forgeweave.MODID, "/" + category.getId().getPath() + "/" + index);
     }
 
     private static EmiRecipeCategory category(String path, EmiRenderable icon) {
         Component name = Component.translatable("jei.category.forgeweave." + path);
-        return new EmiRecipeCategory(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path), icon) {
+        return new EmiRecipeCategory(Identifier.fromNamespaceAndPath(Forgeweave.MODID, path), icon) {
             @Override
             public Component getName() {
                 return name;

@@ -46,12 +46,14 @@ import dev.gkissel.forgeweave.block.SlimeJumpBoost;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SearedChannelBlockEntity;
+import dev.gkissel.forgeweave.block.SearedCasterBlockEntity;
 import dev.gkissel.forgeweave.block.SearedChuteBlockEntity;
 import dev.gkissel.forgeweave.block.SearedDrainBlockEntity;
 import dev.gkissel.forgeweave.block.SearedDuctBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
+import dev.gkissel.forgeweave.caster.CasterRecipes;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.client.ForgeweaveDarkModeCompat;
 import dev.gkissel.forgeweave.client.ForgeweaveResourcePacks;
@@ -92,6 +94,7 @@ import dev.gkissel.forgeweave.item.SlimeBounceHandler;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.loot.AssembleTool; // #970
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.menu.CasterViewPayload;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.RegisteredTools;
 import dev.gkissel.forgeweave.menu.FillBlueprintPayload;
@@ -222,6 +225,7 @@ public class Forgeweave {
         // chute re-exposes the core's melting inventory.
         modEventBus.addListener(SearedDuctBlockEntity::registerCapabilities);
         modEventBus.addListener(SearedChuteBlockEntity::registerCapabilities);
+        modEventBus.addListener(SearedCasterBlockEntity::registerCapabilities); // #986
         // #441 (parity audit T9) -- a channel takes fluid on its top and on any side set to `in`.
         modEventBus.addListener(SearedChannelBlockEntity::registerCapabilities);
         // #972 (M8, D-M8-11) -- the energized tank takes Forge Energy from any mod's cable and its
@@ -335,6 +339,8 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onTagsUpdated);
         // The Jade and WTHIT mining-level line remembers where other mods' tier tags stand.
         NeoForge.EVENT_BUS.addListener(MiningLevel::onTagsUpdated);
+        // #986 -- the Caster's sorted copy of the casting recipes follows the tags in them.
+        NeoForge.EVENT_BUS.addListener(CasterRecipes::onTagsUpdated);
         // #108 batch: Searing/Magnetic Pull/Resonant key off what a mined block drops, which has no
         // Item hook either (see ForgeweaveModifiers#onBlockDrops).
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onBlockDrops);
@@ -390,6 +396,8 @@ public class Forgeweave {
             modEventBus.addListener(PonderClientRepairs::onLoadComplete);
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 modEventBus.addListener(PonderClientRepairs::registerSceneRenderer);
+                // Config events fire on a dedicated server too, where there is no Ponder index to reload.
+                modEventBus.addListener(ForgeweavePonderPlugin::onConfigChanged);
             }
         }
         // #335 -- DarkModeEverywhere compat is a soft dependency too, same idiom as ponder just above.
@@ -543,6 +551,7 @@ public class Forgeweave {
         VeinmineKey.Payload.register(event.registrar("1"));
         TraitFeedbackPayload.register(event.registrar("1"));
         MaterialFormsPayload.register(event.registrar("1"));
+        CasterViewPayload.register(event.registrar("1"));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

@@ -54,7 +54,7 @@ import dev.gkissel.forgeweave.menu.SearedReservoirMenu;
  * after being touched directly (#772, see {@link #armSettleWindow()}), the same #757 gap the
  * smeltery core and the seared furnace controller both had.
  */
-public class SearedReservoirBlockEntity extends BlockEntity implements StationMenuHost, TankOwner, SmelteryTankHost {
+public class SearedReservoirBlockEntity extends BlockEntity implements StationMenuHost, CasterHost, SmelteryTankHost {
     /** Upstream {@code TileTinkerTank.CAPACITY_PER_BLOCK}: four buckets per block of structure. */
     public static final int CAPACITY_PER_BLOCK = 4 * 1000;
 
@@ -89,7 +89,8 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
     /** #772: end of the current settle window, or {@link #NEVER} if none is open. See {@link #armSettleWindow()}. */
     private long settleUntilTick = NEVER;
 
-    private final SmelteryTank tank = new SmelteryTank(0, this::syncToClients);
+    private final SmelteryTank tank = new SmelteryTank(0, this::onTankChanged);
+    private final CasterWaiters casterWaiters = new CasterWaiters();
 
     public SearedReservoirBlockEntity(BlockPos pos, BlockState state) {
         super(ForgeweaveBlockEntities.SEARED_RESERVOIR.get(), pos, state);
@@ -104,6 +105,7 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
 
     /** The formed structure, or {@code null}; rescans a stale answer on the server. */
     @Nullable
+    @Override
     public SmelteryStructure structure() {
         if (level != null && !level.isClientSide()
                 && (lastScanTick == NEVER || level.getGameTime() - lastScanTick >= RESCAN_INTERVAL_TICKS)) {
@@ -214,6 +216,51 @@ public class SearedReservoirBlockEntity extends BlockEntity implements StationMe
     /** Whether {@link #armSettleWindow()}'s recheck window is still open. */
     boolean settling() {
         return level != null && settleUntilTick != NEVER && level.getGameTime() < settleUntilTick;
+    }
+
+    // ------------------------------------------------------------------ the Caster's side
+
+    @Override
+    public Component casterHostName() {
+        return Component.translatable("gui.forgeweave.seared_caster.host.reservoir");
+    }
+
+    @Override
+    public int casterSlots() {
+        SmelteryStructure formed = structure();
+        return formed == null ? 0 : formed.interiorVolume();
+    }
+
+    /** Never asked for: without heat a Caster melts nothing here. */
+    @Override
+    public float casterYield() {
+        return 1.0F;
+    }
+
+    @Nullable
+    @Override
+    public MeltHeat casterHeat() {
+        return null;
+    }
+
+    @Override
+    public SmelteryTank casterTank() {
+        return tank;
+    }
+
+    @Override
+    public CasterFuel casterFuel() {
+        return CasterFuel.NONE;
+    }
+
+    @Override
+    public CasterWaiters casterWaiters() {
+        return casterWaiters;
+    }
+
+    private void onTankChanged() {
+        syncToClients();
+        casterWaiters.wake(level);
     }
 
     /** A reservoir burns nothing, so there is no melt to wake ({@link TankOwner}'s other half). */

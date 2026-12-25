@@ -6,6 +6,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -104,7 +105,8 @@ public final class ForgeweaveItemClientExtensions {
      * getArmorLayerTintColor} once per {@link EquipmentClientInfo.Layer} pass, and each pass gets its own
      * part's {@code Material.color} over the shared gray base ({@link ArmorPieceItem#layerMaterial}),
      * the same colour {@link ForgeweaveItemColors} puts on the item sprite. A stack without
-     * materials returns white, vanilla's untinted answer. A heavy piece also swaps in
+     * materials returns white, vanilla's untinted answer. The marks pass is never tinted, and is skipped
+     * on a piece that has none ({@link WornModifierMarks}). A heavy piece also swaps in
      * {@link HeavyArmorModel}, which takes its pose from the model it replaces.
      */
     @SubscribeEvent
@@ -121,7 +123,17 @@ public final class ForgeweaveItemClientExtensions {
             @Override
             public int getArmorLayerTintColor(ItemStack stack, EquipmentClientInfo.Layer layer, int layerIdx,
                     int fallbackColor) {
+                if (layer.textureId().equals(ArmorPieceItem.MARKS_LAYER)) {
+                    return WornModifierMarks.of(stack).isEmpty() ? 0 : -1; // 0 skips the pass.
+                }
                 return ForgeweaveItemColors.opaqueMaterialColor(ArmorPieceItem.layerMaterial(stack, layer.textureId()));
+            }
+
+            @Nullable
+            @Override
+            public Identifier getArmorTexture(ItemStack stack, EquipmentClientInfo.LayerType type,
+                    EquipmentClientInfo.Layer layer, Identifier fallback) {
+                return layer.textureId().equals(ArmorPieceItem.MARKS_LAYER) ? WornModifierMarks.texture(stack) : null;
             }
         };
         IClientItemExtensions crossbow = new IClientItemExtensions() {

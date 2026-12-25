@@ -24,22 +24,37 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * more specific overrides contributes no display recipe at all.
  */
 final class MeltingRecipes {
+    /** A recipe and the items it is the one for. */
+    record Won(List<ItemStack> inputs, MeltingRecipe recipe) {}
+
     static List<MeltingDisplay> build(Map<Identifier, MeltingRecipe> recipes, Map<Identifier, SmelteryFuel> fuels) {
+        return build(won(recipes), fuels);
+    }
+
+    static List<MeltingDisplay> build(List<Won> recipes, Map<Identifier, SmelteryFuel> fuels) {
         List<MeltingDisplay> displays = new ArrayList<>();
+        for (Won won : recipes) {
+            MeltingRecipe recipe = won.recipe();
+            displays.add(new MeltingDisplay(won.inputs(), recipe.fluid(), recipe.amount(), recipe.temperature(), recipe.ore(),
+                    recipe.processedOre(), acceptedFuels(fuels, recipe.temperature())));
+        }
+        return displays;
+    }
+
+    /** Every recipe that melts something, with the items that are its own. */
+    static List<Won> won(Map<Identifier, MeltingRecipe> recipes) {
+        List<Won> won = new ArrayList<>();
         for (MeltingRecipe recipe : recipes.values()) {
             List<ItemStack> inputs = wonInputs(recipes, recipe);
-            if (inputs.isEmpty()) {
-                continue; // every candidate item is won by a more specific override -- nothing to show here.
+            if (!inputs.isEmpty()) { // else every candidate item is won by a more specific override
+                won.add(new Won(inputs, recipe));
             }
-            displays.add(new MeltingDisplay(inputs, recipe.fluid(), recipe.amount(), recipe.temperature(), recipe.ore(),
-                    recipe.processedOre(), acceptedFuels(fuels, recipe.temperature())));
         }
         // The forms no row names (plates, gears, rods...), so a viewer lists all the smeltery accepts.
         for (MeltingRecipe form : MeltingForms.displays(recipes)) {
-            displays.add(new MeltingDisplay(List.of(IngredientStacks.of(form.input())), form.fluid(), form.amount(), form.temperature(),
-                    form.ore(), form.processedOre(), acceptedFuels(fuels, form.temperature())));
+            won.add(new Won(List.of(IngredientStacks.of(form.input())), form));
         }
-        return displays;
+        return won;
     }
 
     /** Issue #893: upstream's own fuel filter -- every registered fuel hot enough to reach this recipe. */

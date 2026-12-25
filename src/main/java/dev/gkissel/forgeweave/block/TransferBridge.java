@@ -64,6 +64,15 @@ public final class TransferBridge {
                 }
             };
         }
+
+        /**
+         * Runs one change to the storage inside a transaction, after its snapshot. An owner that tells the
+         * world about its changes can hold that back here and catch up in {@link #onRootCommit}, so an aborted
+         * transaction leaves no trace outside the storage either.
+         */
+        protected <T> T change(Supplier<T> move) {
+            return move.get();
+        }
     }
 
     /** A {@link FluidTank}'s contents; {@code changed} runs after a rollback, as the tank's own change hook would. */
@@ -145,10 +154,13 @@ public final class TransferBridge {
     @Nullable
     public static IItemHandlerModifiable itemsAt(Level level, BlockPos pos, @Nullable Direction side) {
         ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, side);
-        if (handler instanceof Items bridge && bridge.handler instanceof IItemHandlerModifiable live) {
-            return live;
-        }
-        return handler == null ? null : new ResourceItems(handler);
+        return handler == null ? null : oldItems(handler);
+    }
+
+    /** What {@link #itemsAt} hands back, for a caller that found {@code handler} by itself. */
+    public static IItemHandlerModifiable oldItems(ResourceHandler<ItemResource> handler) {
+        return handler instanceof Items bridge && bridge.handler instanceof IItemHandlerModifiable live
+                ? live : new ResourceItems(handler);
     }
 
     /** Snapshot plumbing shared by the three bridges. */
@@ -159,8 +171,10 @@ public final class TransferBridge {
             this.state = state;
         }
 
-        void updateSnapshots(TransactionContext transaction) {
+        /** Runs {@code move} as part of {@code transaction}. */
+        <T> T change(TransactionContext transaction, Supplier<T> move) {
             state.updateSnapshots(transaction);
+            return state.change(move);
         }
     }
 
@@ -209,8 +223,7 @@ public final class TransferBridge {
             if (amount == 0 || handler.fill(resource.toStack(amount), IFluidHandler.FluidAction.SIMULATE) <= 0) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return handler.fill(resource.toStack(amount), IFluidHandler.FluidAction.EXECUTE);
+            return change(transaction, () -> handler.fill(resource.toStack(amount), IFluidHandler.FluidAction.EXECUTE));
         }
 
         @Override
@@ -224,8 +237,7 @@ public final class TransferBridge {
             if (amount == 0 || handler.drain(resource.toStack(amount), IFluidHandler.FluidAction.SIMULATE).isEmpty()) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return handler.drain(resource.toStack(amount), IFluidHandler.FluidAction.EXECUTE).getAmount();
+            return change(transaction, () -> handler.drain(resource.toStack(amount), IFluidHandler.FluidAction.EXECUTE).getAmount());
         }
     }
 
@@ -361,8 +373,7 @@ public final class TransferBridge {
             if (handler.insertItem(index, offered.copy(), true).getCount() >= amount) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return amount - handler.insertItem(index, offered, false).getCount();
+            return change(transaction, () -> amount - handler.insertItem(index, offered, false).getCount());
         }
 
         @Override
@@ -372,8 +383,7 @@ public final class TransferBridge {
                     || handler.extractItem(index, amount, true).isEmpty()) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return handler.extractItem(index, amount, false).getCount();
+            return change(transaction, () -> handler.extractItem(index, amount, false).getCount());
         }
     }
 
@@ -480,8 +490,7 @@ public final class TransferBridge {
             if (storage.receiveEnergy(amount, true) <= 0) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return storage.receiveEnergy(amount, false);
+            return change(transaction, () -> storage.receiveEnergy(amount, false));
         }
 
         @Override
@@ -490,8 +499,7 @@ public final class TransferBridge {
             if (storage.extractEnergy(amount, true) <= 0) {
                 return 0;
             }
-            updateSnapshots(transaction);
-            return storage.extractEnergy(amount, false);
+            return change(transaction, () -> storage.extractEnergy(amount, false));
         }
     }
 }

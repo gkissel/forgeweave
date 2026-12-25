@@ -11,7 +11,8 @@ everything else is made here from that brick:
 - tank tops: the designer's Nether tank top in the tier's colours;
 - patterns (cobblestone, paver and the rest, plus the faucet and the channel's arrows): upstream's
   pattern in the tier's colours. The standard tier keeps upstream's file;
-- the Standard Core's idle front and the energized tank's plate.
+- the Standard Core's idle front, and the energized tank's battery on the brick;
+- the seared Caster's press, drawn here on the tier's brick (original art, in `textures/block/`).
 
 Mortar is never invented: every mortar pixel takes the colour of the nearest mortar pixel of the tier's
 brick, so a glow fades at the same place on every block and joints meet at the edges.
@@ -85,13 +86,63 @@ STANDARD_FITTINGS = [
     "seared_reservoir_controller_front_active", "seared_reservoir_controller_front_inactive",
 ]
 
-# The energized tank (`textures/block/`, original art): its gauge, lamp and grille are read from the
-# standard file and the plate around them becomes the tier's brick. Boxes are x0, y0, x1, y1.
+# The energized tank (`textures/block/`, original art): a battery let into the tier's brick. `A` to `F`
+# are its iron frame from lit to shadow, `W` to `Y` the charge from bright to dark, `k` the gap between
+# two cells and `.` the brick. The charge is red, or blue while overdrive is on.
+IRON = [(211, 214, 217), (185, 189, 193), (151, 156, 161), (123, 128, 134), (98, 103, 109), (67, 71, 76)]
+RED = [(255, 196, 176), (244, 74, 58), (178, 26, 30)]
+BLUE = [(222, 248, 255), (96, 200, 255), (34, 112, 232)]
+BATTERY_SIDE = """
+................
+................
+....AABAABAC....
+....ACCCCCDE....
+....ACWXXXDE....
+....BCXYYYDE....
+....ACkkkkDE....
+....ACWXXXDE....
+....BCXYYYDE....
+....ACkkkkDE....
+....ACWXXXDE....
+....BCXYYYDE....
+....CDDDDDEE....
+....EFFEFFFF....
+................
+................"""
+BATTERY_TOP = """
+................
+................
+................
+................
+....AABAABAC....
+....ACCCCCDE....
+....ACWXXXDE....
+....BCXXXYDE....
+....ACXXYYDE....
+....ACXYYYDE....
+....CDDDDDEE....
+....EFFEFFFF....
+................
+................
+................
+................"""
 ENERGIZED = {
-    "energized_tank_side": [(3, 4, 10, 12), (11, 2, 13, 4)],
-    "energized_tank_side_overdrive": [(3, 4, 10, 12), (11, 2, 13, 4)],
-    "energized_tank_top": [(4, 4, 11, 11)],
+    "energized_tank_side": (BATTERY_SIDE, RED),
+    "energized_tank_side_overdrive": (BATTERY_SIDE, BLUE),
+    "energized_tank_top": (BATTERY_TOP, RED),
+    "energized_tank_top_overdrive": (BATTERY_TOP, BLUE),
 }
+
+# The Caster's press: iron and gold from light to dark, and the melt in the cast from dull to white-hot.
+PRESS_IRON = [(211, 214, 217), (185, 189, 193), (151, 156, 161), (123, 128, 134), (98, 103, 109), (67, 71, 76)]
+PRESS_GOLD = [(253, 245, 95), (250, 214, 74), (233, 177, 21), (220, 150, 19), (178, 100, 17)]
+PRESS_MELT = {
+    "standard": [(223, 45, 16), (217, 125, 36), (227, 162, 8)],
+    "nether": [(204, 68, 9), (238, 154, 42), (243, 207, 96)],
+    "end": [(11, 90, 77), (43, 205, 176), (143, 245, 230)],
+    "deep": [(7, 96, 111), (43, 224, 238), (165, 247, 251)],
+}
+PRESS_STROKE = [0, 2, 3]  # how far the head is down in each frame of the working Caster
 
 # Openings cut in the tier's brick, the way the designer's `seared_tank_side_nether.png` is: `.` is
 # see-through, `o` a dark hole and `+` a lit lip. Two pixels of brick are left all round, so
@@ -315,10 +366,52 @@ def opening(base: str, tier: str) -> Image.Image:
 
 
 def energized(base: str, tier: str) -> Image.Image:
-    source, result = load(ENERGIZED_ASSETS / f"{base}.png"), brick(tier)
-    for x0, y0, x1, y1 in ENERGIZED[base]:
-        result.paste(source.crop((x0, y0, x1 + 1, y1 + 1)), (x0, y0))
+    art, charge = ENERGIZED[base]
+    colours = dict(zip("ABCDEF", IRON)) | dict(zip("WXY", charge)) | {"k": PALETTES[tier][2]}
+    result = brick(tier)
+    for y, row in enumerate(art.split()):
+        for x, cell in enumerate(row):
+            if cell in colours:
+                result.putpixel((x, y), colours[cell] + (255,))
     return result
+
+
+def caster_press(tier: str, drop: int, lit: bool) -> Image.Image:
+    """An iron frame with a press head over a gold cast; `drop` lowers the head, `lit` fills the cast."""
+    result, iron, gold, melt = brick(tier), PRESS_IRON, PRESS_GOLD, PRESS_MELT[tier]
+    for i, j in [(i, j) for i, j in PIXELS if i < 10 and j < 10 and (i in (0, 9) or j in (0, 9))]:
+        shade = 2  # the two corners between light and shadow
+        if (i == 0 or j == 0) and 9 not in (i, j):
+            shade = 1 if (i + j) % 3 == 2 else 0
+        elif 9 in (i, j) and 0 not in (i, j):
+            shade = 4 if (i * 2 + j) % 3 == 1 else 5
+        result.putpixel((3 + i, 3 + j), iron[shade] + (255,))
+    carve(result, [(x, y) for x, y in PIXELS if 4 <= x <= 11 and 4 <= y <= 11], tier)
+    head = 5 + drop
+    pixels = {(x, y): iron[shade] for y in range(4, head) for x, shade in ((7, 1), (8, 3))}
+    for x in range(5, 11):
+        pixels[x, head] = iron[0 if x == 5 else 2 if x == 10 else 1]
+        pixels[x, head + 1] = iron[2 if x == 5 else 5 if x == 10 else 4]
+    for x, rim, base in zip(range(4, 12), (0, 0, None, None, None, None, 1, 1), (3, 2, 2, 2, 2, 2, 3, 4)):
+        if rim is None:
+            pixels[x, 10] = melt[2 if x in (7, 8) else 1] if lit else PALETTES[tier][2]
+            if lit and drop < 3:
+                pixels[x, 9] = melt[0]
+        else:
+            pixels[x, 10] = gold[rim]
+        pixels[x, 11] = gold[base]
+    for at, colour in pixels.items():
+        result.putpixel(at, colour + (255,))
+    return result
+
+
+def caster_fronts(tier: str) -> None:
+    caster_press(tier, 0, False).save(ENERGIZED_ASSETS / f"seared_caster_front{suffix(tier)}.png")
+    strip = Image.new("RGBA", (SIZE, SIZE * len(PRESS_STROKE)))
+    for frame, drop in enumerate(PRESS_STROKE):
+        strip.paste(caster_press(tier, drop, True), (0, SIZE * frame))
+    strip.save(ENERGIZED_ASSETS / f"seared_caster_front_active{suffix(tier)}.png")
+    print(f"wrote seared_caster_front{suffix(tier)}.png and its working strip")
 
 
 def tank_top(tier: str) -> Image.Image:
@@ -359,6 +452,7 @@ def main() -> None:
         for base in ENERGIZED:
             energized(base, tier).save(ENERGIZED_ASSETS / f"{base}{suffix(tier)}.png")
             print(f"wrote {base}{suffix(tier)}.png")
+        caster_fronts(tier)
     save(unlit_core_front(), "standard_core_front_inactive")
 
 
