@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "meleeWeapons"
+    }
+  ],
+  "parent": "forgeweave:tools/first_tool",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forgeweave:spear",
+              "forgeweave:halberd",
+              "forgeweave:glaive"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.forgeweave.polearm.description"
+    },
+    "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "binding": "forgeweave:iron",
+          "handle": "forgeweave:wood",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:wood",
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
+      "id": "forgeweave:spear"
+    },
+    "title": {
+      "translate": "advancements.forgeweave.polearm.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

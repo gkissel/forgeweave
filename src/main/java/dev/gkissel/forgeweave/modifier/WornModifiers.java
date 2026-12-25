@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
@@ -293,11 +292,10 @@ public final class WornModifiers {
 
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         CompoundTag data = event.getEntity().getPersistentData();
-        if (data.contains(HEALTH_KEY, Tag.TAG_FLOAT)) {
-            float saved = data.getFloat(HEALTH_KEY);
+        data.getFloat(HEALTH_KEY).ifPresent(saved -> {
             data.remove(HEALTH_KEY);
             restoreHealth(event.getEntity(), saved);
-        }
+        });
     }
 
     /** The same cut on the way back from the End, where vanilla copies the player into a new one. */

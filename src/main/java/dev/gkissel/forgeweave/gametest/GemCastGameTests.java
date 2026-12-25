@@ -33,6 +33,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
  * over an emerald to mould the cast, then pour molten emerald through it to get an emerald back.
  */
 @GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
 public class GemCastGameTests {
     private static final BlockPos TANK = new BlockPos(1, 3, 1);
     private static final BlockPos FAUCET = new BlockPos(2, 3, 1);

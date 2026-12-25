@@ -140,7 +140,7 @@ public record AlloyRecipe(List<FluidStackTemplate> inputTemplates, FluidStackTem
 
     /** Whether the group the produced metal's material is in is on ({@link MaterialFamily}, issue #1336). */
     public boolean enabled() {
-        return MaterialFamily.fluidEnabled(result.getFluid());
+        return MaterialFamily.fluidEnabled(resultTemplate.fluid().value());
     }
 
     /** Total input volume of one application, i.e. how much fluid {@code times = 1} consumes. */

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "meleeWeapons"
+    }
+  ],
   "parent": "forgeweave:ranged/bow",
   "criteria": {
     "has_item": {
@@ -17,6 +23,16 @@
       "translate": "advancements.forgeweave.battlesign.description"
     },
     "icon": {
+      "components": {
+        "forgeweave:tool_materials": {
+          "handle": "forgeweave:wood",
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:wood",
+            "forgeweave:iron"
+          ]
+        }
+      },
       "id": "forgeweave:battlesign"
     },
     "title": {

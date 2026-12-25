@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "armor"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "toolLeveling"
+    }
+  ],
   "parent": "forgeweave:armor/full_set",
   "criteria": {
     "triggered": {
@@ -11,7 +21,16 @@
     },
     "frame": "challenge",
     "icon": {
-      "id": "forgeweave:heavy_chestplate"
+      "components": {
+        "forgeweave:tool_materials": {
+          "head": "forgeweave:iron",
+          "parts": [
+            "forgeweave:iron",
+            "forgeweave:iron"
+          ]
+        }
+      },
+      "id": "forgeweave:boots"
     },
     "title": {
       "translate": "advancements.forgeweave.armor_level.title"

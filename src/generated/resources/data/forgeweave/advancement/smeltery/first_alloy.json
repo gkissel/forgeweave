@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "smeltery"
+    }
+  ],
   "parent": "forgeweave:smeltery/first_cast",
   "criteria": {
     "triggered": {
@@ -10,7 +16,7 @@
       "translate": "advancements.forgeweave.first_alloy.description"
     },
     "icon": {
-      "id": "minecraft:netherite_ingot"
+      "id": "forgeweave:rose_gold_ingot"
     },
     "title": {
       "translate": "advancements.forgeweave.first_alloy.title"

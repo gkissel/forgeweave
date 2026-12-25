@@ -520,7 +520,7 @@ public class SmelteryFuelGameTests {
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void theLastOfTheLavaBurnsShorterAndThenRunsOut(GameTestHelper helper) {
         SmelteryControllerBlockEntity core = lavaFuelledSmeltery(helper);
-        SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS);
+        SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class);
         tank.tank().drain(SearedTankBlockEntity.CAPACITY - 25, IFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(core.insertForMelting(new ItemStack(Items.IRON_BLOCK)).isEmpty(), "the core takes a block");
 
@@ -538,7 +538,7 @@ public class SmelteryFuelGameTests {
     @GameTest(template = "smeltery", timeoutTicks = 100)
     public static void aSingleMillibucketMeltsNothing(GameTestHelper helper) {
         SmelteryControllerBlockEntity core = lavaFuelledSmeltery(helper);
-        SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS);
+        SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class);
         tank.tank().drain(SearedTankBlockEntity.CAPACITY - 1, IFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(core.insertForMelting(new ItemStack(Items.IRON_BLOCK)).isEmpty(), "the core takes a block");
         for (int tick = 0; tick < 200; tick++) {

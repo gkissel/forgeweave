@@ -32,6 +32,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.RegistryOps;
 
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
+import dev.gkissel.forgeweave.advancement.HeadMaterialPredicate;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatProviders;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
@@ -187,6 +188,7 @@ public class Forgeweave {
         ForgeweaveRecipeSerializers.INGREDIENT_TYPES.register(modEventBus);
         // #110 -- the M2 advancement chain's custom criteria (docs/SCOPE.md M2 issue #110).
         ForgeweaveCriteriaTriggers.TRIGGERS.register(modEventBus);
+        HeadMaterialPredicate.TYPES.register(modEventBus);
         // #995 -- the neoforge:conditions predicate the generated Create/Immersive Engineering/
         // EnderIO recipe JSON and the Powah heat_source data map read their compat toggle through.
         ForgeweaveConfigCondition.CONDITION_CODECS.register(modEventBus);
