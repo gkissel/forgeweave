@@ -36,7 +36,6 @@ import dev.gkissel.forgeweave.caster.Alloy;
 import dev.gkissel.forgeweave.caster.AlloyLook;
 import dev.gkissel.forgeweave.caster.AlloyPlan;
 import dev.gkissel.forgeweave.caster.AlloyView;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
 import dev.gkissel.forgeweave.caster.CasterBatch;
 import dev.gkissel.forgeweave.caster.CasterInput;
@@ -133,11 +132,11 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
      * Takes every one of {@code stacks} to make {@code alloy} of and cast it with {@code target}, or none
      * of them. The door for automation, see {@link SearedCasterBlockEntity#accept}.
      *
-     * <p>Refuses when the alloy isn't on offer, when the cast isn't on the rack or doesn't take the alloy,
+     * <p>Refuses when the alloy isn't on offer, when no recipe uses the cast or it doesn't take the alloy,
      * when an item is no part of the alloy, when there is no room, and when the items don't make a single
      * cast by themselves: such an order could never finish.
      *
-     * @param target   a cast of its own, not the default
+     * @param target   a cast of its own, not the selected one
      * @param simulate answers without taking anything
      */
     @Override
@@ -155,7 +154,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         if (host == null || wantedAlloy == null) {
             return false;
         }
-        CastingRecipe casting = recipes().casting(rack.find(order), wantedAlloy.product());
+        CastingRecipe casting = recipes().casting(castFor(order), wantedAlloy.product());
         List<AlloyPlan.Supply> supplies = wanted.stream().map(stack -> supply(host, wantedAlloy, stack, stack.getCount())).toList();
         AlloyPlan.Mix empty = new AlloyPlan.Mix(ratio(wantedAlloy), wantedAlloy.recipe().result().getAmount(), casting.amount(),
                 wantedAlloy.recipe().inputs().stream().map(fluid -> 0).toList(), 0);
@@ -169,10 +168,9 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
             return false;
         }
         CasterHost host = host();
-        CastRack.Position position = rack.find(target);
         Alloy alloy = alloyOf(target);
-        return (host == null || host.casterHeat() != null) && position != null && alloy != null
-                && recipes().casting(position, alloy.product()) != null && isPartOf(stack, alloy);
+        return (host == null || host.casterHeat() != null) && alloy != null
+                && recipes().casting(castFor(target), alloy.product()) != null && isPartOf(stack, alloy);
     }
 
     private boolean isPartOf(ItemStack stack, Alloy alloy) {
@@ -278,9 +276,9 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
     protected CasterStatus tryStart(CasterHost host, MeltHeat heat, int slot) {
         ItemStack stack = input.getItem(slot);
         CastTarget target = input.target(slot);
-        CastRack.Position position = rack.find(target);
-        if (position == null) {
-            return missing(target);
+        CastTarget cast = castFor(target);
+        if (!recipes().hasCast(cast)) {
+            return unusedCast(cast);
         }
         Alloy alloy = alloyOf(target);
         if (alloy == null) {
@@ -289,9 +287,9 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         if (!isPartOf(stack, alloy)) {
             return CasterStatus.stopped("not_in_alloy", stack.getHoverName());
         }
-        CastingRecipe casting = recipes().casting(position, alloy.product());
+        CastingRecipe casting = recipes().casting(cast, alloy.product());
         if (casting == null) {
-            return CasterStatus.stopped("cannot_cast", Alloy.name(alloy.product()), name(position));
+            return CasterStatus.stopped("cannot_cast", Alloy.name(alloy.product()), cast.name());
         }
         if (output.room(casting.result()) < 1) {
             return CasterStatus.waiting("output_full");
@@ -327,7 +325,7 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
         if (!canMelt(step)) {
             return tooCold(host, step, stack);
         }
-        batch = new CasterBatch(parts, position.target().withAlloy(alloy.id()), target.isFixed());
+        batch = new CasterBatch(parts, cast.withAlloy(alloy.id()), target.isFixed());
         for (int index = 0; index < waiting.size(); index++) {
             if (plan.items().get(index) > 0) {
                 input.take(waiting.get(index), plan.items().get(index));
@@ -383,13 +381,13 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
     @Nullable
     @Override
     protected Pour pourLeftovers(CasterHost host, CastTarget target) {
-        CastRack.Position position = rack.find(target);
+        CastTarget cast = castFor(target);
         Alloy alloy = alloyOf(target);
-        CastingRecipe casting = position == null || alloy == null ? null : recipes().casting(position, alloy.product());
+        CastingRecipe casting = alloy == null ? null : recipes().casting(cast, alloy.product());
         if (casting == null || output.room(casting.result()) < 1 || mixFor(alloy, casting, target, slots(host)) < 1) {
             return null;
         }
-        Pour started = new Pour(alloy.product(), position.target().withAlloy(alloy.id()));
+        Pour started = new Pour(alloy.product(), cast.withAlloy(alloy.id()));
         started.order = target.isFixed();
         return started;
     }
@@ -415,24 +413,22 @@ public class AlloyCasterBlockEntity extends CasterBlockEntity {
 
     @Override
     protected void fillCasts() {
-        CastRack.Position position = rack.find(batch.target());
         Alloy alloy = alloyOf(batch.target());
-        CastingRecipe casting = position == null || alloy == null ? null : recipes().casting(position, alloy.product());
+        CastingRecipe casting = alloy == null ? null : recipes().casting(castFor(batch.target()), alloy.product());
         if (casting == null) {
             endBatch();
             return;
         }
         mixFor(alloy, casting, batch.askedFor(), batch.castsLeft());
-        if (!pourBatch(position, alloy.product())) {
+        if (!pourBatch(alloy.product())) {
             endBatch();
         }
     }
 
     @Override
     protected CasterStatus melting(CasterHost host) {
-        CastRack.Position position = rack.find(batch.target());
         Alloy alloy = alloyOf(batch.target());
-        CastingRecipe casting = position == null || alloy == null ? null : recipes().casting(position, alloy.product());
+        CastingRecipe casting = alloy == null ? null : recipes().casting(castFor(batch.target()), alloy.product());
         int casts = 0;
         if (casting != null) {
             AlloyPlan.Mix now = mix(alloy, casting, batch.askedFor());

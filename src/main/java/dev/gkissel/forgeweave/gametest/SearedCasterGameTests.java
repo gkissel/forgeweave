@@ -1,21 +1,24 @@
 package dev.gkissel.forgeweave.gametest;
 
+import io.netty.buffer.Unpooled;
+
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import dev.gkissel.forgeweave.block.TransferBridge;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,6 +38,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.CasterBlockEntity;
@@ -50,13 +54,19 @@ import dev.gkissel.forgeweave.block.SearedReservoirBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.block.SmelteryTank;
-import dev.gkissel.forgeweave.caster.CastRack;
 import dev.gkissel.forgeweave.caster.CastTarget;
+import dev.gkissel.forgeweave.caster.CasterRecipes;
+import dev.gkissel.forgeweave.caster.CasterView;
+import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.CastItem;
+import dev.gkissel.forgeweave.item.ClayCastItem;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.menu.CasterCastsPayload;
 import dev.gkissel.forgeweave.menu.EnergizedTankMenu;
 import dev.gkissel.forgeweave.menu.SearedCasterMenu;
+import dev.gkissel.forgeweave.menu.SelectCastPayload;
 
 /**
  * The seared Caster (issue #986) in real multiblocks: what it yields, what it burns, and that nothing
@@ -212,69 +222,113 @@ public class SearedCasterGameTests {
 
     // ------------------------------------------------------------------ casts and targets
 
-    @GameTest(template = "smeltery", timeoutTicks = 100)
-    public static void aMissingCastHoldsUpNothingBehindIt(GameTestHelper helper) {
+    @GameTest(template = "smeltery", timeoutTicks = 400)
+    public static void everyCastIsBuiltInAndCasts(GameTestHelper helper) {
         SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
-        caster.rack().setItem(1, ForgeweaveItems.CAST_NUGGET.toStack());
-        CastTarget nugget = CastTarget.of(ForgeweaveItems.CAST_NUGGET.get());
-        order(helper, caster, new ItemStack(Items.RAW_IRON, 2), nugget);
-        order(helper, caster, new ItemStack(Items.RAW_GOLD, 2), CastTarget.DEFAULT);
-        caster.rack().setItem(1, ItemStack.EMPTY);
-
-        caster.workTick();
-        assertStatus(helper, caster, "missing_cast");
-        run(caster);
-        helper.assertValueEqual(count(caster.output(), Items.GOLD_INGOT), 3, "gold behind the order that can't run");
-        helper.assertValueEqual(count(caster.input(), Items.RAW_IRON), 2, "raw iron waiting for its cast");
-        assertStatus(helper, caster, "missing_cast");
-
-        // Any slot will do, because the order names the cast and not the slot.
-        caster.rack().setItem(6, ForgeweaveItems.CAST_NUGGET.toStack());
-        run(caster);
-        helper.assertValueEqual(count(caster.output(), Items.IRON_NUGGET), 27, "nuggets once the cast is back");
-        helper.succeed();
-    }
-
-    @GameTest(template = "smeltery", timeoutTicks = 100)
-    public static void aFixedTargetSurvivesANewDefaultAndAReload(GameTestHelper helper) {
-        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
-        caster.rack().setItem(1, ForgeweaveItems.CAST_NUGGET.toStack());
-        order(helper, caster, new ItemStack(Items.RAW_IRON, 4), CastTarget.of(ForgeweaveItems.CAST_NUGGET.get()));
-        order(helper, caster, new ItemStack(Items.RAW_IRON, 4), CastTarget.DEFAULT);
-        helper.assertValueEqual(caster.input().queue().size(), 2, "stacks: other targets never merge");
-
-        caster.rack().setDefault(CastRack.BASIN);
-        caster = reload(helper, CASTER);
-        helper.assertValueEqual(caster.rack().defaultPosition(), CastRack.BASIN, "default after a reload");
-        int fixed = caster.input().queue().getFirst();
-        helper.assertTrue(caster.input().target(fixed).equals(CastTarget.of(ForgeweaveItems.CAST_NUGGET.get())),
-                "the order must still ask for nuggets");
-        caster.rack().setDefault(0);
-        run(caster);
-        helper.assertValueEqual(count(caster.output(), Items.IRON_NUGGET), 54, "nuggets, the order's surplus included");
-        helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 6, "ingots");
-        helper.assertValueEqual(caster.leftovers().getFluidAmount(), 0, "leftover iron");
-        helper.succeed();
-    }
-
-    @GameTest(template = "smeltery", timeoutTicks = 100)
-    public static void onlyCastsThatLastGoOnTheRack(GameTestHelper helper) {
-        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
-        helper.assertTrue(caster.isCast(ForgeweaveItems.CAST_PICKAXE_HEAD.toStack()), "a gold cast belongs on the rack");
-        ForgeweaveItems.CLAY_CASTS.forEach((name, cast) ->
-                helper.assertFalse(caster.isCast(cast.toStack()), "a clay cast breaks, so it stays out: " + name));
-        for (Item item : List.of(Items.IRON_INGOT, Items.BUCKET, Items.RAW_IRON, Items.STICK)) {
-            helper.assertFalse(caster.isCast(new ItemStack(item)), "not a cast: " + item);
+        CasterRecipes recipes = CasterRecipes.of(helper.getLevel().registryAccess());
+        helper.assertValueEqual(caster.selectedCast(), AlloyCasterGameTests.ingotCast(), "the cast a new Caster starts on");
+        for (CastTarget cast : caster.casts()) {
+            CastingRecipe recipe = helper.getLevel().registryAccess().lookupOrThrow(CastingRecipe.REGISTRY).stream()
+                    .filter(CasterRecipes::isAllowed).filter(row -> recipes.casting(cast, row.fluid().orElseThrow()) == row).findFirst().orElse(null);
+            helper.assertTrue(recipe != null, "some recipe uses it: " + cast.key());
+            helper.assertTrue(caster.selectCast(cast) && caster.hasCast(cast) && caster.selectedCast().equals(cast), "selected: " + cast.key());
+            caster.leftovers().fill(new FluidStack(recipe.fluid().orElseThrow(), recipe.amount()), false);
+            run(caster);
+            helper.assertValueEqual(count(caster.output(), recipe.result().getItem()), recipe.result().getCount(), "made with " + cast.key());
+            helper.assertTrue(caster.leftovers().fluids().isEmpty(), "all of the metal went in: " + cast.key());
+            caster.output().clearContent();
         }
         helper.succeed();
     }
 
+    /** Ingot, nugget, basin, plate, gear, gem, then tool parts, then armor and the rest. Nothing that breaks. */
     @GameTest(template = "smeltery", timeoutTicks = 100)
-    public static void theBasinIsAlwaysThereAndCastsBlocks(GameTestHelper helper) {
+    public static void theCastsComeInAFixedOrder(GameTestHelper helper) {
         SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
-        caster.rack().setItem(0, ItemStack.EMPTY);
-        helper.assertFalse(caster.canTake(new ItemStack(Items.RAW_IRON), CastTarget.DEFAULT), "no cast, no items");
-        helper.assertTrue(caster.rack().setDefault(CastRack.BASIN), "the basin takes the mark without an item");
+        List<String> keys = caster.casts().stream().map(CastTarget::key).toList();
+        helper.assertValueEqual(keys.subList(0, 7), List.of("forgeweave:cast_ingot", "forgeweave:cast_nugget", "basin",
+                "forgeweave:cast_plate", "forgeweave:cast_gear", "forgeweave:cast_gem", "forgeweave:cast_pickaxe_head"), "the first casts");
+        helper.assertTrue(keys.indexOf("forgeweave:cast_large_plate") < keys.indexOf("forgeweave:cast_plating_helmet"),
+                "tool parts come before armor");
+        List<String> gold = BuiltInRegistries.ITEM.stream().filter(CastItem.class::isInstance)
+                .filter(item -> !ClayCastItem.is(new ItemStack(item))).map(item -> CastTarget.of(item).key()).toList();
+        helper.assertTrue(keys.containsAll(gold), "every gold cast is there: " + gold);
+        helper.assertValueEqual(keys.stream().distinct().count(), (long) keys.size(), "each cast once");
+        ForgeweaveItems.CLAY_CASTS.forEach((name, cast) ->
+                helper.assertFalse(keys.contains(CastTarget.of(cast.get()).key()), "a clay cast breaks, so it stays out: " + name));
+        helper.assertTrue(caster.casts() == caster.casts(), "the list isn't made anew each time");
+        helper.succeed();
+    }
+
+    /** A server can switch off a tool family, and its casts go with it. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void anOrderForACastNobodyUsesSaysSoAndHoldsUpNothingBehindIt(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        CastTarget hammer = CastTarget.of(ForgeweaveItems.CAST_HAMMER_HEAD.get());
+        order(helper, caster, new ItemStack(Items.RAW_IRON, 6), hammer);
+        order(helper, caster, new ItemStack(Items.RAW_GOLD, 2), CastTarget.DEFAULT);
+        caster.selectCast(hammer);
+        try {
+            ForgeweaveConfig.HARVEST_TOOLS.set(false);
+            helper.assertFalse(caster.hasCast(hammer) || caster.casts().contains(hammer), "the cast is gone");
+            helper.assertValueEqual(caster.selectedCast(), AlloyCasterGameTests.ingotCast(), "the selection falls back to ingots");
+            helper.assertFalse(caster.canTake(new ItemStack(Items.RAW_IRON), hammer), "no more orders for it");
+            run(caster);
+            helper.assertValueEqual(count(caster.output(), Items.GOLD_INGOT), 3, "gold behind the order that can't run");
+            helper.assertValueEqual(count(caster.input(), Items.RAW_IRON), 6, "raw iron waiting for its cast");
+            assertStatus(helper, caster, "unused_cast");
+        } finally {
+            ForgeweaveConfig.HARVEST_TOOLS.set(true);
+        }
+        helper.assertValueEqual(caster.selectedCast(), hammer, "the player's own selection was only set aside");
+        run(caster);
+        helper.assertValueEqual(count(caster.output(), ForgeweaveItems.PART_HAMMER_HEAD.get()), 1, "hammer heads once the cast is back");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aFixedOrderAndTheSelectionLeaveEachOtherAlone(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        order(helper, caster, new ItemStack(Items.RAW_IRON, 4), nuggetCast());
+        order(helper, caster, new ItemStack(Items.RAW_IRON, 4), CastTarget.DEFAULT);
+        helper.assertValueEqual(caster.input().queue().size(), 2, "stacks: other targets never merge");
+
+        caster.selectCast(CastTarget.BASIN);
+        caster = reload(helper, CASTER);
+        helper.assertValueEqual(caster.selectedCast(), CastTarget.BASIN, "selected after a reload");
+        int fixed = caster.input().queue().getFirst();
+        helper.assertValueEqual(caster.input().target(fixed), nuggetCast(), "what the order asks for");
+        caster.selectCast(AlloyCasterGameTests.ingotCast());
+        caster.workTick();
+        helper.assertValueEqual(caster.view().active(), nuggetCast(), "the cast in use");
+        helper.assertValueEqual(caster.view().selected(), AlloyCasterGameTests.ingotCast(), "the selection while the order runs");
+        run(caster);
+        helper.assertValueEqual(count(caster.output(), Items.IRON_NUGGET), 54, "nuggets, the order's surplus included");
+        helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 6, "ingots");
+        helper.assertValueEqual(caster.leftovers().getFluidAmount(), 0, "leftover iron");
+        helper.assertValueEqual(caster.selectedCast(), AlloyCasterGameTests.ingotCast(), "the selection afterwards");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theSelectionIsSavedByItsIdAndOutlivesItsMod(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        caster.selectCast(nuggetCast());
+        HolderLookup.Provider registries = helper.getLevel().registryAccess();
+        CompoundTag saved = caster.saveWithFullMetadata(registries);
+        helper.assertValueEqual(saved.getStringOr("cast", ""), "forgeweave:cast_nugget", "saved");
+        helper.assertValueEqual(SearedCasterGameTests.<SearedCasterBlockEntity>reload(helper, CASTER).selectedCast(), nuggetCast(), "selected after a reload");
+
+        saved.putString("cast", "goneaway:cast_widget");
+        GameTestCompat.load(caster, saved, registries);
+        helper.assertValueEqual(caster.selectedCast(), AlloyCasterGameTests.ingotCast(), "selected when the cast's mod is gone");
+        helper.succeed();
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theBasinCastsBlocks(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        helper.assertTrue(caster.selectCast(CastTarget.BASIN), "the basin can be selected like any cast");
         order(helper, caster, new ItemStack(Items.RAW_IRON, 6), CastTarget.DEFAULT);
         run(caster);
         helper.assertValueEqual(count(caster.output(), Items.IRON_BLOCK), 1, "9 ingots' worth in the basin");
@@ -289,8 +343,8 @@ public class SearedCasterGameTests {
         List<ItemStack> order = List.of(new ItemStack(Items.RAW_IRON, 64), new ItemStack(Items.RAW_GOLD, 64));
         helper.assertTrue(caster.accept(order, CastTarget.DEFAULT, true), "there is room for both");
         helper.assertTrue(caster.input().isEmpty(), "a simulated order moves nothing");
-        helper.assertFalse(caster.accept(order, CastTarget.of(ForgeweaveItems.CAST_PICKAXE_HEAD.get()), false),
-                "the pickaxe head cast isn't on the rack");
+        helper.assertFalse(caster.accept(order, CastTarget.of(ForgeweaveItems.CAST_GEM.get()), false),
+                "neither metal has a recipe for the gem cast");
         helper.assertFalse(caster.accept(List.of(new ItemStack(Items.RAW_IRON), new ItemStack(Items.STICK)),
                 CastTarget.DEFAULT, false), "a stick doesn't melt");
         helper.assertTrue(caster.input().isEmpty(), "a refused order moves nothing");
@@ -398,7 +452,6 @@ public class SearedCasterGameTests {
         helper.getLevel().destroyBlock(helper.absolutePos(CASTER), true);
         helper.assertValueEqual(dropped(helper, Items.RAW_IRON), 20, "raw iron on the ground");
         helper.assertValueEqual(dropped(helper, Items.IRON_INGOT), 1, "ingots on the ground");
-        helper.assertValueEqual(dropped(helper, ForgeweaveItems.CAST_INGOT.get()), 1, "casts on the ground");
         helper.assertValueEqual(dropped(helper, ForgeweaveItems.SEARED_CASTER.get()), 1, "Casters on the ground");
 
         ItemStack block = helper.getEntities(EntityTypes.ITEM).stream().map(ItemEntity::getItem)
@@ -693,16 +746,14 @@ public class SearedCasterGameTests {
             helper.assertValueEqual(burnTicks(helper), burned, "burn ticks while switched off");
             helper.assertFalse(caster.canTake(new ItemStack(Items.RAW_IRON), CastTarget.DEFAULT), "nothing goes in");
             SearedCasterMenu menu = (SearedCasterMenu) caster.createMenu(1, player.getInventory(), player);
-            for (int slot = 0; slot < CastRack.CASTS + 18; slot++) {
+            for (int slot = 0; slot < SearedCasterMenu.INPUT_START + 18; slot++) {
                 menu.quickMoveStack(player, slot);
             }
             helper.assertValueEqual(player.getInventory().countItem(Items.RAW_IRON), 20, "raw iron, the running batch included");
             helper.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 3, "ingots");
-            helper.assertValueEqual(player.getInventory().countItem(ForgeweaveItems.CAST_INGOT.get()), 1, "casts");
         } finally {
             ForgeweaveConfig.SEARED_CASTER.set(true);
         }
-        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
         order(helper, caster, new ItemStack(Items.RAW_IRON, 2), CastTarget.DEFAULT);
         run(caster);
         helper.assertValueEqual(count(caster.output(), Items.IRON_INGOT), 3, "ingots once it is on again");
@@ -714,7 +765,7 @@ public class SearedCasterGameTests {
     public static void aSwitchedOffMaterialGoesBackToTheInput(GameTestHelper helper) {
         SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
         ItemStack amethystBronze = new ItemStack(ForgeweaveItems.INGOT_AMETHYST_BRONZE.get(), 9);
-        caster.rack().setItem(0, ForgeweaveItems.CAST_NUGGET.toStack());
+        caster.selectCast(nuggetCast());
         order(helper, caster, amethystBronze.copy(), CastTarget.DEFAULT);
         steps(caster, 5);
         helper.assertValueEqual(caster.batch().count(), 1, "ingots melting: nine nuggets each, nine slots");
@@ -771,26 +822,18 @@ public class SearedCasterGameTests {
         SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         SearedCasterMenu menu = (SearedCasterMenu) caster.createMenu(1, player.getInventory(), player);
-        int firstPlayerSlot = CastRack.CASTS + 18;
+        int firstPlayerSlot = SearedCasterMenu.INPUT_START + 18;
         player.getInventory().setItem(9, ForgeweaveItems.CAST_NUGGET.toStack());
         player.getInventory().setItem(10, new ItemStack(Items.RAW_IRON, 40));
         player.getInventory().setItem(11, new ItemStack(Items.STICK, 5));
         for (int slot = 0; slot < 3; slot++) {
             menu.quickMoveStack(player, firstPlayerSlot + slot);
         }
-        helper.assertTrue(caster.rack().getItem(1).is(ForgeweaveItems.CAST_NUGGET.get()), "a cast goes to the rack");
+        helper.assertValueEqual(player.getInventory().countItem(ForgeweaveItems.CAST_NUGGET.get()), 1, "a cast goes nowhere either");
         helper.assertValueEqual(count(caster.input(), Items.RAW_IRON), 40, "raw iron goes to the input");
         helper.assertValueEqual(player.getInventory().countItem(Items.STICK), 5, "a stick goes nowhere");
 
-        menu.clicked(1, 0, ContainerInput.PICKUP, player);
-        helper.assertValueEqual(caster.rack().defaultPosition(), 1, "a click marks the cast");
-        helper.assertTrue(menu.getCarried().isEmpty(), "and leaves it where it is");
-        menu.clicked(1, 1, ContainerInput.PICKUP, player);
-        helper.assertTrue(menu.getCarried().is(ForgeweaveItems.CAST_NUGGET.get()), "a right click picks it up");
-        menu.clicked(1, 0, ContainerInput.PICKUP, player);
-        helper.assertTrue(caster.rack().getItem(1).is(ForgeweaveItems.CAST_NUGGET.get()), "and a click lays it down");
-
-        order(helper, caster, new ItemStack(Items.RAW_IRON, 3), CastTarget.of(ForgeweaveItems.CAST_NUGGET.get()));
+        order(helper, caster, new ItemStack(Items.RAW_IRON, 3), nuggetCast());
         int ordered = caster.input().queue().getLast();
         helper.assertFalse(menu.getSlot(SearedCasterMenu.INPUT_START + ordered).mayPlace(new ItemStack(Items.RAW_IRON)),
                 "nobody can slip raw iron into an order");
@@ -798,9 +841,55 @@ public class SearedCasterGameTests {
         helper.succeed();
     }
 
+    /** The cast in the packet is whatever a client says it is. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    @SuppressWarnings("removal")
+    public static void onlyAPlayerInReachSelectsACastThereIs(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.snapTo(helper.absoluteVec(Vec3.atCenterOf(BEFORE_CASTER)));
+        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        player.openMenu(caster);
+        int id = player.containerMenu.containerId;
+        CastTarget clay = CastTarget.of(ForgeweaveItems.CLAY_CASTS.values().iterator().next().get());
+        for (CastTarget made : List.of(CastTarget.DEFAULT, clay, CastTarget.of(Items.STICK), CastTarget.parse("goneaway:cast_widget"),
+                nuggetCast().withAlloy(AlloyCasterGameTests.MANYULLYN))) {
+            helper.assertFalse(new SelectCastPayload(id, made).handle(player), "a cast there isn't: " + made.key());
+        }
+        helper.assertFalse(new SelectCastPayload(id + 1, nuggetCast()).handle(player), "another screen");
+        player.snapTo(helper.absoluteVec(Vec3.atCenterOf(BEFORE_CASTER)).add(0, 0, 30));
+        helper.assertFalse(new SelectCastPayload(id, nuggetCast()).handle(player), "too far away");
+        player.snapTo(helper.absoluteVec(Vec3.atCenterOf(BEFORE_CASTER)));
+        helper.assertValueEqual(caster.selectedCast(), AlloyCasterGameTests.ingotCast(), "the selection after all that");
+        helper.assertTrue(new SelectCastPayload(id, nuggetCast()).handle(player), "a cast there is, from close by");
+        helper.assertValueEqual(caster.selectedCast(), nuggetCast(), "the selection");
+        player.closeContainer();
+        helper.assertFalse(new SelectCastPayload(id, AlloyCasterGameTests.ingotCast()).handle(player), "a closed screen");
+        helper.succeed();
+    }
+
+    /** What a client gets to show, over the wire like on a dedicated server. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void theCastsReachTheClientInOrder(GameTestHelper helper) {
+        SearedCasterBlockEntity caster = smeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        caster.selectCast(CastTarget.BASIN);
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess(), ConnectionType.NEOFORGE);
+        CasterCastsPayload.STREAM_CODEC.encode(buf, new CasterCastsPayload(7, caster.casts()));
+        helper.assertValueEqual(CasterCastsPayload.STREAM_CODEC.decode(buf), new CasterCastsPayload(7, caster.casts()), "the list");
+        SelectCastPayload.STREAM_CODEC.encode(buf, new SelectCastPayload(7, nuggetCast()));
+        helper.assertValueEqual(SelectCastPayload.STREAM_CODEC.decode(buf), new SelectCastPayload(7, nuggetCast()), "a pick");
+        CasterView.STREAM_CODEC.encode(buf, caster.view());
+        helper.assertValueEqual(CasterView.STREAM_CODEC.decode(buf).selected(), CastTarget.BASIN, "the selection");
+        buf.release();
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ rigs
 
-    /** A formed 3x3x1 smeltery full of lava, with an ingot cast in its Caster. */
+    private static CastTarget nuggetCast() {
+        return CastTarget.of(ForgeweaveItems.CAST_NUGGET.get());
+    }
+
+    /** A formed 3x3x1 smeltery full of lava, with a Caster as it is placed: on the ingot cast. */
     static SearedCasterBlockEntity smeltery(GameTestHelper helper, Block core) {
         SmelteryGameTests.buildWalls(helper, 3, 3, 1);
         SearedCasterBlockEntity caster = placeCaster(helper, CASTER, Direction.SOUTH);
@@ -857,7 +946,6 @@ public class SearedCasterGameTests {
         helper.setBlock(pos, ForgeweaveBlocks.SEARED_CASTER.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing));
         SearedCasterBlockEntity caster = helper.getBlockEntity(pos, SearedCasterBlockEntity.class);
-        caster.rack().setItem(0, ForgeweaveItems.CAST_INGOT.toStack());
         return caster;
     }
 
