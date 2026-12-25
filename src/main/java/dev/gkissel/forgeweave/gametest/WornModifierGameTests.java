@@ -461,7 +461,7 @@ public class WornModifierGameTests {
 
     private static boolean angers(EnderMan enderman, Player player) {
         try {
-            Method looking = EnderMan.class.getDeclaredMethod("isLookingAtMe", Player.class);
+            Method looking = EnderMan.class.getDeclaredMethod("isBeingStaredBy", Player.class);
             looking.setAccessible(true);
             return (boolean) looking.invoke(enderman, player);
         } catch (ReflectiveOperationException e) {

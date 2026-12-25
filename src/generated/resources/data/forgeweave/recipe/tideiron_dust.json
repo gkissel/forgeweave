@@ -10,7 +10,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "forgeweave:tideiron_small_dust",
     "forgeweave:tideiron_small_dust",

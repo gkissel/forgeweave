@@ -10,7 +10,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "forgeweave:skipalloy_small_dust"
   ],

@@ -10,7 +10,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "forgeweave:atomic_matter_alloy_small_dust",
     "forgeweave:atomic_matter_alloy_small_dust",

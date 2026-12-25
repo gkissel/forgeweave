@@ -10,7 +10,6 @@
     }
   ],
   "type": "forgeweave:gated_shapeless",
-  "category": "misc",
   "ingredients": [
     "forgeweave:riftalloy_small_dust",
     "forgeweave:riftalloy_small_dust",

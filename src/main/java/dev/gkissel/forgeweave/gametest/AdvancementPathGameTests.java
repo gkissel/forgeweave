@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -419,7 +420,7 @@ public class AdvancementPathGameTests {
     private static void rightClick(GameTestHelper helper, ServerPlayer player, BlockPos pos) {
         BlockPos absolute = helper.absolutePos(pos);
         player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
-                new BlockHitResult(absolute.getCenter(), Direction.WEST, absolute, false));
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.WEST, absolute, false));
         player.closeContainer();
     }
 
