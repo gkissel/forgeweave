@@ -130,16 +130,11 @@ public record RecipeViewerContent(
         // category does, so it is read once here and reused.
         Map<Identifier, SmelteryFuel> fuels = smeltery ? entries(registries, SmelteryFuel.REGISTRY) : Map.of();
 
-        // Filtered after won(): MeltingRecipe#find also picks an item's row first and only then asks
-        // whether that row is on.
-        List<MeltingRecipes.Won> melts = (smeltery ? MeltingRecipes.won(entries(registries, MeltingRecipe.REGISTRY))
-                : List.<MeltingRecipes.Won>of()).stream().filter(won -> won.recipe().enabled()).toList();
+        List<MeltingRecipes.Won> melts = smeltery ? melts(registries) : List.of();
         List<CastingRecipe> table = castingEnabled(CastingRecipes.table(casting));
         List<CastingRecipe> basin = castingEnabled(CastingRecipes.basin(casting));
 
-        List<CastingRecipe> cast = Stream.concat(table.stream(), basin.stream()).toList();
-        List<AlloyRecipe> alloys = AlloyingRecipes.build(entries(registries, AlloyRecipe.REGISTRY)).stream()
-                .filter(SmelteryControllerBlockEntity::alloyEnabled).toList();
+        CasterPages casterPages = casterPages(registries, melts, Stream.concat(table.stream(), basin.stream()).toList());
 
         return new RecipeViewerContent(
                 PartCraftingRecipes.build(materials).stream()
@@ -157,8 +152,8 @@ public record RecipeViewerContent(
                         .filter(AlloyRecipe::enabled).toList() : List.of(),
                 table,
                 basin,
-                showsCaster() ? CasterRows.build(melts, cast) : List.of(),
-                showsCaster() ? CasterRows.buildAlloys(melts, cast, alloys) : List.of(),
+                casterPages.seared(),
+                casterPages.alloy(),
                 modifiers ? ModifierApplicationRecipes.build(entries(registries, ModifierRecipe.REGISTRY)) : List.of(),
                 // #165: embossing is one of the things `modifiers` covers (maintainer decision:
                 // everything that alters a tool at the station beyond repair and part exchange).
@@ -174,6 +169,39 @@ public record RecipeViewerContent(
                 // Issue #752: Mending Moss is not produced by any datapack recipe, so without this one
                 // text line it would have an empty "Recipes" tab with no clue how it is made.
                 modifiers);
+    }
+
+    /** The pages of the two Casters. {@link dev.gkissel.forgeweave.caster.CasterSteps} orders from the same ones. */
+    public record CasterPages(List<CasterDisplay> seared, List<CasterDisplay> alloy) {
+        static final CasterPages NONE = new CasterPages(List.of(), List.of());
+    }
+
+    /** Only the Casters' pages, without building the rest of a viewer's lists. Needs no viewer and works on a server. */
+    public static CasterPages casterPages(RegistryAccess registries) {
+        if (!ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY)) {
+            return CasterPages.NONE;
+        }
+        Map<Identifier, CastingRecipe> casting = entries(registries, CastingRecipe.REGISTRY);
+        return casterPages(registries, melts(registries), Stream.concat(castingEnabled(CastingRecipes.table(casting)).stream(),
+                castingEnabled(CastingRecipes.basin(casting)).stream()).toList());
+    }
+
+    private static CasterPages casterPages(RegistryAccess registries, List<MeltingRecipes.Won> melts, List<CastingRecipe> casting) {
+        if (!showsCaster()) {
+            return CasterPages.NONE;
+        }
+        List<AlloyRecipe> alloys = AlloyingRecipes.build(entries(registries, AlloyRecipe.REGISTRY)).stream()
+                .filter(SmelteryControllerBlockEntity::alloyEnabled).toList();
+        return new CasterPages(CasterRows.build(melts, casting), CasterRows.buildAlloys(melts, casting, alloys));
+    }
+
+    /**
+     * What every meltable item melts into. Filtered after won(): MeltingRecipe#find also picks an item's
+     * row first and only then asks whether that row is on.
+     */
+    private static List<MeltingRecipes.Won> melts(RegistryAccess registries) {
+        return MeltingRecipes.won(entries(registries, MeltingRecipe.REGISTRY)).stream()
+                .filter(won -> won.recipe().enabled()).toList();
     }
 
     /** Whether the Casters are listed next to the blocks whose recipes they use (#986). */

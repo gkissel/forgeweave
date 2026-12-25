@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "dev.gkissel.forgeweave.compat.scc.mixin",
+  "plugin": "dev.gkissel.forgeweave.compat.scc.SccMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["OrderCheckMixin"],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -103,8 +103,8 @@ public final class AutocrafterItems extends SnapshotJournal<List<ItemStack>> imp
     }
 
     private boolean place(List<ItemStack> items, boolean simulate) {
-        return SentPattern.resultOf(patterns.get(), items).map(wanted -> new PatternOrder(items, wanted).placeIn(caster, simulate))
-                .orElseGet(() -> new IngredientOrder(items).placeIn(caster, simulate));
+        return SentPattern.resultOf(patterns.get(), items).map(wanted -> new PatternOrder(items, wanted).placeIn(caster, ForgeweaveRs2Compat.MODID, simulate))
+                .orElseGet(() -> new IngredientOrder(items).placeIn(caster, ForgeweaveRs2Compat.MODID, simulate));
     }
 
     private boolean isAnOrder(List<ItemStack> items) {

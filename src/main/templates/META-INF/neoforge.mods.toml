@@ -27,6 +27,11 @@ description='''
 Forgeweave brings modular tool building, material traits, modifiers, melting, alloying, and casting to modern Minecraft.
 '''
 
+# One client mixin, into Super Cool Calculator's terminal and only while that mod is installed. See
+# dev.gkissel.forgeweave.compat.scc.mixin.OrderCheckMixin for what it does and what happens when it can't.
+[[mixins]]
+config="forgeweave.mixins.json"
+
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 # side="BOTH" here (both on neoforge and minecraft below) is the vanilla-server join policy itself,
 # unchanged from the NeoForge MDK default -- and, on inspection, the deliberately correct one (T80):
@@ -229,6 +234,19 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
     type="optional"
     versionRange="[9.0.11,)"
     ordering="BEFORE"
+    side="BOTH"
+
+# Super Cool Calculator compat (issue #1328, docs/super-cool-calculator.md) is optional: without it the mod
+# is unchanged. With it, a Processing Calculator at a Seared Caster or an Alloy Caster orders casts from it
+# (dev.gkissel.forgeweave.compat.scc). BOTH sides: orders run on the server, and Super Cool Calculator reads
+# recipes and plans on the client.
+#
+# The lower bound is the version this integration was written against and tested with.
+[[dependencies.${mod_id}]]
+    modId="scc"
+    type="optional"
+    versionRange="[1.7.3,)"
+    ordering="AFTER"
     side="BOTH"
 
 # CC:Tweaked compat (docs/computercraft.md) is optional: without it the mod is unchanged. With it, a

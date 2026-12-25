@@ -4,13 +4,16 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,9 +26,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import dev.gkissel.forgeweave.caster.BlockSides;
+import dev.gkissel.forgeweave.caster.CasterOutput;
+import dev.gkissel.forgeweave.caster.OrderNetworks;
 import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.compat.rs2.AutocrafterItems;
 import dev.gkissel.forgeweave.compat.rs2.ForgeweaveRs2Compat;
@@ -121,6 +127,11 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
         }
     }
 
+    /** Whether the multiblock it is part of stands. */
+    public boolean isInStructure() {
+        return host() != null;
+    }
+
     /** What the multiblock is called, or nothing without one. */
     public Component hostName() {
         CasterHost host = host();
@@ -151,24 +162,20 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
     /** Whether nothing is waiting, melting, cooling or ready to be taken. */
     public abstract boolean isDone();
 
-    /** What a face in {@code mode} shows of this block's items, or {@code null}. */
-    @Nullable
-    abstract ResourceHandler<ItemResource> itemHandler(SideMode mode);
+    /** Hands items back to {@code network} that were taken for an order and can't be used after all. */
+    protected abstract void handBack(List<ItemStack> stacks, String network);
 
-    /**
-     * The item capability. A Refined Storage Autocrafter on {@code side} finds a door for its orders there and not
-     * the inventory, or its items would end up under the selected cast (issue #1330).
-     */
-    @Nullable
-    ResourceHandler<ItemResource> itemsAt(@Nullable Direction side) {
-        if (side == null) {
-            return itemHandler(SideMode.IN_AND_OUT);
+    /** The items this block spills when it breaks. */
+    protected List<ItemStack> itemsToDrop() {
+        return List.of();
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) {
+            Containers.dropContents(level, pos, NonNullList.of(ItemStack.EMPTY, itemsToDrop().toArray(ItemStack[]::new)));
         }
-        BlockPos pos = worldPosition.relative(side);
-        if (level != null && level.isLoaded(pos) && ForgeweaveRs2Compat.isAutocrafter(level.getBlockState(pos))) {
-            return autocrafters.computeIfAbsent(side, face -> new AutocrafterItems(this, face, () -> itemHandler(sides.mode(face))));
-        }
-        return itemHandler(sides.mode(side));
     }
 
     // ------------------------------------------------------------------ ticking
@@ -264,6 +271,39 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
     }
 
     // ------------------------------------------------------------------ menu, capabilities, persistence
+
+    /**
+     * What pipes and machines at {@code side} get for items. A Refined Storage Autocrafter finds a door for its
+     * orders there and not the inventory, or its items would end up under the selected cast (issue #1330).
+     */
+    @Nullable
+    protected ResourceHandler<ItemResource> itemHandlerAt(@Nullable Direction side) {
+        if (side == null) {
+            return itemHandler(SideMode.IN_AND_OUT, () -> null);
+        }
+        Supplier<String> network = () -> OrderNetworks.at(level, worldPosition.relative(side), side.getOpposite());
+        BlockPos pos = worldPosition.relative(side);
+        if (level != null && level.isLoaded(pos) && ForgeweaveRs2Compat.isAutocrafter(level.getBlockState(pos))) {
+            return autocrafters.computeIfAbsent(side, face -> new AutocrafterItems(this, face, () -> itemHandler(sides.mode(face), network)));
+        }
+        return itemHandler(sides.mode(side), network);
+    }
+
+    /** What pipes and machines at {@code side} get for leftover metal. */
+    @Nullable
+    protected ResourceHandler<FluidResource> fluidHandlerAt(@Nullable Direction side) {
+        return side == null || sides.mode(side).gives() ? fluidHandler() : null;
+    }
+
+    /**
+     * The items as a face with {@code mode} gives and takes them, or {@code null} for a closed one.
+     *
+     * @param network who takes from it, which decides what there is to take, see {@link CasterOutput}
+     */
+    @Nullable
+    protected abstract ResourceHandler<ItemResource> itemHandler(SideMode mode, Supplier<String> network);
+
+    protected abstract ResourceHandler<FluidResource> fluidHandler();
 
     @Override
     public Component getDisplayName() {

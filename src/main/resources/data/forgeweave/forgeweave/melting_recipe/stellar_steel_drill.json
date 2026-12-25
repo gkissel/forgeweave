@@ -1,0 +1,12 @@
+{
+  "input": "scc:stellar_drill",
+  "fluid": "forgeweave:molten_stellar_steel",
+  "amount": 288,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:stellar_drill"
+    }
+  ]
+}

@@ -221,7 +221,7 @@ public class PatternOrderGameTests {
             for (int step = 0; step < 3000 || step < 100_000 && !(caster.input().isEmpty() && caster.batch() == null); step++) {
                 if (step < 3000 && random.nextInt(50) == 0) {
                     int which = random.nextInt(patterns.size());
-                    if (patterns.get(which).placeIn(caster, false)) {
+                    if (patterns.get(which).placeIn(caster, "ae2", false)) {
                         promised[which] += patterns.get(which).outputs().getFirst().getCount();
                         metalIn += worth[which];
                     }
@@ -284,17 +284,17 @@ public class PatternOrderGameTests {
 
     private static void assertTaken(GameTestHelper helper, CasterBlockEntity caster, PatternOrder order) {
         int before = inside(caster);
-        helper.assertTrue(order.placeIn(caster, true), "expected the Caster to say yes to " + order);
+        helper.assertTrue(order.placeIn(caster, "ae2", true), "expected the Caster to say yes to " + order);
         helper.assertValueEqual(inside(caster), before, "items inside after only asking");
-        helper.assertTrue(order.placeIn(caster, false), "expected the Caster to take " + order);
+        helper.assertTrue(order.placeIn(caster, "ae2", false), "expected the Caster to take " + order);
         int ordered = order.inputs().stream().mapToInt(ItemStack::getCount).sum();
         helper.assertValueEqual(inside(caster), before + ordered, "items inside after " + order);
     }
 
     private static void assertRefused(GameTestHelper helper, CasterBlockEntity caster, PatternOrder order, String why) {
         int before = inside(caster);
-        helper.assertFalse(order.placeIn(caster, true), "says no: " + why);
-        helper.assertFalse(order.placeIn(caster, false), "refused: " + why);
+        helper.assertFalse(order.placeIn(caster, "ae2", true), "says no: " + why);
+        helper.assertFalse(order.placeIn(caster, "ae2", false), "refused: " + why);
         helper.assertValueEqual(inside(caster), before, "items inside after " + why);
     }
 }
