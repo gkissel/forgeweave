@@ -1,7 +1,9 @@
 """Draws the seared Caster's screen, `gui/seared_caster.png`: the main panel, the side panel, the fuel
 gauge's frame, the arrow, the flame and the three button faces, at the places SearedCasterScreen reads
-them from. Also draws `gui/side_settings.png`, the pieces of the panel that SideSettingsPanel puts next to
-any screen. Both are original art, so NOTICE.md has no row for them.
+them from. Also draws the Alloy Caster's panel, `gui/alloy_caster.png`, with only the arrow buttons
+beside it since that screen takes everything else from the seared Caster's sheet, and
+`gui/side_settings.png`, the pieces of the panel that SideSettingsPanel puts next to any screen. All
+three are original art, so NOTICE.md has no row for them.
 
 The block's own faces come from generate_seared_tier_textures.py.
 
@@ -107,18 +109,35 @@ def flame(image, x, y, colors):
                 image.putpixel((x + column, y + row), colors[letter] + (255,))
 
 
-def screen():
-    sheet = Image.new("RGBA", (256, 256))
-    draw = ImageDraw.Draw(sheet)
+def main_panel(draw):
+    """What both Casters' screens have."""
     panel(draw, 0, 0, 176, 200)
-    well(draw, 7, 17, 54, 54)            # fluids
-    well(draw, 84, 17, 18, 18)           # what is melting
+    well(draw, 84, 17, 18, 18)           # what is melting, or the alloy
     well(draw, 149, 17, 18, 18)          # the cast in use
     grid(draw, 7, 76, 8, 1)              # the rack
     well(draw, 151, 76, 18, 18, BASIN_SLOT)
     well(draw, 7, 99, 162, 13, SCREEN)   # the status line
     grid(draw, 7, 116, 9, 3)
     grid(draw, 7, 174, 9, 1)
+
+
+def alloy_screen():
+    sheet = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(sheet)
+    main_panel(draw)
+    for tank in range(3):
+        well(draw, 7 + tank * 18, 17, 18, 54)
+    well(draw, 98, 39, 57, 14, SCREEN)   # the alloy's name
+    button(draw, 176, 0, OUTLINE, (111, 111, 111), 14, 14)
+    button(draw, 176, 14, LIGHT, (82, 110, 148), 14, 14)
+    return sheet
+
+
+def screen():
+    sheet = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(sheet)
+    main_panel(draw)
+    well(draw, 7, 17, 54, 54)            # fluids
     panel(draw, 176, 0, 68, 80)
     grid(draw, 183, 17, 3, 3)
     well(draw, 176, 80, 14, 54)          # fuel
@@ -155,6 +174,7 @@ def side_settings():
 def main():
     (TEXTURES / "gui").mkdir(exist_ok=True)
     screen().save(TEXTURES / "gui/seared_caster.png")
+    alloy_screen().save(TEXTURES / "gui/alloy_caster.png")
     side_settings().save(TEXTURES / "gui/side_settings.png")
 
 if __name__ == "__main__":

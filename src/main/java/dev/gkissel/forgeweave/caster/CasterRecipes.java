@@ -1,12 +1,15 @@
 package dev.gkissel.forgeweave.caster;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -14,6 +17,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
@@ -21,14 +25,17 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
 
+import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.material.MaterialFamily;
+import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 
 /**
- * The casting and melting recipes a Caster may use, sorted so that a lookup doesn't walk the eleven
+ * The casting, melting and alloy recipes a Caster may use, sorted so that a lookup doesn't walk the eleven
  * thousand casting rows. Server side only.
  *
  * <p>A casting row counts when it names its fluid, keeps its cast and leaves the result where results
@@ -46,6 +53,8 @@ public final class CasterRecipes {
     private final int materialToggles = materialToggles();
     private final Map<Fluid, List<CastingRecipe>> byFluid = new IdentityHashMap<>();
     private final Set<Ingredient> casts = new LinkedHashSet<>();
+    @Nullable
+    private List<Alloy> allAlloys;
     private final Map<Item, Boolean> isCast = new IdentityHashMap<>();
     private final Map<ItemStack, Optional<MeltingRecipe>> melts =
             new Object2ObjectOpenCustomHashMap<>(ItemStackLinkedSet.TYPE_AND_TAG);
@@ -90,6 +99,43 @@ public final class CasterRecipes {
     public static boolean isAllowed(CastingRecipe recipe) {
         return recipe.fluid().isPresent() && !recipe.consumesCast() && !recipe.resultInInput()
                 && recipe.cast().isPresent() == (recipe.station() == CastingRecipe.Station.TABLE);
+    }
+
+    /** What an Alloy Caster can make right now, by id. The configuration may have switched some of {@link #allAlloys} off. */
+    public List<Alloy> alloys() {
+        if (allAlloys == null) {
+            allAlloys = allAlloys();
+        }
+        return allAlloys.stream().filter(alloy -> SmelteryControllerBlockEntity.alloyEnabled(alloy.recipe())).toList();
+    }
+
+    /** The alloy {@link #alloys} has under {@code id}, or {@code null}. */
+    @Nullable
+    public Alloy alloy(Identifier id) {
+        return alloys().stream().filter(alloy -> alloy.id().equals(id)).findFirst().orElse(null);
+    }
+
+    /**
+     * Every alloy of up to {@value Alloy#TANKS} different fluids that can be cast and whose fluids some
+     * item melts into. A metal that no installed mod provides has no such item, and neither has lava.
+     */
+    private List<Alloy> allAlloys() {
+        Set<Fluid> melted = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (MeltingRecipe recipe : registries.lookupOrThrow(MeltingRecipe.REGISTRY)) {
+            if (recipe.enabled() && !melted.contains(recipe.fluid()) && recipe.input().items().findAny().isPresent()) {
+                melted.add(recipe.fluid());
+            }
+        }
+        return registries.lookupOrThrow(AlloyRecipe.REGISTRY).entrySet().stream()
+                .map(entry -> new Alloy(entry.getKey().identifier(), entry.getValue()))
+                .filter(alloy -> byFluid.containsKey(alloy.product()) && isOffered(alloy.recipe(), melted::contains))
+                .sorted(Comparator.comparing(Alloy::id)).toList();
+    }
+
+    /** Whether {@code recipe} fits the tanks and {@code melts} knows an item for each of its fluids. */
+    public static boolean isOffered(AlloyRecipe recipe, Predicate<Fluid> melts) {
+        List<Fluid> fluids = recipe.inputs().stream().map(FluidStack::getFluid).distinct().toList();
+        return fluids.size() == recipe.inputs().size() && fluids.size() <= Alloy.TANKS && fluids.stream().allMatch(melts);
     }
 
     /** Whether {@code stack} belongs on a rack: some allowed recipe is cast through it. */

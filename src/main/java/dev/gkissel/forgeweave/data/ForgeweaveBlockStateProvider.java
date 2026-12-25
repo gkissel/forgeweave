@@ -7,12 +7,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 import javax.annotation.Nullable;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Quadrant;
 import com.mojang.serialization.JsonOps;
@@ -52,6 +54,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.CasterBlock;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
 import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
@@ -61,7 +64,6 @@ import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.PunjiBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
-import dev.gkissel.forgeweave.block.SearedCasterBlock;
 import dev.gkissel.forgeweave.block.SearedChuteBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryCore;
@@ -257,9 +259,14 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         // drain_active share a template and differ only in the "drain" texture slot, NOTICE.md).
         tieredDrainLike("seared_duct", ForgeweaveBlocks.SEARED_DUCT.get(), "seared_duct_front");
 
-        // #986 -- the seared Caster: a plain cube per tier with its own front, which lights up on
-        // SearedCasterBlock.WORKING. Original art in textures/block, never in the Legacy pack.
-        searedCaster();
+        // #986 -- the Casters: a plain cube per tier with its own front, which lights up on
+        // CasterBlock.WORKING. Original art in textures/block, never in the Legacy pack.
+        simpleBlockItem(ForgeweaveBlocks.SEARED_CASTER.get(),
+                caster(ForgeweaveBlocks.SEARED_CASTER.get(), this::searedCasterModel));
+        caster(ForgeweaveBlocks.ALLOY_CASTER.get(), this::alloyCasterModel);
+        // The item has no fluids to show, so it takes the front without holes.
+        simpleBlockItem(ForgeweaveBlocks.ALLOY_CASTER.get(), orientable("alloy_caster_item",
+                tierTexture("seared_bricks", SmelteryCore.STANDARD), modLoc("block/alloy_caster_front")));
 
         // #972 (M8, D-M8-11) -- the energized tank. Original Forgeweave art in the standard
         // textures/block folder (no 1.12 equivalent exists to derive from), and not tiered: one look
@@ -718,22 +725,71 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
                 modLoc("block/" + tierName("energized_tank_top" + overdrive, tier)));
     }
 
-    private void searedCaster() {
+    /** Returns the standard tier's idle model. */
+    private Identifier caster(Block caster, BiFunction<String, SmelteryCore, Identifier> model) {
         Map<SmelteryCore, Identifier> idle = new EnumMap<>(SmelteryCore.class);
         Map<SmelteryCore, Identifier> working = new EnumMap<>(SmelteryCore.class);
         for (SmelteryCore tier : SmelteryCore.values()) {
-            idle.put(tier, searedCasterModel("", tier));
-            working.put(tier, searedCasterModel("_active", tier));
+            idle.put(tier, model.apply("", tier));
+            working.put(tier, model.apply("_active", tier));
         }
-        forAllStates(ForgeweaveBlocks.SEARED_CASTER.get(), state -> variant(
-                (state.getValue(SearedCasterBlock.WORKING) ? working : idle).get(state.getValue(SearedTier.TIER)),
+        forAllStates(caster, state -> variant(
+                (state.getValue(CasterBlock.WORKING) ? working : idle).get(state.getValue(SearedTier.TIER)),
                 0, horizontalRotation(state)));
-        simpleBlockItem(ForgeweaveBlocks.SEARED_CASTER.get(), idle.get(SmelteryCore.STANDARD));
+        return idle.get(SmelteryCore.STANDARD);
     }
 
     private Identifier searedCasterModel(String active, SmelteryCore tier) {
         return orientable(tierName("seared_caster" + active, tier), tierTexture("seared_bricks", tier),
                 modLoc("block/" + tierName("seared_caster_front" + active, tier)));
+    }
+
+    /** How far the dark back of the Alloy Caster's tanks is behind its front, in pixels. */
+    private static final float ALLOY_CASTER_DEPTH = 0.3F;
+
+    /**
+     * The Alloy Caster: a front with holes for its three tanks and the mould, and the same front without
+     * holes a little further in. AlloyCasterBlockEntityRenderer draws the fluids between the two.
+     */
+    private Identifier alloyCasterModel(String active, SmelteryCore tier) {
+        Identifier side = tierTexture("seared_bricks", tier);
+        Identifier behind = modLoc("block/" + tierName("alloy_caster_front", tier));
+        JsonObject faces = new JsonObject();
+        for (Direction direction : Direction.values()) {
+            faces.add(direction.getName(), face(direction == Direction.NORTH ? "#front" : "#side", direction));
+        }
+        JsonObject plane = new JsonObject();
+        plane.add(Direction.NORTH.getName(), face("#behind", Direction.NORTH));
+        JsonArray elements = new JsonArray();
+        elements.add(element(0, faces));
+        elements.add(element(ALLOY_CASTER_DEPTH, plane));
+        return model("block/" + tierName("alloy_caster" + active, tier), mcLoc("block/block"), textures(
+                "particle", behind, "side", side, "behind", behind,
+                "front", modLoc("block/" + tierName("alloy_caster_front" + (active.isEmpty() ? "_open" : active), tier))), elements);
+    }
+
+    /** A whole block that starts {@code north} pixels in from its north side. */
+    private static JsonObject element(float north, JsonObject faces) {
+        JsonObject element = new JsonObject();
+        element.add("from", corner(0, 0, north));
+        element.add("to", corner(16, 16, 16));
+        element.add("faces", faces);
+        return element;
+    }
+
+    private static JsonArray corner(float x, float y, float z) {
+        JsonArray corner = new JsonArray();
+        corner.add(x);
+        corner.add(y);
+        corner.add(z);
+        return corner;
+    }
+
+    private static JsonObject face(String texture, Direction cullface) {
+        JsonObject face = new JsonObject();
+        face.addProperty("texture", texture);
+        face.addProperty("cullface", cullface.getName());
+        return face;
     }
 
     /**
@@ -1081,6 +1137,11 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     /** {@code {"parent": parent, "textures": textures}} at {@code forgeweave:<path>}, 1.21.1's {@code withExistingParent(...).texture(...)}. */
     private Identifier model(String path, @Nullable Identifier parent, Map<String, Material> textures) {
+        return model(path, parent, textures, null);
+    }
+
+    private Identifier model(String path, @Nullable Identifier parent, Map<String, Material> textures,
+            @Nullable JsonArray elements) {
         Identifier id = modLoc(path);
         JsonObject json = new JsonObject();
         if (parent != null) {
@@ -1090,6 +1151,9 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             JsonObject slots = new JsonObject();
             textures.forEach((slot, material) -> slots.add(slot, Material.CODEC.encodeStart(JsonOps.INSTANCE, material).getOrThrow()));
             json.add("textures", slots);
+        }
+        if (elements != null) {
+            json.add("elements", elements);
         }
         models.accept(id, () -> json);
         return id;

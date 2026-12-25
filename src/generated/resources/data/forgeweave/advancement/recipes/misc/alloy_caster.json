@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_manyullyn": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/manyullyn"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_seared_caster": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:seared_caster"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:alloy_caster"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seared_caster"
+    ],
+    [
+      "has_the_recipe",
+      "has_manyullyn"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:alloy_caster"
+    ]
+  }
+}
