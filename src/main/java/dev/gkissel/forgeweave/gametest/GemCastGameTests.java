@@ -28,14 +28,11 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
  * Covers issue #272's (M3.4-3) vanilla-reachable path: upstream 1.12 ships three {@code CastCustom}
- * metas beyond ingot/nugget -- gem, plate, gear ({@code TinkerSmeltery}). Plate and gear are formed
- * from tag-gated {@code c:plates}/{@code c:gears} items that no vanilla or bundled item carries, so
- * neither has a runnable path here (see the PR body for the upstream citation); the gem cast does,
- * the same {@link M3CastingGameTests} shape run against emerald instead of a tool part: pour gold
+ * metas beyond ingot/nugget -- gem, plate, gear ({@code TinkerSmeltery}). {@link PlateGearCastingGameTests}
+ * covers the plate and gear casts. This is the gem cast, the same {@link M3CastingGameTests} shape run against emerald instead of a tool part: pour gold
  * over an emerald to mould the cast, then pour molten emerald through it to get an emerald back.
  */
 @GameTestHolder(Forgeweave.MODID)
-@PrefixGameTestTemplate(false)
 public class GemCastGameTests {
     private static final BlockPos TANK = new BlockPos(1, 3, 1);
     private static final BlockPos FAUCET = new BlockPos(2, 3, 1);

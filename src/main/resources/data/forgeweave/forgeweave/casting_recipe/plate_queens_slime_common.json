@@ -1,0 +1,22 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_queens_slime",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/queens_slime"
+    ],
+    "prefer": [
+      "forgeweave"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/queens_slime"
+      ]
+    }
+  ]
+}

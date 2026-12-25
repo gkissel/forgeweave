@@ -1,0 +1,28 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_signalum",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/signalum"
+    ],
+    "prefer": [
+      "alltheores"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/signalum"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/signalum"
+      ]
+    }
+  ]
+}

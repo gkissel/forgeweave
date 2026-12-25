@@ -1,0 +1,26 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_cyanite",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/cyanite"
+    ],
+    "prefer": [
+      "bigreactors"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "bigreactors:cyanite_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/cyanite"
+      ]
+    }
+  ]
+}

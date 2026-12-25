@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "forgeweave:molten_enderium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/enderium"
+    ],
+    "prefer": [
+      "alltheores"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/enderium"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/enderium"
+      ]
+    }
+  ]
+}

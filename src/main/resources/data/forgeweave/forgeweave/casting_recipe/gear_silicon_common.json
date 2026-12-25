@@ -1,0 +1,41 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_silicon",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/silicon"
+    ],
+    "prefer": [
+      "refinedstorage"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "refinedstorage:silicon"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:silicon_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/silicon"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/silicon"
+      ]
+    }
+  ]
+}

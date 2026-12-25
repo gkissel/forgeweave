@@ -1,0 +1,41 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plate",
+  "fluid": "forgeweave:molten_invar",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/invar"
+    ],
+    "prefer": [
+      "modern_industrialization"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:registered",
+          "value": "modern_industrialization:invar_ingot"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "eternalores:invar_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/invar"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/invar"
+      ]
+    }
+  ]
+}

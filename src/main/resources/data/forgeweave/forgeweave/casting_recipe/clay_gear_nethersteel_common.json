@@ -1,0 +1,33 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_gear",
+  "fluid": "createbigcannons:molten_nethersteel",
+  "amount": 360,
+  "result": {
+    "common_tag": [
+      "c:gears/nethersteel"
+    ],
+    "prefer": [
+      "createbigcannons"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/nethersteel"
+      ]
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "createbigcannons:molten_nethersteel_bucket"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/nethersteel"
+      ]
+    }
+  ]
+}

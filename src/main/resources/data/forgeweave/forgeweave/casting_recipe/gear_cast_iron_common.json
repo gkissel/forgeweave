@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_gear",
+  "fluid": "forgeweave:molten_cast_iron",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/cast_iron"
+    ],
+    "prefer": [
+      "createbigcannons",
+      "tfmg",
+      "ftbstuff"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/cast_iron"
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/cast_iron"
+      ]
+    }
+  ]
+}

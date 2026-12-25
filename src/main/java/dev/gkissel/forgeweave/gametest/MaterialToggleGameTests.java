@@ -269,12 +269,16 @@ public class MaterialToggleGameTests {
     public static void castingRefusesSwitchedOffMetals(GameTestHelper helper) {
         ItemStack ingotCast = new ItemStack(ForgeweaveItems.CAST_INGOT.get());
         ItemStack headCast = new ItemStack(ForgeweaveItems.CAST_PICKAXE_HEAD.get());
+        List<ItemStack> formCasts = List.of(new ItemStack(ForgeweaveItems.CAST_PLATE.get()), item("clay_cast_plate"),
+                new ItemStack(ForgeweaveItems.CAST_GEAR.get()), item("clay_cast_gear"));
         ItemStack woodHandle = ToolAssembly.part(ForgeweaveItems.PART_TOOL_HANDLE.get(), "wood");
         ItemStack roseGoldHead = ToolAssembly.part(ForgeweaveItems.PART_PICKAXE_HEAD.get(), "rose_gold");
         Runnable everything = () -> {
             for (String metal : List.of("rose_gold", "murkiron")) {
                 helper.assertTrue(pours(helper, ingotCast, "molten_" + metal) && pours(helper, headCast, "molten_" + metal),
                         metal + " must pour while its group is on");
+                formCasts.forEach(cast -> helper.assertTrue(pours(helper, cast, "molten_" + metal),
+                        metal + " must pour through " + cast + " while its group is on"));
             }
             helper.assertTrue(pours(helper, woodHandle, "molten_obsidian"), "nahuatl must cast while its group is on");
         };
@@ -284,6 +288,8 @@ public class MaterialToggleGameTests {
             for (String metal : List.of("rose_gold", "murkiron", "netherite")) {
                 helper.assertFalse(pours(helper, ingotCast, "molten_" + metal), metal + " must pour no ingot");
                 helper.assertFalse(pours(helper, headCast, "molten_" + metal), metal + " must pour no pickaxe head");
+                formCasts.forEach(cast -> helper.assertFalse(pours(helper, cast, "molten_" + metal),
+                        metal + " must pour nothing through " + cast));
                 helper.assertTrue(pours(helper, new ItemStack(Items.BUCKET), "molten_" + metal),
                         "a bucket must still take the " + metal + " out of a tank");
             }
@@ -293,6 +299,8 @@ public class MaterialToggleGameTests {
                     "a rose gold head that already exists may still shape a gold cast");
             helper.assertTrue(pours(helper, ingotCast, "molten_iron") && pours(helper, ingotCast, "molten_seared_stone"),
                     "iron ingots and seared bricks must still pour");
+            formCasts.forEach(cast -> helper.assertTrue(pours(helper, cast, "molten_steel"),
+                    "steel must still pour through " + cast));
             helper.assertTrue(pours(helper, new ItemStack(ForgeweaveItems.CAST_GEM.get()), "molten_emerald"),
                     "and so must an emerald, which 1.12 cast too");
         });
