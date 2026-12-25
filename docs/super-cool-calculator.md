@@ -46,6 +46,23 @@ If you break a Caster in the middle of an order, the items it was melting and it
 - SCC doesn't pour at a casting table or basin, because it leaves the cast in the table and can't find it for the next order. It doesn't make casts either. Pour those by hand.
 - A calculator can't take a Caster's leftover fluid, since it belongs to the casts still to come. A pipe can.
 
+## Materials
+
+SCC's metals make parts too. They work with the orders turned off, and only exist while SCC is installed.
+
+| Material | From | How | Tools get | Armor gets |
+| --- | --- | --- | --- | --- |
+| Stellar Steel | Stellar Steel Ingot | Cast. Needs Molten Magma or hotter | Energized II | Star Hull |
+| Stellar Neutronium | Neutronium | Cast. Needs Molten Brimspar or hotter | Kinetic II | Heavy |
+| Stellar Dark Matter | Dark Matter | Cast. Needs Molten Pyrealloy | Soul Rend III | Voidward II |
+| Star Shard | Star Shard | Part Builder | Keen Edge | No armor |
+
+Star Hull takes 5% off fire and explosion damage per piece, 20% for a full set. A full set also takes no fall damage under the open sky at night.
+
+A Stellar Exo piece, Blade, Drill or Bow melts into 288 mB of Molten Stellar Steel, which is 2 ingots. The netherite, the star tier and the modules in it are lost. An order from the network never melts one.
+
+Stellar Modules don't go on Forgeweave armor. SCC has no way for another mod's armor to take them.
+
 ## Turning it off
 
 Set `sccOrders` to `false` in `config/forgeweave/compat-server.toml`. The Casters then treat a calculator like a hopper: everything goes into the default cast. Restart the game afterwards, or SCC won't read Forgeweave's melting and casting recipes from JEI or EMI again.

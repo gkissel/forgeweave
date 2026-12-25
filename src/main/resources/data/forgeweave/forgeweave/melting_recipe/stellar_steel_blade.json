@@ -1,0 +1,14 @@
+{
+  "input": {
+    "item": "scc:stellar_blade"
+  },
+  "fluid": "forgeweave:molten_stellar_steel",
+  "amount": 288,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "scc:stellar_blade"
+    }
+  ]
+}

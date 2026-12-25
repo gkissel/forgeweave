@@ -844,7 +844,9 @@ class MaterialTest {
             "allthemodium", "vibranium", "unobtainium", "vibranium_allthemodium_alloy",
             "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy",
             "inferium", "prudentium", "tertium", "imperium", "supremium", "awakened_supremium",
-            "insanium", "prosperity", "soulium" })
+            "insanium", "prosperity", "soulium",
+            // #1331: Super Cool Calculator.
+            "stellar_steel", "stellar_neutronium", "stellar_dark_matter" })
     void castableMetalsAreCastOnly(String name) {
         assertTrue(Material.CODEC.parse(ops, shipped(name)).getOrThrow().castOnly(),
                 name + " is castable and not craftable upstream, so the Part Builder must not take it");

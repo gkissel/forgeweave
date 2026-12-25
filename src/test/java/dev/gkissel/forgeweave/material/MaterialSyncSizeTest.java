@@ -178,8 +178,12 @@ class MaterialSyncSizeTest {
      * 234-material roster measures 178,985 bytes, about 470 bytes for each new material, which is
      * the roster's norm. Raised to 183 KB (187,392 bytes), ~8.2 KB (4.7%) of headroom, the same
      * tight step.
+     *
+     * <p>Issue #1331 adds Super Cool Calculator's four, three of them with a full plating block. The
+     * 240-material roster measures 187,962 bytes. Raised to 192 KB (196,608 bytes), ~8.6 KB (4.6%) of
+     * headroom, the same step again.
      */
-    private static final int SYNC_BUDGET_BYTES = 183 * 1024;
+    private static final int SYNC_BUDGET_BYTES = 192 * 1024;
 
     /** The {@code trait_definition} registry's own line, first drawn by issue #1103. */
     private static final int DEFINITION_SYNC_BUDGET_BYTES = 12 * 1024;

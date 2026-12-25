@@ -1,8 +1,9 @@
-# Super Cool Calculator (issue #1328). It is CurseForge only (project 1696954, file 10347107), so its jar
+# Super Cool Calculator (issues #1328 and #1331). It is CurseForge only (project 1696954, file 10347107), so its jar
 # comes from a FW_COMPAT_JAR_DIRS directory; without one this pack is a SKIP. The Casters run their SCC block
 # entities here, on a dedicated server. Ordering needs a client: docs/releasing.md has that pass.
 
 mod local a8c26383e291016193a8109f319ada8a9dcb66cf205f8604d0e44b1394dc87819b84de27642ac3e15e676df4c6cf1f3c472172913d0d89e8fa8e41ebba67d9a5 scc-1.7.3.jar
+material forgeweave:stellar_steel forgeweave:stellar_neutronium forgeweave:stellar_dark_matter forgeweave:star_shard
 recipes 2414
 recipes-off 2414
-materials 80
+materials 84

@@ -1756,6 +1756,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.reinforced_alloy", "Reinforced Alloy");
         add("material.forgeweave.atomic_alloy", "Atomic Alloy");
         add("material.forgeweave.hellforged", "Hellforged Metal");
+        // #1331: Super Cool Calculator. Its neutronium and dark matter share a name with other mods' metals,
+        // so ours say which one it is, as Cosmic Neutronium does.
+        add("material.forgeweave.stellar_steel", "Stellar Steel");
+        add("material.forgeweave.stellar_neutronium", "Stellar Neutronium");
+        add("material.forgeweave.stellar_dark_matter", "Stellar Dark Matter");
+        add("material.forgeweave.star_shard", "Star Shard");
         add("material.forgeweave.thaumium", "Thaumium");
         add("material.forgeweave.void_metal", "Void Metal");
         add("material.forgeweave.refined_obsidian", "Refined Obsidian");
@@ -2458,6 +2464,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.SOULARIUM, "Molten Soularium");
         addFluid(ForgeweaveFluids.TIN, "Molten Tin");
         addFluid(ForgeweaveFluids.HELLFORGED, "Molten Hellforged Metal");
+        addFluid(ForgeweaveFluids.STELLAR_STEEL, "Molten Stellar Steel");
+        addFluid(ForgeweaveFluids.STELLAR_NEUTRONIUM, "Molten Stellar Neutronium");
+        addFluid(ForgeweaveFluids.STELLAR_DARK_MATTER, "Molten Stellar Dark Matter");
         addFluid(ForgeweaveFluids.THAUMIUM, "Molten Thaumium");
         addFluid(ForgeweaveFluids.VOID_METAL, "Molten Void Metal");
         addFluid(ForgeweaveFluids.TITANIUM, "Molten Titanium");
@@ -4793,6 +4802,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.stormward.name", "Stormward");
         add("trait.forgeweave.stormward.description",
                 "The worn side of a lightning edge: lightning passes through the wearer harmlessly.");
+        add("trait.forgeweave.star_hull.name", "Star Hull");
+        add("trait.forgeweave.star_hull.description", "Takes %s%% less damage from fire and explosions per piece worn, "
+                + "%s%% across a full set. A full set also takes no fall damage under the open sky at night.");
         add("trait.forgeweave.voidward.name", "Voidward");
         add("trait.forgeweave.voidward.description", "The worn side of a void-forged edge: every piece worn or "
                 + "held has a %s%% chance of its own to make a blow miss, so a full set turns aside about %s%% "

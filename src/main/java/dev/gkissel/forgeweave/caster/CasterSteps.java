@@ -35,7 +35,8 @@ import dev.gkissel.forgeweave.recipe.AlloyRecipe;
  *
  * <p>Where a metal has ingots, nuggets, blocks, gems, dusts or ores, only those are used for it, and a tool
  * or a piece of armor never is: a planner that is short of iron must not melt an anvil or the player's
- * chestplate for it. By hand or by hopper all of that still melts.
+ * chestplate for it. Gear that runs on energy has no durability to tell it by, so nothing that doesn't
+ * stack is used either. By hand or by hopper all of that still melts.
  */
 public final class CasterSteps {
     private static final Map<Registry<CastingRecipe>, CasterSteps> CACHE = new WeakHashMap<>();
@@ -90,7 +91,7 @@ public final class CasterSteps {
 
     private void add(CasterDisplay page, @Nullable ResourceLocation alloy) {
         List<List<ItemStack>> inputs = IntStream.range(0, page.inputSlots())
-                .mapToObj(index -> page.inputs(index).stream().filter(item -> !item.isDamageableItem()
+                .mapToObj(index -> page.inputs(index).stream().filter(item -> !item.isDamageableItem() && item.isStackable()
                         && (page.scalesWithCore() || !metals.contains(page.fluid(index)) || CasterDisplay.isRefined(item)))
                         .toList()).toList();
         if (inputs.stream().anyMatch(List::isEmpty)) {
