@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.block;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -1231,7 +1232,10 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
                 : null;
         tank.readFromNBT(registries, tag.getCompound(TAG_TANK));
         // #96: resizeTank sizes the melting inventory to the interior it just read, so the saved
-        // items and their progress go in afterwards.
+        // items and their progress go in afterwards. A saved list leaves out empty slots and the load
+        // below only writes the slots it names, so a client keeps drawing melted ore unless the old
+        // items go first.
+        Collections.fill(meltingItems, ItemStack.EMPTY);
         resizeTank();
         ContainerHelper.loadAllItems(tag.getCompound(TAG_MELTING), meltingItems, registries);
         int[] progress = tag.getIntArray(TAG_MELT_PROGRESS);

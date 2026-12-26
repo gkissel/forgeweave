@@ -75,6 +75,21 @@ public class SearedFurnaceGameTests {
         helper.succeed();
     }
 
+    /** The client reads the furnace's update tag over the items it already has, so an empty tag has to clear them. */
+    @GameTest(template = "smeltery")
+    public static void loadingAnEmptyFurnacesTagClearsItsItems(GameTestHelper helper) {
+        buildFurnace(helper, 1, 1, 1);
+        SearedFurnaceBlockEntity furnace = placeController(helper);
+        var registries = helper.getLevel().registryAccess();
+        var empty = furnace.saveWithoutMetadata(registries);
+        furnace.container().setItem(0, new ItemStack(Items.IRON_ORE));
+        helper.assertFalse(furnace.container().getItem(0).isEmpty(), "expected the ore to go in");
+
+        furnace.loadWithComponents(empty, registries);
+        helper.assertTrue(furnace.container().getItem(0).isEmpty(), "expected the slot to be empty after the load");
+        helper.succeed();
+    }
+
     /** Issue #369's rule: bottom-half seared slabs and stairs roof a furnace; top-half ones do not. */
     @GameTest(template = "smeltery")
     public static void ceilingTakesBottomHalfSlabsAndStairs(GameTestHelper helper) {
