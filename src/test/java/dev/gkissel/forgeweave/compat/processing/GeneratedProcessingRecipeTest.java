@@ -139,6 +139,11 @@ class GeneratedProcessingRecipeTest {
             if (obj.has("tag")) {
                 out.add(obj.get("tag").getAsString());
             }
+            // Mekanism 10.8 writes a tag input as "ingredient": "#c:...".
+            if (obj.has("ingredient") && obj.get("ingredient").isJsonPrimitive()
+                    && obj.get("ingredient").getAsString().startsWith("#")) {
+                out.add(obj.get("ingredient").getAsString().substring(1));
+            }
             for (String key : obj.keySet()) {
                 collectIngredientTags(obj.get(key), out);
             }
@@ -226,6 +231,15 @@ class GeneratedProcessingRecipeTest {
                 JsonObject root = parse(file);
                 assertTrue(step.type().equals(root.get("type").getAsString()),
                         file + ": expected " + step.type() + ", found " + root.get("type").getAsString());
+
+                // Mekanism 10.8's input shape. A 26.4 server refuses to start on a recipe it cannot read.
+                JsonObject input = root.getAsJsonObject(root.has("input") ? "input" : "item_input");
+                assertTrue(input.keySet().equals(Set.of("count", "ingredient")),
+                        file + ": expected count and ingredient, found " + input.keySet());
+                if (root.has("chemical_input")) {
+                    assertTrue(root.getAsJsonObject("chemical_input").keySet().equals(Set.of("amount", "ingredient")),
+                            file + ": expected amount and ingredient, found " + root.getAsJsonObject("chemical_input").keySet());
+                }
 
                 JsonObject output = root.getAsJsonObject("output");
                 String itemId = "forgeweave:" + ore.id() + "_" + step.form();

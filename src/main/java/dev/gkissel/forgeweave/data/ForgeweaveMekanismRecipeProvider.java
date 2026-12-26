@@ -31,17 +31,19 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
  * {@link ForgeweaveDraconicRecipeProvider} gives: the serializer belongs to Mekanism, which is
  * {@code compileOnly}, so there is no {@code Recipe} object {@code runData} could build.
  *
- * <h2>Verified against the published jar (Mekanism 1.21.1-10.7.19.85)</h2>
+ * <h2>Verified against the published jar (Mekanism 26.4.1-10.8.0.89)</h2>
  *
- * <p>The field names are read off Mekanism's own shipped rows, not from memory.
- * {@code data/mekanism/recipe/nucleosynthesizing/heart_of_the_sea.json} is
- * {@code {"type":"mekanism:nucleosynthesizing","chemical_input":{"amount":5,"chemical":"mekanism:antimatter"},}
- * {@code "duration":1250,"item_input":{"count":1,"tag":"c:nether_stars"},}
- * {@code "output":{"count":1,"id":"minecraft:heart_of_the_sea"},"per_tick_usage":false}} -- so
- * {@code item_input} takes {@code count} plus either {@code item} or {@code tag},
- * {@code chemical_input} takes {@code amount} plus {@code chemical}, and {@code per_tick_usage} says
- * whether the chemical amount is per tick or for the whole craft. Mekanism's own hardest row is 5 mB
- * of antimatter over 1250 ticks; this one is deliberately above it, and both numbers are config.
+ * <p>The field names are read off Mekanism's own shipped rows, not from memory. Its
+ * {@code data/mekanism/recipe/nucleosynthesizing} rows read
+ * {@code {"type":"mekanism:nucleosynthesizing","chemical_input":{"amount":2,"ingredient":"mekanism:antimatter"},}
+ * {@code "duration":500,"item_input":{"count":1,"ingredient":"#c:flowers/small"},}
+ * {@code "output":{"id":"minecraft:chorus_flower"},"per_tick_usage":false}} -- so {@code item_input}
+ * takes {@code count} plus an {@code ingredient}, an item id or a {@code #tag}, {@code chemical_input}
+ * takes {@code amount} plus the chemical as its {@code ingredient}, and {@code per_tick_usage} says
+ * whether the chemical amount is per tick or for the whole craft. Before 10.8 the inputs were keyed
+ * {@code item}, {@code tag} and {@code chemical}. A recipe that still uses those keys stops a 26.4
+ * server from starting. Mekanism's own hardest rows are 5 mB of antimatter over 1250 ticks; this one
+ * is deliberately above that, and both numbers are config.
  */
 public class ForgeweaveMekanismRecipeProvider implements DataProvider {
 
@@ -70,12 +72,12 @@ public class ForgeweaveMekanismRecipeProvider implements DataProvider {
 
         JsonObject itemInput = new JsonObject();
         itemInput.addProperty("count", ForgeweaveMekanismCompat.nucleosynthesizingAlloyCount());
-        itemInput.addProperty("item", ForgeweaveMekanismCompat.ATOMIC_ALLOY_ITEM);
+        itemInput.addProperty("ingredient", ForgeweaveMekanismCompat.ATOMIC_ALLOY_ITEM);
         json.add("item_input", itemInput);
 
         JsonObject chemicalInput = new JsonObject();
         chemicalInput.addProperty("amount", ForgeweaveMekanismCompat.nucleosynthesizingAntimatterAmount());
-        chemicalInput.addProperty("chemical", ForgeweaveMekanismCompat.ANTIMATTER_CHEMICAL);
+        chemicalInput.addProperty("ingredient", ForgeweaveMekanismCompat.ANTIMATTER_CHEMICAL);
         json.add("chemical_input", chemicalInput);
 
         json.addProperty("duration", ForgeweaveMekanismCompat.nucleosynthesizingDuration());

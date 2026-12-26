@@ -69,12 +69,12 @@ class MekanismNucleosynthesizingRecipeTest {
 
         JsonObject itemInput = json.getAsJsonObject("item_input");
         assertEquals(ForgeweaveMekanismCompat.nucleosynthesizingAlloyCount(), itemInput.get("count").getAsInt());
-        assertEquals(ForgeweaveMekanismCompat.ATOMIC_ALLOY_ITEM, itemInput.get("item").getAsString());
+        assertEquals(ForgeweaveMekanismCompat.ATOMIC_ALLOY_ITEM, itemInput.get("ingredient").getAsString());
 
         JsonObject chemicalInput = json.getAsJsonObject("chemical_input");
         assertEquals(ForgeweaveMekanismCompat.nucleosynthesizingAntimatterAmount(),
                 chemicalInput.get("amount").getAsInt());
-        assertEquals(ForgeweaveMekanismCompat.ANTIMATTER_CHEMICAL, chemicalInput.get("chemical").getAsString());
+        assertEquals(ForgeweaveMekanismCompat.ANTIMATTER_CHEMICAL, chemicalInput.get("ingredient").getAsString());
 
         assertEquals(ForgeweaveMekanismCompat.nucleosynthesizingDuration(), json.get("duration").getAsInt());
         assertFalse(json.get("per_tick_usage").getAsBoolean(),

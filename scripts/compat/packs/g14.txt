@@ -7,8 +7,8 @@ mod modrinth cc-tweaked 1.123.0 90a11a98ebdc84f4a9a8b26d6ca1197501cfe4e243c2f47d
 # 1.21.1:
 # mod modrinth cc-tweaked 1.120.2 009fcf48b7d123018a61b2c55f0fede7dd1f6a6325226bf9cc926342185ca8a7e059e13662816d24595aac243abf622b682583631cfe42c3757505b2e864ff73 cc-tweaked-1.21.1-forge-1.120.2.jar
 computer cc-tweaked
-recipes 2941
-recipes-off 2941
+recipes 3006
+recipes-off 3006
 materials 80
 
 # 26.3:

@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/resonite"
+    "ingredient": "#c:clumps/resonite"
   },
   "output": {
     "count": 1,

@@ -10,6 +10,10 @@
 # (silver), Twilight Forest, Silent Gear and Forbidden and Arcanus. Occultism 26.1.2 no longer needs
 # SmartBrainLib, and nothing left needs Patchouli. Twilight Forest has only an alpha for 26.1.2: stage
 # twilightforest-26.1.2-4.9.3817-universal.jar (CurseForge file 9217704) in a FW_COMPAT_JAR_DIRS directory.
+#
+# On 26.4.1 (checked 2026-12-26) Occultism's newest build, 1.272.2, is tagged 26.4. The server below runs with
+# it, but a 26.4.1 client does not get past loading: the game cannot compile the essentia_stream shader of the
+# particle library Occultism bundles. Forgeweave has no part in that shader.
 
 mod modrinth jei 32.5.0.18 666b56c414d6dfa06b593bc3141be277be05de0260a4d8d3d35fbb82e301093348edd2a556b77990b34674acd8d84822b7fec1ea672f200a33db4de0a515e2b6 jei-26.4.1-neoforge-32.5.0.18.jar
 mod modrinth mezzconfig 0.7.6 7b9ee1e4f470fdb7fd5183855fa875d20a4db0d8eca440df499f70af64610127a21fc68258137b09df69134eb421abb9cc52f01aef718f838f1ea0ce39494d4d mezz_config-26.4.1-neoforge-0.7.6-standalone.jar
@@ -62,9 +66,9 @@ material forgeweave:silver
 # material forgeweave:empowered_void_crystal forgeweave:empowered_emeradic_crystal forgeweave:empowered_enori_crystal
 # material forgeweave:blutonium forgeweave:cyanite forgeweave:ludicrite
 no-material forgeweave:alumite forgeweave:constantan forgeweave:electrum forgeweave:nickel
-recipes 3589
-recipes-off 3589
-materials 84
+recipes 4273
+recipes-off 4273
+materials 90
 
 # 26.1.2:
 # mod modrinth jei 29.47.0.110 487461d71820e3b31086d8b334b38b6ad6895c49d85e554b4083b60e0c2b185ed09a345b9aa9a96c0dd240be8cb6d890e08724a954ac9e6a69875a928ecbe27c jei-26.1.2-neoforge-29.47.0.110.jar

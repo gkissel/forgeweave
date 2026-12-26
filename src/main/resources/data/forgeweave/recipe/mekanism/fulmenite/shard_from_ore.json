@@ -2,11 +2,11 @@
   "type": "mekanism:injecting",
   "chemical_input": {
     "amount": 1,
-    "chemical": "mekanism:hydrogen_chloride"
+    "ingredient": "mekanism:hydrogen_chloride"
   },
   "item_input": {
     "count": 1,
-    "tag": "c:ores/fulmenite"
+    "ingredient": "#c:ores/fulmenite"
   },
   "output": {
     "count": 4,

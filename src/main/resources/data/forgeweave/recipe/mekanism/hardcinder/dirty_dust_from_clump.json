@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/hardcinder"
+    "ingredient": "#c:clumps/hardcinder"
   },
   "output": {
     "count": 1,

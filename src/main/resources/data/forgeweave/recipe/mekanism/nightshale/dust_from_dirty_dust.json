@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:dirty_dusts/nightshale"
+    "ingredient": "#c:dirty_dusts/nightshale"
   },
   "output": {
     "count": 1,

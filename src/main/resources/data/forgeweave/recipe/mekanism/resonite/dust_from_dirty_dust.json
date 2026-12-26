@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:dirty_dusts/resonite"
+    "ingredient": "#c:dirty_dusts/resonite"
   },
   "output": {
     "count": 1,

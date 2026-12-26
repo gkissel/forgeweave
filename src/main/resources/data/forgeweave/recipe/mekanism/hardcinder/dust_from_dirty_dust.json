@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:dirty_dusts/hardcinder"
+    "ingredient": "#c:dirty_dusts/hardcinder"
   },
   "output": {
     "count": 1,

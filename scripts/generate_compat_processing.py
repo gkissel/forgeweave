@@ -250,7 +250,7 @@ def mekanism_ore_chain_recipes() -> int:
         for name, recipe in mekanism_chain_rows(ore_id):
             gate = conditions("mekanism", "mekanismModules", ore_id,
                               recipe["output"]["id"].removeprefix("forgeweave:"))
-            source = (recipe.get("input") or recipe["item_input"])["tag"]
+            source = (recipe.get("input") or recipe["item_input"])["ingredient"].removeprefix("#")
             if not source.startswith("c:ores/"):
                 gate.append({"type": "neoforge:not", "value": {"type": "neoforge:tag_empty", "tag": source}})
             recipe["neoforge:conditions"] = gate
@@ -260,18 +260,23 @@ def mekanism_ore_chain_recipes() -> int:
 
 
 def mekanism_chain_rows(ore_id: str) -> list:
-    ore = {"count": 1, "tag": f"c:ores/{ore_id}"}
+    ore = tagged(f"c:ores/{ore_id}")
     return [
         ("dust_from_ore", enriching(ore, form_output(ore_id, "dust", 2))),
         ("clump_from_ore", purifying(ore, MEKANISM_OXYGEN, form_output(ore_id, "clump", 3))),
         ("shard_from_ore", injecting(ore, MEKANISM_HYDROGEN_CHLORIDE, form_output(ore_id, "shard", 4))),
-        ("clump_from_shard", purifying({"count": 1, "tag": f"c:shards/{ore_id}"}, MEKANISM_OXYGEN,
+        ("clump_from_shard", purifying(tagged(f"c:shards/{ore_id}"), MEKANISM_OXYGEN,
                                        form_output(ore_id, "clump", 1))),
-        ("dirty_dust_from_clump", crushing({"count": 1, "tag": f"c:clumps/{ore_id}"},
+        ("dirty_dust_from_clump", crushing(tagged(f"c:clumps/{ore_id}"),
                                            form_output(ore_id, "dirty_dust", 1))),
-        ("dust_from_dirty_dust", enriching({"count": 1, "tag": f"c:dirty_dusts/{ore_id}"},
+        ("dust_from_dirty_dust", enriching(tagged(f"c:dirty_dusts/{ore_id}"),
                                            form_output(ore_id, "dust", 1))),
     ]
+
+
+def tagged(tag: str) -> dict:
+    # Mekanism 10.8 takes the amount next to a plain ingredient, which writes a tag as "#c:...".
+    return {"count": 1, "ingredient": f"#{tag}"}
 
 
 def form_output(ore_id: str, form: str, count: int) -> dict:
@@ -297,7 +302,7 @@ def injecting(item_input: dict, chemical: str, output: dict) -> dict:
 def chemical_recipe(recipe_type: str, item_input: dict, chemical: str, output: dict) -> dict:
     return {
         "type": recipe_type,
-        "chemical_input": {"amount": 1, "chemical": chemical},
+        "chemical_input": {"amount": 1, "ingredient": chemical},
         "item_input": item_input,
         "output": output,
         "per_tick_usage": True,

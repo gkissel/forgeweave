@@ -6,8 +6,8 @@ mod modrinth guideme 26.4.3-alpha c3e84909d9d9b44369cb5ce3ff4a4a2572557a191229a6
 # mod modrinth ae2 19.2.20 5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9 appliedenergistics2-19.2.20.jar
 # mod modrinth guideme 21.1.22 2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24 guideme-21.1.22.jar
 # mod modrinth enderio v8.2.12-beta c4415c1e835fa7eaf7f4528fd685412151968b092e9be91528add11dd981943ba6243eee41ff73923df64d59d8f907901cb006edcb5c02783e73ab656524c995 enderio-8.2.12-beta.jar
-recipes 3375
-recipes-off 3375
+recipes 3440
+recipes-off 3440
 materials 83
 materials-off 83
 rig ae2-caster

@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:ores/fulmenite"
+    "ingredient": "#c:ores/fulmenite"
   },
   "output": {
     "count": 2,

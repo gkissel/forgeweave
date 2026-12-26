@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:ores/warspar"
+    "ingredient": "#c:ores/warspar"
   },
   "output": {
     "count": 2,

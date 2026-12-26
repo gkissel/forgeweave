@@ -11,9 +11,9 @@ mod modrinth geckolib 5.6 86f3cc3d858c37adde09f18f3f2ea7f49dd017307c878136cfbe17
 # no 26.4 NeoForge build (checked 2026-12-26): mod modrinth primity 0.3.0-beta.2+26.3-neoforge 17e55604e4c004365b116d61590a571c3b962ec90f0eb975a987027229d54e1cdde216ce3b4c41b1b39262946eadba705669ff406a5ebd15392ac0a9239cbd11 primity-0.3.0-beta.2+26.3-neoforge.jar
 # no 26.4 NeoForge build (checked 2026-12-26): mod modrinth ntm-next 1.0.5+mc26.3 0b3d5e3e29284e6be5ae799435f1497dd4210c25ff7fad755edee6d7631d0ebe29d18bfa5bf1343c4d58706917675f2593eee615c610a1d2f3762e2194914a08 hbm-neoforge-1.0.5+mc26.3.jar
 without OreLibrary-* useful-ores-* geckolib-*
-recipes 9426
-recipes-off 9426
-materials 94
+recipes 3516
+recipes-off 3516
+materials 88
 # 1.21.1:
 # mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar
 # mod modrinth create-big-cannons 5.11.7 24f414dfbb973a0f4d9c9b2aa059edc7bed4d23b4f39eb1f7d23a1d6b437e3b5d64cca6e4b85ff7eb2815743fa711d54ad652bffe96d1eb1234544716006440d createbigcannons-5.11.7+mc.1.21.1.jar

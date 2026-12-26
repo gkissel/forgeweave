@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/starfall_stone"
+    "ingredient": "#c:clumps/starfall_stone"
   },
   "output": {
     "count": 1,

@@ -16,12 +16,12 @@
   "type": "mekanism:nucleosynthesizing",
   "chemical_input": {
     "amount": 8,
-    "chemical": "mekanism:antimatter"
+    "ingredient": "mekanism:antimatter"
   },
   "duration": 2000,
   "item_input": {
     "count": 1,
-    "item": "mekanism:alloy_atomic"
+    "ingredient": "mekanism:alloy_atomic"
   },
   "output": {
     "count": 1,
