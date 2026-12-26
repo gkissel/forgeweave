@@ -22,6 +22,7 @@ import dev.gkissel.forgeweave.entity.IndestructibleItemEntity;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * A tool part item (pickaxe head, tool binding, ...). Carries the material it was crafted from as
@@ -228,7 +229,18 @@ public class PartItem extends Item {
         // (ToolPart#getTooltipTraitInfo passes the part's stat type to getAllTraitsForStats). One
         // line per trait since issue #376, which is also what upstream's part tooltip shows -- names
         // only, no descriptions (the descriptions are hover text, which an item tooltip cannot show).
+        // Issue #1481: an armor part leads with what it gives, because only the plating's material
+        // changes a number. A large plate gives tools and heavy armor different things, so it has both.
+        if (kind == Kind.PLATING || kind == Kind.MAILLE) {
+            tooltip.add(StationText.armorPartRole(
+                    kind == Kind.PLATING ? ToolConstants.Role.PLATING : ToolConstants.Role.MAILLE));
+        }
         tooltip.addAll(StationText.traits(material.get().color(), ToolAssemblyRecipes.partTraits(this, material.get())));
+        List<Component> inHeavyArmor = StationText.inHeavyArmor(this, material.get());
+        if (!inHeavyArmor.isEmpty()) {
+            tooltip.add(Component.empty());
+            tooltip.addAll(inHeavyArmor);
+        }
     }
 
     /**

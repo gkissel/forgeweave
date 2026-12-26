@@ -1326,7 +1326,7 @@ public class BookScreen extends Screen {
      * and the traits a part of that kind grants -- every one of which explains itself on hover.
      */
     private void statGroupBlocks(List<Block> blocks, MaterialPage page, StatGroup group) {
-        List<ItemStack> parts = MaterialPageContent.partsFor(group.kind(), page.id());
+        List<ItemStack> parts = MaterialPageContent.partsFor(group, page.id());
         Component name = Component.translatable(group.nameKey()).withStyle(ChatFormatting.UNDERLINE);
         blocks.add(new Block(this.font.lineHeight + 4, (graphics, x, y) -> {
             if (!parts.isEmpty()) {

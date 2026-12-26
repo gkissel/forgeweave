@@ -26,6 +26,9 @@
     "general": [
       "forgeweave:warmemory",
       "forgeweave:warcharge"
+    ],
+    "armor": [
+      "forgeweave:backlash"
     ]
   },
   "crafting_items": [

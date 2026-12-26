@@ -1,22 +1,26 @@
 package dev.gkissel.forgeweave.trait;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonElement;
@@ -30,10 +34,21 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
+import dev.gkissel.forgeweave.api.combat.CombatDefense;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
+import dev.gkissel.forgeweave.api.combat.DefendedBlow;
 import dev.gkissel.forgeweave.api.trait.Trait;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PartItem;
+import dev.gkissel.forgeweave.trait.TraitSides.Side;
 
 /**
  * A trait a material grants has to have at least one hook that can run on a part kind that material
@@ -48,7 +63,7 @@ import dev.gkissel.forgeweave.item.PartItem;
  *
  * <h2>The hook-to-side map</h2>
  *
- * <p>{@link #TRAIT_HOOK_SIDES} and {@link #SEAM_HOOK_SIDES} are the judgement in this file: for each
+ * <p>{@link TraitSides#TRAIT_HOOKS} and {@link TraitSides#SEAM_HOOKS} are the judgement in this file: for each
  * hook, whether the call site that drives it holds a tool, wears a piece, or does both. They were
  * read off the call sites once (see {@code docs/research/trait-audit.md} for the table and the
  * reasoning) and a new hook has to be added to one of them or the test fails, which is the point --
@@ -61,9 +76,11 @@ import dev.gkissel.forgeweave.item.PartItem;
  * <ul>
  *   <li>A trait that overrides nothing at all (a marker such as {@code evolving}) has no hook to
  *       reach, so it is exempt rather than a failure.
- *   <li>A hook that is reachable from a side still says nothing about whether the trait's own
- *       <em>condition</em> can ever be met there. {@code dusksnare} needs a night sky; no registry
- *       knows that.
+ *   <li>A hook that runs on a side can still wait for a <em>condition</em> that never comes there.
+ *       {@code dusksnare} needs a night sky; no registry knows that. Three conditions are checked,
+ *       because each one left a shipped material with a trait that did nothing worn (issue #1481):
+ *       see {@link #everyWornHookGetsPastItsOwnChecks} and
+ *       {@link #noArmorChargesABufferItDoesNotHave}.
  *   <li>A seam built at runtime from per-stack state ({@code combatSeams} on a trait that reads the
  *       stack) is read from the instance the registry holds, which is the shipped parameterisation.
  *   <li>Traits reached through a KubeJS script or a partner mod's {@code TraitRegistry} are not in
@@ -71,86 +88,6 @@ import dev.gkissel.forgeweave.item.PartItem;
  * </ul>
  */
 class TraitReachabilityTest {
-
-    /** Which half of the game a hook can run on. */
-    private enum Side {
-        TOOL,
-        ARMOR
-    }
-
-    private static final Set<Side> BOTH = EnumSet.allOf(Side.class);
-    private static final Set<Side> TOOL = EnumSet.of(Side.TOOL);
-    private static final Set<Side> ARMOR = EnumSet.of(Side.ARMOR);
-
-    /**
-     * Every {@link Trait} hook and the side its call site runs on. A tool-side hook is driven by
-     * {@code ToolItem}, {@code BowItem}, {@code ToolAssemblyRecipes} or the attacking half of
-     * {@code CombatSeams}; an armour-side hook by {@code ArmorPieceItem} or one of
-     * {@code ForgeweaveTraits}' worn-piece walks.
-     */
-    private static final Map<String, Set<Side>> TRAIT_HOOK_SIDES = Map.ofEntries(
-            // ToolStats/ToolAssemblyRecipes, at assembly, off the head material only.
-            Map.entry("headDurability", TOOL),
-            // ToolItem#inventoryTick and ArmorPieceItem#inventoryTick both call it.
-            Map.entry("inventoryTick", BOTH),
-            // ToolAssemblyRecipes' repair loop, which armour pieces share.
-            Map.entry("repairBonus", BOTH),
-            Map.entry("attackDamageBonus", TOOL),
-            Map.entry("bonusDamageAgainst", TOOL),
-            Map.entry("miningSpeed", TOOL),
-            Map.entry("afterBlockBreak", TOOL),
-            Map.entry("attackSpeedBonus", TOOL),
-            Map.entry("drawSpeedBonus", TOOL),
-            Map.entry("afterHit", TOOL),
-            Map.entry("attackDurabilityBonus", TOOL),
-            // Read inside ForgeweaveTraits#inventoryTick, which runs for a worn piece too.
-            Map.entry("magneticLevel", BOTH),
-            Map.entry("killExperience", TOOL),
-            Map.entry("blockBreakExperience", TOOL),
-            // ForgeweaveModifiers#freeSlots takes any stack with a modifier list.
-            Map.entry("bonusSlots", BOTH),
-            Map.entry("onCombatHit", TOOL),
-            Map.entry("movementSpeedBonus", TOOL),
-            // ModifierApplication#retuneStats re-adds it for armour pieces too (#721).
-            Map.entry("maxDurabilityBonus", BOTH),
-            Map.entry("energyCapacity", BOTH),
-            // ToolItem#damageKeepingItem, which ArmorPieceItem#damageItem delegates to (#721).
-            Map.entry("durabilityDamage", BOTH),
-            Map.entry("armorDurabilityNegationChance", ARMOR),
-            Map.entry("breakSpeed", TOOL),
-            Map.entry("grantsSilkTouch", TOOL),
-            Map.entry("zeroesAttackDamage", TOOL),
-            Map.entry("autoSmelt", TOOL),
-            // Depends on the seams it hands out; resolved through SEAM_HOOK_SIDES instead.
-            Map.entry("combatSeams", Set.of()),
-            // ToolItem#getDefaultAttributeModifiers, main hand, and since #1093
-            // ForgeweaveTraits#armorAttributes pays a worn piece a quarter of the same value.
-            Map.entry("knockbackResistance", BOTH),
-            Map.entry("explosionKnockbackResistance", BOTH),
-            // CombatSeams#armorPass walks held tools first (#729), then the four worn slots.
-            Map.entry("onDefend", BOTH),
-            Map.entry("armorAttributes", ARMOR),
-            Map.entry("useOnBlock", TOOL),
-            Map.entry("dropDestroyChance", TOOL),
-            Map.entry("healingMultiplier", ARMOR),
-            Map.entry("visibilityMultiplier", ARMOR),
-            Map.entry("stateLines", BOTH),
-            // #1114's three ranged hooks: BowItem#shoot reads the launcher's, ArrowEntity and
-            // BowItem#consumeAmmo read the ammo's. Bow, bowstring and fletching are all TOOL_KINDS.
-            Map.entry("shotInaccuracyFactor", TOOL),
-            Map.entry("projectileGravityFactor", TOOL),
-            Map.entry("ammoSaveChance", TOOL));
-
-    /** The same map for {@link CombatSeam}, reached through {@link Trait#combatSeams}. */
-    private static final Map<String, Set<Side>> SEAM_HOOK_SIDES = Map.of(
-            "preHit", TOOL,
-            "armorPenetration", TOOL,
-            "onHit", TOOL,
-            "postKill", TOOL,
-            "knockback", TOOL,
-            // CombatSeams#defensePass walks the defender's two hands only.
-            "incomingHit", TOOL,
-            "onDefend", BOTH);
 
     /** Part kinds that belong to a tool or weapon rather than to an armour piece. */
     private static final Set<PartItem.Kind> TOOL_KINDS = EnumSet.of(PartItem.Kind.HEAD, PartItem.Kind.HANDLE,
@@ -169,14 +106,14 @@ class TraitReachabilityTest {
     /** Nobody may add a {@link Trait} or {@link CombatSeam} hook without saying which side it runs on. */
     @Test
     void everyHookIsClassified() {
-        assertTrue(TRAIT_HOOK_SIDES.keySet().containsAll(hookNames(Trait.class)),
-                "a Trait hook is missing from TraitReachabilityTest.TRAIT_HOOK_SIDES. Read its call sites, decide "
+        assertTrue(TraitSides.TRAIT_HOOKS.keySet().containsAll(hookNames(Trait.class)),
+                "a Trait hook is missing from TraitSides.TRAIT_HOOKS. Read its call sites, decide "
                         + "whether a held tool, a worn piece or both can drive it, add the row, and add the trait "
                         + "to the hook-to-side table in docs/research/trait-audit.md: "
-                        + minus(hookNames(Trait.class), TRAIT_HOOK_SIDES.keySet()));
-        assertTrue(SEAM_HOOK_SIDES.keySet().containsAll(hookNames(CombatSeam.class)),
-                "a CombatSeam hook is missing from TraitReachabilityTest.SEAM_HOOK_SIDES: "
-                        + minus(hookNames(CombatSeam.class), SEAM_HOOK_SIDES.keySet()));
+                        + minus(hookNames(Trait.class), TraitSides.TRAIT_HOOKS.keySet()));
+        assertTrue(TraitSides.SEAM_HOOKS.keySet().containsAll(hookNames(CombatSeam.class)),
+                "a CombatSeam hook is missing from TraitSides.SEAM_HOOKS: "
+                        + minus(hookNames(CombatSeam.class), TraitSides.SEAM_HOOKS.keySet()));
     }
 
     /**
@@ -245,7 +182,7 @@ class TraitReachabilityTest {
      * <p>Two exemptions, both narrow and both listed by name rather than inferred.
      *
      * <ul>
-     *   <li>{@link #BEHAVIOUR_BY_ID}: six traits override no hook at all and are read by id instead
+     *   <li>{@link TraitSides#BY_ID}: six traits override no hook at all and are read by id instead
      *       ({@code ArrowEntity}, {@code BowItem}, {@code ForgeweaveTraits#overslimeArmorPenalty}).
      *       Reflection cannot see them, so the side each really runs on is written down here.
      *   <li>{@link #ACCESSORY_ONLY_WITHOUT_A_TRAIT}: seven materials that build a bowstring or a
@@ -267,7 +204,7 @@ class TraitReachabilityTest {
             Set<Side> covered = EnumSet.noneOf(Side.class);
             material.grantedTraits().forEach((id, grantedOn) -> {
                 Set<Side> works = EnumSet.noneOf(Side.class);
-                works.addAll(BEHAVIOUR_BY_ID.getOrDefault(id.getPath(), traitSides.getOrDefault(id, Set.of())));
+                works.addAll(traitSides.getOrDefault(id, Set.of()));
                 works.retainAll(grantedOn);
                 covered.addAll(works);
             });
@@ -310,7 +247,7 @@ class TraitReachabilityTest {
                 continue;
             }
             material.grantedTraits().forEach((id, grantedOn) -> {
-                Set<Side> works = BEHAVIOUR_BY_ID.getOrDefault(id.getPath(), traitSides.getOrDefault(id, Set.of()));
+                Set<Side> works = traitSides.getOrDefault(id, Set.of());
                 if (works.isEmpty()) {
                     return; // a marker with no hooks at all, exempt as above
                 }
@@ -323,21 +260,6 @@ class TraitReachabilityTest {
         }
         return idle;
     }
-
-    /**
-     * Traits that carry their behaviour by id rather than by overriding a hook, and the side each
-     * one really runs on (issue #1092's own list of what it could not decide mechanically).
-     * {@code breakable}, {@code endspeed}, {@code hovering} and {@code splitting} are read by
-     * {@code ArrowEntity} and {@code BowItem}; {@code overslime_friend} and {@code vinewarden} by
-     * {@code ForgeweaveTraits#overslimeArmorPenalty}.
-     */
-    private static final Map<String, Set<Side>> BEHAVIOUR_BY_ID = Map.of(
-            "breakable", TOOL,
-            "endspeed", TOOL,
-            "hovering", TOOL,
-            "splitting", TOOL,
-            "overslime_friend", ARMOR,
-            "vinewarden", ARMOR);
 
     /** See {@link #everySideAMaterialBuildsHasATraitThatWorksThere}. */
     private static final Set<String> ACCESSORY_ONLY_WITHOUT_A_TRAIT = Set.of(
@@ -398,19 +320,200 @@ class TraitReachabilityTest {
                 .orElseThrow();
     }
 
+    // ------------------------------------------------------------------ hooks that bail out when worn
+
+    private static final Trait NO_HOOKS = new Trait() {};
+
+    /**
+     * Issue #1481: a trait can override a hook a worn piece reaches and still do nothing there,
+     * because the hook returns first. {@code tasty} and {@code shocking} asked for the main hand,
+     * {@code stonebound} for a mining stat, and {@code warcharge}'s tick only winds down a bank that
+     * hits fill. The test runs each hook on a worn piece and looks at whether it gets anywhere. {@link TraitSides#HELD_ONLY} has to name every trait class like that, so the tests
+     * above and the "does nothing on armor" notes both count it as a tool trait.
+     */
+    @Test
+    void everyWornHookGetsPastItsOwnChecks() throws IOException {
+        Set<String> bailing = new TreeSet<>();
+        for (Map.Entry<ResourceLocation, Trait> entry : allTraits().entrySet()) {
+            Trait trait = entry.getValue();
+            if (!TraitSides.BY_ID.containsKey(entry.getKey().getPath())
+                    && TraitSides.byHooks(trait).contains(Side.ARMOR) && !worksWorn(trait)) {
+                bailing.add(entry.getKey().getPath() + " (" + trait.getClass().getSimpleName() + ")");
+            }
+        }
+        Set<String> listed = new TreeSet<>();
+        allTraits().forEach((id, trait) -> {
+            if (TraitSides.HELD_ONLY.contains(trait.getClass())) {
+                listed.add(id.getPath() + " (" + trait.getClass().getSimpleName() + ")");
+            }
+        });
+        assertEquals(listed, bailing, "these traits have a hook a worn piece reaches, and every such hook returns "
+                + "before it does anything. Make the hook work worn, or add the class to TraitSides.HELD_ONLY and "
+                + "give the materials that grant it a traits.armor list");
+    }
+
+    /**
+     * The third way to do nothing worn: {@code solar_recharge} fills an energy buffer and has none.
+     * On a tool another part may bring one. Armor of one material has to work by itself.
+     */
+    @Test
+    void noArmorChargesABufferItDoesNotHave() throws IOException {
+        Map<ResourceLocation, Trait> traits = allTraits();
+        List<String> empty = new ArrayList<>();
+        for (MaterialFacts material : materials()) {
+            List<Trait> worn = material.grantedTraits().entrySet().stream()
+                    .filter(granted -> granted.getValue().contains(Side.ARMOR))
+                    .map(granted -> traits.get(granted.getKey())).filter(Objects::nonNull).toList();
+            if (worn.stream().anyMatch(SolarRecharge.class::isInstance)
+                    && worn.stream().mapToInt(Trait::energyCapacity).sum() == 0) {
+                empty.add(material.name());
+            }
+        }
+        assertTrue(empty.isEmpty(), "armor of these materials charges an energy buffer that nothing on it adds, so "
+                + "its trait does nothing. Add an energized trait to the traits.armor list: " + empty);
+    }
+
+    /** Whether at least one hook of {@code trait} that a worn piece reaches does something there. */
+    private static boolean worksWorn(Trait trait) {
+        List<CombatSeam> seams = new ArrayList<>();
+        trait.combatSeams(seams::add);
+        for (CombatSeam seam : seams) {
+            for (String hook : TraitSides.overridden(seam, CombatSeam.class)) {
+                if (TraitSides.SEAM_HOOKS.get(hook).contains(Side.ARMOR)
+                        && looksAtTheBlow(seam::onDefend)) {
+                    return true;
+                }
+            }
+        }
+        for (String hook : TraitSides.overridden(trait, Trait.class)) {
+            if (TraitSides.TRAIT_HOOKS.get(hook).contains(Side.ARMOR) && worksWorn(trait, hook)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean worksWorn(Trait trait, String hook) {
+        if (hook.equals("onDefend")) {
+            return looksAtTheBlow(trait::onDefend);
+        }
+        if (hook.equals("inventoryTick")) {
+            return ticksWorn(trait);
+        }
+        try {
+            // A hook with no arguments answers with its value: the default one means it adds nothing.
+            Method declared = Trait.class.getDeclaredMethod(hook);
+            return !declared.invoke(trait).equals(declared.invoke(NO_HOOKS));
+        } catch (NoSuchMethodException takesArguments) {
+            return true;
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(hook + " on " + trait, e);
+        }
+    }
+
+    /**
+     * Hands {@code hook} a blow with a real piece and a real attacker and nothing else. One that reads
+     * further throws on the missing level, defender or source, which is the proof it got that far. One
+     * that comes back quietly without touching the blow gave up on its own settings.
+     */
+    private static boolean looksAtTheBlow(BiConsumer<CombatDefense, DefendedBlow> hook) {
+        DefendedBlow blow = new DefendedBlow(8.0F);
+        try {
+            hook.accept(new CombatDefense(null, new ItemStack(Items.IRON_CHESTPLATE), null, unbuilt(Zombie.class), null,
+                    false, false), blow);
+        } catch (RuntimeException reachedSomething) {
+            return true;
+        }
+        return blow.damage() != 8.0F || blow.protection() != 0.0F || blow.flatReduction() != 0.0F
+                || blow.invulnerabilityTicks() != 0;
+    }
+
+    /**
+     * The same for a tick: the piece is worn, both hands are empty, and there is no level behind it. It
+     * carries overslime, which {@code overgrowth} refills, so a missing pool is not taken for a check.
+     */
+    private static boolean ticksWorn(Trait trait) {
+        ItemStack piece = new ItemStack(Items.IRON_CHESTPLATE);
+        piece.set(ForgeweaveDataComponents.TRAITS.get(),
+                List.of(ResourceLocation.fromNamespaceAndPath("forgeweave", "overslime")));
+        Wearer wearer = unbuilt(Wearer.class);
+        wearer.piece = piece;
+        try {
+            trait.inventoryTick(piece, null, wearer);
+        } catch (RuntimeException reachedSomething) {
+            return true;
+        }
+        return false;
+    }
+
+    /** A player with one worn piece and nothing in hand. Every field a constructor would fill is null. */
+    private static final class Wearer extends Player {
+        ItemStack piece;
+
+        private Wearer() {
+            super(null, null, 0.0F, null);
+        }
+
+        @Override
+        public ItemStack getItemBySlot(EquipmentSlot slot) {
+            return slot == EquipmentSlot.CHEST ? piece : ItemStack.EMPTY;
+        }
+
+        @Override
+        public Iterable<ItemStack> getArmorSlots() {
+            return List.of(piece);
+        }
+
+        @Override
+        public ItemStack getItemInHand(InteractionHand hand) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack getUseItem() {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public boolean isUsingItem() {
+            return false;
+        }
+
+        @Override
+        public boolean isSpectator() {
+            return false;
+        }
+
+        @Override
+        public boolean isCreative() {
+            return false;
+        }
+    }
+
+    /** Makes an entity without running its constructor, which would need a level a unit test has not got. */
+    private static <T extends LivingEntity> T unbuilt(Class<T> type) {
+        try {
+            Field unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            unsafe.setAccessible(true);
+            return type.cast(((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(type));
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     // ------------------------------------------------------------------ the trait registries
 
     /** Every shipped trait id and the sides its hooks can run on. */
     private static Map<ResourceLocation, Set<Side>> traitSides() throws IOException {
         Map<ResourceLocation, Set<Side>> sides = new LinkedHashMap<>();
-        allTraits().forEach((id, trait) -> sides.put(id, sidesOf(trait)));
+        allTraits().forEach((id, trait) -> sides.put(id, TraitSides.of(id, trait)));
         return sides;
     }
 
     /** Every shipped trait id and the {@link Trait} hooks its implementation overrides. */
     private static Map<ResourceLocation, List<String>> traitHooks() throws IOException {
         Map<ResourceLocation, List<String>> hooks = new LinkedHashMap<>();
-        allTraits().forEach((id, trait) -> hooks.put(id, overridden(trait, Trait.class)));
+        allTraits().forEach((id, trait) -> hooks.put(id, TraitSides.overridden(trait, Trait.class)));
         return hooks;
     }
 
@@ -443,60 +546,6 @@ class TraitReachabilityTest {
                     file.getFileName().toString().replace(".json", "")), definition.trait());
         }
         return traits;
-    }
-
-    /** Which sides {@code trait} has a hook on, following {@link Trait#combatSeams} into its seams. */
-    private static Set<Side> sidesOf(Trait trait) {
-        Set<Side> sides = EnumSet.noneOf(Side.class);
-        for (String hook : overridden(trait, Trait.class)) {
-            sides.addAll(TRAIT_HOOK_SIDES.getOrDefault(hook, Set.of()));
-            if (hook.equals("combatSeams")) {
-                List<CombatSeam> seams = new ArrayList<>();
-                trait.combatSeams(seams::add);
-                for (CombatSeam seam : seams) {
-                    for (String seamHook : overridden(seam, CombatSeam.class)) {
-                        sides.addAll(SEAM_HOOK_SIDES.getOrDefault(seamHook, Set.of()));
-                    }
-                }
-            }
-        }
-        return sides;
-    }
-
-    /** The {@code iface} hooks {@code implementation} overrides, in declaration order. */
-    private static List<String> overridden(Object implementation, Class<?> iface) {
-        List<String> names = new ArrayList<>();
-        for (Method hook : iface.getDeclaredMethods()) {
-            if (!hook.isDefault()) {
-                continue;
-            }
-            try {
-                Method actual = implementation.getClass().getMethod(hook.getName(), hook.getParameterTypes());
-                if (!actual.getDeclaringClass().equals(iface)) {
-                    names.add(hook.getName());
-                }
-            } catch (NoSuchMethodException e) {
-                // A non-public implementation class: getMethod cannot see it, so fall back to the
-                // declared methods of the class and its supertypes.
-                if (declaresDeeply(implementation.getClass(), hook)) {
-                    names.add(hook.getName());
-                }
-            }
-        }
-        names.sort(Comparator.naturalOrder());
-        return names;
-    }
-
-    private static boolean declaresDeeply(Class<?> type, Method hook) {
-        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
-            try {
-                current.getDeclaredMethod(hook.getName(), hook.getParameterTypes());
-                return true;
-            } catch (NoSuchMethodException ignored) {
-                // keep walking
-            }
-        }
-        return false;
     }
 
     private static Set<String> hookNames(Class<?> iface) {

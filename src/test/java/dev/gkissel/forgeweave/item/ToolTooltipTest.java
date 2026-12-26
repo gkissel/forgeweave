@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -43,6 +44,8 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.client.StationText;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.material.ShippedMaterials;
+import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.Embossing;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
@@ -50,6 +53,7 @@ import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
 import dev.gkissel.forgeweave.tool.ToolLevel;
 import dev.gkissel.forgeweave.tool.ToolLeveling;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
 import dev.gkissel.forgeweave.tool.ToolStats;
 import javax.annotation.Nullable;
@@ -505,9 +509,9 @@ class ToolTooltipTest {
                 section(tooltip, partName("stone", STONE_COLOR, "large_plate")));
     }
 
-    /** Heavy armor takes its stats from the plating alone, so its large plate lists traits only. */
+    /** Heavy armor takes its stats from the plating alone, so its other parts say what they give (issue #1481). */
     @Test
-    void heavyArmorsLargePlateShowsNoStats() {
+    void anArmorPartWithNoStatsSaysWhatItGives() {
         ItemStack piece = new ItemStack(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get());
         piece.set(ForgeweaveDataComponents.TOOL_MATERIALS.get(), new ToolMaterials(WOOD_ID, Optional.of(STONE_ID),
                 Optional.empty(), List.of(WOOD_ID, WOOD_ID, STONE_ID)));
@@ -516,8 +520,33 @@ class ToolTooltipTest {
         List<Component> tooltip = new ArrayList<>();
         ToolTooltip.appendArmor(piece, registriesWithStoneAndWood(), true, tooltip);
 
-        assertEquals(List.of(traitLine("cheap", STONE_COLOR)),
+        assertEquals(List.of(StationText.armorPartRole(ToolConstants.Role.EXTRA), traitLine("cheap", STONE_COLOR)),
                 section(tooltip, partName("stone", STONE_COLOR, "large_plate")));
+        assertEquals(StationText.armorPartRole(ToolConstants.Role.MAILLE),
+                section(tooltip, partName("wood", WOOD_COLOR, "maille")).getFirst());
+    }
+
+    /** A trait on two parts is explained once and marked on the second; one that needs a tool says so. */
+    @Test
+    void anArmorTooltipSaysWhichTraitsAddNothing() throws IOException {
+        HolderLookup.Provider registries = ShippedMaterials.registries();
+        ToolAssemblyRecipes.Entry entry = ToolAssemblyRecipes.ENTRIES.stream()
+                .filter(row -> row.constants() == ToolConstants.HEAVY_CHESTPLATE).findFirst().orElseThrow();
+        for (String[] expected : new String[][] {{"cobalt", "repeated"}, {"flint", "idle_on_armor"}}) {
+            ItemStack piece = ToolAssemblyRecipes.assemble(registries, entry, List.of(forgeweave("cobalt"),
+                    forgeweave("iron"), forgeweave(expected[0]))).orElseThrow();
+            List<Component> tooltip = new ArrayList<>();
+            ToolTooltip.appendArmor(piece, registries, true, tooltip);
+            for (String note : List.of("repeated", "idle_on_armor")) {
+                assertEquals(note.equals(expected[1]) ? 1 : 0, tooltip.stream()
+                        .filter(line -> line.toString().contains("'tooltip.forgeweave.trait." + note + "'")).count(),
+                        expected[0] + " large plate: " + note);
+            }
+        }
+    }
+
+    private static ResourceLocation forgeweave(String path) {
+        return ResourceLocation.fromNamespaceAndPath("forgeweave", path);
     }
 
     /** The lines under {@code heading}, up to the next blank one. */

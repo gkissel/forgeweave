@@ -152,6 +152,12 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
             body.addAll(StationText.traits(loaded.get().color(), patternPart
                     .map(part -> ToolAssemblyRecipes.partTraits(part, loaded.get()))
                     .orElseGet(() -> loaded.get().traits().forPart(PartItem.Kind.NONE))));
+            List<Component> inHeavyArmor = patternPart
+                    .map(part -> StationText.inHeavyArmor(part, loaded.get())).orElse(List.of());
+            if (!inHeavyArmor.isEmpty()) {
+                body.add(null);
+                body.addAll(inHeavyArmor);
+            }
         } else {
             caption = title;
             if (body.isEmpty()) {

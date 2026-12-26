@@ -41,6 +41,9 @@
   "traits": {
     "general": [
       "forgeweave:stonebound"
+    ],
+    "armor": [
+      "forgeweave:battleworn"
     ]
   },
   "crafting_items": [

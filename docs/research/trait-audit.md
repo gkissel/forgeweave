@@ -86,7 +86,7 @@ on the issue. A trait grants on two sides: **tool** (head, handle, extra, bow, b
 fletching and the projectile scope) and **armor** (plating and maille). Whether a trait can reach a
 side is decided entirely by which hooks it overrides and where those hooks are driven from, so the
 mapping below is the core of every per-material answer. It is encoded as
-`TraitReachabilityTest.TRAIT_HOOK_SIDES` and a new hook fails the build until it is added.
+`TraitSides.TRAIT_HOOKS` and a new hook fails the build until it is added.
 
 | `Trait` hook | Driven from | Tool | Armor |
 | --- | --- | --- | --- |
@@ -226,13 +226,11 @@ what it can see. Each is named in the test's own javadoc too.
    pattern exists among modifiers: `fins`, `mending_moss`, `beheading`, `glowing`, `blasting` and
    `veinmine` all carry their behaviour outside the `Modifier` interface, keyed by id. Every one was
    checked by hand and every one is wired.
-2. A parameterized behaviour class can override hooks on both sides and gate on a field.
-   `StatScalesWithWear` overrides `miningSpeed` and `onDefend` and picks between them on its `stat`
-   parameter, so reflection reports `stonebound` (mining speed) as reaching the armor side and
-   `battleworn` (protection) as reaching the tool side. Neither actually does. It is the only shipped
-   class with that shape; a genuinely stranded trait built on it would pass the guard. Widening the
-   guard would mean teaching it to read constructor parameters, which is a much larger surface than
-   the one class it would cover today.
+2. A hook that exists on a side can still give up there. `shocking` overrides `inventoryTick` and
+   returns unless the item is in the main hand. Issue #1481 found five materials whose armor carried
+   nothing but a trait of that shape. The guard now runs every armor hook on a worn piece, and the
+   traits that return early are listed in `TraitSides.HELD_ONLY`. `StatScalesWithWear` used to pick
+   its stat inside the hook; it is two records now, one per side, so the hook table is enough.
 3. A reachable hook says nothing about a reachable condition. `dusksnare` needs a night sky and a
    badly wounded non-boss mob; `aridiculous` needs a hot biome. No registry knows whether a player
    will ever meet those, so "can it fire" here means "is there a code path", not "will it happen".
@@ -253,20 +251,20 @@ column means the trait has at least one hook on each side, not that it is grante
 | `crude` / `crude2` | +5%/+10% damage against an unarmored target | yes | tool | ok |
 | `fractured` | flat +1.5 attack damage | yes | tool | ok |
 | `magnetic` / `magnetic2` | pulls item drops for 30 ticks after a break or hit, range by summed level | yes | both | ok |
-| `momentum` | mining speed grows by level/80 while breaking, decaying | yes | both | ok |
+| `momentum` | mining speed grows by level/80 while breaking, decaying | yes | tool | ok |
 | `lightweight` | +10% mining, attack and draw speed | yes | tool | ok |
 | `stonebound` | mining speed rises with durability lost | yes | tool | ok |
 | `petramor` | 10% chance per stone block mined to heal 5 durability | yes | tool | ok |
-| `insatiable` | consecutive hits add level/3 damage and level/3 durability cost | yes | both | ok |
+| `insatiable` | consecutive hits add level/3 damage and level/3 durability cost | yes | tool | ok |
 | `coldblooded` | +50% damage against a target at full health | yes | tool | ok |
 | `established` | more XP from kills and from block breaks | yes | tool | ok |
 | `quick` | large flat mining and attack speed bonus | yes | tool | ok |
 | `reinforced_core` | +1 modifier slot | yes | both | ok |
 | `alien` / `alien2` | distributes a rolled pool of durability, speed and attack over time | yes | both | ok |
-| `shocking` | builds a 0-100 charge from moving, mining and hitting; discharges into lightning damage or haste | yes | both | ok |
+| `shocking` | builds a 0-100 charge from moving, mining and hitting; discharges into lightning damage or haste | yes | tool | ok |
 | `slimey_green` / `slimey_blue` | 0.33% chance on a break or kill to spawn a hostile slime | yes | tool | ok |
 | `baconlicious` | 0.5% per break and 5% per kill to drop cooked porkchop | yes | tool | ok |
-| `tasty` | eats itself to feed a hungry holder, 5 durability per food | yes | both | ok |
+| `tasty` | eats itself to feed a hungry holder, 5 durability per food; worn, only at 10 food or less | yes | both | ok |
 | `vintage` | +1 modifier slot, -10% movement speed while held | yes | both | ok |
 | `duritos` | durability loss doubled 10%, free 40%, unchanged 50% | yes | both | ok |
 | `jagged` | attack damage rises with durability lost | yes | tool | ok |
@@ -393,7 +391,7 @@ column means the trait has at least one hook on each side, not that it is grante
 | `daybound` | Glowing by day, sometimes Night Vision after dark | yes | both | ok |
 | `batteredge` | +2.5 on a full-charge swing | yes | tool | ok |
 | `sparkforge` | 20% chance of Haste on hit | yes | tool | ok |
-| `unstable_core` | while in use, a small chance of a burst that hurts the wielder and anything close | yes | both | ok |
+| `unstable_core` | while in use, a small chance of a burst that hurts the wielder and anything close | yes | tool | ok |
 | `warbond` | +2 against a target weaker than the wielder | yes | tool | ok |
 | `steadfast` | +60 max durability | yes | both | ok |
 | `coilcharge` | knockback on every hit | yes | tool | ok |
@@ -428,6 +426,7 @@ column means the trait has at least one hook on each side, not that it is grante
 | `windstep` | one blow in ten misses | yes | both | ok |
 | `nightveil` | mobs notice the wearer at half distance in light 7 or below | yes | armor | ok |
 | `swiftstride` | +5% movement speed per worn piece | yes | armor | ok |
+| `static_shell` | charges over 50 blocks moved; a melee attacker takes 2 damage per charged worn piece | yes | armor | ok |
 | `battleworn` | protection rises with the piece's wear | yes | armor | ok |
 | `stormrind` | lightning does nothing to the wearer | yes | both | ok |
 | `blastvent` | an explosion throws the wearer instead of hurting them | yes | both | ok |

@@ -17,6 +17,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
@@ -95,6 +96,60 @@ class PlannerChoicesTest {
         ToolAssemblyRecipes.Entry hammer = ToolAssemblyRecipes.ENTRIES.stream()
                 .filter(row -> row.constants() == ToolConstants.HAMMER).findFirst().orElseThrow();
         assertEquals(Set.of(crumbling), names(amethystBronze(hammer, plan(hammer), 2, "")), "the same part in a hammer");
+    }
+
+    /** Issue #1481: an armor choice says what its part gives, and which of its traits add nothing there. */
+    @Test
+    void anArmorChoiceSaysWhatThePartGivesAndWhichTraitsAddNothing() {
+        ToolAssemblyRecipes.Entry entry = entryOf(ToolConstants.HEAVY_CHESTPLATE);
+        ResourceLocation cobalt = material("cobalt");
+        Blueprint plan = plan(entry).with(0, cobalt).with(1, material("iron")).with(2, cobalt);
+
+        assertEquals(List.of("gui.forgeweave.armor_part.plating", "gui.forgeweave.planner.trait_on_another_part"),
+                notes(entry, plan, 0, cobalt), "cobalt plating, with cobalt in the large plate too");
+        assertEquals(List.of("gui.forgeweave.armor_part.maille"), notes(entry, plan, 1, material("iron")));
+        assertEquals(List.of("gui.forgeweave.armor_part.large_plate", "gui.forgeweave.trait.idle_on_armor"),
+                notes(entry, plan, 2, material("flint")), "flint has one trait there, and it is for tools");
+
+        ToolAssemblyRecipes.Entry hammer = entryOf(ToolConstants.HAMMER);
+        assertEquals(List.of(), notes(hammer, plan(hammer), 2, material("stone")), "a tool part needs no note");
+    }
+
+    /** The station and the planner's stat panel say the same for the finished piece. */
+    @Test
+    void anArmorPieceListsItsPartsAndTheTraitsThatCountOnce() {
+        ToolAssemblyRecipes.Entry entry = entryOf(ToolConstants.HEAVY_CHESTPLATE);
+        ItemStack piece = plan(entry).with(0, material("cobalt")).with(1, material("iron")).with(2, material("cobalt"))
+                .preview(registries).orElseThrow();
+        assertEquals(List.of("gui.forgeweave.armor_part.row", "gui.forgeweave.armor_part.plating",
+                        "gui.forgeweave.armor_part.row", "gui.forgeweave.armor_part.maille",
+                        "gui.forgeweave.armor_part.row", "gui.forgeweave.armor_part.large_plate"),
+                keys(StationText.armorParts(registries, piece)));
+        assertEquals(List.of("gui.forgeweave.trait.repeated"), keys(StationText.armorTraitNotes(registries, piece)));
+
+        ItemStack mixed = plan(entry).with(0, material("cobalt")).with(1, material("iron")).with(2, material("flint"))
+                .preview(registries).orElseThrow();
+        assertEquals(List.of("gui.forgeweave.trait.idle_on_armor"), keys(StationText.armorTraitNotes(registries, mixed)));
+
+        ItemStack hammer = plan(entryOf(ToolConstants.HAMMER)).preview(registries).orElseThrow();
+        assertTrue(StationText.armorParts(registries, hammer).isEmpty() && StationText.armorTraitNotes(registries, hammer).isEmpty());
+    }
+
+    private static ToolAssemblyRecipes.Entry entryOf(ToolConstants.Entry constants) {
+        return ToolAssemblyRecipes.ENTRIES.stream().filter(row -> row.constants() == constants).findFirst().orElseThrow();
+    }
+
+    private static ResourceLocation material(String path) {
+        return ResourceLocation.fromNamespaceAndPath("forgeweave", path);
+    }
+
+    private static List<String> notes(ToolAssemblyRecipes.Entry entry, Blueprint plan, int slot, ResourceLocation material) {
+        return keys(choices(entry, plan, slot, "").stream().filter(choice -> choice.id().equals(material))
+                .findFirst().orElseThrow().notes());
+    }
+
+    private static List<String> keys(List<Component> lines) {
+        return lines.stream().map(line -> ((TranslatableContents) line.getContents()).getKey()).toList();
     }
 
     private static List<Component> amethystBronze(ToolAssemblyRecipes.Entry entry, Blueprint plan, int slot, String filter) {
