@@ -6,15 +6,20 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.item.ItemDisplayContext;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
+import com.mojang.math.Transformation;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -42,6 +47,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.CasterPartBlock;
+import dev.gkissel.forgeweave.block.ChannelDirection;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
 import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
@@ -51,6 +57,7 @@ import dev.gkissel.forgeweave.block.SearedChannelBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
 import dev.gkissel.forgeweave.block.SearedChuteBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
+import dev.gkissel.forgeweave.block.SlimeChannelBlock;
 import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.block.SearedTier;
 import dev.gkissel.forgeweave.client.model.ConnectedPaneGeometry;
@@ -350,6 +357,7 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
 
         dryingRack();
         smallGadgets();
+        slimeChannels();
 
         // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): plain cube_all geometry,
         // like the seared brick family, with one composited derived texture per ore (NOTICE.md).
@@ -1094,6 +1102,130 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
     private ModelFile railModel(String name, String parent, ResourceLocation texture) {
         return models().withExistingParent(name, mcLoc("block/" + parent))
                 .texture("rail", texture).renderType("cutout");
+    }
+
+    /**
+     * The slime channels: upstream's models/block/slime_channel{,_inner,_outer,_diagonal}.json over the
+     * running or, while powered, the still texture, turned as its six blockstates turn them (NOTICE.md).
+     * Upstream spins a wall channel around the wall's own axis, which a vanilla blockstate cannot, so each
+     * model also comes flowing sideways and the turn is looked up. Upstream's frames are 32 pixels wide
+     * and only their first 16 are drawn; the textures here are those 16, so every UV is doubled.
+     */
+    private void slimeChannels() {
+        // Each model is built once: asking for it again would add its faces a second time.
+        Map<String, ModelFile> models = new HashMap<>();
+        for (String shape : List.of("", "_inner", "_outer", "_diagonal")) {
+            for (String sideways : List.of("", "_sideways")) {
+                for (String still : List.of("", "_still")) {
+                    models.put(shape + sideways + still,
+                            slimeChannelModel(shape, !sideways.isEmpty(), !still.isEmpty()));
+                }
+            }
+        }
+        for (var channel : ForgeweaveBlocks.slimeChannels().values()) {
+            getVariantBuilder(channel.get()).forAllStates(state -> {
+                Direction side = state.getValue(SlimeChannelBlock.SIDE);
+                ChannelDirection direction = state.getValue(SlimeChannelBlock.DIRECTION);
+                Set<Direction> flows = Set.copyOf(direction.getFlows(side));
+                String shape = direction.isDiagonal() ? "_diagonal" : switch (state.getValue(SlimeChannelBlock.CONNECTED)) {
+                    case NONE -> "";
+                    case INNER -> "_inner";
+                    case OUTER -> "_outer";
+                };
+                for (int turn = 0; turn < 32; turn++) {
+                    boolean sideways = turn >= 16;
+                    int x = turn / 4 % 4 * 90;
+                    int y = turn % 4 * 90;
+                    Transformation rotation = BlockModelRotation.by(x, y).getRotation();
+                    Set<Direction> turned = (direction.isDiagonal() ? ChannelDirection.NORTHWEST : ChannelDirection.NORTH)
+                            .getFlows(Direction.DOWN).stream()
+                            .map(flow -> rotation.rotateTransform(sideways ? flow.getClockWise() : flow))
+                            .collect(Collectors.toSet());
+                    if (rotation.rotateTransform(Direction.DOWN) == side && turned.equals(flows)) {
+                        return ConfiguredModel.builder()
+                                .modelFile(models.get(shape + (sideways ? "_sideways" : "")
+                                        + (state.getValue(SlimeChannelBlock.POWERED) ? "_still" : "")))
+                                .rotationX(x).rotationY(y).build();
+                    }
+                }
+                throw new IllegalStateException("no turn for " + state);
+            });
+            simpleBlockItem(channel.get(), models.get(""));
+        }
+    }
+
+    private ModelFile slimeChannelModel(String shape, boolean sideways, boolean still) {
+        String name = "slime_channel" + shape + (sideways ? "_sideways" : "") + (still ? "_still" : "");
+        ResourceLocation slime = modLoc("derived/block/slime_channel_" + (still ? "still" : "flow"));
+        BlockModelBuilder model = models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", slime).texture("slime", slime).renderType("translucent");
+        switch (shape) {
+            case "" -> slimeBox(model, sideways, new float[] {0, 0, 0, 16, 8, 16}, Map.of(
+                    Direction.NORTH, new float[] {0, 8, 16, 16, 0}, Direction.EAST, new float[] {0, 0, 8, 16, 270},
+                    Direction.SOUTH, new float[] {0, 0, 16, 8, 0}, Direction.WEST, new float[] {8, 0, 16, 16, 90},
+                    Direction.UP, new float[] {0, 0, 16, 16, 180}, Direction.DOWN, new float[] {0, 0, 16, 16, 0}));
+            case "_inner" -> slimeBox(model, sideways, new float[] {0, 0, 0, 16, 8, 8}, Map.of(
+                    Direction.NORTH, new float[] {0, 8, 16, 16, 0}, Direction.EAST, new float[] {0, 8, 8, 16, 270},
+                    Direction.SOUTH, new float[] {0, 0, 16, 8, 180}, Direction.WEST, new float[] {8, 8, 16, 16, 90},
+                    Direction.UP, new float[] {0, 8, 16, 16, 180}, Direction.DOWN, new float[] {0, 8, 16, 16, 0}));
+            case "_outer" -> {
+                slimeBox(model, sideways, new float[] {0, 8, 8, 16, 16, 16}, Map.of(
+                        Direction.NORTH, new float[] {0, 0, 16, 8, 0}, Direction.EAST, new float[] {0, 0, 8, 8, 0},
+                        Direction.SOUTH, new float[] {0, 0, 16, 8, 0}, Direction.WEST, new float[] {8, 0, 16, 8, 0},
+                        Direction.UP, new float[] {0, 0, 16, 8, 180}));
+                slimeBox(model, sideways, new float[] {0, 0, 0, 16, 8, 16}, Map.of(
+                        Direction.NORTH, new float[] {0, 8, 16, 16, 0}, Direction.EAST, new float[] {0, 0, 8, 16, 270},
+                        Direction.SOUTH, new float[] {0, 8, 16, 16, 0}, Direction.WEST, new float[] {8, 0, 16, 16, 90},
+                        Direction.DOWN, new float[] {0, 0, 16, 16, 0}));
+                slimeBox(model, sideways, new float[] {0, 8, 0, 16, 8, 8}, Map.of(
+                        Direction.UP, new float[] {0, 8, 16, 16, 180}));
+            }
+            default -> {
+                model.texture("diagonal", modLoc("derived/block/slime_channel_" + (still ? "still_diagonal" : "diagonal")));
+                slimeBox(model, sideways, new float[] {0, 0, 0, 16, 8, 16}, Map.of(
+                        Direction.NORTH, new float[] {0, 0, 8, 16, 270}, Direction.EAST, new float[] {0, 0, 8, 16, 270},
+                        Direction.SOUTH, new float[] {8, 0, 16, 16, 90}, Direction.WEST, new float[] {8, 0, 16, 16, 90},
+                        Direction.UP, new float[] {0, 0, 16, 16, 180}, Direction.DOWN, new float[] {0, 0, 16, 16, 0}));
+            }
+        }
+        return model;
+    }
+
+    /**
+     * One element of a slime channel model: {@code box} is its two corners, {@code faces} each face's UV
+     * and turn. {@code sideways} spins the lot a quarter turn clockwise seen from above.
+     */
+    private static void slimeBox(BlockModelBuilder model, boolean sideways, float[] box, Map<Direction, float[]> faces) {
+        var element = model.element();
+        if (sideways) {
+            element.from(16 - box[5], box[1], box[0]).to(16 - box[2], box[4], box[3]);
+        } else {
+            element.from(box[0], box[1], box[2]).to(box[3], box[4], box[5]);
+        }
+        for (Direction face : Direction.values()) {
+            float[] uv = faces.get(face);
+            if (uv == null) {
+                continue;
+            }
+            boolean flat = face.getAxis() == Direction.Axis.Y;
+            int turn = (int) uv[4] + (sideways && flat ? face == Direction.UP ? 90 : 270 : 0);
+            Direction placed = sideways && !flat ? face.getClockWise() : face;
+            var builder = element.face(placed).uvs(uv[0], uv[1], uv[2], uv[3])
+                    .texture(flat && model.toJson().getAsJsonObject("textures").has("diagonal") ? "#diagonal" : "#slime")
+                    .tintindex(0).rotation(ModelBuilder.FaceRotation.values()[turn / 90 % 4]);
+            // The faces inside the block have no neighbour to hide them.
+            float edge = switch (face) {
+                case DOWN -> box[1];
+                case UP -> 16 - box[4];
+                case NORTH -> box[2];
+                case SOUTH -> 16 - box[5];
+                case WEST -> box[0];
+                case EAST -> 16 - box[3];
+            };
+            if (edge == 0) {
+                builder.cullface(placed);
+            }
+        }
     }
 
     /**

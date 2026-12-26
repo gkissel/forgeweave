@@ -545,6 +545,12 @@ public final class ForgeweaveCreativeTab {
                 clientOption(ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS));
         // The small gadgets, upstream's own tabGadgets entries (TinkerGadgets#registerBlocks/Items).
         ForgeweaveItems.smallGadgets().forEach(gadget -> enabledOnly(rawOutput).accept(gadget.get()));
+        // Upstream lists SlimeType.VISIBLE_COLORS, which leaves pink out as it does for the slings.
+        ForgeweaveItems.slimeChannels().forEach((colour, channel) -> {
+            if (colour != SlimeColour.PINK) {
+                enabledOnly(rawOutput).accept(channel.get());
+            }
+        });
     }
 
     /**

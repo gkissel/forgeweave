@@ -124,6 +124,9 @@ public final class ContentFamilies {
         if (ForgeweaveItems.smallGadgets().stream().anyMatch(gadget -> gadget.get() == item)) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.GADGETS);
         }
+        if (ForgeweaveItems.slimeChannels().values().stream().anyMatch(channel -> channel.get() == item)) {
+            return ForgeweaveConfig.enabled(ForgeweaveConfig.GADGETS);
+        }
         if (item == ForgeweaveItems.MODIFIER_WORKTABLE.get()) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIER_WORKTABLE);
         }

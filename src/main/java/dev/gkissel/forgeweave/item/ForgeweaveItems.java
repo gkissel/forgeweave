@@ -607,6 +607,19 @@ public final class ForgeweaveItems {
         return List.of(STONE_TORCH, STONE_LADDER, PUNJI_STICKS, WOODEN_RAIL, STONE_STICK);
     }
 
+    private static final Map<SlimeColour, DeferredItem<BlockItem>> SLIME_CHANNELS = registerSlimeChannels();
+
+    /** The six slime channels by colour, in colour order; the gadgets toggle gates them too (issue #1497). */
+    public static Map<SlimeColour, DeferredItem<BlockItem>> slimeChannels() {
+        return SLIME_CHANNELS;
+    }
+
+    private static Map<SlimeColour, DeferredItem<BlockItem>> registerSlimeChannels() {
+        Map<SlimeColour, DeferredItem<BlockItem>> items = new java.util.EnumMap<>(SlimeColour.class);
+        ForgeweaveBlocks.slimeChannels().forEach((colour, block) -> items.put(colour, blockItem(block)));
+        return Collections.unmodifiableMap(items);
+    }
+
     // Grout (docs/SCOPE.md M2 issue #93; placeable block per issue #129, overruling PR #115's
     // "plain item" deviation). Upstream 1.12 ships grout as one state of a multi-purpose "soil"
     // block shared with graveyard/consecrated soil and slimy mud (BlockSoil.SoilTypes, NOTICE.md) --
