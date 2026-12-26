@@ -14,7 +14,10 @@ import dev.gkissel.forgeweave.api.combat.CombatSeam;
  * {@code tools/tools/Scythe.java} {@code #onLeftClickEntity}, which re-attacks every entity in the
  * same 3x3x3 box its harvest covers, NOTICE.md).
  *
- * <p>Two things differ from upstream, both because this rides the shared pipeline instead of
+ * <p>The extra targets skip the attacker's allies, as {@link BroadswordSweep}'s do. Upstream's scythe
+ * has no such check; the maintainer decided on it in issue #1511.
+ *
+ * <p>Two other things differ from upstream, both because this rides the shared pipeline instead of
  * re-implementing the attack (ADR-0005 decision 3):
  *
  * <ul>
@@ -43,7 +46,8 @@ public record SweepAttackSeam(float radius) implements CombatSeam {
         }
         AABB box = hit.target().getBoundingBox().inflate(radius);
         List<LivingEntity> others = hit.level().getEntitiesOfClass(LivingEntity.class, box,
-                other -> other != hit.target() && other != attacker && other.isAlive() && other.isAttackable());
+                other -> other != hit.target() && other != attacker && other.isAlive() && other.isAttackable()
+                        && !attacker.isAlliedTo(other));
         if (others.isEmpty()) {
             return;
         }
