@@ -85,6 +85,23 @@ public class SmelteryMeltingGameTests {
                 (int) (MeltingRecipe.VALUE_INGOT * SmelteryCore.NETHER.yieldMultiplier())));
     }
 
+    /**
+     * The client reads the core's update tag over the items it already has. Loading the tag of an
+     * empty core has to clear them, or ore that has melted stays drawn until the chunk reloads.
+     */
+    @GameTest(template = "smeltery")
+    public static void loadingAnEmptyCoresTagClearsItsItems(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = lavaFuelledSmeltery(helper);
+        var registries = helper.getLevel().registryAccess();
+        var empty = core.getUpdateTag(registries);
+        insert(helper, core, Items.IRON_ORE);
+        helper.assertFalse(core.meltingItems().stream().allMatch(ItemStack::isEmpty), "expected the ore to go in");
+
+        GameTestCompat.load(core, empty, registries);
+        helper.assertTrue(core.meltingItems().stream().allMatch(ItemStack::isEmpty), "expected the melted ore to be gone");
+        helper.succeed();
+    }
+
     /** A processed ore starts at its own amount in a Standard Core, so a Nether Core gives a third more: 192 mB. */
     @GameTest(template = "smeltery", timeoutTicks = 3200)
     public static void aProcessedOreMeltsAtAThirdMoreInANetherCore(GameTestHelper helper) {
