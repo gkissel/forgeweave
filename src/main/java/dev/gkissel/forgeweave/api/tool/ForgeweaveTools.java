@@ -87,9 +87,12 @@ public final class ForgeweaveTools {
      * The tool item for {@code definition}, ready to register with your own {@code DeferredRegister}.
      * Registering the item is yours to do; this only builds it, so that the stats the station's
      * formula uses and the ones the item's attributes use are the same numbers.
+     *
+     * <p>A tool never stacks, whatever {@code properties} says: it wears down, and the grindstone hands
+     * two matching stackable items back as one stack.
      */
     public static Item toolItem(ToolDefinition definition, Item.Properties properties) {
-        return factory().tool(definition, properties);
+        return factory().tool(definition, properties.stacksTo(1));
     }
 
     /** The part item for a part of {@code kind}, ready to register with your own {@code DeferredRegister}. */

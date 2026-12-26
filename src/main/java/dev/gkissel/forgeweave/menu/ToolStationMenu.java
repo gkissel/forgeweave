@@ -590,7 +590,7 @@ public class ToolStationMenu extends StationMenu {
             return;
         }
         pushedToolName = toolName;
-        if (owner instanceof ServerPlayer serverPlayer
+        if (owner instanceof ServerPlayer serverPlayer && !serverPlayer.isFakePlayer()
                 && NetworkRegistry.hasChannel(serverPlayer.connection, RenameStationItemPayload.TYPE.id())) {
             PacketDistributor.sendToPlayer(serverPlayer, new RenameStationItemPayload(containerId, toolName));
         }

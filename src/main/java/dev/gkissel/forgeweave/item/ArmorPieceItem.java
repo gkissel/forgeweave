@@ -344,6 +344,12 @@ public class ArmorPieceItem extends ArmorItem {
         return WornModifiers.complete(stack, WornModifiers.GUARDED_GAZE_ID);
     }
 
+    /** Two worn pieces must not merge into an empty one -- see {@link ToolItem#isRepairable} (issue #1507). */
+    @Override
+    public boolean isRepairable(ItemStack stack) {
+        return false;
+    }
+
     /** Repair is the station's, off the plating material's {@code repair_item} (D19) -- never the anvil's iron ingot. */
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
