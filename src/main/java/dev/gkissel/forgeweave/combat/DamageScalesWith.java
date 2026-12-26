@@ -57,7 +57,7 @@ public record DamageScalesWith(Source source, float coefficient, float cap) impl
             case WIELDER_HEALTH -> attacker == null ? 0.0F : attacker.getHealth() / attacker.getMaxHealth();
             case TARGET_MISSING_HEALTH -> hit.target().getMaxHealth() - hit.target().getHealth();
             case TARGET_MAX_HEALTH -> hit.target().getMaxHealth();
-            case IMPACT_VELOCITY -> attacker == null ? 0.0F : (float) attacker.getDeltaMovement().length();
+            case IMPACT_VELOCITY -> attacker == null ? 0.0F : (float) PlayerMotion.of(attacker).length();
         };
     }
 

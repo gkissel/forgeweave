@@ -67,6 +67,7 @@ import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
+import dev.gkissel.forgeweave.combat.PlayerMotion;
 import dev.gkissel.forgeweave.combat.ProjectileReflect;
 import dev.gkissel.forgeweave.combat.SpearAttack;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
@@ -379,6 +380,8 @@ public class Forgeweave {
         // once, which no per-item hook sees, so it rides the same per-player tick idiom as the bounce
         // handler just above. See CreativeFlightHandler.
         NeoForge.EVENT_BUS.addListener(CreativeFlightHandler::onPlayerTickPost);
+        // How fast a player really moves, for Kinetic. See PlayerMotion.
+        NeoForge.EVENT_BUS.addListener(PlayerMotion::onPlayerTickPost);
         // #1352 -- Buoyant, and the health above 20 a Vital set carries through a relog or the End.
         NeoForge.EVENT_BUS.addListener(WornModifiers::onPlayerTickPost);
         NeoForge.EVENT_BUS.addListener(WornModifiers::onLoggedOut);
