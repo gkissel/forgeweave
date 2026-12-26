@@ -269,7 +269,8 @@ class PartItemTest {
      */
     @Test
     void aLoosePartNamesEveryTraitItCanGive() {
-        assertEquals(List.of("fractured", "melee_protection", "lightweight"), traitsOf(ForgeweaveItems.PART_LARGE_PLATE.get()));
+        // A shield takes the large plate too. Heavy armor has a block of its own under the rest (issue #1481).
+        assertEquals(List.of("fractured", "melee_protection", "lightweight", "melee_protection"), traitsOf(ForgeweaveItems.PART_LARGE_PLATE.get()));
         assertEquals(List.of("lightweight", "fractured"), traitsOf(ForgeweaveItems.PART_BOW_LIMB.get()));
         assertEquals(List.of("fractured", "enderference"), traitsOf(ForgeweaveItems.PART_ARROW_HEAD.get()));
         // The shield reads the armor scope in every slot, its handle and binding included.

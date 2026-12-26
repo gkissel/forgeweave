@@ -561,7 +561,12 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
         List<Component> lines = new ArrayList<>(StationText.toolStats(tool));
         ToolMaterials materials = tool.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
-        if (materials != null) {
+        List<Component> armorParts = StationText.armorParts(registries(), tool);
+        if (!armorParts.isEmpty()) {
+            lines.add(null);
+            lines.add(Component.translatable("gui.forgeweave.tool_station.parts").withStyle(ChatFormatting.UNDERLINE));
+            lines.addAll(armorParts);
+        } else if (materials != null) {
             lines.add(null);
             lines.add(Component.translatable("gui.forgeweave.tool_station.materials").withStyle(ChatFormatting.UNDERLINE));
             lines.addAll(StationText.toolMaterials(registries(), materials));
@@ -577,9 +582,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
         traitCaption = Component.translatable("gui.forgeweave.tool_station.traits");
         // Each trait in its granting material's colour, as upstream's info panel does (issue #64).
-        List<Component> traits = materials == null
-                ? List.of()
-                : StationText.toolTraits(registries(), StationText.traitIdsOf(tool), tool);
+        List<Component> traits = new ArrayList<>();
+        if (materials != null) {
+            traits.addAll(StationText.toolTraits(registries(), StationText.traitIdsOf(tool), tool));
+            traits.addAll(StationText.armorTraitNotes(registries(), tool));
+        }
         traitLines = traits.isEmpty()
                 ? List.of(Component.translatable("gui.forgeweave.tool_station.no_traits").withStyle(ChatFormatting.GRAY))
                 : traits;

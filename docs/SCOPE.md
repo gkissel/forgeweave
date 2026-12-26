@@ -230,13 +230,13 @@ Magnitudes are clone constants (upstream paths in NOTICE.md rows). Scope `(head)
 | crumbling (head) | knightslime, amethyst bronze | ×1.5 speed on blocks needing no tool |
 | unnatural | knightslime | +1 speed per tool-tier level above the block's requirement |
 | baconlicious (head) | pig iron | bacon: 0.5%/block, 5%/kill |
-| tasty | pig iron | while held and hungry, occasionally feeds the holder for 5 durability |
+| tasty | pig iron | while held and hungry, occasionally feeds the holder for 5 durability; worn, only at 10 food or less and never to the point of breaking (#1481) |
 | splintering (head) | bone (retrofit) | stacking +0.3/hit bleed-splinter, caps +1.8 |
 | dense | bronze | up to ~42% chance to halve durability cost, scaling as the tool wears |
 | poisonous | lead | Poison I 5 s on hit |
 | heavy | lead | full knockback resistance while held |
 | holy | silver | +5 vs undead + Weakness 2.5 s |
-| shocking | electrum | 0–100 charge from movement/mining/hits; discharge: +5 lightning damage (serialized) |
+| shocking | electrum | 0–100 charge from movement/mining/hits; discharge: +5 lightning damage (serialized). Armor has its own static_shell (#1481): 50 blocks charge a piece, and a melee attacker takes 2 damage from each charged piece |
 | sharp (head) | steel | armor-ignoring bleed DoT (~0.33/15 ticks, 6 s) |
 | stiff | steel | −1 incoming damage while blocking |
 | lacerating | nahuatl | bleed DoT on hit — same effect as the scimitar, up to 3 bleeds at once |
