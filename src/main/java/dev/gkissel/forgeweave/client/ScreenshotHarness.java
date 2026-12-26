@@ -275,6 +275,11 @@ public final class ScreenshotHarness {
             new HarnessScreen("tool_station_sword", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_BROADSWORD.get()),
                     player -> selectTab(player, ForgeweaveItems.TOOL_BROADSWORD.get())),
+            // A name wider than the panel, which has to shrink instead of running over the frame.
+            new HarnessScreen("tool_station_long_name", ForgeweaveBlocks.TOOL_STATION,
+                    (level, pos) -> loadToolParts(level, pos, ForgeweaveItems.TOOL_BROADSWORD.get(),
+                            Integer.MAX_VALUE, "atomic_matter_alloy"),
+                    player -> selectTab(player, ForgeweaveItems.TOOL_BROADSWORD.get())),
             // #733: the selection grid's second page (the Tool Forge's roster is the one that
             // overflows a page) and the placed-parts preview on a build tab.
             new HarnessScreen("tool_forge_selection_page2", ForgeweaveBlocks.TOOL_FORGE,
@@ -631,9 +636,9 @@ public final class ScreenshotHarness {
     private static final String DRYING_RACK_ONLY_PROPERTY = "forgeweave.screenshot_harness_drying_rack_only";
     /** Opt-in, {@code -PharnessSmallGadgetsOnly}: capture the small gadgets placed in the world and exit. */
     private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
-    /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge} and {@code tool_station_sword}. */
+    /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge}, {@code tool_station_sword} and {@code tool_station_long_name}. */
     private static final int PLANNER_STATIONS_FROM = 2;
-    private static final int PLANNER_STATIONS_TO = 5;
+    private static final int PLANNER_STATIONS_TO = 6;
     /** Which of {@link PlannerHarnessCaptures#SCENES} is on screen. */
     private static int plannerSceneIndex;
 
@@ -3468,13 +3473,17 @@ public final class ScreenshotHarness {
      * armor tab stands for four pieces and its representative is not necessarily the one asked for.
      */
     private static void loadToolParts(ServerLevel level, BlockPos pos, Item tool, int count) {
+        loadToolParts(level, pos, tool, count, "iron");
+    }
+
+    private static void loadToolParts(ServerLevel level, BlockPos pos, Item tool, int count, String material) {
         if (!(level.getBlockEntity(pos) instanceof ToolStationBlockEntity station)) {
             return;
         }
         ToolAssemblyRecipes.entryFor(new ItemStack(tool)).ifPresent(entry -> {
             for (int i = 0; i < Math.min(count, entry.slotCount()); i++) {
                 ItemStack part = new ItemStack(entry.part(i));
-                part.set(ForgeweaveDataComponents.MATERIAL.get(), material("iron"));
+                part.set(ForgeweaveDataComponents.MATERIAL.get(), material(material));
                 station.container().setItem(i, part);
             }
         });
