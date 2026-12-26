@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.caster;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * How many of the waiting items an Alloy Caster melts next: as many as it takes to fill the most casts,
@@ -76,6 +77,14 @@ public record AlloyPlan(List<Integer> items, int casts, int lacking) {
             return taken;
         }).toList();
         return new AlloyPlan(part, 0, -1);
+    }
+
+    /** The most casts {@code supplies} fill with nothing held, in as many batches as that takes. */
+    public static AlloyPlan ofAll(List<Integer> ratio, int result, int perCast, List<Supply> supplies) {
+        List<Integer> melted = IntStream.range(0, ratio.size()).mapToObj(fluid -> supplies.stream()
+                .filter(supply -> supply.fluid == fluid).mapToInt(supply -> supply.count * supply.perItem).sum()).toList();
+        int casts = new Mix(ratio, result, perCast, melted, 0).casts(Integer.MAX_VALUE);
+        return forCasts(new Mix(ratio, result, perCast, ratio.stream().map(fluid -> 0).toList(), 0), supplies, Math.max(1, casts));
     }
 
     /** The index of the first fluid that {@code supplies} are too little of for a single cast, or -1. */

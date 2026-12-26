@@ -21,6 +21,6 @@ public class SearedCasterBlock extends CasterBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SearedCasterBlockEntity(pos, state);
+        return ForgeweaveBlockEntities.SEARED_CASTER.get().create(pos, state);
     }
 }

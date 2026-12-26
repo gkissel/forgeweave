@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_pan",
+  "fluid": "forgeweave:molten_stellar_steel",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:pan",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_steel"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:stellar_steel_ingot"
+    }
+  ]
+}

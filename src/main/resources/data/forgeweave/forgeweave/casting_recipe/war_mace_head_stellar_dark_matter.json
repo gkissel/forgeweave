@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_war_mace_head",
+  "fluid": "forgeweave:molten_stellar_dark_matter",
+  "amount": 1152,
+  "result": {
+    "id": "forgeweave:war_mace_head",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_dark_matter"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:dark_matter"
+    }
+  ]
+}

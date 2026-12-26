@@ -1,0 +1,38 @@
+{
+  "head": {
+    "durability": 220,
+    "mining_speed": 6.5,
+    "attack_damage": 2.5
+  },
+  "handle": {
+    "durability_modifier": 0.9,
+    "durability": 40
+  },
+  "extra_durability": 45,
+  "bow": {
+    "drawspeed": 0.7,
+    "range": 1.3,
+    "bonus_damage": 2.0
+  },
+  "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
+  "traits": {
+    "general": [
+      "forgeweave:keen_edge"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": "scc:star_shard",
+      "value": 144
+    }
+  ],
+  "repair_item": "scc:star_shard",
+  "enchantability": 20,
+  "color": "#7C5AD8",
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:star_shard"
+    }
+  ]
+}

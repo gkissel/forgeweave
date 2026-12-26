@@ -10,8 +10,8 @@ mod modrinth geckolib 5.5.8 36d2f90a74f68ace6f31a289fcdb6f07bcf70c890e9dc20c293c
 mod modrinth ntm-next 1.1.0+mc26.2 09b238a9440ab1514a1249c48dcc066271751fbf5b17524e9dd4f369cb8ce6cdd831e37e36e5451df2b43ca90f306a398062f6de16d3b677fe2ad6ddfce5ee79 hbm-neoforge-1.1.0+mc26.2.jar
 mod modrinth crankshaft 1.8.0+mc26.2 9bcb9e9afb834baf670f0bd2b13c5c030a688a81d38b653dd794ba73a70198e5ee2f1109719ea9ff6f5356caa033d2c013656e7cc1d6bbcbd5dfdbd58eaa7d12 crankshaft-neoforge-1.8.0+mc26.2.jar
 without forgedindamascus-* useful-ores-* geckolib-* hbm-* crankshaft-*
-recipes 8885
-recipes-off 8885
+recipes 8987
+recipes-off 8987
 materials 88
 # 26.1.2:
 # mod modrinth forged-in-damasucs 1.3-26.1.2 f49737350d521b35bf24f9f16db909c9de8784f2520ae30ffd6e93f9ddf9f3565a2eb3c47218a38faa9e892fe782936e1d7da33a8e83d52d367d560a4b22db62 forgedindamascus-1.3-26.1.2.jar

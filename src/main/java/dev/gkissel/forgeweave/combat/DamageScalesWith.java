@@ -1,8 +1,10 @@
 package dev.gkissel.forgeweave.combat;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
@@ -57,8 +59,13 @@ public record DamageScalesWith(Source source, float coefficient, float cap) impl
             case WIELDER_HEALTH -> attacker == null ? 0.0F : attacker.getHealth() / attacker.getMaxHealth();
             case TARGET_MISSING_HEALTH -> hit.target().getMaxHealth() - hit.target().getHealth();
             case TARGET_MAX_HEALTH -> hit.target().getMaxHealth();
-            case IMPACT_VELOCITY -> attacker == null ? 0.0F : (float) attacker.getDeltaMovement().length();
+            case IMPACT_VELOCITY -> attacker == null ? 0.0F : (float) motion(attacker).length();
         };
+    }
+
+    /** A player's own steps never reach their delta movement on the server, only what their client reported. */
+    private static Vec3 motion(LivingEntity attacker) {
+        return attacker instanceof ServerPlayer player ? player.getKnownMovement() : attacker.getDeltaMovement();
     }
 
     private static float remainingDurabilityFraction(ItemStack weapon) {

@@ -204,6 +204,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.mekanismTeleportMaxDistance", "Mekanism Teleport Range");
         add("forgeweave.configuration.radiationShieldingPerLevel", "Radiation Shielding per Level");
         add("forgeweave.configuration.mysticalAgricultureAugments", "Mystical Agriculture Augments");
+        add("forgeweave.configuration.ae2Autocrafting", "Applied Energistics 2 Autocrafting");
         add("forgeweave.configuration.genCobalt", "Generate Cobalt");
         add("forgeweave.configuration.cobaltRate", "Cobalt Rate");
         add("forgeweave.configuration.genArdite", "Generate Ardite");
@@ -1741,6 +1742,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.reinforced_alloy", "Reinforced Alloy");
         add("material.forgeweave.atomic_alloy", "Atomic Alloy");
         add("material.forgeweave.hellforged", "Hellforged Metal");
+        // #1331: Super Cool Calculator. Its neutronium and dark matter share a name with other mods' metals,
+        // so ours say which one it is, as Cosmic Neutronium does.
+        add("material.forgeweave.stellar_steel", "Stellar Steel");
+        add("material.forgeweave.stellar_neutronium", "Stellar Neutronium");
+        add("material.forgeweave.stellar_dark_matter", "Stellar Dark Matter");
+        add("material.forgeweave.star_shard", "Star Shard");
         add("material.forgeweave.refined_obsidian", "Refined Obsidian");
         add("material.forgeweave.refined_glowstone", "Refined Glowstone");
         add("material.forgeweave.hdpe", "HDPE");
@@ -2441,6 +2448,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.SOULARIUM, "Molten Soularium");
         addFluid(ForgeweaveFluids.TIN, "Molten Tin");
         addFluid(ForgeweaveFluids.HELLFORGED, "Molten Hellforged Metal");
+        addFluid(ForgeweaveFluids.STELLAR_STEEL, "Molten Stellar Steel");
+        addFluid(ForgeweaveFluids.STELLAR_NEUTRONIUM, "Molten Stellar Neutronium");
+        addFluid(ForgeweaveFluids.STELLAR_DARK_MATTER, "Molten Stellar Dark Matter");
         addFluid(ForgeweaveFluids.TITANIUM, "Molten Titanium");
         addFluid(ForgeweaveFluids.TUNGSTEN, "Molten Tungsten");
         addFluid(ForgeweaveFluids.URANIUM, "Molten Uranium");
@@ -4044,6 +4054,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.smeltery.caster_hub.title", "The Caster Hub");
         add("book.forgeweave.smeltery.caster_hub.text",
                 "One door for every Caster in the wall. Items go in here and it finds a Caster that can cast them.");
+        // #1329: how to wire a Caster to a storage network, and why a pattern isn't taken.
+        add("book.forgeweave.smeltery.caster_networks.title", "Storage Networks");
+        add("book.forgeweave.smeltery.caster_networks.text",
+                "Applied Energistics 2 can craft with a Caster. Put a Pattern Provider against it, or "
+                        + "against a Caster Hub to use them all, and set that side to In and out.\n\n"
+                        + "Use processing patterns. The Caster picks the cast and alloy.\n\n"
+                        + "Encode what your core gives: 2 raw iron make 3 ingots on a Standard Core and 4 on "
+                        + "a Nether Core. If a pattern wants more, its items stay in the network.");
         add("book.forgeweave.smeltery.caster_stops.title", "When It Stops");
         add("book.forgeweave.smeltery.caster_stops.text",
                 "No recipe: the chosen cast does not take this metal. Choose another.\n\n"
@@ -4769,6 +4787,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.stormward.name", "Stormward");
         add("trait.forgeweave.stormward.description",
                 "The worn side of a lightning edge: lightning passes through the wearer harmlessly.");
+        add("trait.forgeweave.star_hull.name", "Star Hull");
+        add("trait.forgeweave.star_hull.description", "Takes %s%% less damage from fire and explosions per piece worn, "
+                + "%s%% across a full set. A full set also takes no fall damage under the open sky at night.");
         add("trait.forgeweave.voidward.name", "Voidward");
         add("trait.forgeweave.voidward.description", "The worn side of a void-forged edge: every piece worn or "
                 + "held has a %s%% chance of its own to make a blow miss, so a full set turns aside about %s%% "

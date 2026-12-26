@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_excavator_head",
+  "fluid": "forgeweave:molten_stellar_steel",
+  "amount": 1152,
+  "result": {
+    "id": "forgeweave:excavator_head",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_steel"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:stellar_steel_ingot"
+    }
+  ]
+}

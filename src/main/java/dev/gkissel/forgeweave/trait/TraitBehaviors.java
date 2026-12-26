@@ -311,6 +311,7 @@ public final class TraitBehaviors {
                 .xmap(DamageTypeImmunity::new, DamageTypeImmunity::damageType));
         register("vent_explosions", NON_NEGATIVE_FLOAT.fieldOf("knockback_factor")
                 .xmap(VentExplosions::new, VentExplosions::knockbackFactor));
+        register("star_hull", ExtraCodecs.POSITIVE_FLOAT.fieldOf("amount").xmap(StarHull::new, StarHull::amount));
 
         // #1091. Held, not worn: Trait#knockbackResistance is the tool-side attribute, so this one
         // is registered here rather than with the armor batch above.
