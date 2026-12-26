@@ -35,6 +35,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -1111,6 +1113,35 @@ public class CombatTraitGameTests {
 
         primary.discard();
         nearby.discard();
+        helper.succeed();
+    }
+
+    /** An arc passes over the attacker's team and still reaches the stranger standing further away. */
+    @GameTest(template = "empty")
+    public static void arcingSkipsAllies(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Zombie primary = noAi(helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 2)));
+        Zombie teammate = noAi(helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 2, 2)));
+        Zombie stranger = noAi(helper.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 2, 2)));
+        float before = teammate.getHealth();
+
+        Scoreboard scoreboard = helper.getLevel().getScoreboard();
+        PlayerTeam team = scoreboard.addPlayerTeam("arcing_allies");
+        try {
+            scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+            scoreboard.addPlayerToTeam(teammate.getScoreboardName(), team);
+            onHitCharged(helper, player, tool(ForgeweaveItems.TOOL_HATCHET.get(), List.of(traitId("arcing2")), 3.0F),
+                    primary, 1.0F);
+        } finally {
+            scoreboard.removePlayerTeam(team);
+        }
+        helper.assertTrue(stranger.getHealth() < before, "the arc must still reach a stranger");
+        helper.assertTrue(teammate.getHealth() == before,
+                "the arc must skip a teammate, it took " + (before - teammate.getHealth()));
+
+        primary.discard();
+        teammate.discard();
+        stranger.discard();
         helper.succeed();
     }
 
