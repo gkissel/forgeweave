@@ -1357,10 +1357,12 @@ public final class ForgeweaveItems {
     // Issue #1282 -- the two borderless clear glasses; their colors hang off ForgeweaveBlocks#clearStainedGlassColors.
     public static final DeferredItem<BlockItem> BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("borderless_clear_glass", ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS);
     public static final DeferredItem<BlockItem> GLINTING_BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("glinting_borderless_clear_glass", ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS);
+    public static final DeferredItem<BlockItem> CLEAR_GLASS_PANE = ITEMS.registerSimpleBlockItem("clear_glass_pane", ForgeweaveBlocks.CLEAR_GLASS_PANE); // #1494
     static {
         ForgeweaveBlocks.clearStainedGlassColors().forEach(color -> {
             stainedGlassItem(color.borderless());
             stainedGlassItem(color.glinting());
+            stainedGlassItem(color.pane());
         });
     }
 

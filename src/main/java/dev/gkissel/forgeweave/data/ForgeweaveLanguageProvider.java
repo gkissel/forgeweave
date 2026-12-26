@@ -164,6 +164,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
+        add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -589,9 +590,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
             addBlock(color.block(), titleCase(color.dye().getName()) + " Stained Clear Glass");
             addBlock(color.borderless(), titleCase(color.dye().getName()) + " Stained Borderless Clear Glass");
             addBlock(color.glinting(), titleCase(color.dye().getName()) + " Stained Glinting Borderless Clear Glass");
+            addBlock(color.pane(), titleCase(color.dye().getName()) + " Stained Clear Glass Pane");
         }
         addBlock(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS, "Borderless Clear Glass"); // #1282
         addBlock(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS, "Glinting Borderless Clear Glass");
+        addBlock(ForgeweaveBlocks.CLEAR_GLASS_PANE, "Clear Glass Pane"); // #1494
 
         // What a core reports when a player uses it (issue #95: "the controller reports why an
         // invalid structure fails to form"). Positions are passed as three numbers so the message

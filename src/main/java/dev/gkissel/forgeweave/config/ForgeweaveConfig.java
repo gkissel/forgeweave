@@ -296,6 +296,15 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue BORDERLESS_GLASS;
 
     /**
+     * Clear glass panes (issue #1494), which 1.12 never had: the plain pane and its 16 colours. Off,
+     * nothing crafts them and they leave the creative tab and the recipe viewers. One already owned
+     * still places, drops itself and melts. Vanilla panes are not affected.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue CLEAR_GLASS_PANES;
+
+    /**
      * Issue #1336 (D-M8-28): the 14 built-in materials that later Minecraft versions brought, from
      * amethyst to slimewood. {@link dev.gkissel.forgeweave.material.MaterialFamily#MODERN} has the
      * list and every question about it. Off, nothing new is made of them; what exists keeps working
@@ -1116,7 +1125,7 @@ public final class ForgeweaveConfig {
         CLASSIC = builder
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
-                        "clear glass, the modern and Track B materials, Track B ore generation, the energized",
+                        "clear glass, clear glass panes, the modern and Track B materials, Track B ore generation, the energized",
                         "tank, the Seared Caster, the faster melting of better cores and the integrations with",
                         "other mods. Recipe viewers, block overlays and pack-defined traits and modifiers stay",
                         "on. Set it back to false and every option goes back to the value in its own file.")
@@ -1242,6 +1251,11 @@ public final class ForgeweaveConfig {
                 .comment("The most items a Seared Caster or an Alloy Caster melts or casts in one cycle. Below this",
                         "the size of the smeltery, furnace or reservoir decides.")
                 .defineInRange("searedCasterMaxBatch", SEARED_CASTER_MAX_BATCH_DEFAULT, 1, SEARED_CASTER_MAX_BATCH_DEFAULT);
+        CLEAR_GLASS_PANES = builder
+                .comment("If true, clear glass and stained clear glass can be crafted into panes, and clear glass",
+                        "panes can be dyed. With this off panes already in a world stay, drop themselves and",
+                        "still melt.")
+                .define("clearGlassPanes", true);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1596,7 +1610,7 @@ public final class ForgeweaveConfig {
         WORLDGEN_SPEC = builder.build();
 
         CLASSIC_OFF = Set.of(
-                ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, SEARED_CASTER,
+                ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, CLEAR_GLASS_PANES, SEARED_CASTER,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,

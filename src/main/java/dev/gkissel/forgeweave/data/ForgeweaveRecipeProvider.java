@@ -413,6 +413,36 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         }
         borderlessConversions(recipeOutput, ForgeweaveBlocks.CLEAR_GLASS.get(),
                 ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        glassPanes(gated(recipeOutput));
+    }
+
+    /**
+     * Issue #1494: vanilla's glass pane recipes for clear glass. Six blocks make sixteen panes of the
+     * same color, and eight clear panes around a dye make eight stained ones.
+     */
+    private static void glassPanes(RecipeOutput output) {
+        glassPane(output, ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.CLEAR_GLASS_PANE.get());
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            glassPane(output, color.block().get(), color.pane().get());
+            ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, color.pane().get(), 8)
+                    .pattern("AAA")
+                    .pattern("ABA")
+                    .pattern("AAA")
+                    .define('A', ForgeweaveBlocks.CLEAR_GLASS_PANE.get())
+                    .define('B', DyeItem.byColor(color.dye()))
+                    .unlockedBy("has_clear_glass_pane", has(ForgeweaveBlocks.CLEAR_GLASS_PANE.get()))
+                    .save(output, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
+                            color.pane().getId().getPath() + "_from_clear_glass_pane"));
+        }
+    }
+
+    private static void glassPane(RecipeOutput output, ItemLike glass, ItemLike pane) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, pane, 16)
+                .pattern("AAA")
+                .pattern("AAA")
+                .define('A', glass)
+                .unlockedBy("has_glass", has(glass))
+                .save(output);
     }
 
     /**

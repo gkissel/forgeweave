@@ -256,10 +256,12 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         dropSelf(ForgeweaveBlocks.CLEAR_GLASS.get());
         dropSelf(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get()); // #1282
         dropSelf(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        dropSelf(ForgeweaveBlocks.CLEAR_GLASS_PANE.get()); // #1494
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             dropSelf(color.block().get());
             dropSelf(color.borderless().get()); // #1282
             dropSelf(color.glinting().get());
+            dropSelf(color.pane().get()); // #1494
         }
 
         // #839 / #929 -- Track B's ore family: createOreDrop like the ores above (#1368), dropping
