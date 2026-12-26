@@ -98,7 +98,10 @@ public class SlimePhysicsGameTests {
     private static void land(Entity entity, double speed) {
         entity.setDeltaMovement(0.0, -speed, 0.0);
         entity.setOldPosAndRot();
+        Vec3 from = entity.position();
         entity.move(MoverType.SELF, entity.getDeltaMovement());
+        // Where a tick checks for the fall since 26.4. Up to 26.3 move() did it itself.
+        entity.applyEffectsFromBlocks(from, entity.position());
     }
 
     private static Vec3 above(double height) {

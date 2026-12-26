@@ -47,12 +47,13 @@ public class CongealedSlimeBlock extends Block {
 
     /**
      * Upstream's {@code onFallenUpon}: {@code entity.fall(fallDistance, 0.0F)}, so no fall damage. A
-     * bouncing item also leaves the ground here, or {@code ItemEntity#tick} would hold it still.
+     * bouncing item also leaves the ground here, or {@code ItemEntity#tick} would hold it still. Since
+     * 26.4 this runs after the bounce, so an item on its way up is one that bounced.
      */
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         entity.causeFallDamage(fallDistance, 0.0F, level.damageSources().fall());
-        if (entity instanceof ItemEntity && entity.getDeltaMovement().y < MIN_BOUNCE_SPEED) {
+        if (entity instanceof ItemEntity && entity.getDeltaMovement().y > 0.0D) {
             entity.setOnGround(false);
         }
     }
