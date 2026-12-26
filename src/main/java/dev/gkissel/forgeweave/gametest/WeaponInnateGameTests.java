@@ -306,11 +306,11 @@ public class WeaponInnateGameTests {
     /** Same two attribute assertions {@code CombatGameTests} makes, against a given assembled tool. */
     private static void assertAttackAttributes(GameTestHelper helper, ItemStack tool, String name,
             double expectedDamage, double expectedAttackSpeed) {
-        double damage = modifier(tool, Attributes.ATTACK_DAMAGE.getKey(), name);
+        double damage = modifier(tool, Attributes.ATTACK_DAMAGE.key(), name);
         helper.assertTrue(Math.abs(damage - expectedDamage) < 0.001,
                 "expected the " + name + "'s attack damage modifier to read " + expectedDamage + ", got " + damage);
 
-        double speed = modifier(tool, Attributes.ATTACK_SPEED.getKey(), name);
+        double speed = modifier(tool, Attributes.ATTACK_SPEED.key(), name);
         helper.assertTrue(Math.abs(speed - (expectedAttackSpeed - 4.0)) < 0.001,
                 "expected the " + name + "'s attack speed modifier to read " + (expectedAttackSpeed - 4.0)
                         + " (" + expectedAttackSpeed + " attacks/second), got " + speed);

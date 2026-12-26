@@ -1,7 +1,6 @@
 package dev.gkissel.forgeweave.combat;
 
 import net.minecraft.core.Holder;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -121,7 +120,7 @@ record ArmorOverflow(float armor, float toughness) {
             return vanilla;
         }
         // An enchantment that cuts armor effectiveness (Breach) cuts these points by the same share.
-        float kept = Mth.clamp((1.0F - share) / (Math.min(base, EFFECTIVE_CAP) / EFFECTIVE_DIVISOR), 0.0F, 1.0F);
+        float kept = Math.clamp((1.0F - share) / (Math.min(base, EFFECTIVE_CAP) / EFFECTIVE_DIVISOR), 0.0F, 1.0F);
         float gained = kept * Math.max(0.0F,
                 effective(cappedArmor + armor, cappedToughness + toughness, incoming) - base);
         return incoming * (share - (share - floor) * gained / (gained + HALF_GAP));

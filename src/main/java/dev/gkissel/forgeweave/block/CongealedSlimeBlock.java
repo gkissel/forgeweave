@@ -71,7 +71,7 @@ public class CongealedSlimeBlock extends Block {
         if (!(living || entity instanceof ItemEntity) || speed <= -MIN_BOUNCE_SPEED) {
             return 0.0F;
         }
-        double fallen = Mth.clamp((entity.yo - entity.getY()) / speed, 0.0D, 1.0D);
+        double fallen = Math.clamp((entity.yo - entity.getY()) / speed, 0.0D, 1.0D);
         double vanillaRebound = (speed + fallen * entity.getGravity()) * Mth.lerp(fallen, 1.0D, AIR_DRAG);
         double factor = BOUNCE_FACTOR * speed / vanillaRebound;
         return (float) (living ? factor : factor / NON_LIVING_FACTOR);

@@ -324,7 +324,7 @@ public class CombatTraitGameTests {
 
         Double resistance = null;
         for (ItemAttributeModifiers.Entry entry : heavy.getAttributeModifiers().modifiers()) {
-            if (entry.attribute().is(Attributes.KNOCKBACK_RESISTANCE.getKey())
+            if (entry.attribute().is(Attributes.KNOCKBACK_RESISTANCE.key())
                     && entry.modifier().operation() == AttributeModifier.Operation.ADD_VALUE) {
                 resistance = entry.modifier().amount();
             }
@@ -334,7 +334,7 @@ public class CombatTraitGameTests {
 
         ItemStack plain = tool(ForgeweaveItems.TOOL_HATCHET.get(), List.of(), 3.0F);
         for (ItemAttributeModifiers.Entry entry : plain.getAttributeModifiers().modifiers()) {
-            helper.assertFalse(entry.attribute().is(Attributes.KNOCKBACK_RESISTANCE.getKey()),
+            helper.assertFalse(entry.attribute().is(Attributes.KNOCKBACK_RESISTANCE.key()),
                     "a tool without heavy must not carry knockback resistance");
         }
         helper.succeed();

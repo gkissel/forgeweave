@@ -28,6 +28,7 @@ class BuiltInPackFormatTest {
     @CsvSource({
             "resourcepacks/legacy, CLIENT_RESOURCES",
             "datapacks/apotheosis, SERVER_DATA",
+            "datapacks/mekanism, SERVER_DATA",
             "datapacks/powah, SERVER_DATA"})
     void thePackIsCompatibleWithThisMinecraftVersion(String pack, PackType type) throws IOException {
         SharedConstants.tryDetectVersion();

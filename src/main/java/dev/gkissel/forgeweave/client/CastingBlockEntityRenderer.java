@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -129,7 +128,7 @@ public class CastingBlockEntityRenderer implements BlockEntityRenderer<CastingBl
         state.output = extractItem(output, blockEntity);
 
         if (hasFluid) {
-            float fraction = Mth.clamp(fluid.getAmount() / (float) tank.getCapacity(), 0f, 1f);
+            float fraction = Math.clamp(fluid.getAmount() / (float) tank.getCapacity(), 0f, 1f);
             state.fluidSprite = FluidRenderUtil.stillSprite(fluid);
             state.fluidTint = FluidRenderUtil.tint(fluid);
             state.fluidTopY = topY(fraction, !input.isEmpty() || !output.isEmpty());
@@ -168,7 +167,7 @@ public class CastingBlockEntityRenderer implements BlockEntityRenderer<CastingBl
      */
     float topY(float fraction, boolean hasItem) {
         float ceiling = hasItem ? itemBaseY : fluidTopY;
-        return surfaceY + (ceiling - surfaceY) * Mth.clamp(fraction, 0f, 1f);
+        return surfaceY + (ceiling - surfaceY) * Math.clamp(fraction, 0f, 1f);
     }
 
     /**

@@ -356,13 +356,13 @@ class SaveCompatCorpusTest {
         }
         ProblemReporter.Collector loadProblems = new ProblemReporter.Collector();
         be.loadWithComponents(TagValueInput.create(loadProblems, registries, nbt));
-        if (!loadProblems.isEmpty()) {
+        if (loadProblems.hasAnyProblems()) {
             throw new IllegalStateException("block entity dropped data on load (" + what + "): " + loadProblems.getReport());
         }
         ProblemReporter.Collector saveProblems = new ProblemReporter.Collector();
         TagValueOutput out = TagValueOutput.createWithContext(saveProblems, registries);
         be.saveWithId(out);
-        if (!saveProblems.isEmpty()) {
+        if (saveProblems.hasAnyProblems()) {
             throw new IllegalStateException("block entity failed to save (" + what + "): " + saveProblems.getReport());
         }
         return out.buildResult();

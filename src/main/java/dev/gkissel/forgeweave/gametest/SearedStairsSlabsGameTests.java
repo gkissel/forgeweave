@@ -120,7 +120,7 @@ public class SearedStairsSlabsGameTests {
     private static void assertSameProperties(GameTestHelper helper, Block parent, Block child) {
         helper.assertTrue(child.defaultDestroyTime() == parent.defaultDestroyTime(),
                 "expected " + child + " to share " + parent + "'s destroy time");
-        helper.assertTrue(child.defaultBlockState().getSoundType() == parent.defaultBlockState().getSoundType(),
+        helper.assertTrue(child.defaultBlockState().getSounds().equals(parent.defaultBlockState().getSounds()),
                 "expected " + child + " to share " + parent + "'s sound type");
     }
 

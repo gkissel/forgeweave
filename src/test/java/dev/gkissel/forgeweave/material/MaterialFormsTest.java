@@ -237,8 +237,8 @@ class MaterialFormsTest {
                 continue;
             }
             Set<String> values = tagValues(FLUID_TAG_DIR + "/" + fluid.name() + ".json");
-            assertTrue(values.contains("forgeweave:" + fluid.name()), "c:" + fluid.name() + " -> " + values);
-            assertTrue(values.contains("forgeweave:flowing_" + fluid.name()), "c:" + fluid.name() + " -> " + values);
+            // One fluid since 26.4, which folded the flowing_ half into it.
+            assertEquals(Set.of("forgeweave:" + fluid.name()), values, "c:" + fluid.name());
         }
         assertTrue(ForgeweaveFluids.all().size() > 100,
                 "non-vacuity: expected the real fluid roster, saw " + ForgeweaveFluids.all().size());

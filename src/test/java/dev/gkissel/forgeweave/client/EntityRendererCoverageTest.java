@@ -48,7 +48,7 @@ class EntityRendererCoverageTest {
         List<String> missing = Arrays.stream(ForgeweaveEntities.class.getDeclaredFields())
                 .filter(field -> Modifier.isStatic(field.getModifiers()) && field.getType() == DeferredHolder.class)
                 .map(field -> field.getName())
-                .filter(name -> !source.contains("registerEntityRenderer(ForgeweaveEntities." + name + ".get()"))
+                .filter(name -> !source.contains("registerRenderer(ForgeweaveEntities." + name + ","))
                 .toList();
         assertTrue(missing.isEmpty(), () -> "entity types without a renderer registration (they render nothing): " + missing);
     }

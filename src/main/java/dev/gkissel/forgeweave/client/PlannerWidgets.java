@@ -11,6 +11,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -72,11 +72,11 @@ final class PlannerWidgets {
         int topH = b + PANEL_PLAIN_H;
         int x = area.left();
         int y = area.top();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BLANK, x, y, 0, 0, area.width(), topH, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, BLANK, x, y, 0, 0, area.width(), topH, SHEET, SHEET);
         for (int drawn = topH; drawn < area.height() - b; drawn += PANEL_PLAIN_H) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BLANK, x, y + drawn, 0, b, area.width(), Math.min(PANEL_PLAIN_H, area.height() - b - drawn), SHEET, SHEET);
+            graphics.blit(GuiPipeline.TEXTURED, BLANK, x, y + drawn, 0, b, area.width(), Math.min(PANEL_PLAIN_H, area.height() - b - drawn), SHEET, SHEET);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BLANK, x, area.bottom() - b, 0, PANEL_SHEET_H - b, area.width(), b, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, BLANK, x, area.bottom() - b, 0, PANEL_SHEET_H - b, area.width(), b, SHEET, SHEET);
     }
 
     /** The station's slot sprite, stretched when the box is bigger than the 18x18 slot. */
@@ -105,7 +105,7 @@ final class PlannerWidgets {
         int[] sw = {border, size - border * 2, border};
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 3; column++) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + dx[column], y + dy[row], u + s[column], v + s[row], dw[column], dh[row], sw[column], sw[row], sheet, sheet);
+                graphics.blit(GuiPipeline.TEXTURED, texture, x + dx[column], y + dy[row], u + s[column], v + s[row], dw[column], dh[row], sw[column], sw[row], sheet, sheet);
             }
         }
     }
@@ -165,9 +165,9 @@ final class PlannerWidgets {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             Font font = Minecraft.getInstance().font;
-            button(graphics, style, getX(), getY(), width, height, active && isHoveredOrFocused());
+            button(graphics, style, getX(), getY(), width, height, active && isHighlighted());
             FormattedCharSequence text = fit(font, getMessage(), width - BUTTON_BORDER * 2);
             graphics.text(font, text, getX() + (width - font.width(text)) / 2, getY() + (height - 8) / 2,
                     active ? DARK_TEXT : DISABLED_TEXT, false);
@@ -209,12 +209,12 @@ final class PlannerWidgets {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean on = selected.getAsBoolean();
             Identifier sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_"
                     + (on ? "selected_" : "unselected_") + (index + 1));
             // Only the selected tab reaches down over the panel's edge; the others stop at it.
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, width, SPRITE_H, 0, 0, getX(), getY(), width, on ? SPRITE_H : height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, width, SPRITE_H, 0, 0, getX(), getY(), width, on ? SPRITE_H : height);
             graphics.pose().pushMatrix();
             graphics.pose().translate(getX() + 5, getY() + 9);
             icon.accept(graphics);
@@ -259,14 +259,14 @@ final class PlannerWidgets {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             int x = getX() - PAD;
             int y = getY() - PAD;
             InfoPanel.renderFrame(graphics, x, y, width + PAD * 2, height + PAD * 2, InfoPanel.Style.DEFAULT);
             if (isFocused()) {
                 focusOutline(graphics, x + 1, y + 1, width + PAD * 2 - 2, height + PAD * 2 - 2);
             }
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+            super.extractWidgetRenderState(graphics);
             if (getValue().isEmpty() && !isFocused()) {
                 graphics.text(font, fit(font, hintText, width), getX(), getY(), HINT_TEXT, false);
             }
@@ -342,7 +342,9 @@ final class PlannerWidgets {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             if (framed) {
                 InfoPanel.renderFrame(graphics, getX(), getY(), width, height, style);
             }

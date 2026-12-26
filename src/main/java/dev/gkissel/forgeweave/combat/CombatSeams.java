@@ -21,7 +21,6 @@ import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -130,7 +129,7 @@ public final class CombatSeams {
         if (damage != event.getAmount()) {
             event.setAmount(damage);
         }
-        return Mth.clamp((float) seams.stream().mapToDouble(CombatSeam::armorPenetration).sum(), 0.0F, 1.0F);
+        return Math.clamp((float) seams.stream().mapToDouble(CombatSeam::armorPenetration).sum(), 0.0F, 1.0F);
     }
 
     /**
@@ -336,10 +335,10 @@ public final class CombatSeams {
             if (event.getEntity().level() instanceof ServerLevel level) {
                 vanilla = EnchantmentHelper.getDamageProtection(level, event.getEntity(), event.getSource());
             }
-            float before = 1.0F - Mth.clamp(vanilla, 0.0F, PROTECTION_CAP) / PROTECTION_DIVISOR;
+            float before = 1.0F - Math.clamp(vanilla, 0.0F, PROTECTION_CAP) / PROTECTION_DIVISOR;
             // The clone's ProtectionModifierHook contract: "can also go negative, up to 180% increase
             // from a modifier value of -20" (depth protection above Y=96).
-            float after = 1.0F - Mth.clamp(vanilla + blow.protection(), -PROTECTION_CAP, PROTECTION_CAP) / PROTECTION_DIVISOR;
+            float after = 1.0F - Math.clamp(vanilla + blow.protection(), -PROTECTION_CAP, PROTECTION_CAP) / PROTECTION_DIVISOR;
             protection = after / before;
             damage = damage * protection;
         }

@@ -9,8 +9,8 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -27,10 +27,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -81,7 +78,6 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
  * round trip -- {@code handleInventoryButtonClick} is the modern equivalent, so no custom payload is
  * needed.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class SmelteryScreen extends StationScreen<SmelteryMenu> {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/smeltery.png");
@@ -201,12 +197,12 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
 
     @Override
     protected void renderPanel(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
         renderMeltGrid(graphics);
         renderFuel(graphics);
         renderTank(graphics);
         // The scale marks go over the fluids, as upstream draws them last in its background layer.
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + TANK_X, topPos + TANK_Y, SCALA_U, SCALA_V, TANK_WIDTH, TANK_HEIGHT, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + TANK_X, topPos + TANK_Y, SCALA_U, SCALA_V, TANK_WIDTH, TANK_HEIGHT, SHEET, SHEET);
     }
 
     /* Melt grid (issue #96's inventory, drawn upstream's way) */
@@ -246,7 +242,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < SmelteryMenu.MELT_COLUMNS; col++) {
                 int index = (menu.scrollRow() + row) * SmelteryMenu.MELT_COLUMNS + col;
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE,
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE,
                         gridLeft + col * SmelteryMenu.CELL_WIDTH, gridTop + row * SmelteryMenu.SLOT_SIZE,
                         index < slots ? CELL_U : CELL_EMPTY_U, CELL_V,
                         SmelteryMenu.CELL_WIDTH, SmelteryMenu.SLOT_SIZE, SHEET, SHEET);
@@ -301,7 +297,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
                 int barU = stalled ? BAR_STALLED_U : progress > 0f ? BAR_ACTIVE_U : BAR_IDLE_U;
                 // Bars fill from the bottom, so the drawn slice is the bottom `height` px of both
                 // the sprite and the bar's own box.
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + BAR_HEIGHT - height,
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + BAR_HEIGHT - height,
                         barU, BAR_V + BAR_HEIGHT - height,
                         BAR_WIDTH, height, SHEET, SHEET);
             }
@@ -387,7 +383,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
      * a fully built, fully fuelled structure otherwise has no way to find that out.
      */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         Component notice = menu.disabledNotice();
         if (notice == null) {
             return;
@@ -572,7 +568,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
         graphics.enableScissor(x, y, x + width, y + height);
         for (int tileY = y; tileY < y + height; tileY += FLUID_TILE) {
             for (int tileX = x; tileX < x + width; tileX += FLUID_TILE) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, tileX, tileY, FLUID_TILE, FLUID_TILE, tint);
+                graphics.blitSprite(GuiPipeline.TEXTURED, sprite, tileX, tileY, FLUID_TILE, FLUID_TILE, tint);
             }
         }
         graphics.disableScissor();
@@ -868,7 +864,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
             // Server-authoritative, same shape as the station tab row: the index goes out as a plain
             // container button click and the reorder comes back as a block update. Index 0 is
             // already the drain fluid, so clicking it is not sent at all.
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, fluid);
             return true;
         }
@@ -893,8 +889,7 @@ public class SmelteryScreen extends StationScreen<SmelteryMenu> {
         return minecraft == null ? null : minecraft.level;
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.SMELTERY.get(), SmelteryScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.SMELTERY, SmelteryScreen::new);
     }
 }

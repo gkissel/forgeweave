@@ -333,21 +333,21 @@ public class PlannerScreen extends Screen {
         sortButton.label(sort.label(), Component.translatable("gui.forgeweave.planner.sort", sort.label()));
         partGrid.place(layout.parts(), layout.partCells(entry().map(ToolAssemblyRecipes.Entry::slotCount).orElse(0)));
 
-        toolGrid.visible = !layout.compact() || view == View.TOOLS;
+        toolGrid.setVisible(!layout.compact() || view == View.TOOLS);
         boolean building = view == View.BUILD && plan != null;
-        partGrid.visible = building;
-        filter.visible = building;
-        sortButton.visible = building;
-        picker.visible = building;
+        partGrid.setVisible(building);
+        filter.setVisible(building);
+        sortButton.setVisible(building);
+        picker.setVisible(building);
         boolean library = view == View.LIBRARY;
-        nameBox.visible = library;
-        saveButton.visible = library;
-        deleteButton.visible = library;
-        bookmarkList.visible = library;
-        codeBox.visible = library;
-        exportButton.visible = library;
-        importButton.visible = library;
-        if (getFocused() instanceof AbstractWidget widget && !widget.visible) {
+        nameBox.setVisible(library);
+        saveButton.setVisible(library);
+        deleteButton.setVisible(library);
+        bookmarkList.setVisible(library);
+        codeBox.setVisible(library);
+        exportButton.setVisible(library);
+        importButton.setVisible(library);
+        if (getFocused() instanceof AbstractWidget widget && !widget.isVisible()) {
             setFocused(null);
         }
         refreshButtons();
@@ -469,8 +469,8 @@ public class PlannerScreen extends Screen {
     // ------------------------------------------------------------------ rendering
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         ScreenRectangle panel = layout.panel();
         PlannerWidgets.panel(graphics, panel);
         if (!layout.compact()) {
@@ -483,8 +483,10 @@ public class PlannerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
         renderTitle(graphics, mouseX, mouseY);
         if (view == View.BUILD) {
             renderBuild(graphics);

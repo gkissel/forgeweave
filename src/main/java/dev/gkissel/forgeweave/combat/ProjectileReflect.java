@@ -224,7 +224,7 @@ public final class ProjectileReflect {
         if (weapon != null) {
             base = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) base);
         }
-        int damage = Mth.ceil(Mth.clamp(arrow.getDeltaMovement().length() * base, 0.0, Integer.MAX_VALUE));
+        int damage = Mth.ceil(Math.clamp(arrow.getDeltaMovement().length() * base, 0.0, Integer.MAX_VALUE));
         return arrow.isCritArrow()
                 ? (float) Math.min((long) damage + arrow.getRandom().nextInt(damage / 2 + 2), Integer.MAX_VALUE)
                 : damage;

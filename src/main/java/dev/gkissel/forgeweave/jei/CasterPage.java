@@ -2,7 +2,7 @@ package dev.gkissel.forgeweave.jei;
 
 import java.util.List;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -135,12 +135,12 @@ public final class CasterPage {
             well(graphics, BYPRODUCT_X - 1, BYPRODUCT_Y - 1, 18, 18);
         }
         if (display.usesBasin()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BASIN, CAST_X, SLOT_Y, 0, 0, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, BASIN, CAST_X, SLOT_Y, 0, 0, 16, 16, 16, 16);
         }
         int arrowX = ARROW_X + (alloy ? ALLOY_ARROW_SHIFT : 0);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, FLAME_X + (alloy ? ALLOY_FLAME_SHIFT : 0), FLAME_Y, 216, 94, 14, 14, SHEET_SIZE, SHEET_SIZE);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, arrowX, ARROW_Y, 192, 80, ARROW_WIDTH, ARROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, arrowX, ARROW_Y, 192, 97, (int) (Util.getMillis() % ARROW_MILLIS * ARROW_WIDTH / ARROW_MILLIS),
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, FLAME_X + (alloy ? ALLOY_FLAME_SHIFT : 0), FLAME_Y, 216, 94, 14, 14, SHEET_SIZE, SHEET_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, arrowX, ARROW_Y, 192, 80, ARROW_WIDTH, ARROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, arrowX, ARROW_Y, 192, 97, (int) (Util.getMillis() % ARROW_MILLIS * ARROW_WIDTH / ARROW_MILLIS),
                 ARROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
 
         boolean bare = display.inputSlots() > 2 && counts.fluidAmounts().stream().anyMatch(amount -> amount >= LONG_AMOUNT);

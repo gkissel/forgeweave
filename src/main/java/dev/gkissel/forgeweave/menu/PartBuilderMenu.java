@@ -142,7 +142,7 @@ public class PartBuilderMenu extends StationMenu {
         // (issue #306: cost-matching against both combined, ToolBuilder#tryBuildToolPart), main
         // output at upstream's main output spot, and the shard change at upstream's secondary
         // output spot (issue #45).
-        addSlot(new Slot(container, PATTERN_SLOT, 26, 35) {
+        addSlot(new Slot(container, PATTERN_SLOT, 26, 35, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return PartBuilderRecipes.isPattern(stack);
@@ -153,10 +153,10 @@ public class PartBuilderMenu extends StationMenu {
                 return 1;
             }
         });
-        addSlot(new Slot(container, MATERIAL_SLOT, 48, 26));
-        addSlot(new Slot(container, MATERIAL_SLOT_2, 48, 44));
+        addSlot(new Slot(container, MATERIAL_SLOT, 48, 26, Slot.Section.SECOND_INPUT));
+        addSlot(new Slot(container, MATERIAL_SLOT_2, 48, 44, Slot.Section.SECOND_INPUT));
         addSlot(new OutputSlot(container, OUTPUT_SLOT, 106, 35));
-        addSlot(new Slot(container, CHANGE_SLOT, 132, 35) {
+        addSlot(new Slot(container, CHANGE_SLOT, 132, 35, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -181,11 +181,11 @@ public class PartBuilderMenu extends StationMenu {
     private void layoutPlayerInventorySlots(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -356,7 +356,7 @@ public class PartBuilderMenu extends StationMenu {
 
     private final class OutputSlot extends Slot {
         OutputSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Section.RESULT);
         }
 
         @Override

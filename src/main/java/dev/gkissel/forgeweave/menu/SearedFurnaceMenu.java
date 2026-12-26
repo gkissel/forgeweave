@@ -62,18 +62,18 @@ public class SearedFurnaceMenu extends StationMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9,
-                        PLAYER_INVENTORY_X + col * 18, PLAYER_INVENTORY_Y + row * 18));
+                        PLAYER_INVENTORY_X + col * 18, PLAYER_INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, PLAYER_INVENTORY_X + col * 18, HOTBAR_Y));
+            addSlot(new Slot(playerInventory, col, PLAYER_INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
         }
     }
 
     /** Upstream {@code SearedFurnaceSlot}: anything goes in, sixteen at most, hidden while scrolled out. */
     private final class FurnaceSlot extends Slot {
         FurnaceSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Section.CONTAINER);
         }
 
         @Override

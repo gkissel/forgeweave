@@ -7,8 +7,8 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -19,10 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -45,7 +42,6 @@ import dev.gkissel.forgeweave.menu.SearedReservoirMenu;
  * {@code SmelteryTankRenderer}, and reuses its own {@code gui.smeltery.*} tooltip keys for this
  * screen for the same reason.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservoirMenu> {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/seared_reservoir.png");
@@ -70,18 +66,18 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET, SHEET);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET, SHEET);
         renderTank(graphics);
         // The scale overlay goes on top of the fluids, exactly as upstream draws it in its
         // foreground layer after the background layer has painted the liquids.
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + TANK_X, topPos + TANK_Y, SCALA_U, SCALA_V, TANK_WIDTH, TANK_HEIGHT, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + TANK_X, topPos + TANK_Y, SCALA_U, SCALA_V, TANK_WIDTH, TANK_HEIGHT, SHEET, SHEET);
     }
 
     /** Upstream's {@code drawContainerName} at {@code (8, 6)}; there is no inventory label to draw. */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, 8, 6, 0xFF404040, false);
     }
 
@@ -115,8 +111,12 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        extractTankTooltip(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+
+    private void extractTankTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (isHovering(TANK_X, TANK_Y, TANK_WIDTH, TANK_HEIGHT, mouseX, mouseY)) {
             graphics.setComponentTooltipForNextFrame(font, tankTooltip(mouseX, mouseY), mouseX, mouseY);
         }
@@ -162,7 +162,7 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
         // 26.3's SDL input backend: the left button is InputConstants.MOUSE_BUTTON_LEFT (1), not 0.
         int fluid = button == InputConstants.MOUSE_BUTTON_LEFT ? hoveredFluid(mouseX, mouseY) : -1;
         if (fluid > 0 && minecraft != null && minecraft.player != null && minecraft.gameMode != null) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, fluid);
             return true;
         }
@@ -173,9 +173,8 @@ public class SearedReservoirScreen extends AbstractContainerScreen<SearedReservo
         return minecraft == null ? null : minecraft.level;
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.SEARED_RESERVOIR.get(), SearedReservoirScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.SEARED_RESERVOIR, SearedReservoirScreen::new);
     }
 
     private static net.minecraft.network.chat.MutableComponent translate(String key) {

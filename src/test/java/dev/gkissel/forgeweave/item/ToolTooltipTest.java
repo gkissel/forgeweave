@@ -31,7 +31,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -1064,7 +1063,7 @@ class ToolTooltipTest {
 
     /** Mirrors {@code ToolTooltip#durabilityColor}: upstream's {@code CustomFontColor#valueToColorCode}. */
     private static TextColor durabilityColor(float ratio) {
-        float hue = Mth.clamp(ratio / 3f, 0.01f, 0.5f);
+        float hue = Math.clamp(ratio / 3f, 0.01f, 0.5f);
         return TextColor.fromRgb(Color.HSBtoRGB(hue, 0.65f, 0.8f) & 0xFFFFFF);
     }
 

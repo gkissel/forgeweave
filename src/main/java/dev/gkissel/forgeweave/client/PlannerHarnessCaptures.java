@@ -203,7 +203,7 @@ final class PlannerHarnessCaptures {
         screen.pick(2);
         screen.setFocused(screen.filter);
         // One common letter, so the list stays long enough to scroll.
-        screen.keyPressed(new KeyEvent(InputConstants.KEY_E, 0, 0));
+        screen.keyPressed(new KeyEvent(InputConstants.KEY_E, 0, 0, false));
         screen.charTyped(new CharacterEvent('e'));
         check(mc.gui.screen() == screen, "the inventory key types in the filter instead of closing", fail);
         check(screen.filter.getValue().equals("e"), "typing reaches the filter", fail);
@@ -223,27 +223,27 @@ final class PlannerHarnessCaptures {
         screen.filter.setValue("");
         screen.setFocused(screen.picker);
         screen.picker.reveal(0);
-        screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
-        screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0)); // the first row down is the one it has
-        screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+        screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0, false));
+        screen.keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0, false)); // the first row down is the one it has
+        screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
         check(!plan.equals(screen.plan()), "arrow and Enter pick a material", fail);
 
         screen.setFocused(null);
         Set<Object> stops = new LinkedHashSet<>();
         for (int i = 0; i < 20; i++) {
             // Screen reads Tab from the SDL keycode, not from the key.
-            screen.keyPressed(new KeyEvent(InputConstants.KEY_TAB, '\t', 0));
+            screen.keyPressed(new KeyEvent(InputConstants.KEY_TAB, '\t', 0, false));
             stops.add(screen.getFocused());
         }
         // Two tabs, tools, parts, filter, sort, picker, pin.
         check(stops.size() == 8 && !stops.contains(null), "Tab visits the 8 controls of the build tab, got " + stops.size(), fail);
 
         screen.setFocused(null);
-        screen.keyPressed(new KeyEvent(InputConstants.KEY_E, 0, 0));
+        screen.keyPressed(new KeyEvent(InputConstants.KEY_E, 0, 0, false));
         check(mc.gui.screen() != screen, "the inventory key closes when nothing is being typed", fail);
         mc.gui.setScreen(screen);
         screen.setFocused(screen.filter);
-        screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0));
+        screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, 0, 0, false));
         check(mc.gui.screen() != screen, "Escape closes from a text field", fail);
     }
 }

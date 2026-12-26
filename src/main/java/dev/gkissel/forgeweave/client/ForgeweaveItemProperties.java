@@ -13,12 +13,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
@@ -50,7 +46,6 @@ import dev.gkissel.forgeweave.item.ToolItem;
  * three pull stages) instead of two, and that the values come from the holder rather than from the
  * stack alone. All three are pure static methods here so a unit test can pin them without a client.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public final class ForgeweaveItemProperties {
 
     /**
@@ -145,17 +140,15 @@ public final class ForgeweaveItemProperties {
 
     private static final boolean BETTER_COMBAT_LOADED = ModList.get().isLoaded("bettercombat");
 
-    @SubscribeEvent
-    static void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
+    static void registerConditionalProperties(DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>> properties) {
         for (Flag flag : Flag.values()) {
-            event.register(flag.id(), flag.type());
+            properties.register(flag.id().getPath(), flag::type);
         }
     }
 
-    @SubscribeEvent
-    static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-        event.register(Pull.ID, Pull.INSTANCE.type());
-        event.register(Toppings.ID, Toppings.INSTANCE.type());
+    static void registerRangeProperties(DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> properties) {
+        properties.register(Pull.ID.getPath(), Pull.INSTANCE::type);
+        properties.register(Toppings.ID.getPath(), Toppings.INSTANCE::type);
     }
 
     /** {@code forgeweave:toppings}, see {@link Toppings}. */

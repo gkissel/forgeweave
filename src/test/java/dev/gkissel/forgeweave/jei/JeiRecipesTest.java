@@ -31,6 +31,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
+import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.Material;
@@ -486,7 +488,7 @@ class JeiRecipesTest {
         Map<Identifier, AlloyRecipe> recipes = new LinkedHashMap<>();
         AlloyRecipe manyullyn = new AlloyRecipe(
                 List.of(new FluidStack(Fluids.LAVA, 2), new FluidStack(Fluids.WATER, 2)),
-                new FluidStack(Fluids.FLOWING_LAVA, 2), 0);
+                new FluidStack(ForgeweaveFluids.MANYULLYN.still().get(), 2), 0);
         recipes.put(id("manyullyn"), manyullyn);
 
         List<AlloyRecipe> displays = AlloyingRecipes.build(recipes);
@@ -647,11 +649,11 @@ class JeiRecipesTest {
         assertEquals(0, cool.hotterThanLavaBy(), "no hotter than lava -- no note");
     }
 
-    /** No lava row at all (e.g. the smeltery family disabled) falls back to the fluid type's own default. */
+    /** No lava row at all (e.g. the smeltery family disabled) falls back to lava's own temperature. */
     @Test
-    void fuelFallsBackToTheFluidTypesOwnLavaTemperatureWhenLavaHasNoRegistryRow() {
+    void fuelFallsBackToLavasOwnTemperatureWhenLavaHasNoRegistryRow() {
         Map<Identifier, SmelteryFuel> fuels = Map.of(id("hot_fuel"),
-                new SmelteryFuel(Fluids.WATER, 50, 100, Fluids.LAVA.getFluidType().getTemperature() + 500));
+                new SmelteryFuel(Fluids.WATER, 50, 100, FluidTemperatures.of(Fluids.LAVA) + 500));
 
         List<SmelteryFuelDisplay> displays = SmelteryFuelRecipes.build(fuels, false);
 

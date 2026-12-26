@@ -100,7 +100,7 @@ public final class AxeStrip {
             return InteractionResult.PASS;
         }
         BlockState transformed = match.state();
-        level.playSound(player, pos, match.data().sound().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        match.data().sound().ifPresent(sound -> level.playSound(player, pos, sound.value(), SoundSource.BLOCKS, 1.0F, 1.0F));
         match.data().particle().send(level, player, pos);
         if (!level.isClientSide()) {
             level.setBlock(pos, transformed, 11);

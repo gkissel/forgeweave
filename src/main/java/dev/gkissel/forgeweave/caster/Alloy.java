@@ -48,6 +48,6 @@ public record Alloy(Identifier id, AlloyRecipe recipe) {
                 return Component.translatable(key);
             }
         }
-        return product.getFluidType().getDescription();
+        return product.getDescription();
     }
 }

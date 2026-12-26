@@ -203,7 +203,7 @@ public final class ForgeweaveInnates {
      * vanilla's shortest struck-metal clank, which is the shape of a flat iron pan meeting a mob;
      * the volumes and the pitch spread are upstream's and stay put if the asset ever lands.
      */
-    private static final SoundEvent PAN_SOUND = SoundEvents.ANVIL_PLACE;
+    private static final SoundEvent PAN_SOUND = SoundEvents.ANVIL.placeSound().orElseThrow().value();
     private static final float PAN_HIT_VOLUME = 2.0F;
     private static final float PAN_HIT_PITCH = 1.0F;
     private static final float PAN_LAUNCH_VOLUME = 1.5F;
@@ -622,7 +622,7 @@ public final class ForgeweaveInnates {
                 return 0.0F;
             }
             // Dead-behind means the target is walking away along the same line the blow travels.
-            double cos = Mth.clamp(facing.dot(approach.normalize()), -1.0, 1.0);
+            double cos = Math.clamp(facing.dot(approach.normalize()), -1.0, 1.0);
             float degrees = (float) Math.toDegrees(Math.acos(cos));
             if (degrees <= fullDegrees) {
                 return maxBonus;

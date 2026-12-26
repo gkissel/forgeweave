@@ -223,7 +223,7 @@ public final class MaterialPageContent {
         }
         moltenFluid(id).ifPresent(fluid -> icons.add(new Icon(new ItemStack(ForgeweaveItems.CASTING_BASIN.get()),
                 Component.translatable("book.forgeweave.material.craft_casting",
-                        fluid.getFluidType().getDescription()))));
+                        fluid.getDescription()))));
         return List.copyOf(icons);
     }
 
@@ -292,7 +292,7 @@ public final class MaterialPageContent {
     private static Source alloyInput(HolderLookup.Provider registries, FluidStack input) {
         Identifier material = materialOf(input.getFluid());
         Component label = Component.translatable(ALLOY_INPUT, input.getAmount(),
-                input.getFluid().getFluidType().getDescription());
+                input.getFluid().getDescription());
         ItemStack icon = registries.lookupOrThrow(Material.REGISTRY)
                 .get(ResourceKey.create(Material.REGISTRY, material))
                 .map(holder -> representativeItem(holder.value()))

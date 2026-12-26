@@ -155,7 +155,6 @@ public class Forgeweave {
         ForgeweaveAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ForgeweaveBlocks.BLOCKS.register(modEventBus);
         ForgeweaveBlockEntities.BLOCK_ENTITIES.register(modEventBus);
-        ForgeweaveFluids.FLUID_TYPES.register(modEventBus);
         ForgeweaveFluids.FLUIDS.register(modEventBus);
         ForgeweaveFluids.BLOCKS.register(modEventBus);
         ForgeweaveFluids.BUCKETS.register(modEventBus); // #286
@@ -403,7 +402,7 @@ public class Forgeweave {
         // COMPAT_DISABLED) and the guard only says so. Restore the onClientSetup, onLoadComplete
         // and client-only registerSceneRenderer listeners once one ships.
         if (ModList.get().isLoaded("ponder")) {
-            LOGGER.warn("Ponder is installed, but Forgeweave's Ponder scenes are not available on Minecraft 26.2");
+            LOGGER.warn("Ponder is installed, but Forgeweave's Ponder scenes are not available on Minecraft 26.4.1");
         }
         // #335 -- DarkModeEverywhere compat is a soft dependency too, same idiom as ponder just above.
         // Unlike FMLClientSetupEvent (inherently client-only), InterModEnqueueEvent is a mod-bus
@@ -428,7 +427,7 @@ public class Forgeweave {
         // 26.1.2: Create has no build for this Minecraft yet, so ForgeweaveCreateCompat is left out of
         // the compile (build.gradle's COMPAT_DISABLED) and the guard only says so.
         if (ModList.get().isLoaded("create")) {
-            LOGGER.warn("Create is installed, but Forgeweave's Create integration is not available on Minecraft 26.2");
+            LOGGER.warn("Create is installed, but Forgeweave's Create integration is not available on Minecraft 26.4.1");
         }
         // #969 -- Apotheosis gem sockets (docs/SCOPE.md M8, D-M8-1). Same load-bearing guard: the
         // bridge behind this call names dev.shadowsoffire types and cannot link without the mod,

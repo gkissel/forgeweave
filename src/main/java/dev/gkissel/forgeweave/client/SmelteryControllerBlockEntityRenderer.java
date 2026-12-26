@@ -222,7 +222,7 @@ public class SmelteryControllerBlockEntityRenderer implements BlockEntityRendere
         for (int i = 0; i < fluids.size(); i++) {
             FluidStack fluid = fluids.get(i);
             int light = LightCoordsUtil.pack(
-                    Math.max(blockLight, fluid.getFluid().getFluidType().getLightLevel(fluid)), skyLight);
+                    Math.max(blockLight, fluid.getFluid().getLightEmission()), skyLight);
             pool.layers.add(new Layer(FluidRenderUtil.stillSprite(fluid), FluidRenderUtil.tint(fluid), light,
                     heights[i]));
         }

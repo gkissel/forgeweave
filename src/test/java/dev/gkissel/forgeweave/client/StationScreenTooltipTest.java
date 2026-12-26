@@ -25,12 +25,13 @@ import org.junit.jupiter.api.Test;
  * two screens; the next three screens added ({@code CraftingStationScreen}, {@code StencilTableScreen},
  * {@code ChestScreen}) each shipped without it again.
  *
- * <p>26.x moved the seam: {@code AbstractContainerScreen#extractRenderState} now calls
- * {@code extractTooltip} itself, so a screen gets item tooltips by default and loses them in two
- * ways only -- overriding {@code extractRenderState} without calling {@code super}, or overriding
- * {@code extractTooltip} (to add its own hover text, as most stations do) without calling
- * {@code super}. This test is the ratchet on both, for every container screen in the
- * {@code client} package. {@link StationScreen} still owns the shared tab-row tooltip.
+ * <p>26.x moved the seam. Up to 26.3 {@code AbstractContainerScreen#extractRenderState} called an
+ * {@code extractTooltip} of its own. In 26.4 each slot is a widget that brings its item's tooltip, and
+ * {@code extractRenderState} draws them through {@code extractContents} and {@code extractSlots}. So a
+ * screen gets item tooltips by default and loses them by overriding any of those three without calling
+ * {@code super}. {@link StationScreen} kept an {@code extractTooltip} for the tab row and for the
+ * stations' own hover text, and an override of that must call {@code super} too. This test is the
+ * ratchet on all four, for every container screen in the {@code client} package.
  *
  * <p>A plain source scan rather than reflection, matching {@code data.TextureReferenceAuditTest} and
  * {@code LocalizationAuditTest}: the unit-test classpath has no Minecraft client, so {@code
@@ -44,6 +45,11 @@ class StationScreenTooltipTest {
             "void\\s+extractRenderState\\s*\\(\\s*GuiGraphicsExtractor");
     private static final Pattern TOOLTIP_OVERRIDE = Pattern.compile(
             "void\\s+extractTooltip\\s*\\(\\s*GuiGraphicsExtractor");
+    /** Public or, on a screen's own widgets, protected: only the screen's is public. */
+    private static final Pattern CONTENTS_OVERRIDE = Pattern.compile(
+            "public\\s+void\\s+extractContents\\s*\\(\\s*GuiGraphicsExtractor");
+    private static final Pattern SLOTS_OVERRIDE = Pattern.compile(
+            "void\\s+extractSlots\\s*\\(\\s*GuiGraphicsExtractor");
 
     private static Path projectRoot() {
         Path dir = Path.of("").toAbsolutePath();
@@ -56,8 +62,8 @@ class StationScreenTooltipTest {
     }
 
     /**
-     * {@code dropsTooltips}: the file overrides {@code extractRenderState} or {@code extractTooltip}
-     * and that method's body never calls the same method on {@code super}.
+     * {@code dropsTooltips}: the file overrides one of the methods the tooltips are drawn through and
+     * that method's body never calls the same method on {@code super}.
      */
     private record Screen(String name, String superClass, boolean dropsTooltips) {}
 
@@ -97,6 +103,8 @@ class StationScreenTooltipTest {
                     }
                     screens.add(new Screen(matcher.group(1), matcher.group(2),
                             overrideSkipsSuper(source, RENDER_STATE_OVERRIDE, "extractRenderState")
+                                    || overrideSkipsSuper(source, CONTENTS_OVERRIDE, "extractContents")
+                                    || overrideSkipsSuper(source, SLOTS_OVERRIDE, "extractSlots")
                                     || overrideSkipsSuper(source, TOOLTIP_OVERRIDE, "extractTooltip")));
                 }
             }
@@ -110,7 +118,7 @@ class StationScreenTooltipTest {
         for (Screen screen : containerScreens()) {
             if (screen.dropsTooltips()) {
                 offenders.add(screen.name() + " extends " + screen.superClass()
-                        + " and overrides extractRenderState or extractTooltip without calling super, so "
+                        + " and overrides a method item tooltips are drawn through without calling super, so "
                         + "vanilla's item tooltip pass never runs and it shows no item tooltips");
             }
         }

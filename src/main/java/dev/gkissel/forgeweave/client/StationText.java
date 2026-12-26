@@ -18,7 +18,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -493,7 +492,7 @@ public final class StationText {
      * third of the hue wheel, clamped so a nearly-dead tool still reads as red rather than wrapping.
      */
     public static TextColor durabilityColor(float ratio) {
-        float hue = Mth.clamp(ratio / 3.0F, 0.01F, 0.5F);
+        float hue = Math.clamp(ratio / 3.0F, 0.01F, 0.5F);
         return TextColor.fromRgb(Color.HSBtoRGB(hue, 0.65F, 0.8F) & 0xFFFFFF);
     }
 

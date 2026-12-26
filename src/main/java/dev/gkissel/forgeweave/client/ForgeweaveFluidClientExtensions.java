@@ -38,8 +38,8 @@ public final class ForgeweaveFluidClientExtensions {
         // fixup ForgeweaveItemColors#opaqueColor applies to material tints -- an ARGB tint with a
         // zero alpha renders the fluid fully transparent.
         int tint = ARGB.opaque(metal.color());
-        event.register(new FluidModel.Unbaked(new Material(metal.stillTexture()), new Material(metal.flowingTexture()),
-                null, FluidTintSources.constant(tint)), metal.still(), metal.flowing());
+        event.register(metal.still(), new FluidModel.Unbaked(new Material(metal.stillTexture()), new Material(metal.flowingTexture()),
+                null, FluidTintSources.constant(tint)));
     }
 
     private ForgeweaveFluidClientExtensions() {}

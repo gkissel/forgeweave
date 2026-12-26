@@ -79,7 +79,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
     }
 
     public ForgeweaveLanguageProvider(PackOutput output) {
-        super(output, Forgeweave.MODID, "en_us");
+        super(output, "en_us");
     }
 
     @Override
@@ -4629,6 +4629,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("resourcepack.forgeweave.legacy", "Forgeweave Legacy Art");
         // CompatDataPacks: the per-mod data packs' names in the data pack list.
         add("datapack.forgeweave.apotheosis", "Forgeweave for Apotheosis");
+        add("datapack.forgeweave.mekanism", "Forgeweave for Mekanism");
         add("datapack.forgeweave.powah", "Forgeweave for Powah");
 
         // M6 dedupe batch (issue #876): every material gets a distinct trait id. Own

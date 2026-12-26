@@ -1,32 +1,28 @@
 package dev.gkissel.forgeweave.client.model;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
+import com.mojang.serialization.MapCodec;
 
-import dev.gkissel.forgeweave.Forgeweave;
+import net.minecraft.client.renderer.item.ItemModel;
+
+import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Registers Forgeweave's custom model types: the {@code forgeweave:tool}, {@code forgeweave:part}
  * and {@code forgeweave:retextured_table} item models, and the {@code forgeweave:retextured_table}
- * blockstate model (issue #43). Both events also fire during client datagen, which is what lets
- * the model provider serialize these types.
+ * blockstate model (issue #43). Client datagen fills these registries too, which is what lets the
+ * model provider serialize these types.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public final class ForgeweaveModelLoaders {
     private ForgeweaveModelLoaders() {}
 
-    @SubscribeEvent
-    static void registerItemModels(RegisterItemModelsEvent event) {
-        event.register(ToolItemModel.ID, ToolItemModel.Unbaked.MAP_CODEC);
-        event.register(PartItemModel.ID, PartItemModel.Unbaked.MAP_CODEC);
-        event.register(RetexturedTableItemModel.Unbaked.ID, RetexturedTableItemModel.Unbaked.MAP_CODEC);
+    public static void registerItemModels(DeferredRegister<MapCodec<? extends ItemModel.Unbaked>> models) {
+        models.register(ToolItemModel.ID.getPath(), () -> ToolItemModel.Unbaked.MAP_CODEC);
+        models.register(PartItemModel.ID.getPath(), () -> PartItemModel.Unbaked.MAP_CODEC);
+        models.register(RetexturedTableItemModel.Unbaked.ID.getPath(), () -> RetexturedTableItemModel.Unbaked.MAP_CODEC);
     }
 
-    @SubscribeEvent
-    static void registerBlockStateModels(RegisterBlockStateModels event) {
-        event.registerModel(RetexturedTableGeometry.ID, RetexturedTableGeometry.Unbaked.MAP_CODEC);
+    public static void registerBlockStateModels(DeferredRegister<MapCodec<? extends CustomUnbakedBlockStateModel>> models) {
+        models.register(RetexturedTableGeometry.ID.getPath(), () -> RetexturedTableGeometry.Unbaked.MAP_CODEC);
     }
 }

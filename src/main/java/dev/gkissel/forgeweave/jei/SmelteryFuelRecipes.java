@@ -10,6 +10,7 @@ import net.minecraft.world.level.material.Fluids;
 import dev.gkissel.forgeweave.block.EnergizedHeat;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 
 /**
@@ -18,7 +19,7 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * no-collision registry, plus the one derived field {@link SmelteryFuelCategory} needs and the
  * registry itself does not carry -- how much hotter this fuel burns than lava.
  *
- * <p>Lava's own registered temperature (not {@code Fluids.LAVA.getFluidType().getTemperature()}
+ * <p>Lava's own registered temperature (not {@code FluidTemperatures.of(Fluids.LAVA)}
  * directly) is the baseline, since a pack can retune lava's {@code smeltery_fuel} row same as any
  * other; the fluid type's own default is only a fallback for the case lava has no row at all
  * (config-disabled smeltery, or a test registry that never shipped lava).
@@ -29,7 +30,7 @@ final class SmelteryFuelRecipes {
                 .filter(fuel -> fuel.fluid() == Fluids.LAVA)
                 .mapToInt(SmelteryFuel::temperature)
                 .findFirst()
-                .orElseGet(() -> Fluids.LAVA.getFluidType().getTemperature());
+                .orElseGet(() -> FluidTemperatures.of(Fluids.LAVA));
 
         List<SmelteryFuelDisplay> displays = new ArrayList<>();
         for (SmelteryFuel fuel : fuels.values()) {

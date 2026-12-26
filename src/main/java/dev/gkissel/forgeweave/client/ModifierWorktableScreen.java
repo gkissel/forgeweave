@@ -5,8 +5,8 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -18,10 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -51,7 +48,6 @@ import dev.gkissel.forgeweave.modifier.Worktable;
  * exactly so this screen and the Tool Station share one copy; it shows the result when there is one
  * and the loaded tool otherwise, as upstream's {@code ModifierWorktableScreen#updateDisplay} does.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class ModifierWorktableScreen extends StationScreen<ModifierWorktableMenu> implements StationExtraAreas {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/modifier_worktable.png");
@@ -206,8 +202,8 @@ public class ModifierWorktableScreen extends StationScreen<ModifierWorktableMenu
 
     @Override
     protected void renderPanel(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + SLIDER_LEFT, topPos + SLIDER_TOP + (int) (SCROLLABLE_AREA * sliderProgress),
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + SLIDER_LEFT, topPos + SLIDER_TOP + (int) (SCROLLABLE_AREA * sliderProgress),
                 canScroll() ? HANDLE_U : HANDLE_U_DISABLED, 0, SLIDER_WIDTH, HANDLE_HEIGHT, SHEET, SHEET);
         renderModifierButtons(graphics, mouseX, mouseY);
         InfoPanel.render(graphics, font, panelX(), panelY(), InfoPanel.WIDTH, InfoPanel.HEIGHT,
@@ -230,7 +226,7 @@ public class ModifierWorktableScreen extends StationScreen<ModifierWorktableMenu
             } else if (mouseX >= x && mouseY >= y && mouseX < x + MODIFIER_SIZE && mouseY < y + MODIFIER_SIZE) {
                 v += 2 * MODIFIER_SIZE;
             }
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, MODIFIER_U, v, MODIFIER_SIZE, MODIFIER_SIZE, SHEET, SHEET);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, MODIFIER_U, v, MODIFIER_SIZE, MODIFIER_SIZE, SHEET, SHEET);
             ItemStack icon = iconFor(options.get(i));
             if (!icon.isEmpty()) {
                 graphics.item(icon, x + 1, y + 1);
@@ -327,7 +323,7 @@ public class ModifierWorktableScreen extends StationScreen<ModifierWorktableMenu
         clickedOnScrollBar = false;
         int index = buttonAt(mouseX, mouseY);
         if (index >= 0 && minecraft != null && menu.clickMenuButton(minecraft.player, index)) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE));
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
             updateInfo();
             return true;
@@ -436,8 +432,7 @@ public class ModifierWorktableScreen extends StationScreen<ModifierWorktableMenu
         return areas;
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.MODIFIER_WORKTABLE.get(), ModifierWorktableScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.MODIFIER_WORKTABLE, ModifierWorktableScreen::new);
     }
 }

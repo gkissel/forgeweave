@@ -56,7 +56,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
 
     public ForgeweaveItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
             ResourceManager resources) {
-        super(output, lookupProvider, Forgeweave.MODID);
+        super(output, lookupProvider);
         this.resources = resources;
     }
 
@@ -565,7 +565,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 tag(form.tagPath(material.id()))
                         // Optional: a pack can switch the form off (#1370), and one missing required
                         // entry fails the whole tag.
-                        .addOptional(ForgeweaveItems.materialForm(material.id(), form).getKey());
+                        .addOptional(ForgeweaveItems.materialForm(material.id(), form).key());
                 tag(form.tagFamily()).addTag(cTag(form.tagPath(material.id())));
             }
         }

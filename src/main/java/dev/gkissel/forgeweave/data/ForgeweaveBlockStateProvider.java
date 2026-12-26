@@ -105,7 +105,7 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  */
 public class ForgeweaveBlockStateProvider extends ModelProvider {
     public ForgeweaveBlockStateProvider(PackOutput output) {
-        super(output, Forgeweave.MODID);
+        super(output);
     }
 
     // ponytail: set at the top of registerModels, which datagen calls once per run.

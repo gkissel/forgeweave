@@ -13,7 +13,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageType;
@@ -117,7 +116,7 @@ public class PlateShieldItem extends ToolItem {
 
     /** {@link #recoveryTicks(ItemStack)} for a grip with this durability modifier. */
     public static int recoveryTicks(float gripModifier) {
-        return Mth.clamp(Math.round(VANILLA_RECOVERY_TICKS / gripModifier), MIN_RECOVERY_TICKS, MAX_RECOVERY_TICKS);
+        return Math.clamp(Math.round(VANILLA_RECOVERY_TICKS / gripModifier), MIN_RECOVERY_TICKS, MAX_RECOVERY_TICKS);
     }
 
     // ------------------------------------------------------------------ raising it

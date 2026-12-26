@@ -24,6 +24,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.material.Fluids;
 
 import dev.gkissel.forgeweave.TestRegistries;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 
 /**
  * Pins upstream 1.12's {@code TinkerSmeltery.registerSmelteryFuel(new FluidStack(LAVA, 50), 100)}
@@ -61,14 +62,14 @@ class SmelteryFuelTest {
         assertEquals(fuel.temperature(), decoded.temperature());
     }
 
-    /** Leaving {@code temperature} out derives it from the fluid's own {@code FluidType}, same as {@link MeltingRecipe}'s optional field. */
+    /** Leaving {@code temperature} out derives it from {@link FluidTemperatures}, same as {@link MeltingRecipe}'s optional field. */
     @Test
     void temperatureDefaultsToTheFluidsOwnTemperature() {
         SmelteryFuel fuel = parse("""
                 {"fluid": "minecraft:lava", "amount": 50, "duration": 100}
                 """);
 
-        assertEquals(Fluids.LAVA.getFluidType().getTemperature(), fuel.temperature());
+        assertEquals(FluidTemperatures.of(Fluids.LAVA), fuel.temperature());
     }
 
     @Test

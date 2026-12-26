@@ -30,7 +30,7 @@ public record CasterHubView(List<Row> rows, boolean fillFirst, CasterStatus stat
     public record Row(BlockPos pos, BlockState block, ItemStack shown, int progress, CasterStatus status, boolean inReach) {
         static final StreamCodec<RegistryFriendlyByteBuf, Row> STREAM_CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, Row::pos,
-                ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), Row::block,
+                Block.BLOCK_STATE_REGISTRY_STREAM_CODEC, Row::block,
                 ItemStack.OPTIONAL_STREAM_CODEC, Row::shown,
                 ByteBufCodecs.VAR_INT, Row::progress,
                 CasterStatus.STREAM_CODEC, Row::status,

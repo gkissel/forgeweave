@@ -2352,7 +2352,7 @@ public final class ForgeweaveTraits {
             RandomSource random = defense.level().getRandom();
             for (int i = 0; i < ENDERCLEARANCE_TRIES; i++) {
                 double x = attacker.getX() + (random.nextDouble() - 0.5) * ENDERCLEARANCE_DIAMETER;
-                double y = Mth.clamp(attacker.getY() + (random.nextInt(ENDERCLEARANCE_DIAMETER) - ENDERCLEARANCE_DIAMETER / 2),
+                double y = Math.clamp(attacker.getY() + (random.nextInt(ENDERCLEARANCE_DIAMETER) - ENDERCLEARANCE_DIAMETER / 2),
                         defense.level().getMinY(), defense.level().getMaxY());
                 double z = attacker.getZ() + (random.nextDouble() - 0.5) * ENDERCLEARANCE_DIAMETER;
                 if (attacker.randomTeleport(x, y, z, true, state -> false)) { // 26.3: no avoided blocks, as before

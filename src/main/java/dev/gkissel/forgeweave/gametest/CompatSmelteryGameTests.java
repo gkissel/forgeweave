@@ -278,7 +278,7 @@ public class CompatSmelteryGameTests {
 
         Set<Item> providerless = new HashSet<>();
         for (ItemStack stack : smelteryTabItems(helper)) {
-            if (stack.getItem() instanceof BucketItem bucket && !producible.contains(bucket.content)) {
+            if (stack.getItem() instanceof BucketItem bucket && !producible.contains(bucket.getContent())) {
                 providerless.add(bucket);
             }
         }

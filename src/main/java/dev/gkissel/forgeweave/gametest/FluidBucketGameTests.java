@@ -93,6 +93,10 @@ public class FluidBucketGameTests {
         helper.succeed();
     }
 
+    private static ItemStack bucketOf(ForgeweaveFluids.MoltenMetal fluid) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(fluid.still().get().getBucket()));
+    }
+
     /**
      * Coverage half: every registered molten fluid -- not just the representative one above -- has a
      * non-empty bucket wired both ways, so the next fluid added cannot ship bucketless the way all
@@ -104,9 +108,9 @@ public class FluidBucketGameTests {
                 // Empty stack == the fluid answers Items.AIR for its bucket, which is exactly what a
                 // failed pickup hands the player. The other two clauses pin the wiring in both
                 // directions: fluid -> bucket (pickup) and bucket -> fluid (placing it back).
-                .filter(fluid -> new ItemStack(fluid.still().get().getBucket()).isEmpty()
-                        || fluid.still().get().getBucket() != fluid.bucket().get()
-                        || fluid.bucket().get().content != fluid.still().get())
+                .filter(fluid -> bucketOf(fluid).isEmpty()
+                        || !bucketOf(fluid).is(fluid.bucket().get())
+                        || fluid.bucket().get().getContent() != fluid.still().get())
                 .map(ForgeweaveFluids.MoltenMetal::name)
                 .toList();
 

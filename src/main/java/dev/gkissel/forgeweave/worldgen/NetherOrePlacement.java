@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
@@ -110,6 +111,12 @@ public class NetherOrePlacement implements PlacementModifier {
     @Override
     public void modify(PlacementContext context, RandomSource random, BlockPos origin, Consumer<BlockPos> output) {
         getPositions(context, random, origin).forEach(output);
+    }
+
+    /** The ore count never moves a position sideways. */
+    @Override
+    public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> inputDomain) {
+        return inputDomain;
     }
 
     @Override

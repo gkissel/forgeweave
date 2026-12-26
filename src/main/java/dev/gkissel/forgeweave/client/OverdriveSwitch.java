@@ -3,10 +3,10 @@ package dev.gkissel.forgeweave.client;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 
@@ -55,15 +55,15 @@ final class OverdriveSwitch extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         boolean right = on.getAsBoolean();
         boolean lit = right && active;
         int knobX = getX() + (right ? KNOB_ON_X : KNOB_OFF_X);
         int knobY = getY() + KNOB_Y;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, lit ? TRACK_ON : TRACK_OFF, getX(), getY(), WIDTH, HEIGHT);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, !active ? KNOB_DISABLED : isHoveredOrFocused() ? KNOB_HIGHLIGHTED : KNOB,
+        graphics.blitSprite(GuiPipeline.TEXTURED, lit ? TRACK_ON : TRACK_OFF, getX(), getY(), WIDTH, HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, !active ? KNOB_DISABLED : isHighlighted() ? KNOB_HIGHLIGHTED : KNOB,
                 knobX, knobY, KNOB_SIZE, KNOB_SIZE);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, lit ? BOLT_ON : BOLT_OFF, knobX + BOLT_X, knobY + BOLT_Y, BOLT_WIDTH, BOLT_HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, lit ? BOLT_ON : BOLT_OFF, knobX + BOLT_X, knobY + BOLT_Y, BOLT_WIDTH, BOLT_HEIGHT);
     }
 
     @Override

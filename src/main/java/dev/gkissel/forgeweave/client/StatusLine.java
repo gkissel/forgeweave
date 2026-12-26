@@ -2,7 +2,7 @@ package dev.gkissel.forgeweave.client;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -32,7 +32,7 @@ final class StatusLine {
     }
 
     static void render(GuiGraphicsExtractor graphics, Font font, int x, int y, int width, Component text, Tone tone) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, x, y, width, HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SPRITE, x, y, width, HEIGHT);
         graphics.text(font, PlannerWidgets.fit(font, text, width - TEXT_X * 2), x + TEXT_X, y + TEXT_Y,
                 tone.color, false);
     }

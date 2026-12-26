@@ -70,7 +70,7 @@ public class SlimeBootsItem extends Item {
     private static final float CROUCHED_DAMAGE_MULTIPLIER = 0.2F;
     public SlimeBootsItem(Properties properties) {
         super(properties.stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
-                .setEquipSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SLIME_BLOCK_PLACE)).setAsset(SLIME_ASSET).build()));
+                .setEquipSound(SoundEvents.SLIME_BLOCK.placeSound().orElseThrow()).setAsset(SLIME_ASSET).build()));
     }
 
     /** Upstream's {@code item.tconstruct.slime_boots.tooltip}. */

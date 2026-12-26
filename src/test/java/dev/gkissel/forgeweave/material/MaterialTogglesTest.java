@@ -43,8 +43,8 @@ class MaterialTogglesTest {
 
     /** Named like a gated material, and 1.12's own (or vanilla-made): these stay on. */
     private static final Set<String> SHARED_NAMES = Set.of(
-            "seared_stone", "necrotic_bone", "molten_emerald", "flowing_molten_emerald", "molten_emerald_bucket",
-            "molten_seared_stone", "flowing_molten_seared_stone", "molten_seared_stone_bucket");
+            "seared_stone", "necrotic_bone", "molten_emerald", "molten_emerald_bucket",
+            "molten_seared_stone", "molten_seared_stone_bucket");
 
     private static Path projectRoot() {
         for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
@@ -102,7 +102,7 @@ class MaterialTogglesTest {
         assertTrue(hidden.containsAll(Set.of("rose_gold_ingot", "hepatizon_block", "queens_slime_gear",
                 "molten_amethyst_bronze_bucket", "nahuatl_board", "molten_basalt_bucket",
                 "molten_netherite_scrap_bucket")), hidden.toString());
-        assertEquals(2 * 8, hiddenFluids().size(), hiddenFluids().toString());
+        assertEquals(8, hiddenFluids().size(), hiddenFluids().toString());
         assertTrue(MaterialFamily.materialEnabled(id("truesteel")) && !MaterialFamily.materialEnabled(id("chorus")));
     }
 
@@ -112,7 +112,7 @@ class MaterialTogglesTest {
         Set<String> hidden = hiddenItems();
         // Fulmenite's 12, 18 for each other ore, 12 for each of the 19 alloys.
         assertEquals(12 + 10 * 18 + 19 * 12, hidden.size(), hidden.toString());
-        assertEquals(2 * 30, hiddenFluids().size(), hiddenFluids().toString());
+        assertEquals(30, hiddenFluids().size(), hiddenFluids().toString());
         assertTrue(hidden.containsAll(Set.of("fulmenite_crystal", "raw_murkiron", "raw_murkiron_block", "warspar_ore",
                 "resonite_clump", "atomic_matter_alloy_ingot")), hidden.toString());
         for (String compat : List.of("alumite_ingot", "osmiridium_ingot", "duskweld_ingot", "voidweld_block", "brimspar_crystal")) {

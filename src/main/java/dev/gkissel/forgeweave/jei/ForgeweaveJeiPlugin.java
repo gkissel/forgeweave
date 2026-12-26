@@ -30,8 +30,8 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -118,7 +118,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
             recipes.hideRecipes(RecipeTypes.STONECUTTING, hiddenCuts);
         }
         List<FluidStack> fluids = RecipeViewerContent.disabledFluids().stream()
-                .map(fluid -> new FluidStack(fluid, FluidType.BUCKET_VOLUME)).toList();
+                .map(fluid -> new FluidStack(fluid, FluidInstance.BUCKET_VOLUME)).toList();
         if (!fluids.isEmpty()) {
             jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, fluids);
         }

@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import net.minecraft.core.BlockPos;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -627,7 +628,7 @@ public class SmelteryMeltingGameTests {
 
         SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos, SmelteryControllerBlockEntity.class);
         helper.assertTrue(core.isFormed(), "expected the test smeltery to form: " + core.lastResult().getString());
-        helper.assertValueEqual(core.currentTemperature(), Fluids.LAVA.getFluidType().getTemperature(),
+        helper.assertValueEqual(core.currentTemperature(), FluidTemperatures.of(Fluids.LAVA),
                 "smeltery temperature with lava in the wall tank");
         return core;
     }
@@ -646,7 +647,7 @@ public class SmelteryMeltingGameTests {
 
         SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos, SmelteryControllerBlockEntity.class);
         helper.assertTrue(core.isFormed(), "expected the test smeltery to form: " + core.lastResult().getString());
-        helper.assertValueEqual(core.currentTemperature(), Fluids.LAVA.getFluidType().getTemperature(),
+        helper.assertValueEqual(core.currentTemperature(), FluidTemperatures.of(Fluids.LAVA),
                 "smeltery temperature with lava in the wall tank");
         return core;
     }

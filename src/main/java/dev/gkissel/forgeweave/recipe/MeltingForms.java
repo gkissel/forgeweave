@@ -27,6 +27,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 import dev.gkissel.forgeweave.material.MaterialForm;
 
 /**
@@ -247,7 +248,7 @@ public final class MeltingForms {
     /** The form asks for the fuel its ingot row asks for, or derives its own heat when that row does. */
     private static MeltingRecipe priced(MeltingRecipe unit, ItemStack stack, int amount, boolean ore) {
         boolean derived = unit.temperature()
-                == MeltingRecipe.calcTemperature(unit.fluid().getFluidType().getTemperature(), unit.amount());
+                == MeltingRecipe.calcTemperature(FluidTemperatures.of(unit.fluid()), unit.amount());
         // The item, not its tag: the smeltery keeps a slot's recipe while its input still matches, and
         // two items in one tag can have different prices.
         return MeltingRecipe.withDerivedTemperature(Ingredient.of(stack.getItem()), unit.fluid(), amount,

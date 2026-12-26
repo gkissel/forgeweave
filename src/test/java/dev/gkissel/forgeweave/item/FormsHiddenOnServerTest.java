@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.item;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.lang.reflect.Constructor;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import io.netty.buffer.Unpooled;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -47,7 +49,7 @@ class FormsHiddenOnServerTest {
         assertFalse(gears.isEmpty());
         assertEquals(Set.of(), hidden());
 
-        RegistrySnapshot own = new RegistrySnapshot(BuiltInRegistries.ITEM, false);
+        RegistrySnapshot own = snapshotOfItems();
         // 26.x drops the bound tags when it applies an item list. Other test classes still need them.
         Map<TagKey<Item>, List<Holder<Item>>> tags = BuiltInRegistries.ITEM.getTags()
                 .collect(Collectors.toMap(HolderSet.Named::key, tag -> tag.stream().toList()));
@@ -59,7 +61,18 @@ class FormsHiddenOnServerTest {
             TestTags.bindItemTags(tags);
         }
         assertEquals(Set.of(), hidden());
-        assertEquals(own.getIds(), new RegistrySnapshot(BuiltInRegistries.ITEM, false).getIds());
+        assertEquals(own.getIds(), snapshotOfItems().getIds());
+    }
+
+    /** What this game registered. 26.4 made the constructor NeoForge's sync uses package-private. */
+    private static RegistrySnapshot snapshotOfItems() {
+        try {
+            Constructor<RegistrySnapshot> constructor = RegistrySnapshot.class.getDeclaredConstructor(Registry.class);
+            constructor.setAccessible(true);
+            return constructor.newInstance(BuiltInRegistries.ITEM);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private static Set<?> apply(RegistrySnapshot items) {

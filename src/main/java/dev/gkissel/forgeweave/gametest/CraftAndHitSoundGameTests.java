@@ -114,7 +114,7 @@ public class CraftAndHitSoundGameTests {
         player.setPos(pig.getX(), pig.getY(), pig.getZ() - 1.0);
         player.setItemInHand(InteractionHand.MAIN_HAND, pan);
 
-        List<SoundCapture.Played> cues = cuesOf(SoundEvents.ANVIL_PLACE, SoundCapture.playedDuring(helper,
+        List<SoundCapture.Played> cues = cuesOf(SoundEvents.ANVIL.placeSound().orElseThrow().value(), SoundCapture.playedDuring(helper,
                 () -> pig.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F)));
 
         helper.assertTrue(cues.size() == 1, "expected exactly one boing on a landed blow, got " + cues);
@@ -143,7 +143,7 @@ public class CraftAndHitSoundGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, pan);
         ToolItem tool = (ToolItem) pan.getItem();
 
-        List<SoundCapture.Played> cues = cuesOf(SoundEvents.ANVIL_PLACE, SoundCapture.playedDuring(helper,
+        List<SoundCapture.Played> cues = cuesOf(SoundEvents.ANVIL.placeSound().orElseThrow().value(), SoundCapture.playedDuring(helper,
                 () -> tool.releaseUsing(pan, helper.getLevel(), player, pan.getUseDuration(player) - 40)));
 
         helper.assertTrue(cues.size() == 2, "a charged launch is the blow's boing plus the launch's, got " + cues);

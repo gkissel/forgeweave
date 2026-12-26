@@ -2,20 +2,16 @@ package dev.gkissel.forgeweave.client;
 
 import java.util.List;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
-import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.menu.CraftingStationMenu;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 
@@ -43,7 +39,6 @@ import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
  * its own -- it does not, and issue #75 is the playtest report of the resulting screen with no hover
  * text anywhere.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class CraftingStationScreen extends StationScreen<CraftingStationMenu> implements StationExtraAreas {
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/crafting_table.png");
     private static final int BASE_WIDTH = 176;
@@ -60,7 +55,7 @@ public class CraftingStationScreen extends StationScreen<CraftingStationMenu> im
 
     @Override
     protected void renderPanel(GuiGraphicsExtractor guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
         sidePanel.render(guiGraphics, menu, leftPos, topPos, imageHeight, menu.sideSlots, menu.sideInventorySlotCount);
     }
 
@@ -94,8 +89,7 @@ public class CraftingStationScreen extends StationScreen<CraftingStationMenu> im
         return areas;
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.CRAFTING_STATION.get(), CraftingStationScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.CRAFTING_STATION, CraftingStationScreen::new);
     }
 }

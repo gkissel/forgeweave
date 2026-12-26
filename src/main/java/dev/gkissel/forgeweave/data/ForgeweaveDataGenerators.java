@@ -19,37 +19,39 @@ public final class ForgeweaveDataGenerators {
     public static void gatherData(GatherDataEvent.Client event) {
         // Every blockstate, block and item model, and client item: one 26.1 ModelProvider, which
         // runs ForgeweaveItemModelProvider's half itself.
-        event.createProvider(ForgeweaveBlockStateProvider::new);
+        event.addProvider(ForgeweaveBlockStateProvider::new);
         // #280 -- greyscale texture pipeline proof slice: recolors greyscale part sprites through
         // per-material palettes into textures/staging/part/ (M9 groundwork, epic #30).
-        event.createProvider(output -> new MaterialPartTextureProvider(output, event.getResourceManager(PackType.CLIENT_RESOURCES)));
-        event.createProvider(ForgeweaveLanguageProvider::new);
+        event.addProvider(output -> new MaterialPartTextureProvider(output, event.getResourceManager(PackType.CLIENT_RESOURCES)));
+        event.addProvider(ForgeweaveLanguageProvider::new);
         // #915 -- the Draconic Evolution fusion recipes (docs/SCOPE.md M8). A plain DataProvider
         // rather than a RecipeProvider: both layers' serializers live behind the mod_loaded gate, so
         // there is no Recipe object runData could build. See the provider's own javadoc.
-        event.createProvider(ForgeweaveDraconicRecipeProvider::new);
+        event.addProvider(ForgeweaveDraconicRecipeProvider::new);
         // #997 -- the Occultism crushing, miner and ritual rows (docs/SCOPE.md M8). Same shape and
         // same reason: all three serializers are Occultism's, behind the same mod_loaded gate.
-        event.createProvider(ForgeweaveOccultismRecipeProvider::new);
+        event.addProvider(ForgeweaveOccultismRecipeProvider::new);
         // #993 -- the one Mekanism nucleosynthesizing recipe (docs/SCOPE.md M8, D-M8-13). Same shape
         // and the same reason: Mekanism's serializer is compileOnly, so there is no Recipe object here
         // either.
-        event.createProvider(ForgeweaveMekanismRecipeProvider::new);
+        event.addProvider(ForgeweaveMekanismRecipeProvider::new);
+        event.addProvider(ForgeweaveMekanismModuleProvider::new);
         // #104 -- the cobalt + ardite nether ore blocks' tool-tier tags (ForgeweaveBlockTagsProvider
         // javadoc).
-        event.createProvider(ForgeweaveBlockTagsProvider::new);
+        event.addProvider(ForgeweaveBlockTagsProvider::new);
         // #103 -- puts the four metal materials with no vanilla item form into the c: convention tags
         // MeltingRecipe's tag-keyed rows expect (ForgeweaveItemTagsProvider javadoc). It copies no
         // block tags, so it no longer waits on the block tags provider.
-        event.createProvider((output, lookupProvider) ->
+        event.addProvider((output, lookupProvider) ->
                 new ForgeweaveItemTagsProvider(output, lookupProvider, event.getResourceManager(PackType.SERVER_DATA)));
         // #680 -- the five protection damage-type tags the ARMOR traits and #681's modifiers filter on.
-        event.createProvider(ForgeweaveDamageTypeTagsProvider::new);
-        event.createProvider(ForgeweaveFluidTagsProvider::new); // #992
+        event.addProvider(ForgeweaveDamageTypeTagsProvider::new);
+        event.addProvider(ForgeweaveFluidTagsProvider::new); // #992
+        event.addProvider(ForgeweaveFluidTemperatureProvider::new);
         // The advancement tree, and the pack.mcmeta overlays that re-hang it when content is off. Written
         // here rather than gathered below: an overlay holds a second version of the same advancement,
         // and a registry has room for one.
-        event.createProvider(ForgeweaveAdvancementProvider::new);
+        event.addProvider(ForgeweaveAdvancementProvider::new);
     }
 
     /**

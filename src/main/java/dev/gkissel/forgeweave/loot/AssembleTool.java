@@ -13,6 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -84,6 +85,9 @@ public class AssembleTool extends LootItemConditionalFunction {
         super(condition);
         this.materials = List.copyOf(materials);
     }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {}
 
     /** The candidate materials, in the order the JSON lists them. */
     public List<Identifier> materials() {

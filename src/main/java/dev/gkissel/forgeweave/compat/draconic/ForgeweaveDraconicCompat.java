@@ -384,7 +384,7 @@ public final class ForgeweaveDraconicCompat {
         // ingredientTypes.register(CATALYST_INGREDIENT_NAME, () -> FusionUpgradeRecipe.CatalystDisplay.TYPE);
         // ingredientTypes.register(modEventBus);
         LOGGER.warn("Draconic Evolution is installed, but Forgeweave's Draconic Evolution integration is not"
-                + " available on Minecraft 26.1.2");
+                + " available on Minecraft 26.4.1");
     }
 
 

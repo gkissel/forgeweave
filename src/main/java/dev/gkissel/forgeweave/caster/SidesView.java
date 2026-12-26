@@ -29,7 +29,7 @@ public record SidesView(BlockState block, List<SideMode> modes, int inside, bool
             Collections.nCopies(Face.values().length, Component.empty()));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SidesView> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), SidesView::block,
+            Block.BLOCK_STATE_REGISTRY_STREAM_CODEC, SidesView::block,
             SideMode.STREAM_CODEC.apply(ByteBufCodecs.list(Face.values().length)), SidesView::modes,
             ByteBufCodecs.VAR_INT, SidesView::inside,
             ByteBufCodecs.BOOL, SidesView::pull,

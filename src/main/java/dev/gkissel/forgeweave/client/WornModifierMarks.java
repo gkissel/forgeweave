@@ -15,10 +15,12 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
@@ -101,8 +103,12 @@ public final class WornModifierMarks {
         }
         Identifier target = freeTexture();
         // Registering over a used id closes the texture that was there.
-        Minecraft.getInstance().getTextureManager().register(target,
-                new DynamicTexture(target::toString, compose(load(sheets))));
+        Minecraft.getInstance().getTextureManager().registerProvider(target, new TextureProvider2d() {
+            @Override
+            public TextureContents prepareState(ResourceManager manager, Identifier id) {
+                return new TextureContents(compose(load(manager, sheets)), null);
+            }
+        });
         COMPOSED.put(List.copyOf(sheets), target);
         return target;
     }
@@ -116,11 +122,11 @@ public final class WornModifierMarks {
     }
 
     /** A sheet a resource pack broke or left out is skipped, so it never shows as a missing texture. */
-    private static List<NativeImage> load(List<String> sheets) {
+    private static List<NativeImage> load(ResourceManager manager, List<String> sheets) {
         List<NativeImage> images = new ArrayList<>(sheets.size());
         for (String sheet : sheets) {
             Identifier file = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/" + sheet + ".png");
-            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
+            Optional<Resource> resource = manager.getResource(file);
             if (resource.isEmpty()) {
                 continue;
             }

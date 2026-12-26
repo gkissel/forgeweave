@@ -147,7 +147,7 @@ public class CombatGameTests {
         pickaxe.set(ForgeweaveDataComponents.TOOL_STATS.get(),
                 new ToolStats.Stats(stats.durability(), stats.miningSpeed(), 20.0F));
 
-        double damage = modifier(pickaxe, Attributes.ATTACK_DAMAGE.getKey(), "pickaxe");
+        double damage = modifier(pickaxe, Attributes.ATTACK_DAMAGE.key(), "pickaxe");
         helper.assertTrue(Math.abs(damage - 19.5) < 0.001,
                 "20 raw attack on the pickaxe's default 15 cutoff must read 19.5 on the attribute, got " + damage);
 
@@ -297,13 +297,13 @@ public class CombatGameTests {
             String name, double expectedDamage, double expectedAttackSpeed) {
         ItemStack tool = ToolAssembly.tool(helper, player, pos, headPart, "stone", "wood", "wood");
 
-        double damage = modifier(tool, Attributes.ATTACK_DAMAGE.getKey(), name);
+        double damage = modifier(tool, Attributes.ATTACK_DAMAGE.key(), name);
         helper.assertTrue(Math.abs(damage - expectedDamage) < 0.001,
                 "expected the " + name + "'s attack damage modifier to read " + expectedDamage + ", got " + damage);
 
         // Vanilla's ATTACK_SPEED attribute has a base of 4 attacks/second and the item modifier is the
         // offset from it -- upstream 1.12 writes the same `attackSpeed() - 4` (ToolCore).
-        double speed = modifier(tool, Attributes.ATTACK_SPEED.getKey(), name);
+        double speed = modifier(tool, Attributes.ATTACK_SPEED.key(), name);
         helper.assertTrue(Math.abs(speed - (expectedAttackSpeed - 4.0)) < 0.001,
                 "expected the " + name + "'s attack speed modifier to read " + (expectedAttackSpeed - 4.0)
                         + " (" + expectedAttackSpeed + " attacks/second), got " + speed);

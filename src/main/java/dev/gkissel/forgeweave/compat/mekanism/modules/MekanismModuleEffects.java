@@ -39,6 +39,9 @@ import dev.gkissel.forgeweave.compat.mekanism.ForgeweaveMekanismCompat;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.trait.EnergyBuffer;
 
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
 /**
  * The arithmetic behind {@link MekanismGearModules}' effects (issue #993 phase 1), replicated in
  * Forgeweave's own hooks rather than by running Mekanism's own tool and suit. Same call issue #956
@@ -58,7 +61,7 @@ import dev.gkissel.forgeweave.trait.EnergyBuffer;
  * public method here answers neutrally for a stack that is not a module container, so the callers on
  * the Forgeweave side never have to ask twice.
  *
- * <h2>Verified Mekanism coordinates (Mekanism 1.21.1-10.7.19.85, read off the published jar)</h2>
+ * <h2>Verified Mekanism coordinates (Mekanism 26.4.1-10.8.0.89, read off the published jar)</h2>
  *
  * <ul>
  *   <li>{@code IModuleContainer#moduleBasedEnchantments()} returns an {@code ItemEnchantments} built
@@ -76,7 +79,7 @@ import dev.gkissel.forgeweave.trait.EnergyBuffer;
  *       ratios of every installed module multiply together, which is Mekanism's own
  *       {@code getDamageAbsorbed} orchestration.
  *   <li>{@code ICustomModule#tickServer} / {@code tickClient} take
- *       {@code (IModule, IModuleContainer, ItemStack, Player)} and are the free hooks: they need no
+ *       {@code (IModule, ItemAccess, Player, TransactionContext)} and are the free hooks: they need no
  *       interaction site, only the inventory tick the tool already has.
  * </ul>
  */
@@ -262,38 +265,32 @@ public final class MekanismModuleEffects {
         }
         for (IModule<?> module : container.modules()) {
             if (module.isEnabled()) {
-                tickOne(module, container, stack, player, serverSide);
+                tickOne(module, stack, player, serverSide);
             }
         }
     }
 
     private static <MODULE extends ICustomModule<MODULE>> void tickOne(IModule<MODULE> module,
-            IModuleContainer container, ItemStack stack, Player player, boolean serverSide) {
-        if (serverSide) {
-            module.getCustomInstance().tickServer(module, container, stack, player);
-        } else {
-            module.getCustomInstance().tickClient(module, container, stack, player);
+            ItemStack stack, Player player, boolean serverSide) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            if (serverSide) {
+                module.getCustomInstance().tickServer(module, ItemAccess.forStack(stack), player, transaction);
+            } else {
+                module.getCustomInstance().tickClient(module, ItemAccess.forStack(stack), player, transaction);
+            }
+            transaction.commit();
         }
     }
 
     /**
-     * The FE an installed energy unit adds to {@code ForgeweaveTraits#energyCapacity}, so one buffer
-     * serves the metal's own {@code energized4} trait and the module alike. Clamped to {@code int} because
-     * Mekanism counts energy in {@code long} and Forgeweave's buffer does not.
+     * The FE an installed energy unit adds to {@code ForgeweaveTraits#energyCapacity}: none. The unit
+     * scales the capacity of a Mekanism energy container, and Forgeweave gear holds its power in its own
+     * buffer instead. On 1.21.1 this asked Mekanism for that container and always got nothing back.
+     * Mekanism now looks for it through the item's energy capability, which is this same buffer, so
+     * asking here would never return.
      */
     public static int moduleEnergyCapacity(ItemStack stack) {
-        IModuleContainer container = MekanismModuleContainer.containerFor(stack);
-        if (container == null) {
-            return 0;
-        }
-        IModule<?> module = container.getIfEnabled(MekanismModules.ENERGY_UNIT);
-        if (module == null) {
-            return 0;
-        }
-        long capacity = module.getEnergyContainer(stack) == null
-                ? 0L
-                : module.getEnergyContainer(stack).getMaxEnergy();
-        return (int) Math.min(capacity, Integer.MAX_VALUE);
+        return 0;
     }
 
     // ------------------------------------------------------------------ phase 2 (issue #994, M8-10)
@@ -326,7 +323,13 @@ public final class MekanismModuleEffects {
 
     private static <MODULE extends ICustomModule<MODULE>> InteractionResult onItemUse(IModule<MODULE> module,
             UseOnContext context) {
-        return module.getCustomInstance().onItemUse(module, context);
+        try (Transaction transaction = Transaction.openRoot()) {
+            InteractionResult result = module.getCustomInstance().onItemUse(module, context, transaction);
+            if (result != InteractionResult.PASS) {
+                transaction.commit();
+            }
+            return result;
+        }
     }
 
     /**
@@ -344,7 +347,7 @@ public final class MekanismModuleEffects {
             if (!module.isEnabled()) {
                 continue;
             }
-            InteractionResult result = onInteract(module, player, target, hand, container, stack);
+            InteractionResult result = onInteract(module, player, target, hand, stack);
             if (result != InteractionResult.PASS) {
                 return result;
             }
@@ -353,9 +356,15 @@ public final class MekanismModuleEffects {
     }
 
     private static <MODULE extends ICustomModule<MODULE>> InteractionResult onInteract(IModule<MODULE> module,
-            Player player, LivingEntity target, InteractionHand hand, IModuleContainer container,
-            ItemStack stack) {
-        return module.getCustomInstance().onInteract(module, player, target, hand, container, stack);
+            Player player, LivingEntity target, InteractionHand hand, ItemStack stack) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            InteractionResult result = module.getCustomInstance()
+                    .onInteract(module, player, target, hand, ItemAccess.forStack(stack), transaction);
+            if (result != InteractionResult.PASS) {
+                transaction.commit();
+            }
+            return result;
+        }
     }
 
     /**

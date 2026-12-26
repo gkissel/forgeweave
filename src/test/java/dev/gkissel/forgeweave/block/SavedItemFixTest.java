@@ -99,7 +99,7 @@ class SavedItemFixTest {
                 .create(BlockPos.ZERO, BuiltInRegistries.BLOCK.getValue(Identifier.parse(block)).defaultBlockState());
         ProblemReporter.Collector problems = new ProblemReporter.Collector();
         be.loadWithComponents(TagValueInput.create(problems, registries, tag));
-        assertTrue(problems.isEmpty(), () -> "the load dropped data: " + problems.getReport());
+        assertTrue(!problems.hasAnyProblems(), () -> "the load dropped data: " + problems.getReport());
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         be.saveWithId(out);
         return out.buildResult();

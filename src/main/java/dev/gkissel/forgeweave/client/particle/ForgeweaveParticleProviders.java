@@ -7,7 +7,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -31,13 +31,12 @@ public final class ForgeweaveParticleProviders {
         event.register(SlashParticle.GROUP, SlashParticle.Group::new);
     }
 
-    @SubscribeEvent
-    static void registerProviders(RegisterParticleProvidersEvent event) {
+    public static void registerProviders(DependentDeferredRegister.ParticleProviders providers) {
         for (DeferredHolder<ParticleType<?>, SimpleParticleType> heart : ForgeweaveParticles.HEARTS) {
-            event.registerSpriteSet(heart.get(), HeartEffectParticle.Provider::new);
+            providers.registerSpriteRegistration(heart, HeartEffectParticle.Provider::new);
         }
         for (ForgeweaveParticles.Slash slash : ForgeweaveParticles.SLASHES) {
-            event.registerSpriteSet(slash.type().get(), sprites -> new SlashParticle.Provider(sprites, slash));
+            providers.registerSpriteRegistration(slash.type(), sprites -> new SlashParticle.Provider(sprites, slash));
         }
     }
 }

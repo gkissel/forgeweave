@@ -220,7 +220,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .pattern("R R")
                 .pattern("R R")
                 .define('S', ForgeweaveBlocks.SEARED_BRICKS.get())
-                .define('R', Tags.Items.STONES)
+                .define('R', Tags.BlockItems.STONES.item())
                 .unlockedBy("has_seared_bricks", has(ForgeweaveBlocks.SEARED_BRICKS.get()))
                 .save(gatedOutput);
 
@@ -878,7 +878,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .pattern("ABA")
                 .pattern(" B ")
                 .define('A', Tags.Items.DUSTS_REDSTONE)
-                .define('B', Tags.Items.SANDSTONE_BLOCKS)
+                .define('B', Tags.BlockItems.SANDSTONE_BLOCKS.item())
                 .unlockedBy("has_redstone", has(Tags.Items.DUSTS_REDSTONE))
                 .save(recipeOutput);
 
@@ -1101,7 +1101,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .pattern(middle)
                 .pattern(bottom)
                 .define('A', ForgeweaveItems.SEARED_BRICK.get())
-                .define('B', Tags.Items.GLASS_BLOCKS)
+                .define('B', Tags.BlockItems.GLASS_BLOCKS.item())
                 .unlockedBy("has_seared_brick", has(ForgeweaveItems.SEARED_BRICK.get()))
                 .save(recipeOutput);
     }
@@ -1151,8 +1151,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         shaped(RecipeCategory.MISC, ForgeweaveItems.STONE_STICK.get(), 4)
                 .pattern("A")
                 .pattern("A")
-                .define('A', CompoundIngredient.of(tag(Tags.Items.COBBLESTONES), tag(Tags.Items.STONES)))
-                .unlockedBy("has_cobblestone", has(Tags.Items.COBBLESTONES))
+                .define('A', CompoundIngredient.of(tag(Tags.BlockItems.COBBLESTONES.item()), tag(Tags.BlockItems.STONES.item())))
+                .unlockedBy("has_cobblestone", has(Tags.BlockItems.COBBLESTONES.item()))
                 .save(gatedOutput);
         shaped(RecipeCategory.DECORATIONS, ForgeweaveItems.STONE_TORCH.get(), 4)
                 .pattern("A")

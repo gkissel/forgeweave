@@ -6,6 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.compat.mekanism.modules.MekanismModuleContainer;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
@@ -88,11 +89,7 @@ public final class ForgeweaveMekanismCompat {
      * without the mod.
      */
     public static void register(IEventBus modEventBus) {
-        // 26.1.2: Mekanism has no build for this Minecraft yet, so MekanismModuleContainer (and the
-        // module effect classes it installs) is left out of the compile -- build.gradle's
-        // COMPAT_DISABLED. Restore `MekanismModuleContainer.register(modEventBus);` once one ships.
-        com.mojang.logging.LogUtils.getLogger().warn(
-                "Mekanism is installed, but Forgeweave's Mekanism integration is not available on Minecraft 26.2");
+        MekanismModuleContainer.register(modEventBus);
     }
 
     private ForgeweaveMekanismCompat() {}

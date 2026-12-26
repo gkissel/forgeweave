@@ -261,7 +261,7 @@ public class BowItem extends ToolItem {
             return false;
         }
         int useTime = getUseDuration(stack, user) - timeLeft;
-        useTime = EventHooks.onArrowLoose(stack, level, player, useTime, !ammo.isEmpty());
+        useTime = EventHooks.onArrowLoose(stack, level, player, useTime);
         if (useTime < MIN_DRAW_TICKS) {
             return false; // also the event's -1 for "cancelled"
         }

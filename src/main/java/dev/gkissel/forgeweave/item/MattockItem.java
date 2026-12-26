@@ -59,7 +59,8 @@ public class MattockItem extends ToolItem {
         }
         BlockState tilled = till.state();
         Player player = context.getPlayer();
-        level.playSound(player, context.getClickedPos(), till.data().sound().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        till.data().sound().ifPresent(sound ->
+                level.playSound(player, context.getClickedPos(), sound.value(), SoundSource.BLOCKS, 1.0F, 1.0F));
         if (!level.isClientSide()) {
             level.setBlock(context.getClickedPos(), tilled, 11);
             if (player != null) {
