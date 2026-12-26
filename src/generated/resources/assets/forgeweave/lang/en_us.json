@@ -1101,6 +1101,8 @@
   "gui.forgeweave.planner.unpin": "Unpin",
   "gui.forgeweave.planner.unpin_hint": "Remove the pinned blueprint from the station",
   "gui.forgeweave.planner.unpinned": "Unpinned",
+  "gui.forgeweave.playerless.no_station": "There is no station to work at here.",
+  "gui.forgeweave.playerless.nothing_to_make": "These items don't make anything here.",
   "gui.forgeweave.seared_caster.cast.cast_arrow_head": "Arrow Head",
   "gui.forgeweave.seared_caster.cast.cast_axe_head": "Axe Head",
   "gui.forgeweave.seared_caster.cast.cast_bow_limb": "Bow Limb",
