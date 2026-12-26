@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_hammer_head",
+  "fluid": "forgeweave:molten_stellar_dark_matter",
+  "amount": 1152,
+  "result": {
+    "id": "forgeweave:hammer_head",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_dark_matter"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:dark_matter"
+    }
+  ]
+}

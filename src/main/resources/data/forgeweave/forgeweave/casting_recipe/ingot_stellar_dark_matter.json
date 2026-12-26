@@ -1,0 +1,15 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_ingot",
+  "fluid": "forgeweave:molten_stellar_dark_matter",
+  "amount": 144,
+  "result": {
+    "id": "scc:dark_matter"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:dark_matter"
+    }
+  ]
+}

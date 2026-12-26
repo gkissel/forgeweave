@@ -10,6 +10,7 @@ import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -654,24 +655,29 @@ public class CombatTraitGameTests {
         helper.succeed();
     }
 
-    /** {@code forgeweave:kinetic}: bonus damage rises with the wielder's own current motion. */
+    /**
+     * {@code forgeweave:kinetic}: bonus damage rises with the wielder's own current motion. The server
+     * leaves a player's delta movement at gravity's pull and keeps their real motion apart.
+     */
     @GameTest(template = "empty")
     public static void kineticScalesDamageWithTheWieldersMotion(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setDeltaMovement(0.0, -0.0784, 0.0);
         ItemStack hatchet = tool(ForgeweaveItems.TOOL_HATCHET.get(), List.of(traitId("kinetic")), 3.0F);
         Pig pig = noAi(helper.spawn(EntityTypes.PIG, new BlockPos(2, 2, 2)));
 
-        player.setDeltaMovement(Vec3.ZERO);
+        player.setKnownMovement(Vec3.ZERO);
         float stationary = preHit(helper, player, hatchet, pig, 1.0F);
         helper.assertTrue(Math.abs(stationary - 1.0F) < 0.001F,
                 "kinetic must add nothing while the wielder is not moving, got " + stationary);
 
-        player.setDeltaMovement(new Vec3(1.0, 0.0, 0.0));
+        player.setKnownMovement(new Vec3(1.0, 0.0, 0.0));
         float moving = preHit(helper, player, hatchet, pig, 1.0F);
         helper.assertTrue(Math.abs(moving - 6.0F) < 0.001F,
                 "expected +5 at 1 block/tick of motion (1 -> 6), got " + moving);
 
         pig.discard();
+        player.discard();
         helper.succeed();
     }
 

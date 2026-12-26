@@ -35,8 +35,8 @@ mod modrinth jade 26.2.10+neoforge 23c4ce0e0aec0d70b38ba5c8a346e5233aaa3923a94f5
 # material forgeweave:starweld forgeweave:voidweld forgeweave:atomic_alloy
 # Mystical Agriculture's supremium, out until it reaches 26.2:
 # material forgeweave:supremium
-recipes 2862
-recipes-off 2862
+recipes 3066
+recipes-off 3066
 materials 84
 
 # 26.1.2:
