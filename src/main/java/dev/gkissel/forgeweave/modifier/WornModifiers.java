@@ -32,9 +32,9 @@ import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 
 /**
- * The twelve armor modifiers of issue #1352: Forgeweave originals with the maintainer's numbers and no
- * upstream source, so no {@code NOTICE.md} row. Registered in {@link ForgeweaveModifiers}' table like
- * every other modifier.
+ * The twelve armor modifiers of issue #1352, and Night Vision (issue #1495): Forgeweave originals with
+ * the maintainer's numbers and no upstream source, so no {@code NOTICE.md} row. Registered in
+ * {@link ForgeweaveModifiers}' table like every other modifier.
  *
  * <p>Most of them are one vanilla attribute, which {@link ArmorPieceItem#getDefaultAttributeModifiers}
  * grants while the piece is worn and drops when it comes off or breaks. Every such attribute is synced,
@@ -47,6 +47,7 @@ import dev.gkissel.forgeweave.item.ToolItem;
  *   <li>Gilded and Guarded Gaze answer NeoForge's {@code makesPiglinsNeutral} and {@code isEnderMask}
  *       item hooks.
  *   <li>Buoyant is {@link #onPlayerTickPost}: there is no attribute or hook for sinking in water alone.
+ *   <li>Night Vision is {@link WornNightVision}, which only the wearer's own client runs.
  * </ul>
  *
  * <p>A bonus that is a quantity grows with every item put in, the way the protections do. One that
@@ -241,6 +242,11 @@ public final class WornModifiers {
     /** 1 carved pumpkin: {@code ArmorPieceItem#isEnderMask}. */
     public static final Modifier GUARDED_GAZE = new Worn(EquipmentSlot.HEAD, 1) {};
 
+    static final int NIGHT_VISION_UNITS_PER_LEVEL = 8;
+    public static final ResourceLocation NIGHT_VISION_ID = id("night_vision");
+    /** 8 golden carrots: see {@link WornNightVision}. */
+    public static final Modifier NIGHT_VISION = new Worn(EquipmentSlot.HEAD, NIGHT_VISION_UNITS_PER_LEVEL) {};
+
     /** Whether {@code piece} works and carries at least one whole level of {@code id}. */
     public static boolean complete(ItemStack piece, ResourceLocation id) {
         ModifierEntry entry = ForgeweaveModifiers.entry(piece, id);
@@ -261,6 +267,9 @@ public final class WornModifiers {
      */
     public static void onPlayerTickPost(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
+        if (player.level().isClientSide && player.isLocalPlayer()) {
+            WornNightVision.tick(player);
+        }
         Vec3 motion = player.getDeltaMovement();
         if (motion.y < 0.0D && player.isInWater() && !player.onGround() && !player.isShiftKeyDown()
                 && !player.isSprinting() && !player.getAbilities().flying && !player.isFallFlying()
