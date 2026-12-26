@@ -164,6 +164,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
+        add("forgeweave.configuration.lumberAxeSneak", "Sneak to Break One Block with the Lumber Axe");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -4377,7 +4378,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Effective on dirt, sand and gravel", "Can create path");
         toolProperties(ForgeweaveItems.TOOL_LUMBERAXE,
                 "Requires a Tool Forge", "Advanced mining tool", "Fells whole trees in one swoop",
-                "Effective on wood");
+                "Effective on wood", "Sneak to break only the block you aim at");
         toolProperties(ForgeweaveItems.TOOL_BROADSWORD,
                 "Medium Damage", "Sweep attack", "Rightclick: Parry",
                 "Two-handed: the offhand can't be used");
