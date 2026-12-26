@@ -1,8 +1,13 @@
 package dev.gkissel.forgeweave.item;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -14,6 +19,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -100,7 +106,11 @@ public final class ForgeweaveCreativeTab {
             TABS.register("general", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.forgeweave.general"))
                     .icon(() -> new ItemStack(ForgeweaveItems.BLUE_SLIME_CRYSTAL.get()))
-                    .displayItems(ForgeweaveCreativeTab::addGeneralItems)
+                    .displayItems((parameters, output) -> {
+                        // The game builds every tab in one go, so one of them remembers for all six.
+                        builtWith = Listing.now();
+                        addGeneralItems(parameters, output);
+                    })
                     .build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TOOLS =
@@ -143,6 +153,44 @@ public final class ForgeweaveCreativeTab {
                     .icon(() -> new ItemStack(ForgeweaveBlocks.GREEN_SLIME_SOIL.dirt().get()))
                     .displayItems(ForgeweaveCreativeTab::addWorldItems)
                     .build());
+
+    /** What the config let the tabs list when they were last built; {@code null} before the first build. */
+    @Nullable
+    private static volatile Listing builtWith;
+
+    /**
+     * Has the game build its creative tabs again the next time it asks for them, if the config now lists
+     * something else than it did when they were built (issue #1491). On its own the game only does that
+     * for new feature flags, operator permission or registries. The creative screen asks when it opens
+     * and on every tick after that, and fills the creative search from the new contents, so forgetting
+     * what the tabs were built for is all it takes. Call it on the main thread.
+     */
+    public static void refreshAfterConfigChange() {
+        // Before the first build there is nothing to forget, and the items may not be registered yet.
+        if (CreativeModeTabs.CACHED_PARAMETERS != null && !Listing.now().equals(builtWith)) {
+            CreativeModeTabs.CACHED_PARAMETERS = null;
+        }
+    }
+
+    /**
+     * Everything the tabs read from the config. The hidden items come from asking about each one, so a
+     * new toggle in {@link ContentFamilies} needs no entry here.
+     */
+    record Listing(Set<Item> hidden, Set<MaterialFamily> materials, boolean allPartMaterials,
+            boolean allTableVariants) {
+
+        static Listing now() {
+            return new Listing(
+                    BuiltInRegistries.ITEM.stream()
+                            .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Forgeweave.MODID))
+                            .filter(item -> !ContentFamilies.itemEnabled(item))
+                            .collect(Collectors.toUnmodifiableSet()),
+                    Arrays.stream(MaterialFamily.values()).filter(MaterialFamily::enabled)
+                            .collect(Collectors.toUnmodifiableSet()),
+                    clientOption(ForgeweaveClientConfig.LIST_ALL_PART_MATERIALS),
+                    clientOption(ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS));
+        }
+    }
 
     /** Content families (#398/#399) can switch whole item groups off; every tab honours them. */
     private static CreativeModeTab.Output enabledOnly(CreativeModeTab.Output rawOutput) {
