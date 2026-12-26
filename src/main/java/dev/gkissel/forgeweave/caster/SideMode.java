@@ -36,6 +36,15 @@ public enum SideMode implements StringRepresentable {
         return gives;
     }
 
+    static SideMode of(boolean accepts, boolean gives) {
+        return accepts ? gives ? IN_AND_OUT : INPUT : gives ? OUTPUT : OFF;
+    }
+
+    /** Everything this or {@code other} lets through. */
+    public SideMode with(SideMode other) {
+        return of(accepts || other.accepts, gives || other.gives);
+    }
+
     /** The mode {@code steps} clicks further on, or back when it is negative. */
     SideMode after(int steps) {
         return values()[Math.floorMod(ordinal() + steps, values().length)];

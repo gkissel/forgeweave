@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": "forgeweave:clay_cast_vein_hammer_head",
+  "fluid": "forgeweave:molten_stellar_steel",
+  "amount": 1152,
+  "result": {
+    "id": "forgeweave:vein_hammer_head",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_steel"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:stellar_steel_ingot"
+    }
+  ]
+}

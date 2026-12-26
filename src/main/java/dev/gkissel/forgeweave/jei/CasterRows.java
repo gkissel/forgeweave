@@ -32,7 +32,7 @@ final class CasterRows {
     private static final int MOST_ITEMS = 576;
     /** The {@code c:} tags a refined metal is under, by metal. Not every metal is in the tags above these. */
     private static final List<String> PLAIN_FORMS = List.of("ingots/", "nuggets/", "storage_blocks/", "gems/");
-    private static final String DUSTS = "dusts/";
+    static final String DUSTS = "dusts/";
 
     private record Melt(Fluid fluid, int amount, boolean ore, boolean processedOre, Optional<MeltingRecipe.Byproduct> byproduct) {}
 
@@ -91,7 +91,7 @@ final class CasterRows {
         refined.replaceAll((fluid, groups) -> {
             List<CasterDisplay.Input> plain = groups.stream().filter(group -> group.items().stream().anyMatch(CasterRows::isPlain))
                     .map(group -> new CasterDisplay.Input(group.items().stream()
-                            .filter(item -> isPlain(item) || is(item, DUSTS)).toList(), group.melting())).toList();
+                            .filter(CasterDisplay::isRefined).toList(), group.melting())).toList();
             return plain.isEmpty() ? groups : plain;
         });
         List<CasterDisplay> displays = new ArrayList<>();
@@ -113,11 +113,11 @@ final class CasterRows {
         return displays;
     }
 
-    private static boolean isPlain(ItemStack item) {
+    static boolean isPlain(ItemStack item) {
         return PLAIN_FORMS.stream().anyMatch(form -> is(item, form));
     }
 
-    private static boolean is(ItemStack item, String form) {
+    static boolean is(ItemStack item, String form) {
         return item.tags().map(TagKey::location).anyMatch(tag -> tag.getNamespace().equals("c") && tag.getPath().startsWith(form));
     }
 

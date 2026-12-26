@@ -474,6 +474,7 @@ ADR-0004 item 3, delivered for traits only (maintainer decision on #832; modifie
 | `stat_scales_with_wear` | `stat` (`mining_speed`, `protection`), `coefficient` |
 | `damage_type_immunity` | `damage_type` (damage type tag) |
 | `vent_explosions` | `knockback_factor` |
+| `star_hull` (#1331) | `amount`, protection per piece against fire and explosions on the scale of `protection` below. Four pieces also stop fall damage under the open sky at night |
 | `protection` (#1093) | `damage_type` (damage type tag) `[every source vanilla's own Protection enchantment may touch]`, `amount`. The datapack face of the `Protection` class the six hardcoded `*_protection` traits ride: `1` blocks a twenty-fifth of the post-armor damage, and the shipped traits pay 2.0 (projectile) to 2.5 (fire, blast) |
 | Held-tool attribute (#1091), worn too since #1093 | |
 | `knockback_resistance` | `resistance` 0..1, flat on the wielder's knockback resistance attribute while held; `1` is full immunity, the hardcoded `heavy`'s own value. A worn piece gets a quarter of it (#1093), so a full four-piece set of one material reaches the held figure and no further |
@@ -955,6 +956,23 @@ Create adds four existence-gated tool and armor materials: zinc, brass, andesite
 | Rose quartz | 190 / 6.0 / 5.0 | Iron | Focused: attacks ignore 15% of armor points, retaining toughness (10% until [#1252](https://github.com/gkissel/forgeweave/issues/1252)) | Crystal Ward: 1 magic protection per piece, 4% reduction per piece and 16% with a full set before the shared protection cap |
 
 Trait ids are deduplicated across parts. Galvanized Guard sums contributions from worn, unbroken Forgeweave pieces and protects the wearer's Forgeweave armor. Focused uses the combat pipeline's armor-penetration hook to adjust vanilla armor mitigation; it leaves armor durability, enchantments and toughness intact. Clockwork Stride adds a fraction of base movement speed, so four pieces add exactly 12%. Materials and recipes require the corresponding Create item to exist. Molten buckets are hidden when their provider item is absent. No new compatibility toggle is added.
+
+### Super Cool Calculator materials ([#1331](https://github.com/gkissel/forgeweave/issues/1331), 2026-12-25)
+
+[Super Cool Calculator](https://www.curseforge.com/minecraft/mc-mods/scc-super-cool-calculator) (CurseForge 1696954, mod id `scc`) is closed source and all rights reserved. Forgeweave names its item ids and derives nothing from it. Four existence-gated materials, by maintainer decision of 2026-12-21: every SCC material comes in, and they may be strong. The mod has builds for 1.21.1 and 26.1.2 only. On this branch the materials ship as data that waits for one, like those of the other mods without a 26.3 build.
+
+| Material | Item | Head durability / mining speed / attack damage | Melts at | Tool trait | Armor trait |
+| --- | --- | --- | --- | --- | --- |
+| Stellar steel | `scc:stellar_steel_ingot` | 1400 / 9.6 / 8.5 | 1600 | Energized II | Star Hull |
+| Stellar neutronium | `scc:neutronium` | 2400 / 14 / 12 | 1800 | Kinetic II | Heavy |
+| Stellar dark matter | `scc:dark_matter` | 3600 / 16.5 / 15 | 2000 | Soul Rend III | Voidward II |
+| Star shard | `scc:star_shard` | 220 / 6.5 / 2.5 | not meltable, Part Builder | Keen Edge | no armor |
+
+The issue gave stellar steel 9.0 mining speed and 7.5 damage. Both went up to clear plain netherite by a fifth, as every compat material on that rung has to. Mining speeds follow SCC's Stellar Drill at the star tier each metal belongs to: 9 untiered, 14 at Neutron Star and 16 at Singularity. SCC's gear runs on FE and has no durability, so the durability numbers are Forgeweave's own. Star Hull is new: 5% less fire and explosion damage per piece, 20% for a set, and no fall damage for a full set under the open sky at night. The names carry "Stellar" because `cosmic_neutronium` and `dark_matter` belong to Avaritia and ProjectE.
+
+The seven pieces of Stellar gear melt into 288 mB of molten stellar steel each, the two ingots their recipes use. The netherite, the star tier and the modules are not given back. Red dwarf embers, sun cores, blue plasma and chronons are fuel for SCC's forge, and are not materials.
+
+**Stellar Modules are not supported on Forgeweave armor.** SCC 1.7.3's API package has one class about modules, `SccModuleSlots`, and it covers the module slots of network blocks. The modules of worn gear live in SCC's internal `gear` package, which has no entry point for another mod's items. So there is no "Stellar Modular" trait yet. It needs either an API from SCC's author or Forgeweave modifiers that take the module items and do the same with our own code.
 
 ### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
 

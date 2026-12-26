@@ -15,8 +15,8 @@ mod modrinth yacl 3.9.12+26.3-neoforge 60195ea65fa5bb51de89513036c998461b65cc0a3
 mod modrinth ntm-next 1.0.5+mc26.3 0b3d5e3e29284e6be5ae799435f1497dd4210c25ff7fad755edee6d7631d0ebe29d18bfa5bf1343c4d58706917675f2593eee615c610a1d2f3762e2194914a08 hbm-neoforge-1.0.5+mc26.3.jar
 mod modrinth crankshaft 1.7.1+mc26.3 e086480fa220c3a148048963f40beba1770dfcad6a2f6dc622c69298866f2584f6e67ca9666d24616dbe222af14ff5c5f34721d3b9fbdcbe14299486130ab215 crankshaft-neoforge-1.7.1+mc26.3.jar
 without OreLibrary-* useful-ores-* geckolib-* primity-* KotlinLangForge-* yet_another_config_lib_* hbm-* crankshaft-*
-recipes 9324
-recipes-off 9324
+recipes 9426
+recipes-off 9426
 materials 94
 # 1.21.1:
 # mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar

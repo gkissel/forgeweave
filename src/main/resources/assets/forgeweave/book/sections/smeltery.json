@@ -89,6 +89,10 @@
     "image": "forgeweave:textures/gui/book/caster_hub.png"
   },
   {
+    "name": "caster_networks",
+    "type": "text"
+  },
+  {
     "name": "caster_stops",
     "type": "text"
   }

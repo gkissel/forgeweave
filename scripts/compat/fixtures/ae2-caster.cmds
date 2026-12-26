@@ -1,0 +1,76 @@
+# Issue #1329, for the rig pass, at x 64-111 and clear of the corpus. Five small ME networks, each with a Pattern
+# Provider against the front of a Caster and an ME Interface with a Crafting Card. The interface asks a crafting CPU
+# for what it is set to stock, as a player's terminal would. The pickaxe heads are here
+# because a part is told apart by its material and not by its item.
+# Every Caster has the nugget cast selected, which no pattern asks for.
+# The first network has a seared Caster and an Alloy Caster in one smeltery and orders iron ingots, pickaxe heads, iron
+# blocks and manyullyn at once. The next three must be refused: a pattern that makes gold out of iron, a pattern that
+# wants 4 ingots where a Standard Core gives 3, and a smeltery without fuel. The fifth has one provider against a
+# Caster Hub (#1415) with two seared Casters and an Alloy Caster behind it. A second Alloy Caster stands beside the
+# smeltery, out of the Hub's reach. The sprint is ten minutes of game time.
+forceload add 64 0 111 15
+fill 65 -60 1 69 -60 5 forgeweave:seared_bricks
+fill 65 -59 1 69 -58 5 forgeweave:seared_bricks
+fill 66 -59 2 68 -58 4 minecraft:air
+setblock 65 -59 3 forgeweave:seared_tank replace
+data merge block 65 -59 3 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 66 -59 5 forgeweave:seared_caster[facing=south]{cast:"forgeweave:cast_nugget",sides:{front:"in_and_out"}} replace
+setblock 68 -59 5 forgeweave:alloy_caster[facing=south]{cast:"forgeweave:cast_nugget",sides:{front:"in_and_out"}} replace
+setblock 67 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 67 -59 6 ae2:creative_energy_cell replace
+setblock 67 -59 7 ae2:drive[facing=east]{inv:{item0:{count:1,id:"ae2:item_storage_cell_64k",components:{"ae2:storage_cell_inv":[{"#":500L,"#t":"ae2:i",id:"minecraft:raw_iron"},{"#":100L,"#t":"ae2:i",id:"forgeweave:raw_cobalt"},{"#":100L,"#t":"ae2:i",id:"forgeweave:raw_ardite"}]}}}} replace
+setblock 66 -59 6 ae2:pattern_provider{patterns:[{Slot:0,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"minecraft:raw_iron"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"minecraft:iron_ingot"}]}}},{Slot:1,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":4L,"#t":"ae2:i",id:"minecraft:iron_ingot"}],sparseOutputs:[{"#":2L,"#t":"ae2:i",id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:iron"}}]}}},{Slot:2,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":9L,"#t":"ae2:i",id:"minecraft:iron_ingot"}],sparseOutputs:[{"#":1L,"#t":"ae2:i",id:"minecraft:iron_block"}]}}}]} replace
+setblock 68 -59 6 ae2:pattern_provider{patterns:[{Slot:0,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"forgeweave:raw_cobalt"},{"#":2L,"#t":"ae2:i",id:"forgeweave:raw_ardite"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"forgeweave:manyullyn_ingot"}]}}}]} replace
+setblock 66 -59 7 ae2:1k_crafting_storage replace
+setblock 68 -59 7 ae2:1k_crafting_storage replace
+setblock 65 -59 6 ae2:1k_crafting_storage replace
+setblock 69 -59 6 ae2:1k_crafting_storage replace
+setblock 67 -58 7 ae2:interface{config:[{"#":64L,"#t":"ae2:i",id:"minecraft:iron_ingot"},{"#":6L,"#t":"ae2:i",id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:iron"}},{"#":2L,"#t":"ae2:i",id:"minecraft:iron_block"},{"#":30L,"#t":"ae2:i",id:"forgeweave:manyullyn_ingot"}],upgrades:[{Slot:0,count:1,id:"ae2:crafting_card"}]} replace
+fill 72 -60 1 76 -60 5 forgeweave:seared_bricks
+fill 72 -59 1 76 -58 5 forgeweave:seared_bricks
+fill 73 -59 2 75 -58 4 minecraft:air
+setblock 72 -59 3 forgeweave:seared_tank replace
+data merge block 72 -59 3 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 73 -59 5 forgeweave:seared_caster[facing=south]{cast:"forgeweave:cast_nugget",sides:{front:"in_and_out"}} replace
+setblock 75 -59 5 forgeweave:seared_caster[facing=south]{cast:"forgeweave:cast_nugget",sides:{front:"in_and_out"}} replace
+setblock 74 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 73 -59 7 ae2:creative_energy_cell replace
+setblock 73 -59 8 ae2:drive[facing=east]{inv:{item0:{count:1,id:"ae2:item_storage_cell_64k",components:{"ae2:storage_cell_inv":[{"#":100L,"#t":"ae2:i",id:"minecraft:raw_iron"}]}}}} replace
+setblock 73 -59 6 ae2:pattern_provider{patterns:[{Slot:0,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"minecraft:raw_iron"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"minecraft:gold_ingot"}]}}}]} replace
+setblock 73 -59 9 ae2:1k_crafting_storage replace
+setblock 73 -58 8 ae2:interface{config:[{"#":6L,"#t":"ae2:i",id:"minecraft:gold_ingot"}],upgrades:[{Slot:0,count:1,id:"ae2:crafting_card"}]} replace
+setblock 75 -59 7 ae2:creative_energy_cell replace
+setblock 75 -59 8 ae2:drive[facing=east]{inv:{item0:{count:1,id:"ae2:item_storage_cell_64k",components:{"ae2:storage_cell_inv":[{"#":100L,"#t":"ae2:i",id:"minecraft:raw_iron"}]}}}} replace
+setblock 75 -59 6 ae2:pattern_provider{patterns:[{Slot:0,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"minecraft:raw_iron"}],sparseOutputs:[{"#":4L,"#t":"ae2:i",id:"minecraft:iron_ingot"}]}}}]} replace
+setblock 75 -59 9 ae2:1k_crafting_storage replace
+setblock 75 -58 8 ae2:interface{config:[{"#":8L,"#t":"ae2:i",id:"minecraft:iron_ingot"}],upgrades:[{Slot:0,count:1,id:"ae2:crafting_card"}]} replace
+fill 80 -60 1 84 -60 5 forgeweave:seared_bricks
+fill 80 -59 1 84 -58 5 forgeweave:seared_bricks
+fill 81 -59 2 83 -58 4 minecraft:air
+setblock 80 -59 3 forgeweave:seared_tank replace
+setblock 81 -59 5 forgeweave:seared_caster[facing=south]{cast:"forgeweave:cast_nugget",sides:{front:"in_and_out"}} replace
+setblock 82 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 81 -59 7 ae2:creative_energy_cell replace
+setblock 81 -59 8 ae2:drive[facing=east]{inv:{item0:{count:1,id:"ae2:item_storage_cell_64k",components:{"ae2:storage_cell_inv":[{"#":100L,"#t":"ae2:i",id:"minecraft:raw_iron"}]}}}} replace
+setblock 81 -59 6 ae2:pattern_provider{patterns:[{Slot:0,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"minecraft:raw_iron"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"minecraft:iron_ingot"}]}}}]} replace
+setblock 81 -59 9 ae2:1k_crafting_storage replace
+setblock 81 -58 8 ae2:interface{config:[{"#":6L,"#t":"ae2:i",id:"minecraft:iron_ingot"}],upgrades:[{Slot:0,count:1,id:"ae2:crafting_card"}]} replace
+fill 88 -60 1 92 -60 5 forgeweave:seared_bricks
+fill 88 -59 1 92 -58 5 forgeweave:seared_bricks
+fill 89 -59 2 91 -58 4 minecraft:air
+setblock 88 -59 3 forgeweave:seared_tank replace
+data merge block 88 -59 3 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}
+setblock 89 -59 5 forgeweave:seared_caster[facing=south]{cast:"forgeweave:cast_nugget"} replace
+setblock 91 -59 5 forgeweave:seared_caster[facing=south]{cast:"forgeweave:cast_nugget"} replace
+setblock 89 -58 5 forgeweave:alloy_caster[facing=south]{cast:"forgeweave:cast_nugget"} replace
+setblock 93 -59 5 forgeweave:alloy_caster[facing=south]{cast:"forgeweave:cast_nugget"} replace
+setblock 90 -59 5 forgeweave:caster_hub[facing=south] replace
+setblock 90 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 90 -59 7 ae2:creative_energy_cell replace
+setblock 90 -59 8 ae2:drive[facing=east]{inv:{item0:{count:1,id:"ae2:item_storage_cell_64k",components:{"ae2:storage_cell_inv":[{"#":500L,"#t":"ae2:i",id:"minecraft:raw_iron"},{"#":100L,"#t":"ae2:i",id:"forgeweave:raw_cobalt"},{"#":100L,"#t":"ae2:i",id:"forgeweave:raw_ardite"}]}}}} replace
+setblock 90 -59 6 ae2:pattern_provider{patterns:[{Slot:0,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"minecraft:raw_iron"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"minecraft:iron_ingot"}]}}},{Slot:1,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":4L,"#t":"ae2:i",id:"minecraft:iron_ingot"}],sparseOutputs:[{"#":2L,"#t":"ae2:i",id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:iron"}}]}}},{Slot:2,count:1,id:"ae2:processing_pattern",components:{"ae2:encoded_processing_pattern":{sparseInputs:[{"#":2L,"#t":"ae2:i",id:"forgeweave:raw_cobalt"},{"#":2L,"#t":"ae2:i",id:"forgeweave:raw_ardite"}],sparseOutputs:[{"#":3L,"#t":"ae2:i",id:"forgeweave:manyullyn_ingot"}]}}}]} replace
+setblock 89 -59 7 ae2:1k_crafting_storage replace
+setblock 91 -59 7 ae2:1k_crafting_storage replace
+setblock 90 -58 7 ae2:1k_crafting_storage replace
+setblock 91 -59 8 ae2:interface{config:[{"#":64L,"#t":"ae2:i",id:"minecraft:iron_ingot"},{"#":6L,"#t":"ae2:i",id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:iron"}},{"#":30L,"#t":"ae2:i",id:"forgeweave:manyullyn_ingot"}],upgrades:[{Slot:0,count:1,id:"ae2:crafting_card"}]} replace
+tick sprint 12000
