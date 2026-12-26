@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:night_vision",
+  "reagent": {
+    "item": "minecraft:golden_carrot"
+  },
+  "cost": 1,
+  "max_level": 8
+}

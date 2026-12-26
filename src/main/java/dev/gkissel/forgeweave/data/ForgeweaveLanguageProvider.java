@@ -2223,6 +2223,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.guarded_gaze.name", "Guarded Gaze");
         add("modifier.forgeweave.guarded_gaze.description", "Looking at an enderman does not anger it. 1 level, "
                 + "on a helmet.");
+        // #1495 -- a Forgeweave original too.
+        add("modifier.forgeweave.night_vision.name", "Night Vision");
+        add("modifier.forgeweave.night_vision.description", "You see in the dark for as long as you wear the helmet. "
+                + "Works once all 8 golden carrots are in.");
 
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
@@ -4672,6 +4676,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Fits any armor piece", "One level only", "Costs 1 modifier slot");
         modifierEffects("guarded_gaze",
                 "Nothing covers your view, unlike a worn pumpkin", "Costs 1 carved pumpkin",
+                "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("night_vision",
+                "A Night Vision potion keeps its own time", "Costs 8 golden carrots",
                 "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).

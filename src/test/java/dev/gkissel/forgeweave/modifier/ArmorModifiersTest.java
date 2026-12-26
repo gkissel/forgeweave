@@ -57,7 +57,9 @@ class ArmorModifiersTest {
             // #1352: the twelve worn upgrades (WornModifiersTest).
             id("plated"), id("toughened"), id("vital"), id("swift"),
             id("springy"), id("high_step"), id("soft_landing"), id("tidewalker"),
-            id("deep_breath"), id("buoyant"), id("gilded"), id("guarded_gaze"));
+            id("deep_breath"), id("buoyant"), id("gilded"), id("guarded_gaze"),
+            // #1495.
+            id("night_vision"));
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath("forgeweave", path);

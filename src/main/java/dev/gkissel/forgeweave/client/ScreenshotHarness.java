@@ -603,7 +603,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, DONE
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -636,6 +636,8 @@ public final class ScreenshotHarness {
     private static final String DRYING_RACK_ONLY_PROPERTY = "forgeweave.screenshot_harness_drying_rack_only";
     /** Opt-in, {@code -PharnessSmallGadgetsOnly}: capture the small gadgets placed in the world and exit. */
     private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
+    /** Opt-in, {@code -PharnessNightVisionOnly}: capture the Night Vision helmet in a dark room and exit. */
+    private static final String NIGHT_VISION_ONLY_PROPERTY = "forgeweave.screenshot_harness_night_vision_only";
     /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge}, {@code tool_station_sword} and {@code tool_station_long_name}. */
     private static final int PLANNER_STATIONS_FROM = 2;
     private static final int PLANNER_STATIONS_TO = 6;
@@ -838,6 +840,12 @@ public final class ScreenshotHarness {
                     advance(Stage.DONE);
                 }
             }
+            case NIGHT_VISION -> {
+                if (NightVisionHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case AOE_PREVIEW -> {
                 if (AoeHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
@@ -1012,6 +1020,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(AOE_ONLY_PROPERTY)) {
             mc.setScreen(null);
             advance(Stage.AOE_PREVIEW);
+            return;
+        }
+        if (Boolean.getBoolean(NIGHT_VISION_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.NIGHT_VISION);
             return;
         }
         if (Boolean.getBoolean(SMALL_GADGETS_ONLY_PROPERTY)) {

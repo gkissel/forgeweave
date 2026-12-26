@@ -8,6 +8,7 @@
 #   scripts/screenshots-headless.sh -PharnessPlannerOnly    just the tool planner, about two minutes
 #   scripts/screenshots-headless.sh -PharnessTwoHandedOnly    just how the broadsword is held
 #   scripts/screenshots-headless.sh -PharnessDryingRackOnly    just the Drying Rack and its foods
+#   scripts/screenshots-headless.sh -PharnessNightVisionOnly    just the Night Vision helmet
 #   scripts/screenshots-headless.sh -PharnessBookOnly    just the guide book pages
 #   scripts/screenshots-headless.sh -PharnessNoJei    any other argument goes to Gradle
 #

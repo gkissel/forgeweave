@@ -42,7 +42,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
- * The numbers and recipes of issue #1352's twelve worn upgrades. What each one does to a player is
+ * The numbers and recipes of issue #1352's twelve worn upgrades and issue #1495's Night Vision. What each one does to a player is
  * {@code gametest.WornModifierGameTests}.
  */
 class WornModifiersTest {
@@ -62,7 +62,9 @@ class WornModifiersTest {
             Map.entry("deep_breath", new Row(Items.PUFFERFISH, 1, 3)),
             Map.entry("buoyant", new Row(Items.DRIED_KELP, 16, 1)),
             Map.entry("gilded", new Row(Items.GILDED_BLACKSTONE, 1, 1)),
-            Map.entry("guarded_gaze", new Row(Items.CARVED_PUMPKIN, 1, 1)));
+            Map.entry("guarded_gaze", new Row(Items.CARVED_PUMPKIN, 1, 1)),
+            // Issue #1495: proposed, waiting for the maintainer.
+            Map.entry("night_vision", new Row(Items.GOLDEN_CARROT, 8, 1)));
 
     private static RegistryOps<JsonElement> ops;
 
@@ -180,7 +182,7 @@ class WornModifiersTest {
     }
 
     @Test
-    void aShieldAndEveryToolRefuseAllTwelve() {
+    void aShieldAndEveryToolRefuseThemAll() {
         for (ItemStack tool : List.of(new ItemStack(ForgeweaveItems.TOOL_SHIELD.get()),
                 new ItemStack(ForgeweaveItems.TOOL_PICKAXE.get()), new ItemStack(ForgeweaveItems.TOOL_BROADSWORD.get()),
                 new ItemStack(ForgeweaveItems.TOOL_SHORTBOW.get()), new ItemStack(ForgeweaveItems.TOOL_ARROW.get()))) {
