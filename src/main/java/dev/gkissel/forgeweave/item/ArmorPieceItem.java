@@ -423,4 +423,10 @@ public class ArmorPieceItem extends Item {
         GrantedEnchantments.appendTooltip(stack, context, tooltip::add, flag);
         tooltip.forEach(builder);
     }
+
+    /** Two worn pieces must not merge into an empty one -- see {@link ToolItem#isCombineRepairable} (issue #1507). */
+    @Override
+    public boolean isCombineRepairable(ItemStack stack) {
+        return false;
+    }
 }
