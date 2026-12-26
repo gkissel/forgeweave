@@ -60,6 +60,7 @@ PALETTES = {
     "soulbound": "eaffb0 b8d8ff ffffff",
     "deep_breath": "f6e08a e9c23a a87b12 6fb4d8",
     "guarded_gaze": "ffd060 e3831f a8560f",
+    "night_vision": "fff2b0 ffd95c 3d3f8c",
     "goggles": "7fd0c8 c8f5ee a8741c e0a93c",
     "buoyant": "86b56c 5e8c4a 36562a",
     "elytra_flight": "e4e0f0 c9c3dd 8f88a8 6a6480",
@@ -528,6 +529,7 @@ helmet
   soulbound: 770 872
   deep_breath: 8b0 9b3 8c2 7b0 6b3 7c2
   guarded_gaze: 8a0 9a1 7a0 6a1
+  night_vision: c00 d01 b10 c12 d12 c20 d21
   goggles: 880 981 892 993 780 681 792 693
 chestplate
   extra_slot: 7e0 8e1 7f2 8f3
@@ -631,6 +633,7 @@ heavy_helmet
   soulbound: 852 861 752 761
   deep_breath: 6a1 7a0 8a0 9a1 6b2 7b1 8b1 9b2
   guarded_gaze: b92 c91 ba0 492 391 4a0
+  night_vision: e00 f01 d10 e12 f12 e20 f21
   goggles: a73 b72 c73 b80 c81 573 472 373 480 381
 heavy_chestplate
   extra_slot: 7c0 8c1 7d2 8d3
@@ -754,6 +757,7 @@ helmet
   soulbound: 0,12,0 1,12,1 0,13,2 1,13,0 23,12,0 22,12,1 23,13,2 22,13,0
   deep_breath: 10,14,1 11,14,0 12,14,0 13,14,1 11,15,2 12,15,2 10,15,3 13,15,3
   guarded_gaze: 9,11,1 10,11,0 13,11,0 14,11,1
+  night_vision: 8,12,0 8,13,1 15,12,0 15,13,1 26,12,2 27,12,0 28,12,0 29,12,2 26,13,0 27,13,1 28,13,2 29,13,2 26,14,2 27,14,0 28,14,0 29,14,2
   goggles: 9,12,0 10,12,1 13,12,0 14,12,1 9,13,2 10,13,3 13,13,2 14,13,3
 chestplate
   extra_slot: 46,25,0 47,25,1 46,26,2 47,26,3 53,25,0 52,25,1 53,26,2 52,26,3
@@ -857,6 +861,7 @@ heavy_helmet
   soulbound: 0,10,0 1,10,1 0,11,2 1,11,0 23,10,0 22,10,1 23,11,2 22,11,0
   deep_breath: 37,16,3 38,16,1 39,16,0 40,16,0 41,16,1 42,16,3 38,17,2 39,17,2 40,17,2 41,17,2
   guarded_gaze: 31,3,1 32,3,0 35,3,0 36,3,1
+  night_vision: 8,12,0 8,11,1 15,12,0 15,11,1 26,13,2 27,13,0 28,13,0 29,13,2 26,14,0 27,14,1 28,14,2 29,14,2 26,15,2 27,15,0 28,15,0 29,15,2
   goggles: 9,12,0 10,12,1 13,12,0 14,12,1 9,11,3 10,11,2 13,11,3 14,11,2
 heavy_chestplate
   extra_slot: 48,8,0 49,8,1 48,9,2 49,9,3 63,8,0 62,8,1 63,9,2 62,9,3

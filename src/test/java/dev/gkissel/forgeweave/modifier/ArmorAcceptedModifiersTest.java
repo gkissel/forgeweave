@@ -35,7 +35,7 @@ class ArmorAcceptedModifiersTest {
     /** A modifier added later lands here until someone decides whether it does anything on worn armor. */
     @Test
     void armorTakesTheModifiersThatDoSomethingOnIt() {
-        assertAccepted(with("goggles", "deep_breath", "guarded_gaze"),
+        assertAccepted(with("goggles", "deep_breath", "guarded_gaze", "night_vision"),
                 ForgeweaveItems.ARMOR_HELMET, ForgeweaveItems.ARMOR_HEAVY_HELMET);
         assertAccepted(with("elytra_flight", "creative_flight", "buoyant"),
                 ForgeweaveItems.ARMOR_CHESTPLATE, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE);
