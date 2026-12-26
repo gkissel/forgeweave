@@ -82,6 +82,9 @@ public final class InfoPanel {
     private static final int TEXT_COLOR = 0xFFF0F0F0;
     private static final int CAPTION_GAP = 3;
 
+    /** A caption wider than its panel shrinks this far at most. What still doesn't fit ends in an ellipsis. */
+    private static final float CAPTION_MIN_SCALE = 0.6F;
+
     /**
      * How much narrower than the panel the wrapped text is. Upstream's {@code getTotalLines} uses
      * {@code xSize - border.w * 2 + 2}, and {@code border.w} there is {@code GuiWidgetBorder}'s
@@ -146,9 +149,8 @@ public final class InfoPanel {
         float textTop = y + TEXT_INSET;
 
         if (caption != null) {
-            Component underlined = caption.copy().withStyle(ChatFormatting.UNDERLINE);
-            graphics.drawString(font, underlined,
-                    x + width / 2 - font.width(underlined) / 2, (int) textTop, TEXT_COLOR, true);
+            renderCaption(graphics, font, caption.copy().withStyle(ChatFormatting.UNDERLINE), x + width / 2,
+                    (int) textTop, captionRoom(width, hasHover(lines) ? font.width(HELP_GLYPH) : 0));
             textTop += font.lineHeight + CAPTION_GAP;
         }
         if (hasHover(lines)) {
@@ -166,6 +168,30 @@ public final class InfoPanel {
                     height - SLIDER_HEIGHT_INSET, start, layout.maxScroll());
         }
         return layout.maxScroll();
+    }
+
+    /** Upstream lets a long name run over the frame and whatever is next to it. Here it stays inside. */
+    private static void renderCaption(GuiGraphics graphics, Font font, Component caption, int centre, int y, int room) {
+        float scale = captionScale(font.width(caption), room);
+        if (scale == 1.0F) {
+            graphics.drawString(font, caption, centre - font.width(caption) / 2, y, TEXT_COLOR, true);
+            return;
+        }
+        FormattedCharSequence text = PlannerWidgets.fit(font, caption, (int) (room / scale));
+        graphics.pose().pushPose();
+        graphics.pose().translate(centre - font.width(text) * scale / 2, y + font.lineHeight * (1.0F - scale) / 2, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(font, text, 0, 0, TEXT_COLOR, true);
+        graphics.pose().popPose();
+    }
+
+    /** How wide a centred caption can be: the text column, or up to the "?" when there is one, on both sides. */
+    static int captionRoom(int width, int helpWidth) {
+        return helpWidth == 0 ? width - TEXT_INSET * 2 : width - (HELP_INSET + helpWidth / 2 + 2) * 2;
+    }
+
+    static float captionScale(int textWidth, int room) {
+        return textWidth <= room ? 1.0F : Math.max(CAPTION_MIN_SCALE, (float) room / textWidth);
     }
 
     /**
