@@ -18,6 +18,7 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveCreativeTab;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -58,6 +59,62 @@ public class ForgeweaveCreativeTabGameTests {
         helper.assertFalse(ForgeweaveCreativeTab.PARTS.get().getDisplayItems().isEmpty(),
                 "the parts tab should still fill");
         helper.succeed();
+    }
+
+    /**
+     * Issue #1491: the Classic Preset going on or off changes the tabs the next time the game asks for
+     * them, and an option no tab reads does not make it build them again. {@code CreativeTabRefresh}
+     * makes the same call from the client's config event, which a test server never gets.
+     */
+    @GameTest(template = "empty")
+    public static void tabsFollowTheClassicPresetWithoutARejoin(GameTestHelper helper) {
+        boolean classic = ForgeweaveConfig.CLASSIC.get();
+        boolean fusion = ForgeweaveConfig.DRACONIC_FUSION.get();
+        ForgeweaveConfig.CLASSIC.set(false);
+        try {
+            ForgeweaveCreativeTab.refreshAfterConfigChange();
+            askForTabs(helper);
+            assertListed(helper, true, "before classic");
+            helper.assertFalse(askForTabs(helper), "nothing changed, so the game must keep the tabs it has");
+
+            ForgeweaveConfig.CLASSIC.set(true);
+            ForgeweaveCreativeTab.refreshAfterConfigChange();
+            helper.assertTrue(askForTabs(helper), "classic going on must have the game build the tabs again");
+            assertListed(helper, false, "under classic");
+
+            ForgeweaveConfig.CLASSIC.set(false);
+            ForgeweaveCreativeTab.refreshAfterConfigChange();
+            helper.assertTrue(askForTabs(helper), "classic going off must have the game build the tabs again");
+            assertListed(helper, true, "after classic");
+
+            ForgeweaveConfig.DRACONIC_FUSION.set(!fusion);
+            ForgeweaveCreativeTab.refreshAfterConfigChange();
+            helper.assertFalse(askForTabs(helper), "no tab reads draconicFusion, so changing it must build nothing");
+        } finally {
+            ForgeweaveConfig.CLASSIC.set(classic);
+            ForgeweaveConfig.DRACONIC_FUSION.set(fusion);
+            ForgeweaveCreativeTab.refreshAfterConfigChange();
+        }
+        helper.succeed();
+    }
+
+    /** What the creative screen does when it opens and on every tick; true if the tabs were built again. */
+    private static boolean askForTabs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        return CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
+    }
+
+    /** Checks armor and the Casters, in their own tabs and in the search tab the creative search is filled from. */
+    private static void assertListed(GameTestHelper helper, boolean listed, String when) {
+        ItemStack caster = new ItemStack(ForgeweaveItems.SEARED_CASTER.get());
+        helper.assertValueEqual(ForgeweaveCreativeTab.SMELTERY.get().contains(caster), listed,
+                "Seared Caster in the smeltery tab " + when);
+        helper.assertValueEqual(CreativeModeTabs.searchTab().contains(caster), listed,
+                "Seared Caster in the search tab " + when);
+        helper.assertValueEqual(ForgeweaveCreativeTab.TOOLS.get().getDisplayItems().stream()
+                .anyMatch(stack -> stack.is(ForgeweaveItems.ARMOR_HELMET.get())), listed, "helmet in the tools tab " + when);
+        helper.assertTrue(ForgeweaveCreativeTab.TOOLS.get().contains(new ItemStack(ForgeweaveItems.TOOL_PICKAXE.get())),
+                "the pickaxe must be listed " + when);
     }
 
     @GameTest(template = "empty")
