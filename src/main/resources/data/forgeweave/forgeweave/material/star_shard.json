@@ -23,7 +23,7 @@
   "crafting_items": [
     {
       "ingredient": "scc:star_shard",
-      "value": 100
+      "value": 144
     }
   ],
   "repair_item": "scc:star_shard",
