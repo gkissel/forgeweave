@@ -1,12 +1,17 @@
 package dev.gkissel.forgeweave.block;
 
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,12 +21,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import dev.gkissel.forgeweave.caster.BlockSides;
+import dev.gkissel.forgeweave.caster.CasterOutput;
+import dev.gkissel.forgeweave.caster.OrderNetworks;
 import dev.gkissel.forgeweave.caster.SideMode;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /**
  * What the Casters and the Caster Hub have in common (issue #986): a wall block that moves items through
@@ -108,6 +116,57 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
             claimedBy = host;
             wake();
             host.casterCrew().wakeHubs();
+        }
+    }
+
+    /** Whether the multiblock it is part of stands. */
+    public boolean isInStructure() {
+        return host() != null;
+    }
+
+    /** What the multiblock is called, or nothing without one. */
+    public Component hostName() {
+        CasterHost host = host();
+        return host == null ? Component.empty() : host.casterHostName();
+    }
+
+    // ------------------------------------------------------------------ orders
+
+    /** The Casters that can be reached through this block, from the top of the wall down. A Caster is its own only one. */
+    public abstract List<CasterBlockEntity> casters();
+
+    /** {@link #casters()} in the order they are asked to take an order. */
+    protected List<CasterBlockEntity> castersInTurn() {
+        return casters();
+    }
+
+    /**
+     * Asks one Caster after the other to take an order whole, until one does. Everything that orders from a
+     * Caster or a Hub comes through here, so there is one rule for whose turn it is.
+     *
+     * @param order    what each Caster is asked. True if it took the order, or would with {@code simulate}
+     * @param simulate whether {@code order} only asks
+     */
+    public boolean offer(Predicate<CasterBlockEntity> order, boolean simulate) {
+        return castersInTurn().stream().anyMatch(order);
+    }
+
+    /** Whether nothing is waiting, melting, cooling or ready to be taken. */
+    public abstract boolean isDone();
+
+    /** Hands items back to {@code network} that were taken for an order and can't be used after all. */
+    protected abstract void handBack(List<ItemStack> stacks, String network);
+
+    /** The items this block spills when it breaks. */
+    protected List<ItemStack> itemsToDrop() {
+        return List.of();
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) {
+            Containers.dropContents(level, pos, NonNullList.of(ItemStack.EMPTY, itemsToDrop().toArray(ItemStack[]::new)));
         }
     }
 
@@ -204,6 +263,32 @@ public abstract class CasterPartBlockEntity extends SmelteryIoBlockEntity implem
     }
 
     // ------------------------------------------------------------------ menu, capabilities, persistence
+
+    /** What pipes and machines at {@code side} get for items. */
+    @Nullable
+    protected ResourceHandler<ItemResource> itemHandlerAt(@Nullable Direction side) {
+        if (side == null) {
+            return itemHandler(SideMode.IN_AND_OUT, () -> null);
+        }
+        Supplier<String> network = () -> OrderNetworks.at(level, worldPosition.relative(side), side.getOpposite());
+        return itemHandler(sides.mode(side), network);
+    }
+
+    /** What pipes and machines at {@code side} get for leftover metal. */
+    @Nullable
+    protected ResourceHandler<FluidResource> fluidHandlerAt(@Nullable Direction side) {
+        return side == null || sides.mode(side).gives() ? fluidHandler() : null;
+    }
+
+    /**
+     * The items as a face with {@code mode} gives and takes them, or {@code null} for a closed one.
+     *
+     * @param network who takes from it, which decides what there is to take, see {@link CasterOutput}
+     */
+    @Nullable
+    protected abstract ResourceHandler<ItemResource> itemHandler(SideMode mode, Supplier<String> network);
+
+    protected abstract ResourceHandler<FluidResource> fluidHandler();
 
     @Override
     public Component getDisplayName() {

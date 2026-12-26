@@ -22,8 +22,8 @@ Every pack goes through these, in order, on one world:
 | --- | --- | --- |
 | `boot` | Places the SaveCompat corpus (`src/test/resources/fixtures/save_compat/`) and the pack's own fixtures in chests and as block entities, then dumps them. Every corpus item must be placed. | 129 |
 | `restart` | The dump after a restart matches the first one byte for byte. | 17, 18, 129 |
-| `toggles-off` | All boolean keys in `compat-server.toml` set to false (there must be 21: the checklist's 20 plus `emiPlugin`) and a restart: the dump still matches. | 128, 139, 140 |
-| `toggles-on` | All 21 back on and a restart: the dump still matches. | 141 |
+| `toggles-off` | All boolean keys in `compat-server.toml` set to false (there must be 22: the checklist's 20 plus `emiPlugin` and `ae2Autocrafting`) and a restart: the dump still matches. | 128, 139, 140 |
+| `toggles-on` | All 22 back on and a restart: the dump still matches. | 141 |
 | `tool-leveling-off` | `toolLeveling = false` and a restart: the dump still matches. | 24 |
 | `without` | Only with a `without` directive: those jars removed and a restart. No item stack vanishes (components owned by the removed mod may go). Vanilla's "Missing data pack mod/forgeweave:datapacks/<mod>" WARN is allowed in this pass only: the removed mod's built-in pack goes with it and comes back with it. | 215 |
 | `spark` | Only with `spark`: a formed, fuelled, melting smeltery, a 60 s profile. TPS over the last minute is at least `FW_SPARK_MIN_TPS` (19.5) and Forgeweave's share of the server thread at most `FW_SPARK_MAX_SHARE` percent (2). | 20 |
@@ -63,6 +63,7 @@ way: several mods that each add their own plates, gears, rods, wires and dusts o
 `common-metals.txt` runs the same way too: the real providers of the metals that melt and cast without a
 Forgeweave tool material (issue #1277). `create-spout.txt` also runs only by name: Create's spout pouring
 into the casting table and basin (issue #1333). Create has no 26.3 build, so on this branch it is a SKIP.
+`ae2.txt` runs by name as well: Applied Energistics 2 networks that order from the Casters (issue #1329).
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |
@@ -122,6 +123,7 @@ reproducible equivalent, and CI can build it too.
 | `FW_JAVA` | `$JAVA_HOME/bin/java`, else `java` | The java for the NeoForge installer and the server (`mk.sh` writes it into each server's `run.sh`). NeoForge 26.1.2 needs Java 25 or newer; anything older stops the run. A JDK 25 Gradle provisioned works, e.g. `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java`. |
 | `FW_COMPAT_JAR_DIRS` | none | Colon-separated jar directories, searched by file name and hash before any download. |
 | `FW_COMPAT_CACHE` | `~/.cache/forgeweave-compat` | Downloaded jars, and the NeoForge server install. |
+| `FW_NEO_VERSION` | `neo_version` in `gradle.properties` | The NeoForge version of the server. The `ae2` pack needs a newer one than the mod, see its file. |
 | `FW_SERVER_BASE` | `$FW_COMPAT_CACHE/neoforge-<neo_version>` | A NeoForge server install (`run.sh`, `libraries/`). Installed from maven.neoforged.net when missing. |
 | `FW_COMPAT_OUT` | `build/compat` | Output directory. |
 | `FW_COMPAT_FIXTURES` | `src/test/resources/fixtures/save_compat` | The corpus. |

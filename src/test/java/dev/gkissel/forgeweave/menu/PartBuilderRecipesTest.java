@@ -2,6 +2,19 @@ package dev.gkissel.forgeweave.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import org.junit.jupiter.api.Test;
 
 import dev.gkissel.forgeweave.menu.PartBuilderRecipes.CostResult;
@@ -89,5 +102,46 @@ class PartBuilderRecipesTest {
         assertEquals(36, result.changeUnits());
         assertEquals(0, PartBuilderRecipes.shardChange(result.changeUnits()));
         assertEquals(4, PartBuilderRecipes.shardChange(4 * PartBuilderRecipes.SHARD_VALUE));
+    }
+
+    /**
+     * A value that is no even share of an ingot makes every part cost an extra item and loses the
+     * difference. Only a gem that melts to exactly that much has a reason for one.
+     */
+    @Test
+    void everyCraftingItemIsWorthAnEvenShareOfAnIngotOrWhatItMeltsTo() throws IOException {
+        Map<JsonElement, Integer> melted = new HashMap<>();
+        for (JsonObject recipe : shipped("melting_recipe").values()) {
+            melted.put(recipe.get("input"), recipe.get("amount").getAsInt());
+        }
+        List<String> odd = new ArrayList<>();
+        shipped("material").forEach((name, material) -> {
+            if (!material.has("crafting_items")) {
+                return;
+            }
+            for (JsonElement element : material.getAsJsonArray("crafting_items")) {
+                JsonObject item = element.getAsJsonObject();
+                int value = item.get("value").getAsInt();
+                boolean even = value % PartBuilderRecipes.NUGGET_VALUE == 0 || value % PartBuilderRecipes.FRAGMENT_VALUE == 0;
+                if (!even && !Integer.valueOf(value).equals(melted.get(item.get("ingredient")))) {
+                    odd.add(name + ": " + item);
+                }
+            }
+        });
+        assertEquals(List.of(), odd);
+    }
+
+    private static Map<String, JsonObject> shipped(String kind) throws IOException {
+        Path root = Path.of("").toAbsolutePath();
+        while (!Files.exists(root.resolve("settings.gradle"))) {
+            root = root.getParent();
+        }
+        Map<String, JsonObject> shipped = new HashMap<>();
+        try (Stream<Path> files = Files.list(root.resolve("src/main/resources/data/forgeweave/forgeweave/" + kind))) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
+                shipped.put(file.getFileName().toString(), JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+            }
+        }
+        return shipped;
     }
 }

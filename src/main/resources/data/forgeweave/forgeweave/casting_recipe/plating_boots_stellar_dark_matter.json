@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plating_boots",
+  "fluid": "forgeweave:molten_stellar_dark_matter",
+  "amount": 288,
+  "result": {
+    "id": "forgeweave:plating_boots",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_dark_matter"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:dark_matter"
+    }
+  ]
+}

@@ -240,3 +240,12 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
     versionRange="[1.121.0,)"
     ordering="AFTER"
     side="BOTH"
+# Applied Energistics 2 compat (docs/autocrafting.md) is optional: without it the mod is unchanged. With
+# it, a Pattern Provider hands whole patterns to a Seared Caster or an Alloy Caster
+# (dev.gkissel.forgeweave.compat.ae2). The lower bound is the first release for 26.3, which the compat pack has passed on.
+[[dependencies.${mod_id}]]
+    modId="ae2"
+    type="optional"
+    versionRange="[26.3.1-alpha,)"
+    ordering="AFTER"
+    side="BOTH"

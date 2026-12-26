@@ -1,0 +1,9 @@
+{
+  "behavior": "forgeweave:star_hull",
+  "amount": 1.25,
+  "family": "star_hull",
+  "description_args": [
+    "5",
+    "20"
+  ]
+}

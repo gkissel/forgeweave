@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_cross_guard",
+  "fluid": "forgeweave:molten_stellar_neutronium",
+  "amount": 144,
+  "result": {
+    "id": "forgeweave:cross_guard",
+    "components": {
+      "forgeweave:material": "forgeweave:stellar_neutronium"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:item_registered",
+      "value": "scc:neutronium"
+    }
+  ]
+}

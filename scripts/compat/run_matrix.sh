@@ -12,7 +12,7 @@ JAR=$(realpath "$1"); shift
 if [ $# -eq 0 ]; then set -- "$HERE"/packs/g*.txt; fi
 OUT=${FW_COMPAT_OUT:-$REPO/build/compat}
 CACHE=${FW_COMPAT_CACHE:-$HOME/.cache/forgeweave-compat}
-NEO=$(sed -n 's/^neo_version=//p' "$REPO/gradle.properties")
+NEO=${FW_NEO_VERSION:-$(sed -n 's/^neo_version=//p' "$REPO/gradle.properties")}
 export FW_SERVER_BASE=${FW_SERVER_BASE:-$CACHE/neoforge-$NEO}
 FIXTURES=${FW_COMPAT_FIXTURES:-$REPO/src/test/resources/fixtures/save_compat}
 FORCELOAD='forceload add -16 -16 47 31'
@@ -164,11 +164,11 @@ run_pack() {
   row boot "$OK" "$(grep '^missing' "$DIR/corpus.txt"). $NOTE"
 
   pass restart on "$DIR/dump-placed.txt" || return
-  n=$(set_key compat-server.toml '[A-Za-z]+' false)
-  # The checklist (line 139) lists 20; #1136's emiPlugin came after it.
-  [ "$n" = 21 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin"
+  n=$(set_key compat-server.toml '[A-Za-z0-9]+' false)
+  # The checklist (line 139) lists 20; #1136's emiPlugin and #1329's ae2Autocrafting came after it.
+  [ "$n" = 22 ] || row toggles FAIL "compat-server.toml has $n boolean toggles, expected the checklist's 20 plus emiPlugin and ae2Autocrafting"
   pass toggles-off off "$DIR/dump-restart.txt"
-  set_key compat-server.toml '[A-Za-z]+' true > /dev/null
+  set_key compat-server.toml '[A-Za-z0-9]+' true > /dev/null
   pass toggles-on on "$DIR/dump-restart.txt"
   [ "$(set_key content-server.toml toolLeveling false)" = 1 ] || row tool-leveling-off FAIL "no toolLeveling key"
   pass tool-leveling-off on "$DIR/dump-restart.txt"

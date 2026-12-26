@@ -12,6 +12,6 @@ public class CasterHubBlock extends CasterPartBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new CasterHubBlockEntity(pos, state);
+        return ForgeweaveBlockEntities.CASTER_HUB.get().create(pos, state);
     }
 }
