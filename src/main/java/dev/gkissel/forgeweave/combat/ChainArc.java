@@ -24,7 +24,7 @@ import dev.gkissel.forgeweave.trait.TraitFeedback;
  * whatever AoE targeting the scythe/cleaver already have rather than writing a second one) --
  * everything alive and attackable in an inflated box around the <em>target</em>, not the attacker,
  * since an arc chains outward from the entity it just hit rather than sweeping in front of the
- * swing. Nearest first, capped at {@link #maxTargets}. The same static re-entrancy guard as {@link
+ * swing. The attacker's allies are passed over, as {@link SweepAttackSeam} does. Nearest first, capped at {@link #maxTargets}. The same static re-entrancy guard as {@link
  * SweepAttackSeam}/{@link SweepingBlow} keeps a struck link from arcing again off itself.
  *
  * @param range how far from the target a secondary victim may be, in blocks
@@ -47,7 +47,8 @@ public record ChainArc(double range, float damageFraction, int maxTargets) imple
         }
         AABB box = hit.target().getBoundingBox().inflate(range);
         List<LivingEntity> nearby = hit.level().getEntitiesOfClass(LivingEntity.class, box, other ->
-                other != hit.target() && other != attacker && other.isAlive() && other.isAttackable());
+                other != hit.target() && other != attacker && other.isAlive() && other.isAttackable()
+                        && (attacker == null || !attacker.isAlliedTo(other)));
         if (nearby.isEmpty()) {
             return;
         }
