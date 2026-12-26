@@ -2,9 +2,11 @@
 
 # Forgeweave
 
-Forgeweave brings modular tool building, material traits, modifiers, melting, alloying and casting to Minecraft 1.21.1 on NeoForge. You cut patterns, shape parts from the material you choose, and assemble them into a tool whose stats come from what it is made of. A tool that reaches 0 durability breaks but is never destroyed: you repair it at the Tool Station and keep going.
+Forgeweave brings modular tool building, material traits, modifiers, melting, alloying and casting to Minecraft 1.21.1, 26.1.2, 26.2 and 26.3 on NeoForge. You cut patterns, shape parts from the material you choose, and assemble them into a tool whose stats come from what it is made of. A tool that reaches 0 durability breaks but is never destroyed: you repair it at the Tool Station and keep going.
 
-The mod ships 24 tool shapes, 8 armor pieces, 224 materials, 195 traits, 48 modifiers and a multiblock smeltery. It is MIT licensed and open source.
+The mod ships 28 tool shapes, 8 armor pieces, 240 materials, 195 traits, 59 modifiers and a multiblock smeltery. It is MIT licensed and open source.
+
+The numbers on this page are for Minecraft 1.21.1. The other versions have fewer materials, because some of the mods they belong to are not out for them yet.
 
 ## ![Features](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/section-features.png)
 
@@ -22,15 +24,15 @@ The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a pa
 
 ![Modular tools](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/modular-tools.jpg)
 
-### ![224 materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-materials.png)
+### ![240 materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-materials.png)
 
 Each material has its own stats and its own traits, and a material can grant different traits through a head than through a handle or an armor plate. The roster has 3 groups:
 
 - 51 base materials that are always available, such as wood, stone, flint, bone, iron, copper, cobalt, ardite, manyullyn, obsidian, prismarine, slime and netherite.
 - 29 original Forgeweave materials from the mod's own ores and alloys.
-- 144 materials that load only when the mod that owns them is installed.
+- 160 materials that load only when the mod that owns them is installed.
 
-About 47 metals come in a full set of forms: ingot, nugget, plate, double plate, rod, gear, wire and 3 sizes of dust.
+About 48 metals come in a full set of forms: ingot, nugget, plate, double plate, rod, gear, wire and 3 sizes of dust.
 
 ![Materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/materials.jpg)
 
@@ -40,7 +42,7 @@ A trait is what a material does beyond its numbers. The tooltip states the real 
 
 - Autosmelt (firewood): "Harvested blocks drop their furnace-smelted result."
 - Lightweight (cobalt): "15% more mining, attack and bow draw speed."
-- Petramor (ardite): "A 10% chance per stone block mined to repair 5 durability."
+- Petramor (ardite): "Mining stone, ore or any other pickaxe block has a 10% chance to repair 5 durability."
 - Momentum (hepatizon): "Mining without pause builds speed, 1.25% a block up to 40% after 32."
 - Cheap (stone): "A repair gives back 25% more durability than the material is worth."
 
@@ -48,14 +50,14 @@ Traits cover combat, mining, armor and utility. The mod adds 6 status effects fo
 
 ![Traits](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/traits.jpg)
 
-### ![48 modifiers and embossing](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-modifiers.png)
+### ![59 modifiers and embossing](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-modifiers.png)
 
 Modifiers are applied to a finished tool at the Tool Station and spend its modifier slots. Examples, quoted from the game:
 
 - Veinmine: "Hold the Vein Mine key to take a whole run of ore, logs or soil in one swing: 4 blocks a level, up to 20 at level 5."
 - Reinforced: "A 20% chance per level to negate durability damage outright, so level 5 never wears at all."
 - Silky: "Grants Silk Touch, at the cost of 3 mining speed and 3 attack damage."
-- Soulbound: "The tool stays with you even after you die."
+- Soulbound: "The tool or armor piece stays with you even after you die."
 - Elytra Flight: "Spends a real elytra to teach the chestplate to glide exactly as a worn elytra does."
 
 Embossing spends a spare part to give a finished tool that part material's traits without changing its stats. It costs no modifier slot, and a tool takes 1 embossment.
@@ -81,7 +83,7 @@ A level-up plays a chime, prints a line in chat, and gives the tool a named rank
 
 ![The 4 tiers in the game](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/smeltery-tiers.jpg)
 
-Build the smeltery from grout and seared bricks, then melt, alloy and cast. Casting tables, casting basins, faucets and channels move the metal, and casts come as reusable gold casts or single-use clay casts. The mod ships 35 alloy recipes, 5 fuels and 144 fluids.
+Build the smeltery from grout and seared bricks, then melt, alloy and cast. Casting tables, casting basins, faucets and channels move the metal, and casts come as reusable gold casts or single-use clay casts. The mod ships 43 alloy recipes, 5 fuels and 185 fluids. 11 of the alloys need another mod's metals.
 
 The core in the wall decides how much metal an ore gives. There are 4 cores, and each one after the first is made by pouring fluid over the one before:
 
@@ -99,6 +101,12 @@ The Seared Furnace and the Seared Reservoir are separate multiblocks with their 
 Seared blocks come in 12 decorative variants, each with stairs and a slab.
 
 ![Smeltery](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/smeltery.jpg)
+
+### ![Casters](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-casters.png)
+
+A Seared Caster goes in the wall of a smeltery, a Seared Furnace or a Seared Reservoir. Items go in by hand, hopper or pipe, and it melts and casts them with every cast built in. An Alloy Caster takes up to 3 metals, mixes them and casts the alloy. A Caster Hub in the same wall is one door for all of them: put your items in there and it finds a Caster that can cast them.
+
+Applied Energistics 2 can order from the Casters, and on Minecraft 1.21.1 and 26.1.2 so can Refined Storage and Super Cool Calculator. See Integrations below.
 
 ### ![Modular armor](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-armor.png)
 
@@ -126,7 +134,7 @@ The Nether also has cobalt and ardite, plus brimspar, which is a smeltery fuel. 
 
 ### ![Materials for more than 25 mods](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-mod-materials.png)
 
-144 materials appear when the mod that owns them is installed, with no setup. If the mod is missing, its materials do not load. The roster covers Allthemodium, Mekanism, Draconic Evolution, Mystical Agriculture, Twilight Forest, Ice and Fire, EnderIO, AE2, Avaritia, ProjectE and more. The full list is under Integrations below.
+160 materials appear when the mod that owns them is installed, with no setup. If the mod is missing, its materials do not load. The roster covers Allthemodium, Mekanism, Draconic Evolution, Mystical Agriculture, Twilight Forest, Ice and Fire, EnderIO, AE2, Avaritia, ProjectE and more. The full list is under Integrations below.
 
 ![Mod materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/mod-materials.jpg)
 
@@ -136,17 +144,25 @@ With Mekanism, Draconic Evolution, Apotheosis, Create or Occultism installed, Fo
 
 ![Deep compat](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/deep-compat.jpg)
 
+### ![Tool Planner](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-tool-planner.png)
+
+The Tool Planner shows any tool, weapon or armor piece in any mix of materials before you spend a single ingot, with its stats, its traits and what it looks like. You can save a build, export it as a code and import someone else's.
+
+### ![Drying Rack and gadgets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-gadgets.png)
+
+The Drying Rack turns raw meat into jerky and cooked meat into leather, with no power and no fuel. There are 10 kinds of jerky. Stone Torches, Stone Ladders, Wooden Rails, Punji Sticks and a refillable plate of Mom's Spaghetti come with it.
+
 ### ![Guide book and Ponder scenes](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-guide-book.png)
 
-New players get the guide book "Materials and You" the first time they join. It has 9 sections: intro, tools, materials, casting, smeltery, alloys, modifiers, armor and leveling.
+New players get the guide book "Materials and You" the first time they join. It has 10 sections: intro, tools, materials, casting, smeltery, alloys, modifiers, armor, leveling and gadgets.
 
-Forgeweave also ships 7 Ponder scenes: the smeltery, smeltery sizes, casting with faucet and channel, armor assembly, the Seared Furnace, the Seared Reservoir and the 4 core tiers.
+Forgeweave also ships 11 Ponder scenes: the smeltery, smeltery sizes, casting with faucet and channel, armor assembly, the Seared Furnace, the Seared Reservoir, the 4 core tiers, the Energized Tank, the Seared Caster, the Alloy Caster and the Caster Hub.
 
 ![Guide book](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/guide-book.jpg)
 
 ### ![2 art sets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-art-sets.png)
 
-The default look is Forged, new original 16x16 art. The pack "Forgeweave Legacy Art" is built in and off by default. Turn it on in the resource pack screen to switch 145 textures to the Legacy look.
+The default look is Forged, new original 16x16 art. The pack "Forgeweave Legacy Art" is built in and off by default. Turn it on in the resource pack screen to switch 211 textures to the Legacy look.
 
 ![Art sets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/art-sets.jpg)
 
@@ -154,7 +170,7 @@ The default look is Forged, new original 16x16 art. The pack "Forgeweave Legacy 
 
 Server settings live in 4 files under `config/forgeweave/`: general, content, compat and worldgen.
 
-- 20 compat toggles switch integrations on or off. Turning one off never deletes anything: gear keeps what it carries and it works again when the toggle comes back.
+- 24 compat toggles switch integrations on or off. Turning one off never deletes anything: gear keeps what it carries and it works again when the toggle comes back.
 - Content toggles switch off whole families, such as melee weapons, ranged weapons, armor, the smeltery, modifiers or tool leveling.
 - Worldgen options set whether cobalt, ardite, Forgeweave's ores and slime islands generate, and how often.
 
@@ -172,7 +188,7 @@ Every integration is optional. Forgeweave runs with none of them installed.
 
 ### ![JEI](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-jei.png)
 
-At least 13 recipe categories, including part crafting, tool assembly, tool repair, modifier application, embossing, melting, alloying, casting, smeltery fuel, entity melting and core transform.
+17 recipe categories: part crafting, tool assembly, large tool assembly, tool repair, modifier application, the Modifier Worktable, embossing, melting, entity melting, alloying, casting table, casting basin, Seared Caster, Alloy Caster, smeltery fuel, core transform and drying.
 
 ![JEI](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/jei.jpg)
 
@@ -182,7 +198,7 @@ Forgeweave has its own EMI plugin. Every recipe category and the station fill bu
 
 ### ![Ponder](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-ponder.png)
 
-Ponder and Flywheel are bundled in the Forgeweave jar, so the 7 scenes work without a separate download.
+Ponder and Flywheel are bundled in the Forgeweave jar, so the 11 scenes work without a separate download.
 
 ### ![Jade and WTHIT](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-jade-wthit.png)
 
@@ -254,21 +270,27 @@ Forgeweave's ores generate in Allthemodium's mining dimension. Forgeweave tools 
 
 ### ![Better Combat and Epic Fight](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-better-combat-epic-fight.png)
 
-Forgeweave weapons come with movesets for both mods, in 24 weapon attribute files and 31 capability files.
+Forgeweave weapons come with movesets for both mods, in 27 weapon attribute files and 36 capability files.
 
-### Applied Energistics 2
+### ![Applied Energistics 2](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-ae2.png)
+
+All four Minecraft versions. On 26.2 and 26.3 Applied Energistics 2 itself is still an alpha.
 
 A Pattern Provider can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub, and the Caster picks the cast and the alloy that make the pattern's result. How to set it up is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). AE2's materials are here too.
 
-### Refined Storage 2
+### ![Refined Storage](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-refined-storage.png)
+
+Minecraft 1.21.1 and 26.1.2.
 
 An Autocrafter can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub. The Caster finds the cast and the alloy in the Autocrafter's patterns. The setup is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). Refined Storage's materials are here too.
 
-### Super Cool Calculator
+### ![Super Cool Calculator](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-super-cool-calculator.png)
+
+Minecraft 1.21.1 and 26.1.2.
 
 A Processing Calculator can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub. The setup is in [docs/super-cool-calculator.md](https://github.com/gkissel/forgeweave/blob/master/docs/super-cool-calculator.md). Its Stellar Steel, Neutronium, Dark Matter and Star Shards make tool parts.
 
-### CC:Tweaked
+### ![CC:Tweaked](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-cc-tweaked.png)
 
 With CC:Tweaked installed, computers and turtles can move items and fluids through the smeltery, casting blocks, tanks and chests. They can also read a smeltery's fuel, fluids and melting progress, and start a faucet. The methods and a Lua example are in [docs/computercraft.md](https://github.com/gkissel/forgeweave/blob/master/docs/computercraft.md).
 
@@ -281,9 +303,10 @@ These 18 mods get materials and nothing else: Twilight Forest, Ice and Fire, Neo
 
 | | |
 |---|---|
-| Game version | Minecraft 1.21.1 |
-| Loader | NeoForge 21.1.248 or newer |
-| Java | 21 |
+| Minecraft 1.21.1 | NeoForge 21.1.248 or newer, Java 21 |
+| Minecraft 26.1.2 | NeoForge 26.1.2.124 or newer, Java 25 |
+| Minecraft 26.2 | NeoForge 26.2.0.93 or newer, Java 25 |
+| Minecraft 26.3 | NeoForge 26.3.0.99 or newer, Java 25 |
 | Required mods | None |
 | Bundled | Ponder and Flywheel |
 | Optional | Every mod under Integrations |
