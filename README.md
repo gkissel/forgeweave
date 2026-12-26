@@ -17,6 +17,7 @@ Forgeweave is in beta. Get it from [Modrinth](https://modrinth.com/mod/forgeweav
 | 26.1.2 | 26.1.2.124 or newer | 25 |
 | 26.2 | 26.2.0.93 or newer | 25 |
 | 26.3 | 26.3.0.99 or newer | 25 |
+| 26.4.1 | 26.4.1.5-beta or newer | 25 |
 
 Each Minecraft version has its own file, so pick the one that matches your game. Found a bug? Open an issue on the [issue tracker](https://github.com/gkissel/forgeweave/issues).
 

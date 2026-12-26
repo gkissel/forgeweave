@@ -2,7 +2,7 @@
 
 # Forgeweave
 
-Forgeweave brings modular tool building, material traits, modifiers, melting, alloying and casting to Minecraft 1.21.1, 26.1.2, 26.2 and 26.3 on NeoForge. You cut patterns, shape parts from the material you choose, and assemble them into a tool whose stats come from what it is made of. A tool that reaches 0 durability breaks but is never destroyed: you repair it at the Tool Station and keep going.
+Forgeweave brings modular tool building, material traits, modifiers, melting, alloying and casting to Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1 on NeoForge. You cut patterns, shape parts from the material you choose, and assemble them into a tool whose stats come from what it is made of. A tool that reaches 0 durability breaks but is never destroyed: you repair it at the Tool Station and keep going.
 
 The mod ships 28 tool shapes, 8 armor pieces, 240 materials, 195 traits, 59 modifiers and a multiblock smeltery. It is MIT licensed and open source.
 
@@ -274,7 +274,7 @@ Forgeweave weapons come with movesets for both mods, in 27 weapon attribute file
 
 ### ![Applied Energistics 2](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-ae2.png)
 
-All four Minecraft versions. On 26.2 and 26.3 Applied Energistics 2 itself is still an alpha.
+All five Minecraft versions. On 26.2, 26.3 and 26.4.1 Applied Energistics 2 itself is still an alpha.
 
 A Pattern Provider can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub, and the Caster picks the cast and the alloy that make the pattern's result. How to set it up is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). AE2's materials are here too.
 
@@ -307,6 +307,7 @@ These 18 mods get materials and nothing else: Twilight Forest, Ice and Fire, Neo
 | Minecraft 26.1.2 | NeoForge 26.1.2.124 or newer, Java 25 |
 | Minecraft 26.2 | NeoForge 26.2.0.93 or newer, Java 25 |
 | Minecraft 26.3 | NeoForge 26.3.0.99 or newer, Java 25 |
+| Minecraft 26.4.1 | NeoForge 26.4.1.5-beta or newer, Java 25 |
 | Required mods | None |
 | Bundled | Ponder and Flywheel |
 | Optional | Every mod under Integrations |
