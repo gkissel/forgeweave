@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -16,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.compat.draconic.modules.DraconicModules;
 import dev.gkissel.forgeweave.compat.mekanism.modules.MekanismGearModules;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -89,7 +92,7 @@ public final class AoeHarvest {
         MATTOCK(1, 1, 1, 1, -1),
         /** Hammer and excavator: the 3x3 plane facing the player, upstream's {@code (3, 3, 1)}. */
         PLANE_3X3(3, 3, 1, 2, 3),
-        /** Lumber axe: fells a whole tree, or a 3x3x3 cube when the block is not a tree. */
+        /** Lumber axe: fells a whole tree, or a 3x3x3 cube when the block is not a tree. Sneaking takes one block. */
         TREE_FELL(3, 3, 3, 2, 3),
         /**
          * Scythe: a 3x3x3 cube, plus the crop harvest {@link CropHarvest} runs on right-click. Every
@@ -217,6 +220,9 @@ public final class AoeHarvest {
         if (!(tool.getItem() instanceof ToolItem item) || ToolItem.isBroken(tool)) {
             return Plan.EMPTY;
         }
+        if (takesOneBlock(item, player)) {
+            return Plan.EMPTY;
+        }
         Shape shape = item.aoeShape();
         // #719 -- a vein runs only while the veinmine key is held, and only on the blocks the tool
         // family's veinmine/<family> tag whitelists. The vein hammer's own vein keeps its VEIN_LIMIT;
@@ -268,6 +274,35 @@ public final class AoeHarvest {
             extra = merged;
         }
         return new Plan(shape, extra);
+    }
+
+    /**
+     * Whether this break takes the target block and nothing else: a lumber axe swung while sneaking
+     * (issue #1496), so one log can come out of a cabin wall. Forgeweave's own rule, 1.12 had none, so
+     * {@link ForgeweaveConfig#LUMBER_AXE_SNEAK} gates it and the classic preset turns it off. Client
+     * and server both know the sneak key and the synced option, so {@link #plan} agrees on both.
+     */
+    private static boolean takesOneBlock(ToolItem item, Player player) {
+        return item.aoeShape() == Shape.TREE_FELL && player.isShiftKeyDown()
+                && ForgeweaveConfig.read(ForgeweaveConfig.LUMBER_AXE_SNEAK);
+    }
+
+    /**
+     * Drops the lumber axe's felling penalty while {@link #takesOneBlock} holds: upstream slows the
+     * tool to 0.35 "because it breaks whole trees", and this swing breaks one block. Registered on the
+     * game event bus in {@code Forgeweave}, after the trait and modifier handlers, whose result it
+     * scales. Vanilla adds the Efficiency bonus after the tool's own speed, so it is left unscaled.
+     */
+    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        Player player = event.getEntity();
+        ItemStack tool = player.getMainHandItem();
+        if (!(tool.getItem() instanceof ToolItem item) || ToolItem.isBroken(tool) || !takesOneBlock(item, player)) {
+            return;
+        }
+        float slowed = item.getDestroySpeed(tool, event.getState());
+        float full = item.singleBlockDestroySpeed(tool, event.getState());
+        float efficiency = slowed > 1.0F ? (float) player.getAttributeValue(Attributes.MINING_EFFICIENCY) : 0.0F;
+        event.setNewSpeed(event.getNewSpeed() * (full + efficiency) / (slowed + efficiency));
     }
 
     /** {@link #plan}'s answer. {@code shape} can differ from the tool's own (a held veinmine key, an area module). */
