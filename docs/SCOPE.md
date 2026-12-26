@@ -152,7 +152,7 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | hammer | 3×3 mining | parity |
 | excavator | 3×3 digging | parity |
 | lumberaxe | fells the whole tree | parity |
-| scythe | 3×3×3 harvest + AoE attack | parity |
+| scythe | 3×3×3 harvest + AoE attack | parity, except that the area attack skips allies (maintainer decision, #1511) |
 | kama | shears; right-click crop harvest | parity |
 | mattock | axe+shovel dual tool; tills soil | parity |
 
