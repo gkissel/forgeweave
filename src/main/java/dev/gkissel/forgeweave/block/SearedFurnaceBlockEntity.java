@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.block;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -847,6 +848,8 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         tanks = new ArrayList<>(tag.contains(TAG_TANKS)
                 ? BlockPos.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get(TAG_TANKS)).resultOrPartial(error -> {}).orElse(List.of())
                 : List.of());
+        // The saved list leaves out empty slots, so items already taken out have to be cleared here.
+        Collections.fill(items, ItemStack.EMPTY);
         resizeInventory(structure == null ? 0 : 9 + 3 * structure.interiorVolume());
         ContainerHelper.loadAllItems(tag.getCompound(TAG_ITEMS), items, registries);
         int[] temperatures = tag.getIntArray(TAG_ITEM_TEMPERATURES);
