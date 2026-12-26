@@ -36,6 +36,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -451,6 +453,37 @@ public class LargeToolGameTests {
                     target.discard();
                     bystander.discard();
                     outOfReach.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** Issue #1511: the area attack leaves the attacker's team alone and still hits everyone else. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void scytheAttackSkipsAllies(GameTestHelper helper) {
+        ServerPlayer player = holdingLargeTool(helper, ForgeweaveItems.TOOL_SCYTHE.get(), "stone");
+        Pig target = staticAdultPig(helper, new BlockPos(2, 2, 2));
+        Pig teammate = staticAdultPig(helper, new BlockPos(2, 2, 3));
+        Pig stranger = staticAdultPig(helper, new BlockPos(3, 2, 2));
+        float before = teammate.getHealth();
+
+        helper.startSequence()
+                .thenWaitUntil(() -> SpawnCapture.assertIndexServes(helper, target, teammate, stranger))
+                .thenExecute(() -> {
+                    Scoreboard scoreboard = helper.getLevel().getScoreboard();
+                    PlayerTeam team = scoreboard.addPlayerTeam("scythe_sweep");
+                    try {
+                        scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+                        scoreboard.addPlayerToTeam(teammate.getScoreboardName(), team);
+                        target.hurt(helper.getLevel().damageSources().playerAttack(player), 2.0F);
+                    } finally {
+                        scoreboard.removePlayerTeam(team);
+                    }
+                    helper.assertTrue(stranger.getHealth() < before, "the area attack must still reach a stranger");
+                    helper.assertTrue(teammate.getHealth() == before,
+                            "the area attack must skip a teammate, it took " + (before - teammate.getHealth()));
+                    target.discard();
+                    teammate.discard();
+                    stranger.discard();
                 })
                 .thenSucceed();
     }
