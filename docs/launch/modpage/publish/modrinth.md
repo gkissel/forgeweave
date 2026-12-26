@@ -106,7 +106,7 @@ Seared blocks come in 12 decorative variants, each with stairs and a slab.
 
 A Seared Caster goes in the wall of a smeltery, a Seared Furnace or a Seared Reservoir. Items go in by hand, hopper or pipe, and it melts and casts them with every cast built in. An Alloy Caster takes up to 3 metals, mixes them and casts the alloy. A Caster Hub in the same wall is one door for all of them: put your items in there and it finds a Caster that can cast them.
 
-On Minecraft 1.21.1 and 26.1.2, Applied Energistics 2, Refined Storage and Super Cool Calculator can order from the Casters. See Integrations below.
+Applied Energistics 2 can order from the Casters, and on Minecraft 1.21.1 and 26.1.2 so can Refined Storage and Super Cool Calculator. See Integrations below.
 
 ### ![Modular armor](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-armor.png)
 
@@ -274,7 +274,7 @@ Forgeweave weapons come with movesets for both mods, in 27 weapon attribute file
 
 ### ![Applied Energistics 2](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-ae2.png)
 
-Minecraft 1.21.1 and 26.1.2.
+All four Minecraft versions. On 26.2 and 26.3 Applied Energistics 2 itself is still an alpha.
 
 A Pattern Provider can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub, and the Caster picks the cast and the alloy that make the pattern's result. How to set it up is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). AE2's materials are here too.
 
