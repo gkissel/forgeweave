@@ -16,18 +16,25 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.tool.AoeHarvest;
 
 /**
  * {@link ScreenshotHarness}'s pictures of {@link AoePreview}, {@code aoe_<tool>_<outline|cracks>.png}:
- * an area tool aimed at the middle of a wall, then the same tool part way through mining it.
+ * an area tool aimed at the middle of a wall, then the same tool part way through mining it. The lumber
+ * axe also does both while sneaking, {@code aoe_lumberaxe_sneak_*.png}, where only the aimed log may show.
  */
 final class AoeHarnessCaptures {
 
-    private record Shot(String name, Item tool, Block wall, boolean mining) {
+    private record Shot(String name, Item tool, Block wall, boolean mining, boolean sneaking) {
+        Shot(String name, Item tool, Block wall, boolean mining) {
+            this(name, tool, wall, mining, false);
+        }
+
         String fileName() {
-            return "aoe_" + name + (mining ? "_cracks" : "_outline");
+            return "aoe_" + name + (sneaking ? "_sneak" : "") + (mining ? "_cracks" : "_outline");
         }
     }
 
@@ -35,7 +42,10 @@ final class AoeHarnessCaptures {
             new Shot("hammer", ForgeweaveItems.TOOL_HAMMER.get(), Blocks.STONE, false),
             new Shot("hammer", ForgeweaveItems.TOOL_HAMMER.get(), Blocks.STONE, true),
             new Shot("excavator", ForgeweaveItems.TOOL_EXCAVATOR.get(), Blocks.DIRT, false),
-            new Shot("excavator", ForgeweaveItems.TOOL_EXCAVATOR.get(), Blocks.DIRT, true));
+            new Shot("excavator", ForgeweaveItems.TOOL_EXCAVATOR.get(), Blocks.DIRT, true),
+            new Shot("lumberaxe", ForgeweaveItems.TOOL_LUMBERAXE.get(), Blocks.OAK_LOG, false),
+            new Shot("lumberaxe", ForgeweaveItems.TOOL_LUMBERAXE.get(), Blocks.OAK_LOG, false, true),
+            new Shot("lumberaxe", ForgeweaveItems.TOOL_LUMBERAXE.get(), Blocks.OAK_LOG, true, true));
 
     private static final int WALL_DISTANCE = 3;
     private static final int WALL_RADIUS = 2;
@@ -53,6 +63,7 @@ final class AoeHarnessCaptures {
         if (ticks++ == 0) {
             stage(mc, origin, shot);
         }
+        KeyMapping.set(mc.options.keyShift.getKey(), shot.sneaking());
         mc.options.hideGui = false; // vanilla skips every block outline while the GUI is hidden
         if (ticks < SETTLE_TICKS) {
             return false;
@@ -69,6 +80,15 @@ final class AoeHarnessCaptures {
         if (!mc.player.getMainHandItem().is(shot.tool())) {
             failCheck.accept("aoe scene check FAILED: {} holds {}", new Object[] {shot.fileName(),
                     mc.player.getMainHandItem()});
+        }
+        boolean serverSneaks = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0).isShiftKeyDown();
+        BlockPos aimed = mc.hitResult instanceof BlockHitResult hit ? hit.getBlockPos() : BlockPos.ZERO;
+        int extra = AoeHarvest.plan(mc.player.getMainHandItem(), mc.player, aimed, mc.level.getBlockState(aimed), false)
+                .extra().size();
+        if (serverSneaks != shot.sneaking() || mc.player.isShiftKeyDown() != shot.sneaking()
+                || (extra == 0) != shot.sneaking()) {
+            failCheck.accept("aoe scene check FAILED: {} takes {} extra blocks, sneaking on the server: {}",
+                    new Object[] {shot.fileName(), extra, serverSneaks});
         }
         ScreenshotHarness.capture(mc, shot.fileName());
         KeyMapping.set(mc.options.keyAttack.getKey(), false);
