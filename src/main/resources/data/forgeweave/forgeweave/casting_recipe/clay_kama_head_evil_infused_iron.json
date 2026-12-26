@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_kama_head"
+  },
+  "fluid": "forgeweave:molten_evil_infused_iron",
+  "amount": 288,
+  "result": {
+    "id": "forgeweave:kama_head",
+    "components": {
+      "forgeweave:material": "forgeweave:evil_infused_iron"
+    }
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:evil_infused_iron_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:evil_infused_ingot"
+        }
+      ]
+    }
+  ]
+}

@@ -169,7 +169,13 @@ public final class CompatMaterialAvailability {
             // #1331: Super Cool Calculator. Its star shard is a Part Builder material with nothing of ours to hide.
             entry("stellar_steel", "scc:stellar_steel_ingot"),
             entry("stellar_neutronium", "scc:neutronium"),
-            entry("stellar_dark_matter", "scc:dark_matter"));
+            entry("stellar_dark_matter", "scc:dark_matter"),
+            // #1482: Excessive Utilities and Extra Utilities: Reutilized.
+            entry("enchanted_metal", "excessive_utilities:enchanted_ingot", "euru:enchanted_ingot"),
+            entry("demon_metal", "excessive_utilities:demon_ingot", "euru:demon_metal_ingot"),
+            entry("unstable", "excessive_utilities:unstable_ingot"),
+            entry("evil_infused_iron", "excessive_utilities:evil_infused_iron_ingot", "euru:evil_infused_ingot"),
+            entry("bedrockium", "excessive_utilities:bedrockium_ingot"));
 
     // Elementarium's six presets gate on neoforge:mod_loaded plus the elementariumMaterials toggle
     // rather than on an item, so they get this check instead of an ANY_OF row.

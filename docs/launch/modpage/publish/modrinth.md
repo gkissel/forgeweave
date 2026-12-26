@@ -296,7 +296,7 @@ With CC:Tweaked installed, computers and turtles can move items and fluids throu
 
 ### ![Material presets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-material-presets.png)
 
-These 18 mods get materials and nothing else: Twilight Forest, Ice and Fire, Neo Vitae, Thaumaturge, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, Psi, The Aether, L_Ender's Cataclysm, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Modern Industrialization and Eternal Ores.
+These 20 mods get materials and nothing else: Excessive Utilities, Extra Utilities: Reutilized, Twilight Forest, Ice and Fire, Neo Vitae, Thaumaturge, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, Psi, The Aether, L_Ender's Cataclysm, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Modern Industrialization and Eternal Ores.
 
 
 ## ![What you need](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/section-requirements.png)

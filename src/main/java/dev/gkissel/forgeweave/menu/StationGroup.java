@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.StationMenuHost;
+import dev.gkissel.forgeweave.compat.excessiveutilities.CountingIngots;
 
 /**
  * The connected workshop a station belongs to, and the tab row its GUI draws for it (issue #78).
@@ -189,7 +190,11 @@ public record StationGroup(List<BlockPos> members, int selected) {
             return false; // the block was broken or replaced since the row was synced.
         }
         ItemStack carried = player.containerMenu.getCarried();
-        player.containerMenu.setCarried(ItemStack.EMPTY);
+        if (CountingIngots.isCounting(carried)) {
+            carried = ItemStack.EMPTY; // the closing menu puts it in the inventory, where it goes off
+        } else {
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+        }
         host.open(player);
         if (!carried.isEmpty()) {
             player.containerMenu.setCarried(carried);

@@ -1,0 +1,35 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_demon_metal",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "forgeweave:storage_blocks/demon_metal"
+    ],
+    "prefer": [
+      "excessive_utilities",
+      "euru"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:demon_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:demon_metal_ingot"
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "forgeweave:storage_blocks/demon_metal"
+      ]
+    }
+  ]
+}

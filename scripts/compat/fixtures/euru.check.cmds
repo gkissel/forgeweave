@@ -1,0 +1,10 @@
+# Every line must print its PASS label.
+execute if data block 66 -59 1 {tank:{fluids:[{id:"forgeweave:molten_demon_metal",amount:1440}]}} unless data block 66 -59 1 melting.Items[0] run say PASS a demon ingot and block melt into 1440 mB
+execute if data block 71 -59 1 {tank:{fluids:[{id:"forgeweave:molten_enchanted_metal",amount:160}]}} unless data block 71 -59 1 melting.Items[0] run say PASS an enchanted ingot and nugget melt into 160 mB
+execute if data block 76 -59 1 {tank:{fluids:[{id:"forgeweave:molten_evil_infused_iron",amount:160}]}} unless data block 76 -59 1 melting.Items[0] run say PASS an evil infused ingot and nugget melt into 160 mB
+execute if data block 81 -59 1 {tank:{fluids:[{id:"forgeweave:molten_steel",amount:144}]}} if data block 81 -59 1 {tank:{fluids:[{id:"forgeweave:molten_evil_infused_iron",amount:1296}]}} unless data block 81 -59 1 melting.Items[0] run say PASS a steel ingot and an evil infused block melt
+execute if data block 65 -59 8 {output:{count:1,id:"euru:demon_metal_ingot"}} unless data block 65 -59 8 output.components run say PASS a demon ingot is cast
+execute if data block 67 -59 8 {output:{count:1,id:"euru:enchanted_ingot"}} unless data block 67 -59 8 output.components run say PASS an enchanted ingot is cast
+execute if data block 69 -59 8 {output:{count:1,id:"euru:magical_nugget"}} unless data block 69 -59 8 output.components run say PASS an enchanted nugget is cast
+execute if data block 71 -59 8 {output:{count:1,id:"euru:evil_infused_ingot"}} unless data block 71 -59 8 output.components run say PASS an evil infused ingot is cast
+execute if data block 73 -59 8 {output:{count:1,id:"euru:block_of_evil_infused_ingot"}} unless data block 73 -59 8 output.components run say PASS an evil infused block is cast

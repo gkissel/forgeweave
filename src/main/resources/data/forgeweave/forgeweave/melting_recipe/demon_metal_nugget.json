@@ -1,0 +1,23 @@
+{
+  "input": {
+    "tag": "forgeweave:nuggets/demon_metal"
+  },
+  "fluid": "forgeweave:molten_demon_metal",
+  "amount": 16,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:demon_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:demon_metal_ingot"
+        }
+      ]
+    }
+  ]
+}

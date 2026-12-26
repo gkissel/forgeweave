@@ -1,0 +1,13 @@
+# Both Extra Utilities successors at once (issue #1482): each metal is one material and one fluid.
+
+mod modrinth kotlin-for-forge 5.13.0 64a26f73e3299ad09b350d3421e3f97a5ccd158d1936fb50fc57f3c88bf6fd33814568bf43a0886f79ada4be65d65d232d9e20a901833150ec5b89a01c46d459 kotlinforforge-5.13.0-all.jar
+mod modrinth aaron 1.24.1-build.54 edbabe2b08f77fb45f4193b096362098851f03f7eb39004d57b82a52ca42603528133b2c5587d437a077c3b4bfb6f16a714215db2d8d5d99953c14f9a2a2805e aaron-1.21.1-1.24.1-build.54.jar
+mod modrinth curios 9.5.1+1.21.1 5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5 curios-neoforge-9.5.1+1.21.1.jar
+mod modrinth excessive-utilities 1.13.0-build.88 e4f4556b0a4510f401b5e4bccbfa7c05e98c392d978eb3b1dca2ed0cd45559cd36f954756efb2c34f4e4c0ee61bc9279ad0aad7cea1e69a7be80e2d53b0f42d1 excessive-utilities-1.21.1-1.13.0-build.88.jar
+mod modrinth geckolib 4.9.3 8dfa5f8c57224a5e34e5098367ea9819ca6dc9c11357cd3062c16da3455c8bd1a483098af7383debc4b9ce8e4d7ab3fdc799b415644eb829da83eb72a7335dfd geckolib-neoforge-1.21.1-4.9.3.jar
+mod modrinth extra-utilities-reutilized bv0.2.0_PreRelease_3 1e05948dcfcbbb81e1e4e11153f5c16678983569e145ed38e35178f2c99e306d810ab7ab9b544d1447c19a30709874e9d4354a85342f6cade21cd4a56647ee07 euru-0.2.0-PR_3-neoforge-1.21.1.jar
+
+material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:unstable forgeweave:evil_infused_iron forgeweave:bedrockium
+rig extra-utilities
+recipes 3209
+materials 85

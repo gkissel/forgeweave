@@ -1,0 +1,14 @@
+{
+  "input": {
+    "tag": "forgeweave:storage_blocks/unstable"
+  },
+  "fluid": "forgeweave:molten_unstable",
+  "amount": 1296,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:unstable_ingot"
+    }
+  ]
+}

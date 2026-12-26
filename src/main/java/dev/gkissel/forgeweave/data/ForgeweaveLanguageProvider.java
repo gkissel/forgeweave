@@ -1779,6 +1779,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.stellar_neutronium", "Stellar Neutronium");
         add("material.forgeweave.stellar_dark_matter", "Stellar Dark Matter");
         add("material.forgeweave.star_shard", "Star Shard");
+        add("material.forgeweave.enchanted_metal", "Enchanted Metal");
+        add("material.forgeweave.demon_metal", "Demon Metal");
+        add("material.forgeweave.unstable", "Unstable");
+        add("material.forgeweave.evil_infused_iron", "Evil Infused Iron");
+        add("material.forgeweave.bedrockium", "Bedrockium");
         add("material.forgeweave.thaumium", "Thaumium");
         add("material.forgeweave.void_metal", "Void Metal");
         add("material.forgeweave.refined_obsidian", "Refined Obsidian");
@@ -2484,6 +2489,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.STELLAR_STEEL, "Molten Stellar Steel");
         addFluid(ForgeweaveFluids.STELLAR_NEUTRONIUM, "Molten Stellar Neutronium");
         addFluid(ForgeweaveFluids.STELLAR_DARK_MATTER, "Molten Stellar Dark Matter");
+        addFluid(ForgeweaveFluids.ENCHANTED_METAL, "Molten Enchanted Metal");
+        addFluid(ForgeweaveFluids.DEMON_METAL, "Molten Demon Metal");
+        addFluid(ForgeweaveFluids.UNSTABLE, "Molten Unstable Metal");
+        addFluid(ForgeweaveFluids.EVIL_INFUSED_IRON, "Molten Evil Infused Iron");
+        addFluid(ForgeweaveFluids.BEDROCKIUM, "Molten Bedrockium");
         addFluid(ForgeweaveFluids.THAUMIUM, "Molten Thaumium");
         addFluid(ForgeweaveFluids.VOID_METAL, "Molten Void Metal");
         addFluid(ForgeweaveFluids.TITANIUM, "Molten Titanium");
@@ -4841,6 +4851,19 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.star_hull.name", "Star Hull");
         add("trait.forgeweave.star_hull.description", "Takes %s%% less damage from fire and explosions per piece worn, "
                 + "%s%% across a full set. A full set also takes no fall damage under the open sky at night.");
+        add("trait.forgeweave.too_hot_to_hold.name", "Too Hot to Hold");
+        add("trait.forgeweave.too_hot_to_hold.description", "Every hit deals %s more damage and sets the target on fire "
+                + "for %s seconds, but burns you for %s damage. The burn never kills you, and Fire Resistance stops it. "
+                + "Does nothing to targets that are immune to fire.");
+        add("trait.forgeweave.too_hot_to_touch.name", "Too Hot to Touch");
+        add("trait.forgeweave.too_hot_to_touch.description", "Whoever strikes the wearer up close burns for %s seconds "
+                + "per piece worn, %s seconds with a full set.");
+        add("trait.forgeweave.unstable_edge.name", "Unstable Edge");
+        add("trait.forgeweave.unstable_edge.description", "Each hit deals anywhere from %s less to %s more damage, "
+                + "%s more on average.");
+        add("trait.forgeweave.dead_weight.name", "Dead Weight");
+        add("trait.forgeweave.dead_weight.description", "Each piece worn takes %s%% off a blow, %s%% with a full set, "
+                + "but slows you by %s%%, %s%% with a full set.");
         add("trait.forgeweave.voidward.name", "Voidward");
         add("trait.forgeweave.voidward.description", "The worn side of a void-forged edge: every piece worn or "
                 + "held has a %s%% chance of its own to make a blow miss, so a full set turns aside about %s%% "

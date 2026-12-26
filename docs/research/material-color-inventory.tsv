@@ -15,6 +15,7 @@ awakened_supremium	#D37B00	mysticalagriculture	source item reviewed
 azure_electrum	#4575E3	silentgear	source item reviewed
 azure_silver	#8E4BDA	silentgear	source item reviewed
 basalt	#5C5F66	minecraft	source item reviewed
+bedrockium	#453C30	excessive_utilities	source item reviewed
 black_quartz	#2B2B2E	actuallyadditions	source item reviewed
 blaze	#FFC100	minecraft	1.12 upstream exact
 blaze_gold	#E3A645	silentgear	source item reviewed
@@ -47,6 +48,7 @@ daybrass	#B6A643	forgeweave	Track B palette sync
 deathworm_chitin_red	#A83232	iceandfire	source item reviewed
 deathworm_chitin_white	#E8E4D0	iceandfire	source item reviewed
 deathworm_chitin_yellow	#D4B83A	iceandfire	source item reviewed
+demon_metal	#7A0400	excessive_utilities	source item reviewed
 deorum	#D29224	forbidden_arcanus	source item reviewed
 diamatine_crystal	#7FD9E8	actuallyadditions	source item reviewed
 draconium	#5B4BC4	draconicevolution	source item reviewed
@@ -79,12 +81,14 @@ empowered_enori_crystal	#CEDDD4	actuallyadditions	source item reviewed
 empowered_palis_crystal	#5171FF	actuallyadditions	source item reviewed
 empowered_restonia_crystal	#FF2F21	actuallyadditions	source item reviewed
 empowered_void_crystal	#8B4FCC	actuallyadditions	source item reviewed
+enchanted_metal	#A8F080	excessive_utilities	source item reviewed
 end_steel	#B1B48A	enderio	source item reviewed
 endrod	#E8FFD6	minecraft	1.12 upstream exact
 endstone	#E0D890	minecraft	1.12 upstream exact
 energetic_alloy	#E57E34	enderio	source item reviewed
 energised_steel	#BA9566	powah	source item reviewed
 enori_crystal	#EDEDED	actuallyadditions	source item reviewed
+evil_infused_iron	#0F2414	excessive_utilities	source item reviewed
 faultsteel	#836F40	forgeweave	Track B palette sync
 feather	#EEEEEE	minecraft	1.12 upstream exact
 ferricore	#88B9BC	justdirethings	source item reviewed
@@ -205,6 +209,7 @@ tyrian_steel	#B01080	silentgear	source item reviewed
 unobtainium	#8C36C8	allthemodium	source item reviewed
 unobtainium_allthemodium_alloy	#B75A75	allthemodium	source item reviewed
 unobtainium_vibranium_alloy	#367E9A	allthemodium	source item reviewed
+unstable	#FFFFE6	excessive_utilities	source item reviewed
 uraninite	#7FA83B	c	project palette reviewed
 uranium	#A8B84B	c	project palette reviewed
 vibranium	#18A878	allthemodium	source item reviewed

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "excessive_utilities:demon_ingot",
+      "required": false
+    },
+    {
+      "id": "euru:demon_metal_ingot",
+      "required": false
+    }
+  ]
+}

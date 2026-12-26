@@ -291,13 +291,13 @@ public record Material(
     }
 
     /**
-     * The single {@code {"item": "<id>"}} shape {@link Ingredient.ItemValue} accepts, minus the
-     * registry lookup -- see {@link #LENIENT_INGREDIENT_CODEC}.
+     * The single {@code {"item": "<id>"}} shape {@link Ingredient.ItemValue} accepts, or the one-item
+     * {@code {"type": "neoforge:components", "items": "<id>"}} one (issue #1482), minus the registry
+     * lookup -- see {@link #LENIENT_INGREDIENT_CODEC}.
      */
     private record UnresolvedItem(ResourceLocation id) {
-        static final Codec<UnresolvedItem> CODEC = RecordCodecBuilder.create(instance -> instance
-                .group(ResourceLocation.CODEC.fieldOf("item").forGetter(UnresolvedItem::id))
-                .apply(instance, UnresolvedItem::new));
+        static final Codec<UnresolvedItem> CODEC = Codec.withAlternative(ResourceLocation.CODEC.fieldOf("item").codec(),
+                ResourceLocation.CODEC.fieldOf("items").codec()).xmap(UnresolvedItem::new, UnresolvedItem::id);
     }
 
     /**

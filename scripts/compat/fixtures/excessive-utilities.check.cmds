@@ -1,0 +1,15 @@
+# Every line must print its PASS label.
+execute if data block 66 -59 1 {tank:{fluids:[{id:"forgeweave:molten_demon_metal",amount:160}]}} unless data block 66 -59 1 melting.Items[0] run say PASS a demon ingot and nugget melt into 160 mB
+execute if data block 71 -59 1 {tank:{fluids:[{id:"forgeweave:molten_enchanted_metal",amount:1440}]}} unless data block 71 -59 1 melting.Items[0] run say PASS an enchanted ingot and block melt into 1440 mB
+execute if data block 76 -59 1 {tank:{fluids:[{id:"forgeweave:molten_unstable",amount:160}]}} unless data block 76 -59 1 melting.Items[0] run say PASS a Mobius ingot and a semi-unstable nugget melt into 160 mB
+execute if data block 81 -59 1 {tank:{fluids:[{id:"forgeweave:molten_evil_infused_iron",amount:144}]}} if data block 81 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"excessive_utilities:unstable_ingot",components:{"excessive_utilities:countdown":137}}]}} unless data block 81 -59 1 tank.fluids[1] run say PASS a counting unstable ingot stays whole beside a melting ingot
+execute if data block 86 -59 1 {tank:{fluids:[{id:"forgeweave:molten_evil_infused_iron",amount:16}]}} if data block 86 -59 1 {tank:{fluids:[{id:"forgeweave:molten_bedrockium",amount:1296}]}} unless data block 86 -59 1 melting.Items[0] run say PASS an evil infused nugget and a bedrockium block melt
+execute if data block 91 -59 1 {tank:{fluids:[{id:"forgeweave:molten_bedrockium",amount:144}]}} if data block 91 -59 1 {tank:{fluids:[{id:"forgeweave:molten_unstable",amount:1296}]}} unless data block 91 -59 1 melting.Items[0] run say PASS a bedrockium ingot and an unstable block melt
+execute if data block 65 -59 8 {output:{count:1,id:"excessive_utilities:demon_ingot"}} unless data block 65 -59 8 output.components run say PASS a demon ingot is cast
+execute if data block 67 -59 8 {output:{count:1,id:"excessive_utilities:enchanted_ingot"}} unless data block 67 -59 8 output.components run say PASS an enchanted ingot is cast
+execute if data block 69 -59 8 {output:{count:1,id:"excessive_utilities:unstable_ingot"}} unless data block 69 -59 8 output.components run say PASS the unstable ingot cast has no countdown
+execute if data block 71 -59 8 {output:{count:1,id:"excessive_utilities:semi_unstable_nugget"}} unless data block 71 -59 8 output.components run say PASS a semi-unstable nugget is cast
+execute if data block 73 -59 8 {output:{count:1,id:"excessive_utilities:evil_infused_iron_ingot"}} unless data block 73 -59 8 output.components run say PASS an evil infused ingot is cast
+execute if data block 75 -59 8 {output:{count:1,id:"excessive_utilities:bedrockium_ingot"}} unless data block 75 -59 8 output.components run say PASS a bedrockium ingot is cast
+execute if data block 77 -59 8 {output:{count:1,id:"excessive_utilities:block_of_demon_metal"}} unless data block 77 -59 8 output.components run say PASS a demon block is cast
+execute if data block 79 -59 8 {output:{count:1,id:"excessive_utilities:block_of_unstable_ingot"}} unless data block 79 -59 8 output.components run say PASS an unstable block is cast

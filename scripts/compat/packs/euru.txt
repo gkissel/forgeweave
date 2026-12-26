@@ -1,0 +1,11 @@
+# Extra Utilities: Reutilized alone (issue #1482): three of the five metals, and its steel as ours. It lists GeckoLib
+# as required on Modrinth.
+
+mod modrinth geckolib 4.9.3 8dfa5f8c57224a5e34e5098367ea9819ca6dc9c11357cd3062c16da3455c8bd1a483098af7383debc4b9ce8e4d7ab3fdc799b415644eb829da83eb72a7335dfd geckolib-neoforge-1.21.1-4.9.3.jar
+mod modrinth extra-utilities-reutilized bv0.2.0_PreRelease_3 1e05948dcfcbbb81e1e4e11153f5c16678983569e145ed38e35178f2c99e306d810ab7ab9b544d1447c19a30709874e9d4354a85342f6cade21cd4a56647ee07 euru-0.2.0-PR_3-neoforge-1.21.1.jar
+
+material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:evil_infused_iron
+no-material forgeweave:unstable forgeweave:bedrockium
+rig euru
+recipes 2489
+materials 83

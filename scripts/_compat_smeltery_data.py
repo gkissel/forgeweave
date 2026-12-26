@@ -36,6 +36,8 @@ METALS = [
     "prosperity", "soulium",
     # Issue #1331: Super Cool Calculator's stellar steel, neutronium and dark matter.
     "stellar_steel", "stellar_neutronium", "stellar_dark_matter",
+    # Issue #1482: the metals of Excessive Utilities and Extra Utilities: Reutilized.
+    "enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium",
 ]
 
 # The ingot a casting table pours for a material whose own condition names no item. Elementarium's
@@ -46,6 +48,10 @@ INGOT_RESULT_OVERRIDES = {
     f"elementarium_{element}": f"elementarium:{element}_ingot"
     for element in ("vanadium", "chromium", "molybdenum", "palladium", "hafnium", "tantalum")
 }
+
+# Issue #1482: Excessive Utilities puts these metals in no common tag, so Forgeweave tags both mods' items itself,
+# as forgeweave:ingots/<id>, forgeweave:nuggets/<id> and forgeweave:storage_blocks/<id>.
+OWN_TAG_METALS = {"enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium"}
 
 # Eternal Ores only dedupes metals other mods already supply, so when it and the original provider
 # are both installed the casting table pours the original provider's ingot. Every other provider

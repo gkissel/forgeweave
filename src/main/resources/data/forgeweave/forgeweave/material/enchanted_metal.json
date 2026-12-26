@@ -1,0 +1,90 @@
+{
+  "head": {
+    "durability": 300,
+    "mining_speed": 10.0,
+    "attack_damage": 4.0
+  },
+  "handle": {
+    "durability_modifier": 0.9,
+    "durability": 35
+  },
+  "extra_durability": 50,
+  "bow": {
+    "drawspeed": 0.7,
+    "range": 1.3,
+    "bonus_damage": 3.5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 231,
+      "armor": 3.0,
+      "toughness": 1.0
+    },
+    "chestplate": {
+      "durability": 336,
+      "armor": 7.0,
+      "toughness": 1.0
+    },
+    "leggings": {
+      "durability": 315,
+      "armor": 6.0,
+      "toughness": 1.0
+    },
+    "boots": {
+      "durability": 273,
+      "armor": 3.0,
+      "toughness": 1.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
+  "traits": {
+    "general": [
+      "forgeweave:established"
+    ],
+    "armor": [
+      "forgeweave:vigorward"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "tag": "forgeweave:ingots/enchanted_metal"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "tag": "forgeweave:nuggets/enchanted_metal"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "tag": "forgeweave:storage_blocks/enchanted_metal"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "tag": "forgeweave:ingots/enchanted_metal"
+  },
+  "cast_only": true,
+  "enchantability": 30,
+  "color": "#A8F080",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:enchanted_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:enchanted_ingot"
+        }
+      ]
+    }
+  ]
+}

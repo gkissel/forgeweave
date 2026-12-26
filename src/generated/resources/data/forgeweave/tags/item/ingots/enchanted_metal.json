@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "excessive_utilities:enchanted_ingot",
+      "required": false
+    },
+    {
+      "id": "euru:enchanted_ingot",
+      "required": false
+    }
+  ]
+}
