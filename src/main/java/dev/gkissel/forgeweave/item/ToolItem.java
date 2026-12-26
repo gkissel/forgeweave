@@ -359,6 +359,17 @@ public class ToolItem extends Item {
         return !stack.getOrDefault(ForgeweaveDataComponents.BROKEN.get(), false) && abilities.contains(itemAbility);
     }
 
+    /**
+     * Never, in vanilla's sense (issue #1507). Vanilla's two-damaged-items crafting recipe answers with a
+     * fresh stack of the item, so two worn tools came out as one with no parts, stats or modifiers. The
+     * grindstone's merge reads the same flag. Upstream 1.12's {@code ToolCore} opts out with {@code
+     * setNoRepair()}. Repair is the station's and the sharpening kit's.
+     */
+    @Override
+    public boolean isCombineRepairable(ItemStack stack) {
+        return false;
+    }
+
     /** Which extra blocks a break with this tool takes along -- see {@link AoeHarvest#onBlockBreak}. */
     public AoeHarvest.Shape aoeShape() {
         return aoeShape;
