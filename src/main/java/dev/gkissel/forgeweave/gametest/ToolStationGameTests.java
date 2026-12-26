@@ -150,6 +150,38 @@ public class ToolStationGameTests {
     }
 
     /**
+     * Issue #1490: a cobalt ingot repairs a cobalt pickaxe and is also the reagent of Melee
+     * Protection, which only goes on armor. While the repair resolves, the panel must stay quiet. On
+     * an undamaged pickaxe there is nothing to repair, so the same ingot still gets the refusal.
+     */
+    @GameTest(template = "empty")
+    public static void repairItemThatIsAlsoAReagentShowsNoRejection(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, pos, "cobalt", "wood", "wood");
+
+        ToolStationBlockEntity blockEntity = helper.getBlockEntity(pos, ToolStationBlockEntity.class);
+        blockEntity.container().setItem(0, pickaxe.copy());
+        blockEntity.container().setItem(1, new ItemStack(ForgeweaveItems.INGOT_COBALT.get()));
+        blockEntity.container().setItem(2, ItemStack.EMPTY);
+        ToolStationMenu menu = ToolAssembly.menu(helper, player, pos, blockEntity);
+        menu.broadcastChanges();
+        helper.assertTrue(menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().isEmpty(),
+                "an undamaged pickaxe has nothing to repair");
+        helper.assertTrue(menu.rejection() != null, "an undamaged pickaxe must still explain why the ingot does nothing");
+
+        pickaxe.setDamageValue(10);
+        blockEntity.container().setItem(0, pickaxe);
+        menu.broadcastChanges();
+        ItemStack repaired = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue(repaired.is(ForgeweaveItems.TOOL_PICKAXE.get()) && repaired.getDamageValue() == 0,
+                "one cobalt ingot must repair 10 damage, got " + repaired);
+        helper.assertTrue(menu.rejection() == null,
+                "a repair that works must not show an error, got " + menu.rejection());
+        helper.succeed();
+    }
+
+    /**
      * Issue #281's regression: a modifier that grows the durability pool (Diamond, {@code +500}) must
      * make the tool's repair proportionally faster too, not just its max durability bigger --
      * upstream {@code TinkersItem#calculateRepair}'s {@code min(10, actualDurability/baseDurability)}

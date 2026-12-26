@@ -425,6 +425,13 @@ public class ToolStationMenu extends StationMenu {
         if (wrongMaterial != null) {
             return Rejection.warning(wrongMaterial);
         }
+        // Issue #1490: resolve() tries repair before everything below, so a loadout that repairs has
+        // nothing to refuse. A cobalt ingot repairs a cobalt pickaxe and is also the Melee Protection
+        // reagent, which is armor only, and the panel used to print that refusal beside the output.
+        if (ToolAssemblyRecipes.isAssembled(tool)
+                && ToolAssemblyRecipes.resolveRepair(registries, tool, freeSlotContents(), forge).isPresent()) {
+            return null;
+        }
         // #264: a part exchange refused for shape, material or durability explains itself. Checked
         // before embossing because an exchange loadout (tool + parts only) is never an embossing one.
         Component exchange = ToolAssemblyRecipes.resolveExchange(registries, tool, freeSlotContents(), forge)
