@@ -1182,6 +1182,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.tool_station.wrong_material_part",
                 "One or multiple items have an unsupported material for this tool.");
 
+        // Issue #1510: what another mod's worker is told where a player would see an empty result slot.
+        add("gui.forgeweave.playerless.no_station", "There is no station to work at here.");
+        add("gui.forgeweave.playerless.nothing_to_make", "These items don't make anything here.");
+
         // The captions a rejection takes an info panel over with (issue #378), upstream's gui.error
         // and gui.warning. Errors are crafts that were refused, warnings are loadouts that were
         // never going to craft -- see StationMenu.Rejection.
