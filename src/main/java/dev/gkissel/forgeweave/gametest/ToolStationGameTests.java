@@ -160,7 +160,7 @@ public class ToolStationGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, pos, "cobalt", "wood", "wood");
 
-        ToolStationBlockEntity blockEntity = helper.getBlockEntity(pos);
+        ToolStationBlockEntity blockEntity = helper.getBlockEntity(pos, ToolStationBlockEntity.class);
         blockEntity.container().setItem(0, pickaxe.copy());
         blockEntity.container().setItem(1, new ItemStack(ForgeweaveItems.INGOT_COBALT.get()));
         blockEntity.container().setItem(2, ItemStack.EMPTY);
