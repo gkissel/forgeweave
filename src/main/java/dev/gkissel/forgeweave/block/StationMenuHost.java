@@ -37,8 +37,14 @@ public interface StationMenuHost extends MenuProvider {
      * {@code useWithoutItem} made #110's advancement tests fail on the packet, not on the
      * behaviour they assert). Guarded here rather than at one call site because all six stations
      * open through this method and any of them can be driven by {@code GameTestHelper#useBlock}.
+     *
+     * <p>A fake player (issue #1508) is asked first: its connection has no network channel behind it, so
+     * the channel check itself throws. It has no screen to open either.
      */
     default void open(Player player) {
+        if (player.isFakePlayer()) {
+            return;
+        }
         if (player instanceof ServerPlayer serverPlayer
                 && !NetworkRegistry.hasChannel(serverPlayer.connection, AdvancedOpenScreenPayload.TYPE.id())) {
             return;
