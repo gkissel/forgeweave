@@ -134,8 +134,13 @@ public final class BlockSides {
 
     /** The mode of the face that points to {@code side}. */
     public SideMode mode(Direction side) {
+        return mode(faceAt(side));
+    }
+
+    /** The face that points to {@code side}. */
+    public Face faceAt(Direction side) {
         Direction front = front();
-        return mode(Arrays.stream(Face.values()).filter(face -> face.toward(front) == side).findFirst().orElseThrow());
+        return Arrays.stream(Face.values()).filter(face -> face.toward(front) == side).findFirst().orElseThrow();
     }
 
     public void setMode(Face face, SideMode mode) {
@@ -174,10 +179,17 @@ public final class BlockSides {
             setPushes(!push);
         } else {
             Face face = Face.values()[button % FACES];
-            if (!facesInside(face)) {
-                setMode(face, mode(face).after(button < PREVIOUS_BUTTON ? 1 : -1));
-            }
+            choose(face, mode(face).after(button < PREVIOUS_BUTTON ? 1 : -1));
         }
+        return true;
+    }
+
+    /** {@link #setMode} for whoever uses the block. Returns whether there is anything to set on that face. */
+    public boolean choose(Face face, SideMode mode) {
+        if (facesInside(face)) {
+            return false;
+        }
+        setMode(face, mode);
         return true;
     }
 

@@ -1178,6 +1178,8 @@
   "gui.forgeweave.planner.unpin": "Unpin",
   "gui.forgeweave.planner.unpin_hint": "Remove the pinned blueprint from the station",
   "gui.forgeweave.planner.unpinned": "Unpinned",
+  "gui.forgeweave.playerless.no_station": "There is no station to work at here.",
+  "gui.forgeweave.playerless.nothing_to_make": "These items don't make anything here.",
   "gui.forgeweave.scc.manual.alloy": "Mixes up to 3 metals and casts the alloy. The order says which alloy, whatever is picked on its screen.",
   "gui.forgeweave.scc.manual.hub": "Reaches every Caster in the same wall.",
   "gui.forgeweave.scc.manual.inputs": "Orders use ores, raw ores, dusts, ingots, nuggets, gems and blocks. They never melt your tools, armor, doors or anvils.",
