@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.api.trait.TraitRegistry;
+import dev.gkissel.forgeweave.combat.BurningTrade;
 import dev.gkissel.forgeweave.combat.ChainArc;
 import dev.gkissel.forgeweave.api.combat.CombatDefense;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
@@ -49,6 +50,7 @@ import dev.gkissel.forgeweave.combat.HitCondition;
 import dev.gkissel.forgeweave.combat.Lifesteal;
 import dev.gkissel.forgeweave.combat.LightningOnHit;
 import dev.gkissel.forgeweave.combat.Protection;
+import dev.gkissel.forgeweave.combat.RandomBonusDamage;
 import dev.gkissel.forgeweave.combat.ReduceTargetHealing;
 import dev.gkissel.forgeweave.combat.ShortenInvulnerability;
 import dev.gkissel.forgeweave.combat.StripEffects;
@@ -190,6 +192,10 @@ public final class TraitBehaviors {
                 NON_NEGATIVE_FLOAT.fieldOf("cap").forGetter(DamageScalesWith::cap))
                 .apply(instance, DamageScalesWith::new)));
         seam("bonus_damage_vs", Codec.FLOAT.fieldOf("amount").xmap(FlatBonusDamage::new, FlatBonusDamage::bonus));
+        seam("random_bonus_damage", RecordCodecBuilder.<RandomBonusDamage>mapCodec(instance -> instance.group(
+                Codec.FLOAT.fieldOf("base").forGetter(RandomBonusDamage::base),
+                ExtraCodecs.POSITIVE_INT.fieldOf("range").forGetter(RandomBonusDamage::range))
+                .apply(instance, RandomBonusDamage::new)));
         seam("crit_multiplier_bonus", Codec.FLOAT.fieldOf("extra").xmap(CritMultiplierBonus::new, CritMultiplierBonus::extra));
 
         // #828 on-hit effect batch.
@@ -221,6 +227,11 @@ public final class TraitBehaviors {
                 ExtraCodecs.POSITIVE_INT.fieldOf("max_targets").forGetter(ChainArc::maxTargets))
                 .apply(instance, ChainArc::new)));
         seam("lightning_on_hit", MapCodec.unit(LightningOnHit::new));
+        seam("burning_trade", RecordCodecBuilder.<BurningTrade>mapCodec(instance -> instance.group(
+                NON_NEGATIVE_FLOAT.fieldOf("damage").forGetter(BurningTrade::damage),
+                ExtraCodecs.POSITIVE_INT.fieldOf("fire_seconds").forGetter(BurningTrade::fireSeconds),
+                NON_NEGATIVE_FLOAT.fieldOf("self_damage").forGetter(BurningTrade::selfDamage))
+                .apply(instance, BurningTrade::new)));
 
         // #829 utility/economy batch.
         register("self_repair_when", RecordCodecBuilder.<SelfRepairWhen>mapCodec(instance -> instance.group(
@@ -312,6 +323,12 @@ public final class TraitBehaviors {
         register("vent_explosions", NON_NEGATIVE_FLOAT.fieldOf("knockback_factor")
                 .xmap(VentExplosions::new, VentExplosions::knockbackFactor));
         register("star_hull", ExtraCodecs.POSITIVE_FLOAT.fieldOf("amount").xmap(StarHull::new, StarHull::amount));
+        register("dead_weight", RecordCodecBuilder.<DeadWeight>mapCodec(instance -> instance.group(
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("protection").forGetter(DeadWeight::protection),
+                Codec.floatRange(0.0F, 0.25F).fieldOf("slowdown").forGetter(DeadWeight::slowdown))
+                .apply(instance, DeadWeight::new)));
+        register("ignite_attacker", ExtraCodecs.POSITIVE_INT.fieldOf("seconds_per_piece")
+                .xmap(IgniteAttacker::new, IgniteAttacker::secondsPerPiece));
 
         // #1091. Held, not worn: Trait#knockbackResistance is the tool-side attribute, so this one
         // is registered here rather than with the armor batch above.

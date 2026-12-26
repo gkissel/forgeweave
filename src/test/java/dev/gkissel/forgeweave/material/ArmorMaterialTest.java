@@ -150,7 +150,9 @@ class ArmorMaterialTest {
             // Thaumaturge's thaumium and void metal.
             Stream.of("thaumium", "void_metal"),
             // #1331: Super Cool Calculator's three metals. Its star shard builds no armor.
-            Stream.of("stellar_steel", "stellar_neutronium", "stellar_dark_matter"))
+            Stream.of("stellar_steel", "stellar_neutronium", "stellar_dark_matter"),
+            // #1482: Excessive Utilities and Extra Utilities: Reutilized.
+            Stream.of("enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium"))
             .flatMap(java.util.function.Function.identity())
             .collect(java.util.stream.Collectors.toSet());
 

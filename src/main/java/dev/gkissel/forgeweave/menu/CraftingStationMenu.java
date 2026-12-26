@@ -21,10 +21,12 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.compat.excessiveutilities.CountingIngots;
 
 /**
  * The Crafting Station's menu (docs/SCOPE.md M1 issue #40): a real 3x3 {@code CraftingInput} against
@@ -54,7 +56,7 @@ public class CraftingStationMenu extends StationMenu {
     public static final int GRID_HEIGHT = 3;
     public static final int GRID_SLOTS = GRID_WIDTH * GRID_HEIGHT;
     public static final int CONTAINER_SLOTS = GRID_SLOTS + 1;
-    private static final int OUTPUT_SLOT = GRID_SLOTS;
+    public static final int OUTPUT_SLOT = GRID_SLOTS;
 
     /**
      * Side-panel layout (issue #40). Upstream's {@code GuiCraftingStation} builds its {@code
@@ -68,6 +70,8 @@ public class CraftingStationMenu extends StationMenu {
     public static final int SIDE_PANEL_Y = SideInventorySlots.SLOT_Y;
 
     private final Container container;
+    /** A shift-click reports its craft before the stack moves, so taking the leftovers must not do it again. */
+    private boolean quickMoving;
     private final ContainerLevelAccess access;
     public final int sideInventorySlotCount;
     /** The side panel's own slots, kept so the client-side panel can lay them out and scroll them (issue #68). */
@@ -163,6 +167,10 @@ public class CraftingStationMenu extends StationMenu {
         ItemStack result = stackInSlot.copy();
         int sideEnd = sideInventoryEnd();
         int playerInvEnd = sideEnd + 36;
+        if (index == OUTPUT_SLOT && hasRoomFor(stackInSlot, playerInvEnd)) {
+            crafted(player, stackInSlot);
+            result = stackInSlot.copy();
+        }
 
         // Destination order is upstream 1.12's ContainerMultiModule#transferStackInSlot (issue #722);
         // each leg runs even after a partial move, and only a fully untouched stack is a no-op.
@@ -191,8 +199,31 @@ public class CraftingStationMenu extends StationMenu {
         if (stackInSlot.getCount() == result.getCount()) {
             return ItemStack.EMPTY;
         }
+        quickMoving = true;
         slot.onTake(player, stackInSlot);
+        quickMoving = false;
         return result;
+    }
+
+    /** Whether a shift-click on the output can move anything: into the side chest or the player's inventory. */
+    private boolean hasRoomFor(ItemStack stack, int end) {
+        for (int i = CONTAINER_SLOTS; i < end; i++) {
+            ItemStack there = slots.get(i).getItem();
+            if (slots.get(i).mayPlace(stack) && (there.isEmpty()
+                    || ItemStack.isSameItemSameComponents(there, stack) && there.getCount() < there.getMaxStackSize())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Vanilla {@code ResultSlot#checkTakeAchievements}: the crafting statistic, and the event other mods
+     * watch for, which may mark the stack. It has to run before the stack moves.
+     */
+    private void crafted(Player player, ItemStack stack) {
+        stack.onCraftedBy(player.level(), player, stack.getCount());
+        EventHooks.firePlayerCraftingEvent(player, stack, container);
     }
 
     @Override
@@ -203,6 +234,13 @@ public class CraftingStationMenu extends StationMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
+        if (!player.level().isClientSide) {
+            for (int i = 0; i < GRID_SLOTS; i++) {
+                if (CountingIngots.isCounting(container.getItem(i))) {
+                    player.getInventory().placeItemBackInInventory(container.removeItemNoUpdate(i));
+                }
+            }
+        }
         container.stopOpen(player);
     }
 
@@ -226,6 +264,9 @@ public class CraftingStationMenu extends StationMenu {
          */
         @Override
         public void onTake(Player player, ItemStack stack) {
+            if (!quickMoving) {
+                crafted(player, stack);
+            }
             access.execute((level, pos) -> {
                 CraftingInput.Positioned positioned = CraftingInput.ofPositioned(GRID_WIDTH, GRID_HEIGHT, gridItems());
                 CraftingInput input = positioned.input();

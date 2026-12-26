@@ -1,0 +1,23 @@
+{
+  "input": {
+    "tag": "forgeweave:nuggets/enchanted_metal"
+  },
+  "fluid": "forgeweave:molten_enchanted_metal",
+  "amount": 16,
+  "temperature": 1200,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:enchanted_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:enchanted_ingot"
+        }
+      ]
+    }
+  ]
+}

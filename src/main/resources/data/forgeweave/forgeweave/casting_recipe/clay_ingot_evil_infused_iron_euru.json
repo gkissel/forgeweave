@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_ingot"
+  },
+  "fluid": "forgeweave:molten_evil_infused_iron",
+  "amount": 144,
+  "result": {
+    "id": "euru:evil_infused_ingot"
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "euru:evil_infused_ingot"
+    }
+  ],
+  "priority": -1
+}

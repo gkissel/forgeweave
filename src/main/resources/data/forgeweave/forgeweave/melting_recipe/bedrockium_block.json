@@ -1,0 +1,14 @@
+{
+  "input": {
+    "tag": "forgeweave:storage_blocks/bedrockium"
+  },
+  "fluid": "forgeweave:molten_bedrockium",
+  "amount": 1296,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:bedrockium_ingot"
+    }
+  ]
+}

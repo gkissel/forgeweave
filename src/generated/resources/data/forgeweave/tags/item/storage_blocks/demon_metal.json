@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "excessive_utilities:block_of_demon_metal",
+      "required": false
+    },
+    {
+      "id": "euru:demon_metal_block",
+      "required": false
+    }
+  ]
+}

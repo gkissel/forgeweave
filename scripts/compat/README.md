@@ -66,6 +66,8 @@ into the casting table and basin (issue #1333).
 `ae2.txt` runs by name as well: Applied Energistics 2 networks that order from the Casters (issue #1329). So does
 `rs2.txt`, for Refined Storage 2 (issue #1330), and `one-hub.txt` has both order through one Caster Hub at the same
 time (issue #1328). `scc.txt` is Super Cool Calculator, whose jar is on CurseForge only (issue #1328).
+`excessive-utilities.txt` and `euru.txt` are the two successors of Extra Utilities on their own, and
+`extra-utilities.txt` has both at once (issue #1482).
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |

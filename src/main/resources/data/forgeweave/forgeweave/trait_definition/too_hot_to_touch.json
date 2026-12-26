@@ -1,0 +1,9 @@
+{
+  "behavior": "forgeweave:ignite_attacker",
+  "seconds_per_piece": 2,
+  "family": "too_hot_to_touch",
+  "description_args": [
+    "2",
+    "8"
+  ]
+}

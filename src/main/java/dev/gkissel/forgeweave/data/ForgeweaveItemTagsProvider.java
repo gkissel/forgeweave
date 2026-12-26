@@ -178,6 +178,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
 
         addMaterialFormTags();
         addAlloyDepthTags();
+        addExtraUtilitiesTags();
 
         // Vanilla's axe rule for shields, one row per tool that has it. See ToolItem#DISABLES_SHIELDS.
         tag(ToolItem.DISABLES_SHIELDS)
@@ -554,6 +555,36 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         .addOptional(ForgeweaveItems.materialForm(material.id(), form).getId());
                 tag(form.tagFamily()).addTag(cTag(form.tagPath(material.id())));
             }
+        }
+    }
+
+    /**
+     * Issue #1482: the metals Excessive Utilities and Extra Utilities: Reutilized share. The first puts
+     * them in no {@code c:} tag, so these are Forgeweave's own, and every entry is optional because either
+     * mod may be missing. Unstable's ingot is left out on purpose: the same item is also the one that
+     * explodes, and a tag cannot tell the two apart. {@code material/unstable.json} matches it by component.
+     */
+    private void addExtraUtilitiesTags() {
+        optional("ingots/enchanted_metal", "excessive_utilities:enchanted_ingot", "euru:enchanted_ingot");
+        optional("nuggets/enchanted_metal", "euru:magical_nugget");
+        optional("storage_blocks/enchanted_metal", "excessive_utilities:block_of_enchanted_metal");
+        optional("ingots/demon_metal", "excessive_utilities:demon_ingot", "euru:demon_metal_ingot");
+        optional("nuggets/demon_metal", "excessive_utilities:demon_nugget");
+        optional("storage_blocks/demon_metal", "excessive_utilities:block_of_demon_metal", "euru:demon_metal_block");
+        optional("nuggets/unstable", "excessive_utilities:semi_unstable_nugget");
+        optional("storage_blocks/unstable", "excessive_utilities:block_of_unstable_ingot");
+        optional("ingots/evil_infused_iron", "excessive_utilities:evil_infused_iron_ingot", "euru:evil_infused_ingot");
+        optional("nuggets/evil_infused_iron", "excessive_utilities:evil_infused_iron_nugget", "euru:evil_infused_nugget");
+        optional("storage_blocks/evil_infused_iron", "excessive_utilities:block_of_evil_infused_iron",
+                "euru:block_of_evil_infused_ingot");
+        optional("ingots/bedrockium", "excessive_utilities:bedrockium_ingot");
+        optional("storage_blocks/bedrockium", "excessive_utilities:block_of_bedrockium");
+    }
+
+    private void optional(String path, String... items) {
+        var appender = tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path)));
+        for (String item : items) {
+            appender.addOptional(ResourceLocation.parse(item));
         }
     }
 

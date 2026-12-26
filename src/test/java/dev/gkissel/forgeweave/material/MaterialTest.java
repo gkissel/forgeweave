@@ -846,7 +846,9 @@ class MaterialTest {
             "inferium", "prudentium", "tertium", "imperium", "supremium", "awakened_supremium",
             "insanium", "prosperity", "soulium",
             // #1331: Super Cool Calculator.
-            "stellar_steel", "stellar_neutronium", "stellar_dark_matter" })
+            "stellar_steel", "stellar_neutronium", "stellar_dark_matter",
+            // #1482: Excessive Utilities and Extra Utilities: Reutilized.
+            "enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium" })
     void castableMetalsAreCastOnly(String name) {
         assertTrue(Material.CODEC.parse(ops, shipped(name)).getOrThrow().castOnly(),
                 name + " is castable and not craftable upstream, so the Part Builder must not take it");

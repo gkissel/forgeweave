@@ -446,6 +446,13 @@ public final class ForgeweaveFluids {
     public static final MoltenMetal STELLAR_NEUTRONIUM = registerStarMetal("stellar_neutronium", 0xD2CEF8, 1364);
     public static final MoltenMetal STELLAR_DARK_MATTER = registerStarMetal("stellar_dark_matter", 0x8E3A82, 1376);
 
+    // Issue #1482: the metals of Excessive Utilities and Extra Utilities: Reutilized, from the same script.
+    public static final MoltenMetal ENCHANTED_METAL = register("enchanted_metal", 0xA8F080, 1140);
+    public static final MoltenMetal DEMON_METAL = register("demon_metal", 0x7A0400, 1292);
+    public static final MoltenMetal UNSTABLE = register("unstable", 0xFFFFE6, 1388);
+    public static final MoltenMetal EVIL_INFUSED_IRON = register("evil_infused_iron", 0x0F2414, 1400);
+    public static final MoltenMetal BEDROCKIUM = register("bedrockium", 0x453C30, 1412);
+
     public static final MoltenMetal ZINC = register("zinc", 0xA9C7C2, 1200);
     public static final MoltenMetal BRASS = register("brass", 0xCCB66A, 1200);
 
@@ -477,6 +484,9 @@ public final class ForgeweaveFluids {
             Map.entry("lithium", LITHIUM), Map.entry("thorium", THORIUM),
             Map.entry("stellar_steel", STELLAR_STEEL), Map.entry("stellar_neutronium", STELLAR_NEUTRONIUM),
             Map.entry("stellar_dark_matter", STELLAR_DARK_MATTER),
+            Map.entry("enchanted_metal", ENCHANTED_METAL), Map.entry("demon_metal", DEMON_METAL),
+            Map.entry("unstable", UNSTABLE), Map.entry("evil_infused_iron", EVIL_INFUSED_IRON),
+            Map.entry("bedrockium", BEDROCKIUM),
             Map.entry("zinc", ZINC), Map.entry("brass", BRASS),
             Map.entry("manasteel", MANASTEEL), Map.entry("elementium", ELEMENTIUM),
             Map.entry("terrasteel", TERRASTEEL),

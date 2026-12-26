@@ -1,0 +1,104 @@
+# Issue #1482, for the rig pass, at x 64-143: the same layout as excessive-utilities.cmds with the items of Extra
+# Utilities: Reutilized, plus its steel.
+forceload add 64 -16 143 15
+setblock 66 -60 2 forgeweave:seared_bricks replace
+setblock 65 -59 1 forgeweave:seared_bricks replace
+setblock 65 -59 2 forgeweave:seared_tank replace
+setblock 65 -59 3 forgeweave:seared_bricks replace
+setblock 66 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 66 -59 3 forgeweave:seared_bricks replace
+setblock 67 -59 1 forgeweave:seared_bricks replace
+setblock 67 -59 2 forgeweave:seared_bricks replace
+setblock 67 -59 3 forgeweave:seared_bricks replace
+setblock 65 -58 1 forgeweave:seared_bricks replace
+setblock 65 -58 2 forgeweave:seared_bricks replace
+setblock 65 -58 3 forgeweave:seared_bricks replace
+setblock 66 -58 1 forgeweave:seared_bricks replace
+setblock 66 -58 3 forgeweave:seared_bricks replace
+setblock 67 -58 1 forgeweave:seared_bricks replace
+setblock 67 -58 2 forgeweave:seared_bricks replace
+setblock 67 -58 3 forgeweave:seared_bricks replace
+data merge block 65 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 66 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"euru:demon_metal_ingot"},{Slot:1b,count:1,id:"euru:demon_metal_block"}]},melt_progress:[I;7000,7000]}
+setblock 71 -60 2 forgeweave:seared_bricks replace
+setblock 70 -59 1 forgeweave:seared_bricks replace
+setblock 70 -59 2 forgeweave:seared_tank replace
+setblock 70 -59 3 forgeweave:seared_bricks replace
+setblock 71 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 71 -59 3 forgeweave:seared_bricks replace
+setblock 72 -59 1 forgeweave:seared_bricks replace
+setblock 72 -59 2 forgeweave:seared_bricks replace
+setblock 72 -59 3 forgeweave:seared_bricks replace
+setblock 70 -58 1 forgeweave:seared_bricks replace
+setblock 70 -58 2 forgeweave:seared_bricks replace
+setblock 70 -58 3 forgeweave:seared_bricks replace
+setblock 71 -58 1 forgeweave:seared_bricks replace
+setblock 71 -58 3 forgeweave:seared_bricks replace
+setblock 72 -58 1 forgeweave:seared_bricks replace
+setblock 72 -58 2 forgeweave:seared_bricks replace
+setblock 72 -58 3 forgeweave:seared_bricks replace
+data merge block 70 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 71 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"euru:enchanted_ingot"},{Slot:1b,count:1,id:"euru:magical_nugget"}]},melt_progress:[I;7000,7000]}
+setblock 76 -60 2 forgeweave:seared_bricks replace
+setblock 75 -59 1 forgeweave:seared_bricks replace
+setblock 75 -59 2 forgeweave:seared_tank replace
+setblock 75 -59 3 forgeweave:seared_bricks replace
+setblock 76 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 76 -59 3 forgeweave:seared_bricks replace
+setblock 77 -59 1 forgeweave:seared_bricks replace
+setblock 77 -59 2 forgeweave:seared_bricks replace
+setblock 77 -59 3 forgeweave:seared_bricks replace
+setblock 75 -58 1 forgeweave:seared_bricks replace
+setblock 75 -58 2 forgeweave:seared_bricks replace
+setblock 75 -58 3 forgeweave:seared_bricks replace
+setblock 76 -58 1 forgeweave:seared_bricks replace
+setblock 76 -58 3 forgeweave:seared_bricks replace
+setblock 77 -58 1 forgeweave:seared_bricks replace
+setblock 77 -58 2 forgeweave:seared_bricks replace
+setblock 77 -58 3 forgeweave:seared_bricks replace
+data merge block 75 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 76 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"euru:evil_infused_ingot"},{Slot:1b,count:1,id:"euru:evil_infused_nugget"}]},melt_progress:[I;7000,7000]}
+setblock 81 -60 2 forgeweave:seared_bricks replace
+setblock 80 -59 1 forgeweave:seared_bricks replace
+setblock 80 -59 2 forgeweave:seared_tank replace
+setblock 80 -59 3 forgeweave:seared_bricks replace
+setblock 81 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 81 -59 3 forgeweave:seared_bricks replace
+setblock 82 -59 1 forgeweave:seared_bricks replace
+setblock 82 -59 2 forgeweave:seared_bricks replace
+setblock 82 -59 3 forgeweave:seared_bricks replace
+setblock 80 -58 1 forgeweave:seared_bricks replace
+setblock 80 -58 2 forgeweave:seared_bricks replace
+setblock 80 -58 3 forgeweave:seared_bricks replace
+setblock 81 -58 1 forgeweave:seared_bricks replace
+setblock 81 -58 3 forgeweave:seared_bricks replace
+setblock 82 -58 1 forgeweave:seared_bricks replace
+setblock 82 -58 2 forgeweave:seared_bricks replace
+setblock 82 -58 3 forgeweave:seared_bricks replace
+data merge block 80 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 81 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"euru:steel_ingot"},{Slot:1b,count:1,id:"euru:block_of_evil_infused_ingot"}]},melt_progress:[I;7000,7000]}
+setblock 65 -59 8 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 65 -58 7 forgeweave:seared_tank replace
+data merge block 65 -58 7 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_demon_metal"}}}
+setblock 65 -58 8 forgeweave:faucet[facing=north] replace
+setblock 65 -57 8 minecraft:redstone_block replace
+setblock 67 -59 8 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 67 -58 7 forgeweave:seared_tank replace
+data merge block 67 -58 7 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_enchanted_metal"}}}
+setblock 67 -58 8 forgeweave:faucet[facing=north] replace
+setblock 67 -57 8 minecraft:redstone_block replace
+setblock 69 -59 8 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_nugget"}} replace
+setblock 69 -58 7 forgeweave:seared_tank replace
+data merge block 69 -58 7 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_enchanted_metal"}}}
+setblock 69 -58 8 forgeweave:faucet[facing=north] replace
+setblock 69 -57 8 minecraft:redstone_block replace
+setblock 71 -59 8 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 71 -58 7 forgeweave:seared_tank replace
+data merge block 71 -58 7 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_evil_infused_iron"}}}
+setblock 71 -58 8 forgeweave:faucet[facing=north] replace
+setblock 71 -57 8 minecraft:redstone_block replace
+setblock 73 -59 8 forgeweave:casting_basin{} replace
+setblock 73 -58 7 forgeweave:seared_tank replace
+data merge block 73 -58 7 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_evil_infused_iron"}}}
+setblock 73 -58 8 forgeweave:faucet[facing=north] replace
+setblock 73 -57 8 minecraft:redstone_block replace

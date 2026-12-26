@@ -75,7 +75,7 @@ def family_of(material: str) -> str:
                     "awakened", "chaotic", "dark_matter", "red_matter", "infinity",
                     "cosmic_neutronium", "awakened_supremium", "infused_alloy",
                     "reinforced_alloy", "atomic_alloy",
-                    "stellar_neutronium", "stellar_dark_matter"}:
+                    "stellar_neutronium", "stellar_dark_matter", "unstable"}:
         return "energia"
     return "metal"
 

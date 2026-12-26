@@ -83,6 +83,7 @@ public class CompatSmelteryGameTests {
             "infused_alloy", "reinforced_alloy", "atomic_alloy",
             "hellforged",
             "thaumium", "void_metal",
+            "enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium",
             // Issue #1277. Antimony is left out: a fixture supplies it, see aTaggedIngotMeltsAndCastsWithoutAMaterial.
             "lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium",
             // Issue #1335. Lithium is left out: a fixture supplies it, see lithiumUsesOurFluidWithoutCreateMetallurgy.
@@ -210,8 +211,9 @@ public class CompatSmelteryGameTests {
     /**
      * Playtest checklist 1.0.0, line 9: with none of their mods present, the Create four (zinc,
      * brass, andesite alloy, rose quartz), Mekanism's three alloys (infused, reinforced, atomic),
-     * Neo Vitae's hellforged and Thaumaturge's thaumium and void metal are not in the material
-     * registry, and no melting, casting or alloy row of theirs loaded. A row counts as theirs when its id names the material, or when it pours or
+     * Neo Vitae's hellforged, Thaumaturge's thaumium and void metal and the five metals of
+     * Excessive Utilities and Extra Utilities: Reutilized are not in the material registry, and no
+     * melting, casting or alloy row of theirs loaded. A row counts as theirs when its id names the material, or when it pours or
      * makes the material's own molten fluid. Each material JSON is gated on an item from its
      * provider, for example {@code neoforge:item_exists mekanism:alloy_infused}.
      */

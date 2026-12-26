@@ -1,0 +1,12 @@
+{
+  "behavior": "forgeweave:dead_weight",
+  "protection": 3.0,
+  "slowdown": 0.06,
+  "family": "dead_weight",
+  "description_args": [
+    "12",
+    "48",
+    "6",
+    "24"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_unstable",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "forgeweave:storage_blocks/unstable"
+    ],
+    "prefer": [
+      "excessive_utilities"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:unstable_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "forgeweave:storage_blocks/unstable"
+      ]
+    }
+  ]
+}

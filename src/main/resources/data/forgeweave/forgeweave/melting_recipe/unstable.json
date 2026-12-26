@@ -1,0 +1,17 @@
+{
+  "input": {
+    "type": "neoforge:components",
+    "items": "excessive_utilities:unstable_ingot",
+    "components": {},
+    "strict": true
+  },
+  "fluid": "forgeweave:molten_unstable",
+  "amount": 144,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:unstable_ingot"
+    }
+  ]
+}

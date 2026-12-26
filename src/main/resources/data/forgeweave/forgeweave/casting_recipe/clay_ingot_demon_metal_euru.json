@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_ingot"
+  },
+  "fluid": "forgeweave:molten_demon_metal",
+  "amount": 144,
+  "result": {
+    "id": "euru:demon_metal_ingot"
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "euru:demon_metal_ingot"
+    }
+  ],
+  "priority": -1
+}

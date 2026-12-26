@@ -451,6 +451,8 @@ ADR-0004 item 3, delivered for traits only (maintainer decision on #832; modifie
 | `lifesteal` | `fraction`, `cap` |
 | `chain_arc` | `range` (blocks), `damage_fraction`, `max_targets` |
 | `lightning_on_hit` | — (gate only) |
+| `random_bonus_damage` (#1482) | `base`, `range`: adds `base` plus a whole number from 0 to `range` - 1, rolled for every hit. A negative `base` never takes a hit below zero |
+| `burning_trade` (#1482) | `damage`, `fire_seconds`, `self_damage`: more damage and a burning target, for fire damage to the wielder that never kills. Fire Resistance stops the wielder's share |
 | `kinetic_charge` | `fraction` (FE per point of damage dealt) |
 | Non-seam behaviours | |
 | `self_repair_when` | `condition` (`always`, `sunlit`, `night`) `[always]`, `ticks_per_point` |
@@ -475,6 +477,8 @@ ADR-0004 item 3, delivered for traits only (maintainer decision on #832; modifie
 | `damage_type_immunity` | `damage_type` (damage type tag) |
 | `vent_explosions` | `knockback_factor` |
 | `star_hull` (#1331) | `amount`, protection per piece against fire and explosions on the scale of `protection` below. Four pieces also stop fall damage under the open sky at night |
+| `ignite_attacker` (#1482) | `seconds_per_piece`. Whoever lands a direct blow burns that long for each piece worn |
+| `dead_weight` (#1482) | `protection` per piece, on the scale of `protection` below, and `slowdown` 0..0.25, the share of walking speed each piece takes |
 | `protection` (#1093) | `damage_type` (damage type tag) `[every source vanilla's own Protection enchantment may touch]`, `amount`. The datapack face of the `Protection` class the six hardcoded `*_protection` traits ride: `1` blocks a twenty-fifth of the post-armor damage, and the shipped traits pay 2.0 (projectile) to 2.5 (fire, blast) |
 | Held-tool attribute (#1091), worn too since #1093 | |
 | `knockback_resistance` | `resistance` 0..1, flat on the wielder's knockback resistance attribute while held; `1` is full immunity, the hardcoded `heavy`'s own value. A worn piece gets a quarter of it (#1093), so a full four-piece set of one material reaches the held figure and no further |
@@ -1005,6 +1009,28 @@ The seven pieces of Stellar gear melt into 288 mB of molten stellar steel each, 
 **Stellar Modules are not supported on Forgeweave armor.** SCC 1.7.3's API package has one class about modules, `SccModuleSlots`, and it covers the module slots of network blocks. The modules of worn gear live in SCC's internal `gear` package, which has no entry point for another mod's items. So there is no "Stellar Modular" trait yet. It needs either an API from SCC's author or Forgeweave modifiers that take the module items and do the same with our own code.
 
 **One client mixin, in SCC's terminal.** Forgeweave tells SCC through its API that a Caster holds its own tool, and SCC's planner counts that tool. Two checks in SCC 1.7.3 don't, because they look for the tool in the network's storage. The one behind the Order button refuses every order for a Caster, and the one behind the filter **Only with ingredients**, which is on by default, hides everything the Casters make. No way of describing the step through the API gets past them. The maintainer approved a mixin for 1.3.0 that corrects these two checks. `OrderCheckMixin` is the only mixin in Forgeweave. It loads only on a client with SCC installed, and if SCC renames what it changes, the game still starts and the terminal refuses or hides the orders again. Remove the mixin once SCC counts held tools itself.
+
+### Extra Utilities metals ([#1482](https://github.com/gkissel/forgeweave/issues/1482), 2026-12-26)
+
+Two mods bring Extra Utilities back on 1.21.1: [Excessive Utilities](https://modrinth.com/mod/excessive-utilities) (`excessive_utilities`, LGPL-3.0, checked in 1.13.0) and [Extra Utilities: Reutilized](https://modrinth.com/mod/extra-utilities-reutilized) (`euru`, CC BY-NC-SA, checked in 0.2.0 PreRelease 3). Forgeweave reads their item ids, tags and recipes, and derives nothing from either. Each metal is one material that loads with either mod and takes the items of both. With both installed, the casts pour Excessive Utilities' items.
+
+| Material | Mods | Head durability / mining speed / attack damage | Tool tier | Melts at | Tool trait | Armor trait |
+| --- | --- | --- | --- | --- | --- | --- |
+| Enchanted metal | both | 300 / 10 / 4 | Iron | 1200 | Established: more experience from blocks and kills | Vigorward: Absorption for 5 seconds when struck |
+| Demon metal | both | 560 / 7.5 / 6.5 | Diamond | 1400 | Too Hot to Hold: 3 more damage and 3 seconds of fire, for 1 damage to the wielder | Too Hot to Touch: attackers burn 2 seconds per piece, 8 for a set |
+| Unstable | Excessive Utilities | 9001 / 9.6 / 8.5 | Netherite | 1600 | Unstable Edge: from 2 less to 8 more damage a hit | Backlash: stores 25% of each blow per piece and erupts at 20 |
+| Evil infused iron | both | 1350 / 10 / 11 | Netherite | 1600 | Blighted: Wither for 3 seconds, stacking to III | Witherward: a 20% chance per piece to wither the attacker |
+| Bedrockium | Excessive Utilities | 3600 / 9.6 / 12.5 | Netherite | 1600 | Seismic, and Leadfoot: 10% slower while held | Dead Weight: 12% off a blow and 6% off walking speed per piece |
+
+The order follows what each metal costs. Enchanted metal is a gold ingot, a lapis and 15 bookshelves around an FE machine, and it has the highest enchantability of any material (30). Demon metal needs lava in the Nether. Evil infused iron needs a nether star for 8 ingots or 8 blocks. The stable unstable ingot needs a sigil inverted in the End and 9 diamonds. A bedrockium ingot is about 29,000 cobblestone around a diamond block. The three on the netherite rung clear plain netherite by a fifth on every head stat, as every compat material there has to. Unstable has 9001 durability because Excessive Utilities' unstable tools never break, and a material has to match its own mod's gear (D-M8-19).
+
+**Unstable never makes the dangerous ingot safe.** Excessive Utilities uses one item, `excessive_utilities:unstable_ingot`, for two things. The one crafted from an iron ingot and one diamond carries a `countdown` component and explodes within 10 seconds. The Mobius ingot, from 9 semi-unstable nuggets, carries nothing and is safe. Forgeweave matches that item with a strict `neoforge:components` ingredient, so only the Mobius ingot melts, repairs a tool or goes into a Caster's order. The counting one is refused everywhere, which also stops it from becoming a Mobius ingot for a ninth of the diamonds. The cast pours a Mobius ingot, and its nuggets, ingot and block hold 16, 144 and 1296 mB, the same nine to one the mod's own recipes use.
+
+The countdown only runs in a player's inventory, and the Crafting Station keeps its grid when it closes and reaches into the chest beside it, so without a rule of its own it would store these ingots for free. The station reports each craft to other mods, as vanilla's table does, and that starts the countdown. When it closes it hands a counting ingot back to the player, and the chest slots beside it refuse one. Changing tab with a counting ingot on the cursor puts it in the inventory, where it goes off.
+
+Neither mod gives these metals a complete set of `c:` tags, so Forgeweave has its own: `forgeweave:ingots/<metal>`, `forgeweave:nuggets/<metal>` and `forgeweave:storage_blocks/<metal>`. Every entry is optional. There is no `forgeweave:ingots/unstable`, because a tag can't tell the two ingots apart.
+
+Tinkers' Construct 2 declared an `unstable` material and never registered it. Its stats are commented out and it names no trait, so there was nothing to port. Moon stone is left out: it is a gem for goggles and rings, and Forgeweave already has night materials. So is the Ingot o' Experience, which is a way to store experience. Reutilized's steel is in the common steel tags and works as Forgeweave's own.
 
 ### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
 

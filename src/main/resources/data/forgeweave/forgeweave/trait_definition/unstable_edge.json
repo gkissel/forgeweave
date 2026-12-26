@@ -1,0 +1,11 @@
+{
+  "behavior": "forgeweave:random_bonus_damage",
+  "base": -2.0,
+  "range": 11,
+  "family": "unstable_edge",
+  "description_args": [
+    "2",
+    "8",
+    "3"
+  ]
+}

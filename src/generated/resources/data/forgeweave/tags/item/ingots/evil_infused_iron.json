@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "excessive_utilities:evil_infused_iron_ingot",
+      "required": false
+    },
+    {
+      "id": "euru:evil_infused_ingot",
+      "required": false
+    }
+  ]
+}
