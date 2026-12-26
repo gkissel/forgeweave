@@ -35,8 +35,10 @@ import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitFamilies;
+import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
  * What a material's book page shows, as data: the display-item bar, the per-stat-block groups and
@@ -75,6 +77,8 @@ public final class MaterialPageContent {
     public static final String ALLOY_INPUT = "book.forgeweave.material.alloy_input";
     /** The heading of the block with the traits a material gives worn armor. */
     public static final String ARMOR_TRAITS = "book.forgeweave.material.armor_traits";
+    /** Heading of the block a material with no plating and no maille gets for its large plate. */
+    public static final String LARGE_PLATE = "gui.forgeweave.armor_part.in_heavy_armor";
     /** Issue #1104: the header over the materials that grant one level of a trait. */
     public static final String TRAIT_GRANTED_BY = "book.forgeweave.trait.granted_by";
     /** Issue #1104: a trait family's level heading, "%s" being the roman numeral. */
@@ -147,8 +151,29 @@ public final class MaterialPageContent {
         if (material.hasStatsFor(PartItem.Kind.PLATING) || material.hasStatsFor(PartItem.Kind.MAILLE)) {
             PartItem.Kind kind = material.hasStatsFor(PartItem.Kind.PLATING) ? PartItem.Kind.PLATING : PartItem.Kind.MAILLE;
             groups.add(new StatGroup(kind, ARMOR_TRAITS, List.of(), traitLines(material, kind)));
+        } else if (material.hasStatsFor(PartItem.Kind.HEAD)) {
+            groups.add(largePlate(material));
         }
         return List.copyOf(groups);
+    }
+
+    /**
+     * The one armor part a tool-only material makes: heavy armor's large plate (issue #1481). It shows
+     * the bonus every large plate gives, the traits that work on armor, and a note for each that does
+     * not. It names {@code PLATING} because that is the scope its traits come from.
+     */
+    private static StatGroup largePlate(Material material) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(StationText.armorPartRole(ToolConstants.Role.EXTRA).copy().withStyle(ChatFormatting.DARK_GRAY));
+        List<TraitLine> traits = new ArrayList<>();
+        for (TraitLine trait : traitLines(material, PartItem.Kind.PLATING)) {
+            if (TraitSides.idleOnArmor(trait.id())) {
+                lines.add(StationText.idleOnArmor(trait.id()).copy().withStyle(ChatFormatting.DARK_GRAY));
+            } else {
+                traits.add(trait);
+            }
+        }
+        return new StatGroup(PartItem.Kind.PLATING, LARGE_PLATE, List.copyOf(lines), List.copyOf(traits));
     }
 
     private static void group(List<StatGroup> groups, Material material, PartItem.Kind kind, String key,
@@ -190,6 +215,16 @@ public final class MaterialPageContent {
      * {@code Material#hasStatsFor} read from the other end. Shown as one cycling icon beside the
      * stat type's name.
      */
+    public static List<ItemStack> partsFor(StatGroup group, ResourceLocation materialId) {
+        if (!group.nameKey().equals(LARGE_PLATE)) {
+            return partsFor(group.kind(), materialId);
+        }
+        ItemStack plate = new ItemStack(ForgeweaveItems.PART_LARGE_PLATE.get());
+        plate.set(ForgeweaveDataComponents.MATERIAL.get(), materialId);
+        return List.of(plate);
+    }
+
+    /** {@link #partsFor(StatGroup, ResourceLocation)} for a block that names no single part. */
     public static List<ItemStack> partsFor(PartItem.Kind kind, ResourceLocation materialId) {
         List<ItemStack> stacks = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {

@@ -2,9 +2,12 @@ package dev.gkissel.forgeweave.client;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -18,8 +21,11 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.planner.Blueprint;
 import dev.gkissel.forgeweave.tool.ArmorStats;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolStats;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
+import dev.gkissel.forgeweave.trait.TraitFamilies;
+import dev.gkissel.forgeweave.trait.TraitSides;
 
 /** The planner's material list: which materials fit a part, filtered and sorted (issue #1240). */
 final class PlannerChoices {
@@ -49,8 +55,11 @@ final class PlannerChoices {
         }
     }
 
-    /** One row of the material picker: the material, the traits it gives the tool from this slot, and the sorted stat. */
-    record Choice(ResourceLocation id, Component name, List<Component> traits, float value) {}
+    /**
+     * One row of the material picker: the material, the traits it gives the tool from this slot, what
+     * there is to know about them on armor ({@link #armorNotes}), and the sorted stat.
+     */
+    record Choice(ResourceLocation id, Component name, List<Component> traits, List<Component> notes, float value) {}
 
     private PlannerChoices() {}
 
@@ -61,19 +70,49 @@ final class PlannerChoices {
         for (ResourceLocation id : Blueprint.materialsFor(registries, entry, slot)) {
             Component name = MaterialDisplay.name(registries, id);
             Material material = MaterialDisplay.lookup(registries, id).orElseThrow();
-            List<Component> traits = StationText.traits(null,
-                    ForgeweaveTraits.canonical(ToolAssemblyRecipes.slotTraits(entry, slot, material)));
+            List<ResourceLocation> traitIds = ForgeweaveTraits.canonical(ToolAssemblyRecipes.slotTraits(entry, slot, material));
+            List<Component> traits = StationText.traits(null, traitIds);
             if (!matches(name, traits, query)) {
                 continue;
             }
             float value = sort == Sort.NAME ? 0.0F
                     : plan.with(slot, id).preview(registries).map(sort::of).orElse(0.0F);
-            list.add(new Choice(id, name, traits, value));
+            list.add(new Choice(id, name, traits, armorNotes(registries, entry, plan, slot, traitIds), value));
         }
         Comparator<Choice> byName = Comparator.comparing(choice -> choice.name().getString());
         list.sort(sort == Sort.NAME ? byName
                 : Comparator.comparingDouble((Choice choice) -> -choice.value()).thenComparing(byName));
         return List.copyOf(list);
+    }
+
+    /**
+     * For an armor part: what the part gives whatever its material, then each of {@code traits} that
+     * does nothing on armor or that another part of the plan gives already. Empty for a tool.
+     */
+    private static List<Component> armorNotes(HolderLookup.Provider registries, ToolAssemblyRecipes.Entry entry,
+            Blueprint plan, int slot, List<ResourceLocation> traits) {
+        if (entry.constants().category() != ToolConstants.Category.ARMOR) {
+            return List.of();
+        }
+        List<Component> notes = new ArrayList<>();
+        notes.add(StationText.armorPartRole(entry.constants().parts().get(slot).role()));
+        Set<ResourceLocation> elsewhere = new HashSet<>();
+        for (int other = 0; other < entry.slotCount(); other++) {
+            int at = other;
+            if (other != slot) {
+                MaterialDisplay.lookup(registries, plan.materials().get(other)).ifPresent(material -> elsewhere.addAll(
+                        ForgeweaveTraits.canonical(ToolAssemblyRecipes.slotTraits(entry, at, material))));
+            }
+        }
+        for (ResourceLocation trait : traits) {
+            if (TraitSides.idleOnArmor(trait)) {
+                notes.add(StationText.idleOnArmor(trait));
+            } else if (elsewhere.contains(trait)) {
+                notes.add(Component.translatable("gui.forgeweave.planner.trait_on_another_part", TraitFamilies.name(trait))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
+        return notes;
     }
 
     /** Name or any trait the material grants in this slot, so "jagged" finds every jagged material. */

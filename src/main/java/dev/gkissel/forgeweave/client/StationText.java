@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -26,6 +27,7 @@ import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
@@ -36,10 +38,12 @@ import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
 import dev.gkissel.forgeweave.tool.ToolStats;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitFamilies;
+import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
  * The lines the stations' info panels and the part/tool item tooltips show, and the one place stat
@@ -266,6 +270,91 @@ public final class StationText {
     /** The materials an assembled tool is made of, each in its own tint (two or three -- #155). */
     public static List<Component> toolMaterials(@Nullable HolderLookup.Provider registries, ToolMaterials materials) {
         return materials.all().stream().map(id -> (Component) MaterialDisplay.name(registries, id)).toList();
+    }
+
+    /**
+     * What one part of an armor piece gives, in a few words: "Gives all the stats", "Gives traits
+     * only" or "Armor x1.4, any material" (issue #1481). The station, the planner, the tooltips and the
+     * book all show this line, so they cannot disagree.
+     */
+    public static Component armorPartRole(ToolConstants.Role role) {
+        String key = "gui.forgeweave.armor_part." + switch (role) {
+            case PLATING -> "plating";
+            case MAILLE -> "maille";
+            default -> "large_plate";
+        };
+        String factor = formatNumber(ToolConstants.HEAVY_ARMOR_FACTOR);
+        return withHover(Component.translatable(key, factor).withStyle(ChatFormatting.GRAY),
+                Component.translatable(key + ".desc", factor));
+    }
+
+    /**
+     * An armor piece's parts for an info panel, two rows each: the part with its material, and what it
+     * gives. Empty for anything that is not an armor piece.
+     */
+    public static List<Component> armorParts(@Nullable HolderLookup.Provider registries, ItemStack piece) {
+        ToolMaterials materials = piece.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        ToolAssemblyRecipes.Entry entry = ToolAssemblyRecipes.entryFor(piece).orElse(null);
+        if (materials == null || entry == null || entry.constants().category() != ToolConstants.Category.ARMOR
+                || materials.all().size() < entry.slotCount()) {
+            return List.of();
+        }
+        List<Component> lines = new ArrayList<>();
+        for (int slot = 0; slot < entry.slotCount(); slot++) {
+            lines.add(Component.translatable("gui.forgeweave.armor_part.row", new ItemStack(entry.part(slot)).getHoverName(),
+                    MaterialDisplay.name(registries, materials.all().get(slot))));
+            lines.add(armorPartRole(entry.constants().parts().get(slot).role()));
+        }
+        return lines;
+    }
+
+    /**
+     * What the trait list of an armor piece does not say by itself: a trait two parts give counts once,
+     * and one that only works on tools does nothing here. Empty for a tool.
+     */
+    public static List<Component> armorTraitNotes(@Nullable HolderLookup.Provider registries, ItemStack piece) {
+        if (registries == null || piece.get(ForgeweaveDataComponents.ARMOR_STATS.get()) == null) {
+            return List.of();
+        }
+        List<Component> notes = new ArrayList<>();
+        Map<ResourceLocation, Integer> parts = ToolAssemblyRecipes.partsPerTrait(registries, piece);
+        for (ResourceLocation id : traitIdsOf(piece)) {
+            if (TraitSides.idleOnArmor(id)) {
+                notes.add(idleOnArmor(id));
+            } else if (parts.getOrDefault(id, 0) > 1) {
+                notes.add(Component.translatable("gui.forgeweave.trait.repeated", TraitFamilies.name(id), parts.get(id))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
+        return notes;
+    }
+
+    /** "Stonebound does nothing on armor", for a trait {@link TraitSides#idleOnArmor} knows. */
+    public static Component idleOnArmor(ResourceLocation id) {
+        return Component.translatable("gui.forgeweave.trait.idle_on_armor", TraitFamilies.name(id))
+                .withStyle(ChatFormatting.GRAY);
+    }
+
+    /**
+     * What a loose large plate gives heavy armor: a heading, the fixed armor bonus, then its armor
+     * traits. Empty for every other part.
+     */
+    public static List<Component> inHeavyArmor(PartItem part, Material material) {
+        List<ResourceLocation> traits = ToolAssemblyRecipes.largePlateTraits(part, material);
+        if (traits.isEmpty()) {
+            return List.of();
+        }
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("gui.forgeweave.armor_part.in_heavy_armor").withStyle(ChatFormatting.UNDERLINE));
+        lines.add(armorPartRole(ToolConstants.Role.EXTRA));
+        lines.addAll(armorSlotTraits(material.color(), traits));
+        return lines;
+    }
+
+    /** Traits given by a part in an armor slot, with a note in place of each one that does nothing there. */
+    public static List<Component> armorSlotTraits(@Nullable TextColor color, List<ResourceLocation> traits) {
+        return traits.stream().map(id -> TraitSides.idleOnArmor(id)
+                ? idleOnArmor(id) : traitLine(color, id, ItemStack.EMPTY)).toList();
     }
 
     /**
