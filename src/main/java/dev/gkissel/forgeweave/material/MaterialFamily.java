@@ -88,7 +88,6 @@ public enum MaterialFamily {
 
     private void putFluid(String id) {
         BY_FLUID.put("molten_" + id, this);
-        BY_FLUID.put("flowing_molten_" + id, this);
         BY_ITEM.put("molten_" + id + "_bucket", this);
     }
 

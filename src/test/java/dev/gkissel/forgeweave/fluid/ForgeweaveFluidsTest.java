@@ -5,7 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -23,7 +27,7 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.pathfinder.PathType;
 
 import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.ExtendedFluidProperties;
 
 import dev.gkissel.forgeweave.Forgeweave;
 
@@ -31,9 +35,8 @@ import dev.gkissel.forgeweave.Forgeweave;
  * Pins the nine molten metal fluids' temperatures against upstream 1.12's {@code
  * TinkerFluids#setupFluids} constants (docs/SCOPE.md M2 issue #92; NOTICE.md), and rose
  * gold/netherite/netherite scrap's maintainer-picked deviation values (see {@link
- * ForgeweaveFluids}'s class javadoc). Exercises {@link ForgeweaveFluids#moltenFluidType} directly
- * rather than the {@code DeferredHolder}-backed {@code MoltenMetal} constants' {@code .get()} --
- * this needs no more than the same Minecraft bootstrap the rest of the test suite already uses.
+ * ForgeweaveFluids}'s class javadoc), on the {@code MoltenMetal} constants and on the fluids they
+ * register.
  */
 class ForgeweaveFluidsTest {
 
@@ -62,8 +65,7 @@ class ForgeweaveFluidsTest {
 
         assertEquals(expected, metal.temperature(), metalId + "'s MoltenMetal.temperature() should match the expected constant");
 
-        FluidType type = ForgeweaveFluids.moltenFluidType(metal.temperature());
-        assertEquals(expected, type.getTemperature(), metalId + "'s FluidType.getTemperature() should be queryable and match the expected constant");
+        assertEquals(expected, FluidTemperatures.of(metal.still().get()), metalId + "'s registered fluid should answer the same temperature");
     }
 
     @Test
@@ -95,21 +97,27 @@ class ForgeweaveFluidsTest {
     /**
      * #285: molten fluids need lava's entity hazard behavior -- both upstream generations do this
      * (1.12's {@code BlockMolten} extends {@code BlockTinkerFluid} with {@code Material.LAVA}; 1.20's
-     * {@code TinkerFluids#hot} builds the equivalent modern property set). {@code FluidType}'s
-     * entity-facing accessors ({@code canSwim}, {@code canDrownIn}, {@code getBlockPathType}) ignore
-     * their entity/level/pos arguments and just return the configured property, so {@code null} is
-     * safe to pass here without a live level or entity.
+     * {@code TinkerFluids#hot} builds the equivalent modern property set). Swimming is the {@code
+     * minecraft:swimmable} fluid tag since 26.4, which the generated data has to leave them out of.
      */
     @Test
-    void moltenFluidTypeHasLavaLikeEntityBehavior() {
-        FluidType type = ForgeweaveFluids.moltenFluidType(1000);
+    void moltenFluidsHaveLavaLikeEntityBehavior() throws IOException {
+        SmelteryFluid fluid = ForgeweaveFluids.MANYULLYN.still().get();
+        ExtendedFluidProperties properties = fluid.getExtendedProperties();
+        Path root = Path.of("").toAbsolutePath();
+        while (!Files.exists(root.resolve("settings.gradle"))) {
+            root = root.getParent();
+        }
+        String swimmable = Files.readString(root.resolve("src/generated/resources/data/minecraft/tags/fluid/swimmable.json"));
 
-        assertFalse(type.canSwim(null), "molten fluid should be un-swimmable like lava");
-        assertFalse(type.canDrownIn(null), "molten fluid should not be drownable like water -- lava damages instead");
-        assertEquals(PathType.LAVA, type.getBlockPathType(null, null, null, null, false),
+        assertEquals(SmelteryFluid.Kind.MOLTEN, fluid.kind());
+        assertTrue(swimmable.contains("\"forgeweave:blood\""), "non-vacuity: blood is swum in, " + swimmable);
+        assertFalse(swimmable.contains("manyullyn"), "molten fluid should be un-swimmable like lava");
+        assertFalse(properties.canDrown(), "molten fluid should not be drownable like water -- lava damages instead");
+        assertEquals(PathType.LAVA, properties.getBlockPathType(),
                 "mobs should path around molten fluid the same way they avoid lava");
-        assertEquals(SoundEvents.BUCKET_FILL_LAVA, type.getSound(SoundActions.BUCKET_FILL));
-        assertEquals(SoundEvents.BUCKET_EMPTY_LAVA, type.getSound(SoundActions.BUCKET_EMPTY));
+        assertEquals(Optional.of(SoundEvents.BUCKET_FILL_LAVA), fluid.getPickupSound());
+        assertEquals(SoundEvents.BUCKET_EMPTY_LAVA, properties.getSound(SoundActions.BUCKET_EMPTY));
     }
 
     /** #285: obsidian and seared stone ride the stone still/flowing texture pair (molten clay already does), not the shared metal texture. */
@@ -130,7 +138,7 @@ class ForgeweaveFluidsTest {
     /**
      * #502 (T71): molten dirt is upstream's third {@code fluidStone} fluid alongside obsidian and
      * molten clay (TinkerFluids#dirt, 0xa68564, temperature 500) -- same stone texture pair, same
-     * lava-tier {@link ForgeweaveFluids#moltenFluidType}, not the shared metal texture.
+     * lava-tier {@link SmelteryFluid.Kind#MOLTEN}, not the shared metal texture.
      */
     @Test
     void moltenDirtMatchesUpstreamTemperatureAndUsesStoneTextures() {
@@ -159,31 +167,28 @@ class ForgeweaveFluidsTest {
     }
 
     /**
-     * #285: the placed fluid block's light level derives from the fluid's own {@code
-     * FluidType#getLightLevel()} instead of a hardcoded 10, so blood -- whose {@code FluidType}
-     * never calls {@code lightLevel()}, leaving the property at its 0 default -- renders
+     * #285: the placed fluid block's light level derives from the fluid's own {@link
+     * SmelteryFluid.Kind} instead of a hardcoded 10, so blood, which is a cool fluid, renders
      * non-glowing, as {@link ForgeweaveFluids}'s field comment on {@code BLOOD} documents.
      */
     @Test
-    void liquidBlockLightLevelDerivesFromFluidType() {
+    void liquidBlockLightLevelDerivesFromTheFluid() {
         assertEquals(10, ForgeweaveFluids.IRON.block().get().defaultBlockState().getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO),
                 "molten metal keeps its lit-lava-like light level");
         assertEquals(0, ForgeweaveFluids.BLOOD.block().get().defaultBlockState().getLightEmission(EmptyBlockGetter.INSTANCE, BlockPos.ZERO),
-                "blood's FluidType has no configured light level, so its block should not glow");
+                "blood is a cool fluid, so its block should not glow");
     }
 
     /**
-     * #285: molten slime is de-tuned from the shared lava-tier density/viscosity, the same way
-     * upstream's {@code TinkerFluids#slime} builder (density 1600 / viscosity 1600) departs from
-     * {@code hot()}'s lava-tier density 2000 / viscosity 10000.
+     * #285 gave molten slime upstream's own density and viscosity ({@code TinkerFluids#slime}) next to
+     * the lava-tier ones. 26.4 has neither property, and nothing in the game read them. What is left
+     * to pin is that slime is still one of the hot fluids, at upstream's 310.
      */
     @Test
-    void slimeFluidTypeIsDeTunedFromLavaTierDensityAndViscosity() {
-        FluidType slimeType = ForgeweaveFluids.SLIME.fluidType().get();
+    void slimeIsAHotFluidAtUpstreamsTemperature() {
+        SmelteryFluid slime = ForgeweaveFluids.SLIME.still().get();
 
-        assertEquals(1600, slimeType.getDensity());
-        assertEquals(1600, slimeType.getViscosity());
-        assertNotEquals(ForgeweaveFluids.moltenFluidType(310).getDensity(), slimeType.getDensity(),
-                "slime should not share the lava-tier density every other molten fluid uses");
+        assertEquals(SmelteryFluid.Kind.MOLTEN, slime.kind());
+        assertEquals(310, FluidTemperatures.of(slime));
     }
 }

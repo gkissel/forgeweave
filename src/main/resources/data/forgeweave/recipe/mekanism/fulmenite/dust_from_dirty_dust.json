@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:dirty_dusts/fulmenite"
+    "ingredient": "#c:dirty_dusts/fulmenite"
   },
   "output": {
     "count": 1,

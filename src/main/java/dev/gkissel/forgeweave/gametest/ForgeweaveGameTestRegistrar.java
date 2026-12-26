@@ -19,6 +19,9 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 
@@ -134,13 +137,43 @@ public final class ForgeweaveGameTestRegistrar {
         }
         return helper -> {
             try {
-                handle.invoke(helper);
+                handle.invoke((GameTestHelper) new SouthFacingPlayers(helper));
             } catch (RuntimeException | Error e) {
                 throw e;
             } catch (Throwable t) {
                 throw new RuntimeException(t);
             }
         };
+    }
+
+    /**
+     * Mock players that look south until a test turns them. A living entity spawns with a random yaw,
+     * which up to 26.3 vanilla drew in radians and read as degrees, so nobody was ever more than 6.3
+     * degrees off south. The suite's ray traces, throws and arcs were written against that. 26.4 draws
+     * from the full circle.
+     */
+    private static final class SouthFacingPlayers extends GameTestHelper {
+
+        SouthFacingPlayers(GameTestHelper helper) {
+            super(helper.testInfo);
+        }
+
+        @Override
+        public Player makeMockPlayer(GameType gameType) {
+            return facingSouth(super.makeMockPlayer(gameType));
+        }
+
+        @Override
+        public ServerPlayer makeMockServerPlayerInLevel() {
+            return facingSouth(super.makeMockServerPlayerInLevel());
+        }
+
+        private static <P extends Player> P facingSouth(P player) {
+            player.setYRot(0.0F);
+            player.setYHeadRot(0.0F);
+            player.setYBodyRot(0.0F);
+            return player;
+        }
     }
 
     private ForgeweaveGameTestRegistrar() {}

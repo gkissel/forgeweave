@@ -1,16 +1,13 @@
 package dev.gkissel.forgeweave.client;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.menu.ChestMenu;
@@ -35,7 +32,6 @@ import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
  * ({@code GuiDynInventory} and {@code GuiSideInventory} both draw {@code GuiGeneric}'s pieces) and
  * already ported.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class ChestScreen extends StationScreen<ChestMenu> {
     /** Upstream {@code GuiTinkerStation.BLANK_BACK}; derived unmodified (NOTICE.md). */
     private static final Identifier TEXTURE =
@@ -67,7 +63,7 @@ public class ChestScreen extends StationScreen<ChestMenu> {
 
     @Override
     protected void renderPanel(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, SHEET, SHEET);
 
         scrollRow = Math.clamp(scrollRow, 0, maxScrollRow());
         menu.scrollTo(scrollRow);
@@ -146,9 +142,8 @@ public class ChestScreen extends StationScreen<ChestMenu> {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.PATTERN_CHEST.get(), ChestScreen::new);
-        event.register(ForgeweaveMenus.PART_CHEST.get(), ChestScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.PATTERN_CHEST, ChestScreen::new);
+        screens.registerScreen(ForgeweaveMenus.PART_CHEST, ChestScreen::new);
     }
 }

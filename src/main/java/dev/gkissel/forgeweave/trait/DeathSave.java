@@ -86,7 +86,7 @@ public record DeathSave(int cooldownTicks, int durabilityCost) implements Trait 
         }
         Vec3 facing = Vec3.directionFromRotation(0.0F, defender.getYHeadRot());
         Vec3 towards = from.subtract(defender.position()).multiply(1.0, 0.0, 1.0).normalize();
-        return block.resolveBlockedDamage(source, damage, Math.acos(facing.dot(towards))) >= damage;
+        return block.resolveBlockedDamage(source, damage, Math.acos(facing.dot(towards))).orElse(0.0F) >= damage;
     }
 
     @Override

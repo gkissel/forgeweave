@@ -22,6 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Blocks;
@@ -198,8 +199,8 @@ public class BlueSlimeGameTests {
     public static void theSpawnEggMakesABlueSlime(GameTestHelper helper) {
         ItemStack egg = new ItemStack(ForgeweaveItems.BLUE_SLIME_SPAWN_EGG.get());
         SpawnEggItem item = (SpawnEggItem) egg.getItem();
-        helper.assertTrue(item.getType(egg) == ForgeweaveEntities.BLUE_SLIME.get(),
-                "the spawn egg must make a blue slime, got " + item.getType(egg));
+        helper.assertTrue(TypedEntityData.getType(egg) == ForgeweaveEntities.BLUE_SLIME.get(),
+                "the spawn egg must make a blue slime, got " + TypedEntityData.getType(egg));
         helper.succeed();
     }
 

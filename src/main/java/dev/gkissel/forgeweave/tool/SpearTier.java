@@ -61,7 +61,7 @@ public record SpearTier(float cooldown, float speedDamage, float delay, float di
     /** @param attack the spear's attack stat, vanilla's attack damage bonus */
     public static SpearTier of(float attack) {
         int top = ROWS.length - 1;
-        float place = Mth.clamp(attack, 0.0F, top);
+        float place = Math.clamp(attack, 0.0F, top);
         int row = Math.min((int) place, top - 1);
         SpearTier tier = ROWS[row].towards(ROWS[row + 1], place - row);
         float extra = attack - top;

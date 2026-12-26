@@ -6,9 +6,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.Identifier;
@@ -207,14 +207,14 @@ public final class InfoPanel {
     static void renderSlider(GuiGraphicsExtractor graphics, Style style, int sliderX, int trackY, int trackH,
             int scroll, int maxScroll) {
         int u = style.sliderU;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, sliderX, trackY, u + SLIDER_CAP_U, SLIDER_BAR_V, SLIDER_W, SLIDER_CAP_H, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sliderX, trackY, u + SLIDER_CAP_U, SLIDER_BAR_V, SLIDER_W, SLIDER_CAP_H, SHEET, SHEET);
         for (int drawn = SLIDER_CAP_H; drawn < trackH - SLIDER_CAP_H; drawn += SLIDER_BAR_H) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, sliderX, trackY + drawn, u, SLIDER_BAR_V, SLIDER_W,
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sliderX, trackY + drawn, u, SLIDER_BAR_V, SLIDER_W,
                     Math.min(SLIDER_BAR_H, trackH - SLIDER_CAP_H - drawn), SHEET, SHEET);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, sliderX, trackY + trackH - SLIDER_CAP_H, u + SLIDER_CAP_U, SLIDER_BOT_V,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sliderX, trackY + trackH - SLIDER_CAP_H, u + SLIDER_CAP_U, SLIDER_BOT_V,
                 SLIDER_W, SLIDER_CAP_H, SHEET, SHEET);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, sliderX, knobY(trackY, trackH, scroll, maxScroll), u, SLIDER_KNOB_V,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, sliderX, knobY(trackY, trackH, scroll, maxScroll), u, SLIDER_KNOB_V,
                 SLIDER_W, SLIDER_KNOB_H, SHEET, SHEET);
     }
 
@@ -428,14 +428,14 @@ public final class InfoPanel {
      */
     private static void tileY(GuiGraphicsExtractor graphics, int x, int y, int height, int u, int v) {
         for (int drawn = 0; drawn < height; drawn += CONTENT_HEIGHT) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + drawn, u, v, BORDER, Math.min(CONTENT_HEIGHT, height - drawn), SHEET, SHEET);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + drawn, u, v, BORDER, Math.min(CONTENT_HEIGHT, height - drawn), SHEET, SHEET);
         }
     }
 
     /** Stretching blit: {@code (uWidth, vHeight)} of the sheet drawn into {@code (width, height)}. */
     private static void blit(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
             int u, int v, int uWidth, int vHeight) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u, v, width, height, uWidth, vHeight, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, u, v, width, height, uWidth, vHeight, SHEET, SHEET);
     }
 
     private InfoPanel() {}

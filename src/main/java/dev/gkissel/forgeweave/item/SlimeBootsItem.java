@@ -42,9 +42,10 @@ import dev.gkissel.forgeweave.Forgeweave;
  * <p>Exactly upstream's split. {@link #onFall} runs on both: the client sets the rebound velocity
  * (player movement is client-authoritative, so this is the side that can), the server cancels the
  * fall damage. The rebound itself is handed to {@link SlimeBounceHandler}, upstream's own shared
- * class -- vanilla's own movement code runs after the fall check and would eat the rebound, so the
- * velocity is re-applied on the tick it was scheduled for, and the wearer keeps most of their
- * horizontal momentum for as long as they stay in the air.
+ * class: it re-applies the velocity at the end of the tick, and the wearer keeps most of their
+ * horizontal momentum for as long as they stay in the air. Since 26.4 the fall check comes after the
+ * move that landed, when the ground has already stopped the wearer, so the impact speed is read off
+ * that move ({@link #impactSpeed}).
  */
 public class SlimeBootsItem extends Item {
 
@@ -70,7 +71,7 @@ public class SlimeBootsItem extends Item {
     private static final float CROUCHED_DAMAGE_MULTIPLIER = 0.2F;
     public SlimeBootsItem(Properties properties) {
         super(properties.stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
-                .setEquipSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SLIME_BLOCK_PLACE)).setAsset(SLIME_ASSET).build()));
+                .setEquipSound(SoundEvents.SLIME_BLOCK.placeSound().orElseThrow()).setAsset(SLIME_ASSET).build()));
     }
 
     /** Upstream's {@code item.tconstruct.slime_boots.tooltip}. */
@@ -79,6 +80,14 @@ public class SlimeBootsItem extends Item {
             Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         tooltip.accept(Component.translatable("tooltip.forgeweave.slime_boots").withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The vertical speed {@code entity} was moving at when this tick's movement hit the ground. */
+    public static double impactSpeed(LivingEntity entity) {
+        return entity.finalMovementsThisTick.stream()
+                .flatMap(movement -> movement.axisDependentOriginalMovement().stream())
+                .mapToDouble(wanted -> wanted.y)
+                .min().orElse(entity.getDeltaMovement().y);
     }
 
     /** Upstream's {@code ItemSlimeBoots#onFall}. */
@@ -94,7 +103,7 @@ public class SlimeBootsItem extends Item {
             entity.resetFallDistance();
             if (client) {
                 Vec3 movement = entity.getDeltaMovement();
-                entity.setDeltaMovement(movement.x / LANDING_DRAG_RELIEF, movement.y * BOUNCE_RETENTION,
+                entity.setDeltaMovement(movement.x / LANDING_DRAG_RELIEF, impactSpeed(entity) * BOUNCE_RETENTION,
                         movement.z / LANDING_DRAG_RELIEF);
                 entity.needsSync = true;
                 entity.setOnGround(false);

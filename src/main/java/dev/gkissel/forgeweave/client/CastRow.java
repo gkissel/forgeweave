@@ -2,11 +2,11 @@ package dev.gkissel.forgeweave.client;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import dev.gkissel.forgeweave.caster.CastTarget;
@@ -49,14 +49,16 @@ final class CastRow extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         isHovered &= !screen.isCovered(mouseX, mouseY);
         if (!cast.equals(screen.view().selected())) {
             show(screen.view().selected());
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CastWindow.SHEET, getX(), getY(), 0, SHEET_Y, WIDTH, HEIGHT, CasterScreen.SHEET_SIZE, CasterScreen.SHEET_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, CastWindow.SHEET, getX(), getY(), 0, SHEET_Y, WIDTH, HEIGHT, CasterScreen.SHEET_SIZE, CasterScreen.SHEET_SIZE);
         if (screen.choosesCast()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, CastWindow.SHEET, getX() + ARROW_X, getY(), WIDTH, SHEET_Y, HEIGHT, HEIGHT,
+            graphics.blit(GuiPipeline.TEXTURED, CastWindow.SHEET, getX() + ARROW_X, getY(), WIDTH, SHEET_Y, HEIGHT, HEIGHT,
                     CasterScreen.SHEET_SIZE, CasterScreen.SHEET_SIZE);
         }
         if (cast.isFixed()) { // it isn't until the server has sent the first view

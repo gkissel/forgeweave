@@ -4,13 +4,13 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -18,14 +18,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -44,7 +40,6 @@ import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
  * <p>The sheet is original art from {@code scripts/generate_seared_caster_textures.py}, which draws every
  * frame at the coordinates used here.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> implements StationExtraAreas {
     private static final Identifier SHEET =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/gui/caster_hub.png");
@@ -123,9 +118,11 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
     /* Drawing */
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         scroll = Math.min(scroll, lastScroll()); // Casters can go while the screen is open
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         sides.render(graphics, mouseX, mouseY);
         List<Component> tooltip = tooltipAt(mouseX, mouseY);
         if (!tooltip.isEmpty()) {
@@ -134,9 +131,11 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET_SIZE, SHEET_SIZE);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET_SIZE, SHEET_SIZE);
         List<CasterHubView.Row> rows = view().rows();
         int hovered = rowAt(mouseX, mouseY);
         for (int line = 0; line < ROWS && scroll + line < rows.size(); line++) {
@@ -153,7 +152,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
     }
 
     private void renderRow(GuiGraphicsExtractor graphics, CasterHubView.Row row, int x, int y, boolean hovered) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, x, y, 0, hovered ? ROW_V + ROW_HEIGHT : ROW_V,
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, x, y, 0, hovered ? ROW_V + ROW_HEIGHT : ROW_V,
                 ROW_WIDTH, ROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
         renderFront(graphics, row, x + ICON_X, y + ICON_X);
         renderShown(graphics, row.shown(), x + SHOWN_X, y + ICON_X);
@@ -184,7 +183,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
     private void renderFront(GuiGraphicsExtractor graphics, CasterHubView.Row row, int x, int y) {
         List<TextureAtlasSprite> layers = SideSettingsPanel.frontLayers(row.block());
         for (int layer = layers.size() - 1; layer >= 0; layer--) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, layers.get(layer), x, y, 16, 16);
+            graphics.blitSprite(GuiPipeline.TEXTURED, layers.get(layer), x, y, 16, 16);
             if (layer == 1 && minecraft != null && minecraft.level != null
                     && minecraft.level.getBlockEntity(row.pos()) instanceof AlloyCasterBlockEntity caster) {
                 AlloyCasterBlockEntityRenderer.fill(caster.look(), (fluid, left, top, width, height, brightness) ->
@@ -203,7 +202,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         CasterHubView view = view();
         graphics.text(font, title, titleLabelX, titleLabelY, TEXT_COLOR, false);
         int casters = view.rows().size();
@@ -238,7 +237,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
         int row = rowAt(mouseX, mouseY);
         if (button == 0 && row >= 0) {
             if (view().rows().get(row).inReach() && minecraft != null) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 press(CasterHubMenu.OPEN_BUTTON + row);
             }
             return true;
@@ -248,7 +247,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
             scrollTo(mouseY);
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return WidgetClicks.click(this, event, doubleClick) || super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -268,19 +267,19 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        scroll = Mth.clamp(scroll - (int) Math.signum(scrollY), 0, lastScroll());
+        scroll = Math.clamp(scroll - (int) Math.signum(scrollY), 0, lastScroll());
         return true;
     }
 
     private void scrollTo(double mouseY) {
         double free = SCROLL_HEIGHT - thumbHeight();
         double at = mouseY - topPos - SCROLL_Y - thumbHeight() / 2.0;
-        scroll = free <= 0 ? 0 : Mth.clamp((int) Math.round(at / free * lastScroll()), 0, lastScroll());
+        scroll = free <= 0 ? 0 : Math.clamp((int) Math.round(at / free * lastScroll()), 0, lastScroll());
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top) && !sides.covers(mouseX, mouseY);
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY) && !sides.covers(mouseX, mouseY);
     }
 
     @Override
@@ -335,10 +334,10 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, getX(), getY(), PANEL_WIDTH,
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            graphics.blit(GuiPipeline.TEXTURED, SHEET, getX(), getY(), PANEL_WIDTH,
                     view().fillFirst() == fillsFirst ? face + BUTTON_HEIGHT : face, width, height, SHEET_SIZE, SHEET_SIZE);
-            graphics.centeredText(font, getMessage(), getX() + width / 2, getY() + 3, isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFFFFFFF);
+            graphics.centeredText(font, getMessage(), getX() + width / 2, getY() + 3, isHighlighted() ? 0xFFFFFFA0 : 0xFFFFFFFF);
         }
 
         @Override
@@ -347,8 +346,7 @@ public class CasterHubScreen extends AbstractContainerScreen<CasterHubMenu> impl
         }
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.CASTER_HUB.get(), CasterHubScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.CASTER_HUB, CasterHubScreen::new);
     }
 }

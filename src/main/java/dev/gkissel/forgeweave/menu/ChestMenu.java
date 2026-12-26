@@ -162,11 +162,11 @@ public class ChestMenu extends StationMenu {
     private void layoutPlayerInventorySlots(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * SLOT_SIZE, PLAYER_INVENTORY_Y + row * SLOT_SIZE));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * SLOT_SIZE, PLAYER_INVENTORY_Y + row * SLOT_SIZE, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * SLOT_SIZE, PLAYER_INVENTORY_Y + 58));
+            addSlot(new Slot(playerInventory, col, 8 + col * SLOT_SIZE, PLAYER_INVENTORY_Y + 58, Slot.Section.HOTBAR));
         }
     }
 
@@ -215,7 +215,7 @@ public class ChestMenu extends StationMenu {
         private final boolean visible;
 
         ChestSlot(int index, int x, int y, boolean visible) {
-            super(ChestMenu.this.container, index, x, y);
+            super(ChestMenu.this.container, index, x, y, Section.CONTAINER);
             this.visible = visible;
         }
 

@@ -8,19 +8,16 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Inventory;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -38,7 +35,6 @@ import dev.gkissel.forgeweave.recipe.AlloyRecipe;
  * <p>Name, recipe and tanks show the alloy being made. While an order makes another one than the picked,
  * its name is green, and pointing at the name or an arrow shows the picked one in gold instead.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class AlloyCasterScreen extends CasterScreen<AlloyCasterMenu> {
     private static final Identifier PANEL =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/gui/alloy_caster.png");
@@ -227,9 +223,9 @@ public class AlloyCasterScreen extends CasterScreen<AlloyCasterMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, PANEL, getX(), getY(), CasterMenu.PANEL_WIDTH, isHoveredOrFocused() ? ARROW_SIZE : 0, width, height, SHEET_SIZE, SHEET_SIZE);
-            graphics.centeredText(font, arrow, getX() + width / 2 + 1, getY() + 3, isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFFFFFFF);
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            graphics.blit(GuiPipeline.TEXTURED, PANEL, getX(), getY(), CasterMenu.PANEL_WIDTH, isHighlighted() ? ARROW_SIZE : 0, width, height, SHEET_SIZE, SHEET_SIZE);
+            graphics.centeredText(font, arrow, getX() + width / 2 + 1, getY() + 3, isHighlighted() ? 0xFFFFFFA0 : 0xFFFFFFFF);
         }
 
         @Override
@@ -238,8 +234,7 @@ public class AlloyCasterScreen extends CasterScreen<AlloyCasterMenu> {
         }
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.ALLOY_CASTER.get(), AlloyCasterScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.ALLOY_CASTER, AlloyCasterScreen::new);
     }
 }

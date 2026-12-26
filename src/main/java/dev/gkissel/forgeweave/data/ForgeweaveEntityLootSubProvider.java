@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.advancements.predicates.entity.CubeMobPredicate;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -65,7 +66,7 @@ public class ForgeweaveEntityLootSubProvider extends EntityLootSubProvider {
     }
 
     @Override
-    protected Stream<EntityType<?>> getKnownEntityTypes() {
-        return Stream.of(ForgeweaveEntities.BLUE_SLIME.get());
+    protected Stream<Holder.Reference<EntityType<?>>> getKnownEntityTypes() {
+        return super.getKnownEntityTypes().filter(type -> type.is(ForgeweaveEntities.BLUE_SLIME.key()));
     }
 }

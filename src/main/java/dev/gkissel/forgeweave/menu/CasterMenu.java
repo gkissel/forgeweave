@@ -92,7 +92,7 @@ public abstract class CasterMenu extends AbstractContainerMenu {
         this.player = playerInventory.player;
         for (int slot = 0; slot < CasterInput.SLOTS; slot++) {
             int inputSlot = slot; // not "index", which Slot has a field of its own for
-            addSlot(new Slot(input, slot, sideX(INPUT_PANEL_X, slot), sideY(slot)) {
+            addSlot(new Slot(input, slot, sideX(INPUT_PANEL_X, slot), sideY(slot), Slot.Section.INPUT) {
                 // A stack that belongs to an order can be taken out, but nothing can be added to it.
                 @Override
                 public boolean mayPlace(ItemStack stack) {
@@ -102,7 +102,7 @@ public abstract class CasterMenu extends AbstractContainerMenu {
             });
         }
         for (int slot = 0; slot < CasterOutput.SLOTS; slot++) {
-            addSlot(new Slot(output, slot, sideX(OUTPUT_PANEL_X, slot), sideY(slot)) {
+            addSlot(new Slot(output, slot, sideX(OUTPUT_PANEL_X, slot), sideY(slot), Slot.Section.RESULT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -111,11 +111,11 @@ public abstract class CasterMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
+            addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
         }
     }
 

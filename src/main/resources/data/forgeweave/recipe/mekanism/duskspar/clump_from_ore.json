@@ -2,11 +2,11 @@
   "type": "mekanism:purifying",
   "chemical_input": {
     "amount": 1,
-    "chemical": "mekanism:oxygen"
+    "ingredient": "mekanism:oxygen"
   },
   "item_input": {
     "count": 1,
-    "tag": "c:ores/duskspar"
+    "ingredient": "#c:ores/duskspar"
   },
   "output": {
     "count": 3,

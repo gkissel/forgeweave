@@ -72,7 +72,7 @@ class StationScreenBlendStateTest {
 
     /**
      * 26.x's half of issue #84: the slot plate is blended because its own blit says so. It goes
-     * through {@code RenderPipelines.GUI_TEXTURED} (translucent blending) with a white colour at
+     * through {@code GuiPipeline.TEXTURED} (translucent blending) with a white colour at
      * {@code SLOT_BACKGROUND_ALPHA}, and that constant is still upstream's 28%. An opaque pipeline
      * or a colour without the alpha gives back the black squares.
      */
@@ -85,7 +85,7 @@ class StationScreenBlendStateTest {
         int plate = source.indexOf("SLOT_BACKGROUND_U, ");
         assertTrue(plate >= 0, "ToolStationScreen no longer blits SLOT_BACKGROUND_U -- update this guard");
         String call = source.substring(source.lastIndexOf("graphics.blit(", plate), source.indexOf(");", plate));
-        assertTrue(call.contains("RenderPipelines.GUI_TEXTURED,"),
+        assertTrue(call.contains("GuiPipeline.TEXTURED,"),
                 "the slot plate must be drawn through GUI_TEXTURED, which blends; got: " + call);
         assertTrue(call.contains("ARGB.white(SLOT_BACKGROUND_ALPHA)"),
                 "the slot plate's colour must carry SLOT_BACKGROUND_ALPHA, or it lands opaque (issue #84); got: " + call);

@@ -9,9 +9,9 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -19,10 +19,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -48,7 +45,6 @@ import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
  * and a translation can be any length. A number that does not fit is shortened, words are cut with an
  * ellipsis, and hovering either gives the whole of it.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMenu> {
     private static final Identifier PANEL =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/gui/energized_tank.png");
@@ -152,9 +148,9 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
     // ------------------------------------------------------------------ drawing
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, PANEL, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET, SHEET);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, PANEL, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET, SHEET);
         FluidStack sample = menu.sample(level());
         if (!sample.isEmpty()) {
             int height = Math.min(GAUGE_SIZE,
@@ -162,14 +158,14 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
             SmelteryScreen.renderFluid(graphics, sample, leftPos + GAUGE_X,
                     topPos + GAUGE_Y + GAUGE_SIZE - height, GAUGE_SIZE, height);
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GAUGE_MARKS, leftPos + GAUGE_X, topPos + GAUGE_Y, GAUGE_SIZE, GAUGE_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GAUGE_MARKS, leftPos + GAUGE_X, topPos + GAUGE_Y, GAUGE_SIZE, GAUGE_SIZE);
         EnergyCells.render(graphics, leftPos + CELLS_X, topPos + CELLS_Y, cellsLit(), overdriven());
         StatusLine.render(graphics, font, leftPos + STATUS_X, topPos + STATUS_Y, STATUS_WIDTH, statusText(),
                 tone(status()));
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         Component core = coreName();
         int coreWidth = coreWidth(core);
         graphics.text(font, PlannerWidgets.fit(font, title, titleWidth(coreWidth)), HEADER_X, HEADER_Y,
@@ -293,8 +289,12 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
     // ------------------------------------------------------------------ tooltips
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        extractGaugeTooltip(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+
+    private void extractGaugeTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (isHovering(GAUGE_X, GAUGE_Y, GAUGE_SIZE, GAUGE_SIZE, mouseX, mouseY)) {
             graphics.setComponentTooltipForNextFrame(font, sampleTooltip(), mouseX, mouseY);
             return;
@@ -358,8 +358,7 @@ public class EnergizedTankScreen extends AbstractContainerScreen<EnergizedTankMe
         return Component.translatable(KEY_PREFIX + key, args);
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.ENERGIZED_TANK.get(), EnergizedTankScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.ENERGIZED_TANK, EnergizedTankScreen::new);
     }
 }

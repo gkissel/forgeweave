@@ -3,10 +3,13 @@
 # each Forgeweave block offers through a wired modem, whether transfers respect our filters, and the
 # methods docs/computercraft.md lists.
 
-mod modrinth cc-tweaked 1.122.0 0ef8fabb8315d38bf04a61b35b5f1395c0fb75e0b0d84e46cf14786e693b5382c6e6733f517dee3ca4720b1378b1b79b318a54b95f087d42e550439e74e3cc5c cc-tweaked-26.3-forge-1.122.0.jar
+mod modrinth cc-tweaked 1.123.0 90a11a98ebdc84f4a9a8b26d6ca1197501cfe4e243c2f47d507cfa30807f8aa86132b8f4387f0045fff68d984aca08055b82d0a9b73309a7c6e3f4a86c8d2c82 cc-tweaked-26.4.1-forge-1.123.0.jar
 # 1.21.1:
 # mod modrinth cc-tweaked 1.120.2 009fcf48b7d123018a61b2c55f0fede7dd1f6a6325226bf9cc926342185ca8a7e059e13662816d24595aac243abf622b682583631cfe42c3757505b2e864ff73 cc-tweaked-1.21.1-forge-1.120.2.jar
 computer cc-tweaked
-recipes 2941
-recipes-off 2941
+recipes 3006
+recipes-off 3006
 materials 80
+
+# 26.3:
+# mod modrinth cc-tweaked 1.122.0 0ef8fabb8315d38bf04a61b35b5f1395c0fb75e0b0d84e46cf14786e693b5382c6e6733f517dee3ca4720b1378b1b79b318a54b95f087d42e550439e74e3cc5c cc-tweaked-26.3-forge-1.122.0.jar

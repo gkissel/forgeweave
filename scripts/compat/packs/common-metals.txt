@@ -1,23 +1,19 @@
 # Issue #1277, not a checklist group: the real providers of the metals that Forgeweave melts and casts
-# without a tool material. On 26.3 (checked 2026-12-20) OreLibrary supplies lumium, signalum and enderium,
-# Useful Ores enderium too, Primity cast iron, and NTM Next plutonium. No 26.3 NeoForge mod was found that
-# supplies stainless steel or antimony, so those two must stay hidden here. Create Big Cannons and Modern
-# Industrialization, the 1.21.1 providers, have no 26.3 build.
-# NTM Next stays at 1.0.5: 1.0.6 and newer need a later NeoForge than gradle.properties pins. The other
-# jars are what the four need: GeckoLib, Kotlin Lang Forge, YetAnotherConfigLib and Crankshaft.
+# without a tool material. On 26.4.1 (checked 2026-12-26) OreLibrary supplies lumium, signalum and enderium, and
+# Useful Ores enderium too. Primity (cast iron) and NTM Next (plutonium) stop at 26.3, and no mod was found
+# that supplies stainless steel or antimony, so those four must stay hidden here. Create Big Cannons and
+# Modern Industrialization, the 1.21.1 providers, have no 26.4 build.
+# GeckoLib is Useful Ores' library.
 
-mod modrinth orelibrary 1.3.2 3377d2d99580f926f30f05e6872525a33efaf38ab64109654e531ae14b2056a2a620cf0edf0a536ff6419f5163ad4be8639d1adc021a4e27f1ca58285dd19cbf OreLibrary-neoforge-26.3-1.3.2.jar
-mod modrinth useful-ores 2.2.2-26.3 3fc0161d4fa041af17fd15fb03520f039d3c45179198744ed48544ec6ae3783178b241a7f59c4e56ebe24e4f986421be478c698b882e98ce1068431697f25819 useful-ores-neoforge-2.2.2-26.3.jar
-mod modrinth geckolib 5.5.7 24a607529f57841a12d90d653a7823acf9a13284cb4631c9ee4c017bcba062e81cb8a7db8933112d9349dd05765333d54c90c9dde8feae3d2590f417201a3220 geckolib-neoforge-26.3-5.5.7.jar
-mod modrinth primity 0.3.0-beta.2+26.3-neoforge 17e55604e4c004365b116d61590a571c3b962ec90f0eb975a987027229d54e1cdde216ce3b4c41b1b39262946eadba705669ff406a5ebd15392ac0a9239cbd11 primity-0.3.0-beta.2+26.3-neoforge.jar
-mod modrinth kotlin-lang-forge 2.20.2-k2.5.0-3.1+neoforge 19be3bb65edf982f8030ce02342ea3c7e9d4dff7c058c83a86584959d12ca50550fd833177f4068f1f3bf724ec03483a62d46d23cdbda0a7f544a51bedd45243 KotlinLangForge-2.20.2-k2.5.0-3.1+neoforge.jar
-mod modrinth yacl 3.9.12+26.3-neoforge 60195ea65fa5bb51de89513036c998461b65cc0a3274f738a1d2e65b3cfc28f7aca7d016116b7493559b56197f8e6d625abf8905aa24ef8f18c5de57dc0f8a95 yet_another_config_lib_v3-3.9.12+26.3-neoforge.jar
-mod modrinth ntm-next 1.0.5+mc26.3 0b3d5e3e29284e6be5ae799435f1497dd4210c25ff7fad755edee6d7631d0ebe29d18bfa5bf1343c4d58706917675f2593eee615c610a1d2f3762e2194914a08 hbm-neoforge-1.0.5+mc26.3.jar
-mod modrinth crankshaft 1.7.1+mc26.3 e086480fa220c3a148048963f40beba1770dfcad6a2f6dc622c69298866f2584f6e67ca9666d24616dbe222af14ff5c5f34721d3b9fbdcbe14299486130ab215 crankshaft-neoforge-1.7.1+mc26.3.jar
-without OreLibrary-* useful-ores-* geckolib-* primity-* KotlinLangForge-* yet_another_config_lib_* hbm-* crankshaft-*
-recipes 9426
-recipes-off 9426
-materials 94
+mod modrinth orelibrary 1.3.4 233898bd097a115a2bf505e4196690364b7283789def684cd6145ad2fd12239fec179f5f3c093d5c8d460d9d2f3e63f1c33c220b390bbcd04b3ace4fd773ce1f OreLibrary-neoforge-26.4.1-1.3.4.jar
+mod modrinth useful-ores 2.2.2-26.4.1 1a0818a0f562bac45c61cf712facd974d9776c96edef25f2005bebec3d2aa37dc057346e5ae0056adb91a29b22cd34a34be07cc58d9d8c4c2cd39a7fd3d51148 useful-ores-neoforge-2.2.2-26.4.1.jar
+mod modrinth geckolib 5.6 86f3cc3d858c37adde09f18f3f2ea7f49dd017307c878136cfbe17a79a7504b2ddc8f05cb47ad4ef89417bf33f2a1ada8efc8b826269300810099d112fd7c04c geckolib-neoforge-26.4.1-5.6.jar
+# no 26.4 NeoForge build (checked 2026-12-26): mod modrinth primity 0.3.0-beta.2+26.3-neoforge 17e55604e4c004365b116d61590a571c3b962ec90f0eb975a987027229d54e1cdde216ce3b4c41b1b39262946eadba705669ff406a5ebd15392ac0a9239cbd11 primity-0.3.0-beta.2+26.3-neoforge.jar
+# no 26.4 NeoForge build (checked 2026-12-26): mod modrinth ntm-next 1.0.5+mc26.3 0b3d5e3e29284e6be5ae799435f1497dd4210c25ff7fad755edee6d7631d0ebe29d18bfa5bf1343c4d58706917675f2593eee615c610a1d2f3762e2194914a08 hbm-neoforge-1.0.5+mc26.3.jar
+without OreLibrary-* useful-ores-* geckolib-*
+recipes 3516
+recipes-off 3516
+materials 88
 # 1.21.1:
 # mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b create-1.21.1-6.0.10.jar
 # mod modrinth create-big-cannons 5.11.7 24f414dfbb973a0f4d9c9b2aa059edc7bed4d23b4f39eb1f7d23a1d6b437e3b5d64cca6e4b85ff7eb2815743fa711d54ad652bffe96d1eb1234544716006440d createbigcannons-5.11.7+mc.1.21.1.jar
@@ -28,3 +24,13 @@ materials 94
 # recipes 7048
 # recipes-off 6988
 # materials 100
+
+# 26.3:
+# mod modrinth orelibrary 1.3.2 3377d2d99580f926f30f05e6872525a33efaf38ab64109654e531ae14b2056a2a620cf0edf0a536ff6419f5163ad4be8639d1adc021a4e27f1ca58285dd19cbf OreLibrary-neoforge-26.3-1.3.2.jar
+# mod modrinth useful-ores 2.2.2-26.3 3fc0161d4fa041af17fd15fb03520f039d3c45179198744ed48544ec6ae3783178b241a7f59c4e56ebe24e4f986421be478c698b882e98ce1068431697f25819 useful-ores-neoforge-2.2.2-26.3.jar
+# mod modrinth geckolib 5.5.7 24a607529f57841a12d90d653a7823acf9a13284cb4631c9ee4c017bcba062e81cb8a7db8933112d9349dd05765333d54c90c9dde8feae3d2590f417201a3220 geckolib-neoforge-26.3-5.5.7.jar
+# mod modrinth primity 0.3.0-beta.2+26.3-neoforge 17e55604e4c004365b116d61590a571c3b962ec90f0eb975a987027229d54e1cdde216ce3b4c41b1b39262946eadba705669ff406a5ebd15392ac0a9239cbd11 primity-0.3.0-beta.2+26.3-neoforge.jar
+# mod modrinth kotlin-lang-forge 2.20.2-k2.5.0-3.1+neoforge 19be3bb65edf982f8030ce02342ea3c7e9d4dff7c058c83a86584959d12ca50550fd833177f4068f1f3bf724ec03483a62d46d23cdbda0a7f544a51bedd45243 KotlinLangForge-2.20.2-k2.5.0-3.1+neoforge.jar
+# mod modrinth yacl 3.9.12+26.3-neoforge 60195ea65fa5bb51de89513036c998461b65cc0a3274f738a1d2e65b3cfc28f7aca7d016116b7493559b56197f8e6d625abf8905aa24ef8f18c5de57dc0f8a95 yet_another_config_lib_v3-3.9.12+26.3-neoforge.jar
+# mod modrinth ntm-next 1.0.5+mc26.3 0b3d5e3e29284e6be5ae799435f1497dd4210c25ff7fad755edee6d7631d0ebe29d18bfa5bf1343c4d58706917675f2593eee615c610a1d2f3762e2194914a08 hbm-neoforge-1.0.5+mc26.3.jar
+# mod modrinth crankshaft 1.7.1+mc26.3 e086480fa220c3a148048963f40beba1770dfcad6a2f6dc622c69298866f2584f6e67ca9666d24616dbe222af14ff5c5f34721d3b9fbdcbe14299486130ab215 crankshaft-neoforge-1.7.1+mc26.3.jar

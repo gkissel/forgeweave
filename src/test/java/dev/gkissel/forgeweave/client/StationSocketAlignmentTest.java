@@ -43,9 +43,9 @@ class StationSocketAlignmentTest {
     private static final int ITEM_SIZE = 16;
     private static final String GUI = "src/main/resources/assets/forgeweave/textures/derived/gui/";
 
-    /** {@code new Slot(container, NAME, x, y)} / {@code new OutputSlot(container, NAME, x, y)}. */
+    /** {@code new Slot(container, NAME, x, y, Slot.Section.INPUT)} / {@code new OutputSlot(container, NAME, x, y)}. */
     private static final Pattern CONTAINER_SLOT =
-            Pattern.compile("new\\s+\\w*Slot\\(container,\\s*(\\w+),\\s*(-?\\d+),\\s*(-?\\d+)\\)");
+            Pattern.compile("new\\s+\\w*Slot\\(container,\\s*(\\w+),\\s*(-?\\d+),\\s*(-?\\d+)(?:,\\s*Slot\\.Section\\.\\w+)?\\)");
 
     private record Slot(String name, int x, int y) {}
 

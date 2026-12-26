@@ -24,7 +24,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -97,10 +97,9 @@ public class SearedDrainBlock extends HorizontalDirectionalBlock implements Enti
         }
         if (!level.isClientSide()) {
             ResourceStack<FluidResource> emptied =
-                    ResourceHandlerUtil.moveFirst(held, smeltery, fluid -> true, FluidType.BUCKET_VOLUME, null);
+                    ResourceHandlerUtil.moveFirst(held, smeltery, fluid -> true, FluidInstance.BUCKET_VOLUME, null);
             if (emptied != null) {
-                SoundEvent sound = emptied.resource().getFluidType()
-                        .getSound(emptied.resource().toStack(emptied.amount()), SoundActions.BUCKET_EMPTY);
+                SoundEvent sound = emptied.resource().getFluid().getSound(SoundActions.BUCKET_EMPTY);
                 if (sound != null) {
                     level.playSound(null, player.getX(), player.getY() + 0.5, player.getZ(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
                 }

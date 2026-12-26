@@ -28,6 +28,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.TestRegistries;
+import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 
 /**
  * Issue #98's codec and the ratio math behind {@link AlloyRecipe#matches}, plus the three shipped
@@ -54,7 +55,7 @@ class AlloyRecipeTest {
     private static AlloyRecipe testRecipe() {
         return parse("""
                 {"inputs": [{"fluid": "minecraft:water", "amount": 2}, {"fluid": "minecraft:lava", "amount": 1}],
-                 "result": {"fluid": "minecraft:flowing_water", "amount": 1}}
+                 "result": {"fluid": "forgeweave:molten_iron", "amount": 1}}
                 """);
     }
 
@@ -72,7 +73,7 @@ class AlloyRecipeTest {
         assertEquals(2, decoded.inputs().get(0).getAmount());
         assertEquals(Fluids.LAVA, decoded.inputs().get(1).getFluid());
         assertEquals(1, decoded.inputs().get(1).getAmount());
-        assertEquals(Fluids.FLOWING_WATER, decoded.result().getFluid());
+        assertEquals(ForgeweaveFluids.IRON.still().get(), decoded.result().getFluid());
         assertEquals(1, decoded.result().getAmount());
         assertEquals(0, decoded.priority(), "priority defaults to 0 when the JSON omits it");
     }
@@ -86,7 +87,7 @@ class AlloyRecipeTest {
     void aRecipeCanDeclareAnExplicitPriority() {
         AlloyRecipe recipe = parse("""
                 {"inputs": [{"fluid": "minecraft:water", "amount": 2}, {"fluid": "minecraft:lava", "amount": 1}],
-                 "result": {"fluid": "minecraft:flowing_water", "amount": 1}, "priority": 1}
+                 "result": {"fluid": "forgeweave:molten_iron", "amount": 1}, "priority": 1}
                 """);
 
         assertEquals(1, recipe.priority());
@@ -122,7 +123,7 @@ class AlloyRecipeTest {
     void aZeroAmountIsRejected() {
         assertTrue(AlloyRecipe.CODEC.parse(ops, JsonParser.parseString("""
                 {"inputs": [{"fluid": "minecraft:water", "amount": 0}, {"fluid": "minecraft:lava", "amount": 1}],
-                 "result": {"fluid": "minecraft:flowing_water", "amount": 1}}
+                 "result": {"fluid": "forgeweave:molten_iron", "amount": 1}}
                 """)).isError(), "an input needing none of a fluid must not parse");
     }
 
@@ -196,7 +197,7 @@ class AlloyRecipeTest {
         // The same ratio read at the scale a player sees: four ingots of each in, one ingot out.
         AlloyRecipe recipe = parse("""
                 {"inputs": [{"fluid": "minecraft:water", "amount": 4}, {"fluid": "minecraft:lava", "amount": 4}],
-                 "result": {"fluid": "minecraft:flowing_water", "amount": 1}}
+                 "result": {"fluid": "forgeweave:molten_iron", "amount": 1}}
                 """);
         assertEquals(MeltingRecipe.VALUE_INGOT,
                 recipe.matches(tank(4 * MeltingRecipe.VALUE_INGOT, 4 * MeltingRecipe.VALUE_INGOT))

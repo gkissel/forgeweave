@@ -9,12 +9,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -172,18 +174,22 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     /* Drawing */
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractContents(graphics);
         sides.render(graphics, mouseX, mouseY);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractBackground(graphics);
         CasterView view = view();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, panel, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET_SIZE, SHEET_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, panel, leftPos, topPos, 0, 0, imageWidth, imageHeight, SHEET_SIZE, SHEET_SIZE);
         for (int x : new int[] {CasterMenu.INPUT_PANEL_X, CasterMenu.OUTPUT_PANEL_X}) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, leftPos + x, topPos + CasterMenu.SIDE_Y, 176, 0,
+            graphics.blit(GuiPipeline.TEXTURED, SHEET, leftPos + x, topPos + CasterMenu.SIDE_Y, 176, 0,
                     CasterMenu.SIDE_WIDTH, CasterMenu.SIDE_HEIGHT, SHEET_SIZE, SHEET_SIZE);
         }
         renderOwn(graphics, view, mouseX, mouseY);
@@ -191,10 +197,10 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
             renderFuel(graphics, view);
         }
         if (!view.fromTank()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, leftPos + FLAME_X, topPos + FLAME_Y, 216, view.heating() ? 94 : 80, FLAME_SIZE, FLAME_SIZE, SHEET_SIZE, SHEET_SIZE);
+            graphics.blit(GuiPipeline.TEXTURED, SHEET, leftPos + FLAME_X, topPos + FLAME_Y, 216, view.heating() ? 94 : 80, FLAME_SIZE, FLAME_SIZE, SHEET_SIZE, SHEET_SIZE);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, leftPos + ARROW_X, topPos + LINE_Y, 192, 80, ARROW_WIDTH, ARROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, leftPos + ARROW_X, topPos + LINE_Y, 192, 97,
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, leftPos + ARROW_X, topPos + LINE_Y, 192, 80, ARROW_WIDTH, ARROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, leftPos + ARROW_X, topPos + LINE_Y, 192, 97,
                 ARROW_WIDTH * view.progress() / CasterView.FULL, ARROW_HEIGHT, SHEET_SIZE, SHEET_SIZE);
 
         renderCast(graphics, view.active(), leftPos + CAST_X, topPos + LINE_Y);
@@ -210,16 +216,44 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         }
     }
 
-    /** Nothing shows through the window with the casts. */
     @Override
-    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-        if (!casts.covers(leftPos + slot.x, topPos + slot.y)) {
-            super.extractSlot(graphics, slot, mouseX, mouseY);
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltips = this::slotTooltip;
+        setSlotWidgets(menu.slots.stream().<SlotWidget>map(slot -> new CasterSlot(slot, tooltips)).toList());
+    }
+
+    /**
+     * A slot of a Caster. The window with the casts lies on top of the inventory, and in a narrow window
+     * the side settings lie on top of some slots. All of those are out of reach meanwhile.
+     */
+    private final class CasterSlot extends SlotWidget {
+        private CasterSlot(Slot slot, TooltipProvider tooltips) {
+            super(slot, CasterScreen.this.minecraft, imageWidth, leftPos, topPos, tooltips);
+        }
+
+        @Override
+        protected boolean areCoordinatesInRectangle(double x, double y) {
+            return !sides.covers(x, y) && !casts.covers(x, y) && super.areCoordinatesInRectangle(x, y);
+        }
+
+        /** Nothing shows through the window with the casts. */
+        @Override
+        public boolean isVisible() {
+            return super.isVisible() && !casts.covers(getX() + 1, getY() + 1);
+        }
+
+        /** The highlight goes over the cast of an order as well as over its stack. */
+        @Override
+        protected void extractSlotHighlight(GuiGraphicsExtractor graphics, Identifier sprite) {
+            if (sprite.equals(SLOT_HIGHLIGHT_FRONT_SPRITE)) {
+                renderOrder(graphics, slot(), getX(), getY());
+            }
+            super.extractSlotHighlight(graphics, sprite);
         }
     }
 
     private void renderFuel(GuiGraphicsExtractor graphics, CasterView view) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, leftPos + FUEL_X - 1, topPos + GAUGE_Y - 1, 176, 80, FUEL_WIDTH + 2, GAUGE_HEIGHT + 2, SHEET_SIZE, SHEET_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, leftPos + FUEL_X - 1, topPos + GAUGE_Y - 1, 176, 80, FUEL_WIDTH + 2, GAUGE_HEIGHT + 2, SHEET_SIZE, SHEET_SIZE);
         // An energized tank never uses up its fuel sample, so its gauge follows the energy.
         boolean electric = view.energyCapacity() > 0;
         long amount = electric ? view.energy() : view.fuel().getAmount();
@@ -230,20 +264,17 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     }
 
     static void basin(GuiGraphicsExtractor graphics, int x, int y) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BASIN, x, y, 0, 0, 16, 16, 16, 16);
+        graphics.blit(GuiPipeline.TEXTURED, BASIN, x, y, 0, 0, 16, 16, 16, 16);
     }
 
     /** An order's cast, small, in the corner of its slot. */
-    @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, @Nullable String count) {
-        super.renderSlotContents(graphics, stack, slot, count);
-        int input = slot.index - CasterMenu.INPUT_START;
-        CastTarget target = input >= 0 && input < view().targets().size() ? view().target(input) : CastTarget.DEFAULT;
-        if (!target.isFixed() || stack.isEmpty()) {
+    private void renderOrder(GuiGraphicsExtractor graphics, Slot slot, int x, int y) {
+        CastTarget target = orderIn(slot);
+        if (!target.isFixed() || !slot.hasItem()) {
             return;
         }
         graphics.pose().pushMatrix();
-        graphics.pose().translate(slot.x - 1, slot.y - 1);
+        graphics.pose().translate(x, y);
         graphics.fill(0, 0, 9, 9, ORDER_BACKGROUND);
         graphics.pose().translate(0.5F, 0.5F);
         graphics.pose().scale(0.5F, 0.5F);
@@ -252,7 +283,7 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         CasterView view = view();
         graphics.text(font, title, titleLabelX, titleLabelY, TEXT_COLOR, false);
         int room = HOST_RIGHT - titleLabelX - font.width(title) - 4;
@@ -278,7 +309,7 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
             return text.getVisualOrderText();
         }
         return FormattedCharSequence.composite(
-                Component.literal(font.substrByWidth(text, width - font.width("...")).getString()).getVisualOrderText(),
+                Component.literal(font.substrByWidth(text, width - font.width("...")).getString(text.getString().length())).getVisualOrderText(),
                 Component.literal("...").getVisualOrderText());
     }
 
@@ -296,7 +327,7 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         if (button == 0 && menu.getCarried().isEmpty() && clickOwn(mouseX, mouseY)) {
             return true;
         }
-        boolean clicked = super.mouseClicked(event, doubleClick);
+        boolean clicked = WidgetClicks.click(this, event, doubleClick) || super.mouseClicked(event, doubleClick);
         if (!casts.isOpen()) {
             focusCastRow(); // the clicked cast is gone with its window
         }
@@ -339,8 +370,8 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
 
     /** The side panels are part of the screen, so dropping a stack on their frame doesn't throw it out. */
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top) && !casts.covers(mouseX, mouseY)
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY) && !casts.covers(mouseX, mouseY)
                 && extraGuiAreas().stream().noneMatch(area -> area.contains((int) mouseX, (int) mouseY));
     }
 
@@ -357,8 +388,12 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
     /* Tooltips */
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        extractWidgetTooltip(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+
+    private void extractWidgetTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         List<Component> tooltip = tooltipAt(mouseX, mouseY);
         if (!tooltip.isEmpty() && menu.getCarried().isEmpty()) {
             graphics.setComponentTooltipForNextFrame(font, tooltip, mouseX, mouseY);
@@ -383,14 +418,18 @@ abstract class CasterScreen<M extends CasterMenu> extends AbstractContainerScree
         return ownTooltip(view, mouseX, mouseY);
     }
 
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> tooltip = new ArrayList<>(super.getTooltipFromContainerItem(stack));
-        int input = hoveredSlot == null ? -1 : hoveredSlot.index - CasterMenu.INPUT_START;
-        if (input >= 0 && input < view().targets().size() && view().target(input).isFixed()) {
-            tooltip.add(translate("ordered_with", view().target(input).name()).withStyle(ChatFormatting.GRAY));
+    private Tooltip slotTooltip(Slot slot, ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>(getTooltipFromItem(Minecraft.getInstance(), stack));
+        if (orderIn(slot).isFixed()) {
+            tooltip.add(translate("ordered_with", orderIn(slot).name()).withStyle(ChatFormatting.GRAY));
         }
-        return tooltip;
+        return Tooltip.createForItem(tooltip, stack);
+    }
+
+    /** The cast that the stack in {@code slot} was ordered with, or {@link CastTarget#DEFAULT}. */
+    private CastTarget orderIn(Slot slot) {
+        int input = slot.index - CasterMenu.INPUT_START;
+        return input >= 0 && input < view().targets().size() ? view().target(input) : CastTarget.DEFAULT;
     }
 
     private List<Component> fuelTooltip(CasterView view) {

@@ -89,7 +89,7 @@ public final class AoePreview {
             poses.pushPose();
             poses.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
             if (highContrast) {
-                collector.submitShapeOutline(poses, outline.shape(), RenderTypes.secondaryBlockOutline(),
+                collector.submitShapeOutline(poses, outline.shape(), RenderTypes.lines(),
                         HIGH_CONTRAST_BACKDROP, HIGH_CONTRAST_BACKDROP_WIDTH, afterTerrain);
             }
             collector.submitShapeOutline(poses, outline.shape(), lines,

@@ -150,7 +150,7 @@ public final class ForgeweaveItemClientExtensions {
         // held. The shield's poses are in its model, so a raised one gets the plain arm position.
         IClientItemExtensions shield = new IClientItemExtensions() {
             @Override
-            public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState renderState, HumanoidArm arm,
+            public boolean applyCustomHandTransform(PoseStack poseStack, PlayerRenderState renderState, HumanoidArm arm,
                     ItemStack stack, float partialTick, float equipProcess, float swingProcess) {
                 AvatarRenderState player = renderState.avatarRenderState;
                 if (player == null || !player.isUsingItem || arm != player.useItemHand.asArm(player.mainArm)) {

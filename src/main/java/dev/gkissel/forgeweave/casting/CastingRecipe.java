@@ -31,6 +31,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.TransferBridge;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 import dev.gkissel.forgeweave.item.ClayCastItem;
 import dev.gkissel.forgeweave.material.CommonTagCondition;
 import dev.gkissel.forgeweave.material.MaterialFamily;
@@ -310,7 +311,7 @@ public record CastingRecipe(Station station, Optional<Ingredient> cast, Optional
      * above the 300 K room temperature its fluids are measured against.
      */
     public static int cooldownTicks(Fluid fluid, int amount) {
-        return cooldownTicks(fluid.getFluidType().getTemperature(), amount);
+        return cooldownTicks(FluidTemperatures.of(fluid), amount);
     }
 
     /** A fluid colder than the room takes the 24 ticks. Create: Metallurgy gives its molten lithium 180 K. */

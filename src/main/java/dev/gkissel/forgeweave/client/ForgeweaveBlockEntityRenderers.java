@@ -1,80 +1,75 @@
 package dev.gkissel.forgeweave.client;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlockEntities;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+
 /**
  * Registers this mod's block entity renderers (#145: the seared tank family's fluid renderer; #182:
- * the casting table/basin contents and the faucet's pour stream) and, since #447, its one entity
- * renderer -- {@code EntityRenderersEvent.RegisterRenderers} carries both, so they share a listener.
+ * the casting table/basin contents and the faucet's pour stream) and, since #447, its entity renderers.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public final class ForgeweaveBlockEntityRenderers {
 
-    @SubscribeEvent
-    static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    static void registerRenderers(DependentDeferredRegister.BlockEntityRenderers blockEntities,
+            DependentDeferredRegister.EntityRenderers entities) {
         // One block entity type backs the tank, gauge and window (SearedTankBlockEntity's javadoc),
         // so one renderer registration covers all three.
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.SEARED_TANK.get(), SearedTankBlockEntityRenderer::new);
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.SEARED_TANK, SearedTankBlockEntityRenderer::new);
         // #179: the molten pool inside a formed smeltery. One renderer per core tier because each
         // tier is its own block entity type (SmelteryCore#blockEntityType).
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.STANDARD_CORE.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.STANDARD_CORE,
                 SmelteryControllerBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.NETHER_CORE.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.NETHER_CORE,
                 SmelteryControllerBlockEntityRenderer::new);
         // #845 -- the End and Deep Core, same renderer as the two tiers above.
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.END_CORE.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.END_CORE,
                 SmelteryControllerBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.DEEP_CORE.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.DEEP_CORE,
                 SmelteryControllerBlockEntityRenderer::new);
         // The Seared Reservoir's fluid, drawn with the smeltery's stacked-cuboid code.
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.SEARED_RESERVOIR.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.SEARED_RESERVOIR,
                 SearedReservoirBlockEntityRenderer::new);
         // #182: two instances of one renderer rather than two classes -- upstream's Table/Basin
         // subclasses differ only in the four numbers each passes up its constructor.
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.CASTING_TABLE.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.CASTING_TABLE,
                 context -> CastingBlockEntityRenderer.table());
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.CASTING_BASIN.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.CASTING_BASIN,
                 context -> CastingBlockEntityRenderer.basin());
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.FAUCET.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.FAUCET,
                 context -> new FaucetBlockEntityRenderer());
         // #441 (parity audit T9) -- the fluid standing in a channel and the streams out of it.
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.SEARED_CHANNEL.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.SEARED_CHANNEL,
                 context -> new SearedChannelBlockEntityRenderer());
         // #567 (parity audit T75's leftover half) -- whatever sits in a station's input slot(s),
         // lying (or standing) on its top. One registration each; the Tool Station and Tool Forge
         // share ToolStationBlockEntity's own block entity type, so one covers both blocks.
         // #986 -- the fluids behind the windows of the Alloy Caster's front.
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.ALLOY_CASTER.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.ALLOY_CASTER,
                 context -> new AlloyCasterBlockEntityRenderer());
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.CRAFTING_STATION.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.CRAFTING_STATION,
                 context -> new CraftingStationBlockEntityRenderer());
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.STENCIL_TABLE.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.STENCIL_TABLE,
                 context -> new StencilTableBlockEntityRenderer());
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.PART_BUILDER.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.PART_BUILDER,
                 context -> new PartBuilderBlockEntityRenderer());
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.TOOL_STATION.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.TOOL_STATION,
                 context -> new ToolStationBlockEntityRenderer());
-        event.registerBlockEntityRenderer(ForgeweaveBlockEntities.DRYING_RACK.get(),
+        blockEntities.registerRenderer(ForgeweaveBlockEntities.DRYING_RACK,
                 context -> new DryingRackBlockEntityRenderer());
         // #447 -- a dropped tool is an item entity in every respect but dying, so it draws with
         // vanilla's item entity renderer (see entity.IndestructibleItemEntity).
-        event.registerEntityRenderer(ForgeweaveEntities.INDESTRUCTIBLE_ITEM.get(), ItemEntityRenderer::new);
+        entities.registerRenderer(ForgeweaveEntities.INDESTRUCTIBLE_ITEM, ItemEntityRenderer::new);
         // #448 -- the thrown shuriken, drawn as its own item model spinning flat (ShurikenRenderer).
-        event.registerEntityRenderer(ForgeweaveEntities.SHURIKEN.get(), ShurikenRenderer::new);
+        entities.registerRenderer(ForgeweaveEntities.SHURIKEN, ShurikenRenderer::new);
         // #653 -- the fired material arrow, its item model heading the way it flies (ArrowRenderer).
-        event.registerEntityRenderer(ForgeweaveEntities.ARROW.get(), ArrowRenderer::new);
+        entities.registerRenderer(ForgeweaveEntities.ARROW, ArrowRenderer::new);
         // #451 (parity audit T20) -- the blue slime, vanilla's slime drawn over upstream's greyscale
         // slime texture and tinted upstream's 0xff67f0f5 (BlueSlimeRenderer).
-        event.registerEntityRenderer(ForgeweaveEntities.BLUE_SLIME.get(), BlueSlimeRenderer::new);
+        entities.registerRenderer(ForgeweaveEntities.BLUE_SLIME, BlueSlimeRenderer::new);
     }
 
     // #145's cutout render type moved to the block models themselves (ForgeweaveBlockStateProvider's

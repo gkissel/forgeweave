@@ -110,7 +110,7 @@ final class CasterEmiRecipe extends BasicEmiRecipe {
             if (button != 0 || !CasterPage.click(display, mouseX, mouseY)) {
                 return false;
             }
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             return true;
         }
     }

@@ -279,7 +279,7 @@ public final class ApotheosisSockets {
         // of the compile -- build.gradle's COMPAT_DISABLED -- and no bridge is installed. Restore
         // `if (enabled()) install(new ApotheosisGemBonuses());` once one ships.
         com.mojang.logging.LogUtils.getLogger().warn(
-                "Apotheosis is installed, but Forgeweave's Apotheosis integration is not available on Minecraft 26.2");
+                "Apotheosis is installed, but Forgeweave's Apotheosis integration is not available on Minecraft 26.4.1");
     }
 
     /**

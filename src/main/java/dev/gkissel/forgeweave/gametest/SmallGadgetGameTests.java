@@ -185,7 +185,7 @@ public class SmallGadgetGameTests {
 
         // Both drop the one stone torch item.
         ServerLevel level = helper.getLevel();
-        List<ItemStack> drops = Block.getDrops(helper.getBlockState(hanging), level, helper.absolutePos(hanging), null);
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(hanging), level, helper.absolutePos(hanging), null, null, ItemStack.EMPTY);
         helper.assertTrue(drops.size() == 1 && drops.get(0).is(ForgeweaveItems.STONE_TORCH.get()),
                 "a stone wall torch must drop a stone torch, dropped " + drops);
         helper.succeed();

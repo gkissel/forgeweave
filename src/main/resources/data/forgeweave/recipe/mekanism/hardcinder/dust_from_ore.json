@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:ores/hardcinder"
+    "ingredient": "#c:ores/hardcinder"
   },
   "output": {
     "count": 2,

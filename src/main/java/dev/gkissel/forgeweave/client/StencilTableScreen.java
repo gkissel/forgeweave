@@ -3,8 +3,8 @@ package dev.gkissel.forgeweave.client;
 import java.util.List;
 import java.util.function.Supplier;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
@@ -16,10 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
@@ -59,7 +56,6 @@ import dev.gkissel.forgeweave.menu.StencilTableMenu;
  * pattern buttons already occupy the left; {@link dev.gkissel.forgeweave.menu.StencilTableMenu} owns
  * the coordinates.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class StencilTableScreen extends StationScreen<StencilTableMenu> implements StationExtraAreas {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/stencil_table.png");
@@ -99,7 +95,7 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
 
     @Override
     protected void renderPanel(GuiGraphicsExtractor guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, BASE_WIDTH, BASE_HEIGHT);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, BASE_WIDTH, BASE_HEIGHT);
         renderInputIcon(guiGraphics);
         renderPatternButtons(guiGraphics, mouseX, mouseY);
         sidePanel.render(guiGraphics, menu, leftPos, topPos, imageHeight, menu.sideSlots, menu.sideInventoryLiveSlots());
@@ -113,7 +109,7 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
      */
     private void renderInputIcon(GuiGraphicsExtractor guiGraphics) {
         var slot = menu.getSlot(StencilTableMenu.INPUT_SLOT);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, leftPos + slot.x - 1, topPos + slot.y - 1,
+        guiGraphics.blit(GuiPipeline.TEXTURED, ICONS, leftPos + slot.x - 1, topPos + slot.y - 1,
                 PATTERN_ICON_U, PATTERN_ICON_V, ICON_SIZE, ICON_SIZE, SHEET, SHEET);
     }
 
@@ -129,7 +125,7 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
             int y = topPos + grid.y(i);
             boolean hovered = isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY);
             int u = i == menu.getSelectedPattern() ? BUTTON_PRESSED_U : hovered ? BUTTON_HOVER_U : BUTTON_IDLE_U;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, u, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
+            guiGraphics.blit(GuiPipeline.TEXTURED, ICONS, x, y, u, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
             guiGraphics.item(new ItemStack(patterns.get(i).get()), x + 1, y + 1);
         }
     }
@@ -157,7 +153,7 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
         for (int i = 0; i < patterns.size(); i++) {
             if (isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
                     && menu.clickMenuButton(minecraft.player, i)) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, i);
                 return true;
             }
@@ -203,8 +199,7 @@ public class StencilTableScreen extends StationScreen<StencilTableMenu> implemen
         return areas;
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.STENCIL_TABLE.get(), StencilTableScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.STENCIL_TABLE, StencilTableScreen::new);
     }
 }

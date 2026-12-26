@@ -72,7 +72,7 @@ class ConditionTypesTest {
         Set<String> known = new HashSet<>();
         for (Field field : NeoForgeMod.class.getFields()) {
             if (Modifier.isStatic(field.getModifiers()) && field.get(null) instanceof DeferredHolder<?, ?> holder
-                    && holder.getKey().isFor(NeoForgeRegistries.Keys.CONDITION_CODECS)) {
+                    && holder.key().isFor(NeoForgeRegistries.Keys.CONDITION_CODECS)) {
                 known.add(holder.getId().toString());
             }
         }

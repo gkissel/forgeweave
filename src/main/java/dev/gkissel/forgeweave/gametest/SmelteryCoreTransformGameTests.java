@@ -5,6 +5,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
@@ -211,7 +212,7 @@ public class SmelteryCoreTransformGameTests {
         helper.assertValueEqual(endCore.tank().getFluidAmount(), 500, "expected the molten iron to have carried across the transform");
         helper.assertTrue(endCore.tank().getFluid().getFluid() == ForgeweaveFluids.IRON.still().get(),
                 "expected the tank's fluid identity to have carried across too");
-        helper.assertValueEqual(endCore.currentTemperature(), Fluids.LAVA.getFluidType().getTemperature(),
+        helper.assertValueEqual(endCore.currentTemperature(), FluidTemperatures.of(Fluids.LAVA),
                 "expected the wall tank's lava fuel to still be feeding the transformed core");
         helper.succeed();
     }
@@ -259,7 +260,7 @@ public class SmelteryCoreTransformGameTests {
         SmelteryControllerBlockEntity core = formedSmeltery(helper, coreBlock, 2);
         SearedTankBlockEntity tank = helper.getBlockEntity(SmelteryGameTests.TANK_POS, SearedTankBlockEntity.class);
         tank.tank().fill(new FluidStack(Fluids.LAVA, SearedTankBlockEntity.CAPACITY), false);
-        helper.assertValueEqual(core.currentTemperature(), Fluids.LAVA.getFluidType().getTemperature(),
+        helper.assertValueEqual(core.currentTemperature(), FluidTemperatures.of(Fluids.LAVA),
                 "smeltery temperature with lava in the wall tank");
         return core;
     }

@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:ores/voidglass"
+    "ingredient": "#c:ores/voidglass"
   },
   "output": {
     "count": 2,

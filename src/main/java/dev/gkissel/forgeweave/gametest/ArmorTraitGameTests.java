@@ -76,7 +76,7 @@ public class ArmorTraitGameTests {
     }
 
     private static void assertRatio(GameTestHelper helper, float with, float without, float protection, String what) {
-        float expected = without * (1.0F - Mth.clamp(protection, -20.0F, 20.0F) / 25.0F);
+        float expected = without * (1.0F - Math.clamp(protection, -20.0F, 20.0F) / 25.0F);
         helper.assertTrue(Math.abs(with - expected) < 0.01F,
                 what + ": expected " + expected + " (protection " + protection + " on " + without + "), lost " + with);
     }

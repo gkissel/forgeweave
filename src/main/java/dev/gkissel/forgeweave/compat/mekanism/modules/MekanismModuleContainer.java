@@ -3,11 +3,9 @@ package dev.gkissel.forgeweave.compat.mekanism.modules;
 import java.util.ArrayList;
 import java.util.List;
 
-import mekanism.api.MekanismIMC;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleContainer;
 import mekanism.api.gear.IModuleHelper;
-import mekanism.api.gear.ModuleData;
 import mekanism.common.content.gear.ModuleContainer;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.registries.MekanismModules;
@@ -31,7 +29,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 
@@ -54,17 +51,13 @@ import dev.gkissel.forgeweave.api.upgrade.UpgradeHosts;
  * {@code MekanismSourceIsolationTest} keeps it that way. Everything the rest of the mod needs from
  * here it asks {@link MekanismGearModules} for.
  *
- * <h2>Verified Mekanism coordinates (Mekanism 1.21.1-10.7.19.85, read off the published jar)</h2>
+ * <h2>Verified Mekanism coordinates (Mekanism 26.4.1-10.8.0.89, read off the published jar)</h2>
  *
  * <ul>
- *   <li>{@code mekanism.api.MekanismIMC#addModuleContainer(ItemLike, String)} wraps a
- *       {@code ModuleContainerTarget} and calls
- *       {@code net.neoforged.fml.InterModComms.sendTo("mekanism", "add_module_container", supplier)},
- *       so it has to run during {@code InterModEnqueueEvent}.
- *   <li>{@code MekanismIMC#sendModuleIMC(String, Holder...)} sends modules to an IMC method name.
- *       {@code ModuleHelper#processIMC} gives each container the modules sent to its method, and
- *       reads each method once: {@code ADD_MEKA_TOOL_MODULES} and the four
- *       {@code ADD_MEKA_SUIT_*_MODULES} names belong to Mekanism's own gear (see {@link #sendImc}).
+ *   <li>The item data map {@code mekanism:supported_modules} says which modules an item accepts, and
+ *       {@code ModuleHelper#isModuleContainer(Item)} is whether the item has a row in it. It replaced
+ *       the {@code MekanismIMC} messages. {@code data/ForgeweaveMekanismModuleProvider} writes the
+ *       rows for Forgeweave's gear.
  *   <li>{@code mekanism.api.gear.IModuleHelper#applyModuleContainerProperties(Item.Properties)} is
  *       exactly {@code properties.component(MekanismDataComponents.MODULE_CONTAINER, ModuleContainer.EMPTY)}
  *       -- one default data component, nothing else.
@@ -76,11 +69,11 @@ import dev.gkissel.forgeweave.api.upgrade.UpgradeHosts;
  * <h2>Why the Modification Station opens, and the one deviation that follows</h2>
  *
  * <p>The station's container slot validator is {@code IModuleHelper#isModuleContainer}, which resolves
- * to {@code isModuleContainer(Item)} and reads the map the IMC above fills. It is keyed on the
- * <em>item</em>, with no per-stack hook anywhere on the path, so registering the IMC is the whole of
+ * to {@code isModuleContainer(Item)} and reads the data map above. It is keyed on the
+ * <em>item</em>, with no per-stack hook anywhere on the path, so that row is the whole of
  * the GUI work and there is no way to tell Mekanism "only the stacks made of this metal".
  *
- * <p>So the IMC covers every assembled Forgeweave tool and armour piece, and the metal gates the
+ * <p>So the data map covers every assembled Forgeweave tool and armour piece, and the metal gates the
  * <em>effects</em> instead: {@link MekanismModuleEffects} answers neutrally for a stack with no
  * {@code atomic_matter_alloy} part, so a module installed on a plain iron pickaxe sits there doing
  * nothing. That is the same shape an empty energy buffer already has, and it is recorded as a
@@ -100,14 +93,13 @@ public final class MekanismModuleContainer implements MekanismGearModules.Bridge
     public static final MekanismModuleContainer INSTANCE = new MekanismModuleContainer();
 
     /**
-     * Installs the bridge, the default component pass, the IMC pass, the capability listener and the
+     * Installs the bridge, the default component pass, the capability listener and the
      * armour defence seam. Called from {@code ForgeweaveMekanismCompat#register}, which itself only
      * runs with the mod present.
      */
     public static void register(IEventBus modEventBus) {
         MekanismGearModules.install(INSTANCE);
         modEventBus.addListener(MekanismModuleContainer::modifyDefaultComponents);
-        modEventBus.addListener(MekanismModuleContainer::enqueueImc);
         modEventBus.addListener(MekanismModuleContainer::registerCapabilities);
         // The absorption seam names no mekanism type; it reads the ratio and the cost back across the
         // MekanismGearModules seam, so it is registered here only because this is where the guard is.
@@ -121,7 +113,7 @@ public final class MekanismModuleContainer implements MekanismGearModules.Bridge
      * {@code UpgradeHosts.Host}: the modules a part swap has just invalidated, turned back into items.
      *
      * <p>What invalidates them is losing the metal. Mekanism decides which modules an item accepts per
-     * <em>item</em>, off the IMC roster, so a swap can never change what a pickaxe supports -- only
+     * <em>item</em>, off the {@code supported_modules} data map, so a swap can never change what a pickaxe supports -- only
      * whether the stack is a container at all, which is {@code atomic_matter_alloy} being in its parts.
      * So: a swap that keeps the metal keeps every module exactly where it was, and a swap that drops
      * the metal hands all of them back and leaves an empty container behind.
@@ -141,11 +133,11 @@ public final class MekanismModuleContainer implements MekanismGearModules.Bridge
         }
         List<ItemStack> reclaimed = new ArrayList<>();
         for (IModule<?> module : container.modules()) {
-            Item item = module.getUntypedData().getItemHolder().value();
+            int maxStack = IModuleHelper.INSTANCE.asStack(module.getDataHolder()).getMaxStackSize();
             int remaining = module.getInstalledCount();
             while (remaining > 0) {
-                int batch = Math.min(remaining, item.getDefaultMaxStackSize());
-                reclaimed.add(new ItemStack(item, batch));
+                int batch = Math.min(remaining, maxStack);
+                reclaimed.add(IModuleHelper.INSTANCE.asStack(module.getDataHolder(), batch));
                 remaining -= batch;
             }
         }
@@ -181,75 +173,9 @@ public final class MekanismModuleContainer implements MekanismGearModules.Bridge
      */
     private static void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {
         for (Item item : gearItems()) {
-            event.modify(item, patch -> patch.set(MekanismDataComponents.MODULE_CONTAINER.get(),
+            event.modify(item, (components, context, key) -> components.set(MekanismDataComponents.MODULE_CONTAINER.get(),
                     ModuleContainer.EMPTY));
         }
-    }
-
-    private static void enqueueImc(InterModEnqueueEvent event) {
-        sendImc();
-    }
-
-    /**
-     * Tells Mekanism which modules each Forgeweave gear item accepts: the MekaTool's whole set on
-     * every tool, and the matching MekaSuit slot set on each armour piece.
-     *
-     * <p>Each item gets an IMC method of its own, and Forgeweave sends that method its roster.
-     * Mekanism reads a method's module messages once, for the first container registered under it,
-     * and FML drops each message as it is read. Its own MekaTool and MekaSuit pieces register first
-     * under the five shared {@code ADD_MEKA_*_MODULES} names. Before 1.0.0 every Forgeweave item
-     * reused one of those names, so Mekanism logged 34 "imcMethod already registered" errors and
-     * every Forgeweave item ended up accepting no module at all.
-     *
-     * <p>The rosters are Mekanism 10.7.19's own, read off {@code Mekanism#imcQueue}. Modules another
-     * addon sends to the shared names (Mekanism Generators' solar and geothermal units) reach only
-     * Mekanism's own gear.
-     */
-    static void sendImc() {
-        for (Item item : gearItems()) {
-            String method = imcMethod(item);
-            // The Holder overload: Mekanism 10.7.19 marks every ItemLike and Item route deprecated for
-            // removal. Safe to wrap here because this runs on InterModEnqueueEvent, long after the item
-            // registry is frozen.
-            MekanismIMC.addModuleContainer(BuiltInRegistries.ITEM.wrapAsHolder(item), method);
-            MekanismIMC.sendModuleIMC(method, roster(item).toArray(Holder[]::new));
-        }
-    }
-
-    /** The IMC method {@code item}'s modules arrive under: {@code forgeweave_<item>_modules}. */
-    static String imcMethod(Item item) {
-        return Forgeweave.MODID + "_" + BuiltInRegistries.ITEM.getKey(item).getPath() + "_modules";
-    }
-
-    /** The modules Mekanism gives the MekaSuit piece in {@code item}'s slot, or the MekaTool's. */
-    static List<Holder<ModuleData<?>>> roster(Item item) {
-        List<Holder<ModuleData<?>>> roster = new ArrayList<>();
-        roster.add(MekanismModules.ENERGY_UNIT);
-        if (!(item instanceof ArmorPieceItem armor)) {
-            roster.addAll(List.of(MekanismModules.ATTACK_AMPLIFICATION_UNIT, MekanismModules.SILK_TOUCH_UNIT,
-                    MekanismModules.FORTUNE_UNIT, MekanismModules.BLASTING_UNIT, MekanismModules.VEIN_MINING_UNIT,
-                    MekanismModules.FARMING_UNIT, MekanismModules.SHEARING_UNIT,
-                    MekanismModules.TELEPORTATION_UNIT, MekanismModules.EXCAVATION_ESCALATION_UNIT));
-            return List.copyOf(roster);
-        }
-        roster.addAll(List.of(MekanismModules.COLOR_MODULATION_UNIT, MekanismModules.LASER_DISSIPATION_UNIT,
-                MekanismModules.RADIATION_SHIELDING_UNIT));
-        roster.addAll(switch (armor.getEquipmentSlot()) {
-            case HEAD -> List.of(MekanismModules.ELECTROLYTIC_BREATHING_UNIT,
-                    MekanismModules.INHALATION_PURIFICATION_UNIT, MekanismModules.VISION_ENHANCEMENT_UNIT,
-                    MekanismModules.NUTRITIONAL_INJECTION_UNIT);
-            case CHEST -> List.of(MekanismModules.JETPACK_UNIT, MekanismModules.GRAVITATIONAL_MODULATING_UNIT,
-                    MekanismModules.CHARGE_DISTRIBUTION_UNIT, MekanismModules.DOSIMETER_UNIT,
-                    MekanismModules.GEIGER_UNIT, MekanismModules.ELYTRA_UNIT);
-            case LEGS -> List.of(MekanismModules.LOCOMOTIVE_BOOSTING_UNIT,
-                    MekanismModules.GYROSCOPIC_STABILIZATION_UNIT, MekanismModules.HYDROSTATIC_REPULSOR_UNIT,
-                    MekanismModules.MOTORIZED_SERVO_UNIT);
-            case FEET -> List.of(MekanismModules.HYDRAULIC_PROPULSION_UNIT,
-                    MekanismModules.MAGNETIC_ATTRACTION_UNIT, MekanismModules.FROST_WALKER_UNIT,
-                    MekanismModules.SOUL_SURFER_UNIT);
-            default -> List.<Holder<ModuleData<?>>>of();
-        });
-        return List.copyOf(roster);
     }
 
     /**

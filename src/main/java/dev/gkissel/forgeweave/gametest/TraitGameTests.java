@@ -287,7 +287,7 @@ public class TraitGameTests {
 
     private static double attackDamage(ItemStack stack) {
         for (ItemAttributeModifiers.Entry entry : stack.getAttributeModifiers().modifiers()) {
-            if (entry.attribute().is(Attributes.ATTACK_DAMAGE.getKey())
+            if (entry.attribute().is(Attributes.ATTACK_DAMAGE.key())
                     && entry.modifier().operation() == AttributeModifier.Operation.ADD_VALUE) {
                 return entry.modifier().amount();
             }

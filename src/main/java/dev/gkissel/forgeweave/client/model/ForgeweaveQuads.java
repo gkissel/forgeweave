@@ -118,7 +118,7 @@ public final class ForgeweaveQuads {
                 Direction.SOUTH, state, null, ExtraFaceData.DEFAULT));
         builder.addUnculledFace(FaceBakery.bakeQuad(NO_INTERNING, from, to, NORTH_FACE_UVS, Quadrant.R0, info,
                 Direction.NORTH, state, null, ExtraFaceData.DEFAULT));
-        ItemModelGenerator.bakeSideFaces(builder, NO_INTERNING, state, info, ExtraFaceData.DEFAULT);
+        ItemModelGenerator.bakeSideFaces(builder, NO_INTERNING, state, info, 0, ExtraFaceData.DEFAULT);
         return builder.build().getAll();
     }
 

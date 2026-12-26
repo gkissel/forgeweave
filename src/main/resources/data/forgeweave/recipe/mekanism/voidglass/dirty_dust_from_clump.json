@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/voidglass"
+    "ingredient": "#c:clumps/voidglass"
   },
   "output": {
     "count": 1,

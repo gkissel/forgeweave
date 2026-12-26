@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
@@ -68,7 +67,7 @@ public class SearedTankBlockEntityRenderer implements BlockEntityRenderer<Seared
         }
         state.sprite = FluidRenderUtil.stillSprite(fluid);
         state.tint = FluidRenderUtil.tint(fluid);
-        state.fraction = Mth.clamp(fluid.getAmount() / (float) tank.getCapacity(), 0f, 1f);
+        state.fraction = Math.clamp(fluid.getAmount() / (float) tank.getCapacity(), 0f, 1f);
     }
 
     @Override

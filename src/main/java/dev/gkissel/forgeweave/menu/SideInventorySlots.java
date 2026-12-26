@@ -169,7 +169,7 @@ public final class SideInventorySlots {
         }
 
         SideSlot(ResourceHandler<ItemResource> handler, int index, int x, int y, boolean visible) {
-            super(handler, TransferBridge.slotModifier(handler), index, x, y);
+            super(handler, TransferBridge.slotModifier(handler), index, x, y, Section.CONTAINER);
             this.visible = visible;
         }
 

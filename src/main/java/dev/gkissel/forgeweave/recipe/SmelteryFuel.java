@@ -16,6 +16,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 
 /**
  * A fluid the smeltery can burn as fuel, defined entirely in datapack JSON under
@@ -43,11 +44,14 @@ import dev.gkissel.forgeweave.Forgeweave;
  *       lava's shipped {@code duration: 100} is exactly upstream's
  *       {@code registerSmelteryFuel(lava, 100)}, not 100 real ticks (NOTICE.md).
  *   <li>{@code temperature} -- optional; the working heat this fuel burns at, defaulting to the
- *       fluid's own {@code FluidType} temperature (lava needs no override). A datapack fuel whose
+ *       fluid's own temperature (lava needs no override). A datapack fuel whose
  *       burning temperature should differ from its fluid's own -- a modded superfuel -- sets it.
  * </ul>
  */
 public record SmelteryFuel(Fluid fluid, int amount, int duration, int temperature) {
+
+    /** Stands for the temperature of a fluid that has none yet while the fuels load (see {@link FluidTemperatures}). */
+    private static final int DERIVED = 0;
 
     public static final ResourceKey<Registry<SmelteryFuel>> REGISTRY = ResourceKey.createRegistryKey(
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "smeltery_fuel"));
@@ -70,7 +74,14 @@ public record SmelteryFuel(Fluid fluid, int amount, int duration, int temperatur
     }
 
     private static SmelteryFuel withDerivedTemperature(Fluid fluid, int amount, int duration, Optional<Integer> temperature) {
-        return new SmelteryFuel(fluid, amount, duration, temperature.orElseGet(() -> fluid.getFluidType().getTemperature()));
+        return new SmelteryFuel(fluid, amount, duration, temperature.orElseGet(
+                () -> FluidTemperatures.known(fluid).orElse(DERIVED)));
+    }
+
+    /** The fluid's own temperature when the JSON left it out, read late for another mod's fluid. */
+    @Override
+    public int temperature() {
+        return temperature == DERIVED ? FluidTemperatures.of(fluid) : temperature;
     }
 
     /**

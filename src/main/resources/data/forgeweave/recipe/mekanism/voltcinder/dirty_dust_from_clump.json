@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/voltcinder"
+    "ingredient": "#c:clumps/voltcinder"
   },
   "output": {
     "count": 1,

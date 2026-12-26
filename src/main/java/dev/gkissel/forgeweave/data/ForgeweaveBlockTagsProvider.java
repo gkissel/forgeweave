@@ -8,6 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -15,7 +16,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LiquidBlockContainer;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
@@ -49,11 +51,13 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  */
 public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
 
-    /** Every vanilla sound type a wooden block uses, so the axe sweep below needs no per-block list. */
-    private static final Set<SoundType> WOOD_SOUNDS = Set.of(SoundType.WOOD, SoundType.BAMBOO_WOOD,
-            SoundType.CHERRY_WOOD, SoundType.NETHER_WOOD, SoundType.HANGING_SIGN, SoundType.LADDER);
+    /** Every vanilla sound set a wooden block uses, so the axe sweep below needs no per-block list. */
+    private static final Set<ResourceKey<BlockSoundSet>> WOOD_SOUNDS = Set.of(BlockSoundSets.WOOD,
+            BlockSoundSets.BAMBOO_WOOD, BlockSoundSets.CHERRY_WOOD, BlockSoundSets.NETHER_WOOD,
+            BlockSoundSets.HANGING_SIGN, BlockSoundSets.LADDER);
+
     public ForgeweaveBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Forgeweave.MODID);
+        super(output, lookupProvider);
     }
 
     @Override
@@ -74,8 +78,8 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
         var pickaxe = tag(BlockTags.MINEABLE_WITH_PICKAXE);
         for (DeferredHolder<Block, ? extends Block> entry : ForgeweaveBlocks.BLOCKS.getEntries()) {
             Block block = entry.get();
-            SoundType sound = block.defaultBlockState().getSoundType();
-            if (block.defaultDestroyTime() > 0 && (sound == SoundType.STONE || sound == SoundType.METAL)) {
+            ResourceKey<BlockSoundSet> sound = block.defaultBlockState().getSounds().orElse(null);
+            if (block.defaultDestroyTime() > 0 && (sound == BlockSoundSets.STONE || sound == BlockSoundSets.METAL)) {
                 pickaxe.add(block);
             }
         }
@@ -103,8 +107,8 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
         var axe = tag(BlockTags.MINEABLE_WITH_AXE);
         for (DeferredHolder<Block, ? extends Block> entry : ForgeweaveBlocks.BLOCKS.getEntries()) {
             Block block = entry.get();
-            SoundType sound = block.defaultBlockState().getSoundType();
-            if (block.defaultDestroyTime() > 0 && WOOD_SOUNDS.contains(sound)) {
+            ResourceKey<BlockSoundSet> sound = block.defaultBlockState().getSounds().orElse(null);
+            if (block.defaultDestroyTime() > 0 && sound != null && WOOD_SOUNDS.contains(sound)) {
                 axe.add(block);
             }
             if (block instanceof SlimeVineBlock) {
@@ -337,11 +341,11 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
         // soil only. Pack-editable under data/forgeweave/tags/block/veinmine/; a family with no tag
         // here (hoe) never veins. See VeinmineKey.
         tag(VeinmineKey.family("axe")).addTag(BlockTags.LOGS);
-        tag(VeinmineKey.family("pickaxe")).addTag(Tags.Blocks.ORES)
+        tag(VeinmineKey.family("pickaxe")).addTag(Tags.BlockItems.ORES.block())
                 .add(ForgeweaveBlocks.COBALT_ORE.get())
                 .add(ForgeweaveBlocks.ARDITE_ORE.get())
                 .add(ForgeweaveBlocks.BRIMSPAR_ORE.get()); // #903 -- vein-mining a vein of it is exactly as risky as it sounds
-        tag(VeinmineKey.family("shovel")).addTag(BlockTags.DIRT).addTag(Tags.Blocks.GRAVELS).addTag(Tags.Blocks.SANDS)
+        tag(VeinmineKey.family("shovel")).addTag(BlockTags.DIRT).addTag(Tags.BlockItems.GRAVELS.block()).addTag(Tags.BlockItems.SANDS.block())
                 .add(Blocks.CLAY, Blocks.SOUL_SAND, Blocks.SOUL_SOIL, Blocks.SNOW_BLOCK);
 
         // #1067 (part 3 of #1008's addon audit): SmelteryScan reads these instead of a fixed

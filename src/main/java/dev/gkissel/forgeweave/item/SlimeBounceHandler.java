@@ -16,8 +16,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * (parity audit T22, issue #453).
  *
  * <p>Two arms, exactly upstream's. An upward {@code bounce} impulse is re-applied on the tick it was
- * scheduled for -- vanilla's own movement code runs after the fall check and would otherwise eat the
- * boots' rebound. And while the player is airborne, their horizontal momentum is divided by vanilla's
+ * scheduled for: up to 26.3 vanilla's own movement code ran after the fall check and ate the boots'
+ * rebound. And while the player is airborne, their horizontal momentum is divided by vanilla's
  * air drag every tick, so a bounce or a fling carries instead of bleeding away over the arc. The
  * handler detaches five ticks after the player is back on the ground.
  *

@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:dirty_dusts/warspar"
+    "ingredient": "#c:dirty_dusts/warspar"
   },
   "output": {
     "count": 1,

@@ -1,6 +1,7 @@
 # Group 6 (lines 116-117): JEI, Better Combat, its player animation library and Cloth Config, no Epic
 # Fight. On 26.1.2 Better Combat needs Player Animation Library (player_animation_library) instead of
 # playerAnimator, which has no 26.1.2 build.
+# SKIP on 26.4.1: Better Combat has no 26.4 NeoForge build; the newest is 3.2.2 for 26.3 (checked 2026-12-26)
 
 mod modrinth jei 31.17.0.100 bdedfbdd72840e8fadd67d400aa4d6a91960ded85c0acf7ec4d482edbb4c5618b0ec08a0d068fb5e38aa9a32769cae479f4c333717b1049408786f325887051c jei-26.3-neoforge-31.17.0.100.jar
 mod modrinth better-combat 3.2.2+26.3-neoforge 2ad3584995acc8bc7693942a150d674a9147651c2103f6d8225eb61203c04cd19c8cd8f0fdf530ff6ddd6fc7c061f5d80ecd1df225b84390675d78b69fcb4843 bettercombat-neoforge-3.2.2+26.3.jar

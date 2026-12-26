@@ -7,26 +7,21 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.caster.CasterView;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.SearedCasterMenu;
 
 /** The seared Caster's screen: one fluid gauge, what is melting and the two source buttons. */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class SearedCasterScreen extends CasterScreen<SearedCasterMenu> {
     private static final int FLUID_WIDTH = 52;
     private static final int BUTTON_X = 84;
@@ -140,11 +135,11 @@ public class SearedCasterScreen extends CasterScreen<SearedCasterMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             active = usable.getAsBoolean();
             int face = !active ? 228 : selected.getAsBoolean() ? 214 : 200;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, getX(), getY(), 0, face, width, height, SHEET_SIZE, SHEET_SIZE);
-            int color = !active ? 0xFF969696 : isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFFFFFFF;
+            graphics.blit(GuiPipeline.TEXTURED, SHEET, getX(), getY(), 0, face, width, height, SHEET_SIZE, SHEET_SIZE);
+            int color = !active ? 0xFF969696 : isHighlighted() ? 0xFFFFFFA0 : 0xFFFFFFFF;
             graphics.centeredText(font, getMessage(), getX() + width / 2, getY() + 3, color);
         }
 
@@ -154,8 +149,7 @@ public class SearedCasterScreen extends CasterScreen<SearedCasterMenu> {
         }
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.SEARED_CASTER.get(), SearedCasterScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.SEARED_CASTER, SearedCasterScreen::new);
     }
 }

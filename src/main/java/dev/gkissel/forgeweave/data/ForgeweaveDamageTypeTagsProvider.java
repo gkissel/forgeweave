@@ -20,7 +20,7 @@ import dev.gkissel.forgeweave.combat.Protection;
  */
 public class ForgeweaveDamageTypeTagsProvider extends DamageTypeTagsProvider {
     public ForgeweaveDamageTypeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Forgeweave.MODID);
+        super(output, lookupProvider);
     }
 
     @Override

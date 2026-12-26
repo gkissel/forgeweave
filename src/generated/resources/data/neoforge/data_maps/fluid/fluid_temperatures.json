@@ -1,0 +1,544 @@
+{
+  "values": {
+    "forgeweave:blazing_blood": {
+      "temperature": 1500
+    },
+    "forgeweave:blood": {
+      "temperature": 336
+    },
+    "forgeweave:blue_slime": {
+      "temperature": 310
+    },
+    "forgeweave:deep_blood": {
+      "temperature": 336
+    },
+    "forgeweave:molten_allthemodium": {
+      "temperature": 1340
+    },
+    "forgeweave:molten_aluminium": {
+      "temperature": 720
+    },
+    "forgeweave:molten_alumite": {
+      "temperature": 1120
+    },
+    "forgeweave:molten_ambercinder": {
+      "temperature": 870
+    },
+    "forgeweave:molten_amethyst": {
+      "temperature": 950
+    },
+    "forgeweave:molten_amethyst_bronze": {
+      "temperature": 820
+    },
+    "forgeweave:molten_antimony": {
+      "temperature": 780
+    },
+    "forgeweave:molten_ardite": {
+      "temperature": 860
+    },
+    "forgeweave:molten_atomic_matter_alloy": {
+      "temperature": 1460
+    },
+    "forgeweave:molten_awakened_supremium": {
+      "temperature": 1380
+    },
+    "forgeweave:molten_azure_electrum": {
+      "temperature": 1210
+    },
+    "forgeweave:molten_azure_silver": {
+      "temperature": 1060
+    },
+    "forgeweave:molten_basalt": {
+      "temperature": 850
+    },
+    "forgeweave:molten_blaze_gold": {
+      "temperature": 945
+    },
+    "forgeweave:molten_blazegold": {
+      "temperature": 1064
+    },
+    "forgeweave:molten_blutonium": {
+      "temperature": 1194
+    },
+    "forgeweave:molten_brass": {
+      "temperature": 1200
+    },
+    "forgeweave:molten_brimspar": {
+      "temperature": 1900
+    },
+    "forgeweave:molten_bronze": {
+      "temperature": 900
+    },
+    "forgeweave:molten_carbon": {
+      "temperature": 600
+    },
+    "forgeweave:molten_cast_iron": {
+      "temperature": 940
+    },
+    "forgeweave:molten_cinderforge": {
+      "temperature": 1090
+    },
+    "forgeweave:molten_clay": {
+      "temperature": 700
+    },
+    "forgeweave:molten_cobalt": {
+      "temperature": 950
+    },
+    "forgeweave:molten_compressed_iron": {
+      "temperature": 960
+    },
+    "forgeweave:molten_conductive_alloy": {
+      "temperature": 916
+    },
+    "forgeweave:molten_constantan": {
+      "temperature": 932
+    },
+    "forgeweave:molten_copper": {
+      "temperature": 542
+    },
+    "forgeweave:molten_cosmic_neutronium": {
+      "temperature": 1268
+    },
+    "forgeweave:molten_crimson_steel": {
+      "temperature": 1230
+    },
+    "forgeweave:molten_crystal_matrix": {
+      "temperature": 1280
+    },
+    "forgeweave:molten_cursium": {
+      "temperature": 1240
+    },
+    "forgeweave:molten_cyanite": {
+      "temperature": 1208
+    },
+    "forgeweave:molten_dark_matter": {
+      "temperature": 1244
+    },
+    "forgeweave:molten_dark_steel": {
+      "temperature": 1160
+    },
+    "forgeweave:molten_daybrass": {
+      "temperature": 1230
+    },
+    "forgeweave:molten_deepalloy": {
+      "temperature": 950
+    },
+    "forgeweave:molten_deorum": {
+      "temperature": 1220
+    },
+    "forgeweave:molten_dirt": {
+      "temperature": 500
+    },
+    "forgeweave:molten_draconium": {
+      "temperature": 1184
+    },
+    "forgeweave:molten_draconium_awakened": {
+      "temperature": 1172
+    },
+    "forgeweave:molten_dragon_bone": {
+      "temperature": 912
+    },
+    "forgeweave:molten_dragon_breath": {
+      "temperature": 400
+    },
+    "forgeweave:molten_dragonsteel_fire": {
+      "temperature": 1164
+    },
+    "forgeweave:molten_dragonsteel_ice": {
+      "temperature": 1170
+    },
+    "forgeweave:molten_dragonsteel_lightning": {
+      "temperature": 1176
+    },
+    "forgeweave:molten_dreadalloy": {
+      "temperature": 1220
+    },
+    "forgeweave:molten_duskspar": {
+      "temperature": 1080
+    },
+    "forgeweave:molten_duskweld": {
+      "temperature": 1430
+    },
+    "forgeweave:molten_ebony_psimetal": {
+      "temperature": 1054
+    },
+    "forgeweave:molten_eclipsealloy": {
+      "temperature": 1188
+    },
+    "forgeweave:molten_electrum": {
+      "temperature": 738
+    },
+    "forgeweave:molten_elementarium_chromium": {
+      "temperature": 1060
+    },
+    "forgeweave:molten_elementarium_hafnium": {
+      "temperature": 1236
+    },
+    "forgeweave:molten_elementarium_molybdenum": {
+      "temperature": 1076
+    },
+    "forgeweave:molten_elementarium_palladium": {
+      "temperature": 1092
+    },
+    "forgeweave:molten_elementarium_tantalum": {
+      "temperature": 1250
+    },
+    "forgeweave:molten_elementarium_vanadium": {
+      "temperature": 1044
+    },
+    "forgeweave:molten_embercast": {
+      "temperature": 1150
+    },
+    "forgeweave:molten_emberweld": {
+      "temperature": 1450
+    },
+    "forgeweave:molten_emerald": {
+      "temperature": 999
+    },
+    "forgeweave:molten_end_steel": {
+      "temperature": 1196
+    },
+    "forgeweave:molten_enderium": {
+      "temperature": 1118
+    },
+    "forgeweave:molten_energetic_alloy": {
+      "temperature": 948
+    },
+    "forgeweave:molten_energised_steel": {
+      "temperature": 1180
+    },
+    "forgeweave:molten_faultsteel": {
+      "temperature": 1180
+    },
+    "forgeweave:molten_ferricore": {
+      "temperature": 924
+    },
+    "forgeweave:molten_fiery": {
+      "temperature": 1158
+    },
+    "forgeweave:molten_flarealloy": {
+      "temperature": 900
+    },
+    "forgeweave:molten_fulmenite": {
+      "temperature": 980
+    },
+    "forgeweave:molten_glass": {
+      "temperature": 625
+    },
+    "forgeweave:molten_glowveil": {
+      "temperature": 1330
+    },
+    "forgeweave:molten_gold": {
+      "temperature": 532
+    },
+    "forgeweave:molten_graphite": {
+      "temperature": 828
+    },
+    "forgeweave:molten_hardcinder": {
+      "temperature": 1140
+    },
+    "forgeweave:molten_hellforged": {
+      "temperature": 1320
+    },
+    "forgeweave:molten_hepatizon": {
+      "temperature": 1400
+    },
+    "forgeweave:molten_hollowsteel": {
+      "temperature": 1420
+    },
+    "forgeweave:molten_hollowstone": {
+      "temperature": 1200
+    },
+    "forgeweave:molten_iesnium": {
+      "temperature": 1208
+    },
+    "forgeweave:molten_ignitium": {
+      "temperature": 1260
+    },
+    "forgeweave:molten_imperium": {
+      "temperature": 1340
+    },
+    "forgeweave:molten_inferium": {
+      "temperature": 882
+    },
+    "forgeweave:molten_infinity": {
+      "temperature": 1292
+    },
+    "forgeweave:molten_insanium": {
+      "temperature": 1440
+    },
+    "forgeweave:molten_invar": {
+      "temperature": 964
+    },
+    "forgeweave:molten_iridium": {
+      "temperature": 1220
+    },
+    "forgeweave:molten_iron": {
+      "temperature": 769
+    },
+    "forgeweave:molten_ironbrand": {
+      "temperature": 1000
+    },
+    "forgeweave:molten_ironwood": {
+      "temperature": 906
+    },
+    "forgeweave:molten_ivory_psimetal": {
+      "temperature": 1068
+    },
+    "forgeweave:molten_knightmetal": {
+      "temperature": 1052
+    },
+    "forgeweave:molten_knightslime": {
+      "temperature": 520
+    },
+    "forgeweave:molten_lead": {
+      "temperature": 756
+    },
+    "forgeweave:molten_lithium": {
+      "temperature": 620
+    },
+    "forgeweave:molten_ludicrite": {
+      "temperature": 1328
+    },
+    "forgeweave:molten_lumium": {
+      "temperature": 956
+    },
+    "forgeweave:molten_magma": {
+      "temperature": 1700
+    },
+    "forgeweave:molten_magma_cream": {
+      "temperature": 300
+    },
+    "forgeweave:molten_manyullyn": {
+      "temperature": 1000
+    },
+    "forgeweave:molten_mendalloy": {
+      "temperature": 1240
+    },
+    "forgeweave:molten_mendstone": {
+      "temperature": 1280
+    },
+    "forgeweave:molten_murkiron": {
+      "temperature": 1120
+    },
+    "forgeweave:molten_netherite": {
+      "temperature": 1200
+    },
+    "forgeweave:molten_netherite_scrap": {
+      "temperature": 1100
+    },
+    "forgeweave:molten_nickel": {
+      "temperature": 980
+    },
+    "forgeweave:molten_nightshale": {
+      "temperature": 1160
+    },
+    "forgeweave:molten_obsidian": {
+      "temperature": 1000
+    },
+    "forgeweave:molten_osgloglas": {
+      "temperature": 1180
+    },
+    "forgeweave:molten_osmiridium": {
+      "temperature": 1260
+    },
+    "forgeweave:molten_osmium": {
+      "temperature": 996
+    },
+    "forgeweave:molten_pearlcinder": {
+      "temperature": 860
+    },
+    "forgeweave:molten_pig_iron": {
+      "temperature": 600
+    },
+    "forgeweave:molten_pink_slime": {
+      "temperature": 1166
+    },
+    "forgeweave:molten_platinum": {
+      "temperature": 1040
+    },
+    "forgeweave:molten_plutonium": {
+      "temperature": 1146
+    },
+    "forgeweave:molten_prosperity": {
+      "temperature": 1124
+    },
+    "forgeweave:molten_prudentium": {
+      "temperature": 1108
+    },
+    "forgeweave:molten_psimetal": {
+      "temperature": 1012
+    },
+    "forgeweave:molten_pulsating_alloy": {
+      "temperature": 1028
+    },
+    "forgeweave:molten_pyrealloy": {
+      "temperature": 2100
+    },
+    "forgeweave:molten_quakestone": {
+      "temperature": 1050
+    },
+    "forgeweave:molten_quartz": {
+      "temperature": 637
+    },
+    "forgeweave:molten_quartz_enriched_iron": {
+      "temperature": 846
+    },
+    "forgeweave:molten_queens_slime": {
+      "temperature": 1150
+    },
+    "forgeweave:molten_red_matter": {
+      "temperature": 1256
+    },
+    "forgeweave:molten_redcinder": {
+      "temperature": 880
+    },
+    "forgeweave:molten_redstone_alloy": {
+      "temperature": 774
+    },
+    "forgeweave:molten_refined_glowstone": {
+      "temperature": 1082
+    },
+    "forgeweave:molten_refined_obsidian": {
+      "temperature": 1232
+    },
+    "forgeweave:molten_resonite": {
+      "temperature": 1220
+    },
+    "forgeweave:molten_riftalloy": {
+      "temperature": 1250
+    },
+    "forgeweave:molten_rose_gold": {
+      "temperature": 550
+    },
+    "forgeweave:molten_seared_stone": {
+      "temperature": 800
+    },
+    "forgeweave:molten_shardline": {
+      "temperature": 1130
+    },
+    "forgeweave:molten_signalum": {
+      "temperature": 972
+    },
+    "forgeweave:molten_silicon": {
+      "temperature": 864
+    },
+    "forgeweave:molten_silver": {
+      "temperature": 792
+    },
+    "forgeweave:molten_skipalloy": {
+      "temperature": 1160
+    },
+    "forgeweave:molten_slime": {
+      "temperature": 310
+    },
+    "forgeweave:molten_soularium": {
+      "temperature": 1096
+    },
+    "forgeweave:molten_soulium": {
+      "temperature": 1278
+    },
+    "forgeweave:molten_sparkalloy": {
+      "temperature": 920
+    },
+    "forgeweave:molten_stainless_steel": {
+      "temperature": 1104
+    },
+    "forgeweave:molten_starfall_stone": {
+      "temperature": 1240
+    },
+    "forgeweave:molten_starweld": {
+      "temperature": 1470
+    },
+    "forgeweave:molten_steel": {
+      "temperature": 681
+    },
+    "forgeweave:molten_steeleaf": {
+      "temperature": 1046
+    },
+    "forgeweave:molten_stellar_dark_matter": {
+      "temperature": 1376
+    },
+    "forgeweave:molten_stellar_neutronium": {
+      "temperature": 1364
+    },
+    "forgeweave:molten_stellar_steel": {
+      "temperature": 1352
+    },
+    "forgeweave:molten_stormalloy": {
+      "temperature": 1260
+    },
+    "forgeweave:molten_sunsteel": {
+      "temperature": 1380
+    },
+    "forgeweave:molten_supremium": {
+      "temperature": 1350
+    },
+    "forgeweave:molten_tertium": {
+      "temperature": 1264
+    },
+    "forgeweave:molten_thorium": {
+      "temperature": 1180
+    },
+    "forgeweave:molten_tideiron": {
+      "temperature": 1080
+    },
+    "forgeweave:molten_tin": {
+      "temperature": 810
+    },
+    "forgeweave:molten_titanium": {
+      "temperature": 1110
+    },
+    "forgeweave:molten_truesteel": {
+      "temperature": 1440
+    },
+    "forgeweave:molten_tungsten": {
+      "temperature": 1124
+    },
+    "forgeweave:molten_tyrian_steel": {
+      "temperature": 1250
+    },
+    "forgeweave:molten_unobtainium": {
+      "temperature": 1400
+    },
+    "forgeweave:molten_unobtainium_allthemodium_alloy": {
+      "temperature": 1420
+    },
+    "forgeweave:molten_unobtainium_vibranium_alloy": {
+      "temperature": 1430
+    },
+    "forgeweave:molten_uraninite": {
+      "temperature": 1222
+    },
+    "forgeweave:molten_uranium": {
+      "temperature": 1138
+    },
+    "forgeweave:molten_vibranium": {
+      "temperature": 1370
+    },
+    "forgeweave:molten_vibranium_allthemodium_alloy": {
+      "temperature": 1410
+    },
+    "forgeweave:molten_vibrant_alloy": {
+      "temperature": 1152
+    },
+    "forgeweave:molten_voidglass": {
+      "temperature": 1260
+    },
+    "forgeweave:molten_voidweld": {
+      "temperature": 1490
+    },
+    "forgeweave:molten_voltcinder": {
+      "temperature": 1100
+    },
+    "forgeweave:molten_warspar": {
+      "temperature": 1180
+    },
+    "forgeweave:molten_zinc": {
+      "temperature": 1200
+    },
+    "forgeweave:purple_slime": {
+      "temperature": 370
+    }
+  }
+}

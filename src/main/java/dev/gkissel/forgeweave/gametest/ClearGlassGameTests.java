@@ -186,7 +186,7 @@ public class ClearGlassGameTests {
                 Block borderless = forms.get(1);
                 helper.setBlock(pos, borderless);
                 List<ItemStack> drops = Block.getDrops(helper.getBlockState(pos), helper.getLevel(),
-                        helper.absolutePos(pos), null);
+                        helper.absolutePos(pos), null, null, ItemStack.EMPTY);
                 if (drops.size() != 1 || !drops.get(0).is(borderless.asItem())) {
                     failures.add(borderless + " dropped " + drops);
                 }
@@ -264,7 +264,7 @@ public class ClearGlassGameTests {
             for (Block block : forms.subList(1, forms.size())) {
                 helper.setBlock(pos, block);
                 BlockState state = helper.getBlockState(pos);
-                List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(pos), null);
+                List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(pos), null, null, ItemStack.EMPTY);
                 if (drops.size() != 1 || !drops.get(0).is(block.asItem()) || drops.get(0).getCount() != 1) {
                     failures.add(block + " dropped " + drops);
                 }

@@ -31,7 +31,7 @@ public class MoltenLiquidBlock extends LiquidBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
             InsideBlockEffectApplier effectApplier, boolean isPrecise) {
-        if (entity.getFluidTypeHeight(fluid.getFluidType()) > 0) {
+        if (entity.getFluidHeight(fluid) > 0) {
             effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
             effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
             effectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);

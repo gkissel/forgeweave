@@ -72,6 +72,11 @@ public final class EntityPreview {
             // Never added to the level, so 26.2 never gives it an id; the renderer reads one. -1 is
             // what vanilla's BaseSpawner gives its own display entity.
             living.setId(-1);
+            // 26.4 spawns a mob looking anywhere on the circle, which turned the head up to 85
+            // degrees away from the body. Before that the random yaw stayed under 7 degrees.
+            living.setYRot(0f);
+            living.setYHeadRot(0f);
+            living.yHeadRotO = 0f;
             return living;
         });
     }

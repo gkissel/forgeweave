@@ -6,18 +6,17 @@ import java.nio.ByteBuffer;
 
 import com.mojang.serialization.Codec;
 
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -114,7 +113,7 @@ public class SearedChannelBlockEntity extends BlockEntity {
                     && trySide(Direction.DOWN, FaucetBlockEntity.LIQUID_TRANSFER);
             int outputs = countOutputs(state);
             if (!flowed && outputs > 0) {
-                int rate = Mth.clamp(tank.usable() / outputs, 1, FaucetBlockEntity.LIQUID_TRANSFER);
+                int rate = Math.clamp(tank.usable() / outputs, 1, FaucetBlockEntity.LIQUID_TRANSFER);
                 for (Direction side : Direction.Plane.HORIZONTAL) {
                     trySide(side, rate);
                 }
@@ -278,7 +277,7 @@ public class SearedChannelBlockEntity extends BlockEntity {
         tank.fluid = input.read(TAG_FLUID, FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY);
         ByteBuffer saved = input.read(TAG_IS_FLOWING, Codec.BYTE_BUFFER).orElse(ByteBuffer.allocate(0));
         for (int i = 0; i < isFlowing.length; i++) {
-            isFlowing[i] = i < saved.limit() ? (byte) Mth.clamp(saved.get(i), 0, FLOW_TICKS) : 0;
+            isFlowing[i] = i < saved.limit() ? (byte) Math.clamp(saved.get(i), 0, FLOW_TICKS) : 0;
         }
     }
 
@@ -293,7 +292,7 @@ public class SearedChannelBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveWithoutMetadata(registries);
     }
 

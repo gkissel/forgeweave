@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
@@ -82,7 +83,7 @@ public class TrackBOrePlacement implements PlacementModifier {
      * real level at all.
      */
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
-        ResourceKey<Level> dimension = context == null ? null : context.getLevel().getLevel().dimension();
+        ResourceKey<Level> dimension = context == null ? null : context.level().getLevel().dimension();
         int effective = allowed(dimension) ? count : 0;
         return IntStream.range(0, effective).mapToObj(i -> pos);
     }
@@ -107,6 +108,12 @@ public class TrackBOrePlacement implements PlacementModifier {
     @Override
     public void modify(PlacementContext context, RandomSource random, BlockPos origin, Consumer<BlockPos> output) {
         getPositions(context, random, origin).forEach(output);
+    }
+
+    /** The ore count never moves a position sideways. */
+    @Override
+    public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> inputDomain) {
+        return inputDomain;
     }
 
     @Override

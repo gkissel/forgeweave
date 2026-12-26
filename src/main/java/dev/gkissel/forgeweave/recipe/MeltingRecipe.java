@@ -24,6 +24,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PartItem;
@@ -105,6 +106,9 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
         this(input, fluid, amount, temperature, ore, Optional.empty());
     }
 
+    /** Stands for the temperature of a fluid that has none yet while the recipes load (see {@link FluidTemperatures}). */
+    private static final int DERIVED = 0;
+
     /** Upstream {@code Material.VALUE_Nugget}: a ninth of an ingot. */
     public static final int VALUE_NUGGET = 16;
     /** Upstream {@code Material.VALUE_Ingot}. */
@@ -166,8 +170,17 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
     private static MeltingRecipe withDerivedTemperature(Ingredient input, Fluid fluid, int amount,
             Optional<Integer> temperature, boolean ore, boolean processedOre, Optional<Byproduct> byproduct) {
         return new MeltingRecipe(input, fluid, amount,
-                temperature.orElseGet(() -> calcTemperature(fluid.getFluidType().getTemperature(), oreDoubledAmount(amount, ore))),
+                temperature.orElseGet(() -> FluidTemperatures.known(fluid).stream()
+                        .map(own -> calcTemperature(own, oreDoubledAmount(amount, ore))).findFirst().orElse(DERIVED)),
                 ore, processedOre, byproduct);
+    }
+
+    /** The recipe's melting temperature, derived late when it comes from another mod's fluid. */
+    @Override
+    public int temperature() {
+        return temperature == DERIVED
+                ? calcTemperature(FluidTemperatures.of(fluid), oreDoubledAmount(amount, ore))
+                : temperature;
     }
 
     /**
@@ -185,7 +198,7 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
      * parsed well before any config is guaranteed loaded. A pack that dials the ratio still yields
      * proportionally more metal per ore ({@code SmelteryControllerBlockEntity#oreAmount}); only the
      * temperature curve stays pinned to upstream's own default, the same way it already does for
-     * every recipe's fluid-type temperature.
+     * every recipe's fluid temperature.
      */
     private static int oreDoubledAmount(int amount, boolean ore) {
         return ore ? (int) (amount * ForgeweaveConfig.ORE_TO_INGOT_BASELINE) : amount;
@@ -204,7 +217,7 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
 
     /** Upstream {@code MeltingRecipe#getUsableTemperature}: {@link #temperature} on the smeltery's own zero-is-300 scale. */
     public int usableTemperature() {
-        return Math.max(1, temperature - AMBIENT_TEMPERATURE);
+        return Math.max(1, temperature() - AMBIENT_TEMPERATURE);
     }
 
     /**

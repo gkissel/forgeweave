@@ -15,10 +15,10 @@ import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -391,12 +391,14 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (this.pointer != null) {
             mouseX = this.pointer[0];
             mouseY = this.pointer[1];
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         this.frame++;
         this.hovered = regionAt(mouseX, mouseY);
         // Upstream applies the structure drag at the top of ElementStructure.draw, every frame the
@@ -573,7 +575,7 @@ public class BookScreen extends Screen {
      */
     private static void chromeBlit(GuiGraphicsExtractor graphics, Identifier tex, int x, int y,
             int u, int v, int w, int h, int rgb) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, u, v, w, h,
+        graphics.blit(GuiPipeline.TEXTURED, tex, x, y, u, v, w, h,
                 BookGeometry.TEX_SIZE, BookGeometry.TEX_SIZE, opaque(rgb));
     }
 
@@ -632,7 +634,7 @@ public class BookScreen extends Screen {
             if (image != null) {
                 int imageH = PAGE_TEXT_W * 9 / 16;
                 blocks.add(new Block(imageH + 4, (graphics, x, y) ->
-                        graphics.blit(RenderPipelines.GUI_TEXTURED, image, x, y, 0, 0, PAGE_TEXT_W, imageH, 854, 480, 854, 480)));
+                        graphics.blit(GuiPipeline.TEXTURED, image, x, y, 0, 0, PAGE_TEXT_W, imageH, 854, 480, 854, 480)));
             }
             if (!text.items().isEmpty()) {
                 blocks.add(itemRowBlock(text.items()));
@@ -1039,7 +1041,7 @@ public class BookScreen extends Screen {
 
     /** A tinted region blit from the modify sheet -- {@code ElementImage} with a colour. */
     private static void spriteBlit(GuiGraphicsExtractor graphics, Sprite sprite, int x, int y, int tint) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEX_MODIFY, x, y, sprite.u(), sprite.v(), sprite.w(), sprite.h(),
+        graphics.blit(GuiPipeline.TEXTURED, TEX_MODIFY, x, y, sprite.u(), sprite.v(), sprite.w(), sprite.h(),
                 ModifyPageContent.TEX_SIZE, ModifyPageContent.TEX_SIZE, opaque(tint));
     }
 

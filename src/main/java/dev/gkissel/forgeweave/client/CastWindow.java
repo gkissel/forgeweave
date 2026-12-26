@@ -6,6 +6,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -85,14 +85,14 @@ final class CastWindow {
         this.open = open;
         casts = screen.getMenu().casts();
         int selected = casts.indexOf(screen.view().selected()) / COLUMNS;
-        scroll = Mth.clamp(scroll, selected - ROWS + 1, Math.max(0, selected));
+        scroll = Math.clamp(scroll, selected - ROWS + 1, Math.max(0, selected));
         fill();
     }
 
     /** The cell with the selected cast, or {@code null} while it isn't in sight. */
     @Nullable
     Cell selectedCell() {
-        return cells.stream().filter(cell -> cell.visible && cell.cast.equals(screen.view().selected())).findFirst().orElse(null);
+        return cells.stream().filter(cell -> cell.isVisible() && cell.cast.equals(screen.view().selected())).findFirst().orElse(null);
     }
 
     boolean covers(double mouseX, double mouseY) {
@@ -106,7 +106,7 @@ final class CastWindow {
 
     /** Hands each cell its cast. Only when something changes, not every frame. */
     private void fill() {
-        scroll = Mth.clamp(scroll, 0, lastScroll());
+        scroll = Math.clamp(scroll, 0, lastScroll());
         for (Cell cell : cells) {
             int index = scroll * COLUMNS + cell.index;
             cell.show(open && index < casts.size() ? casts.get(index) : null);
@@ -135,8 +135,8 @@ final class CastWindow {
                 || cell.index / COLUMNS != (step < 0 ? 0 : ROWS - 1) || !scrollBy(step)) {
             return false;
         }
-        if (!cell.visible) { // the last line can be short
-            screen.setFocused(cells.stream().filter(other -> other.visible).reduce((one, other) -> other).orElse(null));
+        if (!cell.isVisible()) { // the last line can be short
+            screen.setFocused(cells.stream().filter(Cell::isVisible).reduce((one, other) -> other).orElse(null));
         }
         screen.triggerImmediateNarration(true);
         return true;
@@ -151,7 +151,7 @@ final class CastWindow {
             casts = screen.getMenu().casts();
             fill();
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, left, top + Y, 0, 0, CasterMenu.PANEL_WIDTH, HEIGHT,
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, left, top + Y, 0, 0, CasterMenu.PANEL_WIDTH, HEIGHT,
                 CasterScreen.SHEET_SIZE, CasterScreen.SHEET_SIZE);
         if (lastScroll() > 0) {
             int thumb = Math.max(8, BAR_HEIGHT * ROWS / (ROWS + lastScroll()));
@@ -198,7 +198,9 @@ final class CastWindow {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             isHovered &= !screen.isCovered(mouseX, mouseY);
             CasterScreen.renderCast(graphics, cast, getX() + 1, getY() + 1);
             if (cast.equals(screen.view().selected())) {

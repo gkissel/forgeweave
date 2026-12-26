@@ -131,7 +131,7 @@ public class AlloyCasterBlockEntityRenderer implements BlockEntityRenderer<Alloy
             float right = (x + width) / 16.0F;
             float top = y / 16.0F;
             float bottom = (y + height) / 16.0F;
-            int glow = Math.max(LightCoordsUtil.block(light), fluid.getFluidType().getLightLevel(stack));
+            int glow = Math.max(LightCoordsUtil.block(light), fluid.getLightEmission());
             FluidRenderUtil.quad(buffer, pose,
                     1 - right, 1 - bottom, DEPTH, sprite.getU(right), sprite.getV(bottom),
                     1 - right, 1 - top, DEPTH, sprite.getU(right), sprite.getV(top),

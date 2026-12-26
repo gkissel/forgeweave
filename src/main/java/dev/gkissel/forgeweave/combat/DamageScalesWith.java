@@ -1,7 +1,6 @@
 package dev.gkissel.forgeweave.combat;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -49,7 +48,7 @@ public record DamageScalesWith(Source source, float coefficient, float cap) impl
 
     @Override
     public float preHit(CombatHit hit, float originalDamage, float damage) {
-        return damage + Mth.clamp(coefficient * quantity(hit), -cap, cap);
+        return damage + Math.clamp(coefficient * quantity(hit), -cap, cap);
     }
 
     private float quantity(CombatHit hit) {

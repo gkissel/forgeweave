@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:ores/voltcinder"
+    "ingredient": "#c:ores/voltcinder"
   },
   "output": {
     "count": 2,

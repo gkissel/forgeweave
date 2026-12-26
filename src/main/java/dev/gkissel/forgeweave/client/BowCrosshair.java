@@ -5,20 +5,19 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import org.joml.Matrix3x2f;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,8 +26,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.BowItem;
@@ -148,7 +147,7 @@ public final class BowCrosshair {
 
     /** {@code Crosshair#render}: how far off centre the pieces sit at this charge. */
     public static float spread(float charge) {
-        return (1.0F - Mth.clamp(charge, 0.0F, 1.0F)) * MAX_SPREAD;
+        return (1.0F - Math.clamp(charge, 0.0F, 1.0F)) * MAX_SPREAD;
     }
 
     /**
@@ -179,8 +178,8 @@ public final class BowCrosshair {
     // ---- the layer -----------------------------------------------------------------------------
 
     @SubscribeEvent
-    static void onRenderCrosshair(RenderGuiLayerEvent.Pre event) {
-        if (!VanillaGuiLayers.CROSSHAIR.equals(event.getName())) {
+    static void onRenderCrosshair(RenderHudLayerEvent.Pre event) {
+        if (!VanillaHudLayers.CROSSHAIR.equals(event.getName())) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -222,14 +221,14 @@ public final class BowCrosshair {
         float centerX = graphics.guiWidth() / 2.0F;
         float centerY = graphics.guiHeight() / 2.0F;
 
-        // RenderPipelines.CROSSHAIR is the inverting blend vanilla's own crosshair uses, so the
+        // GuiPipeline.CROSSHAIR is the inverting blend vanilla's own crosshair uses, so the
         // crosshair stays readable on any background -- upstream Crosshair#render sets exactly this.
         List<float[]> quads = style == Style.SQUARE
                 ? squareQuads(centerX, centerY, spread)
                 : tipQuads(centerX, centerY, spread);
-        AbstractTexture texture = minecraft.getTextureManager().getTexture(style.texture);
+        TextureHandle texture = minecraft.getTextureManager().getTexture(style.texture);
         graphics.submitGuiElementRenderState(new CrosshairRenderState(
-                TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
+                TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
                 new Matrix3x2f(graphics.pose()), quads, graphics.peekScissorStack()));
         // Vanilla draws the indicator under this same inverting blend.
         renderAttackIndicator(minecraft, graphics);
@@ -312,8 +311,8 @@ public final class BowCrosshair {
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.CROSSHAIR;
+        public GuiPipeline pipeline() {
+            return GuiPipeline.CROSSHAIR;
         }
 
         @Override
@@ -341,10 +340,10 @@ public final class BowCrosshair {
         int y = graphics.guiHeight() / 2 - 7 + 16;
         int x = graphics.guiWidth() / 2 - 8;
         if (full) {
-            graphics.blitSprite(RenderPipelines.CROSSHAIR, ATTACK_INDICATOR_FULL, x, y, 16, 16);
+            graphics.blitSprite(GuiPipeline.CROSSHAIR, ATTACK_INDICATOR_FULL, x, y, 16, 16);
         } else if (strength < 1.0F) {
-            graphics.blitSprite(RenderPipelines.CROSSHAIR, ATTACK_INDICATOR_BACKGROUND, x, y, 16, 4);
-            graphics.blitSprite(RenderPipelines.CROSSHAIR, ATTACK_INDICATOR_PROGRESS, 16, 4, 0, 0, x, y, (int) (strength * 17.0F), 4);
+            graphics.blitSprite(GuiPipeline.CROSSHAIR, ATTACK_INDICATOR_BACKGROUND, x, y, 16, 4);
+            graphics.blitSprite(GuiPipeline.CROSSHAIR, ATTACK_INDICATOR_PROGRESS, 16, 4, 0, 0, x, y, (int) (strength * 17.0F), 4);
         }
     }
 

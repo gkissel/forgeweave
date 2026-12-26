@@ -4,6 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 
 import net.neoforged.neoforge.network.payload.AdvancedOpenScreenPayload;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
@@ -12,7 +13,7 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
  * A station block entity that can be asked to open its own GUI (issue #78).
  *
  * <p>Every station already had the same two lines in its block's {@code useWithoutItem} -- gather
- * whatever the client-side menu constructor needs, then {@code player.openMenu(be, writer)}. That
+ * whatever the client-side menu constructor needs, then {@code player.openMenu(be)}. That
  * was fine while the only way to open a station was clicking it, but the station-group tab row opens
  * a <em>neighbour's</em> menu from inside {@link dev.gkissel.forgeweave.menu.StationGroup#open}, and
  * that code only has a {@code BlockPos}. Duplicating each station's packet payload there would be
@@ -26,6 +27,12 @@ public interface StationMenuHost extends MenuProvider {
      * reads it. Called on the server only.
      */
     void writeMenuData(RegistryFriendlyByteBuf buf);
+
+    /** NeoForge's hook for that data, called by {@code Player#openMenu}. */
+    @Override
+    default void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        writeMenuData(buffer);
+    }
 
     /**
      * Opens this station's GUI for {@code player}, carrying {@link #writeMenuData}'s payload.
@@ -43,6 +50,6 @@ public interface StationMenuHost extends MenuProvider {
                 && !NetworkRegistry.hasChannel(serverPlayer.connection, AdvancedOpenScreenPayload.TYPE.id())) {
             return;
         }
-        player.openMenu(this, this::writeMenuData);
+        player.openMenu(this);
     }
 }

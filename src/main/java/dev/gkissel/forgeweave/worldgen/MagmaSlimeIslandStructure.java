@@ -11,10 +11,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -168,6 +169,7 @@ public class MagmaSlimeIslandStructure extends Structure {
     private static boolean isLava(ChunkGenerator generator, LevelHeightAccessor heights, RandomState randomState,
             int x, int z) {
         NoiseColumn column = generator.getBaseColumn(x, z, heights, randomState);
-        return column.getBlock(LAVA_PROBE_Y).is(Blocks.LAVA);
+        BlockState probed = column.getBlock(LAVA_PROBE_Y); // null for solid ground
+        return probed != null && probed.is(Blocks.LAVA);
     }
 }

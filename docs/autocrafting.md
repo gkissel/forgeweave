@@ -1,6 +1,6 @@
 # Autocrafting with the Casters
 
-Applied Energistics 2 can order from a Seared Caster or an Alloy Caster, or from a Caster Hub, which passes each order on to one of the Casters in its wall. The mod is optional. On Minecraft 26.3 Forgeweave works with Applied Energistics 2 from 26.3.1-alpha on. From 26.3.2-alpha on, Applied Energistics 2 itself needs NeoForge 26.3.0.100 or newer. On NeoForge 26.3.0.99 use Applied Energistics 2 26.3.1-alpha with GuideME 26.3.6-alpha.
+Applied Energistics 2 can order from a Seared Caster or an Alloy Caster, or from a Caster Hub, which passes each order on to one of the Casters in its wall. The mod is optional. On Minecraft 26.4.1 Forgeweave works with Applied Energistics 2 from 26.4.1-alpha on, with GuideME 26.4.3-alpha. Applied Energistics 2 itself needs NeoForge 26.4.1.3-beta or newer.
 
 The Pattern Provider tells the Caster what it wants. The Caster uses the cast and the alloy that make the pattern's result, and the results go back into the provider.
 

@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/fulmenite"
+    "ingredient": "#c:clumps/fulmenite"
   },
   "output": {
     "count": 1,

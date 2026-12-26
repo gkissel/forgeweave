@@ -131,7 +131,7 @@ public class ModifierWorktableMenu extends StationMenu {
         this.sideInventorySlotCount = sideInventorySlotCount;
         container.startOpen(playerInventory.player);
 
-        addSlot(new Slot(container, TOOL_SLOT, TOOL_X, TOOL_Y) {
+        addSlot(new Slot(container, TOOL_SLOT, TOOL_X, TOOL_Y, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return Worktable.isModifiable(stack);
@@ -143,7 +143,7 @@ public class ModifierWorktableMenu extends StationMenu {
             }
         });
         for (int i = 0; i < Worktable.INPUT_COUNT; i++) {
-            addSlot(new Slot(container, INPUT_START + i, INPUT_X, INPUT_Y + i * INPUT_PITCH) {
+            addSlot(new Slot(container, INPUT_START + i, INPUT_X, INPUT_Y + i * INPUT_PITCH, Slot.Section.SECOND_INPUT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return Worktable.isReagent(registries, stack);
@@ -162,11 +162,11 @@ public class ModifierWorktableMenu extends StationMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_Y + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
         }
         // Added after the player inventory on purpose: every slot range in this class counts from
         // the station's own slots forward, so hanging these off the end leaves all of them alone and
@@ -174,7 +174,7 @@ public class ModifierWorktableMenu extends StationMenu {
         for (ArmorType type : ArmorType.values()) {
             EquipmentSlot equipment = type.getSlot();
             addSlot(new Slot(playerInventory, equipment.getIndex(Inventory.INVENTORY_SIZE),
-                    ARMOR_X, ARMOR_Y + type.ordinal() * ARMOR_PITCH) {
+                    ARMOR_X, ARMOR_Y + type.ordinal() * ARMOR_PITCH, Slot.Section.EQUIPMENT) {
                 @Override
                 public int getMaxStackSize() {
                     return 1;
@@ -186,7 +186,7 @@ public class ModifierWorktableMenu extends StationMenu {
                 }
             });
         }
-        addSlot(new Slot(playerInventory, Inventory.SLOT_OFFHAND, OFFHAND_X, OFFHAND_Y));
+        addSlot(new Slot(playerInventory, Inventory.SLOT_OFFHAND, OFFHAND_X, OFFHAND_Y, Slot.Section.EQUIPMENT));
     }
 
     public int sideInventoryLiveSlots() {
@@ -336,7 +336,7 @@ public class ModifierWorktableMenu extends StationMenu {
      */
     private final class ResultSlot extends Slot {
         ResultSlot(int x, int y) {
-            super(result, 0, x, y);
+            super(result, 0, x, y, Section.RESULT);
         }
 
         @Override

@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -23,6 +22,8 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.client.TemperatureText;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * Which fluids the smeltery burns as fuel, and at what rate (issue #890, {@code smeltery_fuel}
@@ -114,9 +115,10 @@ final class SmelteryFuelCategory implements IRecipeCategory<SmelteryFuelDisplay>
     public void setRecipe(IRecipeLayoutBuilder builder, SmelteryFuelDisplay recipe, IFocusGroup focuses) {
         // #972: the energized tank's row shows the tank itself where a fluid row shows the bucket --
         // the tank is what you pour the sample into, and what the cost formula belongs to.
-        Item input = recipe.energizedTank() ? ForgeweaveItems.ENERGIZED_TANK.get() : recipe.fluid().getBucket();
-        if (input != Items.AIR) {
-            builder.addInputSlot(BUCKET_X, BUCKET_Y).addItemStack(new ItemStack(input));
+        ItemStack input = recipe.energizedTank() ? new ItemStack(ForgeweaveItems.ENERGIZED_TANK.get())
+                : recipe.fluid().getBucket(new FluidStack(recipe.fluid(), recipe.amount()));
+        if (!input.isEmpty()) {
+            builder.addInputSlot(BUCKET_X, BUCKET_Y).addItemStack(input);
         }
         builder.addOutputSlot(FLUID_X, FLUID_Y)
                 .setFluidRenderer(recipe.amount(), false, FLUID_SIZE, FLUID_SIZE)

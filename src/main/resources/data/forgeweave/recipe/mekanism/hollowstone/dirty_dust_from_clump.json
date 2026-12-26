@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/hollowstone"
+    "ingredient": "#c:clumps/hollowstone"
   },
   "output": {
     "count": 1,

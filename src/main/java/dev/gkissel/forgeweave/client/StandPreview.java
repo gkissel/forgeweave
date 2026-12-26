@@ -5,9 +5,9 @@ import javax.annotation.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.renderer.Rect2i;
@@ -215,7 +215,7 @@ public final class StandPreview {
         int half = scale * 3 / 2;
         graphics.entity(state, scale, FEET_BELOW_CENTRE, POSE.rotateY(angle, new Quaternionf()), null,
                 x - half, y - scale - half, x + half, y - scale + half);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ROTATE_RING, x - RING_SIZE / 2, y - RING_SIZE / 2, 0, 0, RING_SIZE, RING_SIZE,
+        graphics.blit(GuiPipeline.TEXTURED, ROTATE_RING, x - RING_SIZE / 2, y - RING_SIZE / 2, 0, 0, RING_SIZE, RING_SIZE,
                 RING_SIZE, RING_SIZE);
     }
 

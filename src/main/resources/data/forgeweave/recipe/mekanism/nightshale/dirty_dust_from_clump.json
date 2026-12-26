@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/nightshale"
+    "ingredient": "#c:clumps/nightshale"
   },
   "output": {
     "count": 1,

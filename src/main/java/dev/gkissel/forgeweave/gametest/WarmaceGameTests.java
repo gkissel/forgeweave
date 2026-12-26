@@ -81,9 +81,9 @@ public class WarmaceGameTests {
         helper.assertTrue(warmace.is(ForgeweaveItems.TOOL_WARMACE.get()),
                 "expected the Tool Forge to assemble a warmace, got " + warmace);
 
-        assertModifier(helper, warmace, Attributes.ATTACK_DAMAGE.getKey().identifier().toString(), 7.0);
+        assertModifier(helper, warmace, Attributes.ATTACK_DAMAGE.key().identifier().toString(), 7.0);
         // Vanilla's ATTACK_SPEED base is 4 attacks/second and the item modifier is the offset.
-        assertModifier(helper, warmace, Attributes.ATTACK_SPEED.getKey().identifier().toString(),
+        assertModifier(helper, warmace, Attributes.ATTACK_SPEED.key().identifier().toString(),
                 ToolConstants.WARMACE.attackSpeed() - 4.0);
 
         helper.succeed();

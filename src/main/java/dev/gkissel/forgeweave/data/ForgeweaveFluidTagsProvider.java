@@ -7,6 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.FluidTagsProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 
@@ -37,13 +38,16 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 public class ForgeweaveFluidTagsProvider extends FluidTagsProvider {
 
     public ForgeweaveFluidTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Forgeweave.MODID);
+        super(output, lookupProvider);
     }
 
     @Override
     protected void addTags(HolderLookup.Provider registries) {
         for (ForgeweaveFluids.MoltenMetal fluid : ForgeweaveFluids.all()) {
-            tag(conventionTag(fluid.name())).add(fluid.still().get(), fluid.flowing().get());
+            tag(conventionTag(fluid.name())).add(fluid.still().get());
+            if (!fluid.still().get().kind().burns()) {
+                tag(FluidTags.SWIMMABLE).add(fluid.still().get());
+            }
         }
     }
 

@@ -3,8 +3,11 @@ package dev.gkissel.forgeweave.client;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
@@ -14,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,10 +31,9 @@ import dev.gkissel.forgeweave.menu.StationMenu;
  * <h2>Tooltips (issue #75 defect 2)</h2>
  *
  * <p>On 1.21.1 {@code AbstractContainerScreen#render} did not draw item tooltips and every screen
- * had to add the call itself; issues #43 and #75 were screens that forgot. Since 26.1 vanilla's
- * {@link AbstractContainerScreen#extractRenderState} calls {@link #extractTooltip} on its own, so
- * no override is needed any more. Subclasses that need extra hover text (tool tabs, pattern buttons
- * -- things that aren't slots) override {@link #extractTooltip} and call {@code super}.
+ * had to add the call itself; issues #43 and #75 were screens that forgot. Slots draw their own
+ * tooltips since. Subclasses that need extra hover text (tool tabs, pattern buttons -- things that
+ * aren't slots) override {@link #extractTooltip} and call {@code super}.
  *
  * <h2>Station-group tabs (issue #78)</h2>
  *
@@ -78,6 +81,9 @@ public abstract class StationScreen<T extends StationMenu> extends AbstractConta
     private static final int ICON_X = 5;
     private static final int ICON_Y = 9;
 
+    /** The slots the widgets were made for, see {@link #followSlots}. */
+    private List<Slot> shownSlots = List.of();
+
     /** How far above the panel the tab row reaches -- the strip vanilla's centring does not know about. */
     private static final int TAB_STRIP = -TAB_TOP;
 
@@ -112,7 +118,31 @@ public abstract class StationScreen<T extends StationMenu> extends AbstractConta
         super.init();
         if (!menu.stationGroup().isEmpty()) {
             topPos = centreWithTabStrip(height, imageHeight);
+            updateSlotWidgets();
         }
+    }
+
+    @Override
+    protected void updateSlotWidgets() {
+        shownSlots = List.copyOf(menu.slots);
+        super.updateSlotWidgets();
+    }
+
+    /**
+     * Minecraft makes one widget per slot when the screen opens. Scrolling a panel or changing the tool
+     * tab puts new slots in the menu, so the widgets are made again when that happened.
+     */
+    private void followSlots() {
+        if (!shownSlots.equals(menu.slots)) {
+            updateSlotWidgets();
+        }
+    }
+
+    @Nullable
+    @Override
+    protected SlotWidget getHoveredSlot() {
+        followSlots();
+        return super.getHoveredSlot();
     }
 
     /**
@@ -133,8 +163,11 @@ public abstract class StationScreen<T extends StationMenu> extends AbstractConta
     protected abstract void renderPanel(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY);
 
     @Override
-    public final void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public final void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
+        super.extractBackground(graphics);
         renderTabs(graphics, false);
         renderPanel(graphics, partialTick, mouseX, mouseY);
         renderTabs(graphics, true);
@@ -150,7 +183,7 @@ public abstract class StationScreen<T extends StationMenu> extends AbstractConta
             }
             int x = leftPos + tabX(i);
             int y = topPos + TAB_TOP;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace(
+            graphics.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace(
                     TAB_SPRITE + (selected ? "selected_" : "unselected_") + (i + 1)), x, y, TAB_WIDTH, TAB_HEIGHT);
             graphics.item(tabIcon(members.get(i)), x + ICON_X, y + ICON_Y);
         }
@@ -181,8 +214,14 @@ public abstract class StationScreen<T extends StationMenu> extends AbstractConta
     }
 
     @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        followSlots();
+        super.extractRenderState(graphics);
+        extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+
+    /** The tooltips of everything that isn't a slot or a widget. */
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
         int tab = hoveredTab(mouseX, mouseY);
         if (tab >= 0) {
             graphics.setTooltipForNextFrame(font, tabIcon(menu.stationGroup().members().get(tab)), mouseX, mouseY);
@@ -231,14 +270,14 @@ public abstract class StationScreen<T extends StationMenu> extends AbstractConta
             if (tab != menu.stationGroup().selected()) {
                 // Server-authoritative: the button click is all that is sent, and the server opens
                 // the target station's own MenuProvider. Upstream plays the same vanilla UI click.
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, StationGroup.TAB_BUTTON_BASE + tab);
             }
             // Consumed either way: falling through would count as a click *outside* the GUI, which
             // is how a container screen decides to throw the stack on the cursor onto the floor.
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return WidgetClicks.click(this, event, doubleClick) || super.mouseClicked(event, doubleClick);
     }
 
     /**

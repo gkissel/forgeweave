@@ -1409,11 +1409,11 @@ public final class ForgeweaveItems {
      * that registers the entity ({@code TinkerWorld#registerEntities} passes {@code hasEgg = true}),
      * with the two colours below; 1.21 makes a spawn egg an item of its own, so it is one here.
      * 26.1's {@code SpawnEggItem} reads its entity type from the {@code ENTITY_DATA} component
-     * {@code Item.Properties#spawnEgg} sets, and entity types register before items, so the
+     * {@code Item.Properties#spawns} sets, and entity types register before items, so the
      * deferred holder is already bound when this runs. The two colours moved to the item model's tint.
      */
     public static final DeferredItem<SpawnEggItem> BLUE_SLIME_SPAWN_EGG = ITEMS.registerItem("blue_slime_spawn_egg",
-            properties -> new SpawnEggItem(properties.spawnEgg(ForgeweaveEntities.BLUE_SLIME.get())));
+            properties -> new SpawnEggItem(properties.spawns(ForgeweaveEntities.BLUE_SLIME.get())));
 
     /**
      * The Dusk Cage (issue #886) -- what murkiron's {@code dusksnare} handle trait snares a beaten,

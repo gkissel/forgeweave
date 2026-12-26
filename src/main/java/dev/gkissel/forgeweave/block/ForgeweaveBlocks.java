@@ -20,11 +20,11 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -62,13 +62,13 @@ public final class ForgeweaveBlocks {
             () -> new PartBuilderBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
-                    .sound(SoundType.WOOD).setId(blockKey("part_builder"))));
+                    .sound(BlockSoundSets.WOOD).setId(blockKey("part_builder"))));
 
     public static final DeferredBlock<ToolStationBlock> TOOL_STATION = BLOCKS.register("tool_station",
             () -> new ToolStationBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
-                    .sound(SoundType.WOOD).setId(blockKey("tool_station"))));
+                    .sound(BlockSoundSets.WOOD).setId(blockKey("tool_station"))));
 
     // The Tool Forge (docs/SCOPE.md M3 issue #152). Upstream 1.12's BlockToolForge exists as its own
     // block purely for its material: Material.IRON, SoundType.METAL, hardness 2, resistance 10,
@@ -79,7 +79,7 @@ public final class ForgeweaveBlocks {
                     .mapColor(MapColor.METAL)
                     .destroyTime(2.0F)
                     .explosionResistance(10.0F)
-                    .sound(SoundType.METAL).setId(blockKey("tool_forge"))));
+                    .sound(BlockSoundSets.METAL).setId(blockKey("tool_forge"))));
 
     static {
         // The retired Armor Station (issue #1006, undoing #782): armor builds at the Tool Station
@@ -98,13 +98,13 @@ public final class ForgeweaveBlocks {
             () -> new CraftingStationBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
-                    .sound(SoundType.WOOD).setId(blockKey("crafting_station"))));
+                    .sound(BlockSoundSets.WOOD).setId(blockKey("crafting_station"))));
 
     public static final DeferredBlock<StencilTableBlock> STENCIL_TABLE = BLOCKS.register("stencil_table",
             () -> new StencilTableBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
-                    .sound(SoundType.WOOD).setId(blockKey("stencil_table"))));
+                    .sound(BlockSoundSets.WOOD).setId(blockKey("stencil_table"))));
 
     // The Modifier Worktable (issue #1057). A stone table, unlike every wood station above:
     // upstream 1.20 builds it out of seared blocks and natural stone, so it takes a pickaxe and
@@ -114,20 +114,20 @@ public final class ForgeweaveBlocks {
                     .mapColor(MapColor.STONE)
                     .destroyTime(3.0F)
                     .explosionResistance(9.0F)
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .requiresCorrectToolForDrops().setId(blockKey("modifier_worktable"))));
 
     public static final DeferredBlock<ChestBlock> PATTERN_CHEST = BLOCKS.register("pattern_chest",
             () -> new ChestBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
-                    .sound(SoundType.WOOD).setId(blockKey("pattern_chest")), ChestKind.PATTERN));
+                    .sound(BlockSoundSets.WOOD).setId(blockKey("pattern_chest")), ChestKind.PATTERN));
 
     public static final DeferredBlock<ChestBlock> PART_CHEST = BLOCKS.register("part_chest",
             () -> new ChestBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F)
-                    .sound(SoundType.WOOD).setId(blockKey("part_chest")), ChestKind.PART));
+                    .sound(BlockSoundSets.WOOD).setId(blockKey("part_chest")), ChestKind.PART));
 
     // The Wooden Hopper (docs/SCOPE.md M5, issue #822). Upstream 1.12's BlockWoodenHopper: hardness
     // 3.0, resistance 8.0, SoundType.WOOD (NOTICE.md) -- ported verbatim; the half-speed transfer
@@ -136,14 +136,14 @@ public final class ForgeweaveBlocks {
             () -> new WoodenHopperBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(3.0F, 8.0F)
-                    .sound(SoundType.WOOD).setId(blockKey("wooden_hopper"))));
+                    .sound(BlockSoundSets.WOOD).setId(blockKey("wooden_hopper"))));
 
     /** Upstream 1.12's drying rack ({@code BlockRack}, hardness 2, wood). See {@link DryingRackBlock}. */
     public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.register("drying_rack",
             () -> new DryingRackBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.0F)
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .noOcclusion()
                     .ignitedByLava().setId(blockKey("drying_rack"))));
     // The small gadgets, upstream 1.12's gadgets/block/BlockStoneTorch, BlockStoneLadder,
@@ -161,20 +161,20 @@ public final class ForgeweaveBlocks {
             LadderBlock::new, () -> BlockBehaviour.Properties.of()
                     .forceSolidOff()
                     .strength(0.1F)
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .noOcclusion()
                     .pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<RailBlock> WOODEN_RAIL = BLOCKS.registerBlock("wooden_rail",
             RailBlock::new, () -> BlockBehaviour.Properties.of()
                     .noCollision()
                     .strength(0.2F)
-                    .sound(SoundType.WOOD));
+                    .sound(BlockSoundSets.WOOD));
     // Material.PLANTS, hardness 3.0, SoundType.PLANT (1.21's GRASS). See PunjiBlock.
     public static final DeferredBlock<PunjiBlock> PUNJI_STICKS = BLOCKS.registerBlock("punji_sticks",
             PunjiBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.PLANT)
                     .strength(3.0F)
-                    .sound(SoundType.GRASS)
+                    .sound(BlockSoundSets.GRASS)
                     .noOcclusion()
                     .pushReaction(PushReaction.POPPED));
 
@@ -183,7 +183,7 @@ public final class ForgeweaveBlocks {
                 .noCollision()
                 .instabreak()
                 .lightLevel(state -> 14)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .pushReaction(PushReaction.POPPED);
     }
 
@@ -232,7 +232,7 @@ public final class ForgeweaveBlocks {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.DIRT)
                     .strength(2.0F)
-                    .sound(SoundType.GRAVEL));
+                    .sound(BlockSoundSets.GRAVEL));
 
     // The seared brick block family (docs/SCOPE.md M2 issue #93): the 12 variants of upstream
     // 1.12's BlockSeared (BlockSeared.SearedType, NOTICE.md), each split into its own plain block
@@ -341,7 +341,7 @@ public final class ForgeweaveBlocks {
             () -> new SearedFurnaceControllerBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(3.0F, 20.0F)
-                    .sound(SoundType.METAL).setId(blockKey("seared_furnace_controller"))));
+                    .sound(BlockSoundSets.METAL).setId(blockKey("seared_furnace_controller"))));
 
     // T44/#475 -- the seared reservoir controller. Upstream 1.12's BlockTinkerTankController
     // (NOTICE.md) uses the same Material.ROCK / hardness 3 / resistance 20 / SoundType.METAL as the
@@ -350,7 +350,7 @@ public final class ForgeweaveBlocks {
             () -> new SearedReservoirControllerBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(3.0F, 20.0F)
-                    .sound(SoundType.METAL).setId(blockKey("seared_reservoir_controller"))));
+                    .sound(BlockSoundSets.METAL).setId(blockKey("seared_reservoir_controller"))));
 
     // The gauge and window are see-through, so all three skip occlusion culling (upstream's BlockTank
     // is likewise not a full/opaque cube).
@@ -447,7 +447,7 @@ public final class ForgeweaveBlocks {
             () -> new UnstableOreBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.NETHER)
                     .strength(10.0F, 1.5F)
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .requiresCorrectToolForDrops().setId(blockKey("brimspar_ore")),
                     BRIMSPAR_HARVEST_BLAST_CHANCE, BRIMSPAR_CHAIN_BLAST_CHANCE, BRIMSPAR_BLAST_POWER));
 
@@ -469,7 +469,7 @@ public final class ForgeweaveBlocks {
         return BLOCKS.registerSimpleBlock(name, () -> BlockBehaviour.Properties.of()
                 .mapColor(MapColor.NETHER)
                 .strength(10.0F)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .requiresCorrectToolForDrops());
     }
 
@@ -557,7 +557,7 @@ public final class ForgeweaveBlocks {
         return BLOCKS.registerSimpleBlock(name, () -> BlockBehaviour.Properties.of()
                 .mapColor(mapColor)
                 .strength(10.0F)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .requiresCorrectToolForDrops());
     }
 
@@ -570,7 +570,7 @@ public final class ForgeweaveBlocks {
         return BLOCKS.register(name, () -> new UnstableOreBlock(BlockBehaviour.Properties.of()
                 .mapColor(mapColor)
                 .strength(10.0F, 1.5F)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .requiresCorrectToolForDrops().setId(blockKey(name)),
                 FULMENITE_HARVEST_BLAST_CHANCE, FULMENITE_CHAIN_BLAST_CHANCE, FULMENITE_BLAST_POWER));
     }
@@ -600,7 +600,7 @@ public final class ForgeweaveBlocks {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.0F, 7.0F)
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .lightLevel(state -> 7));
 
     // #275 -- clear glass and its 16 clear stained glass colors. Upstream 1.12's TinkerCommons
@@ -615,7 +615,7 @@ public final class ForgeweaveBlocks {
             () -> new ConnectedGlassBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.NONE)
                     .strength(0.3F)
-                    .sound(SoundType.GLASS)
+                    .sound(BlockSoundSets.GLASS)
                     .noOcclusion().setId(blockKey("clear_glass"))));
 
     // Issue #1282 -- clear glass with no border, for Create copycats: a copycat keeps one block state
@@ -764,7 +764,7 @@ public final class ForgeweaveBlocks {
                         .mapColor(colour.mapColor())
                         .strength(0.5F)
                         .friction(0.5F)
-                        .sound(SoundType.SLIME_BLOCK).setId(blockKey(colour.id() + "_congealed_slime"))));
+                        .sound(BlockSoundSets.SLIME_BLOCK).setId(blockKey(colour.id() + "_congealed_slime"))));
         DeferredBlock<ColouredSlimeBlock> slimeBlock = colour.hasSlimeBlock()
                 ? BLOCKS.register(colour.id() + "_slime_block",
                         () -> new ColouredSlimeBlock(BlockBehaviour.Properties.of()
@@ -772,7 +772,7 @@ public final class ForgeweaveBlocks {
                                 .friction(0.8F)
                                 // 26.2 moved the slime block's bounce out of SlimeBlock into this property.
                                 .bounceRestitution(1.0F)
-                                .sound(SoundType.SLIME_BLOCK)
+                                .sound(BlockSoundSets.SLIME_BLOCK)
                                 .noOcclusion().setId(blockKey(colour.id() + "_slime_block"))))
                 : null;
         SlimeFamily family = new SlimeFamily(colour, congealed, slimeBlock);
@@ -875,14 +875,14 @@ public final class ForgeweaveBlocks {
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(mapColor)
                         .strength(0.55F)
-                        .sound(SoundType.SLIME_BLOCK));
+                        .sound(BlockSoundSets.SLIME_BLOCK));
         DeferredBlock<SlimeGrassBlock> grass = BLOCKS.register(color + "_slime_grass",
                 () -> new SlimeGrassBlock(BlockBehaviour.Properties.of()
                         .mapColor(mapColor)
                         .strength(0.65F)
                         .friction(0.65F)
                         .randomTicks()
-                        .sound(SoundType.GRASS).setId(blockKey(color + "_slime_grass")), foliage));
+                        .sound(BlockSoundSets.GRASS).setId(blockKey(color + "_slime_grass")), foliage));
         SlimeSoil soil = new SlimeSoil(foliage, dirt, grass);
         SLIME_SOILS.add(soil);
         return soil;
@@ -898,7 +898,7 @@ public final class ForgeweaveBlocks {
                         .mapColor(mapColor)
                         .strength(0.3F)
                         .randomTicks()
-                        .sound(SoundType.GRASS)
+                        .sound(BlockSoundSets.GRASS)
                         .noOcclusion()
                         .isValidSpawn((state, level, pos, type) -> false)
                         .isSuffocating((state, level, pos) -> false)
@@ -916,7 +916,7 @@ public final class ForgeweaveBlocks {
                         .noCollision()
                         .randomTicks()
                         .instabreak()
-                        .sound(SoundType.GRASS)
+                        .sound(BlockSoundSets.GRASS)
                         .pushReaction(PushReaction.POPPED).setId(blockKey(foliage.id() + "_slime_sapling")), foliage));
         DeferredBlock<SlimeVineBlock> vineEnd = hasVines ? slimeVine(foliage, mapColor, "_slime_vine_end", null) : null;
         DeferredBlock<SlimeVineBlock> vineMid = hasVines ? slimeVine(foliage, mapColor, "_slime_vine_mid", vineEnd) : null;
@@ -936,7 +936,7 @@ public final class ForgeweaveBlocks {
                         .noCollision()
                         .strength(0.2F)
                         .randomTicks()
-                        .sound(SoundType.VINE)
+                        .sound(BlockSoundSets.VINE)
                         .ignitedByLava()
                         .pushReaction(PushReaction.POPPED).setId(blockKey(foliage.id() + suffix)), foliage,
                         nextStage == null ? null : nextStage::get));
@@ -949,7 +949,7 @@ public final class ForgeweaveBlocks {
                         .replaceable()
                         .noCollision()
                         .instabreak()
-                        .sound(SoundType.GRASS)
+                        .sound(BlockSoundSets.GRASS)
                         .offsetType(BlockBehaviour.OffsetType.XYZ)
                         .pushReaction(PushReaction.POPPED).setId(blockKey(foliage.id() + "_" + name)), foliage));
     }
@@ -957,9 +957,9 @@ public final class ForgeweaveBlocks {
     private static DeferredBlock<Block> stainedGlassBlock(DyeColor dye, int tint) {
         DeferredBlock<Block> block = BLOCKS.<Block>register(dye.getName() + "_stained_clear_glass",
                 () -> new ConnectedGlassBlock(BlockBehaviour.Properties.of()
-                        .mapColor(dye.getMapColor())
+                        .mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(dye))
                         .strength(0.3F)
-                        .sound(SoundType.GLASS)
+                        .sound(BlockSoundSets.GLASS)
                         .noOcclusion().setId(blockKey(dye.getName() + "_stained_clear_glass"))));
         CLEAR_STAINED_GLASS.add(new StainedGlassColor(dye, tint, block,
                 borderlessGlassBlock(dye.getName() + "_stained_borderless_clear_glass", block),
@@ -978,7 +978,7 @@ public final class ForgeweaveBlocks {
         return BlockBehaviour.Properties.of()
                 .mapColor(color)
                 .strength(3.0F)
-                .sound(SoundType.SAND)
+                .sound(BlockSoundSets.SAND)
                 .friction(0.8F);
     }
 
@@ -986,7 +986,7 @@ public final class ForgeweaveBlocks {
         return BLOCKS.registerSimpleBlock(name, () -> BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)
                 .strength(5.0F, 6.0F)
-                .sound(SoundType.METAL));
+                .sound(BlockSoundSets.METAL));
     }
 
     /** A plain seared block that follows its core's tier (SearedTier); still no block entity. */
@@ -1036,7 +1036,7 @@ public final class ForgeweaveBlocks {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE)
                 .strength(3.0F, 20.0F)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .requiresCorrectToolForDrops();
     }
 
@@ -1044,7 +1044,7 @@ public final class ForgeweaveBlocks {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE)
                 .strength(3.0F, 20.0F)
-                .sound(SoundType.METAL);
+                .sound(BlockSoundSets.METAL);
     }
 
     private ForgeweaveBlocks() {}

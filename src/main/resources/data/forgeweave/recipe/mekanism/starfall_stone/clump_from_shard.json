@@ -2,11 +2,11 @@
   "type": "mekanism:purifying",
   "chemical_input": {
     "amount": 1,
-    "chemical": "mekanism:oxygen"
+    "ingredient": "mekanism:oxygen"
   },
   "item_input": {
     "count": 1,
-    "tag": "c:shards/starfall_stone"
+    "ingredient": "#c:shards/starfall_stone"
   },
   "output": {
     "count": 1,

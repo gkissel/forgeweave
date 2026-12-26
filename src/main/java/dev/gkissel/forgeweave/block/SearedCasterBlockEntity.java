@@ -304,7 +304,7 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
         }
         pour = null;
         CastTarget cast = selectedCast();
-        Component name = fluid.getFluidType().getDescription();
+        Component name = fluid.getDescription();
         CastingRecipe recipe = recipes().casting(cast, fluid);
         if (recipe == null) {
             status = CasterStatus.stopped("cannot_cast", name, cast.name());

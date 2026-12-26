@@ -100,7 +100,7 @@ public final class ShovelPath {
         BlockTransforms.Match flattened = BlockTransforms.match(context, BlockTransformers.SHOVEL);
         BlockState result = null;
         if (flattened != null && level.getBlockState(pos.above()).isAir()) {
-            level.playSound(player, pos, flattened.data().sound().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            flattened.data().sound().ifPresent(sound -> level.playSound(player, pos, sound.value(), SoundSource.BLOCKS, 1.0F, 1.0F));
             result = flattened.state();
         } else if (state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)) {
             // 26.3 moved dousing into CampfireBlock#useItemOn, which only sees the clicked block; this

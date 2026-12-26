@@ -11,9 +11,9 @@ import javax.annotation.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -33,13 +33,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -116,7 +113,6 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  * {@link ToolStationMenu#isForge()} -- see {@link #panelStyle()}, {@link #beam} and
  * {@link #buttonV()}. Which tools each block can build is the menu's business, not the screen's.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class ToolStationScreen extends StationScreen<ToolStationMenu> implements StationExtraAreas {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/tool_station.png");
@@ -381,7 +377,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 Component.translatable("gui.forgeweave.planner.assemble"), this::assemblePinned));
         assembleButton.place(new ScreenRectangle(
                 buttonsX + PLANNER_BUTTON_W + PLANNER_BUTTON_GAP, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
-        assembleButton.visible = pinned != null;
+        assembleButton.setVisible(pinned != null);
         openPreview();
         updateInfo();
     }
@@ -445,10 +441,10 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     private void updatePageArrows() {
         int count = menu.visibleTabs().size();
         if (previousPage != null) {
-            previousPage.visible = grid.paged(count) && page > 0;
+            previousPage.setVisible(grid.paged(count) && page > 0);
         }
         if (nextPage != null) {
-            nextPage.visible = grid.paged(count) && page < grid.pageCount(count) - 1;
+            nextPage.setVisible(grid.paged(count) && page < grid.pageCount(count) - 1);
         }
     }
 
@@ -640,14 +636,14 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
     @Override
     protected void renderPanel(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, SHEET, SHEET);
         renderToolPreview(graphics);
         renderSlots(graphics);
         renderSidebar(graphics, mouseX, mouseY);
         renderInfoPanels(graphics);
         sidePanel.render(graphics, menu, leftPos, topPos, imageHeight, menu.sideSlots, menu.sideInventorySlotCount);
         if (nameField != null && nameField.isFocused()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + NAME_FIELD_X - 2, topPos + NAME_FIELD_Y - 1,
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + NAME_FIELD_X - 2, topPos + NAME_FIELD_Y - 1,
                     TEXT_FIELD_U, TEXT_FIELD_V, TEXT_FIELD_W, TEXT_FIELD_H, SHEET, SHEET);
         }
         // Last, as upstream's renderBg draws its own armor stand last: it is 3D, so it has to land on
@@ -673,7 +669,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         graphics.pose().translate(leftPos + 10.0F, topPos + 22.0F);
         graphics.pose().scale(PREVIEW_SCALE, PREVIEW_SCALE);
         if (tab.isRepair()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, 0, 0, ANVIL_U, ANVIL_V, SLOT_SPRITE_SIZE, SLOT_SPRITE_SIZE, SHEET, SHEET);
+            graphics.blit(GuiPipeline.TEXTURED, ICONS, 0, 0, ANVIL_U, ANVIL_V, SLOT_SPRITE_SIZE, SLOT_SPRITE_SIZE, SHEET, SHEET);
         } else if (isFamily(tab) && plating.isEmpty()) {
             // #1081: four pieces share this tab and nothing has picked one yet, so the preview shows
             // the same glyph the button does instead of guessing at a piece.
@@ -685,7 +681,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         }
         graphics.pose().popMatrix();
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 7, topPos + 18, COVER_U, COVER_V, COVER_W, COVER_H, SHEET, SHEET,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + 7, topPos + 18, COVER_U, COVER_V, COVER_W, COVER_H, SHEET, SHEET,
                 ARGB.white(COVER_ALPHA));
     }
 
@@ -718,7 +714,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         for (int layer = 0; layer < layers.size(); layer++) {
             int color = colors.get(layer);
             Identifier texture = ToolArt.layerTexture(path, layers.get(layer));
-            graphics.blit(RenderPipelines.GUI_TEXTURED,
+            graphics.blit(GuiPipeline.TEXTURED,
                     texture.withPath(file -> "textures/" + file + ".png"),
                     x, y, 0, 0, 16, 16, 16, 16, ARGB.opaque(color));
         }
@@ -738,16 +734,16 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             int x = leftPos + slot.x - 1;
             int y = topPos + slot.y - 1;
 
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, SLOT_BACKGROUND_U, SLOT_SPRITE_V,
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, SLOT_BACKGROUND_U, SLOT_SPRITE_V,
                     SLOT_SPRITE_SIZE, SLOT_SPRITE_SIZE, SHEET, SHEET, ARGB.white(SLOT_BACKGROUND_ALPHA));
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, SLOT_BORDER_U, SLOT_SPRITE_V,
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, SLOT_BORDER_U, SLOT_SPRITE_V,
                     SLOT_SPRITE_SIZE, SLOT_SPRITE_SIZE, SHEET, SHEET);
 
             if (slot.hasItem()) {
                 continue;
             }
             if (tab.isRepair()) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, REPAIR_ICON_U[i], REPAIR_ICON_V,
+                graphics.blit(GuiPipeline.TEXTURED, ICONS, x, y, REPAIR_ICON_U[i], REPAIR_ICON_V,
                         SLOT_SPRITE_SIZE, SLOT_SPRITE_SIZE, SHEET, SHEET);
             } else {
                 // The plating slot of an armor tab takes any of the four, so its ghost is upstream's
@@ -756,7 +752,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 Identifier ghost = isFamily(tab) && i == ToolStationMenu.HEAD_SLOT
                         ? PLATING_ICON
                         : partTexture(entry.part(i));
-                graphics.blit(RenderPipelines.GUI_TEXTURED, ghost, leftPos + slot.x, topPos + slot.y, 0, 0, 16, 16, 16, 16,
+                graphics.blit(GuiPipeline.TEXTURED, ghost, leftPos + slot.x, topPos + slot.y, 0, 0, 16, 16, 16, 16,
                         ARGB.white(GHOST_ALPHA));
             }
         }
@@ -778,7 +774,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                     .findFirst().orElse(tab.entry()), x, y);
             return;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ARMOR_ICON, x, y, 0, 0, 16, 16, 16, 16);
+        graphics.blit(GuiPipeline.TEXTURED, ARMOR_ICON, x, y, 0, 0, 16, 16, 16, 16);
     }
 
     /** A part item's own inventory sprite, blitted straight from its file (GUI draws bypass the atlas). */
@@ -814,11 +810,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             int y = topPos + grid.y(slot);
             boolean hovered = isHovering(grid.x(slot), grid.y(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY);
             int u = index == selected ? BUTTON_PRESSED_U : hovered ? BUTTON_HOVER_U : BUTTON_IDLE_U;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, u, buttonV(), BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
+            graphics.blit(GuiPipeline.TEXTURED, ICONS, x, y, u, buttonV(), BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
 
             Tab tab = ToolStationTabs.get(index);
             if (tab.isRepair()) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, ANVIL_U, ANVIL_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
+                graphics.blit(GuiPipeline.TEXTURED, ICONS, x, y, ANVIL_U, ANVIL_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
             } else if (isFamily(tab)) {
                 renderFamilyIcon(graphics, tab, x + 1, y + 1);
             } else {
@@ -839,9 +835,9 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     /** Upstream's horizontal beam that visually ties a side module to the main panel. */
     static void beam(GuiGraphicsExtractor graphics, InfoPanel.Style style, int x, int y, int width) {
         int v = style == InfoPanel.Style.METAL ? BEAM_METAL_V : BEAM_V;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, v, BEAM_END_W, BEAM_H, SHEET, SHEET);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + BEAM_END_W, y, BEAM_CENTER_U, v, width, BEAM_H, BEAM_CENTER_W, BEAM_H, SHEET, SHEET);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + BEAM_END_W + width, y, BEAM_RIGHT_U, v, BEAM_END_W, BEAM_H, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, v, BEAM_END_W, BEAM_H, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + BEAM_END_W, y, BEAM_CENTER_U, v, width, BEAM_H, BEAM_CENTER_W, BEAM_H, SHEET, SHEET);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + BEAM_END_W + width, y, BEAM_RIGHT_U, v, BEAM_END_W, BEAM_H, SHEET, SHEET);
     }
 
     // ------------------------------------------------------------------ sidebar input
@@ -981,7 +977,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             int i = tabs.get(slot);
             if (isHovering(grid.x(slot), grid.y(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
                     && menu.clickMenuButton(minecraft.player, i)) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, i);
                 toolScroll = 0;
                 traitScroll = 0;
@@ -1047,8 +1043,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 || super.keyPressed(event);
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.TOOL_STATION.get(), ToolStationScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.TOOL_STATION, ToolStationScreen::new);
     }
 }

@@ -2,7 +2,7 @@
   "type": "mekanism:enriching",
   "input": {
     "count": 1,
-    "tag": "c:ores/murkiron"
+    "ingredient": "#c:ores/murkiron"
   },
   "output": {
     "count": 2,

@@ -1,6 +1,5 @@
 package dev.gkissel.forgeweave.combat;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 
 import dev.gkissel.forgeweave.api.combat.CombatHit;
@@ -29,7 +28,7 @@ public record ReduceTargetHealing(float fraction, int durationTicks) implements 
 
     @Override
     public void onHit(CombatHit hit, float damageDealt) {
-        int percent = Math.round(Mth.clamp(fraction, 0.0F, 1.0F) * 100.0F);
+        int percent = Math.round(Math.clamp(fraction, 0.0F, 1.0F) * 100.0F);
         hit.target().addEffect(
                 new MobEffectInstance(ForgeweaveMobEffects.REDUCED_HEALING, durationTicks, percent));
         TraitFeedback.fire(this, TraitFeedback.Kind.AFFLICT, hit.level(), hit.target());

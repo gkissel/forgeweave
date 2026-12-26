@@ -71,7 +71,7 @@ public class MoltenFluidBurnGameTests {
         helper.setBlock(POOL, fluid.block().get());
         Pig pig = helper.spawn(EntityTypes.PIG, POOL);
         helper.runAfterDelay(COLD_SOAK_TICKS, () -> {
-            helper.assertTrue(pig.isInFluidType(fluid.fluidType().get()), "the pig must actually be in " + fluid.name());
+            helper.assertTrue(pig.getFluidHeight(fluid.still().get()) > 0, "the pig must actually be in " + fluid.name());
             helper.assertFalse(pig.isOnFire(), fluid.name() + " must not set the pig alight");
             helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), fluid.name() + " must not hurt the pig");
             helper.succeed();

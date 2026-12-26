@@ -10,8 +10,8 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -128,7 +128,7 @@ final class SideSettingsPanel {
             int ring = ring(sides.mode(face));
             blit(graphics, x, y, face == Face.FRONT ? 32 : 0, PIECES_V, SQUARE, SQUARE);
             if (face == Face.FRONT) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, front(sides.block()), x + 2, y + 2, 12, 12);
+                graphics.blitSprite(GuiPipeline.TEXTURED, front(sides.block()), x + 2, y + 2, 12, 12);
                 graphics.outline(x + 2, y + 2, 12, 12, ring);
             } else {
                 graphics.outline(x + 4, y + 4, 8, 8, ring);
@@ -169,7 +169,7 @@ final class SideSettingsPanel {
     }
 
     private static void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int width, int height) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SHEET, x, y, u, v, width, height, SHEET_SIZE, SHEET_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, SHEET, x, y, u, v, width, height, SHEET_SIZE, SHEET_SIZE);
     }
 
     // ------------------------------------------------------------------ the mouse
@@ -236,7 +236,7 @@ final class SideSettingsPanel {
         } else {
             return true;
         }
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         return true;
     }
 

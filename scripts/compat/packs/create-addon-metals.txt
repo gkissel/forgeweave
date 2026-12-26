@@ -1,4 +1,4 @@
-# SKIP on 26.3: Create and these addons have no 26.3 NeoForge build (checked 2026-12-24)
+# SKIP on 26.4.1: Create and these addons have no 26.4 NeoForge build (checked 2026-12-26)
 # Issue #1335, not a checklist group: the Create addons whose metals melt and cast with no Forgeweave tool
 # material. Create Big Cannons: nethersteel. Create: Metallurgy: obdurium, and the lithium fluid. TFMG: the
 # lithium ingot. Create Nuclear: thorium. Create Deco's industrial iron ingot must keep not melting, because

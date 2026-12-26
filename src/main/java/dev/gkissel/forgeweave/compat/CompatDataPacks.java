@@ -27,7 +27,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 public final class CompatDataPacks {
 
     /** Every mod with a pack under {@code datapacks/<mod>/}. */
-    public static final List<String> MODS = List.of("apotheosis", "powah");
+    public static final List<String> MODS = List.of("apotheosis", "mekanism", "powah");
 
     private CompatDataPacks() {}
 

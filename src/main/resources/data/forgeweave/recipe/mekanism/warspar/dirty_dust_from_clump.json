@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/warspar"
+    "ingredient": "#c:clumps/warspar"
   },
   "output": {
     "count": 1,

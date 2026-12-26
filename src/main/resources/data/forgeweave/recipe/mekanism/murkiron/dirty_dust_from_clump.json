@@ -2,7 +2,7 @@
   "type": "mekanism:crushing",
   "input": {
     "count": 1,
-    "tag": "c:clumps/murkiron"
+    "ingredient": "#c:clumps/murkiron"
   },
   "output": {
     "count": 1,

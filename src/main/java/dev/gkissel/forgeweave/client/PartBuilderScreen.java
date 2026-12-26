@@ -7,8 +7,8 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
@@ -21,10 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.PartItem;
@@ -71,7 +68,6 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
  * {@link ToolStationScreen}'s own side panels; {@link dev.gkissel.forgeweave.menu.PartBuilderMenu}
  * owns the coordinates.
  */
-@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements StationExtraAreas {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "textures/derived/gui/part_builder.png");
@@ -202,7 +198,7 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
 
     @Override
     protected void renderPanel(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, BASE_WIDTH, BASE_HEIGHT);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, BASE_WIDTH, BASE_HEIGHT, BASE_WIDTH, BASE_HEIGHT);
         renderSlotIcons(graphics);
         renderMaterialValue(graphics);
         InfoPanel.render(graphics, font, panelX(), panelY(),
@@ -236,7 +232,7 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
             int y = topPos + grid.y(i);
             int u = isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)
                     ? BUTTON_HOVER_U : BUTTON_IDLE_U;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, u, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
+            graphics.blit(GuiPipeline.TEXTURED, ICONS, x, y, u, BUTTON_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
             graphics.item(patternStack(buttons.get(i)), x + 1, y + 1);
         }
     }
@@ -260,7 +256,7 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
             if (isHovering(grid.x(i), grid.y(i), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY) && minecraft != null) {
                 // Server-authoritative: the swap happens in PartBuilderMenu#clickMenuButton and comes
                 // back as ordinary slot syncs, so nothing is applied locally first.
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, buttons.get(i));
                 return true;
             }
@@ -337,7 +333,7 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
             if (SLOT_ICON_U[i] < 0 || menu.getSlot(i).hasItem()) {
                 continue;
             }
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, leftPos + menu.getSlot(i).x - 1, topPos + menu.getSlot(i).y - 1,
+            graphics.blit(GuiPipeline.TEXTURED, ICONS, leftPos + menu.getSlot(i).x - 1, topPos + menu.getSlot(i).y - 1,
                     SLOT_ICON_U[i], SLOT_ICON_V[i], ICON_SIZE, ICON_SIZE, SHEET, SHEET);
         }
     }
@@ -392,8 +388,7 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
         return areas;
     }
 
-    @SubscribeEvent
-    static void registerScreen(RegisterMenuScreensEvent event) {
-        event.register(ForgeweaveMenus.PART_BUILDER.get(), PartBuilderScreen::new);
+    static void registerScreen(DependentDeferredRegister.MenuScreen screens) {
+        screens.registerScreen(ForgeweaveMenus.PART_BUILDER, PartBuilderScreen::new);
     }
 }

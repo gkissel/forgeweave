@@ -1,4 +1,4 @@
-# SKIP on 26.1.2: Create and Create Nuclear have no 26.1.2 NeoForge build (checked 2026-12-20)
+# SKIP on 26.4.1: Create and Create Nuclear have no 26.4 NeoForge build (checked 2026-12-26)
 # Issue #1250, not a checklist group: create-ores.txt plus Create: Gunsmithing (mod id cgs), so two lead
 # providers that no gate names are installed at once.
 

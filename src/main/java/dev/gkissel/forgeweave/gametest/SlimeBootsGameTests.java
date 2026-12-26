@@ -16,6 +16,7 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.SlimeBootsItem;
 import dev.gkissel.forgeweave.item.SlimeBounceHandler;
 
 /**
@@ -94,6 +95,24 @@ public class SlimeBootsGameTests {
         player.causeFallDamage(2.0F, 1.0F, player.damageSources().fall());
 
         helper.assertFalse(SlimeBounceHandler.isBouncing(player), "a two-block drop must not start a bounce");
+        helper.succeed();
+    }
+
+    /**
+     * The rebound is nine tenths of the speed the wearer hit the ground at. The client reads that speed
+     * during the fall check, which 26.4 moved to after the landing has already stopped the wearer.
+     */
+    @GameTest(template = "empty")
+    public static void theImpactSpeedIsTheOneBeforeTheGroundStoppedTheWearer(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        Player player = booted(helper);
+        player.snapTo(helper.absoluteVec(new Vec3(1.5, 2.4, 1.5)));
+        player.setDeltaMovement(0.0, -1.1, 0.0);
+        player.tick();
+        helper.assertTrue(player.onGround(), "the wearer must have landed");
+        helper.assertTrue(player.getDeltaMovement().y > -0.1, "the ground must have stopped the wearer");
+        double impact = SlimeBootsItem.impactSpeed(player);
+        helper.assertTrue(Math.abs(impact + 1.1) < 1.0E-6, "the impact speed should be -1.1, got " + impact);
         helper.succeed();
     }
 

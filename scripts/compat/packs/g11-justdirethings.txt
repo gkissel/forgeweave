@@ -1,7 +1,7 @@
 # Group 11's Just Dire Things half (lines 224-226), runnable while the Eternal Ores jar is missing:
 # JEI and Just Dire Things (CurseForge only, a local jar). g11.txt includes this file.
 # On 26.1.2 stage justdirethings-1.6.11.jar (CurseForge file 8251776) in a FW_COMPAT_JAR_DIRS directory.
-# SKIP on 26.2 and 26.3: Just Dire Things has no 26.2 NeoForge build; the newest is 1.6.11 for 26.1.2 (checked 2026-10-29)
+# SKIP on 26.4.1: Just Dire Things has no 26.4 NeoForge build; the newest is 1.6.11 for 26.1.2 (checked 2026-12-26)
 
 mod modrinth jei 31.17.0.100 bdedfbdd72840e8fadd67d400aa4d6a91960ded85c0acf7ec4d482edbb4c5618b0ec08a0d068fb5e38aa9a32769cae479f4c333717b1049408786f325887051c jei-26.3-neoforge-31.17.0.100.jar
 mod local - justdirethings-1.6.*.jar

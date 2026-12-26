@@ -175,7 +175,7 @@ final class SpearHeldModel {
     }
 
     private static float progress(float value, float start, float end) {
-        return Mth.clamp(Mth.inverseLerp(value, start, end), 0.0F, 1.0F);
+        return Math.clamp(Mth.inverseLerp(value, start, end), 0.0F, 1.0F);
     }
 
     private SpearHeldModel() {}

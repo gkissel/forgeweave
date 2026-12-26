@@ -99,7 +99,8 @@ public class CraftingStationMenu extends StationMenu {
 
         for (int row = 0; row < GRID_HEIGHT; row++) {
             for (int col = 0; col < GRID_WIDTH; col++) {
-                addSlot(new Slot(container, col + row * GRID_WIDTH, 30 + col * SideInventorySlots.SLOT_SIZE, 17 + row * SideInventorySlots.SLOT_SIZE));
+                addSlot(new Slot(container, col + row * GRID_WIDTH, 30 + col * SideInventorySlots.SLOT_SIZE, 17 + row * SideInventorySlots.SLOT_SIZE,
+                        Slot.Section.INPUT));
             }
         }
         addSlot(new OutputSlot(container, OUTPUT_SLOT, 124, 35));
@@ -112,11 +113,11 @@ public class CraftingStationMenu extends StationMenu {
     private void layoutPlayerInventorySlots(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -215,7 +216,7 @@ public class CraftingStationMenu extends StationMenu {
 
     private final class OutputSlot extends Slot {
         OutputSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Section.RESULT);
         }
 
         @Override

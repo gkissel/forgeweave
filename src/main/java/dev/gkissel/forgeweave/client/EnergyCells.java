@@ -3,7 +3,7 @@ package dev.gkissel.forgeweave.client;
 import java.util.Locale;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -40,12 +40,12 @@ public final class EnergyCells {
     }
 
     static void render(GuiGraphicsExtractor graphics, int x, int y, int lit, boolean overdrive) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, COLUMN, x, y, WIDTH, HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, COLUMN, x, y, WIDTH, HEIGHT);
         for (int i = 0; i < CELLS; i++) {
             // 52 pixels do not split into nine, so a cell is four or five tall over a one-pixel gap.
             int from = i * INNER_HEIGHT / CELLS;
             int to = (i + 1) * INNER_HEIGHT / CELLS;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, i >= lit ? EMPTY : overdrive ? LIT_OVERDRIVE : LIT,
+            graphics.blitSprite(GuiPipeline.TEXTURED, i >= lit ? EMPTY : overdrive ? LIT_OVERDRIVE : LIT,
                     x + CELL_X, y + HEIGHT - to, CELL_WIDTH, to - from - 1);
         }
     }

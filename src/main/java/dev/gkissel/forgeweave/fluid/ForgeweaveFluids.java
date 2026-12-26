@@ -5,30 +5,22 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.pathfinder.PathType;
 
-import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
@@ -57,11 +49,10 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  * does the same for every registered material's molten fluid. Buckets also make each fluid
  * browsable in JEI, which had no other item form to hang a fluid off (0.3.2 playtest note).
  * {@link #register} therefore registers one {@link BucketItem} per fluid and wires it both ways --
- * {@code BaseFlowingFluid.Properties#bucket} so {@code Fluid#getBucket} answers it (pickup), and
+ * {@code Fluid.Properties#bucketItem} so {@code Fluid#getBucket} answers it (pickup), and
  * the {@code BucketItem}'s own {@code content} so emptying it places the fluid back.
  */
 public final class ForgeweaveFluids {
-    public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Forgeweave.MODID);
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, Forgeweave.MODID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Forgeweave.MODID);
     /** #286 -- the per-fluid buckets. Their own register rather than {@code ForgeweaveItems.ITEMS} so a fluid stays defined in one file. */
@@ -93,9 +84,8 @@ public final class ForgeweaveFluids {
     private static final Identifier STAR_STILL = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "block/molten_star_metal");
     private static final Identifier STAR_FLOWING = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "block/molten_star_metal_flow");
 
-    /** A registered smeltery fluid: its registry name, its client tint and textures, its {@link BucketItem} (#286), and the smeltery-fuel-gating temperature that governs it (upstream's {@code FluidType#getTemperature}). */
-    public record MoltenMetal(String name, DeferredHolder<FluidType, FluidType> fluidType, DeferredHolder<Fluid, FlowingFluid> still,
-            DeferredHolder<Fluid, FlowingFluid> flowing, DeferredBlock<LiquidBlock> block, DeferredItem<BucketItem> bucket,
+    /** A registered smeltery fluid: its registry name, its client tint and textures, its {@link BucketItem} (#286), and the smeltery-fuel-gating temperature that governs it (upstream's fluid temperature). {@code still} is the whole fluid: since 26.4 its flowing states belong to it too. */
+    public record MoltenMetal(String name, DeferredHolder<Fluid, SmelteryFluid> still, DeferredBlock<LiquidBlock> block, DeferredItem<BucketItem> bucket,
             int color, int temperature, Identifier stillTexture, Identifier flowingTexture) {}
 
     // Ported 1:1 from TinkerFluids#setupFluids (temperature) and TinkerMaterials (materialTextColor).
@@ -112,7 +102,7 @@ public final class ForgeweaveFluids {
     // Not a metal -- #285: it rides molten clay's stone still/flowing texture pair (upstream's own
     // FluidColored ICON_StoneStill/Flowing), not the shared metal texture.
     public static final MoltenMetal OBSIDIAN = register("molten_obsidian", 0x2C0D59, 1000,
-            () -> moltenFluidType(1000), STONE_STILL, STONE_FLOWING);
+            SmelteryFluid.Kind.MOLTEN, STONE_STILL, STONE_FLOWING);
 
     // Issue #884 (1): basalt replaces the retired "cinderstone" Track B ore -- a Part-Builder-only
     // material (material/basalt.json), not a TrackBOre entry, so it needs its own standalone fluid
@@ -121,7 +111,7 @@ public final class ForgeweaveFluids {
     // obsidian's stone texture pair for the same reason obsidian does -- it is rock, not metal.
     // Temperature kept at cinderstone's old 850 (below lava, the roster's one stone-tier slot).
     public static final MoltenMetal BASALT = register("molten_basalt", 0x5C5F66, 850,
-            () -> moltenFluidType(850), STONE_STILL, STONE_FLOWING);
+            SmelteryFluid.Kind.MOLTEN, STONE_STILL, STONE_FLOWING);
 
     // No 1.12 counterpart -- deviation recorded in the issue #92 PR (see class javadoc).
     public static final MoltenMetal ROSE_GOLD = register("rose_gold", 0xB76E79, 550);
@@ -138,16 +128,14 @@ public final class ForgeweaveFluids {
     // maintainer-decided green substitute for upstream's purple slime alloy input (issue #232): its
     // color is the slime material's own 0x82c873 and its temperature is upstream's slime-fluid 310
     // (TinkerFluids#blueslime, the 1.12 generation's slime fluid temperature).
-    // #285: molten slime gets its own FluidType, de-tuned from the shared lava-tier density/viscosity
-    // the same way upstream's TinkerFluids#slime does (cool(name).density(1600).viscosity(1600) vs.
-    // hot()'s density(2000).viscosity(10000)) -- lava-like movement like every other molten fluid
-    // here, just thinner. It burns like them too, a maintainer decision (PR #1360): upstream has no
-    // molten slime, and its own slime fluids (1.12 purpleslime/blueslime on Material.WATER) are cold.
+    // Molten slime burns like the metals, a maintainer decision (PR #1360): upstream has no molten
+    // slime, and its own slime fluids (1.12 purpleslime/blueslime on Material.WATER) are cold.
+    // Upstream also gives it a lower density and viscosity (#285). 26.4 fluids have neither.
     public static final MoltenMetal SLIME = register("molten_slime", 0x82c873, 310,
-            () -> slimeFluidType(310), STILL_TEXTURE, FLOWING_TEXTURE);
+            SmelteryFluid.Kind.MOLTEN, STILL_TEXTURE, FLOWING_TEXTURE);
     // #285: seared stone rides the stone still/flowing texture pair too (see OBSIDIAN above).
     public static final MoltenMetal SEARED_STONE = register("molten_seared_stone", 0x777777, 800,
-            () -> moltenFluidType(800), STONE_STILL, STONE_FLOWING);
+            SmelteryFluid.Kind.MOLTEN, STONE_STILL, STONE_FLOWING);
     public static final MoltenMetal KNIGHTSLIME = register("knightslime", 0xf18ff0, 520);
 
     // #233 -- the pig iron alloy chain (docs/SCOPE.md M3.2, maintainer decision on the issue: real
@@ -158,9 +146,9 @@ public final class ForgeweaveFluids {
     // rather than the shared metal one (NOTICE.md).
     public static final MoltenMetal PIG_IRON = register("pig_iron", 0xEF9E9B, 600);
     public static final MoltenMetal BLOOD = register("blood", 0x540000, 336,
-            () -> new FluidType(FluidType.Properties.create().temperature(336)), LIQUID_STILL, LIQUID_FLOWING);
+            SmelteryFluid.Kind.COOL, LIQUID_STILL, LIQUID_FLOWING);
     public static final MoltenMetal MOLTEN_CLAY = register("molten_clay", 0xC67453, 700,
-            () -> moltenFluidType(700), STONE_STILL, STONE_FLOWING);
+            SmelteryFluid.Kind.MOLTEN, STONE_STILL, STONE_FLOWING);
 
     // #502 (T71 parity audit): molten dirt, upstream's third and last non-metal smeltery fluid
     // (TinkerFluids#dirt: fluidStone("dirt", 0xa68564), temperature 500, NOTICE.md). Upstream's own
@@ -171,7 +159,7 @@ public final class ForgeweaveFluids {
     // Melting any dirt block and casting it back out as mud bricks lives in the datapack recipes
     // (melting_recipe/casting_recipe), not Java, same as every other smeltery recipe here.
     public static final MoltenMetal MOLTEN_DIRT = register("molten_dirt", 0xA68564, 500,
-            () -> moltenFluidType(500), STONE_STILL, STONE_FLOWING);
+            SmelteryFluid.Kind.MOLTEN, STONE_STILL, STONE_FLOWING);
 
     // #235 M3.2: amethyst and amethyst bronze, from the 1.20 clone (the by-name modern-branch
     // additions, docs/SCOPE.md M3.2). The 1.20 branch measures its fluid temperatures 300 degrees
@@ -203,30 +191,30 @@ public final class ForgeweaveFluids {
     // uses, making its 1800 a 1500 here. That is hotter than every other fluid in this file and hotter
     // than lava's own 1000 on the 1.12 smeltery scale, which is the point (issue #270: "future hot
     // smeltery fuel, hotter than lava"). Its tint is the 1.20 clone's mantle/colors.json "blaze"
-    // (#FFC100), and it takes the shared molten-metal lava-like FluidType rather than a bespoke one --
+    // (#FFC100), and it takes the shared molten-metal lava-like behaviour rather than a bespoke one --
     // ponytail: upstream's lightLevel 15 and density 3500 are cosmetic next to the temperature that
-    // actually gates fuel, so it shares moltenFluidType until something needs them apart.
+    // actually gates fuel, so it shares Kind.MOLTEN until something needs them apart.
     public static final MoltenMetal BLAZING_BLOOD = register("blazing_blood", 0xFFC100, 1500,
-            () -> moltenFluidType(1500), STILL_TEXTURE, FLOWING_TEXTURE);
+            SmelteryFluid.Kind.MOLTEN, STILL_TEXTURE, FLOWING_TEXTURE);
 
     // Deep blood has no counterpart in either clone -- the warden it comes from postdates both. It is
     // a maintainer addition on issue #270 (future Deep-smeltery reagent, see #181), so it inherits
-    // BLOOD's own shape wholesale: the same water-like non-hazardous FluidType at blood's own 1.12
+    // BLOOD's own shape wholesale: the same water-like non-hazardous behaviour at blood's own 1.12
     // temperature of 336, and the same classic liquid texture pair. Only the tint differs, taken from
     // the sculk palette the warden is drawn in.
     public static final MoltenMetal DEEP_BLOOD = register("deep_blood", 0x1B4B4E, 336,
-            () -> new FluidType(FluidType.Properties.create().temperature(336)), LIQUID_STILL, LIQUID_FLOWING);
+            SmelteryFluid.Kind.COOL, LIQUID_STILL, LIQUID_FLOWING);
 
     // #844 -- meltable dragon breath (issue #181): the sibling issue #845 pours this into a Nether
     // Core smeltery to transform it into an End Core, but the fluid itself and its melting recipe
     // belong here with the rest of the fluid work. No counterpart in either upstream clone -- 1.12
     // has no dragon-breath fluid at all, so temperature and tint are a maintainer pick recorded as a
-    // deviation here rather than a port: BLOOD/DEEP_BLOOD's own non-hazardous water-like FluidType
+    // deviation here rather than a port: BLOOD/DEEP_BLOOD's own non-hazardous water-like behaviour
     // (a vapor, not a molten metal, so no lava-like burn/drown behavior), tinted the vanilla dragon's
     // breath particle's own purple, at a mild 400 degrees -- just past ambient, since nothing about
     // #845's pour-to-transform mechanic depends on this fluid running hot.
     public static final MoltenMetal DRAGON_BREATH = register("molten_dragon_breath", 0x9B3DA5, 400,
-            () -> new FluidType(FluidType.Properties.create().temperature(400)), LIQUID_STILL, LIQUID_FLOWING);
+            SmelteryFluid.Kind.COOL, LIQUID_STILL, LIQUID_FLOWING);
 
     // #625 (parity audit T18/T57) -- the two cool slime fluids a slime island's lake is filled with,
     // upstream's TinkerFluids#blueslime (0xef67f0f5, temperature 310, viscosity and density 1500) and
@@ -237,12 +225,12 @@ public final class ForgeweaveFluids {
     //
     // Unlike every fluid above these are *not* lava-like: upstream registers their blocks as
     // BlockLiquidSlime(fluid, Material.WATER) -- swimmable, non-damaging, water pathfinding and
-    // water bucket sounds -- which is what slimeFluidType below builds. Their temperature is
+    // water bucket sounds -- which is what Kind.COOL stands for. Their temperature is
     // upstream's own and gates nothing today; the melting recipes that pour them are T57 (#635).
     public static final MoltenMetal BLUE_SLIME = register("blue_slime", 0x67F0F5, 310,
-            () -> waterLikeSlimeFluidType(310, 1500), LIQUID_STILL, LIQUID_FLOWING);
+            SmelteryFluid.Kind.COOL, LIQUID_STILL, LIQUID_FLOWING);
     public static final MoltenMetal PURPLE_SLIME = register("purple_slime", 0xD236FF, 370,
-            () -> waterLikeSlimeFluidType(370, 1600), LIQUID_STILL, LIQUID_FLOWING);
+            SmelteryFluid.Kind.COOL, LIQUID_STILL, LIQUID_FLOWING);
 
     // #843 (closes #180) -- the 1.20-branch material gap's two brand-new T4 alloy fluids and their
     // two prerequisite fluids, all with no 1.12 counterpart, so all four follow the AMETHYST/
@@ -578,66 +566,43 @@ public final class ForgeweaveFluids {
     public static final MoltenMetal PYREALLOY = register("pyrealloy", 0xFF58C2, 2100);
 
     private static MoltenMetal register(String metalId, int color, int temperature) {
-        return register("molten_" + metalId, color, temperature, () -> moltenFluidType(temperature),
-                STILL_TEXTURE, FLOWING_TEXTURE);
+        return register("molten_" + metalId, color, temperature, SmelteryFluid.Kind.MOLTEN, STILL_TEXTURE, FLOWING_TEXTURE);
     }
 
     private static MoltenMetal registerStarMetal(String metalId, int color, int temperature) {
-        return register("molten_" + metalId, color, temperature, () -> moltenFluidType(temperature), STAR_STILL, STAR_FLOWING);
+        return register("molten_" + metalId, color, temperature, SmelteryFluid.Kind.MOLTEN, STAR_STILL, STAR_FLOWING);
     }
 
     private static MoltenMetal register(String name, int color, int temperature,
-            Supplier<FluidType> typeFactory, Identifier stillTexture, Identifier flowingTexture) {
-        DeferredHolder<FluidType, FluidType> type = FLUID_TYPES.register(name, typeFactory);
-
-        // Source, Flowing and the LiquidBlock each need a supplier pointing at one of the other two,
-        // none of which exist as Java values yet at this point in the method (BaseFlowingFluid
-        // .Properties needs the block below; LiquidBlock needs the still fluid above). These
-        // one-element arrays give the properties supplier a slot to read that gets filled in a few
-        // lines later -- every lambda here only actually runs at NeoForge's RegisterEvent, well after
-        // this method has returned and every slot is filled.
+            SmelteryFluid.Kind kind, Identifier stillTexture, Identifier flowingTexture) {
+        // The fluid, its LiquidBlock and its bucket each need a supplier pointing at another of the
+        // three, and none of them exists as a Java value yet at this point in the method. These
+        // one-element arrays give the lambdas a slot to read that gets filled in a few lines later --
+        // every lambda here only runs at NeoForge's RegisterEvent, well after this method has returned.
         @SuppressWarnings("unchecked")
-        DeferredHolder<Fluid, FlowingFluid>[] stillRef = new DeferredHolder[1];
-        @SuppressWarnings("unchecked")
-        DeferredHolder<Fluid, FlowingFluid>[] flowingRef = new DeferredHolder[1];
+        DeferredHolder<Fluid, SmelteryFluid>[] fluidRef = new DeferredHolder[1];
         @SuppressWarnings("unchecked")
         DeferredBlock<LiquidBlock>[] blockRef = new DeferredBlock[1];
 
-        // #286 -- the fluid's bucket. The BucketItem factory reads stillRef[0] at the item registry's
-        // own RegisterEvent, the same deferred read every other lambda in this method does, so it is
-        // safe to register here before stillRef is filled in below.
+        // #286 -- the fluid's bucket.
         DeferredItem<BucketItem> bucket = BUCKETS.registerItem(name + "_bucket",
-                props -> new BucketItem(stillRef[0].get(), props),
+                props -> new BucketItem(fluidRef[0].get(), props),
                 // Vanilla's own bucket properties (see Items#LAVA_BUCKET): one per slot, and the
                 // empty bucket comes back when the filled one is used up in a recipe.
                 () -> new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
-        Supplier<BaseFlowingFluid.Properties> properties = () -> new BaseFlowingFluid.Properties(
-                type, () -> stillRef[0].get(), () -> flowingRef[0].get())
-                .block(() -> blockRef[0].get())
-                // The pickup half of the round trip: LiquidBlock#pickupBlock hands out
-                // `new ItemStack(fluid.getBucket())`, which is Items.AIR without this.
-                .bucket(bucket);
-
-        // #285: the block's light level derives from the fluid's own FluidType#getLightLevel()
-        // instead of a hardcoded 10, so BLOOD (no lightLevel() call on its FluidType.Properties,
-        // default 0) renders non-glowing the way its own javadoc above documents. Read via a throwaway
-        // FluidType built from the same (pure, stateless) typeFactory rather than through the `type`
-        // DeferredHolder above: BlockBehaviour precomputes each BlockState's light emission eagerly at
-        // Block construction time (unlike the FluidState-based accessors this class otherwise defers
-        // through stillRef/flowingRef), which lands before the fluid_type registry's own RegisterEvent
-        // has necessarily bound `type` -- calling type.get() here throws.
-        FluidType probe = typeFactory.get();
-        int lightLevel = probe.getLightLevel();
-        // 1.12's BlockMolten (Material.LAVA) burns whatever stands in it; BlockTinkerFluid
-        // (Material.WATER) does not. moltenFluidType and slimeFluidType build the burning ones.
-        boolean burns = probe instanceof MoltenFluidType;
-
-        stillRef[0] = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(properties.get()));
-        flowingRef[0] = FLUIDS.register("flowing_" + name, () -> new BaseFlowingFluid.Flowing(properties.get()));
-        blockRef[0] = BLOCKS.registerBlock(name, props -> burns
-                ? new MoltenLiquidBlock(stillRef[0].get(), props)
-                : new LiquidBlock(stillRef[0].get(), props), () -> BlockBehaviour.Properties.of()
+        fluidRef[0] = FLUIDS.register(name, () -> new SmelteryFluid(kind, temperature,
+                // The pickup half of the round trip: LiquidBlock#pickupBlock hands out the fluid's own
+                // bucket item, which is air without this. The description id is the one these fluids
+                // had as fluid types up to 26.3, so translations and resource packs keep working.
+                kind.properties().bucketItem(bucket.key()).descriptionId("fluid_type." + Forgeweave.MODID + "." + name),
+                () -> blockRef[0].get()));
+        // 26.4 folds a fluid's flowing half into the fluid itself. An id saved before that still resolves.
+        FLUIDS.addAlias(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "flowing_" + name),
+                Identifier.fromNamespaceAndPath(Forgeweave.MODID, name));
+        blockRef[0] = BLOCKS.registerBlock(name, props -> kind.burns()
+                ? new MoltenLiquidBlock(fluidRef[0].get(), props)
+                : new LiquidBlock(fluidRef[0].get(), props), () -> BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)
                 .replaceable()
                 .noCollision()
@@ -645,72 +610,13 @@ public final class ForgeweaveFluids {
                 .noLootTable()
                 .liquid()
                 .pushReaction(PushReaction.POPPED)
-                .lightLevel(state -> lightLevel));
+                // #285: the fluid's own light, so BLOOD does not glow the way the metals do.
+                .lightLevel(state -> kind.lightLevel()));
 
-        MoltenMetal fluid = new MoltenMetal(name, type, stillRef[0], flowingRef[0], blockRef[0], bucket,
+        MoltenMetal fluid = new MoltenMetal(name, fluidRef[0], blockRef[0], bucket,
                 color, temperature, stillTexture, flowingTexture);
         ALL.add(fluid);
         return fluid;
-    }
-
-    // #285: forge/upstream's lava motionScale, ported 1:1 (TinkerFluids#hot's "from forge lava type"
-    // comment; both upstream clones' molten fluids use it -- 1.12's BlockMolten via Material.LAVA,
-    // 1.20's hot() via this exact constant).
-    private static final double LAVA_MOTION_SCALE = 0.0023333333333333335D;
-
-    /**
-     * Every molten fluid's shared lava-like entity hazard behavior (#285): no swimming, no drowning
-     * (burns/damages like lava instead), lava's mob pathfinding avoidance, and lava's bucket sounds --
-     * 1.12's {@code BlockMolten} extends {@code BlockTinkerFluid} with {@code Material.LAVA}; 1.20's
-     * {@code TinkerFluids#hot} builds the modern equivalent property set this mirrors. Density and
-     * viscosity are left to the caller since {@link #moltenFluidType} and {@link #slimeFluidType}
-     * differ there.
-     */
-    private static FluidType.Properties lavaLikeProperties(int temperature) {
-        return FluidType.Properties.create()
-                .lightLevel(10)
-                .temperature(temperature)
-                .canSwim(false)
-                .canDrown(false)
-                .motionScale(LAVA_MOTION_SCALE)
-                .pathType(PathType.LAVA)
-                .adjacentPathType(null)
-                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_LAVA)
-                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA);
-    }
-
-    /** Package-visible so the temperature wiring can be exercised directly without a live registry (see {@code ForgeweaveFluidsTest}). Color is client-only ({@code ForgeweaveFluidClientExtensions}) and plays no part in {@link FluidType} itself. */
-    static FluidType moltenFluidType(int temperature) {
-        return new MoltenFluidType(lavaLikeProperties(temperature)
-                .density(2000)
-                .viscosity(10000));
-    }
-
-    /** Marks the fluid types whose block burns entities like lava (see {@link MoltenLiquidBlock}). */
-    static final class MoltenFluidType extends FluidType {
-        MoltenFluidType(Properties properties) {
-            super(properties);
-        }
-    }
-
-    /**
-     * #625: the blue and purple slime fluids' {@link FluidType}. Upstream's {@code BlockLiquidSlime}
-     * takes {@code Material.WATER}, so unlike every molten fluid above these are swimmable, do not
-     * burn, path like water and use the water bucket sounds -- vanilla's own defaults, which is why
-     * this sets nothing but upstream's temperature, viscosity and density.
-     */
-    private static FluidType waterLikeSlimeFluidType(int temperature, int viscosityAndDensity) {
-        return new FluidType(FluidType.Properties.create()
-                .temperature(temperature)
-                .viscosity(viscosityAndDensity)
-                .density(viscosityAndDensity));
-    }
-
-    /** #285: molten slime's own {@link FluidType} -- the same lava-like movement as every other molten fluid, de-tuned density/viscosity (see {@link #SLIME}'s field comment). */
-    private static FluidType slimeFluidType(int temperature) {
-        return new MoltenFluidType(lavaLikeProperties(temperature)
-                .density(1600)
-                .viscosity(1600));
     }
 
     private ForgeweaveFluids() {}

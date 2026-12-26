@@ -27,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
 
 import dev.gkissel.forgeweave.TestRegistries;
+import dev.gkissel.forgeweave.fluid.FluidTemperatures;
 
 /**
  * Pins upstream 1.12's melting math (NOTICE.md) and the JSON shape docs/SCOPE.md M2 promises datapack
@@ -150,7 +151,7 @@ class MeltingRecipeTest {
     }
 
     private static int lavaRecipeTemperature() {
-        return MeltingRecipe.calcTemperature(Fluids.LAVA.getFluidType().getTemperature(), MeltingRecipe.VALUE_INGOT);
+        return MeltingRecipe.calcTemperature(FluidTemperatures.of(Fluids.LAVA), MeltingRecipe.VALUE_INGOT);
     }
 
     /** Leaving {@code temperature} out is upstream's two-argument constructor: derive it from the output fluid. */
@@ -160,7 +161,7 @@ class MeltingRecipeTest {
                 {"input": "minecraft:iron_ingot", "fluid": "minecraft:lava", "amount": 144}
                 """);
 
-        assertEquals(MeltingRecipe.calcTemperature(Fluids.LAVA.getFluidType().getTemperature(), 144), recipe.temperature());
+        assertEquals(MeltingRecipe.calcTemperature(FluidTemperatures.of(Fluids.LAVA), 144), recipe.temperature());
     }
 
     /**
@@ -176,7 +177,7 @@ class MeltingRecipeTest {
                 {"input": "#c:ores/iron", "fluid": "minecraft:lava", "amount": 144, "ore": true}
                 """);
 
-        assertEquals(MeltingRecipe.calcTemperature(Fluids.LAVA.getFluidType().getTemperature(), 288), recipe.temperature(),
+        assertEquals(MeltingRecipe.calcTemperature(FluidTemperatures.of(Fluids.LAVA), 288), recipe.temperature(),
                 "an ore-class recipe derives its temperature from the doubled (baseline oreToIngotRatio) amount");
     }
 
