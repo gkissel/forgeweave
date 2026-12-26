@@ -52,6 +52,8 @@ public final class ContentFamilies {
     private static final String CLAY_PREFIX = "clay_";
     /** Ends the id of all 34 borderless glasses, plain and glinting, coloured or not, and of nothing else. */
     private static final String BORDERLESS_GLASS_SUFFIX = "borderless_clear_glass";
+    /** Ends the id of all 17 clear glass panes, and of nothing else. */
+    private static final String GLASS_PANE_SUFFIX = "clear_glass_pane";
 
     /** Whether {@code category}'s family is currently on. */
     public static boolean enabled(ToolConstants.Category category) {
@@ -99,8 +101,8 @@ public final class ContentFamilies {
     /**
      * Whether {@code item} is obtainable under the current family toggles, whatever it is made of: false for a tool of an off
      * family, for the parts, patterns and casts that serve only off families, for a Slimesling, a
-     * Drying Rack or a small gadget while {@code gadgets} is off, and for the Modifier Worktable and
-     * the borderless clear glasses while their own toggles are. Anything else -- every other block,
+     * Drying Rack or a small gadget while {@code gadgets} is off, and for the Modifier Worktable,
+     * the borderless clear glasses and the clear glass panes while their own toggles are. Anything else -- every other block,
      * ingot, fluid bucket and modifier item -- answers true, since no family owns it.
      *
      * <p>Matched off the item's own registry name rather than off an item-to-family map: part items
@@ -136,6 +138,9 @@ public final class ContentFamilies {
         String path = id.getPath();
         if (path.endsWith(BORDERLESS_GLASS_SUFFIX)) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.BORDERLESS_GLASS);
+        }
+        if (path.endsWith(GLASS_PANE_SUFFIX)) {
+            return ForgeweaveConfig.enabled(ForgeweaveConfig.CLEAR_GLASS_PANES);
         }
         if (item instanceof PartItem) {
             return partEnabled(id);

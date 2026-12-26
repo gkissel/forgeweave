@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LadderBlock;
@@ -597,8 +598,8 @@ public final class ForgeweaveBlocks {
     // registers both on shared.block.BlockClearGlass/BlockClearStainedGlass (NOTICE.md): Material.GLASS,
     // hardness 0.3, SoundType.GLASS, setHarvestLevel("pickaxe", -1) (no tool required -- same "no
     // mineable tag" reasoning as grout/firewood above), isOpaqueCube/isFullCube false. Upstream ships
-    // no glass pane form of either (grep of TinkerCommons -- verified against the clone), so none is
-    // registered here. Both draw with upstream's connected textures, which is what ConnectedGlassBlock
+    // no glass pane form of either (grep of TinkerCommons -- verified against the clone); the panes
+    // below are Forgeweave's own (#1494). Both draw with upstream's connected textures, which is what ConnectedGlassBlock
     // carries (issue #951): eleven sprites per glass, picked per face from six same-block neighbour
     // flags, the way Mantle's BlockConnectedTexture does it.
     public static final DeferredBlock<Block> CLEAR_GLASS = BLOCKS.<Block>register("clear_glass",
@@ -618,6 +619,9 @@ public final class ForgeweaveBlocks {
     public static final DeferredBlock<Block> GLINTING_BORDERLESS_CLEAR_GLASS =
             borderlessGlassBlock("glinting_borderless_clear_glass", CLEAR_GLASS);
 
+    /** The pane form of {@link #CLEAR_GLASS} (issue #1494). 1.12 has none. */
+    public static final DeferredBlock<Block> CLEAR_GLASS_PANE = glassPaneBlock("clear_glass_pane", CLEAR_GLASS, null);
+
     /**
      * A registered clear stained glass color (issue #275): its {@link DyeColor}, the exact ARGB tint
      * upstream's {@code BlockClearStainedGlass.EnumGlassColor} paints its one shared texture with
@@ -626,10 +630,10 @@ public final class ForgeweaveBlocks {
      * "one texture + tint" idiom {@code ForgeweaveFluidClientExtensions} already uses for the molten
      * metals, applied here via {@code dev.gkissel.forgeweave.client.ForgeweaveGlassColors}. {@code
      * borderless} and {@code glinting} are the same color of {@link #BORDERLESS_CLEAR_GLASS} and
-     * {@link #GLINTING_BORDERLESS_CLEAR_GLASS} (issue #1282).
+     * {@link #GLINTING_BORDERLESS_CLEAR_GLASS} (issue #1282), {@code pane} of {@link #CLEAR_GLASS_PANE}.
      */
     public record StainedGlassColor(DyeColor dye, int tint, DeferredBlock<Block> block,
-            DeferredBlock<Block> borderless, DeferredBlock<Block> glinting) {}
+            DeferredBlock<Block> borderless, DeferredBlock<Block> glinting, DeferredBlock<Block> pane) {}
 
     // Every clear stained glass color, in declaration order -- datagen (blockstate, lang, loot,
     // recipe) and the client tint handler all walk this instead of a hand list, the same anti-drift
@@ -951,7 +955,8 @@ public final class ForgeweaveBlocks {
                         .noOcclusion()));
         CLEAR_STAINED_GLASS.add(new StainedGlassColor(dye, tint, block,
                 borderlessGlassBlock(dye.getName() + "_stained_borderless_clear_glass", block),
-                borderlessGlassBlock(dye.getName() + "_stained_glinting_borderless_clear_glass", block)));
+                borderlessGlassBlock(dye.getName() + "_stained_glinting_borderless_clear_glass", block),
+                glassPaneBlock(dye.getName() + "_stained_clear_glass_pane", block, FastColor.ARGB32.opaque(tint))));
         return block;
     }
 
@@ -959,6 +964,12 @@ public final class ForgeweaveBlocks {
     private static DeferredBlock<Block> borderlessGlassBlock(String name, DeferredBlock<Block> bordered) {
         return BLOCKS.<Block>register(name,
                 () -> new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(bordered.get())));
+    }
+
+    /** The pane form of {@code glass} (issue #1494), sharing all of its block properties. */
+    private static DeferredBlock<Block> glassPaneBlock(String name, DeferredBlock<Block> glass, @Nullable Integer beaconColor) {
+        return BLOCKS.<Block>register(name,
+                () -> new ClearGlassPaneBlock(beaconColor, BlockBehaviour.Properties.ofFullCopy(glass.get())));
     }
 
     /** Upstream 1.12 {@code BlockSoil}'s block properties, shared by grout, the slimy muds and the two soils. */

@@ -157,7 +157,7 @@ public class ClassicPresetGameTests {
     }
 
     /**
-     * The Modifier Worktable and borderless glass go under classic; ordinary clear glass, the Drying
+     * The Modifier Worktable, borderless glass and the clear glass panes go under classic; ordinary clear glass, the Drying
      * Rack and Embossing, which 1.12 had, stay. Both return once it is off.
      */
     @GameTest(template = "empty")
@@ -168,8 +168,9 @@ public class ClassicPresetGameTests {
         try {
             helper.assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.MODIFIER_WORKTABLE.get())
                             || ContentFamilies.itemEnabled(ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get())
-                            || ContentFamilies.itemEnabled(ForgeweaveItems.GLINTING_BORDERLESS_CLEAR_GLASS.get()),
-                    "classic must hide the Modifier Worktable and borderless glass");
+                            || ContentFamilies.itemEnabled(ForgeweaveItems.GLINTING_BORDERLESS_CLEAR_GLASS.get())
+                            || ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS_PANE.get()),
+                    "classic must hide the Modifier Worktable, borderless glass and glass panes");
             helper.assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS.get())
                             && ContentFamilies.itemEnabled(ForgeweaveItems.DRYING_RACK.get()),
                     "classic must keep clear glass and the Drying Rack");

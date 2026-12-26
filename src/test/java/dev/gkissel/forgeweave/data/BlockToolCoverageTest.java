@@ -38,7 +38,7 @@ class BlockToolCoverageTest {
 
     /** Glass, slime, plants and torches: vanilla's own counterparts are in no mineable tag either. */
     private static final List<Pattern> TOOL_LESS = Stream.of(
-            ".*clear_glass", ".*_slime_block", ".*_congealed_slime",
+            ".*clear_glass", ".*clear_glass_pane", ".*_slime_block", ".*_congealed_slime",
             ".*_slime_fern", ".*_slime_sapling", ".*_slime_tall_grass",
             "stone_torch", "stone_wall_torch")
             .map(Pattern::compile).toList();

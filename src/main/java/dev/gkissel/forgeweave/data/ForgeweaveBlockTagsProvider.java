@@ -322,10 +322,14 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
         var glassBlocks = tag(cTag("glass_blocks"))
                 .add(ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(),
                         ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        // #1494 -- and the panes, into the same tags as vanilla's. Not c:glass_panes/colorless, for the
+        // reason clear glass stays out of c:glass_blocks/colorless.
+        var glassPanes = tag(cTag("glass_panes")).add(ForgeweaveBlocks.CLEAR_GLASS_PANE.get());
         for (var color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            glassPanes.add(color.pane().get());
             glassBlocks.add(color.block().get(), color.borderless().get(), color.glinting().get());
             tag(cTag("dyed/" + color.dye().getSerializedName()))
-                    .add(color.block().get(), color.borderless().get(), color.glinting().get());
+                    .add(color.block().get(), color.borderless().get(), color.glinting().get(), color.pane().get());
         }
 
         // #719 -- what each tool family may vein-mine while the veinmine key is held (maintainer
