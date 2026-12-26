@@ -1,8 +1,16 @@
 {
-  "input": [
-    { "item": "minecraft:rail" },
-    { "item": "minecraft:iron_bars" }
-  ],
+  "input": {
+    "item": "minecraft:rail"
+  },
   "fluid": "forgeweave:molten_iron",
-  "amount": 54
+  "amount": 54,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "caverns_and_chasms"
+      }
+    }
+  ]
 }

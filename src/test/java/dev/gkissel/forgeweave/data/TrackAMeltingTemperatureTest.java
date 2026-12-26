@@ -94,6 +94,9 @@ class TrackAMeltingTemperatureTest {
                 if (!recipe.has("neoforge:conditions") || isGatedOnItsOwnInputOnly(recipe)) {
                     continue; // Not gated on another mod -- Track B and vanilla recipes are untouched (#954).
                 }
+                if (recipe.getAsJsonArray("neoforge:conditions").toString().contains("\"modid\":\"caverns_and_chasms\"")) {
+                    continue; // Vanilla rails and chains, cheaper with that mod. Iron and gold keep their own heat.
+                }
                 String materialId = materialIdFor(file.getFileName().toString());
                 if (NATIVE_CRUSHED.contains(materialId)) {
                     continue; // Gated on Create's item only; the metal derives its heat like its other forms.

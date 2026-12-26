@@ -1,8 +1,7 @@
 {
-  "input": [
-    { "item": "minecraft:golden_shovel" },
-    { "item": "minecraft:powered_rail" }
-  ],
+  "input": {
+    "item": "minecraft:golden_shovel"
+  },
   "fluid": "forgeweave:molten_gold",
   "amount": 144
 }
