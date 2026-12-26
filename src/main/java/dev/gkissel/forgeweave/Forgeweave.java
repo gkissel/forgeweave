@@ -102,6 +102,7 @@ import dev.gkissel.forgeweave.menu.CasterHubViewPayload;
 import dev.gkissel.forgeweave.menu.CasterCastsPayload;
 import dev.gkissel.forgeweave.menu.CasterViewPayload;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
+import dev.gkissel.forgeweave.menu.PlayerlessSmithing;
 import dev.gkissel.forgeweave.menu.RegisteredTools;
 import dev.gkissel.forgeweave.menu.FillBlueprintPayload;
 import dev.gkissel.forgeweave.menu.RenameStationItemPayload;
@@ -578,6 +579,7 @@ public class Forgeweave {
         // loud failure and log any id a mod claimed that Forgeweave already owns.
         ForgeweaveTraits.closeApiRegistration();
         ForgeweaveModifiers.closeApiRegistration();
+        PlayerlessSmithing.install(); // #1510: not earlier, because it reads the table that closing the window fixes
         LOGGER.info("Forgeweave common setup complete");
     }
 }
