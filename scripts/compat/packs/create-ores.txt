@@ -1,4 +1,4 @@
-# SKIP on 26.1.2: Create and Create Nuclear have no 26.1.2 NeoForge build (checked 2026-12-20)
+# SKIP on 26.4.1: Create and Create Nuclear have no 26.4 NeoForge build (checked 2026-12-26)
 # Issue #1250, not a checklist group: Create with Create Nuclear, a lead provider that no gate names. Lead
 # has to load from the c:ingots/lead tag alone. Create Nuclear has uranium ore but no uranium ingot, so
 # uranium loads from c:raw_materials/uranium and pours into tool parts only.

@@ -1,4 +1,4 @@
-# SKIP on 26.1.2: EMI has no 26.1.2 NeoForge build (checked 2026-10-26)
+# SKIP on 26.4.1: EMI has no 26.4 NeoForge build (checked 2026-12-26)
 # Group 3 (lines 110-111): EMI instead of JEI. Both lines are client checks; the server run covers the
 # boot, the log and the save passes with EMI loaded.
 

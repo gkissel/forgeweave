@@ -59,10 +59,10 @@ runs with the rest. `base.txt` is the `run/mods` base pack, included by g8 and g
 one, then two, lead providers that no Forgeweave gate lists (issue #1250). `open-forms.txt` runs the same
 way: several mods that each add their own plates, gears, rods, wires and dusts of the same metals.
 `create-addon-metals.txt` does too: the Create addons that add nethersteel, obdurium, lithium and thorium
-(issue #1335). None of them has a 26.3 build, so on this branch it is a SKIP.
+(issue #1335). None of them has a 26.4 build, so on this branch it is a SKIP.
 `common-metals.txt` runs the same way too: the real providers of the metals that melt and cast without a
 Forgeweave tool material (issue #1277). `create-spout.txt` also runs only by name: Create's spout pouring
-into the casting table and basin (issue #1333). Create has no 26.3 build, so on this branch it is a SKIP.
+into the casting table and basin (issue #1333). Create has no 26.4 build, so on this branch it is a SKIP.
 `ae2.txt` runs by name as well: Applied Energistics 2 networks that order from the Casters (issue #1329).
 One directive per line; `#` starts a comment.
 
@@ -107,6 +107,17 @@ earlier Forgeweave release targets 26.1.2, so the 1.21.1 to 26.1.2 world upgrade
   `allthemodium-26.1.2-4.2.0.jar` with `alltheores-4.0.4.jar` (`g10-allthemodium`). Modrinth's
   Allthemodium 3.0.1 is the 1.21.1 jar with 26.1.x tags, so it isn't used.
 
+### On Minecraft 26.4.1
+
+The active lines of every pack are pinned to 26.4.1 (checked 2026-12-26 on Modrinth and CurseForge), and
+each file keeps the 26.3 lines as comments. Where a project only tags 26.4, that build is used.
+
+- Runs: `g1`, `g2` (JEI, which now needs its `mezzconfig` jar beside it), `g4` (Jade), `g8` (Occultism,
+  Mekanism and Mekanism Generators, back as alphas), `g13` (Occultism and Silent Gear, which is back),
+  `g14` (CC:Tweaked), and by name `ae2` and `common-metals`.
+- SKIP: `g3`, `g5` (WTHIT), `g6` (Better Combat), `g7`, `g9` to `g12`, `g13-iceandfire`, `open-forms` and
+  every `create-*` pack. Each file's SKIP line names the mods without a 26.4 build.
+
 ## The previous-release world
 
 The upgrade pass doesn't use a saved world. It builds one: the beta.12 jar (pinned by sha512 on
@@ -123,7 +134,7 @@ reproducible equivalent, and CI can build it too.
 | `FW_JAVA` | `$JAVA_HOME/bin/java`, else `java` | The java for the NeoForge installer and the server (`mk.sh` writes it into each server's `run.sh`). NeoForge 26.1.2 needs Java 25 or newer; anything older stops the run. A JDK 25 Gradle provisioned works, e.g. `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java`. |
 | `FW_COMPAT_JAR_DIRS` | none | Colon-separated jar directories, searched by file name and hash before any download. |
 | `FW_COMPAT_CACHE` | `~/.cache/forgeweave-compat` | Downloaded jars, and the NeoForge server install. |
-| `FW_NEO_VERSION` | `neo_version` in `gradle.properties` | The NeoForge version of the server. The `ae2` pack needs a newer one than the mod, see its file. |
+| `FW_NEO_VERSION` | `neo_version` in `gradle.properties` | The NeoForge version of the server, for a partner mod that needs a newer one than `gradle.properties` pins. |
 | `FW_SERVER_BASE` | `$FW_COMPAT_CACHE/neoforge-<neo_version>` | A NeoForge server install (`run.sh`, `libraries/`). Installed from maven.neoforged.net when missing. |
 | `FW_COMPAT_OUT` | `build/compat` | Output directory. |
 | `FW_COMPAT_FIXTURES` | `src/test/resources/fixtures/save_compat` | The corpus. |
@@ -152,9 +163,9 @@ They work on their own too, against any server directory `mk.sh` built:
 
 These checklist lines stay manual. `docs/releasing.md` lists them as manual steps.
 
-On 26.3 none of the three can run yet, by hand or otherwise: Draconic Evolution, Create, Immersive
-Engineering, EnderIO and Allthemodium have no 26.3 NeoForge build, so `g8` and `base.txt` leave them out
-and `g10-allthemodium` is a SKIP (see "On Minecraft 26.1.2" above and each pack's header). The notes below
+On 26.4.1 none of the three can run yet, by hand or otherwise: Draconic Evolution, Create, Immersive
+Engineering, EnderIO and Allthemodium have no 26.4 NeoForge build, so `g8` and `base.txt` leave them out
+and `g10-allthemodium` is a SKIP (see "On Minecraft 26.4.1" above and each pack's header). The notes below
 are for when those mods come back.
 
 - Line 129, Draconic Evolution module and fusion state. g8 loads Draconic Evolution, but no fixture

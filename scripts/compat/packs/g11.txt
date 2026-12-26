@@ -1,4 +1,4 @@
-# SKIP on 26.1.2: Eternal Ores has no 26.1.2 NeoForge build (checked 2026-10-26)
+# SKIP on 26.4.1: Eternal Ores and Just Dire Things have no 26.4 NeoForge build (checked 2026-12-26)
 # Group 11 (lines 224-227): JEI, Just Dire Things (CurseForge only, a local jar) and Eternal Ores, with
 # none of the original providers. Line 224: the four JDT materials; line 227: the 19 dedupe materials.
 

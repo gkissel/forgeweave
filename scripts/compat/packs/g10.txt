@@ -1,4 +1,4 @@
-# SKIP on 26.1.2: Elementarium has no 26.1.2 NeoForge build (checked 2026-10-26)
+# SKIP on 26.4.1: Elementarium and Allthemodium have no 26.4 NeoForge build (checked 2026-12-26)
 # Group 10 (lines 216-223): JEI, Elementarium and Allthemodium. Line 216: the six Elementarium
 # materials; line 218: `elementariumMaterials = false` registers none of them (the toggles-off pass).
 # g10-allthemodium.txt runs the Allthemodium half on its own.

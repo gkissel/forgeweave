@@ -1,4 +1,4 @@
-# SKIP on 26.1.2: Mekanism and Eternal Ores have no 26.1.2 NeoForge build (checked 2026-10-26)
+# SKIP on 26.4.1: Eternal Ores has no 26.4 NeoForge build; Mekanism has one and runs in g8 (checked 2026-12-26)
 # Group 12 (line 228): JEI, Eternal Ores and Mekanism: both provide tin, which stays one material.
 
 # mod modrinth jei 19.43.0.393 04ea7c24a00b980851a34b71899c44731df5b830feafe4172641ae5f42432aabd34ba2ea57fa8f0577823bed0212c4214d409a8ea2060038deed0e8e7e237e81 jei-1.21.1-neoforge-19.43.0.393.jar

@@ -1,9 +1,7 @@
 # Issue #1329, not a checklist group: Applied Energistics 2's Pattern Providers and the Casters, on real ME
-# networks. EnderIO, whose gear the 1.21.1 rig casts, has no 26.3 build, so this one casts a tool part.
-# This AE2 and GuideME need NeoForge 26.3.0.100 or newer, and gradle.properties pins an older one. Run the
-# pack with FW_NEO_VERSION=26.3.0.119, which its counts are for.
-mod modrinth ae2 26.3.3-alpha 5224ebdb7afb5395d9a88672306036b9eb1856f395c9bddba53249d2f05264dfeae6bdbad40d6feaab6d4124e91a489be31c927001efa719e9f1571ae62272b8 appliedenergistics2-26.3.3-alpha.jar
-mod modrinth guideme 26.3.7-alpha 8baf0f39168b59faed239689a220fe041c490c09d71086ec5986e6b34463f0c56230cc0ba48c75fe8aaba9e30716416118d15d27ea938bee816d4f91557466f4 guideme-26.3.7-alpha.jar
+# networks. EnderIO, whose gear the 1.21.1 rig casts, has no 26.4 build, so this one casts a tool part.
+mod modrinth ae2 26.4.1-alpha c0ecbfed53d80fdd83154e3d7e7f2410662f13a50737a983a86be3f6f48b70e5d65aae0c1dedea135a8f7eb1d61764bcfd6a8aa47952d3d7a74ac423e1897e9d appliedenergistics2-26.4.1-alpha.jar
+mod modrinth guideme 26.4.3-alpha c3e84909d9d9b44369cb5ce3ff4a4a2572557a191229a641afd6fc27c64ffb179bfa982ff268f96a481639e822a5bdf27884a2e496c016a9373c15fee524e485 guideme-26.4.3-alpha.jar
 # 1.21.1:
 # mod modrinth ae2 19.2.20 5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9 appliedenergistics2-19.2.20.jar
 # mod modrinth guideme 21.1.22 2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24 guideme-21.1.22.jar
@@ -13,3 +11,7 @@ recipes-off 3375
 materials 83
 materials-off 83
 rig ae2-caster
+
+# 26.3:
+# mod modrinth ae2 26.3.3-alpha 5224ebdb7afb5395d9a88672306036b9eb1856f395c9bddba53249d2f05264dfeae6bdbad40d6feaab6d4124e91a489be31c927001efa719e9f1571ae62272b8 appliedenergistics2-26.3.3-alpha.jar
+# mod modrinth guideme 26.3.7-alpha 8baf0f39168b59faed239689a220fe041c490c09d71086ec5986e6b34463f0c56230cc0ba48c75fe8aaba9e30716416118d15d27ea938bee816d4f91557466f4 guideme-26.3.7-alpha.jar

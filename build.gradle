@@ -21,26 +21,26 @@ sourceSets.main.resources {
     srcDir('src/generated/resources')
 }
 
-// COMPAT_DISABLED: partner mods with no Minecraft 26.3 NeoForge build anywhere (Modrinth,
-// CurseForge or their own maven, checked 2026-10-29), so their API jars are not on the classpath
+// COMPAT_DISABLED: partner mods with no Minecraft 26.4 NeoForge build anywhere (Modrinth,
+// CurseForge or their own maven, checked 2026-12-26), so their API jars are not on the classpath
 // and the files that name their types cannot compile. The files stay in the tree for when a build
 // ships; each integration's entry point is still reached only inside its ModList guard, which on
-// 26.3 logs that the integration is unavailable instead of registering anything. Datagen keeps
+// 26.4.1 logs that the integration is unavailable instead of registering anything. Datagen keeps
 // emitting their recipe JSON, all of it behind `neoforge:conditions` on the partner's modid.
 //   EMI (emi) -- the native plugin; JEI still covers recipe viewing.
 //   Draconic Evolution (draconicevolution) -- fusion upgrades, module host, guardian crystals.
 //   Create (create) -- the goggles helmet modifier.
-//   Mekanism (mekanism) -- MekaTool/MekaSuit module container.
 //   Ponder, Catnip, Flywheel (ponder) -- no longer embedded; the in-game build tutorial scenes go
 //     dark, and ForgeweavePonderHint.PONDER_HAS_A_BUILD keeps the "install Ponder" chat hint off.
 //   KubeJS, Rhino (kubejs) -- script-defined traits; datapack traits still load. Better Advanced
-//     Tooltips, disabled with them on 26.2, has a 26.3 build and is back on the test classpath.
+//     Tooltips, which only KubeJS needs, stops at 26.3 and is off the test classpath again.
 //   Apotheosis, Placebo, Apothic Attributes (apotheosis) -- gems seated in sockets grant nothing;
 //     the socket bookkeeping and the affix/enchanting gates stay, as on an install without it.
 //   Mystical Agriculture, Cucumber (mysticalagriculture) -- the essence crops and tinkerable
 //     (augment-slot) tools and armor.
 //   WTHIT (wthit) -- the second block overlay; Jade still covers it. WTHIT loads the plugin from
 //     wthit_plugins.json itself, so without WTHIT nothing ever reaches the excluded classes.
+// Mekanism was on this list on 26.2 and 26.3. It has a 26.4.1 build and is back.
 def compatDisabledMain = [
         'dev/gkissel/forgeweave/emi/**',
         'dev/gkissel/forgeweave/compat/draconic/FusionUpgradeRecipe.java',
@@ -496,7 +496,7 @@ dependencies {
     // disabled on 26.4.1 (no partner build, see COMPAT_DISABLED above): testRuntimeOnly "dev.latvian.mods:rhino:${rhino_version}"
     // KubeJS 26.1 lists Better Advanced Tooltips as optional but loads its BATIcons class while
     // registering, so the unit-test run needs the jar too.
-    testRuntimeOnly("dev.latvian.mods:better-advanced-tooltips:${bat_version}") { transitive = false }
+    // disabled on 26.4.1 (no partner build, see COMPAT_DISABLED above): testRuntimeOnly("dev.latvian.mods:better-advanced-tooltips:${bat_version}") { transitive = false }
 
     // Issue #915 (M8 deep compat): Draconic Evolution's fusion crafting. compileOnly plus the test
     // classpath, and deliberately no localRuntime -- the same call Jade and KubeJS made above, for

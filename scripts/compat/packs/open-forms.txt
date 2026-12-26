@@ -1,4 +1,4 @@
-# SKIP on 26.1.2: Create, Immersive Engineering and Modern Industrialization have no 26.1.2 NeoForge build (checked 2026-12-20)
+# SKIP on 26.4.1: Create, Immersive Engineering and Modern Industrialization have no 26.4 NeoForge build (checked 2026-12-26)
 # Follow-up to issue #1250, not a checklist group: five mods that each add their own plates, gears, rods,
 # wires, dusts and raw ores of the same metals, with Create Nuclear's uranium, which has no ingot.
 

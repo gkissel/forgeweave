@@ -111,7 +111,7 @@ jobs:
           java: Java 25
 
           # Explicit list because mc-publish otherwise mirrors neoforge.mods.toml, which names every mod
-          # with an integration. Ponder and Flywheel are not here: neither has a Minecraft 26.3 build, so
+          # with an integration. Ponder and Flywheel are not here: neither has a Minecraft 26.4 build, so
           # the jar embeds nothing (build.gradle's COMPAT_DISABLED). Add both as embedded when its jarJar
           # lines come back. EMI is left off for the same reason.
           dependencies: |

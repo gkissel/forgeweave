@@ -171,8 +171,8 @@ README's Gaps section says why each one isn't automated:
   back on brings everything back.
 - Line 220: Track B ores generate in Allthemodium's mining dimension.
 
-On 26.3 these three can't run yet: Draconic Evolution, Create, Immersive Engineering, EnderIO and
-Allthemodium have no 26.3 NeoForge build. Check them once those mods have one.
+On 26.4.1 these three can't run yet: Draconic Evolution, Create, Immersive Engineering, EnderIO and
+Allthemodium have no 26.4 NeoForge build. Check them once those mods have one.
 
 ## Publishing
 
@@ -190,7 +190,7 @@ version, and builds and publishes with Java 25, which 26.1 requires.
 **Push release tags one per `git push`.** GitHub creates no push events when more than three tags are pushed at once, so `git push --tags` or a single push naming all four `mc*-v*` tags starts no release run at all. The tag ruleset also blocks tag deletion, so a tag that never triggered can't be re-pushed. 1.0.12 was lost this way and shipped as 1.0.13. Push each line's tag on its own:
 
 ```bash
-for t in mc1.21.1-vX.Y.Z mc26.1.2-vX.Y.Z mc26.2-vX.Y.Z mc26.3-vX.Y.Z; do git push origin "$t"; done
+for t in mc1.21.1-vX.Y.Z mc26.1.2-vX.Y.Z mc26.2-vX.Y.Z mc26.3-vX.Y.Z mc26.4.1-vX.Y.Z; do git push origin "$t"; done
 ```
 
 Then check `gh run list --workflow release.yml` shows one run per tag.

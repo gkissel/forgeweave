@@ -20,7 +20,7 @@ import net.neoforged.fml.ModList;
  */
 public final class ForgeweavePonderHint {
     /**
-     * The switch for the whole hint. Ponder has no build for Minecraft 26.3, so telling a player to
+     * The switch for the whole hint. Ponder has no build for Minecraft 26.4.1, so telling a player to
      * install it is advice nobody can follow. Set this to {@code true} once a build exists, and drop
      * {@code AdvancementGameTests#theFirstCoreInteractionSendsNoMessage} with it. While it is
      * {@code false} nothing is recorded on the player either, so everyone still gets the hint once

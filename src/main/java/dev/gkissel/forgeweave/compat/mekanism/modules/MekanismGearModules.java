@@ -61,7 +61,7 @@ public final class MekanismGearModules {
     public record ModuleWiring(String id, Wiring wiring, String note) {}
 
     /**
-     * Every module Mekanism 10.7.19 registers, and where each one lands. Total by construction:
+     * Every module Mekanism 10.8.0 registers, and where each one lands. Total by construction:
      * {@code MekanismModuleWiringTest} walks {@code mekanism.common.registries.MekanismModules}' own
      * fields and fails on an id this table does not name, so a Mekanism update that adds a module
      * cannot slip through as a silently dropped effect.

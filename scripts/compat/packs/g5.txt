@@ -1,5 +1,5 @@
 # Group 5 (lines 114-115): JEI, WTHIT and bad packets, no Jade. WTHIT has only a beta for 26.1.2.
-# SKIP on 26.3: WTHIT and Bad Packets have no 26.3 NeoForge build (checked 2026-10-29)
+# SKIP on 26.4.1: WTHIT and Bad Packets have no 26.4 NeoForge build; the newest are for 26.3 (checked 2026-12-26)
 
 mod modrinth jei 31.17.0.100 bdedfbdd72840e8fadd67d400aa4d6a91960ded85c0acf7ec4d482edbb4c5618b0ec08a0d068fb5e38aa9a32769cae479f4c333717b1049408786f325887051c jei-26.3-neoforge-31.17.0.100.jar
 # no 26.3 NeoForge build (checked): mod modrinth wthit neo-20.0.0 9745804e0bdefa99194e1a099eb424f6f9d3f96531ae44141d9ec393925d3c6bbd85ccb6dd11b3456675943073aafd31220465f96551d34d9648cb84bc842ba8 wthit-26.2-neo-20.0.0.jar

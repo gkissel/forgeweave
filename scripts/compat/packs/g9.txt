@@ -6,7 +6,7 @@
 # Reduced on 26.1.2 (checked 2026-10-26): Mekanism Generators has no 26.1.2 NeoForge build, and neither
 # do base.txt's Create, Mekanism and Immersive Engineering, so lines 171 and 196 and the alumite, osmium
 # and tin materials are not covered.
-# SKIP on 26.2 and 26.3: Mystical Agriculture, Mystical Agradditions, Neo Vitae and the Apotheosis family (the `without` pass) have no 26.2 NeoForge build (checked 2026-10-29)
+# SKIP on 26.4.1: Mystical Agriculture, Mystical Agradditions, Neo Vitae and the Apotheosis family (the `without` pass) have no 26.4 NeoForge build (checked 2026-12-26)
 
 include base.txt
 mod modrinth jei 31.17.0.100 bdedfbdd72840e8fadd67d400aa4d6a91960ded85c0acf7ec4d482edbb4c5618b0ec08a0d068fb5e38aa9a32769cae479f4c333717b1049408786f325887051c jei-26.3-neoforge-31.17.0.100.jar

@@ -104,7 +104,7 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
 [[dependencies.${mod_id}]]
     modId="darkmodeeverywhere"
     type="optional"
-    versionRange="[26.3,26.4)"
+    versionRange="[26.4,26.5)"
     ordering="AFTER"
     side="CLIENT"
 
@@ -204,12 +204,13 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
 # Ordering AFTER because the module container's default data component is Mekanism's own, so its
 # registries have to exist before Forgeweave's items are built.
 #
-# The lower bound is the version this integration was written against. The range is left open at the
-# top rather than pinned to a maximum this ticket cannot test against.
+# The lower bound is the first version that reads a gear item's modules from the supported_modules data
+# map, which is how Forgeweave names them now. The range is left open at the top rather than pinned to
+# a maximum this ticket cannot test against.
 [[dependencies.${mod_id}]]
     modId="mekanism"
     type="optional"
-    versionRange="[10.7.19,)"
+    versionRange="[10.8.0,)"
     ordering="AFTER"
     side="BOTH"
 
@@ -242,10 +243,10 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
     side="BOTH"
 # Applied Energistics 2 compat (docs/autocrafting.md) is optional: without it the mod is unchanged. With
 # it, a Pattern Provider hands whole patterns to a Seared Caster or an Alloy Caster
-# (dev.gkissel.forgeweave.compat.ae2). The lower bound is the first release for 26.3, which the compat pack has passed on.
+# (dev.gkissel.forgeweave.compat.ae2). The lower bound is the first release for 26.4.1, which the compat pack has passed on.
 [[dependencies.${mod_id}]]
     modId="ae2"
     type="optional"
-    versionRange="[26.3.1-alpha,)"
+    versionRange="[26.4.1-alpha,)"
     ordering="AFTER"
     side="BOTH"

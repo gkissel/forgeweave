@@ -4,7 +4,7 @@
 # sha512 as the 1.21.1 pin) tagged with 26.1.x, so it is not used. Allthemodium 26.1.2-4.2.0 declares
 # All The Ores 4.0.0 or newer and GeckoLib 5.5 or newer. Stage allthemodium-26.1.2-4.2.0.jar and
 # alltheores-4.0.4.jar (CurseForge files 9120636 and 8023670) in a FW_COMPAT_JAR_DIRS directory.
-# SKIP on 26.2 and 26.3: Allthemodium and AllTheOres have no 26.2 NeoForge build; the newest is 26.1.2-4.2.0 (checked 2026-10-29)
+# SKIP on 26.4.1: Allthemodium and AllTheOres have no 26.4 NeoForge build; the newest is 26.1.2-4.3.0 (checked 2026-12-26)
 
 mod modrinth jei 31.17.0.100 bdedfbdd72840e8fadd67d400aa4d6a91960ded85c0acf7ec4d482edbb4c5618b0ec08a0d068fb5e38aa9a32769cae479f4c333717b1049408786f325887051c jei-26.3-neoforge-31.17.0.100.jar
 mod local - allthemodium-26.1.2-*.jar
