@@ -1,0 +1,10 @@
+{
+  "type": "forgeweave:gated_shapeless",
+  "category": "building",
+  "ingredients": [
+    "forgeweave:seared_rope_trim"
+  ],
+  "result": {
+    "id": "forgeweave:seared_honeycomb"
+  }
+}

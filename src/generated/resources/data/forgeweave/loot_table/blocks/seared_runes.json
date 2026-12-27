@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "forgeweave:seared_runes"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "forgeweave:blocks/seared_runes"
+}

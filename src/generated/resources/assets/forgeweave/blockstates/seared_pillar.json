@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "axis=x,tier=deep": {
+      "model": "forgeweave:block/seared_pillar_horizontal_deep",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,tier=end": {
+      "model": "forgeweave:block/seared_pillar_horizontal_end",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,tier=nether": {
+      "model": "forgeweave:block/seared_pillar_horizontal_nether",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,tier=standard": {
+      "model": "forgeweave:block/seared_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,tier=deep": {
+      "model": "forgeweave:block/seared_pillar_deep"
+    },
+    "axis=y,tier=end": {
+      "model": "forgeweave:block/seared_pillar_end"
+    },
+    "axis=y,tier=nether": {
+      "model": "forgeweave:block/seared_pillar_nether"
+    },
+    "axis=y,tier=standard": {
+      "model": "forgeweave:block/seared_pillar"
+    },
+    "axis=z,tier=deep": {
+      "model": "forgeweave:block/seared_pillar_horizontal_deep",
+      "x": 90
+    },
+    "axis=z,tier=end": {
+      "model": "forgeweave:block/seared_pillar_horizontal_end",
+      "x": 90
+    },
+    "axis=z,tier=nether": {
+      "model": "forgeweave:block/seared_pillar_horizontal_nether",
+      "x": 90
+    },
+    "axis=z,tier=standard": {
+      "model": "forgeweave:block/seared_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

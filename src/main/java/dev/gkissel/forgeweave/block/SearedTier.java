@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 /**
  * The walls of a smeltery wear the tier of the core they are built around (maintainer request,
  * 2026-09-05, widened to every wall block on 2026-09-06). Every block {@code SmelteryScan} accepts
- * in a wall or floor -- the twelve plain seared blocks, seared glass, the tank, gauge and window,
+ * in a wall or floor -- the twelve plain seared blocks and the thirteen decorative ones, seared glass, the tank, gauge and window,
  * the drain, duct and chute, the energized tank -- carries {@link #TIER}; swap a Standard Core for a Nether Core, or
  * pour a core up a tier ({@code CoreTransformRecipe}), and the whole shell takes that tier's look,
  * spreading out from the core over {@link #WAVE_TICKS} the way Just Dire Things' goo creeps across
