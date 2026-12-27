@@ -1,11 +1,9 @@
 {
   "station": "basin",
-  "fluid": "forgeweave:molten_elementarium_palladium",
+  "fluid": "forgeweave:molten_elementarium_tantalum",
   "amount": 1296,
   "result": {
-    "common_tag": [
-      "c:storage_blocks/palladium"
-    ]
+    "id": "elementarium:tantalum_block"
   },
   "neoforge:conditions": [
     {
@@ -17,10 +15,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:storage_blocks/palladium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:tantalum_block"
     }
   ]
 }

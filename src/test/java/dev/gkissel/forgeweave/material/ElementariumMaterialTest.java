@@ -106,6 +106,29 @@ class ElementariumMaterialTest {
         }
     }
 
+    /**
+     * Elementarium writes its {@code c:} tags while the game runs, and {@code CommonTagCondition} reads the
+     * tag files a mod ships, so rows that waited for a tagged nugget or block never loaded with it alone.
+     */
+    @Test
+    void nuggetAndBlockCastsPourElementariumsOwnItems() throws IOException {
+        Path casting = projectRoot().resolve("src/main/resources/data/forgeweave/forgeweave/casting_recipe");
+        for (String metal : new String[] {"vanadium", "chromium", "molybdenum", "palladium", "hafnium", "tantalum"}) {
+            for (String form : new String[] {"nugget", "clay_nugget", "block"}) {
+                String name = form + "_elementarium_" + metal;
+                assertTrue(Files.notExists(casting.resolve(name + "_common.json")), name + " must not wait for a tag file");
+                JsonObject row = JsonParser.parseString(Files.readString(casting.resolve(name + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();
+                String item = "elementarium:" + metal + (form.equals("block") ? "_block" : "_nugget");
+                assertEquals(item, row.getAsJsonObject("result").get("id").getAsString(), name);
+                assertEquals("forgeweave:molten_elementarium_" + metal, row.get("fluid").getAsString(), name);
+                assertEquals(form.equals("block") ? 1296 : 16, row.get("amount").getAsInt(), name);
+                var expected = readMaterial("elementarium_" + metal).getAsJsonArray("neoforge:conditions");
+                expected.add(JsonParser.parseString("{\"type\":\"neoforge:item_exists\",\"item\":\"" + item + "\"}"));
+                assertEquals(expected, row.getAsJsonArray("neoforge:conditions"), name + " loads with the metal and its item only");
+            }
+        }
+    }
+
     private static JsonObject readMaterial(String id) throws IOException {
         Path path = projectRoot().resolve("src/main/resources/data/forgeweave/forgeweave/material/" + id + ".json");
         assertTrue(Files.exists(path), "missing shipped material JSON (run "

@@ -12,7 +12,8 @@ they clone unchanged. Only the ingot row casts into the *provider's* own item, a
 one concrete id is independently verified (it is the same id the material's own `neoforge:item_exists`
 condition already names). Nugget and block rows never name an item: common_form_casting_recipes
 writes them with a `common_tag` result, which pours whichever tagged nugget or block is installed, and
-a condition that keeps the row out when no mod ships one. They are the `*_common.json` files.
+a condition that keeps the row out when no mod ships one. They are the `*_common.json` files. Elementarium's
+six metals are the exception: it ships no tag files, so their rows name its items.
 
 Usage: python3 scripts/generate_compat_smeltery.py
 """
@@ -296,6 +297,18 @@ def common_form_casting_recipes() -> None:
         gate = row.get("neoforge:conditions", [])
         prefer = list(dict.fromkeys(item.split(":")[0] for item in extract_provider_items(gate)))
         for form, (family, amount) in COMMON_FORMS.items():
+            if metal in INGOT_RESULT_OVERRIDES:
+                # Elementarium writes its tags while the game runs, and the tag condition reads the tag
+                # files a mod ships, so it never saw them. Its own ids are known, like the ingot's.
+                item = INGOT_RESULT_OVERRIDES[metal].removesuffix("ingot") + form.removeprefix("clay_")
+                data = json.loads((CASTING_DIR / f"{form}_cobalt.json").read_text())
+                data["fluid"] = row["fluid"]
+                data["amount"] = amount
+                data["result"] = {"id": item}
+                data["neoforge:conditions"] = [*gate, {"type": "neoforge:item_exists", "item": item}]
+                write_json(CASTING_DIR / f"{form}_{metal}.json", data)
+                total += 1
+                continue
             if (CASTING_DIR / f"{form}_{metal}.json").exists() or (form == "block" and metal in NO_COMMON_BLOCK):
                 continue
             tags = [f"c:{family}/{name}" for name in names]
@@ -313,7 +326,7 @@ def common_form_casting_recipes() -> None:
                 data["priority"] = -1
             write_json(CASTING_DIR / f"{form}_{metal}_common.json", data)
             total += 1
-    print(f"wrote {total} common-tag nugget and block casting recipes")
+    print(f"wrote {total} nugget and block casting recipes for other mods' metals")
 
 
 def alloy_casting_recipes() -> None:

@@ -1,15 +1,14 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:cast_nugget"
+    "item": "forgeweave:clay_cast_nugget"
   },
-  "fluid": "forgeweave:molten_elementarium_molybdenum",
+  "fluid": "forgeweave:molten_elementarium_tantalum",
   "amount": 16,
   "result": {
-    "common_tag": [
-      "c:nuggets/molybdenum"
-    ]
+    "id": "elementarium:tantalum_nugget"
   },
+  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -20,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/molybdenum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:tantalum_nugget"
     }
   ]
 }
