@@ -240,7 +240,11 @@ public final class ModifierApplication {
             return Optional.of(Outcome.rejected(Component.translatable("gui.forgeweave.modifier.invalid_reagent")));
         }
 
-        ItemStack current = tool;
+        Optional<Component> wasted = replacedInTheSameCraft(recipes);
+        if (wasted.isPresent()) {
+            return Optional.of(Outcome.rejected(wasted.get()));
+        }
+        ItemStack current = ModifierReplacement.settled(tool);
         int[] used = new int[freeSlots.size()];
         for (ModifierRecipe recipe : recipes) {
             // Every slot holding one of this recipe's reagent forms pools into its application
@@ -262,6 +266,21 @@ public final class ModifierApplication {
             }
         }
         return Optional.of(Outcome.applied(current, Arrays.stream(used).boxed().toList()));
+    }
+
+    /**
+     * Refuses a loadout that buys a modifier and, in the same craft, the one that takes its place: the
+     * first one's reagents would be gone for nothing ({@link ModifierReplacement#wastes}).
+     */
+    private static Optional<Component> replacedInTheSameCraft(List<ModifierRecipe> recipes) {
+        List<ResourceLocation> bought = recipes.stream().map(ModifierRecipe::modifier).toList();
+        return bought.stream().flatMap(id -> wasted(bought, id).stream()).findFirst();
+    }
+
+    /** Why {@code id} is not worth buying along with the rest of {@code bought}, or empty when it is. */
+    static Optional<Component> wasted(List<ResourceLocation> bought, ResourceLocation id) {
+        return bought.stream().filter(other -> ModifierReplacement.wastes(other, id)).findFirst()
+                .map(stronger -> Component.translatable("gui.forgeweave.modifier.replaced", name(stronger), name(id)));
     }
 
     /**
@@ -302,6 +321,8 @@ public final class ModifierApplication {
         if (unsupported.isPresent()) {
             return Outcome.rejected(unsupported.get());
         }
+        // #1498: whatever this one replaces comes off first, so its slot can pay for the newcomer.
+        tool = ModifierReplacement.makeRoomFor(tool, recipe.modifier());
         // Issue #776: an AND-type combo recipe needs every declared reagent satisfied at once, which
         // #apply's pooled-currency arithmetic below cannot express (it treats every same-valued slot
         // as one interchangeable form -- exactly the OR reading #apply was built for).
@@ -483,6 +504,7 @@ public final class ModifierApplication {
         // Issue #737's proposed balance: creative flight is refused until the same chestplate already
         // carries elytra flight.
         if (modifier.requiresElytraFlightFirst()
+                && ForgeweaveModifiers.entry(tool, recipe.modifier()) == null // #1498: it took elytra flight's place.
                 && ForgeweaveModifiers.entry(tool, ForgeweaveModifiers.ELYTRA_FLIGHT_ID) == null) {
             return Optional.of(Component.translatable("gui.forgeweave.modifier.requires_elytra_flight"));
         }
@@ -705,6 +727,7 @@ public final class ModifierApplication {
      */
     public static Outcome applyLevel(HolderLookup.Provider registries, ItemStack tool, ResourceLocation modifier,
             int level) {
+        tool = ModifierReplacement.makeRoomFor(tool, modifier);
         Optional<Component> incompatible = ModifierCompatibility.refusal(tool, modifier, name(modifier));
         if (incompatible.isPresent()) {
             return Outcome.rejected(incompatible.get());
@@ -766,6 +789,7 @@ public final class ModifierApplication {
      */
     public static Outcome applyLevelSpendingSlots(HolderLookup.Provider registries, ItemStack tool,
             ResourceLocation modifier, int level) {
+        tool = ModifierReplacement.makeRoomFor(tool, modifier);
         Optional<Component> incompatible = ModifierCompatibility.refusal(tool, modifier, name(modifier));
         if (incompatible.isPresent()) {
             return Outcome.rejected(incompatible.get());

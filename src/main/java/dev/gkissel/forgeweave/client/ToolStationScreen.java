@@ -532,13 +532,17 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         if (!subject.isEmpty()) {
             describeTool(subject);
             if (subject == output) {
-                // Issue #1481: an old armor piece loses its kept bonus to the first swap, so say it first.
-                StationText.swapWarning(registries(), head, output).ifPresent(warning -> {
-                    List<Component> lines = new ArrayList<>(toolLines);
-                    lines.add(0, warning);
-                    lines.add(1, null);
+                // First in the panel, so it is read without scrolling before the result is taken: an old
+                // armor piece loses its kept bonus to the first swap (#1481), a stronger modifier takes
+                // the place of a weaker one (#1498).
+                List<Component> lines = new ArrayList<>();
+                StationText.swapWarning(registries(), head, output).ifPresent(lines::add);
+                lines.addAll(StationText.replacedModifiers(head, output));
+                if (!lines.isEmpty()) {
+                    lines.add(null);
+                    lines.addAll(toolLines);
                     toolLines = lines;
-                });
+                }
             }
         } else {
             toolCaption = tab.title();

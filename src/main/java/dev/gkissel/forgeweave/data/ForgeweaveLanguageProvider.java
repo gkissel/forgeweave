@@ -1134,6 +1134,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.takes", "Modifier slots: %s");
         add("gui.forgeweave.planner.next_level_takes", "Modifier slots for the next level: %s");
         add("gui.forgeweave.planner.costs", "Costs %s");
+        add("gui.forgeweave.planner.replaces", "Takes the place of %s and gives its slot back");
         add("gui.forgeweave.planner.cost", "Modifier cost");
         add("gui.forgeweave.planner.cost.item", "%s %s");
         add("gui.forgeweave.planner.cost.any", "%s %s or similar");
@@ -1147,6 +1148,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.refused.incompatible_modifiers", "clashes");
         add("gui.forgeweave.planner.refused.incompatible_enchantment", "clashes");
         add("gui.forgeweave.planner.refused.requires_elytra_flight", "needs Elytra");
+        add("gui.forgeweave.planner.refused.replaced", "replaced");
         add("gui.forgeweave.planner.refused.modifiers_disabled", "off");
         // The same refusals, and what can be wrong with a code, for the title line. At most 116 pixels wide:
         // PlannerTitleTextTest measures them and says which refusal has none.
@@ -1158,6 +1160,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.title_says.incompatible_modifiers", "Clashes with a modifier");
         add("gui.forgeweave.planner.title_says.incompatible_enchantment", "Enchantment clash");
         add("gui.forgeweave.planner.title_says.requires_elytra_flight", "Needs Elytra Flight");
+        add("gui.forgeweave.planner.title_says.replaced", "Replaced by a modifier");
         add("gui.forgeweave.planner.title_says.modifiers_disabled", "Modifiers are off");
         add("gui.forgeweave.planner.title_says.apotheosis_sockets_disabled", "Gem sockets are off");
         add("gui.forgeweave.planner.title_says.unsupported_tool", "Doesn't fit this item");
@@ -1264,6 +1267,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // set behind the same gate, so the wording covers a heavy plating as well as a hammer head.
         add("gui.forgeweave.tool_station.needs_forge", "This is too large to assemble here. Build it at a Tool Forge.");
         add("gui.forgeweave.tool_station.modifier_slots", "Free slots: %s");
+        // Issue #1498: shown above a result that costs the piece the modifiers its new one replaces.
+        add("gui.forgeweave.tool_station.takes_off", "Taking this removes: %s");
+        add("gui.forgeweave.tool_station.takes_off.slots", "The modifier slots come back. The ingredients do not.");
         // Content-family toggles ticket: this kind of tool, or a part only this kind of tool takes,
         // belongs to a content family the server has switched off. Deliberately does not name the
         // family or the option -- a player at the station cannot act on either.
@@ -1308,6 +1314,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.modifier.unsupported_tool", "%s cannot be applied to this tool.");
         // Issue #737's proposed balance: creative flight refuses to apply before elytra flight does.
         add("gui.forgeweave.modifier.requires_elytra_flight", "This piece must have Elytra Flight before it can take Creative Flight.");
+        // Issue #1498 (ModifierReplacement): the stronger one is already here, or bought in the same craft.
+        add("gui.forgeweave.modifier.replaced", "%1$s takes the place of %2$s, so this piece cannot have both.");
         // Parity audit T23 (issue #454): upstream gui.error.incompatible_trait / incompatible_modifiers /
         // incompatible_enchantments, Modifier#canApply's three refusals in the order it raises them.
         add("gui.forgeweave.modifier.incompatible_trait", "Modifier %s can not be used together with trait %s");
@@ -2336,7 +2344,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 + "as a worn elytra does.");
         add("modifier.forgeweave.creative_flight.name", "Creative Flight");
         add("modifier.forgeweave.creative_flight.description", "Grants creative-style flight while all 4 armor pieces stay "
-                + "worn and unbroken. Needs Elytra Flight first.");
+                + "worn and unbroken, and glides like a worn elytra the rest of the time. Needs Elytra Flight first, then takes "
+                + "its place and gives its modifier slot back.");
 
         // #1007 (docs/SCOPE.md M8, Create compat) -- Forgeweave original, no upstream counterpart.
         add("modifier.forgeweave.goggles.name", "Goggles");
@@ -4794,7 +4803,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         modifierEffects("creative_flight",
                 "Grants creative-style flight while a full set of armor is worn",
                 "Lost the instant a piece is removed or breaks", "Requires Elytra Flight first",
-                "Only fits the chestplate", "One level only", "Costs 1 modifier slot");
+                "Only fits the chestplate", "One level only", "Costs 1 modifier slot",
+                "Takes Elytra Flight's place and gives its 1 slot back, but not the elytra",
+                "Glides like a worn elytra while the set is not complete");
         // #1007 -- Forgeweave original, no upstream counterpart.
         modifierEffects("goggles",
                 "Makes the helmet count as wearing Create's goggles", "Only fits a helmet, heavy or light",

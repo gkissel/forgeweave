@@ -1569,6 +1569,9 @@ public final class ForgeweaveModifiers {
     /** Exposed so {@code ModifierApplication} can gate {@link #CREATIVE_FLIGHT} on it being present first. */
     public static final ResourceLocation ELYTRA_FLIGHT_ID = id("elytra_flight");
 
+    /** Exposed for {@link ModifierReplacement}'s table. */
+    public static final ResourceLocation CREATIVE_FLIGHT_ID = id("creative_flight");
+
     /**
      * Consumes a real elytra to teach the worn chestplate to glide exactly like one, through
      * NeoForge's {@code canElytraFly}/{@code elytraFlightTick} item hooks ({@code ArmorPieceItem}).
@@ -1600,6 +1603,9 @@ public final class ForgeweaveModifiers {
      * already sitting on the same chestplate, so the real price is a spent elytra and two Tool
      * Station trips, not just the nether star -- a nether star alone would buy unconditional creative
      * flight far too cheaply for a survival-reachable modifier.
+     *
+     * <p>It takes elytra flight's place ({@link ModifierReplacement}, issue #1498), so it grants the
+     * glide too. {@code ArmorPieceItem#canElytraFly} keeps the wings shut while the set can fly.
      */
     public static final Modifier CREATIVE_FLIGHT = new Modifier() {
         @Override
@@ -1614,6 +1620,11 @@ public final class ForgeweaveModifiers {
 
         @Override
         public boolean requiresElytraFlightFirst() {
+            return true;
+        }
+
+        @Override
+        public boolean grantsElytraFlight(int level) {
             return true;
         }
 
@@ -1877,7 +1888,7 @@ public final class ForgeweaveModifiers {
             Map.entry(id("blasting"), BLASTING),
             Map.entry(id("veinmine"), VEINMINE),
             Map.entry(ELYTRA_FLIGHT_ID, ELYTRA_FLIGHT),
-            Map.entry(id("creative_flight"), CREATIVE_FLIGHT),
+            Map.entry(CREATIVE_FLIGHT_ID, CREATIVE_FLIGHT),
             Map.entry(GOGGLES_ID, GOGGLES),
             // #969 (M8, D-M8-1): Apotheosis gem sockets. Registered on every install, Apotheosis or
             // not -- the behavior class names no type from that mod, and an id registered with

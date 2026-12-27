@@ -107,7 +107,7 @@ public final class ModifierPlanText {
      * What is left to do to {@code tool} before it is the planned one: done ones in green, and for the rest
      * how much of each reagent {@code carried} already holds. {@code whole} is the plan checked on a new tool.
      */
-    static List<Component> remaining(HolderLookup.Provider registries, ModifierPlan.Result whole, ItemStack tool,
+    public static List<Component> remaining(HolderLookup.Provider registries, ModifierPlan.Result whole, ItemStack tool,
             Iterable<ItemStack> carried) {
         List<PlannedModifier> missing = whole.steps().stream().map(ModifierPlan.Step::planned)
                 .filter(planned -> !ModifierPlan.has(registries, tool, planned)).toList();

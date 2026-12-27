@@ -43,7 +43,7 @@ public final class CreativeFlightHandler {
      * forgeweave:creative_flight} (#737's proposed balance already refuses that modifier anywhere
      * else at the Tool Station, so checking the chestplate slot alone is enough).
      */
-    private static boolean wearsFullCreativeFlightSet(Player player) {
+    static boolean wearsFullCreativeFlightSet(Player player) {
         for (EquipmentSlot slot : new EquipmentSlot[] {
                 EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack stack = player.getItemBySlot(slot);
