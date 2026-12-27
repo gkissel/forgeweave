@@ -20,8 +20,9 @@ import dev.gkissel.forgeweave.jei.IngredientStacks;
  *
  * <p>There are no rules here. Every level is put through {@link ModifierApplication#resolveOne}, the call
  * the Tool Station makes, with exactly the reagents it costs. What the station refuses, the plan refuses
- * with the same message, and what the station would build is {@link Result#built}. A rule added to the
- * station later, such as one modifier taking another's place, holds for plans without touching this.
+ * with the same message, and what the station would build is {@link Result#built}. A plan is one
+ * loadout, so it also refuses what the station refuses to take in one craft: a modifier next to the one
+ * that takes its place ({@link ModifierReplacement#wastes}).
  *
  * <p>The order a player applies things in matters: Extra Modifier has to go on before the modifier that
  * needs its slot, and Creative Flight after Elytra Flight. {@link #check} looks for an order that works
@@ -102,7 +103,8 @@ public final class ModifierPlan {
 
     /**
      * What to plan to get a tool like {@code tool}: the modifiers a station put there, in the order they
-     * went on. A level that is only part full counts as whole. Embossing, Fortified and levels from a
+     * went on. A level that is only part full counts as whole. A modifier that had to go on first and gave up
+     * its place is planned again, as elytra flight is for creative flight. Embossing, Fortified and levels from a
      * fusion craft are left out, because no reagent at the station buys them.
      */
     public static List<PlannedModifier> of(ItemStack tool) {
@@ -110,6 +112,11 @@ public final class ModifierPlan {
         for (ModifierEntry entry : ForgeweaveModifiers.of(tool)) {
             int units = entry.level() - ModifierApplication.fusedLevel(tool, entry.id());
             if (units > 0 && !Embossing.isEmbossment(entry.id()) && !Fortification.isFortification(entry.id())) {
+                for (Identifier first : ModifierReplacement.neededFirst(entry.id())) {
+                    if (ForgeweaveModifiers.entry(tool, first) == null) {
+                        planned.add(new PlannedModifier(first, 1));
+                    }
+                }
                 planned.add(new PlannedModifier(entry.id(), ForgeweaveModifiers.displayLevel(entry.id(), units)));
             }
         }
@@ -137,12 +144,17 @@ public final class ModifierPlan {
             boolean levelByLevel) {
         ItemStack current = tool;
         int[] reached = new int[order.size()];
-        List<Optional<Component>> problems = new ArrayList<>(order.stream().map(p -> Optional.<Component>empty()).toList());
+        List<Identifier> ids = order.stream().map(PlannedModifier::id).toList();
+        List<Optional<Component>> wasted = ids.stream().map(id -> ModifierApplication.wasted(ids, id)).toList();
+        List<Optional<Component>> problems = new ArrayList<>(wasted);
         List<Integer> applied = new ArrayList<>();
         boolean moved = true;
         while (moved) {
             moved = false;
             for (int i = 0; i < order.size(); i++) {
+                if (wasted.get(i).isPresent()) {
+                    continue;
+                }
                 PlannedModifier planned = order.get(i);
                 int goal = levelByLevel ? Math.min(planned.level(), reached[i] + 1) : planned.level();
                 while (reached[i] < goal) {
