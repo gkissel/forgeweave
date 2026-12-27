@@ -1914,7 +1914,9 @@ public final class ForgeweaveModifiers {
             // Issue #1498.
             Map.entry(id("deft"), WornModifiers.DEFT),
             Map.entry(WornModifiers.HUSHED_ID, WornModifiers.HUSHED),
-            Map.entry(WornModifiers.DOUBLE_JUMP_ID, WornModifiers.DOUBLE_JUMP));
+            Map.entry(WornModifiers.DOUBLE_JUMP_ID, WornModifiers.DOUBLE_JUMP),
+            Map.entry(WornModifiers.SLOW_GLIDE_ID, WornModifiers.SLOW_GLIDE),
+            Map.entry(WornModifiers.WATER_WALKING_ID, WornModifiers.WATER_WALKING));
 
     /**
      * docs/SCOPE.md's "8 combat modifiers" (M3 acceptance test 4): the #162/#163 batches' seven
@@ -2434,7 +2436,9 @@ public final class ForgeweaveModifiers {
             // Issue #1498: redstone, and the dark of an echo shard, since Resonant has its bright side.
             Map.entry(id("deft"), TextColor.fromRgb(0xD8322A)),
             Map.entry(WornModifiers.HUSHED_ID, TextColor.fromRgb(0x2F7F86)),
-            Map.entry(WornModifiers.DOUBLE_JUMP_ID, TextColor.fromRgb(0xA9C3F0)));
+            Map.entry(WornModifiers.DOUBLE_JUMP_ID, TextColor.fromRgb(0xA9C3F0)),
+            Map.entry(WornModifiers.SLOW_GLIDE_ID, TextColor.fromRgb(0xCDB98F)),
+            Map.entry(WornModifiers.WATER_WALKING_ID, TextColor.fromRgb(0x4FA05A)));
 
     /**
      * The tool's stats with its modifiers applied, or {@code null} if it has no stat block at all.

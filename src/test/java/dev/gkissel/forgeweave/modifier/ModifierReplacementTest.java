@@ -26,9 +26,9 @@ class ModifierReplacementTest {
 
     @Test
     void eachFlightReplacesTheWeakerOnesAndNotTheOtherWayRound() {
-        assertEquals(Set.of(ForgeweaveModifiers.ELYTRA_FLIGHT_ID, WornModifiers.DOUBLE_JUMP_ID),
+        assertEquals(Set.of(ForgeweaveModifiers.ELYTRA_FLIGHT_ID, WornModifiers.DOUBLE_JUMP_ID, WornModifiers.SLOW_GLIDE_ID),
                 ModifierReplacement.replacedBy(ForgeweaveModifiers.CREATIVE_FLIGHT_ID));
-        assertEquals(Set.of(WornModifiers.DOUBLE_JUMP_ID),
+        assertEquals(Set.of(WornModifiers.DOUBLE_JUMP_ID, WornModifiers.SLOW_GLIDE_ID),
                 ModifierReplacement.replacedBy(ForgeweaveModifiers.ELYTRA_FLIGHT_ID));
         assertFalse(ModifierReplacement.replaces(ForgeweaveModifiers.ELYTRA_FLIGHT_ID, ForgeweaveModifiers.CREATIVE_FLIGHT_ID));
     }
