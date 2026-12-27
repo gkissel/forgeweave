@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
@@ -52,6 +53,7 @@ import dev.gkissel.forgeweave.block.SearedChuteBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.block.SearedTier;
+import dev.gkissel.forgeweave.client.model.ConnectedPaneGeometry;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
@@ -419,6 +421,13 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             simpleBlockWithItem(color.borderless().get(), borderlessStained);
             simpleBlockWithItem(color.glinting().get(), glintingStained);
+        }
+        // #1494 -- the panes, cut from the same frames as the full blocks above.
+        glassPane(ForgeweaveBlocks.CLEAR_GLASS_PANE.get(), "clear_glass",
+                glassPaneModel("clear_glass_pane", "clear_glass", "minecraft:cutout"));
+        ModelFile stainedPane = glassPaneModel("clear_stained_glass_pane", "clear_stained_glass", "minecraft:translucent");
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            glassPane(color.pane().get(), "clear_stained_glass", stainedPane);
         }
 
         slimeIslandBlocks(); // #449 (parity audit T18)
@@ -921,6 +930,27 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
                     .renderType(renderType));
         }
         return models;
+    }
+
+    /**
+     * One clear glass pane (issue #1494). Every state shares one model: ConnectedPaneBakedModel works out
+     * the arms and frame lines. The icon is flat, like vanilla's.
+     */
+    private void glassPane(Block block, String set, ModelFile model) {
+        simpleBlock(block, model);
+        itemModels().withExistingParent(BuiltInRegistries.BLOCK.getKey(block).getPath(), mcLoc("item/generated"))
+                .texture("layer0", connectedSprite(set, "normal"))
+                .renderType("minecraft:translucent");
+    }
+
+    private ModelFile glassPaneModel(String name, String set, String renderType) {
+        BlockModelBuilder model = models().getBuilder(name).renderType(renderType)
+                .texture("particle", connectedSprite(set, "normal"));
+        for (String frame : ConnectedPaneGeometry.FRAMES) {
+            model.texture(frame, connectedSprite(set, frame));
+        }
+        return model.customLoader((builder, helper) -> new CustomLoaderBuilder<BlockModelBuilder>(
+                ConnectedPaneGeometry.ID, builder, helper, false) {}).end();
     }
 
     /** The uncolored block's own sprite is too faint for an icon, so its item model has a stronger one. */
