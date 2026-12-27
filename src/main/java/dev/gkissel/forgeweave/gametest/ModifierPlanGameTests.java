@@ -191,6 +191,16 @@ public class ModifierPlanGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void elytraFlightTakesBothAirModifiersOffThePlan(GameTestHelper helper) {
+        Blueprint both = chestplate(planned("double_jump", 1), planned("slow_glide", 1));
+        helper.assertTrue(check(helper, both).possible(), "the two go together");
+        Blueprint elytra = both.withModifier(id("elytra_flight"), 1);
+        helper.assertTrue(elytra.modifiers().equals(List.of(planned("elytra_flight", 1))), "got " + elytra.modifiers());
+        assertProblem(helper, check(helper, elytra.withModifier(id("slow_glide"), 1)), "slow_glide", "replaced");
+        helper.succeed();
+    }
+
     /** What the station lists under the plan's name while the piece is worked on. */
     @GameTest(template = "empty")
     public static void theStationCountsAReplacedModifierAsDone(GameTestHelper helper) {

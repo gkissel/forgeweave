@@ -35,6 +35,7 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.Fortification;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
+import dev.gkissel.forgeweave.modifier.ModifierReplacement;
 
 /**
  * Every modifier shows on every item it goes on. This walks what the Tool Station accepts, so a new
@@ -152,7 +153,10 @@ class ModifierMarksTest {
         assertEquals(Set.of("tools/mods/mattock_fortification"), orphans);
     }
 
-    /** Two marks on one item never share a pixel, on the icon or on the worn piece. */
+    /**
+     * Two marks on one item never share a pixel, on the icon or on the worn piece. A modifier and the one
+     * that replaces it may, since no piece has both.
+     */
     @Test
     void marksNeverShareAPixel() {
         List<String> clashes = new ArrayList<>();
@@ -163,8 +167,8 @@ class ModifierMarksTest {
                 marks.add(Fortification.idFor(id("cobalt")));
             }
             marks.removeIf(modifier -> !ModifierArt.hasMark(tool, modifier));
-            Map<Integer, Identifier> icon = new HashMap<>();
-            Map<Integer, Identifier> worn = new HashMap<>();
+            Map<Integer, List<Identifier>> icon = new HashMap<>();
+            Map<Integer, List<Identifier>> worn = new HashMap<>();
             for (Identifier modifier : marks) {
                 claim(icon, ModifierArt.overlay(tool, modifier), modifier, clashes);
                 String sheet = ModifierArt.wornMark(tool, modifier, 1);
@@ -176,15 +180,18 @@ class ModifierMarksTest {
         assertTrue(clashes.isEmpty(), "marks on top of each other:\n" + String.join("\n", clashes));
     }
 
-    private static void claim(Map<Integer, Identifier> taken, String texture, Identifier modifier,
+    private static void claim(Map<Integer, List<Identifier>> taken, String texture, Identifier modifier,
             List<String> clashes) {
         Set<Integer> pixels = pixels(texture);
         assertFalse(pixels.isEmpty(), texture + " is empty");
         for (int pixel : pixels) {
-            Identifier other = taken.put(pixel, modifier);
-            if (other != null) {
-                clashes.add(texture + " and " + other + " at " + pixel);
+            List<Identifier> owners = taken.computeIfAbsent(pixel, unused -> new ArrayList<>());
+            for (Identifier other : owners) {
+                if (!ModifierReplacement.replaces(modifier, other) && !ModifierReplacement.replaces(other, modifier)) {
+                    clashes.add(texture + " and " + other + " at " + pixel);
+                }
             }
+            owners.add(modifier);
         }
     }
 
