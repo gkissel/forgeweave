@@ -9,18 +9,24 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.material.Fluid;
 
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -229,8 +235,22 @@ public record RecipeViewerContent(
         return crafting.stream()
                 .filter(holder -> holder.value() instanceof GatedShapedRecipe gated && !gated.familyEnabled()
                         || holder.value() instanceof GatedShapelessRecipe shapeless && !shapeless.familyEnabled()
-                        || holder.value() instanceof RetexturedShapedRecipe retextured && !retextured.familyEnabled())
+                        || holder.value() instanceof RetexturedShapedRecipe retextured && !retextured.familyEnabled()
+                        || holder.id().identifier().getNamespace().equals(Forgeweave.MODID)
+                                && holder.value().placementInfo().ingredients().stream()
+                                        .anyMatch(RecipeViewerContent::isDecorativeSearedOff))
                 .toList();
+    }
+
+    /**
+     * Whether {@code input} takes one decorative seared block and nothing else, with their toggle off
+     * (issue #1476). Those blocks still craft back into Seared Bricks, and listing that would show them.
+     */
+    private static boolean isDecorativeSearedOff(Ingredient input) {
+        List<Item> items = input.items().map(Holder::value).toList();
+        return items.size() == 1 && items.getFirst() instanceof BlockItem block
+                && ForgeweaveBlocks.isDecorativeSeared(block.getBlock())
+                && !ContentFamilies.itemEnabled(block);
     }
 
     /**
