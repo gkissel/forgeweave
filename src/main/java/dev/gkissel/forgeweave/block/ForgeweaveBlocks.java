@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LadderBlock;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TorchBlock;
-import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -955,7 +955,7 @@ public final class ForgeweaveBlocks {
 
     private static DeferredBlock<Block> stainedGlassBlock(DyeColor dye, int tint) {
         DeferredBlock<Block> block = BLOCKS.<Block>register(dye.getName() + "_stained_clear_glass",
-                () -> new ConnectedGlassBlock(BlockBehaviour.Properties.of()
+                () -> new ConnectedGlassBlock(ARGB.opaque(tint), BlockBehaviour.Properties.of()
                         .mapColor(dye.getMapColor())
                         .strength(0.3F)
                         .sound(SoundType.GLASS)
@@ -969,7 +969,7 @@ public final class ForgeweaveBlocks {
     /** The borderless form of {@code bordered} (issue #1282), sharing all of its block properties. */
     private static DeferredBlock<Block> borderlessGlassBlock(String name, DeferredBlock<Block> bordered) {
         return BLOCKS.<Block>register(name,
-                () -> new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(bordered.get()).setId(blockKey(name))));
+                () -> new BorderlessGlassBlock(bordered.get(), BlockBehaviour.Properties.ofFullCopy(bordered.get()).setId(blockKey(name))));
     }
 
     /** Upstream 1.12 {@code BlockSoil}'s block properties, shared by grout, the slimy muds and the two soils. */
