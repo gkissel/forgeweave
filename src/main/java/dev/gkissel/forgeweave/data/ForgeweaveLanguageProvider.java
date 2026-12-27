@@ -2381,6 +2381,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.hushed.name", "Hushed");
         add("modifier.forgeweave.hushed.description", "While you sneak, mobs only notice you from 50% of the distance. "
                 + "Players see you as always.");
+        add("modifier.forgeweave.double_jump.name", "Double Jump");
+        add("modifier.forgeweave.double_jump.description", "Press jump again in the air to rise 1.25 blocks, "
+                + "1 time each time you leave the ground. It does not make a fall hurt less.");
 
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
@@ -4756,7 +4759,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // off heavy-only to any weight.
         modifierEffects("elytra_flight",
                 "Grants gliding, exactly like a worn elytra", "Consumes the elytra reagent outright",
-                "Only fits the chestplate", "One level only", "Costs 1 modifier slot");
+                "Only fits the chestplate", "One level only", "Costs 1 modifier slot",
+                "Takes Double Jump's place and gives its 1 slot back, but not the wind charges");
         modifierEffects("creative_flight",
                 "Grants creative-style flight while a full set of armor is worn",
                 "Lost the instant a piece is removed or breaks", "Requires Elytra Flight first",
@@ -4853,6 +4857,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Only fits the chestplate, heavy or light", "Up to 2 levels", "Costs 1 modifier slot per level");
         modifierEffects("hushed",
                 "With other concealing effects, 10% of the distance always stays", "Costs 1 echo shard",
+                "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("double_jump",
+                "Works from 0.25 seconds after you leave the ground", "Comes back when you touch ground, water or a ladder",
+                "What you fell before it still counts when you land", "Costs the hunger of a sprint jump",
+                "Elytra Flight takes its place and gives its 1 slot back", "Costs 8 wind charges",
                 "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).

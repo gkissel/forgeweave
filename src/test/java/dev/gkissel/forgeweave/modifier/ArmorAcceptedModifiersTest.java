@@ -37,7 +37,7 @@ class ArmorAcceptedModifiersTest {
     void armorTakesTheModifiersThatDoSomethingOnIt() {
         assertAccepted(with("goggles", "deep_breath", "guarded_gaze", "night_vision"),
                 ForgeweaveItems.ARMOR_HELMET, ForgeweaveItems.ARMOR_HEAVY_HELMET);
-        assertAccepted(with("elytra_flight", "creative_flight", "buoyant", "deft", "hushed"),
+        assertAccepted(with("elytra_flight", "creative_flight", "buoyant", "deft", "hushed", "double_jump"),
                 ForgeweaveItems.ARMOR_CHESTPLATE, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE);
         assertAccepted(with("swift", "springy"), ForgeweaveItems.ARMOR_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_LEGGINGS);
         assertAccepted(with("high_step", "soft_landing", "tidewalker"),
