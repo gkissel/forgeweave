@@ -1,0 +1,68 @@
+{
+  "head": {
+    "durability": 410,
+    "mining_speed": 5.8,
+    "attack_damage": 7.0
+  },
+  "handle": {
+    "durability_modifier": 0.85,
+    "durability": 25
+  },
+  "extra_durability": 55,
+  "bow": {
+    "drawspeed": 0.5,
+    "range": 1.5,
+    "bonus_damage": 4.5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 235,
+      "armor": 3.0,
+      "toughness": 1.0
+    },
+    "chestplate": {
+      "durability": 345,
+      "armor": 7.0,
+      "toughness": 1.0
+    },
+    "leggings": {
+      "durability": 320,
+      "armor": 5.0,
+      "toughness": 1.0
+    },
+    "boots": {
+      "durability": 280,
+      "armor": 2.0,
+      "toughness": 1.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
+  "traits": {
+    "general": [
+      "forgeweave:spiky"
+    ],
+    "armor": [
+      "forgeweave:thorns"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "born_in_chaos_v1:spiny_shell"
+      },
+      "value": 144
+    }
+  ],
+  "repair_item": {
+    "item": "born_in_chaos_v1:spiny_shell"
+  },
+  "enchantability": 9,
+  "color": "#D6874B",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "born_in_chaos_v1:spiny_shell"
+    }
+  ]
+}

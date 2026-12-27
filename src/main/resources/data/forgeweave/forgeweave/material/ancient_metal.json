@@ -1,0 +1,85 @@
+{
+  "head": {
+    "durability": 860,
+    "mining_speed": 8.2,
+    "attack_damage": 6.2
+  },
+  "handle": {
+    "durability_modifier": 1.05,
+    "durability": 90
+  },
+  "extra_durability": 110,
+  "bow": {
+    "drawspeed": 0.45,
+    "range": 1.7,
+    "bonus_damage": 6.0
+  },
+  "plating": {
+    "helmet": {
+      "durability": 440,
+      "armor": 6.0,
+      "toughness": 2.5,
+      "knockback_resistance": 0.25
+    },
+    "chestplate": {
+      "durability": 640,
+      "armor": 11.0,
+      "toughness": 2.5,
+      "knockback_resistance": 0.25
+    },
+    "leggings": {
+      "durability": 600,
+      "armor": 6.0,
+      "toughness": 2.5,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 520,
+      "armor": 3.0,
+      "toughness": 2.5,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
+  "traits": {
+    "general": [
+      "forgeweave:armor_breaker"
+    ],
+    "armor": [
+      "forgeweave:steadfast"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "cataclysm:ancient_metal_ingot"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "item": "cataclysm:ancient_metal_nugget"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "item": "cataclysm:ancient_metal_block"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "item": "cataclysm:ancient_metal_ingot"
+  },
+  "cast_only": true,
+  "enchantability": 25,
+  "color": "#BA9041",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:ancient_metal_ingot"
+    }
+  ]
+}

@@ -54,8 +54,10 @@ def family_of(material: str) -> str:
         return "pedra"
     if material in {"dragonstone", "mana_diamond", "mana_pearl"}:
         return "cristal"
-    if material in {"ice", "star_shard"}:
+    if material in {"ice", "star_shard", "lacrima"}:
         return "cristal"
+    if material in {"monster_skin", "spiny_shell", "sanguine"}:
+        return "organico"
     if material == "blaze":
         return "energia"
     if any(word in material for word in ("slime", "osgloglas")):

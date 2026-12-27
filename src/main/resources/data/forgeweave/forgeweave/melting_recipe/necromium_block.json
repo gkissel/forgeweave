@@ -1,0 +1,14 @@
+{
+  "input": {
+    "tag": "c:storage_blocks/necromium"
+  },
+  "fluid": "forgeweave:molten_necromium",
+  "amount": 1296,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "caverns_and_chasms:necromium_ingot"
+    }
+  ]
+}

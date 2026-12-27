@@ -446,6 +446,13 @@ public final class ForgeweaveFluids {
     public static final MoltenMetal STELLAR_NEUTRONIUM = registerStarMetal("stellar_neutronium", 0xD2CEF8, 1364);
     public static final MoltenMetal STELLAR_DARK_MATTER = registerStarMetal("stellar_dark_matter", 0x8E3A82, 1376);
 
+    // Issue #1485: L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms. Temperatures from the same script.
+    public static final MoltenMetal ANCIENT_METAL = register("ancient_metal", 0xBA9041, 1292);
+    public static final MoltenMetal BLACK_STEEL = register("black_steel", 0x1E364A, 1306);
+    public static final MoltenMetal WITHERITE = register("witherite", 0x8C6977, 1388);
+    public static final MoltenMetal DARK_METAL = register("dark_metal", 0x4A1522, 1400);
+    public static final MoltenMetal NECROMIUM = register("necromium", 0x658C5E, 1412);
+
     public static final MoltenMetal ZINC = register("zinc", 0xA9C7C2, 1200);
     public static final MoltenMetal BRASS = register("brass", 0xCCB66A, 1200);
 
@@ -477,6 +484,9 @@ public final class ForgeweaveFluids {
             Map.entry("lithium", LITHIUM), Map.entry("thorium", THORIUM),
             Map.entry("stellar_steel", STELLAR_STEEL), Map.entry("stellar_neutronium", STELLAR_NEUTRONIUM),
             Map.entry("stellar_dark_matter", STELLAR_DARK_MATTER),
+            Map.entry("ancient_metal", ANCIENT_METAL), Map.entry("black_steel", BLACK_STEEL),
+            Map.entry("witherite", WITHERITE), Map.entry("dark_metal", DARK_METAL),
+            Map.entry("necromium", NECROMIUM),
             Map.entry("zinc", ZINC), Map.entry("brass", BRASS),
             Map.entry("manasteel", MANASTEEL), Map.entry("elementium", ELEMENTIUM),
             Map.entry("terrasteel", TERRASTEEL),

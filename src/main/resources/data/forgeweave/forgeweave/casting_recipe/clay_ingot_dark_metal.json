@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_ingot"
+  },
+  "fluid": "forgeweave:molten_dark_metal",
+  "amount": 144,
+  "result": {
+    "id": "born_in_chaos_v1:dark_metal_ingot"
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "born_in_chaos_v1:dark_metal_ingot"
+    }
+  ]
+}

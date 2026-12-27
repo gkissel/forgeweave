@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_gear"
+  },
+  "fluid": "forgeweave:molten_necromium",
+  "amount": 576,
+  "result": {
+    "common_tag": [
+      "c:gears/necromium"
+    ],
+    "prefer": [
+      "caverns_and_chasms"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "caverns_and_chasms:necromium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:gears/necromium"
+      ]
+    }
+  ]
+}

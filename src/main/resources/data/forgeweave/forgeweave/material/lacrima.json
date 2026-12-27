@@ -1,0 +1,68 @@
+{
+  "head": {
+    "durability": 620,
+    "mining_speed": 8.6,
+    "attack_damage": 6.2
+  },
+  "handle": {
+    "durability_modifier": 1.0,
+    "durability": 70
+  },
+  "extra_durability": 75,
+  "bow": {
+    "drawspeed": 0.45,
+    "range": 1.85,
+    "bonus_damage": 6.6
+  },
+  "plating": {
+    "helmet": {
+      "durability": 364,
+      "armor": 3.0,
+      "toughness": 2.0
+    },
+    "chestplate": {
+      "durability": 530,
+      "armor": 8.0,
+      "toughness": 2.0
+    },
+    "leggings": {
+      "durability": 497,
+      "armor": 6.0,
+      "toughness": 2.0
+    },
+    "boots": {
+      "durability": 431,
+      "armor": 3.0,
+      "toughness": 2.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
+  "traits": {
+    "general": [
+      "forgeweave:undertow"
+    ],
+    "armor": [
+      "forgeweave:tideward"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "cataclysm:lacrima"
+      },
+      "value": 144
+    }
+  ],
+  "repair_item": {
+    "item": "cataclysm:lacrima"
+  },
+  "enchantability": 22,
+  "color": "#2A84C4",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:lacrima"
+    }
+  ]
+}

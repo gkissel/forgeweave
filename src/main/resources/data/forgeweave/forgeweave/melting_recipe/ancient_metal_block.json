@@ -1,0 +1,14 @@
+{
+  "input": {
+    "item": "cataclysm:ancient_metal_block"
+  },
+  "fluid": "forgeweave:molten_ancient_metal",
+  "amount": 1296,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:ancient_metal_block"
+    }
+  ]
+}

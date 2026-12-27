@@ -75,7 +75,9 @@ class TrackAMeltingTemperatureTest {
             "_dirty_dust", "_ingot", "_nugget", "_block", "_raw", "_ore", "_dust", "_clump",
             "_shard", "_crystal", "_fragment", "_gravel", "_crushed", "_eternalores",
             // Super Cool Calculator's gear, which melts back into its stellar steel (#1331).
-            "_exo_helmet", "_exo_chestplate", "_exo_leggings", "_exo_boots", "_blade", "_drill", "_bow");
+            "_exo_helmet", "_exo_chestplate", "_exo_leggings", "_exo_boots", "_blade", "_drill", "_bow",
+            // Born in Chaos' small dark metal scrap and the pile made of nine (#1485).
+            "_piece", "_pile");
 
     /** The always-present metals whose only conditioned row is the Create crushed ore (issue #1250). */
     private static final List<String> NATIVE_CRUSHED = List.of("iron", "gold", "copper");

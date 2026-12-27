@@ -1,0 +1,74 @@
+{
+  "head": {
+    "durability": 270,
+    "mining_speed": 5.8,
+    "attack_damage": 3.8
+  },
+  "handle": {
+    "durability_modifier": 1.0,
+    "durability": 45
+  },
+  "extra_durability": 85,
+  "bow": {
+    "drawspeed": 0.6,
+    "range": 1.35,
+    "bonus_damage": 4.0
+  },
+  "plating": {
+    "helmet": {
+      "durability": 265,
+      "armor": 3.0,
+      "toughness": 1.0
+    },
+    "chestplate": {
+      "durability": 385,
+      "armor": 7.0,
+      "toughness": 1.0
+    },
+    "leggings": {
+      "durability": 361,
+      "armor": 5.0,
+      "toughness": 1.0
+    },
+    "boots": {
+      "durability": 313,
+      "armor": 2.0,
+      "toughness": 1.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
+  "traits": {
+    "general": [
+      "forgeweave:necrotic"
+    ],
+    "armor": [
+      "forgeweave:bloodward"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "caverns_and_chasms:living_flesh"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "item": "caverns_and_chasms:sanguine_block"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "item": "caverns_and_chasms:living_flesh"
+  },
+  "enchantability": 17,
+  "color": "#C43B69",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "caverns_and_chasms:living_flesh"
+    }
+  ]
+}

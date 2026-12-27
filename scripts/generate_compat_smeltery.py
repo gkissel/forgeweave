@@ -14,6 +14,7 @@ condition already names). Nugget and block rows never name an item: common_form_
 writes them with a `common_tag` result, which pours whichever tagged nugget or block is installed, and
 a condition that keeps the row out when no mod ships one. They are the `*_common.json` files. Elementarium's
 six metals are the exception: it ships no tag files, so their rows name its items.
+A metal whose mod tags neither has them by id in OWN_FORMS (issue #1485).
 
 Usage: python3 scripts/generate_compat_smeltery.py
 """
@@ -85,6 +86,8 @@ ALLOYS = {
 VALUE_NUGGET = 16
 VALUE_INGOT = 144
 VALUE_BLOCK = VALUE_INGOT * 9
+# Melting file suffix of a nugget or block that a material names by item id instead of by tag.
+ITEM_SUFFIXES = {VALUE_NUGGET: "_nugget", VALUE_BLOCK: "_block"}
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -146,6 +149,8 @@ def melting_recipes() -> None:
         temperature = melt_temperature(material_id)
         for entry in info["crafting_items"]:
             suffix = form_suffix(entry["ingredient"])
+            if "item" in entry["ingredient"]:
+                suffix = ITEM_SUFFIXES.get(entry["value"], suffix)
             name = f"{material_id}{suffix}.json"
             if isinstance(entry["ingredient"], dict) and entry["ingredient"].get("tag") == "c:ingots/hop_graphite":
                 name = f"{material_id}{suffix}_immersiveengineering.json"
@@ -329,6 +334,32 @@ def common_form_casting_recipes() -> None:
     print(f"wrote {total} nugget and block casting recipes for other mods' metals")
 
 
+# Metals whose mod gives its nugget and block no common tag, so the cast pours the item by id. Read
+# from the mods' own jars (issue #1485). Witherite has no nugget.
+OWN_FORMS = {
+    "ancient_metal": {"nugget": "cataclysm:ancient_metal_nugget", "block": "cataclysm:ancient_metal_block"},
+    "black_steel": {"nugget": "cataclysm:black_steel_nugget", "block": "cataclysm:black_steel_block"},
+    "witherite": {"block": "cataclysm:witherite_block"},
+    "dark_metal": {"nugget": "born_in_chaos_v1:dark_metal_nugget", "block": "born_in_chaos_v1:dark_metal_block"},
+}
+
+
+def own_form_casting_recipes() -> None:
+    total = 0
+    for metal, forms in OWN_FORMS.items():
+        for form in COMMON_FORMS:
+            item = forms.get(form.removeprefix("clay_"))
+            if item is None:
+                continue
+            data = json.loads((CASTING_DIR / f"{form}_cobalt.json").read_text())
+            data["fluid"] = f"forgeweave:molten_{metal}"
+            data["result"] = {"id": item}
+            data["neoforge:conditions"] = [{"type": "neoforge:item_exists", "item": item}]
+            write_json(CASTING_DIR / f"{form}_{metal}.json", data)
+            total += 1
+    print(f"wrote {total} nugget and block casting recipes by item id")
+
+
 def alloy_casting_recipes() -> None:
     templates = sorted(CASTING_DIR.glob("*_cobalt.json"))
     total = 0
@@ -350,6 +381,7 @@ def main() -> None:
     casting_recipes()
     common_ingot_casting_recipes()
     alloy_casting_recipes()
+    own_form_casting_recipes()
     common_form_casting_recipes()
 
 

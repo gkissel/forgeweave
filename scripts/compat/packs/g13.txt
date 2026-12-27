@@ -29,6 +29,7 @@ material forgeweave:ironwood forgeweave:knightmetal forgeweave:naga_scale forgew
 material forgeweave:azure_electrum forgeweave:azure_silver forgeweave:blaze_gold forgeweave:crimson_steel
 material forgeweave:tyrian_steel forgeweave:compressed_iron forgeweave:deorum forgeweave:zanite
 material forgeweave:ambrosium forgeweave:gravitite forgeweave:ignitium forgeweave:cursium
+material forgeweave:ancient_metal forgeweave:black_steel forgeweave:witherite forgeweave:lacrima forgeweave:koboleton_bone
 material forgeweave:black_quartz forgeweave:restonia_crystal forgeweave:palis_crystal forgeweave:diamatine_crystal
 material forgeweave:void_crystal forgeweave:emeradic_crystal forgeweave:enori_crystal
 material forgeweave:empowered_restonia_crystal forgeweave:empowered_palis_crystal forgeweave:empowered_diamatine_crystal
@@ -37,4 +38,4 @@ material forgeweave:blutonium forgeweave:cyanite forgeweave:ludicrite forgeweave
 no-material forgeweave:alumite forgeweave:constantan forgeweave:electrum forgeweave:nickel
 recipes 5712
 recipes-off 5712
-materials 123
+materials 128

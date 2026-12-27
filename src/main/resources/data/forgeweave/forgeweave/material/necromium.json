@@ -1,0 +1,85 @@
+{
+  "head": {
+    "durability": 2050,
+    "mining_speed": 9.8,
+    "attack_damage": 8.8
+  },
+  "handle": {
+    "durability_modifier": 1.05,
+    "durability": 150
+  },
+  "extra_durability": 320,
+  "bow": {
+    "drawspeed": 0.38,
+    "range": 1.95,
+    "bonus_damage": 8.5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 591,
+      "armor": 3.4,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    },
+    "chestplate": {
+      "durability": 860,
+      "armor": 9.2,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    },
+    "leggings": {
+      "durability": 806,
+      "armor": 6.9,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 699,
+      "armor": 3.4,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:shackling"
+    ],
+    "armor": [
+      "forgeweave:blightward"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/necromium"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "tag": "c:nuggets/necromium"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "tag": "c:storage_blocks/necromium"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "tag": "c:ingots/necromium"
+  },
+  "cast_only": true,
+  "enchantability": 15,
+  "color": "#658C5E",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "caverns_and_chasms:necromium_ingot"
+    }
+  ]
+}

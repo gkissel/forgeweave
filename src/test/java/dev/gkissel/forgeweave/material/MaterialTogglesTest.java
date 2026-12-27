@@ -41,10 +41,14 @@ import dev.gkissel.forgeweave.menu.ContentFamilies;
  */
 class MaterialTogglesTest {
 
-    /** Named like a gated material, and 1.12's own (or vanilla-made): these stay on. */
+    /**
+     * Named like a gated material, and 1.12's own (or vanilla-made): these stay on. So does Cataclysm's ancient
+     * metal, which has nothing to do with our ancient.
+     */
     private static final Set<String> SHARED_NAMES = Set.of(
             "seared_stone", "necrotic_bone", "molten_emerald", "flowing_molten_emerald", "molten_emerald_bucket",
-            "molten_seared_stone", "flowing_molten_seared_stone", "molten_seared_stone_bucket");
+            "molten_seared_stone", "flowing_molten_seared_stone", "molten_seared_stone_bucket",
+            "molten_ancient_metal", "flowing_molten_ancient_metal", "molten_ancient_metal_bucket");
 
     private static Path projectRoot() {
         for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {

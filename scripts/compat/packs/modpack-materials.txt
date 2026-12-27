@@ -1,0 +1,18 @@
+# Issue #1485, not a checklist group: L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms with their libraries. The
+# rig pass melts and casts their five metals.
+
+mod modrinth geckolib 4.9.3 8dfa5f8c57224a5e34e5098367ea9819ca6dc9c11357cd3062c16da3455c8bd1a483098af7383debc4b9ce8e4d7ab3fdc799b415644eb829da83eb72a7335dfd geckolib-neoforge-1.21.1-4.9.3.jar
+mod modrinth curios 9.5.1+1.21.1 5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5 curios-neoforge-9.5.1+1.21.1.jar
+mod modrinth l_enders-cataclysm 3.33 289f6e8364a6e432f34803a47cff8381899a1df0fdc675170323b43fd1c09579b1320d8b4e0de5df65c609b738d450c13c89e240d6d79f607888da26b7724947 L_Ender's Cataclysm 1.21.1-3.33.jar
+mod modrinth lionfish-api 3.1 fdd90f19d0424c3a837111291d6ac1547d62cbcedd43b74d3a8946912f9c5212a5ea239a6969eccf678289bcb77cbb9a937db01fdaf60e57826f9a99893d19cb lionfishapi-3.1.jar
+mod modrinth borninchaos 1.7.6 69310fffb1d60f27c75ece2bf2f6feb06f9b364cd772917544fad06cacf24b195f838c6fc3807ca8d5ae84675fb08db59179ced4d18de71b9b7d8ddabe4b0fe7 born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar
+mod modrinth blueprint 8.2.5 9e9882e3b87ae8217436e1fe29704975ceab704f50609293a219e458c138530566079fe32ae06a3b3f1f54496a71f60fab018eb35435cf94b87938ef056daee0 blueprint-1.21.1-8.2.5.jar
+mod modrinth caverns-and-chasms 3.1.2 aadcf07091e2ab29921983da72299775a20b2cd05d4c89c1f66c4f645c73afa8bd023df55b4db5882ed6e986373ddb474f0368af1fa597ee27c7b3091306c88d caverns_and_chasms-1.21.1-3.1.2.jar
+
+material forgeweave:ancient_metal forgeweave:black_steel forgeweave:witherite forgeweave:lacrima forgeweave:koboleton_bone
+material forgeweave:dark_metal forgeweave:monster_skin forgeweave:spiny_shell forgeweave:necromium forgeweave:sanguine
+material forgeweave:ignitium forgeweave:cursium forgeweave:silver forgeweave:tin
+rig modpack-materials
+recipes 3786
+recipes-off 3786
+materials 94

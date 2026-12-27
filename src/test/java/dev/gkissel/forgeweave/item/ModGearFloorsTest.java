@@ -79,6 +79,9 @@ class ModGearFloorsTest {
 
     private static void checkPlating(String id, JsonObject plating, String[] cells) {
         for (int i = 0; i < SLOTS.size(); i++) {
+            if (Float.parseFloat(cells[5 + i]) == 0) {
+                continue; // The mod makes no such piece, so there is nothing to match.
+            }
             JsonObject piece = plating.getAsJsonObject(SLOTS.get(i));
             String where = id + " " + SLOTS.get(i);
             assertTrue(number(piece, "armor") >= Float.parseFloat(cells[5 + i]), where + " armor");
