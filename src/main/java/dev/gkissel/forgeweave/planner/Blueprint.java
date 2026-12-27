@@ -12,9 +12,16 @@ import java.util.regex.Pattern;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import io.netty.buffer.ByteBuf;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -42,6 +49,9 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  * <p>{@link #decode} checks the tool and materials against the world it is read in and says which one
  * it does not know. {@link #open} reads the same code and keeps a material nobody knows, so the planner
  * can show the rest. A modifier nobody knows never stops either of them: {@link #check} reports it.
+ *
+ * <p>A paper blueprint (issue #1559) carries the same plan as a data component, through {@link #CODEC}.
+ * That checks sizes only, so a sheet still opens after the mod behind one of its ids is gone.
  */
 public record Blueprint(Identifier tool, List<Identifier> materials, List<PlannedModifier> modifiers) {
 
@@ -50,6 +60,22 @@ public record Blueprint(Identifier tool, List<Identifier> materials, List<Planne
     public static final int MAX_CODE_LENGTH = 8192;
     /** More than any real plan has. It keeps a forged code from making the server check thousands. */
     public static final int MAX_MODIFIERS = 64;
+
+    /** More parts than any tool has, for the same reason. */
+    private static final int MAX_PARTS = 16;
+
+    public static final Codec<Blueprint> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Identifier.CODEC.fieldOf("tool").forGetter(Blueprint::tool),
+            Identifier.CODEC.sizeLimitedListOf(MAX_PARTS).fieldOf("materials").forGetter(Blueprint::materials),
+            PlannedModifier.CODEC.sizeLimitedListOf(MAX_MODIFIERS).optionalFieldOf("modifiers", List.of())
+                    .forGetter(Blueprint::modifiers))
+            .apply(instance, Blueprint::new));
+
+    public static final StreamCodec<ByteBuf, Blueprint> STREAM_CODEC = StreamCodec.composite(
+            Identifier.STREAM_CODEC, Blueprint::tool,
+            Identifier.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_PARTS)), Blueprint::materials,
+            PlannedModifier.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_MODIFIERS)), Blueprint::modifiers,
+            Blueprint::new);
 
     private static final Pattern LEVEL = Pattern.compile("[1-9][0-9]{0,3}");
 
@@ -245,8 +271,9 @@ public record Blueprint(Identifier tool, List<Identifier> materials, List<Planne
                 .findFirst();
     }
 
+    /** As above for this plan, and empty too when its tool takes another number of parts by now. */
     public Optional<ToolAssemblyRecipes.Entry> entry() {
-        return entry(tool);
+        return entry(tool).filter(entry -> entry.slotCount() == materials.size());
     }
 
     /** {@link Ids} read off a world's registries: the station table and its material registry. */

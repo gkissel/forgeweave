@@ -105,6 +105,7 @@ import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.PlayerlessSmithing;
 import dev.gkissel.forgeweave.menu.RegisteredTools;
 import dev.gkissel.forgeweave.menu.FillBlueprintPayload;
+import dev.gkissel.forgeweave.menu.MakeBlueprintPayload;
 import dev.gkissel.forgeweave.menu.RenameStationItemPayload;
 import dev.gkissel.forgeweave.menu.SelectCastPayload;
 import dev.gkissel.forgeweave.modifier.EmbossingRecipe;
@@ -556,12 +557,13 @@ public class Forgeweave {
     }
 
     /**
-     * The Tool Station's rename field and planner fill, the guide book's bookmark, the veinmine key, a trait
-     * proc's particle/sound cue and the server's material forms ride custom payloads.
+     * The Tool Station's rename field, planner fill and paper blueprint, the guide book's bookmark, the veinmine
+     * key, a trait proc's particle/sound cue and the server's material forms ride custom payloads.
      */
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         RenameStationItemPayload.register(event.registrar("1"));
         FillBlueprintPayload.register(event.registrar("1"));
+        MakeBlueprintPayload.register(event.registrar("1"));
         SavedBookPagePayload.register(event.registrar("1"));
         VeinmineKey.Payload.register(event.registrar("1"));
         TraitFeedbackPayload.register(event.registrar("1"));
