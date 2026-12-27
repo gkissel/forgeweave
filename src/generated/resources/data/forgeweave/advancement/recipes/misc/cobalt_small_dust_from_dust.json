@@ -3,6 +3,13 @@
     {
       "type": "neoforge:not",
       "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "elementarium"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
         "type": "neoforge:tag_empty",
         "tag": "c:dusts/cobalt"
       }
