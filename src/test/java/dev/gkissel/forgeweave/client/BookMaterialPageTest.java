@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -30,13 +32,16 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.client.book.BookGeometry;
 import dev.gkissel.forgeweave.client.book.MaterialPageContent;
 import dev.gkissel.forgeweave.client.book.MaterialPageContent.Icon;
 import dev.gkissel.forgeweave.client.book.MaterialPageContent.StatGroup;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.material.ShippedMaterials;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
@@ -107,7 +112,7 @@ class BookMaterialPageTest {
 
     /**
      * Armor closes the page with its traits, under what the material gives as maille and as a large plate
-     * (issue #1481). The plating's own numbers differ per piece, so its tooltip has them.
+     * (issue #1481), and with what each plating piece gives (issue #1597).
      */
     @Test
     void aMaterialThatMakesArmorShowsTheTraitsItGivesIt() {
@@ -124,6 +129,26 @@ class BookMaterialPageTest {
                 "gui.forgeweave.stat.extra_armor"), bone.stats().stream().map(BookMaterialPageTest::key).toList());
         assertTrue(MaterialPageContent.statGroups(shipped("stone")).stream()
                 .noneMatch(group -> group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS)), "stone makes no armor");
+    }
+
+    /** Issue #1597: helmet to boots, each with the lines the piece's own tooltip has. */
+    @Test
+    void theArmorBlockShowsWhatEachPlatingPieceGives() {
+        Material iron = shipped("iron");
+        List<MaterialPageContent.PlatingPiece> pieces = MaterialPageContent.statGroups(iron).getLast().plating();
+
+        assertEquals(List.of("plating_helmet", "plating_chestplate", "plating_leggings", "plating_boots"),
+                pieces.stream().map(piece -> BuiltInRegistries.ITEM.getKey(piece.part().getItem()).getPath()).toList());
+        for (int i = 0; i < pieces.size(); i++) {
+            assertEquals(StationText.armorPartStats(ToolConstants.ARMOR.get(i), ToolConstants.Role.PLATING, iron),
+                    pieces.get(i).stats());
+            assertEquals(List.of("gui.forgeweave.stat.durability", "gui.forgeweave.stat.armor"),
+                    pieces.get(i).stats().stream().limit(2).map(BookMaterialPageTest::key).toList());
+        }
+        for (String material : List.of("bone", "stone")) {
+            assertEquals(List.of(), MaterialPageContent.statGroups(shipped(material)).getLast().plating(),
+                    material + " makes no plating");
+        }
     }
 
     /**
@@ -253,5 +278,25 @@ class BookMaterialPageTest {
     void theFlavourQuoteIsKeyedOnTheMaterial() {
         assertEquals("material.forgeweave.wood.flavour", MaterialPageContent.flavourKey(fw("wood")),
                 "upstream reads <material>.flavour out of the book's own language file");
+    }
+
+    /** Unstable's own color is almost the paper's. A title darkens until it reads and no further. */
+    @Test
+    void everyMaterialTitleReadsOnThePaper() throws IOException {
+        for (Holder.Reference<Material> material
+                : ShippedMaterials.registries().lookupOrThrow(Material.REGISTRY).listElements().toList()) {
+            int color = material.value().color().getValue();
+            int title = BookGeometry.titleColor(color);
+            double before = BookGeometry.contrast(color, BookGeometry.PAPER_COLOR);
+            double after = BookGeometry.contrast(title, BookGeometry.PAPER_COLOR);
+            String name = material.key().location().getPath();
+            if (before >= BookGeometry.TITLE_CONTRAST) {
+                assertEquals(color, title, name + " reads already and must keep its color");
+            } else {
+                assertTrue(after >= BookGeometry.TITLE_CONTRAST && after < BookGeometry.TITLE_CONTRAST + 0.15,
+                        name + " has a contrast of " + after);
+            }
+        }
+        assertEquals(0x919183, BookGeometry.titleColor(shipped("unstable").color().getValue()));
     }
 }

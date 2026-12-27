@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -124,9 +125,59 @@ public final class MaterialPageContent {
 
     /**
      * One stat type's block: the parts that draw from it (a cycling icon upstream), the underlined
-     * name of the stat type, its stat lines and the traits a part of that kind grants.
+     * name of the stat type, its stat lines and the traits a part of that kind grants. The armor block
+     * of a material that makes plating also has its four pieces.
      */
-    public record StatGroup(PartItem.Kind kind, String nameKey, List<Component> stats, List<TraitLine> traits) {}
+    public record StatGroup(PartItem.Kind kind, String nameKey, List<PlatingPiece> plating,
+            List<Component> stats, List<TraitLine> traits) {
+
+        public StatGroup(PartItem.Kind kind, String nameKey, List<Component> stats, List<TraitLine> traits) {
+            this(kind, nameKey, List.of(), stats, traits);
+        }
+    }
+
+    /**
+     * One plating piece of a material (issue #1597): the part, and the stat lines the tooltip of a
+     * finished piece shows for it, which are durability, armor, toughness and knockback resistance.
+     */
+    public record PlatingPiece(ItemStack part, List<Component> stats) {
+
+        /** The label of stat line {@code row}, without its number. */
+        public Component label(int row) {
+            return Component.translatable(contents(row).getKey(), "");
+        }
+
+        /** The number of stat line {@code row}, without its label. */
+        public Component value(int row) {
+            return (Component) contents(row).getArgs()[0];
+        }
+
+        private TranslatableContents contents(int row) {
+            return (TranslatableContents) this.stats.get(row).getContents();
+        }
+
+        /** The part's name over all four of its numbers. */
+        public List<Component> tooltip() {
+            List<Component> lines = new ArrayList<>(List.of(this.part.getHoverName()));
+            lines.addAll(this.stats);
+            return List.copyOf(lines);
+        }
+    }
+
+    /** The table's rows, durability and armor: the first two stat lines, which differ per piece. */
+    public static final int PLATING_ROWS = 2;
+
+    /** The four plating pieces of {@code material}, helmet to boots; empty for one that makes no plating. */
+    private static List<PlatingPiece> platingPieces(Material material) {
+        if (!material.hasStatsFor(PartItem.Kind.PLATING)) {
+            return List.of();
+        }
+        return ToolConstants.ARMOR.stream().map(piece -> {
+            ToolConstants.PartSlot plating = piece.parts().getFirst();
+            return new PlatingPiece(new ItemStack(BuiltInRegistries.ITEM.get(plating.partId())),
+                    StationText.armorPartStats(piece, plating.role(), material));
+        }).toList();
+    }
 
     /**
      * The stat blocks this material carries, in upstream's {@code HEAD, HANDLE, EXTRA} order with
@@ -147,15 +198,16 @@ public final class MaterialPageContent {
         group(groups, material, PartItem.Kind.BOWSTRING, "bowstring", StationText.bowstringStats(material));
         group(groups, material, PartItem.Kind.SHAFT, "shaft", StationText.shaftStats(material));
         group(groups, material, PartItem.Kind.FLETCHING, "fletching", StationText.fletchingStats(material));
-        // The numbers a maille and a large plate give (issue #1481). Plating has four that differ per piece,
-        // which its own tooltip lists. All three give the same traits.
+        // The numbers a maille and a large plate give (issue #1481), and per piece what the plating gives
+        // (issue #1597). All three give the same traits.
         if (material.hasStatsFor(PartItem.Kind.PLATING) || material.hasStatsFor(PartItem.Kind.MAILLE)) {
             PartItem.Kind kind = material.hasStatsFor(PartItem.Kind.PLATING) ? PartItem.Kind.PLATING : PartItem.Kind.MAILLE;
             List<Component> numbers = new ArrayList<>(material.maille() ? StationText.mailleStats(material) : List.of());
             if (material.hasStatsFor(PartItem.Kind.HEAD)) {
                 numbers.add(StationText.largePlateStat(material));
             }
-            groups.add(new StatGroup(kind, ARMOR_TRAITS, List.copyOf(numbers), traitLines(material, kind)));
+            groups.add(new StatGroup(kind, ARMOR_TRAITS, platingPieces(material), List.copyOf(numbers),
+                    traitLines(material, kind)));
         } else if (material.hasStatsFor(PartItem.Kind.HEAD)) {
             groups.add(largePlate(material));
         }
@@ -382,11 +434,12 @@ public final class MaterialPageContent {
         List<Source> sources = new ArrayList<>();
         registries.lookupOrThrow(MeltingRecipe.REGISTRY).listElements()
                 .map(Holder::value)
-                .filter(recipe -> recipe.fluid() == result)
+                // A tag no installed mod fills has a barrier named "Empty Tag" for its only item.
+                .filter(recipe -> recipe.fluid() == result && !recipe.input().hasNoItems())
                 .sorted(Comparator.comparingInt(recipe -> meltingRank(recipe, representative)))
                 .forEach(recipe -> {
                     ItemStack[] items = recipe.input().getItems();
-                    if (items.length > 0 && sources.size() < MELTING_SOURCES) {
+                    if (sources.size() < MELTING_SOURCES) {
                         sources.add(new Source(items[0], items[0].getHoverName(), null));
                     }
                 });

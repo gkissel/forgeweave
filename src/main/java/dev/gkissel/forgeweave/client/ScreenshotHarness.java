@@ -757,6 +757,24 @@ public final class ScreenshotHarness {
             // "alien" because a Forgeweave-only install has to carry the family: endstone grants
             // level one and voidglass level two, and neither is gated on another mod.
             new BookScene("book_trait_alien", -1, "materials.trait_alien"),
+            // #1592: the traits reference's listing, then a trait that works on tools only, one on armor
+            // only and one on both, and iron's page in the run the A to Z grid opens.
+            new BookScene("book_traits", -1, "materials.traits"),
+            new BookScene("book_trait_autosmelt", -1, "materials.trait_autosmelt"),
+            new BookScene("book_trait_projectile_protection", -1, "materials.trait_projectile_protection"),
+            new BookScene("book_trait_ecological", -1, "materials.trait_ecological"),
+            new BookScene("book_material_a_to_z_iron", -1, "materials.a_to_z_iron"),
+            // #1597: the armor block with toughness (cobalt), without it (iron, copper), for a material
+            // that makes maille and no plating (bone) and for one that only makes a large plate (stone).
+            // The armor block is on the third leaf of iron and cobalt, so both also get the next spread.
+            new BookScene("book_material_iron", -1, "materials.iron"),
+            new BookScene("book_material_iron_2", 1, "materials.iron"),
+            new BookScene("book_material_iron_hover", 1, "materials.iron", new int[] {1, 104, 10}),
+            new BookScene("book_material_copper", -1, "materials.copper"),
+            new BookScene("book_material_cobalt", -1, "materials.cobalt"),
+            new BookScene("book_material_cobalt_2", 1, "materials.cobalt"),
+            new BookScene("book_material_bone", -1, "materials.bone"),
+            new BookScene("book_material_stone", -1, "materials.stone"),
             // The Gadgets chapter: the second index page its button lands on, every page, the
             // spread after each page that may run onto a second leaf, and a hover on an icon row.
             new BookScene("book_index_2", 1),

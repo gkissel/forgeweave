@@ -280,7 +280,9 @@ public class BookScreen extends Screen {
         for (int i = 0; i < this.sections.size(); i++) {
             sectionStartPage[i] = blocks.size();
             for (BookPage page : this.sections.get(i).pages()) {
-                blocks.add(blocksOf(page, sectionStartPage[i]));
+                // The A to Z copy of a material page shares the blocks its stage page was measured into.
+                blocks.add(page instanceof BookPage.MaterialByNamePage copy
+                        ? blocks.get(this.materialPages.get(copy.page().id())) : blocksOf(page, sectionStartPage[i]));
             }
         }
 
@@ -1204,7 +1206,7 @@ public class BookScreen extends Screen {
         Material material = page.material();
         titleBlock(blocks, Component
                 .translatable("material." + page.id().getNamespace() + "." + page.id().getPath())
-                .withStyle(Style.EMPTY.withColor(material.color())));
+                .withStyle(Style.EMPTY.withColor(BookGeometry.titleColor(material.color().getValue()))));
 
         blocks.add(hoverLineBlock(MaterialPageContent.stageLine(page.stage()), TEXT_COLOR));
         displayBarBlock(blocks, page);
@@ -1262,9 +1264,15 @@ public class BookScreen extends Screen {
      */
     private void traitBlocks(List<Block> blocks, BookTraits.Family family) {
         titleBlock(blocks, Component.translatable(family.nameKey()).withStyle(ChatFormatting.DARK_GRAY));
+        if (family.sameSides()) {
+            worksOnBlock(blocks, family.rungs().getFirst());
+        }
         for (BookTraits.Rung rung : family.rungs()) {
             if (family.maxLevel() > 1) {
                 blocks.add(lineBlock(MaterialPageContent.traitLevel(rung.level()), TITLE_COLOR));
+            }
+            if (!family.sameSides()) {
+                worksOnBlock(blocks, rung);
             }
             bodyBlocks(blocks, MaterialPageContent.traitDescription(rung.id()));
             Component header = Component.translatable(MaterialPageContent.TRAIT_GRANTED_BY)
@@ -1275,6 +1283,12 @@ public class BookScreen extends Screen {
                 blocks.add(materialRowBlock(material));
             }
         }
+    }
+
+    /** The line saying whether a trait works on tools, armor or both (issue #1592). */
+    private void worksOnBlock(List<Block> blocks, BookTraits.Rung rung) {
+        BookTraits.worksOnKey(rung.sides()).ifPresent(key -> bodyBlocks(blocks,
+                Component.translatable(key).withStyle(ChatFormatting.ITALIC)));
     }
 
     /** One material row of a trait entry: a listing row that jumps to that material's page. */
@@ -1333,26 +1347,95 @@ public class BookScreen extends Screen {
     private void statGroupBlocks(List<Block> blocks, MaterialPage page, StatGroup group) {
         List<ItemStack> parts = MaterialPageContent.partsFor(group, page.id());
         Component name = Component.translatable(group.nameKey()).withStyle(ChatFormatting.UNDERLINE);
-        blocks.add(new Block(this.font.lineHeight + 4, (graphics, x, y) -> {
-            if (!parts.isEmpty()) {
-                ItemStack part = parts.get((this.frame / MaterialPageContent.ITEM_SWITCH_TICKS) % parts.size());
-                graphics.pose().pushPose();
-                graphics.pose().translate(x, y + 1.0F, 0.0F);
-                graphics.pose().scale(0.5F, 0.5F, 1.0F);
-                graphics.renderItem(part, 0, 0);
-                graphics.pose().popPose();
-            }
-            graphics.drawString(this.font, name, x + 10, y + 1, TITLE_COLOR, false);
-        }));
+        List<Block> lines = new ArrayList<>();
+        lines.add(group.plating().isEmpty()
+                ? new Block(this.font.lineHeight + 4, (graphics, x, y) -> statHeading(graphics, parts, name, x, y + 1))
+                : platingTableBlock(parts, name, group, page.id()));
         for (Component stat : group.stats()) {
-            blocks.add(hoverLineBlock(stat, TEXT_COLOR));
+            lines.add(hoverLineBlock(stat, TEXT_COLOR));
         }
         for (MaterialPageContent.TraitLine trait : group.traits()) {
             // Issue #1104: the line still explains itself on hover, and now also jumps to the
             // trait's reference entry, which is where its other levels and the other materials that
             // grant it are.
-            blocks.add(hoverLineBlock(trait.line(), TEXT_COLOR, traitTarget(trait.id())));
+            lines.add(hoverLineBlock(trait.line(), TEXT_COLOR, traitTarget(trait.id())));
         }
+        if (group.plating().isEmpty()) {
+            blocks.addAll(lines);
+        } else {
+            blocks.add(together(lines));
+        }
+    }
+
+    /** One block out of several, for lines that only make sense next to each other: they turn the page together. */
+    private static Block together(List<Block> parts) {
+        List<Region> regions = new ArrayList<>();
+        int height = 0;
+        for (Block part : parts) {
+            for (Region region : part.regions()) {
+                regions.add(new Region(region.dx(), height + region.dy(), region.w(), region.h(), region.targetPage(),
+                        region.tooltip()));
+            }
+            height += part.height();
+        }
+        List<Block> stacked = List.copyOf(parts);
+        return new Block(height, (graphics, x, y) -> {
+            int partY = y;
+            for (Block part : stacked) {
+                part.drawer().draw(graphics, x, partY);
+                partY += part.height();
+            }
+        }, List.copyOf(regions));
+    }
+
+    /** A stat block's heading: the parts that read the stat, cycling at half scale, and its name. */
+    private void statHeading(GuiGraphics graphics, List<ItemStack> parts, Component name, int x, int y) {
+        if (!parts.isEmpty()) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, y, 0.0F);
+            graphics.pose().scale(0.5F, 0.5F, 1.0F);
+            graphics.renderItem(cycled(parts), 0, 0);
+            graphics.pose().popPose();
+        }
+        graphics.drawString(this.font, name, x + 10, y, TITLE_COLOR, false);
+    }
+
+    /**
+     * The four plating pieces as a table (issue #1597), one block: the block's heading with the pieces'
+     * icons right of it, then a row for durability and one for armor. A column's hover has the piece's
+     * name and all four of its numbers.
+     */
+    private Block platingTableBlock(List<ItemStack> parts, Component heading, StatGroup group,
+            ResourceLocation material) {
+        List<MaterialPageContent.PlatingPiece> pieces = group.plating();
+        int labels = 10 + this.font.width(heading);
+        for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+            labels = Math.max(labels, this.font.width(pieces.getFirst().label(row)));
+        }
+        int firstColumn = labels + 4;
+        int pitch = (PAGE_TEXT_W - firstColumn) / pieces.size();
+        int rowsY = ITEM_SIZE + 2;
+        int height = rowsY + MaterialPageContent.PLATING_ROWS * (this.font.lineHeight + 1);
+        List<Region> regions = new ArrayList<>();
+        for (MaterialPageContent.PlatingPiece piece : pieces) {
+            piece.part().set(ForgeweaveDataComponents.MATERIAL.get(), material);
+            regions.add(Region.lines(firstColumn + regions.size() * pitch, 0, pitch, height - 1, NO_TARGET, piece.tooltip()));
+        }
+        return new Block(height, (graphics, x, y) -> {
+            statHeading(graphics, parts, heading, x, y + 5);
+            for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+                graphics.drawString(this.font, pieces.getFirst().label(row), x,
+                        y + rowsY + row * (this.font.lineHeight + 1), TEXT_COLOR, false);
+            }
+            for (int i = 0; i < pieces.size(); i++) {
+                int columnX = x + firstColumn + i * pitch;
+                graphics.renderItem(pieces.get(i).part(), columnX, y);
+                for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+                    graphics.drawString(this.font, pieces.get(i).value(row), columnX,
+                            y + rowsY + row * (this.font.lineHeight + 1), TEXT_COLOR, false);
+                }
+            }
+        }, List.copyOf(regions));
     }
 
     /**
