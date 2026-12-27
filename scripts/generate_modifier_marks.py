@@ -75,6 +75,7 @@ PALETTES = {
     "high_step": "e6c878 b8923e 8c6a24",
     "soft_landing": "ffffff d5dce4 aeb8c4",
     "tidewalker": "ffd2bf ff9a7a e07a5f",
+    "water_walking": "7fcf6a 4fa05a 2c6b3a 6fb4d8",
 }
 
 # The Knowledge of the Ages ring goes from yellow to green. Level 2 is halfway between the two.
@@ -617,6 +618,7 @@ boots
   high_step: ca0 da1 ea2 3a0 2a1 1a2
   soft_landing: 970 981 670 681
   tidewalker: d80 c91 d92 280 391 292
+  water_walking: 1e1 2e0 3e0 4e1 5e1 6e2 9e2 ae1 be1 ce0 de0 ee1 2f3 3f3 4f3 bf3 cf3 df3
 heavy_helmet
   extra_slot: 7e0 8e1 7f2 8f3
   surgebound: ac2 ad1 ae0 af1 5c2 5d1 5e0 5f1
@@ -725,6 +727,7 @@ heavy_boots
   high_step: bd0 cd1 dd2 4d0 3d1 2d2
   soft_landing: e21 f20 e30 f32 121 020 130 032
   tidewalker: cb0 bc1 cc2 3b0 4c1 3c2
+  water_walking: 1e1 2e0 3e0 4e1 5e1 6e2 9e2 ae1 be1 ce0 de0 ee1 2f3 3f3 4f3 bf3 cf3 df3
 shield
   extra_slot: 7a0 8a1 7b2 8b3
   surgebound: aa2 ab1 ac0 ad1 5a2 5b1 5c0 5d1
@@ -853,6 +856,7 @@ boots
   high_step: 12,27,0 13,27,1 12,28,1 13,28,2
   soft_landing: 0,28,0 1,28,1
   tidewalker: 3,30,0 2,31,1 3,31,2
+  water_walking: 8,16,1 9,16,0 10,16,0 11,16,1 8,17,0 9,17,0 10,17,1 11,17,0 8,18,0 9,18,1 10,18,0 11,18,1 8,19,2 9,19,1 10,19,1 11,19,2 4,28,1 14,28,1 14,29,2 4,25,1 5,25,0 6,25,0 7,25,1
 heavy_helmet
   extra_slot: 33,2,0 34,2,1 33,3,2 34,3,3 28,9,0 27,9,1 28,10,2 27,10,3
   surgebound: 4,12,2 4,13,1 4,14,0 4,15,1 19,12,2 19,13,1 19,14,0 19,15,1
@@ -961,6 +965,7 @@ heavy_boots
   high_step: 0,29,0 1,29,1 2,29,2
   soft_landing: 2,27,1 3,27,0 2,28,0 3,28,2
   tidewalker: 52,14,0 52,15,1
+  water_walking: 0,31,1 1,31,0 2,31,0 3,31,1 4,31,1 5,31,0 6,31,0 7,31,1 12,31,1 13,31,0 14,31,0 15,31,1 5,30,1 6,30,2 1,30,2 14,30,2 4,24,1 5,24,0 6,24,0 7,24,1
 """
 
 
