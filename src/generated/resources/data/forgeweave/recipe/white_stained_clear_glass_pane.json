@@ -1,0 +1,14 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "key": {
+    "A": "forgeweave:white_stained_clear_glass"
+  },
+  "pattern": [
+    "AAA",
+    "AAA"
+  ],
+  "result": {
+    "count": 16,
+    "id": "forgeweave:white_stained_clear_glass_pane"
+  }
+}
