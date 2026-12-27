@@ -1,5 +1,16 @@
 {
-  "input": { "item": "minecraft:chain" },
+  "input": {
+    "item": "minecraft:chain"
+  },
   "fluid": "forgeweave:molten_iron",
-  "amount": 176
+  "amount": 176,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "caverns_and_chasms"
+      }
+    }
+  ]
 }

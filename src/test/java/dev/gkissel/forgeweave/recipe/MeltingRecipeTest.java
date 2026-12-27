@@ -477,8 +477,8 @@ class MeltingRecipeTest {
             // scan cannot derive them.
             {"iron_ingot_1", "minecraft:iron_shovel", "144"},
             {"iron_ingot_1", "minecraft:shield", "144"},
-            {"iron_ingot_1", "minecraft:activator_rail", "144"},
-            {"iron_ingot_1", "minecraft:detector_rail", "144"},
+            {"iron_rails", "minecraft:activator_rail", "144"},
+            {"iron_rails", "minecraft:detector_rail", "144"},
             // 2 ingots (the iron door is 6 ingots for 3 doors)
             {"iron_ingot_2", "minecraft:iron_sword", "288"},
             {"iron_ingot_2", "minecraft:iron_hoe", "288"},
@@ -504,7 +504,7 @@ class MeltingRecipeTest {
             {"iron_ingot_8", "minecraft:iron_chestplate", "1152"},
             // 6 ingots split over 16 outputs
             {"iron_rail", "minecraft:rail", "54"},
-            {"iron_rail", "minecraft:iron_bars", "54"},
+            {"iron_bars", "minecraft:iron_bars", "54"},
             // 1 ingot split over 2 outputs
             {"iron_tripwire_hook", "minecraft:tripwire_hook", "72"},
             // 3 blocks + 4 ingots
@@ -516,7 +516,7 @@ class MeltingRecipeTest {
     /** The gold half of {@link #IRON_CRAFTED}; the powered rail is one of upstream's hand-written rows. */
     private static final String[][] GOLD_CRAFTED = {
             {"gold_ingot_1", "minecraft:golden_shovel", "144"},
-            {"gold_ingot_1", "minecraft:powered_rail", "144"},
+            {"gold_rail", "minecraft:powered_rail", "144"},
             {"gold_ingot_2", "minecraft:golden_sword", "288"},
             {"gold_ingot_2", "minecraft:golden_hoe", "288"},
             {"gold_ingot_2", "minecraft:light_weighted_pressure_plate", "288"},
@@ -713,6 +713,27 @@ class MeltingRecipeTest {
                 "copper_lightning_rod", "copper_decorative_block", "copper_cut_block", "copper_cut_slab",
                 "chainmail_helmet", "chainmail_chestplate", "chainmail_leggings", "chainmail_boots", "spyglass"}) {
             assertTrue(!shipped(name).has("ore"), name + " melts a crafted item, so it is not ore-class");
+        }
+    }
+
+    /**
+     * Caverns &amp; Chasms makes these from nuggets instead of ingots. With it they melt for those nuggets, or
+     * crafting and melting them would make free metal. Without it they keep the vanilla price, so exactly one of
+     * the two rows loads.
+     */
+    @Test
+    void railsAndChainsMeltForWhatCavernsAndChasmsMakesThemFrom() {
+        String mod = "{\"type\":\"neoforge:mod_loaded\",\"modid\":\"caverns_and_chasms\"}";
+        // file, nuggets in the mod's recipe, items it makes
+        for (Object[] row : new Object[][] {{"iron_rail", 6, 3}, {"iron_rails", 6, 1}, {"gold_rail", 6, 1}, {"iron_chain", 3, 1}}) {
+            JsonObject vanilla = shipped((String) row[0]);
+            JsonObject cheaper = shipped(row[0] + "_caverns_and_chasms");
+            assertEquals((int) row[1] * 16 / (int) row[2], cheaper.get("amount").getAsInt(), row[0] + " with the mod");
+            assertTrue(cheaper.get("amount").getAsInt() < vanilla.get("amount").getAsInt(), row[0] + " is cheaper with the mod");
+            assertEquals(vanilla.get("input"), cheaper.get("input"));
+            assertEquals(vanilla.get("fluid"), cheaper.get("fluid"));
+            assertEquals("[" + mod + "]", cheaper.get("neoforge:conditions").toString());
+            assertEquals("[{\"type\":\"neoforge:not\",\"value\":" + mod + "}]", vanilla.get("neoforge:conditions").toString());
         }
     }
 

@@ -1,0 +1,16 @@
+{
+  "input": {
+    "item": "minecraft:powered_rail"
+  },
+  "fluid": "forgeweave:molten_gold",
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "caverns_and_chasms"
+      }
+    }
+  ]
+}

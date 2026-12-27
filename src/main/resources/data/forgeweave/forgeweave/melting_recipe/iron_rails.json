@@ -1,0 +1,21 @@
+{
+  "input": [
+    {
+      "item": "minecraft:activator_rail"
+    },
+    {
+      "item": "minecraft:detector_rail"
+    }
+  ],
+  "fluid": "forgeweave:molten_iron",
+  "amount": 144,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "caverns_and_chasms"
+      }
+    }
+  ]
+}
