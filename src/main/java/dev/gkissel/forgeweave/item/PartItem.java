@@ -25,6 +25,7 @@ import dev.gkissel.forgeweave.entity.IndestructibleItemEntity;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * A tool part item (pickaxe head, tool binding, ...). Carries the material it was crafted from as
@@ -85,9 +86,9 @@ public class PartItem extends Item {
          * {@code enderference} on arrow heads ({@code Material.Traits}).
          */
         PROJECTILE,
-        /** Armor plating (issue #676, M4-1): the piece's whole stat block, one part per armor piece. */
+        /** Armor plating (issue #676, M4-1), one part per armor piece: its armor and durability. */
         PLATING,
-        /** Armor maille (issue #676): statless -- traits and the inner texture layer only. */
+        /** Armor maille (issue #676): toughness, knockback resistance, traits and the inner texture layer. */
         MAILLE,
         /** No stat block of its own -- the shard, which is a leftover rather than a buildable part. */
         NONE
@@ -216,6 +217,9 @@ public class PartItem extends Item {
             tooltip.add(Component.translatable("tooltip.forgeweave.stat_type." + kind.name().toLowerCase(Locale.ROOT))
                     .withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE));
             tooltip.addAll(stats);
+            if (kind == Kind.MAILLE) {
+                tooltip.add(StationText.armorPartRule());
+            }
         } else if (detailed && kind != Kind.NONE && !material.get().hasStatsFor(kind)) {
             // Parity audit T81 (issue #512): upstream's ToolPart#checkMissingMaterialTooltip(stack,
             // tooltip, statIdentifier) overload says so explicitly ("Material is missing the required
@@ -234,7 +238,18 @@ public class PartItem extends Item {
         // (ToolPart#getTooltipTraitInfo passes the part's stat type to getAllTraitsForStats). One
         // line per trait since issue #376, which is also what upstream's part tooltip shows -- names
         // only, no descriptions (the descriptions are hover text, which an item tooltip cannot show).
+        // Issue #1481: an armor part leads with what it gives, since each of the three gives something
+        // else. A large plate gives tools and heavy armor different things, so it has both.
+        if (kind == Kind.PLATING || kind == Kind.MAILLE) {
+            tooltip.add(StationText.armorPartRole(
+                    kind == Kind.PLATING ? ToolConstants.Role.PLATING : ToolConstants.Role.MAILLE));
+        }
         tooltip.addAll(StationText.traits(material.get().color(), ToolAssemblyRecipes.partTraits(this, material.get())));
+        List<Component> inHeavyArmor = StationText.inHeavyArmor(this, material.get(), detailed);
+        if (!inHeavyArmor.isEmpty()) {
+            tooltip.add(Component.empty());
+            tooltip.addAll(inHeavyArmor);
+        }
     }
 
     /**
@@ -253,8 +268,9 @@ public class PartItem extends Item {
             case FLETCHING -> StationText.fletchingStats(material);
             case PLATING -> material.plating().map(plating -> StationText.platingStats(platingPiece(plating)))
                     .orElseGet(List::of);
+            case MAILLE -> StationText.mailleStats(material);
             // No part item registers as PROJECTILE (a dummy stat scope, #653); nothing to show.
-            case PROJECTILE, MAILLE, NONE -> List.of();
+            case PROJECTILE, NONE -> List.of();
         };
     }
 
