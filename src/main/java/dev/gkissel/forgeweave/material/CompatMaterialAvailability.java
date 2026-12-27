@@ -166,6 +166,9 @@ public final class CompatMaterialAvailability {
             entry("insanium", "mysticalagradditions:insanium_ingot"),
             entry("prosperity", "mysticalagriculture:prosperity_ingot"),
             entry("soulium", "mysticalagriculture:soulium_ingot"),
+            // #1485: Galosphere's palladium is the same metal as Elementarium's. isAvailable asks for that
+            // mod and its toggle first, so this row only names the second provider.
+            entry("elementarium_palladium", "galosphere:palladium_ingot"),
             // #1331: Super Cool Calculator. Its star shard is a Part Builder material with nothing of ours to hide.
             entry("stellar_steel", "scc:stellar_steel_ingot"),
             entry("stellar_neutronium", "scc:neutronium"),
@@ -177,8 +180,6 @@ public final class CompatMaterialAvailability {
             entry("dark_metal", "born_in_chaos_v1:dark_metal_ingot"),
             entry("necromium", "caverns_and_chasms:necromium_ingot"));
 
-    // Elementarium's six presets gate on neoforge:mod_loaded plus the elementariumMaterials toggle
-    // rather than on an item, so they get this check instead of an ANY_OF row.
     /**
      * The {@code forgeweave:common_tag_filled} branch of each shared metal's gate (issue #1250): any
      * installed mod tagging such an ingot supplies the metal, listed in {@link #ANY_OF} or not.
@@ -224,6 +225,8 @@ public final class CompatMaterialAvailability {
     private static final Map<String, List<ResourceLocation>> REPLACED_BY = Map.ofEntries(
             entry("lithium", "createmetallurgy:molten_lithium_bucket"));
 
+    // Elementarium's six presets gate on neoforge:mod_loaded plus the elementariumMaterials toggle
+    // rather than on an item, so isAvailable checks these. Palladium also has an ANY_OF row.
     private static final String ELEMENTARIUM_PREFIX = "elementarium_";
 
     // Deliberately absent from ANY_OF above (issue #1059, repairing #1031): ferricore, blazegold and
@@ -258,9 +261,9 @@ public final class CompatMaterialAvailability {
      * table (unconditional materials never hide).
      */
     public static boolean isAvailable(String materialId) {
-        if (materialId.startsWith(ELEMENTARIUM_PREFIX)) {
-            return ModList.get().isLoaded("elementarium")
-                    && ForgeweaveConfig.enabled(ForgeweaveConfig.ELEMENTARIUM_MATERIALS);
+        if (materialId.startsWith(ELEMENTARIUM_PREFIX) && ModList.get().isLoaded("elementarium")
+                && ForgeweaveConfig.enabled(ForgeweaveConfig.ELEMENTARIUM_MATERIALS)) {
+            return true;
         }
         if (REPLACED_BY.getOrDefault(materialId, List.of()).stream().anyMatch(CompatMaterialAvailability::itemRegistered)) {
             return false;
@@ -275,7 +278,7 @@ public final class CompatMaterialAvailability {
         if (allOf != null) {
             return allOf.stream().allMatch(CompatMaterialAvailability::itemRegistered);
         }
-        return true;
+        return !materialId.startsWith(ELEMENTARIUM_PREFIX);
     }
 
     private static boolean itemRegistered(ResourceLocation id) {

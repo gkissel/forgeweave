@@ -95,7 +95,7 @@ class ElementariumMaterialTest {
         // processing-mod toggles -- a dedicated ElementariumEnabledCondition was this issue's first
         // attempt and never actually gated anything (a datapack registry loads before
         // ForgeweaveConfig.loaded() is ever true), so this pins the fix instead of the mistake.
-        for (String id : new String[] {"vanadium", "chromium", "molybdenum", "palladium", "hafnium", "tantalum"}) {
+        for (String id : new String[] {"vanadium", "chromium", "molybdenum", "hafnium", "tantalum"}) {
             JsonObject material = readMaterial("elementarium_" + id);
             var conditions = material.getAsJsonArray("neoforge:conditions");
             assertTrue(conditions != null && conditions.size() == 2,
@@ -125,10 +125,26 @@ class ElementariumMaterialTest {
                 assertEquals("forgeweave:molten_elementarium_" + metal, row.get("fluid").getAsString(), name);
                 assertEquals(Map.of("nugget", 16, "plate", 144, "gear", 576, "block", 1296).get(made), row.get("amount").getAsInt(), name);
                 var expected = readMaterial("elementarium_" + metal).getAsJsonArray("neoforge:conditions");
+                if (metal.equals("palladium")) { // The first branch of its gate. The other is Galosphere's, with rows of its own.
+                    expected = expected.get(0).getAsJsonObject().getAsJsonArray("values").get(0).getAsJsonObject().getAsJsonArray("values");
+                }
                 expected.add(JsonParser.parseString("{\"type\":\"neoforge:item_exists\",\"item\":\"" + item + "\"}"));
                 assertEquals(expected, row.getAsJsonArray("neoforge:conditions"), name + " loads with the metal and its item only");
             }
         }
+    }
+
+    /**
+     * Galosphere tags its ingot {@code c:ingots/palladium} too (issue #1485), so palladium loads with either
+     * mod. The toggle stands beside Elementarium only: with Galosphere installed it changes nothing.
+     */
+    @Test
+    void palladiumLoadsWithElementariumOrGalosphere() throws IOException {
+        assertEquals("[{\"type\":\"neoforge:or\",\"values\":["
+                + "{\"type\":\"neoforge:and\",\"values\":[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"elementarium\"},"
+                + "{\"type\":\"forgeweave:compat_toggle\",\"toggle\":\"elementariumMaterials\"}]},"
+                + "{\"type\":\"neoforge:item_exists\",\"item\":\"galosphere:palladium_ingot\"}]}]",
+                readMaterial("elementarium_palladium").get("neoforge:conditions").toString());
     }
 
     private static JsonObject readMaterial(String id) throws IOException {

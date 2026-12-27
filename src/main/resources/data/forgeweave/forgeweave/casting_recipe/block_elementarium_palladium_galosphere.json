@@ -1,0 +1,15 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_elementarium_palladium",
+  "amount": 1296,
+  "result": {
+    "id": "galosphere:palladium_block"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "galosphere:palladium_block"
+    }
+  ],
+  "priority": -1
+}

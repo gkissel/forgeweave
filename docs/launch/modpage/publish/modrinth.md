@@ -266,7 +266,7 @@ Forgeweave's ores generate in Allthemodium's mining dimension. Forgeweave tools 
 
 ### ![Elementarium](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-elementarium.png)
 
-6 materials: chromium, hafnium, molybdenum, palladium, tantalum and vanadium.
+6 materials: chromium, hafnium, molybdenum, palladium, tantalum and vanadium. Palladium also works with Galosphere.
 
 ### ![Better Combat and Epic Fight](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-better-combat-epic-fight.png)
 

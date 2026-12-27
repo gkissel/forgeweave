@@ -31,6 +31,9 @@ public class ElementariumCastGameTests {
     public static void castsPourElementariumsOwnItems(GameTestHelper helper) {
         boolean loaded = ModList.get().isLoaded("elementarium");
         for (String metal : List.of("vanadium", "chromium", "molybdenum", "palladium", "hafnium", "tantalum")) {
+            if (!loaded && metal.equals("palladium") && ModList.get().isLoaded("galosphere")) {
+                continue; // Galosphere supplies it. PalladiumGameTests checks what that pours.
+            }
             pours(helper, loaded, metal, "ingot", CastingRecipe.Station.TABLE, "cast_ingot", 144);
             pours(helper, loaded, metal, "nugget", CastingRecipe.Station.TABLE, "cast_nugget", 16);
             pours(helper, loaded, metal, "nugget", CastingRecipe.Station.TABLE, "clay_cast_nugget", 16);
