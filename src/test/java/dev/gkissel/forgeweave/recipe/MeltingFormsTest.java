@@ -53,6 +53,8 @@ class MeltingFormsTest {
         "immersiveengineering,    c:wires/copper,            1,   2",
         "createaddition,          c:wires/copper,            1,   2",
         "energizedpower,          c:wires/copper,            1,   3",
+        // Not its own recipe: it makes our three-nugget wire recipe give its wire.
+        "elementarium,            c:wires/cobalt,            1,   3",
         "eternalores,             c:foils/iron,              1,   2",
         "immersiveengineering,    c:sheetmetals/iron,        4,   4",
         "createdeco,              createdeco:copper_sheet_metal, 4, 4",

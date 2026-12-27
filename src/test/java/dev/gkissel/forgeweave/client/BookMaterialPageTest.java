@@ -37,6 +37,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
  * Parity audit T48 part 2 (issue #633): upstream's material page is a display bar of the stations
@@ -89,13 +90,13 @@ class BookMaterialPageTest {
         List<StatGroup> wood = MaterialPageContent.statGroups(shipped("wood"));
 
         assertEquals(List.of(PartItem.Kind.HEAD, PartItem.Kind.HANDLE, PartItem.Kind.EXTRA, PartItem.Kind.BOW,
-                        PartItem.Kind.SHAFT),
+                        PartItem.Kind.SHAFT, PartItem.Kind.PLATING),
                 wood.stream().map(StatGroup::kind).toList(),
                 "upstream addStatsDisplay runs HEAD, HANDLE then EXTRA; the ranged blocks follow while "
                         + "Forgeweave folds them into the material page (#626 adds wood's SHAFT)");
         assertEquals(List.of("tooltip.forgeweave.stat_type.head", "tooltip.forgeweave.stat_type.handle",
                         "tooltip.forgeweave.stat_type.extra", "tooltip.forgeweave.stat_type.bow",
-                        "tooltip.forgeweave.stat_type.shaft"),
+                        "tooltip.forgeweave.stat_type.shaft", MaterialPageContent.LARGE_PLATE),
                 wood.stream().map(StatGroup::nameKey).toList(),
                 "the block heading is the stat type's own name, the key the part tooltips already use");
 
@@ -104,19 +105,54 @@ class BookMaterialPageTest {
                 "a bowstring-only material gets exactly one block -- upstream returns early on a null stat");
     }
 
-    /** Armor closes the page with its traits. Its stats differ per piece, so the block carries none. */
+    /**
+     * Armor closes the page with its traits, under what the material gives as maille and as a large plate
+     * (issue #1481). The plating's own numbers differ per piece, so its tooltip has them.
+     */
     @Test
     void aMaterialThatMakesArmorShowsTheTraitsItGivesIt() {
         StatGroup cobalt = MaterialPageContent.statGroups(shipped("cobalt")).getLast();
         assertEquals(MaterialPageContent.ARMOR_TRAITS, cobalt.nameKey());
         assertEquals(PartItem.Kind.PLATING, cobalt.kind(), "the icon cycles through the plating");
         assertEquals(List.of(fw("melee_protection")), cobalt.traits().stream().map(MaterialPageContent.TraitLine::id).toList());
-        assertTrue(cobalt.stats().isEmpty());
+        assertEquals(List.of("gui.forgeweave.stat.toughness", "gui.forgeweave.stat.knockback_resistance",
+                "gui.forgeweave.stat.extra_armor"), cobalt.stats().stream().map(BookMaterialPageTest::key).toList());
 
-        assertEquals(PartItem.Kind.MAILLE, MaterialPageContent.statGroups(shipped("bone")).getLast().kind(),
-                "bone makes maille and no plating");
+        StatGroup bone = MaterialPageContent.statGroups(shipped("bone")).getLast();
+        assertEquals(PartItem.Kind.MAILLE, bone.kind(), "bone makes maille and no plating");
+        assertEquals(List.of("gui.forgeweave.stat.toughness", "gui.forgeweave.stat.knockback_resistance",
+                "gui.forgeweave.stat.extra_armor"), bone.stats().stream().map(BookMaterialPageTest::key).toList());
         assertTrue(MaterialPageContent.statGroups(shipped("stone")).stream()
                 .noneMatch(group -> group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS)), "stone makes no armor");
+    }
+
+    /**
+     * Issue #1481: a material with no plating and no maille still makes heavy armor's large plate. Its
+     * block shows the fixed bonus, the traits that work there and a note for each that does not.
+     */
+    @Test
+    void aToolMaterialShowsWhatItsLargePlateGivesHeavyArmor() {
+        for (String material : List.of("wood", "stone", "flint", "slime")) {
+            StatGroup plate = MaterialPageContent.statGroups(shipped(material)).getLast();
+            assertEquals(MaterialPageContent.LARGE_PLATE, plate.nameKey(), material);
+            assertEquals("gui.forgeweave.armor_part.large_plate", key(plate.stats().getFirst()), material);
+            assertEquals("gui.forgeweave.stat.extra_armor", key(plate.stats().get(1)), material);
+            List<ResourceLocation> granted = shipped(material).traits().forPart(PartItem.Kind.PLATING);
+            assertEquals(granted.stream().filter(id -> !TraitSides.idleOnArmor(id)).toList(),
+                    plate.traits().stream().map(MaterialPageContent.TraitLine::id).toList(), material);
+            assertEquals(granted.stream().filter(TraitSides::idleOnArmor).count(),
+                    plate.stats().stream().filter(line -> key(line).equals("gui.forgeweave.trait.idle_on_armor")).count(),
+                    material);
+            assertTrue(MaterialPageContent.partsFor(plate, fw(material)).getFirst()
+                    .is(ForgeweaveItems.PART_LARGE_PLATE.get()), material + " shows the large plate");
+        }
+        assertTrue(MaterialPageContent.statGroups(shipped("cobalt")).stream()
+                .noneMatch(group -> group.nameKey().equals(MaterialPageContent.LARGE_PLATE)),
+                "cobalt has the armor block, which holds for its large plate too");
+    }
+
+    private static String key(Component line) {
+        return ((TranslatableContents) line.getContents()).getKey();
     }
 
     @Test
@@ -124,6 +160,9 @@ class BookMaterialPageTest {
         for (StatGroup group : MaterialPageContent.statGroups(shipped("wood"))) {
             assertFalse(group.stats().isEmpty(), group.nameKey() + " contributed a block with no stat lines");
             for (Component stat : group.stats()) {
+                if (key(stat).equals("gui.forgeweave.trait.idle_on_armor")) {
+                    continue; // the note is the whole explanation
+                }
                 assertNotNull(hoverOf(stat));
             }
         }
@@ -132,7 +171,9 @@ class BookMaterialPageTest {
     @Test
     void traitLinesRepeatUnderEveryBlockInUpstreamsBookStyling() {
         Material prismarine = shipped("prismarine");
-        List<StatGroup> groups = MaterialPageContent.statGroups(prismarine);
+        // The large plate block leaves out traits that do nothing on armor; it has a test of its own.
+        List<StatGroup> groups = MaterialPageContent.statGroups(prismarine).stream()
+                .filter(group -> !group.nameKey().equals(MaterialPageContent.LARGE_PLATE)).toList();
 
         for (StatGroup group : groups) {
             assertEquals(prismarine.traits().forPart(group.kind()).size(), group.traits().size(),

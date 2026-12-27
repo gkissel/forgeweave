@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.data;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
@@ -50,6 +51,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
@@ -68,6 +70,7 @@ import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GatedSmeltingRecipe;
 import dev.gkissel.forgeweave.recipe.GatedStonecutterRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeSlingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
@@ -302,12 +305,18 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
      */
     private void buildMaterialFormRecipes(RecipeOutput recipeOutput) {
         for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
-            dustLadderRecipes(recipeOutput, material);
+            // Elementarium turns the items in our recipes into tags and its own items, and it cuts a dust into
+            // four small ones, so three of them would make a whole dust. Its own cobalt recipes take our dusts.
+            dustLadderRecipes(ELEMENTARIUM_METALS.contains(material.id())
+                    ? recipeOutput.withConditions(new NotCondition(new ModLoadedCondition("elementarium"))) : recipeOutput, material);
             if (material.hasIngot()) {
                 plateFamilyRecipes(recipeOutput, material);
             }
         }
     }
+
+    /** Every metal of {@link MaterialForms} that Elementarium also has. */
+    private static final Set<String> ELEMENTARIUM_METALS = Set.of("cobalt");
 
     private void dustLadderRecipes(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material) {
         TagKey<Item> dusts = conventionTag(MaterialForm.DUST.tagPath(material.id()));
@@ -413,6 +422,36 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         }
         borderlessConversions(recipeOutput, ForgeweaveBlocks.CLEAR_GLASS.get(),
                 ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        glassPanes(gated(recipeOutput));
+    }
+
+    /**
+     * Issue #1494: vanilla's glass pane recipes for clear glass. Six blocks make sixteen panes of the
+     * same color, and eight clear panes around a dye make eight stained ones.
+     */
+    private static void glassPanes(RecipeOutput output) {
+        glassPane(output, ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.CLEAR_GLASS_PANE.get());
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            glassPane(output, color.block().get(), color.pane().get());
+            ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, color.pane().get(), 8)
+                    .pattern("AAA")
+                    .pattern("ABA")
+                    .pattern("AAA")
+                    .define('A', ForgeweaveBlocks.CLEAR_GLASS_PANE.get())
+                    .define('B', DyeItem.byColor(color.dye()))
+                    .unlockedBy("has_clear_glass_pane", has(ForgeweaveBlocks.CLEAR_GLASS_PANE.get()))
+                    .save(output, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
+                            color.pane().getId().getPath() + "_from_clear_glass_pane"));
+        }
+    }
+
+    private static void glassPane(RecipeOutput output, ItemLike glass, ItemLike pane) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, pane, 16)
+                .pattern("AAA")
+                .pattern("AAA")
+                .define('A', glass)
+                .unlockedBy("has_glass", has(glass))
+                .save(output);
     }
 
     /**
@@ -753,8 +792,25 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .save(recipeOutput);
 
         buildSlimeFamilyRecipes(recipeOutput);
+        slimeChannelRecipes(recipeOutput);
 
         smelteryRecipes(recipeOutput);
+    }
+
+    /**
+     * Upstream's {@code TinkerGadgets#registerSmelting} (NOTICE.md): one congealed slime smelts into
+     * three slime channels of its colour for 0.15 experience. Behind the gadgets toggle, as a
+     * {@link GatedSmeltingRecipe}.
+     */
+    private void slimeChannelRecipes(RecipeOutput recipeOutput) {
+        ForgeweaveBlocks.slimeChannels().forEach((colour, channel) -> {
+            Block congealed = ForgeweaveBlocks.slimeFamily(colour).congealed().get();
+            SimpleCookingRecipeBuilder.generic(Ingredient.of(congealed), RecipeCategory.TRANSPORTATION,
+                            new ItemStack(channel.get(), 3), 0.15F, 200,
+                            GatedSmeltingRecipe.Serializer.INSTANCE, GatedSmeltingRecipe::new)
+                    .unlockedBy("has_congealed_slime", has(congealed))
+                    .save(recipeOutput);
+        });
     }
 
     /**

@@ -72,8 +72,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
 
     /** #735: one description for the four heavy pieces. The Tool Forge line is #1006's. */
     private static String heavyArmorDescription(ArmorItem.Type type) {
-        return "Plating over maille, backed by a large plate. Armor is 1.4x the plating's; wearing it "
-                + "slows you by " + heavySlowdown(type) + ". Assembled at a Tool Forge.";
+        return "Plating over maille, backed by a large plate. The large plate adds 40% more armor, "
+                + "counted from its own material, and its traits. Wearing it slows you by " + heavySlowdown(type)
+                + ". Assembled at a Tool Forge.";
     }
 
     private static String heavySlowdown(ArmorItem.Type type) {
@@ -165,6 +166,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
         add("forgeweave.configuration.lumberAxeSneak", "Sneak to Break One Block with the Lumber Axe");
+        add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -270,6 +272,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.PUNJI_STICKS, "Punji Sticks");
         add("tooltip.forgeweave.punji_sticks", "Pointy! Also sticks to walls.");
         addItem(ForgeweaveItems.STONE_STICK, "Stone Rod");
+        // Upstream calls every slime channel but blood's plainly "Slime Channel"; the other colours take
+        // their colour into the name, as the congealed blocks do.
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.GREEN), "Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.BLUE), "Blue Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.PURPLE), "Purple Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.BLOOD), "Blood Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.MAGMA), "Magma Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.PINK), "Pink Slime Channel");
+        add("tooltip.forgeweave.slime_channel", "Flows like water, feels like gelatin");
 
         // Grout (docs/SCOPE.md M2 issue #93; block per issue #129), name ported from upstream 1.12's
         // tile.tconstruct.soil.grout.name entry (NOTICE.md).
@@ -590,9 +601,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
             addBlock(color.block(), titleCase(color.dye().getName()) + " Stained Clear Glass");
             addBlock(color.borderless(), titleCase(color.dye().getName()) + " Stained Borderless Clear Glass");
             addBlock(color.glinting(), titleCase(color.dye().getName()) + " Stained Glinting Borderless Clear Glass");
+            addBlock(color.pane(), titleCase(color.dye().getName()) + " Stained Clear Glass Pane");
         }
         addBlock(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS, "Borderless Clear Glass"); // #1282
         addBlock(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS, "Glinting Borderless Clear Glass");
+        addBlock(ForgeweaveBlocks.CLEAR_GLASS_PANE, "Clear Glass Pane"); // #1494
 
         // What a core reports when a player uses it (issue #95: "the controller reports why an
         // invalid structure fails to form"). Positions are passed as three numbers so the message
@@ -922,16 +935,20 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // M4 armor (issue #678); the part names are #677's.
         addItem(ForgeweaveItems.ARMOR_HELMET, "Helmet");
         add("item.forgeweave.helmet.description",
-                "Plating over maille. The plating sets every stat; the maille brings its material's traits.");
+                "Plating over maille. The plating gives armor and durability, the maille toughness and knockback "
+                        + "resistance. Both give their traits.");
         addItem(ForgeweaveItems.ARMOR_CHESTPLATE, "Chestplate");
         add("item.forgeweave.chestplate.description",
-                "Plating over maille. The plating sets every stat; the maille brings its material's traits.");
+                "Plating over maille. The plating gives armor and durability, the maille toughness and knockback "
+                        + "resistance. Both give their traits.");
         addItem(ForgeweaveItems.ARMOR_LEGGINGS, "Leggings");
         add("item.forgeweave.leggings.description",
-                "Plating over maille. The plating sets every stat; the maille brings its material's traits.");
+                "Plating over maille. The plating gives armor and durability, the maille toughness and knockback "
+                        + "resistance. Both give their traits.");
         addItem(ForgeweaveItems.ARMOR_BOOTS, "Boots");
         add("item.forgeweave.boots.description",
-                "Plating over maille. The plating sets every stat; the maille brings its material's traits.");
+                "Plating over maille. The plating gives armor and durability, the maille toughness and knockback "
+                        + "resistance. Both give their traits.");
         // #735 (epic #730): the heavy set.
         addItem(ForgeweaveItems.ARMOR_HEAVY_HELMET, "Heavy Helmet");
         add("item.forgeweave.heavy_helmet.description", heavyArmorDescription(ArmorItem.Type.HELMET));
@@ -1108,15 +1125,47 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.tool_station.armor.description",
                 "Set a plating in the upper slot and maille in the lower one. The plating decides which "
                         + "piece you get: a helmet plating builds a helmet, a chest plating a chestplate, and "
-                        + "so on down. The plating sets every stat and the maille brings its material's traits.");
+                        + "so on down. The plating gives armor and durability, the maille "
+                        + "toughness and knockback resistance. Both give their traits.");
         // What the components list calls the plating slot while it is empty and any of the four would
         // do -- upstream's own pattern.tconstruct.plating, which its layout gives that shared slot.
         add("gui.forgeweave.tool_station.plating", "Plating");
         add("gui.forgeweave.tool_station.heavy_armor", "Heavy armor");
         add("gui.forgeweave.tool_station.heavy_armor.description",
                 "The same plating and maille with a large plate behind them, which is what makes the piece "
-                        + "heavy. The plating decides which piece you get. Heavy armor is armored 1.4x as well "
-                        + "as the light set and slows you down for it, and it only builds at a Tool Forge.");
+                        + "heavy. The plating decides which piece you get. The large plate adds 40% more "
+                        + "armor, counted from its own material. Heavy armor slows you down, and it only "
+                        + "builds at a Tool Forge.");
+        // Issue #1481: what each part of an armor piece gives. The percentages are ArmorStats' own.
+        add("gui.forgeweave.tool_station.parts", "Parts");
+        add("gui.forgeweave.armor_part.row", "%s: %s");
+        add("gui.forgeweave.armor_part.plating", "Gives armor and durability");
+        add("gui.forgeweave.armor_part.plating.desc", "Armor and durability come from the plating. The maille and "
+                + "the large plate are compared with it.");
+        add("gui.forgeweave.armor_part.maille", "Gives toughness and knockback resistance");
+        add("gui.forgeweave.armor_part.maille.desc", "Toughness and knockback resistance come from the maille.");
+        add("gui.forgeweave.armor_part.large_plate", "Gives extra armor");
+        add("gui.forgeweave.armor_part.large_plate.desc", "It adds %s%% of the armor its material has as plating.");
+        add("gui.forgeweave.armor_part.rule", "Better than the plating, it counts in full. Worse, it takes away only "
+                + "%s%% of the difference.");
+        add("gui.forgeweave.armor_part.worse", "Worse than the plating: takes away %s%% of the difference");
+        add("gui.forgeweave.armor_part.kept", "Kept bonus: %s");
+        add("gui.forgeweave.armor_part.kept.desc", "This piece is from before the maille and the large plate had "
+                + "numbers of their own. It keeps what it had until you swap one of its parts.");
+        add("gui.forgeweave.armor_part.kept.armor", "+%s armor");
+        add("gui.forgeweave.armor_part.kept.toughness", "+%s toughness");
+        add("gui.forgeweave.armor_part.kept.knockback_resistance", "+%s knockback resistance");
+        add("gui.forgeweave.armor_part.kept.swap", "Swapping drops the kept bonus for good: %s");
+        add("gui.forgeweave.stat.extra_armor", "Extra Armor: %s");
+        add("gui.forgeweave.stat.extra_armor.desc", "Armor a large plate of this material adds to a heavy piece whose "
+                + "plating is no better.");
+        add("gui.forgeweave.stat.from_to", "%s to %s");
+        add("gui.forgeweave.armor_part.in_heavy_armor", "In heavy armor");
+        add("gui.forgeweave.trait.repeated", "%s is on %s parts and counts once");
+        add("gui.forgeweave.trait.idle_on_armor", "%s does nothing on armor");
+        add("gui.forgeweave.planner.trait_on_another_part", "Another part already gives %s, and it counts once");
+        add("tooltip.forgeweave.trait.repeated", "already on another part, and it counts once");
+        add("tooltip.forgeweave.trait.idle_on_armor", "does nothing on armor");
         add("gui.forgeweave.tool_station.components", "Components");
         add("gui.forgeweave.tool_station.materials", "Materials");
         add("gui.forgeweave.tool_station.traits", "Traits");
@@ -1144,6 +1193,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // this world has no definition for, so the station can build nothing from it.
         add("gui.forgeweave.tool_station.wrong_material_part",
                 "One or multiple items have an unsupported material for this tool.");
+
+        // Issue #1510: what another mod's worker is told where a player would see an empty result slot.
+        add("gui.forgeweave.playerless.no_station", "There is no station to work at here.");
+        add("gui.forgeweave.playerless.nothing_to_make", "These items don't make anything here.");
 
         // The captions a rejection takes an info panel over with (issue #378), upstream's gui.error
         // and gui.warning. Errors are crafts that were refused, warnings are loadouts that were
@@ -1384,6 +1437,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.stat_type.shaft", "Arrow Shaft");
         add("tooltip.forgeweave.stat_type.fletching", "Fletching");
         add("tooltip.forgeweave.stat_type.plating", "Plating");
+        add("tooltip.forgeweave.stat_type.maille", "Maille");
         // tooltip.tank.amount -- the fluid a broken seared tank/gauge/window kept on its stack. The
         // fluid's own name is its registered display name, so it needs no key of its own.
         add("tooltip.forgeweave.tank.amount", "%s mb");
@@ -1933,6 +1987,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "§oBzzzzzt!§r\nRunning around, breaking blocks or hitting things charges your tool. "
                         + "Hitting an enemy discharges it, dealing damage and providing a speed boost. "
                         + "Mining a block discharges it, giving a mining speed boost.");
+        // Issue #1481: what electrum gives armor, since shocking needs the main hand. Our own.
+        add("trait.forgeweave.static_shell.name", "Static Shell");
+        add("trait.forgeweave.static_shell.description", "Moving 50 blocks charges it. A charged piece shocks "
+                + "whoever lands a melee hit on you for 2 damage, 8 across a full set, and starts over.");
         // Upstream shows both slimey ids under the one "Slimey" name (TraitSlimey#getLocalizedName);
         // two Forgeweave keys, same display, so the ids stay distinct for the info panel.
         add("trait.forgeweave.slimey_green.name", "Slimey");
@@ -1945,9 +2003,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.baconlicious.description", "A 0.5% chance per block broken and a 5% chance per "
                 + "melee kill to drop a cooked porkchop.");
         add("trait.forgeweave.tasty.name", "Tasty");
-        add("trait.forgeweave.tasty.description", "You'd rather eat your tool than starve: while it is in your "
-                + "main hand and you are hungry, it bites off 1 food for 5 durability, about once every 5 "
-                + "seconds.");
+        add("trait.forgeweave.tasty.description", "You'd rather eat your gear than starve. While you are "
+                + "hungry, a tool in your main hand bites off 1 food for 5 durability about once every 5 "
+                + "seconds. Each worn piece does the same once you are down to 10 food, so a full set bites 4 "
+                + "times as often. A bite never breaks a worn piece.");
         add("trait.forgeweave.vintage.name", "Vintage");
         add("trait.forgeweave.vintage.description", "Adds 1 modifier slot, and takes 10% movement speed while the tool is "
                 + "held.");
@@ -3253,7 +3312,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.energized.description", "Carries a %s FE buffer and spends it before durability.");
         add("trait.forgeweave.solar_recharge.name", "Solar Recharge");
         add("trait.forgeweave.solar_recharge.description", "Refills the item's energy buffer at 40 FE a second "
-                + "while the holder stands in daylight. It needs another part that adds a buffer.");
+                + "while the holder stands in daylight. It does nothing on an item with no buffer.");
         add("trait.forgeweave.kinetic_charge.name", "Kinetic Charge");
         add("trait.forgeweave.kinetic_charge.description", "Stores 5 FE for every point of damage it deals. It "
                 + "needs another part that adds an energy buffer.");
@@ -3617,15 +3676,18 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "it is what says which of the four pieces you are building.\n\nUnlike a tool, "
                         + "armor does nothing in the hand: its stats, traits "
                         + "and modifiers only work while it is worn.");
-        add("book.forgeweave.armor.parts.title", "Plating and Maille");
+        add("book.forgeweave.armor.parts.title", "What Each Part Gives");
         add("book.forgeweave.armor.parts.text",
-                "Each piece is two parts. The plating is the outer shell and sets every stat: "
-                        + "durability, armor, toughness and knockback resistance, with a separate plating "
-                        + "shape for the helmet, chestplate, leggings and boots. Only sturdy materials "
-                        + "make plating: the metals, obsidian and a few others.\n\nThe maille is the "
-                        + "chain worn underneath. It has no stats of its own; it brings its material's "
-                        + "traits and shows through the plating's gaps. Softer materials such as vine, "
-                        + "bone and cactus can be woven into maille.");
+                "A light piece is two parts, a heavy one three.\n\nThe plating gives armor and "
+                        + "durability. Each of the four pieces has its own plating shape, and only sturdy "
+                        + "materials make one.\n\nThe maille is the chain worn underneath. It gives toughness "
+                        + "and knockback resistance. Softer materials such as vine, bone and cactus can be "
+                        + "woven into it, and those have neither.\n\nThe large plate is the third part of a "
+                        + "heavy piece. It adds 40% more armor, counted from its own material.\n\nMix them "
+                        + "freely. A maille or large plate better than the plating counts in full. A worse "
+                        + "one takes away only 25% of the difference.\n\nEvery part gives its material's "
+                        + "traits. The same trait on two parts counts once, and a few traits made for tools "
+                        + "do nothing on armor. The Tool Station tells you about both.");
         // #1105: the "how a cast is made" paragraph moved to the Casting chapter, which now owns it
         // for every part shape. This page keeps only what is specific to armor.
         add("book.forgeweave.armor.casting.title", "Casting Plating");
@@ -4348,6 +4410,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.gadgets.punji_sticks.title", "Punji Sticks");
         add("book.forgeweave.gadgets.punji_sticks.text",
                 "5 sugar cane in an X make 3 Punji Sticks. They stick to floors, walls and ceilings, and fall off when the block they sit on is gone.\n\nAnything that walks into them takes 3 damage and gets Slowness II for 1 second. Falling onto them hurts more: 1.5 damage per block fallen, plus 2. Punji Sticks next to each other on the same face join up with extra sticks between them.");
+        // Numbers from ForgeweaveRecipeProvider#slimeChannelRecipes and SlimeChannelBlock.
+        add("book.forgeweave.gadgets.slime_channel.title", "Slime Channels");
+        add("book.forgeweave.gadgets.slime_channel.text",
+                "Smelt 1 congealed slime in a furnace to get 3 Slime Channels of its colour. They lie on floors, walls and ceilings, half a block thick.\n\nThe slime carries items, mobs and players along, up walls too. It flows towards the edge or corner you click. Click the middle to send it the way you look, and sneak to turn it around. Channels that meet at an edge join into 1 stream.\n\nThe slime breaks your fall, and items in it never despawn. A redstone signal stops the flow.");
 
         // Issue #651: the tool pages' "Properties:" and modifier pages' "Effects:" bullet lists --
         // upstream ContentTool#properties / ContentModifier#effects, headers from the 1.12 book's
@@ -4422,14 +4488,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         for (var piece : List.of(ForgeweaveItems.ARMOR_HELMET, ForgeweaveItems.ARMOR_CHESTPLATE,
                 ForgeweaveItems.ARMOR_LEGGINGS, ForgeweaveItems.ARMOR_BOOTS)) {
             toolProperties(piece, "Material controlled stats", "High protection",
-                    "Plating: stats and traits", "Maille: traits only", "3 Modifier Slots");
+                    "Plating: armor, durability", "Maille: toughness, knockback resistance", "Every part: its traits",
+                    "3 Modifier Slots");
         }
         // #735 (epic #730): the heavy set -- the plate bullets above, minus the piece's own armor
         // multiplier and speed cost, plus the large plate slot.
         for (var piece : List.of(ForgeweaveItems.ARMOR_HEAVY_HELMET, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE,
                 ForgeweaveItems.ARMOR_HEAVY_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_BOOTS)) {
-            toolProperties(piece, "Material controlled stats", "Armor is 1.4x the plating's",
-                    "Plating: stats and traits", "Maille: traits only", "Large Plate: no stats",
+            toolProperties(piece, "Material controlled stats",
+                    "Plating: armor, durability", "Maille: toughness, knockback resistance",
+                    "Large Plate: 40% more armor", "Every part: its traits",
                     "-" + heavySlowdown(piece.get().getType()) + " Movement Speed while worn", "3 Modifier Slots");
         }
         // The #651 content tail -- the six tools upstream's book has no bullets for. Original

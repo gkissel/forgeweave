@@ -236,9 +236,9 @@ public final class ForgeweaveItems {
     /**
      * The four armor platings and the maille (issue #677, M4-2; docs/SCOPE.md D9/D12), the 1.20
      * clone's {@code TinkerToolParts#plating} ({@code EnumObject<ArmorItem.Type, ToolPartItem>},
-     * one item per piece) and {@code TinkerToolParts#maille}. A plating is the piece's whole stat
-     * block ({@link PartItem.Kind#PLATING}); the maille is statless ({@link PartItem.Kind#MAILLE}),
-     * traits and the inner texture layer only. Assembly into armor is #678.
+     * one item per piece) and {@code TinkerToolParts#maille}. A plating gives the piece armor and
+     * durability ({@link PartItem.Kind#PLATING}); the maille gives toughness, knockback resistance and
+     * the inner texture layer ({@link PartItem.Kind#MAILLE}). Assembly into armor is #678.
      */
     public static final DeferredItem<PartItem> PART_PLATING_HELMET = part("plating_helmet", PartItem.Kind.PLATING);
     public static final DeferredItem<PartItem> PART_PLATING_CHESTPLATE = part("plating_chestplate", PartItem.Kind.PLATING);
@@ -605,6 +605,19 @@ public final class ForgeweaveItems {
     /** The small gadgets, in upstream's tabGadgets order; the gadgets toggle gates all of them. */
     public static List<DeferredItem<? extends Item>> smallGadgets() {
         return List.of(STONE_TORCH, STONE_LADDER, PUNJI_STICKS, WOODEN_RAIL, STONE_STICK);
+    }
+
+    private static final Map<SlimeColour, DeferredItem<BlockItem>> SLIME_CHANNELS = registerSlimeChannels();
+
+    /** The six slime channels by colour, in colour order; the gadgets toggle gates them too (issue #1497). */
+    public static Map<SlimeColour, DeferredItem<BlockItem>> slimeChannels() {
+        return SLIME_CHANNELS;
+    }
+
+    private static Map<SlimeColour, DeferredItem<BlockItem>> registerSlimeChannels() {
+        Map<SlimeColour, DeferredItem<BlockItem>> items = new java.util.EnumMap<>(SlimeColour.class);
+        ForgeweaveBlocks.slimeChannels().forEach((colour, block) -> items.put(colour, blockItem(block)));
+        return Collections.unmodifiableMap(items);
     }
 
     // Grout (docs/SCOPE.md M2 issue #93; placeable block per issue #129, overruling PR #115's
@@ -1357,10 +1370,12 @@ public final class ForgeweaveItems {
     // Issue #1282 -- the two borderless clear glasses; their colors hang off ForgeweaveBlocks#clearStainedGlassColors.
     public static final DeferredItem<BlockItem> BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("borderless_clear_glass", ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS);
     public static final DeferredItem<BlockItem> GLINTING_BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("glinting_borderless_clear_glass", ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS);
+    public static final DeferredItem<BlockItem> CLEAR_GLASS_PANE = ITEMS.registerSimpleBlockItem("clear_glass_pane", ForgeweaveBlocks.CLEAR_GLASS_PANE); // #1494
     static {
         ForgeweaveBlocks.clearStainedGlassColors().forEach(color -> {
             stainedGlassItem(color.borderless());
             stainedGlassItem(color.glinting());
+            stainedGlassItem(color.pane());
         });
     }
 

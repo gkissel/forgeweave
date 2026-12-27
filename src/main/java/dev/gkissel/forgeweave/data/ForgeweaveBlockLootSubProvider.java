@@ -77,6 +77,7 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         dropSelf(ForgeweaveBlocks.STONE_LADDER.get());
         dropSelf(ForgeweaveBlocks.WOODEN_RAIL.get());
         dropSelf(ForgeweaveBlocks.PUNJI_STICKS.get());
+        ForgeweaveBlocks.slimeChannels().values().forEach(channel -> dropSelf(channel.get()));
 
         // The Pattern Chest and Part Chest (issue #66) carry no TEXTURE component, but since issue
         // #478 (parity audit T47) they carry their contents: upstream's chestsKeepInventory, as the
@@ -256,10 +257,12 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         dropSelf(ForgeweaveBlocks.CLEAR_GLASS.get());
         dropSelf(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get()); // #1282
         dropSelf(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        dropSelf(ForgeweaveBlocks.CLEAR_GLASS_PANE.get()); // #1494
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             dropSelf(color.block().get());
             dropSelf(color.borderless().get()); // #1282
             dropSelf(color.glinting().get());
+            dropSelf(color.pane().get()); // #1494
         }
 
         // #839 / #929 -- Track B's ore family: createOreDrop like the ores above (#1368), dropping

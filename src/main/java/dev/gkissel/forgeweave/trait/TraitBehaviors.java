@@ -302,7 +302,7 @@ public final class TraitBehaviors {
         register("stat_scales_with_wear", RecordCodecBuilder.<StatScalesWithWear>mapCodec(instance -> instance.group(
                 enumCodec(StatScalesWithWear.Stat.class).fieldOf("stat").forGetter(StatScalesWithWear::stat),
                 Codec.FLOAT.fieldOf("coefficient").forGetter(StatScalesWithWear::coefficient))
-                .apply(instance, StatScalesWithWear::new)));
+                .apply(instance, StatScalesWithWear::of)));
         register("protection", RecordCodecBuilder.<ProtectionDefinition>mapCodec(instance -> instance.group(
                 DAMAGE_TYPE_TAG.optionalFieldOf("damage_type").forGetter(ProtectionDefinition::damageType),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("amount").forGetter(ProtectionDefinition::amount))

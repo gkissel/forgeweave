@@ -174,6 +174,22 @@ public class SearedCasterBlockEntity extends CasterBlockEntity {
         contentsChanged();
     }
 
+    /** Casts {@code fluid} from the multiblock's tank from now on. Returns whether the tank has it and there is that choice. */
+    public boolean castFromTank(Fluid fluid) {
+        if (fromTank && pickedFluid == fluid) {
+            return true; // a cast that is cooling goes on
+        }
+        CasterHost host = host();
+        SmelteryTank tank = host == null ? null : host.casterTank();
+        int index = tank == null ? -1 : tank.fluids().stream().map(FluidStack::getFluid).toList().indexOf(fluid);
+        if (index < 0) {
+            return false;
+        }
+        setCastsFromTank(true);
+        pickTankFluid(index);
+        return fromTank;
+    }
+
     // ------------------------------------------------------------------ own input
 
     @Override

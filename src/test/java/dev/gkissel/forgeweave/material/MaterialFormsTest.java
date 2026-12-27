@@ -226,6 +226,24 @@ class MaterialFormsTest {
         }
     }
 
+    /**
+     * With Elementarium installed our recipes give its items and take any item of the tag. It cuts a cobalt
+     * dust into four small ones, and three of those made a whole dust again. Cobalt is the only metal both
+     * mods have, so only its four dust recipes stay away.
+     */
+    @Test
+    void cobaltDustRecipesLeaveTheirPlaceToElementarium() throws IOException {
+        String absent = "{\"type\":\"neoforge:not\",\"value\":{\"type\":\"neoforge:mod_loaded\",\"modid\":\"elementarium\"}}";
+        Path recipes = projectRoot().resolve("src/generated/resources/data/forgeweave/recipe");
+        for (String step : new String[] {"_dust", "_small_dust_from_dust", "_small_dust_from_tiny_dust", "_tiny_dust"}) {
+            for (String metal : new String[] {"cobalt", "steel"}) {
+                String conditions = JsonParser.parseString(Files.readString(recipes.resolve(metal + step + ".json"), StandardCharsets.UTF_8))
+                        .getAsJsonObject().get("neoforge:conditions").toString();
+                assertEquals(metal.equals("cobalt"), conditions.contains(absent), metal + step + ": " + conditions);
+            }
+        }
+    }
+
     @Test
     void theFluidTagProviderEmitsAnEntryForEveryMoltenForgeweaveFluid() throws IOException {
         Path root = projectRoot();

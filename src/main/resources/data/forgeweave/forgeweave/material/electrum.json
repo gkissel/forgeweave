@@ -37,6 +37,9 @@
   "traits": {
     "general": [
       "forgeweave:shocking"
+    ],
+    "armor": [
+      "forgeweave:static_shell"
     ]
   },
   "crafting_items": [

@@ -189,6 +189,20 @@ public final class CasterRecipes {
         return making.isEmpty() ? List.of() : casts.stream().filter(cast -> making.contains(casting(cast, fluid))).toList();
     }
 
+    /** Some recipe that casts {@code product} in a cast this has, whatever the fluid, or {@code null}. */
+    @Nullable
+    public CastingRecipe anyMaking(Item product) {
+        return byFluid.values().stream().flatMap(List::stream)
+                .filter(recipe -> recipe.result().is(product) && castFor(recipe) != null).findFirst().orElse(null);
+    }
+
+    /** The cast {@code recipe} is cast in, or {@code null} for one that is switched off. */
+    @Nullable
+    public CastTarget castFor(CastingRecipe recipe) {
+        return recipe.cast().isEmpty() ? CastTarget.BASIN : casts.stream()
+                .filter(cast -> !cast.isBasin() && recipe.cast().get().test(castStacks.get(cast))).findFirst().orElse(null);
+    }
+
     /** What {@code stack} melts into, or {@code null}. */
     @Nullable
     public MeltingRecipe melting(ItemStack stack) {

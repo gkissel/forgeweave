@@ -1,0 +1,1324 @@
+{
+  "variants": {
+    "connected=inner,direction=east,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "y": 90
+    },
+    "connected=inner,direction=east,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=east,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 270
+    },
+    "connected=inner,direction=east,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=east,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 180,
+      "y": 270
+    },
+    "connected=inner,direction=east,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=east,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "y": 90
+    },
+    "connected=inner,direction=east,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=east,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 270
+    },
+    "connected=inner,direction=east,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=east,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 180,
+      "y": 270
+    },
+    "connected=inner,direction=east,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=north,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_inner"
+    },
+    "connected=inner,direction=north,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=north,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 270
+    },
+    "connected=inner,direction=north,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=north,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 180,
+      "y": 180
+    },
+    "connected=inner,direction=north,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=north,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_inner_still"
+    },
+    "connected=inner,direction=north,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=north,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 270
+    },
+    "connected=inner,direction=north,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=north,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 180,
+      "y": 180
+    },
+    "connected=inner,direction=north,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=northeast,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 90
+    },
+    "connected=inner,direction=northeast,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=northeast,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270
+    },
+    "connected=inner,direction=northeast,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=northeast,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 180
+    },
+    "connected=inner,direction=northeast,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=northeast,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 90
+    },
+    "connected=inner,direction=northeast,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=northeast,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270
+    },
+    "connected=inner,direction=northeast,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=northeast,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 180
+    },
+    "connected=inner,direction=northeast,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=northwest,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal"
+    },
+    "connected=inner,direction=northwest,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=northwest,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270
+    },
+    "connected=inner,direction=northwest,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=northwest,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 90
+    },
+    "connected=inner,direction=northwest,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=northwest,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still"
+    },
+    "connected=inner,direction=northwest,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=inner,direction=northwest,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270
+    },
+    "connected=inner,direction=northwest,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=inner,direction=northwest,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 90
+    },
+    "connected=inner,direction=northwest,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=inner,direction=south,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "y": 180
+    },
+    "connected=inner,direction=south,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=south,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=south,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 90
+    },
+    "connected=inner,direction=south,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 180
+    },
+    "connected=inner,direction=south,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 90,
+      "y": 90
+    },
+    "connected=inner,direction=south,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "y": 180
+    },
+    "connected=inner,direction=south,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=south,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=south,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 90
+    },
+    "connected=inner,direction=south,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 180
+    },
+    "connected=inner,direction=south,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=inner,direction=southeast,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 180
+    },
+    "connected=inner,direction=southeast,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=southeast,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=southeast,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90
+    },
+    "connected=inner,direction=southeast,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 270
+    },
+    "connected=inner,direction=southeast,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 90
+    },
+    "connected=inner,direction=southeast,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 180
+    },
+    "connected=inner,direction=southeast,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=southeast,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=southeast,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90
+    },
+    "connected=inner,direction=southeast,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 270
+    },
+    "connected=inner,direction=southeast,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=inner,direction=southwest,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 270
+    },
+    "connected=inner,direction=southwest,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=southwest,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=southwest,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90
+    },
+    "connected=inner,direction=southwest,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180
+    },
+    "connected=inner,direction=southwest,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 90
+    },
+    "connected=inner,direction=southwest,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 270
+    },
+    "connected=inner,direction=southwest,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=southwest,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=southwest,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90
+    },
+    "connected=inner,direction=southwest,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180
+    },
+    "connected=inner,direction=southwest,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=inner,direction=west,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "y": 270
+    },
+    "connected=inner,direction=west,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=west,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=west,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 90
+    },
+    "connected=inner,direction=west,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_inner",
+      "x": 180,
+      "y": 90
+    },
+    "connected=inner,direction=west,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_inner_sideways",
+      "x": 90,
+      "y": 90
+    },
+    "connected=inner,direction=west,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "y": 270
+    },
+    "connected=inner,direction=west,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=inner,direction=west,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=inner,direction=west,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 90
+    },
+    "connected=inner,direction=west,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_inner_still",
+      "x": 180,
+      "y": 90
+    },
+    "connected=inner,direction=west,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_inner_sideways_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=east,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel",
+      "y": 90
+    },
+    "connected=none,direction=east,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=east,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 270
+    },
+    "connected=none,direction=east,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=east,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 180,
+      "y": 270
+    },
+    "connected=none,direction=east,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=east,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_still",
+      "y": 90
+    },
+    "connected=none,direction=east,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=east,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 270
+    },
+    "connected=none,direction=east,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=east,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 180,
+      "y": 270
+    },
+    "connected=none,direction=east,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=north,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel"
+    },
+    "connected=none,direction=north,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=north,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 270
+    },
+    "connected=none,direction=north,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=north,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 180,
+      "y": 180
+    },
+    "connected=none,direction=north,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=north,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_still"
+    },
+    "connected=none,direction=north,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=north,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 270
+    },
+    "connected=none,direction=north,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=north,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 180,
+      "y": 180
+    },
+    "connected=none,direction=north,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=northeast,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 90
+    },
+    "connected=none,direction=northeast,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=northeast,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270
+    },
+    "connected=none,direction=northeast,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=northeast,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 180
+    },
+    "connected=none,direction=northeast,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=northeast,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 90
+    },
+    "connected=none,direction=northeast,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=northeast,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270
+    },
+    "connected=none,direction=northeast,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=northeast,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 180
+    },
+    "connected=none,direction=northeast,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=northwest,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal"
+    },
+    "connected=none,direction=northwest,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=northwest,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270
+    },
+    "connected=none,direction=northwest,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=northwest,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 90
+    },
+    "connected=none,direction=northwest,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=northwest,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still"
+    },
+    "connected=none,direction=northwest,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=none,direction=northwest,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270
+    },
+    "connected=none,direction=northwest,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=none,direction=northwest,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 90
+    },
+    "connected=none,direction=northwest,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=none,direction=south,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel",
+      "y": 180
+    },
+    "connected=none,direction=south,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=south,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=south,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 90
+    },
+    "connected=none,direction=south,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 180
+    },
+    "connected=none,direction=south,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=south,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_still",
+      "y": 180
+    },
+    "connected=none,direction=south,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=south,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=south,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 90
+    },
+    "connected=none,direction=south,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 180
+    },
+    "connected=none,direction=south,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=southeast,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 180
+    },
+    "connected=none,direction=southeast,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=southeast,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=southeast,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90
+    },
+    "connected=none,direction=southeast,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 270
+    },
+    "connected=none,direction=southeast,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=southeast,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 180
+    },
+    "connected=none,direction=southeast,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=southeast,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=southeast,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90
+    },
+    "connected=none,direction=southeast,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 270
+    },
+    "connected=none,direction=southeast,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=southwest,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 270
+    },
+    "connected=none,direction=southwest,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=southwest,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=southwest,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90
+    },
+    "connected=none,direction=southwest,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180
+    },
+    "connected=none,direction=southwest,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=southwest,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 270
+    },
+    "connected=none,direction=southwest,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=southwest,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=southwest,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90
+    },
+    "connected=none,direction=southwest,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180
+    },
+    "connected=none,direction=southwest,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=west,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel",
+      "y": 270
+    },
+    "connected=none,direction=west,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=west,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=west,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 90
+    },
+    "connected=none,direction=west,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel",
+      "x": 180,
+      "y": 90
+    },
+    "connected=none,direction=west,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_sideways",
+      "x": 90,
+      "y": 90
+    },
+    "connected=none,direction=west,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_still",
+      "y": 270
+    },
+    "connected=none,direction=west,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=none,direction=west,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=none,direction=west,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 90
+    },
+    "connected=none,direction=west,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_still",
+      "x": 180,
+      "y": 90
+    },
+    "connected=none,direction=west,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_sideways_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=east,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "y": 90
+    },
+    "connected=outer,direction=east,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=east,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 270
+    },
+    "connected=outer,direction=east,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=east,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 180,
+      "y": 270
+    },
+    "connected=outer,direction=east,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=east,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "y": 90
+    },
+    "connected=outer,direction=east,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=east,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 270
+    },
+    "connected=outer,direction=east,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=east,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 180,
+      "y": 270
+    },
+    "connected=outer,direction=east,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=north,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_outer"
+    },
+    "connected=outer,direction=north,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=north,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 270
+    },
+    "connected=outer,direction=north,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=north,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 180,
+      "y": 180
+    },
+    "connected=outer,direction=north,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=north,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_outer_still"
+    },
+    "connected=outer,direction=north,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=north,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 270
+    },
+    "connected=outer,direction=north,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=north,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 180,
+      "y": 180
+    },
+    "connected=outer,direction=north,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=northeast,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 90
+    },
+    "connected=outer,direction=northeast,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=northeast,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270
+    },
+    "connected=outer,direction=northeast,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=northeast,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 180
+    },
+    "connected=outer,direction=northeast,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=northeast,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 90
+    },
+    "connected=outer,direction=northeast,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=northeast,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270
+    },
+    "connected=outer,direction=northeast,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=northeast,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 180
+    },
+    "connected=outer,direction=northeast,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=northwest,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal"
+    },
+    "connected=outer,direction=northwest,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=northwest,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270
+    },
+    "connected=outer,direction=northwest,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=northwest,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 90
+    },
+    "connected=outer,direction=northwest,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=northwest,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still"
+    },
+    "connected=outer,direction=northwest,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 90
+    },
+    "connected=outer,direction=northwest,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270
+    },
+    "connected=outer,direction=northwest,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 180
+    },
+    "connected=outer,direction=northwest,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 90
+    },
+    "connected=outer,direction=northwest,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 270,
+      "y": 270
+    },
+    "connected=outer,direction=south,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "y": 180
+    },
+    "connected=outer,direction=south,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=south,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=south,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 90
+    },
+    "connected=outer,direction=south,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 180
+    },
+    "connected=outer,direction=south,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=south,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "y": 180
+    },
+    "connected=outer,direction=south,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=south,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=south,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 90
+    },
+    "connected=outer,direction=south,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 180
+    },
+    "connected=outer,direction=south,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=southeast,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 180
+    },
+    "connected=outer,direction=southeast,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=southeast,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=southeast,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90
+    },
+    "connected=outer,direction=southeast,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180,
+      "y": 270
+    },
+    "connected=outer,direction=southeast,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=southeast,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 180
+    },
+    "connected=outer,direction=southeast,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=southeast,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=southeast,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90
+    },
+    "connected=outer,direction=southeast,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180,
+      "y": 270
+    },
+    "connected=outer,direction=southeast,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=southwest,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "y": 270
+    },
+    "connected=outer,direction=southwest,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=southwest,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=southwest,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90
+    },
+    "connected=outer,direction=southwest,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal",
+      "x": 180
+    },
+    "connected=outer,direction=southwest,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=southwest,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "y": 270
+    },
+    "connected=outer,direction=southwest,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=southwest,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=southwest,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90
+    },
+    "connected=outer,direction=southwest,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_diagonal_still",
+      "x": 180
+    },
+    "connected=outer,direction=southwest,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_diagonal_sideways_still",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=west,powered=false,side=down": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "y": 270
+    },
+    "connected=outer,direction=west,powered=false,side=east": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=west,powered=false,side=north": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=west,powered=false,side=south": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 90
+    },
+    "connected=outer,direction=west,powered=false,side=up": {
+      "model": "forgeweave:block/slime_channel_outer",
+      "x": 180,
+      "y": 90
+    },
+    "connected=outer,direction=west,powered=false,side=west": {
+      "model": "forgeweave:block/slime_channel_outer_sideways",
+      "x": 90,
+      "y": 90
+    },
+    "connected=outer,direction=west,powered=true,side=down": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "y": 270
+    },
+    "connected=outer,direction=west,powered=true,side=east": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 90,
+      "y": 270
+    },
+    "connected=outer,direction=west,powered=true,side=north": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 90,
+      "y": 180
+    },
+    "connected=outer,direction=west,powered=true,side=south": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 90
+    },
+    "connected=outer,direction=west,powered=true,side=up": {
+      "model": "forgeweave:block/slime_channel_outer_still",
+      "x": 180,
+      "y": 90
+    },
+    "connected=outer,direction=west,powered=true,side=west": {
+      "model": "forgeweave:block/slime_channel_outer_sideways_still",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

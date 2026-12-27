@@ -15,5 +15,6 @@ public final class ForgeweaveModelLoaders {
     @SubscribeEvent
     static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
         event.register(RetexturedTableGeometryLoader.ID, RetexturedTableGeometryLoader.INSTANCE);
+        event.register(ConnectedPaneGeometry.ID, ConnectedPaneGeometry.LOADER); // #1494
     }
 }

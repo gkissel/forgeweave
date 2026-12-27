@@ -30,7 +30,7 @@ public final class ForgeweaveGlassColors {
             // fixup ForgeweaveItemColors#opaqueColor and ForgeweaveFluidClientExtensions apply.
             int tint = FastColor.ARGB32.opaque(color.tint());
             event.register((state, level, pos, tintIndex) -> tint, color.block().get(),
-                    color.borderless().get(), color.glinting().get());
+                    color.borderless().get(), color.glinting().get(), color.pane().get());
         }
     }
 
@@ -39,7 +39,7 @@ public final class ForgeweaveGlassColors {
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             int tint = FastColor.ARGB32.opaque(color.tint());
             event.register((stack, tintIndex) -> tint, color.block().get(),
-                    color.borderless().get(), color.glinting().get());
+                    color.borderless().get(), color.glinting().get(), color.pane().get());
         }
     }
 
