@@ -51,6 +51,12 @@ public sealed interface BookPage {
     record MaterialPage(Identifier id, Material material, MaterialStage stage) implements BookPage {}
 
     /**
+     * The same page again, in the run behind the A to Z grid (issue #1592): there the next page is the
+     * next material by name. Every other link opens the stage's {@link MaterialPage}.
+     */
+    record MaterialByNamePage(MaterialPage page) implements BookPage {}
+
+    /**
      * One trait family's reference entry (issue #1104): its levels, what each level does, and the
      * materials that grant it. Built from {@link BookTraits}, i.e. from whatever traits the loaded
      * materials actually name, so nothing here is a hardcoded roster.
