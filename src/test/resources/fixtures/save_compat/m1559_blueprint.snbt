@@ -1,0 +1,51 @@
+{
+    decoder: "item_stack",
+    expect: {
+        components: {
+            "forgeweave:blueprint": {
+                materials: [
+                    "forgeweave:wood",
+                    "othermod:mithril",
+                    "forgeweave:steel"
+                ],
+                modifiers: [
+                    {
+                        id: "forgeweave:sharpness",
+                        level: 2
+                    },
+                    {
+                        id: "othermod:frost",
+                        level: 1
+                    }
+                ],
+                tool: "forgeweave:broadsword"
+            }
+        },
+        id: "forgeweave:blueprint"
+    },
+    nbt: {
+        components: {
+            "forgeweave:blueprint": {
+                materials: [
+                    "forgeweave:wood",
+                    "othermod:mithril",
+                    "forgeweave:steel"
+                ],
+                modifiers: [
+                    {
+                        id: "forgeweave:sharpness",
+                        level: 2
+                    },
+                    {
+                        id: "othermod:frost",
+                        level: 1
+                    }
+                ],
+                tool: "forgeweave:broadsword"
+            }
+        },
+        count: 1,
+        id: "forgeweave:blueprint"
+    },
+    what: "A paper blueprint (#1559): a broadsword with two modifiers. One material and one modifier come from a mod that is not installed, and both have to survive."
+}

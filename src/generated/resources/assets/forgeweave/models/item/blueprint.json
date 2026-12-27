@@ -1,0 +1,236 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "forgeweave:item/blueprint/pickaxe",
+      "predicate": {
+        "forgeweave:tool": 0.01
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/shovel",
+      "predicate": {
+        "forgeweave:tool": 0.02
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/hatchet",
+      "predicate": {
+        "forgeweave:tool": 0.03
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/broadsword",
+      "predicate": {
+        "forgeweave:tool": 0.04
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/longsword",
+      "predicate": {
+        "forgeweave:tool": 0.05
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/rapier",
+      "predicate": {
+        "forgeweave:tool": 0.06
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/battlesign",
+      "predicate": {
+        "forgeweave:tool": 0.07
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/shield",
+      "predicate": {
+        "forgeweave:tool": 0.08
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/frying_pan",
+      "predicate": {
+        "forgeweave:tool": 0.09
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/dagger",
+      "predicate": {
+        "forgeweave:tool": 0.1
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/warmace",
+      "predicate": {
+        "forgeweave:tool": 0.11
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/halberd",
+      "predicate": {
+        "forgeweave:tool": 0.12
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/mattock",
+      "predicate": {
+        "forgeweave:tool": 0.13
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/kama",
+      "predicate": {
+        "forgeweave:tool": 0.14
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/battleaxe",
+      "predicate": {
+        "forgeweave:tool": 0.15
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/scimitar",
+      "predicate": {
+        "forgeweave:tool": 0.16
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/katana",
+      "predicate": {
+        "forgeweave:tool": 0.17
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/glaive",
+      "predicate": {
+        "forgeweave:tool": 0.18
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/spear",
+      "predicate": {
+        "forgeweave:tool": 0.19
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/cleaver",
+      "predicate": {
+        "forgeweave:tool": 0.2
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/hammer",
+      "predicate": {
+        "forgeweave:tool": 0.21
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/excavator",
+      "predicate": {
+        "forgeweave:tool": 0.22
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/lumberaxe",
+      "predicate": {
+        "forgeweave:tool": 0.23
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/scythe",
+      "predicate": {
+        "forgeweave:tool": 0.24
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/vein_hammer",
+      "predicate": {
+        "forgeweave:tool": 0.25
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/shortbow",
+      "predicate": {
+        "forgeweave:tool": 0.26
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/longbow",
+      "predicate": {
+        "forgeweave:tool": 0.27
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/crossbow",
+      "predicate": {
+        "forgeweave:tool": 0.28
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/shuriken",
+      "predicate": {
+        "forgeweave:tool": 0.29
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/arrow",
+      "predicate": {
+        "forgeweave:tool": 0.3
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/helmet",
+      "predicate": {
+        "forgeweave:tool": 0.31
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/chestplate",
+      "predicate": {
+        "forgeweave:tool": 0.32
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/leggings",
+      "predicate": {
+        "forgeweave:tool": 0.33
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/boots",
+      "predicate": {
+        "forgeweave:tool": 0.34
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/heavy_helmet",
+      "predicate": {
+        "forgeweave:tool": 0.35
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/heavy_chestplate",
+      "predicate": {
+        "forgeweave:tool": 0.36
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/heavy_leggings",
+      "predicate": {
+        "forgeweave:tool": 0.37
+      }
+    },
+    {
+      "model": "forgeweave:item/blueprint/heavy_boots",
+      "predicate": {
+        "forgeweave:tool": 0.38
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "forgeweave:item/blueprint/blank"
+  }
+}
