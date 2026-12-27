@@ -1,0 +1,6 @@
+{
+  "modifier": "forgeweave:deft",
+  "reagent": "minecraft:redstone_block",
+  "cost": 1,
+  "max_level": 8
+}
