@@ -133,6 +133,7 @@ import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolStats;
@@ -4535,22 +4536,36 @@ public final class ForgeweaveTraits {
      * #831) -- every worn, non-Broken piece's traits multiply how visible the wearer is to whatever
      * is looking, on the same {@code LivingVisibilityEvent} vanilla's sneaking and mob-head
      * reductions ride. Fires for every entity in the game, so it exits on the first empty slot walk
-     * for anyone wearing no Forgeweave armor.
+     * for anyone wearing no Forgeweave armor. The Hushed modifier (issue #1498) multiplies in with them.
+     *
+     * <p>Vanilla only asks this when a mob looks for a target, and a player who looks is left alone here
+     * in case another mod asks for one: none of it may ever hide a player from a player.
      */
     public static void onLivingVisibility(LivingEvent.LivingVisibilityEvent event) {
+        if (event.getLookingEntity() instanceof Player) {
+            return;
+        }
+        double multiplier = 1.0D;
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack piece = event.getEntity().getItemBySlot(slot);
             if (piece.isEmpty() || ToolItem.isBroken(piece)) {
                 continue;
             }
             for (Trait trait : of(piece)) {
-                float multiplier = trait.visibilityMultiplier(piece, event.getEntity());
-                if (multiplier != 1.0F) {
-                    event.modifyVisibility(multiplier);
-                }
+                multiplier *= trait.visibilityMultiplier(piece, event.getEntity());
             }
+            multiplier *= WornModifiers.visibility(piece, event.getEntity());
+        }
+        if (multiplier < 1.0D) {
+            // Everything worn stops together at the floor; what vanilla took below it stays taken.
+            event.modifyVisibility(Math.max(multiplier, Math.min(1.0D, LEAST_VISIBILITY / event.getVisibilityModifier())));
+        } else if (multiplier > 1.0D) {
+            event.modifyVisibility(multiplier);
         }
     }
+
+    /** However many concealing effects are worn, a mob still notices at this much of its range. */
+    public static final double LEAST_VISIBILITY = 0.10D;
 
     /** Head to feet, the order {@code CombatSeams#armorPass} walks a wearer's pieces in. */
     private static final EquipmentSlot[] ARMOR_SLOTS =

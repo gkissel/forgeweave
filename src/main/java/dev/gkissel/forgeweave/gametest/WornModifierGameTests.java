@@ -23,13 +23,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -40,6 +43,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -58,7 +62,7 @@ import dev.gkissel.forgeweave.modifier.WornNightVision;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
- * Issue #1352's twelve worn upgrades, and issue #1495's Night Vision, on a player: every piece is
+ * The worn upgrades of issues #1352 and #1498, and issue #1495's Night Vision, on a player: every piece is
  * assembled and modified at the real Tool Station, worn, and measured by what it does to the wearer. The
  * numbers per level and the recipes are {@code modifier.WornModifiersTest}.
  */
@@ -658,6 +662,116 @@ public class WornModifierGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- deft, hushed
+
+    /** 10% a level on the finished speed: with a tool, with bare hands, and on top of Haste. */
+    @GameTest(template = "empty")
+    public static void deftBreaksBlocksTenPercentFasterPerLevel(GameTestHelper helper) {
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        BlockPos at = helper.absolutePos(STAND);
+        for (ItemStack held : List.of(ItemStack.EMPTY, new ItemStack(Items.DIAMOND_PICKAXE))) {
+            Player player = player(helper);
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
+            wear(player, EquipmentSlot.CHEST, assemble(helper, player, EquipmentSlot.CHEST, "iron"));
+            player.setOnGround(true); // off the ground vanilla digs 5 times slower
+            float plain = player.getDestroySpeed(stone, at);
+            player.addEffect(new MobEffectInstance(MobEffects.HASTE, 200, 0));
+            float haste = player.getDestroySpeed(stone, at);
+            for (int level = 1; level <= 2; level++) {
+                wear(player, EquipmentSlot.CHEST, piece(helper, player, EquipmentSlot.CHEST, new ItemStack(Items.REDSTONE_BLOCK, 4 * level)));
+                player.setOnGround(true);
+                near(helper, player.getDestroySpeed(stone, at), haste * (1.0 + 0.1 * level), 1e-3, "with Haste, level " + level + ", " + held);
+            }
+            player.removeEffect(MobEffects.HASTE);
+            near(helper, player.getDestroySpeed(stone, at), haste, 1e-3, "level 2 is worth Haste I, " + held);
+            near(helper, player.getDestroySpeed(stone, at), plain * 1.2, 1e-3, "20% at level 2, " + held);
+            breakPiece(helper, player, EquipmentSlot.CHEST);
+            player.setOnGround(true);
+            near(helper, player.getDestroySpeed(stone, at), plain, 1e-3, "a Broken chestplate digs like a plain one, " + held);
+        }
+        helper.succeed();
+    }
+
+    /** One item, two modifiers each: a tool keeps Haste and Resonant, the chestplate takes the new ones. */
+    @GameTest(template = "empty")
+    public static void redstoneAndEchoShardsStillGoOnToolsAsBefore(GameTestHelper helper) {
+        Player player = player(helper);
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, STATION, "stone", "wood", "wood");
+        ItemStack hasty = ArmorModifierGameTests.apply(helper, player, pickaxe, new ItemStack(Items.REDSTONE_BLOCK, 4));
+        helper.assertValueEqual(ForgeweaveModifiers.entry(hasty, id("haste")).level(), 36, "4 blocks are 36 redstone of Haste");
+        helper.assertTrue(ForgeweaveModifiers.entry(hasty, id("deft")) == null, "and no Deft on a pickaxe");
+        ItemStack resonant = ArmorModifierGameTests.apply(helper, player,
+                ToolAssembly.pickaxe(helper, player, STATION, "stone", "wood", "wood"), new ItemStack(Items.ECHO_SHARD));
+        helper.assertTrue(ForgeweaveModifiers.entry(resonant, id("resonant")) != null, "an echo shard on a pickaxe is Resonant");
+        ItemStack chestplate = piece(helper, player, EquipmentSlot.CHEST, new ItemStack(Items.REDSTONE_BLOCK, 4),
+                new ItemStack(Items.ECHO_SHARD));
+        helper.assertValueEqual(ForgeweaveModifiers.entry(chestplate, id("deft")).level(), 4, "Deft on a chestplate");
+        helper.assertValueEqual(ForgeweaveModifiers.entry(chestplate, id("hushed")).level(), 1, "Hushed on a chestplate");
+        helper.succeed();
+    }
+
+    /** Half the distance, only while sneaking and only to a mob: from 28 blocks to 14 for a zombie. */
+    @GameTest(template = "empty")
+    public static void hushedHalvesHowFarAMobNoticesASneakingPlayer(GameTestHelper helper) {
+        Player player = player(helper);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, STAND.south(2));
+        zombie.setNoAi(true);
+        wear(player, EquipmentSlot.CHEST, piece(helper, player, EquipmentSlot.CHEST, new ItemStack(Items.ECHO_SHARD)));
+        near(helper, player.getVisibilityPercent(zombie), 1.0, 1e-6, "standing changes nothing");
+        player.setShiftKeyDown(true);
+        near(helper, player.getVisibilityPercent(zombie), 0.4, 1e-6, "sneaking is vanilla's 80%, halved");
+        near(helper, player.getVisibilityPercent(player(helper)), 0.8, 1e-6, "a player who looks sees as in vanilla");
+
+        // Vanilla's own test for a new target, with the zombie's real 35 block range.
+        TargetingConditions sight = TargetingConditions.forCombat().range(35.0).ignoreLineOfSight();
+        zombie.setPos(player.getX() + 13.0, player.getY(), player.getZ());
+        helper.assertTrue(sight.test(helper.getLevel(), zombie, player), "13 blocks away a zombie still notices");
+        zombie.setPos(player.getX() + 15.0, player.getY(), player.getZ());
+        helper.assertFalse(sight.test(helper.getLevel(), zombie, player), "15 blocks away it does not");
+        breakPiece(helper, player, EquipmentSlot.CHEST);
+        helper.assertTrue(sight.test(helper.getLevel(), zombie, player), "through a Broken chestplate it does");
+        near(helper, player.getVisibilityPercent(zombie), 0.8, 1e-6, "Broken, only vanilla's sneaking is left");
+        zombie.discard();
+        helper.succeed();
+    }
+
+    /** Duskward on 4 pieces and Hushed multiply to 3%, and 10% stays. What vanilla hides below that stays hidden. */
+    @GameTest(template = "empty")
+    public static void concealingEffectsStopTogetherAtTenPercent(GameTestHelper helper) {
+        Player player = player(helper);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, STAND.south(2));
+        zombie.setNoAi(true);
+        long time = helper.getLevel().getDefaultClockTime();
+        GameTestCompat.setDayTime(helper.getLevel(), 18000L);
+        helper.getLevel().updateSkyBrightness();
+        try {
+            ItemStack chestplate = piece(helper, player, EquipmentSlot.CHEST, new ItemStack(Items.ECHO_SHARD));
+            chestplate.set(ForgeweaveDataComponents.TRAITS.get(), List.of(id("duskward")));
+            player.setItemSlot(EquipmentSlot.CHEST, chestplate);
+            player.setShiftKeyDown(true);
+            near(helper, player.getVisibilityPercent(zombie), 0.2, 1e-6, "one Duskward piece and Hushed: 80%, halved twice");
+            for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+                ItemStack piece = assemble(helper, player, slot, "iron");
+                piece.set(ForgeweaveDataComponents.TRAITS.get(), List.of(id("duskward")));
+                player.setItemSlot(slot, piece);
+            }
+            near(helper, player.getVisibilityPercent(zombie), 0.1, 1e-6, "four Duskward pieces and Hushed");
+            for (EquipmentSlot slot : SLOTS) {
+                player.setItemSlot(slot, ItemStack.EMPTY);
+            }
+            player.setItemSlot(EquipmentSlot.CHEST, chestplate);
+            player.setInvisible(true);
+            double worn = player.getVisibilityPercent(zombie);
+            player.setItemSlot(EquipmentSlot.CHEST, assemble(helper, player, EquipmentSlot.CHEST, "iron"));
+            helper.assertTrue(worn <= player.getVisibilityPercent(zombie) + 1e-6, "the floor must not show an invisible player");
+        } finally {
+            GameTestCompat.setDayTime(helper.getLevel(), time); // the clock is shared with every other test
+            helper.getLevel().updateSkyBrightness();
+        }
+        zombie.discard();
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- the station
 
     /** The last level is the last: one more item is refused, and a slot is charged per level. */
@@ -678,7 +792,9 @@ public class WornModifierGameTests {
                 new Cap("buoyant", EquipmentSlot.CHEST, Items.DRIED_KELP, 16, 1),
                 new Cap("gilded", EquipmentSlot.HEAD, Items.GILDED_BLACKSTONE, 1, 1),
                 new Cap("guarded_gaze", EquipmentSlot.HEAD, Items.CARVED_PUMPKIN, 1, 1),
-                new Cap("night_vision", EquipmentSlot.HEAD, Items.GOLDEN_CARROT, 8, 1))) {
+                new Cap("night_vision", EquipmentSlot.HEAD, Items.GOLDEN_CARROT, 8, 1),
+                new Cap("deft", EquipmentSlot.CHEST, Items.REDSTONE_BLOCK, 4, 2),
+                new Cap("hushed", EquipmentSlot.CHEST, Items.ECHO_SHARD, 1, 1))) {
             // Two extra slots, so it is the cap that refuses and not the budget.
             ItemStack piece = piece(helper, player, cap.slot(), new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()),
                     new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()));
