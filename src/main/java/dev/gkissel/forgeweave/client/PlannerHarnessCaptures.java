@@ -22,6 +22,7 @@ import net.minecraft.world.item.Item;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.modifier.PlannedModifier;
 import dev.gkissel.forgeweave.planner.Blueprint;
 
 /**
@@ -63,12 +64,16 @@ final class PlannerHarnessCaptures {
                 screen.cycleSort();
                 screen.cycleSort();
             }, screen -> screen.picker.cell(screen.picker.scroll() + 2)),
+            new Scene("planner_modifiers_scale3", 3, PlannerHarnessCaptures::modifiers),
             new Scene("planner_no_matches_scale3", 3, screen -> {
                 pickaxe(screen);
                 screen.filter.setValue("zzzz");
             }),
             new Scene("planner_empty_scale3", 3, screen -> {}),
-            new Scene("planner_broken_pin_scale3", 3, screen -> screen.load(BROKEN_CODE)),
+            new Scene("planner_broken_pin_scale3", 3, screen -> {
+                screen.load(BROKEN_CODE);
+                screen.show(PlannerScreen.View.BUILD);
+            }),
             new Scene("planner_no_bookmarks_scale3", 3, screen -> {
                 pickaxe(screen);
                 screen.show(PlannerScreen.View.LIBRARY);
@@ -81,6 +86,7 @@ final class PlannerHarnessCaptures {
             }, screen -> screen.layout().status()),
             Scene.smallest("planner_smallest_tools", screen -> screen.show(PlannerScreen.View.TOOLS)),
             Scene.smallest("planner_smallest_build", PlannerHarnessCaptures::hammer),
+            Scene.smallest("planner_smallest_modifiers", PlannerHarnessCaptures::modifiers),
             Scene.smallest("planner_smallest_armor", PlannerHarnessCaptures::chestplate),
             Scene.smallest("planner_smallest_bookmarks", PlannerHarnessCaptures::library));
 
@@ -131,6 +137,16 @@ final class PlannerHarnessCaptures {
 
     private static void broadsword(PlannerScreen screen) {
         build(screen, ForgeweaveItems.TOOL_BROADSWORD.get(), "wood", "iron", "cobalt");
+    }
+
+    /** One modifier that fits, one level past the slots, and one from a mod that is not here. */
+    private static void modifiers(PlannerScreen screen) {
+        broadsword(screen);
+        screen.load(new Blueprint(BuiltInRegistries.ITEM.getKey(ForgeweaveItems.TOOL_BROADSWORD.get()),
+                List.of(id("wood"), id("iron"), id("cobalt")),
+                List.of(new PlannedModifier(id("luck"), 1), new PlannedModifier(id("sharpness"), 3),
+                        new PlannedModifier(ResourceLocation.fromNamespaceAndPath("othermod", "frost"), 1))).encode());
+        screen.pickModifiers();
     }
 
     private static void hammer(PlannerScreen screen) {
@@ -189,12 +205,13 @@ final class PlannerHarnessCaptures {
         resize(mc, 1920, 1080, 3);
         PlannerBookmarks.clear();
         PlannerBookmarks.pin(BROKEN_CODE);
-        PlannerScreen broken = new PlannerScreen(null);
+        PlannerScreen broken = new PlannerScreen(null, InfoPanel.Style.WOOD);
         mc.setScreen(broken);
-        check(broken.plan() == null, "a pin with an unknown material opens without a plan", fail);
+        check(broken.plan() == null || broken.plan().preview(mc.level.registryAccess()).isEmpty(),
+                "a pin with an unknown material opens, and builds nothing", fail);
         PlannerBookmarks.clear();
 
-        PlannerScreen screen = new PlannerScreen(null);
+        PlannerScreen screen = new PlannerScreen(null, InfoPanel.Style.WOOD);
         mc.setScreen(screen);
         hammer(screen);
         Blueprint plan = screen.plan();
@@ -226,14 +243,24 @@ final class PlannerHarnessCaptures {
         screen.keyPressed(InputConstants.KEY_RETURN, 0, 0);
         check(!plan.equals(screen.plan()), "arrow and Enter pick a material", fail);
 
+        screen.pickModifiers();
+        screen.setFocused(screen.modifierPicker);
+        screen.modifierPicker.reveal(3);
+        screen.keyPressed(InputConstants.KEY_RETURN, 0, 0);
+        List<PlannedModifier> once = screen.plan().modifiers();
+        screen.keyPressed(InputConstants.KEY_RETURN, 0, 0);
+        check(once.size() == 1 && screen.plan().modifiers().stream().map(PlannedModifier::id).toList()
+                .equals(once.stream().map(PlannedModifier::id).toList()), "a planned modifier stays under the cursor", fail);
+        screen.pick(0);
+
         screen.setFocused(null);
         Set<Object> stops = new LinkedHashSet<>();
         for (int i = 0; i < 20; i++) {
             screen.keyPressed(InputConstants.KEY_TAB, 0, 0);
             stops.add(screen.getFocused());
         }
-        // Two tabs, tools, parts, filter, sort, picker, pin.
-        check(stops.size() == 8 && !stops.contains(null), "Tab visits the 8 controls of the build tab, got " + stops.size(), fail);
+        // Two tabs, tools, parts, the Modifiers button, filter, sort, picker, pin.
+        check(stops.size() == 9 && !stops.contains(null), "Tab visits the 9 controls of the build tab, got " + stops.size(), fail);
 
         screen.setFocused(null);
         screen.keyPressed(InputConstants.KEY_E, 0, 0);
