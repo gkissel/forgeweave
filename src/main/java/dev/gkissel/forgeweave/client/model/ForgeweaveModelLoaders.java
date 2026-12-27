@@ -28,5 +28,6 @@ public final class ForgeweaveModelLoaders {
     @SubscribeEvent
     static void registerBlockStateModels(RegisterBlockStateModels event) {
         event.registerModel(RetexturedTableGeometry.ID, RetexturedTableGeometry.Unbaked.MAP_CODEC);
+        event.registerModel(ConnectedPaneGeometry.ID, ConnectedPaneGeometry.Unbaked.MAP_CODEC); // #1494
     }
 }
