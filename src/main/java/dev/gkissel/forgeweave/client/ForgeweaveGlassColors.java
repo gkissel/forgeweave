@@ -35,7 +35,7 @@ public final class ForgeweaveGlassColors {
             // ForgeweaveItemColors#opaqueColor and ForgeweaveFluidClientExtensions apply.
             int tint = ARGB.opaque(color.tint());
             event.register(List.of(state -> tint), color.block().get(),
-                    color.borderless().get(), color.glinting().get());
+                    color.borderless().get(), color.glinting().get(), color.pane().get());
         }
     }
 

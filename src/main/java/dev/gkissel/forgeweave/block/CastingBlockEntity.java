@@ -172,9 +172,8 @@ public class CastingBlockEntity extends BlockEntity {
             input = held.split(1);
         } else {
             boolean fromOutput = !output.isEmpty();
-            ItemHandlerHelper.giveItemToPlayer(player, fromOutput ? output : input);
+            ItemHandlerHelper.giveItemToPlayer(player, takeByHand(false));
             if (fromOutput) {
-                output = ItemStack.EMPTY;
                 // #110 -- "first cast" advancement (docs/SCOPE.md M2 issue #110): fires whenever a
                 // player collects a finished casting result, cast creation and part casting alike --
                 // "casting table produces output" is the issue's own wording, and the chain doesn't
@@ -182,12 +181,29 @@ public class CastingBlockEntity extends BlockEntity {
                 if (player instanceof ServerPlayer serverPlayer) {
                     ForgeweaveCriteriaTriggers.FIRST_CAST.get().trigger(serverPlayer);
                 }
-            } else {
-                input = ItemStack.EMPTY;
             }
+            return true;
         }
         contentsChanged();
         return true;
+    }
+
+    /** What a hand gets out of this: the result, or the cast when there is none. Nothing while there is fluid in it. */
+    public ItemStack takeByHand(boolean simulate) {
+        if (!tank.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack taken = output.isEmpty() ? input : output;
+        if (simulate || taken.isEmpty()) {
+            return taken.copy();
+        }
+        if (output.isEmpty()) {
+            input = ItemStack.EMPTY;
+        } else {
+            output = ItemStack.EMPTY;
+        }
+        contentsChanged();
+        return taken;
     }
 
     /** Drops both slots when the block is broken. */

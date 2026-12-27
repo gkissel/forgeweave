@@ -363,6 +363,25 @@ public class SearedChannelBlock extends Block implements EntityBlock {
     }
 
     /**
+     * Sets one side the way clicking through {@link #interact} would. Returns whether a click can get it there:
+     * the top never connects, the bottom only lets fluid out, and a side needs something to connect to.
+     */
+    public static boolean connect(Level level, BlockPos pos, Direction side, ChannelConnection wanted) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof SearedChannelBlock) || side == Direction.UP
+                || side == Direction.DOWN && wanted == ChannelConnection.IN
+                || wanted != ChannelConnection.NONE && !canConnect(level, pos, side)) {
+            return false;
+        }
+        BlockState updated = side == Direction.DOWN ? state.setValue(DOWN, wanted == ChannelConnection.OUT)
+                : state.setValue(SIDES.get(side), wanted);
+        if (updated != state) {
+            level.setBlockAndUpdate(pos, matchFeed(updated, level, pos));
+        }
+        return true;
+    }
+
+    /**
      * Upstream ray-traces the arms before it looks at the hit face, so the whole north arm -- top,
      * outer face, flanks -- is the north toggle no matter where on it you aim, and the centre piece
      * is the downspout. Anything else falls back to the face that was hit, with the top counting as

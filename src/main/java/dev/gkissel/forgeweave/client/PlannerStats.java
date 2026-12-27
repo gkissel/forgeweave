@@ -54,6 +54,12 @@ final class PlannerStats {
             boolean forgeOnly) {
         List<Component> lines = new ArrayList<>(StationText.toolStats(built));
         ToolTooltip.tierLine(registries, built).ifPresent(lines::add);
+        List<Component> armorParts = StationText.armorParts(registries, built);
+        if (!armorParts.isEmpty()) {
+            lines.add(null);
+            lines.add(Component.translatable("gui.forgeweave.tool_station.parts").withStyle(ChatFormatting.UNDERLINE));
+            lines.addAll(armorParts);
+        }
         lines.add(null);
         lines.add(Component.translatable("gui.forgeweave.tool_station.traits").withStyle(ChatFormatting.UNDERLINE));
         ToolMaterials materials = built.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
@@ -62,6 +68,7 @@ final class PlannerStats {
         lines.addAll(traits.isEmpty()
                 ? List.of(Component.translatable("gui.forgeweave.tool_station.no_traits").withStyle(ChatFormatting.GRAY))
                 : traits);
+        lines.addAll(StationText.armorTraitNotes(registries, built));
         lines.add(null);
         lines.addAll(StationText.toolModifiers(built));
         if (forgeOnly) {
