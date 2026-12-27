@@ -268,6 +268,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.PUNJI_STICKS, "Punji Sticks");
         add("tooltip.forgeweave.punji_sticks", "Pointy! Also sticks to walls.");
         addItem(ForgeweaveItems.STONE_STICK, "Stone Rod");
+        // Upstream calls every slime channel but blood's plainly "Slime Channel"; the other colours take
+        // their colour into the name, as the congealed blocks do.
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.GREEN), "Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.BLUE), "Blue Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.PURPLE), "Purple Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.BLOOD), "Blood Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.MAGMA), "Magma Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.PINK), "Pink Slime Channel");
+        add("tooltip.forgeweave.slime_channel", "Flows like water, feels like gelatin");
 
         // Grout (docs/SCOPE.md M2 issue #93; block per issue #129), name ported from upstream 1.12's
         // tile.tconstruct.soil.grout.name entry (NOTICE.md).
@@ -4342,6 +4351,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.gadgets.punji_sticks.title", "Punji Sticks");
         add("book.forgeweave.gadgets.punji_sticks.text",
                 "5 sugar cane in an X make 3 Punji Sticks. They stick to floors, walls and ceilings, and fall off when the block they sit on is gone.\n\nAnything that walks into them takes 3 damage and gets Slowness II for 1 second. Falling onto them hurts more: 1.5 damage per block fallen, plus 2. Punji Sticks next to each other on the same face join up with extra sticks between them.");
+        // Numbers from ForgeweaveRecipeProvider#slimeChannelRecipes and SlimeChannelBlock.
+        add("book.forgeweave.gadgets.slime_channel.title", "Slime Channels");
+        add("book.forgeweave.gadgets.slime_channel.text",
+                "Smelt 1 congealed slime in a furnace to get 3 Slime Channels of its colour. They lie on floors, walls and ceilings, half a block thick.\n\nThe slime carries items, mobs and players along, up walls too. It flows towards the edge or corner you click. Click the middle to send it the way you look, and sneak to turn it around. Channels that meet at an edge join into 1 stream.\n\nThe slime breaks your fall, and items in it never despawn. A redstone signal stops the flow.");
 
         // Issue #651: the tool pages' "Properties:" and modifier pages' "Effects:" bullet lists --
         // upstream ContentTool#properties / ContentModifier#effects, headers from the 1.12 book's
