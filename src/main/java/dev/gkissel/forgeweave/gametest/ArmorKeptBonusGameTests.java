@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -8,6 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -30,6 +32,7 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.modifier.Embossing;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.modifier.Worktable;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -53,6 +56,10 @@ public class ArmorKeptBonusGameTests {
     /** What the plating alone gave the losing piece. */
     private static final ArmorStats BEFORE = new ArmorStats(8.0F * 1.4F, 3.0F, 0.1F, 592);
     private static final ArmorStats.Kept BONUS = new ArmorStats.Kept(0.4F, 0.75F, 0.025F);
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);
+    }
 
     private static ItemStack build(GameTestHelper helper, Player player, ToolConstants.Entry entry, String... materials) {
         return ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_FORGE.get(),
@@ -102,7 +109,7 @@ public class ArmorKeptBonusGameTests {
         ToolStationMenu menu = ToolAssembly.menu(helper, player, STATION, station);
         menu.broadcastChanges();
         ItemStack output = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().copy();
-        helper.assertFalse(output.isEmpty(), "expected the station to produce an output"
+        helper.assertFalse(output.isEmpty(), "expected the station to take " + List.of(inputs) + " on " + piece
                 + (menu.rejection() == null ? "" : "; it says: " + menu.rejection().message().getString()));
         menu.getSlot(ToolStationMenu.OUTPUT_SLOT).onTake(player, output);
         station.container().clearContent();
@@ -211,15 +218,17 @@ public class ArmorKeptBonusGameTests {
                         "the worktable must take fire protection off, got " + stripped);
                 return stripped;
             });
+            // No station embosses armor, so the piece gets what an embossment writes on a stack.
             each(helper, player, ticked, "embossing" + when, piece -> {
-                ItemStack embossed = take(helper, player, piece,
-                        ToolAssembly.part(ForgeweaveItems.PART_PICKAXE_HEAD.get(), "iron"),
-                        new ItemStack(ForgeweaveItems.GREEN_SLIME_CRYSTAL.get()),
-                        new ItemStack(ForgeweaveItems.BLUE_SLIME_CRYSTAL.get()),
-                        new ItemStack(ForgeweaveItems.MAGMA_SLIME_CRYSTAL.get()), new ItemStack(Items.GOLD_BLOCK));
-                helper.assertTrue(Embossing.on(embossed) != null,
-                        "the piece must be embossed, got " + ForgeweaveModifiers.of(embossed));
-                return embossed;
+                List<ResourceLocation> traits = new ArrayList<>(piece.get(ForgeweaveDataComponents.TRAITS.get()));
+                traits.add(id("magnetic2"));
+                piece.set(ForgeweaveDataComponents.TRAITS.get(), traits);
+                piece.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(Embossing.idFor(id("iron")), 1)));
+                tick(helper, player, piece);
+                helper.assertTrue(Embossing.on(piece) != null
+                        && piece.get(ForgeweaveDataComponents.TRAITS.get()).contains(id("magnetic2")),
+                        "the embossment and its trait must stay on the piece");
+                return piece;
             });
             each(helper, player, ticked, "leveling" + when, piece -> {
                 helper.assertTrue(ToolLeveling.addXp(piece, ToolLeveling.baseXp(piece), null), "the piece must level up");

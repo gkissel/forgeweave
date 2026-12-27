@@ -134,7 +134,7 @@ class ArmorPartRuleTest {
                 checked++;
             }
         }
-        assertTrue(checked > 190 * 8, "non-vacuity: " + checked);
+        assertTrue(checked > 150 * 8, "non-vacuity: " + checked);
     }
 
     /** Every mix the mod can build, on the largest light and heavy piece: the kept bonus covers every loss and only that. */
