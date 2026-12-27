@@ -22,10 +22,15 @@ public final class LoadedServerConfig {
 
     public static void load() throws ReflectiveOperationException {
         for (ModConfigSpec spec : SPECS) {
-            CommentedConfig config = CommentedConfig.inMemory();
-            spec.correct(config);
-            spec.acceptConfig(inMemory(config));
+            load(spec);
         }
+    }
+
+    /** Stands one more spec up, such as the {@code CLIENT} one. Unload it with {@code acceptConfig(null)}. */
+    public static void load(ModConfigSpec spec) throws ReflectiveOperationException {
+        CommentedConfig config = CommentedConfig.inMemory();
+        spec.correct(config);
+        spec.acceptConfig(inMemory(config));
     }
 
     public static void unload() {
