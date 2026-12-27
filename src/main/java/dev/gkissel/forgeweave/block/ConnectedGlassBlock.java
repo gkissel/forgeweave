@@ -56,8 +56,17 @@ public class ConnectedGlassBlock extends Block {
             Direction.WEST, CONNECTED_WEST,
             Direction.EAST, CONNECTED_EAST));
 
+    @Nullable
+    private final Integer beaconColor;
+
     public ConnectedGlassBlock(Properties properties) {
+        this(null, properties);
+    }
+
+    /** @param beaconColor the color this glass gives a beacon beam, or null to leave the beam alone */
+    public ConnectedGlassBlock(@Nullable Integer beaconColor, Properties properties) {
         super(properties);
+        this.beaconColor = beaconColor;
         BlockState state = stateDefinition.any();
         for (BooleanProperty side : SIDES.values()) {
             state = state.setValue(side, false);
@@ -97,6 +106,13 @@ public class ConnectedGlassBlock extends Block {
     @Override
     protected boolean skipRendering(BlockState state, BlockState adjacent, Direction side) {
         return canConnect(adjacent) || super.skipRendering(state, adjacent, side);
+    }
+
+    /** Upstream's method of the same name: a stained glass tints a beacon beam with its own color. */
+    @Nullable
+    @Override
+    public Integer getBeaconColorMultiplier(BlockState state, LevelReader level, BlockPos pos, BlockPos beaconPos) {
+        return beaconColor;
     }
 
     /** Upstream's {@code canConnect}: same block, nothing else. Clear glass never joins a stained pane. */
