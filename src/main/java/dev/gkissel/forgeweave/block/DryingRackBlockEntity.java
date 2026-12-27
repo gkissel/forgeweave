@@ -203,6 +203,11 @@ public class DryingRackBlockEntity extends BlockEntity implements WoodTexturedBl
         changed();
     }
 
+    /** What a hand gets off the rack, dry or not. */
+    public ItemStack takeByHand(boolean simulate) {
+        return simulate || isEmpty() ? displayed().copy() : take();
+    }
+
     /** Empties the rack, output first, and returns what it held. */
     ItemStack take() {
         ItemStack taken;
