@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:water_walking",
+  "reagent": {
+    "item": "minecraft:lily_pad"
+  },
+  "cost": 1,
+  "max_level": 8
+}

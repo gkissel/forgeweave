@@ -70,7 +70,8 @@ class WornModifiersTest {
             Map.entry("deft", new Row(Items.REDSTONE_BLOCK, 4, 2)),
             Map.entry("hushed", new Row(Items.ECHO_SHARD, 1, 1)),
             Map.entry("double_jump", new Row(Items.WIND_CHARGE, 8, 1)),
-            Map.entry("slow_glide", new Row(Items.PHANTOM_MEMBRANE, 4, 1)));
+            Map.entry("slow_glide", new Row(Items.PHANTOM_MEMBRANE, 4, 1)),
+            Map.entry("water_walking", new Row(Items.LILY_PAD, 8, 1)));
 
     private static RegistryOps<JsonElement> ops;
 

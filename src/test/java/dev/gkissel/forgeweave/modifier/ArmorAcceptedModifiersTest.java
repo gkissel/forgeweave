@@ -40,7 +40,7 @@ class ArmorAcceptedModifiersTest {
         assertAccepted(with("elytra_flight", "creative_flight", "buoyant", "deft", "hushed", "double_jump", "slow_glide"),
                 ForgeweaveItems.ARMOR_CHESTPLATE, ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE);
         assertAccepted(with("swift", "springy"), ForgeweaveItems.ARMOR_LEGGINGS, ForgeweaveItems.ARMOR_HEAVY_LEGGINGS);
-        assertAccepted(with("high_step", "soft_landing", "tidewalker"),
+        assertAccepted(with("high_step", "soft_landing", "tidewalker", "water_walking"),
                 ForgeweaveItems.ARMOR_BOOTS, ForgeweaveItems.ARMOR_HEAVY_BOOTS);
     }
 
