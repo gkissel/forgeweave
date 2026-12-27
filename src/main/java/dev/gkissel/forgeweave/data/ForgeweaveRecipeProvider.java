@@ -70,6 +70,7 @@ import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GatedSmeltingRecipe;
 import dev.gkissel.forgeweave.recipe.GatedStonecutterRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeSlingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
@@ -432,6 +433,36 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         }
         borderlessConversions(recipeOutput, ForgeweaveBlocks.CLEAR_GLASS.get(),
                 ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS.get(), ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        glassPanes(gated(recipeOutput));
+    }
+
+    /**
+     * Issue #1494: vanilla's glass pane recipes for clear glass. Six blocks make sixteen panes of the
+     * same color, and eight clear panes around a dye make eight stained ones.
+     */
+    private void glassPanes(RecipeOutput output) {
+        glassPane(output, ForgeweaveBlocks.CLEAR_GLASS.get(), ForgeweaveBlocks.CLEAR_GLASS_PANE.get());
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            glassPane(output, color.block().get(), color.pane().get());
+            shaped(RecipeCategory.DECORATIONS, color.pane().get(), 8)
+                    .pattern("AAA")
+                    .pattern("ABA")
+                    .pattern("AAA")
+                    .define('A', ForgeweaveBlocks.CLEAR_GLASS_PANE.get())
+                    .define('B', BuiltInRegistries.ITEM.getValue(
+                            Identifier.withDefaultNamespace(color.dye().getSerializedName() + "_dye")))
+                    .unlockedBy("has_clear_glass_pane", has(ForgeweaveBlocks.CLEAR_GLASS_PANE.get()))
+                    .save(output, id(color.pane().getId().getPath() + "_from_clear_glass_pane"));
+        }
+    }
+
+    private void glassPane(RecipeOutput output, ItemLike glass, ItemLike pane) {
+        shaped(RecipeCategory.DECORATIONS, pane, 16)
+                .pattern("AAA")
+                .pattern("AAA")
+                .define('A', glass)
+                .unlockedBy("has_glass", has(glass))
+                .save(output);
     }
 
     /**
@@ -771,8 +802,27 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .save(recipeOutput);
 
         buildSlimeFamilyRecipes(recipeOutput);
+        slimeChannelRecipes(recipeOutput);
 
         smelteryRecipes(recipeOutput);
+    }
+
+    /**
+     * Upstream's {@code TinkerGadgets#registerSmelting} (NOTICE.md): one congealed slime smelts into
+     * three slime channels of its colour for 0.15 experience. Behind the gadgets toggle, as a
+     * {@link GatedSmeltingRecipe}.
+     */
+    private void slimeChannelRecipes(RecipeOutput recipeOutput) {
+        ForgeweaveBlocks.slimeChannels().forEach((colour, channel) -> {
+            Block congealed = ForgeweaveBlocks.slimeFamily(colour).congealed().get();
+            SimpleCookingRecipeBuilder.generic(Ingredient.of(congealed), RecipeCategory.TRANSPORTATION,
+                            CookingBookCategory.BLOCKS, channel.get(), 0.15F, 200,
+                            // This version's builder has no overload for a custom recipe with a count.
+                            (info, book, input, result, experience, time) -> new GatedSmeltingRecipe(
+                                    info, book, input, result.withCount(3), experience, time))
+                    .unlockedBy("has_congealed_slime", has(congealed))
+                    .save(recipeOutput);
+        });
     }
 
     /**

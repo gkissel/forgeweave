@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.block;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,6 +14,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LadderBlock;
@@ -23,7 +25,6 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TorchBlock;
-import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -608,8 +609,8 @@ public final class ForgeweaveBlocks {
     // registers both on shared.block.BlockClearGlass/BlockClearStainedGlass (NOTICE.md): Material.GLASS,
     // hardness 0.3, SoundType.GLASS, setHarvestLevel("pickaxe", -1) (no tool required -- same "no
     // mineable tag" reasoning as grout/firewood above), isOpaqueCube/isFullCube false. Upstream ships
-    // no glass pane form of either (grep of TinkerCommons -- verified against the clone), so none is
-    // registered here. Both draw with upstream's connected textures, which is what ConnectedGlassBlock
+    // no glass pane form of either (grep of TinkerCommons -- verified against the clone); the panes
+    // below are Forgeweave's own (#1494). Both draw with upstream's connected textures, which is what ConnectedGlassBlock
     // carries (issue #951): eleven sprites per glass, picked per face from six same-block neighbour
     // flags, the way Mantle's BlockConnectedTexture does it.
     public static final DeferredBlock<Block> CLEAR_GLASS = BLOCKS.<Block>register("clear_glass",
@@ -629,6 +630,9 @@ public final class ForgeweaveBlocks {
     public static final DeferredBlock<Block> GLINTING_BORDERLESS_CLEAR_GLASS =
             borderlessGlassBlock("glinting_borderless_clear_glass", CLEAR_GLASS);
 
+    /** The pane form of {@link #CLEAR_GLASS} (issue #1494). 1.12 has none. */
+    public static final DeferredBlock<Block> CLEAR_GLASS_PANE = glassPaneBlock("clear_glass_pane", CLEAR_GLASS, null);
+
     /**
      * A registered clear stained glass color (issue #275): its {@link DyeColor}, the exact ARGB tint
      * upstream's {@code BlockClearStainedGlass.EnumGlassColor} paints its one shared texture with
@@ -637,10 +641,10 @@ public final class ForgeweaveBlocks {
      * "one texture + tint" idiom {@code ForgeweaveFluidClientExtensions} already uses for the molten
      * metals, applied here via {@code dev.gkissel.forgeweave.client.ForgeweaveGlassColors}. {@code
      * borderless} and {@code glinting} are the same color of {@link #BORDERLESS_CLEAR_GLASS} and
-     * {@link #GLINTING_BORDERLESS_CLEAR_GLASS} (issue #1282).
+     * {@link #GLINTING_BORDERLESS_CLEAR_GLASS} (issue #1282), {@code pane} of {@link #CLEAR_GLASS_PANE}.
      */
     public record StainedGlassColor(DyeColor dye, int tint, DeferredBlock<Block> block,
-            DeferredBlock<Block> borderless, DeferredBlock<Block> glinting) {}
+            DeferredBlock<Block> borderless, DeferredBlock<Block> glinting, DeferredBlock<Block> pane) {}
 
     // Every clear stained glass color, in declaration order -- datagen (blockstate, lang, loot,
     // recipe) and the client tint handler all walk this instead of a hand list, the same anti-drift
@@ -777,6 +781,33 @@ public final class ForgeweaveBlocks {
         SlimeFamily family = new SlimeFamily(colour, congealed, slimeBlock);
         SLIME_FAMILIES.add(family);
         return family;
+    }
+
+    private static final Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> SLIME_CHANNELS = registerSlimeChannels();
+
+    /** The six slime channels by colour, in colour order (issue #1497). */
+    public static Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> slimeChannels() {
+        return SLIME_CHANNELS;
+    }
+
+    /**
+     * Upstream {@code BlockSlimeChannel}: {@code Material.CLAY}, hardness 0, {@code SoundType.SLIME} and
+     * nothing to collide with. {@code forceSolidOn} is the part of the clay material that keeps running
+     * water from washing it away.
+     */
+    private static Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> registerSlimeChannels() {
+        Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> channels = new EnumMap<>(SlimeColour.class);
+        for (SlimeColour colour : SlimeColour.values()) {
+            channels.put(colour, BLOCKS.registerBlock(colour.id() + "_slime_channel", SlimeChannelBlock::new,
+                    () -> BlockBehaviour.Properties.of()
+                            .mapColor(colour.mapColor())
+                            .instabreak()
+                            .sound(SoundType.SLIME_BLOCK)
+                            .forceSolidOn()
+                            .noCollision()
+                            .noOcclusion()));
+        }
+        return Collections.unmodifiableMap(channels);
     }
 
     /**
@@ -955,21 +986,28 @@ public final class ForgeweaveBlocks {
 
     private static DeferredBlock<Block> stainedGlassBlock(DyeColor dye, int tint) {
         DeferredBlock<Block> block = BLOCKS.<Block>register(dye.getName() + "_stained_clear_glass",
-                () -> new ConnectedGlassBlock(BlockBehaviour.Properties.of()
+                () -> new ConnectedGlassBlock(ARGB.opaque(tint), BlockBehaviour.Properties.of()
                         .mapColor(dye.getMapColor())
                         .strength(0.3F)
                         .sound(SoundType.GLASS)
                         .noOcclusion().setId(blockKey(dye.getName() + "_stained_clear_glass"))));
         CLEAR_STAINED_GLASS.add(new StainedGlassColor(dye, tint, block,
                 borderlessGlassBlock(dye.getName() + "_stained_borderless_clear_glass", block),
-                borderlessGlassBlock(dye.getName() + "_stained_glinting_borderless_clear_glass", block)));
+                borderlessGlassBlock(dye.getName() + "_stained_glinting_borderless_clear_glass", block),
+                glassPaneBlock(dye.getName() + "_stained_clear_glass_pane", block, ARGB.opaque(tint))));
         return block;
     }
 
     /** The borderless form of {@code bordered} (issue #1282), sharing all of its block properties. */
     private static DeferredBlock<Block> borderlessGlassBlock(String name, DeferredBlock<Block> bordered) {
         return BLOCKS.<Block>register(name,
-                () -> new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(bordered.get()).setId(blockKey(name))));
+                () -> new BorderlessGlassBlock(bordered.get(), BlockBehaviour.Properties.ofFullCopy(bordered.get()).setId(blockKey(name))));
+    }
+
+    /** The pane form of {@code glass} (issue #1494), sharing all of its block properties. */
+    private static DeferredBlock<Block> glassPaneBlock(String name, DeferredBlock<Block> glass, @Nullable Integer beaconColor) {
+        return BLOCKS.<Block>register(name,
+                () -> new ClearGlassPaneBlock(beaconColor, BlockBehaviour.Properties.ofFullCopy(glass.get()).setId(blockKey(name))));
     }
 
     /** Upstream 1.12 {@code BlockSoil}'s block properties, shared by grout, the slimy muds and the two soils. */
