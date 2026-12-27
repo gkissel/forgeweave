@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "forgeweave:item/pink_slime_channel",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -7311221
+      }
+    ]
+  }
+}

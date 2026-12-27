@@ -71,6 +71,7 @@ import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GatedSmeltingRecipe;
 import dev.gkissel.forgeweave.recipe.GatedStonecutterRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeSlingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
@@ -786,8 +787,25 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .save(recipeOutput);
 
         buildSlimeFamilyRecipes(recipeOutput);
+        slimeChannelRecipes(recipeOutput);
 
         smelteryRecipes(recipeOutput);
+    }
+
+    /**
+     * Upstream's {@code TinkerGadgets#registerSmelting} (NOTICE.md): one congealed slime smelts into
+     * three slime channels of its colour for 0.15 experience. Behind the gadgets toggle, as a
+     * {@link GatedSmeltingRecipe}.
+     */
+    private void slimeChannelRecipes(RecipeOutput recipeOutput) {
+        ForgeweaveBlocks.slimeChannels().forEach((colour, channel) -> {
+            Block congealed = ForgeweaveBlocks.slimeFamily(colour).congealed().get();
+            SimpleCookingRecipeBuilder.generic(Ingredient.of(congealed), RecipeCategory.TRANSPORTATION,
+                            CookingBookCategory.BLOCKS, new ItemStackTemplate(channel.get().asItem(), 3), 0.15F, 200,
+                            GatedSmeltingRecipe::new)
+                    .unlockedBy("has_congealed_slime", has(congealed))
+                    .save(recipeOutput);
+        });
     }
 
     /**

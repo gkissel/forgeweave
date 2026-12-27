@@ -74,6 +74,7 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         dropSelf(ForgeweaveBlocks.STONE_LADDER.get());
         dropSelf(ForgeweaveBlocks.WOODEN_RAIL.get());
         dropSelf(ForgeweaveBlocks.PUNJI_STICKS.get());
+        ForgeweaveBlocks.slimeChannels().values().forEach(channel -> dropSelf(channel.get()));
 
         // The Pattern Chest and Part Chest (issue #66) carry no TEXTURE component, but since issue
         // #478 (parity audit T47) they carry their contents: upstream's chestsKeepInventory, as the

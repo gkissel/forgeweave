@@ -265,6 +265,12 @@
     "forgeweave:magma_congealed_slime",
     "forgeweave:magma_slime_block",
     "forgeweave:pink_congealed_slime",
-    "forgeweave:pink_slime_block"
+    "forgeweave:pink_slime_block",
+    "forgeweave:green_slime_channel",
+    "forgeweave:blue_slime_channel",
+    "forgeweave:purple_slime_channel",
+    "forgeweave:blood_slime_channel",
+    "forgeweave:magma_slime_channel",
+    "forgeweave:pink_slime_channel"
   ]
 }
