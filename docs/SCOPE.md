@@ -1184,10 +1184,13 @@ Forgeweave originals, with the numbers the maintainer approved on 2026-12-26. Ea
 |---|---|---|---|---|
 | Deft | chestplate | 2 | 4 blocks of redstone a level | +10% block break speed a level |
 | Hushed | chestplate | 1 | 1 echo shard | while sneaking, mobs notice from half the distance |
+| Double Jump | chestplate | 1 | 8 wind charges | 1 more jump in the air, 1.25 blocks high |
 
 Hushed is for mobs only: no player ever sees less of another player. Everything worn that conceals (Hushed, Duskward) multiplies, and stops together at 10% of the distance. A zoom modifier was proposed and declined, since the spyglass does it.
 
-*Replacing one modifier with a stronger one* (maintainer decision, 2026-12-26; upstream has no such rule). Applying a modifier that takes another's place removes the weaker one and gives its slots back, but not its ingredients. Creative Flight replaces Elytra Flight. The station lists what goes before the player takes the result, and refuses the weaker one on a piece that has the stronger one. Which replaces which is one table, `ModifierReplacement.REPLACES`. A chestplate made before the rule with both loses Elytra Flight and gets the slot back once somebody carries it. So that the upgrade costs nothing, Creative Flight also glides like an elytra whenever the full set is not there to fly.
+*The jump key in the air.* A player who can fly keeps it for flying. Otherwise a new press uses Double Jump first, and the next one opens an elytra as in vanilla. Double Jump works from 0.25 seconds after leaving the ground (an earlier press waits), once until the player touches ground, water or a ladder. Swimming, climbing, riding, gliding on wings and auto-jump never use it. The client moves its player, as for any jump, and the server checks the chestplate, counts the jumps and puts back a player it refuses. Vanilla forgets a player's fall when they move up; the second jump keeps it, so landing hurts as much as without it.
+
+*Replacing one modifier with a stronger one* (maintainer decision, 2026-12-26; upstream has no such rule). Applying a modifier that takes another's place removes the weaker one and gives its slots back, but not its ingredients. Creative Flight replaces Elytra Flight, and Elytra Flight replaces Double Jump. The station lists what goes before the player takes the result, and refuses the weaker one on a piece that has the stronger one. Which replaces which is one table, `ModifierReplacement.REPLACES`. A chestplate made before the rule with both loses Elytra Flight and gets the slot back once somebody carries it. So that the upgrade costs nothing, Creative Flight also glides like an elytra whenever the full set is not there to fly.
 
 The Tool Planner follows the same rule: adding the stronger modifier takes the weaker one off the plan, and a plan or shared code with both is refused, except Creative Flight with the Elytra Flight it needs first.
 
