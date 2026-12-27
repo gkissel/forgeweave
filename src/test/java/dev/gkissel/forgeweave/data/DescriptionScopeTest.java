@@ -32,10 +32,6 @@ import dev.gkissel.forgeweave.trait.TraitFamilies;
  */
 class DescriptionScopeTest {
 
-    /** Traits with a melee-only hook whose text does not say "melee", each with the reason. */
-    private static final Map<String, String> MELEE_NOT_STATED = Map.of(
-            "squeaky", "the hook only plays a squeak");
-
     @BeforeAll
     static void bootstrapMinecraft() {
         SharedConstants.tryDetectVersion();
@@ -43,34 +39,32 @@ class DescriptionScopeTest {
     }
 
     /**
-     * {@code Trait#afterHit} and {@code Trait#attackDurabilityBonus} run from {@code
-     * ToolItem#postHurtEnemy} alone, which an arrow or a shuriken never reaches.
+     * {@code Trait#afterHit} and {@code Trait#attackDurabilityBonus} run on a melee hit, on a shuriken's
+     * and on an arrow's (issue #1600), so a description that says "melee" is wrong on a bow.
      */
     @Test
-    void aTraitThatOnlyWorksInMeleeSaysSo() throws Exception {
+    void aTraitThatWorksOnEveryHitDoesNotSayMelee() throws Exception {
         JsonObject lang = lang();
-        TreeSet<String> unstated = new TreeSet<>();
-        int melee = 0;
+        TreeSet<String> wrong = new TreeSet<>();
+        int checked = 0;
         for (Map.Entry<Identifier, Trait> entry : javaTraits().entrySet()) {
             if (!overrides(entry.getValue(), "afterHit") && !overrides(entry.getValue(), "attackDurabilityBonus")) {
                 continue;
             }
-            melee++;
-            String text = lang.get(TraitFamilies.langBase(entry.getKey()) + ".description").getAsString();
-            if (!text.contains("melee")) {
-                unstated.add(entry.getKey().getPath());
+            checked++;
+            if (lang.get(TraitFamilies.langBase(entry.getKey()) + ".description").getAsString().contains("melee")) {
+                wrong.add(entry.getKey().getPath());
             }
         }
-        assertTrue(melee > 10, "expected the melee-only traits, found " + melee);
-        assertEquals(new TreeSet<>(MELEE_NOT_STATED.keySet()), unstated,
-                "these traits do nothing on an arrow or shuriken hit, so the description has to say melee");
+        assertTrue(checked > 10, "expected the traits with a hook on the hit, found " + checked);
+        assertEquals(new TreeSet<String>(), wrong, "these traits work on arrow and shuriken hits too");
     }
 
     /** Alien's three stats do not all reach every kind that can carry it: the case issue #1351 opened with. */
     @Test
     void alienSaysWhatArmorGets() throws IOException {
         for (String id : List.of("alien", "alien2")) {
-            assertTrue(description(id).contains("Armor, shields and bow shots gain only the durability"), id);
+            assertTrue(description(id).contains("Armor and shields gain only the durability"), id);
         }
     }
 
