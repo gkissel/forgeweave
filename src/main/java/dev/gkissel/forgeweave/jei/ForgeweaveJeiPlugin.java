@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 
 import mezz.jei.api.IModPlugin;
@@ -96,8 +97,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Also hides the crafting and stonecutting recipes whose family is off (issues #1153, #1336). They
-     * sit in JEI's own categories, which JEI fills itself from the recipes NeoForge syncs, and the pinned
+     * Also hides the crafting, stonecutting and smelting recipes whose family is off (issues #1153,
+     * #1336). They sit in JEI's own categories, which JEI fills itself from the recipes NeoForge syncs, and the pinned
      * JEI can only hide a recipe from the runtime, not at registration. A 26.2 client has no recipe
      * manager, so the lists come from JEI's own lookups. Same once-per-session read as {@link
      * #registerRecipes}.
@@ -115,6 +116,11 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                 recipes.createRecipeLookup(RecipeTypes.STONECUTTING).get().toList());
         if (!cuts.isEmpty()) {
             recipes.hideRecipes(RecipeTypes.STONECUTTING, cuts);
+        }
+        List<RecipeHolder<SmeltingRecipe>> hiddenSmelts = RecipeViewerContent.disabledSmelting(
+                recipes.createRecipeLookup(RecipeTypes.SMELTING).get().toList());
+        if (!hiddenSmelts.isEmpty()) {
+            recipes.hideRecipes(RecipeTypes.SMELTING, hiddenSmelts);
         }
         List<FluidStack> fluids = RecipeViewerContent.disabledFluids().stream()
                 .map(fluid -> new FluidStack(fluid, FluidType.BUCKET_VOLUME)).toList();
