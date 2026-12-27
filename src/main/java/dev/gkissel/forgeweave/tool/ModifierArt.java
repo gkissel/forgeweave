@@ -204,7 +204,7 @@ public final class ModifierArt {
     /** The marks only some items take, by item id; armor pieces share the light piece's row. */
     private static final Map<String, Set<ResourceLocation>> OWN_MARKS = Map.ofEntries(
             Map.entry("helmet", ids("deep_breath", "guarded_gaze", "night_vision", "goggles")),
-            Map.entry("chestplate", ids("elytra_flight", "creative_flight", "buoyant")),
+            Map.entry("chestplate", ids("elytra_flight", "creative_flight", "buoyant", "deft", "hushed")),
             Map.entry("leggings", ids("swift", "springy")),
             Map.entry("boots", ids("high_step", "soft_landing", "tidewalker")),
             Map.entry("warmace", ids("wind_burst")),

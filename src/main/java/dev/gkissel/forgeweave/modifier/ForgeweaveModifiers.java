@@ -1899,7 +1899,10 @@ public final class ForgeweaveModifiers {
             Map.entry(WornModifiers.GILDED_ID, WornModifiers.GILDED),
             Map.entry(WornModifiers.GUARDED_GAZE_ID, WornModifiers.GUARDED_GAZE),
             // Issue #1495.
-            Map.entry(WornModifiers.NIGHT_VISION_ID, WornModifiers.NIGHT_VISION));
+            Map.entry(WornModifiers.NIGHT_VISION_ID, WornModifiers.NIGHT_VISION),
+            // Issue #1498.
+            Map.entry(id("deft"), WornModifiers.DEFT),
+            Map.entry(WornModifiers.HUSHED_ID, WornModifiers.HUSHED));
 
     /**
      * docs/SCOPE.md's "8 combat modifiers" (M3 acceptance test 4): the #162/#163 batches' seven
@@ -2415,7 +2418,10 @@ public final class ForgeweaveModifiers {
             Map.entry(WornModifiers.GILDED_ID, TextColor.fromRgb(0xFFC93C)),
             Map.entry(WornModifiers.GUARDED_GAZE_ID, TextColor.fromRgb(0xE3831F)),
             // Issue #1495: the night sky behind its moon mark. A golden carrot's yellow is Gilded's already.
-            Map.entry(WornModifiers.NIGHT_VISION_ID, TextColor.fromRgb(0x5A5FC4)));
+            Map.entry(WornModifiers.NIGHT_VISION_ID, TextColor.fromRgb(0x5A5FC4)),
+            // Issue #1498: redstone, and the dark of an echo shard, since Resonant has its bright side.
+            Map.entry(id("deft"), TextColor.fromRgb(0xD8322A)),
+            Map.entry(WornModifiers.HUSHED_ID, TextColor.fromRgb(0x2F7F86)));
 
     /**
      * The tool's stats with its modifiers applied, or {@code null} if it has no stat block at all.
