@@ -77,7 +77,7 @@ final class PlannerChoices {
             }
             float value = sort == Sort.NAME ? 0.0F
                     : plan.with(slot, id).preview(registries).map(sort::of).orElse(0.0F);
-            list.add(new Choice(id, name, traits, armorNotes(registries, entry, plan, slot, traitIds), value));
+            list.add(new Choice(id, name, traits, armorNotes(registries, entry, plan, slot, material, traitIds), value));
         }
         Comparator<Choice> byName = Comparator.comparing(choice -> choice.name().getString());
         list.sort(sort == Sort.NAME ? byName
@@ -86,22 +86,28 @@ final class PlannerChoices {
     }
 
     /**
-     * For an armor part: what the part gives whatever its material, then each of {@code traits} that
-     * does nothing on armor or that another part of the plan gives already. Empty for a tool.
+     * For an armor part: what the part gives, the numbers {@code material} has for it, whether that is
+     * worse than the plan's plating, then each of {@code traits} that does nothing on armor or that
+     * another part of the plan gives already. Empty for a tool.
      */
     private static List<Component> armorNotes(HolderLookup.Provider registries, ToolAssemblyRecipes.Entry entry,
-            Blueprint plan, int slot, List<ResourceLocation> traits) {
+            Blueprint plan, int slot, Material material, List<ResourceLocation> traits) {
         if (entry.constants().category() != ToolConstants.Category.ARMOR) {
             return List.of();
         }
         List<Component> notes = new ArrayList<>();
-        notes.add(StationText.armorPartRole(entry.constants().parts().get(slot).role()));
+        ToolConstants.Role role = entry.constants().parts().get(slot).role();
+        notes.add(StationText.armorPartRole(role));
+        notes.addAll(StationText.armorPartStats(entry.constants(), role, material));
+        MaterialDisplay.lookup(registries, plan.materials().getFirst())
+                .flatMap(plating -> StationText.worseThanPlating(entry.constants(), slot, material, plating))
+                .ifPresent(notes::add);
         Set<ResourceLocation> elsewhere = new HashSet<>();
         for (int other = 0; other < entry.slotCount(); other++) {
             int at = other;
             if (other != slot) {
-                MaterialDisplay.lookup(registries, plan.materials().get(other)).ifPresent(material -> elsewhere.addAll(
-                        ForgeweaveTraits.canonical(ToolAssemblyRecipes.slotTraits(entry, at, material))));
+                MaterialDisplay.lookup(registries, plan.materials().get(other)).ifPresent(given -> elsewhere.addAll(
+                        ForgeweaveTraits.canonical(ToolAssemblyRecipes.slotTraits(entry, at, given))));
             }
         }
         for (ResourceLocation trait : traits) {

@@ -105,17 +105,23 @@ class BookMaterialPageTest {
                 "a bowstring-only material gets exactly one block -- upstream returns early on a null stat");
     }
 
-    /** Armor closes the page with its traits. Its stats differ per piece, so the block carries none. */
+    /**
+     * Armor closes the page with its traits, under what the material gives as maille and as a large plate
+     * (issue #1481). The plating's own numbers differ per piece, so its tooltip has them.
+     */
     @Test
     void aMaterialThatMakesArmorShowsTheTraitsItGivesIt() {
         StatGroup cobalt = MaterialPageContent.statGroups(shipped("cobalt")).getLast();
         assertEquals(MaterialPageContent.ARMOR_TRAITS, cobalt.nameKey());
         assertEquals(PartItem.Kind.PLATING, cobalt.kind(), "the icon cycles through the plating");
         assertEquals(List.of(fw("melee_protection")), cobalt.traits().stream().map(MaterialPageContent.TraitLine::id).toList());
-        assertTrue(cobalt.stats().isEmpty());
+        assertEquals(List.of("gui.forgeweave.stat.toughness", "gui.forgeweave.stat.knockback_resistance",
+                "gui.forgeweave.stat.extra_armor"), cobalt.stats().stream().map(BookMaterialPageTest::key).toList());
 
-        assertEquals(PartItem.Kind.MAILLE, MaterialPageContent.statGroups(shipped("bone")).getLast().kind(),
-                "bone makes maille and no plating");
+        StatGroup bone = MaterialPageContent.statGroups(shipped("bone")).getLast();
+        assertEquals(PartItem.Kind.MAILLE, bone.kind(), "bone makes maille and no plating");
+        assertEquals(List.of("gui.forgeweave.stat.toughness", "gui.forgeweave.stat.knockback_resistance",
+                "gui.forgeweave.stat.extra_armor"), bone.stats().stream().map(BookMaterialPageTest::key).toList());
         assertTrue(MaterialPageContent.statGroups(shipped("stone")).stream()
                 .noneMatch(group -> group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS)), "stone makes no armor");
     }
@@ -130,6 +136,7 @@ class BookMaterialPageTest {
             StatGroup plate = MaterialPageContent.statGroups(shipped(material)).getLast();
             assertEquals(MaterialPageContent.LARGE_PLATE, plate.nameKey(), material);
             assertEquals("gui.forgeweave.armor_part.large_plate", key(plate.stats().getFirst()), material);
+            assertEquals("gui.forgeweave.stat.extra_armor", key(plate.stats().get(1)), material);
             List<ResourceLocation> granted = shipped(material).traits().forPart(PartItem.Kind.PLATING);
             assertEquals(granted.stream().filter(id -> !TraitSides.idleOnArmor(id)).toList(),
                     plate.traits().stream().map(MaterialPageContent.TraitLine::id).toList(), material);

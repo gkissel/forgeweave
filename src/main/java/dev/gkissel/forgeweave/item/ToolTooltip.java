@@ -283,6 +283,11 @@ public final class ToolTooltip {
             tooltip.add(partNameLine(registries, materialId, part, color));
             material.ifPresent(resolved -> {
                 tooltip.addAll(slotStats(entry, slot, resolved));
+                if (armor) {
+                    MaterialDisplay.lookup(registries, materialIds.getFirst())
+                            .flatMap(plating -> StationText.worseThanPlating(entry.constants(), slot, resolved, plating))
+                            .ifPresent(tooltip::add);
+                }
                 // Upstream's usedTraits set: a trait its material grants twice is named once.
                 for (ResourceLocation traitId : ToolAssemblyRecipes.slotTraits(entry, slot, resolved)) {
                     if (armor && TraitSides.idleOnArmor(traitId)) {
@@ -301,13 +306,12 @@ public final class ToolTooltip {
     /**
      * The stats slot {@code slot} adds to the finished item. That is the part's own block, except in
      * an EXTRA slot: a longbow's large plate or a cleaver's second rod adds only binding durability.
-     * An armor part whose material changes no stat says what it gives instead ({@link
-     * StationText#armorPartRole}).
+     * An armor part shows the numbers its material has for that slot of that piece.
      */
     private static List<Component> slotStats(ToolAssemblyRecipes.Entry entry, int slot, Material material) {
         ToolConstants.Role role = entry.constants().parts().get(slot).role();
-        if (entry.constants().category() == ToolConstants.Category.ARMOR && role != ToolConstants.Role.PLATING) {
-            return List.of(StationText.armorPartRole(role));
+        if (entry.constants().category() == ToolConstants.Category.ARMOR) {
+            return StationText.armorPartStats(entry.constants(), role, material);
         }
         return role == ToolConstants.Role.EXTRA ? StationText.extraStats(material) : entry.part(slot).stats(material);
     }

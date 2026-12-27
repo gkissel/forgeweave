@@ -514,6 +514,15 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
         if (!subject.isEmpty()) {
             describeTool(subject);
+            if (subject == output) {
+                // Issue #1481: an old armor piece loses its kept bonus to the first swap, so say it first.
+                StationText.swapWarning(registries(), head, output).ifPresent(warning -> {
+                    List<Component> lines = new ArrayList<>(toolLines);
+                    lines.add(0, warning);
+                    lines.add(1, null);
+                    toolLines = lines;
+                });
+            }
         } else {
             toolCaption = tab.title();
             toolLines = List.of(Component.translatable(tab.descriptionKey()));

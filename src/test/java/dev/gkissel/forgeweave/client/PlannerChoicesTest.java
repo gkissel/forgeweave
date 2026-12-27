@@ -105,10 +105,18 @@ class PlannerChoicesTest {
         ResourceLocation cobalt = material("cobalt");
         Blueprint plan = plan(entry).with(0, cobalt).with(1, material("iron")).with(2, cobalt);
 
-        assertEquals(List.of("gui.forgeweave.armor_part.plating", "gui.forgeweave.planner.trait_on_another_part"),
+        assertEquals(List.of("gui.forgeweave.armor_part.plating", "gui.forgeweave.stat.durability",
+                        "gui.forgeweave.stat.armor", "gui.forgeweave.stat.toughness",
+                        "gui.forgeweave.stat.knockback_resistance", "gui.forgeweave.planner.trait_on_another_part"),
                 notes(entry, plan, 0, cobalt), "cobalt plating, with cobalt in the large plate too");
-        assertEquals(List.of("gui.forgeweave.armor_part.maille"), notes(entry, plan, 1, material("iron")));
-        assertEquals(List.of("gui.forgeweave.armor_part.large_plate", "gui.forgeweave.trait.idle_on_armor"),
+        assertEquals(List.of("gui.forgeweave.armor_part.maille", "gui.forgeweave.stat.toughness",
+                        "gui.forgeweave.stat.knockback_resistance", "gui.forgeweave.armor_part.worse"),
+                notes(entry, plan, 1, material("iron")), "iron is worse than the cobalt plating");
+        assertEquals(List.of("gui.forgeweave.armor_part.maille", "gui.forgeweave.stat.toughness",
+                        "gui.forgeweave.stat.knockback_resistance"),
+                notes(entry, plan, 1, material("netherite")), "netherite is better");
+        assertEquals(List.of("gui.forgeweave.armor_part.large_plate", "gui.forgeweave.stat.extra_armor",
+                        "gui.forgeweave.armor_part.worse", "gui.forgeweave.trait.idle_on_armor"),
                 notes(entry, plan, 2, material("flint")), "flint has one trait there, and it is for tools");
 
         ToolAssemblyRecipes.Entry hammer = entryOf(ToolConstants.HAMMER);
@@ -122,7 +130,7 @@ class PlannerChoicesTest {
         ItemStack piece = plan(entry).with(0, material("cobalt")).with(1, material("iron")).with(2, material("cobalt"))
                 .preview(registries).orElseThrow();
         assertEquals(List.of("gui.forgeweave.armor_part.row", "gui.forgeweave.armor_part.plating",
-                        "gui.forgeweave.armor_part.row", "gui.forgeweave.armor_part.maille",
+                        "gui.forgeweave.armor_part.row", "gui.forgeweave.armor_part.maille", "gui.forgeweave.armor_part.worse",
                         "gui.forgeweave.armor_part.row", "gui.forgeweave.armor_part.large_plate"),
                 keys(StationText.armorParts(registries, piece)));
         assertEquals(List.of("gui.forgeweave.trait.repeated"), keys(StationText.armorTraitNotes(registries, piece)));

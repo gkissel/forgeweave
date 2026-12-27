@@ -147,10 +147,15 @@ public final class MaterialPageContent {
         group(groups, material, PartItem.Kind.BOWSTRING, "bowstring", StationText.bowstringStats(material));
         group(groups, material, PartItem.Kind.SHAFT, "shaft", StationText.shaftStats(material));
         group(groups, material, PartItem.Kind.FLETCHING, "fletching", StationText.fletchingStats(material));
-        // Traits only: plating's stats differ per piece, and maille has none. Both give the same traits.
+        // The numbers a maille and a large plate give (issue #1481). Plating has four that differ per piece,
+        // which its own tooltip lists. All three give the same traits.
         if (material.hasStatsFor(PartItem.Kind.PLATING) || material.hasStatsFor(PartItem.Kind.MAILLE)) {
             PartItem.Kind kind = material.hasStatsFor(PartItem.Kind.PLATING) ? PartItem.Kind.PLATING : PartItem.Kind.MAILLE;
-            groups.add(new StatGroup(kind, ARMOR_TRAITS, List.of(), traitLines(material, kind)));
+            List<Component> numbers = new ArrayList<>(material.maille() ? StationText.mailleStats(material) : List.of());
+            if (material.hasStatsFor(PartItem.Kind.HEAD)) {
+                numbers.add(StationText.largePlateStat(material));
+            }
+            groups.add(new StatGroup(kind, ARMOR_TRAITS, List.copyOf(numbers), traitLines(material, kind)));
         } else if (material.hasStatsFor(PartItem.Kind.HEAD)) {
             groups.add(largePlate(material));
         }
@@ -159,12 +164,13 @@ public final class MaterialPageContent {
 
     /**
      * The one armor part a tool-only material makes: heavy armor's large plate (issue #1481). It shows
-     * the bonus every large plate gives, the traits that work on armor, and a note for each that does
-     * not. It names {@code PLATING} because that is the scope its traits come from.
+     * the extra armor it gives, the traits that work on armor, and a note for each that does not. It
+     * names {@code PLATING} because that is the scope its traits come from.
      */
     private static StatGroup largePlate(Material material) {
         List<Component> lines = new ArrayList<>();
         lines.add(StationText.armorPartRole(ToolConstants.Role.EXTRA).copy().withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(StationText.largePlateStat(material));
         List<TraitLine> traits = new ArrayList<>();
         for (TraitLine trait : traitLines(material, PartItem.Kind.PLATING)) {
             if (TraitSides.idleOnArmor(trait.id())) {

@@ -509,9 +509,9 @@ class ToolTooltipTest {
                 section(tooltip, partName("stone", STONE_COLOR, "large_plate")));
     }
 
-    /** Heavy armor takes its stats from the plating alone, so its other parts say what they give (issue #1481). */
+    /** Each armor part shows the numbers its own material has for it (issue #1481). */
     @Test
-    void anArmorPartWithNoStatsSaysWhatItGives() {
+    void everyArmorPartShowsItsOwnNumbers() {
         ItemStack piece = new ItemStack(ForgeweaveItems.ARMOR_HEAVY_CHESTPLATE.get());
         piece.set(ForgeweaveDataComponents.TOOL_MATERIALS.get(), new ToolMaterials(WOOD_ID, Optional.of(STONE_ID),
                 Optional.empty(), List.of(WOOD_ID, WOOD_ID, STONE_ID)));
@@ -520,10 +520,13 @@ class ToolTooltipTest {
         List<Component> tooltip = new ArrayList<>();
         ToolTooltip.appendArmor(piece, registriesWithStoneAndWood(), true, tooltip);
 
-        assertEquals(List.of(StationText.armorPartRole(ToolConstants.Role.EXTRA), traitLine("cheap", STONE_COLOR)),
-                section(tooltip, partName("stone", STONE_COLOR, "large_plate")));
-        assertEquals(StationText.armorPartRole(ToolConstants.Role.MAILLE),
-                section(tooltip, partName("wood", WOOD_COLOR, "maille")).getFirst());
+        List<Component> plate = new ArrayList<>(StationText.armorPartStats(ToolConstants.HEAVY_CHESTPLATE,
+                ToolConstants.Role.EXTRA, stone()));
+        assertEquals(1, plate.size(), "a large plate has one number");
+        plate.add(traitLine("cheap", STONE_COLOR));
+        assertEquals(plate, section(tooltip, partName("stone", STONE_COLOR, "large_plate")));
+        assertEquals(StationText.armorPartStats(ToolConstants.HEAVY_CHESTPLATE, ToolConstants.Role.MAILLE, wood()),
+                section(tooltip, partName("wood", WOOD_COLOR, "maille")).subList(0, 2));
     }
 
     /** A trait on two parts is explained once and marked on the second; one that needs a tool says so. */

@@ -113,8 +113,10 @@ public final class ToolAssemblyRecipes {
      * @param stack what the parts build now, empty when they no longer build it
      * @param traits the traits that build carries, one id per trait
      * @param idle what the same parts once gave and no longer do, see {@link #idleTraits}
+     * @param kept the bonus an armor piece of these parts gets if it is older than issue #1481
      */
-    private record FreshBuild(ItemStack stack, List<ResourceLocation> traits, Set<ResourceLocation> idle) {}
+    private record FreshBuild(ItemStack stack, List<ResourceLocation> traits, Set<ResourceLocation> idle,
+            ArmorStats.Kept kept) {}
 
     /**
      * One assemblable tool: its {@link ToolConstants} entry and the item the station produces.
@@ -584,6 +586,9 @@ public final class ToolAssemblyRecipes {
      *       re-applied on top of the fresh base ({@link ModifierApplication#rebake}). Upstream also
      *       re-checks every modifier still {@code canApply} against the new materials; no Forgeweave
      *       modifier's applicability depends on materials, so that pass has nothing to do here.
+     *   <li><b>An old armor piece's kept bonus goes with the first swap</b> ({@link ArmorStats.Kept},
+     *       issue #1481): the fresh block has none, and swapping the part back does not return it. The
+     *       station says so while the swap is loaded.
      *   <li><b>Rename, repair count and the Broken flag ride the copy.</b> Upstream keeps the display
      *       name and repair count outside the rebuilt tool tag (the extra tag) and explicitly
      *       re-sets {@code Broken}.
@@ -796,6 +801,10 @@ public final class ToolAssemblyRecipes {
      * catches up. What a stack has beyond that stays, because an embossment's traits look the same on it
      * and nobody should lose one that works. The exception is {@link #idleTraits}. The slot budget is
      * not re-checked: a tool keeps its modifiers.
+     *
+     * <p>An armor piece from before each part had its own number rises at once where that helps it, and
+     * keeps what it would have lost as a fixed bonus ({@link ArmorStats.Kept}). That happens once per
+     * piece, and only a part exchange takes the bonus off.
      */
     public static void refreshStats(HolderLookup.Provider registries, ItemStack stack) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
@@ -808,17 +817,45 @@ public final class ToolAssemblyRecipes {
         if (fresh.stack().isEmpty()) {
             return;
         }
+        ArmorStats armor = armorWithKept(stack, fresh);
         boolean traitsMoved = dropIdleTraits(registries, stack, fresh.idle());
         if (!traitsMoved && !lacksArmorTrait(stack, fresh)
-                && derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type), fresh.stack().get(type)))) {
+                && derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type),
+                        type == ForgeweaveDataComponents.ARMOR_STATS.get() ? armor : fresh.stack().get(type)))) {
             return;
         }
         rebuildFrom(registries, stack, fresh.stack(), fresh.stack());
+        stack.set(ForgeweaveDataComponents.ARMOR_STATS.get(), armor);
         // Same limit as ToolItem#applyDamageKeepingItem: Broken sits at max - 1, and nothing else may
         // pass it, whichever way the durability pool just moved.
         int brokenAt = stack.getMaxDamage() - 1;
         stack.set(DataComponents.DAMAGE,
                 ToolItem.isBroken(stack) ? brokenAt : Math.min(stack.getOrDefault(DataComponents.DAMAGE, 0), brokenAt));
+    }
+
+    /** What {@code stack}'s armor block should be now: the fresh one, plus the bonus this piece keeps. */
+    @Nullable
+    private static ArmorStats armorWithKept(ItemStack stack, FreshBuild fresh) {
+        ArmorStats built = fresh.stack().get(ForgeweaveDataComponents.ARMOR_STATS.get());
+        ArmorStats stored = stack.get(ForgeweaveDataComponents.ARMOR_STATS.get());
+        return built == null ? null
+                : built.keeping(stored == null ? ArmorStats.Kept.NOTHING : stored.kept().orElse(fresh.kept()));
+    }
+
+    /**
+     * The fixed bonus {@code piece} has, or gets on its next tick if it has not had one since issue
+     * #1481. {@link ArmorStats.Kept#NOTHING} for a tool and for armor with no bonus.
+     */
+    public static ArmorStats.Kept keptBonus(HolderLookup.Provider registries, ItemStack piece) {
+        ArmorStats stats = piece.get(ForgeweaveDataComponents.ARMOR_STATS.get());
+        ToolMaterials materials = piece.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        Entry entry = entryFor(piece).orElse(null);
+        if (stats == null || materials == null || entry == null || materials.parts().size() != entry.slotCount()
+                || materials.parts().stream().anyMatch(part -> lookupMaterial(registries, part).isEmpty())) {
+            return ArmorStats.Kept.NOTHING;
+        }
+        // Not through FRESH_BUILDS: a client screen asks this too, and that cache is the server tick's.
+        return stats.kept().orElseGet(() -> kept(registries, entry, materials.parts()));
     }
 
     private static boolean lacksArmorTrait(ItemStack stack, FreshBuild fresh) {
@@ -873,9 +910,15 @@ public final class ToolAssemblyRecipes {
         return Set.copyOf(idle);
     }
 
+    private static ArmorStats.Kept kept(HolderLookup.Provider registries, Entry entry, List<ResourceLocation> parts) {
+        return entry.constants().category() != ToolConstants.Category.ARMOR ? ArmorStats.Kept.NOTHING
+                : ArmorStats.keptFromBefore(entry.constants(),
+                        parts.stream().map(part -> lookupMaterial(registries, part).orElseThrow()).toList());
+    }
+
     /** Its stack is empty when this part set no longer builds this item. The cache remembers that too. */
     private static FreshBuild freshBuild(HolderLookup.Provider registries, ItemStack stack, List<ResourceLocation> parts) {
-        FreshBuild nothing = new FreshBuild(ItemStack.EMPTY, List.of(), Set.of());
+        FreshBuild nothing = new FreshBuild(ItemStack.EMPTY, List.of(), Set.of(), ArmorStats.Kept.NOTHING);
         Optional<Entry> entry = entryFor(stack);
         if (entry.isEmpty() || parts.size() != entry.get().slotCount()) {
             return nothing;
@@ -884,7 +927,7 @@ public final class ToolAssemblyRecipes {
             return assemble(registries, entry.get(), parts).map(built -> {
                 List<ResourceLocation> traits = built.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
                 return new FreshBuild(built, ForgeweaveTraits.canonical(traits),
-                        idleTraits(registries, entry.get(), parts, traits));
+                        idleTraits(registries, entry.get(), parts, traits), kept(registries, entry.get(), parts));
             }).orElse(nothing);
         } catch (IllegalArgumentException | IllegalStateException e) {
             // A pack took away the stats this slot reads. This runs in the server tick, so it must not throw.

@@ -1,0 +1,67 @@
+{
+    decoder: "item_stack",
+    expect: {
+        components: {
+            "forgeweave:armor_stats": {
+                armor: 11.2f,
+                durability: 592,
+                kept: {
+                    armor: 0.4f,
+                    knockback_resistance: 0.025f,
+                    toughness: 0.75f
+                },
+                knockback_resistance: 0.1f,
+                toughness: 3.0f
+            },
+            "forgeweave:enchantability": 14,
+            "forgeweave:tool_materials": {
+                head: "forgeweave:netherite",
+                parts: [
+                    "forgeweave:netherite",
+                    "forgeweave:copper",
+                    "forgeweave:copper"
+                ]
+            },
+            "forgeweave:traits": [
+                "forgeweave:projectile_protection",
+                "forgeweave:magnetic"
+            ],
+            "minecraft:damage": 0,
+            "minecraft:max_damage": 592
+        },
+        id: "forgeweave:heavy_chestplate"
+    },
+    nbt: {
+        components: {
+            "forgeweave:armor_stats": {
+                armor: 11.2f,
+                durability: 592,
+                kept: {
+                    armor: 0.4f,
+                    knockback_resistance: 0.025f,
+                    toughness: 0.75f
+                },
+                knockback_resistance: 0.1f,
+                toughness: 3.0f
+            },
+            "forgeweave:enchantability": 14,
+            "forgeweave:tool_materials": {
+                head: "forgeweave:netherite",
+                parts: [
+                    "forgeweave:netherite",
+                    "forgeweave:copper",
+                    "forgeweave:copper"
+                ]
+            },
+            "forgeweave:traits": [
+                "forgeweave:projectile_protection",
+                "forgeweave:magnetic"
+            ],
+            "minecraft:damage": 0,
+            "minecraft:max_damage": 592
+        },
+        count: 1,
+        id: "forgeweave:heavy_chestplate"
+    },
+    what: "#1481: a heavy chestplate built before each armor part had its own number, after its first tick -- netherite plating over copper maille plus a copper large plate. The rule gives it 10.8 armor, 2.25 toughness and 0.075 knockback resistance; `forgeweave:armor_stats` has the old totals and `kept` says how much of them is the fixed bonus a part swap drops. A save from before the rule has no `kept` block (m735_heavy_chestplate), and that is what marks the piece as old. ArmorKeptBonusGameTests makes this exact piece and asserts the same numbers."
+}

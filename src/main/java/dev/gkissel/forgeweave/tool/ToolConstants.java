@@ -135,7 +135,7 @@ public final class ToolConstants {
          * no {@link ToolStats.Stats} at all (SCOPE.md D14: {@code TOOL_STATS} untouched).
          */
         PLATING,
-        /** Issue #678: the maille, statless -- traits and the inner texture layer only (SCOPE.md D9). */
+        /** Issue #678: the maille: toughness, knockback resistance, traits and the inner texture layer (SCOPE.md D9, #1481). */
         MAILLE,
         /**
          * Issue #653: the arrow's fletching, upstream's {@code PartMaterialType.fletching} -- the
@@ -739,10 +739,10 @@ public final class ToolConstants {
 
     /**
      * The heavy set (issue #735, epic #730; maintainer decision 2026-08-25): the plate row plus a
-     * positional {@code large_plate} third slot. Stats are the plating row's with armor at
-     * {@link #HEAVY_ARMOR_FACTOR} ({@link ArmorStats#of}); each worn piece adds
+     * positional {@code large_plate} third slot. The large plate's material decides the extra armor that
+     * {@link #HEAVY_ARMOR_FACTOR} adds ({@link ArmorStats#of}); each worn piece adds
      * {@link #heavyArmorSpeed} to movement speed, multiplicatively ({@code ArmorPieceItem}). The
-     * large plate is an EXTRA slot, statless here. Its material gives the traits it gives any armor
+     * large plate is an EXTRA slot. Its material gives the traits it gives any armor
      * part (issue #1349), and it never repairs ({@link Entry#repairSlots()} defaults to the plating).
      * No upstream counterpart: a Forgeweave feature, no NOTICE row.
      */
