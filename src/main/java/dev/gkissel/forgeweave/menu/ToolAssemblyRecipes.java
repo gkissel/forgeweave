@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.menu;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -35,6 +36,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.api.smithing.StationResult;
 import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
@@ -42,6 +44,7 @@ import dev.gkissel.forgeweave.item.Enchantability;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialFamily;
@@ -60,6 +63,7 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
 import dev.gkissel.forgeweave.tool.ToolRepair;
 import dev.gkissel.forgeweave.tool.ToolStats;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
+import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
  * Everything the Tool Station can produce from its input slots. Four recipes share those slots, told
@@ -103,9 +107,18 @@ public final class ToolAssemblyRecipes {
      * piece. Material data only changes when a world loads, and a world brings new registries.
      */
     // ponytail: unsynchronized, the server thread is the only caller.
-    private static final Map<HolderLookup.Provider, Map<BuildKey, ItemStack>> FRESH_BUILDS = new WeakHashMap<>();
+    private static final Map<HolderLookup.Provider, Map<BuildKey, FreshBuild>> FRESH_BUILDS = new WeakHashMap<>();
 
     private record BuildKey(Item item, List<Identifier> parts) {}
+
+    /**
+     * @param stack what the parts build now, empty when they no longer build it
+     * @param traits the traits that build carries, one id per trait
+     * @param idle what the same parts once gave and no longer do, see {@link #idleTraits}
+     * @param kept the bonus an armor piece of these parts gets if it is older than issue #1481
+     */
+    private record FreshBuild(ItemStack stack, List<Identifier> traits, Set<Identifier> idle,
+            ArmorStats.Kept kept) {}
 
     /**
      * One assemblable tool: its {@link ToolConstants} entry and the item the station produces.
@@ -365,11 +378,12 @@ public final class ToolAssemblyRecipes {
      * spend from each input slot, indexed by slot -- what lets every recipe here share one output
      * slot: assembly always spends one of each part, a repair spends the tool plus only as many
      * repair items as it actually consumed, an embossment spends one of everything it matched.
+     * {@code returned} is what comes back besides the output, which only a part exchange has.
      */
-    record Result(ItemStack output, List<Integer> slotsUsed) {
+    record Result(StationResult.Action action, ItemStack output, List<Integer> slotsUsed, List<ItemStack> returned) {
 
-        static Result of(ItemStack output, int... slotsUsed) {
-            return new Result(output, Arrays.stream(slotsUsed).boxed().toList());
+        static Result of(StationResult.Action action, ItemStack output, int... slotsUsed) {
+            return new Result(action, output, Arrays.stream(slotsUsed).boxed().toList(), List.of());
         }
     }
 
@@ -472,7 +486,8 @@ public final class ToolAssemblyRecipes {
             Exchange swap = exchange.get();
             return swap.output().isEmpty()
                     ? Optional.empty()
-                    : Optional.of(new Result(swap.output(), swap.slotsUsed()));
+                    : Optional.of(new Result(StationResult.Action.SWAP_PARTS, swap.output(), swap.slotsUsed(),
+                            swap.displacedParts()));
         }
         // Embossing before modifier application: a donor tool part is nothing any modifier recipe
         // accepts, so the two can never both match, and trying the more specific one first keeps the
@@ -507,7 +522,7 @@ public final class ToolAssemblyRecipes {
         Arrays.fill(oneOfEach, 1);
         return Fortification.resolve(registries, toolStack, freeSlots)
                 .filter(outcome -> !outcome.output().isEmpty())
-                .map(outcome -> Result.of(outcome.output(), oneOfEach));
+                .map(outcome -> Result.of(StationResult.Action.MODIFY, outcome.output(), oneOfEach));
     }
 
     /**
@@ -524,7 +539,7 @@ public final class ToolAssemblyRecipes {
         Arrays.fill(oneOfEach, 1);
         return Embossing.resolve(registries, toolStack, freeSlots)
                 .filter(outcome -> !outcome.output().isEmpty())
-                .map(outcome -> Result.of(outcome.output(), oneOfEach));
+                .map(outcome -> Result.of(StationResult.Action.MODIFY, outcome.output(), oneOfEach));
     }
 
     /**
@@ -575,6 +590,9 @@ public final class ToolAssemblyRecipes {
      *       re-applied on top of the fresh base ({@link ModifierApplication#rebake}). Upstream also
      *       re-checks every modifier still {@code canApply} against the new materials; no Forgeweave
      *       modifier's applicability depends on materials, so that pass has nothing to do here.
+     *   <li><b>An old armor piece's kept bonus goes with the first swap</b> ({@link ArmorStats.Kept},
+     *       issue #1481): the fresh block has none, and swapping the part back does not return it. The
+     *       station says so while the swap is loaded.
      *   <li><b>Rename, repair count and the Broken flag ride the copy.</b> Upstream keeps the display
      *       name and repair count outside the rebuilt tool tag (the extra tag) and explicitly
      *       re-sets {@code Broken}.
@@ -784,27 +802,36 @@ public final class ToolAssemblyRecipes {
      * same part set; modifiers, enchantments, name and damage stay. A stack that already matches is
      * not written, and one whose materials no longer build is left alone.
      *
-     * <p>Only a stat difference starts a refresh, so a trait a pack adds to a material arrives on old
-     * tools only when a stat changes too, and one it removes stays, because an embossment's traits
-     * look the same on the stack. Old heavy armor is the exception ({@link #dropOldPlateTraits}). The slot budget is not re-checked: a tool keeps its modifiers.
+     * <p>A tool's traits move only when a stat does. Armor and shields also take a trait their parts give
+     * now and the stack lacks (issue #1481), so a piece built before its material got a trait for armor
+     * catches up. What a stack has beyond that stays, because an embossment's traits look the same on it
+     * and nobody should lose one that works. The exception is {@link #idleTraits}. The slot budget is
+     * not re-checked: a tool keeps its modifiers.
+     *
+     * <p>An armor piece from before each part had its own number rises at once where that helps it, and
+     * keeps what it would have lost as a fixed bonus ({@link ArmorStats.Kept}). That happens once per
+     * piece, and only a part exchange takes the bonus off.
      */
     public static void refreshStats(HolderLookup.Provider registries, ItemStack stack) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
         if (materials == null) {
             return;
         }
-        ItemStack fresh = FRESH_BUILDS.computeIfAbsent(registries, ignored -> new HashMap<>())
+        FreshBuild fresh = FRESH_BUILDS.computeIfAbsent(registries, ignored -> new HashMap<>())
                 .computeIfAbsent(new BuildKey(stack.getItem(), materials.parts()),
                         key -> freshBuild(registries, stack, key.parts()));
-        if (fresh.isEmpty()) {
+        if (fresh.stack().isEmpty()) {
             return;
         }
-        boolean traitsMoved = dropOldPlateTraits(registries, stack, materials.parts(), fresh);
-        if (!traitsMoved
-                && derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type), fresh.get(type)))) {
+        ArmorStats armor = armorWithKept(stack, fresh);
+        boolean traitsMoved = dropIdleTraits(registries, stack, fresh.idle());
+        if (!traitsMoved && !lacksArmorTrait(stack, fresh)
+                && derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type),
+                        type == ForgeweaveDataComponents.ARMOR_STATS.get() ? armor : fresh.stack().get(type)))) {
             return;
         }
-        rebuildFrom(registries, stack, fresh, fresh);
+        rebuildFrom(registries, stack, fresh.stack(), fresh.stack());
+        stack.set(ForgeweaveDataComponents.ARMOR_STATS.get(), armor);
         // Same limit as ToolItem#applyDamageKeepingItem: Broken sits at max - 1, and nothing else may
         // pass it, whichever way the durability pool just moved.
         int brokenAt = stack.getMaxDamage() - 1;
@@ -812,28 +839,54 @@ public final class ToolAssemblyRecipes {
                 ToolItem.isBroken(stack) ? brokenAt : Math.min(stack.getOrDefault(DataComponents.DAMAGE, 0), brokenAt));
     }
 
+    /** What {@code stack}'s armor block should be now: the fresh one, plus the bonus this piece keeps. */
+    @Nullable
+    private static ArmorStats armorWithKept(ItemStack stack, FreshBuild fresh) {
+        ArmorStats built = fresh.stack().get(ForgeweaveDataComponents.ARMOR_STATS.get());
+        ArmorStats stored = stack.get(ForgeweaveDataComponents.ARMOR_STATS.get());
+        return built == null ? null
+                : built.keeping(stored == null ? ArmorStats.Kept.NOTHING : stored.kept().orElse(fresh.kept()));
+    }
+
     /**
-     * Heavy armor built up to 1.1.4 carries its large plate's tool traits (issue #1349). A piece built
-     * now never gets those from its parts, so they are taken off here, except the ones an embossment
-     * on the piece can account for. Answers whether anything was taken off.
+     * The fixed bonus {@code piece} has, or gets on its next tick if it has not had one since issue
+     * #1481. {@link ArmorStats.Kept#NOTHING} for a tool and for armor with no bonus.
      */
-    private static boolean dropOldPlateTraits(HolderLookup.Provider registries, ItemStack stack,
-            List<Identifier> parts, ItemStack fresh) {
-        Entry entry = entryFor(stack).orElse(null);
-        if (entry == null || !ToolConstants.isHeavy(entry.constants().id())) {
+    public static ArmorStats.Kept keptBonus(HolderLookup.Provider registries, ItemStack piece) {
+        ArmorStats stats = piece.get(ForgeweaveDataComponents.ARMOR_STATS.get());
+        ToolMaterials materials = piece.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        Entry entry = entryFor(piece).orElse(null);
+        if (stats == null || materials == null || entry == null || materials.parts().size() != entry.slotCount()
+                || materials.parts().stream().anyMatch(part -> lookupMaterial(registries, part).isEmpty())) {
+            return ArmorStats.Kept.NOTHING;
+        }
+        // Not through FRESH_BUILDS: a client screen asks this too, and that cache is the server tick's.
+        return stats.kept().orElseGet(() -> kept(registries, entry, materials.parts()));
+    }
+
+    private static boolean lacksArmorTrait(ItemStack stack, FreshBuild fresh) {
+        if (!(stack.getItem() instanceof ArmorPieceItem || stack.getItem() instanceof PlateShieldItem)) {
             return false;
         }
-        List<Identifier> now = fresh.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        return !ForgeweaveTraits.canonical(stack.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of()))
+                .containsAll(fresh.traits());
+    }
+
+    /**
+     * Takes {@code idle} traits off a stack, except the ones an embossment on it can account for.
+     * Answers whether anything was taken off.
+     */
+    private static boolean dropIdleTraits(HolderLookup.Provider registries, ItemStack stack, Set<Identifier> idle) {
+        List<Identifier> carried = stack.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        if (idle.isEmpty() || Collections.disjoint(carried, idle)) {
+            return false;
+        }
         ModifierEntry embossment = Embossing.on(stack);
         List<Identifier> embossed = embossment == null ? List.of()
                 : lookupMaterial(registries, Embossing.materialOf(embossment.id()))
                         .map(donor -> donor.traits().all()).orElse(List.of());
-        List<Identifier> old = lookupMaterial(registries, parts.getLast())
-                .map(plate -> plate.traits().forPart(PartItem.Kind.EXTRA)).orElse(List.of()).stream()
-                .filter(trait -> !now.contains(trait) && !embossed.contains(trait))
-                .toList();
-        List<Identifier> carried = stack.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
-        List<Identifier> kept = carried.stream().filter(trait -> !old.contains(trait)).toList();
+        List<Identifier> kept = carried.stream()
+                .filter(trait -> !idle.contains(trait) || embossed.contains(trait)).toList();
         if (kept.size() == carried.size()) {
             return false;
         }
@@ -841,18 +894,51 @@ public final class ToolAssemblyRecipes {
         return true;
     }
 
-    /** Empty when this part set no longer builds this item. The cache remembers that too. */
-    private static ItemStack freshBuild(HolderLookup.Provider registries, ItemStack stack, List<Identifier> parts) {
+    /**
+     * Tool traits an old armor piece can carry from its own parts and a new one never gets. There are
+     * two kinds. Heavy armor built up to 1.1.4 has its large plate's tool traits (issue #1349). And a
+     * piece whose material had no trait for armor yet has the material's general one, which goes only
+     * if it does nothing on armor (issue #1481): one that works stays, so nobody loses it.
+     */
+    private static Set<Identifier> idleTraits(HolderLookup.Provider registries, Entry entry,
+            List<Identifier> parts, List<Identifier> now) {
+        if (entry.constants().category() != ToolConstants.Category.ARMOR) {
+            return Set.of();
+        }
+        Set<Identifier> idle = new HashSet<>();
+        for (int slot = 0; slot < parts.size(); slot++) {
+            boolean largePlate = entry.constants().parts().get(slot).role() == ToolConstants.Role.EXTRA;
+            lookupMaterial(registries, parts.get(slot))
+                    .map(material -> material.traits().forPart(PartItem.Kind.EXTRA)).orElse(List.of()).stream()
+                    .filter(trait -> !now.contains(trait) && (largePlate || TraitSides.idleOnArmor(trait)))
+                    .forEach(idle::add);
+        }
+        return Set.copyOf(idle);
+    }
+
+    private static ArmorStats.Kept kept(HolderLookup.Provider registries, Entry entry, List<Identifier> parts) {
+        return entry.constants().category() != ToolConstants.Category.ARMOR ? ArmorStats.Kept.NOTHING
+                : ArmorStats.keptFromBefore(entry.constants(),
+                        parts.stream().map(part -> lookupMaterial(registries, part).orElseThrow()).toList());
+    }
+
+    /** Its stack is empty when this part set no longer builds this item. The cache remembers that too. */
+    private static FreshBuild freshBuild(HolderLookup.Provider registries, ItemStack stack, List<Identifier> parts) {
+        FreshBuild nothing = new FreshBuild(ItemStack.EMPTY, List.of(), Set.of(), ArmorStats.Kept.NOTHING);
         Optional<Entry> entry = entryFor(stack);
         if (entry.isEmpty() || parts.size() != entry.get().slotCount()) {
-            return ItemStack.EMPTY;
+            return nothing;
         }
         try {
-            return assemble(registries, entry.get(), parts).orElse(ItemStack.EMPTY);
+            return assemble(registries, entry.get(), parts).map(built -> {
+                List<Identifier> traits = built.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+                return new FreshBuild(built, ForgeweaveTraits.canonical(traits),
+                        idleTraits(registries, entry.get(), parts, traits), kept(registries, entry.get(), parts));
+            }).orElse(nothing);
         } catch (IllegalArgumentException | IllegalStateException e) {
             // A pack took away the stats this slot reads. This runs in the server tick, so it must not throw.
             LOGGER.warn("Can't refresh {} built from {}: {}", stack.getItem(), parts, e.getMessage());
-            return ItemStack.EMPTY;
+            return nothing;
         }
     }
 
@@ -945,7 +1031,8 @@ public final class ToolAssemblyRecipes {
                     List<Integer> slotsUsed = new ArrayList<>(1 + freeSlots.size());
                     slotsUsed.add(1);
                     slotsUsed.addAll(outcome.used());
-                    return new Result(grantEnchantments(registries, outcome.output()), slotsUsed);
+                    return new Result(StationResult.Action.MODIFY, grantEnchantments(registries, outcome.output()),
+                            slotsUsed, List.of());
                 });
     }
 
@@ -990,9 +1077,11 @@ public final class ToolAssemblyRecipes {
         List<Identifier> materialIds = new ArrayList<>(entry.slotCount());
         for (int i = 0; i < entry.slotCount(); i++) {
             Identifier id = inputs.get(i).get(ForgeweaveDataComponents.MATERIAL.get());
-            if (id == null || !MaterialFamily.materialEnabled(id)) {
+            if (id == null || !MaterialFamily.materialEnabled(id)
+                    || PartItem.hasUnusableMaterial(registries, inputs.get(i))) {
                 // A switched-off material group (issue #1336) builds nothing new. Refused here and not
-                // in #assemble, which also re-derives the stats of tools that already exist.
+                // in #assemble, which also re-derives the stats of tools that already exist. Nor does a
+                // material without this part's stats, which #assemble would throw over.
                 return Optional.empty();
             }
             materialIds.add(id);
@@ -1001,7 +1090,8 @@ public final class ToolAssemblyRecipes {
         // One of every part it used, and nothing from a slot this tool doesn't have.
         int[] used = new int[entry.slotCount()];
         Arrays.fill(used, 1);
-        return assemble(registries, entry, materialIds).map(output -> Result.of(output, used));
+        return assemble(registries, entry, materialIds)
+                .map(output -> Result.of(StationResult.Action.ASSEMBLE, output, used));
     }
 
     /**
@@ -1229,12 +1319,16 @@ public final class ToolAssemblyRecipes {
 
     /**
      * Every trait a loose {@code part} of {@code material} can give, each once: its own kind's first,
-     * then those of every slot that takes it, for the tools that are switched on.
+     * then those of every tool or shield slot that takes it, for the ones that are switched on. What a
+     * large plate gives heavy armor is {@link #largePlateTraits}, listed on its own.
      */
     public static List<Identifier> partTraits(PartItem part, Material material) {
         Identifier partId = BuiltInRegistries.ITEM.getKey(part);
         List<Identifier> traits = new ArrayList<>(material.traits().forPart(part.kind()));
         for (Entry entry : ENTRIES) {
+            if (entry.constants().category() == ToolConstants.Category.ARMOR) {
+                continue; // plating and maille have their traits from their kind already
+            }
             for (int slot = 0; slot < entry.slotCount(); slot++) {
                 if (entry.constants().parts().get(slot).partId().equals(partId) && ContentFamilies.toolEnabled(entry)) {
                     traits.addAll(slotTraits(entry, slot, material));
@@ -1242,6 +1336,39 @@ public final class ToolAssemblyRecipes {
             }
         }
         return ForgeweaveTraits.canonical(traits);
+    }
+
+    /** The traits a large plate of {@code material} gives heavy armor; empty for any other part. */
+    public static List<Identifier> largePlateTraits(PartItem part, Material material) {
+        Identifier partId = BuiltInRegistries.ITEM.getKey(part);
+        for (Entry entry : ENTRIES) {
+            int last = entry.slotCount() - 1;
+            if (entry.constants().category() == ToolConstants.Category.ARMOR
+                    && entry.constants().parts().get(last).role() == ToolConstants.Role.EXTRA
+                    && entry.constants().parts().get(last).partId().equals(partId) && ContentFamilies.toolEnabled(entry)) {
+                return ForgeweaveTraits.canonical(slotTraits(entry, last, material));
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * How many of {@code piece}'s parts give each of its traits, in part order. A trait counts once
+     * whatever the number, which is why a panel that shows more than one says so (issue #1481).
+     */
+    public static Map<Identifier, Integer> partsPerTrait(HolderLookup.Provider registries, ItemStack piece) {
+        ToolMaterials materials = piece.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        Entry entry = entryFor(piece).orElse(null);
+        Map<Identifier, Integer> parts = new LinkedHashMap<>();
+        if (materials == null || entry == null || materials.all().size() < entry.slotCount()) {
+            return parts;
+        }
+        for (int slot = 0; slot < entry.slotCount(); slot++) {
+            int at = slot;
+            lookupMaterial(registries, materials.all().get(slot)).ifPresent(material ->
+                    ForgeweaveTraits.canonical(slotTraits(entry, at, material)).forEach(id -> parts.merge(id, 1, Integer::sum)));
+        }
+        return parts;
     }
 
     /**
@@ -1447,7 +1574,7 @@ public final class ToolAssemblyRecipes {
         for (int count : spend) {
             slotsUsed.add(count);
         }
-        return Optional.of(new Result(result, slotsUsed));
+        return Optional.of(new Result(StationResult.Action.REPAIR, result, slotsUsed, List.of()));
     }
 
     /**
@@ -1480,8 +1607,8 @@ public final class ToolAssemblyRecipes {
             // Issue #678 (D19): an armor piece repairs off its plating's own per-piece durability,
             // the 1.20 clone's IRepairableMaterialStats#durability on PlatingMaterialStats.
             Optional<Integer> headDurability = entry.get().constants().category() == ToolConstants.Category.ARMOR
-                    ? ArmorStats.of(entry.get().constants(), material.map(List::of).orElse(List.of()))
-                            .map(ArmorStats::durability)
+                    ? material.flatMap(plating -> ArmorStats.piece(entry.get().constants(), plating))
+                            .map(Material.PlatingPiece::durability)
                     : material.flatMap(Material::head).map(Material.Head::durability);
             if (headDurability.isEmpty()) {
                 continue;

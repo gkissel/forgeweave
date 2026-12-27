@@ -79,6 +79,7 @@ class ExtraContentTogglesTest {
         assertTrue(ForgeweaveConfig.SEARED_CASTER.get());
         assertTrue(ForgeweaveConfig.MODIFIER_WORKTABLE.get());
         assertTrue(ForgeweaveConfig.BORDERLESS_GLASS.get());
+        assertTrue(ForgeweaveConfig.CLEAR_GLASS_PANES.get());
         assertEquals(List.of(), hidden());
     }
 
@@ -105,6 +106,15 @@ class ExtraContentTogglesTest {
         assertFalse(hidden.contains(ForgeweaveItems.CLEAR_GLASS.get()));
     }
 
+    /** Issue #1494. */
+    @Test
+    void thePaneToggleHidesAllSeventeenPanesAndNoGlassBlock() {
+        ForgeweaveConfig.CLEAR_GLASS_PANES.set(false);
+        List<Item> hidden = hidden();
+        assertEquals(17, hidden.size(), hidden.toString());
+        assertTrue(hidden.stream().allMatch(item -> path(item).endsWith("clear_glass_pane")), hidden.toString());
+    }
+
     @Test
     void classicHidesThemWithoutChangingAnyOption() {
         ForgeweaveConfig.CLASSIC.set(true);
@@ -113,6 +123,7 @@ class ExtraContentTogglesTest {
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.CASTER_HUB.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.MODIFIER_WORKTABLE.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get()));
+        assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS_PANE.get()));
         assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS.get()));
         assertTrue(ForgeweaveConfig.MODIFIER_WORKTABLE.get() && ForgeweaveConfig.BORDERLESS_GLASS.get());
 
@@ -126,6 +137,7 @@ class ExtraContentTogglesTest {
         int glass = 0;
         int worktable = 0;
         int caster = 0;
+        int panes = 0;
         try (Stream<Path> files = Files.walk(recipes())) {
             for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
                 JsonObject recipe = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
@@ -137,6 +149,9 @@ class ExtraContentTogglesTest {
                 if (id.endsWith("borderless_clear_glass")) {
                     assertEquals("forgeweave:gated_stonecutting", type, file.toString());
                     glass++;
+                } else if (id.endsWith("clear_glass_pane")) {
+                    assertEquals("forgeweave:gated_shaped", type, file.toString());
+                    panes++;
                 } else if (id.equals("forgeweave:modifier_worktable")) {
                     assertEquals("forgeweave:gated_shaped", type, file.toString());
                     worktable++;
@@ -148,6 +163,7 @@ class ExtraContentTogglesTest {
             }
         }
         assertEquals(68, glass, "two ways into each of the 34 borderless glasses");
+        assertEquals(33, panes, "blocks into each of the 17 panes, and a dye into each of the 16 stained ones");
         assertEquals(1, worktable);
         assertEquals(3, caster, "both Casters and the Hub");
     }

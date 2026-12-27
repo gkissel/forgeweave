@@ -6,11 +6,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
@@ -18,6 +20,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Quadrant;
 import com.mojang.serialization.JsonOps;
+
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -55,6 +60,7 @@ import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStat
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.CasterPartBlock;
+import dev.gkissel.forgeweave.block.ChannelDirection;
 import dev.gkissel.forgeweave.block.ConnectedGlassBlock;
 import dev.gkissel.forgeweave.block.DryingRackBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlock;
@@ -66,8 +72,10 @@ import dev.gkissel.forgeweave.block.SearedChannelBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
 import dev.gkissel.forgeweave.block.SearedChuteBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
+import dev.gkissel.forgeweave.block.SlimeChannelBlock;
 import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.block.SearedTier;
+import dev.gkissel.forgeweave.client.model.ConnectedPaneGeometry;
 import dev.gkissel.forgeweave.client.model.RetexturedTableGeometry;
 import dev.gkissel.forgeweave.client.model.RetexturedTableItemModel;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
@@ -383,6 +391,7 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
         dryingRack();
         smallGadgets();
+        slimeChannels();
 
         // #104 -- cobalt + ardite nether ore (docs/SCOPE.md M2 issue #104): plain cube_all geometry,
         // like the seared brick family, with one composited derived texture per ore (NOTICE.md).
@@ -457,6 +466,13 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             simpleBlockItem(color.borderless().get(), borderlessStained, tint);
             simpleBlock(color.glinting().get(), glintingStained);
             simpleBlockItem(color.glinting().get(), glintingStained, tint);
+        }
+        // #1494 -- the panes, cut from the same frames as the full blocks above.
+        glassPane(ForgeweaveBlocks.CLEAR_GLASS_PANE.get(), "clear_glass", glassPaneModel("clear_glass", false));
+        Identifier stainedPane = glassPaneModel("clear_stained_glass", true);
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            glassPane(color.pane().get(), "clear_stained_glass", stainedPane,
+                    ItemModelUtils.constantTint(ARGB.opaque(color.tint())));
         }
 
         slimeIslandBlocks(); // #449 (parity audit T18)
@@ -1012,6 +1028,26 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         return glass;
     }
 
+    /**
+     * One clear glass pane (issue #1494). Every state shares one model: ConnectedPaneBakedModel works out
+     * the arms and frame lines. The icon is flat, like vanilla's.
+     */
+    private void glassPane(Block block, String set, Identifier model, ItemTintSource... tints) {
+        forAllStatesUnbaked(block, state -> MultiVariant.of(new CustomBlockStateModelBuilder.Simple(
+                new ConnectedPaneGeometry.Unbaked(model))).toUnbaked(), true);
+        flatBlockItem(block, connectedSprite(set, "normal"), tints);
+    }
+
+    /** A model with no shape of its own: it names the frames for {@code forgeweave:connected_pane}. */
+    private Identifier glassPaneModel(String set, boolean translucent) {
+        Map<String, Material> frames = new LinkedHashMap<>();
+        frames.put("particle", new Material(connectedSprite(set, "normal")));
+        for (String frame : ConnectedPaneGeometry.FRAMES) {
+            frames.put(frame, new Material(connectedSprite(set, frame), translucent));
+        }
+        return model("block/" + set + "_pane", null, frames);
+    }
+
     /** The uncolored block's own sprite is too faint for an icon, so its item model has a stronger one. */
     private void uncoloredBorderlessGlass(Block block, String name) {
         simpleBlock(block, borderlessGlassModel("block/" + name));
@@ -1248,6 +1284,148 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     private Identifier railModel(String name, String parent, Identifier texture) {
         return model("block/" + name, mcLoc("block/" + parent), textures("rail", texture));
+    }
+
+    /**
+     * The slime channels: upstream's models/block/slime_channel{,_inner,_outer,_diagonal}.json over the
+     * running or, while powered, the still texture, turned as its six blockstates turn them (NOTICE.md).
+     * Upstream spins a wall channel around the wall's own axis, which a vanilla blockstate cannot, so each
+     * model also comes flowing sideways and the turn is looked up. Upstream's frames are 32 pixels wide
+     * and only their first 16 are drawn; the textures here are those 16, so every UV is doubled.
+     */
+    private void slimeChannels() {
+        Map<String, Identifier> models = new HashMap<>();
+        for (String shape : List.of("", "_inner", "_outer", "_diagonal")) {
+            for (String sideways : List.of("", "_sideways")) {
+                for (String still : List.of("", "_still")) {
+                    models.put(shape + sideways + still,
+                            slimeChannelModel(shape, !sideways.isEmpty(), !still.isEmpty()));
+                }
+            }
+        }
+        ForgeweaveBlocks.slimeChannels().forEach((colour, channel) -> {
+            forAllStates(channel.get(), state -> {
+                Direction side = state.getValue(SlimeChannelBlock.SIDE);
+                ChannelDirection direction = state.getValue(SlimeChannelBlock.DIRECTION);
+                Set<Direction> flows = Set.copyOf(direction.getFlows(side));
+                String shape = direction.isDiagonal() ? "_diagonal" : switch (state.getValue(SlimeChannelBlock.CONNECTED)) {
+                    case NONE -> "";
+                    case INNER -> "_inner";
+                    case OUTER -> "_outer";
+                };
+                for (int turn = 0; turn < 32; turn++) {
+                    boolean sideways = turn >= 16;
+                    int x = turn / 4 % 4 * 90;
+                    int y = turn % 4 * 90;
+                    Set<Direction> turned = (direction.isDiagonal() ? ChannelDirection.NORTHWEST : ChannelDirection.NORTH)
+                            .getFlows(Direction.DOWN).stream()
+                            .map(flow -> turned(sideways ? flow.getClockWise() : flow, x, y))
+                            .collect(Collectors.toSet());
+                    if (turned(Direction.DOWN, x, y) == side && turned.equals(flows)) {
+                        return variant(models.get(shape + (sideways ? "_sideways" : "")
+                                + (state.getValue(SlimeChannelBlock.POWERED) ? "_still" : "")), x, y);
+                    }
+                }
+                throw new IllegalStateException("no turn for " + state);
+            });
+            simpleBlockItem(channel.get(), models.get(""), ItemModelUtils.constantTint(ARGB.opaque(colour.channelTint())));
+        });
+    }
+
+    /** Where {@code direction} points after a blockstate's {@code x} and {@code y} turns. */
+    private static Direction turned(Direction direction, int x, int y) {
+        Vector3f step = new Vector3f(direction.getStepX(), direction.getStepY(), direction.getStepZ())
+                .rotate(new Quaternionf().rotateYXZ((float) Math.toRadians(-y), (float) Math.toRadians(-x), 0));
+        return Direction.getApproximateNearest(step.x(), step.y(), step.z());
+    }
+
+    private Identifier slimeChannelModel(String shape, boolean sideways, boolean still) {
+        String name = "slime_channel" + shape + (sideways ? "_sideways" : "") + (still ? "_still" : "");
+        Identifier slime = modLoc("derived/block/slime_channel_" + (still ? "still" : "flow"));
+        Map<String, Material> textures = new LinkedHashMap<>();
+        textures.put("particle", new Material(slime));
+        textures.put("slime", new Material(slime, true));
+        boolean diagonal = shape.equals("_diagonal");
+        if (diagonal) {
+            textures.put("diagonal", new Material(modLoc("derived/block/slime_channel_" + (still ? "still_diagonal" : "diagonal")), true));
+        }
+        JsonArray elements = new JsonArray();
+        switch (shape) {
+            case "" -> slimeBox(elements, diagonal, sideways, new float[] {0, 0, 0, 16, 8, 16}, Map.of(
+                    Direction.NORTH, new float[] {0, 8, 16, 16, 0}, Direction.EAST, new float[] {0, 0, 8, 16, 270},
+                    Direction.SOUTH, new float[] {0, 0, 16, 8, 0}, Direction.WEST, new float[] {8, 0, 16, 16, 90},
+                    Direction.UP, new float[] {0, 0, 16, 16, 180}, Direction.DOWN, new float[] {0, 0, 16, 16, 0}));
+            case "_inner" -> slimeBox(elements, diagonal, sideways, new float[] {0, 0, 0, 16, 8, 8}, Map.of(
+                    Direction.NORTH, new float[] {0, 8, 16, 16, 0}, Direction.EAST, new float[] {0, 8, 8, 16, 270},
+                    Direction.SOUTH, new float[] {0, 0, 16, 8, 180}, Direction.WEST, new float[] {8, 8, 16, 16, 90},
+                    Direction.UP, new float[] {0, 8, 16, 16, 180}, Direction.DOWN, new float[] {0, 8, 16, 16, 0}));
+            case "_outer" -> {
+                slimeBox(elements, diagonal, sideways, new float[] {0, 8, 8, 16, 16, 16}, Map.of(
+                        Direction.NORTH, new float[] {0, 0, 16, 8, 0}, Direction.EAST, new float[] {0, 0, 8, 8, 0},
+                        Direction.SOUTH, new float[] {0, 0, 16, 8, 0}, Direction.WEST, new float[] {8, 0, 16, 8, 0},
+                        Direction.UP, new float[] {0, 0, 16, 8, 180}));
+                slimeBox(elements, diagonal, sideways, new float[] {0, 0, 0, 16, 8, 16}, Map.of(
+                        Direction.NORTH, new float[] {0, 8, 16, 16, 0}, Direction.EAST, new float[] {0, 0, 8, 16, 270},
+                        Direction.SOUTH, new float[] {0, 8, 16, 16, 0}, Direction.WEST, new float[] {8, 0, 16, 16, 90},
+                        Direction.DOWN, new float[] {0, 0, 16, 16, 0}));
+                slimeBox(elements, diagonal, sideways, new float[] {0, 8, 0, 16, 8, 8}, Map.of(
+                        Direction.UP, new float[] {0, 8, 16, 16, 180}));
+            }
+            default -> {
+                slimeBox(elements, diagonal, sideways, new float[] {0, 0, 0, 16, 8, 16}, Map.of(
+                        Direction.NORTH, new float[] {0, 0, 8, 16, 270}, Direction.EAST, new float[] {0, 0, 8, 16, 270},
+                        Direction.SOUTH, new float[] {8, 0, 16, 16, 90}, Direction.WEST, new float[] {8, 0, 16, 16, 90},
+                        Direction.UP, new float[] {0, 0, 16, 16, 180}, Direction.DOWN, new float[] {0, 0, 16, 16, 0}));
+            }
+        }
+        return model("block/" + name, mcLoc("block/block"), textures, elements);
+    }
+
+    /**
+     * One element of a slime channel model: {@code box} is its two corners, {@code faces} each face's UV
+     * and turn. {@code sideways} spins the lot a quarter turn clockwise seen from above.
+     */
+    private static void slimeBox(JsonArray elements, boolean diagonal, boolean sideways, float[] box,
+            Map<Direction, float[]> faces) {
+        JsonObject element = new JsonObject();
+        element.add("from", sideways ? corner(16 - box[5], box[1], box[0]) : corner(box[0], box[1], box[2]));
+        element.add("to", sideways ? corner(16 - box[2], box[4], box[3]) : corner(box[3], box[4], box[5]));
+        JsonObject placedFaces = new JsonObject();
+        for (Direction face : Direction.values()) {
+            float[] uv = faces.get(face);
+            if (uv == null) {
+                continue;
+            }
+            boolean flat = face.getAxis() == Direction.Axis.Y;
+            int turn = ((int) uv[4] + (sideways && flat ? face == Direction.UP ? 90 : 270 : 0)) % 360;
+            Direction placed = sideways && !flat ? face.getClockWise() : face;
+            JsonObject json = new JsonObject();
+            json.addProperty("texture", flat && diagonal ? "#diagonal" : "#slime");
+            JsonArray area = new JsonArray();
+            for (int i = 0; i < 4; i++) {
+                area.add(uv[i]);
+            }
+            json.add("uv", area);
+            if (turn != 0) {
+                json.addProperty("rotation", turn);
+            }
+            json.addProperty("tintindex", 0);
+            // The faces inside the block have no neighbour to hide them.
+            float edge = switch (face) {
+                case DOWN -> box[1];
+                case UP -> 16 - box[4];
+                case NORTH -> box[2];
+                case SOUTH -> 16 - box[5];
+                case WEST -> box[0];
+                case EAST -> 16 - box[3];
+            };
+            if (edge == 0) {
+                json.addProperty("cullface", placed.getSerializedName());
+            }
+            placedFaces.add(placed.getSerializedName(), json);
+        }
+        element.add("faces", placedFaces);
+        elements.add(element);
     }
 
     /**

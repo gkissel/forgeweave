@@ -24,5 +24,6 @@ public final class ForgeweaveModelLoaders {
 
     public static void registerBlockStateModels(DeferredRegister<MapCodec<? extends CustomUnbakedBlockStateModel>> models) {
         models.register(RetexturedTableGeometry.ID.getPath(), () -> RetexturedTableGeometry.Unbaked.MAP_CODEC);
+        models.register(ConnectedPaneGeometry.ID.getPath(), () -> ConnectedPaneGeometry.Unbaked.MAP_CODEC); // #1494
     }
 }

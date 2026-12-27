@@ -34,7 +34,7 @@ public enum PartRole {
     SHAFT,
     /** An armor piece's plating, which carries that piece's whole stat block. */
     PLATING,
-    /** An armor piece's maille: statless, traits and the inner texture layer only. */
+    /** An armor piece's maille: toughness, knockback resistance, traits and the inner texture layer. */
     MAILLE,
     /** An arrow's fletching: a durability multiplier plus accuracy. */
     FLETCHING

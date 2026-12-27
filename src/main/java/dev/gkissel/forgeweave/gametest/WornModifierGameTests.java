@@ -86,7 +86,7 @@ public class WornModifierGameTests {
             default -> ToolConstants.BOOTS;
         };
         return ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_STATION.get(),
-                ToolAssembly.entryOf(entry), List.of(material, "iron"));
+                ToolAssembly.entryOf(entry), List.of(material, material));
     }
 
     /** An iron piece for {@code slot} with every stack of {@code reagents} applied at the station. */
