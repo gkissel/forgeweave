@@ -38,9 +38,11 @@ import dev.gkissel.forgeweave.Forgeweave;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
+import dev.gkissel.forgeweave.item.BlueprintItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.FillBlueprintPayload;
 import dev.gkissel.forgeweave.menu.ForgeweaveMenus;
 import dev.gkissel.forgeweave.menu.RenameStationItemPayload;
@@ -319,8 +321,10 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     private final StandPreview preview = new StandPreview();
     /**
      * The planner's pinned blueprint (issue #1240), re-read on every {@link #init} -- which is also
-     * what runs when the planner closes back onto this screen -- or {@code null} with none pinned.
+     * what runs when the planner closes back onto this screen -- or empty with none pinned.
      */
+    private Optional<Blueprint> bookmarked = Optional.empty();
+    /** The plan on show: the paper blueprint in the player's hand (issue #1559), or else {@link #bookmarked}. */
     @Nullable
     private Blueprint pinned;
     @Nullable
@@ -364,22 +368,31 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         int buttonsX = plannerButtonsX();
         int buttonsY = plannerButtonsY();
         addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(), Component.translatable("gui.forgeweave.planner.open"),
-                        () -> minecraft.gui.setScreen(new PlannerScreen(this))))
+                        () -> minecraft.gui.setScreen(new PlannerScreen(this, planOfLoadedTool().or(this::planInHand)))))
                 .place(new ScreenRectangle(buttonsX, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
-        pinned = PlannerBookmarks.pinned().flatMap(code -> {
+        bookmarked = PlannerBookmarks.pinned().flatMap(code -> {
             try {
                 return Optional.of(Blueprint.decode(code, Blueprint.ids(registries())));
             } catch (Blueprint.InvalidCode e) {
                 return Optional.empty(); // a pin whose material left the pack: the planner says why
             }
-        }).orElse(null);
+        });
         assembleButton = addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(),
                 Component.translatable("gui.forgeweave.planner.assemble"), this::assemblePinned));
         assembleButton.place(new ScreenRectangle(
                 buttonsX + PLANNER_BUTTON_W + PLANNER_BUTTON_GAP, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
-        assembleButton.setVisible(pinned != null);
         openPreview();
         updateInfo();
+    }
+
+    /** The plan of the finished tool in the station, which is how a player copies one (issue #1562). */
+    private Optional<Blueprint> planOfLoadedTool() {
+        return Blueprint.of(menu.getSlot(ToolStationMenu.HEAD_SLOT).getItem());
+    }
+
+    /** The plan on the paper blueprint the player is holding. A sheet works from the hand and stays there. */
+    private Optional<Blueprint> planInHand() {
+        return minecraft == null || minecraft.player == null ? Optional.empty() : BlueprintItem.held(minecraft.player);
     }
 
     private int plannerButtonsX() {
@@ -394,10 +407,14 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         return topPos - PLANNER_BUTTON_GAP - PLANNER_BUTTON_H;
     }
 
-    /** The one-click fill (issue #1240): the server redoes every check, see {@code FillBlueprintPayload}. */
+    /**
+     * The one-click fill (issue #1240): the server redoes every check, see {@code FillBlueprintPayload}. Only
+     * the parts are sent. Modifiers go on a finished tool, by hand and by the station's usual rules.
+     */
     private void assemblePinned() {
         if (pinned != null && pinnedFill().filter(BlueprintFill::complete).isPresent()) {
-            ClientPacketDistributor.sendToServer(new FillBlueprintPayload(menu.containerId, pinned.encode()));
+            ClientPacketDistributor.sendToServer(new FillBlueprintPayload(menu.containerId,
+                    pinned.withModifiers(List.of()).encode()));
         }
     }
 
@@ -543,13 +560,18 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         // below the fold and the player saw an unexplained empty output slot.
         // Issue #1240: with nothing loaded to describe, a pinned blueprint takes the second panel and
         // lists its parts -- green in the station, white in the inventory, red where still missing.
+        pinned = planInHand().or(() -> bookmarked).orElse(null);
         if (assembleButton != null) {
+            assembleButton.setVisible(pinned != null);
             // Live only while every part is carried and at least one still has to move.
             assembleButton.active = pinnedFill().filter(BlueprintFill::complete)
                     .filter(fill -> !fill.moves().isEmpty()).isPresent();
         }
         if (pinned != null && subject.isEmpty()) {
             describePinned(pinned);
+        } else if (pinned != null && !pinned.modifiers().isEmpty()
+                && Blueprint.of(subject).filter(pinned::sameParts).isPresent()) {
+            describeModifiersLeft(pinned, subject);
         }
         StationMenu.Rejection rejection = menu.rejection();
         if (rejection != null) {
@@ -612,13 +634,35 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         List<Component> lines = new ArrayList<>(entry.slotCount());
         for (int i = 0; i < entry.slotCount(); i++) {
             int slot = i;
+            Identifier material = blueprint.materials().get(slot);
+            if (MaterialDisplay.lookup(registries(), material).isEmpty()) {
+                lines.add(Component.literal(" * ").append(Component.translatable(
+                        "tooltip.forgeweave.blueprint.missing_material", material.toString())).withStyle(ChatFormatting.RED));
+                continue;
+            }
             boolean missing = fill.get().missing().contains(slot);
             boolean carried = fill.get().moves().stream().anyMatch(move -> move.to() == slot);
             Component name = Component.literal(" * ")
                     .append(Blueprint.part(entry, slot, blueprint.materials().get(slot)).getHoverName());
             lines.add(name.copy().withStyle(missing ? ChatFormatting.RED : carried ? ChatFormatting.WHITE : ChatFormatting.GREEN));
         }
+        blueprint.check(registries()).map(ModifierPlanText::later).ifPresent(lines::addAll);
         traitLines = lines;
+    }
+
+    /** The plan's second half: its tool is built, so say which modifiers it still needs. The traits move below. */
+    private void describeModifiersLeft(Blueprint blueprint, ItemStack tool) {
+        List<ItemStack> carried = new ArrayList<>(minecraft.player.getInventory().getNonEquipmentItems());
+        carried.add(minecraft.player.getOffhandItem());
+        blueprint.check(registries()).ifPresent(whole -> {
+            List<Component> lines = new ArrayList<>(ModifierPlanText.remaining(registries(), whole, tool, carried));
+            lines.add(null);
+            lines.add(traitCaption.copy().withStyle(ChatFormatting.UNDERLINE));
+            lines.addAll(traitLines);
+            traitLines = lines;
+            traitCaption = Component.translatable("gui.forgeweave.planner.pinned_caption",
+                    new ItemStack(tool.getItem()).getHoverName());
+        });
     }
 
     /** " * Part Name" per required component, red while its slot doesn't hold that part yet. */

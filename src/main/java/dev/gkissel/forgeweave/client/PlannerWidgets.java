@@ -28,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
 
@@ -61,6 +62,7 @@ final class PlannerWidgets {
     private static final int SLOT_UV = 7;
     private static final int BUTTON_SPRITE = 18;
     private static final int BUTTON_BORDER = 3;
+    private static final int ICON_W = 18;
 
     private PlannerWidgets() {}
 
@@ -126,6 +128,19 @@ final class PlannerWidgets {
         return Language.getInstance().getVisualOrder(FormattedText.composite(cut, CommonComponents.ELLIPSIS));
     }
 
+    /** The small square {@code -} and {@code +} at the end of a modifier row. */
+    static void stepButton(GuiGraphicsExtractor graphics, ScreenRectangle area, boolean plus, boolean active, boolean hovered) {
+        int color = !active ? 0xFF6A6A6A : hovered ? 0xFFFFFFFF : LIGHT_TEXT;
+        graphics.fill(area.left(), area.top(), area.right(), area.bottom(), active && hovered ? 0xFF7A7A7A : 0xFF3A3A3A);
+        graphics.outline(area.left(), area.top(), area.width(), area.height(), color);
+        int x = area.left() + area.width() / 2;
+        int y = area.top() + area.height() / 2;
+        graphics.fill(x - 2, y, x + 3, y + 1, color);
+        if (plus) {
+            graphics.fill(x, y - 2, x + 1, y + 3, color);
+        }
+    }
+
     private static boolean keyboardFocus(AbstractWidget widget) {
         return widget.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
     }
@@ -140,11 +155,18 @@ final class PlannerWidgets {
     static final class TextButton extends AbstractButton {
         private final InfoPanel.Style style;
         private final Runnable action;
+        private ItemStack icon = ItemStack.EMPTY;
 
         TextButton(InfoPanel.Style style, Component label, Runnable action) {
             super(0, 0, 0, 0, label);
             this.style = style;
             this.action = action;
+        }
+
+        /** Draws {@code item} before the label. */
+        TextButton withIcon(ItemStack item) {
+            icon = item;
+            return this;
         }
 
         void place(ScreenRectangle area) {
@@ -168,8 +190,13 @@ final class PlannerWidgets {
         protected void extractContents(GuiGraphicsExtractor graphics) {
             Font font = Minecraft.getInstance().font;
             button(graphics, style, getX(), getY(), width, height, active && isHighlighted());
-            FormattedCharSequence text = fit(font, getMessage(), width - BUTTON_BORDER * 2);
-            graphics.text(font, text, getX() + (width - font.width(text)) / 2, getY() + (height - 8) / 2,
+            int iconW = icon.isEmpty() ? 0 : ICON_W;
+            FormattedCharSequence text = fit(font, getMessage(), width - BUTTON_BORDER * 2 - iconW);
+            int textX = getX() + (width - font.width(text) + iconW) / 2;
+            if (iconW > 0) {
+                graphics.item(icon, textX - iconW, getY() + (height - 16) / 2);
+            }
+            graphics.text(font, text, textX, getY() + (height - 8) / 2,
                     active ? DARK_TEXT : DISABLED_TEXT, false);
             if (keyboardFocus(this)) {
                 focusOutline(graphics, getX(), getY(), width, height);
@@ -283,6 +310,16 @@ final class PlannerWidgets {
         List<Component> describe(int index);
 
         void pick(int index);
+
+        /** A click at {@code mouseX} on entry {@code index}, for a row with buttons of its own. */
+        default void pick(int index, ScreenRectangle cell, double mouseX) {
+            pick(index);
+        }
+
+        /** A key pressed while the keyboard cursor is on entry {@code index}; whether it did something. */
+        default boolean key(int index, int keyCode) {
+            return false;
+        }
     }
 
     /**
@@ -391,14 +428,10 @@ final class PlannerWidgets {
             if (index < 0) {
                 return false;
             }
-            choose(index);
-            return true;
-        }
-
-        private void choose(int index) {
             cursor = index;
             playDownSound(Minecraft.getInstance().getSoundManager());
-            entries.pick(index);
+            entries.pick(index, cells.cell(index, scroll), mouseX);
+            return true;
         }
 
         @Override
@@ -431,7 +464,11 @@ final class PlannerWidgets {
                 return false;
             }
             if (event.isSelection()) {
-                choose(cursor);
+                playDownSound(Minecraft.getInstance().getSoundManager());
+                entries.pick(cursor);
+                return true;
+            }
+            if (entries.key(cursor, event.key())) {
                 return true;
             }
             int columns = cells.columns();
