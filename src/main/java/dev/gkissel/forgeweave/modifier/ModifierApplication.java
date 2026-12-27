@@ -107,7 +107,7 @@ public final class ModifierApplication {
      * {@code Fortification#resolve} owns that loadout, and {@code ToolAssemblyRecipes} gives it its
      * turn before this path).
      */
-    private static List<ModifierRecipe> loadedRecipes(HolderLookup.Provider registries) {
+    static List<ModifierRecipe> loadedRecipes(HolderLookup.Provider registries) {
         return registries.lookup(ModifierRecipe.REGISTRY)
                 .map(lookup -> lookup.listElements()
                         .map(holder -> holder.value())
@@ -269,8 +269,10 @@ public final class ModifierApplication {
      * and the enchantment grants ({@code #106} batch: luck's Fortune/Looting -- the one call in the
      * class that needs registry access, which is why it lives here rather than in the registry-free
      * {@code apply()}/{@code modified()} below -- see {@code Modifier#fortuneLevel}).
+     *
+     * <p>{@link ModifierPlan} calls this too, so a plan is refused by the same lines the station is.
      */
-    private static Outcome resolveOne(HolderLookup.Provider registries, ModifierRecipe recipe, ItemStack tool,
+    static Outcome resolveOne(HolderLookup.Provider registries, ModifierRecipe recipe, ItemStack tool,
             List<ItemStack> freeSlots, int[] available, int[] unitsPerItem) {
         if (recipe.modifier().equals(OverslimeRefill.ID)) {
             return OverslimeRefill.apply(tool, available, unitsPerItem); // #728: no modifier entry, a refill.
@@ -539,7 +541,7 @@ public final class ModifierApplication {
     }
 
     /** How much of a modifier's level came from fusion rungs rather than the Tool Station. */
-    private static int fusedLevel(ItemStack tool, ResourceLocation modifier) {
+    static int fusedLevel(ItemStack tool, ResourceLocation modifier) {
         Map<ResourceLocation, Integer> rungs = tool.get(ForgeweaveDataComponents.FUSION_LEVELS.get());
         return rungs == null ? 0 : rungs.getOrDefault(modifier, 0);
     }

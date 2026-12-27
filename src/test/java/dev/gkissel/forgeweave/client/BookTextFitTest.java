@@ -53,7 +53,7 @@ class BookTextFitTest {
     private static final int GLYPH = 8;
     private static final int SPACE_ADVANCE = 4;
     private static final int[] ADVANCE = new int[128];
-    private static JsonObject lang;
+    static JsonObject lang;
 
     @BeforeAll
     static void loadGlyphsAndLang() throws IOException {
@@ -94,7 +94,7 @@ class BookTextFitTest {
         throw new AssertionError("could not locate project root (no settings.gradle found above " + dir + ")");
     }
 
-    private static int width(String text) {
+    static int width(String text) {
         int width = 0;
         for (char c : text.toCharArray()) {
             assertTrue(c < ADVANCE.length, "no ascii glyph for '" + c + "' in " + text);
