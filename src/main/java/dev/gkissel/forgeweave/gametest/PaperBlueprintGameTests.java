@@ -87,6 +87,21 @@ public class PaperBlueprintGameTests {
         helper.succeed();
     }
 
+    /** Creative Flight ends up in Elytra Flight's place (issue #1498), and the sheet still names both to bring. */
+    @GameTest(template = "empty")
+    public static void aSheetKeepsAModifierThatIsReplacedOnTheWay(GameTestHelper helper) {
+        Player player = atStation(helper, GameType.SURVIVAL);
+        player.getInventory().add(new ItemStack(Items.PAPER));
+        Blueprint plan = ModifierPlanGameTests.chestplate(new PlannedModifier(id("elytra_flight"), 1),
+                new PlannedModifier(id("creative_flight"), 1));
+
+        helper.assertTrue(make(player, plan.encode()), "both together are a possible plan");
+
+        List<String> lines = tooltip(helper, BlueprintItem.of(plan));
+        helper.assertTrue(lines.containsAll(List.of("Elytra Flight", "Creative Flight")), "both flights, got " + lines);
+        helper.succeed();
+    }
+
     /** Every slot full, and the paper in a stack that does not empty: the sheet lands on the floor. */
     @GameTest(template = "empty")
     public static void aSheetWithNoRoomIsDroppedNotLost(GameTestHelper helper) {

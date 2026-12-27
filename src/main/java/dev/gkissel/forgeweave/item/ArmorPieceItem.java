@@ -49,6 +49,7 @@ import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierReplacement;
 import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -238,13 +239,14 @@ public class ArmorPieceItem extends Item {
         // give it the one its material set calls for (see Enchantability).
         Enchantability.backfill(stack);
         ToolAssemblyRecipes.refreshStats(serverLevel.registryAccess(), stack);
+        ModifierReplacement.settle(stack); // #1498: a piece from before the rule can carry both.
         if (entity instanceof LivingEntity holder && !ToolItem.isBroken(stack)) {
             GrantedEnchantments.migrate(serverLevel.registryAccess(), stack);
             ForgeweaveTraits.inventoryTick(stack, serverLevel, holder);
             // Never selected: glowing lights the held item's way, and mending moss is all armor takes.
             ForgeweaveModifiers.inventoryTick(stack, serverLevel, holder, false);
         }
-        syncGlider(stack);
+        syncGlider(stack, entity instanceof LivingEntity holder ? holder : null);
         // #994: the same seam ToolItem#inventoryTick gives a Mekanism module, for the worn half --
         // the free ICustomModule tick hooks (the gravitational modulating unit's own is one), and the
         // jetpack, which needs both sides. Does nothing without Mekanism, without an
@@ -316,14 +318,14 @@ public class ArmorPieceItem extends Item {
      * so {@link #syncGlider} keeps that component on the stack exactly while this answers true. Never
      * while Broken, the same gate every other worn behavior on this class uses.
      *
-     * <p>Never once the chestplate also carries creative flight, which replaces the glide. Otherwise
-     * a jump in mid-air meant to start flying opens the wings instead.
+     * <p>Creative flight gives the same glide (issue #1498), but not while the full set can fly.
+     * Otherwise a jump in mid-air meant to start flying opens the wings instead.
      */
-    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
+    public boolean canElytraFly(ItemStack stack, @Nullable LivingEntity entity) {
         // #994: a powered Mekanism elytra unit is a second, independent grant of the same glide.
         // Ored, not anded: two grants are no better than one, and neither takes the other away.
         return (ForgeweaveModifiers.grantsElytraFlight(stack) || MekanismGearModules.grantsElytraFlight(stack))
-                && !ForgeweaveModifiers.grantsCreativeFlight(stack)
+                && !(entity instanceof Player player && CreativeFlightHandler.wearsFullCreativeFlightSet(player))
                 && !ToolItem.isBroken(stack);
     }
 
@@ -332,8 +334,8 @@ public class ArmorPieceItem extends Item {
      * otherwise. Run from {@link #inventoryTick}, which 26.1 calls for worn equipment every server
      * tick; the component then syncs to the client like any other stack change.
      */
-    private void syncGlider(ItemStack stack) {
-        boolean glides = canElytraFly(stack, null);
+    private void syncGlider(ItemStack stack, @Nullable LivingEntity holder) {
+        boolean glides = canElytraFly(stack, holder);
         if (glides != stack.has(DataComponents.GLIDER)) {
             if (glides) {
                 stack.set(DataComponents.GLIDER, Unit.INSTANCE);

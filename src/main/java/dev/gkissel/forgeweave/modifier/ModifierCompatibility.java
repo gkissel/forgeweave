@@ -100,6 +100,10 @@ public final class ModifierCompatibility {
         List<Identifier> modifiers = new ArrayList<>();
         for (ModifierEntry entry : ForgeweaveModifiers.of(tool)) {
             modifiers.add(entry.id());
+            if (ModifierReplacement.replaces(entry.id(), incoming)) {
+                return Optional.of(Component.translatable("gui.forgeweave.modifier.replaced",
+                        ModifierApplication.name(entry.id()), incomingName));
+            }
             if (incompatible(incoming, entry.id())) {
                 return Optional.of(Component.translatable("gui.forgeweave.modifier.incompatible_modifiers",
                         incomingName, ModifierApplication.name(entry.id())));
