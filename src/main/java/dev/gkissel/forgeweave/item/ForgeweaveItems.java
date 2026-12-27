@@ -62,6 +62,10 @@ public final class ForgeweaveItems {
     // The workshop guide book (issue #273), upstream 1.12's `tconstruct:book` "Materials and You";
     // crafted from a vanilla book plus a blank pattern (recipes/tools/book.json, NOTICE.md).
     public static final DeferredItem<GuideBookItem> GUIDE_BOOK = ITEMS.registerItem("guide_book", GuideBookItem::new);
+
+    /** A Tool Planner plan on paper (issue #1559). Made in the planner, from 1 paper; it has no recipe. */
+    public static final DeferredItem<BlueprintItem> BLUEPRINT = ITEMS.registerItem("blueprint", BlueprintItem::new);
+
     public static final DeferredItem<Item> PATTERN_PICKAXE_HEAD = pattern("pattern_pickaxe_head");
     public static final DeferredItem<Item> PATTERN_SHOVEL_HEAD = pattern("pattern_shovel_head");
     public static final DeferredItem<Item> PATTERN_AXE_HEAD = pattern("pattern_axe_head");

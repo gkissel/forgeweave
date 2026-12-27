@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
 
@@ -59,6 +60,7 @@ final class PlannerWidgets {
     private static final int SLOT_UV = 7;
     private static final int BUTTON_SPRITE = 18;
     private static final int BUTTON_BORDER = 3;
+    private static final int ICON_W = 18;
 
     private PlannerWidgets() {}
 
@@ -159,11 +161,18 @@ final class PlannerWidgets {
     static final class TextButton extends AbstractButton {
         private final InfoPanel.Style style;
         private final Runnable action;
+        private ItemStack icon = ItemStack.EMPTY;
 
         TextButton(InfoPanel.Style style, Component label, Runnable action) {
             super(0, 0, 0, 0, label);
             this.style = style;
             this.action = action;
+        }
+
+        /** Draws {@code item} before the label. */
+        TextButton withIcon(ItemStack item) {
+            icon = item;
+            return this;
         }
 
         void place(ScreenRectangle area) {
@@ -187,8 +196,14 @@ final class PlannerWidgets {
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             Font font = Minecraft.getInstance().font;
             button(graphics, style, getX(), getY(), width, height, active && isHoveredOrFocused());
-            FormattedCharSequence text = fit(font, getMessage(), width - BUTTON_BORDER * 2);
-            graphics.drawString(font, text, getX() + (width - font.width(text)) / 2, getY() + (height - 8) / 2,
+            int iconW = icon.isEmpty() ? 0 : ICON_W;
+            FormattedCharSequence text = fit(font, getMessage(), width - BUTTON_BORDER * 2 - iconW);
+            int textX = getX() + (width - font.width(text) + iconW) / 2;
+            if (iconW > 0) {
+                graphics.renderItem(icon, textX - iconW, getY() + (height - 16) / 2);
+                restoreBlending();
+            }
+            graphics.drawString(font, text, textX, getY() + (height - 8) / 2,
                     active ? DARK_TEXT : DISABLED_TEXT, false);
             if (keyboardFocus(this)) {
                 focusOutline(graphics, getX(), getY(), width, height);
