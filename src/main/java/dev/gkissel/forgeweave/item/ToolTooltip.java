@@ -1,9 +1,11 @@
 package dev.gkissel.forgeweave.item;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -45,6 +47,7 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
 import dev.gkissel.forgeweave.trait.EnergyBuffer;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitFamilies;
+import dev.gkissel.forgeweave.trait.TraitSides;
 import dev.gkissel.forgeweave.api.trait.Trait;
 
 /**
@@ -267,6 +270,8 @@ public final class ToolTooltip {
             return;
         }
 
+        boolean armor = entry.constants().category() == ToolConstants.Category.ARMOR;
+        Set<Identifier> seen = new HashSet<>();
         for (int i = 0; i < entry.slotCount(); i++) {
             int slot = i;
             Identifier materialId = materialIds.get(slot);
@@ -278,10 +283,21 @@ public final class ToolTooltip {
             tooltip.add(partNameLine(registries, materialId, part, color));
             material.ifPresent(resolved -> {
                 tooltip.addAll(slotStats(entry, slot, resolved));
+                if (armor) {
+                    MaterialDisplay.lookup(registries, materialIds.getFirst())
+                            .flatMap(plating -> StationText.worseThanPlating(entry.constants(), slot, resolved, plating))
+                            .ifPresent(tooltip::add);
+                }
                 // Upstream's usedTraits set: a trait its material grants twice is named once.
                 for (Identifier traitId : ToolAssemblyRecipes.slotTraits(entry, slot, resolved)) {
-                    tooltip.add(traitLine(traitId, color));
-                    appendTraitStateLines(traitId, stack, tooltip);
+                    if (armor && TraitSides.idleOnArmor(traitId)) {
+                        tooltip.add(traitLine(traitId, color, Component.translatable("tooltip.forgeweave.trait.idle_on_armor")));
+                    } else if (!seen.add(ForgeweaveTraits.canonical(traitId)) && armor) {
+                        tooltip.add(traitLine(traitId, color, Component.translatable("tooltip.forgeweave.trait.repeated")));
+                    } else {
+                        tooltip.add(traitLine(traitId, color));
+                        appendTraitStateLines(traitId, stack, tooltip);
+                    }
                 }
             });
         }
@@ -289,15 +305,15 @@ public final class ToolTooltip {
 
     /**
      * The stats slot {@code slot} adds to the finished item. That is the part's own block, except in
-     * an EXTRA slot: a longbow's large plate or a cleaver's second rod adds only binding durability,
-     * and a heavy armor piece's large plate adds no stats at all.
+     * an EXTRA slot: a longbow's large plate or a cleaver's second rod adds only binding durability.
+     * An armor part shows the numbers its material has for that slot of that piece.
      */
     private static List<Component> slotStats(ToolAssemblyRecipes.Entry entry, int slot, Material material) {
-        if (entry.constants().parts().get(slot).role() != ToolConstants.Role.EXTRA) {
-            return entry.part(slot).stats(material);
+        ToolConstants.Role role = entry.constants().parts().get(slot).role();
+        if (entry.constants().category() == ToolConstants.Category.ARMOR) {
+            return StationText.armorPartStats(entry.constants(), role, material);
         }
-        return entry.constants().category() == ToolConstants.Category.ARMOR
-                ? List.of() : StationText.extraStats(material);
+        return role == ToolConstants.Role.EXTRA ? StationText.extraStats(material) : entry.part(slot).stats(material);
     }
 
     /**
@@ -533,15 +549,18 @@ public final class ToolTooltip {
      * trait two materials share is attributed to the part actually being described.
      */
     private static Component traitLine(Identifier traitId, TextColor color) {
+        return traitLine(traitId, color, TraitFamilies.description(ForgeweaveTraits.canonical(traitId)));
+    }
+
+    private static Component traitLine(Identifier traitId, TextColor color, MutableComponent text) {
         // #1103: one name key and one description key per leveled family, the numeral appended and
         // the rung's own numbers interpolated; see TraitFamilies.
-        traitId = ForgeweaveTraits.canonical(traitId);
-        MutableComponent name = TraitFamilies.name(traitId);
+        MutableComponent name = TraitFamilies.name(ForgeweaveTraits.canonical(traitId));
         if (color != null) {
             name = name.withStyle(Style.EMPTY.withColor(color));
         }
         return name.append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
-                .append(TraitFamilies.description(traitId).withStyle(ChatFormatting.GRAY));
+                .append(text.withStyle(ChatFormatting.GRAY));
     }
 
     /**
