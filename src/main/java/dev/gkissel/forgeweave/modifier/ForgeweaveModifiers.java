@@ -1897,7 +1897,9 @@ public final class ForgeweaveModifiers {
             Map.entry(id("deep_breath"), WornModifiers.DEEP_BREATH),
             Map.entry(WornModifiers.BUOYANT_ID, WornModifiers.BUOYANT),
             Map.entry(WornModifiers.GILDED_ID, WornModifiers.GILDED),
-            Map.entry(WornModifiers.GUARDED_GAZE_ID, WornModifiers.GUARDED_GAZE));
+            Map.entry(WornModifiers.GUARDED_GAZE_ID, WornModifiers.GUARDED_GAZE),
+            // Issue #1495.
+            Map.entry(WornModifiers.NIGHT_VISION_ID, WornModifiers.NIGHT_VISION));
 
     /**
      * docs/SCOPE.md's "8 combat modifiers" (M3 acceptance test 4): the #162/#163 batches' seven
@@ -2411,7 +2413,9 @@ public final class ForgeweaveModifiers {
             Map.entry(id("deep_breath"), TextColor.fromRgb(0xE9C23A)),
             Map.entry(WornModifiers.BUOYANT_ID, TextColor.fromRgb(0x5E8C4A)),
             Map.entry(WornModifiers.GILDED_ID, TextColor.fromRgb(0xFFC93C)),
-            Map.entry(WornModifiers.GUARDED_GAZE_ID, TextColor.fromRgb(0xE3831F)));
+            Map.entry(WornModifiers.GUARDED_GAZE_ID, TextColor.fromRgb(0xE3831F)),
+            // Issue #1495: the night sky behind its moon mark. A golden carrot's yellow is Gilded's already.
+            Map.entry(WornModifiers.NIGHT_VISION_ID, TextColor.fromRgb(0x5A5FC4)));
 
     /**
      * The tool's stats with its modifiers applied, or {@code null} if it has no stat block at all.
