@@ -93,7 +93,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Also hides the crafting and stonecutting recipes whose family is off (issues #1153, #1336). They
+     * Also hides the crafting, stonecutting and smelting recipes whose family is off (issues #1153, #1336). They
      * sit in JEI's own categories, which JEI fills itself, and the pinned JEI can only hide a recipe from the
      * runtime, not at registration. Same once-per-session read as {@link #registerRecipes}. The lists
      * filtered are JEI's own, since the 26.1.2 client has no recipe manager to ask.
@@ -106,6 +106,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
                 recipes.createRecipeLookup(RecipeTypes.CRAFTING).get().toList()));
         recipes.hideRecipes(RecipeTypes.STONECUTTING, RecipeViewerContent.disabledStonecutting(
                 recipes.createRecipeLookup(RecipeTypes.STONECUTTING).get().toList()));
+        recipes.hideRecipes(RecipeTypes.SMELTING, RecipeViewerContent.disabledSmelting(
+                recipes.createRecipeLookup(RecipeTypes.SMELTING).get().toList()));
         List<FluidStack> fluids = RecipeViewerContent.disabledFluids().stream()
                 .map(fluid -> new FluidStack(fluid, FluidType.BUCKET_VOLUME)).toList();
         if (!fluids.isEmpty()) {
