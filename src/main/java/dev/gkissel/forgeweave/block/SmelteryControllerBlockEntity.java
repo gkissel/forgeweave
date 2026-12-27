@@ -636,6 +636,12 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return new Step(heat, progress, energizedPays ? energized::payMeltTick : this::burnFuelTick);
     }
 
+    /** Whether an item of {@code recipe} would melt on the heat there is now. Lights nothing. */
+    public boolean isHotEnoughFor(MeltingRecipe recipe) {
+        int heat = currentTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
+        return heat >= CasterBlockEntity.MIN_HEAT && heat >= recipe.heatRequired() / MeltingRecipe.TIME_FACTOR;
+    }
+
     private void burnFuelTick() {
         if (fuelBurnTicksRemaining > 0) {
             fuelBurnTicksRemaining--;

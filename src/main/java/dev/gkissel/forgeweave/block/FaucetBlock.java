@@ -124,10 +124,15 @@ public class FaucetBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FaucetBlockEntity faucet) {
-            refreshTier(state, level, pos);
-            faucet.activate();
+            click(state, level, pos, faucet);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** What a click does on the server: starts a pour, or asks a running one to stop. Returns whether it pours now. */
+    public static boolean click(BlockState state, Level level, BlockPos pos, FaucetBlockEntity faucet) {
+        refreshTier(state, level, pos);
+        return faucet.activate();
     }
 
     /**
