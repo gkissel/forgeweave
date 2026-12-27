@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:gated_stonecutting",
+  "ingredient": {
+    "neoforge:ingredient_type": "neoforge:difference",
+    "base": "#forgeweave:seared_patterns",
+    "subtracted": "forgeweave:seared_runes"
+  },
+  "result": {
+    "id": "forgeweave:seared_runes"
+  }
+}

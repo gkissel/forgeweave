@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_seared_honeycomb": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:seared_honeycomb"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:seared_scales"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seared_honeycomb"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:seared_scales"
+    ]
+  }
+}

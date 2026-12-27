@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_seared_pattern": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#forgeweave:seared_patterns"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:seared_scales_from_seared_patterns_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seared_pattern"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:seared_scales_from_seared_patterns_stonecutting"
+    ]
+  }
+}
