@@ -213,9 +213,12 @@ public class BowItem extends ToolItem {
     /**
      * What the modifiers, gems and modules on {@code stack} would add to the attack damage of any other
      * tool, which a launcher adds to each arrow that hits. Less than 0 for a modifier that takes attack
-     * damage away.
+     * damage away, and 0 on a launcher whose hits deal nothing (squeaky).
      */
     public float modifierDamage(ItemStack stack) {
+        if (ForgeweaveTraits.zeroesAttackDamage(stack)) {
+            return 0.0F;
+        }
         ToolStats.Stats base = stack.get(ForgeweaveDataComponents.TOOL_STATS.get());
         ToolStats.Stats modified = ForgeweaveModifiers.effectiveStats(stack);
         float modifiers = base == null || modified == null ? 0.0F

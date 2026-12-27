@@ -261,6 +261,8 @@ public class LauncherTraitGameTests {
                 helper.assertTrue(silky < 0.0F, "Silky must take damage away, got " + silky);
                 range.load(ids("squeaky"));
                 range.expect(range.hit(range.caught(arrow), 5.0F), 0.0F, "a shot from a squeaky bow");
+                range.load(ids("squeaky"), modifier("sharpness", 360));
+                range.expect(range.hit(range.caught(arrow), 5.0F), 0.0F, "a shot from a sharp squeaky bow");
             });
         }
         range.done();
