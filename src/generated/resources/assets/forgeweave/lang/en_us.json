@@ -1042,7 +1042,7 @@
   "gui.forgeweave.armor_part.kept.armor": "+%s armor",
   "gui.forgeweave.armor_part.kept.desc": "This piece is from before the maille and the large plate had numbers of their own. It keeps what it had until you swap one of its parts.",
   "gui.forgeweave.armor_part.kept.knockback_resistance": "+%s knockback resistance",
-  "gui.forgeweave.armor_part.kept.swap": "This swap removes the piece's kept bonus for good: %s",
+  "gui.forgeweave.armor_part.kept.swap": "Swapping drops the kept bonus for good: %s",
   "gui.forgeweave.armor_part.kept.toughness": "+%s toughness",
   "gui.forgeweave.armor_part.large_plate": "Gives extra armor",
   "gui.forgeweave.armor_part.large_plate.desc": "It adds %s%% of the armor its material has as plating.",

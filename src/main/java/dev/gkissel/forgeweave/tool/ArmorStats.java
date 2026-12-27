@@ -139,8 +139,8 @@ public record ArmorStats(float armor, float toughness, float knockbackResistance
     }
 
     /**
-     * {@code material}'s numbers for the piece {@code entry} builds, all zero for a material that makes
-     * no plating. A heavy piece reads its light piece's row (#735).
+     * {@link #piece}, with all zeros for a material that makes no plating. A heavy piece reads its light
+     * piece's row (#735).
      */
     public static Material.PlatingPiece pieceOrNothing(ToolConstants.Entry entry, Material material) {
         return piece(entry, material).orElse(NO_PLATING);
@@ -148,7 +148,8 @@ public record ArmorStats(float armor, float toughness, float knockbackResistance
 
     private static final Material.PlatingPiece NO_PLATING = new Material.PlatingPiece(0, 0.0F, 0.0F, 0.0F);
 
-    private static Optional<Material.PlatingPiece> piece(ToolConstants.Entry entry, Material material) {
+    /** {@code material}'s own numbers for the piece {@code entry} builds, if it makes plating. */
+    public static Optional<Material.PlatingPiece> piece(ToolConstants.Entry entry, Material material) {
         String id = ToolConstants.isHeavy(entry.id())
                 ? entry.id().substring(ToolConstants.HEAVY_PREFIX.length()) : entry.id();
         return material.plating().map(plating -> switch (id) {

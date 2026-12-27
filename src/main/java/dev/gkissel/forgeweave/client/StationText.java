@@ -450,7 +450,7 @@ public final class StationText {
      * What a loose large plate gives heavy armor: a heading, its extra armor, then its armor traits.
      * Empty for every other part.
      */
-    public static List<Component> inHeavyArmor(PartItem part, Material material) {
+    public static List<Component> inHeavyArmor(PartItem part, Material material, boolean withRule) {
         if (part != ForgeweaveItems.PART_LARGE_PLATE.get()) {
             return List.of();
         }
@@ -458,6 +458,9 @@ public final class StationText {
         lines.add(Component.translatable("gui.forgeweave.armor_part.in_heavy_armor").withStyle(ChatFormatting.UNDERLINE));
         lines.add(armorPartRole(ToolConstants.Role.EXTRA));
         lines.add(largePlateStat(material));
+        if (withRule) {
+            lines.add(armorPartRule());
+        }
         lines.addAll(armorSlotTraits(material.color(), ToolAssemblyRecipes.largePlateTraits(part, material)));
         return lines;
     }

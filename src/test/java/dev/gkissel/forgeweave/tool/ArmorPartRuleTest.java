@@ -127,7 +127,7 @@ class ArmorPartRuleTest {
             }
             for (ToolConstants.Entry entry : pieces()) {
                 List<Material> parts = entry.parts().stream().map(slot -> material).toList();
-                String what = holder.key().location().getPath() + " " + entry.id();
+                String what = holder.getRegisteredName() + " " + entry.id();
                 ArmorStats old = platingAlone(entry, material);
                 assertEquals(old.keeping(ArmorStats.Kept.NOTHING), build(entry, parts), what);
                 assertEquals(ArmorStats.Kept.NOTHING, ArmorStats.keptFromBefore(entry, parts), what);
@@ -161,7 +161,7 @@ class ArmorPartRuleTest {
                                 || differs(kept.toughness(), Math.max(old.toughness(), now.toughness()))
                                 || differs(kept.knockbackResistance(), Math.max(old.knockbackResistance(), now.knockbackResistance()))
                                 || kept.durability() != old.durability()) {
-                            wrong.add(plating.key().location().getPath() + " " + entry.id() + ": " + old + " -> " + kept);
+                            wrong.add(plating.getRegisteredName() + " " + entry.id() + ": " + old + " -> " + kept);
                         }
                     }
                 }

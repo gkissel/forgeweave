@@ -1143,7 +1143,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.armor_part.kept.armor", "+%s armor");
         add("gui.forgeweave.armor_part.kept.toughness", "+%s toughness");
         add("gui.forgeweave.armor_part.kept.knockback_resistance", "+%s knockback resistance");
-        add("gui.forgeweave.armor_part.kept.swap", "This swap removes the piece's kept bonus for good: %s");
+        add("gui.forgeweave.armor_part.kept.swap", "Swapping drops the kept bonus for good: %s");
         add("gui.forgeweave.stat.extra_armor", "Extra Armor: %s");
         add("gui.forgeweave.stat.extra_armor.desc", "Armor a large plate of this material adds to a heavy piece whose "
                 + "plating is no better.");

@@ -1597,8 +1597,8 @@ public final class ToolAssemblyRecipes {
             // Issue #678 (D19): an armor piece repairs off its plating's own per-piece durability,
             // the 1.20 clone's IRepairableMaterialStats#durability on PlatingMaterialStats.
             Optional<Integer> headDurability = entry.get().constants().category() == ToolConstants.Category.ARMOR
-                    ? ArmorStats.of(entry.get().constants(), material.map(List::of).orElse(List.of()))
-                            .map(ArmorStats::durability)
+                    ? material.flatMap(plating -> ArmorStats.piece(entry.get().constants(), plating))
+                            .map(Material.PlatingPiece::durability)
                     : material.flatMap(Material::head).map(Material.Head::durability);
             if (headDurability.isEmpty()) {
                 continue;

@@ -239,13 +239,10 @@ public class PartItem extends Item {
                     kind == Kind.PLATING ? ToolConstants.Role.PLATING : ToolConstants.Role.MAILLE));
         }
         tooltip.addAll(StationText.traits(material.get().color(), ToolAssemblyRecipes.partTraits(this, material.get())));
-        List<Component> inHeavyArmor = StationText.inHeavyArmor(this, material.get());
+        List<Component> inHeavyArmor = StationText.inHeavyArmor(this, material.get(), detailed);
         if (!inHeavyArmor.isEmpty()) {
             tooltip.add(Component.empty());
             tooltip.addAll(inHeavyArmor);
-            if (detailed) {
-                tooltip.add(StationText.armorPartRule());
-            }
         }
     }
 

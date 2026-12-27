@@ -153,7 +153,7 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
                     .map(part -> ToolAssemblyRecipes.partTraits(part, loaded.get()))
                     .orElseGet(() -> loaded.get().traits().forPart(PartItem.Kind.NONE))));
             List<Component> inHeavyArmor = patternPart
-                    .map(part -> StationText.inHeavyArmor(part, loaded.get())).orElse(List.of());
+                    .map(part -> StationText.inHeavyArmor(part, loaded.get(), false)).orElse(List.of());
             if (!inHeavyArmor.isEmpty()) {
                 body.add(null);
                 body.addAll(inHeavyArmor);
