@@ -20,7 +20,7 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 
 /**
- * The ingot, nugget and block casts of Elementarium's six metals. With the mod installed each pours the
+ * The ingot, nugget, plate, gear and block casts of Elementarium's six metals. With the mod installed each pours the
  * mod's own item, which melts back into what it cost. Without it, as on the usual GameTest server, none of
  * the rows loads.
  */
@@ -28,12 +28,16 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 @PrefixGameTestTemplate(false)
 public class ElementariumCastGameTests {
     @GameTest(template = "empty")
-    public static void castsPourElementariumsOwnNuggetsAndBlocks(GameTestHelper helper) {
+    public static void castsPourElementariumsOwnItems(GameTestHelper helper) {
         boolean loaded = ModList.get().isLoaded("elementarium");
         for (String metal : List.of("vanadium", "chromium", "molybdenum", "palladium", "hafnium", "tantalum")) {
             pours(helper, loaded, metal, "ingot", CastingRecipe.Station.TABLE, "cast_ingot", 144);
             pours(helper, loaded, metal, "nugget", CastingRecipe.Station.TABLE, "cast_nugget", 16);
             pours(helper, loaded, metal, "nugget", CastingRecipe.Station.TABLE, "clay_cast_nugget", 16);
+            for (String cast : List.of("cast_", "clay_cast_")) {
+                pours(helper, loaded, metal, "plate", CastingRecipe.Station.TABLE, cast + "plate", 144);
+                pours(helper, loaded, metal, "gear", CastingRecipe.Station.TABLE, cast + "gear", 576);
+            }
             pours(helper, loaded, metal, "block", CastingRecipe.Station.BASIN, null, 1296);
         }
         helper.succeed();

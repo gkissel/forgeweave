@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -108,20 +109,21 @@ class ElementariumMaterialTest {
 
     /**
      * Elementarium writes its {@code c:} tags while the game runs, and {@code CommonTagCondition} reads the
-     * tag files a mod ships, so rows that waited for a tagged nugget or block never loaded with it alone.
+     * tag files a mod ships, so rows that waited for a tagged item never loaded with it alone.
      */
     @Test
-    void nuggetAndBlockCastsPourElementariumsOwnItems() throws IOException {
+    void everyCastPoursElementariumsOwnItem() throws IOException {
         Path casting = projectRoot().resolve("src/main/resources/data/forgeweave/forgeweave/casting_recipe");
         for (String metal : new String[] {"vanadium", "chromium", "molybdenum", "palladium", "hafnium", "tantalum"}) {
-            for (String form : new String[] {"nugget", "clay_nugget", "block"}) {
+            for (String form : new String[] {"nugget", "clay_nugget", "block", "plate", "clay_plate", "gear", "clay_gear"}) {
                 String name = form + "_elementarium_" + metal;
                 assertTrue(Files.notExists(casting.resolve(name + "_common.json")), name + " must not wait for a tag file");
                 JsonObject row = JsonParser.parseString(Files.readString(casting.resolve(name + ".json"), StandardCharsets.UTF_8)).getAsJsonObject();
-                String item = "elementarium:" + metal + (form.equals("block") ? "_block" : "_nugget");
+                String made = form.replace("clay_", "");
+                String item = "elementarium:" + metal + "_" + made;
                 assertEquals(item, row.getAsJsonObject("result").get("id").getAsString(), name);
                 assertEquals("forgeweave:molten_elementarium_" + metal, row.get("fluid").getAsString(), name);
-                assertEquals(form.equals("block") ? 1296 : 16, row.get("amount").getAsInt(), name);
+                assertEquals(Map.of("nugget", 16, "plate", 144, "gear", 576, "block", 1296).get(made), row.get("amount").getAsInt(), name);
                 var expected = readMaterial("elementarium_" + metal).getAsJsonArray("neoforge:conditions");
                 expected.add(JsonParser.parseString("{\"type\":\"neoforge:item_exists\",\"item\":\"" + item + "\"}"));
                 assertEquals(expected, row.getAsJsonArray("neoforge:conditions"), name + " loads with the metal and its item only");

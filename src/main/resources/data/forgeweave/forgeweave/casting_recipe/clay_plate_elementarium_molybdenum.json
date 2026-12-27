@@ -3,12 +3,10 @@
   "cast": {
     "item": "forgeweave:clay_cast_plate"
   },
-  "fluid": "forgeweave:molten_elementarium_palladium",
+  "fluid": "forgeweave:molten_elementarium_molybdenum",
   "amount": 144,
   "result": {
-    "common_tag": [
-      "c:plates/palladium"
-    ]
+    "id": "elementarium:molybdenum_plate"
   },
   "consumes_cast": true,
   "neoforge:conditions": [
@@ -21,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:plates/palladium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:molybdenum_plate"
     }
   ]
 }

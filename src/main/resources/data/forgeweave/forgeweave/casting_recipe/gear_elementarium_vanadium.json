@@ -1,16 +1,13 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:clay_cast_gear"
+    "item": "forgeweave:cast_gear"
   },
-  "fluid": "forgeweave:molten_elementarium_molybdenum",
+  "fluid": "forgeweave:molten_elementarium_vanadium",
   "amount": 576,
   "result": {
-    "common_tag": [
-      "c:gears/molybdenum"
-    ]
+    "id": "elementarium:vanadium_gear"
   },
-  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -21,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/molybdenum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:vanadium_gear"
     }
   ]
 }

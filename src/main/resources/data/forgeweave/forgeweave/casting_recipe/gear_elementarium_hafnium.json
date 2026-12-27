@@ -3,12 +3,10 @@
   "cast": {
     "item": "forgeweave:cast_gear"
   },
-  "fluid": "forgeweave:molten_elementarium_vanadium",
+  "fluid": "forgeweave:molten_elementarium_hafnium",
   "amount": 576,
   "result": {
-    "common_tag": [
-      "c:gears/vanadium"
-    ]
+    "id": "elementarium:hafnium_gear"
   },
   "neoforge:conditions": [
     {
@@ -20,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/vanadium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:hafnium_gear"
     }
   ]
 }

@@ -3,12 +3,10 @@
   "cast": {
     "item": "forgeweave:cast_gear"
   },
-  "fluid": "forgeweave:molten_elementarium_tantalum",
+  "fluid": "forgeweave:molten_elementarium_molybdenum",
   "amount": 576,
   "result": {
-    "common_tag": [
-      "c:gears/tantalum"
-    ]
+    "id": "elementarium:molybdenum_gear"
   },
   "neoforge:conditions": [
     {
@@ -20,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/tantalum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:molybdenum_gear"
     }
   ]
 }

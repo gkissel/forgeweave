@@ -1,15 +1,14 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:cast_plate"
+    "item": "forgeweave:clay_cast_plate"
   },
-  "fluid": "forgeweave:molten_elementarium_vanadium",
+  "fluid": "forgeweave:molten_elementarium_palladium",
   "amount": 144,
   "result": {
-    "common_tag": [
-      "c:plates/vanadium"
-    ]
+    "id": "elementarium:palladium_plate"
   },
+  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -20,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:plates/vanadium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:palladium_plate"
     }
   ]
 }

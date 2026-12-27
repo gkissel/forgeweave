@@ -6,9 +6,7 @@
   "fluid": "forgeweave:molten_elementarium_vanadium",
   "amount": 144,
   "result": {
-    "common_tag": [
-      "c:plates/vanadium"
-    ]
+    "id": "elementarium:vanadium_plate"
   },
   "consumes_cast": true,
   "neoforge:conditions": [
@@ -21,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:plates/vanadium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:vanadium_plate"
     }
   ]
 }

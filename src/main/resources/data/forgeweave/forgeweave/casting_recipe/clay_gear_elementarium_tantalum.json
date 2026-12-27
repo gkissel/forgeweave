@@ -6,9 +6,7 @@
   "fluid": "forgeweave:molten_elementarium_tantalum",
   "amount": 576,
   "result": {
-    "common_tag": [
-      "c:gears/tantalum"
-    ]
+    "id": "elementarium:tantalum_gear"
   },
   "consumes_cast": true,
   "neoforge:conditions": [
@@ -21,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/tantalum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:tantalum_gear"
     }
   ]
 }
