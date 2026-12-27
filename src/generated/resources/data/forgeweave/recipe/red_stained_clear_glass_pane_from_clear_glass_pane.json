@@ -1,0 +1,21 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "forgeweave:clear_glass_pane"
+    },
+    "B": {
+      "item": "minecraft:red_dye"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "ABA",
+    "AAA"
+  ],
+  "result": {
+    "count": 8,
+    "id": "forgeweave:red_stained_clear_glass_pane"
+  }
+}

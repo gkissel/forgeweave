@@ -483,12 +483,16 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         var glassBlocks = tag("glass_blocks")
                 .add(ForgeweaveItems.CLEAR_GLASS.get(), ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get(),
                         ForgeweaveItems.GLINTING_BORDERLESS_CLEAR_GLASS.get());
+        // #1494 -- the panes, which is also what melts them for vanilla's 375 mB (melting_recipe/glass_pane.json).
+        var glassPanes = tag("glass_panes").add(ForgeweaveItems.CLEAR_GLASS_PANE.get());
         for (var color : ForgeweaveBlocks.clearStainedGlassColors()) {
             var item = color.block().get().asItem();
             var borderless = color.borderless().get().asItem();
             var glinting = color.glinting().get().asItem();
+            var pane = color.pane().get().asItem();
             glassBlocks.add(item, borderless, glinting);
-            tag("dyed/" + color.dye().getSerializedName()).add(item, borderless, glinting);
+            glassPanes.add(pane);
+            tag("dyed/" + color.dye().getSerializedName()).add(item, borderless, glinting, pane);
         }
 
         // registerCommon(): searedBrick -> "ingotBrickSeared". Same c:ingots/<name> convention this

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "layer0": "forgeweave:derived/block/connected/clear_glass/normal"
+  }
+}

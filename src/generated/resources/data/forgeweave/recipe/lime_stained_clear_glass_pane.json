@@ -1,0 +1,17 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "forgeweave:lime_stained_clear_glass"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "AAA"
+  ],
+  "result": {
+    "count": 16,
+    "id": "forgeweave:lime_stained_clear_glass_pane"
+  }
+}
