@@ -206,11 +206,15 @@ public class ArmorTraitGameTests {
      */
     @GameTest(template = "empty")
     public static void aBrokenPieceStopsPayingItsBonus(GameTestHelper helper) {
-        double plain = TraitPairingGameTests.wearingSet(helper).getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+        // Both sets get the same second tick, on which every piece has iron's own trait back (issue #1481).
+        Player plain = TraitPairingGameTests.wearingSet(helper);
         Player anchored = TraitPairingGameTests.wearingSet(helper, "anchored");
-        anchored.getItemBySlot(EquipmentSlot.FEET).set(ForgeweaveDataComponents.BROKEN.get(), true);
-        anchored.tick();
-        double resistance = anchored.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - plain;
+        for (Player player : List.of(plain, anchored)) {
+            player.getItemBySlot(EquipmentSlot.FEET).set(ForgeweaveDataComponents.BROKEN.get(), true);
+            player.tick();
+        }
+        double resistance = anchored.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)
+                - plain.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         helper.assertTrue(Math.abs(resistance - 0.15) < 0.0001,
                 "broken boots must drop their 0.05, leaving 0.15, got " + resistance);
 
