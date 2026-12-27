@@ -1102,12 +1102,15 @@ Forgeweave originals, with the numbers the maintainer approved on 2026-12-26. Ea
 | Hushed | chestplate | 1 | 1 echo shard | while sneaking, mobs notice from half the distance |
 | Double Jump | chestplate | 1 | 8 wind charges | 1 more jump in the air, 1.25 blocks high |
 | Slow Glide | chestplate | 1 | 4 phantom membranes | falls at 3 blocks per second for up to 3 seconds |
+| Water Walking | boots | 1 | 8 lily pads | walks and runs on water at the usual 4.3 and 5.6 blocks per second |
 
 Hushed is for mobs only: no player ever sees less of another player. Everything worn that conceals (Hushed, Duskward) multiplies, and stops together at 10% of the distance. A zoom modifier was proposed and declined, since the spyglass does it.
 
 *The jump key in the air.* A player who can fly keeps it for flying. Otherwise a new press uses Double Jump first, and the next one opens an elytra as in vanilla. Double Jump works from 0.25 seconds after leaving the ground (an earlier press waits), once until the player touches ground, water or a ladder. Swimming, climbing, riding, gliding on wings and auto-jump never use it. The client moves its player, as for any jump, and the server checks the chestplate, counts the jumps and puts back a player it refuses. Vanilla forgets a player's fall when they move up; the second jump keeps it, so landing hurts as much as without it.
 
 Holding the key while falling uses Slow Glide, never on open wings or while flying. A key held since the ground waits until the player fell 1.5 blocks, so running with jump held stays the same. The 3 seconds come back in full on ground, water or a ladder. It is a way to steer, not protection: the server counts every block of the fall, so the landing hurts as much as without the glide and Soft Landing keeps its use.
+
+*Water as ground.* The surface holds whoever comes to it dry, on still or flowing water and on waterlogged blocks, never on lava. Sneaking sinks. A player already in the water swims, and one who falls more than 3 blocks goes through and is cushioned. A bank 1 block over the water is 1.111 blocks up, so the boots add 0.02 to the step height and High Step reaches it.
 
 *Replacing one modifier with a stronger one* (maintainer decision, 2026-12-26; upstream has no such rule). Applying a modifier that takes another's place removes the weaker one and gives its slots back, but not its ingredients. Creative Flight replaces Elytra Flight, and Elytra Flight replaces Double Jump and Slow Glide. The station lists what goes before the player takes the result, and refuses the weaker one on a piece that has the stronger one. Which replaces which is one table, `ModifierReplacement.REPLACES`. A chestplate made before the rule with both loses Elytra Flight and gets the slot back once somebody carries it. So that the upgrade costs nothing, Creative Flight also glides like an elytra whenever the full set is not there to fly.
 

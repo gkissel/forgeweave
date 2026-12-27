@@ -49,7 +49,7 @@ import dev.gkissel.forgeweave.item.ToolItem;
  *   <li>Night Vision is {@link WornNightVision}, which only the wearer's own client runs.
  *   <li>Hushed is {@link #visibility}, which {@code ForgeweaveTraits#onLivingVisibility} asks for.
  *   <li>Double Jump and Slow Glide are {@code movement.DoubleJump} and {@code movement.SlowGlide}, which need
- *       the jump key and the server's word.
+ *       the jump key and the server's word. Water Walking is {@code movement.WaterWalking}.
  * </ul>
  *
  * <p>A bonus that is a quantity grows with every item put in, the way the protections do. One that
@@ -275,6 +275,24 @@ public final class WornModifiers {
     public static final Identifier SLOW_GLIDE_ID = id("slow_glide");
     /** 4 phantom membranes: {@code movement.SlowGlide}. */
     public static final Modifier SLOW_GLIDE = new Worn(EquipmentSlot.CHEST, SLOW_GLIDE_UNITS_PER_LEVEL) {};
+
+    static final int WATER_WALKING_UNITS_PER_LEVEL = 8;
+    /**
+     * A bank one block over the water is 1.112 blocks up from its surface, a hundredth more than High Step
+     * reaches. This is that hundredth.
+     */
+    static final double WATER_WALKING_STEP_HEIGHT = 0.02D;
+    public static final Identifier WATER_WALKING_ID = id("water_walking");
+    /** 8 lily pads: {@code movement.WaterWalking}. */
+    public static final Modifier WATER_WALKING = new Worn(EquipmentSlot.FEET, WATER_WALKING_UNITS_PER_LEVEL) {
+        @Override
+        public void armorAttributes(int level, Identifier id, EquipmentSlot slot, ItemAttributeModifiers.Builder out) {
+            if (level >= WATER_WALKING_UNITS_PER_LEVEL) {
+                out.add(Attributes.STEP_HEIGHT, new AttributeModifier(id, WATER_WALKING_STEP_HEIGHT,
+                        AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot));
+            }
+        }
+    };
 
     /** Whether {@code piece} works and carries at least one whole level of {@code id}. */
     public static boolean complete(ItemStack piece, Identifier id) {

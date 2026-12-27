@@ -2387,6 +2387,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.slow_glide.name", "Slow Glide");
         add("modifier.forgeweave.slow_glide.description", "Hold jump while you fall to drop at 3 blocks per second, for "
                 + "up to 3 seconds each time you leave the ground. It does not reduce fall damage.");
+        add("modifier.forgeweave.water_walking.name", "Water Walking");
+        add("modifier.forgeweave.water_walking.description", "You walk and run on water as on land. Sneak to sink. A fall "
+                + "of more than 3 blocks goes through the surface.");
 
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
@@ -4873,6 +4876,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Never works while you fly or glide on an elytra",
                 "Elytra Flight takes its place and gives its 1 slot back", "Costs 4 phantom membranes",
                 "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("water_walking",
+                "Works on still and flowing water, never on lava", "If you are already in the water, you swim as always",
+                "With High Step, you walk up a bank 1 block high", "Costs 8 lily pads",
+                "Only fits boots, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).
         // Not an item/block/trait key family -- ForgeweaveResourcePacks#addPackFinders is the only
