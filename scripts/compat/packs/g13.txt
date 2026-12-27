@@ -58,4 +58,4 @@ material forgeweave:tyrian_steel forgeweave:deorum forgeweave:silver
 no-material forgeweave:alumite forgeweave:constantan forgeweave:electrum forgeweave:nickel
 recipes 4351
 recipes-off 4351
-materials 99
+materials 103

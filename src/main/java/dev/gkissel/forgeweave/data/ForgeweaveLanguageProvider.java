@@ -1811,6 +1811,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.endrod", "Endrod");
         add("material.forgeweave.feather", "Feather");
         add("material.forgeweave.leaf", "Leaf");
+        // #1485 -- the four made of vanilla items that upstream has no parts for.
+        add("material.forgeweave.leather", "Leather");
+        add("material.forgeweave.bamboo", "Bamboo");
+        add("material.forgeweave.phantom_membrane", "Phantom Membrane");
+        add("material.forgeweave.wool", "Wool");
         // #488 (parity audit T57): upstream calls both colours plainly "Slimevine"
         // (material.slimevine_blue.name, with purple aliased to it); Forgeweave has two
         // separate materials to tell apart in the station and in JEI, so each carries its colour.
