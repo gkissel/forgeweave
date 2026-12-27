@@ -322,6 +322,9 @@ public class Forgeweave {
         // (upstream ModBlasting#miningSpeed). After the traits: its formula blends with the event's
         // untouched original speed either way, so the order costs nothing.
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onBreakSpeed);
+        // #1496 -- a sneaking lumber axe breaks one block, so it loses its felling penalty. Last, since
+        // it scales whatever the two above worked out.
+        NeoForge.EVENT_BUS.addListener(AoeHarvest::onBreakSpeed);
         // #229 -- enderference's teleport block: the combat half rides the seams; these listeners
         // only read the mark the seam left.
         // NeoForge splits 1.12's one EnderTeleportEvent into per-cause subevents.

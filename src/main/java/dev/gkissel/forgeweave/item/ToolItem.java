@@ -958,7 +958,19 @@ public class ToolItem extends Item {
             // Upstream 1.12's ToolHelper#calcDigSpeed: a real 0.3 penalty, not bare-hand (1.0) speed.
             return 0.3F;
         }
+        return destroySpeed(stack, state, super.getDestroySpeed(stack, state));
+    }
+
+    /**
+     * {@link #getDestroySpeed} without this tool type's {@link #miningSpeedModifier}: how fast it mines
+     * when it takes one block instead of its whole area (issue #1496).
+     */
+    public float singleBlockDestroySpeed(ItemStack stack, BlockState state) {
         float base = super.getDestroySpeed(stack, state);
+        return destroySpeed(stack, state, isEffective(state) ? base / miningSpeedModifier : base);
+    }
+
+    private float destroySpeed(ItemStack stack, BlockState state, float base) {
         // #956: a Draconic Evolution speed module multiplies what the tool's own stats and traits
         // already worked out. 1 without that mod, without an evolved tool, or without the power to
         // run the module -- see DraconicModuleEffects for the two deviations from DE's own curve.

@@ -48,10 +48,12 @@ import dev.gkissel.forgeweave.api.combat.CombatProviders;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.tool.AoeHarvest;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.VeinmineKey;
 
 /**
@@ -317,6 +319,155 @@ public class LargeToolGameTests {
                     }
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * Issue #1496: sneaking, the lumber axe takes the aimed log of a real tree and leaves the other
+     * five, for 1 durability; standing up again fells what is left. The plan, which the client's
+     * outline and cracks draw, is empty for the first swing and has the four logs above for the second.
+     */
+    @GameTest(template = "empty")
+    public static void sneakingLumberAxeTakesOneLogAndStandingFells(GameTestHelper helper) {
+        ServerPlayer player = holdingLargeTool(helper, ForgeweaveItems.TOOL_LUMBERAXE.get(), "stone");
+        ItemStack axe = player.getMainHandItem();
+        fill(helper, ORIGIN.offset(0, 6, 0), 1, persistentLeaves());
+        for (int y = 0; y < 6; y++) {
+            helper.setBlock(ORIGIN.offset(0, y, 0), Blocks.OAK_LOG);
+        }
+
+        helper.startSequence()
+                .thenExecute(() -> {
+                    player.setShiftKeyDown(true);
+                    helper.assertTrue(planned(helper, player, ORIGIN).isEmpty(),
+                            "a sneaking swing must plan no extra block, planned " + planned(helper, player, ORIGIN));
+                    player.gameMode.destroyBlock(helper.absolutePos(ORIGIN));
+                })
+                // A fell runs over the next ticks, so give one the time it would need to show itself.
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertBlockPresent(Blocks.AIR, ORIGIN);
+                    for (int y = 1; y < 6; y++) {
+                        helper.assertBlockPresent(Blocks.OAK_LOG, ORIGIN.offset(0, y, 0));
+                    }
+                    helper.assertTrue(axe.getDamageValue() == 1,
+                            "one log must cost 1 durability, cost " + axe.getDamageValue());
+                    player.setShiftKeyDown(false);
+                    helper.assertTrue(planned(helper, player, ORIGIN.above()).size() == 4,
+                            "a standing swing must plan the four logs above, planned "
+                                    + planned(helper, player, ORIGIN.above()));
+                    player.gameMode.destroyBlock(helper.absolutePos(ORIGIN.above()));
+                })
+                .thenWaitUntil(() -> {
+                    for (int y = 1; y < 6; y++) {
+                        helper.assertBlockPresent(Blocks.AIR, ORIGIN.offset(0, y, 0));
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** Issue #1496's own case: one log out of a cabin wall, where a standing swing takes a 3x3x3 cube. */
+    @GameTest(template = "empty")
+    public static void sneakingLumberAxeTakesOneLogFromAWall(GameTestHelper helper) {
+        ServerPlayer player = holdingLargeTool(helper, ForgeweaveItems.TOOL_LUMBERAXE.get(), "stone");
+        fill(helper, ORIGIN, 2, Blocks.OAK_LOG.defaultBlockState());
+        helper.assertTrue(planned(helper, player, ORIGIN).size() == 26,
+                "standing, the plan must be the cube, planned " + planned(helper, player, ORIGIN).size());
+        player.setShiftKeyDown(true);
+        helper.startSequence()
+                .thenExecute(() -> player.gameMode.destroyBlock(helper.absolutePos(ORIGIN)))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    int gone = countAir(helper, ORIGIN, 2);
+                    helper.assertTrue(gone == 1, "sneaking must take one log out of the wall, took " + gone);
+                    helper.assertTrue(player.getMainHandItem().getDamageValue() == 1,
+                            "and cost 1 durability, cost " + player.getMainHandItem().getDamageValue());
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * With {@code lumberAxeSneak} off, or the classic preset on, a sneaking swing fells like a standing
+     * one and keeps the felling speed. The swing decides its blocks at once, so both options are back to
+     * their old values before any other test ticks.
+     */
+    @GameTest(template = "empty")
+    public static void sneakingLumberAxeFellsWithTheToggleOff(GameTestHelper helper) {
+        ServerPlayer player = holdingLargeTool(helper, ForgeweaveItems.TOOL_LUMBERAXE.get(), "stone");
+        fill(helper, ORIGIN, 2, Blocks.OAK_LOG.defaultBlockState());
+        BlockPos origin = helper.absolutePos(ORIGIN);
+        BlockState log = helper.getBlockState(ORIGIN);
+        float standing = player.getDigSpeed(log, origin);
+        player.setShiftKeyDown(true);
+
+        boolean classic = ForgeweaveConfig.CLASSIC.get();
+        ForgeweaveConfig.CLASSIC.set(true);
+        try {
+            helper.assertTrue(planned(helper, player, ORIGIN).size() == 26, "classic must fell while sneaking");
+        } finally {
+            ForgeweaveConfig.CLASSIC.set(classic);
+        }
+        boolean sneak = ForgeweaveConfig.LUMBER_AXE_SNEAK.get();
+        ForgeweaveConfig.LUMBER_AXE_SNEAK.set(false);
+        try {
+            helper.assertTrue(player.getDigSpeed(log, origin) == standing, "the toggle off must keep the felling speed");
+            player.gameMode.destroyBlock(origin);
+        } finally {
+            ForgeweaveConfig.LUMBER_AXE_SNEAK.set(sneak);
+        }
+        helper.succeedWhen(() -> {
+            int gone = countAir(helper, ORIGIN, 2);
+            helper.assertTrue(gone == 27, "with the toggle off sneaking must take the cube, took " + gone);
+        });
+    }
+
+    /**
+     * One block, one block's speed: sneaking lifts the lumber axe's 0.35 felling penalty on wood and on
+     * nothing it is not made for. Read through {@code Player#getDigSpeed}, so the real event runs.
+     */
+    @GameTest(template = "empty")
+    public static void sneakingLumberAxeMinesWithoutTheFellingPenalty(GameTestHelper helper) {
+        ServerPlayer player = holdingLargeTool(helper, ForgeweaveItems.TOOL_LUMBERAXE.get(), "iron");
+        player.setOnGround(true);
+        helper.setBlock(ORIGIN, Blocks.OAK_LOG);
+        helper.setBlock(ORIGIN.above(), Blocks.STONE);
+        BlockState log = helper.getBlockState(ORIGIN);
+        BlockState stone = helper.getBlockState(ORIGIN.above());
+        float standing = player.getDigSpeed(log, helper.absolutePos(ORIGIN));
+        float standingStone = player.getDigSpeed(stone, helper.absolutePos(ORIGIN.above()));
+        player.setShiftKeyDown(true);
+        float sneaking = player.getDigSpeed(log, helper.absolutePos(ORIGIN));
+        helper.assertTrue(Math.abs(sneaking * ToolConstants.LUMBERAXE.miningSpeedModifier() - standing) < 0.01F,
+                "sneaking must lift the 0.35 penalty, standing " + standing + ", sneaking " + sneaking);
+        helper.assertTrue(player.getDigSpeed(stone, helper.absolutePos(ORIGIN.above())) == standingStone,
+                "stone is no work for a lumber axe, so sneaking must not change its speed there");
+        helper.succeed();
+    }
+
+    /** Only the lumber axe has the rule: every other area tool plans the same blocks sneaking, at the same speed. */
+    @GameTest(template = "empty")
+    public static void sneakingChangesNoOtherAreaTool(GameTestHelper helper) {
+        assertSneakChangesNothing(helper, ForgeweaveItems.TOOL_HAMMER.get(), Blocks.STONE.defaultBlockState(), 8);
+        assertSneakChangesNothing(helper, ForgeweaveItems.TOOL_EXCAVATOR.get(), Blocks.DIRT.defaultBlockState(), 8);
+        assertSneakChangesNothing(helper, ForgeweaveItems.TOOL_SCYTHE.get(), persistentLeaves(), 26);
+        helper.succeed();
+    }
+
+    private static void assertSneakChangesNothing(GameTestHelper helper, ToolItem tool, BlockState block, int extra) {
+        ServerPlayer player = holdingLargeTool(helper, tool, "stone");
+        fill(helper, ORIGIN, 2, block);
+        float speed = player.getDigSpeed(block, helper.absolutePos(ORIGIN));
+        player.setShiftKeyDown(true);
+        int sneaking = planned(helper, player, ORIGIN).size();
+        helper.assertTrue(sneaking == extra, tool + " must still take " + extra + " blocks sneaking, planned " + sneaking);
+        helper.assertTrue(player.getDigSpeed(block, helper.absolutePos(ORIGIN)) == speed,
+                tool + " must mine at the same speed sneaking");
+    }
+
+    /** The extra blocks a swing at {@code pos} would take, read the way the client's outline reads them. */
+    private static List<BlockPos> planned(GameTestHelper helper, ServerPlayer player, BlockPos pos) {
+        BlockPos origin = helper.absolutePos(pos);
+        return AoeHarvest.plan(player.getMainHandItem(), player, origin, helper.getLevel().getBlockState(origin), false)
+                .extra();
     }
 
     /**
@@ -713,6 +864,10 @@ public class LargeToolGameTests {
     /** Breaks {@code origin} as the player would, and counts how much of the cube around it went. */
     private static int breakAndCount(GameTestHelper helper, ServerPlayer player, BlockPos origin, int radius) {
         player.gameMode.destroyBlock(helper.absolutePos(origin));
+        return countAir(helper, origin, radius);
+    }
+
+    private static int countAir(GameTestHelper helper, BlockPos origin, int radius) {
         int broken = 0;
         for (int x = -radius; x <= radius; x++) {
             for (int y = -radius; y <= radius; y++) {

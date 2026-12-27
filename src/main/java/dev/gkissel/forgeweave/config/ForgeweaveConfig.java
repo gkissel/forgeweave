@@ -279,6 +279,12 @@ public final class ForgeweaveConfig {
      */
     public static final ModConfigSpec.BooleanValue SEARED_CASTER;
 
+    /**
+     * Issue #1496: a lumber axe swung while sneaking breaks the one block it is aimed at instead of
+     * the tree. 1.12 had no such rule. Read by {@link dev.gkissel.forgeweave.tool.AoeHarvest}.
+     */
+    public static final ModConfigSpec.BooleanValue LUMBER_AXE_SNEAK;
+
     /** The most items one Caster cycle may melt or cast, whatever the size of its multiblock. */
     public static final ModConfigSpec.IntValue SEARED_CASTER_MAX_BATCH;
 
@@ -1117,9 +1123,10 @@ public final class ForgeweaveConfig {
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
                         "clear glass, the modern and Track B materials, Track B ore generation, the energized",
-                        "tank, the Seared Caster, the faster melting of better cores and the integrations with",
-                        "other mods. Recipe viewers, block overlays and pack-defined traits and modifiers stay",
-                        "on. Set it back to false and every option goes back to the value in its own file.")
+                        "tank, the Seared Caster, the faster melting of better cores, sneaking with the lumber",
+                        "axe to break one block and the integrations with other mods. Recipe viewers, block",
+                        "overlays and pack-defined traits and modifiers stay on. Set it back to false and every option",
+                        "goes back to the value in its own file.")
                 .define("classic", false);
         builder.pop();
         GENERAL_SPEC = builder.build();
@@ -1242,6 +1249,10 @@ public final class ForgeweaveConfig {
                 .comment("The most items a Seared Caster or an Alloy Caster melts or casts in one cycle. Below this",
                         "the size of the smeltery, furnace or reservoir decides.")
                 .defineInRange("searedCasterMaxBatch", SEARED_CASTER_MAX_BATCH_DEFAULT, 1, SEARED_CASTER_MAX_BATCH_DEFAULT);
+        LUMBER_AXE_SNEAK = builder
+                .comment("If true, sneaking with the lumber axe breaks only the block it is aimed at, at full speed",
+                        "and for the durability of one block. With this off it fells the tree either way.")
+                .define("lumberAxeSneak", true);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1597,6 +1608,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, SEARED_CASTER,
+                LUMBER_AXE_SNEAK,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
