@@ -7,8 +7,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.damagesource.CombatRules;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Consumer;
+
+import com.google.common.collect.MapMaker;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -27,6 +31,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -38,7 +43,9 @@ import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.api.combat.DefendedBlow;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
+import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
@@ -87,6 +94,13 @@ import dev.gkissel.forgeweave.tool.DamageXpLedger;
  * components, so a provider can hand back a seam already parameterized with the level the tool
  * carries -- which is exactly the shape ADR-0004 commits these behaviors to at M6.
  *
+ * <h2>Launchers</h2>
+ *
+ * <p>The traits and modifiers of a bow or crossbow work on the arrows it shoots and never on a melee
+ * hit with it (issue #1600, maintainer decision). An arrow made at the Tool Station is a weapon of its
+ * own, so its hit has two {@link Blow}s, the arrow's and the launcher's, and {@link Shot} keeps what
+ * both have from working twice. 1.12 gives a launcher's traits to its melee hits only.
+ *
  * <p>ponytail: no priorities, no cancellation, no per-seam registration keys. Registration order is
  * the order, and a seam that wants to stop a hit sets its damage to zero like any other adjustment.
  * Add the machinery when a shipped behavior needs it.
@@ -108,28 +122,29 @@ public final class CombatSeams {
 
     /** @return the share of the target's armor points this blow ignores */
     private static float weaponPass(LivingIncomingDamageEvent event) {
-        CombatHit hit = hitOf(event.getSource(), event.getEntity());
-        if (hit == null) {
+        List<Blow> blows = blowsOf(event.getSource(), event.getEntity());
+        if (blows.isEmpty()) {
             return 0.0F;
         }
-        List<CombatSeam> seams = CombatProviders.seams(hit.weapon());
-        if (seams.isEmpty()) {
-            return 0.0F;
-        }
+        CombatHit hit = blows.getFirst().hit();
         // Class javadoc, "Damage order": seams see the blow before vanilla's cooldown/crit scaling,
         // then upstream's order back out -- crit, cutoff, cooldown.
         float cooldown = hit.cooldownFactor();
         float crit = hit.critMultiplier();
         float original = event.getOriginalAmount() / (cooldown * crit);
         float damage = event.getAmount() / (cooldown * crit);
-        for (CombatSeam seam : seams) {
-            damage = seam.preHit(hit, original, damage);
+        float penetration = 0.0F;
+        for (Blow blow : blows) {
+            for (CombatSeam seam : blow.seams()) {
+                damage = seam.preHit(blow.hit(), original, damage);
+                penetration += seam.armorPenetration();
+            }
         }
         damage = ((ToolItem) hit.weapon().getItem()).cutoffDamage(damage * crit) * cooldown;
         if (damage != event.getAmount()) {
             event.setAmount(damage);
         }
-        return Mth.clamp((float) seams.stream().mapToDouble(CombatSeam::armorPenetration).sum(), 0.0F, 1.0F);
+        return Mth.clamp(penetration, 0.0F, 1.0F);
     }
 
     /**
@@ -404,8 +419,8 @@ public final class CombatSeams {
 
     /** Registered on the game event bus in {@code Forgeweave}. See the class javadoc's table. */
     public static void onDamageDealt(LivingDamageEvent.Post event) {
-        CombatHit hit = hitOf(event.getSource(), event.getEntity());
-        if (hit == null) {
+        List<Blow> blows = blowsOf(event.getSource(), event.getEntity());
+        if (blows.isEmpty()) {
             return;
         }
         // #465/T34: a seam's own onHit can call LivingEntity#knockback (KnockbackOnHitSeam, the
@@ -413,29 +428,30 @@ public final class CombatSeams {
         // for. dispatchingOnHit marks those pushes as none of onKnockback's business while they happen.
         dispatchingOnHit = true;
         try {
-            for (CombatSeam seam : CombatProviders.seams(hit.weapon())) {
-                seam.onHit(hit, event.getNewDamage());
+            for (Blow blow : blows) {
+                for (CombatSeam seam : blow.seams()) {
+                    seam.onHit(blow.hit(), event.getNewDamage());
+                }
             }
         } finally {
             dispatchingOnHit = false;
         }
         // #919 -- M7's melee XP, which is paid on the kill and never on the hit: a blow the target
         // survives banks its damage on the target, a killing one pays out here. See DamageXpLedger.
-        DamageXpLedger.afterMeleeHit(hit, event.getNewDamage());
-        // #920 -- ranged XP to the launcher, read off the arrow when the arrow is the weapon (#1233).
-        RangedXpSeam.afterProjectileHit(hit);
+        DamageXpLedger.afterMeleeHit(blows.getFirst().hit(), event.getNewDamage());
+        // #920 -- ranged XP to the launcher, whichever arrow it shot (#1233).
+        blows.forEach(blow -> RangedXpSeam.afterProjectileHit(blow.hit()));
         // The flat push CombatSeam#knockback scales is still ahead of us -- LivingEntity#hurt calls its
         // own this.knockback(0.4F, ...) after actuallyHurt (which posted the event that led here)
         // returns, but before hurt() itself returns. Remember this hit so onKnockback can attribute
         // that next push, consumed once it does -- which is also what keeps Player#attack's own later,
         // separate sprint/enchant-driven knockback() call (fired only after hurt() has fully returned)
         // from matching a second time; see CombatSeam#knockback's javadoc.
-        pendingKnockbackHit = hit;
+        pendingKnockback = blows;
     }
 
     private static boolean dispatchingOnHit;
-    @Nullable
-    private static CombatHit pendingKnockbackHit;
+    private static List<Blow> pendingKnockback = List.of();
 
     /**
      * Registered on the game event bus in {@code Forgeweave}. See the class javadoc's table and
@@ -443,14 +459,16 @@ public final class CombatSeams {
      * not just ones a Forgeweave tool caused, so most calls exit on the first check below.
      */
     public static void onKnockback(LivingKnockBackEvent event) {
-        CombatHit hit = pendingKnockbackHit;
-        if (dispatchingOnHit || hit == null || event.getEntity() != hit.target()) {
+        List<Blow> blows = pendingKnockback;
+        if (dispatchingOnHit || blows.isEmpty() || event.getEntity() != blows.getFirst().hit().target()) {
             return;
         }
-        pendingKnockbackHit = null; // consumed: a later, unrelated push must not match this hit again
+        pendingKnockback = List.of(); // consumed: a later, unrelated push must not match this hit again
         float strength = event.getStrength();
-        for (CombatSeam seam : CombatProviders.seams(hit.weapon())) {
-            strength = seam.knockback(hit, strength);
+        for (Blow blow : blows) {
+            for (CombatSeam seam : blow.seams()) {
+                strength = seam.knockback(blow.hit(), strength);
+            }
         }
         if (strength != event.getStrength()) {
             event.setStrength(strength);
@@ -463,33 +481,67 @@ public final class CombatSeams {
         // finally killed the mob is none of its business: a sword that hurt it an hour ago is owed
         // its XP whether the kill came from another player, a fall, or fire. See DamageXpLedger.
         DamageXpLedger.payOut(event.getEntity());
-        CombatHit hit = hitOf(event.getSource(), event.getEntity());
-        if (hit == null) {
-            return;
+        List<Blow> blows = blowsOf(event.getSource(), event.getEntity());
+        if (blows.stream().anyMatch(blow -> blow.hit().weapon().getItem() instanceof BowItem)) {
+            LAUNCHER_KILLS.put(event.getEntity(),
+                    blows.stream().filter(Blow::bringsTraits).map(Blow::resolved).toList());
+        } else {
+            LAUNCHER_KILLS.remove(event.getEntity()); // it lived through a shot that should have killed it
         }
-        for (CombatSeam seam : CombatProviders.seams(hit.weapon())) {
-            seam.postKill(hit);
+        for (Blow blow : blows) {
+            for (CombatSeam seam : blow.seams()) {
+                seam.postKill(blow.hit());
+            }
         }
     }
 
     /**
-     * The blow these seams are about, or {@code null} when this damage is none of Forgeweave's
-     * business. The one gate for all three hooks, so a seam never has to repeat it: server side, a
-     * Forgeweave tool as the weapon, and not a Broken one -- upstream 1.12 refuses the attack outright
-     * while Broken ({@code ToolHelper#attackEntity}), and {@code ToolItem} already strips a Broken
-     * tool's attack attributes.
+     * What killed each entity a launcher killed, for the experience it drops: the launcher and its
+     * arrow after a shot, nothing after a melee hit. By the time the experience drops, the shooter can
+     * be holding something else. Weak, so an entity takes its entry with it.
      */
-    @Nullable
-    private static CombatHit hitOf(DamageSource source, LivingEntity target) {
+    private static final Map<LivingEntity, List<ItemStack>> LAUNCHER_KILLS = new MapMaker().weakKeys().makeMap();
+
+    /** The tools whose traits and modifiers change the experience {@code dead} drops for {@code killer}. */
+    public static List<ItemStack> killWeapons(LivingEntity dead, Player killer) {
+        List<ItemStack> shot = LAUNCHER_KILLS.get(dead);
+        if (shot != null) {
+            return shot;
+        }
+        ItemStack held = killer.getMainHandItem();
+        return held.getItem() instanceof ToolItem && !ToolItem.isBroken(held) ? List.of(held) : List.of();
+    }
+
+    /**
+     * One tool's part in a hit.
+     *
+     * @param hit the hit, with the real stack as its weapon, so a seam that writes to it is not lost
+     * @param resolved the stack to look the seams up on, which {@link Shot} may have taken some out of
+     */
+    private record Blow(CombatHit hit, ItemStack resolved) {
+
+        /** False for a melee hit with a launcher, see the class javadoc. */
+        boolean bringsTraits() {
+            return hit.isProjectile() || !(hit.weapon().getItem() instanceof BowItem);
+        }
+
+        List<CombatSeam> seams() {
+            return bringsTraits() ? CombatProviders.seams(resolved) : List.of();
+        }
+    }
+
+    /**
+     * The blows these seams are about, empty when this damage is none of Forgeweave's business. Two for
+     * a Tool Station arrow from a Forgeweave launcher, the arrow's first, and one for anything else. The
+     * one gate for all three hooks, so a seam never has to repeat it: server side, and {@link #fights}.
+     */
+    private static List<Blow> blowsOf(DamageSource source, LivingEntity target) {
         if (!(target.level() instanceof ServerLevel level)) {
-            return null;
+            return List.of();
         }
         ItemStack weapon = source.getWeaponItem();
-        if (weapon == null || !(weapon.getItem() instanceof ToolItem) || ToolItem.isBroken(weapon)) {
-            return null;
-        }
-        if (weapon.getItem() instanceof PlateShieldItem) {
-            return null; // #1261: a shield in the main hand punches, it does not fight.
+        if (!fights(weapon)) {
+            return List.of();
         }
         Entity causing = source.getEntity();
         LivingEntity attacker = causing instanceof LivingEntity living ? living : null;
@@ -499,13 +551,30 @@ public final class CombatSeams {
         // shooter's last melee charge -- upstream ToolHelper#attackEntity runs projectile hits with
         // applyCooldown = false, i.e. at full strength.
         boolean projectile = source.getDirectEntity() != null && source.getDirectEntity() != causing;
-        if (projectile) {
-            // #416: the gate above ran on the snapshot -- the launcher as it was when it fired, which
-            // is what decides whether the shot was legal. What the seams get is the live stack.
-            weapon = liveLauncher(attacker, weapon);
+        if (!projectile) {
+            return List.of(new Blow(new CombatHit(level, weapon, attacker, target, source,
+                    attackStrengthScale(attacker), critMultiplier(attacker)), weapon));
         }
-        return new CombatHit(level, weapon, attacker, target, source,
-                projectile ? 1.0F : attackStrengthScale(attacker), projectile ? 1.0F : critMultiplier(attacker));
+        // #416: the gate above ran on the snapshot -- the launcher as it was when it fired, which
+        // is what decides whether the shot was legal. What the seams get is the live stack.
+        ItemStack live = liveLauncher(attacker, weapon);
+        CombatHit hit = new CombatHit(level, live, attacker, target, source);
+        if (!(source.getDirectEntity() instanceof ArrowEntity arrow) || !fights(arrow.launcher())) {
+            return List.of(new Blow(hit, live));
+        }
+        ItemStack launcher = liveLauncher(attacker, arrow.launcher());
+        return List.of(new Blow(hit, Shot.arrowSide(live, launcher)),
+                new Blow(new CombatHit(level, launcher, attacker, target, source), Shot.launcherSide(launcher, live)));
+    }
+
+    /**
+     * Whether {@code weapon} is a Forgeweave tool that is not Broken. Upstream 1.12 refuses the attack
+     * outright while Broken ({@code ToolHelper#attackEntity}), and {@code ToolItem} already strips a
+     * Broken tool's attack attributes. A shield in the main hand punches, it does not fight (#1261).
+     */
+    private static boolean fights(@Nullable ItemStack weapon) {
+        return weapon != null && weapon.getItem() instanceof ToolItem && !(weapon.getItem() instanceof PlateShieldItem)
+                && !ToolItem.isBroken(weapon);
     }
 
     /**
@@ -517,22 +586,30 @@ public final class CombatSeams {
      * never spent the charge. Resolving the shooter's own stack here, once, keeps that a property of
      * the pipeline instead of something each state-writing trait has to remember to ask about.
      *
-     * <p>Identity is the tool item plus its {@code TOOL_MATERIALS}, deliberately not the whole
-     * component set: the snapshot and the live bow differ in exactly the state this exists to write
-     * (charge, durability, glint). Two identically-built bows, one per hand, are indistinguishable by
-     * that identity and the main hand wins -- they carry the same traits and stats, so which of them
-     * banks the charge is not a difference a player can observe.
+     * <p>{@code BowItem#shoot} gives the launcher a {@code TOOL_ID} before the snapshot is taken, so the
+     * same bow is found in whatever slot its shooter carries it (issue #1600: a trait that spends what it
+     * saved up, such as Warcharge, could otherwise be used again by stowing the bow while the arrow
+     * flies). A stack with no id is an arrow or shuriken in flight, or a shot from before the id. For
+     * those identity is the tool item plus its {@code TOOL_MATERIALS}, in the hands only: not the whole
+     * component set, because the snapshot and the live stack differ in exactly the state this exists to
+     * write (charge, durability, glint).
      *
-     * <p>ponytail: hands only, no inventory sweep. A shooter who stowed the launcher between firing
-     * and impact gets the snapshot, so the read-only hit effects (fiery, smite, knockback) still land
-     * -- upstream 1.12 gives a launcher's traits no arrow at all, so the snapshot is already past
-     * parity -- while the state write dies with the arrow. The ceiling: a player who unequips a fully
-     * charged bow from both hands after every shot still gets one discharge per arrow in flight.
-     * Closing that means teaching the pipeline which seams write state; worth the machinery when a
-     * second state-writing trait can reach a launcher.
+     * <p>ponytail: a launcher its shooter no longer carries is not found, and the hit runs on the
+     * snapshot: what it has saved up still works and is not spent. Dropping the bow after every shot is
+     * the one way to use that, and it costs more than it gives.
      */
     static ItemStack liveLauncher(@Nullable LivingEntity shooter, ItemStack snapshot) {
         if (shooter == null) {
+            return snapshot;
+        }
+        UUID id = snapshot.get(ForgeweaveDataComponents.TOOL_ID.get());
+        if (id != null && shooter instanceof Player player) {
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack carried = player.getInventory().getItem(slot);
+                if (id.equals(carried.get(ForgeweaveDataComponents.TOOL_ID.get()))) {
+                    return carried;
+                }
+            }
             return snapshot;
         }
         for (InteractionHand hand : InteractionHand.values()) {
@@ -611,7 +688,7 @@ public final class CombatSeams {
 
     /**
      * The blows the defender's own tools get a say in -- one per Forgeweave tool <em>held in either
-     * hand</em>, main hand first, empty when there is none. Same gate as {@link #hitOf}: server side,
+     * hand</em>, main hand first, empty when there is none. Same gate as {@link #fights}: server side,
      * a Forgeweave tool, not Broken.
      *
      * <p>Issue #155 shipped only the tool being actively used; issue #229 added the merely-held tool

@@ -314,7 +314,7 @@ public class MiningTraitGameTests {
 
         Pig target = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 2));
         CombatHit hit = new CombatHit(level, pickaxe, player, target, level.damageSources().playerAttack(player));
-        float damage = ForgeweaveTraits.COMBAT_SEAM.preHit(hit, 5.0F, 5.0F);
+        float damage = ForgeweaveTraits.combatSeam(hit.weapon()).preHit(hit, 5.0F, 5.0F);
         helper.assertTrue(damage == 0.0F, "squeaky must zero the blow itself, got " + damage);
 
         target.discard();

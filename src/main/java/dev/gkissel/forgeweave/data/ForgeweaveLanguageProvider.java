@@ -1353,6 +1353,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.stat.drawspeed", "Drawspeed: %s");
         add("gui.forgeweave.stat.range", "Range Multiplier: %s");
         add("gui.forgeweave.stat.bonus_damage", "Bonus Damage: %s");
+        add("gui.forgeweave.stat.trait_damage", "Trait Damage: %s");
         // Upstream's row is the bare "Modifier"; qualified here the way "Handle Modifier" already is,
         // so the two multiplier rows can't be told apart only by which group they sit under.
         add("gui.forgeweave.stat.bowstring_modifier", "Bowstring Modifier: %sx");
@@ -1398,6 +1399,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.stat.drawspeed.desc", "How fast you can draw the bow.");
         add("gui.forgeweave.stat.range.desc", "How far the projectile can be propelled.");
         add("gui.forgeweave.stat.bonus_damage.desc", "Bonus damage dealt on hit. The force of the arrow.");
+        add("gui.forgeweave.stat.trait_damage.desc", "What the traits and modifiers of the bow add to every arrow "
+                + "it shoots, whatever the arrow hits. Melee hits with the bow don't get it.");
         add("gui.forgeweave.stat.armor.desc", "Armor points this piece adds while worn. Reduces most incoming damage.");
         add("gui.forgeweave.stat.toughness.desc", "Keeps armor effective against heavy hits.");
         add("gui.forgeweave.stat.knockback_resistance.desc", "Resistance to being knocked back while worn, in percent.");
@@ -2024,7 +2027,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.crude.description", "Deals %s%% more damage to unarmored targets.");
         // #231 flint retrofit: upstream's head-scoped crude2, named like magnetic2/writable2 are.
         add("trait.forgeweave.fractured.name", "Fractured");
-        add("trait.forgeweave.fractured.description", "Adds 1.5 attack damage to the tool.");
+        add("trait.forgeweave.fractured.description", "Adds 1.5 damage to every hit the tool lands.");
 
         // Modifier names and descriptions, keyed by modifier id the same way (issue #105, ADR-0004:
         // behavior is Java, the recipe that applies it is data). Wording follows upstream 1.12's
@@ -2046,8 +2049,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // M2 metal traits (issue #102; material wiring is issue #103). Wording follows upstream
         // 1.12's modifier.<id>.name/.desc entries, same as the M1 traits above.
         add("trait.forgeweave.magnetic.name", "Magnetic");
-        add("trait.forgeweave.magnetic.description", "Pulls item drops within %s blocks toward you for 1.5 "
-                + "seconds after a melee hit or a block break.");
+        add("trait.forgeweave.magnetic.description", "Pulls item drops within %s blocks toward you for 1.5 seconds "
+                + "after a hit or a block break.");
         add("trait.forgeweave.momentum.name", "Momentum");
         add("trait.forgeweave.momentum.description", "Mining without pause builds speed, 1.25% a block up to 40% after 32.");
         add("trait.forgeweave.lightweight.name", "Lightweight");
@@ -2059,8 +2062,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.petramor.description", "Mining stone, ore or any other pickaxe block has a 10% "
                 + "chance to repair 5 durability.");
         add("trait.forgeweave.insatiable.name", "Insatiable");
-        add("trait.forgeweave.insatiable.description", "Consecutive melee hits stack up to 10 within 5 seconds, "
-                + "worth up to 3.3 more damage and 3 more durability a hit.");
+        add("trait.forgeweave.insatiable.description", "Consecutive hits stack up to 10 within 5 seconds, worth up "
+                + "to 3.3 more damage and 3 more durability a hit.");
         add("trait.forgeweave.coldblooded.name", "Coldblooded");
         add("trait.forgeweave.coldblooded.description", "Deals 50% more damage to a target still at full health.");
         add("trait.forgeweave.galvanized.name", "Galvanized");
@@ -2076,7 +2079,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.anchored.name", "Anchored");
         add("trait.forgeweave.anchored.description", "Adds 5% knockback resistance per piece worn, 20% with a full set.");
         add("trait.forgeweave.focused.name", "Focused");
-        add("trait.forgeweave.focused.description", "Attacks ignore 15% of the target's armor points. Armor toughness still counts in full.");
+        add("trait.forgeweave.focused.description", "Hits ignore 15% of the target's armor points. Armor toughness "
+                + "still counts in full.");
         add("trait.forgeweave.crystal_ward.name", "Crystal Ward");
         add("trait.forgeweave.crystal_ward.description", "Adds 1 magic protection per piece worn: 4% less magic damage, 16% with a full set.");
         add("trait.forgeweave.established.name", "Established");
@@ -2086,15 +2090,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // Rose gold and netherite (issue #103): maintainer decision recorded on the issue, no upstream
         // 1.12 counterpart for either material or trait, so wording is this PR's own.
         add("trait.forgeweave.quick.name", "Quick");
-        add("trait.forgeweave.quick.description", "25% more mining speed and 20% more attack speed.");
+        add("trait.forgeweave.quick.description", "25% more mining speed, and 20% more attack speed or bow draw "
+                + "speed.");
 
         // M3.2 stateful/special traits (issue #230). Wording follows upstream 1.12's
         // modifier.<id>.name/.desc entries where the trait is a port; vintage is a Forgeweave
         // adaptation (maintainer decision on the issue), so its wording is this PR's own.
         add("trait.forgeweave.alien.name", "Alien");
         add("trait.forgeweave.alien.description", "Carried, it grows: one of 800 stat points lands every 3.6 "
-                + "seconds, adding 1 durability, 0.007 mining speed or 0.005 attack damage. Armor, shields and "
-                + "bow shots gain only the durability.");
+                + "seconds, adding 1 durability, 0.007 mining speed or 0.005 damage. Armor and shields gain only "
+                + "the durability.");
         add("trait.forgeweave.shocking.name", "Shocking");
         // Verbatim upstream en_us.lang:697 (issue #415 -- the prior wording had drifted); the italic
         // "Bzzzzzt!" opener is upstream's own §o/§r markup, kept as-is since the tooltip that renders
@@ -2110,14 +2115,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // Upstream shows both slimey ids under the one "Slimey" name (TraitSlimey#getLocalizedName);
         // two Forgeweave keys, same display, so the ids stay distinct for the info panel.
         add("trait.forgeweave.slimey_green.name", "Slimey");
-        add("trait.forgeweave.slimey_green.description", "Eww, gooey! A 0.33% chance per effective block break "
-                + "or melee kill to spawn a little slime.");
+        add("trait.forgeweave.slimey_green.description", "Eww, gooey! A 0.33% chance per effective block break or "
+                + "kill to spawn a little slime.");
         add("trait.forgeweave.slimey_blue.name", "Slimey");
-        add("trait.forgeweave.slimey_blue.description", "Eww, gooey! A 0.33% chance per effective block break "
-                + "or melee kill to spawn a little blue slime.");
+        add("trait.forgeweave.slimey_blue.description", "Eww, gooey! A 0.33% chance per effective block break or "
+                + "kill to spawn a little blue slime.");
         add("trait.forgeweave.baconlicious.name", "Baconlicious");
-        add("trait.forgeweave.baconlicious.description", "A 0.5% chance per block broken and a 5% chance per "
-                + "melee kill to drop a cooked porkchop.");
+        add("trait.forgeweave.baconlicious.description", "A 0.5% chance per block broken and a 5% chance per kill "
+                + "to drop a cooked porkchop.");
         add("trait.forgeweave.tasty.name", "Tasty");
         add("trait.forgeweave.tasty.description", "You'd rather eat your gear than starve. While you are "
                 + "hungry, a tool in your main hand bites off 1 food for 5 durability about once every 5 "
@@ -2157,7 +2162,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.writable.description",
                 "More words. More modifiers. Grants %s extra modifier slots.");
         add("trait.forgeweave.squeaky.name", "Squeaky");
-        add("trait.forgeweave.squeaky.description", "So soft and squeaky it gained Silk Touch, and its attack damage is 0.");
+        add("trait.forgeweave.squeaky.description", "So soft and squeaky it gained Silk Touch, and its hits deal 0 "
+                + "damage.");
         add("trait.forgeweave.autosmelt.name", "Autosmelt");
         add("trait.forgeweave.autosmelt.description", "Harvested blocks drop their furnace-smelted result.");
 
@@ -2196,7 +2202,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // Upstream modifier.mending_moss.extra ("Stored XP: %d"), parity audit T26 (issue #457).
         add("modifier.forgeweave.mending_moss.extra", "Stored XP: %s");
         add("modifier.forgeweave.silky.name", "Silky");
-        add("modifier.forgeweave.silky.description", "Grants Silk Touch, at the cost of 3 mining speed and 3 attack damage.");
+        add("modifier.forgeweave.silky.description", "Grants Silk Touch, at the cost of 3 mining speed and 3 "
+                + "damage.");
         add("modifier.forgeweave.soulbound.name", "Soulbound");
         add("modifier.forgeweave.soulbound.description", "The tool or armor piece stays with you even after you "
                 + "die.");
@@ -2255,7 +2262,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.luck.description", "Grants Fortune on any tool and Looting on weapons, up to 6 levels. "
                 + "Every 60 lapis lazuli adds a level, so the top level takes 360.");
         add("modifier.forgeweave.sharpness.name", "Sharpness");
-        add("modifier.forgeweave.sharpness.description", "Each quartz adds up to 0.05 attack damage, less the sharper the "
+        add("modifier.forgeweave.sharpness.description", "Each quartz adds up to 0.05 damage, less the sharper the "
                 + "weapon already is. Every 72 quartz is another level, worth 0.25 more on top.");
         // Upstream modifier.sharpness.name2..name5, parity audit T26 (issue #457). Level 1 keeps
         // Forgeweave's own "Sharpness" rather than upstream's "Sharp", which is already the shipped
@@ -2265,8 +2272,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.sharpness.name4", "Sharpester");
         add("modifier.forgeweave.sharpness.name5", "Sharpestest");
         add("modifier.forgeweave.diamond.name", "Diamond");
-        add("modifier.forgeweave.diamond.description", "Adds 500 durability. A tool also gains 1 attack damage, "
-                + "0.5 mining speed and 1 mining level, up to Obsidian.");
+        add("modifier.forgeweave.diamond.description", "Adds 500 durability. A tool also gains 1 damage, 0.5 "
+                + "mining speed and 1 mining level, up to Obsidian.");
         add("modifier.forgeweave.emerald.name", "Emerald");
         add("modifier.forgeweave.emerald.description", "Adds 50% durability and raises the tool's mining level by 1, "
                 + "up to Diamond.");
@@ -2333,9 +2340,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 + "about 91% for a full set. A raised shield counts as a piece.");
         // #736, the 1.20 clone's modifier.tconstruct.netherite rows.
         add("modifier.forgeweave.netherite.name", "Netherite");
-        add("modifier.forgeweave.netherite.description", "Adds 20% durability and keeps the item from burning "
-                + "when dropped. A tool also gains 20% attack damage, 25% mining speed and the Cobalt mining "
-                + "level; an armor piece gains 5% knockback resistance and 1 armor toughness.");
+        add("modifier.forgeweave.netherite.description", "Adds 20% durability and keeps the item from burning when "
+                + "dropped. A tool also gains 20% of its own attack damage, which a bow adds to its arrows, 25% "
+                + "mining speed and the Cobalt mining level; an armor piece gains 5% knockback resistance and 1 "
+                + "armor toughness.");
 
         // #737 (epic #730 slice 2) -- Forgeweave originals, no upstream counterpart: elytra flight and
         // creative flight, both chestplate-only. #1005 widened both off heavy-only to any weight.
@@ -3414,7 +3422,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.surging.description", "A fully charged swing, or any arrow or shuriken hit, deals "
                 + "%s extra damage.");
         add("trait.forgeweave.ruthless.name", "Ruthless");
-        add("trait.forgeweave.ruthless.description", "Critical melee hits deal 60% more damage.");
+        add("trait.forgeweave.ruthless.description", "Critical hits deal 60% more damage. An arrow from a full "
+                + "draw counts as one.");
 
         // #946 -- the fusion metals' traits. None of them has an effect of its own; each is what a
         // fusion upgrade recipe checks before it will take the tool as a catalyst, so the
@@ -4950,14 +4959,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.stonewake.description", "Opens a fight with a harder first strike: 2 more damage "
                 + "while the target is at full health.");
         add("trait.forgeweave.steelfast.name", "Steelfast");
-        add("trait.forgeweave.steelfast.description", "A quick, disciplined swing: 15% more attack speed.");
+        add("trait.forgeweave.steelfast.description", "15% more attack speed, or draw speed on a bow.");
         add("trait.forgeweave.amberflow.name", "Amberflow");
         add("trait.forgeweave.amberflow.description", "A 40% chance on hit to grant the wielder Speed II for 5 seconds.");
         add("trait.forgeweave.emberwake.name", "Emberwake");
         add("trait.forgeweave.emberwake.description", "Striking a burning target grants the wielder Speed for 2 seconds.");
         add("trait.forgeweave.shieldbreaker.name", "Shieldbreaker");
-        add("trait.forgeweave.shieldbreaker.description", "Each melee hit takes 4 times the wielder's attack "
-                + "damage off a Draconic shield.");
+        add("trait.forgeweave.shieldbreaker.description", "Each hit takes 4 times its attack damage off a Draconic "
+                + "shield, or 4 times the damage of the arrow.");
         add("trait.forgeweave.chaosmark.name", "Chaosmark");
         add("trait.forgeweave.chaosmark.description", "A 35% chance on hit to leave the target reeling for 7 seconds.");
         add("trait.forgeweave.vinewarden.name", "Vinewarden");
@@ -4984,38 +4993,38 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.duskgrasp.description", "A hit blinds the target with 5 seconds of darkness.");
         // Issue #886: duskgrasp's capture half.
         add("trait.forgeweave.dusksnare.name", "Dusksnare");
-        add("trait.forgeweave.dusksnare.description", "A sneaking melee hit on a non-boss mob at or below 15% "
-                + "health snares it into a Dusk Cage.");
+        add("trait.forgeweave.dusksnare.description", "A sneaking hit on a non-boss mob at or below 15% health "
+                + "snares it into a Dusk Cage.");
         add("trait.forgeweave.leanharvest.name", "Lean Harvest");
         add("trait.forgeweave.leanharvest.description", "Mined blocks have a 35% chance to drop nothing, but always grant 2 "
                 + "more experience.");
         add("trait.forgeweave.warmemory.name", "War Memory");
-        add("trait.forgeweave.warmemory.description", "Remembers the entity types it has hit in melee: 0.15 "
-                + "more damage against a type per hit landed on it, up to 3.0 after 20.");
+        add("trait.forgeweave.warmemory.description", "Remembers the entity types it has hit: 0.15 more damage "
+                + "against a type per hit landed on it, up to 3.0 after 20.");
         add("trait.forgeweave.hollowyield.name", "Hollow Yield");
         add("trait.forgeweave.hollowyield.description", "Mined blocks drop nothing at all and grant 3 more experience "
                 + "instead.");
         add("trait.forgeweave.swiftdig.name", "Swiftdig");
         add("trait.forgeweave.swiftdig.description", "Adds 2 break speed on blocks that need no tool at all.");
         add("trait.forgeweave.alien2.name", "Alien II");
-        add("trait.forgeweave.alien2.description", "Carried, it grows fast: one of 2,400 stat points lands "
-                + "every 3.6 seconds, adding 3 durability, 0.021 mining speed or 0.015 attack damage. Armor, "
-                + "shields and bow shots gain only the durability.");
+        add("trait.forgeweave.alien2.description", "Carried, it grows fast: one of 2,400 stat points lands every "
+                + "3.6 seconds, adding 3 durability, 0.021 mining speed or 0.015 damage. Armor and shields gain "
+                + "only the durability.");
         add("trait.forgeweave.quakecrumble.name", "Quakecrumble");
         add("trait.forgeweave.quakecrumble.description", "Mining a block gives each of its 6 neighbours a 25% chance to crack "
                 + "loose too.");
         add("trait.forgeweave.riftstep.name", "Riftstep");
-        add("trait.forgeweave.riftstep.description", "A 12% chance on a melee hit to teleport the target or the "
-                + "wielder up to 6 blocks, a coin flip which.");
+        add("trait.forgeweave.riftstep.description", "A 12% chance on a hit to teleport the target or the wielder "
+                + "up to 6 blocks, a coin flip which.");
         add("trait.forgeweave.dreadgrip.name", "Dreadgrip");
-        add("trait.forgeweave.dreadgrip.description", "A melee hit leaves Slowness II and Weakness for 3 "
-                + "seconds, and makes a mob forget its target.");
+        add("trait.forgeweave.dreadgrip.description", "A hit leaves Slowness II and Weakness for 3 seconds, and "
+                + "makes a mob forget its target.");
         add("trait.forgeweave.bloodtally.name", "Blood Tally");
-        add("trait.forgeweave.bloodtally.description", "Every melee kill adds 0.03 attack damage for good, up "
-                + "to 6.0 after 200 kills.");
+        add("trait.forgeweave.bloodtally.description", "Every kill adds 0.03 damage for good, up to 6.0 after 200 "
+                + "kills.");
         add("trait.forgeweave.gamedrop.name", "Gamedrop");
-        add("trait.forgeweave.gamedrop.description", "Kills grant no experience, but 50% of melee kills drop a "
-                + "cooked steak instead.");
+        add("trait.forgeweave.gamedrop.description", "Kills grant no experience, but 50% of them drop a cooked "
+                + "steak instead.");
         // #831 M6-7: the armor trait behavior library on the M4 defense seam.
         add("trait.forgeweave.bloodtoll.name", "Blood Toll");
         add("trait.forgeweave.bloodtoll.description", "No blow can ever be reduced to nothing; something always gets through.");
@@ -5059,8 +5068,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.daybound.description", "Checked every 5 seconds: by day the holder glows for 6 seconds, and "
                 + "after dark there is a 30% chance of 11 seconds of night vision.");
         add("trait.forgeweave.berserker_stance.name", "Berserker Stance");
-        add("trait.forgeweave.berserker_stance.description", "Hits deal 4 more damage while you crouch. Every "
-                + "melee hit costs 1 extra durability, crouching or not.");
+        add("trait.forgeweave.berserker_stance.description", "Hits deal 4 more damage while you crouch. Every hit "
+                + "costs 1 extra durability, crouching or not.");
 
         // #1093 -- the companion traits that give every material a side it works on. The armor
         // companions come first, each shared by the family whose idea they turn around; then the
@@ -5156,9 +5165,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.veinseeker.description",
                 "One swing takes the whole vein, up to %s blocks past the first, and each of those costs %s durability.");
         add("trait.forgeweave.warcharge.name", "Warcharge");
-        add("trait.forgeweave.warcharge.description", "Every melee kill banks a charge, up to %s. Your next "
-                + "blow that does not kill spends the whole bank for %s damage a charge, so a full bank is "
-                + "worth %s. Lapses after 20 seconds.");
+        add("trait.forgeweave.warcharge.description", "Every kill banks a charge, up to %s. Your next blow that "
+                + "does not kill spends the whole bank for %s damage a charge, so a full bank is worth %s. Lapses "
+                + "after 20 seconds.");
         add("trait.forgeweave.backlash.name", "Backlash");
         add("trait.forgeweave.backlash.description", "Each piece worn stores %s%% of every blow it takes, %s%% across a full set. At %s damage "
                 + "stored "

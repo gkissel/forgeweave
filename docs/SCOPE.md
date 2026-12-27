@@ -282,7 +282,15 @@ Ammunition: **vanilla arrows only** (tipped/spectral included as vanilla allows)
 
 Rendering: per-stage draw art derived from the 1.12 clone (limbs bend, string stretches — three `pull` stages via item-property overrides, same mechanism as the broken-tool swap #352); crossbow loaded/unloaded models. Screenshot harness gains held-and-drawn poses.
 
-Modifiers/traits: no ranged-exclusive modifiers; **every** modifier/trait upstream adapts by category is ported — Haste → draw speed on launchers (`ModHaste.java:41,115`), Luck refuses launchers (`ModLuck.java:35`). Hit-effect modifiers (fiery, necrotic, knockback, beheading, smite, bane...) travel with the arrow: upstream resolves them **ammo-side**, from the fired `EntityProjectileBase`'s own traits (`IProjectileTrait`, `EntityProjectileBase.java:193-264`) — only two traits actually implement that interface, `TraitEndspeed` and `TraitHovering` (movement, not hit effects); no other trait has a launcher/projectile branch. Forgeweave takes a deliberate deviation instead, resolving hit-effect modifiers from the **bow** the arrow was shot from (`CombatSeams.java:197-231`, PR #410) so the vanilla arrow itself needs no Forgeweave-specific state — one GameTest per launcher-adapted modifier (corrected 2026-08-18, T77; the earlier "~15 traits with an ILauncher/projectile branch" line was wrong on both the count and the mechanism).
+Modifiers/traits: no ranged-exclusive modifiers; **every** modifier/trait upstream adapts by category is ported — Haste → draw speed on launchers (`ModHaste.java:41,115`), Luck refuses launchers (`ModLuck.java:35`). Everything else a launcher carries that can change a hit works on every arrow it shoots and on no melee hit with it (maintainer decision 2026-12-27, issue #1600):
+
+- Vanilla, tipped, spectral and Tool Station arrows alike. A melee hit with a bow or crossbow deals the materials' own attack damage and runs no trait or modifier.
+- Attack damage (fractured, sharpness, diamond, netherite, blood tally...) lands on the arrow as the same number of points, whatever the arrow's speed. Penalties too: squeaky takes an arrow to 0.
+- Attack speed (steelfast, squeaky, quick) becomes draw speed by the same share, unless the trait has a draw speed of its own.
+- What builds up on hits and kills (insatiable, war memory, warcharge, shocking) builds up from arrows, on the launcher that shot them.
+- The launcher and a Tool Station arrow act as one tool: a trait or modifier both have works once, at the higher level.
+
+This replaces the M3.5 rule (PR #410), where the hit effects also worked on melee hits and attack damage only on those. It deviates from 1.12, which resolves hit effects **ammo-side**, from the fired `EntityProjectileBase`'s own traits (`IProjectileTrait`, `EntityProjectileBase.java:193-264`), and gives a launcher's traits to its melee hits only. Only two traits implement that interface, `TraitEndspeed` and `TraitHovering` (movement, not hit effects). One GameTest per kind of trait.
 
 Gating: longbow and crossbow join `forgeweave:large_tools` (#348 mechanism); shortbow is a station tool.
 
@@ -295,7 +303,7 @@ Gating: longbow and crossbow join `forgeweave:large_tools` (#348 mechanism); sho
 
 ### CI and release gates
 
-- **GameTest coverage**: bow assembly at station vs forge gating; BOW/BOWSTRING stat math into the tool component (drawspeed/range/damage per material); draw progress = drawSpeed × ticks / drawTime (`BowCore.java:112-114`); arrow entity damage carries bonusDamage; crossbow load → persists across hotbar swap and save/reload → fires; Haste raises draw speed on a bow; Luck refused on a bow; one test per launcher-adapted hit-effect modifier; fired arrow keeps the vanilla `PickupStatus` rule (disallowed only for unconsumed multishot arrows).
+- **GameTest coverage**: bow assembly at station vs forge gating; BOW/BOWSTRING stat math into the tool component (drawspeed/range/damage per material); draw progress = drawSpeed × ticks / drawTime (`BowCore.java:112-114`); arrow entity damage carries bonusDamage; crossbow load → persists across hotbar swap and save/reload → fires; Haste raises draw speed on a bow; Luck refused on a bow; one test per kind of launcher trait, with real shots of both kinds of arrow (#1600); fired arrow keeps the vanilla `PickupStatus` rule (disallowed only for unconsumed multishot arrows).
 - **Save-compat fixtures (same PR as the format; corpus is CI-gating; first milestone under the binding promise)**: bow tool components with BOW/BOWSTRING-derived stats; crossbow `loaded` state + loaded ammo; any draw-state component.
 - **Manual release checklist adds**: screenshot-harness review of drawn poses (3 stages) and crossbow loaded/unloaded for each bow; third-person hold; JEI shows bow assembly + limb/string casting; previous-release (beta.1) world load with a bow in inventory.
 - Alpha tags during the milestone; post-alpha playtest-fix round; **final tag `mc1.21.1-v0.3.5`** (beta series, since beta.1 precedes it).

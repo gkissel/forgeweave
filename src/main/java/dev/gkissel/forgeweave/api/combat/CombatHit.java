@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -63,8 +64,10 @@ public record CombatHit(
         return attackStrengthScale > FULL_CHARGE;
     }
 
+    /** A critical swing, or an arrow that flies as one: a fully drawn shot. */
     public boolean isCritical() {
-        return critMultiplier != 1.0F;
+        return critMultiplier != 1.0F
+                || isProjectile() && source.getDirectEntity() instanceof AbstractArrow arrow && arrow.isCritArrow();
     }
 
     /**

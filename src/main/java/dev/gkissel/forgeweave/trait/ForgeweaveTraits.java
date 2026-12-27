@@ -47,6 +47,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
@@ -121,7 +122,9 @@ import dev.gkissel.forgeweave.combat.ThornsReflectSeam;
 import dev.gkissel.forgeweave.compat.draconic.modules.DraconicModules;
 import dev.gkissel.forgeweave.compat.mekanism.modules.MekanismGearModules;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
+import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
+import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CapturedMob;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -778,14 +781,9 @@ public final class ForgeweaveTraits {
      * the charge fires both in the same tick, matching upstream's {@code addCharge} then
      * {@code discharge} back-to-back call.
      *
-     * <p>Launchers (issue #416): a bow's traits reach an arrow's impact in Forgeweave, which upstream
-     * 1.12 has no branch for at all -- {@code TraitShocking} only ever sees a melee swing. Of the
-     * two halves, the <b>discharge rides the arrow</b> (it is a hit effect, and M3.5-5's decision puts
-     * hit effects on the projectile) but <b>an arrow hit builds no charge</b>: a projectile hit is
-     * reported at full strength ({@code attackStrengthScale} 1.0, no swing cooldown to gate it), so
-     * {@code +15} per arrow would fill a bow in seven shots fired as fast as they draw -- far cheaper
-     * than the melee accrual upstream priced. The movement and mining halves are unchanged, and a bow
-     * held in the main hand still charges by walking.
+     * <p>Launchers: upstream's {@code TraitShocking} only ever sees a melee swing. Here an arrow both
+     * charges the bow and spends a full charge (issue #1600, maintainer decision), and counts as a hit
+     * at full strength, so 7 arrows fill it. A bow held in the main hand also charges by walking.
      *
      * <p>Deviations, recorded in the PR: the hit half rides {@link Trait#onCombatHit} (ADR-0005's
      * seam) with the {@link CombatHit}'s captured attack-strength scale; movement is sampled on the
@@ -809,10 +807,9 @@ public final class ForgeweaveTraits {
                 attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 50, 5));
                 dischargeShockingCharge(stack, hit.level(), target.getX(),
                         target.getY() + target.getBbHeight() * 0.5, target.getZ(), charge);
-            } else if (attacker instanceof Player && !hit.isProjectile()) {
+            } else if (attacker instanceof Player) {
                 // Upstream TraitShocking#onHit's else-if EntityPlayer gate (issue #297 parity fix): a
                 // non-player attacker (a mob wielding the tool) never builds charge from a hit.
-                // Melee only (issue #416): see the trait javadoc's launcher note.
                 addShockingCharge(stack, hit.level(), attacker,
                         charge.plus(SHOCKING_CHARGE_PER_HIT * hit.attackStrengthScale()));
             }
@@ -1427,7 +1424,7 @@ public final class ForgeweaveTraits {
     // -- M3.2 combat-seam trait batch (issue #229). Behavior only; the materials that grant these
     // (cactus, netherrack, magma slime, silver, lead, steel, bone's retrofit, nahuatl, endstone,
     // chorus) arrive in later M3.2 issues. Every combat effect below rides the ADR-0005 seams via
-    // Trait#combatSeams -- collected by collectCombatSeams, the same provider slot COMBAT_SEAM has
+    // Trait#combatSeams -- collected by collectCombatSeams, the same provider slot combatSeam has
     // always occupied -- and each seam is a parameterized ADR-0004 library candidate. Constants are
     // upstream 1.12's, cited per trait (NOTICE.md rows per class).
 
@@ -2873,15 +2870,30 @@ public final class ForgeweaveTraits {
 
     /**
      * Awakened core (maintainer request, 2026-09-06): the anti-shield part. Every hit drains
-     * {@link #SHIELDBREAKER_MULTIPLIER} times the wielder's attack damage off the Draconic Evolution
-     * shield the target wears, through {@link DraconicModules#drainShield}, so a shielded Draconic
+     * {@link #SHIELDBREAKER_MULTIPLIER} times the wielder's attack damage, or the arrow's, off the
+     * Draconic Evolution shield the target wears, through {@link DraconicModules#drainShield}, so a shielded Draconic
      * suit opens up in a few blows instead of soaking a whole fight. Nothing without Draconic
      * Evolution installed.
      */
     public static final Trait SHIELDBREAKER = new Trait() {
         @Override
         public void afterHit(ItemStack stack, ServerLevel level, LivingEntity attacker, LivingEntity target) {
-            DraconicModules.drainShield(target, attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * SHIELDBREAKER_MULTIPLIER);
+            if (!(stack.getItem() instanceof BowItem || stack.getItem() instanceof AmmoToolItem)) {
+                DraconicModules.drainShield(target,
+                        attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * SHIELDBREAKER_MULTIPLIER);
+            }
+        }
+
+        /** An arrow has no attack damage of its own to read, so it counts what it flies with. */
+        @Override
+        public void onCombatHit(CombatHit hit, float damageDealt) {
+            if (hit.source().getDirectEntity() instanceof AbstractArrow arrow && isShot(hit)) {
+                double damage = arrow.getBaseDamage() * arrow.getDeltaMovement().length();
+                if (hit.weapon().getItem() instanceof BowItem launcher) {
+                    damage += launcher.shotDamage(hit.weapon());
+                }
+                DraconicModules.drainShield(hit.target(), damage * SHIELDBREAKER_MULTIPLIER);
+            }
         }
     };
 
@@ -4195,61 +4207,123 @@ public final class ForgeweaveTraits {
      * and Broken tools by the time this runs.
      *
      * <p>One seam for the whole trait list rather than one per trait, so the traits keep running in
-     * the order {@link #of} established and a hit allocates nothing extra.
+     * the order {@link #of} established.
      *
-     * <p>{@link Trait#afterHit} deliberately stays where it is instead of riding
-     * {@link CombatSeam#onHit}: {@code ToolItem#postHurtEnemy} calls it right <em>before</em> reading
-     * {@link #attackDurabilityBonus} (issue #297 parity fix, matching upstream
-     * {@code ToolHelper#attackEntity}'s afterHit-then-reduceDurabilityOnHit order) -- insatiable's
-     * durability cost is the stack size <em>after</em> the hit that just grew it, so a hit crossing a
-     * stack multiple of 3 pays its own extra cost. The damage event driving on-hit fires earlier than
-     * {@code postHurtEnemy}, so moving the call would quietly change what a first hit costs. Combat
-     * innates and modifiers carry no such ordering tie and attach to the seam.
+     * <p>A melee hit does not reach {@link Trait#afterHit} from here: {@code ToolItem#postHurtEnemy}
+     * calls it right <em>before</em> reading {@link #attackDurabilityBonus} (issue #297 parity fix,
+     * matching upstream {@code ToolHelper#attackEntity}'s afterHit-then-reduceDurabilityOnHit order) --
+     * insatiable's durability cost is the stack size <em>after</em> the hit that just grew it, so a hit
+     * crossing a stack multiple of 3 pays its own extra cost. The damage event driving on-hit fires
+     * earlier than {@code postHurtEnemy}, so moving the call would quietly change what a first hit
+     * costs. An arrow or a shuriken has no {@code postHurtEnemy}, so for those both run here, in the same
+     * order, as upstream's {@code attackEntity} does for a projectile.
+     *
+     * @param traits the traits of the stack the seams were looked up on. {@link CombatHit#weapon} is
+     *     where they read and write their state, and can carry more ({@link Shot}).
      */
-    public static final CombatSeam COMBAT_SEAM = new CombatSeam() {
+    private record TraitsSeam(List<Trait> traits) implements CombatSeam {
         @Override
         public float preHit(CombatHit hit, float originalDamage, float damage) {
             // #228 squeaky: upstream TraitSqueaky#damage returns 0f unconditionally, trumping every
-            // other bonus -- so the check runs before, not after, the additive traits. Melee only
-            // (M3.5 #396): an arrow's damage is not the bow's attack stat, and in 1.12 a launcher's
-            // traits never see the arrow at all, so a sponge-limbed bow still shoots arrows that hurt.
-            if (!hit.isProjectile() && zeroesAttackDamage(hit.weapon())) {
-                return 0.0F;
+            // other bonus -- so the check runs before, not after, the additive traits.
+            for (Trait trait : traits) {
+                if (trait.zeroesAttackDamage()) {
+                    return 0.0F;
+                }
             }
-            return damage + bonusDamageAgainst(hit.weapon(), hit.target(), originalDamage);
+            // A launcher's attack damage bonus is not in its melee damage but on its arrows (#1600).
+            boolean launcher = hit.weapon().getItem() instanceof BowItem;
+            float bonus = 0.0F;
+            for (Trait trait : traits) {
+                bonus += trait.bonusDamageAgainst(hit.weapon(), hit.target(), originalDamage)
+                        + (launcher ? trait.attackDamageBonus(hit.weapon()) : 0.0F);
+            }
+            return damage + bonus;
         }
 
         @Override
         public void onHit(CombatHit hit, float damageDealt) {
             // #230: traits that need the full hit record (shocking's attack-strength-scaled charge)
             // ride the seam's own on-hit moment; see Trait#onCombatHit for the split from afterHit.
-            for (Trait trait : of(hit.weapon())) {
+            for (Trait trait : traits) {
                 trait.onCombatHit(hit, damageDealt);
+            }
+            LivingEntity attacker = hit.attacker();
+            if (attacker == null || !isShot(hit)) {
+                return;
+            }
+            ItemStack weapon = hit.weapon();
+            int durability = 0;
+            for (Trait trait : traits) {
+                trait.afterHit(weapon, hit.level(), attacker, hit.target());
+                durability += trait.attackDurabilityBonus(weapon);
+            }
+            if (durability > 0 && weapon.getItem() instanceof BowItem) {
+                weapon.hurtAndBreak(durability, hit.level(), attacker, broken -> {});
             }
         }
 
         @Override
         public void onDefend(CombatDefense defense, DefendedBlow blow) {
             // #680: a worn piece's traits, in the order the piece stored them (SCOPE.md D8).
-            for (Trait trait : of(defense.tool())) {
+            for (Trait trait : traits) {
                 trait.onDefend(defense, blow);
             }
         }
-    };
+    }
+
+    /** Whether the hit is an arrow's or a shuriken's, so nothing calls {@code ToolItem#postHurtEnemy} for it. */
+    private static boolean isShot(CombatHit hit) {
+        return hit.isProjectile()
+                && (hit.weapon().getItem() instanceof BowItem || hit.weapon().getItem() instanceof AmmoToolItem);
+    }
+
+    /** The {@link TraitsSeam} of {@code stack}'s own traits. Public so a GameTest can drive it alone. */
+    public static CombatSeam combatSeam(ItemStack stack) {
+        return new TraitsSeam(of(stack));
+    }
 
     /**
-     * The traits' provider for {@link CombatSeams} (registered in {@code Forgeweave}, in the slot
-     * {@link #COMBAT_SEAM} alone used to fill): the aggregate seam first -- keeping #230's
-     * onCombatHit routing and #228's squeaky zeroing exactly where they were -- then each trait's
-     * own seams ({@link Trait#combatSeams}) in the order {@link #of} established. Issue #229's
-     * combat traits are whole {@link CombatSeam}s (on-hit effects, defensive hooks) rather than
-     * another fold into the aggregate, so they ride the pipeline directly.
+     * The traits' provider for {@link CombatSeams} (registered in {@code Forgeweave}): the aggregate
+     * {@link TraitsSeam} first -- keeping #230's onCombatHit routing and #228's squeaky zeroing exactly
+     * where they were -- then each trait's own seams ({@link Trait#combatSeams}) in the order
+     * {@link #of} established. Issue #229's combat traits are whole {@link CombatSeam}s (on-hit
+     * effects, defensive hooks) rather than another fold into the aggregate, so they ride the pipeline
+     * directly.
      */
     public static void collectCombatSeams(ItemStack weapon, Consumer<CombatSeam> out) {
-        out.accept(COMBAT_SEAM);
-        for (Trait trait : of(weapon)) {
+        List<Trait> traits = of(weapon);
+        out.accept(new TraitsSeam(traits));
+        for (Trait trait : traits) {
             trait.combatSeams(out);
         }
+    }
+
+    /**
+     * The flat damage the traits' own seams add to every hit of {@code stack}, whatever it hits. One
+     * that needs a kind of target, a roll or the holder's state is not in it.
+     */
+    public static float flatHitDamage(ItemStack stack) {
+        List<CombatSeam> seams = new ArrayList<>();
+        for (Trait trait : of(stack)) {
+            trait.combatSeams(seams::add);
+        }
+        float damage = 0.0F;
+        for (CombatSeam seam : seams) {
+            damage += flatHitDamage(seam);
+        }
+        return damage;
+    }
+
+    private static float flatHitDamage(CombatSeam seam) {
+        return switch (seam) {
+            case FlatBonusDamage flat -> flat.bonus();
+            // CombatSeams counts every arrow as fully charged, so a charge condition always holds.
+            case ConditionalSeam gated when gated.chance() >= 1.0F
+                    && (gated.when() == HitCondition.ANY || gated.when() == HitCondition.FULL_CHARGE) ->
+                    flatHitDamage(gated.delegate());
+            default -> 0.0F;
+        };
     }
 
     /** Knockback resistance the tool's traits grant while it is held (heavy, issue #229). */
@@ -4313,11 +4387,15 @@ public final class ForgeweaveTraits {
         return InteractionResult.PASS;
     }
 
-    /** Fraction the tool's traits add to a launcher's draw speed (M3.5 #396, {@link Trait#drawSpeedBonus}). */
+    /**
+     * Fraction the tool's traits add to a launcher's draw speed (M3.5 #396, {@link Trait#drawSpeedBonus}).
+     * A trait that says nothing about drawing but swings a tool faster draws faster by the same share.
+     */
     public static float drawSpeedBonus(ItemStack stack) {
         float bonus = 0.0F;
         for (Trait trait : of(stack)) {
-            bonus += trait.drawSpeedBonus();
+            float draw = trait.drawSpeedBonus();
+            bonus += draw != 0.0F ? draw : trait.attackSpeedBonus();
         }
         return bonus;
     }
@@ -4426,14 +4504,12 @@ public final class ForgeweaveTraits {
         if (player == null) {
             return;
         }
-        ItemStack weapon = player.getMainHandItem();
-        if (!(weapon.getItem() instanceof ToolItem) || ToolItem.isBroken(weapon)) {
-            return;
-        }
         int xp = event.getDroppedExperience();
         int updated = xp;
-        for (Trait trait : of(weapon)) {
-            updated = trait.killExperience(player.getRandom(), updated);
+        for (ItemStack weapon : CombatSeams.killWeapons(event.getEntity(), player)) {
+            for (Trait trait : of(weapon)) {
+                updated = trait.killExperience(player.getRandom(), updated);
+            }
         }
         if (updated != xp) {
             event.setDroppedExperience(updated);

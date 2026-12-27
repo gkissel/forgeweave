@@ -10,8 +10,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
@@ -24,11 +27,16 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.event.EventHooks;
 
+import dev.gkissel.forgeweave.combat.Shot;
+import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.compat.draconic.modules.DraconicModules;
+import dev.gkissel.forgeweave.compat.mekanism.modules.MekanismGearModules;
 import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.tool.DamageXpLedger;
 import dev.gkissel.forgeweave.tool.LauncherStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
+import dev.gkissel.forgeweave.tool.ToolStats;
 import dev.gkissel.forgeweave.trait.EnergyBuffer;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
@@ -91,13 +99,19 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  *
  * <h2>What rides the arrow</h2>
  *
- * <p>1.21's {@code AbstractArrow} remembers the stack that fired it ({@code firedFromWeapon}, set by
- * {@code ArrowItem#createArrow(level, ammo, shooter, weapon)} in {@link #createArrow}) and hands it
- * back through {@code DamageSource#getWeaponItem}, so {@code CombatSeams}' per-hit pipeline sees the
- * bow's hit-effect modifiers and traits (fiery, smite, necrotic, knockback, beheading, holy, ...) on
- * the arrow's impact exactly as it sees them on a melee blow. That is beyond 1.12, where a launcher's
- * own modifiers reach only its melee swings (M3.5-5's PR body records the maintainer's decision); the
- * one exemption is squeaky's zero-attack, a melee-stat rule ({@code ForgeweaveTraits#COMBAT_SEAM}).
+ * <p>Every trait and modifier of the launcher that can change a hit works on every arrow it shoots and
+ * on no melee hit with it (issue #1600, maintainer decision). 1.12 does the opposite: there they reach
+ * the melee swings and no arrow. A vanilla arrow remembers the stack that fired it ({@code
+ * firedFromWeapon}) and hands it back through {@code DamageSource#getWeaponItem}. A Tool Station arrow
+ * is its own weapon, so {@link ArrowEntity} carries the launcher beside it. {@code CombatSeams} runs
+ * both from there.
+ *
+ * <ul>
+ *   <li>What raises a tool's attack damage lands on the arrow as the same number of points instead,
+ *       whatever the arrow's speed ({@link #modifierDamage}, {@code Trait#attackDamageBonus}).
+ *   <li>What raises its attack speed draws the launcher faster by the same share ({@link #drawSpeed}).
+ *   <li>A melee hit deals the materials' own attack damage ({@link #attackDamage}) and runs no hook.
+ * </ul>
  */
 public class BowItem extends ToolItem {
 
@@ -184,13 +198,63 @@ public class BowItem extends ToolItem {
         return stack.get(ForgeweaveDataComponents.LAUNCHER_STATS.get());
     }
 
+    /** The materials' own attack damage: what the traits and modifiers add goes to the arrows. */
+    @Override
+    public float attackDamage(ItemStack stack) {
+        ToolStats.Stats stats = stack.get(ForgeweaveDataComponents.TOOL_STATS.get());
+        return stats == null || isBroken(stack) ? 0.0F : cutoffDamage(stats.attackDamage() * damagePotential);
+    }
+
+    @Override
+    protected float traitAttackSpeedBonus(ItemStack stack) {
+        return 0.0F;
+    }
+
+    /**
+     * What the modifiers, gems and modules on {@code stack} would add to the attack damage of any other
+     * tool, which a launcher adds to each arrow that hits. Less than 0 for a modifier that takes attack
+     * damage away.
+     */
+    public float modifierDamage(ItemStack stack) {
+        ToolStats.Stats base = stack.get(ForgeweaveDataComponents.TOOL_STATS.get());
+        ToolStats.Stats modified = ForgeweaveModifiers.effectiveStats(stack);
+        float modifiers = base == null || modified == null ? 0.0F
+                : (modified.attackDamage() - base.attackDamage()) * damagePotential;
+        return modifiers + DraconicModules.attackDamageBonus(stack) + ApotheosisSockets.attackDamageBonus(stack)
+                + MekanismGearModules.attackDamageBonus(stack);
+    }
+
+    /**
+     * The damage the traits and modifiers on {@code stack} add to every arrow it shoots, whatever it
+     * hits. A bonus that needs a kind of target, a roll or the shooter's state is not in it.
+     */
+    public float shotDamage(ItemStack stack) {
+        return ForgeweaveTraits.zeroesAttackDamage(stack) ? 0.0F
+                : modifierDamage(stack) + ForgeweaveTraits.attackDamageBonus(stack)
+                        + ForgeweaveTraits.flatHitDamage(stack);
+    }
+
+    /** A melee hit with a launcher costs durability like any other tool's and runs none of its traits. */
+    @Override
+    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        AttributeInstance attackDamage = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
+        float damage = attackDamage == null ? 0.0F : (float) attackDamage.getValue();
+        stack.hurtAndBreak(attackDurabilityCost(damage, isWeapon()), attacker, EquipmentSlot.MAINHAND);
+    }
+
+    /** Skips {@link ToolItem}'s melee sweep, which a module on the launcher would make. */
+    @Override
+    public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        return false;
+    }
+
     /**
      * How fast this stack draws: {@link LauncherStats#drawSpeed()} ({@code 1} for an unassembled
      * stack) times what its modifiers and traits do to it (M3.5 issue #396) -- upstream
      * {@code ModHaste#applyEffect}'s and {@code TraitLightweight#applyEffect}'s
      * {@code Category.LAUNCHER} branches, the only two in the 1.12 clone that touch
-     * {@code ProjectileLauncherNBT#drawSpeed}. Upstream scales the stored tag at apply time; here the
-     * stored stat stays the materials' own and the scaling is computed on read, as every other
+     * {@code ProjectileLauncherNBT#drawSpeed}, plus what would make another tool swing faster (issue
+     * #1600). Upstream scales the stored tag at apply time; here the stored stat stays the materials' own and the scaling is computed on read, as every other
      * Forgeweave modifier is (a pure function of the tool's components, ADR-0004). Nothing else reads
      * the raw stat.
      */
@@ -323,6 +387,7 @@ public class BowItem extends ToolItem {
                     && level.getRandom().nextFloat() < SPLITTING_DOUBLESHOT_CHANCE) {
                 projectileCount = 2;
             }
+            DamageXpLedger.toolId(bow); // before the arrow copies the bow, so the copy can be matched to it
             ItemStack toShoot = ammo.copy();
             for (int i = 0; i < projectileCount; i++) {
                 // Splitting's consumeAmmoPerProjectile = false: only the first arrow costs ammo.
@@ -389,11 +454,13 @@ public class BowItem extends ToolItem {
             float power = progress * progress;
             LauncherStats stats = launcherStats(bow);
             float launcherBonus = stats == null ? 0.0F : stats.bonusDamage();
-            float flatDamage = (materialArrow.attackDamage(ammo) + baseProjectileDamage * power + launcherBonus)
+            // #1600: an attack damage trait or modifier the launcher has too works once, on its side.
+            float attack = materialArrow.attackDamage(Shot.arrowSide(ammo, bow));
+            float flatDamage = (attack + baseProjectileDamage * power + launcherBonus)
                     * projectileDamageModifier * power;
             ArrowEntity materialShot = materialArrow.createProjectile(ammo, level, player, velocity, inaccuracy,
                     flatDamage);
-            materialShot.setLauncher(bow); // #1233: whose ranged XP this arrow's hit pays
+            materialShot.setLauncher(bow); // #1233: its traits ride the arrow, and it earns the ranged XP
             arrow = materialShot;
         } else {
             ArrowItem arrowItem = ammo.getItem() instanceof ArrowItem item ? item : (ArrowItem) Items.ARROW;
