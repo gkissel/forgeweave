@@ -47,6 +47,7 @@ import dev.gkissel.forgeweave.client.book.BookPage.ToolPage;
 import dev.gkissel.forgeweave.client.book.MaterialPageContent.Icon;
 import dev.gkissel.forgeweave.client.book.MaterialPageContent.StatGroup;
 import dev.gkissel.forgeweave.client.book.ModifyPageContent.Sprite;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.GuideBookItem;
@@ -838,8 +839,12 @@ public class BookScreen extends Screen {
                 .findFirst()
                 .ifPresent(entry -> toolDiagramBlock(blocks, entry));
         bodyBlocks(blocks, Component.translatable(tool.getDescriptionId() + ".description"));
+        // The lumber axe's last bullet is its sneak rule: ending the run there hides it while the rule is off.
+        boolean noSneak = tool == ForgeweaveItems.TOOL_LUMBERAXE.get()
+                && !ForgeweaveConfig.enabled(ForgeweaveConfig.LUMBER_AXE_SNEAK);
         bulletBlocks(blocks, ModifyPageContent.TOOL_PROPERTIES_TITLE,
-                i -> ModifyPageContent.toolPropertyKey(tool.getDescriptionId(), i));
+                i -> noSneak && i == ModifyPageContent.LUMBER_AXE_SNEAK_PROPERTY ? ""
+                        : ModifyPageContent.toolPropertyKey(tool.getDescriptionId(), i));
     }
 
     /**

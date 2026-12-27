@@ -179,6 +179,9 @@ public final class ModifyPageContent {
                 .toList();
     }
 
+    /** Which of the lumber axe's bullets says that sneaking breaks one block. Has to stay its last. */
+    static final int LUMBER_AXE_SNEAK_PROPERTY = 4;
+
     /** {@code <tool description id>.property.<n>} -- one "Properties:" bullet, collected while it exists. */
     public static String toolPropertyKey(String toolDescriptionId, int index) {
         return toolDescriptionId + ".property." + index;
