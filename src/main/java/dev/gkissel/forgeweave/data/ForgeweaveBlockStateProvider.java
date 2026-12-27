@@ -68,6 +68,7 @@ import dev.gkissel.forgeweave.block.SearedChuteBlock;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.block.SearedTier;
+import dev.gkissel.forgeweave.client.model.ConnectedPaneGeometry;
 import dev.gkissel.forgeweave.client.model.RetexturedTableGeometry;
 import dev.gkissel.forgeweave.client.model.RetexturedTableItemModel;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
@@ -457,6 +458,13 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             simpleBlockItem(color.borderless().get(), borderlessStained, tint);
             simpleBlock(color.glinting().get(), glintingStained);
             simpleBlockItem(color.glinting().get(), glintingStained, tint);
+        }
+        // #1494 -- the panes, cut from the same frames as the full blocks above.
+        glassPane(ForgeweaveBlocks.CLEAR_GLASS_PANE.get(), "clear_glass", glassPaneModel("clear_glass", false));
+        Identifier stainedPane = glassPaneModel("clear_stained_glass", true);
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            glassPane(color.pane().get(), "clear_stained_glass", stainedPane,
+                    ItemModelUtils.constantTint(ARGB.opaque(color.tint())));
         }
 
         slimeIslandBlocks(); // #449 (parity audit T18)
@@ -1010,6 +1018,26 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             glass.put(model.suffix(), model("block/connected/" + set + "/" + model.suffix(), modLoc("block/tinted_cube"), faces));
         }
         return glass;
+    }
+
+    /**
+     * One clear glass pane (issue #1494). Every state shares one model: ConnectedPaneBakedModel works out
+     * the arms and frame lines. The icon is flat, like vanilla's.
+     */
+    private void glassPane(Block block, String set, Identifier model, ItemTintSource... tints) {
+        forAllStatesUnbaked(block, state -> MultiVariant.of(new CustomBlockStateModelBuilder.Simple(
+                new ConnectedPaneGeometry.Unbaked(model))).toUnbaked(), true);
+        flatBlockItem(block, connectedSprite(set, "normal"), tints);
+    }
+
+    /** A model with no shape of its own: it names the frames for {@code forgeweave:connected_pane}. */
+    private Identifier glassPaneModel(String set, boolean translucent) {
+        Map<String, Material> frames = new LinkedHashMap<>();
+        frames.put("particle", new Material(connectedSprite(set, "normal")));
+        for (String frame : ConnectedPaneGeometry.FRAMES) {
+            frames.put(frame, new Material(connectedSprite(set, frame), translucent));
+        }
+        return model("block/" + set + "_pane", null, frames);
     }
 
     /** The uncolored block's own sprite is too faint for an icon, so its item model has a stronger one. */
