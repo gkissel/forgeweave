@@ -58,6 +58,7 @@ class PlannerLayoutTest {
             for (int i = 0; i < entry.slotCount(); i++) {
                 build.put("part " + i, parts.cell(i, 0));
             }
+            build.put("modifiers", layout.modifiers());
             build.put("filter", layout.filter());
             build.put("sort", layout.sort());
             build.put("picker", layout.picker());
@@ -138,7 +139,7 @@ class PlannerLayoutTest {
     }
 
     @Test
-    void partsPastTheFourthStartAnotherColumn() {
+    void partsPastTheThirdStandInPairs() {
         PlannerLayout layout = PlannerLayout.of(320, 240);
         Cells parts = layout.partCells(6);
         assertFalse(parts.overflows());
