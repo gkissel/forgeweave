@@ -66,6 +66,7 @@ import dev.gkissel.forgeweave.combat.BonusDamageVsSeam;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
+import dev.gkissel.forgeweave.combat.FlatBonusDamage;
 import dev.gkissel.forgeweave.combat.IgniteOnHitSeam;
 import dev.gkissel.forgeweave.combat.KnockbackOnHitSeam;
 import dev.gkissel.forgeweave.combat.LifestealOnHitSeam;
@@ -1144,7 +1145,7 @@ public final class ForgeweaveModifiers {
 
     /**
      * Combat modifiers as a consumer of the shared per-hit pipeline (ADR-0005 decision 3), the
-     * modifier-side counterpart to {@code ForgeweaveTraits#COMBAT_SEAM}. Registered once in
+     * modifier-side counterpart to {@code ForgeweaveTraits#combatSeam}. Registered once in
      * {@code Forgeweave}. One provider for the whole modifier list, same reasoning as the trait one:
      * it keeps modifiers running in {@link #of}'s order and a hit with no combat modifier allocates
      * nothing beyond the (already-required) entry list walk.
@@ -1154,6 +1155,13 @@ public final class ForgeweaveModifiers {
             Modifier modifier = get(entry.id());
             if (modifier != null) {
                 modifier.combatSeam(entry.level()).ifPresent(out);
+            }
+        }
+        // #1600: what sharpness, diamond and the like would add to a melee hit, a launcher adds to its arrows.
+        if (weapon.getItem() instanceof BowItem launcher) {
+            float damage = launcher.modifierDamage(weapon);
+            if (damage != 0.0F) {
+                out.accept(new FlatBonusDamage(damage));
             }
         }
     };
@@ -2645,17 +2653,18 @@ public final class ForgeweaveModifiers {
         return whole + (random.nextFloat() < scaled - whole ? 1 : 0);
     }
 
-    /** Knowledge of the Ages on the weapon in hand: a kill drops more experience. */
+    /** Knowledge of the Ages on the weapon, or on the bow or the arrow of a shot: a kill drops more experience. */
     public static void onExperienceDrop(LivingExperienceDropEvent event) {
         Player player = event.getAttackingPlayer();
         if (player == null) {
             return;
         }
-        ItemStack weapon = player.getMainHandItem();
-        ModifierEntry knowledge = entry(weapon, KNOWLEDGE_OF_THE_AGES_ID);
-        if (knowledge != null && !ToolItem.isBroken(weapon)) {
-            event.setDroppedExperience(scaledExperience(player.getRandom(), event.getDroppedExperience(),
-                    KNOWLEDGE_OF_THE_AGES.bonusExperienceFraction(knowledge.level())));
+        for (ItemStack weapon : CombatSeams.killWeapons(event.getEntity(), player)) {
+            ModifierEntry knowledge = entry(weapon, KNOWLEDGE_OF_THE_AGES_ID);
+            if (knowledge != null) {
+                event.setDroppedExperience(scaledExperience(player.getRandom(), event.getDroppedExperience(),
+                        KNOWLEDGE_OF_THE_AGES.bonusExperienceFraction(knowledge.level())));
+            }
         }
     }
 

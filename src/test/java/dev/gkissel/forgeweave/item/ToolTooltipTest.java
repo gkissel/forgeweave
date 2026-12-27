@@ -832,6 +832,20 @@ class ToolTooltipTest {
                 "the haste row explains its draw-speed bonus on hover");
     }
 
+    /** #1600: Sharpness on a bow is on its arrows, so the panel moves it from the melee number to Trait Damage. */
+    @Test
+    void aBowsPanelShowsSharpnessAsTraitDamage() {
+        ItemStack stack = assembledShortbow();
+        List<Component> plain = StationText.toolStats(stack);
+        assertTrue(plain.stream().noneMatch(line -> line.toString().contains("trait_damage")), () -> "got " + plain);
+        stack.set(ForgeweaveDataComponents.MODIFIERS.get(),
+                List.of(new ModifierEntry(Identifier.fromNamespaceAndPath("forgeweave", "sharpness"), 72)));
+
+        List<Component> sharp = StationText.toolStats(stack);
+        assertEquals(1, sharp.stream().filter(line -> line.toString().contains("trait_damage")).count(), () -> "got " + sharp);
+        assertEquals(plain, sharp.stream().filter(line -> !line.toString().contains("trait_damage")).toList());
+    }
+
     private static Component bonusSpeedLine(String percent) {
         return Component.translatable("modifier.forgeweave.haste.extra", percent);
     }

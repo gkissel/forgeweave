@@ -46,8 +46,8 @@ import dev.gkissel.forgeweave.trait.ShockingCharge;
  * and {@code ModFortify}'s category refusals surfacing at the station -- plus the one thing 1.21
  * gives a vanilla arrow that 1.12 did not: it carries the stack that fired it
  * ({@code AbstractArrow#firedFromWeapon}, read back through {@code DamageSource#getWeaponItem}), so
- * the shared per-hit pipeline ({@code CombatSeams}) sees a bow's hit-effect modifiers and traits on
- * the arrow's impact exactly as it sees them on a melee blow. The arrow tests below stage that impact
+ * the shared per-hit pipeline ({@code CombatSeams}) runs a bow's hit-effect modifiers and traits on
+ * the arrow's impact ({@code LauncherTraitGameTests} has the rest of that rule). The arrow tests below stage that impact
  * directly -- an arrow entity built the way {@link BowItem#createArrow} builds it, and the damage
  * source vanilla's {@code AbstractArrow#onHitEntity} would use -- rather than flying one across the
  * structure, so they are deterministic.
@@ -270,34 +270,6 @@ public class LauncherBranchGameTests {
     }
 
     /**
-     * Squeaky's {@code damage()} returns 0 unconditionally upstream -- for a <em>melee</em> blow, the
-     * only kind a 1.12 launcher's traits ever see. The arrow's own damage is not the bow's attack stat,
-     * so it is left alone: a sponge-limbed bow still shoots arrows that hurt.
-     */
-    @GameTest(template = "empty")
-    public static void squeakyLimbsDoNotZeroTheArrow(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack bow = shortbow(helper, player, new BlockPos(1, 1, 1), "sponge", "sponge");
-        List<Identifier> traits = bow.get(ForgeweaveDataComponents.TRAITS.get());
-        helper.assertTrue(traits != null && traits.contains(id("squeaky")), "sponge limbs carry squeaky, got " + traits);
-
-        Pig meleeTarget = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 2));
-        player.setItemInHand(InteractionHand.MAIN_HAND, bow);
-        meleeTarget.hurt(helper.getLevel().damageSources().playerAttack(player), 4.0F);
-        helper.assertTrue(meleeTarget.getHealth() >= meleeTarget.getMaxHealth() - EPSILON,
-                "a melee blow with a squeaky bow deals nothing, left " + meleeTarget.getHealth());
-
-        Pig arrowTarget = helper.spawn(EntityType.PIG, new BlockPos(3, 2, 2));
-        arrowTarget.hurt(arrowFrom(helper, player, bow), 4.0F);
-        helper.assertTrue(arrowTarget.getHealth() <= arrowTarget.getMaxHealth() - 3.0F,
-                "an arrow from the same bow must still hurt, left " + arrowTarget.getHealth());
-
-        meleeTarget.discard();
-        arrowTarget.discard();
-        helper.succeed();
-    }
-
-    /**
      * {@code CombatHit#attackStrengthScale} is captured from the shooter's last melee swing; a
      * projectile hit is not a swing (upstream {@code ToolHelper#attackEntity} runs projectile hits with
      * {@code applyCooldown = false}), so it reports full charge regardless of what the last swing was.
@@ -343,8 +315,8 @@ public class LauncherBranchGameTests {
      * Issue #416. An arrow carries a <em>copy</em> of the bow that fired it
      * ({@code AbstractArrow#firedFromWeapon}), so a trait that writes tool state on hit used to write
      * to that copy and leave the real bow untouched -- an electrum bow at full charge discharged Speed
-     * VI on every arrow hit, forever. {@code CombatSeams#hitOf} now resolves the live launcher out of
-     * the shooter's hands for a projectile hit, so the state-writing half lands on the bow the player
+     * VI on every arrow hit, forever. {@code CombatSeams} resolves the live launcher for a projectile
+     * hit, so the state-writing half lands on the bow the player
      * is actually holding.
      */
     @GameTest(template = "empty")
@@ -365,22 +337,22 @@ public class LauncherBranchGameTests {
         helper.assertTrue(player.hasEffect(MobEffects.SPEED),
                 "the discharge itself still rides the arrow (M3.5-5's hit effects on projectiles)");
 
-        // A second arrow finds a discharged bow: no Speed, and no charge either -- an arrow hit does
-        // not build charge (see the class javadoc's #416 note).
+        // A second arrow finds a discharged bow: no Speed, and the hit starts the next charge (#1600).
         player.removeEffect(MobEffects.SPEED);
         Pig second = helper.spawn(EntityType.PIG, new BlockPos(3, 2, 2));
         second.hurt(arrowFrom(helper, player, bow), 1.0F);
 
         helper.assertFalse(player.hasEffect(MobEffects.SPEED),
                 "a second arrow from a discharged bow must grant nothing");
-        helper.assertTrue(charge(bow) == 0.0F,
-                "and an arrow hit builds no charge of its own, got " + charge(bow));
+        helper.assertTrue(charge(bow) == 15.0F, "and must add its 15 to the bow, got " + charge(bow));
 
-        // The melee path is untouched: a swing with the same bow still discharges it.
+        // A melee hit with the same bow neither spends nor adds.
         fullyCharged(bow);
+        player.removeEffect(MobEffects.SPEED);
         Pig melee = helper.spawn(EntityType.PIG, new BlockPos(4, 2, 2));
         melee.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
-        helper.assertTrue(charge(bow) == 0.0F, "a melee blow still discharges, charge left " + charge(bow));
+        helper.assertTrue(charge(bow) == ShockingCharge.FULL && !player.hasEffect(MobEffects.SPEED),
+                "a melee hit with the bow must leave the charge alone, charge left " + charge(bow));
 
         first.discard();
         second.discard();
@@ -389,13 +361,13 @@ public class LauncherBranchGameTests {
     }
 
     /**
-     * Issue #416, the other half: when the shooter no longer holds the launcher there is no live stack
+     * Issue #416, the other half: when the shooter no longer carries the launcher there is no live stack
      * to resolve, so the seams run off the arrow's snapshot -- read-only hit effects keep working (see
      * {@link #fieryOnTheBowRidesTheArrow}, whose shooter holds nothing) and the state-writing half
-     * writes to the snapshot, where it dies with the arrow. The stowed bow is left exactly as it was.
+     * writes to the snapshot, where it dies with the arrow. The bow is left exactly as it was.
      */
     @GameTest(template = "empty")
-    public static void anArrowFromAStowedBowLeavesItAlone(GameTestHelper helper) {
+    public static void anArrowFromABowThatIsGoneLeavesItAlone(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack bow = fullyCharged(shortbow(helper, player, new BlockPos(1, 1, 1), "gametest_electrum", "gametest_electrum"));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -404,7 +376,7 @@ public class LauncherBranchGameTests {
         target.hurt(arrowFrom(helper, player, bow), 1.0F);
 
         helper.assertTrue(charge(bow) == ShockingCharge.FULL,
-                "a bow the shooter is not holding must not be written to, charge " + charge(bow));
+                "a bow the shooter does not carry must not be written to, charge " + charge(bow));
         helper.assertTrue(bow.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE) == Boolean.TRUE,
                 "and it keeps its glint");
         target.discard();
