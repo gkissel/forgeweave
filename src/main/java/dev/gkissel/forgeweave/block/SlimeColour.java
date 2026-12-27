@@ -17,26 +17,29 @@ import net.minecraft.world.level.material.MapColor;
  *
  * <p>Upstream's {@code getColor}/{@code getBallColor} are deliberately not ported: they exist for
  * 1.12's tinted item/block <em>models</em>, and every sprite this ships is already coloured art
- * copied from the clone, so nothing would sample them.
+ * copied from the clone, so nothing would sample them. The slime channel is the exception: it is one
+ * grey texture for all six colours, so {@link #channelTint} keeps upstream's {@code getColor}.
  */
 public enum SlimeColour {
     /** Upstream {@code SlimeType.GREEN}: vanilla slime, the only colour with no slime block of its own. */
-    GREEN(MapColor.COLOR_GREEN),
+    GREEN(MapColor.COLOR_GREEN, 0x01CD4E),
     /** Upstream {@code SlimeType.BLUE}: the blue slime island's colour. */
-    BLUE(MapColor.COLOR_LIGHT_BLUE),
+    BLUE(MapColor.COLOR_LIGHT_BLUE, 0x01CBCD),
     /** Upstream {@code SlimeType.PURPLE}: the purple slime island's colour, and knightslime's slime half. */
-    PURPLE(MapColor.COLOR_PURPLE),
+    PURPLE(MapColor.COLOR_PURPLE, 0xAF4CF6),
     /** Upstream {@code SlimeType.BLOOD}: cast from molten blood rather than found in the world. */
-    BLOOD(MapColor.COLOR_RED),
+    BLOOD(MapColor.COLOR_RED, 0xB50101),
     /** Upstream {@code SlimeType.MAGMA}: the Nether magma island's colour (issue #450). */
-    MAGMA(MapColor.COLOR_ORANGE),
+    MAGMA(MapColor.COLOR_ORANGE, 0xFF970D),
     /** Upstream {@code SlimeType.PINK}: what mixing slime colours gives, behind {@code matchVanillaSlimeblock}. */
-    PINK(MapColor.COLOR_PINK);
+    PINK(MapColor.COLOR_PINK, 0x90708B);
 
     private final MapColor mapColor;
+    private final int channelTint;
 
-    SlimeColour(MapColor mapColor) {
+    SlimeColour(MapColor mapColor, int channelTint) {
         this.mapColor = mapColor;
+        this.channelTint = channelTint;
     }
 
     /** Lowercase name, the registry-id prefix of every block and item of this colour. */
@@ -47,6 +50,11 @@ public enum SlimeColour {
     /** The map colour its blocks paint with. */
     public MapColor mapColor() {
         return mapColor;
+    }
+
+    /** Upstream's {@code getColor}, {@code 0xRRGGBB}: what its slime channel's grey texture is tinted with. */
+    public int channelTint() {
+        return channelTint;
     }
 
     /**
