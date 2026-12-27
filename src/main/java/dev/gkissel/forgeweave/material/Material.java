@@ -360,11 +360,12 @@ public record Material(
      * {@code magnetic} everywhere else).
      *
      * <p>Only {@code head}, {@code shaft} (issue #626: bone re-scopes {@code splitting} to its
-     * arrow shafts, {@code TinkerMaterials:272}) and {@code projectile} (issue #653) exist as
-     * scopes so far, because those are the only ones Forgeweave's materials use; ponytail: the
-     * remaining {@link PartItem.Kind}s -- including issue #392's {@code BOW}/{@code BOWSTRING} and
-     * #626's {@code FLETCHING}, which fall back to {@code general} exactly as upstream's
-     * {@code getAllTraitsForStats} does -- get a field when a material needs one, and
+     * arrow shafts, {@code TinkerMaterials:272}), {@code projectile} (issue #653), {@code armor}
+     * (issue #676) and {@code fletching} (issue #1485: phantom membrane and wool make other parts too,
+     * and Featherglide and Leafsprung only work on an arrow) exist as scopes so far, because those are
+     * the only ones Forgeweave's materials use; ponytail: the remaining {@link PartItem.Kind}s --
+     * including issue #392's {@code BOW}/{@code BOWSTRING}, which fall back to {@code general} exactly
+     * as upstream's {@code getAllTraitsForStats} does -- get a field when a material needs one, and
      * {@link #forPart} is the single place that has to learn about it. Upstream's one
      * PROJECTILE-scoped trait is endstone's {@code enderference}
      * ({@code endstone.addTrait(enderference, PROJECTILE)}, {@code TinkerMaterials:264}), read
@@ -372,7 +373,8 @@ public record Material(
      * head list ({@code alien}) would otherwise occlude {@code enderference} on arrow heads.
      */
     public record Traits(List<Identifier> general, List<Identifier> head,
-            List<Identifier> shaft, List<Identifier> projectile, List<Identifier> armor) {
+            List<Identifier> shaft, List<Identifier> projectile, List<Identifier> armor,
+            List<Identifier> fletching) {
 
         public static final Codec<Traits> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.listOf().optionalFieldOf("general", List.of()).forGetter(Traits::general),
@@ -380,8 +382,15 @@ public record Material(
                 Identifier.CODEC.listOf().optionalFieldOf("shaft", List.of()).forGetter(Traits::shaft),
                 Identifier.CODEC.listOf().optionalFieldOf("projectile", List.of())
                         .forGetter(Traits::projectile),
-                Identifier.CODEC.listOf().optionalFieldOf("armor", List.of()).forGetter(Traits::armor))
+                Identifier.CODEC.listOf().optionalFieldOf("armor", List.of()).forGetter(Traits::armor),
+                Identifier.CODEC.listOf().optionalFieldOf("fletching", List.of()).forGetter(Traits::fletching))
                 .apply(instance, Traits::new));
+
+        /** The pre-#1485 shape: no fletching-scoped list, which is every material that makes no fletching. */
+        public Traits(List<Identifier> general, List<Identifier> head,
+                List<Identifier> shaft, List<Identifier> projectile, List<Identifier> armor) {
+            this(general, head, shaft, projectile, armor, List.of());
+        }
 
         /**
          * The pre-#676 shape: no armor-scoped list. {@code armor} (issue #676, SCOPE.md D17) is the
@@ -423,12 +432,15 @@ public record Material(
             if ((kind == PartItem.Kind.PLATING || kind == PartItem.Kind.MAILLE) && !armor.isEmpty()) {
                 return armor;
             }
+            if (kind == PartItem.Kind.FLETCHING && !fletching.isEmpty()) {
+                return fletching;
+            }
             return general;
         }
 
         /** Every trait id this material can grant through any part, de-duplicated. */
         public List<Identifier> all() {
-            return Stream.of(general, head, shaft, projectile, armor).flatMap(List::stream).distinct().toList();
+            return Stream.of(general, head, shaft, projectile, armor, fletching).flatMap(List::stream).distinct().toList();
         }
     }
 
