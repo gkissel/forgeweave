@@ -3,6 +3,12 @@
     "tier=deep": {
       "model": "forgeweave:block/seared_herringbone_deep"
     },
+    "tier=dragonbone": {
+      "model": "forgeweave:block/seared_herringbone_dragonbone"
+    },
+    "tier=dragonscale": {
+      "model": "forgeweave:block/seared_herringbone_dragonscale"
+    },
     "tier=end": {
       "model": "forgeweave:block/seared_herringbone_end"
     },
@@ -20,6 +26,9 @@
     },
     "tier=nether": {
       "model": "forgeweave:block/seared_herringbone_nether"
+    },
+    "tier=pale_end": {
+      "model": "forgeweave:block/seared_herringbone_pale_end"
     },
     "tier=standard": {
       "model": "forgeweave:block/seared_herringbone"

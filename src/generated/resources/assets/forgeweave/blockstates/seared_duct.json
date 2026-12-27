@@ -4,6 +4,14 @@
       "model": "forgeweave:block/seared_duct_deep",
       "y": 90
     },
+    "facing=east,tier=dragonbone": {
+      "model": "forgeweave:block/seared_duct_dragonbone",
+      "y": 90
+    },
+    "facing=east,tier=dragonscale": {
+      "model": "forgeweave:block/seared_duct_dragonscale",
+      "y": 90
+    },
     "facing=east,tier=end": {
       "model": "forgeweave:block/seared_duct_end",
       "y": 90
@@ -28,12 +36,22 @@
       "model": "forgeweave:block/seared_duct_nether",
       "y": 90
     },
+    "facing=east,tier=pale_end": {
+      "model": "forgeweave:block/seared_duct_pale_end",
+      "y": 90
+    },
     "facing=east,tier=standard": {
       "model": "forgeweave:block/seared_duct",
       "y": 90
     },
     "facing=north,tier=deep": {
       "model": "forgeweave:block/seared_duct_deep"
+    },
+    "facing=north,tier=dragonbone": {
+      "model": "forgeweave:block/seared_duct_dragonbone"
+    },
+    "facing=north,tier=dragonscale": {
+      "model": "forgeweave:block/seared_duct_dragonscale"
     },
     "facing=north,tier=end": {
       "model": "forgeweave:block/seared_duct_end"
@@ -53,11 +71,22 @@
     "facing=north,tier=nether": {
       "model": "forgeweave:block/seared_duct_nether"
     },
+    "facing=north,tier=pale_end": {
+      "model": "forgeweave:block/seared_duct_pale_end"
+    },
     "facing=north,tier=standard": {
       "model": "forgeweave:block/seared_duct"
     },
     "facing=south,tier=deep": {
       "model": "forgeweave:block/seared_duct_deep",
+      "y": 180
+    },
+    "facing=south,tier=dragonbone": {
+      "model": "forgeweave:block/seared_duct_dragonbone",
+      "y": 180
+    },
+    "facing=south,tier=dragonscale": {
+      "model": "forgeweave:block/seared_duct_dragonscale",
       "y": 180
     },
     "facing=south,tier=end": {
@@ -84,12 +113,24 @@
       "model": "forgeweave:block/seared_duct_nether",
       "y": 180
     },
+    "facing=south,tier=pale_end": {
+      "model": "forgeweave:block/seared_duct_pale_end",
+      "y": 180
+    },
     "facing=south,tier=standard": {
       "model": "forgeweave:block/seared_duct",
       "y": 180
     },
     "facing=west,tier=deep": {
       "model": "forgeweave:block/seared_duct_deep",
+      "y": 270
+    },
+    "facing=west,tier=dragonbone": {
+      "model": "forgeweave:block/seared_duct_dragonbone",
+      "y": 270
+    },
+    "facing=west,tier=dragonscale": {
+      "model": "forgeweave:block/seared_duct_dragonscale",
       "y": 270
     },
     "facing=west,tier=end": {
@@ -114,6 +155,10 @@
     },
     "facing=west,tier=nether": {
       "model": "forgeweave:block/seared_duct_nether",
+      "y": 270
+    },
+    "facing=west,tier=pale_end": {
+      "model": "forgeweave:block/seared_duct_pale_end",
       "y": 270
     },
     "facing=west,tier=standard": {

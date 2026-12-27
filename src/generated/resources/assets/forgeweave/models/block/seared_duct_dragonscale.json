@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "forgeweave:derived/block/seared_bricks_dragonscale",
+    "east": "forgeweave:derived/block/seared_bricks_dragonscale",
+    "north": "forgeweave:derived/block/seared_duct_front_dragonscale",
+    "particle": "forgeweave:derived/block/seared_bricks_dragonscale",
+    "south": "forgeweave:derived/block/seared_drain_back_dragonscale",
+    "up": "forgeweave:derived/block/seared_bricks_dragonscale",
+    "west": "forgeweave:derived/block/seared_bricks_dragonscale"
+  }
+}

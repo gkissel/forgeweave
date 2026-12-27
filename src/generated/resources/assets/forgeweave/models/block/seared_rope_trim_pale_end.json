@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "forgeweave:block/seared_frame_pale_end",
+    "side": "forgeweave:block/seared_rope_trim_pale_end"
+  }
+}

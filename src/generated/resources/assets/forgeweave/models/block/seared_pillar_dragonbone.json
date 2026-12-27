@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "forgeweave:block/seared_pillar_top_dragonbone",
+    "side": "forgeweave:block/seared_pillar_dragonbone"
+  }
+}

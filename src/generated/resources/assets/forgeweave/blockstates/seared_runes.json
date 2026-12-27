@@ -14,6 +14,34 @@
         "model": "forgeweave:block/seared_runes_m_deep"
       }
     ],
+    "tier=dragonbone": [
+      {
+        "model": "forgeweave:block/seared_runes_a_dragonbone"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_e_dragonbone"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_g_dragonbone"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_m_dragonbone"
+      }
+    ],
+    "tier=dragonscale": [
+      {
+        "model": "forgeweave:block/seared_runes_a_dragonscale"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_e_dragonscale"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_g_dragonscale"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_m_dragonscale"
+      }
+    ],
     "tier=end": [
       {
         "model": "forgeweave:block/seared_runes_a_end"
@@ -96,6 +124,20 @@
       },
       {
         "model": "forgeweave:block/seared_runes_m_nether"
+      }
+    ],
+    "tier=pale_end": [
+      {
+        "model": "forgeweave:block/seared_runes_a_pale_end"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_e_pale_end"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_g_pale_end"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_m_pale_end"
       }
     ],
     "tier=standard": [

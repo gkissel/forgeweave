@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "forgeweave:derived/block/seared_bricks_dragonbone",
+    "east": "forgeweave:derived/block/seared_bricks_dragonbone",
+    "north": "forgeweave:derived/block/seared_drain_front_dragonbone",
+    "particle": "forgeweave:derived/block/seared_bricks_dragonbone",
+    "south": "forgeweave:derived/block/seared_drain_back_dragonbone",
+    "up": "forgeweave:derived/block/seared_bricks_dragonbone",
+    "west": "forgeweave:derived/block/seared_bricks_dragonbone"
+  }
+}

@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.gametest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -62,7 +63,9 @@ public class SearedLookGameTests {
 
     private static Map<SearedLook, Item> materials() {
         return Map.of(SearedLook.KEPT_STANDARD, ForgeweaveItems.GROUT.get(), SearedLook.KEPT_NETHER, Items.NETHER_BRICK,
-                SearedLook.KEPT_END, Items.END_STONE, SearedLook.KEPT_DEEP, Items.SCULK);
+                SearedLook.KEPT_END, Items.END_STONE, SearedLook.KEPT_DEEP, Items.SCULK,
+                SearedLook.PALE_END, Items.POPPED_CHORUS_FRUIT, SearedLook.DRAGONBONE, Items.END_ROD,
+                SearedLook.DRAGONSCALE, Items.DRAGON_BREATH);
     }
 
     private static List<Item> blocks() {
@@ -178,15 +181,17 @@ public class SearedLookGameTests {
     // -------------------------------------------------------------------------- in a smeltery
 
     /**
-     * Four stretches of wall, each keeping its own look, in a smeltery whose other blocks go to Nether and
-     * then to Deep. The smeltery forms, and no kept look changes on the way.
+     * One block in every look there is, in the floor and a wall of a smeltery whose other blocks go to Nether
+     * and then to Deep. The smeltery forms, and no kept look changes on the way.
      */
     @GameTest(template = "smeltery", timeoutTicks = 400)
     public static void aCoreRepaintsTheWallAndLeavesKeptLooksAlone(GameTestHelper helper) {
         SmelteryGameTests.buildWalls(helper, 3, 3, 2);
-        Map<BlockPos, SearedLook> kept = Map.of(
-                new BlockPos(1, 1, 1), SearedLook.KEPT_END, new BlockPos(1, 2, 4), SearedLook.KEPT_NETHER,
-                new BlockPos(2, 2, 4), SearedLook.KEPT_STANDARD, new BlockPos(3, 2, 4), SearedLook.KEPT_DEEP);
+        Map<BlockPos, SearedLook> kept = new HashMap<>();
+        for (SearedLook look : SearedLook.KEPT) {
+            int i = kept.size();
+            kept.put(i < 6 ? new BlockPos(1 + i % 3, 2 + i / 3, 4) : new BlockPos(i - 5, 1, 1), look);
+        }
         kept.forEach((pos, look) -> helper.setBlock(pos,
                 ForgeweaveBlocks.SEARED_BRICKS.get().defaultBlockState().setValue(SearedTier.LOOK, look)));
         SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.NETHER_CORE.get());

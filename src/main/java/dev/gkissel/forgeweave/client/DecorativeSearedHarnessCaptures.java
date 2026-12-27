@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -45,9 +46,9 @@ final class DecorativeSearedHarnessCaptures {
     /** One picture: what to build, where to stand and look relative to the scene, and how long to wait. */
     private record Shot(String fileName, Consumer<ServerLevel> build, Vec3 eye, Vec3 target, int settle) {}
 
-    private static final int SETTLE_TICKS = 40;
+    static final int SETTLE_TICKS = 40;
     /** Long enough for the tier wave (60 ticks) to repaint the shell and for the first ore to melt. */
-    private static final int SMELTERY_TICKS = 700;
+    static final int SMELTERY_TICKS = 700;
     /** A faucet's 144 mB runs for 24 ticks, so this is the middle of a pour. */
     private static final int POUR_TICKS = 12;
     private static final int PATCH_COLUMNS = 5;
@@ -133,7 +134,7 @@ final class DecorativeSearedHarnessCaptures {
             BlockPos corner = origin.offset(-3, 0, 8);
             list.add(new Shot(name, level -> {
                 clear(level, origin);
-                smeltery(level, corner, tier, failCheck);
+                smeltery(level, corner, tier, state -> state, failCheck);
             }, new Vec3(-5.6, 7.4, 2.2), new Vec3(0.2, 1.8, 10.2), SMELTERY_TICKS));
             list.add(new Shot(name + "_pouring", level -> {
                 if (!(level.getBlockEntity(corner.offset(2, 1, -1)) instanceof FaucetBlockEntity faucet) || !faucet.activate()) {
@@ -194,29 +195,31 @@ final class DecorativeSearedHarnessCaptures {
 
     /**
      * A 5x5 smeltery whose shell is all thirteen blocks and its working parts, placed at the standard
-     * tier so that the core has to repaint it. It gets lava, raw metal, and a faucet over a basin.
+     * tier so that the core has to repaint it, unless {@code look} gives the blocks a look to keep. It
+     * gets lava, raw metal, and a faucet over a basin.
      */
-    private static void smeltery(ServerLevel level, BlockPos corner, SmelteryCore tier, BiConsumer<String, Object[]> failCheck) {
+    static void smeltery(ServerLevel level, BlockPos corner, SmelteryCore tier, UnaryOperator<BlockState> look,
+            BiConsumer<String, Object[]> failCheck) {
         int last = SIZE - 1;
         BlockPos corePos = null;
         for (int x = 0; x < SIZE; x++) {
             for (int z = 0; z < SIZE; z++) {
                 boolean edgeX = x == 0 || x == last;
                 boolean edgeZ = z == 0 || z == last;
-                level.setBlockAndUpdate(corner.offset(x, 0, z), (edgeX || edgeZ ? ForgeweaveBlocks.SEARED_FRAME
-                        : ForgeweaveBlocks.SEARED_RIVETED_PLATE).get().defaultBlockState());
+                level.setBlockAndUpdate(corner.offset(x, 0, z), look.apply((edgeX || edgeZ ? ForgeweaveBlocks.SEARED_FRAME
+                        : ForgeweaveBlocks.SEARED_RIVETED_PLATE).get().defaultBlockState()));
                 if (!edgeX && !edgeZ) {
                     continue;
                 }
                 for (int y = 1; y <= 4; y++) {
                     BlockPos pos = corner.offset(x, y, z);
                     if (edgeX && edgeZ) {
-                        level.setBlockAndUpdate(pos, (y == 4 ? ForgeweaveBlocks.SEARED_CHISELED_STONE
-                                : ForgeweaveBlocks.SEARED_PILLAR).get().defaultBlockState());
+                        level.setBlockAndUpdate(pos, look.apply((y == 4 ? ForgeweaveBlocks.SEARED_CHISELED_STONE
+                                : ForgeweaveBlocks.SEARED_PILLAR).get().defaultBlockState()));
                         continue;
                     }
                     if (y == 4) {
-                        level.setBlockAndUpdate(pos, ForgeweaveBlocks.SEARED_ROPE_TRIM.get().defaultBlockState());
+                        level.setBlockAndUpdate(pos, look.apply(ForgeweaveBlocks.SEARED_ROPE_TRIM.get().defaultBlockState()));
                         continue;
                     }
                     Direction out = z == 0 ? Direction.NORTH : z == last ? Direction.SOUTH : x == 0 ? Direction.WEST : Direction.EAST;
@@ -227,7 +230,7 @@ final class DecorativeSearedHarnessCaptures {
                         corePos = pos;
                         continue;
                     }
-                    BlockState state = block.defaultBlockState();
+                    BlockState state = look.apply(block.defaultBlockState());
                     level.setBlockAndUpdate(pos, state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                             ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, out) : state);
                     if (level.getBlockEntity(pos) instanceof SearedTankBlockEntity tank) {

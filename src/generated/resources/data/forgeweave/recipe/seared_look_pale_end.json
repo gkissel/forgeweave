@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:seared_look",
+  "blocks": {
+    "tag": "forgeweave:takes_seared_look"
+  },
+  "category": "building",
+  "look": "pale_end",
+  "material": {
+    "item": "minecraft:popped_chorus_fruit"
+  }
+}

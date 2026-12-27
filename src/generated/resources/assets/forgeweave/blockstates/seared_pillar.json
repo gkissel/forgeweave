@@ -5,6 +5,16 @@
       "x": 90,
       "y": 90
     },
+    "axis=x,tier=dragonbone": {
+      "model": "forgeweave:block/seared_pillar_horizontal_dragonbone",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,tier=dragonscale": {
+      "model": "forgeweave:block/seared_pillar_horizontal_dragonscale",
+      "x": 90,
+      "y": 90
+    },
     "axis=x,tier=end": {
       "model": "forgeweave:block/seared_pillar_horizontal_end",
       "x": 90,
@@ -35,6 +45,11 @@
       "x": 90,
       "y": 90
     },
+    "axis=x,tier=pale_end": {
+      "model": "forgeweave:block/seared_pillar_horizontal_pale_end",
+      "x": 90,
+      "y": 90
+    },
     "axis=x,tier=standard": {
       "model": "forgeweave:block/seared_pillar_horizontal",
       "x": 90,
@@ -42,6 +57,12 @@
     },
     "axis=y,tier=deep": {
       "model": "forgeweave:block/seared_pillar_deep"
+    },
+    "axis=y,tier=dragonbone": {
+      "model": "forgeweave:block/seared_pillar_dragonbone"
+    },
+    "axis=y,tier=dragonscale": {
+      "model": "forgeweave:block/seared_pillar_dragonscale"
     },
     "axis=y,tier=end": {
       "model": "forgeweave:block/seared_pillar_end"
@@ -61,11 +82,22 @@
     "axis=y,tier=nether": {
       "model": "forgeweave:block/seared_pillar_nether"
     },
+    "axis=y,tier=pale_end": {
+      "model": "forgeweave:block/seared_pillar_pale_end"
+    },
     "axis=y,tier=standard": {
       "model": "forgeweave:block/seared_pillar"
     },
     "axis=z,tier=deep": {
       "model": "forgeweave:block/seared_pillar_horizontal_deep",
+      "x": 90
+    },
+    "axis=z,tier=dragonbone": {
+      "model": "forgeweave:block/seared_pillar_horizontal_dragonbone",
+      "x": 90
+    },
+    "axis=z,tier=dragonscale": {
+      "model": "forgeweave:block/seared_pillar_horizontal_dragonscale",
       "x": 90
     },
     "axis=z,tier=end": {
@@ -90,6 +122,10 @@
     },
     "axis=z,tier=nether": {
       "model": "forgeweave:block/seared_pillar_horizontal_nether",
+      "x": 90
+    },
+    "axis=z,tier=pale_end": {
+      "model": "forgeweave:block/seared_pillar_horizontal_pale_end",
       "x": 90
     },
     "axis=z,tier=standard": {

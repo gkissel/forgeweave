@@ -4,6 +4,14 @@
       "model": "forgeweave:block/seared_chute_deep",
       "y": 270
     },
+    "facing=east,tier=dragonbone": {
+      "model": "forgeweave:block/seared_chute_dragonbone",
+      "y": 270
+    },
+    "facing=east,tier=dragonscale": {
+      "model": "forgeweave:block/seared_chute_dragonscale",
+      "y": 270
+    },
     "facing=east,tier=end": {
       "model": "forgeweave:block/seared_chute_end",
       "y": 270
@@ -28,12 +36,24 @@
       "model": "forgeweave:block/seared_chute_nether",
       "y": 270
     },
+    "facing=east,tier=pale_end": {
+      "model": "forgeweave:block/seared_chute_pale_end",
+      "y": 270
+    },
     "facing=east,tier=standard": {
       "model": "forgeweave:block/seared_chute",
       "y": 270
     },
     "facing=north,tier=deep": {
       "model": "forgeweave:block/seared_chute_deep",
+      "y": 180
+    },
+    "facing=north,tier=dragonbone": {
+      "model": "forgeweave:block/seared_chute_dragonbone",
+      "y": 180
+    },
+    "facing=north,tier=dragonscale": {
+      "model": "forgeweave:block/seared_chute_dragonscale",
       "y": 180
     },
     "facing=north,tier=end": {
@@ -60,12 +80,22 @@
       "model": "forgeweave:block/seared_chute_nether",
       "y": 180
     },
+    "facing=north,tier=pale_end": {
+      "model": "forgeweave:block/seared_chute_pale_end",
+      "y": 180
+    },
     "facing=north,tier=standard": {
       "model": "forgeweave:block/seared_chute",
       "y": 180
     },
     "facing=south,tier=deep": {
       "model": "forgeweave:block/seared_chute_deep"
+    },
+    "facing=south,tier=dragonbone": {
+      "model": "forgeweave:block/seared_chute_dragonbone"
+    },
+    "facing=south,tier=dragonscale": {
+      "model": "forgeweave:block/seared_chute_dragonscale"
     },
     "facing=south,tier=end": {
       "model": "forgeweave:block/seared_chute_end"
@@ -85,11 +115,22 @@
     "facing=south,tier=nether": {
       "model": "forgeweave:block/seared_chute_nether"
     },
+    "facing=south,tier=pale_end": {
+      "model": "forgeweave:block/seared_chute_pale_end"
+    },
     "facing=south,tier=standard": {
       "model": "forgeweave:block/seared_chute"
     },
     "facing=west,tier=deep": {
       "model": "forgeweave:block/seared_chute_deep",
+      "y": 90
+    },
+    "facing=west,tier=dragonbone": {
+      "model": "forgeweave:block/seared_chute_dragonbone",
+      "y": 90
+    },
+    "facing=west,tier=dragonscale": {
+      "model": "forgeweave:block/seared_chute_dragonscale",
       "y": 90
     },
     "facing=west,tier=end": {
@@ -114,6 +155,10 @@
     },
     "facing=west,tier=nether": {
       "model": "forgeweave:block/seared_chute_nether",
+      "y": 90
+    },
+    "facing=west,tier=pale_end": {
+      "model": "forgeweave:block/seared_chute_pale_end",
       "y": 90
     },
     "facing=west,tier=standard": {

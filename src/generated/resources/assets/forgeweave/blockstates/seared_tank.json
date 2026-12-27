@@ -3,6 +3,12 @@
     "tier=deep": {
       "model": "forgeweave:block/seared_tank_deep"
     },
+    "tier=dragonbone": {
+      "model": "forgeweave:block/seared_tank_dragonbone"
+    },
+    "tier=dragonscale": {
+      "model": "forgeweave:block/seared_tank_dragonscale"
+    },
     "tier=end": {
       "model": "forgeweave:block/seared_tank_end"
     },
@@ -20,6 +26,9 @@
     },
     "tier=nether": {
       "model": "forgeweave:block/seared_tank_nether"
+    },
+    "tier=pale_end": {
+      "model": "forgeweave:block/seared_tank_pale_end"
     },
     "tier=standard": {
       "model": "forgeweave:block/seared_tank"

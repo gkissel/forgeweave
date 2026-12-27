@@ -385,6 +385,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.seared_look.nether", "Nether %s");
         add("item.forgeweave.seared_look.end", "End %s");
         add("item.forgeweave.seared_look.deep", "Deep %s");
+        add("item.forgeweave.seared_look.pale_end", "Pale End %s");
+        add("item.forgeweave.seared_look.dragonbone", "Dragonbone %s");
+        add("item.forgeweave.seared_look.dragonscale", "Dragonscale %s");
         add("tooltip.forgeweave.seared_look", "Keeps its look next to any core");
 
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274), names ported from upstream 1.12's

@@ -18,6 +18,24 @@
       "predicate": {
         "forgeweave:seared_look": 7.0
       }
+    },
+    {
+      "model": "forgeweave:block/seared_gauge_pale_end",
+      "predicate": {
+        "forgeweave:seared_look": 8.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_gauge_dragonbone",
+      "predicate": {
+        "forgeweave:seared_look": 9.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_gauge_dragonscale",
+      "predicate": {
+        "forgeweave:seared_look": 10.0
+      }
     }
   ]
 }

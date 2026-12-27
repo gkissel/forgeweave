@@ -3,6 +3,12 @@
     "tier=deep": {
       "model": "forgeweave:block/seared_frame_deep"
     },
+    "tier=dragonbone": {
+      "model": "forgeweave:block/seared_frame_dragonbone"
+    },
+    "tier=dragonscale": {
+      "model": "forgeweave:block/seared_frame_dragonscale"
+    },
     "tier=end": {
       "model": "forgeweave:block/seared_frame_end"
     },
@@ -20,6 +26,9 @@
     },
     "tier=nether": {
       "model": "forgeweave:block/seared_frame_nether"
+    },
+    "tier=pale_end": {
+      "model": "forgeweave:block/seared_frame_pale_end"
     },
     "tier=standard": {
       "model": "forgeweave:block/seared_frame"

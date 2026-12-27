@@ -34,7 +34,11 @@ public enum SearedLook implements StringRepresentable {
     KEPT_STANDARD(SmelteryCore.STANDARD, true),
     KEPT_NETHER(SmelteryCore.NETHER, true),
     KEPT_END(SmelteryCore.END, true),
-    KEPT_DEEP(SmelteryCore.DEEP, true);
+    KEPT_DEEP(SmelteryCore.DEEP, true),
+    // Looks that no core paints. New ones go at the end: the item models count on this order.
+    PALE_END(SmelteryCore.END, "pale_end"),
+    DRAGONBONE(SmelteryCore.END, "dragonbone"),
+    DRAGONSCALE(SmelteryCore.END, "dragonscale");
 
     public static final StringRepresentable.EnumCodec<SearedLook> CODEC = StringRepresentable.fromEnum(SearedLook::values);
 
@@ -43,10 +47,20 @@ public enum SearedLook implements StringRepresentable {
 
     private final SmelteryCore tier;
     private final boolean kept;
+    private final String art;
 
     SearedLook(SmelteryCore tier, boolean kept) {
+        this(tier, kept, tier.getSerializedName());
+    }
+
+    SearedLook(SmelteryCore tier, String art) {
+        this(tier, true, art);
+    }
+
+    SearedLook(SmelteryCore tier, boolean kept, String art) {
         this.tier = tier;
         this.kept = kept;
+        this.art = art;
     }
 
     /** The look a core of {@code tier} paints. */
@@ -65,7 +79,7 @@ public enum SearedLook implements StringRepresentable {
 
     /** Which set of textures it wears: {@code standard}, {@code nether} and so on, whoever decided it. */
     public String art() {
-        return tier.getSerializedName();
+        return art;
     }
 
     /** The block state value. */

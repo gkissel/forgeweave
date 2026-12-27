@@ -977,6 +977,9 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         searedLook(recipeOutput, SearedLook.KEPT_NETHER, Ingredient.of(Tags.Items.BRICKS_NETHER));
         searedLook(recipeOutput, SearedLook.KEPT_END, Ingredient.of(Tags.Items.END_STONES));
         searedLook(recipeOutput, SearedLook.KEPT_DEEP, Ingredient.of(Items.SCULK));
+        searedLook(recipeOutput, SearedLook.PALE_END, Ingredient.of(Items.POPPED_CHORUS_FRUIT));
+        searedLook(recipeOutput, SearedLook.DRAGONBONE, Ingredient.of(Items.END_ROD));
+        searedLook(recipeOutput, SearedLook.DRAGONSCALE, Ingredient.of(Items.DRAGON_BREATH));
     }
 
     private static void searedLook(RecipeOutput recipeOutput, SearedLook look, Ingredient material) {
