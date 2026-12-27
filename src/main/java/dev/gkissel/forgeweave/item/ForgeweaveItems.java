@@ -713,18 +713,18 @@ public final class ForgeweaveItems {
     // grout, and itself crafted 2x2 into the Seared Bricks block below.
     public static final DeferredItem<Item> SEARED_BRICK = ITEMS.registerSimpleItem("seared_brick");
 
-    public static final DeferredItem<BlockItem> SEARED_STONE = ITEMS.registerSimpleBlockItem("seared_stone", ForgeweaveBlocks.SEARED_STONE);
-    public static final DeferredItem<BlockItem> SEARED_COBBLESTONE = ITEMS.registerSimpleBlockItem("seared_cobblestone", ForgeweaveBlocks.SEARED_COBBLESTONE);
-    public static final DeferredItem<BlockItem> SEARED_PAVER = ITEMS.registerSimpleBlockItem("seared_paver", ForgeweaveBlocks.SEARED_PAVER);
-    public static final DeferredItem<BlockItem> SEARED_BRICKS = ITEMS.registerSimpleBlockItem("seared_bricks", ForgeweaveBlocks.SEARED_BRICKS);
-    public static final DeferredItem<BlockItem> SEARED_CRACKED_BRICKS = ITEMS.registerSimpleBlockItem("seared_cracked_bricks", ForgeweaveBlocks.SEARED_CRACKED_BRICKS);
-    public static final DeferredItem<BlockItem> SEARED_FANCY_BRICKS = ITEMS.registerSimpleBlockItem("seared_fancy_bricks", ForgeweaveBlocks.SEARED_FANCY_BRICKS);
-    public static final DeferredItem<BlockItem> SEARED_SQUARE_BRICKS = ITEMS.registerSimpleBlockItem("seared_square_bricks", ForgeweaveBlocks.SEARED_SQUARE_BRICKS);
-    public static final DeferredItem<BlockItem> SEARED_TRIANGLE_BRICKS = ITEMS.registerSimpleBlockItem("seared_triangle_bricks", ForgeweaveBlocks.SEARED_TRIANGLE_BRICKS);
-    public static final DeferredItem<BlockItem> SEARED_SMALL_BRICKS = ITEMS.registerSimpleBlockItem("seared_small_bricks", ForgeweaveBlocks.SEARED_SMALL_BRICKS);
-    public static final DeferredItem<BlockItem> SEARED_ROAD = ITEMS.registerSimpleBlockItem("seared_road", ForgeweaveBlocks.SEARED_ROAD);
-    public static final DeferredItem<BlockItem> SEARED_TILE = ITEMS.registerSimpleBlockItem("seared_tile", ForgeweaveBlocks.SEARED_TILE);
-    public static final DeferredItem<BlockItem> SEARED_CREEPER = ITEMS.registerSimpleBlockItem("seared_creeper", ForgeweaveBlocks.SEARED_CREEPER);
+    public static final DeferredItem<BlockItem> SEARED_STONE = searedItem(ForgeweaveBlocks.SEARED_STONE);
+    public static final DeferredItem<BlockItem> SEARED_COBBLESTONE = searedItem(ForgeweaveBlocks.SEARED_COBBLESTONE);
+    public static final DeferredItem<BlockItem> SEARED_PAVER = searedItem(ForgeweaveBlocks.SEARED_PAVER);
+    public static final DeferredItem<BlockItem> SEARED_BRICKS = searedItem(ForgeweaveBlocks.SEARED_BRICKS);
+    public static final DeferredItem<BlockItem> SEARED_CRACKED_BRICKS = searedItem(ForgeweaveBlocks.SEARED_CRACKED_BRICKS);
+    public static final DeferredItem<BlockItem> SEARED_FANCY_BRICKS = searedItem(ForgeweaveBlocks.SEARED_FANCY_BRICKS);
+    public static final DeferredItem<BlockItem> SEARED_SQUARE_BRICKS = searedItem(ForgeweaveBlocks.SEARED_SQUARE_BRICKS);
+    public static final DeferredItem<BlockItem> SEARED_TRIANGLE_BRICKS = searedItem(ForgeweaveBlocks.SEARED_TRIANGLE_BRICKS);
+    public static final DeferredItem<BlockItem> SEARED_SMALL_BRICKS = searedItem(ForgeweaveBlocks.SEARED_SMALL_BRICKS);
+    public static final DeferredItem<BlockItem> SEARED_ROAD = searedItem(ForgeweaveBlocks.SEARED_ROAD);
+    public static final DeferredItem<BlockItem> SEARED_TILE = searedItem(ForgeweaveBlocks.SEARED_TILE);
+    public static final DeferredItem<BlockItem> SEARED_CREEPER = searedItem(ForgeweaveBlocks.SEARED_CREEPER);
 
     // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274) -- see ForgeweaveBlocks for the parity
     // notes and the flagged smeltery-structure deviation.
@@ -756,7 +756,7 @@ public final class ForgeweaveItems {
 
     // The decorative seared blocks (ForgeweaveBlocks#DECORATIVE_SEARED, issue #1476).
     static {
-        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(ITEMS::registerSimpleBlockItem);
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(ForgeweaveItems::searedItem);
     }
 
     // The brownstone family (ForgeweaveBlocks#BROWNSTONE): a plain block item per block, stairs and slab.
@@ -788,14 +788,14 @@ public final class ForgeweaveItems {
     public static final DeferredItem<BlockItem> SEARED_TANK = tankItem(ForgeweaveBlocks.SEARED_TANK);
     public static final DeferredItem<BlockItem> SEARED_GAUGE = tankItem(ForgeweaveBlocks.SEARED_GAUGE);
     public static final DeferredItem<BlockItem> SEARED_WINDOW = tankItem(ForgeweaveBlocks.SEARED_WINDOW);
-    public static final DeferredItem<BlockItem> SEARED_DRAIN = ITEMS.registerSimpleBlockItem("seared_drain", ForgeweaveBlocks.SEARED_DRAIN);
+    public static final DeferredItem<BlockItem> SEARED_DRAIN = searedItem(ForgeweaveBlocks.SEARED_DRAIN);
 
     // #972 (M8, D-M8-11) -- the energized tank.
     public static final DeferredItem<BlockItem> ENERGIZED_TANK = ITEMS.registerSimpleBlockItem("energized_tank", ForgeweaveBlocks.ENERGIZED_TANK);
 
     // #277 -- filtered fluid I/O and item I/O for the smeltery (docs/SCOPE.md M3.4).
-    public static final DeferredItem<BlockItem> SEARED_DUCT = ITEMS.registerSimpleBlockItem("seared_duct", ForgeweaveBlocks.SEARED_DUCT);
-    public static final DeferredItem<BlockItem> SEARED_CHUTE = ITEMS.registerSimpleBlockItem("seared_chute", ForgeweaveBlocks.SEARED_CHUTE);
+    public static final DeferredItem<BlockItem> SEARED_DUCT = searedItem(ForgeweaveBlocks.SEARED_DUCT);
+    public static final DeferredItem<BlockItem> SEARED_CHUTE = searedItem(ForgeweaveBlocks.SEARED_CHUTE);
     // #986 -- the Casters keep their leftover fluid when they are picked up, so the item says what it holds.
     public static final DeferredItem<BlockItem> SEARED_CASTER = ITEMS.register("seared_caster",
             () -> new CasterItem(ForgeweaveBlocks.SEARED_CASTER.get(), new Item.Properties()));
@@ -810,7 +810,7 @@ public final class ForgeweaveItems {
             () -> new SearedChannelBlockItem(ForgeweaveBlocks.SEARED_CHANNEL.get(), new Item.Properties()));
 
     // Plain seared glass (docs/SCOPE.md M3.3 issue #289).
-    public static final DeferredItem<BlockItem> SEARED_GLASS = ITEMS.registerSimpleBlockItem("seared_glass", ForgeweaveBlocks.SEARED_GLASS);
+    public static final DeferredItem<BlockItem> SEARED_GLASS = searedItem(ForgeweaveBlocks.SEARED_GLASS);
 
     // #107 batch: modifier reagent items (docs/SCOPE.md M2 issue #107) -- silky jewel, reinforced
     // plate, mending moss (plus its "moss" precursor), and the extra-slot item. Soulbound reuses the
@@ -1449,6 +1449,11 @@ public final class ForgeweaveItems {
      * only ever exists filled, made by a capture and spent by a release (see {@link DuskCageItem}).
      */
     public static final DeferredItem<DuskCageItem> DUSK_CAGE = ITEMS.registerItem("dusk_cage", DuskCageItem::new);
+
+    /** The item of a seared block that can keep a look ({@link SearedLookItem}). */
+    private static DeferredItem<BlockItem> searedItem(DeferredBlock<? extends Block> block) {
+        return ITEMS.registerItem(block.getId().getPath(), properties -> new SearedLookItem(block.get(), properties));
+    }
 
     private static DeferredItem<BlockItem> tankItem(DeferredBlock<? extends Block> block) {
         return ITEMS.registerItem(block.getId().getPath(),

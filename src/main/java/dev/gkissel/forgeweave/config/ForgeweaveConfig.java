@@ -294,6 +294,14 @@ public final class ForgeweaveConfig {
      */
     public static final ModConfigSpec.BooleanValue DECORATIVE_SEARED_BLOCKS;
 
+    /**
+     * The looks a player can craft onto seared blocks ({@code SearedLookRecipe}). Off, no look can be
+     * crafted and the creative tab and recipe viewers list none. Blocks and items that have one keep it.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue SEARED_LOOKS;
+
     /** The most items one Caster cycle may melt or cast, whatever the size of its multiblock. */
     public static final ModConfigSpec.IntValue SEARED_CASTER_MAX_BATCH;
 
@@ -1282,6 +1290,11 @@ public final class ForgeweaveConfig {
                         "can be crafted and cut. With this off the ones already in a world stay, still count as",
                         "smeltery walls and floor, and still cut back into the older patterns.")
                 .define("decorativeSearedBlocks", true);
+        SEARED_LOOKS = builder
+                .comment("If true, seared blocks can be crafted into the look of any smeltery core. They keep it",
+                        "next to every core, for walls and for building elsewhere. With this off the ones that",
+                        "already have a look keep it, but no more can be made.")
+                .define("searedLooks", true);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1638,7 +1651,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, CLEAR_GLASS_PANES, SEARED_CASTER,
-                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS,
+                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,

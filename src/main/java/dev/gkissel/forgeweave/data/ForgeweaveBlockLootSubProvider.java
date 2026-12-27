@@ -1,7 +1,9 @@
 package dev.gkissel.forgeweave.data;
 
+import java.util.Arrays;
 import java.util.Set;
 
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponentType;
@@ -15,12 +17,21 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
+import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
+import dev.gkissel.forgeweave.block.SearedTier;
+import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
@@ -134,19 +145,19 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         // The seared brick block family (docs/SCOPE.md M2 issue #93): plain decorative blocks, no
         // tool-tier gating (ForgeweaveBlocks javadoc), so every variant just drops itself -- matching
         // upstream 1.12's own BlockSeared, which never overrides loot ("Safe for decoration").
-        dropSelf(ForgeweaveBlocks.SEARED_STONE.get());
-        dropSelf(ForgeweaveBlocks.SEARED_COBBLESTONE.get());
-        dropSelf(ForgeweaveBlocks.SEARED_PAVER.get());
-        dropSelf(ForgeweaveBlocks.SEARED_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_CRACKED_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_FANCY_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_SQUARE_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_TRIANGLE_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_SMALL_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_ROAD.get());
-        dropSelf(ForgeweaveBlocks.SEARED_TILE.get());
-        dropSelf(ForgeweaveBlocks.SEARED_CREEPER.get());
-        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> dropSelf(block.get())); // #1476
+        searedDrop(ForgeweaveBlocks.SEARED_STONE.get());
+        searedDrop(ForgeweaveBlocks.SEARED_COBBLESTONE.get());
+        searedDrop(ForgeweaveBlocks.SEARED_PAVER.get());
+        searedDrop(ForgeweaveBlocks.SEARED_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_CRACKED_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_FANCY_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_SQUARE_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_TRIANGLE_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_SMALL_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_ROAD.get());
+        searedDrop(ForgeweaveBlocks.SEARED_TILE.get());
+        searedDrop(ForgeweaveBlocks.SEARED_CREEPER.get());
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> searedDrop(block.get())); // #1476
 
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274): stairs always drop themselves
         // (upstream's BlockSearedStairs overrides no loot either); slabs use vanilla's own
@@ -194,15 +205,15 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         dropSelf(ForgeweaveBlocks.DEEP_CORE.get()); // #845
         dropSelf(ForgeweaveBlocks.SEARED_FURNACE_CONTROLLER.get()); // #442
         dropSelf(ForgeweaveBlocks.SEARED_RESERVOIR_CONTROLLER.get()); // T44/#475
-        dropSelf(ForgeweaveBlocks.SEARED_DRAIN.get());
+        searedDrop(ForgeweaveBlocks.SEARED_DRAIN.get());
         // #972 -- the energized tank. Its fuel sample and energy buffer stay in the world rather
         // than riding the dropped stack: a sample is one bucket of a fluid a player can pour back in,
         // and a buffer that survived being mined would be a free battery. Plain dropSelf, like the
         // drain, rather than the tank family's tankDrop.
         dropSelf(ForgeweaveBlocks.ENERGIZED_TANK.get());
         // #277 -- the duct's filter item is dropped by SearedDuctBlock#onRemove, not by this table.
-        dropSelf(ForgeweaveBlocks.SEARED_DUCT.get());
-        dropSelf(ForgeweaveBlocks.SEARED_CHUTE.get());
+        searedDrop(ForgeweaveBlocks.SEARED_DUCT.get());
+        searedDrop(ForgeweaveBlocks.SEARED_CHUTE.get());
         // #986 -- the fluid stays with the block; CasterBlock#onRemove spills the items.
         add(ForgeweaveBlocks.SEARED_CASTER.get(),
                 tankDrop(ForgeweaveBlocks.SEARED_CASTER.get(), ForgeweaveDataComponents.FLUID_CONTENTS.get()));
@@ -215,7 +226,7 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         add(ForgeweaveBlocks.SEARED_WINDOW.get(), tankDrop(ForgeweaveBlocks.SEARED_WINDOW.get()));
 
         // Plain seared glass (docs/SCOPE.md M3.3 issue #289): no BlockEntity/held state, plain self-drop.
-        dropSelf(ForgeweaveBlocks.SEARED_GLASS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_GLASS.get());
 
         // #100 -- casting (docs/SCOPE.md M2 issue #100). Held items and any in-flight fluid are
         // dropped by the block entity itself (CastingBlock#onRemove, FaucetBlockEntity), so the
@@ -289,7 +300,24 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     private LootTable.Builder tankDrop(Block block) {
-        return tankDrop(block, ForgeweaveDataComponents.FLUID_CONTENT.get());
+        return tankDrop(block, ForgeweaveDataComponents.FLUID_CONTENT.get()).apply(keptLook(block));
+    }
+
+    /** A seared block drops itself, with its look on it if it keeps one. */
+    private void searedDrop(Block block) {
+        add(block, createSingleItemTable(block).apply(keptLook(block)));
+    }
+
+    /**
+     * Copies the look onto the drop unless a core painted it. Naming the four painted values keeps this
+     * right for every look added later.
+     */
+    private static LootItemFunction.Builder keptLook(Block block) {
+        return CopyBlockState.copyState(block).copy(SearedTier.LOOK).when(InvertedLootItemCondition.invert(
+                AnyOfCondition.anyOf(Arrays.stream(SmelteryCore.values()).map(SearedLook::painted)
+                        .map(look -> LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(
+                                StatePropertiesPredicate.Builder.properties().hasProperty(SearedTier.LOOK, look)))
+                        .toArray(LootItemCondition.Builder[]::new))));
     }
 
     private LootTable.Builder tankDrop(Block block, DataComponentType<?> contents) {

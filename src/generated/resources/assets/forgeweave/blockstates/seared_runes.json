@@ -28,6 +28,62 @@
         "model": "forgeweave:block/seared_runes_m_end"
       }
     ],
+    "tier=kept_deep": [
+      {
+        "model": "forgeweave:block/seared_runes_a_deep"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_e_deep"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_g_deep"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_m_deep"
+      }
+    ],
+    "tier=kept_end": [
+      {
+        "model": "forgeweave:block/seared_runes_a_end"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_e_end"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_g_end"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_m_end"
+      }
+    ],
+    "tier=kept_nether": [
+      {
+        "model": "forgeweave:block/seared_runes_a_nether"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_e_nether"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_g_nether"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_m_nether"
+      }
+    ],
+    "tier=kept_standard": [
+      {
+        "model": "forgeweave:block/seared_runes_a"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_e"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_g"
+      },
+      {
+        "model": "forgeweave:block/seared_runes_m"
+      }
+    ],
     "tier=nether": [
       {
         "model": "forgeweave:block/seared_runes_a_nether"

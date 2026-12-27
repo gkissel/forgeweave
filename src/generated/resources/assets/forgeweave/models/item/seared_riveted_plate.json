@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_riveted_plate"
+  "parent": "forgeweave:block/seared_riveted_plate",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_riveted_plate_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_riveted_plate_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_riveted_plate_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

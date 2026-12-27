@@ -36,6 +36,7 @@ import dev.emi.emi.api.stack.EmiStackInteraction;
 import dev.emi.emi.api.widget.Bounds;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.client.SmelteryScreen;
 import dev.gkissel.forgeweave.client.SmelteryScreen.TankHover;
@@ -53,6 +54,7 @@ import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 
 /**
  * Forgeweave's native EMI plugin (issue #971): all 17 recipe categories the JEI plugin has, with
@@ -111,13 +113,16 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         registerFillHandlers(registry);
         if (!jeiBridged) {
             registerRetexturedCrafting(registry);
+            registerSearedLooks(registry);
         }
         hideDisabledRecipes(registry);
         // Issue #1336: EMI indexes fluids off the registry and items off the creative tabs as they were
         // last built, so both go through the toggles again here.
         registry.removeEmiStacks(stack -> stack.getKey() instanceof Fluid fluid
                 ? !MaterialFamily.fluidEnabled(fluid)
-                : !ContentFamilies.itemEnabled(stack.getItemStack()));
+                : !ContentFamilies.itemEnabled(stack.getItemStack())
+                        // One entry per look, the same as JEI: see SubtypeKeys#look.
+                        || SearedLook.of(stack.getItemStack()) != null && !stack.getItemStack().is(ForgeweaveItems.SEARED_BRICKS.get()));
 
         // Issue #752: Mending Moss is made at a bookshelf, by no datapack recipe, so without this page
         // it would have an empty recipe tab and no clue how it is made.
@@ -143,6 +148,15 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         registry.removeRecipes(recipe -> ids.contains(recipe.getId()) && !(recipe instanceof RetexturedCraftingEmiRecipe));
         for (RecipeHolder<CraftingRecipe> holder : retextured) {
             registry.addRecipe(new RetexturedCraftingEmiRecipe(holder, (RetexturedShapedRecipe) holder.value()));
+        }
+    }
+
+    /** The JEI plugin's {@code SearedLookCraftingExtension}, for EMI without JEI. EMI draws no special recipe on its own. */
+    private static void registerSearedLooks(EmiRegistry registry) {
+        for (RecipeHolder<CraftingRecipe> holder : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            if (holder.value() instanceof SearedLookRecipe recipe) {
+                registry.addRecipe(new SearedLookEmiRecipe(holder, recipe));
+            }
         }
     }
 
@@ -288,6 +302,8 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
                 ForgeweaveItems.STENCIL_TABLE.get(), ForgeweaveItems.DRYING_RACK.get())) {
             registry.setDefaultComparison(station, texture);
         }
+        registry.setDefaultComparison(ForgeweaveItems.SEARED_BRICKS.get(),
+                Comparison.compareData(stack -> SubtypeKeys.look(stack.getItemStack())));
     }
 
     /**
