@@ -2,15 +2,21 @@ package dev.gkissel.forgeweave.client.book;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 
 import net.minecraft.resources.Identifier;
 
+import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.trait.TraitFamilies;
+import dev.gkissel.forgeweave.trait.TraitSides;
+import dev.gkissel.forgeweave.trait.TraitSides.Side;
 
 /**
  * The guide book's traits reference, read out of the material registry at book-open time (issue
@@ -26,11 +32,17 @@ import dev.gkissel.forgeweave.trait.TraitFamilies;
  */
 public final class BookTraits {
 
-    /** One level of a family: the id a material names, and every material that names it. */
-    public record Rung(Identifier id, int level, List<Identifier> materials) {
+    /**
+     * One level of a family: the id a material names, every material that names it, and what it works on.
+     *
+     * @param sides the sides the trait has an effect on ({@link TraitSides}), less those no listed
+     *              material gives it to; empty when nobody can tell
+     */
+    public record Rung(Identifier id, int level, List<Identifier> materials, Set<Side> sides) {
 
         public Rung {
             materials = List.copyOf(materials);
+            sides = Set.copyOf(sides);
         }
     }
 
@@ -61,9 +73,44 @@ public final class BookTraits {
         public int maxLevel() {
             return this.rungs.get(this.rungs.size() - 1).level();
         }
+
+        /** Whether every level works on the same things, so the page has to say it only once. */
+        public boolean sameSides() {
+            return this.rungs.stream().map(Rung::sides).distinct().count() == 1;
+        }
     }
 
+    /** "Works on tools", "Works on armor" and "Works on tools and armor" (issue #1592). */
+    public static final String WORKS_ON_TOOLS = "book.forgeweave.trait.works_on.tools";
+    public static final String WORKS_ON_ARMOR = "book.forgeweave.trait.works_on.armor";
+    public static final String WORKS_ON_BOTH = "book.forgeweave.trait.works_on.both";
+
     private BookTraits() {
+    }
+
+    /** The lang key that says what a trait with these sides works on, or empty when nobody can tell. */
+    public static Optional<String> worksOnKey(Set<Side> sides) {
+        if (sides.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(sides.size() > 1 ? WORKS_ON_BOTH : sides.contains(Side.ARMOR) ? WORKS_ON_ARMOR : WORKS_ON_TOOLS);
+    }
+
+    /**
+     * The sides whose parts get {@code trait} from {@code material}. Heavy armor's large plate counts as
+     * armor: any head material makes one, and it takes the traits in the plating's scope.
+     */
+    private static Set<Side> grantedTo(Material material, Identifier trait) {
+        Set<Side> sides = EnumSet.noneOf(Side.class);
+        for (PartItem.Kind kind : PartItem.Kind.values()) {
+            boolean armor = kind == PartItem.Kind.PLATING || kind == PartItem.Kind.MAILLE;
+            boolean makes = kind != PartItem.Kind.NONE && material.hasStatsFor(kind)
+                    || armor && material.hasStatsFor(PartItem.Kind.HEAD);
+            if (makes && material.traits().forPart(kind).contains(trait)) {
+                sides.add(armor ? Side.ARMOR : Side.TOOL);
+            }
+        }
+        return sides;
     }
 
     /**
@@ -84,7 +131,13 @@ public final class BookTraits {
                         : new ArrayList<>(rung.materials());
                 granted.add(entry.getKey());
                 granted.sort(Comparator.comparing(Identifier::getPath));
-                levels.put(level, new Rung(rung == null ? trait : rung.id(), level, granted));
+                Set<Side> sides = EnumSet.noneOf(Side.class);
+                sides.addAll(grantedTo(entry.getValue(), trait));
+                sides.retainAll(TraitSides.of(trait));
+                if (rung != null) {
+                    sides.addAll(rung.sides());
+                }
+                levels.put(level, new Rung(rung == null ? trait : rung.id(), level, granted, sides));
             }
         }
         Map<String, Family> families = new LinkedHashMap<>();

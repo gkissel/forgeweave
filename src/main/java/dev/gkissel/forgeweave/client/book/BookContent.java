@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import dev.gkissel.forgeweave.client.book.BookPage.IconGridPage;
 import dev.gkissel.forgeweave.client.book.BookPage.ListingPage;
@@ -59,14 +60,13 @@ public final class BookContent {
     /** The materials chapter's opening page: the progression ladder, one row per stage (#1104). */
     public static final String MATERIAL_STAGES_TITLE = "book.forgeweave.materials.stages";
 
-    /** The traits reference at the back of the materials chapter, and its row on the ladder page. */
+    /** The traits reference in the materials chapter, its button on the index and its row on the ladder page. */
     public static final String TRAITS_TITLE = "book.forgeweave.materials.traits";
     public static final String TRAITS_INDEX_TEXT = "book.forgeweave.materials.traits_index";
 
     /** The A to Z index right behind the ladder page, and its row on the ladder page (issue #1225). */
     public static final String MATERIALS_AZ_TITLE = "book.forgeweave.materials.a_to_z";
     public static final String MATERIALS_AZ_INDEX_TEXT = "book.forgeweave.materials.a_to_z_index";
-
 
     /**
      * Every assembled tool the book lists, in {@code book/sections/tools.json}'s order -- the 1.12
@@ -208,25 +208,41 @@ public final class BookContent {
      * {@code ContentSectionList} of up to nine section buttons per page, every section but the
      * index itself getting a button that jumps to its first page. The buttons' targets are
      * book-global page indices (the index section starts at page 0, so the screen's
-     * section-relative arithmetic still holds). Public for {@code BookIndexPagesTest}, which feeds it
+     * section-relative arithmetic still holds). The traits reference gets a button too, right behind
+     * the chapter it sits in, since players did not find it there (issue #1592). Public for {@code BookIndexPagesTest}, which feeds it
      * more sections than the shipped book has.
      */
     public static BookSection indexSection(List<BookSection> others) {
+        int buttons = others.size() + (int) others.stream().filter(section -> traitsPage(section) >= 0).count();
         int indexPages = Math.max(1,
-                (others.size() + BookLayout.INDEX_PAGE_SECTIONS - 1) / BookLayout.INDEX_PAGE_SECTIONS);
-        List<BookPage> pages = new ArrayList<>();
+                (buttons + BookLayout.INDEX_PAGE_SECTIONS - 1) / BookLayout.INDEX_PAGE_SECTIONS);
+        List<BookLink> links = new ArrayList<>();
         int firstPage = indexPages;
-        int section = 0;
-        for (int page = 0; page < indexPages; page++) {
-            List<BookLink> links = new ArrayList<>();
-            for (int i = 0; i < BookLayout.INDEX_PAGE_SECTIONS && section < others.size(); i++, section++) {
-                BookSection target = others.get(section);
-                links.add(new BookLink(target.titleKey(), null, target.icon(), firstPage));
-                firstPage += target.pages().size();
+        for (BookSection target : others) {
+            links.add(new BookLink(target.titleKey(), null, target.icon(), firstPage));
+            int traits = traitsPage(target);
+            if (traits >= 0) {
+                links.add(new BookLink(TRAITS_TITLE, null, () -> new ItemStack(Items.ENCHANTED_BOOK), firstPage + traits));
             }
-            pages.add(new SectionListPage("page" + (page + 1), List.copyOf(links)));
+            firstPage += target.pages().size();
+        }
+        List<BookPage> pages = new ArrayList<>();
+        for (int page = 0; page < indexPages; page++) {
+            int first = page * BookLayout.INDEX_PAGE_SECTIONS;
+            pages.add(new SectionListPage("page" + (page + 1), List.copyOf(
+                    links.subList(first, Math.min(first + BookLayout.INDEX_PAGE_SECTIONS, links.size())))));
         }
         return new BookSection("book.forgeweave.section.index", () -> ItemStack.EMPTY, List.copyOf(pages));
+    }
+
+    /** Where the traits reference's listing sits in {@code section}, or -1. */
+    private static int traitsPage(BookSection section) {
+        for (int page = 0; page < section.pages().size(); page++) {
+            if (section.pages().get(page) instanceof ListingPage listing && listing.titleKey().equals(TRAITS_TITLE)) {
+                return page;
+            }
+        }
+        return -1;
     }
 
     /**
@@ -245,7 +261,9 @@ public final class BookContent {
      *   <li>the authored intro pages;
      *   <li>per stage, in ladder order: the stage's icon grid, then its material pages in
      *       {@link BookMaterialOrder}'s order;
-     *   <li>the traits reference: its own listing page, then one page per trait family.
+     *   <li>the traits reference: its own listing page, then one page per trait family;
+     *   <li>every material page again, sorted by name (issue #1592). The A to Z index opens these, so
+     *       turning the page from there leads to the next name, while a stage's pages stay in stage order.
      * </ol>
      *
      * <p>A link is section-relative, so the page indices are counted as the list is built -- the
@@ -253,7 +271,7 @@ public final class BookContent {
      *
      * <p>The traits reference sits at the back of this chapter rather than in a section of its own
      * because the chapter list is the tutorial order (issue #1105). It is the same material data
-     * read the other way round, so this is where it belongs anyway.
+     * read the other way round, so this is where it belongs anyway. The book's index has a button for it.
      */
     private static List<BookPage> withMaterials(List<BookPage> authored,
             List<BookMaterialOrder.Stage> ladder, List<BookTraits.Family> families,
@@ -265,6 +283,7 @@ public final class BookContent {
         List<BookLink> stageRows = new ArrayList<>();
         stageRows.add(new BookLink(MATERIALS_AZ_TITLE, null, null, azPage, MATERIALS_AZ_INDEX_TEXT));
         Map<Identifier, BookLink> materialLinks = new HashMap<>();
+        Map<Identifier, MaterialPage> pageOf = new HashMap<>();
         List<BookPage> stagePages = new ArrayList<>();
         for (BookMaterialOrder.Stage stage : ladder) {
             int gridPage = firstStagePage + stagePages.size();
@@ -279,7 +298,9 @@ public final class BookContent {
                         () -> representativeItem(material), gridPage + 1 + materialPages.size());
                 grid.add(link);
                 materialLinks.put(id, link);
-                materialPages.add(new MaterialPage(id, material, stage.stage()));
+                MaterialPage page = new MaterialPage(id, material, stage.stage());
+                pageOf.put(id, page);
+                materialPages.add(page);
             }
             stagePages.add(new IconGridPage(stage.stage().nameKey(), List.copyOf(grid)));
             stagePages.addAll(materialPages);
@@ -297,21 +318,25 @@ public final class BookContent {
             traitPages.add(new BookPage.TraitPage(family));
         }
 
-        // The same links the stage grids hold, so an A to Z icon and a stage icon for one material
-        // can never jump to different pages.
-        List<BookLink> azGrid = ladder.stream()
-                .flatMap(stage -> stage.materials().stream())
-                .sorted(byName)
-                .map(entry -> materialLinks.get(entry.getKey()))
-                .toList();
+        // Each A to Z icon is the stage icon with another target: the copy of that material's page in
+        // the run by name.
+        int firstByName = traitsIndexPage + 1 + traitPages.size();
+        List<BookLink> azGrid = new ArrayList<>();
+        List<BookPage> byNamePages = new ArrayList<>();
+        ladder.stream().flatMap(stage -> stage.materials().stream()).sorted(byName).forEach(entry -> {
+            BookLink link = materialLinks.get(entry.getKey());
+            azGrid.add(new BookLink(link.labelKey(), link.color(), link.icon(), firstByName + byNamePages.size()));
+            byNamePages.add(new BookPage.MaterialByNamePage(pageOf.get(entry.getKey())));
+        });
 
         List<BookPage> pages = new ArrayList<>();
         pages.add(new ListingPage(MATERIAL_STAGES_TITLE, List.copyOf(stageRows)));
-        pages.add(new IconGridPage(MATERIALS_AZ_TITLE, azGrid));
+        pages.add(new IconGridPage(MATERIALS_AZ_TITLE, List.copyOf(azGrid)));
         pages.addAll(authored);
         pages.addAll(stagePages);
         pages.add(new ListingPage(TRAITS_TITLE, List.copyOf(traitRows)));
         pages.addAll(traitPages);
+        pages.addAll(byNamePages);
         return List.copyOf(pages);
     }
 
@@ -351,6 +376,7 @@ public final class BookContent {
             case ModifierPage modifier ->
                     "modifier." + modifier.id().getNamespace() + "." + modifier.id().getPath() + ".name";
             case MaterialPage material -> BookMaterialOrder.nameKey(material.id());
+            case BookPage.MaterialByNamePage copy -> BookMaterialOrder.nameKey(copy.page().id());
             case BookPage.TraitPage trait -> trait.family().nameKey();
             case ListingPage listing -> listing.titleKey();
             case IconGridPage listing -> listing.titleKey();
@@ -396,7 +422,10 @@ public final class BookContent {
                 MaterialPageContent.MADE_BY_ALLOYING,
                 MaterialPageContent.ALLOY_INPUT,
                 MaterialPageContent.TRAIT_GRANTED_BY,
-                MaterialPageContent.TRAIT_LEVEL));
+                MaterialPageContent.TRAIT_LEVEL,
+                BookTraits.WORKS_ON_TOOLS,
+                BookTraits.WORKS_ON_ARMOR,
+                BookTraits.WORKS_ON_BOTH));
         for (MaterialStage stage : MaterialStage.values()) {
             keys.add(stage.nameKey());
             keys.add(stage.unlockKey());

@@ -72,7 +72,42 @@ public final class BookGeometry {
     public static final int COVER_TEXT_COLOR = 0xAE8000;
     public static final int PAGE_NUMBER_COLOR = 0xFFAAAAAA;
 
+    /** The most common pixel of a page, the paper every title is read against. */
+    public static final int PAPER_COLOR = 0xFFFAEE;
+
+    /** The least contrast a title may have with the paper: what WCAG 2.1 asks of large text. */
+    public static final double TITLE_CONTRAST = 3.0;
+
     private BookGeometry() {
+    }
+
+    /**
+     * The color a material's title is written in: the material's own, darkened just far enough to read
+     * on the paper. Only the book uses it, the tools keep the color as it is.
+     */
+    public static int titleColor(int color) {
+        int title = color & 0xFFFFFF;
+        for (int percent = 99; contrast(title, PAPER_COLOR) < TITLE_CONTRAST; percent--) {
+            title = (color >> 16 & 0xFF) * percent / 100 << 16 | (color >> 8 & 0xFF) * percent / 100 << 8
+                    | (color & 0xFF) * percent / 100;
+        }
+        return title;
+    }
+
+    /** WCAG's contrast ratio of two colors, from 1 for the same color to 21 for black on white. */
+    public static double contrast(int first, int second) {
+        double a = luminance(first);
+        double b = luminance(second);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }
+
+    private static double luminance(int color) {
+        return 0.2126 * linear(color >> 16 & 0xFF) + 0.7152 * linear(color >> 8 & 0xFF) + 0.0722 * linear(color & 0xFF);
+    }
+
+    private static double linear(int channel) {
+        double value = channel / 255.0;
+        return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
     }
 
     /** X of the spread blit (and the cover-tinted backdrop): {@code width/2 - PAGE_WIDTH_UNSCALED}. */

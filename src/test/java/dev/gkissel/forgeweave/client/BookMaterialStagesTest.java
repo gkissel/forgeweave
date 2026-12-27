@@ -51,6 +51,7 @@ import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialStage;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
+import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
  * Issue #1104: the guide book's materials chapter was one alphabetical run of 216 pages, so nothing
@@ -362,6 +363,31 @@ class BookMaterialStagesTest {
         assertEquals(List.of(1, 2, 3), evolved.rungs().stream().map(BookTraits.Rung::level).toList());
         assertEquals(3, evolved.maxLevel());
         assertEquals("trait.forgeweave.evolved.name", evolved.nameKey());
+    }
+
+    /**
+     * Issue #1592: what a trait page says it works on is what {@link TraitSides} reads off the trait, less
+     * a side no material gives it to.
+     */
+    @Test
+    void aTraitPageSaysWhatTheTraitWorksOn() throws Exception {
+        Map<String, BookTraits.Rung> rungs = new java.util.HashMap<>();
+        BookTraits.families(shippedMaterials()).forEach(family ->
+                family.rungs().forEach(rung -> rungs.put(rung.id().getPath(), rung)));
+
+        for (BookTraits.Rung rung : rungs.values()) {
+            assertTrue(TraitSides.of(rung.id()).containsAll(rung.sides()), rung.id() + " says " + rung.sides());
+        }
+        assertEquals(BookTraits.WORKS_ON_TOOLS, worksOn(rungs, "autosmelt"));
+        assertEquals(BookTraits.WORKS_ON_ARMOR, worksOn(rungs, "vinewarden"));
+        assertEquals(BookTraits.WORKS_ON_BOTH, worksOn(rungs, "ecological"));
+        // Magnetic has hooks that run on a worn piece, but iron and its kin give armor something else.
+        assertEquals(BookTraits.WORKS_ON_TOOLS, worksOn(rungs, "magnetic"));
+        assertTrue(BookTraits.worksOnKey(Set.of()).isEmpty(), "a trait nobody can place gets no line");
+    }
+
+    private static String worksOn(Map<String, BookTraits.Rung> rungs, String trait) {
+        return BookTraits.worksOnKey(rungs.get(trait).sides()).orElseThrow();
     }
 
     @Test
