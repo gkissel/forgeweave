@@ -31,6 +31,7 @@ import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ModifierPlan;
+import dev.gkissel.forgeweave.modifier.ModifierReplacement;
 import dev.gkissel.forgeweave.modifier.PlannedModifier;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
 
@@ -111,7 +112,11 @@ public record Blueprint(Identifier tool, List<Identifier> materials, List<Planne
         return new Blueprint(tool, changed, modifiers);
     }
 
-    /** This plan with {@code id} at {@code level}: in its old place if it was there, last if not, gone at 0. */
+    /**
+     * This plan with {@code id} at {@code level}: in its old place if it was there, last if not, gone at 0.
+     * Whatever {@code id} takes the place of leaves the plan, as it leaves the tool at the station, unless
+     * {@code id} needs it on first.
+     */
     public Blueprint withModifier(Identifier id, int level) {
         List<PlannedModifier> changed = new ArrayList<>(modifiers);
         int at = 0;
@@ -123,6 +128,7 @@ public record Blueprint(Identifier tool, List<Identifier> materials, List<Planne
         }
         if (level > 0) {
             changed.add(at, new PlannedModifier(id, level));
+            changed.removeIf(other -> ModifierReplacement.wastes(id, other.id()));
         }
         return withModifiers(changed);
     }
