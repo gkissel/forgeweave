@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "type": "neoforge:difference",
+    "base": {
+      "tag": "forgeweave:seared_patterns"
+    },
+    "subtracted": {
+      "item": "forgeweave:seared_triangle_bricks"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "forgeweave:seared_triangle_bricks"
+  }
+}

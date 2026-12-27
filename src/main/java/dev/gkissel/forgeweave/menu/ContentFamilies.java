@@ -3,10 +3,12 @@ package dev.gkissel.forgeweave.menu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -101,8 +103,9 @@ public final class ContentFamilies {
     /**
      * Whether {@code item} is obtainable under the current family toggles, whatever it is made of: false for a tool of an off
      * family, for the parts, patterns and casts that serve only off families, for a Slimesling, a
-     * Drying Rack or a small gadget while {@code gadgets} is off, and for the Modifier Worktable,
-     * the borderless clear glasses and the clear glass panes while their own toggles are. Anything else -- every other block,
+     * Drying Rack or a small gadget while {@code gadgets} is off, and for the Modifier Worktable, the
+     * Casters, the borderless clear glasses, the clear glass panes and the decorative seared blocks while
+     * their own toggles are. Anything else -- every other block,
      * ingot, fluid bucket and modifier item -- answers true, since no family owns it.
      *
      * <p>Matched off the item's own registry name rather than off an item-to-family map: part items
@@ -133,6 +136,9 @@ public final class ContentFamilies {
         if (item == ForgeweaveItems.SEARED_CASTER.get() || item == ForgeweaveItems.ALLOY_CASTER.get()
                 || item == ForgeweaveItems.CASTER_HUB.get()) {
             return ForgeweaveConfig.enabled(ForgeweaveConfig.SEARED_CASTER);
+        }
+        if (item instanceof BlockItem blockItem && ForgeweaveBlocks.isDecorativeSeared(blockItem.getBlock())) {
+            return ForgeweaveConfig.enabled(ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS);
         }
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (!id.getNamespace().equals(Forgeweave.MODID)) {

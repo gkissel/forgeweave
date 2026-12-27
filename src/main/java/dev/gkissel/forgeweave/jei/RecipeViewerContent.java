@@ -12,7 +12,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -20,6 +22,8 @@ import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.material.Fluid;
 
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -229,8 +233,22 @@ public record RecipeViewerContent(
                 .filter(holder -> (holder.value() instanceof GatedShapedRecipe
                                 || holder.value() instanceof GatedShapelessRecipe
                                 || holder.value() instanceof RetexturedShapedRecipe)
-                        && !ContentFamilies.itemEnabled(holder.value().getResultItem(RegistryAccess.EMPTY)))
+                        && !ContentFamilies.itemEnabled(holder.value().getResultItem(RegistryAccess.EMPTY))
+                        || holder.id().getNamespace().equals(Forgeweave.MODID)
+                                && holder.value().getIngredients().stream()
+                                        .anyMatch(RecipeViewerContent::isDecorativeSearedOff))
                 .toList();
+    }
+
+    /**
+     * Whether {@code input} takes one decorative seared block and nothing else, with their toggle off
+     * (issue #1476). Those blocks still craft back into Seared Bricks, and listing that would show them.
+     */
+    private static boolean isDecorativeSearedOff(Ingredient input) {
+        return !input.isEmpty() && input.getItems().length == 1
+                && input.getItems()[0].getItem() instanceof BlockItem block
+                && ForgeweaveBlocks.isDecorativeSeared(block.getBlock())
+                && !ContentFamilies.itemEnabled(block);
     }
 
     /**

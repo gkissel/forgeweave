@@ -16,6 +16,7 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,6 +55,7 @@ import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -778,6 +780,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         searedConversion(recipeOutput, ForgeweaveBlocks.SEARED_ROAD.get(), ForgeweaveBlocks.SEARED_PAVER.get(), "seared_paver_from_road");
 
         buildSearedStairsSlabRecipes(recipeOutput);
+        buildDecorativeSearedRecipes(recipeOutput);
 
         buildBrownstoneRecipes(recipeOutput);
 
@@ -915,6 +918,69 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .define('A', ForgeweaveItems.SEARED_BRICK.get())
                 .unlockedBy("has_seared_brick", has(ForgeweaveItems.SEARED_BRICK.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_slab_bricks_from_seared_brick"));
+    }
+
+    /**
+     * Issue #1476. The stonecutter turns any seared pattern into any other, one for one: a recipe per
+     * result, taking {@link ForgeweaveItemTagsProvider#SEARED_PATTERNS} minus that result. Cracked bricks
+     * are a result only. Seared Bricks smelt into them for experience, so a way back would let a furnace
+     * and a stonecutter make it forever.
+     *
+     * <p>At the crafting table each decorative block is at most five crafts from Seared Bricks. Two
+     * bricks side by side, two stacked, or four in a square start a chain of one-for-one swaps, and the
+     * last block of each chain goes back to Seared Bricks. The 1.12 cycle above already owns the lone
+     * Seared Bricks, which is why the chains start on shapes no other recipe uses.
+     *
+     * <p>Recipes that make a decorative block are gated, so {@code decorativeSearedBlocks} can switch
+     * them off; the ones that make an older pattern are not.
+     */
+    private void buildDecorativeSearedRecipes(RecipeOutput recipeOutput) {
+        for (Holder<Item> pattern : List.of(ForgeweaveItems.SEARED_STONE, ForgeweaveItems.SEARED_PAVER,
+                ForgeweaveItems.SEARED_BRICKS, ForgeweaveItems.SEARED_CRACKED_BRICKS, ForgeweaveItems.SEARED_FANCY_BRICKS,
+                ForgeweaveItems.SEARED_SQUARE_BRICKS, ForgeweaveItems.SEARED_TRIANGLE_BRICKS,
+                ForgeweaveItems.SEARED_SMALL_BRICKS, ForgeweaveItems.SEARED_ROAD, ForgeweaveItems.SEARED_TILE,
+                ForgeweaveItems.SEARED_CREEPER)) {
+            searedPatternCutting(recipeOutput, StonecutterRecipe::new, pattern.value());
+        }
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block ->
+                searedPatternCutting(recipeOutput, GatedStonecutterRecipe::new, block.get()));
+
+        decorativeSearedChain(recipeOutput, List.of("##"), ForgeweaveBlocks.SEARED_LONG_BRICKS.get(),
+                ForgeweaveBlocks.SEARED_SMOOTH_COURSES.get(), ForgeweaveBlocks.SEARED_HERRINGBONE.get(),
+                ForgeweaveBlocks.SEARED_WEAVE.get());
+        decorativeSearedChain(recipeOutput, List.of("##", "##"), ForgeweaveBlocks.SEARED_FRAME.get(),
+                ForgeweaveBlocks.SEARED_CHISELED_STONE.get(), ForgeweaveBlocks.SEARED_BRACE.get(),
+                ForgeweaveBlocks.SEARED_RIVETED_PLATE.get(), ForgeweaveBlocks.SEARED_RUNES.get());
+        decorativeSearedChain(recipeOutput, List.of("#", "#"), ForgeweaveBlocks.SEARED_PILLAR.get(),
+                ForgeweaveBlocks.SEARED_ROPE_TRIM.get(), ForgeweaveBlocks.SEARED_HONEYCOMB.get(),
+                ForgeweaveBlocks.SEARED_SCALES.get());
+    }
+
+    private void searedPatternCutting(RecipeOutput recipeOutput, SingleItemRecipe.Factory<?> factory, ItemLike result) {
+        TagKey<Item> patterns = ForgeweaveItemTagsProvider.SEARED_PATTERNS;
+        new SingleItemRecipeBuilder(RecipeCategory.BUILDING_BLOCKS, factory,
+                DifferenceIngredient.of(Ingredient.of(patterns), Ingredient.of(result)), result, 1)
+                .unlockedBy("has_seared_pattern", has(patterns))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
+                        BuiltInRegistries.ITEM.getKey(result.asItem()).getPath() + "_from_seared_patterns_stonecutting"));
+    }
+
+    /** {@code shape} filled with Seared Bricks makes as many of {@code first}; each block then swaps for the next. */
+    private void decorativeSearedChain(RecipeOutput recipeOutput, List<String> shape, Block first, Block... rest) {
+        RecipeOutput gatedOutput = gated(recipeOutput);
+        int bricks = shape.size() * shape.getFirst().length();
+        ShapedRecipeBuilder entry = ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, first, bricks);
+        shape.forEach(entry::pattern);
+        entry.define('#', ForgeweaveBlocks.SEARED_BRICKS.get())
+                .unlockedBy("has_seared_bricks", has(ForgeweaveBlocks.SEARED_BRICKS.get()))
+                .save(gatedOutput);
+        Block last = first;
+        for (Block next : rest) {
+            searedConversion(gatedOutput, last, next, null);
+            last = next;
+        }
+        searedConversion(recipeOutput, last, ForgeweaveBlocks.SEARED_BRICKS.get(),
+                "seared_bricks_from_" + BuiltInRegistries.BLOCK.getKey(last).getPath());
     }
 
     /**
@@ -1269,6 +1335,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         };
     }
 
+    /** Writes each recipe under its gated serializer, so its result's content toggle can switch it off. */
     private static RecipeOutput gated(RecipeOutput output) {
         return new RecipeOutput() {
             @Override
@@ -1278,7 +1345,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
             @Override
             public void accept(ResourceLocation id, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
-                output.accept(id, new GatedShapedRecipe((ShapedRecipe) recipe), advancement, conditions);
+                output.accept(id, recipe instanceof ShapedRecipe shaped ? new GatedShapedRecipe(shaped)
+                        : new GatedShapelessRecipe((ShapelessRecipe) recipe), advancement, conditions);
             }
         };
     }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "tier=deep": {
+      "model": "forgeweave:block/seared_brace_deep"
+    },
+    "tier=end": {
+      "model": "forgeweave:block/seared_brace_end"
+    },
+    "tier=nether": {
+      "model": "forgeweave:block/seared_brace_nether"
+    },
+    "tier=standard": {
+      "model": "forgeweave:block/seared_brace"
+    }
+  }
+}
