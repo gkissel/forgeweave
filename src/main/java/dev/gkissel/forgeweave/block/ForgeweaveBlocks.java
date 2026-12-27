@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
@@ -254,6 +255,40 @@ public final class ForgeweaveBlocks {
     public static final DeferredBlock<TieredSearedBlock> SEARED_ROAD = searedBlock("seared_road");
     public static final DeferredBlock<TieredSearedBlock> SEARED_TILE = searedBlock("seared_tile");
     public static final DeferredBlock<TieredSearedBlock> SEARED_CREEPER = searedBlock("seared_creeper");
+
+    // Issue #1476: thirteen more patterns, Forgeweave's own art with no 1.12 counterpart (the family
+    // above already has every BlockSeared type). They tier, melt and count as smeltery wall and floor
+    // like the twelve, and have no stairs or slabs. DECORATIVE_SEARED lists them in creative-tab order.
+    private static final List<DeferredBlock<? extends Block>> DECORATIVE_SEARED_BLOCKS = new ArrayList<>();
+    public static final List<DeferredBlock<? extends Block>> DECORATIVE_SEARED =
+            Collections.unmodifiableList(DECORATIVE_SEARED_BLOCKS);
+
+    public static final DeferredBlock<TieredSearedBlock> SEARED_LONG_BRICKS =
+            decorativeSeared("seared_long_bricks", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_SMOOTH_COURSES =
+            decorativeSeared("seared_smooth_courses", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_HERRINGBONE =
+            decorativeSeared("seared_herringbone", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_WEAVE =
+            decorativeSeared("seared_weave", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_FRAME =
+            decorativeSeared("seared_frame", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_CHISELED_STONE =
+            decorativeSeared("seared_chiseled_stone", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_BRACE =
+            decorativeSeared("seared_brace", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_RIVETED_PLATE =
+            decorativeSeared("seared_riveted_plate", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_RUNES =
+            decorativeSeared("seared_runes", TieredSearedBlock::new);
+    public static final DeferredBlock<SearedPillarBlock> SEARED_PILLAR =
+            decorativeSeared("seared_pillar", SearedPillarBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_ROPE_TRIM =
+            decorativeSeared("seared_rope_trim", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_HONEYCOMB =
+            decorativeSeared("seared_honeycomb", TieredSearedBlock::new);
+    public static final DeferredBlock<TieredSearedBlock> SEARED_SCALES =
+            decorativeSeared("seared_scales", TieredSearedBlock::new);
 
     // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274): upstream 1.12's BlockSearedStairs and
     // the two BlockSearedSlab(2) blocks together cover all 12 SearedType variants above, split here
@@ -1029,6 +1064,18 @@ public final class ForgeweaveBlocks {
     /** A plain seared block that follows its core's tier (SearedTier); still no block entity. */
     private static DeferredBlock<TieredSearedBlock> searedBlock(String name) {
         return BLOCKS.registerBlock(name, TieredSearedBlock::new, () -> searedProperties());
+    }
+
+    private static <T extends Block> DeferredBlock<T> decorativeSeared(String name,
+            Function<BlockBehaviour.Properties, T> factory) {
+        DeferredBlock<T> block = BLOCKS.registerBlock(name, factory, () -> searedProperties());
+        DECORATIVE_SEARED_BLOCKS.add(block);
+        return block;
+    }
+
+    /** Whether {@code block} is one of issue #1476's thirteen decorative seared blocks. */
+    public static boolean isDecorativeSeared(Block block) {
+        return DECORATIVE_SEARED.stream().anyMatch(entry -> entry.get() == block);
     }
 
     /** Whether {@code block} is one of the seared stairs or slabs (issue #274). */

@@ -1,0 +1,10 @@
+{
+  "type": "forgeweave:gated_shapeless",
+  "category": "building",
+  "ingredients": [
+    "forgeweave:seared_herringbone"
+  ],
+  "result": {
+    "id": "forgeweave:seared_weave"
+  }
+}

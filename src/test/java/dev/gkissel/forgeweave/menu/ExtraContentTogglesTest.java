@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
@@ -25,12 +27,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.config.LoadedServerConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
- * Issue #1336: {@code modifierWorktable} and {@code borderlessGlass}, and #986's {@code searedCaster},
+ * Issue #1336: {@code modifierWorktable} and {@code borderlessGlass}, #986's {@code searedCaster} and
+ * #1476's {@code decorativeSearedBlocks},
  * on, off and under classic, at
  * {@link ContentFamilies#itemEnabled}, plus the generated recipes that carry the gate. Runs against
  * in-memory configs, which are unloaded again after each test because the specs are static.
@@ -80,6 +84,7 @@ class ExtraContentTogglesTest {
         assertTrue(ForgeweaveConfig.MODIFIER_WORKTABLE.get());
         assertTrue(ForgeweaveConfig.BORDERLESS_GLASS.get());
         assertTrue(ForgeweaveConfig.CLEAR_GLASS_PANES.get());
+        assertTrue(ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS.get());
         assertEquals(List.of(), hidden());
     }
 
@@ -94,6 +99,13 @@ class ExtraContentTogglesTest {
         ForgeweaveConfig.SEARED_CASTER.set(false);
         assertEquals(List.of(ForgeweaveItems.SEARED_CASTER.get(), ForgeweaveItems.ALLOY_CASTER.get(),
                 ForgeweaveItems.CASTER_HUB.get()), hidden());
+    }
+
+    @Test
+    void theDecorativeSearedToggleHidesTheThirteenAlone() {
+        ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS.set(false);
+        assertEquals(13, ForgeweaveBlocks.DECORATIVE_SEARED.size());
+        assertEquals(ForgeweaveBlocks.DECORATIVE_SEARED.stream().<Item>map(block -> block.get().asItem()).toList(), hidden());
     }
 
     @Test
@@ -124,6 +136,8 @@ class ExtraContentTogglesTest {
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.MODIFIER_WORKTABLE.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.BORDERLESS_CLEAR_GLASS.get()));
         assertFalse(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS_PANE.get()));
+        assertFalse(ContentFamilies.itemEnabled(ForgeweaveBlocks.SEARED_RUNES.get().asItem()));
+        assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.SEARED_CREEPER.get()));
         assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS.get()));
         assertTrue(ForgeweaveConfig.MODIFIER_WORKTABLE.get() && ForgeweaveConfig.BORDERLESS_GLASS.get());
 
@@ -138,6 +152,9 @@ class ExtraContentTogglesTest {
         int worktable = 0;
         int caster = 0;
         int panes = 0;
+        int seared = 0;
+        Set<String> decorative = ForgeweaveBlocks.DECORATIVE_SEARED.stream()
+                .map(block -> block.getId().toString()).collect(Collectors.toSet());
         try (Stream<Path> files = Files.walk(recipes())) {
             for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
                 JsonObject recipe = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
@@ -159,6 +176,9 @@ class ExtraContentTogglesTest {
                         || id.equals("forgeweave:caster_hub")) {
                     assertEquals("forgeweave:gated_shaped", type, file.toString());
                     caster++;
+                } else if (decorative.contains(id)) {
+                    assertTrue(type.startsWith("forgeweave:gated_"), file.toString());
+                    seared++;
                 }
             }
         }
@@ -166,5 +186,6 @@ class ExtraContentTogglesTest {
         assertEquals(33, panes, "blocks into each of the 17 panes, and a dye into each of the 16 stained ones");
         assertEquals(1, worktable);
         assertEquals(3, caster, "both Casters and the Hub");
+        assertEquals(26, seared, "one stonecutting and one crafting recipe for each decorative seared block");
     }
 }

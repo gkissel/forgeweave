@@ -534,6 +534,7 @@ public class ContentFamilyGameTests {
         gated.remove(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "alloy_caster"));
         gated.remove(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "caster_hub"));
         gated.removeIf(id -> id.getPath().contains("clear_glass_pane")); // #1494, behind clearGlassPanes
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> gated.remove(block.getId())); // #1476, likewise
         // The Drying Rack's retextured recipe sits behind the same toggle.
         gated.add(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "drying_rack"));
         Set<Identifier> slings = Stream.of("slime_sling", "blue_slime_sling", "purple_slime_sling",
