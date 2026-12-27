@@ -1079,6 +1079,17 @@ Toggle: `compat.modifierDefinitions`, default `true` (D-M8-5). Read at lookup ra
 
 Verification: `ModifierBehaviorsTest` (codec round trip per behavior, unknown `behavior` and unknown enum value fail loudly with the alternatives listed, a failing `neoforge:conditions` decodes to nothing, a pack-defined entry still saves as `id + level` and still decodes with no definition loaded), `DatapackModifierGameTests` (a gametest-only definition is applied at a real Tool Station and fires; a conditioned one never registers), `CompatToggleGameTests#modifierDefinitionsOffResolveNoPackDefinedModifier`, and the `m973_tool_pack_modifier.snbt` corpus fixture.
 
+### Worn movement and utility modifiers ([#1498](https://github.com/gkissel/forgeweave/issues/1498))
+
+Forgeweave originals, with the numbers the maintainer approved on 2026-12-26. Each costs 1 modifier slot per level, does nothing on a Broken piece, and goes away with the `armor` option and the classic preset like the armor it sits on.
+
+| Modifier | Piece | Levels | Reagent | Effect |
+|---|---|---|---|---|
+| Deft | chestplate | 2 | 4 blocks of redstone a level | +10% block break speed a level |
+| Hushed | chestplate | 1 | 1 echo shard | while sneaking, mobs notice from half the distance |
+
+Hushed is for mobs only: no player ever sees less of another player. Everything worn that conceals (Hushed, Duskward) multiplies, and stops together at 10% of the distance. A zoom modifier was proposed and declined, since the spyglass does it.
+
 ### Non-goals for M8
 
 Curios (D-M8-4, until a back or charm item exists) · a Create blaze burner seam or any other per-mod heat block, superseded by the energized tank (D-M8-3, D-M8-11) · Ars Nouveau · a Create part factory: Forgeweave parts are made at Forgeweave stations (D-M8-16) · a fourth harvest tier above `resonite` (D-M8-10) · liquid or gas forms of any Forgeweave material, which stay molten-only (D-M8-6) · a Mekanism heat handler, since D-M8-11's tank already takes Forge Energy and a second heat protocol buys nothing · Forgeweave recipes that consume its own plates, rods, gears or wires, which exist for other mods (D-M8-6) · item forms for Track A materials, whose own mods own them (D-M8-6) · the tiered smeltery automation block of [#986](https://github.com/gkissel/forgeweave/issues/986), parked (D-M8-14) · GuideME, and any replacement of the in-game book, which already carries the materials handbook, the leveling page and the station pages at 1.12-parity shape ([#974](https://github.com/gkissel/forgeweave/issues/974), confirmed 2026-09-18) · deriving code or assets from Apotheosis, EMI, Curios or Draconic Evolution (JC-A) · toggling Track A material presets (D-M8-5) · activating the Botania presets, which keep waiting for 1.21.1 artifacts on [#857](https://github.com/gkissel/forgeweave/issues/857); the Blood Magic watch was replaced by Neo Vitae on 2026-10-07 ([#858](https://github.com/gkissel/forgeweave/issues/858)) · mirroring, migrating or owning Apotheosis affix data (JC-D) · a Forgeweave enchanting station, or any change to what `allowVanillaEnchanting` means · GameTests that require a live Apotheosis or EMI instance (JC-B: those are checklist lines) · Just Dire Things upgrades on Forgeweave tools and armor, which the mod's own `instanceof` gating makes unreachable (D-M8-22), along with the mixin and the reimplementation that would work around it · custom Epic Fight animations for Forgeweave weapons, until the mod's own animation pipeline and a designer are available (D-M8-23).
