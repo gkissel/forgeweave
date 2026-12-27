@@ -2812,6 +2812,7 @@ public final class ScreenshotHarness {
 
     private static void settlePlanner(Minecraft mc) {
         PlannerHarnessCaptures.Scene scene = PlannerHarnessCaptures.SCENES.get(plannerSceneIndex);
+        PlannerHarnessCaptures.aim(mc, scene, FAILED_FRAMES::add);
         if (!awaitReady(mc, scene.fileName(), () -> mc.gui.screen() instanceof PlannerScreen)) {
             return;
         }

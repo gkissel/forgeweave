@@ -6,6 +6,8 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import org.lwjgl.sdl.SDLScancode;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
@@ -13,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
@@ -35,20 +38,26 @@ import dev.gkissel.forgeweave.client.PlannerWidgets.Grid;
 import dev.gkissel.forgeweave.client.PlannerWidgets.Tab;
 import dev.gkissel.forgeweave.client.PlannerWidgets.TextBox;
 import dev.gkissel.forgeweave.client.PlannerWidgets.TextButton;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierApplication;
+import dev.gkissel.forgeweave.modifier.ModifierCost;
+import dev.gkissel.forgeweave.modifier.ModifierPlan;
+import dev.gkissel.forgeweave.modifier.PlannedModifier;
 import dev.gkissel.forgeweave.planner.Blueprint;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * The tool planner (issue #1240), opened from the Tool Station and Tool Forge. Pick a tool or armor
  * piece, pick a material per part, and read the finished item's stats before spending anything.
- * Client-only: the preview is {@link Blueprint#preview}, the station's own assembly run on the
- * client's copy of the registries, so nothing is asked of the server until the player uses the
- * station's one-click assembly with a pinned plan.
+ * Client-only: the preview is {@link Blueprint#check}, the station's own assembly and modifier rules
+ * run on the client's copy of the registries, so nothing is asked of the server until the player uses
+ * the station's one-click assembly with a pinned plan.
  *
  * <p>Laid out like the station it opens from (issue #1257, {@link PlannerLayout}): tool buttons on
  * the left, the build in the middle, stats on the right, in wood or metal to match that station.
@@ -68,6 +77,11 @@ public class PlannerScreen extends Screen {
     private static final int ERROR_TEXT = 0xFF8B0000;
     private static final int BROKEN_TEXT = 0xFFFF9090;
     private static final int VALUE_TEXT = 0xFFB8B8B8;
+    private static final int FADED_TEXT = 0xFF808080;
+    private static final int REFUSED_TEXT = 0xFFE05050;
+    private static final int FREE_TEXT = 0xFF55FF55;
+    private static final int SLOTS_TEXT = 0xFF1E6B1E;
+    private static final int WARNING_TEXT = 0xFFFFAA00;
 
     @Nullable
     private final Screen parent;
@@ -75,15 +89,28 @@ public class PlannerScreen extends Screen {
     private final List<ToolAssemblyRecipes.Entry> tools;
     @Nullable
     private Blueprint plan;
+    /** What the plan comes to, or {@code null} while it cannot be built at all. */
+    @Nullable
+    private ModifierPlan.Result checked;
     private ItemStack built = ItemStack.EMPTY;
     private View view;
     /** The part whose material the picker is choosing. */
     private int pickingSlot;
+    /** Whether the list shows modifiers instead of {@link #pickingSlot}'s materials (issue #1562). */
+    private boolean pickingModifiers;
     private PlannerChoices.Sort sort = PlannerChoices.Sort.NAME;
     private List<PlannerChoices.Choice> choices = List.of();
+    /** Whether the modifier list is in plain name order instead of planned ones first. */
+    private boolean modifiersByName;
+    /** What the plan had when the modifier list was last opened or sorted, which stays at its top. */
+    private List<Identifier> firstModifiers = List.of();
+    private List<PlannerModifiers.Row> allModifiers = List.of();
+    private List<PlannerModifiers.Row> modifiers = List.of();
     private List<PlannerBookmarks.Opened> bookmarks = List.of();
     private final PlannerStats stats;
     private Component status = Component.empty();
+    /** {@link #status} in a few words, for where the whole of it has no room. */
+    private Component shortStatus = Component.empty();
     private boolean statusIsError;
     private PlannerLayout layout = PlannerLayout.of(0, 0);
     private final StandPreview stand = new StandPreview();
@@ -100,17 +127,24 @@ public class PlannerScreen extends Screen {
     private final TextButton importButton;
     private final Grid toolGrid;
     private final Grid partGrid;
+    final Grid modifiersButton;
     final Grid picker;
+    final Grid modifierPicker;
     private final Grid bookmarkList;
     private final Tab toolsTab;
     private final Tab buildTab;
     private final Tab libraryTab;
 
-    public PlannerScreen(@Nullable Screen parent) {
-        this(parent, parent instanceof ToolStationScreen station ? station.panelStyle() : InfoPanel.Style.WOOD);
+    /** Opened from a station on {@code start}, or on the pinned plan without one. */
+    PlannerScreen(ToolStationScreen station, Optional<Blueprint> start) {
+        this(station, station.panelStyle(), start);
     }
 
     PlannerScreen(@Nullable Screen parent, InfoPanel.Style style) {
+        this(parent, style, Optional.empty());
+    }
+
+    private PlannerScreen(@Nullable Screen parent, InfoPanel.Style style, Optional<Blueprint> start) {
         super(Component.translatable("gui.forgeweave.planner.title"));
         this.parent = parent;
         this.style = style;
@@ -119,7 +153,11 @@ public class PlannerScreen extends Screen {
 
         toolGrid = new Grid(style, false, Component.translatable("gui.forgeweave.planner.tools"), new ToolEntries());
         partGrid = new Grid(style, false, Component.translatable("gui.forgeweave.planner.parts"), new PartEntries());
+        modifiersButton = new Grid(style, false, Component.translatable("gui.forgeweave.planner.modifiers"),
+                new ModifiersButton());
         picker = new Grid(style, true, Component.translatable("gui.forgeweave.planner.materials"), new ChoiceEntries());
+        modifierPicker = new Grid(style, true, Component.translatable("gui.forgeweave.planner.modifiers"),
+                new ModifierEntries());
         bookmarkList = new Grid(style, true, Component.translatable("gui.forgeweave.planner.library"), new BookmarkEntries());
 
         filter = textBox("filter", "filter_hint");
@@ -148,7 +186,11 @@ public class PlannerScreen extends Screen {
         libraryTab = new Tab(Component.translatable("gui.forgeweave.planner.library"),
                 graphics -> graphics.item(book, 0, 0), () -> view == View.LIBRARY, () -> show(View.LIBRARY));
 
-        PlannerBookmarks.pinned().ifPresent(this::load);
+        if (start.isPresent()) {
+            open(start.get());
+        } else {
+            PlannerBookmarks.pinned().ifPresent(this::load);
+        }
         // Without a plan the first thing to do is pick a tool, unless there is a broken pin to explain.
         view = plan == null && !statusIsError ? View.TOOLS : View.BUILD;
     }
@@ -183,12 +225,17 @@ public class PlannerScreen extends Screen {
                 layout.tools(), PlannerLayout.TOOL_CELL, PlannerLayout.TOOL_CELL, tools.size()));
         addRenderableWidget(toolGrid);
         addRenderableWidget(partGrid); // placed by refresh: its cells depend on the tool
+        modifiersButton.place(layout.modifiers(), new PlannerLayout.Cells(
+                layout.modifiers(), layout.modifiers().width(), layout.modifiers().height(), 1));
+        addRenderableWidget(modifiersButton);
         filter.place(layout.filter());
         addRenderableWidget(filter);
         sortButton.place(layout.sort());
         addRenderableWidget(sortButton);
         picker.placeList(layout.picker());
         addRenderableWidget(picker);
+        modifierPicker.placeList(layout.picker());
+        addRenderableWidget(modifierPicker);
         nameBox.place(layout.name());
         addRenderableWidget(nameBox);
         saveButton.place(layout.save());
@@ -257,7 +304,12 @@ public class PlannerScreen extends Screen {
     }
 
     private void status(Component message, boolean error) {
+        status(message, error ? ModifierPlanText.titleReason(message, 1) : message, error);
+    }
+
+    private void status(Component message, Component shorter, boolean error) {
         status = message;
+        shortStatus = shorter;
         statusIsError = error;
     }
 
@@ -285,8 +337,17 @@ public class PlannerScreen extends Screen {
             }
             materials.add(options.get(0));
         }
-        plan = new Blueprint(BuiltInRegistries.ITEM.getKey(entry.tool().get()), materials);
-        status(Component.empty(), false);
+        Blueprint next = new Blueprint(BuiltInRegistries.ITEM.getKey(entry.tool().get()), materials);
+        List<PlannedModifier> kept = plan == null ? List.of() : fitting(registries, next, plan.modifiers());
+        List<PlannedModifier> dropped = new ArrayList<>(plan == null ? List.of() : plan.modifiers());
+        dropped.removeAll(kept);
+        plan = next.withModifiers(kept);
+        MutableComponent names = Component.empty();
+        dropped.forEach(modifier -> names.append(names.getSiblings().isEmpty() ? "" : ", ")
+                .append(ModifierApplication.name(modifier.id())));
+        status(dropped.isEmpty() ? Component.empty()
+                : Component.translatable("gui.forgeweave.planner.removed_modifiers", names),
+                Component.translatable("gui.forgeweave.planner.removed_modifiers", dropped.size()), false);
         stats.scrollToTop();
         if (view == View.TOOLS) {
             view = View.BUILD;
@@ -294,9 +355,45 @@ public class PlannerScreen extends Screen {
         pick(0);
     }
 
+    /** The ones of {@code modifiers} that {@code next}'s tool can have. One this world has never heard of stays. */
+    private static List<PlannedModifier> fitting(HolderLookup.Provider registries, Blueprint next,
+            List<PlannedModifier> modifiers) {
+        ItemStack bare = next.preview(registries).orElse(ItemStack.EMPTY);
+        if (bare.isEmpty()) {
+            return modifiers;
+        }
+        List<Identifier> fitting = ModifierPlan.fitting(registries, bare);
+        return modifiers.stream().filter(modifier -> fitting.contains(modifier.id())
+                || ModifierCost.maxLevel(registries, modifier.id()) == 0).toList();
+    }
+
+    /** Swaps the material list for the modifier list. */
+    void pickModifiers() {
+        pickingModifiers = true;
+        plannedModifiersFirst();
+        refresh();
+        modifierPicker.reveal(0);
+    }
+
+    private void plannedModifiersFirst() {
+        firstModifiers = plan == null ? List.of() : plan.modifiers().stream().map(PlannedModifier::id).toList();
+    }
+
+    /** Plans {@code row}'s modifier at {@code level}, or says why that cannot be. */
+    private void setLevel(PlannerModifiers.Row row, int level) {
+        if (level > row.level() && row.refusal().isPresent()) {
+            status(row.refusal().get(), ModifierPlanText.titleReason(row.refusal().get(), row.slots()), true);
+            return;
+        }
+        plan = plan.withModifier(row.id(), level);
+        status(Component.empty(), false);
+        refresh();
+    }
+
     /** Opens the picker on part {@code slot}, scrolled to the material it has now. */
     void pick(int slot) {
         pickingSlot = slot;
+        pickingModifiers = false;
         partGrid.reveal(slot);
         refresh();
         for (int i = 0; plan != null && i < choices.size(); i++) {
@@ -308,13 +405,21 @@ public class PlannerScreen extends Screen {
 
     void load(String code) {
         try {
-            plan = Blueprint.decode(code, Blueprint.ids(registries()));
-            pickingSlot = 0;
-            stats.scrollToTop();
-            status(Component.empty(), false);
+            open(Blueprint.open(code, Blueprint.ids(registries())));
         } catch (Blueprint.InvalidCode e) {
             status(e.reason(), true);
         }
+    }
+
+    /** Shows {@code next}. With a material this world lacks, the rest still opens and the title says which. */
+    private void open(Blueprint next) {
+        plan = next;
+        plannedModifiersFirst();
+        pickingSlot = 0;
+        stats.scrollToTop();
+        Optional<Component> problem = next.unknownMaterial(Blueprint.ids(registries()))
+                .map(Blueprint::unknownMaterialMessage);
+        status(problem.orElse(Component.empty()), problem.isPresent());
     }
 
     private Optional<ToolAssemblyRecipes.Entry> entry() {
@@ -324,13 +429,23 @@ public class PlannerScreen extends Screen {
     /** Rebuilds everything that follows from the plan: the built stack, the stat text, the picker. */
     private void refresh() {
         HolderLookup.Provider registries = registries();
-        built = plan == null || registries == null ? ItemStack.EMPTY : plan.preview(registries).orElse(ItemStack.EMPTY);
+        ItemStack bare = plan == null || registries == null ? ItemStack.EMPTY
+                : plan.preview(registries).orElse(ItemStack.EMPTY);
+        checked = bare.isEmpty() ? null : ModifierPlan.check(registries, bare, plan.modifiers());
+        built = checked == null ? ItemStack.EMPTY : checked.built();
+        boolean switchedOff = !ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIERS);
+        allModifiers = checked == null || !pickingModifiers || switchedOff && plan.modifiers().isEmpty() ? List.of()
+                : PlannerModifiers.rows(registries, plan, bare, checked, firstModifiers);
         stand.setItem(isArmor() ? built : ItemStack.EMPTY);
-        stats.show(registries, built, entry().filter(ToolAssemblyRecipes::isLargeTool).isPresent(), layout.info());
+        stats.show(registries, checked, entry().filter(ToolAssemblyRecipes::isLargeTool).isPresent(), layout.info());
         if (!sorts().contains(sort)) {
             sort = PlannerChoices.Sort.NAME; // a tool's speed means nothing to a helmet
         }
-        sortButton.label(sort.label(), Component.translatable("gui.forgeweave.planner.sort", sort.label()));
+        Component order = !pickingModifiers ? sort.label() : modifiersByName ? PlannerChoices.Sort.NAME.label()
+                : Component.translatable("gui.forgeweave.planner.sort.planned");
+        sortButton.label(order, Component.translatable("gui.forgeweave.planner.sort", order));
+        filter.setTooltip(Tooltip.create(Component.translatable(pickingModifiers
+                ? "gui.forgeweave.planner.filter_modifiers" : "gui.forgeweave.planner.filter")));
         partGrid.place(layout.parts(), layout.partCells(entry().map(ToolAssemblyRecipes.Entry::slotCount).orElse(0)));
 
         toolGrid.setVisible(!layout.compact() || view == View.TOOLS);
@@ -338,7 +453,9 @@ public class PlannerScreen extends Screen {
         partGrid.setVisible(building);
         filter.setVisible(building);
         sortButton.setVisible(building);
-        picker.setVisible(building);
+        modifiersButton.setVisible(building);
+        picker.setVisible(building && !pickingModifiers);
+        modifierPicker.setVisible(building && pickingModifiers);
         boolean library = view == View.LIBRARY;
         nameBox.setVisible(library);
         saveButton.setVisible(library);
@@ -381,7 +498,9 @@ public class PlannerScreen extends Screen {
     }
 
     private void refreshChoices() {
-        choices = entry().isEmpty() || registries() == null ? List.of() : PlannerChoices.list(
+        modifiers = PlannerModifiers.list(allModifiers, filter.getValue(), modifiersByName);
+        modifierPicker.update();
+        choices = pickingModifiers || entry().isEmpty() || registries() == null ? List.of() : PlannerChoices.list(
                 registries(), entry().orElseThrow(), plan, pickingSlot, sort, filter.getValue());
         picker.update();
     }
@@ -394,6 +513,12 @@ public class PlannerScreen extends Screen {
     }
 
     void cycleSort() {
+        if (pickingModifiers) {
+            modifiersByName = !modifiersByName;
+            plannedModifiersFirst();
+            refresh();
+            return;
+        }
         List<PlannerChoices.Sort> sorts = sorts();
         sort = sorts.get((sorts.indexOf(sort) + 1) % sorts.size());
         refresh();
@@ -499,12 +624,13 @@ public class PlannerScreen extends Screen {
     /** The screen's title, or on the build tab whatever the last action had to say. */
     private void renderTitle(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         boolean saying = view != View.LIBRARY && plan != null && !status.getString().isEmpty();
-        Component text = saying ? status : title;
         ScreenRectangle area = layout.title();
+        Component whole = saying ? status : title;
+        Component text = saying && font.width(status) > area.width() ? shortStatus : whole;
         graphics.text(font, PlannerWidgets.fit(font, text, area.width()), area.left(), area.top() + 4,
                 saying && statusIsError ? ERROR_TEXT : PlannerWidgets.PANEL_TEXT, false);
-        if (font.width(text) > area.width() && area.containsPoint(mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
+        if (font.width(whole) > area.width() && area.containsPoint(mouseX, mouseY)) {
+            graphics.setTooltipForNextFrame(font, whole, mouseX, mouseY);
         }
     }
 
@@ -515,16 +641,20 @@ public class PlannerScreen extends Screen {
             int y = layout.preview().top();
             int room = layout.picker().width();
             if (statusIsError) {
-                graphics.textWithWordWrap(font, status, x, y, room, ERROR_TEXT);
+                graphics.textWithWordWrap(font, status, x, y, room, ERROR_TEXT, false);
                 y += font.wordWrapHeight(status, room) + font.lineHeight;
             }
-            graphics.textWithWordWrap(font, pickToolHint(), x, y, room, PlannerWidgets.PANEL_TEXT);
+            graphics.textWithWordWrap(font, pickToolHint(), x, y, room, PlannerWidgets.PANEL_TEXT, false);
             return;
         }
         ScreenRectangle box = layout.preview();
         PlannerWidgets.slot(graphics, box.left(), box.top(), box.width(), box.height());
-        if (choices.isEmpty()) {
-            renderEmptyList(graphics, layout.picker(), "gui.forgeweave.planner.no_matches");
+        if (pickingModifiers && allModifiers.isEmpty() && !ForgeweaveConfig.enabled(ForgeweaveConfig.MODIFIERS)) {
+            graphics.textWithWordWrap(font, Component.translatable("gui.forgeweave.modifier.modifiers_disabled"),
+                    layout.picker().left() + 6, layout.picker().top() + 6, layout.picker().width() - 12, WARNING_TEXT, false);
+        } else if (pickingModifiers ? modifiers.isEmpty() : choices.isEmpty()) {
+            renderEmptyList(graphics, layout.picker(), pickingModifiers
+                    ? "gui.forgeweave.planner.no_modifier_matches" : "gui.forgeweave.planner.no_matches");
         }
         if (entry.get().constants().category() == ToolConstants.Category.ARMOR) {
             stand.render(graphics);
@@ -534,7 +664,12 @@ public class PlannerScreen extends Screen {
         graphics.pose().pushMatrix();
         graphics.pose().translate(box.left() + (box.width() - size) / 2.0F, box.top() + (box.height() - size) / 2.0F);
         graphics.pose().scale(PREVIEW_SCALE, PREVIEW_SCALE);
-        renderPlan(graphics, entry.get(), plan);
+        if (built.isEmpty()) {
+            renderPlan(graphics, entry.get(), plan);
+        } else {
+            // The item itself, so its modifiers' marks are the ones the finished tool will have.
+            graphics.item(built, 0, 0);
+        }
         graphics.pose().popMatrix();
     }
 
@@ -549,20 +684,21 @@ public class PlannerScreen extends Screen {
             renderEmptyList(graphics, layout.bookmarks(), "gui.forgeweave.planner.no_bookmarks");
         }
         ScreenRectangle area = layout.status();
-        List<FormattedCharSequence> lines = font.split(status, area.width());
         int shown = area.height() / font.lineHeight;
+        boolean fits = font.wordWrapHeight(status, area.width()) <= shown * font.lineHeight;
+        List<FormattedCharSequence> lines = font.split(fits ? status : shortStatus, area.width());
         for (int i = 0; i < Math.min(shown, lines.size()); i++) {
             graphics.text(font, lines.get(i), area.left(), area.top() + i * font.lineHeight,
                     statusIsError ? ERROR_TEXT : PlannerWidgets.PANEL_TEXT, false);
         }
-        if (lines.size() > shown && area.containsPoint(mouseX, mouseY)) {
+        if (!fits && area.containsPoint(mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(font, status, mouseX, mouseY);
         }
     }
 
     private void renderEmptyList(GuiGraphicsExtractor graphics, ScreenRectangle list, String key) {
         graphics.textWithWordWrap(font, Component.translatable(key), list.left() + 6, list.top() + 6, list.width() - 12,
-                PlannerWidgets.HINT_TEXT);
+                PlannerWidgets.HINT_TEXT, false);
     }
 
     // ------------------------------------------------------------------ the grids' contents
@@ -610,16 +746,28 @@ public class PlannerScreen extends Screen {
 
         @Override
         public void render(GuiGraphicsExtractor graphics, int index, ScreenRectangle cell, boolean hovered) {
-            boolean selected = index == pickingSlot;
+            boolean selected = !pickingModifiers && index == pickingSlot;
+            Identifier material = plan.materials().get(index);
+            boolean known = Blueprint.fitsSlot(registries(), entry().orElseThrow(), index, material);
+            FormattedText name = FormattedText.of(
+                    known ? MaterialDisplay.name(registries(), material).getString() : material.toString());
+            int color = known ? PlannerWidgets.DARK_TEXT : ERROR_TEXT;
             PlannerWidgets.button(graphics, style, cell.left(), cell.top(), cell.width(), cell.height(),
                     selected || hovered);
-            PlannerWidgets.slot(graphics, cell.left(), cell.top(), 18, 18);
-            graphics.item(part(index), cell.left() + 1, cell.top() + 1);
-            int room = cell.width() - 18 - 5;
-            if (room >= font.width("...")) {
-                Component name = MaterialDisplay.name(registries(), plan.materials().get(index));
-                graphics.text(font, PlannerWidgets.fit(font, FormattedText.of(name.getString()), room),
-                        cell.left() + 20, cell.top() + 5, PlannerWidgets.DARK_TEXT, false);
+            if (cell.height() > PlannerLayout.PART_H) {
+                // Two to a row: too narrow for a name beside the part, tall enough for one under it.
+                graphics.item(part(index), cell.left() + (cell.width() - 16) / 2, cell.top() + 1);
+                FormattedCharSequence label = PlannerWidgets.fit(font, name, cell.width() - 4);
+                graphics.text(font, label, cell.left() + (cell.width() - font.width(label)) / 2,
+                        cell.bottom() - 9, color, false);
+            } else {
+                PlannerWidgets.slot(graphics, cell.left(), cell.top(), 18, 18);
+                graphics.item(part(index), cell.left() + 1, cell.top() + 1);
+                int room = cell.width() - 18 - 5;
+                if (room >= font.width("...")) {
+                    graphics.text(font, PlannerWidgets.fit(font, name, room), cell.left() + 20, cell.top() + 5,
+                            color, false);
+                }
             }
             if (selected) {
                 graphics.outline(cell.left(), cell.top(), cell.width(), cell.height(), PlannerWidgets.DARK_TEXT);
@@ -628,7 +776,12 @@ public class PlannerScreen extends Screen {
 
         @Override
         public List<Component> describe(int index) {
-            ToolConstants.Entry tool = entry().orElseThrow().constants();
+            ToolAssemblyRecipes.Entry entry = entry().orElseThrow();
+            Identifier material = plan.materials().get(index);
+            if (!Blueprint.fitsSlot(registries(), entry, index, material)) {
+                return List.of(Blueprint.unknownMaterialMessage(material).copy().withStyle(ChatFormatting.RED));
+            }
+            ToolConstants.Entry tool = entry.constants();
             return tool.category() == ToolConstants.Category.ARMOR
                     ? List.of(part(index).getHoverName(), StationText.armorPartRole(tool.parts().get(index).role()))
                     : List.of(part(index).getHoverName());
@@ -637,6 +790,134 @@ public class PlannerScreen extends Screen {
         @Override
         public void pick(int index) {
             PlannerScreen.this.pick(index);
+        }
+    }
+
+    /** Step three: one button under the parts, with the slots the plan has left (issue #1562). */
+    private final class ModifiersButton implements Entries {
+        private final ItemStack icon = new ItemStack(ForgeweaveBlocks.MODIFIER_WORKTABLE.get());
+
+        @Override
+        public int count() {
+            return 1;
+        }
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, int index, ScreenRectangle cell, boolean hovered) {
+            PlannerWidgets.button(graphics, style, cell.left(), cell.top(), cell.width(), cell.height(),
+                    pickingModifiers || hovered);
+            graphics.item(icon, cell.left() + 1, cell.top() + 1);
+            String left = checked == null ? "" : Integer.toString(ForgeweaveModifiers.freeSlots(built));
+            int leftX = cell.right() - 5 - font.width(left);
+            graphics.text(font, PlannerWidgets.fit(font, modifiersButton.getMessage(), leftX - cell.left() - 22),
+                    cell.left() + 20, cell.top() + 5, PlannerWidgets.DARK_TEXT, false);
+            graphics.text(font, left, leftX, cell.top() + 5,
+                    checked != null && checked.possible() ? SLOTS_TEXT : ERROR_TEXT, false);
+            if (pickingModifiers) {
+                graphics.outline(cell.left(), cell.top(), cell.width(), cell.height(), PlannerWidgets.DARK_TEXT);
+            }
+        }
+
+        @Override
+        public List<Component> describe(int index) {
+            return checked == null ? List.of(modifiersButton.getMessage()) : List.of(modifiersButton.getMessage(),
+                    Component.translatable("gui.forgeweave.tool_station.modifier_slots",
+                            ForgeweaveModifiers.freeSlots(built)).withStyle(ChatFormatting.GRAY));
+        }
+
+        @Override
+        public void pick(int index) {
+            pickModifiers();
+        }
+    }
+
+    /** The modifiers that fit the piece. A click adds a level, and a planned row has buttons for both ways. */
+    final class ModifierEntries implements Entries {
+        private static final int STEP = 9;
+
+        @Override
+        public int count() {
+            return modifiers.size();
+        }
+
+        private static ScreenRectangle plus(ScreenRectangle cell) {
+            return new ScreenRectangle(cell.right() - 1 - STEP, cell.top() + 1, STEP, STEP);
+        }
+
+        private ScreenRectangle minus(ScreenRectangle cell, PlannerModifiers.Row row) {
+            return new ScreenRectangle(plus(cell).left() - font.width(levels(row)) - 4 - STEP, cell.top() + 1, STEP, STEP);
+        }
+
+        private static String levels(PlannerModifiers.Row row) {
+            return row.level() + "/" + row.max();
+        }
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, int index, ScreenRectangle cell, boolean hovered) {
+            PlannerModifiers.Row row = modifiers.get(index);
+            PlannerWidgets.row(graphics, cell, row.planned(), hovered);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(cell.left() + 1, cell.top() + 1);
+            graphics.pose().scale(0.5F, 0.5F);
+            graphics.item(row.icon(), 0, 0);
+            graphics.pose().popMatrix();
+            boolean fits = row.planned() ? row.problem().isEmpty() : row.refusal().isEmpty();
+            int end;
+            if (row.planned()) {
+                ScreenRectangle minus = minus(cell, row);
+                ScreenRectangle plus = plus(cell);
+                double mouseX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+                PlannerWidgets.stepButton(graphics, minus, false, true, hovered && on(minus, mouseX));
+                PlannerWidgets.stepButton(graphics, plus, true, row.refusal().isEmpty(), hovered && on(plus, mouseX));
+                graphics.text(font, levels(row), minus.right() + 2, cell.top() + 2,
+                        fits ? PlannerWidgets.LIGHT_TEXT : BROKEN_TEXT, false);
+                end = minus.left();
+            } else {
+                Component text = row.refusal().map(reason -> ModifierPlanText.shortReason(reason, row.slots()))
+                        .orElseGet(() -> ModifierPlanText.slots(row.slots()));
+                end = cell.right() - 2 - font.width(text);
+                graphics.text(font, text, end, cell.top() + 2,
+                        !fits ? REFUSED_TEXT : row.slots() <= 0 ? FREE_TEXT : VALUE_TEXT, false);
+            }
+            graphics.text(font, PlannerWidgets.fit(font, FormattedText.of(row.name().getString()),
+                    end - cell.left() - 15), cell.left() + 12, cell.top() + 2,
+                    fits ? PlannerWidgets.LIGHT_TEXT : row.planned() ? BROKEN_TEXT : FADED_TEXT, false);
+        }
+
+        private static boolean on(ScreenRectangle button, double mouseX) {
+            return mouseX >= button.left() && mouseX < button.right();
+        }
+
+        @Override
+        public List<Component> describe(int index) {
+            return modifiers.get(index).describe();
+        }
+
+        @Override
+        public void pick(int index) {
+            PlannerModifiers.Row row = modifiers.get(index);
+            setLevel(row, row.level() + 1);
+        }
+
+        @Override
+        public void pick(int index, ScreenRectangle cell, double mouseX) {
+            PlannerModifiers.Row row = modifiers.get(index);
+            boolean less = row.planned() && on(minus(cell, row), mouseX);
+            setLevel(row, less ? row.level() - 1 : row.level() + 1);
+        }
+
+        @Override
+        public boolean key(int index, int keyCode) {
+            PlannerModifiers.Row row = modifiers.get(index);
+            if (keyCode == InputConstants.KEY_EQUALS || keyCode == InputConstants.KEY_ADD) {
+                setLevel(row, row.level() + 1);
+                return true;
+            }
+            if (row.planned() && (keyCode == InputConstants.KEY_MINUS || keyCode == SDLScancode.SDL_SCANCODE_KP_MINUS)) {
+                setLevel(row, row.level() - 1);
+                return true;
+            }
+            return false;
         }
     }
 
