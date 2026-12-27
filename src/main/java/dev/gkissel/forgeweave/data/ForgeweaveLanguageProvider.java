@@ -2384,6 +2384,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.double_jump.name", "Double Jump");
         add("modifier.forgeweave.double_jump.description", "Press jump again in the air to rise 1.25 blocks, "
                 + "1 time each time you leave the ground. It does not make a fall hurt less.");
+        add("modifier.forgeweave.slow_glide.name", "Slow Glide");
+        add("modifier.forgeweave.slow_glide.description", "Hold jump while you fall to drop at 3 blocks per second, for "
+                + "up to 3 seconds each time you leave the ground. It does not reduce fall damage.");
 
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
@@ -4760,7 +4763,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         modifierEffects("elytra_flight",
                 "Grants gliding, exactly like a worn elytra", "Consumes the elytra reagent outright",
                 "Only fits the chestplate", "One level only", "Costs 1 modifier slot",
-                "Takes Double Jump's place and gives its 1 slot back, but not the wind charges");
+                "Takes the place of Double Jump and Slow Glide and gives their slots back, but not their ingredients");
         modifierEffects("creative_flight",
                 "Grants creative-style flight while a full set of armor is worn",
                 "Lost the instant a piece is removed or breaks", "Requires Elytra Flight first",
@@ -4862,6 +4865,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Works from 0.25 seconds after you leave the ground", "Comes back when you touch ground, water or a ladder",
                 "What you fell before it still counts when you land", "Costs the hunger of a sprint jump",
                 "Elytra Flight takes its place and gives its 1 slot back", "Costs 8 wind charges",
+                "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("slow_glide",
+                "Up to 3 seconds, back in full when you touch ground, water or a ladder",
+                "Does not reduce fall damage: you land as hard as you would without it",
+                "A sound marks each second, and another the end", "With Double Jump, a new press jumps first",
+                "Never works while you fly or glide on an elytra",
+                "Elytra Flight takes its place and gives its 1 slot back", "Costs 4 phantom membranes",
                 "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).
