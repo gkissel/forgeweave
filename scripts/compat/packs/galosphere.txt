@@ -1,0 +1,11 @@
+# Issue #1485, not a checklist group: Galosphere alone supplies palladium. elementariumMaterials covers Elementarium only,
+# so the toggles-off pass keeps the metal.
+
+mod modrinth galosphere 1.21.1-1.5.5 2ac38a71cae2adbad3f9891c2ec038b626c384e750f83c535810f1b234e3b78f80863b6089de9fbb92e3ba479a130d9e3d7f64cf6a4f11bd9cb4e01ce5d7e97d Galosphere-1.21.1-1.5.5-NeoForge.jar
+
+material forgeweave:elementarium_palladium
+no-material forgeweave:elementarium_vanadium
+material-off forgeweave:elementarium_palladium
+recipes 2401
+recipes-off 2401
+materials 81

@@ -163,7 +163,12 @@ class PlateGearCastingTest {
     }
 
     private static List<JsonElement> gate(JsonObject melt) {
-        return melt.has("neoforge:conditions") ? melt.getAsJsonArray("neoforge:conditions").asList() : List.of();
+        List<JsonElement> gate = melt.has("neoforge:conditions") ? melt.getAsJsonArray("neoforge:conditions").asList() : List.of();
+        if (melt.get("fluid").getAsString().equals("forgeweave:molten_elementarium_palladium")) {
+            // Elementarium or Galosphere, and each has its own rows (issue #1485). This is Galosphere's half.
+            return List.of(gate.getFirst().getAsJsonObject().getAsJsonArray("values").get(1));
+        }
+        return gate;
     }
 
     /** The condition that keeps a row out while nothing it could pour is there. */

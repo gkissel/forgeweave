@@ -1,0 +1,19 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_ingot"
+  },
+  "fluid": "forgeweave:molten_elementarium_palladium",
+  "amount": 144,
+  "result": {
+    "id": "galosphere:palladium_ingot"
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "galosphere:palladium_ingot"
+    }
+  ],
+  "priority": -1
+}

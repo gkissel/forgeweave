@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_plate"
+  },
+  "fluid": "forgeweave:molten_elementarium_palladium",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:plates/palladium"
+    ],
+    "prefer": [
+      "galosphere"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "galosphere:palladium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:plates/palladium"
+      ]
+    }
+  ],
+  "priority": -1
+}

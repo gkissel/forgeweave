@@ -1366,7 +1366,7 @@ class MaterialTest {
                 + String.join("\n", failures));
     }
 
-    /** The documented order for the two metals the checklist names, pinned row by row. */
+    /** The documented order for the two metals the checklist names and for palladium, pinned row by row. */
     @ParameterizedTest
     @CsvSource({
             "ingot_tin,mekanism:ingot_tin,0",
@@ -1375,7 +1375,10 @@ class MaterialTest {
             "ingot_silver_occultism,occultism:silver_ingot,-1",
             "ingot_silver_iceandfire,iceandfire:silver_ingot,-2",
             "ingot_silver_eternalores,eternalores:silver_ingot,-3",
-            "clay_ingot_silver_eternalores,eternalores:silver_ingot,-3" })
+            "clay_ingot_silver_eternalores,eternalores:silver_ingot,-3",
+            "ingot_elementarium_palladium,elementarium:palladium_ingot,0",
+            "ingot_elementarium_palladium_galosphere,galosphere:palladium_ingot,-1",
+            "clay_ingot_elementarium_palladium_galosphere,galosphere:palladium_ingot,-1" })
     void sharedMetalsPourTheirPreferredProvidersIngot(String row, String result, int priority) throws Exception {
         JsonObject recipe = recipe("casting_recipe", row);
         assertEquals(result, recipe.getAsJsonObject("result").get("id").getAsString());

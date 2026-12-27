@@ -17,7 +17,7 @@ from pathlib import Path
 
 from _compat_smeltery_data import COMMON_TAG_CONDITION, FALLBACK_LAST_NAMESPACES, INGOT_RESULT_OVERRIDES, extract_provider_items
 from generate_common_metal_recipes import METALS
-from generate_compat_smeltery import CASTING_DIR, MELTING_DIR, ROOT, TAGGED_ITEM_METALS, write_json
+from generate_compat_smeltery import CASTING_DIR, MELTING_DIR, ROOT, TAGGED_ITEM_METALS, elementarium_gates, write_json
 
 OWN_FORMS = ROOT / "src/generated/resources/data/c/tags/item"
 FORMS = {"plate": ("plates", 1), "gear": ("gears", 4)}
@@ -47,7 +47,7 @@ def metals() -> dict[str, dict]:
             names = [metal]
         if not names:
             continue
-        gate = row.get("neoforge:conditions", [])
+        gate = elementarium_gates(row.get("neoforge:conditions", []))[0]
         same = next((metal for metal in found.values() if metal["fluid"] == row["fluid"]), None)
         if same:
             assert (same["ingot"], same["gate"]) == (row["amount"], gate), path
@@ -56,6 +56,32 @@ def metals() -> dict[str, dict]:
         found[path.stem.replace("_ingot", "", 1)] = {
             "fluid": row["fluid"], "ingot": row["amount"], "names": names, "gate": gate}
     return found
+
+
+def second_provider_rows() -> None:
+    """The rows for a mod that shares a metal with Elementarium (palladium, issue #1485). They open on that
+    mod's ingot and pour whichever plate or gear is tagged, after Elementarium's own."""
+    total = 0
+    for path in sorted(MELTING_DIR.glob("elementarium_*_ingot.json")):
+        melting = json.loads(path.read_text())
+        name = melting["input"]["tag"].removeprefix("c:ingots/")
+        for rank, other in enumerate(elementarium_gates(melting.get("neoforge:conditions", []))[1], 1):
+            mod = other["item"].split(":")[0]
+            for form, (family, ingots) in FORMS.items():
+                tags = [f"c:{family}/{name}"]
+                for clay in ("", "clay_"):
+                    write_json(CASTING_DIR / f"{clay}{form}_elementarium_{name}_{mod}.json", {
+                        "station": "table",
+                        "cast": {"item": f"forgeweave:{clay}cast_{form}"},
+                        "fluid": melting["fluid"],
+                        "amount": melting["amount"] * ingots,
+                        "result": {"common_tag": tags, "prefer": [mod]},
+                        **({"consumes_cast": True} if clay else {}),
+                        "neoforge:conditions": [other, {"type": COMMON_TAG_CONDITION, "tags": tags}],
+                        "priority": -rank,
+                    })
+                    total += 1
+    print(f"wrote {total} plate and gear casting recipes for a second mod's metal")
 
 
 def main() -> None:
@@ -90,3 +116,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    second_provider_rows()

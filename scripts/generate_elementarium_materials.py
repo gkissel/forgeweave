@@ -58,6 +58,11 @@ data ever asks for more than diamond. This rule is deliberately simple and is th
 hidden per-element overrides. A retune means editing ELEMENTS below and rerunning this script, which
 shows up as a real diff rather than silent drift.
 
+Shared metals (issue #1485). Galosphere ships a palladium ingot in the same c:ingots/palladium tag, so
+palladium is one material with two providers, like silver or tin. SHARED_PROVIDERS lists the other
+mod's ingot, and the condition becomes a neoforge:or: Elementarium with its toggle on, or that ingot.
+The toggle only covers what Elementarium brings, so a pack with Galosphere keeps palladium when it is off.
+
 No plating/maille block: Elementarium provides no armor-flavored progression data to interpolate
 from, so these presets are tool-only, the same scope the graphite.json precedent (a real material
 with no plausible armor use) already established for a metal with nothing to say about armor.
@@ -83,6 +88,9 @@ ELEMENTS = [
     ("hafnium", 72, "#4F5D63", "surging2"),
     ("tantalum", 73, "#3B4750", "dominant"),
 ]
+
+# Other mods' ingots of these elements, by item id (see the docstring).
+SHARED_PROVIDERS = {"palladium": ["galosphere:palladium_ingot"]}
 
 ATOMIC_NUMBER_MIN = 13  # aluminium
 ATOMIC_NUMBER_MAX = 83  # bismuth
@@ -162,11 +170,22 @@ def material_json(element_id: str, atomic_number: int, color: str, trait: str) -
         "cast_only": True,
         "enchantability": round(lerp(IRON_ANCHOR["enchantability"], TUNGSTEN_ANCHOR["enchantability"], fraction)),
         "color": color,
-        "neoforge:conditions": [
-            {"type": "neoforge:mod_loaded", "modid": "elementarium"},
-            {"type": "forgeweave:compat_toggle", "toggle": "elementariumMaterials"},
-        ],
+        "neoforge:conditions": conditions(element_id),
     }
+
+
+def conditions(element_id: str) -> list[dict]:
+    elementarium = [
+        {"type": "neoforge:mod_loaded", "modid": "elementarium"},
+        {"type": "forgeweave:compat_toggle", "toggle": "elementariumMaterials"},
+    ]
+    others = SHARED_PROVIDERS.get(element_id)
+    if not others:
+        return elementarium
+    return [{"type": "neoforge:or", "values": [
+        {"type": "neoforge:and", "values": elementarium},
+        *({"type": "neoforge:item_exists", "item": item} for item in others),
+    ]}]
 
 
 def main() -> None:

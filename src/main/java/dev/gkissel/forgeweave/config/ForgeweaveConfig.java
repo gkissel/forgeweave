@@ -1455,7 +1455,8 @@ public final class ForgeweaveConfig {
                 .comment("If true, the Track A presets generated from Elementarium's c:ingots/* tag family",
                         "register. Unlike every other material preset (D-M8-5 says presets are never",
                         "toggled) these are generated rather than authored, so this is the way out of a",
-                        "bad interpolation that is not hand-editing generated JSON.")
+                        "bad interpolation that is not hand-editing generated JSON. It covers Elementarium",
+                        "only: with Galosphere installed, palladium stays when this is off.")
                 .define("elementariumMaterials", true);
         // #993 (M8-9, D-M8-5, D-M8-15): the Mekanism module container's own toggle and its numbers.
         // Appended rather than grouped, so a compat-server.toml written by an earlier build keeps the

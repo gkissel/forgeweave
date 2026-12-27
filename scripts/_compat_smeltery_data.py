@@ -43,7 +43,8 @@ METALS = [
 # The ingot a casting table pours for a material whose own condition names no item. Elementarium's
 # presets gate on neoforge:mod_loaded plus the elementariumMaterials toggle, so there is no item id
 # to borrow; the mod registers every element's ingot as elementarium:<element>_ingot
-# (Material#formId in its jar: name + "_" + form).
+# (Material#formId in its jar: name + "_" + form). Palladium also names Galosphere's ingot (issue #1485),
+# which build_table lists after this one.
 INGOT_RESULT_OVERRIDES = {
     f"elementarium_{element}": f"elementarium:{element}_ingot"
     for element in ("vanadium", "chromium", "molybdenum", "palladium", "hafnium", "tantalum")
@@ -163,6 +164,8 @@ def build_table():
         temperature = TIER_BAND[tier] + i * TIER_STEP[tier]
         condition = data["neoforge:conditions"]
         provider_items = extract_provider_items(condition)
+        if provider_items and material_id in INGOT_RESULT_OVERRIDES:  # Elementarium's own ingot first.
+            provider_items.insert(0, INGOT_RESULT_OVERRIDES[material_id])
         table[material_id] = {
             "color": color,
             "temperature": temperature,
@@ -200,7 +203,7 @@ def common_ingot_tags(condition: list[dict]) -> list[str]:
 def _collect(entry: dict, items: list[str]) -> None:
     if entry["type"] == "neoforge:item_exists":
         items.append(entry["item"])
-    elif entry["type"] == "neoforge:or":
+    elif entry["type"] in ("neoforge:or", "neoforge:and"):
         for value in entry["values"]:
             _collect(value, items)
     elif entry["type"] not in ITEMLESS_CONDITIONS:

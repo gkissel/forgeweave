@@ -218,6 +218,10 @@ def casting_recipes() -> None:
                         variant = dict(data)
                         variant["result"] = {"id": provider_item}
                         variant["neoforge:conditions"] = [{"type": "neoforge:item_exists", "item": provider_item}]
+                        if provider_item == INGOT_RESULT_OVERRIDES.get(material_id):
+                            # Elementarium's ingot also waits for its toggle, the gate's first branch.
+                            variant["neoforge:conditions"] = [
+                                *elementarium_gates(condition)[0], *variant["neoforge:conditions"]]
                         if rank == 0:
                             (CASTING_DIR / variant_name).unlink(missing_ok=True)  # Its pre-priority name.
                             variant_name = out_name
@@ -281,6 +285,15 @@ COMMON_FORMS = {
 NO_COMMON_BLOCK = {"ludicrite"}
 
 
+def elementarium_gates(gate: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Splits the `or` gate of a metal another mod shares with Elementarium (palladium, issue #1485) into
+    Elementarium's own conditions and the other mods' ingots. Any other gate comes back whole."""
+    values = gate[0].get("values", []) if len(gate) == 1 else []
+    if values and values[0]["type"] == "neoforge:and":
+        return values[0]["values"], values[1:]
+    return gate, []
+
+
 def common_form_casting_recipes() -> None:
     """Nuggets and storage blocks for every metal whose own mod, or any other, tags one. The result is
     resolved from the tag as the row loads, so no provider's item id has to be known here."""
@@ -310,9 +323,16 @@ def common_form_casting_recipes() -> None:
                 data["fluid"] = row["fluid"]
                 data["amount"] = amount
                 data["result"] = {"id": item}
-                data["neoforge:conditions"] = [*gate, {"type": "neoforge:item_exists", "item": item}]
+                own, others = elementarium_gates(gate)
+                data["neoforge:conditions"] = [*own, {"type": "neoforge:item_exists", "item": item}]
                 write_json(CASTING_DIR / f"{form}_{metal}.json", data)
                 total += 1
+                for rank, other in enumerate(others, 1):  # Below Elementarium's, like the ingot rows.
+                    item = other["item"].removesuffix("ingot") + form.removeprefix("clay_")
+                    write_json(CASTING_DIR / f"{form}_{metal}_{item.split(':')[0]}.json", {
+                        **data, "result": {"id": item}, "priority": -rank,
+                        "neoforge:conditions": [{"type": "neoforge:item_exists", "item": item}]})
+                    total += 1
                 continue
             if (CASTING_DIR / f"{form}_{metal}.json").exists() or (form == "block" and metal in NO_COMMON_BLOCK):
                 continue
