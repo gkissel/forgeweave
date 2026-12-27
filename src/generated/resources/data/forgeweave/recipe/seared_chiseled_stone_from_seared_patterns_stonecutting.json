@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:gated_stonecutting",
+  "ingredient": {
+    "neoforge:ingredient_type": "neoforge:difference",
+    "base": "#forgeweave:seared_patterns",
+    "subtracted": "forgeweave:seared_chiseled_stone"
+  },
+  "result": {
+    "id": "forgeweave:seared_chiseled_stone"
+  }
+}

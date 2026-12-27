@@ -745,6 +745,11 @@ public final class ForgeweaveItems {
     public static final DeferredItem<BlockItem> SEARED_SLAB_TILE = ITEMS.registerSimpleBlockItem("seared_slab_tile", ForgeweaveBlocks.SEARED_SLAB_TILE);
     public static final DeferredItem<BlockItem> SEARED_SLAB_CREEPER = ITEMS.registerSimpleBlockItem("seared_slab_creeper", ForgeweaveBlocks.SEARED_SLAB_CREEPER);
 
+    // The decorative seared blocks (ForgeweaveBlocks#DECORATIVE_SEARED, issue #1476).
+    static {
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(ITEMS::registerSimpleBlockItem);
+    }
+
     // The brownstone family (ForgeweaveBlocks#BROWNSTONE): a plain block item per block, stairs and slab.
     static {
         for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {

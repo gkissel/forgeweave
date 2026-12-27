@@ -1,0 +1,14 @@
+{
+  "type": "forgeweave:gated_shaped",
+  "category": "building",
+  "key": {
+    "#": "forgeweave:seared_bricks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "count": 2,
+    "id": "forgeweave:seared_long_bricks"
+  }
+}

@@ -9,6 +9,7 @@
 #   scripts/screenshots-headless.sh -PharnessTwoHandedOnly    just how the broadsword is held
 #   scripts/screenshots-headless.sh -PharnessDryingRackOnly    just the Drying Rack and its foods
 #   scripts/screenshots-headless.sh -PharnessNightVisionOnly    just the Night Vision helmet
+#   scripts/screenshots-headless.sh -PharnessDecorativeSearedOnly    just the decorative seared blocks
 #   scripts/screenshots-headless.sh -PharnessBookOnly    just the guide book pages
 #   scripts/screenshots-headless.sh -PharnessNoJei    any other argument goes to Gradle
 #

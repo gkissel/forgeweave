@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_seared_scales": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:seared_scales"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:seared_bricks_from_seared_scales"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seared_scales"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:seared_bricks_from_seared_scales"
+    ]
+  }
+}

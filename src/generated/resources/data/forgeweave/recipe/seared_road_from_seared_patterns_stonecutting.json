@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "neoforge:ingredient_type": "neoforge:difference",
+    "base": "#forgeweave:seared_patterns",
+    "subtracted": "forgeweave:seared_road"
+  },
+  "result": {
+    "id": "forgeweave:seared_road"
+  }
+}

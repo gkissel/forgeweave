@@ -114,7 +114,7 @@ final class SmelteryTierScene {
         level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(state, level, pos));
     }
 
-    private static Block core(SmelteryCore tier) {
+    static Block core(SmelteryCore tier) {
         return switch (tier) {
             case STANDARD -> ForgeweaveBlocks.STANDARD_CORE.get();
             case NETHER -> ForgeweaveBlocks.NETHER_CORE.get();
