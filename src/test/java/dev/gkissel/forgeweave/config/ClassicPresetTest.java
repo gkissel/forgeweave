@@ -96,8 +96,9 @@ class ClassicPresetTest {
             "stone", "string", "vine", "wood");
 
     private static final Set<String> MODERN = Set.of(
-            "amethyst", "amethyst_bronze", "ancient", "basalt", "chorus", "emerald", "hepatizon", "nahuatl",
-            "necrotic_bone", "netherite", "queens_slime", "rose_gold", "seared_stone", "slimewood");
+            "amethyst", "amethyst_bronze", "ancient", "bamboo", "basalt", "chorus", "emerald", "hepatizon",
+            "leather", "nahuatl", "necrotic_bone", "netherite", "phantom_membrane", "queens_slime", "rose_gold",
+            "seared_stone", "slimewood", "wool");
 
     private static final Set<String> TRACK_B = Set.of(
             "fulmenite", "murkiron", "warspar", "duskspar", "nightshale", "hollowstone", "voidglass", "hardcinder",
