@@ -473,7 +473,7 @@ public class SmelteryGameTests {
     }
 
     /** The menu the controller's own {@code createMenu} builds, i.e. what a right-click produces. */
-    private static SmelteryMenu openMenu(GameTestHelper helper, BlockPos core) {
+    static SmelteryMenu openMenu(GameTestHelper helper, BlockPos core) {
         SmelteryControllerBlockEntity blockEntity = helper.getBlockEntity(core, SmelteryControllerBlockEntity.class);
         return new SmelteryMenu(1, helper.makeMockPlayer(GameType.SURVIVAL).getInventory(),
                 ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(core)), helper.absolutePos(core),

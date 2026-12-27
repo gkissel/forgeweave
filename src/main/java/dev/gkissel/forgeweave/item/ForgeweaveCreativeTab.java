@@ -286,6 +286,10 @@ public final class ForgeweaveCreativeTab {
         for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
             output.accept(color.glinting().get().asItem());
         }
+        output.accept(ForgeweaveItems.CLEAR_GLASS_PANE.get()); // #1494
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            output.accept(color.pane().get().asItem());
+        }
 
         output.accept(ForgeweaveItems.INGOT_COBALT.get());
         output.accept(ForgeweaveItems.NUGGET_COBALT.get());
@@ -541,6 +545,12 @@ public final class ForgeweaveCreativeTab {
                 clientOption(ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS));
         // The small gadgets, upstream's own tabGadgets entries (TinkerGadgets#registerBlocks/Items).
         ForgeweaveItems.smallGadgets().forEach(gadget -> enabledOnly(rawOutput).accept(gadget.get()));
+        // Upstream lists SlimeType.VISIBLE_COLORS, which leaves pink out as it does for the slings.
+        ForgeweaveItems.slimeChannels().forEach((colour, channel) -> {
+            if (colour != SlimeColour.PINK) {
+                enabledOnly(rawOutput).accept(channel.get());
+            }
+        });
     }
 
     /**

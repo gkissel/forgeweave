@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.StonecutterMenu;
@@ -26,6 +27,8 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BeaconBeamOwner;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
@@ -263,6 +266,53 @@ public class ClearGlassGameTests {
         }
         helper.assertTrue(failures.isEmpty(), failures.toString());
         helper.succeed();
+    }
+
+    /** All 48 stained glasses give a beacon beam their own tint, as 1.12's did; the plain ones leave it alone. */
+    @GameTest(template = "empty")
+    public static void everyStainedGlassHasItsBeaconColor(GameTestHelper helper) {
+        List<String> failures = new ArrayList<>();
+        for (Block plain : glassForms().get(0)) {
+            if (beaconColor(helper, plain) != null) {
+                failures.add(plain + " must not color the beam");
+            }
+        }
+        for (ForgeweaveBlocks.StainedGlassColor color : ForgeweaveBlocks.clearStainedGlassColors()) {
+            for (Block block : List.of(color.block().get(), color.borderless().get(), color.glinting().get())) {
+                Integer beam = beaconColor(helper, block);
+                if (beam == null || beam != ARGB.opaque(color.tint())) {
+                    failures.add(block + " gives " + beam);
+                }
+            }
+        }
+        helper.assertTrue(failures.isEmpty(), failures.toString());
+        helper.succeed();
+    }
+
+    private static Integer beaconColor(GameTestHelper helper, Block block) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        return block.defaultBlockState().getBeaconColorMultiplier(helper.getLevel(), pos, pos.below());
+    }
+
+    /** A real beacon under a red, a plain and a blue glass: red from the first on, then the mix of both. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aBeaconBeamTakesTheColorsOfTheGlassAboveIt(GameTestHelper helper) {
+        BlockPos beacon = new BlockPos(2, 2, 2);
+        BlockPos.betweenClosed(1, 1, 1, 3, 1, 3).forEach(pos -> helper.setBlock(pos, Blocks.IRON_BLOCK));
+        helper.setBlock(beacon, Blocks.BEACON);
+        helper.setBlock(beacon.above(1), ForgeweaveBlocks.CLEAR_STAINED_GLASS_RED.get());
+        helper.setBlock(beacon.above(2), ForgeweaveBlocks.CLEAR_GLASS.get());
+        helper.setBlock(beacon.above(3), ForgeweaveBlocks.CLEAR_STAINED_GLASS_BLUE.get());
+
+        int red = 0xff993333;
+        int mixed = ARGB.average(red, 0xff334cb2);
+        helper.succeedWhen(() -> {
+            BeaconBlockEntity entity = helper.getBlockEntity(beacon, BeaconBlockEntity.class);
+            List<Integer> colors = entity.getBeamSections().stream()
+                    .map(BeaconBeamOwner.Section::getColor).toList();
+            helper.assertTrue(colors.size() == 3 && colors.get(1) == red && colors.get(2) == mixed,
+                    "the beam's colors are " + colors.stream().map(Integer::toHexString).toList());
+        });
     }
 
     /** The bordered, borderless and glinting form of each of the 17 glasses, in that order. */

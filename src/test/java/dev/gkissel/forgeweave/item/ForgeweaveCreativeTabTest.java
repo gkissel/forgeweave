@@ -34,6 +34,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
 
+import dev.gkissel.forgeweave.block.SlimeColour;
 import dev.gkissel.forgeweave.material.CompatMaterialAvailability;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
@@ -178,6 +179,8 @@ class ForgeweaveCreativeTabTest {
                 .<Item>map(DeferredHolder::get)
                 .filter(item -> item instanceof BlockItem)
                 .filter(item -> !gatedBlockItems.contains(item))
+                // Upstream's SlimeType.VISIBLE_COLORS leaves pink out of the slime channels too (#1497).
+                .filter(item -> item != ForgeweaveItems.slimeChannels().get(SlimeColour.PINK).get())
                 .filter(item -> !displayedItems.contains(item))
                 .toList();
 
