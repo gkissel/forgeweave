@@ -34,4 +34,4 @@ fixture partner-gear.cmds
 material forgeweave:supremium
 recipes 5650
 recipes-off 5635
-materials 106
+materials 110

@@ -959,9 +959,9 @@ The settings sync when a player joins a server (maintainer decision, 2026-12-22)
 
 When both are true, the second case comes first and the first applies after the restart. The screen needs a server and a client that both have this feature. If either is older, the player gets NeoForge's own disconnect message, which lists every missing item.
 
-**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 44 of the 80 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
+**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 48 of the 84 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
 
-- `modernMaterials`: amethyst, amethyst bronze, ancient, basalt, chorus, emerald, hepatizon, nahuatl, necrotic bone, netherite, queen's slime, rose gold, seared stone and slimewood.
+- `modernMaterials`: amethyst, amethyst bronze, ancient, bamboo, basalt, chorus, emerald, hepatizon, leather, nahuatl, necrotic bone, netherite, phantom membrane, queen's slime, rose gold, seared stone, slimewood and wool. Leather and wool are older than 1.12, but Tinkers' Construct 2 made no parts from them.
 - `trackBMaterials`: the 11 Track B ores, their 18 alloys and atomic matter alloy. Off also stops the ores from generating, whatever `genTrackBOres` says.
 
 This is a second exception to D-M8-5's "materials are never toggled", and it keeps the reason for that rule. A material is never removed from the registry. With its group off, the stations, the smeltery, the crafting table and the planner refuse to make anything new of it, and the creative tabs, recipe viewers and book stop listing it. Tools, armor and parts that already exist keep their look and stats and can be repaired. No single material has an option, and a compat material is still gated by its own mod.
@@ -1012,6 +1012,23 @@ The seven pieces of Stellar gear melt into 288 mB of molten stellar steel each, 
 **Stellar Modules are not supported on Forgeweave armor.** SCC 1.7.3's API package has one class about modules, `SccModuleSlots`, and it covers the module slots of network blocks. The modules of worn gear live in SCC's internal `gear` package, which has no entry point for another mod's items. So there is no "Stellar Modular" trait yet. It needs either an API from SCC's author or Forgeweave modifiers that take the module items and do the same with our own code.
 
 **One client mixin, in SCC's terminal.** Forgeweave tells SCC through its API that a Caster holds its own tool, and SCC's planner counts that tool. Two checks in SCC 1.7.3 don't, because they look for the tool in the network's storage. The one behind the Order button refuses every order for a Caster, and the one behind the filter **Only with ingredients**, which is on by default, hides everything the Casters make. No way of describing the step through the API gets past them. The maintainer approved a mixin for 1.3.0 that corrects these two checks. `OrderCheckMixin` is the only mixin in Forgeweave. It loads only on a client with SCC installed, and if SCC renames what it changes, the game still starts and the terminal refuses or hides the orders again. Remove the mixin once SCC counts held tools itself.
+
+### Leather, bamboo, phantom membrane and wool ([#1485](https://github.com/gkissel/forgeweave/issues/1485), 2026-12-26)
+
+Four materials made of vanilla items. A player asked for leather bindings, bowstrings and armor, bamboo handles, arrow shafts and bow limbs, phantom membrane bowstrings, fletching and bindings, and wool bindings and maille. The maintainer approved those and the other parts below. They're Forgeweave designs with no upstream numbers, and they load without another mod.
+
+| Material | Item and value | Parts | Tool trait | Armor trait | Fletching trait |
+| --- | --- | --- | --- | --- | --- |
+| Leather | `minecraft:leather` 144 | handle 1.0 / 20, extra 30, bowstring 1.2, plating 1 / 3 / 2 / 1, maille | Heft | Bracing Plate | |
+| Bamboo | `minecraft:bamboo` 36, `#minecraft:bamboo_blocks` 324 | head 45 / 2.2 / 1.5, handle 1.1 / 15, extra 10, bow 1.2 / 0.9 / 0, arrow shaft 1.1 / 8 | Ecological | | |
+| Phantom membrane | `minecraft:phantom_membrane` 144 | extra 20, bowstring 1.1, fletching 0.9 / 1.25, maille | Duskmend | Skyfall | Featherglide |
+| Wool | `#minecraft:wool` 144 | extra 10, bowstring 0.8, fletching 0.7 / 1.3, maille | Heft | Heft | Leafsprung |
+
+A block of bamboo is worth the nine bamboo it is crafted from. Bamboo planks, sticks and string stay wood and string. The leather ingredient is the item and not `c:leathers`, because mods put their own hides in that tag and some of those are materials here. Large plates need head stats and only bamboo has them, so the other three make none. That includes a longbow's grip.
+
+Featherglide and Leafsprung do nothing except on an arrow, and until now a material could not give its fletching a trait of its own. `traits.fletching` is that list. It is optional and works like `traits.shaft`.
+
+All four are in the `modernMaterials` group (D-M8-28), so `general.classic` turns them off.
 
 ### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
 
@@ -1173,7 +1190,7 @@ Applies across all milestones; the M1 CI/release gates above are the first insta
 ### Performance budgets
 
 - Idle stations and an *unformed* smeltery cost ~zero tick time: block entities tick only while doing work. A *formed* smeltery keeps a once-a-second heartbeat alive regardless of melt work (issue #290's dropped-item pickup, upstream parity), which is still far below upstream's own forever-ticking cadence.
-- The material sync packet stays trivially small even at M6 scale (hundreds of materials). Measured by `MaterialSyncSizeTest`, budget 170 KB.
+- The material sync packet stays trivially small even at M6 scale (hundreds of materials). Measured by `MaterialSyncSizeTest`, budget 184 KB.
 - The `trait_definition` registry syncs beside it and has its own line since issue #1103, budget 12 KB, measured by `MaterialSyncSizeTest#shippedTraitDefinitionsFitTheirOwnSyncBudget`. Nothing measured it before, and the merge took the file count from 106 to 40.
 - Checked by a manual spark profile on the release-checklist dedicated server from M2 onward. No automated performance gates unless a shipped regression proves the need.
 

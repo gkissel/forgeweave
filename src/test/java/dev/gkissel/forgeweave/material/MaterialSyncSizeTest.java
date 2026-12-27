@@ -178,8 +178,11 @@ class MaterialSyncSizeTest {
      * <p>Thaumaturge's thaumium and void metal take the 226-material roster to 174,218 bytes, 138
      * bytes over the 170 KB line. Raised to 176 KB (180,224 bytes), ~5.9 KB (3.4%) of headroom above
      * the new measurement, the same tight step as every raise above.
+     *
+     * <p>Issue #1485 adds leather, bamboo, phantom membrane and wool. The 234-material roster measures
+     * 181,885 bytes. Raised to 184 KB (188,416 bytes), ~6.5 KB (3.6%) of headroom, the same tight step.
      */
-    private static final int SYNC_BUDGET_BYTES = 176 * 1024;
+    private static final int SYNC_BUDGET_BYTES = 184 * 1024;
 
     /** The {@code trait_definition} registry's own line, first drawn by issue #1103. */
     private static final int DEFINITION_SYNC_BUDGET_BYTES = 12 * 1024;

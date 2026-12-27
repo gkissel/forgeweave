@@ -1,0 +1,40 @@
+{
+  "head": {
+    "durability": 45,
+    "mining_speed": 2.2,
+    "attack_damage": 1.5
+  },
+  "handle": {
+    "durability_modifier": 1.1,
+    "durability": 15
+  },
+  "extra_durability": 10,
+  "bow": {
+    "drawspeed": 1.2,
+    "range": 0.9,
+    "bonus_damage": 0.0
+  },
+  "shaft": {
+    "modifier": 1.1,
+    "bonus_ammo": 8
+  },
+  "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
+  "traits": {
+    "general": [
+      "forgeweave:ecological"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": "minecraft:bamboo",
+      "value": 36
+    },
+    {
+      "ingredient": "#minecraft:bamboo_blocks",
+      "value": 324
+    }
+  ],
+  "repair_item": "minecraft:bamboo",
+  "enchantability": 15,
+  "color": "#95B02E"
+}
