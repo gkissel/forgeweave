@@ -795,7 +795,8 @@ public class WornModifierGameTests {
                 new Cap("night_vision", EquipmentSlot.HEAD, Items.GOLDEN_CARROT, 8, 1),
                 new Cap("deft", EquipmentSlot.CHEST, Items.REDSTONE_BLOCK, 4, 2),
                 new Cap("hushed", EquipmentSlot.CHEST, Items.ECHO_SHARD, 1, 1),
-                new Cap("double_jump", EquipmentSlot.CHEST, Items.WIND_CHARGE, 8, 1))) {
+                new Cap("double_jump", EquipmentSlot.CHEST, Items.WIND_CHARGE, 8, 1),
+                new Cap("slow_glide", EquipmentSlot.CHEST, Items.PHANTOM_MEMBRANE, 4, 1))) {
             // Two extra slots, so it is the cap that refuses and not the budget.
             ItemStack piece = piece(helper, player, cap.slot(), new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()),
                     new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()));
