@@ -912,7 +912,9 @@ class MaterialTest {
             // The Aether.
             "zanite", "gravitite", "ambrosium",
             // #1485: the four made of vanilla items.
-            "leather", "bamboo", "phantom_membrane", "wool" })
+            "leather", "bamboo", "phantom_membrane", "wool",
+            // #1482: Excessive Utilities' wood and gem, and Reutilized's Ingot o' Experience.
+            "magical_wood", "moon_stone", "experience" })
     void craftableMaterialsStayCraftable(String name) {
         assertFalse(Material.CODEC.parse(ops, shipped(name)).getOrThrow().castOnly(),
                 name + " must stay Part Builder craftable");

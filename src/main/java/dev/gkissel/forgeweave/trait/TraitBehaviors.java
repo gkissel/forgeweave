@@ -327,6 +327,11 @@ public final class TraitBehaviors {
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("protection").forGetter(DeadWeight::protection),
                 Codec.floatRange(0.0F, 0.25F).fieldOf("slowdown").forGetter(DeadWeight::slowdown))
                 .apply(instance, DeadWeight::new)));
+        register("experience_levels", RecordCodecBuilder.<ExperienceLevels>mapCodec(instance -> instance.group(
+                NON_NEGATIVE_FLOAT.fieldOf("damage_per_level").forGetter(ExperienceLevels::damagePerLevel),
+                NON_NEGATIVE_FLOAT.fieldOf("speed_per_level").forGetter(ExperienceLevels::speedPerLevel),
+                ExtraCodecs.POSITIVE_INT.fieldOf("max_level").forGetter(ExperienceLevels::maxLevel))
+                .apply(instance, ExperienceLevels::new)));
         register("ignite_attacker", ExtraCodecs.POSITIVE_INT.fieldOf("seconds_per_piece")
                 .xmap(IgniteAttacker::new, IgniteAttacker::secondsPerPiece));
 

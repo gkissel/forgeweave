@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -16,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -32,7 +34,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -43,6 +48,7 @@ import dev.gkissel.forgeweave.api.combat.CombatProviders;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.block.CraftingStationBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.compat.excessiveutilities.CountingIngots;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -50,11 +56,12 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.CompatMaterialAvailability;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.CraftingStationMenu;
+import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.SideInventorySlots;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 
 /**
- * The metals of Excessive Utilities and Extra Utilities: Reutilized (issue #1482): gone without either mod,
+ * The materials of Excessive Utilities and Extra Utilities: Reutilized (issue #1482): gone without either mod,
  * what their new traits do, and that the unstable ingot that explodes never counts as the one that doesn't.
  * {@code scripts/compat/packs/extra-utilities.txt} covers the rest with the real jars.
  */
@@ -63,6 +70,11 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 public class ExtraUtilitiesMaterialGameTests {
     private static final List<String> METALS =
             List.of("enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium");
+    /** What each Part Builder material is made of, and how many of that item a pickaxe head takes. */
+    private static final Map<String, Map<String, Integer>> PART_BUILDER = Map.of(
+            "magical_wood", Map.of("excessive_utilities:magical_planks", 2, "excessive_utilities:magical_wood", 1),
+            "moon_stone", Map.of("excessive_utilities:moon_stone", 2),
+            "experience", Map.of("euru:ingot_o_experience", 2, "euru:nuggeto_experience", 18));
     private static final float BLOW = 10.0F;
 
     @GameTest(template = "empty")
@@ -78,6 +90,66 @@ public class ExtraUtilitiesMaterialGameTests {
             helper.assertTrue(registries.registryOrThrow(CastingRecipe.REGISTRY).keySet().stream()
                     .anyMatch(row -> row.getPath().endsWith("_" + metal)) == available, metal + "'s casting rows");
         }
+        helper.succeed();
+    }
+
+    /**
+     * Magical wood is also in the vanilla plank and log tags, so the Part Builder must pick its own material
+     * over plain wood. None of the three melts: a molten form would turn experience back into its nuggets.
+     */
+    @GameTest(template = "empty")
+    public static void woodGemAndExperienceAreCutAtThePartBuilder(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        PART_BUILDER.forEach((material, items) -> items.forEach((name, count) -> {
+            ResourceLocation id = CombatTraitGameTests.traitId(material);
+            var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(name));
+            helper.assertTrue(registries.registryOrThrow(Material.REGISTRY).containsKey(id) == item.isPresent(),
+                    material + " must be a material exactly when its mod is there");
+            if (item.isEmpty()) {
+                return;
+            }
+            helper.assertTrue(MeltingRecipe.find(registries, new ItemStack(item.get())).isEmpty(), name + " must not melt");
+            BlockPos pos = new BlockPos(1, 1, 1);
+            helper.setBlock(pos, ForgeweaveBlocks.PART_BUILDER.get());
+            PartBuilderBlockEntity block = helper.getBlockEntity(pos);
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            PartBuilderMenu menu = new PartBuilderMenu(0, player.getInventory(), block.container(),
+                    ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)), block.findSideInventory());
+            menu.getSlot(PartBuilderMenu.PATTERN_SLOT).set(new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get()));
+            menu.getSlot(PartBuilderMenu.MATERIAL_SLOT).set(new ItemStack(item.get(), count));
+            menu.broadcastChanges();
+            helper.assertValueEqual(menu.getSlot(PartBuilderMenu.OUTPUT_SLOT).getItem().get(ForgeweaveDataComponents.MATERIAL.get()),
+                    id, "what " + count + " of " + name + " make");
+            if (count > 1) {
+                menu.getSlot(PartBuilderMenu.MATERIAL_SLOT).set(new ItemStack(item.get(), count - 1));
+                menu.broadcastChanges();
+                helper.assertTrue(menu.getSlot(PartBuilderMenu.OUTPUT_SLOT).getItem().isEmpty(), "one " + name + " less is too few");
+            }
+            menu.getSlot(PartBuilderMenu.MATERIAL_SLOT).set(ItemStack.EMPTY);
+            menu.getSlot(PartBuilderMenu.PATTERN_SLOT).set(ItemStack.EMPTY);
+            helper.setBlock(pos, Blocks.AIR);
+        }));
+        helper.succeed();
+    }
+
+    /** Each level counts for 0.1, up to level 30, and hitting or mining costs no levels. */
+    @GameTest(template = "empty")
+    public static void seasonedCountsLevelsAndSpendsNone(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack sword = CombatTraitGameTests.tool(ForgeweaveItems.TOOL_BROADSWORD.get(),
+                List.of(CombatTraitGameTests.traitId("seasoned")), 3.0F);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        Map.of(0, 0.0F, 1, 0.1F, 15, 1.5F, 30, 3.0F, 100, 3.0F).forEach((level, bonus) -> {
+            player.experienceLevel = level;
+            assertClose(helper, preHit(helper, player, sword, zombie, BLOW), BLOW + bonus, "damage at level " + level);
+            CombatTraitGameTests.onHit(helper, player, sword, zombie);
+            var mining = new PlayerEvent.BreakSpeed(player, Blocks.STONE.defaultBlockState(), 5.0F, helper.absolutePos(BlockPos.ZERO));
+            NeoForge.EVENT_BUS.post(mining);
+            assertClose(helper, mining.getNewSpeed(), 5.0F + bonus, "break speed at level " + level);
+            helper.assertValueEqual(player.experienceLevel, level, "levels left");
+        });
+        zombie.discard();
         helper.succeed();
     }
 

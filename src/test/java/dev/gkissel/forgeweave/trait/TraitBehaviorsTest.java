@@ -104,6 +104,7 @@ class TraitBehaviorsTest {
             "{\"behavior\":\"forgeweave:ignite_attacker\",\"seconds_per_piece\":2}",
             "{\"behavior\":\"forgeweave:random_bonus_damage\",\"base\":-2.0,\"range\":11}",
             "{\"behavior\":\"forgeweave:dead_weight\",\"protection\":3.0,\"slowdown\":0.06}",
+            "{\"behavior\":\"forgeweave:experience_levels\",\"damage_per_level\":0.1,\"speed_per_level\":0.1,\"max_level\":30}",
             // #1091.
             "{\"behavior\":\"forgeweave:knockback_resistance\",\"resistance\":0.3}",
             // #1093, both shapes: a tagged protection and the untagged one.
@@ -135,7 +136,7 @@ class TraitBehaviorsTest {
     /** Every registered behaviour id has a row above -- a new entry without a round-trip case fails here. */
     @Test
     void everyRegisteredBehaviorIsCoveredAbove() {
-        assertEquals(46, TraitBehaviors.ids().size(), "add a round-trip case for the new behaviour: " + TraitBehaviors.ids());
+        assertEquals(47, TraitBehaviors.ids().size(), "add a round-trip case for the new behaviour: " + TraitBehaviors.ids());
     }
 
     /**

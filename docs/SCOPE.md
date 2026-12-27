@@ -1063,7 +1063,7 @@ The seven pieces of Stellar gear melt into 288 mB of molten stellar steel each, 
 
 **One client mixin, in SCC's terminal.** Forgeweave tells SCC through its API that a Caster holds its own tool, and SCC's planner counts that tool. Two checks in SCC 1.7.3 don't, because they look for the tool in the network's storage. The one behind the Order button refuses every order for a Caster, and the one behind the filter **Only with ingredients**, which is on by default, hides everything the Casters make. No way of describing the step through the API gets past them. The maintainer approved a mixin for 1.3.0 that corrects these two checks. `OrderCheckMixin` is the only mixin in Forgeweave. It loads only on a client with SCC installed, and if SCC renames what it changes, the game still starts and the terminal refuses or hides the orders again. Remove the mixin once SCC counts held tools itself.
 
-### Extra Utilities metals ([#1482](https://github.com/gkissel/forgeweave/issues/1482), 2026-12-26)
+### Extra Utilities materials ([#1482](https://github.com/gkissel/forgeweave/issues/1482), 2026-12-26)
 
 Two mods bring Extra Utilities back on 1.21.1: [Excessive Utilities](https://modrinth.com/mod/excessive-utilities) (`excessive_utilities`, LGPL-3.0, checked in 1.13.0) and [Extra Utilities: Reutilized](https://modrinth.com/mod/extra-utilities-reutilized) (`euru`, CC BY-NC-SA, checked in 0.2.0 PreRelease 3). Forgeweave reads their item ids, tags and recipes, and derives nothing from either. Each metal is one material that loads with either mod and takes the items of both. With both installed, the casts pour Excessive Utilities' items.
 
@@ -1083,7 +1083,19 @@ The countdown only runs in a player's inventory, and the Crafting Station keeps 
 
 Neither mod gives these metals a complete set of `c:` tags, so Forgeweave has its own: `forgeweave:ingots/<metal>`, `forgeweave:nuggets/<metal>` and `forgeweave:storage_blocks/<metal>`. Every entry is optional. There is no `forgeweave:ingots/unstable`, because a tag can't tell the two ingots apart.
 
-Tinkers' Construct 2 declared an `unstable` material and never registered it. Its stats are commented out and it names no trait, so there was nothing to port. Moon stone is left out: it is a gem for goggles and rings, and Forgeweave already has night materials. So is the Ingot o' Experience, which is a way to store experience. Reutilized's steel is in the common steel tags and works as Forgeweave's own.
+Three more materials come from the same two mods. None is a metal, so all three are cut at the Part Builder and have no fluid.
+
+| Material | Mod | Head durability / mining speed / attack damage | Tool tier | Parts | Tool trait | Armor trait |
+| --- | --- | --- | --- | --- | --- | --- |
+| Magical wood | Excessive Utilities | 95 / 3.5 / 2.5 | Stone | Tools, bow limbs, arrow shafts | Writable: 1 more modifier slot, and 2 more from a head | |
+| Moon stone | Excessive Utilities | 610 / 8.2 / 5.5 | Diamond | Tools, bow limbs, armor | Nocturnal Edge: 2 more damage at night and 1 less by day | Star Hull: 5% off fire and explosions per piece, and no fall damage for a full set under the night sky |
+| Experience | Reutilized | 240 / 8 / 3.5 | Iron | Tools, bow limbs | Seasoned: 0.1 attack damage and 0.1 break speed per experience level, up to level 30 | |
+
+Magical wood is the enchanted wood of the original Extra Utilities, and Reutilized has none. Planks count for one ingot's worth and logs for four, as with every other wood. It is also in the vanilla plank and log tags. The Part Builder takes the first material that matches, in order of id, so magical planks make magical wood and not plain wood. The slots are what a bookshelf and a lapis pay for, and low durability is the price.
+
+**Experience can't be turned back into experience.** One Ingot o' Experience holds 90 experience points as 9 nuggets, and using a nugget gives 10 back. With a molten form, casts could split and pour it, so it has none. A part costs its full price in ingots or nuggets, the change comes back as Forgeweave shards, and nothing in the mod takes a tool apart. Repairs only use ingots up. Seasoned reads the wielder's level and never adds or spends any.
+
+Tinkers' Construct 2 declared an `unstable` material and never registered it. Its stats are commented out and it names no trait, so there was nothing to port. Reutilized's steel is in the common steel tags and works as Forgeweave's own.
 
 ### Leather, bamboo, phantom membrane and wool ([#1485](https://github.com/gkissel/forgeweave/issues/1485), 2026-12-26)
 
