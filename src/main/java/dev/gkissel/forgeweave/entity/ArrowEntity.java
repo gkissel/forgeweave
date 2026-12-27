@@ -103,10 +103,10 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     private boolean fastForwarding;
 
     /**
-     * The bow that fired this arrow (issue #1233), upstream's {@code getLaunchingStack}. The weapon
-     * the damage source hands back is the arrow itself, so the ranged XP grant reads the launcher
-     * from here. ponytail: not saved, so an arrow still in flight across a reload earns its bow
-     * nothing.
+     * The launcher that fired this arrow as it was at the shot (issue #1233), upstream's {@code
+     * getLaunchingStack}. The weapon the damage source hands back is the arrow itself, so {@code
+     * CombatSeams} reads the launcher's traits, its modifiers and who earns the ranged XP from here.
+     * Saved with the arrow. Picking the arrow up gives back the arrow alone.
      */
     private ItemStack launcher = ItemStack.EMPTY;
 
@@ -287,12 +287,16 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("forgeweave:flat_damage", this.flatDamage);
+        if (!this.launcher.isEmpty()) {
+            tag.put("forgeweave:launcher", this.launcher.save(registryAccess()));
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.flatDamage = tag.getFloat("forgeweave:flat_damage");
+        this.launcher = ItemStack.parseOptional(registryAccess(), tag.getCompound("forgeweave:launcher"));
     }
 
     /**

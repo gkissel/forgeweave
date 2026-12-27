@@ -165,7 +165,7 @@ public class StatefulTraitGameTests {
         attacker.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
 
         // A full-strength landed hit: +15.
-        ForgeweaveTraits.COMBAT_SEAM.onHit(
+        ForgeweaveTraits.combatSeam(pickaxe).onHit(
                 new CombatHit(level, pickaxe, attacker, target, level.damageSources().mobAttack(attacker)), 1.0F);
         helper.assertTrue(Math.abs(charge(pickaxe) - 15.0F) < 0.001F,
                 "expected +15 charge from a full-strength hit, got " + charge(pickaxe));
@@ -210,7 +210,7 @@ public class StatefulTraitGameTests {
         Pig target = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 2));
         ItemStack pickaxe = pickaxe(List.of(traitId("shocking")), 1000, 1.0F, 1.0F);
 
-        ForgeweaveTraits.COMBAT_SEAM.onHit(
+        ForgeweaveTraits.combatSeam(pickaxe).onHit(
                 new CombatHit(level, pickaxe, attacker, target, level.damageSources().mobAttack(attacker)), 1.0F);
         helper.assertTrue(charge(pickaxe) == 0.0F,
                 "a non-player attacker must never accrue charge, got " + charge(pickaxe));
@@ -230,7 +230,7 @@ public class StatefulTraitGameTests {
         pickaxe.set(ForgeweaveDataComponents.SHOCKING_CHARGE.get(), new ShockingCharge(100.0F, 0, 0, 0));
 
         float healthBefore = target.getHealth();
-        ForgeweaveTraits.COMBAT_SEAM.onHit(
+        ForgeweaveTraits.combatSeam(pickaxe).onHit(
                 new CombatHit(level, pickaxe, attacker, target, level.damageSources().mobAttack(attacker)), 1.0F);
 
         helper.assertTrue(Math.abs(healthBefore - target.getHealth() - 5.0F) < 0.001F,
@@ -280,7 +280,7 @@ public class StatefulTraitGameTests {
         // hurt sound also plays in this window from the landed hit itself -- filtered out below,
         // since only the shocking cue's own sound event is under test.)
         List<SoundCapture.Played> onFullCharge = shockingCues(SoundCapture.playedDuring(helper, () ->
-                ForgeweaveTraits.COMBAT_SEAM.onHit(new CombatHit(level, pickaxe, attacker, target,
+                ForgeweaveTraits.combatSeam(pickaxe).onHit(new CombatHit(level, pickaxe, attacker, target,
                         level.damageSources().mobAttack(attacker)), 1.0F)));
         helper.assertTrue(charge(pickaxe) == ShockingCharge.FULL,
                 "the hit must fill the charge, got " + charge(pickaxe));
@@ -288,7 +288,7 @@ public class StatefulTraitGameTests {
 
         // The next hit discharges: the discharge cue plays at the target.
         List<SoundCapture.Played> onDischarge = shockingCues(SoundCapture.playedDuring(helper, () ->
-                ForgeweaveTraits.COMBAT_SEAM.onHit(new CombatHit(level, pickaxe, attacker, target,
+                ForgeweaveTraits.combatSeam(pickaxe).onHit(new CombatHit(level, pickaxe, attacker, target,
                         level.damageSources().mobAttack(attacker)), 1.0F)));
         helper.assertTrue(charge(pickaxe) == 0.0F, "the discharge must reset the charge, got " + charge(pickaxe));
         helper.assertTrue(onDischarge.size() == 1, "expected exactly one discharge sound cue, got " + onDischarge);
@@ -335,14 +335,14 @@ public class StatefulTraitGameTests {
 
         // 15 charge per landed hit, clamped at the 100 mark: seven hits fill it without discharging.
         for (int i = 0; i < 7; i++) {
-            ForgeweaveTraits.COMBAT_SEAM.onHit(
+            ForgeweaveTraits.combatSeam(pickaxe).onHit(
                     new CombatHit(level, pickaxe, attacker, target, level.damageSources().mobAttack(attacker)), 1.0F);
         }
         helper.assertTrue(charge(pickaxe) == ShockingCharge.FULL,
                 "seven hits must fill the charge, got " + charge(pickaxe));
         helper.assertTrue(pickaxe.hasFoil(), "a fully charged shocking tool glints");
 
-        ForgeweaveTraits.COMBAT_SEAM.onHit(
+        ForgeweaveTraits.combatSeam(pickaxe).onHit(
                 new CombatHit(level, pickaxe, attacker, target, level.damageSources().mobAttack(attacker)), 1.0F);
         helper.assertTrue(charge(pickaxe) == 0.0F, "the eighth hit discharges, got " + charge(pickaxe));
         helper.assertFalse(pickaxe.hasFoil(),

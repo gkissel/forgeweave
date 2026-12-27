@@ -55,6 +55,8 @@ final class PlannerHarnessCaptures {
             new Scene("planner_tool_scale3", 3, PlannerHarnessCaptures::pickaxe),
             new Scene("planner_tool_scale4", 4, PlannerHarnessCaptures::pickaxe),
             new Scene("planner_weapon_scale3", 3, PlannerHarnessCaptures::broadsword), // #1338
+            new Scene("planner_launcher_scale3", 1920, 1080, 3, InfoPanel.Style.METAL, // #1600
+                    PlannerHarnessCaptures::crossbow, null),
             new Scene("planner_armor_scale2", 2, PlannerHarnessCaptures::chestplate),
             new Scene("planner_armor_scale3", 3, PlannerHarnessCaptures::chestplate),
             new Scene("planner_armor_scale4", 4, PlannerHarnessCaptures::chestplate),
@@ -147,6 +149,11 @@ final class PlannerHarnessCaptures {
                 List.of(new PlannedModifier(id("luck"), 1), new PlannedModifier(id("sharpness"), 3),
                         new PlannedModifier(ResourceLocation.fromNamespaceAndPath("othermod", "frost"), 1))).encode());
         screen.pickModifiers();
+    }
+
+    /** Fractured on the body adds to every arrow, so the panel has a Trait Damage line. */
+    private static void crossbow(PlannerScreen screen) {
+        build(screen, ForgeweaveItems.TOOL_CROSSBOW.get(), "bone", "cobalt", "iron", "string");
     }
 
     private static void hammer(PlannerScreen screen) {
