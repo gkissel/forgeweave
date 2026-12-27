@@ -51,7 +51,8 @@ public final class AoePreview {
 
     private record Outline(BlockPos pos, VoxelShape shape) {}
 
-    private record Key(long gameTime, BlockPos origin, ItemStack tool, boolean veinKeyHeld, float yaw) {}
+    private record Key(long gameTime, BlockPos origin, ItemStack tool, boolean veinKeyHeld, boolean sneaking,
+            float yaw) {}
 
     private static Key cachedKey;
     private static List<BlockPos> cachedBlocks = List.of();
@@ -119,7 +120,7 @@ public final class AoePreview {
         ItemStack tool = player.getMainHandItem();
         BlockPos origin = target.getBlockPos();
         boolean vein = VeinmineKeyMapping.KEY.isDown();
-        Key key = new Key(level.getGameTime(), origin, tool, vein, player.getYRot());
+        Key key = new Key(level.getGameTime(), origin, tool, vein, player.isShiftKeyDown(), player.getYRot());
         if (!key.equals(cachedKey)) {
             cachedKey = key;
             cachedBlocks = AoeHarvest.plan(tool, player, origin, level.getBlockState(origin), vein).extra();
