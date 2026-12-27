@@ -29,6 +29,7 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.SavedBookPagePayload;
+import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 
 /**
  * The guide book's registration and crafting paths (issue #273). Upstream 1.12 crafts its book
@@ -117,6 +118,22 @@ public class GuideBookGameTests {
         }
         helper.assertValueEqual(made.sources().stream().map(source -> source.material().getPath()).toList(),
                 List.of("cobalt", "ardite"), "the pages manyullyn's rows link to");
+        helper.succeed();
+    }
+
+    /** A melting recipe for a tag that no installed mod fills is not a way to get the material, so no page lists it. */
+    @GameTest(template = "empty")
+    public static void noMaterialPageMeltsFromAnEmptyTag(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        helper.assertTrue(registries.registryOrThrow(MeltingRecipe.REGISTRY).stream()
+                .anyMatch(recipe -> recipe.input().hasNoItems()), "non-vacuity: every melting recipe has an item here");
+        for (BookPage page : pagesOf(helper, "book.forgeweave.section.materials")) {
+            if (page instanceof BookPage.MaterialPage material) {
+                MaterialPageContent.madeFrom(registries, material.id(), material.material()).ifPresent(made ->
+                        made.sources().forEach(source -> helper.assertFalse(source.icon().is(Items.BARRIER),
+                                material.id() + " lists " + source.label().getString())));
+            }
+        }
         helper.succeed();
     }
 

@@ -766,10 +766,10 @@ public final class ScreenshotHarness {
             new BookScene("book_material_a_to_z_iron", -1, "materials.a_to_z_iron"),
             // #1597: the armor block with toughness (cobalt), without it (iron, copper), for a material
             // that makes maille and no plating (bone) and for one that only makes a large plate (stone).
-            // The numbers sit on the leaf after the first, so iron and cobalt also get the next spread.
+            // The armor block is on the third leaf of iron and cobalt, so both also get the next spread.
             new BookScene("book_material_iron", -1, "materials.iron"),
             new BookScene("book_material_iron_2", 1, "materials.iron"),
-            new BookScene("book_material_iron_hover", 1, "materials.iron", new int[] {0, 104, 130}),
+            new BookScene("book_material_iron_hover", 1, "materials.iron", new int[] {1, 104, 10}),
             new BookScene("book_material_copper", -1, "materials.copper"),
             new BookScene("book_material_cobalt", -1, "materials.cobalt"),
             new BookScene("book_material_cobalt_2", 1, "materials.cobalt"),

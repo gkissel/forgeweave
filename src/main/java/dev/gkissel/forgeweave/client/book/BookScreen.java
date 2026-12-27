@@ -1347,18 +1347,45 @@ public class BookScreen extends Screen {
     private void statGroupBlocks(List<Block> blocks, MaterialPage page, StatGroup group) {
         List<ItemStack> parts = MaterialPageContent.partsFor(group, page.id());
         Component name = Component.translatable(group.nameKey()).withStyle(ChatFormatting.UNDERLINE);
-        blocks.add(group.plating().isEmpty()
+        List<Block> lines = new ArrayList<>();
+        lines.add(group.plating().isEmpty()
                 ? new Block(this.font.lineHeight + 4, (graphics, x, y) -> statHeading(graphics, parts, name, x, y + 1))
                 : platingTableBlock(parts, name, group, page.id()));
         for (Component stat : group.stats()) {
-            blocks.add(hoverLineBlock(stat, TEXT_COLOR));
+            lines.add(hoverLineBlock(stat, TEXT_COLOR));
         }
         for (MaterialPageContent.TraitLine trait : group.traits()) {
             // Issue #1104: the line still explains itself on hover, and now also jumps to the
             // trait's reference entry, which is where its other levels and the other materials that
             // grant it are.
-            blocks.add(hoverLineBlock(trait.line(), TEXT_COLOR, traitTarget(trait.id())));
+            lines.add(hoverLineBlock(trait.line(), TEXT_COLOR, traitTarget(trait.id())));
         }
+        if (group.plating().isEmpty()) {
+            blocks.addAll(lines);
+        } else {
+            blocks.add(together(lines));
+        }
+    }
+
+    /** One block out of several, for lines that only make sense next to each other: they turn the page together. */
+    private static Block together(List<Block> parts) {
+        List<Region> regions = new ArrayList<>();
+        int height = 0;
+        for (Block part : parts) {
+            for (Region region : part.regions()) {
+                regions.add(new Region(region.dx(), height + region.dy(), region.w(), region.h(), region.targetPage(),
+                        region.tooltip()));
+            }
+            height += part.height();
+        }
+        List<Block> stacked = List.copyOf(parts);
+        return new Block(height, (graphics, x, y) -> {
+            int partY = y;
+            for (Block part : stacked) {
+                part.drawer().draw(graphics, x, partY);
+                partY += part.height();
+            }
+        }, List.copyOf(regions));
     }
 
     /** A stat block's heading: the parts that read the stat, cycling at half scale, and its name. */

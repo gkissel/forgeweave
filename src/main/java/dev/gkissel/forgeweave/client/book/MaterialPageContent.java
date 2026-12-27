@@ -434,11 +434,12 @@ public final class MaterialPageContent {
         List<Source> sources = new ArrayList<>();
         registries.lookupOrThrow(MeltingRecipe.REGISTRY).listElements()
                 .map(Holder::value)
-                .filter(recipe -> recipe.fluid() == result)
+                // A tag no installed mod fills has a barrier named "Empty Tag" for its only item.
+                .filter(recipe -> recipe.fluid() == result && !recipe.input().hasNoItems())
                 .sorted(Comparator.comparingInt(recipe -> meltingRank(recipe, representative)))
                 .forEach(recipe -> {
                     ItemStack[] items = recipe.input().getItems();
-                    if (items.length > 0 && sources.size() < MELTING_SOURCES) {
+                    if (sources.size() < MELTING_SOURCES) {
                         sources.add(new Source(items[0], items[0].getHoverName(), null));
                     }
                 });
