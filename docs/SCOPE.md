@@ -151,7 +151,7 @@ Utility tools (mattock, kama, hammer, excavator, lumberaxe, vein hammer) additio
 | cleaver | innate beheading levels | parity |
 | hammer | 3×3 mining | parity |
 | excavator | 3×3 digging | parity |
-| lumberaxe | fells the whole tree | parity |
+| lumberaxe | fells the whole tree; sneaking breaks one block (#1496, `lumberAxeSneak`) | parity; the sneak rule is new |
 | scythe | 3×3×3 harvest + AoE attack | parity, except that the area attack skips allies (maintainer decision, #1511) |
 | kama | shears; right-click crop harvest | parity |
 | mattock | axe+shovel dual tool; tills soil | parity |
@@ -230,13 +230,13 @@ Magnitudes are clone constants (upstream paths in NOTICE.md rows). Scope `(head)
 | crumbling (head) | knightslime, amethyst bronze | ×1.5 speed on blocks needing no tool |
 | unnatural | knightslime | +1 speed per tool-tier level above the block's requirement |
 | baconlicious (head) | pig iron | bacon: 0.5%/block, 5%/kill |
-| tasty | pig iron | while held and hungry, occasionally feeds the holder for 5 durability |
+| tasty | pig iron | while held and hungry, occasionally feeds the holder for 5 durability; worn, only at 10 food or less and never to the point of breaking (#1481) |
 | splintering (head) | bone (retrofit) | stacking +0.3/hit bleed-splinter, caps +1.8 |
 | dense | bronze | up to ~42% chance to halve durability cost, scaling as the tool wears |
 | poisonous | lead | Poison I 5 s on hit |
 | heavy | lead | full knockback resistance while held |
 | holy | silver | +5 vs undead + Weakness 2.5 s |
-| shocking | electrum | 0–100 charge from movement/mining/hits; discharge: +5 lightning damage (serialized) |
+| shocking | electrum | 0–100 charge from movement/mining/hits; discharge: +5 lightning damage (serialized). Armor has its own static_shell (#1481): 50 blocks charge a piece, and a melee attacker takes 2 damage from each charged piece |
 | sharp (head) | steel | armor-ignoring bleed DoT (~0.33/15 ticks, 6 s) |
 | stiff | steel | −1 incoming damage while blocking |
 | lacerating | nahuatl | bleed DoT on hit — same effect as the scimitar, up to 3 bleeds at once |
@@ -314,7 +314,7 @@ Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating
 
 | Kind | Contents |
 | --- | --- |
-| Pieces (D3, D9) | Exactly four: helmet, chestplate, leggings, boots. **Two parts each**: `plating_<piece>` (all stats) + `maille` (statless: traits + inner texture layer). No fixed-material sets (travellers' gear, slimesuit, slime wings are non-goals). |
+| Pieces (D3, D9) | Exactly four: helmet, chestplate, leggings, boots. **Two parts each**: `plating_<piece>` (armor and durability) + `maille` (toughness, knockback resistance and the inner texture layer). Both give traits. The plating had all the stats until #1481, see § What each armor part gives. No fixed-material sets (travellers' gear, slimesuit, slime wings are non-goals). |
 | Part items | 4 platings + 1 maille; patterns and gold/clay casts for all five; Part Builder recipes for non-cast-only materials; smeltery casting for metals (D12 — same M2 flow, no crafting-table bootstrap). |
 | Plating materials (D10) | The 15 Forgeweave materials with a 1.20 `PlatingMaterialStats` row — iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, bronze, lead, silver, electrum, amethyst bronze, rose gold, obsidian, ancient — with per-piece `durability/armor/toughness/knockback_resistance` derived from the clone; plus **ardite, netherite, nahuatl** by interpolation (ardite ≈ cobalt, netherite > manyullyn, nahuatl ≈ obsidian; values proposed on the issue, maintainer-reviewed). 18 total. Wood/stone/bone/paper/etc. make no plating (parity). |
 | Maille materials (D11) | The 18 above + vine, chorus, **bone, cactus, blue slime vine** = 23. |
@@ -346,6 +346,32 @@ The clone's plating rows put most sets under vanilla's armor of the same stage, 
 Late sets climb through toughness rather than armor, because a heavy set multiplies armor by 1.4 and the attribute stops at 30. Only heavy hollowsteel and truesteel (32.2/18) go past it. `ArmorProgressionTest` holds the order, with the exceptions named there. These rows no longer match the 1.20 clone: iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, amethyst bronze, obsidian and ancient.
 
 **Past the vanilla limits.** Vanilla stops armor at 30 and toughness at 20 (the attribute ranges), and lets armor block 80% at most (`CombatRules`). Points a worn Forgeweave set carries past 30 or 20 now close part of the gap between what vanilla blocks and a ceiling of 92%, armor and Protection together (`combat.ArmorOverflow`). Ten effective points close half of it. Armor penetration spends these points first, damage that bypasses armor still does, and other mods' points never count. The Protection limit of 20 points stays, because mid-game modifiers already reach it. Server config: `armorOverflow` and `armorReductionCeiling`.
+
+#### What each armor part gives (#1481, maintainer decision, 2026-12-26)
+
+The maille and the heavy set's large plate gave traits and nothing else, and no screen said so. Each part now has its own number:
+
+| Part | Decides |
+| --- | --- |
+| Plating | Armor and durability |
+| Maille | Toughness and knockback resistance |
+| Large plate (heavy pieces) | The extra 40% of armor |
+
+**The one quarter rule.** The maille and the large plate use the material's own number for that piece, and it is measured against the plating's. A better one counts in full. A worse one takes away a quarter of the difference. A material that makes no plating counts as 0. A set of one material is exactly what it was, so the bands above hold as they are.
+
+| Set | Before, armor/toughness | Now |
+| --- | --- | --- |
+| Netherite + copper | 20/12 | 20/9 |
+| Copper + netherite | 10/0 | 10/12 |
+| Iron + cobalt | 15/0 | 15/8 |
+| Netherite + netherite + copper, heavy | 28/12 | 27/12 |
+| Copper + copper + netherite, heavy | 14/0 | 18/0 |
+
+**Armor players already own.** The first time an old piece is carried it takes every number the rule raises. Where the rule would lower one, the piece keeps the difference as a fixed bonus, `kept` in `forgeweave:armor_stats`, so no piece loses anything from the update. The first part swap drops the whole bonus for good, and the station warns before it. Repair, modifiers, embossing and leveling leave it alone. Every piece built since has a `kept` of zero, so a new one can never get it.
+
+**All the Mods 10 gets no rule of its own.** Its Apothic Attributes settings take toughness out of plain damage, so the maille is worth less there.
+
+`ArmorPartRuleTest` and `ArmorKeptBonusGameTests` hold the rule, and `ArmorProgressionTest` holds the bands for mixes.
 
 #### Trait follow-ups (#1097, maintainer decisions, 2026-09-20)
 
