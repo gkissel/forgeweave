@@ -20,6 +20,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -186,6 +187,20 @@ public final class CasterRecipes {
         List<CastingRecipe> making = byFluid.getOrDefault(fluid, List.of()).stream()
                 .filter(recipe -> ItemStack.isSameItemSameComponents(recipe.result(), result)).toList();
         return making.isEmpty() ? List.of() : casts.stream().filter(cast -> making.contains(casting(cast, fluid))).toList();
+    }
+
+    /** Some recipe that casts {@code product} in a cast this has, whatever the fluid, or {@code null}. */
+    @Nullable
+    public CastingRecipe anyMaking(Item product) {
+        return byFluid.values().stream().flatMap(List::stream)
+                .filter(recipe -> recipe.result().is(product) && castFor(recipe) != null).findFirst().orElse(null);
+    }
+
+    /** The cast {@code recipe} is cast in, or {@code null} for one that is switched off. */
+    @Nullable
+    public CastTarget castFor(CastingRecipe recipe) {
+        return recipe.cast().isEmpty() ? CastTarget.BASIN : casts.stream()
+                .filter(cast -> !cast.isBasin() && recipe.cast().get().test(castStacks.get(cast))).findFirst().orElse(null);
     }
 
     /** What {@code stack} melts into, or {@code null}. */
