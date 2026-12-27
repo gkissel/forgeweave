@@ -62,7 +62,7 @@ class ArmorModifiersTest {
             // #1495.
             id("night_vision"),
             // #1498.
-            id("deft"), id("hushed"), id("double_jump"));
+            id("deft"), id("hushed"), id("double_jump"), id("slow_glide"));
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath("forgeweave", path);
