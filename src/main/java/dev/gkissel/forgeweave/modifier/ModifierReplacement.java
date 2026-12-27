@@ -28,7 +28,8 @@ public final class ModifierReplacement {
      * replaces whatever the ones it lists replace.
      */
     private static final Map<Identifier, Set<Identifier>> REPLACES = Map.of(
-            ForgeweaveModifiers.CREATIVE_FLIGHT_ID, Set.of(ForgeweaveModifiers.ELYTRA_FLIGHT_ID));
+            ForgeweaveModifiers.CREATIVE_FLIGHT_ID, Set.of(ForgeweaveModifiers.ELYTRA_FLIGHT_ID),
+            ForgeweaveModifiers.ELYTRA_FLIGHT_ID, Set.of(WornModifiers.DOUBLE_JUMP_ID));
 
     /** Every modifier {@code id} takes the place of, however long the chain. */
     public static Set<Identifier> replacedBy(Identifier id) {
