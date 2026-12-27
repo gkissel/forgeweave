@@ -42,7 +42,8 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
- * The numbers and recipes of issue #1352's twelve worn upgrades and issue #1495's Night Vision. What each one does to a player is
+ * The numbers and recipes of the worn upgrades of issues #1352 and #1498 and of issue #1495's Night Vision.
+ * What each one does to a player is
  * {@code gametest.WornModifierGameTests}.
  */
 class WornModifiersTest {
@@ -64,7 +65,10 @@ class WornModifiersTest {
             Map.entry("gilded", new Row(Items.GILDED_BLACKSTONE, 1, 1)),
             Map.entry("guarded_gaze", new Row(Items.CARVED_PUMPKIN, 1, 1)),
             // Issue #1495.
-            Map.entry("night_vision", new Row(Items.GOLDEN_CARROT, 8, 1)));
+            Map.entry("night_vision", new Row(Items.GOLDEN_CARROT, 8, 1)),
+            // Issue #1498.
+            Map.entry("deft", new Row(Items.REDSTONE_BLOCK, 4, 2)),
+            Map.entry("hushed", new Row(Items.ECHO_SHARD, 1, 1)));
 
     private static RegistryOps<JsonElement> ops;
 
@@ -132,6 +136,8 @@ class WornModifiersTest {
         assertAttribute("tidewalker", 1, Attributes.WATER_MOVEMENT_EFFICIENCY, 1.0 / 3.0, add);
         assertAttribute("tidewalker", 3, Attributes.WATER_MOVEMENT_EFFICIENCY, 1.0, add);
         assertAttribute("deep_breath", 3, Attributes.OXYGEN_BONUS, 3.0, add);
+        assertAttribute("deft", 4, Attributes.BLOCK_BREAK_SPEED, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        assertAttribute("deft", 8, Attributes.BLOCK_BREAK_SPEED, 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
     /** A half-paid level of a modifier that either works or does not grants nothing. */

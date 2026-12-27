@@ -63,6 +63,8 @@ PALETTES = {
     "night_vision": "fff2b0 ffd95c 3d3f8c",
     "goggles": "7fd0c8 c8f5ee a8741c e0a93c",
     "buoyant": "86b56c 5e8c4a 36562a",
+    "deft": "ff6a5e d8322a 8a1010 a8741c",
+    "hushed": "8fd8d2 2f7f86 123a44",
     "elytra_flight": "e4e0f0 c9c3dd 8f88a8 6a6480",
     "creative_flight": "ffffff fff6c0 ffd84a",
     "swift": "ffffff 8fd8f0 4fa8c9",
@@ -557,6 +559,8 @@ chestplate
   buoyant: c21 c32 c41 321 332 341
   elytra_flight: d80 e81 d91 e92 ea3 280 181 291 192 1a3
   creative_flight: b20 a31 b32 420 531 432
+  deft: 0b0 1b0 2c1 2d2 1c3 0d3
+  hushed: fb0 ec0 fc1 dd1 ed2
 leggings
   extra_slot: cd1 ce2 3d1 3e2
   surgebound: ba2 bb1 bc0 bd1 4a2 4b1 4c0 4d1
@@ -661,6 +665,8 @@ heavy_chestplate
   buoyant: e10 e21 e32 e41 110 121 132 141
   elytra_flight: e60 f61 e71 f72 f83 160 061 171 072 083
   creative_flight: 970 881 982 670 781 682
+  deft: 0a0 1a0 2b1 2c2 1b3 0c3
+  hushed: fa0 eb0 fb1 dc1 ec2
 heavy_leggings
   extra_slot: d11 d22 211 222
   surgebound: e42 e51 e60 e71 142 151 160 171
@@ -785,6 +791,8 @@ chestplate
   buoyant: 40,23,0 40,24,1 40,25,2 40,26,1
   elytra_flight: 32,22,0 33,22,1 33,23,1 33,24,2 34,23,2 34,24,3 39,22,0 38,22,1 38,23,1 38,24,2 37,23,2 37,24,3 20,22,1 27,22,1 20,23,2 27,23,2
   creative_flight: 42,20,0 43,20,1 43,21,2
+  deft: 45,18,0 46,18,0 45,19,1 46,19,1 45,23,1 44,24,1 45,24,2
+  hushed: 21,22,0 21,23,1 21,24,2 26,22,0 26,23,1 26,24,2 34,21,1 35,21,0 36,21,0 37,21,1
 leggings
   extra_slot: 6,24,0 7,24,1 6,25,2 7,25,3
   surgebound: 12,22,2 12,23,1 12,24,0 12,25,1
@@ -889,6 +897,8 @@ heavy_chestplate
   buoyant: 44,27,0 44,28,1 44,29,2 44,30,1 55,27,0 55,28,1 55,29,2 55,30,1
   elytra_flight: 32,20,0 33,20,1 33,21,1 34,21,2 33,22,2 39,20,0 38,20,1 38,21,1 37,21,2 38,22,2 30,2,0 37,2,0 30,3,1 37,3,1 31,2,2 36,2,2
   creative_flight: 32,2,0 33,2,1 34,2,1 35,2,0 33,3,2 34,3,2 37,22,0 36,22,1 35,22,1 34,22,0 36,23,2 35,23,2
+  deft: 50,3,0 49,4,0 50,4,0 51,4,1 49,5,1 50,5,1 51,5,2 49,6,1 49,7,2
+  hushed: 32,5,0 35,5,0 21,20,0 21,21,1 26,20,0 26,21,1 51,9,1 52,9,2 34,24,1 35,24,0 36,24,0 37,24,1 35,25,2 36,25,2
 heavy_leggings
   extra_slot: 37,3,0 37,4,1
   surgebound: 37,2,0 36,3,1 36,4,2

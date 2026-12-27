@@ -59,7 +59,9 @@ class ArmorModifiersTest {
             id("springy"), id("high_step"), id("soft_landing"), id("tidewalker"),
             id("deep_breath"), id("buoyant"), id("gilded"), id("guarded_gaze"),
             // #1495.
-            id("night_vision"));
+            id("night_vision"),
+            // #1498.
+            id("deft"), id("hushed"));
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath("forgeweave", path);
