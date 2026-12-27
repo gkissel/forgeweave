@@ -60,7 +60,7 @@ import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
  * Every tool's combat innate (maintainer directive 2026-08-12: every tool carries one) -- the M1
  * retrofit's pickaxe pierce, shovel flatten and hatchet sunder (docs/SCOPE.md M3 issue #164), plus
  * the five large harvest tools' riders (issue #157). Attached the same way materials' traits are
- * ({@code ForgeweaveTraits#COMBAT_SEAM}): one {@link CombatProviders.Provider}, registered once in
+ * ({@code ForgeweaveTraits#combatSeam}): one {@link CombatProviders.Provider}, registered once in
  * {@code Forgeweave}, keyed on which tool {@code Item} the stack actually is rather than on any data
  * the stack carries -- these are fixed per-tool-type behavior, not per-material like traits.
  *

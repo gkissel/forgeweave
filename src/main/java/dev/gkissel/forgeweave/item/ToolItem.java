@@ -160,7 +160,7 @@ public class ToolItem extends Item {
 
     private final List<TagKey<Block>> mineableBlocks;
     private final float attackSpeed;
-    private final float damagePotential;
+    protected final float damagePotential;
     private final float miningSpeedModifier;
     private final float damageCutoff;
     private final boolean weapon;
@@ -722,7 +722,7 @@ public class ToolItem extends Item {
                                 AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND);
         // Upstream's TraitLightweight (issue #102) scales attack speed by 10%; see ForgeweaveTraits#LIGHTWEIGHT.
-        float speedBonus = ForgeweaveTraits.attackSpeedBonus(stack);
+        float speedBonus = traitAttackSpeedBonus(stack);
         if (speedBonus != 0.0F) {
             builder.add(Attributes.ATTACK_SPEED,
                     new AttributeModifier(TRAIT_ATTACK_SPEED_ID, baseAttackSpeed(stack) * speedBonus,
@@ -811,6 +811,11 @@ public class ToolItem extends Item {
         return (float) speed;
     }
 
+    /** What the traits add to this stack's attack speed, as a fraction of it. A launcher draws faster instead. */
+    protected float traitAttackSpeedBonus(ItemStack stack) {
+        return ForgeweaveTraits.attackSpeedBonus(stack);
+    }
+
     /** This tool type's attacks per second before anything adds to it. The spear's depends on its head. */
     protected float baseAttackSpeed(ItemStack stack) {
         return attackSpeed;
@@ -840,7 +845,7 @@ public class ToolItem extends Item {
             return 0.0F;
         }
         // #228 squeaky: attack damage hard zero (upstream TraitSqueaky#damage). Zeroed here so the
-        // attribute and the tooltip agree with the blow ForgeweaveTraits#COMBAT_SEAM zeroes.
+        // attribute and the tooltip agree with the blow ForgeweaveTraits#combatSeam zeroes.
         if (ForgeweaveTraits.zeroesAttackDamage(stack)) {
             return 0.0F;
         }

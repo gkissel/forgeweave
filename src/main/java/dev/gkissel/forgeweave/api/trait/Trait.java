@@ -72,7 +72,8 @@ public interface Trait {
     }
 
     /**
-     * Flat attack damage added to the tool's attack damage attribute modifier.
+     * Flat attack damage added to the tool's attack damage attribute modifier. A bow or crossbow adds
+     * it to every arrow it shoots instead.
      *
      * @param stack the tool, so a trait can read per-tool state (issue #230: alien's distributed
      *     attack bonus); a build-time-flat trait like fractured simply ignores it
@@ -119,7 +120,10 @@ public interface Trait {
     default void afterBlockBreak(ItemStack stack, ServerLevel level, BlockState state, BlockPos pos,
             LivingEntity breaker, boolean effective) {}
 
-    /** Flat attack speed added to the tool's attack speed attribute, as a fraction of it (0.1 = +10%). */
+    /**
+     * Flat attack speed added to the tool's attack speed attribute, as a fraction of it (0.1 = +10%). A
+     * bow or crossbow draws faster by it instead, unless {@link #drawSpeedBonus} gives it a number.
+     */
     default float attackSpeedBonus() {
         return 0.0F;
     }
@@ -138,6 +142,7 @@ public interface Trait {
 
     /**
      * Called after this tool lands a hit, server side only (upstream 1.12's {@code ITrait#afterHit}).
+     * For a bow or crossbow, and for an arrow made at the Tool Station, that is an arrow's hit.
      */
     default void afterHit(ItemStack stack, ServerLevel level, LivingEntity attacker, LivingEntity target) {}
 
@@ -158,8 +163,8 @@ public interface Trait {
     }
 
     /**
-     * The XP a kill made with this tool in the main hand should drop, given what it would otherwise
-     * drop (upstream 1.12's {@code ITrait} has no exact hook for this -- {@code TraitEstablished}
+     * The XP a kill made with this tool in the main hand, or with an arrow it shot, should drop, given
+     * what it would otherwise drop (upstream 1.12's {@code ITrait} has no exact hook for this -- {@code TraitEstablished}
      * subscribes to a Forge event directly; {@link ForgeweaveTraits#onExperienceDrop} is the same
      * idea ported to a trait hook).
      */
@@ -194,12 +199,12 @@ public interface Trait {
 
     /**
      * Called once a blow with this tool has landed and health has been lost, riding
-     * {@code ForgeweaveTraits#COMBAT_SEAM}'s {@code onHit} (ADR-0005) rather than
+     * {@code ForgeweaveTraits#combatSeam}'s {@code onHit} (ADR-0005) rather than
      * {@code ToolItem#postHurtEnemy} like {@link #afterHit} -- which means it sees the full
      * {@link CombatHit}, including the captured attack-strength scale shocking's charge formula
      * needs (upstream {@code TraitShocking#onHit}'s {@code getCooledAttackStrength}). Traits with no
      * stake in the hit record stay on {@link #afterHit}, whose ordering tie to
-     * {@link #attackDurabilityBonus} is documented at {@code ForgeweaveTraits#COMBAT_SEAM}.
+     * {@link #attackDurabilityBonus} is documented at {@code ForgeweaveTraits#combatSeam}.
      */
     default void onCombatHit(CombatHit hit, float damageDealt) {}
 
@@ -288,7 +293,7 @@ public interface Trait {
     /**
      * Whether this trait forces the tool's attack damage to a hard zero (squeaky, upstream
      * {@code TraitSqueaky#damage}'s unconditional {@code 0f}). Read by {@code ToolItem} for the
-     * attribute/tooltip and by {@code ForgeweaveTraits#COMBAT_SEAM} for the blow itself.
+     * attribute/tooltip and by {@code ForgeweaveTraits#combatSeam} for the blow itself.
      */
     default boolean zeroesAttackDamage() {
         return false;
@@ -338,7 +343,7 @@ public interface Trait {
     /**
      * A blow taken while a piece carrying this trait is <em>worn</em> (issue #680; SCOPE.md D8) --
      * the trait-side face of {@link CombatSeam#onDefend}, reached through
-     * {@code ForgeweaveTraits#COMBAT_SEAM} once per worn, non-Broken piece. The one seam every ARMOR
+     * {@code ForgeweaveTraits#combatSeam} once per worn, non-Broken piece. The one seam every ARMOR
      * trait attaches to, and M7's armor-leveling entry point; see {@link DefendedBlow} for what a
      * trait may do to the blow.
      */
