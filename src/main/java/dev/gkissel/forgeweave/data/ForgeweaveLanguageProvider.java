@@ -2343,6 +2343,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.night_vision.name", "Night Vision");
         add("modifier.forgeweave.night_vision.description", "You see in the dark for as long as you wear the helmet. "
                 + "Works once all 8 golden carrots are in.");
+        // #1498 -- Forgeweave originals too.
+        add("modifier.forgeweave.deft.name", "Deft");
+        add("modifier.forgeweave.deft.description", "You break blocks 10% faster per level, 20% at level 2, "
+                + "with any tool or bare hands. Every 4 blocks of redstone are a level.");
+        add("modifier.forgeweave.hushed.name", "Hushed");
+        add("modifier.forgeweave.hushed.description", "While you sneak, mobs only notice you from 50% of the distance. "
+                + "Players see you as always.");
 
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
@@ -4792,6 +4799,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         modifierEffects("night_vision",
                 "A Night Vision potion keeps its own time", "Costs 8 golden carrots",
                 "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
+        // Issue #1498.
+        modifierEffects("deft",
+                "2 levels equal Haste I, and multiply with it", "Costs 4 blocks of redstone per level",
+                "Only fits the chestplate, heavy or light", "Up to 2 levels", "Costs 1 modifier slot per level");
+        modifierEffects("hushed",
+                "With other concealing effects, 10% of the distance always stays", "Costs 1 echo shard",
+                "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).
         // Not an item/block/trait key family -- ForgeweaveResourcePacks#addPackFinders is the only

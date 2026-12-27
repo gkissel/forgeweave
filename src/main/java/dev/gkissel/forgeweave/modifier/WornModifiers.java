@@ -32,7 +32,7 @@ import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 
 /**
- * The twelve armor modifiers of issue #1352, and Night Vision (issue #1495): Forgeweave originals with
+ * The armor modifiers of issues #1352 and #1498, and Night Vision (issue #1495): Forgeweave originals with
  * the maintainer's numbers and no upstream source, so no {@code NOTICE.md} row. Registered in
  * {@link ForgeweaveModifiers}' table like every other modifier.
  *
@@ -48,6 +48,7 @@ import dev.gkissel.forgeweave.item.ToolItem;
  *       anger event ({@link #onEndermanAnger}).
  *   <li>Buoyant is {@link #onPlayerTickPost}: there is no attribute or hook for sinking in water alone.
  *   <li>Night Vision is {@link WornNightVision}, which only the wearer's own client runs.
+ *   <li>Hushed is {@link #visibility}, which {@code ForgeweaveTraits#onLivingVisibility} asks for.
  * </ul>
  *
  * <p>A bonus that is a quantity grows with every item put in, the way the protections do. One that
@@ -247,6 +248,23 @@ public final class WornModifiers {
     /** 8 golden carrots: see {@link WornNightVision}. */
     public static final Modifier NIGHT_VISION = new Worn(EquipmentSlot.HEAD, NIGHT_VISION_UNITS_PER_LEVEL) {};
 
+    static final int DEFT_UNITS_PER_LEVEL = 4;
+    static final double DEFT_SPEED_PER_LEVEL = 0.10D;
+
+    /**
+     * 4 blocks of redstone a level: +10% break speed with anything in hand. The attribute multiplies what
+     * the tool, Efficiency and Haste worked out, so 2 levels are worth exactly Haste I.
+     */
+    public static final Modifier DEFT = attribute(EquipmentSlot.CHEST, DEFT_UNITS_PER_LEVEL, Attributes.BLOCK_BREAK_SPEED,
+            DEFT_SPEED_PER_LEVEL, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+
+    public static final Identifier HUSHED_ID = id("hushed");
+    /** 1 echo shard: see {@link #visibility}. */
+    public static final Modifier HUSHED = new Worn(EquipmentSlot.CHEST, 1) {};
+
+    /** What Hushed leaves of the distance a mob notices a sneaking wearer from, after vanilla's own 80%. */
+    static final double HUSHED_VISIBILITY = 0.5D;
+
     /** Whether {@code piece} works and carries at least one whole level of {@code id}. */
     public static boolean complete(ItemStack piece, Identifier id) {
         ModifierEntry entry = ForgeweaveModifiers.entry(piece, id);
@@ -289,6 +307,13 @@ public final class WornModifiers {
                 && complete(player.getItemBySlot(EquipmentSlot.CHEST), BUOYANT_ID)) {
             player.setDeltaMovement(motion.x, Math.min(0.0D, motion.y + player.getGravity() / 16.0D), motion.z);
         }
+    }
+
+    // ---------------------------------------------------------------- hushed
+
+    /** What the worn {@code piece} multiplies the distance mobs notice {@code wearer} from by; 1 for no change. */
+    public static double visibility(ItemStack piece, LivingEntity wearer) {
+        return wearer.isDiscrete() && complete(piece, HUSHED_ID) ? HUSHED_VISIBILITY : 1.0D;
     }
 
     // ---------------------------------------------------------------- vital
