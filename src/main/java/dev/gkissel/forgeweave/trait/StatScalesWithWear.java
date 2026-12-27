@@ -18,32 +18,52 @@ import dev.gkissel.forgeweave.combat.Protection;
  * was, {@code ForgeweaveTraits#wearCurve} ({@code log(lost/72 + 1) * 2}), which {@code jagged} also
  * reads.
  *
- * @param stat which stat the curve is spent on
- * @param coefficient multiplied into the curve; {@code 1} is upstream stonebound's own strength
+ * <p>One record per stat, each with only the hook it uses. As one record with both hooks, the mining
+ * half looked like it worked on armor (issue #1481).
  */
-public record StatScalesWithWear(Stat stat, float coefficient) implements Trait {
+public sealed interface StatScalesWithWear extends Trait {
 
     /** The stats worth scaling; one constant per shipped consumer, {@link Trait}'s own rule. */
-    public enum Stat {
+    enum Stat {
         /** Mining speed, added only when the tool is effective for the block -- stonebound's shape. */
         MINING_SPEED,
         /** Worn protection, the armor-side mirror ({@code 1} blocks 1/25 of the post-armor blow). */
         PROTECTION
     }
 
-    @Override
-    public float miningSpeed(ItemStack stack, boolean effective, float originalSpeed, float speed) {
-        if (stat != Stat.MINING_SPEED || !effective) {
-            return speed;
-        }
-        return speed + ForgeweaveTraits.wearCurve(stack) * coefficient;
+    /** Which stat the curve is spent on. */
+    Stat stat();
+
+    /** Multiplied into the curve; {@code 1} is upstream stonebound's own strength. */
+    float coefficient();
+
+    static StatScalesWithWear of(Stat stat, float coefficient) {
+        return stat == Stat.MINING_SPEED ? new OnMiningSpeed(coefficient) : new OnProtection(coefficient);
     }
 
-    @Override
-    public void onDefend(CombatDefense defense, DefendedBlow blow) {
-        if (stat != Stat.PROTECTION || !Protection.CAN_PROTECT.test(defense.source())) {
-            return;
+    record OnMiningSpeed(float coefficient) implements StatScalesWithWear {
+        @Override
+        public Stat stat() {
+            return Stat.MINING_SPEED;
         }
-        blow.addProtection(ForgeweaveTraits.wearCurve(defense.tool()) * coefficient);
+
+        @Override
+        public float miningSpeed(ItemStack stack, boolean effective, float originalSpeed, float speed) {
+            return effective ? speed + ForgeweaveTraits.wearCurve(stack) * coefficient : speed;
+        }
+    }
+
+    record OnProtection(float coefficient) implements StatScalesWithWear {
+        @Override
+        public Stat stat() {
+            return Stat.PROTECTION;
+        }
+
+        @Override
+        public void onDefend(CombatDefense defense, DefendedBlow blow) {
+            if (Protection.CAN_PROTECT.test(defense.source())) {
+                blow.addProtection(ForgeweaveTraits.wearCurve(defense.tool()) * coefficient);
+            }
+        }
     }
 }
