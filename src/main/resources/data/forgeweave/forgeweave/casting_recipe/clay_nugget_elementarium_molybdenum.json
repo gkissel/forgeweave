@@ -6,9 +6,7 @@
   "fluid": "forgeweave:molten_elementarium_molybdenum",
   "amount": 16,
   "result": {
-    "common_tag": [
-      "c:nuggets/molybdenum"
-    ]
+    "id": "elementarium:molybdenum_nugget"
   },
   "consumes_cast": true,
   "neoforge:conditions": [
@@ -21,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/molybdenum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:molybdenum_nugget"
     }
   ]
 }

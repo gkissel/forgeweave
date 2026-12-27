@@ -1,16 +1,10 @@
 {
-  "station": "table",
-  "cast": {
-    "item": "forgeweave:clay_cast_nugget"
-  },
+  "station": "basin",
   "fluid": "forgeweave:molten_elementarium_vanadium",
-  "amount": 16,
+  "amount": 1296,
   "result": {
-    "common_tag": [
-      "c:nuggets/vanadium"
-    ]
+    "id": "elementarium:vanadium_block"
   },
-  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -21,10 +15,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/vanadium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:vanadium_block"
     }
   ]
 }

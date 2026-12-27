@@ -626,7 +626,10 @@ public class PlannerScreen extends Screen {
 
         @Override
         public List<Component> describe(int index) {
-            return List.of(part(index).getHoverName());
+            ToolConstants.Entry tool = entry().orElseThrow().constants();
+            return tool.category() == ToolConstants.Category.ARMOR
+                    ? List.of(part(index).getHoverName(), StationText.armorPartRole(tool.parts().get(index).role()))
+                    : List.of(part(index).getHoverName());
         }
 
         @Override
@@ -665,6 +668,7 @@ public class PlannerScreen extends Screen {
             List<Component> lines = new ArrayList<>();
             lines.add(choices.get(index).name());
             lines.addAll(choices.get(index).traits());
+            lines.addAll(choices.get(index).notes());
             return lines;
         }
 

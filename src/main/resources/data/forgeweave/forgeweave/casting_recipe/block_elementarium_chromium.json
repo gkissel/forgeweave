@@ -1,14 +1,9 @@
 {
-  "station": "table",
-  "cast": {
-    "item": "forgeweave:cast_nugget"
-  },
+  "station": "basin",
   "fluid": "forgeweave:molten_elementarium_chromium",
-  "amount": 16,
+  "amount": 1296,
   "result": {
-    "common_tag": [
-      "c:nuggets/chromium"
-    ]
+    "id": "elementarium:chromium_block"
   },
   "neoforge:conditions": [
     {
@@ -20,10 +15,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/chromium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:chromium_block"
     }
   ]
 }
