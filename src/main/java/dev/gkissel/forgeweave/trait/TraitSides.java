@@ -145,11 +145,16 @@ public final class TraitSides {
                 : SIDES.computeIfAbsent(trait, TraitSides::byHooks);
     }
 
-    /** Whether {@code id} is a trait that works on tools and does nothing on a worn piece. */
-    public static boolean idleOnArmor(Identifier id) {
+    /** Which sides {@code id} works on. Empty when no trait has that id, or when it overrides nothing. */
+    public static Set<Side> of(Identifier id) {
         Identifier canonical = ForgeweaveTraits.canonical(id);
         Trait trait = ForgeweaveTraits.lookup(canonical);
-        return trait != null && of(canonical, trait).equals(TOOL);
+        return trait == null ? Set.of() : of(canonical, trait);
+    }
+
+    /** Whether {@code id} is a trait that works on tools and does nothing on a worn piece. */
+    public static boolean idleOnArmor(Identifier id) {
+        return of(id).equals(TOOL);
     }
 
     /** Which sides {@code trait} has a hook on, following {@link Trait#combatSeams} into its seams. */
