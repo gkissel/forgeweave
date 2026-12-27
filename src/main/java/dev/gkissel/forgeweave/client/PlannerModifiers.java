@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierCost;
 import dev.gkissel.forgeweave.modifier.ModifierPlan;
+import dev.gkissel.forgeweave.modifier.PlannedModifier;
 import dev.gkissel.forgeweave.planner.Blueprint;
 
 /**
@@ -34,9 +35,10 @@ final class PlannerModifiers {
      * @param slots what one more level costs in modifier slots
      * @param problem why the planned level does not fit, or empty
      * @param refusal why one more level cannot be added, or empty when it can
+     * @param removes the planned modifiers it takes the place of, which leave the plan when it is added
      */
     record Row(Identifier id, int level, int max, ItemStack icon, int slots, Optional<Component> problem,
-            Optional<Component> refusal, List<Component> nextCost) {
+            Optional<Component> refusal, List<Identifier> removes, List<Component> nextCost) {
 
         boolean planned() {
             return level > 0;
@@ -61,6 +63,8 @@ final class PlannerModifiers {
                         : "gui.forgeweave.planner.takes", ModifierPlanText.slots(slots)));
                 nextCost.forEach(cost -> lines.add(Component.translatable("gui.forgeweave.planner.costs", cost)));
             }
+            removes.forEach(other -> lines.add(Component.translatable("gui.forgeweave.planner.replaces",
+                    ModifierApplication.name(other)).withStyle(ChatFormatting.GOLD)));
             problem.or(() -> refusal).ifPresent(reason -> lines.add(reason.copy().withStyle(ChatFormatting.RED)));
             return lines;
         }
@@ -81,10 +85,14 @@ final class PlannerModifiers {
         List<Row> rows = new ArrayList<>(ids.size());
         for (Identifier id : ids) {
             int level = plan.modifierLevel(id);
-            ModifierPlan.Result more = ModifierPlan.check(registries, bare, plan.withModifier(id, level + 1).modifiers());
+            Blueprint next = plan.withModifier(id, level + 1);
+            ModifierPlan.Result more = ModifierPlan.check(registries, bare, next.modifiers());
+            List<Identifier> removes = plan.modifiers().stream().map(PlannedModifier::id)
+                    .filter(other -> next.modifierLevel(other) == 0).toList();
+            Optional<Component> refusal = ModifierPlanText.newProblem(now, more, id);
             rows.add(new Row(id, level, ModifierCost.maxLevel(registries, id), icon(registries, id),
                     ModifierPlan.slotCost(id, level), now.problem(id),
-                    ModifierPlanText.newProblem(now, more, id), ModifierPlanText.nextCost(registries, id, level)));
+                    refusal, refusal.isPresent() ? List.of() : removes, ModifierPlanText.nextCost(registries, id, level)));
         }
         return List.copyOf(rows);
     }

@@ -7,6 +7,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -19,11 +20,14 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
+import dev.gkissel.forgeweave.client.ModifierPlanText;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
+import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierCost;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.modifier.ModifierPlan;
@@ -123,6 +127,46 @@ public class ModifierPlanGameTests {
         helper.succeed();
     }
 
+    /**
+     * Creative Flight takes Elytra Flight's place and slot (issue #1498), so a full piece still takes it. The
+     * plan pays for both. A finished piece has only the one, and copying it plans both again.
+     */
+    @GameTest(template = "empty")
+    public static void aPlanGivesBackTheSlotOfAReplacedModifier(GameTestHelper helper) {
+        Blueprint plan = chestplate(planned("creative_flight", 1), planned("elytra_flight", 1), planned("thorns", 2));
+        ModifierPlan.Result result = check(helper, plan);
+
+        helper.assertTrue(result.possible(), "three slots hold thorns 2 and one flight: " + result.steps());
+        helper.assertTrue(result.steps().stream().allMatch(step -> step.level() == step.planned().level()),
+                "both flights are paid for, got " + result.steps());
+        helper.assertTrue(ForgeweaveModifiers.entry(result.built(), id("elytra_flight")) == null
+                && ForgeweaveModifiers.entry(result.built(), id("creative_flight")) != null,
+                "only creative flight stays, got " + ForgeweaveModifiers.of(result.built()));
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(result.built()), 0, "the free slots");
+
+        Blueprint copy = Blueprint.of(result.built()).orElseThrow();
+        helper.assertTrue(copy.modifiers().stream().map(PlannedModifier::id).toList()
+                .containsAll(List.of(id("elytra_flight"), id("creative_flight"))), "the copy: " + copy.modifiers());
+        ModifierPlan.Result again = check(helper, copy);
+        helper.assertTrue(again.possible(), "a copy of a finished piece can be made: " + again.steps());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(again.built(), result.built()), "and it is the same piece");
+        helper.succeed();
+    }
+
+    /** What the station lists under the plan's name while the piece is worked on. */
+    @GameTest(template = "empty")
+    public static void theStationCountsAReplacedModifierAsDone(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        Blueprint plan = chestplate(planned("elytra_flight", 1), planned("creative_flight", 1));
+        ItemStack bare = plan.preview(registries).orElseThrow();
+        ItemStack elytra = check(helper, chestplate(planned("elytra_flight", 1))).built();
+
+        assertLeft(helper, plan, bare, "elytra_flight", "creative_flight");
+        assertLeft(helper, plan, elytra, "creative_flight");
+        assertLeft(helper, plan, check(helper, plan).built());
+        helper.succeed();
+    }
+
     /** Haste 3 fills the three slots, so Extra Modifier only goes on if it goes on first. */
     @GameTest(template = "empty")
     public static void aPlanPutsExtraModifierBeforeWhatNeedsItsSlot(GameTestHelper helper) {
@@ -209,15 +253,30 @@ public class ModifierPlanGameTests {
         return steps.get(0);
     }
 
-    private static ModifierPlan.Result check(GameTestHelper helper, Blueprint plan) {
+    static ModifierPlan.Result check(GameTestHelper helper, Blueprint plan) {
         return plan.check(helper.getLevel().registryAccess()).orElseThrow();
     }
 
-    private static void assertProblem(GameTestHelper helper, ModifierPlan.Result result, String modifier, String reason) {
+    static void assertProblem(GameTestHelper helper, ModifierPlan.Result result, String modifier, String reason) {
         helper.assertFalse(result.possible(), modifier + " should be refused");
         String key = result.problem(id(modifier))
                 .map(problem -> ((TranslatableContents) problem.getContents()).getKey()).orElse("no problem at all");
         helper.assertTrue(key.equals("gui.forgeweave.modifier." + reason), modifier + " should say " + reason + ", got " + key);
+    }
+
+    /** The station's list for {@code tool} asks for exactly {@code modifiers}: neither green nor refused. */
+    static void assertLeft(GameTestHelper helper, Blueprint plan, ItemStack tool, String... modifiers) {
+        List<Component> lines = ModifierPlanText.remaining(helper.getLevel().registryAccess(), check(helper, plan), tool,
+                List.of());
+        List<String> left = plan.modifiers().stream().map(PlannedModifier::id)
+                .filter(modifier -> lines.stream().anyMatch(line -> line.getStyle().getColor() == null
+                        && line.getString().equals(" * " + ModifierApplication.name(modifier).getString())))
+                .map(Identifier::getPath).toList();
+        helper.assertTrue(left.equals(List.of(modifiers)),
+                "the station should still ask for " + List.of(modifiers) + ", got " + left + " from " + lines);
+        boolean done = lines.stream().anyMatch(line -> line.getContents() instanceof TranslatableContents text
+                && text.getKey().equals("gui.forgeweave.planner.nothing_left"));
+        helper.assertValueEqual(done, modifiers.length == 0, "nothing left to do");
     }
 
     private static ItemStack applyAtStation(GameTestHelper helper, Player player, BlockPos pos, ItemStack tool,
@@ -241,7 +300,13 @@ public class ModifierPlanGameTests {
                 List.of(modifiers));
     }
 
-    private static PlannedModifier planned(String modifier, int level) {
+    static Blueprint chestplate(PlannedModifier... modifiers) {
+        return new Blueprint(
+                BuiltInRegistries.ITEM.getKey(ToolAssembly.entryOf(ToolConstants.CHESTPLATE).tool().get()),
+                List.of(id("iron"), id("iron")), List.of(modifiers));
+    }
+
+    static PlannedModifier planned(String modifier, int level) {
         return new PlannedModifier(id(modifier), level);
     }
 
