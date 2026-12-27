@@ -106,10 +106,15 @@ class ArmorProgressionTest {
     }
 
     private static Worn set(Material material, List<ToolConstants.Entry> pieces) {
+        return mix(pieces, material, material, material);
+    }
+
+    /** A set of {@code parts}, in slot order. A light piece has no use for the third. */
+    private static Worn mix(List<ToolConstants.Entry> pieces, Material... parts) {
         float armor = 0.0F;
         float toughness = 0.0F;
         for (ToolConstants.Entry piece : pieces) {
-            ArmorStats stats = ArmorStats.of(piece, piece.parts().stream().map(slot -> material).toList()).orElseThrow();
+            ArmorStats stats = ArmorStats.of(piece, List.of(parts).subList(0, piece.parts().size())).orElseThrow();
             armor += stats.armor();
             toughness += stats.toughness();
         }
@@ -163,23 +168,64 @@ class ArmorProgressionTest {
         }
     }
 
+    /** Vanilla's set of the stage after {@code name}'s, or null past netherite. */
+    private static Holder<ArmorMaterial> nextStage(String name, Material material) {
+        if (BEFORE_IRON.contains(name)) {
+            return ArmorMaterials.IRON;
+        }
+        if (BEFORE_DIAMOND.contains(name)) {
+            return ArmorMaterials.DIAMOND;
+        }
+        return switch (rung(material)) {
+            case 0, 1 -> ArmorMaterials.IRON;
+            case 2 -> ArmorMaterials.DIAMOND;
+            case 3, 4 -> ArmorMaterials.NETHERITE;
+            default -> null;
+        };
+    }
+
     @Test
     void noOwnSetBeatsVanillasSetOfTheNextStage() {
         List<String> skips = new ArrayList<>();
         own.forEach((name, material) -> {
-            Holder<ArmorMaterial> next = BEFORE_IRON.contains(name) ? ArmorMaterials.IRON
-                    : BEFORE_DIAMOND.contains(name) ? ArmorMaterials.DIAMOND
-                    : switch (rung(material)) {
-                        case 0, 1 -> ArmorMaterials.IRON;
-                        case 2 -> ArmorMaterials.DIAMOND;
-                        case 3, 4 -> ArmorMaterials.NETHERITE;
-                        default -> null; // vanilla has nothing past netherite
-                    };
+            Holder<ArmorMaterial> next = nextStage(name, material);
             if (next != null && light(material).taken() < vanilla(next).taken() - EPSILON) {
                 skips.add(name);
             }
         });
         assertEquals(List.of(), skips);
+    }
+
+    /** Issue #1481 gave the maille and the large plate numbers of their own, and mixing must not skip a stage either. */
+    @Test
+    void noMixOfOneStageBeatsVanillasSetOfTheNext() {
+        List<String> skips = new ArrayList<>();
+        int[] mixes = {0};
+        own.forEach((plating, material) -> own.forEach((maille, other) -> {
+            Holder<ArmorMaterial> next = nextStage(plating, material);
+            if (next == null || next != nextStage(maille, other)) {
+                return;
+            }
+            mixes[0]++;
+            if (mix(ToolConstants.ARMOR, material, other).taken() < vanilla(next).taken() - EPSILON) {
+                skips.add(plating + " + " + maille);
+            }
+        }));
+        assertEquals(List.of(), skips);
+        assertTrue(mixes[0] > 200, "non-vacuity: " + mixes[0]);
+    }
+
+    /** Only a set with one of the deepest alloys in it goes past vanilla's armor cap, mixed or not. */
+    @Test
+    void noHeavyMixWastesArmorWithoutADeepAlloy() {
+        List<String> past = new ArrayList<>();
+        own.forEach((plating, material) -> own.forEach((plate, other) -> {
+            if (!PAST_THE_CAP.contains(plating) && !PAST_THE_CAP.contains(plate)
+                    && mix(ToolConstants.HEAVY_ARMOR, material, material, other).armor() > ARMOR_CAP + EPSILON) {
+                past.add(plating + " + " + plate);
+            }
+        }));
+        assertEquals(List.of(), past);
     }
 
     /** Past netherite the mod climbs its own rungs, and the two deepest alloys end the climb. */
