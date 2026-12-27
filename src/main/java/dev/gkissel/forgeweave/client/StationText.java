@@ -5,14 +5,19 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.ToDoubleFunction;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -25,6 +30,8 @@ import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
@@ -35,10 +42,12 @@ import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
 import dev.gkissel.forgeweave.tool.ToolStats;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitFamilies;
+import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
  * The lines the stations' info panels and the part/tool item tooltips show, and the one place stat
@@ -178,7 +187,41 @@ public final class StationText {
             lines.add(withHover(Component.translatable("gui.forgeweave.stat.overslime", value),
                     Component.translatable("gui.forgeweave.stat.overslime.desc")));
         }
+        keptValues(stats.kept().orElse(ArmorStats.Kept.NOTHING)).ifPresent(values -> lines.add(withHover(
+                Component.translatable("gui.forgeweave.armor_part.kept", values).withStyle(ChatFormatting.GOLD),
+                Component.translatable("gui.forgeweave.armor_part.kept.desc"))));
         return lines;
+    }
+
+    /** "+0.75 toughness, +0.25 knockback resistance", or empty when there is nothing to show. */
+    private static Optional<Component> keptValues(ArmorStats.Kept kept) {
+        List<Component> values = new ArrayList<>();
+        keptValue(values, "armor", kept.armor());
+        keptValue(values, "toughness", kept.toughness());
+        keptValue(values, "knockback_resistance", kept.knockbackResistance() * 10); // x10 like the stat itself
+        return values.isEmpty() ? Optional.empty() : Optional.of(ComponentUtils.formatList(values, Component.literal(", ")));
+    }
+
+    private static void keptValue(List<Component> values, String key, float value) {
+        String number = formatNumber(value);
+        if (!number.equals("0")) {
+            values.add(Component.translatable("gui.forgeweave.armor_part.kept." + key, number));
+        }
+    }
+
+    /**
+     * The warning for a part swap that is loaded but not taken yet: {@code before} is an old piece with
+     * a kept bonus ({@link ArmorStats.Kept}) and {@code after} the same piece with another part, which
+     * no longer has it. Empty for any other pair.
+     */
+    public static Optional<Component> swapWarning(@Nullable HolderLookup.Provider registries, ItemStack before, ItemStack after) {
+        ToolMaterials old = before.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        if (registries == null || old == null || !before.is(after.getItem())
+                || old.equals(after.get(ForgeweaveDataComponents.TOOL_MATERIALS.get()))) {
+            return Optional.empty();
+        }
+        return keptValues(ToolAssemblyRecipes.keptBonus(registries, before)).map(values ->
+                Component.translatable("gui.forgeweave.armor_part.kept.swap", values).withStyle(ChatFormatting.RED));
     }
 
     /**
@@ -268,6 +311,166 @@ public final class StationText {
     }
 
     /**
+     * What one part of an armor piece gives, in a few words (issue #1481). The station, the planner, the
+     * tooltips and the book all show this line, so they cannot disagree. Its hover has the rule for a
+     * maille or a large plate that is better or worse than the plating.
+     */
+    public static Component armorPartRole(ToolConstants.Role role) {
+        String key = "gui.forgeweave.armor_part." + switch (role) {
+            case PLATING -> "plating";
+            case MAILLE -> "maille";
+            default -> "large_plate";
+        };
+        MutableComponent description = Component.translatable(key + ".desc", percent(ToolConstants.HEAVY_ARMOR_FACTOR - 1.0F));
+        if (role != ToolConstants.Role.PLATING) {
+            description.append(" ").append(armorPartRule());
+        }
+        return withHover(Component.translatable(key).withStyle(ChatFormatting.GRAY), description);
+    }
+
+    /** The one sentence behind every mixed piece ({@code ArmorStats#weigh}). */
+    public static Component armorPartRule() {
+        return Component.translatable("gui.forgeweave.armor_part.rule", percent(ArmorStats.WORSE_PART_SHARE))
+                .withStyle(ChatFormatting.GRAY);
+    }
+
+    private static String percent(float share) {
+        return String.valueOf(Math.round(share * 100));
+    }
+
+    /**
+     * The numbers {@code material} has for one slot of an armor piece: all four for a plating, toughness
+     * and knockback resistance for a maille, the extra armor for a large plate. A material that makes no
+     * plating has none of the last three, so they read 0.
+     */
+    public static List<Component> armorPartStats(ToolConstants.Entry entry, ToolConstants.Role role, Material material) {
+        Material.PlatingPiece numbers = ArmorStats.pieceOrNothing(entry, material);
+        return switch (role) {
+            case PLATING -> platingStats(numbers);
+            case MAILLE -> List.of(stat("toughness", numbers.toughness(), ARMOR_COLOR),
+                    stat("knockback_resistance", numbers.knockbackResistance() * 10, ARMOR_COLOR));
+            default -> List.of(stat("extra_armor", extraArmor(numbers), ARMOR_COLOR));
+        };
+    }
+
+    private static float extraArmor(Material.PlatingPiece piece) {
+        return piece.armor() * (ToolConstants.HEAVY_ARMOR_FACTOR - 1.0F);
+    }
+
+    /** "Worse than the plating, ..." if that is what the part in {@code slot} is, for any of its numbers. */
+    public static Optional<Component> worseThanPlating(ToolConstants.Entry entry, int slot, Material part, Material plating) {
+        Material.PlatingPiece own = ArmorStats.pieceOrNothing(entry, part);
+        Material.PlatingPiece base = ArmorStats.pieceOrNothing(entry, plating);
+        boolean worse = switch (entry.parts().get(slot).role()) {
+            case MAILLE -> own.toughness() < base.toughness() || own.knockbackResistance() < base.knockbackResistance();
+            case EXTRA -> own.armor() < base.armor();
+            default -> false;
+        };
+        return worse ? Optional.of(Component.translatable("gui.forgeweave.armor_part.worse",
+                percent(ArmorStats.WORSE_PART_SHARE)).withStyle(ChatFormatting.GRAY)) : Optional.empty();
+    }
+
+    /** A loose maille's numbers, which are the same for every piece of nearly every material. */
+    public static List<Component> mailleStats(Material material) {
+        return List.of(acrossPieces("toughness", material, Material.PlatingPiece::toughness),
+                acrossPieces("knockback_resistance", material, piece -> piece.knockbackResistance() * 10));
+    }
+
+    /** A loose large plate's extra armor, from the piece that gets the least to the one that gets the most. */
+    public static Component largePlateStat(Material material) {
+        return acrossPieces("extra_armor", material, StationText::extraArmor);
+    }
+
+    private static Component acrossPieces(String key, Material material, ToDoubleFunction<Material.PlatingPiece> number) {
+        DoubleSummaryStatistics values = ToolConstants.ARMOR.stream()
+                .mapToDouble(entry -> number.applyAsDouble(ArmorStats.pieceOrNothing(entry, material))).summaryStatistics();
+        String least = formatNumber((float) values.getMin());
+        String most = formatNumber((float) values.getMax());
+        if (least.equals(most)) {
+            return stat(key, (float) values.getMax(), ARMOR_COLOR);
+        }
+        return withHover(Component.translatable("gui.forgeweave.stat." + key,
+                Component.translatable("gui.forgeweave.stat.from_to", least, most).withStyle(Style.EMPTY.withColor(ARMOR_COLOR))),
+                Component.translatable("gui.forgeweave.stat." + key + ".desc"));
+    }
+
+    /**
+     * An armor piece's parts for an info panel: the part with its material, what it gives, and a note if
+     * it is worse than the plating. Empty for anything that is not an armor piece.
+     */
+    public static List<Component> armorParts(@Nullable HolderLookup.Provider registries, ItemStack piece) {
+        ToolMaterials materials = piece.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        ToolAssemblyRecipes.Entry entry = ToolAssemblyRecipes.entryFor(piece).orElse(null);
+        if (materials == null || entry == null || entry.constants().category() != ToolConstants.Category.ARMOR
+                || materials.all().size() < entry.slotCount()) {
+            return List.of();
+        }
+        List<Component> lines = new ArrayList<>();
+        Optional<Material> plating = MaterialDisplay.lookup(registries, materials.all().getFirst());
+        for (int i = 0; i < entry.slotCount(); i++) {
+            int slot = i;
+            lines.add(Component.translatable("gui.forgeweave.armor_part.row", new ItemStack(entry.part(slot)).getHoverName(),
+                    MaterialDisplay.name(registries, materials.all().get(slot))));
+            lines.add(armorPartRole(entry.constants().parts().get(slot).role()));
+            plating.flatMap(base -> MaterialDisplay.lookup(registries, materials.all().get(slot))
+                    .flatMap(part -> worseThanPlating(entry.constants(), slot, part, base))).ifPresent(lines::add);
+        }
+        return lines;
+    }
+
+    /**
+     * What the trait list of an armor piece does not say by itself: a trait two parts give counts once,
+     * and one that only works on tools does nothing here. Empty for a tool.
+     */
+    public static List<Component> armorTraitNotes(@Nullable HolderLookup.Provider registries, ItemStack piece) {
+        if (registries == null || piece.get(ForgeweaveDataComponents.ARMOR_STATS.get()) == null) {
+            return List.of();
+        }
+        List<Component> notes = new ArrayList<>();
+        Map<Identifier, Integer> parts = ToolAssemblyRecipes.partsPerTrait(registries, piece);
+        for (Identifier id : traitIdsOf(piece)) {
+            if (TraitSides.idleOnArmor(id)) {
+                notes.add(idleOnArmor(id));
+            } else if (parts.getOrDefault(id, 0) > 1) {
+                notes.add(Component.translatable("gui.forgeweave.trait.repeated", TraitFamilies.name(id), parts.get(id))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
+        return notes;
+    }
+
+    /** "Stonebound does nothing on armor", for a trait {@link TraitSides#idleOnArmor} knows. */
+    public static Component idleOnArmor(Identifier id) {
+        return Component.translatable("gui.forgeweave.trait.idle_on_armor", TraitFamilies.name(id))
+                .withStyle(ChatFormatting.GRAY);
+    }
+
+    /**
+     * What a loose large plate gives heavy armor: a heading, what it is for, then its armor traits.
+     * {@code detailed} adds its extra armor and the rule. Empty for every other part.
+     */
+    public static List<Component> inHeavyArmor(PartItem part, Material material, boolean detailed) {
+        if (part != ForgeweaveItems.PART_LARGE_PLATE.get()) {
+            return List.of();
+        }
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("gui.forgeweave.armor_part.in_heavy_armor").withStyle(ChatFormatting.UNDERLINE));
+        lines.add(armorPartRole(ToolConstants.Role.EXTRA));
+        if (detailed) {
+            lines.add(largePlateStat(material));
+            lines.add(armorPartRule());
+        }
+        lines.addAll(armorSlotTraits(material.color(), ToolAssemblyRecipes.largePlateTraits(part, material)));
+        return lines;
+    }
+
+    /** Traits given by a part in an armor slot, with a note in place of each one that does nothing there. */
+    public static List<Component> armorSlotTraits(@Nullable TextColor color, List<Identifier> traits) {
+        return traits.stream().map(id -> TraitSides.idleOnArmor(id)
+                ? idleOnArmor(id) : traitLine(color, id, ItemStack.EMPTY)).toList();
+    }
+
+    /**
      * What one material contributes, whichever part it ends up in (the Part Builder's info panel),
      * grouped as upstream's {@code GuiPartBuilder#setDisplayForMaterial} groups it: one underlined
      * heading per stat type, its stats under it, and a blank line between groups (with no trailing
@@ -285,6 +488,7 @@ public final class StationText {
         statGroup(lines, "bowstring", bowstringStats(material));
         statGroup(lines, "shaft", shaftStats(material));
         statGroup(lines, "fletching", fletchingStats(material));
+        statGroup(lines, "maille", material.maille() ? mailleStats(material) : List.of());
         if (!lines.isEmpty()) {
             lines.remove(lines.size() - 1); // upstream drops the last group's trailing spacer
         }
