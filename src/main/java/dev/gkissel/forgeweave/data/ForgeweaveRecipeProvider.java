@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.data;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
@@ -50,6 +51,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
@@ -302,12 +304,18 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
      */
     private void buildMaterialFormRecipes(RecipeOutput recipeOutput) {
         for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
-            dustLadderRecipes(recipeOutput, material);
+            // Elementarium turns the items in our recipes into tags and its own items, and it cuts a dust into
+            // four small ones, so three of them would make a whole dust. Its own cobalt recipes take our dusts.
+            dustLadderRecipes(ELEMENTARIUM_METALS.contains(material.id())
+                    ? recipeOutput.withConditions(new NotCondition(new ModLoadedCondition("elementarium"))) : recipeOutput, material);
             if (material.hasIngot()) {
                 plateFamilyRecipes(recipeOutput, material);
             }
         }
     }
+
+    /** Every metal of {@link MaterialForms} that Elementarium also has. */
+    private static final Set<String> ELEMENTARIUM_METALS = Set.of("cobalt");
 
     private void dustLadderRecipes(RecipeOutput recipeOutput, MaterialForms.FormedMaterial material) {
         TagKey<Item> dusts = conventionTag(MaterialForm.DUST.tagPath(material.id()));
