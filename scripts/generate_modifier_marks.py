@@ -10,7 +10,8 @@ NOTICE.md row and nothing goes into the Legacy pack:
 
 The overlays that 1.12 does have come from scripts/derive_modifier_overlays.py.
 
-Rules the tables keep, checked by ModifierMarksTest: no two marks of one item share a pixel, and a mark
+Rules the tables keep, checked by ModifierMarksTest: no two marks of one item share a pixel, unless one of
+the modifiers replaces the other and so never sits next to it (ModifierReplacement), and a mark
 that changes color with the level uses the same pixels at every level. On bows a mark stays on pixels
 that all the draw stages share, so it needs no staged copies.
 
@@ -63,6 +64,10 @@ PALETTES = {
     "night_vision": "fff2b0 ffd95c 3d3f8c",
     "goggles": "7fd0c8 c8f5ee a8741c e0a93c",
     "buoyant": "86b56c 5e8c4a 36562a",
+    "deft": "ff6a5e d8322a 8a1010 a8741c",
+    "hushed": "8fd8d2 2f7f86 123a44",
+    "double_jump": "ffffff b9d0f5 7595d2",
+    "slow_glide": "f4e6c2 cdb98f 8a7350",
     "elytra_flight": "e4e0f0 c9c3dd 8f88a8 6a6480",
     "creative_flight": "ffffff fff6c0 ffd84a",
     "swift": "ffffff 8fd8f0 4fa8c9",
@@ -70,6 +75,7 @@ PALETTES = {
     "high_step": "e6c878 b8923e 8c6a24",
     "soft_landing": "ffffff d5dce4 aeb8c4",
     "tidewalker": "ffd2bf ff9a7a e07a5f",
+    "water_walking": "7fcf6a 4fa05a 2c6b3a 6fb4d8",
 }
 
 # The Knowledge of the Ages ring goes from yellow to green. Level 2 is halfway between the two.
@@ -557,6 +563,10 @@ chestplate
   buoyant: c21 c32 c41 321 332 341
   elytra_flight: d80 e81 d91 e92 ea3 280 181 291 192 1a3
   creative_flight: b20 a31 b32 420 531 432
+  deft: 0b0 1b0 2c1 2d2 1c3 0d3
+  hushed: fb0 ec0 fc1 dd1 ed2
+  double_jump: 200 111 311 d00 c11 e11
+  slow_glide: 700 800 601 901 511 a11 612 912
 leggings
   extra_slot: cd1 ce2 3d1 3e2
   surgebound: ba2 bb1 bc0 bd1 4a2 4b1 4c0 4d1
@@ -608,6 +618,7 @@ boots
   high_step: ca0 da1 ea2 3a0 2a1 1a2
   soft_landing: 970 981 670 681
   tidewalker: d80 c91 d92 280 391 292
+  water_walking: 1e1 2e0 3e0 4e1 5e1 6e2 9e2 ae1 be1 ce0 de0 ee1 2f3 3f3 4f3 bf3 cf3 df3
 heavy_helmet
   extra_slot: 7e0 8e1 7f2 8f3
   surgebound: ac2 ad1 ae0 af1 5c2 5d1 5e0 5f1
@@ -661,6 +672,10 @@ heavy_chestplate
   buoyant: e10 e21 e32 e41 110 121 132 141
   elytra_flight: e60 f61 e71 f72 f83 160 061 171 072 083
   creative_flight: 970 881 982 670 781 682
+  deft: 0a0 1a0 2b1 2c2 1b3 0c3
+  hushed: fa0 eb0 fb1 dc1 ec2
+  double_jump: 391 2a0 3a1 3b1 3c2 c91 ca1 da0 cb1 cc2
+  slow_glide: 700 800 601 901 511 a11 612 912
 heavy_leggings
   extra_slot: d11 d22 211 222
   surgebound: e42 e51 e60 e71 142 151 160 171
@@ -712,6 +727,7 @@ heavy_boots
   high_step: bd0 cd1 dd2 4d0 3d1 2d2
   soft_landing: e21 f20 e30 f32 121 020 130 032
   tidewalker: cb0 bc1 cc2 3b0 4c1 3c2
+  water_walking: 1e1 2e0 3e0 4e1 5e1 6e2 9e2 ae1 be1 ce0 de0 ee1 2f3 3f3 4f3 bf3 cf3 df3
 shield
   extra_slot: 7a0 8a1 7b2 8b3
   surgebound: aa2 ab1 ac0 ad1 5a2 5b1 5c0 5d1
@@ -785,6 +801,10 @@ chestplate
   buoyant: 40,23,0 40,24,1 40,25,2 40,26,1
   elytra_flight: 32,22,0 33,22,1 33,23,1 33,24,2 34,23,2 34,24,3 39,22,0 38,22,1 38,23,1 38,24,2 37,23,2 37,24,3 20,22,1 27,22,1 20,23,2 27,23,2
   creative_flight: 42,20,0 43,20,1 43,21,2
+  deft: 45,18,0 46,18,0 45,19,1 46,19,1 45,23,1 44,24,1 45,24,2
+  hushed: 21,22,0 21,23,1 21,24,2 26,22,0 26,23,1 26,24,2 34,21,1 35,21,0 36,21,0 37,21,1
+  double_jump: 45,17,0 46,17,0 44,18,1 47,18,1 44,19,2 47,19,2 40,22,1 41,22,0 42,23,2 54,23,0 54,24,1 55,24,1 32,23,1 39,23,1 44,26,1 44,27,2 45,27,1 46,27,1 47,27,2
+  slow_glide: 44,16,1 45,16,0 46,16,0 47,16,1 44,17,2 47,17,2 22,21,1 25,21,1 35,24,0 36,24,0 35,25,1 36,25,1 23,21,0 24,21,0 21,31,0 26,31,0
 leggings
   extra_slot: 6,24,0 7,24,1 6,25,2 7,25,3
   surgebound: 12,22,2 12,23,1 12,24,0 12,25,1
@@ -836,6 +856,7 @@ boots
   high_step: 12,27,0 13,27,1 12,28,1 13,28,2
   soft_landing: 0,28,0 1,28,1
   tidewalker: 3,30,0 2,31,1 3,31,2
+  water_walking: 8,16,1 9,16,0 10,16,0 11,16,1 8,17,0 9,17,0 10,17,1 11,17,0 8,18,0 9,18,1 10,18,0 11,18,1 8,19,2 9,19,1 10,19,1 11,19,2 4,28,1 14,28,1 14,29,2 4,25,1 5,25,0 6,25,0 7,25,1
 heavy_helmet
   extra_slot: 33,2,0 34,2,1 33,3,2 34,3,3 28,9,0 27,9,1 28,10,2 27,10,3
   surgebound: 4,12,2 4,13,1 4,14,0 4,15,1 19,12,2 19,13,1 19,14,0 19,15,1
@@ -889,6 +910,10 @@ heavy_chestplate
   buoyant: 44,27,0 44,28,1 44,29,2 44,30,1 55,27,0 55,28,1 55,29,2 55,30,1
   elytra_flight: 32,20,0 33,20,1 33,21,1 34,21,2 33,22,2 39,20,0 38,20,1 38,21,1 37,21,2 38,22,2 30,2,0 37,2,0 30,3,1 37,3,1 31,2,2 36,2,2
   creative_flight: 32,2,0 33,2,1 34,2,1 35,2,0 33,3,2 34,3,2 37,22,0 36,22,1 35,22,1 34,22,0 36,23,2 35,23,2
+  deft: 50,3,0 49,4,0 50,4,0 51,4,1 49,5,1 50,5,1 51,5,2 49,6,1 49,7,2
+  hushed: 32,5,0 35,5,0 21,20,0 21,21,1 26,20,0 26,21,1 51,9,1 52,9,2 34,24,1 35,24,0 36,24,0 37,24,1 35,25,2 36,25,2
+  double_jump: 50,2,0 49,3,1 51,3,1 48,4,2 52,4,2 62,6,0 62,7,1 46,6,0 42,8,0 42,9,1 32,22,0 39,22,0 32,23,1 39,23,1 45,25,1 46,25,1 44,26,2 47,26,2
+  slow_glide: 48,0,1 49,0,0 50,0,0 51,0,0 52,0,1 48,1,2 49,1,1 50,1,1 51,1,1 52,1,2 59,9,0 60,9,1 35,20,0 36,20,0 35,21,1 36,21,1 22,21,1 23,21,0 24,21,0 25,21,1 30,2,0 31,2,0 36,2,0 37,2,0 30,3,1 37,3,1
 heavy_leggings
   extra_slot: 37,3,0 37,4,1
   surgebound: 37,2,0 36,3,1 36,4,2
@@ -940,6 +965,7 @@ heavy_boots
   high_step: 0,29,0 1,29,1 2,29,2
   soft_landing: 2,27,1 3,27,0 2,28,0 3,28,2
   tidewalker: 52,14,0 52,15,1
+  water_walking: 0,31,1 1,31,0 2,31,0 3,31,1 4,31,1 5,31,0 6,31,0 7,31,1 12,31,1 13,31,0 14,31,0 15,31,1 5,30,1 6,30,2 1,30,2 14,30,2 4,24,1 5,24,0 6,24,0 7,24,1
 """
 
 

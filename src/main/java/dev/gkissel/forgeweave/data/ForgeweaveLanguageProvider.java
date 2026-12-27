@@ -1114,6 +1114,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.takes", "Modifier slots: %s");
         add("gui.forgeweave.planner.next_level_takes", "Modifier slots for the next level: %s");
         add("gui.forgeweave.planner.costs", "Costs %s");
+        add("gui.forgeweave.planner.replaces", "Takes the place of %s and gives its slot back");
         add("gui.forgeweave.planner.cost", "Modifier cost");
         add("gui.forgeweave.planner.cost.item", "%s %s");
         add("gui.forgeweave.planner.cost.any", "%s %s or similar");
@@ -1127,6 +1128,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.refused.incompatible_modifiers", "clashes");
         add("gui.forgeweave.planner.refused.incompatible_enchantment", "clashes");
         add("gui.forgeweave.planner.refused.requires_elytra_flight", "needs Elytra");
+        add("gui.forgeweave.planner.refused.replaced", "replaced");
         add("gui.forgeweave.planner.refused.modifiers_disabled", "off");
         // The same refusals, and what can be wrong with a code, for the title line. At most 116 pixels wide:
         // PlannerTitleTextTest measures them and says which refusal has none.
@@ -1138,6 +1140,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.title_says.incompatible_modifiers", "Clashes with a modifier");
         add("gui.forgeweave.planner.title_says.incompatible_enchantment", "Enchantment clash");
         add("gui.forgeweave.planner.title_says.requires_elytra_flight", "Needs Elytra Flight");
+        add("gui.forgeweave.planner.title_says.replaced", "Replaced by a modifier");
         add("gui.forgeweave.planner.title_says.modifiers_disabled", "Modifiers are off");
         add("gui.forgeweave.planner.title_says.apotheosis_sockets_disabled", "Gem sockets are off");
         add("gui.forgeweave.planner.title_says.unsupported_tool", "Doesn't fit this item");
@@ -1244,6 +1247,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // set behind the same gate, so the wording covers a heavy plating as well as a hammer head.
         add("gui.forgeweave.tool_station.needs_forge", "This is too large to assemble here. Build it at a Tool Forge.");
         add("gui.forgeweave.tool_station.modifier_slots", "Free slots: %s");
+        // Issue #1498: shown above a result that costs the piece the modifiers its new one replaces.
+        add("gui.forgeweave.tool_station.takes_off", "Taking this removes: %s");
+        add("gui.forgeweave.tool_station.takes_off.slots", "The modifier slots come back. The ingredients do not.");
         // Content-family toggles ticket: this kind of tool, or a part only this kind of tool takes,
         // belongs to a content family the server has switched off. Deliberately does not name the
         // family or the option -- a player at the station cannot act on either.
@@ -1288,6 +1294,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.modifier.unsupported_tool", "%s cannot be applied to this tool.");
         // Issue #737's proposed balance: creative flight refuses to apply before elytra flight does.
         add("gui.forgeweave.modifier.requires_elytra_flight", "This piece must have Elytra Flight before it can take Creative Flight.");
+        // Issue #1498 (ModifierReplacement): the stronger one is already here, or bought in the same craft.
+        add("gui.forgeweave.modifier.replaced", "%1$s takes the place of %2$s, so this piece cannot have both.");
         // Parity audit T23 (issue #454): upstream gui.error.incompatible_trait / incompatible_modifiers /
         // incompatible_enchantments, Modifier#canApply's three refusals in the order it raises them.
         add("gui.forgeweave.modifier.incompatible_trait", "Modifier %s can not be used together with trait %s");
@@ -2284,7 +2292,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 + "as a worn elytra does.");
         add("modifier.forgeweave.creative_flight.name", "Creative Flight");
         add("modifier.forgeweave.creative_flight.description", "Grants creative-style flight while all 4 armor pieces stay "
-                + "worn and unbroken. Needs Elytra Flight first.");
+                + "worn and unbroken, and glides like a worn elytra the rest of the time. Needs Elytra Flight first, then takes "
+                + "its place and gives its modifier slot back.");
 
         // #1007 (docs/SCOPE.md M8, Create compat) -- Forgeweave original, no upstream counterpart.
         add("modifier.forgeweave.goggles.name", "Goggles");
@@ -2343,6 +2352,22 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.night_vision.name", "Night Vision");
         add("modifier.forgeweave.night_vision.description", "You see in the dark for as long as you wear the helmet. "
                 + "Works once all 8 golden carrots are in.");
+        // #1498 -- Forgeweave originals too.
+        add("modifier.forgeweave.deft.name", "Deft");
+        add("modifier.forgeweave.deft.description", "You break blocks 10% faster per level, 20% at level 2, "
+                + "with any tool or bare hands. Every 4 blocks of redstone are a level.");
+        add("modifier.forgeweave.hushed.name", "Hushed");
+        add("modifier.forgeweave.hushed.description", "While you sneak, mobs only notice you from 50% of the distance. "
+                + "Players see you as always.");
+        add("modifier.forgeweave.double_jump.name", "Double Jump");
+        add("modifier.forgeweave.double_jump.description", "Press jump again in the air to rise 1.25 blocks, "
+                + "1 time each time you leave the ground. It does not make a fall hurt less.");
+        add("modifier.forgeweave.slow_glide.name", "Slow Glide");
+        add("modifier.forgeweave.slow_glide.description", "Hold jump while you fall to drop at 3 blocks per second, for "
+                + "up to 3 seconds each time you leave the ground. It does not reduce fall damage.");
+        add("modifier.forgeweave.water_walking.name", "Water Walking");
+        add("modifier.forgeweave.water_walking.description", "You walk and run on water as on land. Sneak to sink. A fall "
+                + "of more than 3 blocks goes through the surface.");
 
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
@@ -4703,11 +4728,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // off heavy-only to any weight.
         modifierEffects("elytra_flight",
                 "Grants gliding, exactly like a worn elytra", "Consumes the elytra reagent outright",
-                "Only fits the chestplate", "One level only", "Costs 1 modifier slot");
+                "Only fits the chestplate", "One level only", "Costs 1 modifier slot",
+                "Takes the place of Double Jump and Slow Glide and gives their slots back, but not their ingredients");
         modifierEffects("creative_flight",
                 "Grants creative-style flight while a full set of armor is worn",
                 "Lost the instant a piece is removed or breaks", "Requires Elytra Flight first",
-                "Only fits the chestplate", "One level only", "Costs 1 modifier slot");
+                "Only fits the chestplate", "One level only", "Costs 1 modifier slot",
+                "Takes Elytra Flight's place and gives its 1 slot back, but not the elytra",
+                "Glides like a worn elytra while the set is not complete");
         // #1007 -- Forgeweave original, no upstream counterpart.
         modifierEffects("goggles",
                 "Makes the helmet count as wearing Create's goggles", "Only fits a helmet, heavy or light",
@@ -4792,6 +4820,29 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         modifierEffects("night_vision",
                 "A Night Vision potion keeps its own time", "Costs 8 golden carrots",
                 "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
+        // Issue #1498.
+        modifierEffects("deft",
+                "2 levels equal Haste I, and multiply with it", "Costs 4 blocks of redstone per level",
+                "Only fits the chestplate, heavy or light", "Up to 2 levels", "Costs 1 modifier slot per level");
+        modifierEffects("hushed",
+                "With other concealing effects, 10% of the distance always stays", "Costs 1 echo shard",
+                "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("double_jump",
+                "Works from 0.25 seconds after you leave the ground", "Comes back when you touch ground, water or a ladder",
+                "What you fell before it still counts when you land", "Costs the hunger of a sprint jump",
+                "Elytra Flight takes its place and gives its 1 slot back", "Costs 8 wind charges",
+                "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("slow_glide",
+                "Up to 3 seconds, back in full when you touch ground, water or a ladder",
+                "Does not reduce fall damage: you land as hard as you would without it",
+                "A sound marks each second, and another the end", "With Double Jump, a new press jumps first",
+                "Never works while you fly or glide on an elytra",
+                "Elytra Flight takes its place and gives its 1 slot back", "Costs 4 phantom membranes",
+                "Only fits the chestplate, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("water_walking",
+                "Works on still and flowing water, never on lava", "If you are already in the water, you swim as always",
+                "With High Step, you walk up a bank 1 block high", "Costs 8 lily pads",
+                "Only fits boots, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).
         // Not an item/block/trait key family -- ForgeweaveResourcePacks#addPackFinders is the only
