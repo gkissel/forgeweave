@@ -4,9 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,14 +27,19 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
+import dev.gkissel.forgeweave.client.StationText;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CreativeFlightHandler;
 import dev.gkissel.forgeweave.item.FlightSpeedHandler;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
+import dev.gkissel.forgeweave.modifier.Embossing;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ToolConstants;
+import dev.gkissel.forgeweave.tool.ToolLevel;
 
 /**
  * Issue #737 (epic #730 slice 2), blocked by #735: elytra flight (an elytra teaches the worn
@@ -208,15 +216,189 @@ public class ElytraCreativeFlightGameTests {
         helper.succeed();
     }
 
-    /** Creative flight replaces the glide: the same chestplate stops answering {@code canElytraFly} once it has both. */
+    /** Creative flight glides too (#1498), but the full set flies instead: a mid-air jump must not open the wings. */
     @GameTest(template = "empty")
-    public static void creativeFlightTurnsTheElytraGlideOff(GameTestHelper helper) {
+    public static void creativeFlightGlidesOnlyWhileTheSetCannotFly(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack flying = apply(helper, player, heavyChestplate(helper, player), new ItemStack(Items.ELYTRA));
-        helper.assertTrue(glides(helper, player, flying), "elytra flight alone still glides");
+        ItemStack chestplate = creativeChestplate(helper, player);
+        player.setItemSlot(EquipmentSlot.CHEST, chestplate);
+        helper.assertTrue(glides(helper, player, chestplate), "alone, the chestplate glides as it did with elytra flight");
 
-        ItemStack both = apply(helper, player, flying, new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR));
-        helper.assertTrue(!glides(helper, player, both), "a chestplate with creative flight must not open the wings");
+        player.setItemSlot(EquipmentSlot.HEAD, heavyPiece(helper, player, ToolConstants.HEAVY_HELMET));
+        player.setItemSlot(EquipmentSlot.LEGS, heavyPiece(helper, player, ToolConstants.HEAVY_LEGGINGS));
+        ItemStack boots = heavyPiece(helper, player, ToolConstants.HEAVY_BOOTS);
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        helper.assertFalse(glides(helper, player, chestplate), "the full set flies, so the wings stay shut");
+
+        boots.set(ForgeweaveDataComponents.BROKEN.get(), true);
+        helper.assertTrue(glides(helper, player, chestplate), "a broken boot ends the flight, and the glide is back");
+        chestplate.set(ForgeweaveDataComponents.BROKEN.get(), true);
+        helper.assertFalse(glides(helper, player, chestplate), "a Broken chestplate never glides");
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- creative flight takes elytra flight's place (#1498)
+
+    private static ItemStack creativeChestplate(GameTestHelper helper, Player player) {
+        return apply(helper, player, apply(helper, player, heavyChestplate(helper, player), new ItemStack(Items.ELYTRA)),
+                new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR));
+    }
+
+    private static String rejectionKey(ToolStationMenu menu) {
+        return menu.rejection().message().getContents() instanceof TranslatableContents contents ? contents.getKey() : "";
+    }
+
+    private static ItemStack withModifiers(ItemStack piece, ModifierEntry... added) {
+        ItemStack result = piece.copy();
+        List<ModifierEntry> modifiers = new ArrayList<>(ForgeweaveModifiers.of(piece));
+        modifiers.addAll(List.of(added));
+        result.set(ForgeweaveDataComponents.MODIFIERS.get(), List.copyOf(modifiers));
+        return result;
+    }
+
+    @GameTest(template = "empty")
+    public static void creativeFlightTakesElytraFlightOffAndGivesItsSlotBack(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack plain = heavyChestplate(helper, player);
+        int fresh = ForgeweaveModifiers.freeSlots(plain);
+        ItemStack gliding = apply(helper, player, plain, new ItemStack(Items.ELYTRA));
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(gliding), fresh - 1, "free slots with elytra flight");
+
+        ToolStationMenu menu = load(helper, player, gliding, new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR));
+        ItemStack flying = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue(ForgeweaveModifiers.entry(flying, id("creative_flight")) != null, "creative flight is on");
+        helper.assertTrue(ForgeweaveModifiers.entry(flying, id("elytra_flight")) == null, "elytra flight is off");
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(flying), fresh - 1, "free slots with creative flight");
+        // The server has no language file, so this reads the message's argument and not its text.
+        List<Component> warning = StationText.replacedModifiers(gliding, flying);
+        helper.assertTrue(warning.size() == 2 && warning.get(0).getContents() instanceof TranslatableContents taken
+                        && taken.getKey().equals("gui.forgeweave.tool_station.takes_off")
+                        && ((Component) taken.getArgs()[0]).getString()
+                                .equals(ModifierApplication.name(id("elytra_flight")).getString()),
+                "the station names what taking the result removes, got " + warning);
+        helper.assertTrue(StationText.replacedModifiers(plain, gliding).isEmpty(), "and says nothing when nothing goes");
+        helper.succeed();
+    }
+
+    /** The slot elytra flight held is the one creative flight takes, so a full piece can still upgrade. */
+    @GameTest(template = "empty")
+    public static void aFullPieceCanStillUpgradeToCreativeFlight(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack full = withModifiers(apply(helper, player, heavyChestplate(helper, player), new ItemStack(Items.ELYTRA)),
+                new ModifierEntry(id("knockback_resistance"), 1));
+        for (int i = 0; ForgeweaveModifiers.freeSlots(full) > 0; i++) {
+            full = withModifiers(full, new ModifierEntry(Identifier.fromNamespaceAndPath("someaddon", "filler_" + i), 1));
+        }
+        int modifiers = ForgeweaveModifiers.of(full).size();
+        ItemStack flying = apply(helper, player, full, new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR));
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(flying), 0, "free slots after the upgrade");
+        helper.assertValueEqual(ForgeweaveModifiers.of(flying).size(), modifiers,
+                "modifiers on the piece: one off, one on, everything else kept");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aPieceWithCreativeFlightRefusesElytraFlight(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack flying = creativeChestplate(helper, player);
+        ToolStationMenu menu = load(helper, player, flying, new ItemStack(Items.ELYTRA));
+        assertRefused(helper, menu, "elytra flight must not go under creative flight");
+        helper.assertValueEqual(rejectionKey(menu), "gui.forgeweave.modifier.replaced", "the message");
+
+        menu = load(helper, player, flying, new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR));
+        assertRefused(helper, menu, "creative flight has 1 level");
+        helper.assertValueEqual(rejectionKey(menu), "gui.forgeweave.modifier.max_level",
+                "the second application's message, which must not ask for elytra flight again");
+        helper.succeed();
+    }
+
+    /** All three reagents at once: elytra flight first, then the one that replaces it, in one craft. */
+    @GameTest(template = "empty")
+    public static void bothFlightsInOneCraftLeaveOnlyCreativeFlight(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack plain = heavyChestplate(helper, player);
+        ItemStack flying = ModifierApplication.resolve(helper.getLevel().registryAccess(), plain, List.of(
+                new ItemStack(Items.ELYTRA), new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR)))
+                .orElseThrow().output();
+        helper.assertValueEqual(ForgeweaveModifiers.of(flying).stream().map(ModifierEntry::id).toList(),
+                List.of(id("creative_flight")), "modifiers");
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(flying), ForgeweaveModifiers.freeSlots(plain) - 1, "free slots");
+        helper.succeed();
+    }
+
+    /** A chestplate from before the rule has both. Carrying it is enough to put it right, once. */
+    @GameTest(template = "empty")
+    public static void anOldChestplateWithBothFlightsGetsItsSlotBack(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Identifier addon = Identifier.fromNamespaceAndPath("someaddon", "anything");
+        ItemStack old = withModifiers(flightChestplate(helper, player), new ModifierEntry(id("knockback_resistance"), 1),
+                new ModifierEntry(addon, 2));
+        old.setDamageValue(7);
+        old.set(DataComponents.CUSTOM_NAME, Component.literal("Old Wings"));
+        int before = ForgeweaveModifiers.freeSlots(old);
+
+        old.inventoryTick(helper.getLevel(), player, null);
+
+        helper.assertValueEqual(ForgeweaveModifiers.of(old), List.of(new ModifierEntry(id("creative_flight"), 1),
+                new ModifierEntry(id("knockback_resistance"), 1), new ModifierEntry(addon, 2)), "modifiers left");
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(old), before + 1, "free slots");
+        helper.assertValueEqual(old.getHoverName().getString(), "Old Wings", "name");
+        ItemStack settled = old.copy();
+        old.inventoryTick(helper.getLevel(), player, null);
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(old), ForgeweaveModifiers.freeSlots(settled),
+                "free slots after a second tick");
+        helper.succeed();
+    }
+
+    /** A fused level comes with a granted slot. Replacing it must take that slot along, or every round would add one. */
+    @GameTest(template = "empty")
+    public static void replacingAModifierNeverLeavesMoreSlotsThanAFreshPieceHas(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var registries = helper.getLevel().registryAccess();
+        ItemStack plain = heavyChestplate(helper, player);
+        int fresh = ForgeweaveModifiers.freeSlots(plain);
+
+        ItemStack fused = ModifierApplication.applyLevel(registries, plain, id("elytra_flight"), 1).output();
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(fused), fresh, "free slots with a fused elytra flight");
+        ItemStack flying = apply(helper, player, fused, new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR));
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(flying), fresh - 1, "free slots after replacing the fused one");
+        helper.assertFalse(flying.has(ForgeweaveDataComponents.GRANTED_SLOTS.get()), "the granted slot went with it");
+        helper.assertFalse(flying.has(ForgeweaveDataComponents.FUSION_LEVELS.get()), "and so did the record of the level");
+
+        ItemStack both = withModifiers(fused, new ModifierEntry(id("creative_flight"), 1));
+        int before = ForgeweaveModifiers.freeSlots(both);
+        both.inventoryTick(helper.getLevel(), player, null);
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(both), before, "an old piece whose elytra flight never cost a slot");
+
+        ItemStack fusedOver = ModifierApplication.applyLevel(registries, fused, id("creative_flight"), 1).output();
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(fusedOver), fresh, "free slots with both levels fused");
+        helper.assertTrue(ModifierApplication.applyLevel(registries, fusedOver, id("elytra_flight"), 1).output().isEmpty(),
+                "fusion cannot put the weaker one back either");
+        helper.succeed();
+    }
+
+    /** Leveling, an embossment, a new part and a repair all leave the slots where the replacement put them. */
+    @GameTest(template = "empty")
+    public static void theFreedSlotSurvivesLevelsEmbossingPartsAndRepair(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack gliding = withModifiers(apply(helper, player, plateChestplate(helper, player), new ItemStack(Items.ELYTRA)),
+                new ModifierEntry(Embossing.idFor(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "iron")), 1));
+        gliding.set(ForgeweaveDataComponents.TOOL_LEVEL.get(), new ToolLevel(1, 0, 1));
+        int free = ForgeweaveModifiers.freeSlots(gliding);
+        ItemStack flying = apply(helper, player, gliding, new ItemStack(Items.END_CRYSTAL), new ItemStack(Items.NETHER_STAR));
+        List<ModifierEntry> modifiers = ForgeweaveModifiers.of(flying);
+        helper.assertValueEqual(modifiers.size(), 2, "creative flight and the embossment");
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(flying), free, "free slots: one back, one spent");
+
+        ItemStack swapped = apply(helper, player, flying, ToolAssembly.part(ForgeweaveItems.PART_MAILLE.get(), "vine"));
+        helper.assertValueEqual(ForgeweaveModifiers.of(swapped), modifiers, "modifiers after a new maille");
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(swapped), free, "free slots after a new maille");
+
+        swapped.setDamageValue(50);
+        ItemStack repaired = apply(helper, player, swapped, new ItemStack(Items.IRON_INGOT));
+        helper.assertTrue(repaired.getDamageValue() < 50, "the station must repair it");
+        helper.assertValueEqual(ForgeweaveModifiers.of(repaired), modifiers, "modifiers after a repair");
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(repaired), free, "free slots after a repair");
         helper.succeed();
     }
 

@@ -350,20 +350,23 @@ public class PlannerScreen extends Screen {
         }
         Blueprint next = new Blueprint(BuiltInRegistries.ITEM.getKey(entry.tool().get()), materials);
         List<PlannedModifier> kept = plan == null ? List.of() : fitting(registries, next, plan.modifiers());
-        List<PlannedModifier> dropped = new ArrayList<>(plan == null ? List.of() : plan.modifiers());
-        dropped.removeAll(kept);
+        List<PlannedModifier> before = plan == null ? List.of() : plan.modifiers();
         plan = next.withModifiers(kept);
-        MutableComponent names = Component.empty();
-        dropped.forEach(modifier -> names.append(names.getSiblings().isEmpty() ? "" : ", ")
-                .append(ModifierApplication.name(modifier.id())));
-        status(dropped.isEmpty() ? Component.empty()
-                : Component.translatable("gui.forgeweave.planner.removed_modifiers", names),
-                Component.translatable("gui.forgeweave.planner.removed_modifiers", dropped.size()), false);
+        sayRemoved(before.stream().filter(modifier -> !kept.contains(modifier)).map(PlannedModifier::id).toList());
         stats.scrollToTop();
         if (view == View.TOOLS) {
             view = View.BUILD;
         }
         pick(0);
+    }
+
+    /** Says which modifiers the last change took off the plan, or clears the status when it took none. */
+    private void sayRemoved(List<Identifier> removed) {
+        MutableComponent names = Component.empty();
+        removed.forEach(id -> names.append(names.getSiblings().isEmpty() ? "" : ", ").append(ModifierApplication.name(id)));
+        status(removed.isEmpty() ? Component.empty()
+                : Component.translatable("gui.forgeweave.planner.removed_modifiers", names),
+                Component.translatable("gui.forgeweave.planner.removed_modifiers", removed.size()), false);
     }
 
     /** The ones of {@code modifiers} that {@code next}'s tool can have. One this world has never heard of stays. */
@@ -396,8 +399,10 @@ public class PlannerScreen extends Screen {
             status(row.refusal().get(), ModifierPlanText.titleReason(row.refusal().get(), row.slots()), true);
             return;
         }
+        List<PlannedModifier> before = plan.modifiers();
         plan = plan.withModifier(row.id(), level);
-        status(Component.empty(), false);
+        sayRemoved(before.stream().map(PlannedModifier::id)
+                .filter(id -> !id.equals(row.id()) && plan.modifierLevel(id) == 0).toList());
         refresh();
     }
 

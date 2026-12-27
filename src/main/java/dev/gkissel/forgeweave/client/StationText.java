@@ -42,6 +42,7 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.modifier.ModifierReplacement;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -299,6 +300,25 @@ public final class StationText {
         lines.add(Component.translatable("gui.forgeweave.tool_station.modifier_slots",
                 ForgeweaveModifiers.freeSlots(tool)).withStyle(ChatFormatting.GRAY));
         return List.copyOf(lines);
+    }
+
+    /**
+     * What taking {@code after} costs the piece that went in (issue #1498): the modifiers its new one
+     * takes the place of, by name, and what comes back. Empty when nothing is replaced.
+     */
+    public static List<Component> replacedModifiers(ItemStack before, ItemStack after) {
+        List<ModifierEntry> lost = ModifierReplacement.lost(before, after);
+        if (lost.isEmpty()) {
+            return List.of();
+        }
+        MutableComponent names = Component.empty();
+        for (ModifierEntry entry : lost) {
+            names.append(names.getSiblings().isEmpty() ? "" : ", ").append(modifierName(entry)
+                    .withStyle(Style.EMPTY.withColor(ForgeweaveModifiers.color(entry.id()))));
+        }
+        return List.of(
+                Component.translatable("gui.forgeweave.tool_station.takes_off", names).withStyle(ChatFormatting.RED),
+                Component.translatable("gui.forgeweave.tool_station.takes_off.slots").withStyle(ChatFormatting.GRAY));
     }
 
     /**
