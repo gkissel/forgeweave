@@ -188,6 +188,35 @@ class StainedGlassTintTest {
         }
     }
 
+    /** Issue #1494: every pane draws from the full block's own eleven frames, on that block's render layer. */
+    @Test
+    void panesDrawFromTheFullBlocksFrames() throws IOException {
+        Path generated = projectRoot().resolve("src/generated/resources/assets/forgeweave");
+        for (Map.Entry<String, String> glass : GLASS_SETS.entrySet()) {
+            String set = glass.getKey();
+            JsonObject model = readJson(generated.resolve("models/block/" + set + "_pane.json"));
+            assertEquals("forgeweave:connected_pane", model.get("loader").getAsString());
+            assertEquals(glass.getValue(), model.get("render_type").getAsString());
+            for (String frame : FRAMES) {
+                assertEquals("forgeweave:derived/block/connected/" + set + "/" + frame,
+                        model.getAsJsonObject("textures").get(frame).getAsString());
+            }
+        }
+        for (String color : COLORS) {
+            assertPane(generated, color + "_stained_clear_glass_pane", "clear_stained_glass");
+        }
+        assertPane(generated, "clear_glass_pane", "clear_glass");
+    }
+
+    private static void assertPane(Path generated, String block, String set) throws IOException {
+        JsonObject variants = readJson(generated.resolve("blockstates/" + block + ".json")).getAsJsonObject("variants");
+        assertEquals("forgeweave:block/" + set + "_pane", variants.getAsJsonObject("").get("model").getAsString());
+        JsonObject item = readJson(generated.resolve("models/item/" + block + ".json"));
+        assertEquals("minecraft:item/generated", item.get("parent").getAsString(), block + "'s icon is flat");
+        assertEquals("forgeweave:derived/block/connected/" + set + "/normal",
+                item.getAsJsonObject("textures").get("layer0").getAsString());
+    }
+
     private static void assertOneBlockModel(Path generated, String block, String model) throws IOException {
         JsonObject variants = readJson(generated.resolve("blockstates/" + block + ".json")).getAsJsonObject("variants");
         assertEquals(1, variants.size(), block + " must have no connection states");

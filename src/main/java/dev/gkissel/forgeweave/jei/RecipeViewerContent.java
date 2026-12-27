@@ -16,6 +16,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.material.Fluid;
 
@@ -35,6 +36,7 @@ import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.ForgeweaveRecipeSerializers;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapelessRecipe;
+import dev.gkissel.forgeweave.recipe.GatedSmeltingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
@@ -243,6 +245,14 @@ public record RecipeViewerContent(
                         || holder.value().getIngredients().stream()
                                 .anyMatch(input -> !input.isEmpty()
                                         && Arrays.stream(input.getItems()).noneMatch(ContentFamilies::itemEnabled)))
+                .toList();
+    }
+
+    /** {@link #disabledCrafting} for the viewers' smelting category: the slime channels with the gadgets off. */
+    public static List<RecipeHolder<SmeltingRecipe>> disabledSmelting(RecipeManager recipes) {
+        return recipes.getAllRecipesFor(RecipeType.SMELTING).stream()
+                .filter(holder -> holder.value() instanceof GatedSmeltingRecipe
+                        && !ContentFamilies.itemEnabled(holder.value().getResultItem(RegistryAccess.EMPTY)))
                 .toList();
     }
 

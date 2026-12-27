@@ -1,0 +1,133 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "texture": "#slime",
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#slime",
+          "tintindex": 0
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#slime",
+          "tintindex": 0
+        },
+        "up": {
+          "cullface": "up",
+          "rotation": 180,
+          "texture": "#slime",
+          "tintindex": 0,
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            8.0
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#slime",
+          "tintindex": 0
+        }
+      },
+      "from": [
+        0,
+        8,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#slime",
+          "tintindex": 0
+        },
+        "east": {
+          "cullface": "east",
+          "rotation": 270,
+          "texture": "#slime",
+          "tintindex": 0,
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            16.0
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#slime",
+          "tintindex": 0
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#slime",
+          "tintindex": 0
+        },
+        "west": {
+          "cullface": "west",
+          "rotation": 90,
+          "texture": "#slime",
+          "tintindex": 0,
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "rotation": 180,
+          "texture": "#slime",
+          "tintindex": 0,
+          "uv": [
+            0.0,
+            8.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        8
+      ]
+    }
+  ],
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "forgeweave:derived/block/slime_channel_still",
+    "slime": "forgeweave:derived/block/slime_channel_still"
+  }
+}

@@ -607,6 +607,19 @@ public final class ForgeweaveItems {
         return List.of(STONE_TORCH, STONE_LADDER, PUNJI_STICKS, WOODEN_RAIL, STONE_STICK);
     }
 
+    private static final Map<SlimeColour, DeferredItem<BlockItem>> SLIME_CHANNELS = registerSlimeChannels();
+
+    /** The six slime channels by colour, in colour order; the gadgets toggle gates them too (issue #1497). */
+    public static Map<SlimeColour, DeferredItem<BlockItem>> slimeChannels() {
+        return SLIME_CHANNELS;
+    }
+
+    private static Map<SlimeColour, DeferredItem<BlockItem>> registerSlimeChannels() {
+        Map<SlimeColour, DeferredItem<BlockItem>> items = new java.util.EnumMap<>(SlimeColour.class);
+        ForgeweaveBlocks.slimeChannels().forEach((colour, block) -> items.put(colour, blockItem(block)));
+        return Collections.unmodifiableMap(items);
+    }
+
     // Grout (docs/SCOPE.md M2 issue #93; placeable block per issue #129, overruling PR #115's
     // "plain item" deviation). Upstream 1.12 ships grout as one state of a multi-purpose "soil"
     // block shared with graveyard/consecrated soil and slimy mud (BlockSoil.SoilTypes, NOTICE.md) --
@@ -1357,10 +1370,12 @@ public final class ForgeweaveItems {
     // Issue #1282 -- the two borderless clear glasses; their colors hang off ForgeweaveBlocks#clearStainedGlassColors.
     public static final DeferredItem<BlockItem> BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("borderless_clear_glass", ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS);
     public static final DeferredItem<BlockItem> GLINTING_BORDERLESS_CLEAR_GLASS = ITEMS.registerSimpleBlockItem("glinting_borderless_clear_glass", ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS);
+    public static final DeferredItem<BlockItem> CLEAR_GLASS_PANE = ITEMS.registerSimpleBlockItem("clear_glass_pane", ForgeweaveBlocks.CLEAR_GLASS_PANE); // #1494
     static {
         ForgeweaveBlocks.clearStainedGlassColors().forEach(color -> {
             stainedGlassItem(color.borderless());
             stainedGlassItem(color.glinting());
+            stainedGlassItem(color.pane());
         });
     }
 
