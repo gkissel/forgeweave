@@ -14,6 +14,7 @@ awakened	#D7510A	draconicevolution	source item reviewed
 awakened_supremium	#D37B00	mysticalagriculture	source item reviewed
 azure_electrum	#4575E3	silentgear	source item reviewed
 azure_silver	#8E4BDA	silentgear	source item reviewed
+bamboo	#95B02E	minecraft	chosen by name
 basalt	#5C5F66	minecraft	source item reviewed
 black_quartz	#2B2B2E	actuallyadditions	source item reviewed
 blaze	#FFC100	minecraft	1.12 upstream exact
@@ -119,6 +120,7 @@ knightmetal	#7A8FA6	twilightforest	source item reviewed
 knightslime	#F18FF0	forgeweave	1.12 upstream exact
 lead	#4D4968	c	1.12 upstream exact
 leaf	#1D730C	minecraft	1.12 upstream exact
+leather	#A0522D	minecraft	chosen by name
 ludicrite	#AC48E0	bigreactors	source item reviewed
 magmaslime	#FF960D	forgeweave	1.12 upstream exact
 manyullyn	#A15CF8	forgeweave	1.12 upstream exact
@@ -140,6 +142,7 @@ osmiridium	#C0A4D5	mekanism	Track B palette sync
 osmium	#5764DB	c	project palette reviewed
 palis_crystal	#3B6FC2	actuallyadditions	source item reviewed
 paper	#FFFFFF	minecraft	1.12 upstream exact
+phantom_membrane	#B39AA8	minecraft	chosen by name
 pig_iron	#EF9E9B	forgeweave	1.12 upstream exact
 pink_slime	#D99BD9	industrialforegoing	source item reviewed
 platinum	#E5E5E5	c	project palette reviewed
@@ -217,5 +220,6 @@ voidweld	#8A2BE2	draconicevolution	Track B palette sync
 voltcinder	#00C9F2	forgeweave	Track B palette sync
 warspar	#A0163A	forgeweave	Track B palette sync
 wood	#8E661B	minecraft	1.12 upstream exact
+wool	#E8D5C4	minecraft	chosen by name
 wyvern	#75428D	draconicevolution	source item reviewed
 zanite	#7A36E0	aether	source item reviewed

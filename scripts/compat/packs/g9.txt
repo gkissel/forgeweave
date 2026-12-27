@@ -35,7 +35,7 @@ without Apotheosis-*.jar Apothic*.jar
 # upgrade-from modrinth forgeweave mc1.21.1-v0.6.0-beta.12 90b14bfe45344b014069e87e87790b1be410d4550d79574436cdb69acc61768f558aa5a8ae96cc88579c34702fea79d7638d887a1e0b5ca179eb73f7da06e3fd forgeweave-0.6.0-beta.12.jar
 recipes 6396
 recipes-off 6381
-materials 108
+materials 112
 
 # 26.1.2:
 # mod modrinth jei 29.47.0.110 487461d71820e3b31086d8b334b38b6ad6895c49d85e554b4083b60e0c2b185ed09a345b9aa9a96c0dd240be8cb6d890e08724a954ac9e6a69875a928ecbe27c jei-26.1.2-neoforge-29.47.0.110.jar
