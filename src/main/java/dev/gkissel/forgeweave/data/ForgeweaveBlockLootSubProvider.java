@@ -146,6 +146,7 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         dropSelf(ForgeweaveBlocks.SEARED_ROAD.get());
         dropSelf(ForgeweaveBlocks.SEARED_TILE.get());
         dropSelf(ForgeweaveBlocks.SEARED_CREEPER.get());
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> dropSelf(block.get())); // #1476
 
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274): stairs always drop themselves
         // (upstream's BlockSearedStairs overrides no loot either); slabs use vanilla's own

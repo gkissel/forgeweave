@@ -434,6 +434,15 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
             toolForge.addOptionalTag(storageBlock(metal));
         }
 
+        // #1476: what the stonecutter turns into any other seared pattern. Cobblestone is left out, as
+        // it was from 1.12's Chisel group and still is from the crafting table's cycle. So are cracked bricks:
+        // smelting Seared Bricks into them pays experience, and cutting them back would make that endless.
+        var searedPatterns = tag(SEARED_PATTERNS).add(ForgeweaveItems.SEARED_STONE.get(), ForgeweaveItems.SEARED_PAVER.get(),
+                ForgeweaveItems.SEARED_BRICKS.get(), ForgeweaveItems.SEARED_FANCY_BRICKS.get(), ForgeweaveItems.SEARED_SQUARE_BRICKS.get(),
+                ForgeweaveItems.SEARED_TRIANGLE_BRICKS.get(), ForgeweaveItems.SEARED_SMALL_BRICKS.get(),
+                ForgeweaveItems.SEARED_ROAD.get(), ForgeweaveItems.SEARED_TILE.get(), ForgeweaveItems.SEARED_CREEPER.get());
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> searedPatterns.add(block.get().asItem()));
+
         // #277 -- what a seared duct takes as a fluid filter; see SearedDuctBlockEntity#DUCT_CONTAINERS.
         tag(SearedDuctBlockEntity.DUCT_CONTAINERS).add(Items.BUCKET);
 
@@ -527,6 +536,13 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         tag("parts/tool_binding").add(ForgeweaveItems.PART_TOOL_BINDING.get());
         tag("parts/tool_rod").add(ForgeweaveItems.PART_TOOL_HANDLE.get());
     }
+
+    /**
+     * What the stonecutter takes to cut any other flat seared pattern (issue #1476): every one of them but
+     * cobblestone and cracked bricks.
+     */
+    public static final TagKey<Item> SEARED_PATTERNS =
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_patterns"));
 
     /** The tag naming every block a Tool Forge can be crafted from (issue #152). */
     public static final TagKey<Item> TOOL_FORGE_BLOCKS =

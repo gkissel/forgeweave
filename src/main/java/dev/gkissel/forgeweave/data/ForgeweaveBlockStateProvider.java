@@ -15,6 +15,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
@@ -156,6 +158,8 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         tieredCubeAll("seared_road", ForgeweaveBlocks.SEARED_ROAD.get(), false);
         tieredCubeAll("seared_tile", ForgeweaveBlocks.SEARED_TILE.get(), false);
         tieredCubeAll("seared_creeper", ForgeweaveBlocks.SEARED_CREEPER.get(), false);
+        // #1476: the decorative ones: original art, drawn by scripts/generate_decorative_seared_textures.py.
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> decorativeSeared(block.getId().getPath(), block.get()));
 
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274): vanilla's own stairsBlock/slabBlock
         // blockstate helpers, one derived texture per variant reused from the parent cube_all block
@@ -675,6 +679,50 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
             var model = models().cubeAll(tierName(name, tier), tierTexture(name, tier));
             return cutout ? model.renderType("minecraft:cutout") : model;
         }, state -> 0);
+    }
+
+    /**
+     * A decorative seared block (#1476): the same texture on all six faces, except that the rope trim has
+     * the frame above and below, the pillar turns like a log, and the runes pick one of four letters.
+     */
+    private void decorativeSeared(String name, Block block) {
+        if (block == ForgeweaveBlocks.SEARED_PILLAR.get()) {
+            searedPillar(name, block);
+        } else if (block == ForgeweaveBlocks.SEARED_RUNES.get()) {
+            searedRunes(name, block);
+        } else if (block == ForgeweaveBlocks.SEARED_ROPE_TRIM.get()) {
+            tiered(block, tier -> models().cubeColumn(tierName(name, tier), modLoc("block/" + tierName(name, tier)),
+                    modLoc("block/" + tierName("seared_frame", tier))), state -> 0);
+        } else {
+            tiered(block, tier -> models().cubeAll(tierName(name, tier), modLoc("block/" + tierName(name, tier))), state -> 0);
+        }
+    }
+
+    /** Vanilla's own log blockstate (axisBlock), once per tier. */
+    private void searedPillar(String name, Block block) {
+        getVariantBuilder(block).forAllStates(state -> {
+            SmelteryCore tier = state.getValue(SearedTier.TIER);
+            Direction.Axis axis = state.getValue(RotatedPillarBlock.AXIS);
+            ResourceLocation side = modLoc("block/" + tierName(name, tier));
+            ResourceLocation end = modLoc("block/" + tierName(name + "_top", tier));
+            boolean upright = axis == Direction.Axis.Y;
+            return ConfiguredModel.builder()
+                    .modelFile(upright ? models().cubeColumn(tierName(name, tier), side, end)
+                            : models().cubeColumnHorizontal(tierName(name + "_horizontal", tier), side, end))
+                    .rotationX(upright ? 0 : 90)
+                    .rotationY(axis == Direction.Axis.X ? 90 : 0)
+                    .build();
+        });
+        simpleBlockItem(block, models().getExistingFile(modLoc("block/" + name)));
+    }
+
+    /** The four letters are equal-weight variants of one state, so a placed block's position picks its letter. */
+    private void searedRunes(String name, Block block) {
+        getVariantBuilder(block).forAllStates(state -> Stream.of("a", "e", "g", "m")
+                .map(letter -> tierName(name + "_" + letter, state.getValue(SearedTier.TIER)))
+                .map(model -> new ConfiguredModel(models().cubeAll(model, modLoc("block/" + model))))
+                .toArray(ConfiguredModel[]::new));
+        simpleBlockItem(block, models().getExistingFile(modLoc("block/" + name + "_a")));
     }
 
     /**

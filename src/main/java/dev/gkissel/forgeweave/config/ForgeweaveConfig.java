@@ -285,6 +285,15 @@ public final class ForgeweaveConfig {
      */
     public static final ModConfigSpec.BooleanValue LUMBER_AXE_SNEAK;
 
+    /**
+     * Issue #1476: the thirteen decorative seared blocks, Forgeweave's own designs. Off, nothing makes
+     * them any more and they leave the creative tab and the recipe viewers. Placed ones stay valid
+     * smeltery wall and floor, and still melt, drop and cut back into the older patterns.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue DECORATIVE_SEARED_BLOCKS;
+
     /** The most items one Caster cycle may melt or cast, whatever the size of its multiblock. */
     public static final ModConfigSpec.IntValue SEARED_CASTER_MAX_BATCH;
 
@@ -1267,6 +1276,11 @@ public final class ForgeweaveConfig {
                         "panes can be dyed. With this off panes already in a world stay, drop themselves and",
                         "still melt.")
                 .define("clearGlassPanes", true);
+        DECORATIVE_SEARED_BLOCKS = builder
+                .comment("If true, the 13 decorative seared blocks (long bricks, frame, pillar, runes and the rest)",
+                        "can be crafted and cut. With this off the ones already in a world stay, still count as",
+                        "smeltery walls and floor, and still cut back into the older patterns.")
+                .define("decorativeSearedBlocks", true);
         builder.pop();
         CONTENT_SPEC = builder.build();
 
@@ -1623,7 +1637,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, CLEAR_GLASS_PANES, SEARED_CASTER,
-                LUMBER_AXE_SNEAK,
+                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,

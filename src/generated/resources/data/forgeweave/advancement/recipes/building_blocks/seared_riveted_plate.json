@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_seared_brace": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:seared_brace"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "forgeweave:seared_riveted_plate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seared_brace"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:seared_riveted_plate"
+    ]
+  }
+}

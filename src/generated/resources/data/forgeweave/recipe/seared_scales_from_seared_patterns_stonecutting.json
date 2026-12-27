@@ -1,0 +1,16 @@
+{
+  "type": "forgeweave:gated_stonecutting",
+  "ingredient": {
+    "type": "neoforge:difference",
+    "base": {
+      "tag": "forgeweave:seared_patterns"
+    },
+    "subtracted": {
+      "item": "forgeweave:seared_scales"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "forgeweave:seared_scales"
+  }
+}

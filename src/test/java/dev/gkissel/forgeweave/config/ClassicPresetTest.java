@@ -73,13 +73,14 @@ class ClassicPresetTest {
                 "every boolean option must be in ForgeweaveConfig.CLASSIC_OFF or ClassicPresetTest.CLASSIC_KEEPS");
     }
 
-    /** The Worktable, borderless glass, the glass panes and the Caster go; Embossing is in 1.12, so the toggle that gates it stays. */
+    /** The Worktable, borderless glass, the glass panes, the Caster and the decorative seared blocks go; Embossing is in 1.12, so the toggle that gates it stays. */
     @Test
     void theWorktableAndBorderlessGlassGoButEmbossingStays() {
         assertTrue(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.MODIFIER_WORKTABLE));
         assertTrue(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.BORDERLESS_GLASS));
         assertTrue(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.CLEAR_GLASS_PANES));
         assertTrue(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.SEARED_CASTER));
+        assertTrue(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS));
         assertFalse(ForgeweaveConfig.CLASSIC_OFF.contains(ForgeweaveConfig.MODIFIERS));
     }
 

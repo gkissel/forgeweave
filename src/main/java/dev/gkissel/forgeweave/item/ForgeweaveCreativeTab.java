@@ -596,6 +596,7 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.SEARED_ROAD.get());
         output.accept(ForgeweaveItems.SEARED_TILE.get());
         output.accept(ForgeweaveItems.SEARED_CREEPER.get());
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> output.accept(block.get())); // #1476
 
         output.accept(ForgeweaveItems.SEARED_STAIRS_STONE.get());
         output.accept(ForgeweaveItems.SEARED_STAIRS_COBBLESTONE.get());
