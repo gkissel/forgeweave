@@ -11,7 +11,7 @@ material forgeweave:elementarium_palladium forgeweave:elementarium_tantalum forg
 no-material-off forgeweave:elementarium_chromium forgeweave:elementarium_hafnium forgeweave:elementarium_molybdenum
 no-material-off forgeweave:elementarium_tantalum forgeweave:elementarium_vanadium
 material-off forgeweave:elementarium_palladium
-recipes 3312
-recipes-off 3312
+recipes 3391
+recipes-off 3391
 materials 90
 materials-off 85
