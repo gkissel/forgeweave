@@ -6,6 +6,18 @@
     "tier=end": {
       "model": "forgeweave:block/seared_honeycomb_end"
     },
+    "tier=kept_deep": {
+      "model": "forgeweave:block/seared_honeycomb_deep"
+    },
+    "tier=kept_end": {
+      "model": "forgeweave:block/seared_honeycomb_end"
+    },
+    "tier=kept_nether": {
+      "model": "forgeweave:block/seared_honeycomb_nether"
+    },
+    "tier=kept_standard": {
+      "model": "forgeweave:block/seared_honeycomb"
+    },
     "tier=nether": {
       "model": "forgeweave:block/seared_honeycomb_nether"
     },

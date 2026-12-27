@@ -309,8 +309,7 @@ public final class ForgeweaveSmelteryScenes {
         int step = SearedTier.WAVE_TICKS / ((TreeMap<Integer, List<BlockPos>>) rings).lastKey();
         for (List<BlockPos> ring : rings.values()) {
             for (BlockPos pos : ring) {
-                scene.world().modifyBlock(pos, state -> state.hasProperty(SearedTier.TIER)
-                        ? state.setValue(SearedTier.TIER, tier) : state, true);
+                scene.world().modifyBlock(pos, state -> SearedTier.withTier(state, tier), true);
             }
             scene.idle(step);
         }

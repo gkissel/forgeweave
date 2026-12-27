@@ -19,6 +19,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.config.LoadedServerConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -85,6 +87,7 @@ class ExtraContentTogglesTest {
         assertTrue(ForgeweaveConfig.BORDERLESS_GLASS.get());
         assertTrue(ForgeweaveConfig.CLEAR_GLASS_PANES.get());
         assertTrue(ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS.get());
+        assertTrue(ForgeweaveConfig.SEARED_LOOKS.get());
         assertEquals(List.of(), hidden());
     }
 
@@ -106,6 +109,18 @@ class ExtraContentTogglesTest {
         ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS.set(false);
         assertEquals(13, ForgeweaveBlocks.DECORATIVE_SEARED.size());
         assertEquals(ForgeweaveBlocks.DECORATIVE_SEARED.stream().<Item>map(block -> block.get().asItem()).toList(), hidden());
+    }
+
+    /** The blocks themselves stay: only a stack that keeps a look goes. */
+    @Test
+    void theLooksToggleHidesTheLooksAndNoBlock() {
+        ItemStack plain = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get());
+        ItemStack nether = SearedLook.KEPT_NETHER.on(plain.copy());
+        assertTrue(ContentFamilies.itemEnabled(nether));
+        ForgeweaveConfig.SEARED_LOOKS.set(false);
+        assertEquals(List.of(), hidden());
+        assertTrue(ContentFamilies.itemEnabled(plain));
+        assertFalse(ContentFamilies.itemEnabled(nether));
     }
 
     @Test

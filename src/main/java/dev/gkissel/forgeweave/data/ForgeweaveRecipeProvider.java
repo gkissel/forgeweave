@@ -60,6 +60,7 @@ import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SlimeColour;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.MaterialFamily;
@@ -76,6 +77,7 @@ import dev.gkissel.forgeweave.recipe.GatedSmeltingRecipe;
 import dev.gkissel.forgeweave.recipe.GatedStonecutterRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeSlingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 import dev.gkissel.forgeweave.recipe.SharpeningKitRepairRecipe;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -781,6 +783,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
         buildSearedStairsSlabRecipes(recipeOutput);
         buildDecorativeSearedRecipes(recipeOutput);
+        buildSearedLookRecipes(recipeOutput);
 
         buildBrownstoneRecipes(recipeOutput);
 
@@ -940,10 +943,9 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 ForgeweaveItems.SEARED_SQUARE_BRICKS, ForgeweaveItems.SEARED_TRIANGLE_BRICKS,
                 ForgeweaveItems.SEARED_SMALL_BRICKS, ForgeweaveItems.SEARED_ROAD, ForgeweaveItems.SEARED_TILE,
                 ForgeweaveItems.SEARED_CREEPER)) {
-            searedPatternCutting(recipeOutput, StonecutterRecipe::new, pattern.value());
+            searedPatternCutting(recipeOutput, pattern.value());
         }
-        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block ->
-                searedPatternCutting(recipeOutput, GatedStonecutterRecipe::new, block.get()));
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> searedPatternCutting(recipeOutput, block.get()));
 
         decorativeSearedChain(recipeOutput, List.of("##"), ForgeweaveBlocks.SEARED_LONG_BRICKS.get(),
                 ForgeweaveBlocks.SEARED_SMOOTH_COURSES.get(), ForgeweaveBlocks.SEARED_HERRINGBONE.get(),
@@ -956,13 +958,31 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 ForgeweaveBlocks.SEARED_SCALES.get());
     }
 
-    private void searedPatternCutting(RecipeOutput recipeOutput, SingleItemRecipe.Factory<?> factory, ItemLike result) {
+    /** Always a {@link GatedStonecutterRecipe}, which also carries a look over from the block that is cut. */
+    private void searedPatternCutting(RecipeOutput recipeOutput, ItemLike result) {
         TagKey<Item> patterns = ForgeweaveItemTagsProvider.SEARED_PATTERNS;
-        new SingleItemRecipeBuilder(RecipeCategory.BUILDING_BLOCKS, factory,
+        new SingleItemRecipeBuilder(RecipeCategory.BUILDING_BLOCKS, GatedStonecutterRecipe::new,
                 DifferenceIngredient.of(Ingredient.of(patterns), Ingredient.of(result)), result, 1)
                 .unlockedBy("has_seared_pattern", has(patterns))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID,
                         BuiltInRegistries.ITEM.getKey(result.asItem()).getPath() + "_from_seared_patterns_stonecutting"));
+    }
+
+    /**
+     * One recipe per look: up to eight of any one seared block and one piece of the look's material. The
+     * materials are the common ones of the place each tier comes from, since a look changes nothing but looks.
+     */
+    private void buildSearedLookRecipes(RecipeOutput recipeOutput) {
+        searedLook(recipeOutput, SearedLook.KEPT_STANDARD, Ingredient.of(ForgeweaveItems.GROUT.get()));
+        searedLook(recipeOutput, SearedLook.KEPT_NETHER, Ingredient.of(Tags.Items.BRICKS_NETHER));
+        searedLook(recipeOutput, SearedLook.KEPT_END, Ingredient.of(Tags.Items.END_STONES));
+        searedLook(recipeOutput, SearedLook.KEPT_DEEP, Ingredient.of(Items.SCULK));
+    }
+
+    private static void searedLook(RecipeOutput recipeOutput, SearedLook look, Ingredient material) {
+        recipeOutput.accept(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_look_" + look.art()),
+                new SearedLookRecipe(CraftingBookCategory.BUILDING, look,
+                        Ingredient.of(ForgeweaveItemTagsProvider.TAKES_SEARED_LOOK), material), null);
     }
 
     /** {@code shape} filled with Seared Bricks makes as many of {@code first}; each block then swaps for the next. */

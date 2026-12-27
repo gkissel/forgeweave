@@ -61,6 +61,10 @@ public final class ForgeweaveRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, GatedStonecutterRecipe.Serializer> GATED_STONECUTTING =
             RECIPE_SERIALIZERS.register("gated_stonecutting", () -> GatedStonecutterRecipe.Serializer.INSTANCE);
 
+    /** {@link SearedLookRecipe}: gives seared blocks a look to keep. */
+    public static final DeferredHolder<RecipeSerializer<?>, SearedLookRecipe.Serializer> SEARED_LOOK =
+            RECIPE_SERIALIZERS.register("seared_look", () -> SearedLookRecipe.Serializer.INSTANCE);
+
     /** {@link DryingRecipe}: the Drying Rack's rows. */
     public static final DeferredHolder<RecipeSerializer<?>, DryingRecipe.Serializer> DRYING =
             RECIPE_SERIALIZERS.register("drying", () -> DryingRecipe.Serializer.INSTANCE);

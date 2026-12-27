@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_weave"
+  "parent": "forgeweave:block/seared_weave",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_weave_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_weave_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_weave_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

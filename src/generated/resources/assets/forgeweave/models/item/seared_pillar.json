@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_pillar"
+  "parent": "forgeweave:block/seared_pillar",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_pillar_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_pillar_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_pillar_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

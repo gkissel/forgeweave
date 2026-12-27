@@ -133,7 +133,7 @@ public class DecorativeSearedGameTests {
             for (BlockPos pos : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) {
                 BlockState state = helper.getBlockState(pos);
                 if (ForgeweaveBlocks.isDecorativeSeared(state.getBlock())) {
-                    helper.assertValueEqual(state.getValue(SearedTier.TIER), SmelteryCore.NETHER, "tier of " + state);
+                    helper.assertValueEqual(SearedTier.tierOf(state), SmelteryCore.NETHER, "tier of " + state);
                     seen.add(state.getBlock());
                 }
             }

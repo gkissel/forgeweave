@@ -30,8 +30,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SlimeColour;
-import dev.gkissel.forgeweave.config.ForgeweaveClientConfig; // #276
+import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig; // #276
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.CompatMaterialAvailability;
@@ -177,7 +179,7 @@ public final class ForgeweaveCreativeTab {
      * new toggle in {@link ContentFamilies} needs no entry here.
      */
     record Listing(Set<Item> hidden, Set<MaterialFamily> materials, boolean allPartMaterials,
-            boolean allTableVariants) {
+            boolean allTableVariants, boolean searedLooks) {
 
         static Listing now() {
             return new Listing(
@@ -188,7 +190,8 @@ public final class ForgeweaveCreativeTab {
                     Arrays.stream(MaterialFamily.values()).filter(MaterialFamily::enabled)
                             .collect(Collectors.toUnmodifiableSet()),
                     clientOption(ForgeweaveClientConfig.LIST_ALL_PART_MATERIALS),
-                    clientOption(ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS));
+                    clientOption(ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS),
+                    ForgeweaveConfig.enabled(ForgeweaveConfig.SEARED_LOOKS));
         }
     }
 
@@ -598,6 +601,7 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.SEARED_TILE.get());
         output.accept(ForgeweaveItems.SEARED_CREEPER.get());
         ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> output.accept(block.get())); // #1476
+        addSearedLooks(output);
 
         output.accept(ForgeweaveItems.SEARED_STAIRS_STONE.get());
         output.accept(ForgeweaveItems.SEARED_STAIRS_COBBLESTONE.get());
@@ -703,6 +707,21 @@ public final class ForgeweaveCreativeTab {
                 continue;
             }
             output.accept(fluid.bucket().get());
+        }
+    }
+
+    /**
+     * Every look a seared block can keep. The tab shows them on Seared Bricks only, and the search tab has
+     * the other blocks: all of them together would bury the rest of the tab.
+     */
+    private static void addSearedLooks(CreativeModeTab.Output output) {
+        List<Item> blocks = ForgeweaveItems.ITEMS.getEntries().stream().<Item>map(DeferredHolder::get)
+                .filter(SearedLookItem.class::isInstance).toList();
+        for (SearedLook look : SearedLook.KEPT) {
+            for (Item block : blocks) {
+                output.accept(look.on(new ItemStack(block)), block == ForgeweaveItems.SEARED_BRICKS.get()
+                        ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+            }
         }
     }
 

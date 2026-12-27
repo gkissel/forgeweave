@@ -6,6 +6,18 @@
     "tier=end": {
       "model": "forgeweave:block/seared_triangle_bricks_end"
     },
+    "tier=kept_deep": {
+      "model": "forgeweave:block/seared_triangle_bricks_deep"
+    },
+    "tier=kept_end": {
+      "model": "forgeweave:block/seared_triangle_bricks_end"
+    },
+    "tier=kept_nether": {
+      "model": "forgeweave:block/seared_triangle_bricks_nether"
+    },
+    "tier=kept_standard": {
+      "model": "forgeweave:block/seared_triangle_bricks"
+    },
     "tier=nether": {
       "model": "forgeweave:block/seared_triangle_bricks_nether"
     },

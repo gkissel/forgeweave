@@ -27,6 +27,7 @@ import dev.gkissel.forgeweave.block.SearedDuctBlockEntity;
 import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.SearedLookItem;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.item.PatternItem;
 import dev.gkissel.forgeweave.item.ToolItem;
@@ -444,6 +445,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 ForgeweaveItems.SEARED_ROAD.get(), ForgeweaveItems.SEARED_TILE.get(), ForgeweaveItems.SEARED_CREEPER.get());
         ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> searedPatterns.add(block.get().asItem()));
 
+        // Every seared block that can keep a look.
+        var takesLook = tag(TAKES_SEARED_LOOK);
+        ForgeweaveItems.ITEMS.getEntries().stream().<Item>map(DeferredHolder::get)
+                .filter(SearedLookItem.class::isInstance).forEach(takesLook::add);
+
         // #277 -- what a seared duct takes as a fluid filter; see SearedDuctBlockEntity#DUCT_CONTAINERS.
         tag(SearedDuctBlockEntity.DUCT_CONTAINERS).add(Items.BUCKET);
 
@@ -544,6 +550,10 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
      */
     public static final TagKey<Item> SEARED_PATTERNS =
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_patterns"));
+
+    /** The seared blocks a look can be crafted onto ({@code SearedLookRecipe}). */
+    public static final TagKey<Item> TAKES_SEARED_LOOK =
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "takes_seared_look"));
 
     /** The tag naming every block a Tool Forge can be crafted from (issue #152). */
     public static final TagKey<Item> TOOL_FORGE_BLOCKS =

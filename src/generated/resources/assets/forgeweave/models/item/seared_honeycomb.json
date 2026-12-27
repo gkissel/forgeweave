@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_honeycomb"
+  "parent": "forgeweave:block/seared_honeycomb",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_honeycomb_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_honeycomb_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_honeycomb_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

@@ -8,6 +8,22 @@
       "model": "forgeweave:block/seared_chute_end",
       "y": 270
     },
+    "facing=east,tier=kept_deep": {
+      "model": "forgeweave:block/seared_chute_deep",
+      "y": 270
+    },
+    "facing=east,tier=kept_end": {
+      "model": "forgeweave:block/seared_chute_end",
+      "y": 270
+    },
+    "facing=east,tier=kept_nether": {
+      "model": "forgeweave:block/seared_chute_nether",
+      "y": 270
+    },
+    "facing=east,tier=kept_standard": {
+      "model": "forgeweave:block/seared_chute",
+      "y": 270
+    },
     "facing=east,tier=nether": {
       "model": "forgeweave:block/seared_chute_nether",
       "y": 270
@@ -24,6 +40,22 @@
       "model": "forgeweave:block/seared_chute_end",
       "y": 180
     },
+    "facing=north,tier=kept_deep": {
+      "model": "forgeweave:block/seared_chute_deep",
+      "y": 180
+    },
+    "facing=north,tier=kept_end": {
+      "model": "forgeweave:block/seared_chute_end",
+      "y": 180
+    },
+    "facing=north,tier=kept_nether": {
+      "model": "forgeweave:block/seared_chute_nether",
+      "y": 180
+    },
+    "facing=north,tier=kept_standard": {
+      "model": "forgeweave:block/seared_chute",
+      "y": 180
+    },
     "facing=north,tier=nether": {
       "model": "forgeweave:block/seared_chute_nether",
       "y": 180
@@ -38,6 +70,18 @@
     "facing=south,tier=end": {
       "model": "forgeweave:block/seared_chute_end"
     },
+    "facing=south,tier=kept_deep": {
+      "model": "forgeweave:block/seared_chute_deep"
+    },
+    "facing=south,tier=kept_end": {
+      "model": "forgeweave:block/seared_chute_end"
+    },
+    "facing=south,tier=kept_nether": {
+      "model": "forgeweave:block/seared_chute_nether"
+    },
+    "facing=south,tier=kept_standard": {
+      "model": "forgeweave:block/seared_chute"
+    },
     "facing=south,tier=nether": {
       "model": "forgeweave:block/seared_chute_nether"
     },
@@ -50,6 +94,22 @@
     },
     "facing=west,tier=end": {
       "model": "forgeweave:block/seared_chute_end",
+      "y": 90
+    },
+    "facing=west,tier=kept_deep": {
+      "model": "forgeweave:block/seared_chute_deep",
+      "y": 90
+    },
+    "facing=west,tier=kept_end": {
+      "model": "forgeweave:block/seared_chute_end",
+      "y": 90
+    },
+    "facing=west,tier=kept_nether": {
+      "model": "forgeweave:block/seared_chute_nether",
+      "y": 90
+    },
+    "facing=west,tier=kept_standard": {
+      "model": "forgeweave:block/seared_chute",
       "y": 90
     },
     "facing=west,tier=nether": {
