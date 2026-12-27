@@ -15,4 +15,4 @@ material forgeweave:ignitium forgeweave:cursium forgeweave:silver forgeweave:tin
 rig modpack-materials
 recipes 3786
 recipes-off 3786
-materials 94
+materials 98

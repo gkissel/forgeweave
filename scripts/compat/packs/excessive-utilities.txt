@@ -9,4 +9,4 @@ mod modrinth excessive-utilities 1.13.0-build.88 e4f4556b0a4510f401b5e4bccbfa7c0
 material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:unstable forgeweave:evil_infused_iron forgeweave:bedrockium
 rig excessive-utilities
 recipes 2929
-materials 85
+materials 89

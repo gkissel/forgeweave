@@ -155,16 +155,19 @@ class ArmorMaterialTest {
             // #1331: Super Cool Calculator's three metals. Its star shard builds no armor.
             Stream.of("stellar_steel", "stellar_neutronium", "stellar_dark_matter"),
             // #1482: Excessive Utilities and Extra Utilities: Reutilized.
-            Stream.of("enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium"))
+            Stream.of("enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium"),
+            // #1485: leather, with vanilla leather armor's points.
+            Stream.of("leather"))
             .flatMap(java.util.function.Function.identity())
             .collect(java.util.stream.Collectors.toSet());
 
     /**
      * D11: every plating material plus the five maille-only ones, plus #843's necrotic bone
-     * (upstream gives it SHIELD_CORE not PLATING, same shape as bone).
+     * (upstream gives it SHIELD_CORE not PLATING, same shape as bone), plus #1485's membrane and wool.
      */
     private static final Set<String> MAILLE = Stream.concat(PLATING.stream(),
-            Stream.of("vine", "chorus", "bone", "cactus", "slimevine_blue", "necrotic_bone"))
+            Stream.of("vine", "chorus", "bone", "cactus", "slimevine_blue", "necrotic_bone",
+                    "phantom_membrane", "wool"))
             .collect(java.util.stream.Collectors.toSet());
 
     private static RegistryOps<JsonElement> ops;

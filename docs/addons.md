@@ -61,6 +61,16 @@ A material is JSON in your own namespace, at `data/<your namespace>/forgeweave/m
 
 `head`, `handle`, `extra_durability`, `bow`, `bowstring`, `shaft`, `fletching`, `plating` and `maille` are all optional stat blocks; a material supplies the ones its parts need. `plating` and `maille` are the armor stats, so armor materials are datapack-definable even though armor piece kinds are not.
 
+`traits` is one list of trait ids per part. `general` covers every part. `head`, `shaft`, `projectile`, `armor` and `fletching` are optional, and each one replaces `general` on its own part instead of adding to it: tool heads, arrow shafts, arrow heads and shuriken blades (on top of their `head` list), armor plating and maille, and fletching. Leave a list out and that part gives the `general` traits, so a file written before `fletching` existed loads and works as it did. Use `fletching` when a material also makes other parts and its fletching needs an arrow trait. Phantom membrane does this:
+
+```json
+"traits": {
+  "general": ["forgeweave:duskmend"],
+  "armor": ["forgeweave:skyfall"],
+  "fletching": ["forgeweave:featherglide"]
+}
+```
+
 A top-level `neoforge:conditions` array gates whether the material exists at all, which is how Forgeweave's own compat metals wait for the mod that owns their ingot. The crafting-item ingredient is read leniently, so naming an item another mod owns does not fail the load when that mod is absent.
 
 `neoforge:tag_empty` does not work in these files, because they load before item tags do. Use `{"type": "forgeweave:common_tag_filled", "tags": ["c:ingots/lead"]}` instead: it passes when any installed mod ships one of those item tags with an item that exists. Forgeweave's shared metals (aluminium, brass, bronze, constantan, electrum, graphite, invar, iridium, lead, nickel, osmium, platinum, silicon, silver, tin, titanium, tungsten, uranium and zinc) use it, so a mod that tags its ingot `c:ingots/<metal>` gets the molten fluid, the parts and its melting and casting rows with no extra work. Uranium also opens on `c:raw_materials/uranium`, because some mods add the ore and no ingot. Lumium, signalum, enderium, cast iron, stainless steel, plutonium and antimony work the same way but aren't tool materials: you get the fluid and the melting and casting rows, with no parts.

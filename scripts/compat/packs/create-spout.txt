@@ -3,4 +3,4 @@ mod modrinth create 6.0.10+mc1.21.1 11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca41
 rig create-spout
 recipes 3716
 recipes-off 3656
-materials 84
+materials 88

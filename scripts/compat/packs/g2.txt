@@ -5,4 +5,4 @@ mod modrinth spark 1.10.124-neoforge-1.21.1 f86ce34f2759c69df82578c397ff55b666c8
 
 spark
 recipes 2130
-materials 80
+materials 84

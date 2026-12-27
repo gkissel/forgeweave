@@ -965,9 +965,9 @@ The settings sync when a player joins a server (maintainer decision, 2026-12-22)
 
 When both are true, the second case comes first and the first applies after the restart. The screen needs a server and a client that both have this feature. If either is older, the player gets NeoForge's own disconnect message, which lists every missing item.
 
-**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 44 of the 80 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
+**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 48 of the 84 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
 
-- `modernMaterials`: amethyst, amethyst bronze, ancient, basalt, chorus, emerald, hepatizon, nahuatl, necrotic bone, netherite, queen's slime, rose gold, seared stone and slimewood.
+- `modernMaterials`: amethyst, amethyst bronze, ancient, bamboo, basalt, chorus, emerald, hepatizon, leather, nahuatl, necrotic bone, netherite, phantom membrane, queen's slime, rose gold, seared stone, slimewood and wool. Leather and wool are older than 1.12, but Tinkers' Construct 2 made no parts from them.
 - `trackBMaterials`: the 11 Track B ores, their 18 alloys and atomic matter alloy. Off also stops the ores from generating, whatever `genTrackBOres` says.
 
 This is a second exception to D-M8-5's "materials are never toggled", and it keeps the reason for that rule. A material is never removed from the registry. With its group off, the stations, the smeltery, the crafting table and the planner refuse to make anything new of it, and the creative tabs, recipe viewers and book stop listing it. Tools, armor and parts that already exist keep their look and stats and can be repaired. No single material has an option, and a compat material is still gated by its own mod.
@@ -1084,6 +1084,23 @@ The countdown only runs in a player's inventory, and the Crafting Station keeps 
 Neither mod gives these metals a complete set of `c:` tags, so Forgeweave has its own: `forgeweave:ingots/<metal>`, `forgeweave:nuggets/<metal>` and `forgeweave:storage_blocks/<metal>`. Every entry is optional. There is no `forgeweave:ingots/unstable`, because a tag can't tell the two ingots apart.
 
 Tinkers' Construct 2 declared an `unstable` material and never registered it. Its stats are commented out and it names no trait, so there was nothing to port. Moon stone is left out: it is a gem for goggles and rings, and Forgeweave already has night materials. So is the Ingot o' Experience, which is a way to store experience. Reutilized's steel is in the common steel tags and works as Forgeweave's own.
+
+### Leather, bamboo, phantom membrane and wool ([#1485](https://github.com/gkissel/forgeweave/issues/1485), 2026-12-26)
+
+Four materials made of vanilla items. A player asked for leather bindings, bowstrings and armor, bamboo handles, arrow shafts and bow limbs, phantom membrane bowstrings, fletching and bindings, and wool bindings and maille. The maintainer approved those and the other parts below. They're Forgeweave designs with no upstream numbers, and they load without another mod.
+
+| Material | Item and value | Parts | Tool trait | Armor trait | Fletching trait |
+| --- | --- | --- | --- | --- | --- |
+| Leather | `minecraft:leather` 144 | handle 1.0 / 20, extra 30, bowstring 1.2, plating 1 / 3 / 2 / 1, maille | Heft | Bracing Plate | |
+| Bamboo | `minecraft:bamboo` 36, `#minecraft:bamboo_blocks` 324 | head 45 / 2.2 / 1.5, handle 1.1 / 15, extra 10, bow 1.2 / 0.9 / 0, arrow shaft 1.1 / 8 | Ecological | | |
+| Phantom membrane | `minecraft:phantom_membrane` 144 | extra 20, bowstring 1.1, fletching 0.9 / 1.25, maille | Duskmend | Skyfall | Featherglide |
+| Wool | `#minecraft:wool` 144 | extra 10, bowstring 0.8, fletching 0.7 / 1.3, maille | Heft | Heft | Leafsprung |
+
+A block of bamboo is worth the nine bamboo it is crafted from. Bamboo planks, sticks and string stay wood and string. The leather ingredient is the item and not `c:leathers`, because mods put their own hides in that tag and some of those are materials here. Large plates need head stats and only bamboo has them, so the other three make none. That includes a longbow's grip.
+
+Featherglide and Leafsprung do nothing except on an arrow, and until now a material could not give its fletching a trait of its own. `traits.fletching` is that list. It is optional and works like `traits.shaft`.
+
+All four are in the `modernMaterials` group (D-M8-28), so `general.classic` turns them off.
 
 ### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
 
