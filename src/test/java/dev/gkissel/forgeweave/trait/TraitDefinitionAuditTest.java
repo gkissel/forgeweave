@@ -403,6 +403,14 @@ class TraitDefinitionAuditTest {
             return effect.chance() >= 1.0F ? List.of(seconds) : List.of(100.0 * effect.chance(), seconds,
                     (double) Math.round(100.0 * compounded(effect.chance())));
         }
+        if (trait instanceof IgniteAttacker ignite) {
+            return List.of((double) ignite.secondsPerPiece(), 4.0 * ignite.secondsPerPiece());
+        }
+        if (trait instanceof DeadWeight weight) {
+            double taken = 100.0 * weight.protection() / 25.0;
+            double slower = 100.0 * weight.slowdown();
+            return List.of(taken, 4.0 * taken, slower, 4.0 * slower);
+        }
         if (trait instanceof KnockbackResistance knockback) {
             double piece = 100.0 * knockback.resistance() * ForgeweaveTraits.WORN_KNOCKBACK_RESISTANCE_SHARE;
             return List.of(100.0 * knockback.resistance(), (double) Math.round(piece), 4 * piece);

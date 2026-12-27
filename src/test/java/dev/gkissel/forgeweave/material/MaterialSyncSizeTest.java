@@ -182,8 +182,12 @@ class MaterialSyncSizeTest {
      * <p>Issue #1331 adds Super Cool Calculator's four, three of them with a full plating block. The
      * 240-material roster measures 187,962 bytes. Raised to 192 KB (196,608 bytes), ~8.6 KB (4.6%) of
      * headroom, the same step again.
+     *
+     * <p>Issue #1482 adds the five metals of Excessive Utilities and Extra Utilities: Reutilized, all with
+     * a full plating block, on top of the ten materials of issue #1485. The 255-material roster measures
+     * 200,646 bytes. Raised to 205 KB (209,920 bytes), ~9.3 KB (4.6%) of headroom, the same step again.
      */
-    private static final int SYNC_BUDGET_BYTES = 192 * 1024;
+    private static final int SYNC_BUDGET_BYTES = 205 * 1024;
 
     /** The {@code trait_definition} registry's own line, first drawn by issue #1103. */
     private static final int DEFINITION_SYNC_BUDGET_BYTES = 12 * 1024;

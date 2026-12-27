@@ -1,0 +1,23 @@
+{
+  "input": {
+    "tag": "forgeweave:ingots/evil_infused_iron"
+  },
+  "fluid": "forgeweave:molten_evil_infused_iron",
+  "amount": 144,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:evil_infused_iron_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:evil_infused_ingot"
+        }
+      ]
+    }
+  ]
+}
