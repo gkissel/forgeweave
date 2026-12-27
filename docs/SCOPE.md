@@ -286,6 +286,7 @@ Modifiers/traits: no ranged-exclusive modifiers; **every** modifier/trait upstre
 
 - Vanilla, tipped, spectral and Tool Station arrows alike. A melee hit with a bow or crossbow deals the materials' own attack damage and runs no trait or modifier.
 - Attack damage (fractured, sharpness, diamond, netherite, blood tally...) lands on the arrow as the same number of points, whatever the arrow's speed. Penalties too: squeaky takes an arrow to 0.
+- All added damage, and every penalty but squeaky's, scales with draw power (the square of the draw's progress), as a Tool Station arrow's own damage does. A full draw gets all of it.
 - Attack speed (steelfast, squeaky, quick) becomes draw speed by the same share, unless the trait has a draw speed of its own.
 - What builds up on hits and kills (insatiable, war memory, warcharge, shocking) builds up from arrows, on the launcher that shot them.
 - The launcher and a Tool Station arrow act as one tool: a trait or modifier both have works once, at the higher level.

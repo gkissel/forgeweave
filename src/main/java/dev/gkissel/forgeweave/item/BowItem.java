@@ -34,6 +34,7 @@ import dev.gkissel.forgeweave.compat.mekanism.modules.MekanismGearModules;
 import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
+import dev.gkissel.forgeweave.tool.ForgeweaveAttachments;
 import dev.gkissel.forgeweave.tool.LauncherStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.tool.ToolStats;
@@ -108,7 +109,8 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  *
  * <ul>
  *   <li>What raises a tool's attack damage lands on the arrow as the same number of points instead,
- *       whatever the arrow's speed ({@link #modifierDamage}, {@code Trait#attackDamageBonus}).
+ *       whatever the arrow's speed ({@link #modifierDamage}, {@code Trait#attackDamageBonus}). A shot
+ *       below full draw gets a share of them ({@code Shot#drawPower}).
  *   <li>What raises its attack speed draws the launcher faster by the same share ({@link #drawSpeed}).
  *   <li>A melee hit deals the materials' own attack damage ({@link #attackDamage}) and runs no hook.
  * </ul>
@@ -228,7 +230,7 @@ public class BowItem extends ToolItem {
     }
 
     /**
-     * The damage the traits and modifiers on {@code stack} add to every arrow it shoots, whatever it
+     * The damage the traits and modifiers on {@code stack} add to every fully drawn arrow, whatever it
      * hits. A bonus that needs a kind of target, a roll or the shooter's state is not in it.
      */
     public float shotDamage(ItemStack stack) {
@@ -409,6 +411,8 @@ public class BowItem extends ToolItem {
                 }
                 if (progress >= 1.0F) {
                     arrow.setCritArrow(true);
+                } else {
+                    arrow.setData(ForgeweaveAttachments.DRAW_POWER.get(), progress * progress);
                 }
                 if (!player.hasInfiniteMaterials()) {
                     // ToolHelper.damageTool(bow, 1, player); the slot only matters for the break event.

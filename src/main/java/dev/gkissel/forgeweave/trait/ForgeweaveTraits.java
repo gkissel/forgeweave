@@ -113,6 +113,7 @@ import dev.gkissel.forgeweave.combat.LightningOnHit;
 import dev.gkissel.forgeweave.combat.PotionEffectOnHitSeam;
 import dev.gkissel.forgeweave.combat.Protection;
 import dev.gkissel.forgeweave.combat.ReduceTargetHealing;
+import dev.gkissel.forgeweave.combat.Shot;
 import dev.gkissel.forgeweave.combat.StackingHitBonus;
 import dev.gkissel.forgeweave.combat.SecondaryDamage;
 import dev.gkissel.forgeweave.combat.ShortenInvulnerability;
@@ -2890,7 +2891,7 @@ public final class ForgeweaveTraits {
             if (hit.source().getDirectEntity() instanceof AbstractArrow arrow && isShot(hit)) {
                 double damage = arrow.getBaseDamage() * arrow.getDeltaMovement().length();
                 if (hit.weapon().getItem() instanceof BowItem launcher) {
-                    damage += launcher.shotDamage(hit.weapon());
+                    damage += launcher.shotDamage(hit.weapon()) * Shot.drawPower(arrow);
                 }
                 DraconicModules.drainShield(hit.target(), damage * SHIELDBREAKER_MULTIPLIER);
             }

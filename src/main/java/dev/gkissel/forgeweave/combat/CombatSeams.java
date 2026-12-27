@@ -50,6 +50,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.tool.ToolLeveling;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
 
 /**
@@ -101,6 +102,11 @@ import dev.gkissel.forgeweave.tool.DamageXpLedger;
  * own, so its hit has two {@link Blow}s, the arrow's and the launcher's, and {@link Shot} keeps what
  * both have from working twice. 1.12 gives a launcher's traits to its melee hits only.
  *
+ * <p>What the seams add to an arrow's damage, or take from it, scales with how hard the launcher was
+ * drawn ({@link Shot#drawPower}), as the arrow's own damage does. Otherwise a stacked bow deals the most
+ * by not drawing it. A seam that adds a share of the original damage is handed the damage of a full
+ * draw, so the draw does not count against it twice. A crossbow only shoots at full draw.
+ *
  * <p>ponytail: no priorities, no cancellation, no per-seam registration keys. Registration order is
  * the order, and a seam that wants to stop a hit sets its damage to zero like any other adjustment.
  * Add the machinery when a shipped behavior needs it.
@@ -134,9 +140,12 @@ public final class CombatSeams {
         float original = event.getOriginalAmount() / (cooldown * crit);
         float damage = event.getAmount() / (cooldown * crit);
         float penetration = 0.0F;
+        float drawPower = Shot.drawPower(event.getSource().getDirectEntity());
         for (Blow blow : blows) {
+            // Class javadoc, "Launchers". A weapon whose hits deal nothing (squeaky) stays at 0.
+            float power = ForgeweaveTraits.zeroesAttackDamage(blow.resolved()) ? 1.0F : drawPower;
             for (CombatSeam seam : blow.seams()) {
-                damage = seam.preHit(blow.hit(), original, damage);
+                damage += (seam.preHit(blow.hit(), original / power, damage) - damage) * power;
                 penetration += seam.armorPenetration();
             }
         }

@@ -1399,8 +1399,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.stat.drawspeed.desc", "How fast you can draw the bow.");
         add("gui.forgeweave.stat.range.desc", "How far the projectile can be propelled.");
         add("gui.forgeweave.stat.bonus_damage.desc", "Bonus damage dealt on hit. The force of the arrow.");
-        add("gui.forgeweave.stat.trait_damage.desc", "What the traits and modifiers of the bow add to every arrow "
-                + "it shoots, whatever the arrow hits. Melee hits with the bow don't get it.");
+        add("gui.forgeweave.stat.trait_damage.desc", "What the traits and modifiers of the bow add to every fully "
+                + "drawn arrow, whatever it hits. A shorter draw adds less. Melee hits with the bow don't get it.");
         add("gui.forgeweave.stat.armor.desc", "Armor points this piece adds while worn. Reduces most incoming damage.");
         add("gui.forgeweave.stat.toughness.desc", "Keeps armor effective against heavy hits.");
         add("gui.forgeweave.stat.knockback_resistance.desc", "Resistance to being knocked back while worn, in percent.");

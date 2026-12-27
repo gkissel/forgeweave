@@ -31,11 +31,13 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentHolder;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.entity.ArrowEntity;
+import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -54,9 +56,6 @@ import dev.gkissel.forgeweave.trait.WarMemory;
 @GameTestHolder(Forgeweave.MODID)
 @PrefixGameTestTemplate(false)
 public class LauncherTraitGameTests {
-
-    /** One tick short of a wood shortbow's full draw, so vanilla's random crit damage stays out. */
-    private static final int DRAW_TICKS = 11;
 
     private static final float EPSILON = 1.0E-3F;
 
@@ -130,7 +129,8 @@ public class LauncherTraitGameTests {
             sequence.thenExecute(() -> {
                 load(traits, modifiers);
                 heal();
-                AbstractArrow arrow = loose(ammo, DRAW_TICKS);
+                AbstractArrow arrow = loose(ammo, fullDraw());
+                arrow.setCritArrow(false); // vanilla's crit damage is random
                 // Every arrow then flies level at the golem at one speed, so every plain shot arrives alike.
                 Vec3 aim = golem.getBoundingBox().getCenter().subtract(arrow.position()).normalize();
                 arrow.setDeltaMovement(aim.scale(2.0));
@@ -179,9 +179,21 @@ public class LauncherTraitGameTests {
             return arrows.getFirst();
         }
 
+        /** How many ticks the bow takes to draw all the way. */
+        int fullDraw() {
+            BowItem item = (BowItem) bow.getItem();
+            return (int) Math.ceil(item.drawTime() / item.drawSpeed(bow));
+        }
+
         /** An arrow the bow really shot, taken out of the air so the test can land it with {@link #hit}. */
         AbstractArrow caught(ItemStack ammo) {
-            AbstractArrow arrow = loose(ammo, DRAW_TICKS);
+            AbstractArrow arrow = caught(ammo, fullDraw());
+            arrow.setCritArrow(false);
+            return arrow;
+        }
+
+        AbstractArrow caught(ItemStack ammo, int ticks) {
+            AbstractArrow arrow = loose(ammo, ticks);
             arrow.discard();
             return arrow;
         }
@@ -263,6 +275,37 @@ public class LauncherTraitGameTests {
                 range.expect(range.hit(range.caught(arrow), 5.0F), 0.0F, "a shot from a squeaky bow");
                 range.load(ids("squeaky"), modifier("sharpness", 360));
                 range.expect(range.hit(range.caught(arrow), 5.0F), 0.0F, "a shot from a sharp squeaky bow");
+            });
+        }
+        range.done();
+    }
+
+    /**
+     * Half a draw has a quarter of the power, and an arrow gets that share of what the bow adds or takes
+     * away. A bonus that is a share of the hit is not cut again, and Squeaky leaves nothing at any draw.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aQuickShotGetsAShareOfWhatTheBowAdds(GameTestHelper helper) {
+        Range range = new Range(helper);
+        record Row(List<ResourceLocation> traits, float full, float quick, ModifierEntry... modifiers) {}
+        for (ItemStack arrow : range.bothArrows()) {
+            range.sequence.thenExecute(() -> {
+                for (Row row : List.of(new Row(ids("keen_edge"), 2.0F, 0.5F), new Row(ids("fractured"), 1.5F, 0.375F),
+                        new Row(ids("too_hot_to_hold"), 3.0F, 0.75F), new Row(ids("bloodtally"), 3.0F, 0.75F),
+                        new Row(List.of(), 0.7F, 0.175F, modifier("diamond", 1)), new Row(ids("coldblooded"), 2.5F, 2.5F),
+                        new Row(ids("squeaky"), -5.0F, -5.0F), new Row(ids("squeaky"), -5.0F, -5.0F, modifier("sharpness", 72)))) {
+                    range.load(row.traits(), row.modifiers());
+                    range.bow.set(ForgeweaveDataComponents.KILL_TALLY.get(), 100);
+                    String what = row.traits() + " " + List.of(row.modifiers()) + " with " + arrow;
+                    range.expect(range.hit(range.caught(arrow), 5.0F) - 5.0F, row.full(), what + ", full draw");
+                    range.expect(range.hit(range.caught(arrow, range.fullDraw() / 2), 5.0F) - 5.0F, row.quick(), what + ", half a draw");
+                }
+                range.load(List.of(), modifier("silky", 1));
+                float penalty = ((BowItem) range.bow.getItem()).shotDamage(range.bow);
+                range.expect(range.hit(range.caught(arrow, range.fullDraw() / 2), 5.0F) - 5.0F, penalty / 4, "Silky, half a draw");
+                range.load(List.of());
+                AbstractArrow keen = range.caught(with(range.forged, ids("keen_edge")), range.fullDraw() / 2);
+                range.expect(range.hit(keen, 5.0F), 5.5F, "the arrow's own Keen Edge, half a draw");
             });
         }
         range.done();
@@ -409,10 +452,8 @@ public class LauncherTraitGameTests {
         range.sequence.thenExecute(() -> {
             for (ItemStack arrow : range.bothArrows()) {
                 range.load(ids("ruthless"));
-                range.expect(range.hit(range.caught(arrow), 5.0F), 5.0F, "a shot at 11 of 12 ticks");
-                AbstractArrow full = range.loose(arrow, DRAW_TICKS + 1);
-                full.discard();
-                range.expect(range.hit(full, 5.0F), 8.0F, "a full draw deals 60% more");
+                range.expect(range.hit(range.caught(arrow, range.fullDraw() - 1), 5.0F), 5.0F, "a shot at 11 of 12 ticks");
+                range.expect(range.hit(range.caught(arrow, range.fullDraw()), 5.0F), 8.0F, "a full draw deals 60% more");
             }
         });
         range.done();
@@ -590,11 +631,16 @@ public class LauncherTraitGameTests {
         Range range = new Range(helper);
         range.sequence.thenExecute(() -> {
             for (ItemStack arrow : range.bothArrows()) {
+                range.load(ids("keen_edge"));
+                CompoundTag quick = range.caught(arrow, range.fullDraw() / 2).saveWithoutId(new CompoundTag());
+                range.expect(range.hit(load(helper, arrow, quick), 5.0F), 5.5F, "half a draw after a reload");
+                quick.remove(AttachmentHolder.ATTACHMENTS_NBT_KEY); // as every arrow was saved before it had a draw power
+                range.expect(range.hit(load(helper, arrow, quick), 5.0F), 7.0F, "an arrow saved without its draw");
+
                 range.load(ids("keen_edge", "insatiable"));
                 AbstractArrow shot = range.caught(arrow);
                 CompoundTag saved = shot.saveWithoutId(new CompoundTag());
-                AbstractArrow loaded = (AbstractArrow) shot.getType().create(helper.getLevel());
-                loaded.load(saved);
+                AbstractArrow loaded = load(helper, arrow, saved);
                 range.expect(range.hit(loaded, 5.0F), 7.0F, "Keen Edge after a reload");
                 helper.assertTrue(range.bow.get(ForgeweaveDataComponents.INSATIABLE_STACKS.get()) != null, "and it still builds up the bow");
                 range.bow.remove(ForgeweaveDataComponents.INSATIABLE_STACKS.get());
@@ -606,6 +652,13 @@ public class LauncherTraitGameTests {
             }
         });
         range.done();
+    }
+
+    private static AbstractArrow load(GameTestHelper helper, ItemStack ammo, CompoundTag saved) {
+        EntityType<?> type = ammo.is(Items.ARROW) ? EntityType.ARROW : ForgeweaveEntities.ARROW.get();
+        AbstractArrow loaded = (AbstractArrow) type.create(helper.getLevel());
+        loaded.load(saved);
+        return loaded;
     }
 
     /** A mob or nobody at all behind the shot: the bow's traits still work, and nothing breaks without a shooter. */

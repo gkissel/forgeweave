@@ -1082,7 +1082,7 @@
   "gui.forgeweave.stat.bonus_damage": "额外伤害：%s",
   "gui.forgeweave.stat.trait_damage": "特质伤害：%s",
   "gui.forgeweave.stat.bonus_damage.desc": "命中时造成的额外伤害，也就是箭矢的力道。",
-  "gui.forgeweave.stat.trait_damage.desc": "弓的特质与强化为其射出的每支箭增加的伤害，无论箭矢命中什么。用弓近战不会获得这一加成。",
+  "gui.forgeweave.stat.trait_damage.desc": "弓的特质与强化为每支满弓射出的箭增加的伤害，无论箭矢命中什么。未拉满时加成较少。用弓近战不会获得这一加成。",
   "gui.forgeweave.stat.bowstring_modifier": "弓弦倍率：%sx",
   "gui.forgeweave.stat.bowstring_modifier.desc": "工具的耐久会乘以该倍率。",
   "gui.forgeweave.stat.drawspeed": "拉弓速度：%s",

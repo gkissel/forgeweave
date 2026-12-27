@@ -2,6 +2,8 @@ package dev.gkissel.forgeweave.tool;
 
 import java.util.function.Supplier;
 
+import com.mojang.serialization.Codec;
+
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -22,6 +24,16 @@ public final class ForgeweaveAttachments {
     public static final Supplier<AttachmentType<DamageXpLedger>> DAMAGE_XP =
             ATTACHMENT_TYPES.register("damage_xp", () -> AttachmentType.builder(DamageXpLedger::new)
                     .serialize(DamageXpLedger.CODEC, ledger -> !ledger.isEmpty())
+                    .build());
+
+    /**
+     * How hard a launcher was drawn for the arrow that carries this, 0 to 1 (issue #1600), read through
+     * {@code Shot#drawPower}. Only a shot below full draw has it, so an arrow without it, such as one
+     * saved before this existed, counts as fully drawn.
+     */
+    public static final Supplier<AttachmentType<Float>> DRAW_POWER =
+            ATTACHMENT_TYPES.register("draw_power", () -> AttachmentType.builder(() -> 1.0F)
+                    .serialize(Codec.floatRange(0.0F, 1.0F))
                     .build());
 
     private ForgeweaveAttachments() {}
