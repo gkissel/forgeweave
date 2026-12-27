@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "type": "forgeweave:connected_pane",
+      "model": "forgeweave:block/clear_stained_glass_pane"
+    }
+  }
+}
