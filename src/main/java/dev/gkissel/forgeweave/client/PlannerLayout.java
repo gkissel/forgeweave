@@ -17,7 +17,7 @@ record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle too
         ScreenRectangle title, ScreenRectangle pin,
         ScreenRectangle preview, ScreenRectangle parts, ScreenRectangle modifiers, ScreenRectangle filter,
         ScreenRectangle sort,
-        ScreenRectangle picker,
+        ScreenRectangle picker, ScreenRectangle blueprint,
         ScreenRectangle name, ScreenRectangle save, ScreenRectangle delete, ScreenRectangle bookmarks,
         ScreenRectangle code, ScreenRectangle export, ScreenRectangle importCode, ScreenRectangle status) {
 
@@ -77,6 +77,7 @@ record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle too
         int previewH = partsH + PART_H; // the parts, and the Modifiers button under them
         int filterY = y + previewH + GAP;
         int pickerY = filterY + CONTROL_H + SPACE;
+        int blueprintY = bottom - CONTROL_H;
 
         int listY = y + CONTROL_H + SPACE;
         int statusY = bottom - STATUS_H;
@@ -94,7 +95,8 @@ record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle too
                 rect(partsX, y + partsH, x + CONTENT_W - partsX, PART_H),
                 rect(x, filterY, CONTENT_W - SORT_W - SPACE, CONTROL_H),
                 rect(x + CONTENT_W - SORT_W, filterY, SORT_W, CONTROL_H),
-                rect(x, pickerY, CONTENT_W, bottom - pickerY),
+                rect(x, pickerY, CONTENT_W, blueprintY - SPACE - pickerY),
+                rect(x, blueprintY, CONTENT_W, CONTROL_H),
                 rect(x, y, saveX - SPACE - x, CONTROL_H),
                 rect(saveX, y, SAVE_W, CONTROL_H),
                 rect(deleteX, y, DELETE_W, CONTROL_H),

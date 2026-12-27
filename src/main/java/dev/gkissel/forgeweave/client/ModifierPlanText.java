@@ -24,7 +24,7 @@ import dev.gkissel.forgeweave.modifier.ModifierPlan;
 import dev.gkissel.forgeweave.modifier.PlannedModifier;
 
 /** How a planned modifier, its price and the reason it cannot go on are worded (issue #1562). */
-final class ModifierPlanText {
+public final class ModifierPlanText {
     private static final String REFUSED = "gui.forgeweave.planner.refused";
     private static final String TITLE = "gui.forgeweave.planner.title_says";
 
@@ -33,7 +33,7 @@ final class ModifierPlanText {
      * finished tool says "Sharper" there, which means nothing to someone who picked Sharpness from a list.
      * An id nothing here knows shows bare, in red.
      */
-    static MutableComponent name(Identifier id, int level) {
+    public static MutableComponent name(Identifier id, int level) {
         if (!Language.getInstance().has("modifier." + id.getNamespace() + "." + id.getPath() + ".name")) {
             return Component.translatable("gui.forgeweave.planner.missing_modifier", id.toString())
                     .withStyle(ChatFormatting.RED);

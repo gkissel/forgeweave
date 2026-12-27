@@ -1172,6 +1172,21 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.then_add", "Then add");
         add("gui.forgeweave.planner.nothing_left", "Nothing left to add.");
         add("gui.forgeweave.planner.not_allowed", "Not allowed here");
+        // Issue #1559: the paper blueprint.
+        add("gui.forgeweave.planner.make_blueprint", "Make blueprint");
+        add("gui.forgeweave.planner.make_blueprint_hint", "Puts this plan on 1 paper from your inventory");
+        add("gui.forgeweave.planner.blueprint_made", "Blueprint made");
+        add("gui.forgeweave.planner.blueprint_needs_paper", "You need 1 paper");
+        add("gui.forgeweave.planner.blueprint_needs_station", "Open the planner from a Tool Station to make one");
+        add("gui.forgeweave.planner.blueprint_not_possible", "Fix what is in red first");
+        addItem(ForgeweaveItems.BLUEPRINT, "Blueprint");
+        add("item.forgeweave.blueprint.of", "Blueprint: %s");
+        add("tooltip.forgeweave.blueprint.blank", "Make one in the Tool Planner with 1 paper.");
+        add("tooltip.forgeweave.blueprint.use_at_station", "Use it at a Tool Station.");
+        add("tooltip.forgeweave.blueprint.use_at_forge", "Use it at a Tool Forge.");
+        add("tooltip.forgeweave.blueprint.missing_material", "Missing material: %s");
+        add("tooltip.forgeweave.blueprint.missing_tool", "Missing tool: %s");
+        add("tooltip.forgeweave.blueprint.make_new", "Its mod may be gone. Make a new one.");
         add("gui.forgeweave.modifier.unavailable", "Nothing in this world applies that modifier.");
         add("gui.forgeweave.planner.error.not_a_code", "That is not a blueprint code.");
         add("gui.forgeweave.planner.error.unknown_tool", "This world has no tool called %s.");
@@ -3619,7 +3634,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "The Planner button opens the Tool Planner, where you try any material "
                         + "on any part and read the stats without spending anything. Pin a plan "
                         + "there, and the station's Assemble button loads its parts from your "
-                        + "inventory.");
+                        + "inventory. Make blueprint puts the plan on 1 paper instead, to keep or to "
+                        + "give away. Hold the sheet while you open a station to use its plan.");
         add("book.forgeweave.intro.tool_forge.title", "Tool Forge");
         add("book.forgeweave.intro.tool_forge.text",
                 "The Tool Station's sturdier sibling: three blocks of seared bricks and four metal "

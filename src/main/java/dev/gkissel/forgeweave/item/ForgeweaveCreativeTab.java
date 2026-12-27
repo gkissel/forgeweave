@@ -238,6 +238,7 @@ public final class ForgeweaveCreativeTab {
         CreativeModeTab.Output output = enabledOnly(rawOutput);
 
         output.accept(ForgeweaveItems.GUIDE_BOOK.get()); // the guide book leads the tab (issue #273)
+        output.accept(ForgeweaveItems.BLUEPRINT.get()); // blank, so its hover text can say how to make one (#1559)
         // #506 (T75): retextured per plank/log behind listAllTables, exactly like upstream's
         // BlockToolTable#addBlocksFromOredict -- see ForgeweaveClientConfig#LIST_ALL_TABLE_VARIANTS.
         addTableVariants(output, ForgeweaveItems.PART_BUILDER.get(), ItemTags.LOGS, listAllTableVariants);
