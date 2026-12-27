@@ -21,6 +21,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MoverType;
@@ -52,12 +54,13 @@ import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.modifier.WornModifiers;
+import dev.gkissel.forgeweave.modifier.WornNightVision;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
- * Issue #1352's twelve worn upgrades on a player: every piece is assembled and modified at the real
- * Tool Station, worn, and measured by what it does to the wearer. The numbers per level and the recipes
- * are {@code modifier.WornModifiersTest}.
+ * Issue #1352's twelve worn upgrades, and issue #1495's Night Vision, on a player: every piece is
+ * assembled and modified at the real Tool Station, worn, and measured by what it does to the wearer. The
+ * numbers per level and the recipes are {@code modifier.WornModifiersTest}.
  */
 @GameTestHolder(Forgeweave.MODID)
 @PrefixGameTestTemplate(false)
@@ -578,6 +581,83 @@ public class WornModifierGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- night vision
+
+    // The effect runs on the wearer's own client, which a GameTest does not have, so these call the
+    // client's step by hand on the mock player. The client half is -PharnessNightVisionOnly.
+
+    /** On with a finished helmet and off when it leaves the head or breaks, with nothing on show. */
+    @GameTest(template = "empty")
+    public static void nightVisionLastsAsLongAsTheHelmetIsWorn(GameTestHelper helper) {
+        Player player = player(helper);
+        ItemStack unfinished = piece(helper, player, EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_CARROT, 7));
+        wear(player, EquipmentSlot.HEAD, unfinished);
+        WornNightVision.tick(player);
+        helper.assertFalse(player.hasEffect(MobEffects.NIGHT_VISION), "7 of 8 golden carrots do nothing yet");
+
+        ItemStack helmet = ArmorModifierGameTests.apply(helper, player, unfinished, new ItemStack(Items.GOLDEN_CARROT));
+        wear(player, EquipmentSlot.HEAD, helmet);
+        helper.assertFalse(player.hasEffect(MobEffects.NIGHT_VISION), "the server never holds the helmet's effect");
+        WornNightVision.tick(player);
+        MobEffectInstance effect = player.getEffect(MobEffects.NIGHT_VISION);
+        helper.assertTrue(effect != null, "a finished helmet must give Night Vision");
+        helper.assertTrue(effect.isInfiniteDuration() && !effect.endsWithin(200), "it must never flash, got " + effect);
+        helper.assertTrue(!effect.isVisible() && !effect.showIcon() && ((WornNightVision) effect).fromHelmetOnly(),
+                "no particles, no icon and no inventory entry, got " + effect);
+
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        WornNightVision.tick(player);
+        helper.assertFalse(player.hasEffect(MobEffects.NIGHT_VISION), "taking the helmet off must end it");
+
+        wear(player, EquipmentSlot.HEAD, helmet);
+        WornNightVision.tick(player);
+        breakPiece(helper, player, EquipmentSlot.HEAD);
+        WornNightVision.tick(player);
+        helper.assertFalse(player.hasEffect(MobEffects.NIGHT_VISION), "a Broken helmet must end it");
+
+        // A respawn, a new dimension and a relog all hand the client a new player in the same helmet.
+        Player again = player(helper);
+        again.setItemSlot(EquipmentSlot.HEAD, piece(helper, again, EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_CARROT, 8)));
+        WornNightVision.tick(again);
+        helper.assertTrue(again.hasEffect(MobEffects.NIGHT_VISION), "a new player object must get it on its first tick");
+        helper.succeed();
+    }
+
+    /** A potion drunk before or under the helmet runs its own time, does not flash, and outlives the helmet. */
+    @GameTest(template = "empty")
+    public static void nightVisionLeavesAPotionItsOwnTime(GameTestHelper helper) {
+        Player player = player(helper);
+        ItemStack helmet = piece(helper, player, EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_CARROT, 8));
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 150));
+        wear(player, EquipmentSlot.HEAD, helmet);
+        WornNightVision.tick(player);
+        MobEffectInstance covered = player.getEffect(MobEffects.NIGHT_VISION);
+        helper.assertValueEqual(covered.getDuration(), 149, "the potion's time after 1 tick under the helmet");
+        helper.assertFalse(covered.endsWithin(200), "a potion in its last 10 seconds must not flash under the helmet");
+        helper.assertTrue(covered.isVisible() && covered.showIcon() && !((WornNightVision) covered).fromHelmetOnly(),
+                "the potion must still be on show");
+
+        player.tick();
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        WornNightVision.tick(player);
+        MobEffectInstance left = player.getEffect(MobEffects.NIGHT_VISION);
+        helper.assertTrue(left != null && left.getClass() == MobEffectInstance.class && left.getDuration() == 148,
+                "the potion must come back as it was, got " + left);
+
+        // Drunk under the helmet: the client is told to set the effect, which replaces the helmet's.
+        player.removeEffect(MobEffects.NIGHT_VISION);
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        WornNightVision.tick(player);
+        player.forceAddEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 3600), null);
+        WornNightVision.tick(player);
+        helper.assertValueEqual(player.getEffect(MobEffects.NIGHT_VISION).getDuration(), 3600, "a 3 minute potion");
+        player.removeEffectNoUpdate(MobEffects.NIGHT_VISION);
+        WornNightVision.tick(player);
+        helper.assertTrue(player.getEffect(MobEffects.NIGHT_VISION).isInfiniteDuration(),
+                "when the potion ends the helmet must carry on");
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- the station
 
     /** The last level is the last: one more item is refused, and a slot is charged per level. */
@@ -597,7 +677,8 @@ public class WornModifierGameTests {
                 new Cap("deep_breath", EquipmentSlot.HEAD, Items.PUFFERFISH, 1, 3),
                 new Cap("buoyant", EquipmentSlot.CHEST, Items.DRIED_KELP, 16, 1),
                 new Cap("gilded", EquipmentSlot.HEAD, Items.GILDED_BLACKSTONE, 1, 1),
-                new Cap("guarded_gaze", EquipmentSlot.HEAD, Items.CARVED_PUMPKIN, 1, 1))) {
+                new Cap("guarded_gaze", EquipmentSlot.HEAD, Items.CARVED_PUMPKIN, 1, 1),
+                new Cap("night_vision", EquipmentSlot.HEAD, Items.GOLDEN_CARROT, 8, 1))) {
             // Two extra slots, so it is the cap that refuses and not the budget.
             ItemStack piece = piece(helper, player, cap.slot(), new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()),
                     new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()));
@@ -639,7 +720,8 @@ public class WornModifierGameTests {
                     new ItemStack(Items.GOLDEN_APPLE), new ItemStack(Items.SUGAR, 16), new ItemStack(Items.RABBIT_FOOT),
                     new ItemStack(Items.SCAFFOLDING, 8), new ItemStack(Items.FEATHER, 8), new ItemStack(Items.NAUTILUS_SHELL),
                     new ItemStack(Items.PUFFERFISH, 2), new ItemStack(Items.DRIED_KELP, 16),
-                    new ItemStack(Items.GILDED_BLACKSTONE), new ItemStack(Items.CARVED_PUMPKIN))) {
+                    new ItemStack(Items.GILDED_BLACKSTONE), new ItemStack(Items.CARVED_PUMPKIN),
+                    new ItemStack(Items.GOLDEN_CARROT, 8))) {
                 ArmorModifierGameTests.assertRefused(helper, ArmorModifierGameTests.load(helper, player, tool.get(), reagent),
                         reagent + " is for armor only");
             }

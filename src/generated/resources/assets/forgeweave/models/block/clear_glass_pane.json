@@ -1,0 +1,18 @@
+{
+  "loader": "forgeweave:connected_pane",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "lr": "forgeweave:derived/block/connected/clear_glass/lr",
+    "normal": "forgeweave:derived/block/connected/clear_glass/normal",
+    "particle": "forgeweave:derived/block/connected/clear_glass/normal",
+    "r": "forgeweave:derived/block/connected/clear_glass/r",
+    "u": "forgeweave:derived/block/connected/clear_glass/u",
+    "ud": "forgeweave:derived/block/connected/clear_glass/ud",
+    "udl": "forgeweave:derived/block/connected/clear_glass/udl",
+    "udlr": "forgeweave:derived/block/connected/clear_glass/udlr",
+    "udr": "forgeweave:derived/block/connected/clear_glass/udr",
+    "ul": "forgeweave:derived/block/connected/clear_glass/ul",
+    "ulr": "forgeweave:derived/block/connected/clear_glass/ulr",
+    "ur": "forgeweave:derived/block/connected/clear_glass/ur"
+  }
+}
