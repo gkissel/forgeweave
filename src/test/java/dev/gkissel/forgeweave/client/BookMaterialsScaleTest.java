@@ -184,7 +184,8 @@ class BookMaterialsScaleTest {
     /**
      * Issue #1225: the A to Z index sits right behind the ladder page, the ladder's first row opens
      * it, and it holds every material the chapter has a page for exactly once, sorted by English
-     * name, each icon opening that material's own page.
+     * name, each icon opening that material's own page. Issue #1592: that page is the copy in the run by
+     * name, so the page after it is the next material of the index.
      */
     @Test
     void theAToZIndexListsEveryMaterialOnceByNameAndEveryLinkResolves() throws Exception {
@@ -209,8 +210,11 @@ class BookMaterialsScaleTest {
         for (BookLink link : az.links()) {
             assertTrue(link.targetPage() >= 1 && link.targetPage() < materials.pages().size(),
                     "link " + link.labelKey() + " targets page " + link.targetPage() + " outside the section");
-            MaterialPage target = assertInstanceOf(MaterialPage.class, materials.pages().get(link.targetPage()),
-                    "an A to Z icon must link to a material page");
+            MaterialPage target = assertInstanceOf(BookPage.MaterialByNamePage.class,
+                    materials.pages().get(link.targetPage()), "an A to Z icon opens the run by name").page();
+            assertTrue(materials.pages().contains(target), "the copy must be the stage's own page");
+            assertEquals(az.links().getFirst().targetPage() + listed.size(), link.targetPage(),
+                    "turning the page must lead to the next name");
             assertEquals(BookMaterialOrder.nameKey(target.id()), link.labelKey(),
                     "an A to Z icon must link to its own material's page");
             listed.add(Map.entry(target.id(), target.material()));
