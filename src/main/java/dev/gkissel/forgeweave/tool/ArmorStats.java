@@ -119,15 +119,16 @@ public record ArmorStats(float armor, float toughness, float knockbackResistance
     /**
      * What a piece built before issue #1481 keeps: what the plating alone used to give, less what
      * {@link #of} gives now, wherever that is a loss. Read off the parts and not off the stack, so a
-     * stored number nobody can explain never becomes a bonus.
+     * stored number nobody can explain never becomes a bonus. {@link Kept#NOTHING} if a datapack took the
+     * plating's stats away, because a client screen asks this too and {@link #of} would throw.
      */
     public static Kept keptFromBefore(ToolConstants.Entry entry, List<Material> partMaterials) {
-        ArmorStats now = of(entry, partMaterials).orElse(null);
-        if (now == null) {
+        Material.PlatingPiece plating = material(entry, partMaterials, ToolConstants.Role.PLATING)
+                .flatMap(material -> piece(entry, material)).orElse(null);
+        if (plating == null) {
             return Kept.NOTHING;
         }
-        Material.PlatingPiece plating = material(entry, partMaterials, ToolConstants.Role.PLATING)
-                .flatMap(material -> piece(entry, material)).orElseThrow();
+        ArmorStats now = of(entry, partMaterials).orElseThrow();
         float armor = ToolConstants.isHeavy(entry.id()) ? plating.armor() * ToolConstants.HEAVY_ARMOR_FACTOR : plating.armor();
         return new Kept(Math.max(0.0F, armor - now.armor()), Math.max(0.0F, plating.toughness() - now.toughness()),
                 Math.max(0.0F, plating.knockbackResistance() - now.knockbackResistance()));

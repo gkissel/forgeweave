@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.google.common.collect.MapMaker;
+
 import net.minecraft.resources.ResourceLocation;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -127,12 +129,20 @@ public final class TraitSides {
             ForgeweaveTraits.SHOCKING.getClass(), ForgeweaveTraits.MOMENTUM.getClass(),
             ForgeweaveTraits.INSATIABLE.getClass(), ForgeweaveTraits.UNSTABLE_CORE.getClass(), BankedStrike.class);
 
+    /**
+     * {@link #byHooks} per trait instance, because tooltips and the planner's list ask for every trait
+     * they show. Weak, so a datapack trait goes when a reload replaces it. The client and the server
+     * thread both use it.
+     */
+    private static final Map<Trait, Set<Side>> SIDES = new MapMaker().weakKeys().makeMap();
+
     private TraitSides() {}
 
     /** Which sides trait {@code id} works on. Empty when it overrides nothing, so nobody can tell. */
     static Set<Side> of(ResourceLocation id, Trait trait) {
         Set<Side> known = id.getNamespace().equals(Forgeweave.MODID) ? BY_ID.get(id.getPath()) : null;
-        return known != null ? known : HELD_ONLY.contains(trait.getClass()) ? TOOL : byHooks(trait);
+        return known != null ? known : HELD_ONLY.contains(trait.getClass()) ? TOOL
+                : SIDES.computeIfAbsent(trait, TraitSides::byHooks);
     }
 
     /** Whether {@code id} is a trait that works on tools and does nothing on a worn piece. */

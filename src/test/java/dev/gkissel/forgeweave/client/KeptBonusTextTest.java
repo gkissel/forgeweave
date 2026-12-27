@@ -26,6 +26,7 @@ import dev.gkissel.forgeweave.material.ShippedMaterials;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
+import dev.gkissel.forgeweave.tool.ToolMaterials;
 
 /** Issue #1481: the screens show the bonus an old armor piece keeps, and warn before a part swap drops it. */
 class KeptBonusTextTest {
@@ -100,5 +101,16 @@ class KeptBonusTextTest {
                 piece("netherite", "iron", "copper")), "a new piece has nothing to lose");
         assertEquals(Optional.empty(), StationText.swapWarning(registries, ItemStack.EMPTY,
                 piece("netherite", "iron", "copper")), "an assembly has no piece before it");
+    }
+
+    /** Wood makes no plating, which is what a datapack that takes the plating stats away leaves behind. */
+    @Test
+    void anOldPieceWhosePlatingLostItsStatsKeepsNothing() {
+        ItemStack before = old();
+        before.set(ForgeweaveDataComponents.TOOL_MATERIALS.get(), ToolMaterials.of(ToolConstants.HEAVY_CHESTPLATE.parts(),
+                Stream.of("wood", "copper", "copper")
+                        .map(name -> ResourceLocation.fromNamespaceAndPath("forgeweave", name)).toList()));
+        assertEquals(ArmorStats.Kept.NOTHING, ToolAssemblyRecipes.keptBonus(registries, before));
+        assertEquals(Optional.empty(), StationText.swapWarning(registries, before, piece("netherite", "iron", "copper")));
     }
 }
