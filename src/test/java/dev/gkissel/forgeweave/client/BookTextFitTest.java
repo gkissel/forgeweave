@@ -143,10 +143,7 @@ class BookTextFitTest {
                     for (MaterialPageContent.TraitLine trait : group.traits()) {
                         assertFits(file, 0, text(trait.line()));
                     }
-                    for (MaterialPageContent.PlatingPiece piece : group.plating()) {
-                        assertFits(file, 10, piece.line().getSiblings().stream()
-                                .map(BookTextFitTest::statLine).collect(Collectors.joining()));
-                    }
+                    assertPlatingTableFits(file, group);
                     armorBlocks += group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS) ? 1 : 0;
                 }
             }
@@ -159,11 +156,23 @@ class BookTextFitTest {
                 file.getFileName() + ": \"" + line + "\" runs past the leaf's " + BookLayout.PAGE_TEXT_W + "px");
     }
 
-    /** A stat line with its number filled in, or a plain piece of text. */
-    private static String statLine(Component line) {
-        return line.getContents() instanceof TranslatableContents text
-                ? lang.get(text.getKey()).getAsString().replace("%s", ((Component) text.getArgs()[0]).getString())
-                : line.getString();
+    /** The plating table's columns share what its widest label leaves, and no number may reach the next one. */
+    private static void assertPlatingTableFits(Path file, MaterialPageContent.StatGroup group) {
+        if (group.plating().isEmpty()) {
+            return;
+        }
+        int labels = 10 + width(lang.get(group.nameKey()).getAsString());
+        for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+            String key = ((TranslatableContents) group.plating().getFirst().label(row).getContents()).getKey();
+            labels = Math.max(labels, width(lang.get(key).getAsString().replace("%s", "")));
+        }
+        int pitch = (BookLayout.PAGE_TEXT_W - labels - 4) / group.plating().size();
+        for (MaterialPageContent.PlatingPiece piece : group.plating()) {
+            for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+                String number = piece.value(row).getString();
+                assertTrue(width(number) < pitch, file.getFileName() + ": \"" + number + "\" fills its " + pitch + "px column");
+            }
+        }
     }
 
     /** A component in the mod's own English, which the test's language table does not hold. */

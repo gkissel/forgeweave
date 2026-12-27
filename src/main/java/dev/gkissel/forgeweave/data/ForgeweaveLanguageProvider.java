@@ -3538,7 +3538,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.wood.flavour", "Every workshop starts with a plank and a bad idea.");
         add("material.forgeweave.stone.flavour", "Patient, heavy, and utterly unimpressed by you.");
         // #1105 reorders the chapters into tutorial order (index.json) and adds the Casting and
-        // Alloys chapters. Nine sections, which is exactly what one generated index page holds.
+        // Alloys chapters. The index shows nine buttons a page, so the last ones land on its second page.
         add("book.forgeweave.section.intro", "Introduction");
         add("book.forgeweave.section.smeltery", "Smeltery");
         add("book.forgeweave.section.casting", "Casting");

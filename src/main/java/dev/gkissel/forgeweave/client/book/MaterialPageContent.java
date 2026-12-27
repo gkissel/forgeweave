@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -141,9 +142,18 @@ public final class MaterialPageContent {
      */
     public record PlatingPiece(ItemStack part, List<Component> stats) {
 
-        /** The two numbers that differ per piece, on one line. */
-        public Component line() {
-            return Component.empty().append(this.stats.get(0)).append("  ").append(this.stats.get(1));
+        /** The label of stat line {@code row}, without its number. */
+        public Component label(int row) {
+            return Component.translatable(contents(row).getKey(), "");
+        }
+
+        /** The number of stat line {@code row}, without its label. */
+        public Component value(int row) {
+            return (Component) contents(row).getArgs()[0];
+        }
+
+        private TranslatableContents contents(int row) {
+            return (TranslatableContents) this.stats.get(row).getContents();
         }
 
         /** The part's name over all four of its numbers. */
@@ -153,6 +163,9 @@ public final class MaterialPageContent {
             return List.copyOf(lines);
         }
     }
+
+    /** The table's rows, durability and armor: the first two stat lines, which differ per piece. */
+    public static final int PLATING_ROWS = 2;
 
     /** The four plating pieces of {@code material}, helmet to boots; empty for one that makes no plating. */
     private static List<PlatingPiece> platingPieces(Material material) {

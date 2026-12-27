@@ -1347,20 +1347,9 @@ public class BookScreen extends Screen {
     private void statGroupBlocks(List<Block> blocks, MaterialPage page, StatGroup group) {
         List<ItemStack> parts = MaterialPageContent.partsFor(group, page.id());
         Component name = Component.translatable(group.nameKey()).withStyle(ChatFormatting.UNDERLINE);
-        blocks.add(new Block(this.font.lineHeight + 4, (graphics, x, y) -> {
-            if (!parts.isEmpty()) {
-                ItemStack part = parts.get((this.frame / MaterialPageContent.ITEM_SWITCH_TICKS) % parts.size());
-                graphics.pose().pushPose();
-                graphics.pose().translate(x, y + 1.0F, 0.0F);
-                graphics.pose().scale(0.5F, 0.5F, 1.0F);
-                graphics.renderItem(part, 0, 0);
-                graphics.pose().popPose();
-            }
-            graphics.drawString(this.font, name, x + 10, y + 1, TITLE_COLOR, false);
-        }));
-        for (MaterialPageContent.PlatingPiece piece : group.plating()) {
-            blocks.add(platingPieceBlock(piece, page.id()));
-        }
+        blocks.add(group.plating().isEmpty()
+                ? new Block(this.font.lineHeight + 4, (graphics, x, y) -> statHeading(graphics, parts, name, x, y + 1))
+                : platingTableBlock(parts, name, group, page.id()));
         for (Component stat : group.stats()) {
             blocks.add(hoverLineBlock(stat, TEXT_COLOR));
         }
@@ -1372,19 +1361,54 @@ public class BookScreen extends Screen {
         }
     }
 
-    /** One plating piece (issue #1597): its icon at half scale, its durability and its armor. */
-    private Block platingPieceBlock(MaterialPageContent.PlatingPiece piece, ResourceLocation material) {
-        ItemStack part = piece.part();
-        part.set(ForgeweaveDataComponents.MATERIAL.get(), material);
-        Component line = piece.line();
-        return new Block(this.font.lineHeight + 1, (graphics, x, y) -> {
+    /** A stat block's heading: the parts that read the stat, cycling at half scale, and its name. */
+    private void statHeading(GuiGraphics graphics, List<ItemStack> parts, Component name, int x, int y) {
+        if (!parts.isEmpty()) {
             graphics.pose().pushPose();
             graphics.pose().translate(x, y, 0.0F);
             graphics.pose().scale(0.5F, 0.5F, 1.0F);
-            graphics.renderItem(part, 0, 0);
+            graphics.renderItem(cycled(parts), 0, 0);
             graphics.pose().popPose();
-            graphics.drawString(this.font, line, x + 10, y, TEXT_COLOR, false);
-        }, List.of(Region.lines(0, 0, 10 + this.font.width(line), this.font.lineHeight, NO_TARGET, piece.tooltip())));
+        }
+        graphics.drawString(this.font, name, x + 10, y, TITLE_COLOR, false);
+    }
+
+    /**
+     * The four plating pieces as a table (issue #1597), one block: the block's heading with the pieces'
+     * icons right of it, then a row for durability and one for armor. A column's hover has the piece's
+     * name and all four of its numbers.
+     */
+    private Block platingTableBlock(List<ItemStack> parts, Component heading, StatGroup group,
+            ResourceLocation material) {
+        List<MaterialPageContent.PlatingPiece> pieces = group.plating();
+        int labels = 10 + this.font.width(heading);
+        for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+            labels = Math.max(labels, this.font.width(pieces.getFirst().label(row)));
+        }
+        int firstColumn = labels + 4;
+        int pitch = (PAGE_TEXT_W - firstColumn) / pieces.size();
+        int rowsY = ITEM_SIZE + 2;
+        int height = rowsY + MaterialPageContent.PLATING_ROWS * (this.font.lineHeight + 1);
+        List<Region> regions = new ArrayList<>();
+        for (MaterialPageContent.PlatingPiece piece : pieces) {
+            piece.part().set(ForgeweaveDataComponents.MATERIAL.get(), material);
+            regions.add(Region.lines(firstColumn + regions.size() * pitch, 0, pitch, height - 1, NO_TARGET, piece.tooltip()));
+        }
+        return new Block(height, (graphics, x, y) -> {
+            statHeading(graphics, parts, heading, x, y + 5);
+            for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+                graphics.drawString(this.font, pieces.getFirst().label(row), x,
+                        y + rowsY + row * (this.font.lineHeight + 1), TEXT_COLOR, false);
+            }
+            for (int i = 0; i < pieces.size(); i++) {
+                int columnX = x + firstColumn + i * pitch;
+                graphics.renderItem(pieces.get(i).part(), columnX, y);
+                for (int row = 0; row < MaterialPageContent.PLATING_ROWS; row++) {
+                    graphics.drawString(this.font, pieces.get(i).value(row), columnX,
+                            y + rowsY + row * (this.font.lineHeight + 1), TEXT_COLOR, false);
+                }
+            }
+        }, List.copyOf(regions));
     }
 
     /**
