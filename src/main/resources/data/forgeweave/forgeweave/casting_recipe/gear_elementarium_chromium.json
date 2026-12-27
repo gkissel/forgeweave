@@ -3,12 +3,10 @@
   "cast": {
     "item": "forgeweave:cast_gear"
   },
-  "fluid": "forgeweave:molten_elementarium_molybdenum",
+  "fluid": "forgeweave:molten_elementarium_chromium",
   "amount": 576,
   "result": {
-    "common_tag": [
-      "c:gears/molybdenum"
-    ]
+    "id": "elementarium:chromium_gear"
   },
   "neoforge:conditions": [
     {
@@ -20,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/molybdenum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:chromium_gear"
     }
   ]
 }

@@ -1,14 +1,12 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:cast_plate"
+    "item": "forgeweave:cast_gear"
   },
-  "fluid": "forgeweave:molten_elementarium_chromium",
-  "amount": 144,
+  "fluid": "forgeweave:molten_elementarium_tantalum",
+  "amount": 576,
   "result": {
-    "common_tag": [
-      "c:plates/chromium"
-    ]
+    "id": "elementarium:tantalum_gear"
   },
   "neoforge:conditions": [
     {
@@ -20,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:plates/chromium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:tantalum_gear"
     }
   ]
 }

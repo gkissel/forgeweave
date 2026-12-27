@@ -1,14 +1,12 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:clay_cast_gear"
+    "item": "forgeweave:clay_cast_plate"
   },
-  "fluid": "forgeweave:molten_elementarium_hafnium",
-  "amount": 576,
+  "fluid": "forgeweave:molten_elementarium_chromium",
+  "amount": 144,
   "result": {
-    "common_tag": [
-      "c:gears/hafnium"
-    ]
+    "id": "elementarium:chromium_plate"
   },
   "consumes_cast": true,
   "neoforge:conditions": [
@@ -21,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/hafnium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:chromium_plate"
     }
   ]
 }

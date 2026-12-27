@@ -3,12 +3,10 @@
   "cast": {
     "item": "forgeweave:clay_cast_gear"
   },
-  "fluid": "forgeweave:molten_elementarium_chromium",
+  "fluid": "forgeweave:molten_elementarium_palladium",
   "amount": 576,
   "result": {
-    "common_tag": [
-      "c:gears/chromium"
-    ]
+    "id": "elementarium:palladium_gear"
   },
   "consumes_cast": true,
   "neoforge:conditions": [
@@ -21,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/chromium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:palladium_gear"
     }
   ]
 }

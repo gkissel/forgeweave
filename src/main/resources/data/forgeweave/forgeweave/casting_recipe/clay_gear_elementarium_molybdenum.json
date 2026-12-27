@@ -1,15 +1,14 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:cast_plate"
+    "item": "forgeweave:clay_cast_gear"
   },
-  "fluid": "forgeweave:molten_elementarium_hafnium",
-  "amount": 144,
+  "fluid": "forgeweave:molten_elementarium_molybdenum",
+  "amount": 576,
   "result": {
-    "common_tag": [
-      "c:plates/hafnium"
-    ]
+    "id": "elementarium:molybdenum_gear"
   },
+  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -20,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:plates/hafnium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:molybdenum_gear"
     }
   ]
 }

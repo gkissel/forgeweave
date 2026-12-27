@@ -1,15 +1,14 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:cast_gear"
+    "item": "forgeweave:clay_cast_plate"
   },
-  "fluid": "forgeweave:molten_elementarium_palladium",
-  "amount": 576,
+  "fluid": "forgeweave:molten_elementarium_hafnium",
+  "amount": 144,
   "result": {
-    "common_tag": [
-      "c:gears/palladium"
-    ]
+    "id": "elementarium:hafnium_plate"
   },
+  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -20,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:gears/palladium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:hafnium_plate"
     }
   ]
 }

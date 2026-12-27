@@ -3,7 +3,9 @@
 Upstream 1.12 registers both for each metal it melts, next to the ingot and nugget pours
 (TinkerSmeltery#registerOredictMeltingCasting): a plate for one ingot and a gear for four, the cast kept.
 Here a metal is a melting row that takes its common ingot tag. The rows use that row's fluid, ingot price
-and gate, and also wait for a plate or gear to exist.
+and gate, and also wait for a plate or gear to exist. They pour whichever one is tagged. Elementarium's own
+six metals name its items instead: it writes its tags while the game runs, and the tag condition reads the tag
+files a mod ships, so with that mod alone it never passed.
 
 `amount` is the usual price. Some mods make a gear from one or two ingots, and MeltingForms melts it for that
 much, so CastingRecipe lowers the price to match when it picks such a gear. Do not write those mods here.
@@ -13,7 +15,7 @@ Usage: python3 scripts/generate_plate_gear_casting.py
 import json
 from pathlib import Path
 
-from _compat_smeltery_data import COMMON_TAG_CONDITION, FALLBACK_LAST_NAMESPACES, extract_provider_items
+from _compat_smeltery_data import COMMON_TAG_CONDITION, FALLBACK_LAST_NAMESPACES, INGOT_RESULT_OVERRIDES, extract_provider_items
 from generate_common_metal_recipes import METALS
 from generate_compat_smeltery import CASTING_DIR, MELTING_DIR, ROOT, TAGGED_ITEM_METALS, write_json
 
@@ -66,15 +68,21 @@ def main() -> None:
             own = ["forgeweave"] if (OWN_FORMS / family / f"{name}.json").exists() else []
             prefer = [mod for mod in dict.fromkeys(own + listed) if mod not in FALLBACK_LAST_NAMESPACES]
             tags = [f"c:{family}/{metal_name}" for metal_name in metal["names"]]
+            result = {"common_tag": tags, **({"prefer": prefer} if prefer else {})}
+            waits_for = {"type": COMMON_TAG_CONDITION, "tags": tags}
+            suffix = "_common"
+            if stem in INGOT_RESULT_OVERRIDES:
+                item = INGOT_RESULT_OVERRIDES[stem].removesuffix("ingot") + form
+                result, waits_for, suffix = {"id": item}, {"type": "neoforge:item_exists", "item": item}, ""
             for clay in ("", "clay_"):
-                write_json(CASTING_DIR / f"{clay}{form}_{stem}_common.json", {
+                write_json(CASTING_DIR / f"{clay}{form}_{stem}{suffix}.json", {
                     "station": "table",
                     "cast": {"item": f"forgeweave:{clay}cast_{form}"},
                     "fluid": metal["fluid"],
                     "amount": metal["ingot"] * ingots,
-                    "result": {"common_tag": tags, **({"prefer": prefer} if prefer else {})},
+                    "result": result,
                     **({"consumes_cast": True} if clay else {}),
-                    "neoforge:conditions": [*metal["gate"], {"type": COMMON_TAG_CONDITION, "tags": tags}],
+                    "neoforge:conditions": [*metal["gate"], waits_for],
                 })
                 total += 1
     print(f"wrote {total} plate and gear casting recipes")
