@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.gametest;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import com.mojang.logging.LogUtils;
@@ -59,6 +60,9 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.modifier.WornNightVision;
+import dev.gkissel.forgeweave.movement.DoubleJump;
+import dev.gkissel.forgeweave.movement.SlowGlide;
+import dev.gkissel.forgeweave.movement.WaterWalking;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -662,6 +666,46 @@ public class WornModifierGameTests {
         helper.succeed();
     }
 
+    /** Night Vision on the helmet beside every movement modifier on the rest of the set: slots, effects and refusals. */
+    @GameTest(template = "empty", skyAccess = true)
+    public static void nightVisionAndTheMovementModifiersShareASet(GameTestHelper helper) {
+        ServerPlayer player = DoubleJumpGameTests.airborne(helper, 8.0);
+        Map<EquipmentSlot, List<ItemStack>> reagents = Map.of(
+                EquipmentSlot.HEAD, List.of(new ItemStack(Items.GOLDEN_CARROT, 8)),
+                EquipmentSlot.CHEST, List.of(new ItemStack(Items.REDSTONE_BLOCK, 4), new ItemStack(Items.WIND_CHARGE, 8),
+                        new ItemStack(Items.PHANTOM_MEMBRANE, 4)),
+                EquipmentSlot.FEET, List.of(new ItemStack(Items.LILY_PAD, 8)));
+        reagents.forEach((slot, stacks) -> {
+            int free = ForgeweaveModifiers.freeSlots(assemble(helper, player, slot, "iron"));
+            ItemStack piece = piece(helper, player, slot, stacks.toArray(ItemStack[]::new));
+            helper.assertValueEqual(ForgeweaveModifiers.freeSlots(piece), free - stacks.size(), "free slots on the " + slot);
+            player.setItemSlot(slot, piece);
+        });
+        double plain = player.getAttributeBaseValue(Attributes.BLOCK_BREAK_SPEED);
+        player.connection.tick();
+        WornNightVision.tick(player);
+        near(helper, player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED), plain * 1.1, 1e-6, "Deft");
+        helper.assertTrue(DoubleJump.accept(player), "the second jump");
+        helper.assertTrue(SlowGlide.set(player, true), "the glide");
+        helper.assertTrue(WaterWalking.set(player, true), "the water");
+        player.connection.tick();
+        WornNightVision.tick(player);
+        helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "Night Vision through all of it");
+        helper.assertTrue(SlowGlide.isGliding(player), "and the glide goes on under it");
+
+        ItemStack helmet = assemble(helper, player, EquipmentSlot.HEAD, "iron");
+        for (ItemStack movement : List.of(new ItemStack(Items.WIND_CHARGE, 8), new ItemStack(Items.PHANTOM_MEMBRANE, 4),
+                new ItemStack(Items.LILY_PAD, 8))) {
+            ArmorModifierGameTests.assertRefused(helper, ArmorModifierGameTests.load(helper, player, helmet, movement),
+                    "a helmet refuses " + movement);
+        }
+        for (EquipmentSlot slot : List.of(EquipmentSlot.CHEST, EquipmentSlot.FEET)) {
+            ArmorModifierGameTests.assertRefused(helper, ArmorModifierGameTests.load(helper, player,
+                    assemble(helper, player, slot, "iron"), new ItemStack(Items.GOLDEN_CARROT, 8)), "no Night Vision on the " + slot);
+        }
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- deft, hushed
 
     /** 10% a level on the finished speed: with a tool, with bare hands, and on top of Haste. */
@@ -796,7 +840,8 @@ public class WornModifierGameTests {
                 new Cap("deft", EquipmentSlot.CHEST, Items.REDSTONE_BLOCK, 4, 2),
                 new Cap("hushed", EquipmentSlot.CHEST, Items.ECHO_SHARD, 1, 1),
                 new Cap("double_jump", EquipmentSlot.CHEST, Items.WIND_CHARGE, 8, 1),
-                new Cap("slow_glide", EquipmentSlot.CHEST, Items.PHANTOM_MEMBRANE, 4, 1))) {
+                new Cap("slow_glide", EquipmentSlot.CHEST, Items.PHANTOM_MEMBRANE, 4, 1),
+                new Cap("water_walking", EquipmentSlot.FEET, Items.LILY_PAD, 8, 1))) {
             // Two extra slots, so it is the cap that refuses and not the budget.
             ItemStack piece = piece(helper, player, cap.slot(), new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()),
                     new ItemStack(ForgeweaveItems.EXTRA_MODIFIER.get()));
