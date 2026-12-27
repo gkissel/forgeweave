@@ -10,5 +10,5 @@ mod modrinth mekanism 10.7.19.85 66745825330a98f3e4a5ea3a44aff8b00870f715c144edc
 material forgeweave:tin forgeweave:osmium forgeweave:lead forgeweave:uranium forgeweave:bronze
 recipes 17107
 recipes-off 17040
-materials 109
-materials-off 109
+materials 113
+materials-off 113

@@ -8,4 +8,4 @@ mod local 2366e5c089dce26aae4344eb6d36afc8c59a76209a2e9428d20d678d0ec0aeb7354cfc
 
 material forgeweave:thaumium forgeweave:void_metal
 recipes 2586
-materials 82
+materials 86

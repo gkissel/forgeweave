@@ -910,7 +910,9 @@ class MaterialTest {
             "deathworm_chitin_yellow", "deathworm_chitin_white", "deathworm_chitin_red",
             "troll_leather_mountain", "troll_leather_forest", "troll_leather_frost",
             // The Aether.
-            "zanite", "gravitite", "ambrosium" })
+            "zanite", "gravitite", "ambrosium",
+            // #1485: the four made of vanilla items.
+            "leather", "bamboo", "phantom_membrane", "wool" })
     void craftableMaterialsStayCraftable(String name) {
         assertFalse(Material.CODEC.parse(ops, shipped(name)).getOrThrow().castOnly(),
                 name + " must stay Part Builder craftable");

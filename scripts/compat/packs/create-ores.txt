@@ -8,4 +8,4 @@ material forgeweave:lead forgeweave:zinc forgeweave:brass forgeweave:uranium
 no-material forgeweave:osmium forgeweave:tin forgeweave:silver forgeweave:nickel forgeweave:aluminium
 recipes 3872
 recipes-off 3812
-materials 86
+materials 90
