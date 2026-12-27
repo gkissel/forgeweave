@@ -351,7 +351,7 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
                 .add(ForgeweaveBlocks.SEARED_TANK.get())
                 .add(ForgeweaveBlocks.SEARED_GAUGE.get())
                 .add(ForgeweaveBlocks.SEARED_WINDOW.get());
-        tag(SmelteryScan.FLOOR)
+        var floor = tag(SmelteryScan.FLOOR)
                 .add(ForgeweaveBlocks.SEARED_STONE.get())
                 .add(ForgeweaveBlocks.SEARED_COBBLESTONE.get())
                 .add(ForgeweaveBlocks.SEARED_PAVER.get())
@@ -364,6 +364,7 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
                 .add(ForgeweaveBlocks.SEARED_ROAD.get())
                 .add(ForgeweaveBlocks.SEARED_TILE.get())
                 .add(ForgeweaveBlocks.SEARED_CREEPER.get());
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> floor.add(block.get())); // #1476
         tag(SmelteryScan.IO)
                 .add(ForgeweaveBlocks.SEARED_DRAIN.get())
                 .add(ForgeweaveBlocks.SEARED_DUCT.get())
