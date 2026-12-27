@@ -49,6 +49,7 @@ import dev.gkissel.forgeweave.item.ToolItem;
  *   <li>Buoyant is {@link #onPlayerTickPost}: there is no attribute or hook for sinking in water alone.
  *   <li>Night Vision is {@link WornNightVision}, which only the wearer's own client runs.
  *   <li>Hushed is {@link #visibility}, which {@code ForgeweaveTraits#onLivingVisibility} asks for.
+ *   <li>Double Jump is {@code movement.DoubleJump}, which needs the jump key and the server's word.
  * </ul>
  *
  * <p>A bonus that is a quantity grows with every item put in, the way the protections do. One that
@@ -264,6 +265,11 @@ public final class WornModifiers {
 
     /** What Hushed leaves of the distance a mob notices a sneaking wearer from, after vanilla's own 80%. */
     static final double HUSHED_VISIBILITY = 0.5D;
+
+    static final int DOUBLE_JUMP_UNITS_PER_LEVEL = 8;
+    public static final Identifier DOUBLE_JUMP_ID = id("double_jump");
+    /** 8 wind charges: {@code movement.DoubleJump}. */
+    public static final Modifier DOUBLE_JUMP = new Worn(EquipmentSlot.CHEST, DOUBLE_JUMP_UNITS_PER_LEVEL) {};
 
     /** Whether {@code piece} works and carries at least one whole level of {@code id}. */
     public static boolean complete(ItemStack piece, Identifier id) {
