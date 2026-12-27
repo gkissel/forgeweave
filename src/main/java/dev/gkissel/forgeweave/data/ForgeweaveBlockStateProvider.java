@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -50,6 +51,7 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RailBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
@@ -188,6 +190,8 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         tieredCubeAll("seared_road", ForgeweaveBlocks.SEARED_ROAD.get());
         tieredCubeAll("seared_tile", ForgeweaveBlocks.SEARED_TILE.get());
         tieredCubeAll("seared_creeper", ForgeweaveBlocks.SEARED_CREEPER.get());
+        // #1476: the decorative ones: original art, drawn by scripts/generate_decorative_seared_textures.py.
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> decorativeSeared(block.getId().getPath(), block.get()));
 
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274): vanilla's own stairs/slab
         // blockstate generators, one derived texture per variant reused from the parent cube_all block
@@ -718,6 +722,59 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     private void tieredCubeAll(String name, Block block) {
         tiered(block, tier -> cubeAll("block/" + tierName(name, tier), tierTexture(name, tier)), state -> 0);
+    }
+
+    /**
+     * A decorative seared block (#1476): the same texture on all six faces, except that the rope trim has
+     * the frame above and below, the pillar turns like a log, and the runes pick one of four letters.
+     */
+    private void decorativeSeared(String name, Block block) {
+        if (block == ForgeweaveBlocks.SEARED_PILLAR.get()) {
+            searedPillar(name, block);
+        } else if (block == ForgeweaveBlocks.SEARED_RUNES.get()) {
+            searedRunes(name, block);
+        } else if (block == ForgeweaveBlocks.SEARED_ROPE_TRIM.get()) {
+            tiered(block, tier -> column(tierName(name, tier), "cube_column", modLoc("block/" + tierName(name, tier)),
+                    modLoc("block/" + tierName("seared_frame", tier))), state -> 0);
+        } else {
+            tiered(block, tier -> cubeAll("block/" + tierName(name, tier), modLoc("block/" + tierName(name, tier))), state -> 0);
+        }
+    }
+
+    /** Vanilla's own log blockstate, once per tier. */
+    private void searedPillar(String name, Block block) {
+        Map<SmelteryCore, Identifier> upright = new EnumMap<>(SmelteryCore.class);
+        Map<SmelteryCore, Identifier> lying = new EnumMap<>(SmelteryCore.class);
+        for (SmelteryCore tier : SmelteryCore.values()) {
+            Identifier side = modLoc("block/" + tierName(name, tier));
+            Identifier end = modLoc("block/" + tierName(name + "_top", tier));
+            upright.put(tier, column(tierName(name, tier), "cube_column", side, end));
+            lying.put(tier, column(tierName(name + "_horizontal", tier), "cube_column_horizontal", side, end));
+        }
+        forAllStates(block, state -> {
+            SmelteryCore tier = state.getValue(SearedTier.TIER);
+            Direction.Axis axis = state.getValue(RotatedPillarBlock.AXIS);
+            return axis == Direction.Axis.Y ? variant(upright.get(tier), 0, 0)
+                    : variant(lying.get(tier), 90, axis == Direction.Axis.X ? 90 : 0);
+        });
+        simpleBlockItem(block, upright.get(SmelteryCore.STANDARD));
+    }
+
+    private Identifier column(String name, String parent, Identifier side, Identifier end) {
+        return model("block/" + name, mcLoc("block/" + parent), textures("side", side, "end", end));
+    }
+
+    /** The four letters are equal-weight variants of one state, so a placed block's position picks its letter. */
+    private void searedRunes(String name, Block block) {
+        Map<SmelteryCore, Variant[]> letters = new EnumMap<>(SmelteryCore.class);
+        for (SmelteryCore tier : SmelteryCore.values()) {
+            letters.put(tier, Stream.of("a", "e", "g", "m")
+                    .map(letter -> tierName(name + "_" + letter, tier))
+                    .map(model -> variant(cubeAll("block/" + model, modLoc("block/" + model)), 0, 0))
+                    .toArray(Variant[]::new));
+        }
+        forAllStatesUnbaked(block, state -> BlockModelGenerators.variants(letters.get(state.getValue(SearedTier.TIER))).toUnbaked());
+        simpleBlockItem(block, modLoc("block/" + name + "_a"));
     }
 
     /**

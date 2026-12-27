@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "forgeweave:seared_smooth_courses"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "forgeweave:blocks/seared_smooth_courses"
+}

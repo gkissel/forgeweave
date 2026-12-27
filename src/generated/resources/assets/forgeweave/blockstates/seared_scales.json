@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "tier=deep": {
+      "model": "forgeweave:block/seared_scales_deep"
+    },
+    "tier=end": {
+      "model": "forgeweave:block/seared_scales_end"
+    },
+    "tier=nether": {
+      "model": "forgeweave:block/seared_scales_nether"
+    },
+    "tier=standard": {
+      "model": "forgeweave:block/seared_scales"
+    }
+  }
+}
