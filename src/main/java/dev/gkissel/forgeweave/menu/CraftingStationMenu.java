@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.menu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -23,6 +24,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -167,6 +169,9 @@ public class CraftingStationMenu extends StationMenu {
         if (slot == null || !slot.hasItem()) {
             return ItemStack.EMPTY;
         }
+        if (slot instanceof OutputSlot output) {
+            return quickMoveOutput(player, output);
+        }
         ItemStack stackInSlot = slot.getItem();
         ItemStack result = stackInSlot.copy();
         int sideEnd = sideInventoryEnd();
@@ -177,7 +182,7 @@ public class CraftingStationMenu extends StationMenu {
         // Maintainer deviation (#722): upstream first tops up stacks the side chest already holds;
         // here the player inventory always comes before the chest, even for a matching stack.
         boolean moved;
-        if (index < CONTAINER_SLOTS) { // grid or output -> player inventory, then side chest
+        if (index < CONTAINER_SLOTS) { // grid -> player inventory, then side chest
             moved = moveItemStackTo(stackInSlot, sideEnd, playerInvEnd, true)
                     | moveItemStackTo(stackInSlot, CONTAINER_SLOTS, sideEnd, false);
         } else if (index < sideEnd) { // side inventory -> grid, then player inventory
@@ -203,6 +208,56 @@ public class CraftingStationMenu extends StationMenu {
         return result;
     }
 
+    /**
+     * One craft by shift-click, into the player's inventory and then the side chest. The craft is reported
+     * before the stack moves, because an item or another mod may change the stack. Whatever then has no
+     * room is dropped, as vanilla's {@code CraftingMenu} does: the ingredients for all of it are spent.
+     */
+    private ItemStack quickMoveOutput(Player player, OutputSlot output) {
+        ItemStack stack = output.getItem();
+        int sideEnd = sideInventoryEnd();
+        if (!hasRoomFor(stack, sideEnd + 36)) {
+            return ItemStack.EMPTY;
+        }
+        crafted(player, stack);
+        ItemStack result = stack.copy();
+        moveItemStackTo(stack, sideEnd, sideEnd + 36, true);
+        moveItemStackTo(stack, CONTAINER_SLOTS, sideEnd, false);
+        output.setByPlayer(ItemStack.EMPTY);
+        output.takeIngredients(player);
+        player.drop(stack, false, Prediction.PREDICTED);
+        return result;
+    }
+
+    /** Whether any of the stack fits in the side chest or the player's inventory. */
+    private boolean hasRoomFor(ItemStack stack, int end) {
+        for (int i = CONTAINER_SLOTS; i < end; i++) {
+            Slot slot = slots.get(i);
+            ItemStack there = slot.getItem();
+            if (slot.mayPlace(stack) && (there.isEmpty() || ItemStack.isSameItemSameComponents(there, stack)
+                    && there.getCount() < slot.getMaxStackSize(stack))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * What vanilla's {@code ResultSlot#checkTakeAchievements} does for a craft, while the ingredients are
+     * still in the grid: the crafted statistic, the item's own {@code onCraftedBy} (which finishes a map),
+     * the event other mods listen to, and the recipe trigger and unlock.
+     */
+    private void crafted(Player player, ItemStack stack) {
+        stack.onCraftedBy(player, stack.getCount());
+        EventHooks.firePlayerCraftingEvent(player, stack, container);
+        access.execute((level, pos) -> resolve(level).ifPresent(recipe -> {
+            player.triggerRecipeCrafted(recipe, gridItems());
+            if (!recipe.value().isSpecial()) {
+                player.awardRecipes(Set.of(recipe));
+            }
+        }));
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return stillValid(access, player, ForgeweaveBlocks.CRAFTING_STATION.get());
@@ -224,6 +279,12 @@ public class CraftingStationMenu extends StationMenu {
             return false;
         }
 
+        @Override
+        public void onTake(Player player, ItemStack stack) {
+            crafted(player, stack);
+            takeIngredients(player);
+        }
+
         /**
          * Consumes one of each occupied grid slot and returns byproducts (buckets, bowls, ...),
          * matching vanilla's {@code ResultSlot}. {@code CraftingInput.of}/{@code
@@ -232,8 +293,7 @@ public class CraftingStationMenu extends StationMenu {
          * remaining-items list has to be walked with {@link CraftingInput.Positioned}'s offset and
          * mapped back onto the real 3x3 slot indices -- not indexed 0..8 directly.
          */
-        @Override
-        public void onTake(Player player, ItemStack stack) {
+        private void takeIngredients(Player player) {
             access.execute((level, pos) -> {
                 CraftingInput.Positioned positioned = CraftingInput.ofPositioned(GRID_WIDTH, GRID_HEIGHT, gridItems());
                 CraftingInput input = positioned.input();
@@ -270,7 +330,7 @@ public class CraftingStationMenu extends StationMenu {
             // loop keep crafting until the inputs run out (issue #706). Waiting for the next
             // broadcastChanges tick stopped it after one craft.
             updateResult();
-            super.onTake(player, stack);
+            setChanged();
         }
     }
 }
