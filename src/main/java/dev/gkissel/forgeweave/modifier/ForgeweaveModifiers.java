@@ -1576,6 +1576,9 @@ public final class ForgeweaveModifiers {
     /** Exposed so {@code ModifierApplication} can gate {@link #CREATIVE_FLIGHT} on it being present first. */
     public static final Identifier ELYTRA_FLIGHT_ID = id("elytra_flight");
 
+    /** Exposed for {@link ModifierReplacement}'s table. */
+    public static final Identifier CREATIVE_FLIGHT_ID = id("creative_flight");
+
     /**
      * Consumes a real elytra to teach the worn chestplate to glide exactly like one, through
      * NeoForge's {@code canElytraFly}/{@code elytraFlightTick} item hooks ({@code ArmorPieceItem}).
@@ -1607,6 +1610,9 @@ public final class ForgeweaveModifiers {
      * already sitting on the same chestplate, so the real price is a spent elytra and two Tool
      * Station trips, not just the nether star -- a nether star alone would buy unconditional creative
      * flight far too cheaply for a survival-reachable modifier.
+     *
+     * <p>It takes elytra flight's place ({@link ModifierReplacement}, issue #1498), so it grants the
+     * glide too. {@code ArmorPieceItem#canElytraFly} keeps the wings shut while the set can fly.
      */
     public static final Modifier CREATIVE_FLIGHT = new Modifier() {
         @Override
@@ -1621,6 +1627,11 @@ public final class ForgeweaveModifiers {
 
         @Override
         public boolean requiresElytraFlightFirst() {
+            return true;
+        }
+
+        @Override
+        public boolean grantsElytraFlight(int level) {
             return true;
         }
 
@@ -1884,7 +1895,7 @@ public final class ForgeweaveModifiers {
             Map.entry(id("blasting"), BLASTING),
             Map.entry(id("veinmine"), VEINMINE),
             Map.entry(ELYTRA_FLIGHT_ID, ELYTRA_FLIGHT),
-            Map.entry(id("creative_flight"), CREATIVE_FLIGHT),
+            Map.entry(CREATIVE_FLIGHT_ID, CREATIVE_FLIGHT),
             Map.entry(GOGGLES_ID, GOGGLES),
             // #969 (M8, D-M8-1): Apotheosis gem sockets. Registered on every install, Apotheosis or
             // not -- the behavior class names no type from that mod, and an id registered with
@@ -1906,7 +1917,13 @@ public final class ForgeweaveModifiers {
             Map.entry(WornModifiers.GILDED_ID, WornModifiers.GILDED),
             Map.entry(WornModifiers.GUARDED_GAZE_ID, WornModifiers.GUARDED_GAZE),
             // Issue #1495.
-            Map.entry(WornModifiers.NIGHT_VISION_ID, WornModifiers.NIGHT_VISION));
+            Map.entry(WornModifiers.NIGHT_VISION_ID, WornModifiers.NIGHT_VISION),
+            // Issue #1498.
+            Map.entry(id("deft"), WornModifiers.DEFT),
+            Map.entry(WornModifiers.HUSHED_ID, WornModifiers.HUSHED),
+            Map.entry(WornModifiers.DOUBLE_JUMP_ID, WornModifiers.DOUBLE_JUMP),
+            Map.entry(WornModifiers.SLOW_GLIDE_ID, WornModifiers.SLOW_GLIDE),
+            Map.entry(WornModifiers.WATER_WALKING_ID, WornModifiers.WATER_WALKING));
 
     /**
      * docs/SCOPE.md's "8 combat modifiers" (M3 acceptance test 4): the #162/#163 batches' seven
@@ -2422,7 +2439,13 @@ public final class ForgeweaveModifiers {
             Map.entry(WornModifiers.GILDED_ID, TextColor.fromRgb(0xFFC93C)),
             Map.entry(WornModifiers.GUARDED_GAZE_ID, TextColor.fromRgb(0xE3831F)),
             // Issue #1495: the night sky behind its moon mark. A golden carrot's yellow is Gilded's already.
-            Map.entry(WornModifiers.NIGHT_VISION_ID, TextColor.fromRgb(0x5A5FC4)));
+            Map.entry(WornModifiers.NIGHT_VISION_ID, TextColor.fromRgb(0x5A5FC4)),
+            // Issue #1498: redstone, and the dark of an echo shard, since Resonant has its bright side.
+            Map.entry(id("deft"), TextColor.fromRgb(0xD8322A)),
+            Map.entry(WornModifiers.HUSHED_ID, TextColor.fromRgb(0x2F7F86)),
+            Map.entry(WornModifiers.DOUBLE_JUMP_ID, TextColor.fromRgb(0xA9C3F0)),
+            Map.entry(WornModifiers.SLOW_GLIDE_ID, TextColor.fromRgb(0xCDB98F)),
+            Map.entry(WornModifiers.WATER_WALKING_ID, TextColor.fromRgb(0x4FA05A)));
 
     /**
      * The tool's stats with its modifiers applied, or {@code null} if it has no stat block at all.
