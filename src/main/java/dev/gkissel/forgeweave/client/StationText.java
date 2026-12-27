@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
+import java.util.function.Function;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -280,9 +281,14 @@ public final class StationText {
      * that name in place of {@code Name + numeral} ({@link ModifierApplication#displayName}).
      */
     public static List<Component> toolModifiers(ItemStack tool) {
+        return toolModifiers(tool, StationText::modifierName);
+    }
+
+    /** {@link #toolModifiers(ItemStack)} with each modifier called what {@code name} says. */
+    static List<Component> toolModifiers(ItemStack tool, Function<ModifierEntry, MutableComponent> name) {
         List<Component> lines = new ArrayList<>();
         for (ModifierEntry entry : ForgeweaveModifiers.of(tool)) {
-            MutableComponent line = modifierName(entry)
+            MutableComponent line = name.apply(entry)
                     .withStyle(Style.EMPTY.withColor(ForgeweaveModifiers.color(entry.id())));
             MutableComponent description = ModifierApplication.description(entry.id()).copy();
             for (Component extra : modifierExtraInfo(tool, entry)) {
