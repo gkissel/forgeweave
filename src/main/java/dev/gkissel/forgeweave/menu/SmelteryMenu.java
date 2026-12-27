@@ -141,6 +141,12 @@ public class SmelteryMenu extends StationMenu {
      */
     @Nullable
     public Component disabledNotice() {
+        return switchedOff();
+    }
+
+    /** {@link #disabledNotice()} without a menu, for {@link PlayerlessSmithing}. */
+    @Nullable
+    static Component switchedOff() {
         return ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY)
                 ? null
                 : Component.translatable("gui.forgeweave.smeltery.disabled");
