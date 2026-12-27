@@ -13,7 +13,7 @@
                 knockback_resistance: 0.1f,
                 toughness: 3.0f
             },
-            "forgeweave:enchantability": 14,
+            "forgeweave:enchantability": 15,
             "forgeweave:tool_materials": {
                 head: "forgeweave:netherite",
                 parts: [
@@ -23,8 +23,8 @@
                 ]
             },
             "forgeweave:traits": [
-                "forgeweave:projectile_protection",
-                "forgeweave:magnetic"
+                "forgeweave:depth_protection",
+                "forgeweave:writable2"
             ],
             "minecraft:damage": 0,
             "minecraft:max_damage": 592
@@ -44,7 +44,7 @@
                 knockback_resistance: 0.1f,
                 toughness: 3.0f
             },
-            "forgeweave:enchantability": 14,
+            "forgeweave:enchantability": 15,
             "forgeweave:tool_materials": {
                 head: "forgeweave:netherite",
                 parts: [
@@ -54,8 +54,8 @@
                 ]
             },
             "forgeweave:traits": [
-                "forgeweave:projectile_protection",
-                "forgeweave:magnetic"
+                "forgeweave:depth_protection",
+                "forgeweave:writable2"
             ],
             "minecraft:damage": 0,
             "minecraft:max_damage": 592
