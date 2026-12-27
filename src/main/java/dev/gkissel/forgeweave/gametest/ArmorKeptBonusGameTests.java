@@ -272,6 +272,7 @@ public class ArmorKeptBonusGameTests {
         HolderLookup.Provider registries = helper.getLevel().registryAccess();
         ItemStack piece = oldPiece(helper, player);
         ArmorStats.Kept before = ToolAssemblyRecipes.keptBonus(registries, piece);
+        helper.assertTrue(same(before.toughness(), BONUS.toughness()), "expected " + BONUS + " before the first tick, got " + before);
         tick(helper, player, piece);
         helper.assertTrue(before.equals(ToolAssemblyRecipes.keptBonus(registries, piece))
                 && before.equals(stats(piece).kept().orElse(null)), "expected " + stats(piece).kept() + ", got " + before);
