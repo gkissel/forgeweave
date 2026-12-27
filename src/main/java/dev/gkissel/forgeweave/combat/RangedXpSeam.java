@@ -5,7 +5,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.api.combat.CombatHit;
-import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.tool.ToolLeveling;
@@ -21,10 +20,8 @@ import dev.gkissel.forgeweave.tool.ToolLeveling;
  * pipeline already resolves a projectile's live launcher stack (issue #416), and it only fires once
  * damage was actually dealt to a living target, so a miss grants nothing without any extra gate.
  *
- * <p>Not a {@code CombatProviders} seam (issue #1233): a provider is chosen by the hit's weapon, and
- * a material arrow's weapon is the arrow, not the bow, so a seam keyed on {@link BowItem} never ran
- * for the ammo a Forgeweave bow fires first. The launcher is the weapon for a vanilla arrow and
- * {@link ArrowEntity#launcher()} for a material one, upstream's {@code getLaunchingStack}. Crossbows
+ * <p>{@link CombatSeams} calls it for each tool in the hit, so a material arrow (issue #1233), whose
+ * weapon is the arrow, pays the bow that shot it like a vanilla one does. Crossbows
  * have no upstream counterpart and take the same formula with their own {@link BowItem#drawTime()}
  * (35). The shuriken has no launcher and earns through {@code DamageXpLedger} instead.
  */
@@ -42,9 +39,6 @@ public final class RangedXpSeam {
             return;
         }
         ItemStack launcher = hit.weapon();
-        if (!(launcher.getItem() instanceof BowItem) && hit.source().getDirectEntity() instanceof ArrowEntity arrow) {
-            launcher = CombatSeams.liveLauncher(player, arrow.launcher());
-        }
         if (!(launcher.getItem() instanceof BowItem bow) || ToolItem.isBroken(launcher)) {
             return;
         }

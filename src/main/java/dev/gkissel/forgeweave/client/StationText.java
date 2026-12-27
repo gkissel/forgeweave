@@ -141,6 +141,10 @@ public final class StationText {
         } else {
             lines.add(stat("mining_speed", stats.miningSpeed(), SPEED_COLOR));
         }
+        if (tool.getItem() instanceof BowItem) {
+            // #1600: what modifiers add to a launcher's attack is in its Trait Damage, not in its melee hit.
+            stats = tool.get(ForgeweaveDataComponents.TOOL_STATS.get());
+        }
         lines.add(stat("attack_damage", stats.attackDamage(), ATTACK_COLOR));
         // #1338: the finished tool's real attacks per second. A bow's launcher block replaces it.
         if (!(tool.getItem() instanceof BowItem) && tool.getItem() instanceof ToolItem item) {
@@ -247,10 +251,15 @@ public final class StationText {
         if (launcher == null) {
             return List.of();
         }
-        return List.of(
+        List<Component> lines = new ArrayList<>(List.of(
                 stat("drawspeed", bow.drawTime() / (20.0F * bow.drawSpeed(tool)), DRAWSPEED_COLOR),
                 stat("range", launcher.range(), RANGE_COLOR),
-                stat("bonus_damage", launcher.bonusDamage(), BOW_DAMAGE_COLOR));
+                stat("bonus_damage", launcher.bonusDamage(), BOW_DAMAGE_COLOR)));
+        float shotDamage = bow.shotDamage(tool);
+        if (shotDamage != 0.0F) {
+            lines.add(stat("trait_damage", shotDamage, BOW_DAMAGE_COLOR)); // #1600
+        }
+        return lines;
     }
 
     /**
