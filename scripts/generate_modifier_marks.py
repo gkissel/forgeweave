@@ -10,7 +10,8 @@ NOTICE.md row and nothing goes into the Legacy pack:
 
 The overlays that 1.12 does have come from scripts/derive_modifier_overlays.py.
 
-Rules the tables keep, checked by ModifierMarksTest: no two marks of one item share a pixel, and a mark
+Rules the tables keep, checked by ModifierMarksTest: no two marks of one item share a pixel, unless one of
+the modifiers replaces the other and so never sits next to it (ModifierReplacement), and a mark
 that changes color with the level uses the same pixels at every level. On bows a mark stays on pixels
 that all the draw stages share, so it needs no staged copies.
 
@@ -66,6 +67,7 @@ PALETTES = {
     "deft": "ff6a5e d8322a 8a1010 a8741c",
     "hushed": "8fd8d2 2f7f86 123a44",
     "double_jump": "ffffff b9d0f5 7595d2",
+    "slow_glide": "f4e6c2 cdb98f 8a7350",
     "elytra_flight": "e4e0f0 c9c3dd 8f88a8 6a6480",
     "creative_flight": "ffffff fff6c0 ffd84a",
     "swift": "ffffff 8fd8f0 4fa8c9",
@@ -563,6 +565,7 @@ chestplate
   deft: 0b0 1b0 2c1 2d2 1c3 0d3
   hushed: fb0 ec0 fc1 dd1 ed2
   double_jump: 200 111 311 d00 c11 e11
+  slow_glide: 700 800 601 901 511 a11 612 912
 leggings
   extra_slot: cd1 ce2 3d1 3e2
   surgebound: ba2 bb1 bc0 bd1 4a2 4b1 4c0 4d1
@@ -670,6 +673,7 @@ heavy_chestplate
   deft: 0a0 1a0 2b1 2c2 1b3 0c3
   hushed: fa0 eb0 fb1 dc1 ec2
   double_jump: 391 2a0 3a1 3b1 3c2 c91 ca1 da0 cb1 cc2
+  slow_glide: 700 800 601 901 511 a11 612 912
 heavy_leggings
   extra_slot: d11 d22 211 222
   surgebound: e42 e51 e60 e71 142 151 160 171
@@ -797,6 +801,7 @@ chestplate
   deft: 45,18,0 46,18,0 45,19,1 46,19,1 45,23,1 44,24,1 45,24,2
   hushed: 21,22,0 21,23,1 21,24,2 26,22,0 26,23,1 26,24,2 34,21,1 35,21,0 36,21,0 37,21,1
   double_jump: 45,17,0 46,17,0 44,18,1 47,18,1 44,19,2 47,19,2 40,22,1 41,22,0 42,23,2 54,23,0 54,24,1 55,24,1 32,23,1 39,23,1 44,26,1 44,27,2 45,27,1 46,27,1 47,27,2
+  slow_glide: 44,16,1 45,16,0 46,16,0 47,16,1 44,17,2 47,17,2 22,21,1 25,21,1 35,24,0 36,24,0 35,25,1 36,25,1 23,21,0 24,21,0 21,31,0 26,31,0
 leggings
   extra_slot: 6,24,0 7,24,1 6,25,2 7,25,3
   surgebound: 12,22,2 12,23,1 12,24,0 12,25,1
@@ -904,6 +909,7 @@ heavy_chestplate
   deft: 50,3,0 49,4,0 50,4,0 51,4,1 49,5,1 50,5,1 51,5,2 49,6,1 49,7,2
   hushed: 32,5,0 35,5,0 21,20,0 21,21,1 26,20,0 26,21,1 51,9,1 52,9,2 34,24,1 35,24,0 36,24,0 37,24,1 35,25,2 36,25,2
   double_jump: 50,2,0 49,3,1 51,3,1 48,4,2 52,4,2 62,6,0 62,7,1 46,6,0 42,8,0 42,9,1 32,22,0 39,22,0 32,23,1 39,23,1 45,25,1 46,25,1 44,26,2 47,26,2
+  slow_glide: 48,0,1 49,0,0 50,0,0 51,0,0 52,0,1 48,1,2 49,1,1 50,1,1 51,1,1 52,1,2 59,9,0 60,9,1 35,20,0 36,20,0 35,21,1 36,21,1 22,21,1 23,21,0 24,21,0 25,21,1 30,2,0 31,2,0 36,2,0 37,2,0 30,3,1 37,3,1
 heavy_leggings
   extra_slot: 37,3,0 37,4,1
   surgebound: 37,2,0 36,3,1 36,4,2
