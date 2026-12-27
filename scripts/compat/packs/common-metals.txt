@@ -11,4 +11,4 @@ mod local 91df44b657455ed9ea5d532f5ea8a75bb6d0eff452c70a3aef887b90a4da37e8cb2c60
 without create-* createbigcannons-* ritchiesprojectilelib-* Modern-Industrialization-* guideme-* alltheores-*
 recipes 7048
 recipes-off 6988
-materials 100
+materials 104

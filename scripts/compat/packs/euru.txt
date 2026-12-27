@@ -8,4 +8,4 @@ material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:evil_infus
 no-material forgeweave:unstable forgeweave:bedrockium
 rig euru
 recipes 2568
-materials 83
+materials 87

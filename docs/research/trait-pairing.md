@@ -305,6 +305,17 @@ three override no hook at all -- `ArrowEntity` and `BowItem` read them by id -- 
 see where they run. The guard carries a six-entry table of traits like that (issue #1092 listed them)
 rather than exempting anything hookless.
 
+### Leather, bamboo, phantom membrane and wool (issue #1485)
+
+| Material | Builds | Tool side | Armor side | Fletching | What ties them | New or existing | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `leather` | tools and armor | `heft` | `bracingplate` | none | padding: it steadies the hand; worn, it takes each further blow better | existing | own |
+| `bamboo` | tools | `ecological` | none | none | it grows back | existing | own |
+| `phantom_membrane` | tools and armor | `duskmend` | `skyfall` | `featherglide` | the night mends it; worn or on an arrow, it slows the fall | existing | own |
+| `wool` | tools and armor | `heft` | `heft` | `leafsprung` | it softens a shove, held or worn; on an arrow it sometimes costs nothing | existing | own |
+
+`featherglide` and `leafsprung` only work on an arrow, so `traits.fletching` holds them and the other parts of the same material keep a trait that works there.
+
 ## The guard
 
 `TraitReachabilityTest#everySideAMaterialBuildsHasATraitThatWorksThere` is the rule, read off the

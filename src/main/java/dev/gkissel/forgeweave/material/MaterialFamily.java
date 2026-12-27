@@ -39,9 +39,9 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
  */
 public enum MaterialFamily {
     MODERN(() -> ForgeweaveConfig.MODERN_MATERIALS,
-            List.of("amethyst", "amethyst_bronze", "ancient", "basalt", "chorus", "emerald", "hepatizon",
-                    "nahuatl", "necrotic_bone", "netherite", "queens_slime", "rose_gold", "seared_stone",
-                    "slimewood"),
+            List.of("amethyst", "amethyst_bronze", "ancient", "bamboo", "basalt", "chorus", "emerald",
+                    "hepatizon", "leather", "nahuatl", "necrotic_bone", "netherite", "phantom_membrane",
+                    "queens_slime", "rose_gold", "seared_stone", "slimewood", "wool"),
             List.of("amethyst_bronze", "hepatizon", "queens_slime", "rose_gold"),
             List.of("nahuatl_board"),
             List.of("amethyst", "basalt", "netherite", "netherite_scrap")),

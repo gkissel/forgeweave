@@ -5,4 +5,4 @@ mod modrinth better-combat 2.4.0+1.21.1-neoforge db24730a42ae7e2dd546ee031d2f5e0
 mod modrinth playeranimator 2.0.4+1.21.1-forge fc00450fb6c95ec1779021bdc726122dacb5915c6baddaacc981cd221b01b8db35f2a0dfde5d6fa6766d877266dc82f58854f571ea53cc5c4d468b80e1548a5f player-animation-lib-forge-2.0.4+1.21.1.jar
 mod modrinth cloth-config 15.0.140+neoforge aaf9b010955b8cd294e5a92f069985b18729fd5e2cf22d351f1dff9680f15488688803ec41e77e941cbde130ceb535014ca4c868047d80ab69c2d508e216654d cloth-config-15.0.140-neoforge.jar
 recipes 2130
-materials 80
+materials 84

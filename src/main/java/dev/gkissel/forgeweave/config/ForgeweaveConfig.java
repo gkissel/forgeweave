@@ -320,8 +320,8 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue CLEAR_GLASS_PANES;
 
     /**
-     * Issue #1336 (D-M8-28): the 14 built-in materials that later Minecraft versions brought, from
-     * amethyst to slimewood. {@link dev.gkissel.forgeweave.material.MaterialFamily#MODERN} has the
+     * Issue #1336 (D-M8-28): the 18 built-in materials outside Track B that Tinkers' Construct 2 never
+     * had, from amethyst to wool. {@link dev.gkissel.forgeweave.material.MaterialFamily#MODERN} has the
      * list and every question about it. Off, nothing new is made of them; what exists keeps working
      * and can be repaired. Nothing is unregistered, so the toggle follows a live config change.
      */
@@ -1246,6 +1246,7 @@ public final class ForgeweaveConfig {
                 .comment("If true, tools and armor can be made of the materials that newer Minecraft versions",
                         "brought: amethyst, amethyst bronze, ancient, basalt, chorus, emerald, hepatizon,",
                         "nahuatl, necrotic bone, netherite, queen's slime, rose gold, seared stone and slimewood.",
+                        "It also covers bamboo, leather, phantom membrane and wool, which 1.12 made no parts from.",
                         "With this off nothing new is made of them. Tools, armor and parts that already exist",
                         "keep working and can be repaired. The vanilla items and seared blocks are not affected.",
                         "Recipes in other mods' machines follow after /reload.")

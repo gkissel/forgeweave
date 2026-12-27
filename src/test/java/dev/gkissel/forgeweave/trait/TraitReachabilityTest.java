@@ -643,6 +643,7 @@ class TraitReachabilityTest {
             case SHAFT -> "shaft";
             case PROJECTILE -> "projectile";
             case PLATING, MAILLE -> "armor";
+            case FLETCHING -> "fletching";
             default -> null;
         };
         List<ResourceLocation> scoped = scope == null ? List.of() : idList(scopes, scope);

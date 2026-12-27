@@ -62,7 +62,7 @@ def family_of(material: str) -> str:
         return "energia"
     if any(word in material for word in ("slime", "osgloglas")):
         return "slime"
-    if any(word in material for word in ("wood", "leaf", "vine", "reed", "paper", "chorus", "endrod")):
+    if any(word in material for word in ("wood", "leaf", "vine", "reed", "paper", "chorus", "endrod", "bamboo")):
         return "madeira"
     if any(word in material for word in ("stone", "basalt", "flint", "obsidian", "netherrack",
                                           "quakestone", "prismarine", "brim", "shale")):
@@ -71,7 +71,9 @@ def family_of(material: str) -> str:
                                           "fluorite", "zanite", "gravitite", "fluix", "prosperity")):
         return "cristal"
     if any(word in material for word in ("bone", "fur", "leather", "chitin", "feather", "cactus",
-                                          "sponge", "string", "naga_scale", "dragon_bone")):
+                                          "sponge", "string", "naga_scale", "dragon_bone", "phantom_membrane")):
+        return "organico"
+    if material == "wool":
         return "organico"
     if material in {"draconium", "draconium_awakened", "draconium_core", "wyvern",
                     "awakened", "chaotic", "dark_matter", "red_matter", "infinity",

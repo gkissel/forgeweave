@@ -38,4 +38,4 @@ material forgeweave:blutonium forgeweave:cyanite forgeweave:ludicrite forgeweave
 no-material forgeweave:alumite forgeweave:constantan forgeweave:electrum forgeweave:nickel
 recipes 5712
 recipes-off 5712
-materials 128
+materials 132
