@@ -1,0 +1,68 @@
+{
+  "head": {
+    "durability": 610,
+    "mining_speed": 8.2,
+    "attack_damage": 5.5
+  },
+  "handle": {
+    "durability_modifier": 0.95,
+    "durability": 55
+  },
+  "extra_durability": 75,
+  "bow": {
+    "drawspeed": 0.6,
+    "range": 1.4,
+    "bonus_damage": 4.5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 330,
+      "armor": 3.0,
+      "toughness": 2.0
+    },
+    "chestplate": {
+      "durability": 480,
+      "armor": 8.0,
+      "toughness": 2.0
+    },
+    "leggings": {
+      "durability": 450,
+      "armor": 6.0,
+      "toughness": 2.0
+    },
+    "boots": {
+      "durability": 390,
+      "armor": 3.0,
+      "toughness": 2.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
+  "traits": {
+    "general": [
+      "forgeweave:nocturnal_edge"
+    ],
+    "armor": [
+      "forgeweave:star_hull"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "excessive_utilities:moon_stone"
+      },
+      "value": 144
+    }
+  ],
+  "repair_item": {
+    "item": "excessive_utilities:moon_stone"
+  },
+  "enchantability": 18,
+  "color": "#A79BC4",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:moon_stone"
+    }
+  ]
+}

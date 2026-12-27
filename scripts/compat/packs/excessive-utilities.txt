@@ -6,7 +6,8 @@ mod modrinth aaron 1.24.1-build.54 edbabe2b08f77fb45f4193b096362098851f03f7eb390
 mod modrinth curios 9.5.1+1.21.1 5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5 curios-neoforge-9.5.1+1.21.1.jar
 mod modrinth excessive-utilities 1.13.0-build.88 e4f4556b0a4510f401b5e4bccbfa7c05e98c392d978eb3b1dca2ed0cd45559cd36f954756efb2c34f4e4c0ee61bc9279ad0aad7cea1e69a7be80e2d53b0f42d1 excessive-utilities-1.21.1-1.13.0-build.88.jar
 
-material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:unstable forgeweave:evil_infused_iron forgeweave:bedrockium
+material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:unstable forgeweave:evil_infused_iron forgeweave:bedrockium forgeweave:magical_wood forgeweave:moon_stone
+no-material forgeweave:experience
 rig excessive-utilities
 recipes 2929
-materials 89
+materials 91

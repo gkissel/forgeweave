@@ -1,0 +1,48 @@
+{
+  "head": {
+    "durability": 240,
+    "mining_speed": 8.0,
+    "attack_damage": 3.5
+  },
+  "handle": {
+    "durability_modifier": 0.95,
+    "durability": 30
+  },
+  "extra_durability": 45,
+  "bow": {
+    "drawspeed": 0.75,
+    "range": 1.2,
+    "bonus_damage": 2.5
+  },
+  "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
+  "traits": {
+    "general": [
+      "forgeweave:seasoned"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "euru:ingot_o_experience"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "item": "euru:nuggeto_experience"
+      },
+      "value": 16
+    }
+  ],
+  "repair_item": {
+    "item": "euru:ingot_o_experience"
+  },
+  "enchantability": 25,
+  "color": "#D8E01C",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "euru:ingot_o_experience"
+    }
+  ]
+}

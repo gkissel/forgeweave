@@ -1,0 +1,55 @@
+{
+  "head": {
+    "durability": 95,
+    "mining_speed": 3.5,
+    "attack_damage": 2.5
+  },
+  "handle": {
+    "durability_modifier": 1.0,
+    "durability": 20
+  },
+  "extra_durability": 25,
+  "bow": {
+    "drawspeed": 1.1,
+    "range": 1.05,
+    "bonus_damage": 0.5
+  },
+  "shaft": {
+    "modifier": 1.1,
+    "bonus_ammo": 10
+  },
+  "incorrect_for_tool": "minecraft:incorrect_for_stone_tool",
+  "traits": {
+    "general": [
+      "forgeweave:writable"
+    ],
+    "head": [
+      "forgeweave:writable2"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "excessive_utilities:magical_planks"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "item": "excessive_utilities:magical_wood"
+      },
+      "value": 576
+    }
+  ],
+  "repair_item": {
+    "item": "excessive_utilities:magical_planks"
+  },
+  "enchantability": 28,
+  "color": "#C08A3E",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:magical_planks"
+    }
+  ]
+}

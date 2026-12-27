@@ -155,7 +155,7 @@ class ArmorMaterialTest {
             // #1331: Super Cool Calculator's three metals. Its star shard builds no armor.
             Stream.of("stellar_steel", "stellar_neutronium", "stellar_dark_matter"),
             // #1482: Excessive Utilities and Extra Utilities: Reutilized.
-            Stream.of("enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium"),
+            Stream.of("enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium", "moon_stone"),
             // #1485: leather, with vanilla leather armor's points.
             Stream.of("leather"))
             .flatMap(java.util.function.Function.identity())

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** The shipped data for the Extra Utilities metals (issue #1482), which no test server can load. */
+/** The shipped data for the Extra Utilities materials (issue #1482), which no test server can load. */
 class ExtraUtilitiesMaterialsTest {
     private static final String DATA = "/data/forgeweave/forgeweave/";
 
@@ -82,6 +82,24 @@ class ExtraUtilitiesMaterialsTest {
         if (!recipe.endsWith("_ingot") && !recipe.equals("unstable")) {
             assertTrue(melting.get("neoforge:conditions").toString().contains("\"forgeweave:common_tag_filled\",\"tags\":["
                     + melting.getAsJsonObject("input").get("tag")), "without its item the book would list an empty tag");
+        }
+    }
+
+    /**
+     * The wood, the gem and the experience ingot are cut at the Part Builder and have no fluid. For experience
+     * that is what keeps it from being poured back into nuggets, which give their experience back when used.
+     */
+    @ParameterizedTest
+    @CsvSource({"magical_wood,excessive_utilities:magical_planks", "moon_stone,excessive_utilities:moon_stone",
+            "experience,euru:ingot_o_experience"})
+    void cutMaterialsNeverMelt(String id, String item) throws IOException {
+        JsonObject material = read(DATA + "material/" + id);
+        assertEquals(item, material.getAsJsonArray("neoforge:conditions").get(0).getAsJsonObject().get("item").getAsString());
+        assertEquals(item, material.getAsJsonObject("repair_item").get("item").getAsString());
+        assertFalse(material.has("cast_only"));
+        for (String recipe : List.of("melting_recipe/" + id, "melting_recipe/" + id + "_ingot",
+                "casting_recipe/ingot_" + id, "casting_recipe/pickaxe_head_" + id)) {
+            assertNull(ExtraUtilitiesMaterialsTest.class.getResource(DATA + recipe + ".json"), recipe);
         }
     }
 

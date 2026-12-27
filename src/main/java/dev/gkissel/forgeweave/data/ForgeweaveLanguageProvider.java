@@ -1924,6 +1924,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.unstable", "Unstable");
         add("material.forgeweave.evil_infused_iron", "Evil Infused Iron");
         add("material.forgeweave.bedrockium", "Bedrockium");
+        add("material.forgeweave.magical_wood", "Magical Wood");
+        add("material.forgeweave.moon_stone", "Moon Stone");
+        add("material.forgeweave.experience", "Experience");
         add("material.forgeweave.thaumium", "Thaumium");
         add("material.forgeweave.void_metal", "Void Metal");
         add("material.forgeweave.refined_obsidian", "Refined Obsidian");
@@ -5029,6 +5032,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.unstable_edge.name", "Unstable Edge");
         add("trait.forgeweave.unstable_edge.description", "Each hit deals anywhere from %s less to %s more damage, "
                 + "%s more on average.");
+        add("trait.forgeweave.seasoned.name", "Seasoned");
+        add("trait.forgeweave.seasoned.description", "Each experience level you have adds %s attack damage and %s break speed, "
+                + "up to %s of each at level %s.");
         add("trait.forgeweave.dead_weight.name", "Dead Weight");
         add("trait.forgeweave.dead_weight.description", "Each piece worn takes %s%% off a blow, %s%% with a full set, "
                 + "but slows you by %s%%, %s%% with a full set.");
