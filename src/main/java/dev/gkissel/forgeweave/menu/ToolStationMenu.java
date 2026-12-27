@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,6 +31,7 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 import net.neoforged.neoforge.items.IItemHandler;
@@ -37,6 +39,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
+import dev.gkissel.forgeweave.api.smithing.StationResult;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -398,8 +401,26 @@ public class ToolStationMenu extends StationMenu {
      */
     @Nullable
     public Rejection rejection() {
-        ItemStack tool = slots.get(HEAD_SLOT).getItem();
-        if (!forge && ToolAssemblyRecipes.isLargeToolHead(inputSlots())) {
+        Tab tab = tab();
+        // #1081: on an armor tab the piece follows the plating, so the shapes this checks are the
+        // resolved piece's rather than the family's representative.
+        return rejection(registries, inputSlots(), forge,
+                tab.isRepair() ? null : tab.resolve(slots.get(HEAD_SLOT).getItem()));
+    }
+
+    /**
+     * {@link #rejection()} for any set of inputs, which is also what {@link PlayerlessSmithing} answers
+     * a mod with.
+     *
+     * @param inputs   the tool or the first part, then the rest, in slot order
+     * @param building what the inputs are meant to become, or {@code null} for work on a finished tool
+     */
+    @Nullable
+    static Rejection rejection(HolderLookup.Provider registries, List<ItemStack> inputs, boolean forge,
+            @Nullable ToolAssemblyRecipes.Entry building) {
+        ItemStack tool = inputs.get(HEAD_SLOT);
+        List<ItemStack> free = inputs.subList(HEAD_SLOT + 1, inputs.size());
+        if (!forge && ToolAssemblyRecipes.isLargeToolHead(inputs)) {
             return Rejection.error(Component.translatable("gui.forgeweave.tool_station.needs_forge"));
         }
         // Content-family toggles ticket: a part that serves only families the server has switched
@@ -408,20 +429,20 @@ public class ToolStationMenu extends StationMenu {
         // the head slot is being repaired, modified or embossed, and an existing tool of an off
         // family keeps every one of those.
         if (!ToolAssemblyRecipes.isAssembled(tool)
-                && inputSlots().stream().anyMatch(stack -> !ContentFamilies.gearEnabled(stack.getItem()))) {
+                && inputs.stream().anyMatch(stack -> !ContentFamilies.gearEnabled(stack.getItem()))) {
             return Rejection.error(ContentFamilies.disabledMessage());
         }
         // Issue #1336: the same stop for a part of a switched-off material. Not on the repair tab
         // before its tool is in, where a part of that material may be there to repair one.
-        if (!ToolAssemblyRecipes.isAssembled(tool) && (!tab().isRepair() || !tool.isEmpty())
-                && inputSlots().stream().anyMatch(stack -> !ContentFamilies.partMaterialEnabled(stack))) {
+        if (!ToolAssemblyRecipes.isAssembled(tool) && (building != null || !tool.isEmpty())
+                && inputs.stream().anyMatch(stack -> !ContentFamilies.partMaterialEnabled(stack))) {
             return Rejection.error(ContentFamilies.materialDisabledMessage());
         }
         // #378, upstream GuiToolStation:296-301: a part of the right shape whose material this world
         // has no definition for. Sits here because it is the same kind of hard stop as the one above
         // -- ToolAssemblyRecipes#assemble bails on exactly this and says nothing, so before #378 the
         // output slot simply stayed empty with the components panel showing every part satisfied.
-        Component wrongMaterial = wrongMaterialPart();
+        Component wrongMaterial = wrongMaterialPart(registries, inputs, building);
         if (wrongMaterial != null) {
             return Rejection.warning(wrongMaterial);
         }
@@ -429,18 +450,18 @@ public class ToolStationMenu extends StationMenu {
         // nothing to refuse. A cobalt ingot repairs a cobalt pickaxe and is also the Melee Protection
         // reagent, which is armor only, and the panel used to print that refusal beside the output.
         if (ToolAssemblyRecipes.isAssembled(tool)
-                && ToolAssemblyRecipes.resolveRepair(registries, tool, freeSlotContents(), forge).isPresent()) {
+                && ToolAssemblyRecipes.resolveRepair(registries, tool, free, forge).isPresent()) {
             return null;
         }
         // #264: a part exchange refused for shape, material or durability explains itself. Checked
         // before embossing because an exchange loadout (tool + parts only) is never an embossing one.
-        Component exchange = ToolAssemblyRecipes.resolveExchange(registries, tool, freeSlotContents(), forge)
+        Component exchange = ToolAssemblyRecipes.resolveExchange(registries, tool, free, forge)
                 .map(ToolAssemblyRecipes.Exchange::rejection)
                 .orElse(null);
         if (exchange != null) {
             return Rejection.error(exchange);
         }
-        Component embossing = Embossing.resolve(registries, tool, freeSlotContents())
+        Component embossing = Embossing.resolve(registries, tool, free)
                 .map(Embossing.Outcome::rejection)
                 .orElse(null);
         if (embossing != null) {
@@ -451,13 +472,13 @@ public class ToolStationMenu extends StationMenu {
         // a generic modifier one, and "already fortified with this material" outranks anything the
         // flint would otherwise be read as. Mirrors resolve()'s own ordering, which is what keeps the
         // message and the missing output explaining the same thing.
-        Component fortification = Fortification.resolve(registries, tool, freeSlotContents())
+        Component fortification = Fortification.resolve(registries, tool, free)
                 .map(Fortification.Outcome::rejection)
                 .orElse(null);
         if (fortification != null) {
             return Rejection.error(fortification);
         }
-        return ModifierApplication.resolve(registries, tool, freeSlotContents())
+        return ModifierApplication.resolve(registries, tool, free)
                 .map(ModifierApplication.Outcome::rejection)
                 .map(Rejection::error)
                 .orElse(null);
@@ -474,19 +495,16 @@ public class ToolStationMenu extends StationMenu {
      * donors, whose own resolvers already explain themselves.
      */
     @Nullable
-    private Component wrongMaterialPart() {
-        Tab tab = tab();
-        if (tab.isRepair()) {
+    private static Component wrongMaterialPart(HolderLookup.Provider registries, List<ItemStack> inputs,
+            @Nullable ToolAssemblyRecipes.Entry building) {
+        if (building == null) {
             return null;
         }
-        // #1081: on an armor tab the piece follows the plating, so the shapes this checks are the
-        // resolved piece's rather than the family's representative.
-        ToolAssemblyRecipes.Entry entry = tab.resolve(slots.get(HEAD_SLOT).getItem());
-        for (int i = 0; i < tab.slots().size(); i++) {
-            ItemStack stack = slots.get(i).getItem();
+        for (int i = 0; i < building.slotCount(); i++) {
+            ItemStack stack = inputs.get(i);
             // "Right part, wrong material" is upstream's exact shape (`pmt.isValidItem` passing while
             // `pmt.isValid` fails); anything else in the slot is the components list's business.
-            if (stack.is(entry.part(i)) && PartItem.hasUnusableMaterial(registries, stack)) {
+            if (stack.is(building.part(i)) && PartItem.hasUnusableMaterial(registries, stack)) {
                 return Component.translatable("gui.forgeweave.tool_station.wrong_material_part");
             }
         }
@@ -784,7 +802,7 @@ public class ToolStationMenu extends StationMenu {
                 || rejection() != null) {
             return Optional.empty();
         }
-        return Optional.of(ToolAssemblyRecipes.Result.of(head.copy(), 1));
+        return Optional.of(ToolAssemblyRecipes.Result.of(StationResult.Action.MODIFY, head.copy(), 1));
     }
 
     @Override
@@ -831,6 +849,18 @@ public class ToolStationMenu extends StationMenu {
         return result;
     }
 
+    /**
+     * Upstream's {@code playCraftSound}, at the same point in {@code onTakeOutput}: after the inputs are
+     * consumed, once per take. See {@link #CRAFT_SOUND}.
+     */
+    static void playCraftSound(Level level, BlockPos pos, SoundSource source, boolean forge) {
+        RandomSource random = level.getRandom();
+        level.playSound(null, pos, forge ? FORGE_CRAFT_SOUND : CRAFT_SOUND, source,
+                forge ? FORGE_CRAFT_VOLUME : CRAFT_VOLUME,
+                forge ? FORGE_CRAFT_PITCH_BASE + FORGE_CRAFT_PITCH_SPREAD * random.nextFloat()
+                        : CRAFT_PITCH_BASE + CRAFT_PITCH_SPREAD * random.nextFloat());
+    }
+
     @Override
     public boolean stillValid(Player player) {
         // The flag came from the block entity at exactly this position, so naming one block is
@@ -866,16 +896,14 @@ public class ToolStationMenu extends StationMenu {
             // #813: a part exchange bumps a part out of the tool; read before consume() below shrinks
             // the free slots out from under it, same "read live slots before they're spent" shape as
             // resolve() itself.
-            List<ItemStack> displacedParts = ToolAssemblyRecipes
-                    .resolveExchange(registries, slots.get(HEAD_SLOT).getItem(), freeSlotContents(), forge)
-                    .map(ToolAssemblyRecipes.Exchange::displacedParts)
-                    .orElse(List.of());
+            Optional<ToolAssemblyRecipes.Result> crafted = resolve();
+            List<ItemStack> displacedParts = crafted.map(ToolAssemblyRecipes.Result::returned).orElse(List.of());
             // #1106 -- "part exchange". Read off the same displaced parts, before consume() spends
             // the slots: a non-empty list is exactly an exchange that resolved and is about to pay out.
             if (!displacedParts.isEmpty() && player instanceof ServerPlayer exchanger) {
                 ForgeweaveCriteriaTriggers.PART_EXCHANGED.get().trigger(exchanger);
             }
-            resolve().ifPresent(result -> {
+            crafted.ifPresent(result -> {
                 List<Integer> used = result.slotsUsed();
                 for (int i = 0; i < used.size(); i++) {
                     consume(i, used.get(i));
@@ -890,26 +918,12 @@ public class ToolStationMenu extends StationMenu {
                     }
                 }
             }
-            playCraftSound(player);
-            super.onTake(player, stack);
-        }
-
-        /**
-         * Upstream's {@code playCraftSound}, at the same point in {@code onTakeOutput}: after the
-         * inputs are consumed, once per take. Server side only -- {@code Level#playSound} with a null
-         * excluded player broadcasts to everyone in range, so letting the client mirror run it too
-         * would double the cue for whoever took the tool. See {@link #CRAFT_SOUND}.
-         */
-        private void playCraftSound(Player player) {
-            if (player.level().isClientSide()) {
-                return;
+            // Server side only: with no excluded player this reaches everyone in range, so a client that
+            // played it too would hear the cue twice.
+            if (!player.level().isClientSide()) {
+                playCraftSound(player.level(), player.blockPosition(), SoundSource.PLAYERS, forge);
             }
-            RandomSource random = player.level().getRandom();
-            player.level().playSound(null, player.blockPosition(),
-                    forge ? FORGE_CRAFT_SOUND : CRAFT_SOUND, SoundSource.PLAYERS,
-                    forge ? FORGE_CRAFT_VOLUME : CRAFT_VOLUME,
-                    forge ? FORGE_CRAFT_PITCH_BASE + FORGE_CRAFT_PITCH_SPREAD * random.nextFloat()
-                            : CRAFT_PITCH_BASE + CRAFT_PITCH_SPREAD * random.nextFloat());
+            super.onTake(player, stack);
         }
 
         /**

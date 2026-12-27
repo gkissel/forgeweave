@@ -1,0 +1,10 @@
+{
+  "type": "forgeweave:gated_smelting",
+  "category": "blocks",
+  "experience": 0.15,
+  "ingredient": "forgeweave:green_congealed_slime",
+  "result": {
+    "count": 3,
+    "id": "forgeweave:green_slime_channel"
+  }
+}

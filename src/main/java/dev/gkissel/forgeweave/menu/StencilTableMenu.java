@@ -270,8 +270,11 @@ public class StencilTableMenu extends StationMenu {
         if (access == ContainerLevelAccess.NULL) {
             return; // client: the server pushes slot contents down instead of computing locally.
         }
-        int index = selectedPattern.get();
-        ItemStack input = slots.get(INPUT_SLOT).getItem();
+        slots.get(OUTPUT_SLOT).set(cut(slots.get(INPUT_SLOT).getItem(), selectedPattern.get()));
+    }
+
+    /** What button {@code index} cuts out of {@code input}, or empty if that is nothing. */
+    static ItemStack cut(ItemStack input, int index) {
         ItemStack result = input.isEmpty() || index < 0 || index >= PATTERNS.size()
                 ? ItemStack.EMPTY
                 : new ItemStack(PATTERNS.get(index).get());
@@ -281,7 +284,7 @@ public class StencilTableMenu extends StationMenu {
             // selection) and simply produces nothing, the same way an empty input slot does.
             result = ItemStack.EMPTY;
         }
-        slots.get(OUTPUT_SLOT).set(result);
+        return result;
     }
 
     private int sideInventoryEnd() {

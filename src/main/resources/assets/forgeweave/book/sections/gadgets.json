@@ -52,5 +52,10 @@
     "name": "punji_sticks",
     "type": "text",
     "items": ["forgeweave:punji_sticks"]
+  },
+  {
+    "name": "slime_channel",
+    "type": "text",
+    "items": ["forgeweave:green_slime_channel", "forgeweave:blue_slime_channel", "forgeweave:purple_slime_channel", "forgeweave:blood_slime_channel", "forgeweave:magma_slime_channel"]
   }
 ]
