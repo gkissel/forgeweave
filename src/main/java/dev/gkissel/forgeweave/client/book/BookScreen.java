@@ -1206,7 +1206,7 @@ public class BookScreen extends Screen {
         Material material = page.material();
         titleBlock(blocks, Component
                 .translatable("material." + page.id().getNamespace() + "." + page.id().getPath())
-                .withStyle(Style.EMPTY.withColor(material.color())));
+                .withStyle(Style.EMPTY.withColor(BookGeometry.titleColor(material.color().getValue()))));
 
         blocks.add(hoverLineBlock(MaterialPageContent.stageLine(page.stage()), TEXT_COLOR));
         displayBarBlock(blocks, page);
