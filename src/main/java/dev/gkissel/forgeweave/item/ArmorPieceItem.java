@@ -44,6 +44,7 @@ import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierReplacement;
 import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -225,6 +226,7 @@ public class ArmorPieceItem extends ArmorItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
         if (level instanceof ServerLevel serverLevel) {
             ToolAssemblyRecipes.refreshStats(serverLevel.registryAccess(), stack);
+            ModifierReplacement.settle(stack); // #1498: a piece from before the rule can carry both.
         }
         if (level instanceof ServerLevel serverLevel && entity instanceof LivingEntity holder && !ToolItem.isBroken(stack)) {
             GrantedEnchantments.migrate(serverLevel.registryAccess(), stack);
@@ -299,15 +301,15 @@ public class ArmorPieceItem extends ArmorItem {
      * the modifier answers the same way a real elytra would. Never while Broken, the same gate every
      * other worn behavior on this class uses.
      *
-     * <p>Never once the chestplate also carries creative flight, which replaces the glide. Otherwise
-     * a jump in mid-air meant to start flying opens the wings instead.
+     * <p>Creative flight gives the same glide (issue #1498), but not while the full set can fly.
+     * Otherwise a jump in mid-air meant to start flying opens the wings instead.
      */
     @Override
     public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
         // #994: a powered Mekanism elytra unit is a second, independent grant of the same glide.
         // Ored, not anded: two grants are no better than one, and neither takes the other away.
         return (ForgeweaveModifiers.grantsElytraFlight(stack) || MekanismGearModules.grantsElytraFlight(stack))
-                && !ForgeweaveModifiers.grantsCreativeFlight(stack)
+                && !(entity instanceof Player player && CreativeFlightHandler.wearsFullCreativeFlightSet(player))
                 && !ToolItem.isBroken(stack);
     }
 
