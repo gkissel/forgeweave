@@ -114,6 +114,8 @@ public final class SavedPage {
             }
             case ToolPage tool -> BuiltInRegistries.ITEM.getKey(tool.tool()).getPath();
             case MaterialPage material -> material.id().getPath();
+            // Issue #1592: the A to Z copy keeps its own name, so the book reopens in the A to Z run.
+            case BookPage.MaterialByNamePage copy -> "a_to_z_" + copy.page().id().getPath();
             // Issue #1104: the trait reference bookmarks under the family, so a bookmark survives a
             // datapack adding another level to it. Prefixed because the reference lives in the
             // materials chapter, where a bare family path could collide with a material's.

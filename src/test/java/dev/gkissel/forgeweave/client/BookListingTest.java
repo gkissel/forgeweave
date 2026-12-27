@@ -137,8 +137,8 @@ class BookListingTest {
         BookSection index = all.get(0);
 
         assertEquals("book.forgeweave.section.index", index.titleKey());
-        assertEquals((all.size() - 1 + 8) / 9, index.pages().size(),
-                "IndexTranformer makes ceil(sections / 9) ContentSectionList pages");
+        assertEquals((all.size() + 8) / 9, index.pages().size(),
+                "IndexTranformer makes ceil(buttons / 9) ContentSectionList pages");
         List<BookLink> buttons = new ArrayList<>();
         for (int p = 0; p < index.pages().size(); p++) {
             BookPage.SectionListPage page = assertInstanceOf(BookPage.SectionListPage.class,
@@ -146,6 +146,16 @@ class BookListingTest {
             assertEquals("page" + (p + 1), page.name(), "IndexTranformer names its pages page1, page2, ...");
             buttons.addAll(page.links());
         }
+        // Issue #1592: the traits reference has a button of its own behind the Materials one, and it
+        // opens the reference's listing inside that chapter.
+        BookLink traits = buttons.remove(1 + buttons.indexOf(buttons.stream()
+                .filter(link -> link.labelKey().equals("book.forgeweave.section.materials")).findFirst().orElseThrow()));
+        assertEquals(BookContent.TRAITS_TITLE, traits.labelKey());
+        assertNotNull(traits.icon(), "the traits button draws an icon like the others");
+        ListingPage listing = assertInstanceOf(ListingPage.class,
+                all.stream().flatMap(section -> section.pages().stream()).toList().get(traits.targetPage()));
+        assertEquals(BookContent.TRAITS_TITLE, listing.titleKey());
+
         assertEquals(all.size() - 1, buttons.size(),
                 "one button per section, the index never listing itself");
 
