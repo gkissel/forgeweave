@@ -1,0 +1,17 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_witherite",
+  "amount": 144,
+  "result": {
+    "id": "cataclysm:witherite_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:witherite_ingot"
+    }
+  ]
+}

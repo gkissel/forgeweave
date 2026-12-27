@@ -1,0 +1,81 @@
+{
+  "head": {
+    "durability": 760,
+    "mining_speed": 9.2,
+    "attack_damage": 5.5
+  },
+  "handle": {
+    "durability_modifier": 0.95,
+    "durability": 110
+  },
+  "extra_durability": 95,
+  "bow": {
+    "drawspeed": 0.5,
+    "range": 1.6,
+    "bonus_damage": 5.5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 380,
+      "armor": 3.0,
+      "toughness": 2.0
+    },
+    "chestplate": {
+      "durability": 552,
+      "armor": 8.0,
+      "toughness": 2.0
+    },
+    "leggings": {
+      "durability": 518,
+      "armor": 6.0,
+      "toughness": 2.0
+    },
+    "boots": {
+      "durability": 449,
+      "armor": 3.0,
+      "toughness": 2.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
+  "traits": {
+    "general": [
+      "forgeweave:momentum"
+    ],
+    "armor": [
+      "forgeweave:battleworn"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "cataclysm:black_steel_ingot"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "item": "cataclysm:black_steel_nugget"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "item": "cataclysm:black_steel_block"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "item": "cataclysm:black_steel_ingot"
+  },
+  "cast_only": true,
+  "enchantability": 14,
+  "color": "#1E364A",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:black_steel_ingot"
+    }
+  ]
+}

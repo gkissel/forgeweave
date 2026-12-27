@@ -7,6 +7,7 @@ ambrosium	#F2C94C	aether	source item reviewed
 amethyst	#B38EF1	c	project palette reviewed
 amethyst_bronze	#C687BD	forgeweave	project palette reviewed
 ancient	#654740	minecraft	source item reviewed
+ancient_metal	#BA9041	cataclysm	chosen by name
 arctic_fur	#DCEEF5	twilightforest	source item reviewed
 ardite	#D14210	forgeweave	1.12 upstream exact
 atomic_matter_alloy	#3CA4FC	forgeweave	Track B palette sync
@@ -16,6 +17,7 @@ azure_electrum	#4575E3	silentgear	source item reviewed
 azure_silver	#8E4BDA	silentgear	source item reviewed
 basalt	#5C5F66	minecraft	source item reviewed
 black_quartz	#2B2B2E	actuallyadditions	source item reviewed
+black_steel	#1E364A	cataclysm	chosen by name
 blaze	#FFC100	minecraft	1.12 upstream exact
 blaze_gold	#E3A645	silentgear	source item reviewed
 blazegold	#D66C4C	justdirethings	source item reviewed
@@ -42,6 +44,7 @@ crystal_matrix	#7FD9F5	avaritia	source item reviewed
 cursium	#35BFA2	cataclysm	source item reviewed
 cyanite	#8FC2ED	bigreactors	source item reviewed
 dark_matter	#1A0A26	projecte	source item reviewed
+dark_metal	#4A1522	born_in_chaos_v1	chosen by name
 dark_steel	#272727	enderio	source item reviewed
 daybrass	#B6A643	forgeweave	Track B palette sync
 deathworm_chitin_red	#A83232	iceandfire	source item reviewed
@@ -117,6 +120,8 @@ ironwood	#8A9B5E	twilightforest	source item reviewed
 ivory_psimetal	#F5F0E1	psi	source item reviewed
 knightmetal	#7A8FA6	twilightforest	source item reviewed
 knightslime	#F18FF0	forgeweave	1.12 upstream exact
+koboleton_bone	#C4A58D	cataclysm	chosen by name
+lacrima	#2A84C4	cataclysm	chosen by name
 lead	#4D4968	c	1.12 upstream exact
 leaf	#1D730C	minecraft	1.12 upstream exact
 ludicrite	#AC48E0	bigreactors	source item reviewed
@@ -124,9 +129,11 @@ magmaslime	#FF960D	forgeweave	1.12 upstream exact
 manyullyn	#A15CF8	forgeweave	1.12 upstream exact
 mendalloy	#87D780	forgeweave	Track B palette sync
 mendstone	#E2B288	forgeweave	Track B palette sync
+monster_skin	#66364B	born_in_chaos_v1	chosen by name
 murkiron	#206553	forgeweave	Track B palette sync
 naga_scale	#5C7A3D	twilightforest	source item reviewed
 nahuatl	#3B2754	forgeweave	project palette reviewed
+necromium	#658C5E	caverns_and_chasms	chosen by name
 necrotic_bone	#4D4D4D	forgeweave	project palette reviewed
 netherite	#4A3B47	minecraft	source item reviewed
 netherrack	#B84F4F	minecraft	1.12 upstream exact
@@ -161,6 +168,7 @@ resonite	#00B5B0	forgeweave	Track B palette sync
 restonia_crystal	#C23B3B	actuallyadditions	source item reviewed
 riftalloy	#A04C9A	forgeweave	Track B palette sync
 rose_gold	#B76E79	forgeweave	project palette reviewed
+sanguine	#C43B69	caverns_and_chasms	chosen by name
 seared_stone	#4F4A47	forgeweave	project palette reviewed
 shardline	#ADE5FF	forgeweave	Track B palette sync
 silicon	#4A4A4A	c	project palette reviewed
@@ -176,6 +184,7 @@ slimevine_purple	#C873C8	forgeweave	1.12 upstream exact
 slimewood	#82C873	forgeweave	project palette reviewed
 soularium	#A88863	enderio	source item reviewed
 soulium	#8C563C	mysticalagriculture	source item reviewed
+spiny_shell	#D6874B	born_in_chaos_v1	chosen by name
 spirit_attuned_gem	#7E5BA6	occultism	source item reviewed
 spirited_crystal	#00BD00	powah	source item reviewed
 sponge	#CACC4E	minecraft	1.12 upstream exact
@@ -216,6 +225,7 @@ voidglass	#4A1951	forgeweave	Track B palette sync
 voidweld	#8A2BE2	draconicevolution	Track B palette sync
 voltcinder	#00C9F2	forgeweave	Track B palette sync
 warspar	#A0163A	forgeweave	Track B palette sync
+witherite	#8C6977	cataclysm	chosen by name
 wood	#8E661B	minecraft	1.12 upstream exact
 wyvern	#75428D	draconicevolution	source item reviewed
 zanite	#7A36E0	aether	source item reviewed

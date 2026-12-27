@@ -1,0 +1,14 @@
+{
+  "input": {
+    "item": "cataclysm:witherite_ingot"
+  },
+  "fluid": "forgeweave:molten_witherite",
+  "amount": 144,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:witherite_ingot"
+    }
+  ]
+}

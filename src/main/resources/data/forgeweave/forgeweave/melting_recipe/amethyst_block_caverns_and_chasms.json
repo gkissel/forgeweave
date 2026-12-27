@@ -1,0 +1,13 @@
+{
+  "input": {
+    "item": "minecraft:amethyst_block"
+  },
+  "fluid": "forgeweave:molten_amethyst",
+  "amount": 400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "caverns_and_chasms"
+    }
+  ]
+}

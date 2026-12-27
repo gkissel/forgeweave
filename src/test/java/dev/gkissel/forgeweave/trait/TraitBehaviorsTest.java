@@ -62,6 +62,7 @@ class TraitBehaviorsTest {
             "{\"behavior\":\"forgeweave:damage_scales_with\",\"source\":\"target_max_health\",\"coefficient\":0.05,\"cap\":6.0}",
             "{\"behavior\":\"forgeweave:bonus_damage_vs\",\"condition\":\"armored\",\"amount\":2.0}",
             "{\"behavior\":\"forgeweave:bonus_damage_vs\",\"condition\":\"full_charge\",\"amount\":1.5}",
+            "{\"behavior\":\"forgeweave:bonus_damage_vs\",\"condition\":\"wet\",\"amount\":3.0}",
             "{\"behavior\":\"forgeweave:crit_multiplier_bonus\",\"extra\":0.5}",
             "{\"behavior\":\"forgeweave:effect_on_hit\",\"effect\":\"minecraft:wither\",\"duration\":60,\"stacking_cap\":2}",
             "{\"behavior\":\"forgeweave:effect_on_hit\",\"chance\":0.25,\"effect\":\"minecraft:slowness\",\"duration\":20,\"amplifier\":3}",

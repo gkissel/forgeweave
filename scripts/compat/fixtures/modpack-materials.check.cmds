@@ -1,0 +1,11 @@
+# Every line must print its PASS label.
+execute if data block 65 -59 1 {tank:{fluids:[{amount:144,id:"forgeweave:molten_ancient_metal"}]}} run say PASS melted 144 mB of ancient_metal
+execute if data block 65 -59 1 {tank:{fluids:[{amount:144,id:"forgeweave:molten_black_steel"}]}} run say PASS melted 144 mB of black_steel
+execute if data block 73 -59 1 {tank:{fluids:[{amount:144,id:"forgeweave:molten_witherite"}]}} run say PASS melted 144 mB of witherite
+execute if data block 73 -59 1 {tank:{fluids:[{amount:144,id:"forgeweave:molten_necromium"}]}} run say PASS melted 144 mB of necromium
+execute if data block 81 -59 1 {tank:{fluids:[{amount:144,id:"forgeweave:molten_dark_metal"}]}} run say PASS melted 144 mB of dark_metal
+execute if data block 88 -60 1 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:ancient_metal"}}} if data block 88 -59 0 {tank:{Fluid:{amount:3712}}} run say PASS cast a pickaxe head of ancient_metal for 288 mB
+execute if data block 92 -60 1 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:black_steel"}}} if data block 92 -59 0 {tank:{Fluid:{amount:3712}}} run say PASS cast a pickaxe head of black_steel for 288 mB
+execute if data block 96 -60 1 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:witherite"}}} if data block 96 -59 0 {tank:{Fluid:{amount:3712}}} run say PASS cast a pickaxe head of witherite for 288 mB
+execute if data block 100 -60 1 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:dark_metal"}}} if data block 100 -59 0 {tank:{Fluid:{amount:3712}}} run say PASS cast a pickaxe head of dark_metal for 288 mB
+execute if data block 104 -60 1 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:necromium"}}} if data block 104 -59 0 {tank:{Fluid:{amount:3712}}} run say PASS cast a pickaxe head of necromium for 288 mB

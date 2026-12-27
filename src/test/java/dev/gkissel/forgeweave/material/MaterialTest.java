@@ -846,7 +846,9 @@ class MaterialTest {
             "inferium", "prudentium", "tertium", "imperium", "supremium", "awakened_supremium",
             "insanium", "prosperity", "soulium",
             // #1331: Super Cool Calculator.
-            "stellar_steel", "stellar_neutronium", "stellar_dark_matter" })
+            "stellar_steel", "stellar_neutronium", "stellar_dark_matter",
+            // #1485: L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms.
+            "ancient_metal", "black_steel", "witherite", "dark_metal", "necromium" })
     void castableMetalsAreCastOnly(String name) {
         assertTrue(Material.CODEC.parse(ops, shipped(name)).getOrThrow().castOnly(),
                 name + " is castable and not craftable upstream, so the Part Builder must not take it");

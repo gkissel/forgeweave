@@ -1,0 +1,71 @@
+{
+  "head": {
+    "durability": 230,
+    "mining_speed": 5.6,
+    "attack_damage": 3.2
+  },
+  "handle": {
+    "durability_modifier": 1.1,
+    "durability": 45
+  },
+  "extra_durability": 60,
+  "bow": {
+    "drawspeed": 0.8,
+    "range": 1.2,
+    "bonus_damage": 1.5
+  },
+  "shaft": {
+    "modifier": 0.9,
+    "bonus_ammo": 5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 162,
+      "armor": 2.0
+    },
+    "chestplate": {
+      "durability": 235,
+      "armor": 6.0
+    },
+    "leggings": {
+      "durability": 220,
+      "armor": 5.0
+    },
+    "boots": {
+      "durability": 191,
+      "armor": 2.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
+  "traits": {
+    "general": [
+      "forgeweave:jagged"
+    ],
+    "armor": [
+      "forgeweave:piercing_guard"
+    ],
+    "shaft": [
+      "forgeweave:splitting"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "cataclysm:koboleton_bone"
+      },
+      "value": 144
+    }
+  ],
+  "repair_item": {
+    "item": "cataclysm:koboleton_bone"
+  },
+  "enchantability": 12,
+  "color": "#C4A58D",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:koboleton_bone"
+    }
+  ]
+}

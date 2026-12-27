@@ -270,6 +270,21 @@ Five materials had one. Each has a trait that works when worn now, and the tool 
 `TraitReachabilityTest#everyWornHookGetsPastItsOwnChecks` runs each armor hook on a worn piece and
 compares the ones that give up with `TraitSides.HELD_ONLY`.
 
+### Cataclysm, Born in Chaos and Caverns & Chasms (issue #1485)
+
+| Material | Builds | Tool side | Armor side | What ties them | New or existing | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ancient_metal` | tools and armor | `armor_breaker` | `steadfast` | old metal that gets through armor; worn, its own durability runs deeper | existing | own |
+| `black_steel` | tools and armor | `momentum` | `battleworn` | it works faster the longer it works; worn, it protects more the more it has taken | existing | own |
+| `witherite` | tools and armor | `harrying` | `witherward` | its blows land closer together; worn, whoever hits you withers | existing | own |
+| `lacrima` | tools and armor | `undertow` | `tideward` | it hits harder in water; worn, water drowns you slower | tool trait new | own |
+| `koboleton_bone` | tools and armor | `jagged` | `piercing_guard` | a snapped bone cuts worse; worn, it bites whoever hits it | existing | own |
+| `dark_metal` | tools and armor | `warcharge` | `backlash` | it banks kills for one blow; worn, it banks blows and gives them back | existing | own |
+| `monster_skin` | tools and armor | `duskmend` | `duskward` | the dark mends it; worn, the dark hides you | existing | own |
+| `spiny_shell` | tools and armor | `spiky` | `thorns` | hitting it hurts, held or worn | existing | own |
+| `necromium` | tools and armor | `shackling` | `blightward` | it takes the speed out of what it strikes; worn, the strength out of whoever strikes you | existing | own |
+| `sanguine` | tools and armor | `necrotic` | `bloodward` | it drinks blood; worn, it closes the wearer's wounds | existing | own |
+
 ## One-sided materials
 
 Twenty-five materials build tools and no armor at all, so the rule asks nothing of them on the armor

@@ -48,11 +48,8 @@ import dev.gkissel.forgeweave.material.Material;
  *       {@code forgeweave:grievous}, a {@code reduce_target_healing} matching a curse theme.
  * </ul>
  *
- * <p>The jar also ships a third above-netherite armor tier, {@code Armortier.BONE_REPTILE} ({@code
- * ancient_metal}, a smelted rather than boss-drop metal), left out of this batch: the maintainer's
- * roster named ignitium plus "any other tool-worthy boss metal", and ignitium/cursium are the pair
- * that share ignitium's boss-drop, non-damageable-armor shape. {@code ancient_metal} is a real
- * candidate for a follow-up batch.
+ * <p>Issue #1485 added ancient metal, black steel, witherite, lacrima and koboleton bone; see {@code
+ * ModpackMaterialGameTests}.
  */
 @GameTestHolder(Forgeweave.MODID)
 @PrefixGameTestTemplate(false)

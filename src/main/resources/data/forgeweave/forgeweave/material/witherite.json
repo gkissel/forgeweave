@@ -1,0 +1,79 @@
+{
+  "head": {
+    "durability": 1400,
+    "mining_speed": 11.2,
+    "attack_damage": 10.6
+  },
+  "handle": {
+    "durability_modifier": 1.0,
+    "durability": 155
+  },
+  "extra_durability": 290,
+  "bow": {
+    "drawspeed": 0.42,
+    "range": 1.9,
+    "bonus_damage": 8.2
+  },
+  "plating": {
+    "helmet": {
+      "durability": 585,
+      "armor": 3.4,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    },
+    "chestplate": {
+      "durability": 851,
+      "armor": 9.2,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    },
+    "leggings": {
+      "durability": 798,
+      "armor": 6.9,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 691,
+      "armor": 3.4,
+      "toughness": 3.6,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:harrying"
+    ],
+    "armor": [
+      "forgeweave:witherward"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "cataclysm:witherite_ingot"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "item": "cataclysm:witherite_block"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "item": "cataclysm:witherite_ingot"
+  },
+  "cast_only": true,
+  "enchantability": 15,
+  "color": "#8C6977",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:witherite_ingot"
+    }
+  ]
+}

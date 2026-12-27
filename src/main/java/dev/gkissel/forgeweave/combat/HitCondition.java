@@ -76,7 +76,9 @@ public enum HitCondition {
      * holding crouch through the swing rather than a persistent toggle with its own state). {@code
      * false} when the blow has no attacker to read, same as {@link #BELOW_WIELDER_HEALTH}.
      */
-    WIELDER_SNEAKING;
+    WIELDER_SNEAKING,
+    /** The target is in water, in a bubble column or in the rain -- {@code undertow}'s gate (issue #1485). */
+    WET;
 
     /**
      * Evaluated before the blow's damage is applied for {@link CombatSeam#preHit}, and immediately
@@ -99,6 +101,7 @@ public enum HitCondition {
             case NIGHT -> hit.level().isNight();
             case DAY -> hit.level().isDay();
             case WIELDER_SNEAKING -> hit.attacker() != null && hit.attacker().isShiftKeyDown();
+            case WET -> hit.target().isInWaterRainOrBubble();
         };
     }
 }

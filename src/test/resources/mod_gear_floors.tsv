@@ -62,3 +62,12 @@ infinity	90	104	9999	100	10	10	10	10	0	0	0	0	0	0
 stellar_steel	9	1.6	0	9	3	8	6	3	3	0.1	0	0	0	0
 stellar_neutronium	9	1.6	0	14	3	8	6	3	3	0.1	0	0	0	0
 stellar_dark_matter	9	1.6	0	16	3	8	6	3	3	0.1	0	0	0	0
+# Cataclysm, Born in Chaos and Caverns & Chasms (#1485). Cataclysm's ancient metal armor is a helmet and a chestplate
+# only, and so is Born in Chaos' spiny shell armor.
+ancient_metal	6	0	750	0	6	11	0	0	2.5	0.25	385	560	0	0
+black_steel	6	0	750	8	0	0	0	0	0	0	0	0	0	0
+dark_metal	7	1.7	1100	0	4	10	7	3	5	0.1	550	800	750	650
+monster_skin	0	0	0	0	4	7	6	2	1	0	330	480	450	390
+spiny_shell	8	0	400	0	3	7	0	0	1	0	220	320	0	0
+necromium	7	0	2031	9	3	8	6	3	2	0	407	592	555	481
+sanguine	0	0	0	0	3	7	5	2	1	0	253	368	345	299

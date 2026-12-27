@@ -36,6 +36,8 @@ METALS = [
     "prosperity", "soulium",
     # Issue #1331: Super Cool Calculator's stellar steel, neutronium and dark matter.
     "stellar_steel", "stellar_neutronium", "stellar_dark_matter",
+    # Issue #1485: L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms.
+    "ancient_metal", "black_steel", "witherite", "dark_metal", "necromium",
 ]
 
 # The ingot a casting table pours for a material whose own condition names no item. Elementarium's

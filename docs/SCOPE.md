@@ -465,7 +465,7 @@ ADR-0004 item 3, delivered for traits only (maintainer decision on #832; modifie
 
 | `behavior` | Parameters (snake_case; `[default]`) |
 | --- | --- |
-| Combat seams, all accepting an optional gate `condition` (a `HitCondition` name: `any`, `full_health`, `armored`, `not_fire_immune`, `burning`, `undead`, `below_wielder_health`, `harmful_effect`, `full_charge`, `wielder_full_health`, `night`, `day`, `wielder_sneaking`) `[any]` and `chance` 0..1 `[1.0]` — so `charged_bonus_damage` is `bonus_damage_vs` + `"condition": "full_charge"`, and the #828 `chargedOnly` flags are the same field | |
+| Combat seams, all accepting an optional gate `condition` (a `HitCondition` name: `any`, `full_health`, `armored`, `not_fire_immune`, `burning`, `undead`, `below_wielder_health`, `harmful_effect`, `full_charge`, `wielder_full_health`, `night`, `day`, `wielder_sneaking`, `wet`) `[any]` and `chance` 0..1 `[1.0]` — so `charged_bonus_damage` is `bonus_damage_vs` + `"condition": "full_charge"`, and the #828 `chargedOnly` flags are the same field | |
 | `damage_scales_with` | `source` (`remaining_durability`, `wielder_health`, `target_missing_health`, `target_max_health`, `impact_velocity`), `coefficient`, `cap` |
 | `bonus_damage_vs` | `amount` |
 | `crit_multiplier_bonus` | `extra` |
@@ -1012,6 +1012,31 @@ Head, handle, extra and bow stats are Tinkers' Evolution's 1.12 numbers. Element
 | Void metal | 1270 / 12.4 / 11.2 | Netherite | Ecological II: repairs 1 durability every 6.5 seconds; heads add Voidrend, a 40% chance on hit to inflict Weakness II for 5 seconds | Ecological II |
 
 Thaumium sits low on the diamond rung because Thaumaturge's own thaumium tier has diamond's mining level but durability between iron and diamond. It keeps that tier's 22 enchantability. Its armor is iron-class defense with 1.5 toughness. Void metal is the netherite-rung material that clears plain netherite by the 20% compat wall with the least durability to spare, offset by self-repair, the way Thaumcraft's void tools mend themselves. Thaumaturge's warp and vis discount hooks are Java interfaces on its own jar, so they are not used. Amber, quicksilver, enchanted fabric, alchemical brass and the greatwood and silverwood planks are not materials yet. Molten buckets are hidden when Thaumaturge is absent. No new compatibility toggle is added.
+
+### Cataclysm, Born in Chaos and Caverns & Chasms materials ([#1485](https://github.com/gkissel/forgeweave/issues/1485), 2026-12-26)
+
+Ten existence-gated materials, read off the 1.21.1 jars: [L_Ender's Cataclysm](https://modrinth.com/mod/l_enders-cataclysm) 3.33 (code CC BY-NC-ND 4.0, art all rights reserved), [Born in Chaos](https://modrinth.com/mod/borninchaos) 1.7.6 (all rights reserved) and [Caverns & Chasms](https://modrinth.com/mod/caverns-and-chasms) 3.1.2 (Abnormals License). Forgeweave names their item ids and tags and derives nothing from them. The colors were picked by name.
+
+| Material | Item | Head durability / mining speed / attack damage | `incorrect_for_tool` tier | Melts at | Tool trait | Armor trait |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ancient metal | `cataclysm:ancient_metal_ingot` | 860 / 8.2 / 6.2 | Diamond | 1400 | Armor Breaker | Steadfast |
+| Black steel | `cataclysm:black_steel_ingot` | 760 / 9.2 / 5.5 | Diamond | 1400 | Momentum | Battleworn |
+| Witherite | `cataclysm:witherite_ingot` | 1400 / 11.2 / 10.6 | Netherite | 1600 | Harrying | Witherward |
+| Lacrima | `cataclysm:lacrima` | 620 / 8.6 / 6.2 | Diamond | Part Builder | Undertow | Tideward |
+| Koboleton bone | `cataclysm:koboleton_bone` | 230 / 5.6 / 3.2 | Iron | Part Builder | Jagged | Piercing Guard |
+| Dark metal | `born_in_chaos_v1:dark_metal_ingot` | 1260 / 9.6 / 8.4 | Netherite | 1600 | Warcharge | Backlash |
+| Monster skin | `born_in_chaos_v1:monster_skin` | 210 / 5.4 / 3.0 | Iron | Part Builder | Duskmend | Duskward |
+| Spiny shell | `born_in_chaos_v1:spiny_shell` | 410 / 5.8 / 7.0 | Iron | Part Builder | Spiky | Thorns |
+| Necromium | `caverns_and_chasms:necromium_ingot` | 2050 / 9.8 / 8.8 | Netherite | 1600 | Shackling | Blightward |
+| Sanguine | `caverns_and_chasms:living_flesh` | 270 / 5.8 / 3.8 | Iron | Part Builder | Necrotic | Bloodward |
+
+Numbers start from the mod's own gear, which each material has to match (`mod_gear_floors.tsv`): dark metal's armor has 5 toughness a piece, ancient metal's helmet and chestplate have 0.25 knockback resistance each, and spiny shell hits for 8 like the mod's Shell Mace. The maintainer put dark metal with the netherite materials because of that toughness, so its head sits on the netherite floor (1260 / 9.6 / 8.4). Cataclysm makes no ancient metal leggings or boots, so ours have 0.1 knockback resistance, and `ModGearFloorsTest` skips a slot the mod makes no piece for.
+
+All ten make bow limbs, crossbow parts and arrow heads. Koboleton bone also makes an arrow shaft, with bone's numbers and its Splitting trait.
+
+Undertow is new: 3 more damage to a target in water or rain, `bonus_damage_vs` with the new `wet` condition. Every other trait existed.
+
+Cataclysm and Born in Chaos give their metals no `c:` tags, so the nugget and block rows name the items. Witherite has no nugget. A `born_in_chaos_v1:pieceofdarkmetal` melts into 16 mB and a pile of nine into 144 mB, what the mod's own blast furnace recipes give, with no ore bonus. No gear of the three mods melts. Caverns & Chasms turns one glass block into two float or frosted glass and makes ornate glass from any glass, and tags amethyst blocks as ore. With it installed those three glasses melt for half a block, and an amethyst block keeps its 400 mB (`glass_caverns_and_chasms.json`, `glass_pane_caverns_and_chasms.json`, `amethyst_block_caverns_and_chasms.json`). Silver and tin from Caverns & Chasms already load through `c:ingots/silver` and `c:ingots/tin`.
 
 ### Super Cool Calculator materials ([#1331](https://github.com/gkissel/forgeweave/issues/1331), 2026-12-25)
 

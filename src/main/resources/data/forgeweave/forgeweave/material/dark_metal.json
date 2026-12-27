@@ -1,0 +1,86 @@
+{
+  "head": {
+    "durability": 1260,
+    "mining_speed": 9.6,
+    "attack_damage": 8.4,
+    "attack_speed": 0.1
+  },
+  "handle": {
+    "durability_modifier": 0.9,
+    "durability": 120
+  },
+  "extra_durability": 140,
+  "bow": {
+    "drawspeed": 0.38,
+    "range": 1.95,
+    "bonus_damage": 8.0
+  },
+  "plating": {
+    "helmet": {
+      "durability": 560,
+      "armor": 4.0,
+      "toughness": 5.0,
+      "knockback_resistance": 0.1
+    },
+    "chestplate": {
+      "durability": 810,
+      "armor": 10.0,
+      "toughness": 5.0,
+      "knockback_resistance": 0.1
+    },
+    "leggings": {
+      "durability": 760,
+      "armor": 7.0,
+      "toughness": 5.0,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 660,
+      "armor": 3.0,
+      "toughness": 5.0,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:warcharge"
+    ],
+    "armor": [
+      "forgeweave:backlash"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "item": "born_in_chaos_v1:dark_metal_ingot"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "item": "born_in_chaos_v1:dark_metal_nugget"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "item": "born_in_chaos_v1:dark_metal_block"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "item": "born_in_chaos_v1:dark_metal_ingot"
+  },
+  "cast_only": true,
+  "enchantability": 10,
+  "color": "#4A1522",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "born_in_chaos_v1:dark_metal_ingot"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+# Issue #1485, for the rig pass, at x 64-111 and clear of the corpus. Three smelteries with a Standard Core, fuelled
+# with molten magma, melt one item of each metal. They start near the end, because a whole ingot takes longer than the
+# 60 seconds the rig gets. Beside them five casting tables, each under a powered faucet with a full tank, cast a
+# pickaxe head of each metal.
+forceload add 64 0 111 15
+setblock 64 -60 1 forgeweave:seared_bricks replace
+setblock 64 -60 2 forgeweave:seared_bricks replace
+setblock 64 -60 3 forgeweave:seared_bricks replace
+setblock 65 -60 1 forgeweave:seared_bricks replace
+setblock 65 -60 2 forgeweave:seared_bricks replace
+setblock 65 -60 3 forgeweave:seared_bricks replace
+setblock 66 -60 1 forgeweave:seared_bricks replace
+setblock 66 -60 2 forgeweave:seared_bricks replace
+setblock 66 -60 3 forgeweave:seared_bricks replace
+setblock 64 -59 1 forgeweave:seared_bricks replace
+setblock 64 -59 2 forgeweave:seared_tank replace
+setblock 64 -59 3 forgeweave:seared_bricks replace
+setblock 65 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 65 -59 3 forgeweave:seared_bricks replace
+setblock 66 -59 1 forgeweave:seared_bricks replace
+setblock 66 -59 2 forgeweave:seared_bricks replace
+setblock 66 -59 3 forgeweave:seared_bricks replace
+setblock 64 -58 1 forgeweave:seared_bricks replace
+setblock 64 -58 2 forgeweave:seared_bricks replace
+setblock 64 -58 3 forgeweave:seared_bricks replace
+setblock 65 -58 1 forgeweave:seared_drain[facing=north] replace
+setblock 65 -58 3 forgeweave:seared_bricks replace
+setblock 66 -58 1 forgeweave:seared_bricks replace
+setblock 66 -58 2 forgeweave:seared_bricks replace
+setblock 66 -58 3 forgeweave:seared_bricks replace
+data merge block 64 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 65 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"cataclysm:ancient_metal_ingot"},{Slot:1b,count:1,id:"cataclysm:black_steel_ingot"}]},melt_progress:[I;8000,8000]}
+setblock 72 -60 1 forgeweave:seared_bricks replace
+setblock 72 -60 2 forgeweave:seared_bricks replace
+setblock 72 -60 3 forgeweave:seared_bricks replace
+setblock 73 -60 1 forgeweave:seared_bricks replace
+setblock 73 -60 2 forgeweave:seared_bricks replace
+setblock 73 -60 3 forgeweave:seared_bricks replace
+setblock 74 -60 1 forgeweave:seared_bricks replace
+setblock 74 -60 2 forgeweave:seared_bricks replace
+setblock 74 -60 3 forgeweave:seared_bricks replace
+setblock 72 -59 1 forgeweave:seared_bricks replace
+setblock 72 -59 2 forgeweave:seared_tank replace
+setblock 72 -59 3 forgeweave:seared_bricks replace
+setblock 73 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 73 -59 3 forgeweave:seared_bricks replace
+setblock 74 -59 1 forgeweave:seared_bricks replace
+setblock 74 -59 2 forgeweave:seared_bricks replace
+setblock 74 -59 3 forgeweave:seared_bricks replace
+setblock 72 -58 1 forgeweave:seared_bricks replace
+setblock 72 -58 2 forgeweave:seared_bricks replace
+setblock 72 -58 3 forgeweave:seared_bricks replace
+setblock 73 -58 1 forgeweave:seared_drain[facing=north] replace
+setblock 73 -58 3 forgeweave:seared_bricks replace
+setblock 74 -58 1 forgeweave:seared_bricks replace
+setblock 74 -58 2 forgeweave:seared_bricks replace
+setblock 74 -58 3 forgeweave:seared_bricks replace
+data merge block 72 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 73 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"cataclysm:witherite_ingot"},{Slot:1b,count:1,id:"caverns_and_chasms:necromium_ingot"}]},melt_progress:[I;8000,8000]}
+setblock 80 -60 1 forgeweave:seared_bricks replace
+setblock 80 -60 2 forgeweave:seared_bricks replace
+setblock 80 -60 3 forgeweave:seared_bricks replace
+setblock 81 -60 1 forgeweave:seared_bricks replace
+setblock 81 -60 2 forgeweave:seared_bricks replace
+setblock 81 -60 3 forgeweave:seared_bricks replace
+setblock 82 -60 1 forgeweave:seared_bricks replace
+setblock 82 -60 2 forgeweave:seared_bricks replace
+setblock 82 -60 3 forgeweave:seared_bricks replace
+setblock 80 -59 1 forgeweave:seared_bricks replace
+setblock 80 -59 2 forgeweave:seared_tank replace
+setblock 80 -59 3 forgeweave:seared_bricks replace
+setblock 81 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 81 -59 3 forgeweave:seared_bricks replace
+setblock 82 -59 1 forgeweave:seared_bricks replace
+setblock 82 -59 2 forgeweave:seared_bricks replace
+setblock 82 -59 3 forgeweave:seared_bricks replace
+setblock 80 -58 1 forgeweave:seared_bricks replace
+setblock 80 -58 2 forgeweave:seared_bricks replace
+setblock 80 -58 3 forgeweave:seared_bricks replace
+setblock 81 -58 1 forgeweave:seared_drain[facing=north] replace
+setblock 81 -58 3 forgeweave:seared_bricks replace
+setblock 82 -58 1 forgeweave:seared_bricks replace
+setblock 82 -58 2 forgeweave:seared_bricks replace
+setblock 82 -58 3 forgeweave:seared_bricks replace
+data merge block 80 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 81 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"born_in_chaos_v1:pileof_dark_metal"}]},melt_progress:[I;8000,8000]}
+setblock 88 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 88 -59 0 forgeweave:seared_tank replace
+data merge block 88 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_ancient_metal"}}}
+setblock 88 -59 1 forgeweave:faucet[facing=north] replace
+setblock 88 -58 1 minecraft:redstone_block replace
+setblock 92 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 92 -59 0 forgeweave:seared_tank replace
+data merge block 92 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_black_steel"}}}
+setblock 92 -59 1 forgeweave:faucet[facing=north] replace
+setblock 92 -58 1 minecraft:redstone_block replace
+setblock 96 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 96 -59 0 forgeweave:seared_tank replace
+data merge block 96 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_witherite"}}}
+setblock 96 -59 1 forgeweave:faucet[facing=north] replace
+setblock 96 -58 1 minecraft:redstone_block replace
+setblock 100 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 100 -59 0 forgeweave:seared_tank replace
+data merge block 100 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_dark_metal"}}}
+setblock 100 -59 1 forgeweave:faucet[facing=north] replace
+setblock 100 -58 1 minecraft:redstone_block replace
+setblock 104 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 104 -59 0 forgeweave:seared_tank replace
+data merge block 104 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_necromium"}}}
+setblock 104 -59 1 forgeweave:faucet[facing=north] replace
+setblock 104 -58 1 minecraft:redstone_block replace

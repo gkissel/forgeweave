@@ -1,0 +1,14 @@
+{
+  "input": {
+    "item": "cataclysm:black_steel_ingot"
+  },
+  "fluid": "forgeweave:molten_black_steel",
+  "amount": 144,
+  "temperature": 1400,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:black_steel_ingot"
+    }
+  ]
+}

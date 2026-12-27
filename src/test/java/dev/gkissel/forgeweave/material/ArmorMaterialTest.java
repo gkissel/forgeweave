@@ -147,6 +147,9 @@ class ArmorMaterialTest {
             // metals follow Botania's own armor sets; the woods, livingrock and mana string build
             // no armor, like wood, stone and string.
             Stream.of("manasteel", "elementium", "terrasteel", "mana_diamond", "mana_pearl", "dragonstone"),
+            // #1485: L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms.
+            Stream.of("ancient_metal", "black_steel", "witherite", "lacrima", "koboleton_bone", "dark_metal",
+                    "monster_skin", "spiny_shell", "necromium", "sanguine"),
             // Thaumaturge's thaumium and void metal.
             Stream.of("thaumium", "void_metal"),
             // #1331: Super Cool Calculator's three metals. Its star shard builds no armor.

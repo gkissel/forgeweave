@@ -169,7 +169,13 @@ public final class CompatMaterialAvailability {
             // #1331: Super Cool Calculator. Its star shard is a Part Builder material with nothing of ours to hide.
             entry("stellar_steel", "scc:stellar_steel_ingot"),
             entry("stellar_neutronium", "scc:neutronium"),
-            entry("stellar_dark_matter", "scc:dark_matter"));
+            entry("stellar_dark_matter", "scc:dark_matter"),
+            // #1485: the metals only. The Part Builder materials of these mods have no bucket to hide.
+            entry("ancient_metal", "cataclysm:ancient_metal_ingot"),
+            entry("black_steel", "cataclysm:black_steel_ingot"),
+            entry("witherite", "cataclysm:witherite_ingot"),
+            entry("dark_metal", "born_in_chaos_v1:dark_metal_ingot"),
+            entry("necromium", "caverns_and_chasms:necromium_ingot"));
 
     // Elementarium's six presets gate on neoforge:mod_loaded plus the elementariumMaterials toggle
     // rather than on an item, so they get this check instead of an ANY_OF row.

@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "forgeweave:molten_dark_metal",
+  "amount": 16,
+  "result": {
+    "id": "born_in_chaos_v1:dark_metal_nugget"
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "born_in_chaos_v1:dark_metal_nugget"
+    }
+  ]
+}

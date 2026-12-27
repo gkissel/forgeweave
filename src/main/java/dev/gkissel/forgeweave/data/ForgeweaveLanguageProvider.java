@@ -1834,6 +1834,17 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.stellar_neutronium", "Stellar Neutronium");
         add("material.forgeweave.stellar_dark_matter", "Stellar Dark Matter");
         add("material.forgeweave.star_shard", "Star Shard");
+        // #1485: L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms.
+        add("material.forgeweave.ancient_metal", "Ancient Metal");
+        add("material.forgeweave.black_steel", "Black Steel");
+        add("material.forgeweave.witherite", "Witherite");
+        add("material.forgeweave.lacrima", "Lacrima");
+        add("material.forgeweave.koboleton_bone", "Koboleton Bone");
+        add("material.forgeweave.dark_metal", "Dark Metal");
+        add("material.forgeweave.monster_skin", "Monster Skin");
+        add("material.forgeweave.spiny_shell", "Spiny Shell");
+        add("material.forgeweave.necromium", "Necromium");
+        add("material.forgeweave.sanguine", "Sanguine");
         add("material.forgeweave.thaumium", "Thaumium");
         add("material.forgeweave.void_metal", "Void Metal");
         add("material.forgeweave.refined_obsidian", "Refined Obsidian");
@@ -2548,6 +2559,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.STELLAR_STEEL, "Molten Stellar Steel");
         addFluid(ForgeweaveFluids.STELLAR_NEUTRONIUM, "Molten Stellar Neutronium");
         addFluid(ForgeweaveFluids.STELLAR_DARK_MATTER, "Molten Stellar Dark Matter");
+        addFluid(ForgeweaveFluids.ANCIENT_METAL, "Molten Ancient Metal");
+        addFluid(ForgeweaveFluids.BLACK_STEEL, "Molten Black Steel");
+        addFluid(ForgeweaveFluids.WITHERITE, "Molten Witherite");
+        addFluid(ForgeweaveFluids.DARK_METAL, "Molten Dark Metal");
+        addFluid(ForgeweaveFluids.NECROMIUM, "Molten Necromium");
         addFluid(ForgeweaveFluids.THAUMIUM, "Molten Thaumium");
         addFluid(ForgeweaveFluids.VOID_METAL, "Molten Void Metal");
         addFluid(ForgeweaveFluids.TITANIUM, "Molten Titanium");
@@ -4914,6 +4930,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.stormward.name", "Stormward");
         add("trait.forgeweave.stormward.description",
                 "The worn side of a lightning edge: lightning passes through the wearer harmlessly.");
+        add("trait.forgeweave.undertow.name", "Undertow");
+        add("trait.forgeweave.undertow.description", "Deals %s extra damage to anything standing in water or rain.");
         add("trait.forgeweave.star_hull.name", "Star Hull");
         add("trait.forgeweave.star_hull.description", "Takes %s%% less damage from fire and explosions per piece worn, "
                 + "%s%% across a full set. A full set also takes no fall damage under the open sky at night.");

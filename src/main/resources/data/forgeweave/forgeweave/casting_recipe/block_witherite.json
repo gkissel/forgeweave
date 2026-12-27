@@ -1,0 +1,14 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_witherite",
+  "amount": 1296,
+  "result": {
+    "id": "cataclysm:witherite_block"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:witherite_block"
+    }
+  ]
+}

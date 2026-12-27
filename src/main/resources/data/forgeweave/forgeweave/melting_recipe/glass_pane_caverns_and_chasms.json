@@ -1,0 +1,21 @@
+{
+  "input": [
+    {
+      "item": "caverns_and_chasms:float_glass_pane"
+    },
+    {
+      "item": "caverns_and_chasms:frosted_glass_pane"
+    },
+    {
+      "item": "caverns_and_chasms:ornate_glass_pane"
+    }
+  ],
+  "fluid": "forgeweave:molten_glass",
+  "amount": 187,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "caverns_and_chasms"
+    }
+  ]
+}
