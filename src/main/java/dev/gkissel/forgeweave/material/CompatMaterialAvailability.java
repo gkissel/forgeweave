@@ -178,7 +178,13 @@ public final class CompatMaterialAvailability {
             entry("black_steel", "cataclysm:black_steel_ingot"),
             entry("witherite", "cataclysm:witherite_ingot"),
             entry("dark_metal", "born_in_chaos_v1:dark_metal_ingot"),
-            entry("necromium", "caverns_and_chasms:necromium_ingot"));
+            entry("necromium", "caverns_and_chasms:necromium_ingot"),
+            // #1482: Excessive Utilities and Extra Utilities: Reutilized.
+            entry("enchanted_metal", "excessive_utilities:enchanted_ingot", "euru:enchanted_ingot"),
+            entry("demon_metal", "excessive_utilities:demon_ingot", "euru:demon_metal_ingot"),
+            entry("unstable", "excessive_utilities:unstable_ingot"),
+            entry("evil_infused_iron", "excessive_utilities:evil_infused_iron_ingot", "euru:evil_infused_ingot"),
+            entry("bedrockium", "excessive_utilities:bedrockium_ingot"));
 
     /**
      * The {@code forgeweave:common_tag_filled} branch of each shared metal's gate (issue #1250): any

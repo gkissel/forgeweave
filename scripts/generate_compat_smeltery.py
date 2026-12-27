@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _compat_smeltery_data import (  # noqa: E402
     build_table, common_ingot_tags, extract_provider_items, melt_temperature, COMMON_TAG_CONDITION,
-    INGOT_RESULT_OVERRIDES, SMELTERY_METALS)
+    INGOT_RESULT_OVERRIDES, OWN_TAG_METALS, SMELTERY_METALS)
 
 ROOT = Path(__file__).resolve().parent.parent
 MATERIAL_DIR = ROOT / "src/main/resources/data/forgeweave/forgeweave/material"
@@ -159,6 +159,9 @@ def melting_recipes() -> None:
             # (quartz_enriched_iron's RefinedStorage item under Eternal Ores alone).
             item = entry["ingredient"].get("item") if isinstance(entry["ingredient"], dict) else None
             condition = [{"type": "neoforge:item_exists", "item": item}] if item else info["condition"]
+            if material_id in OWN_TAG_METALS and suffix in ("_nugget", "_block"):
+                # Each mod leaves out some of these forms, and an empty tag shows as an "Empty Tag" item.
+                condition = [*condition, {"type": COMMON_TAG_CONDITION, "tags": [entry["ingredient"]["tag"]]}]
             write_json(MELTING_DIR / name, {
                 "input": entry["ingredient"],
                 "fluid": fluid,
@@ -294,6 +297,25 @@ def elementarium_gates(gate: list[dict]) -> tuple[list[dict], list[dict]]:
     return gate, []
 
 
+def own_tag_form_rows(metal: str, melting: dict) -> int:
+    """Nuggets and blocks for a metal behind Forgeweave's own tags (issue #1482), for the forms its material lists."""
+    listed = {entry["ingredient"].get("tag") for entry in build_table()[metal]["crafting_items"]}
+    gate = melting["neoforge:conditions"]
+    count = 0
+    for form, (family, amount) in COMMON_FORMS.items():
+        tag = f"forgeweave:{family}/{metal}"
+        if tag not in listed:
+            continue
+        data = json.loads((CASTING_DIR / f"{form}_cobalt.json").read_text())
+        data["fluid"] = melting["fluid"]
+        data["amount"] = amount
+        data["result"] = {"common_tag": [tag], "prefer": [item.split(":")[0] for item in extract_provider_items(gate)]}
+        data["neoforge:conditions"] = [*gate, {"type": COMMON_TAG_CONDITION, "tags": [tag]}]
+        write_json(CASTING_DIR / f"{form}_{metal}_common.json", data)
+        count += 1
+    return count
+
+
 def common_form_casting_recipes() -> None:
     """Nuggets and storage blocks for every metal whose own mod, or any other, tags one. The result is
     resolved from the tag as the row loads, so no provider's item id has to be known here."""
@@ -305,6 +327,9 @@ def common_form_casting_recipes() -> None:
         if melting is None:  # A second provider's row, ingot_tin_eternalores.
             continue
         row = json.loads(melting.read_text())
+        if metal in OWN_TAG_METALS:
+            total += own_tag_form_rows(metal, row)
+            continue
         values = row["input"] if isinstance(row["input"], list) else [row["input"]]
         names = [value["tag"].removeprefix("c:ingots/") for value in values
                  if value.get("tag", "").startswith("c:ingots/")]

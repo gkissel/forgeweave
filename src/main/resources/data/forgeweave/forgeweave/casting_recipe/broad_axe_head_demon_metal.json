@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_broad_axe_head"
+  },
+  "fluid": "forgeweave:molten_demon_metal",
+  "amount": 1152,
+  "result": {
+    "id": "forgeweave:broad_axe_head",
+    "components": {
+      "forgeweave:material": "forgeweave:demon_metal"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:demon_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:demon_metal_ingot"
+        }
+      ]
+    }
+  ]
+}

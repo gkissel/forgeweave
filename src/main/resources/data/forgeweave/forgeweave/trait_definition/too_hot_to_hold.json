@@ -1,0 +1,13 @@
+{
+  "behavior": "forgeweave:burning_trade",
+  "condition": "not_fire_immune",
+  "damage": 3.0,
+  "fire_seconds": 3,
+  "self_damage": 1.0,
+  "family": "too_hot_to_hold",
+  "description_args": [
+    "3",
+    "3",
+    "1"
+  ]
+}

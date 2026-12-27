@@ -16,6 +16,7 @@ import net.minecraft.world.level.material.Fluid;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.caster.CasterRecipes;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
@@ -30,7 +31,10 @@ import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 final class CasterRows {
     /** What the Caster's input holds at most, so a pattern that needs more could never be ordered. */
     private static final int MOST_ITEMS = 576;
-    /** The {@code c:} tags a refined metal is under, by metal. Not every metal is in the tags above these. */
+    /**
+     * The tags a refined metal is under, by metal: {@code c:} ones, or Forgeweave's own for a mod that tags none
+     * (issue #1482). Not every metal is in the tags above these.
+     */
     private static final List<String> PLAIN_FORMS = List.of("ingots/", "nuggets/", "storage_blocks/", "gems/");
     static final String DUSTS = "dusts/";
 
@@ -118,7 +122,9 @@ final class CasterRows {
     }
 
     static boolean is(ItemStack item, String form) {
-        return item.getTags().map(TagKey::location).anyMatch(tag -> tag.getNamespace().equals("c") && tag.getPath().startsWith(form));
+        return item.getTags().map(TagKey::location)
+                .anyMatch(tag -> (tag.getNamespace().equals("c") || tag.getNamespace().equals(Forgeweave.MODID))
+                        && tag.getPath().startsWith(form));
     }
 
     /** The page with the fewest casts, and among those the fewest items, that one group from each of {@code choices} makes. */

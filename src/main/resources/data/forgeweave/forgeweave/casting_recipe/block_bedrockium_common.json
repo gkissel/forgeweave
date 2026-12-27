@@ -1,0 +1,25 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_bedrockium",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "forgeweave:storage_blocks/bedrockium"
+    ],
+    "prefer": [
+      "excessive_utilities"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:bedrockium_ingot"
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "forgeweave:storage_blocks/bedrockium"
+      ]
+    }
+  ]
+}

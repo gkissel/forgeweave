@@ -27,6 +27,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.compat.excessiveutilities.CountingIngots;
 
 /**
  * The Crafting Station's menu (docs/SCOPE.md M1 issue #40): a real 3x3 {@code CraftingInput} against
@@ -56,7 +57,7 @@ public class CraftingStationMenu extends StationMenu {
     public static final int GRID_HEIGHT = 3;
     public static final int GRID_SLOTS = GRID_WIDTH * GRID_HEIGHT;
     public static final int CONTAINER_SLOTS = GRID_SLOTS + 1;
-    private static final int OUTPUT_SLOT = GRID_SLOTS;
+    public static final int OUTPUT_SLOT = GRID_SLOTS;
 
     /**
      * Side-panel layout (issue #40). Upstream's {@code GuiCraftingStation} builds its {@code
@@ -258,6 +259,13 @@ public class CraftingStationMenu extends StationMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
+        if (!player.level().isClientSide) {
+            for (int i = 0; i < GRID_SLOTS; i++) {
+                if (CountingIngots.isCounting(container.getItem(i))) {
+                    player.getInventory().placeItemBackInInventory(container.removeItemNoUpdate(i));
+                }
+            }
+        }
         container.stopOpen(player);
     }
 

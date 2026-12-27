@@ -69,6 +69,8 @@ into the casting table and basin (issue #1333).
 time (issue #1328). `scc.txt` is Super Cool Calculator, whose jar is on CurseForge only (issue #1328).
 `modpack-materials.txt` melts and casts the metals of L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms (issue
 #1485).
+`excessive-utilities.txt` and `euru.txt` are the two successors of Extra Utilities on their own, and
+`extra-utilities.txt` has both at once (issue #1482).
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |

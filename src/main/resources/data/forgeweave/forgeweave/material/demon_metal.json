@@ -1,0 +1,90 @@
+{
+  "head": {
+    "durability": 560,
+    "mining_speed": 7.5,
+    "attack_damage": 6.5
+  },
+  "handle": {
+    "durability_modifier": 0.95,
+    "durability": 60
+  },
+  "extra_durability": 70,
+  "bow": {
+    "drawspeed": 0.45,
+    "range": 1.5,
+    "bonus_damage": 5.5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 308,
+      "armor": 3.0,
+      "toughness": 2.0
+    },
+    "chestplate": {
+      "durability": 448,
+      "armor": 8.0,
+      "toughness": 2.0
+    },
+    "leggings": {
+      "durability": 420,
+      "armor": 6.0,
+      "toughness": 2.0
+    },
+    "boots": {
+      "durability": 364,
+      "armor": 3.0,
+      "toughness": 2.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
+  "traits": {
+    "general": [
+      "forgeweave:too_hot_to_hold"
+    ],
+    "armor": [
+      "forgeweave:too_hot_to_touch"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "tag": "forgeweave:ingots/demon_metal"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "tag": "forgeweave:nuggets/demon_metal"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "tag": "forgeweave:storage_blocks/demon_metal"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "tag": "forgeweave:ingots/demon_metal"
+  },
+  "cast_only": true,
+  "enchantability": 20,
+  "color": "#7A0400",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:demon_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:demon_metal_ingot"
+        }
+      ]
+    }
+  ]
+}

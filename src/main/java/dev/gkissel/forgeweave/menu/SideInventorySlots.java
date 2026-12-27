@@ -5,13 +5,17 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
+
+import dev.gkissel.forgeweave.compat.excessiveutilities.CountingIngots;
 
 /**
  * Shared side-inventory slot wiring for the three stations that expose a neighboring block's item
@@ -170,6 +174,16 @@ public final class SideInventorySlots {
         @Override
         public boolean isActive() {
             return visible;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return !CountingIngots.isCounting(stack) && super.mayPlace(stack);
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return !CountingIngots.isCounting(getItem()) && super.mayPickup(player);
         }
 
         /**

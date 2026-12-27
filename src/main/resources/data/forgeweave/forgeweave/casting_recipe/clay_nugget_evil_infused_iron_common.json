@@ -1,0 +1,39 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_nugget"
+  },
+  "fluid": "forgeweave:molten_evil_infused_iron",
+  "amount": 16,
+  "result": {
+    "common_tag": [
+      "forgeweave:nuggets/evil_infused_iron"
+    ],
+    "prefer": [
+      "excessive_utilities",
+      "euru"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "excessive_utilities:evil_infused_iron_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "euru:evil_infused_ingot"
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "forgeweave:nuggets/evil_infused_iron"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "head": {
+    "durability": 9001,
+    "mining_speed": 9.6,
+    "attack_damage": 8.5
+  },
+  "handle": {
+    "durability_modifier": 1.1,
+    "durability": 120
+  },
+  "extra_durability": 200,
+  "bow": {
+    "drawspeed": 0.6,
+    "range": 1.5,
+    "bonus_damage": 6.0
+  },
+  "plating": {
+    "helmet": {
+      "durability": 572,
+      "armor": 3.0,
+      "toughness": 3.0
+    },
+    "chestplate": {
+      "durability": 832,
+      "armor": 8.0,
+      "toughness": 3.0
+    },
+    "leggings": {
+      "durability": 780,
+      "armor": 6.0,
+      "toughness": 3.0
+    },
+    "boots": {
+      "durability": 676,
+      "armor": 3.0,
+      "toughness": 3.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:unstable_edge"
+    ],
+    "armor": [
+      "forgeweave:backlash"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "type": "neoforge:components",
+        "items": "excessive_utilities:unstable_ingot",
+        "components": {},
+        "strict": true
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "tag": "forgeweave:nuggets/unstable"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "tag": "forgeweave:storage_blocks/unstable"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "type": "neoforge:components",
+    "items": "excessive_utilities:unstable_ingot",
+    "components": {},
+    "strict": true
+  },
+  "cast_only": true,
+  "enchantability": 15,
+  "color": "#FFFFE6",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "excessive_utilities:unstable_ingot"
+    }
+  ]
+}
