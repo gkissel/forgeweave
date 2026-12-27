@@ -62,6 +62,7 @@ class PlannerLayoutTest {
             build.put("filter", layout.filter());
             build.put("sort", layout.sort());
             build.put("picker", layout.picker());
+            build.put("blueprint", layout.blueprint());
             views.add(build);
         }
         Map<String, ScreenRectangle> library = frame(layout);

@@ -32,6 +32,8 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.client.PlannerWidgets.Entries;
 import dev.gkissel.forgeweave.client.PlannerWidgets.Grid;
@@ -43,6 +45,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
+import dev.gkissel.forgeweave.menu.MakeBlueprintPayload;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
@@ -112,6 +115,9 @@ public class PlannerScreen extends Screen {
     /** {@link #status} in a few words, for where the whole of it has no room. */
     private Component shortStatus = Component.empty();
     private boolean statusIsError;
+    /** What {@link #blueprintButton}'s tooltip says now, or null before it was first set. */
+    @Nullable
+    private Optional<Component> shownBlueprintProblem;
     private PlannerLayout layout = PlannerLayout.of(0, 0);
     private final StandPreview stand = new StandPreview();
 
@@ -125,6 +131,8 @@ public class PlannerScreen extends Screen {
     private final TextButton deleteButton;
     private final TextButton exportButton;
     private final TextButton importButton;
+    /** Puts the plan on paper (issue #1559). It needs the station the planner was opened from. */
+    final TextButton blueprintButton;
     private final Grid toolGrid;
     private final Grid partGrid;
     final Grid modifiersButton;
@@ -174,6 +182,7 @@ public class PlannerScreen extends Screen {
         deleteButton = button("delete", this::delete);
         exportButton = button("export", this::export);
         importButton = button("import", this::importCode);
+        blueprintButton = button("make_blueprint", this::makeBlueprint).withIcon(new ItemStack(Items.PAPER));
 
         toolsTab = new Tab(Component.translatable("gui.forgeweave.planner.tools"),
                 graphics -> ToolStationScreen.renderToolLayers(graphics, ToolAssemblyRecipes.ENTRIES.get(0), 0, 0),
@@ -236,6 +245,8 @@ public class PlannerScreen extends Screen {
         addRenderableWidget(picker);
         modifierPicker.placeList(layout.picker());
         addRenderableWidget(modifierPicker);
+        blueprintButton.place(layout.blueprint());
+        addRenderableWidget(blueprintButton);
         nameBox.place(layout.name());
         addRenderableWidget(nameBox);
         saveButton.place(layout.save());
@@ -456,6 +467,7 @@ public class PlannerScreen extends Screen {
         modifiersButton.visible = building;
         picker.visible = building && !pickingModifiers;
         modifierPicker.visible = building && pickingModifiers;
+        blueprintButton.visible = building;
         boolean library = view == View.LIBRARY;
         nameBox.visible = library;
         saveButton.visible = library;
@@ -483,6 +495,47 @@ public class PlannerScreen extends Screen {
         saveButton.active = plan != null;
         exportButton.active = plan != null;
         deleteButton.active = named().isPresent();
+        refreshBlueprintButton();
+    }
+
+    /** The paper in the inventory can come and go while the planner is open. */
+    @Override
+    public void tick() {
+        super.tick();
+        refreshBlueprintButton();
+    }
+
+    private void refreshBlueprintButton() {
+        Optional<Component> problem = blueprintProblem();
+        if (blueprintButton.active == problem.isEmpty() && problem.equals(shownBlueprintProblem)) {
+            return; // a new tooltip every tick would keep restarting its delay
+        }
+        shownBlueprintProblem = problem;
+        blueprintButton.active = problem.isEmpty();
+        blueprintButton.label(Component.translatable("gui.forgeweave.planner.make_blueprint"),
+                problem.orElseGet(() -> Component.translatable("gui.forgeweave.planner.make_blueprint_hint")));
+    }
+
+    /** Why the plan cannot go on paper now. The server decides for itself, see {@link MakeBlueprintPayload#make}. */
+    private Optional<Component> blueprintProblem() {
+        Minecraft client = Minecraft.getInstance();
+        if (!(parent instanceof ToolStationScreen) || client.player == null) {
+            return Optional.of(Component.translatable("gui.forgeweave.planner.blueprint_needs_station"));
+        }
+        if (checked == null || !checked.possible()) {
+            return Optional.of(Component.translatable("gui.forgeweave.planner.blueprint_not_possible"));
+        }
+        if (!client.player.hasInfiniteMaterials() && MakeBlueprintPayload.paper(client.player).isEmpty()) {
+            return Optional.of(Component.translatable("gui.forgeweave.planner.blueprint_needs_paper"));
+        }
+        return Optional.empty();
+    }
+
+    void makeBlueprint() {
+        if (parent instanceof ToolStationScreen station && blueprintProblem().isEmpty()) {
+            ClientPacketDistributor.sendToServer(new MakeBlueprintPayload(station.getMenu().containerId, plan.encode()));
+            status(Component.translatable("gui.forgeweave.planner.blueprint_made"), false);
+        }
     }
 
     /** Whether the pin button unpins: the plan is the pinned one, or there is only a pin that failed to load. */

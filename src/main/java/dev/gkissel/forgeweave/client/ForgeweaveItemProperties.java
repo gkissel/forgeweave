@@ -23,11 +23,15 @@ import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyE
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.HeldBowPose;
+import dev.gkissel.forgeweave.item.BlueprintItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.MomsSpaghettiItem;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.planner.Blueprint;
 
 /**
  * The {@code forgeweave:broken} item property every assembled tool's model branches on (issue #284):
@@ -143,6 +147,24 @@ public final class ForgeweaveItemProperties {
         }
     }
 
+    /** {@code forgeweave:tool}: which tool a paper blueprint shows (issue #1559), see {@link #blueprintTool}. */
+    public enum BlueprintTool implements RangeSelectItemModelProperty {
+        INSTANCE;
+
+        public static final Identifier ID = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "tool");
+        private static final MapCodec<BlueprintTool> CODEC = MapCodec.unit(INSTANCE);
+
+        @Override
+        public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+            return blueprintTool(stack);
+        }
+
+        @Override
+        public MapCodec<BlueprintTool> type() {
+            return CODEC;
+        }
+    }
+
     private static final boolean BETTER_COMBAT_LOADED = ModList.get().isLoaded("bettercombat");
 
     @SubscribeEvent
@@ -156,12 +178,23 @@ public final class ForgeweaveItemProperties {
     static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
         event.register(Pull.ID, Pull.INSTANCE.type());
         event.register(Toppings.ID, Toppings.INSTANCE.type());
+        event.register(BlueprintTool.ID, BlueprintTool.INSTANCE.type());
     }
 
     /** {@code forgeweave:toppings}, see {@link Toppings}. */
     static float toppings(ItemStack stack) {
         MomsSpaghettiItem.Toppings toppings = MomsSpaghettiItem.toppings(stack);
         return toppings.meat() ? 1.0F : toppings.sauce() ? 0.5F : 0.0F;
+    }
+
+    /**
+     * {@code forgeweave:tool}: just past the threshold {@code ForgeweaveItemModelProvider} gives the planned
+     * tool's drawing. 0, the sheet with no drawing, for a blank one and for a tool from another mod.
+     */
+    static float blueprintTool(ItemStack stack) {
+        Blueprint plan = stack.get(ForgeweaveDataComponents.BLUEPRINT.get());
+        int index = plan == null ? -1 : plan.entry().map(ToolAssemblyRecipes.BUILT_IN::indexOf).orElse(-1);
+        return index < 0 ? 0.0F : BlueprintItem.drawingThreshold(index) + 0.005F;
     }
 
     /** {@code forgeweave:broken}: 1 once the tool's {@code BROKEN} component is set. */
