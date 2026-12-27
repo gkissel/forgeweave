@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_seared_runes": {
+      "conditions": {
+        "items": [
+          {
+            "items": "forgeweave:seared_runes"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "forgeweave:seared_bricks_from_seared_runes"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seared_runes"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "forgeweave:seared_bricks_from_seared_runes"
+    ]
+  }
+}

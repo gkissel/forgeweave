@@ -165,6 +165,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
         add("forgeweave.configuration.lumberAxeSneak", "Sneak to Break One Block with the Lumber Axe");
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
+        add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -360,6 +361,20 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.SEARED_ROAD, "Seared Road");
         addBlock(ForgeweaveBlocks.SEARED_TILE, "Seared Tiles");
         addBlock(ForgeweaveBlocks.SEARED_CREEPER, "Seared Creeperface");
+        // #1476: the decorative ones.
+        addBlock(ForgeweaveBlocks.SEARED_LONG_BRICKS, "Seared Long Bricks");
+        addBlock(ForgeweaveBlocks.SEARED_SMOOTH_COURSES, "Seared Smooth Courses");
+        addBlock(ForgeweaveBlocks.SEARED_HERRINGBONE, "Seared Herringbone");
+        addBlock(ForgeweaveBlocks.SEARED_WEAVE, "Seared Weave");
+        addBlock(ForgeweaveBlocks.SEARED_FRAME, "Seared Frame");
+        addBlock(ForgeweaveBlocks.SEARED_CHISELED_STONE, "Seared Chiseled Stone");
+        addBlock(ForgeweaveBlocks.SEARED_BRACE, "Seared Brace");
+        addBlock(ForgeweaveBlocks.SEARED_RIVETED_PLATE, "Seared Riveted Plate");
+        addBlock(ForgeweaveBlocks.SEARED_RUNES, "Seared Runes");
+        addBlock(ForgeweaveBlocks.SEARED_PILLAR, "Seared Pillar");
+        addBlock(ForgeweaveBlocks.SEARED_ROPE_TRIM, "Seared Rope Trim");
+        addBlock(ForgeweaveBlocks.SEARED_HONEYCOMB, "Seared Honeycomb");
+        addBlock(ForgeweaveBlocks.SEARED_SCALES, "Seared Scales");
 
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274), names ported from upstream 1.12's
         // tile.tconstruct.seared_stairs_*.name / tile.tconstruct.seared_slab(2).*.name entries

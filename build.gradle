@@ -286,6 +286,10 @@ neoForge {
             if (project.hasProperty('harnessBrownstoneOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_brownstone_only', 'true'
             }
+            // -PharnessDecorativeSearedOnly: capture the decorative seared blocks (issue #1476) and exit.
+            if (project.hasProperty('harnessDecorativeSearedOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_decorative_seared_only', 'true'
+            }
             // -PharnessBookOnly: capture just the guide-book pages and exit.
             if (project.hasProperty('harnessBookOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_book_only', 'true'

@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 /**
- * A plain seared block (the twelve wall/floor styles and seared glass) that follows its core's tier
+ * A plain seared block (the wall and floor styles and seared glass) that follows its core's tier
  * -- see {@link SearedTier}. No block entity; the tier is a blockstate property.
  */
 public class TieredSearedBlock extends Block {

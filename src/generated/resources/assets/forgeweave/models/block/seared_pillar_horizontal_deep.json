@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "forgeweave:block/seared_pillar_top_deep",
+    "side": "forgeweave:block/seared_pillar_deep"
+  }
+}
