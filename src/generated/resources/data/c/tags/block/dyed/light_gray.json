@@ -2,6 +2,7 @@
   "values": [
     "forgeweave:light_gray_stained_clear_glass",
     "forgeweave:light_gray_stained_borderless_clear_glass",
-    "forgeweave:light_gray_stained_glinting_borderless_clear_glass"
+    "forgeweave:light_gray_stained_glinting_borderless_clear_glass",
+    "forgeweave:light_gray_stained_clear_glass_pane"
   ]
 }

@@ -147,17 +147,20 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
     }
 
     /**
-     * Issues #1153 and #1336: drops the crafting and stonecutting recipes whose family is off from
+     * Issues #1153 and #1336: drops the crafting, stonecutting and smelting recipes whose family is off from
      * EMI's own categories, by id. Unconditional, unlike the retextured swap above: EMI applies a removal to every plugin's
      * recipes, so it also covers the copies the JEI bridge forwards. Read once per EMI reload; see
      * {@link RecipeViewerContent#disabledCrafting} for a toggle flipped mid-session.
      */
     private static void hideDisabledRecipes(EmiRegistry registry) {
-        Set<Identifier> ids = Stream.concat(
+        Set<Identifier> ids = Stream.of(
                         RecipeViewerContent.disabledCrafting(
-                                registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)).stream(),
+                                registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)),
                         RecipeViewerContent.disabledStonecutting(
-                                registry.getRecipeManager().getAllRecipesFor(RecipeType.STONECUTTING)).stream())
+                                registry.getRecipeManager().getAllRecipesFor(RecipeType.STONECUTTING)),
+                        RecipeViewerContent.disabledSmelting(
+                                registry.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING)))
+                .flatMap(List::stream)
                 .map(RecipeHolder::id)
                 .collect(Collectors.toSet());
         if (!ids.isEmpty()) {

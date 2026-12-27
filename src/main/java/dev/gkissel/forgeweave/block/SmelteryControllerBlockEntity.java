@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -644,6 +645,12 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return new Step(heat, progress, energizedPays ? energized::payMeltTick : this::burnFuelTick);
     }
 
+    /** Whether an item of {@code recipe} would melt on the heat there is now. Lights nothing. */
+    public boolean isHotEnoughFor(MeltingRecipe recipe) {
+        int heat = currentTemperature() - MeltingRecipe.AMBIENT_TEMPERATURE;
+        return heat >= CasterBlockEntity.MIN_HEAT && heat >= recipe.heatRequired() / MeltingRecipe.TIME_FACTOR;
+    }
+
     private void burnFuelTick() {
         if (fuelBurnTicksRemaining > 0) {
             fuelBurnTicksRemaining--;
@@ -970,12 +977,27 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return false;
     }
 
+    /**
+     * Puts {@code stack} in {@code slot} and tells every client watching, because clients draw the items and
+     * no melt tick sends them while nothing melts (issue #1601). The chunk sends a changed block once at the
+     * end of the tick, so changing many slots in one tick costs one packet.
+     * A transfer that can still be undone waits for {@link #meltingState} to send the outcome.
+     */
     private void setMeltingItem(int slot, ItemStack stack) {
-        meltingItems.set(slot, stack);
+        // An empty slot always holds ItemStack.EMPTY itself. A stack the caller already shrank to nothing
+        // is a different object, so taking an item out still counts as a change.
+        boolean changed = !stack.isEmpty() || meltingItems.get(slot) != ItemStack.EMPTY;
+        meltingItems.set(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
         meltProgress[slot] = 0;
         meltRecipes[slot] = null;
         meltStalled[slot] = false; // #290: a new (or removed) item has no finished melt to be stalled on
-        setChanged();
+        if (changed) {
+            if (transferring) {
+                setChanged();
+            } else {
+                syncToClients();
+            }
+        }
         armMeltTick();
     }
 
@@ -1592,26 +1614,56 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     /** What automation can change in the melting inventory, for rolling back a transaction. */
     private record MeltSnapshot(List<ItemStack> items, int[] progress, boolean[] stalled) {}
 
-    /** The melting inventory's one transaction journal, shared by the core's and every chute's bridge. */
-    private final TransferBridge.State<MeltSnapshot> meltingState = TransferBridge.State.of(() -> {
-        List<ItemStack> items = new ArrayList<>(meltingItems.size());
-        for (ItemStack stack : meltingItems) {
-            items.add(stack.copy());
+    /** Whether {@link #meltingState} is running a transfer that can still be undone. */
+    private boolean transferring;
+
+    /**
+     * The melting inventory's one transaction journal, shared by the core's and every chute's bridge. Clients
+     * hear about a transfer once it is certain, so a pipe or hopper that tries one and undoes it sends nothing.
+     */
+    private final TransferBridge.State<MeltSnapshot> meltingState = new TransferBridge.State<>() {
+        @Override
+        protected MeltSnapshot createSnapshot() {
+            List<ItemStack> items = new ArrayList<>(meltingItems.size());
+            for (ItemStack stack : meltingItems) {
+                items.add(stack.copy());
+            }
+            return new MeltSnapshot(items, meltProgress.clone(), meltStalled.clone());
         }
-        return new MeltSnapshot(items, meltProgress.clone(), meltStalled.clone());
-    }, snapshot -> {
-        if (snapshot.items().size() != meltingItems.size()) {
-            return; // the interior was resized mid-transaction; nothing sensible to put back
+
+        @Override
+        protected void revertToSnapshot(MeltSnapshot snapshot) {
+            if (snapshot.items().size() != meltingItems.size()) {
+                return; // the interior was resized mid-transaction; nothing sensible to put back
+            }
+            for (int slot = 0; slot < meltingItems.size(); slot++) {
+                meltingItems.set(slot, snapshot.items().get(slot));
+                meltRecipes[slot] = null;
+            }
+            System.arraycopy(snapshot.progress(), 0, meltProgress, 0, meltProgress.length);
+            System.arraycopy(snapshot.stalled(), 0, meltStalled, 0, meltStalled.length);
+            setChanged();
+            armMeltTick();
         }
-        for (int slot = 0; slot < meltingItems.size(); slot++) {
-            meltingItems.set(slot, snapshot.items().get(slot));
-            meltRecipes[slot] = null;
+
+        @Override
+        protected <T> T change(Supplier<T> move) {
+            boolean outer = transferring;
+            transferring = true;
+            try {
+                return move.get();
+            } finally {
+                transferring = outer;
+            }
         }
-        System.arraycopy(snapshot.progress(), 0, meltProgress, 0, meltProgress.length);
-        System.arraycopy(snapshot.stalled(), 0, meltStalled, 0, meltStalled.length);
-        setChanged();
-        armMeltTick();
-    });
+
+        @Override
+        protected void onRootCommit(MeltSnapshot original) {
+            if (!ItemStack.listMatches(original.items(), meltingItems)) {
+                syncToClients();
+            }
+        }
+    };
 
     /** One instance for the same reason as {@link #transformHandler}. */
     private final TransferBridge.ItemStore itemHandler = TransferBridge.items(meltingContainer(), meltingState);
