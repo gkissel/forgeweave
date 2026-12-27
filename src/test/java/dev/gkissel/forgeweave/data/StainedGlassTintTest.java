@@ -211,6 +211,37 @@ class StainedGlassTintTest {
         }
     }
 
+    /** Issue #1494: every pane draws from the full block's own eleven frames, on that block's render layer. */
+    @Test
+    void panesDrawFromTheFullBlocksFrames() throws IOException {
+        Path generated = projectRoot().resolve("src/generated/resources/assets/forgeweave");
+        for (Map.Entry<String, Boolean> glass : GLASS_SETS.entrySet()) {
+            String set = glass.getKey();
+            JsonObject textures = readJson(generated.resolve("models/block/" + set + "_pane.json")).getAsJsonObject("textures");
+            for (String frame : FRAMES) {
+                assertEquals("forgeweave:derived/block/connected/" + set + "/" + frame, sprite(textures.get(frame)));
+                assertEquals(glass.getValue(), forcesTranslucent(textures.get(frame)), set + "/" + frame);
+            }
+        }
+        for (String color : COLORS) {
+            assertPane(generated, color + "_stained_clear_glass_pane", "clear_stained_glass");
+        }
+        assertPane(generated, "clear_glass_pane", "clear_glass");
+    }
+
+    private static void assertPane(Path generated, String block, String set) throws IOException {
+        JsonObject variant = readJson(generated.resolve("blockstates/" + block + ".json"))
+                .getAsJsonObject("variants").getAsJsonObject("");
+        assertEquals("forgeweave:connected_pane", variant.get("type").getAsString());
+        assertEquals("forgeweave:block/" + set + "_pane", variant.get("model").getAsString());
+        JsonObject item = readJson(generated.resolve("models/item/" + block + ".json"));
+        assertEquals("minecraft:item/generated", item.get("parent").getAsString(), block + "'s icon is flat");
+        assertEquals("forgeweave:derived/block/connected/" + set + "/normal",
+                sprite(item.getAsJsonObject("textures").get("layer0")));
+        JsonObject clientItem = readJson(generated.resolve("items/" + block + ".json")).getAsJsonObject("model");
+        assertEquals(set.contains("stained"), clientItem.has("tints"), block + "'s icon tint");
+    }
+
     private static void assertOneBlockModel(Path generated, String block, String model) throws IOException {
         JsonObject variants = readJson(generated.resolve("blockstates/" + block + ".json")).getAsJsonObject("variants");
         assertEquals(1, variants.size(), block + " must have no connection states");
