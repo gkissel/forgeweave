@@ -8,8 +8,8 @@ import net.minecraft.world.item.crafting.Ingredient;
  * {@code Ingredient#getItems()}; this builds the same list from {@link Ingredient#items()}, which
  * also covers NeoForge custom ingredients. No JEI import, same as {@link RecipeViewerContent}.
  */
-final class IngredientStacks {
-    static ItemStack[] of(Ingredient ingredient) {
+public final class IngredientStacks {
+    public static ItemStack[] of(Ingredient ingredient) {
         return ingredient.items().map(ItemStack::new).toArray(ItemStack[]::new);
     }
 

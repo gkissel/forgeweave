@@ -35,6 +35,7 @@ import dev.gkissel.forgeweave.client.ForgeweaveItemProperties;
 import dev.gkissel.forgeweave.client.model.PartItemModel;
 import dev.gkissel.forgeweave.client.model.ToolItemModel;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.BlueprintItem;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
@@ -87,6 +88,7 @@ public final class ForgeweaveItemModelProvider {
     void registerModels() {
         // The guide book (issue #273), art derived from upstream 1.12's items/book.png (NOTICE.md).
         singleLayerModel(ForgeweaveItems.GUIDE_BOOK, derivedItem("guide_book"));
+        blueprint();
         // The Dusk Cage (issue #886): original art, no upstream equivalent to derive from -- a
         // procedural sprite under the standard item texture folder, scripts/generate_dusk_cage_texture.py.
         singleLayerModel(ForgeweaveItems.DUSK_CAGE, itemTexture("dusk_cage"));
@@ -856,6 +858,22 @@ public final class ForgeweaveItemModelProvider {
                 .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(-80, -280, 40).translation(-1, -2, 2.5F).scale(0.9F))
                 .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(0, -90, 25).translation(1.13F, 3.2F, 1.13F).scale(0.68F))
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(0, 90, -25).translation(1.13F, 3.2F, 1.13F).scale(0.68F));
+    }
+
+    /**
+     * The paper blueprint (issue #1559): the empty sheet, with one {@code range_dispatch} entry per built-in
+     * tool that shows the sheet with its drawing. Original art, hand drawn, {@code textures/item/blueprint/}.
+     */
+    private void blueprint() {
+        Identifier blank = layerModel("blueprint", "item/generated", List.of(itemTexture("blueprint/blank")), null);
+        List<RangeSelectItemModel.Entry> drawings = new ArrayList<>();
+        for (int i = 0; i < ToolAssemblyRecipes.BUILT_IN.size(); i++) {
+            String path = "blueprint/" + ToolAssemblyRecipes.BUILT_IN.get(i).constants().id();
+            drawings.add(ItemModelUtils.override(ItemModelUtils.plainModel(
+                    layerModel(path, "item/generated", List.of(itemTexture(path)), null)), BlueprintItem.drawingThreshold(i)));
+        }
+        items.accept(ForgeweaveItems.BLUEPRINT.get(), ItemModelUtils.rangeSelect(
+                ForgeweaveItemProperties.BlueprintTool.INSTANCE, ItemModelUtils.plainModel(blank), drawings));
     }
 
     /**

@@ -76,7 +76,7 @@ final class PlannerChoices {
                 continue;
             }
             float value = sort == Sort.NAME ? 0.0F
-                    : plan.with(slot, id).preview(registries).map(sort::of).orElse(0.0F);
+                    : plan.with(slot, id).check(registries).map(result -> sort.of(result.built())).orElse(0.0F);
             list.add(new Choice(id, name, traits, armorNotes(registries, entry, plan, slot, material, traitIds), value));
         }
         Comparator<Choice> byName = Comparator.comparing(choice -> choice.name().getString());

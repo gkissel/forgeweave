@@ -15,8 +15,9 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
  */
 record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle tools, ScreenRectangle info,
         ScreenRectangle title, ScreenRectangle pin,
-        ScreenRectangle preview, ScreenRectangle parts, ScreenRectangle filter, ScreenRectangle sort,
-        ScreenRectangle picker,
+        ScreenRectangle preview, ScreenRectangle parts, ScreenRectangle modifiers, ScreenRectangle filter,
+        ScreenRectangle sort,
+        ScreenRectangle picker, ScreenRectangle blueprint,
         ScreenRectangle name, ScreenRectangle save, ScreenRectangle delete, ScreenRectangle bookmarks,
         ScreenRectangle code, ScreenRectangle export, ScreenRectangle importCode, ScreenRectangle status) {
 
@@ -28,7 +29,7 @@ record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle too
     private static final int TAB_PITCH = 27;
     static final int TOOL_CELL = 20;
     static final int LIST_ROW = 11;
-    static final int PART_ROWS = 4;
+    static final int PART_ROWS = 3;
     static final int PART_H = 18;
     /** The {@link ToolStationScreen#beam} that caps a side column reaches this far past it each way. */
     static final int BEAM_END = 2;
@@ -73,8 +74,10 @@ record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle too
 
         int partsX = x + PREVIEW_W + GAP;
         int partsH = PART_ROWS * PART_H;
-        int filterY = y + partsH + GAP;
+        int previewH = partsH + PART_H; // the parts, and the Modifiers button under them
+        int filterY = y + previewH + GAP;
         int pickerY = filterY + CONTROL_H + SPACE;
+        int blueprintY = bottom - CONTROL_H;
 
         int listY = y + CONTROL_H + SPACE;
         int statusY = bottom - STATUS_H;
@@ -87,11 +90,13 @@ record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle too
         return new PlannerLayout(compact, rect(px, py, PANEL_W, panelH), tools,
                 rect(px + PANEL_W + GAP, py + INFO_TOP, InfoPanel.WIDTH, panelH - INFO_TOP),
                 title, pin,
-                rect(x, y, PREVIEW_W, partsH),
+                rect(x, y, PREVIEW_W, previewH),
                 rect(partsX, y, x + CONTENT_W - partsX, partsH),
+                rect(partsX, y + partsH, x + CONTENT_W - partsX, PART_H),
                 rect(x, filterY, CONTENT_W - SORT_W - SPACE, CONTROL_H),
                 rect(x + CONTENT_W - SORT_W, filterY, SORT_W, CONTROL_H),
-                rect(x, pickerY, CONTENT_W, bottom - pickerY),
+                rect(x, pickerY, CONTENT_W, blueprintY - SPACE - pickerY),
+                rect(x, blueprintY, CONTENT_W, CONTROL_H),
                 rect(x, y, saveX - SPACE - x, CONTROL_H),
                 rect(saveX, y, SAVE_W, CONTROL_H),
                 rect(deleteX, y, DELETE_W, CONTROL_H),
@@ -107,10 +112,12 @@ record PlannerLayout(boolean compact, ScreenRectangle panel, ScreenRectangle too
         return rect(panel.left() + TAB_X + index * TAB_PITCH, panel.top() - TAB_STRIP, TAB_W, TAB_STRIP);
     }
 
-    /** The part buttons: one column of up to four, and more columns for a tool with more parts. */
+    /** The part buttons: one column of up to three, or pairs that share out the same height for more. */
     Cells partCells(int count) {
-        int columns = Math.max(1, (count + PART_ROWS - 1) / PART_ROWS);
-        return new Cells(parts, parts.width() / columns, PART_H, count);
+        if (count <= PART_ROWS) {
+            return new Cells(parts, parts.width(), PART_H, count);
+        }
+        return new Cells(parts, parts.width() / 2, parts.height() / Math.ceilDiv(count, 2), count);
     }
 
     private static ScreenRectangle rect(int x, int y, int width, int height) {
