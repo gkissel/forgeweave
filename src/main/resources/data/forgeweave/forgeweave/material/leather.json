@@ -1,0 +1,47 @@
+{
+  "handle": {
+    "durability_modifier": 1.0,
+    "durability": 20
+  },
+  "extra_durability": 30,
+  "bowstring": {
+    "modifier": 1.2
+  },
+  "plating": {
+    "helmet": {
+      "durability": 55,
+      "armor": 1.0
+    },
+    "chestplate": {
+      "durability": 80,
+      "armor": 3.0
+    },
+    "leggings": {
+      "durability": 75,
+      "armor": 2.0
+    },
+    "boots": {
+      "durability": 65,
+      "armor": 1.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_stone_tool",
+  "traits": {
+    "general": [
+      "forgeweave:heft"
+    ],
+    "armor": [
+      "forgeweave:bracingplate"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": "minecraft:leather",
+      "value": 144
+    }
+  ],
+  "repair_item": "minecraft:leather",
+  "enchantability": 15,
+  "color": "#A0522D"
+}

@@ -9,7 +9,7 @@ mod modrinth cc-tweaked 1.123.0 90a11a98ebdc84f4a9a8b26d6ca1197501cfe4e243c2f47d
 computer cc-tweaked
 recipes 3006
 recipes-off 3006
-materials 80
+materials 84
 
 # 26.3:
 # mod modrinth cc-tweaked 1.122.0 0ef8fabb8315d38bf04a61b35b5f1395c0fb75e0b0d84e46cf14786e693b5382c6e6733f517dee3ca4720b1378b1b79b318a54b95f087d42e550439e74e3cc5c cc-tweaked-26.3-forge-1.122.0.jar
