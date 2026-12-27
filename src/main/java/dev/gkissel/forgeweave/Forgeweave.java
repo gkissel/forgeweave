@@ -275,13 +275,13 @@ public class Forgeweave {
         // #680 -- crystalstrike's knockback-angle snap on the wearer (ModifierEvents#onKnockback).
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onArmorKnockback);
         // Providers register here, not in their own static initializers, so the order the pipeline
-        // runs them in is visible in one place. Materials' traits are first (COMBAT_SEAM's damage
+        // runs them in is visible in one place. Materials' traits are first (combatSeam's damage
         // fold plus, since #229, each trait's own seams -- see collectCombatSeams); M3's per-tool
         // innates and combat modifiers add theirs below as they land.
         CombatProviders.register(ForgeweaveTraits::collectCombatSeams);
         // #162/#163 -- combat modifiers batches 1 and 2 (smite, bane of arthropods, fiery, necrotic;
         // knockback, shulking, webbed): one shared provider walking the modifier list and consuming
-        // each entry's Modifier#combatSeam, the modifier-side counterpart to ForgeweaveTraits#COMBAT_SEAM
+        // each entry's Modifier#combatSeam, the modifier-side counterpart to ForgeweaveTraits#combatSeam
         // just above.
         CombatProviders.register(ForgeweaveModifiers.COMBAT_SEAMS);
         // #164/#155 -- per-tool innates: M1's retrofit (pickaxe pierce, shovel flatten, hatchet

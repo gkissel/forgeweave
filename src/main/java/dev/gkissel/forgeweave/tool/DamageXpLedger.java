@@ -177,8 +177,8 @@ public final class DamageXpLedger {
         }
     }
 
-    /** This tool's ledger id, minted and stored on the stack the first time it banks damage. */
-    private static UUID toolId(ItemStack tool) {
+    /** This tool's id, minted and stored on the stack the first time it banks damage or shoots. */
+    public static UUID toolId(ItemStack tool) {
         UUID id = tool.get(ForgeweaveDataComponents.TOOL_ID.get());
         if (id == null) {
             id = UUID.randomUUID();

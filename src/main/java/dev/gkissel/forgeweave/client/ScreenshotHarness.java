@@ -285,6 +285,9 @@ public final class ScreenshotHarness {
                     (level, pos) -> loadToolParts(level, pos, ForgeweaveItems.TOOL_BROADSWORD.get(),
                             Integer.MAX_VALUE, "atomic_matter_alloy"),
                     player -> selectTab(player, ForgeweaveItems.TOOL_BROADSWORD.get())),
+            // #1600: a bow whose panel says what its traits and modifiers add to every arrow.
+            new HarnessScreen("tool_station_launcher", ForgeweaveBlocks.TOOL_STATION,
+                    ScreenshotHarness::loadModifiedBow),
             // #733: the selection grid's second page (the Tool Forge's roster is the one that
             // overflows a page) and the placed-parts preview on a build tab.
             new HarnessScreen("tool_forge_selection_page2", ForgeweaveBlocks.TOOL_FORGE,
@@ -649,9 +652,9 @@ public final class ScreenshotHarness {
     private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
     /** Opt-in, {@code -PharnessNightVisionOnly}: capture the Night Vision helmet in a dark room and exit. */
     private static final String NIGHT_VISION_ONLY_PROPERTY = "forgeweave.screenshot_harness_night_vision_only";
-    /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station}, {@code tool_forge}, {@code tool_station_sword} and {@code tool_station_long_name}. */
+    /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station} up to {@code tool_station_launcher}. */
     private static final int PLANNER_STATIONS_FROM = 2;
-    private static final int PLANNER_STATIONS_TO = 6;
+    private static final int PLANNER_STATIONS_TO = 7;
     /** Which of {@link PlannerHarnessCaptures#SCENES} is on screen. */
     private static int plannerSceneIndex;
 
@@ -3557,6 +3560,22 @@ public final class ScreenshotHarness {
      * {@code ToolAssemblyRecipes} entry rather than on the selected tab, because since issue #1081 an
      * armor tab stands for four pieces and its representative is not necessarily the one asked for.
      */
+    private static void loadModifiedBow(ServerLevel level, BlockPos pos) {
+        ToolAssemblyRecipes.Entry entry =
+                ToolAssemblyRecipes.entryFor(new ItemStack(ForgeweaveItems.TOOL_SHORTBOW.get())).orElseThrow();
+        ItemStack bow = ToolAssemblyRecipes.assemble(level.registryAccess(), entry,
+                List.of(material("cobalt"), material("bone"), material("string"))).orElseThrow();
+        // Only materials of other mods give Keen Edge, and none of those are in this client.
+        List<Identifier> traits = new ArrayList<>(bow.get(ForgeweaveDataComponents.TRAITS.get()));
+        traits.add(material("keen_edge"));
+        bow.set(ForgeweaveDataComponents.TRAITS.get(), traits);
+        bow.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(material("sharpness"), 72),
+                new ModifierEntry(material("smite"), 24)));
+        if (level.getBlockEntity(pos) instanceof ToolStationBlockEntity station) {
+            station.container().setItem(ToolStationMenu.HEAD_SLOT, bow);
+        }
+    }
+
     private static void loadToolParts(ServerLevel level, BlockPos pos, Item tool, int count) {
         loadToolParts(level, pos, tool, count, "iron");
     }
