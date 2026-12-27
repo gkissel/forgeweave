@@ -143,6 +143,10 @@ class BookTextFitTest {
                     for (MaterialPageContent.TraitLine trait : group.traits()) {
                         assertFits(file, 0, text(trait.line()));
                     }
+                    for (MaterialPageContent.PlatingPiece piece : group.plating()) {
+                        assertFits(file, 10, piece.line().getSiblings().stream()
+                                .map(BookTextFitTest::statLine).collect(Collectors.joining()));
+                    }
                     armorBlocks += group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS) ? 1 : 0;
                 }
             }
@@ -153,6 +157,13 @@ class BookTextFitTest {
     private static void assertFits(Path file, int x, String line) {
         assertTrue(x + width(line) <= BookLayout.PAGE_TEXT_W,
                 file.getFileName() + ": \"" + line + "\" runs past the leaf's " + BookLayout.PAGE_TEXT_W + "px");
+    }
+
+    /** A stat line with its number filled in, or a plain piece of text. */
+    private static String statLine(Component line) {
+        return line.getContents() instanceof TranslatableContents text
+                ? lang.get(text.getKey()).getAsString().replace("%s", ((Component) text.getArgs()[0]).getString())
+                : line.getString();
     }
 
     /** A component in the mod's own English, which the test's language table does not hold. */

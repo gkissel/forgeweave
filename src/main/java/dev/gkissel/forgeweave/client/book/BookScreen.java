@@ -280,7 +280,9 @@ public class BookScreen extends Screen {
         for (int i = 0; i < this.sections.size(); i++) {
             sectionStartPage[i] = blocks.size();
             for (BookPage page : this.sections.get(i).pages()) {
-                blocks.add(blocksOf(page, sectionStartPage[i]));
+                // The A to Z copy of a material page shares the blocks its stage page was measured into.
+                blocks.add(page instanceof BookPage.MaterialByNamePage copy
+                        ? blocks.get(this.materialPages.get(copy.page().id())) : blocksOf(page, sectionStartPage[i]));
             }
         }
 
@@ -1262,9 +1264,15 @@ public class BookScreen extends Screen {
      */
     private void traitBlocks(List<Block> blocks, BookTraits.Family family) {
         titleBlock(blocks, Component.translatable(family.nameKey()).withStyle(ChatFormatting.DARK_GRAY));
+        if (family.sameSides()) {
+            worksOnBlock(blocks, family.rungs().getFirst());
+        }
         for (BookTraits.Rung rung : family.rungs()) {
             if (family.maxLevel() > 1) {
                 blocks.add(lineBlock(MaterialPageContent.traitLevel(rung.level()), TITLE_COLOR));
+            }
+            if (!family.sameSides()) {
+                worksOnBlock(blocks, rung);
             }
             bodyBlocks(blocks, MaterialPageContent.traitDescription(rung.id()));
             Component header = Component.translatable(MaterialPageContent.TRAIT_GRANTED_BY)
@@ -1275,6 +1283,12 @@ public class BookScreen extends Screen {
                 blocks.add(materialRowBlock(material));
             }
         }
+    }
+
+    /** The line saying whether a trait works on tools, armor or both (issue #1592). */
+    private void worksOnBlock(List<Block> blocks, BookTraits.Rung rung) {
+        BookTraits.worksOnKey(rung.sides()).ifPresent(key -> bodyBlocks(blocks,
+                Component.translatable(key).withStyle(ChatFormatting.ITALIC)));
     }
 
     /** One material row of a trait entry: a listing row that jumps to that material's page. */
@@ -1344,6 +1358,9 @@ public class BookScreen extends Screen {
             }
             graphics.drawString(this.font, name, x + 10, y + 1, TITLE_COLOR, false);
         }));
+        for (MaterialPageContent.PlatingPiece piece : group.plating()) {
+            blocks.add(platingPieceBlock(piece, page.id()));
+        }
         for (Component stat : group.stats()) {
             blocks.add(hoverLineBlock(stat, TEXT_COLOR));
         }
@@ -1353,6 +1370,21 @@ public class BookScreen extends Screen {
             // grant it are.
             blocks.add(hoverLineBlock(trait.line(), TEXT_COLOR, traitTarget(trait.id())));
         }
+    }
+
+    /** One plating piece (issue #1597): its icon at half scale, its durability and its armor. */
+    private Block platingPieceBlock(MaterialPageContent.PlatingPiece piece, ResourceLocation material) {
+        ItemStack part = piece.part();
+        part.set(ForgeweaveDataComponents.MATERIAL.get(), material);
+        Component line = piece.line();
+        return new Block(this.font.lineHeight + 1, (graphics, x, y) -> {
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, y, 0.0F);
+            graphics.pose().scale(0.5F, 0.5F, 1.0F);
+            graphics.renderItem(part, 0, 0);
+            graphics.pose().popPose();
+            graphics.drawString(this.font, line, x + 10, y, TEXT_COLOR, false);
+        }, List.of(Region.lines(0, 0, 10 + this.font.width(line), this.font.lineHeight, NO_TARGET, piece.tooltip())));
     }
 
     /**

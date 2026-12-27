@@ -3977,6 +3977,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // material page's trait list.
         add("book.forgeweave.trait.level", "Level %s");
         add("book.forgeweave.trait.granted_by", "Granted by:");
+        // #1592: what a trait works on, read off TraitSides and the parts its materials give it to.
+        add("book.forgeweave.trait.works_on.tools", "Works on tools");
+        add("book.forgeweave.trait.works_on.armor", "Works on armor");
+        add("book.forgeweave.trait.works_on.both", "Works on tools and armor");
         add("book.forgeweave.materials.traits", "Traits");
         add("book.forgeweave.materials.traits_index",
                 "One page per trait, with what each of its levels does and every material that grants it. "

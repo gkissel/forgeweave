@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -27,6 +28,7 @@ import net.minecraft.server.Bootstrap;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.client.book.BookContent;
+import dev.gkissel.forgeweave.client.book.BookPage;
 import dev.gkissel.forgeweave.client.book.BookSection;
 import dev.gkissel.forgeweave.client.book.SavedPage;
 import dev.gkissel.forgeweave.material.Material;
@@ -114,6 +116,21 @@ class SavedPageTest {
         assertEquals("tools.pickaxe", SavedPage.name(sections, tools + 3));
         // A material page is named by the material's registry path.
         assertTrue(SavedPage.find(sections, "materials.iron") >= 0, "no materials.iron page");
+    }
+
+    /**
+     * Issue #1592: a book closed in the A to Z run reopens there, and a bookmark saved before that run
+     * existed still opens the page among its stage.
+     */
+    @Test
+    void theAToZCopyOfAMaterialPageHasItsOwnBookmark() {
+        List<BookSection> sections = sections();
+        List<BookPage> pages = sections.stream().flatMap(section -> section.pages().stream()).toList();
+
+        assertInstanceOf(BookPage.MaterialPage.class, pages.get(SavedPage.find(sections, "materials.iron")));
+        BookPage.MaterialByNamePage copy = assertInstanceOf(BookPage.MaterialByNamePage.class,
+                pages.get(SavedPage.find(sections, "materials.a_to_z_iron")));
+        assertEquals("iron", copy.page().id().getPath());
     }
 
     /**

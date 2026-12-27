@@ -37,6 +37,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 import dev.gkissel.forgeweave.trait.TraitSides;
 
 /**
@@ -107,7 +108,7 @@ class BookMaterialPageTest {
 
     /**
      * Armor closes the page with its traits, under what the material gives as maille and as a large plate
-     * (issue #1481). The plating's own numbers differ per piece, so its tooltip has them.
+     * (issue #1481), and with what each plating piece gives (issue #1597).
      */
     @Test
     void aMaterialThatMakesArmorShowsTheTraitsItGivesIt() {
@@ -124,6 +125,26 @@ class BookMaterialPageTest {
                 "gui.forgeweave.stat.extra_armor"), bone.stats().stream().map(BookMaterialPageTest::key).toList());
         assertTrue(MaterialPageContent.statGroups(shipped("stone")).stream()
                 .noneMatch(group -> group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS)), "stone makes no armor");
+    }
+
+    /** Issue #1597: helmet to boots, each with the lines the piece's own tooltip has. */
+    @Test
+    void theArmorBlockShowsWhatEachPlatingPieceGives() {
+        Material iron = shipped("iron");
+        List<MaterialPageContent.PlatingPiece> pieces = MaterialPageContent.statGroups(iron).getLast().plating();
+
+        assertEquals(List.of("plating_helmet", "plating_chestplate", "plating_leggings", "plating_boots"),
+                pieces.stream().map(piece -> BuiltInRegistries.ITEM.getKey(piece.part().getItem()).getPath()).toList());
+        for (int i = 0; i < pieces.size(); i++) {
+            assertEquals(StationText.armorPartStats(ToolConstants.ARMOR.get(i), ToolConstants.Role.PLATING, iron),
+                    pieces.get(i).stats());
+            assertEquals(List.of("gui.forgeweave.stat.durability", "gui.forgeweave.stat.armor"),
+                    pieces.get(i).stats().stream().limit(2).map(BookMaterialPageTest::key).toList());
+        }
+        for (String material : List.of("bone", "stone")) {
+            assertEquals(List.of(), MaterialPageContent.statGroups(shipped(material)).getLast().plating(),
+                    material + " makes no plating");
+        }
     }
 
     /**

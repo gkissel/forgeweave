@@ -124,9 +124,47 @@ public final class MaterialPageContent {
 
     /**
      * One stat type's block: the parts that draw from it (a cycling icon upstream), the underlined
-     * name of the stat type, its stat lines and the traits a part of that kind grants.
+     * name of the stat type, its stat lines and the traits a part of that kind grants. The armor block
+     * of a material that makes plating also has its four pieces.
      */
-    public record StatGroup(PartItem.Kind kind, String nameKey, List<Component> stats, List<TraitLine> traits) {}
+    public record StatGroup(PartItem.Kind kind, String nameKey, List<PlatingPiece> plating,
+            List<Component> stats, List<TraitLine> traits) {
+
+        public StatGroup(PartItem.Kind kind, String nameKey, List<Component> stats, List<TraitLine> traits) {
+            this(kind, nameKey, List.of(), stats, traits);
+        }
+    }
+
+    /**
+     * One plating piece of a material (issue #1597): the part, and the stat lines the tooltip of a
+     * finished piece shows for it, which are durability, armor, toughness and knockback resistance.
+     */
+    public record PlatingPiece(ItemStack part, List<Component> stats) {
+
+        /** The two numbers that differ per piece, on one line. */
+        public Component line() {
+            return Component.empty().append(this.stats.get(0)).append("  ").append(this.stats.get(1));
+        }
+
+        /** The part's name over all four of its numbers. */
+        public List<Component> tooltip() {
+            List<Component> lines = new ArrayList<>(List.of(this.part.getHoverName()));
+            lines.addAll(this.stats);
+            return List.copyOf(lines);
+        }
+    }
+
+    /** The four plating pieces of {@code material}, helmet to boots; empty for one that makes no plating. */
+    private static List<PlatingPiece> platingPieces(Material material) {
+        if (!material.hasStatsFor(PartItem.Kind.PLATING)) {
+            return List.of();
+        }
+        return ToolConstants.ARMOR.stream().map(piece -> {
+            ToolConstants.PartSlot plating = piece.parts().getFirst();
+            return new PlatingPiece(new ItemStack(BuiltInRegistries.ITEM.get(plating.partId())),
+                    StationText.armorPartStats(piece, plating.role(), material));
+        }).toList();
+    }
 
     /**
      * The stat blocks this material carries, in upstream's {@code HEAD, HANDLE, EXTRA} order with
@@ -147,15 +185,16 @@ public final class MaterialPageContent {
         group(groups, material, PartItem.Kind.BOWSTRING, "bowstring", StationText.bowstringStats(material));
         group(groups, material, PartItem.Kind.SHAFT, "shaft", StationText.shaftStats(material));
         group(groups, material, PartItem.Kind.FLETCHING, "fletching", StationText.fletchingStats(material));
-        // The numbers a maille and a large plate give (issue #1481). Plating has four that differ per piece,
-        // which its own tooltip lists. All three give the same traits.
+        // The numbers a maille and a large plate give (issue #1481), and per piece what the plating gives
+        // (issue #1597). All three give the same traits.
         if (material.hasStatsFor(PartItem.Kind.PLATING) || material.hasStatsFor(PartItem.Kind.MAILLE)) {
             PartItem.Kind kind = material.hasStatsFor(PartItem.Kind.PLATING) ? PartItem.Kind.PLATING : PartItem.Kind.MAILLE;
             List<Component> numbers = new ArrayList<>(material.maille() ? StationText.mailleStats(material) : List.of());
             if (material.hasStatsFor(PartItem.Kind.HEAD)) {
                 numbers.add(StationText.largePlateStat(material));
             }
-            groups.add(new StatGroup(kind, ARMOR_TRAITS, List.copyOf(numbers), traitLines(material, kind)));
+            groups.add(new StatGroup(kind, ARMOR_TRAITS, platingPieces(material), List.copyOf(numbers),
+                    traitLines(material, kind)));
         } else if (material.hasStatsFor(PartItem.Kind.HEAD)) {
             groups.add(largePlate(material));
         }
