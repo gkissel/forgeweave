@@ -119,6 +119,7 @@ import dev.gkissel.forgeweave.modifier.ModifierDefinition; // #973
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
 import dev.gkissel.forgeweave.modifier.WorktableRecipe; // #1057
 import dev.gkissel.forgeweave.modifier.WornModifiers;
+import dev.gkissel.forgeweave.movement.DoubleJump;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles; // #482
 import dev.gkissel.forgeweave.ponder.ForgeweavePonderPlugin;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe; // #98
@@ -392,6 +393,7 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(WornModifiers::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(WornModifiers::onLoggedIn);
         NeoForge.EVENT_BUS.addListener(WornModifiers::onClone);
+        DoubleJump.register(NeoForge.EVENT_BUS); // #1498
         NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
         // #110/#664 -- Ponder is jar-in-jar embedded now (issue #664), but its API is still only
         // touched behind this ModList guard, so a repackaged install that strips the embedded jars
@@ -555,8 +557,9 @@ public class Forgeweave {
     }
 
     /**
-     * The Tool Station's rename field, planner fill and paper blueprint, the guide book's bookmark, the veinmine key, the
-     * spear's stab, a trait proc's particle/sound cue and the server's material forms ride custom payloads.
+     * The Tool Station's rename field, planner fill and paper blueprint, the guide book's bookmark, the veinmine
+     * key, the spear's stab, a double jump, a trait proc's particle/sound cue and the server's material forms ride
+     * custom payloads.
      */
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         RenameStationItemPayload.register(event.registrar("1"));
@@ -565,6 +568,7 @@ public class Forgeweave {
         SavedBookPagePayload.register(event.registrar("1"));
         VeinmineKey.Payload.register(event.registrar("1"));
         SpearAttack.StabPayload.register(event.registrar("1"));
+        DoubleJump.Payload.register(event.registrar("1"));
         TraitFeedbackPayload.register(event.registrar("1"));
         MaterialFormsPayload.register(event.registrar("1"));
         CasterViewPayload.register(event.registrar("1"));

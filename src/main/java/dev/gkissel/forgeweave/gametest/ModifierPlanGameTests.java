@@ -153,6 +153,44 @@ public class ModifierPlanGameTests {
         helper.succeed();
     }
 
+    /** Elytra Flight takes Double Jump's place, so paying for both would waste the wind charges. */
+    @GameTest(template = "empty")
+    public static void aPlanWithAModifierAndItsReplacementIsRefused(GameTestHelper helper) {
+        for (Blueprint both : List.of(chestplate(planned("double_jump", 1), planned("elytra_flight", 1)),
+                chestplate(planned("elytra_flight", 1), planned("double_jump", 1)),
+                chestplate(planned("double_jump", 1), planned("elytra_flight", 1), planned("creative_flight", 1)))) {
+            ModifierPlan.Result result = check(helper, both);
+            assertProblem(helper, result, "double_jump", "replaced");
+            helper.assertValueEqual(result.step(id("double_jump")).orElseThrow().level(), 0, "the double jump paid for");
+            helper.assertTrue(result.problem(id("elytra_flight")).isEmpty(), "elytra flight is fine");
+        }
+        helper.succeed();
+    }
+
+    /** Adding it to a full plan does what the station does: the old one leaves and its slot pays. */
+    @GameTest(template = "empty")
+    public static void addingTheStrongerModifierTakesTheWeakerOneOffThePlan(GameTestHelper helper) {
+        Blueprint full = chestplate(planned("double_jump", 1), planned("thorns", 2));
+        helper.assertTrue(check(helper, full).possible(), "three slots, all used");
+
+        Blueprint elytra = full.withModifier(id("elytra_flight"), 1);
+
+        helper.assertTrue(elytra.modifiers().equals(List.of(planned("thorns", 2), planned("elytra_flight", 1))),
+                "elytra flight for double jump, got " + elytra.modifiers());
+        helper.assertTrue(check(helper, elytra).possible(), "in the slot it gave back");
+        assertProblem(helper, check(helper, elytra.withModifier(id("double_jump"), 1)), "double_jump", "replaced");
+
+        // On the piece that was already built, the station asks for elytra flight and nothing else.
+        assertLeft(helper, elytra, check(helper, full).built(), "elytra_flight");
+        // A piece that already has elytra flight can never take double jump: it says so instead of asking for it.
+        List<Component> lines = ModifierPlanText.remaining(helper.getLevel().registryAccess(),
+                check(helper, chestplate(planned("double_jump", 1))), check(helper, elytra).built(), List.of());
+        helper.assertTrue(lines.stream().flatMap(line -> line.getSiblings().stream())
+                .anyMatch(line -> line.getContents() instanceof TranslatableContents text
+                        && text.getKey().equals("gui.forgeweave.planner.not_allowed")), "double jump: " + lines);
+        helper.succeed();
+    }
+
     /** What the station lists under the plan's name while the piece is worked on. */
     @GameTest(template = "empty")
     public static void theStationCountsAReplacedModifierAsDone(GameTestHelper helper) {

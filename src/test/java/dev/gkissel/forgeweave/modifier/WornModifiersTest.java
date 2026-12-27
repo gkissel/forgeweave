@@ -68,7 +68,8 @@ class WornModifiersTest {
             Map.entry("night_vision", new Row(Items.GOLDEN_CARROT, 8, 1)),
             // Issue #1498.
             Map.entry("deft", new Row(Items.REDSTONE_BLOCK, 4, 2)),
-            Map.entry("hushed", new Row(Items.ECHO_SHARD, 1, 1)));
+            Map.entry("hushed", new Row(Items.ECHO_SHARD, 1, 1)),
+            Map.entry("double_jump", new Row(Items.WIND_CHARGE, 8, 1)));
 
     private static RegistryOps<JsonElement> ops;
 

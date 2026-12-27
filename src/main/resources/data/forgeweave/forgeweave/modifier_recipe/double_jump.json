@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:double_jump",
+  "reagent": {
+    "item": "minecraft:wind_charge"
+  },
+  "cost": 1,
+  "max_level": 8
+}
