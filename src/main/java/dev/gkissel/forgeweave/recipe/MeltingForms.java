@@ -158,6 +158,8 @@ public final class MeltingForms {
     /** Mods whose own recipe for a form costs less metal than the form usually does, by mod id and family. */
     private static final Map<String, Map<String, Share>> CHEAPER = Map.of(
             "energizedpower", Map.of("gears", new Share(2, 1), "wires", new Share(1, 3)),
+            // It has no wire recipe. It makes every other mod's recipe give its own wire, ours for three nuggets too.
+            "elementarium", Map.of("wires", new Share(1, 3)),
             "modern_industrialization", Map.of("gears", new Share(2, 1)),
             // Its gear stamper recipe for Mekanism: More Machine takes one plate.
             "eternalores", Map.of("gears", new Share(1, 1)),

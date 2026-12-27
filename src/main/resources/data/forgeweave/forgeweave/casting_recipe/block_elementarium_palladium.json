@@ -1,11 +1,9 @@
 {
   "station": "basin",
-  "fluid": "forgeweave:molten_elementarium_chromium",
+  "fluid": "forgeweave:molten_elementarium_palladium",
   "amount": 1296,
   "result": {
-    "common_tag": [
-      "c:storage_blocks/chromium"
-    ]
+    "id": "elementarium:palladium_block"
   },
   "neoforge:conditions": [
     {
@@ -17,10 +15,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:storage_blocks/chromium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:palladium_block"
     }
   ]
 }

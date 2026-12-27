@@ -1,16 +1,13 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:clay_cast_nugget"
+    "item": "forgeweave:cast_nugget"
   },
   "fluid": "forgeweave:molten_elementarium_hafnium",
   "amount": 16,
   "result": {
-    "common_tag": [
-      "c:nuggets/hafnium"
-    ]
+    "id": "elementarium:hafnium_nugget"
   },
-  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -21,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/hafnium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:hafnium_nugget"
     }
   ]
 }

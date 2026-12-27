@@ -70,7 +70,7 @@ public final class ForgeweaveArmorScenes {
         scene.idle(10);
         scene.overlay().showText(70)
                 .attachKeyFrame()
-                .text("The plating you set in it picks the piece, and sets all of its stats")
+                .text("The plating you set in it picks the piece, and gives its armor and durability")
                 .pointAt(util.vector().blockSurface(STATION, Direction.SOUTH))
                 .placeNearTarget();
         scene.idle(80);
@@ -82,7 +82,7 @@ public final class ForgeweaveArmorScenes {
         scene.idle(10);
         scene.overlay().showText(70)
                 .attachKeyFrame()
-                .text("And a maille, which adds its material's traits and shows through the plating")
+                .text("And a maille, which gives toughness and knockback resistance and shows through the plating")
                 .pointAt(util.vector().blockSurface(STATION, Direction.SOUTH))
                 .placeNearTarget();
         scene.idle(80);

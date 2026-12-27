@@ -6,9 +6,7 @@
   "fluid": "forgeweave:molten_elementarium_chromium",
   "amount": 16,
   "result": {
-    "common_tag": [
-      "c:nuggets/chromium"
-    ]
+    "id": "elementarium:chromium_nugget"
   },
   "consumes_cast": true,
   "neoforge:conditions": [
@@ -21,10 +19,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/chromium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:chromium_nugget"
     }
   ]
 }

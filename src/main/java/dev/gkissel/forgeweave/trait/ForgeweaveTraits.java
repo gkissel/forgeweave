@@ -126,6 +126,7 @@ import dev.gkissel.forgeweave.item.CapturedMob;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
+import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -481,7 +482,7 @@ public final class ForgeweaveTraits {
      * stonebound generalizes before adding a second wear-scaling trait), and the numbers are
      * unchanged -- {@code speed + wearCurve * 1}, effective blocks only.
      */
-    public static final Trait STONEBOUND = new StatScalesWithWear(StatScalesWithWear.Stat.MINING_SPEED, 1.0F);
+    public static final Trait STONEBOUND = StatScalesWithWear.of(StatScalesWithWear.Stat.MINING_SPEED, 1.0F);
 
     /**
      * The "old tcon" wear curve {@code TraitStonebound} and {@code TraitJagged} share verbatim:
@@ -834,31 +835,86 @@ public final class ForgeweaveTraits {
 
         @Override
         public void inventoryTick(ItemStack stack, ServerLevel level, LivingEntity holder) {
-            if (holder.getMainHandItem() != stack || holder.tickCount % SHOCKING_MOVE_SAMPLE_TICKS != 0) {
-                return;
+            if (holder.getMainHandItem() == stack && chargeByMoving(stack, holder)) {
+                spawnShockingFullChargeFeedback(level, holder);
             }
-            ShockingCharge charge = stack.get(ForgeweaveDataComponents.SHOCKING_CHARGE.get());
-            if (charge == null) {
-                // First sample only establishes the position baseline, like upstream's zero-valued tag.
-                setShockingCharge(stack, new ShockingCharge(0.0F, holder.getX(), holder.getY(), holder.getZ()));
-                return;
-            }
-            if (charge.isFull()) {
-                return;
-            }
-            double dx = holder.getX() - charge.x();
-            double dy = holder.getY() - charge.y();
-            double dz = holder.getZ() - charge.z();
-            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist < SHOCKING_MOVE_MIN) {
-                return;
-            }
-            dist = Math.min(dist, SHOCKING_MOVE_CAP);
-            float next = Math.min(ShockingCharge.FULL,
-                    charge.charge() + (float) (dist * SHOCKING_CHARGE_PER_BLOCK_MOVED));
-            addShockingCharge(stack, level, holder, new ShockingCharge(next, holder.getX(), holder.getY(), holder.getZ()));
         }
     };
+
+    /**
+     * Shocking's movement half, shared with {@link #STATIC_SHELL}: 2 charge a block, sampled every 5
+     * ticks. Answers whether this sample filled the charge.
+     */
+    private static boolean chargeByMoving(ItemStack stack, LivingEntity holder) {
+        if (holder.tickCount % SHOCKING_MOVE_SAMPLE_TICKS != 0) {
+            return false;
+        }
+        ShockingCharge charge = stack.get(ForgeweaveDataComponents.SHOCKING_CHARGE.get());
+        if (charge == null) {
+            // First sample only establishes the position baseline, like upstream's zero-valued tag.
+            setShockingCharge(stack, new ShockingCharge(0.0F, holder.getX(), holder.getY(), holder.getZ()));
+            return false;
+        }
+        if (charge.isFull()) {
+            return false;
+        }
+        double dx = holder.getX() - charge.x();
+        double dy = holder.getY() - charge.y();
+        double dz = holder.getZ() - charge.z();
+        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist < SHOCKING_MOVE_MIN) {
+            return false;
+        }
+        dist = Math.min(dist, SHOCKING_MOVE_CAP);
+        float next = Math.min(ShockingCharge.FULL,
+                charge.charge() + (float) (dist * SHOCKING_CHARGE_PER_BLOCK_MOVED));
+        ShockingCharge moved = new ShockingCharge(next, holder.getX(), holder.getY(), holder.getZ());
+        setShockingCharge(stack, moved);
+        return moved.isFull();
+    }
+
+    /**
+     * What one full piece deals. A set discharges all four into one blow, so 8, against the 5 a
+     * shocking tool deals.
+     */
+    private static final float STATIC_SHELL_DAMAGE = 2.0F;
+
+    /**
+     * Electrum's armor half (issue #1481). {@link #SHOCKING} needs the main hand, so a worn piece never
+     * charged. This one charges by moving the way the tool does, in the same component, and a full
+     * piece discharges into whoever lands a melee blow on the wearer. A shield takes it too and
+     * charges while it is held.
+     */
+    public static final Trait STATIC_SHELL = new Trait() {
+        @Override
+        public void inventoryTick(ItemStack stack, ServerLevel level, LivingEntity holder) {
+            if (defends(holder, stack) && chargeByMoving(stack, holder)) {
+                TraitFeedback.fire(this, TraitFeedback.Kind.SHOCK, level, holder);
+            }
+        }
+
+        @Override
+        public void onDefend(CombatDefense defense, DefendedBlow blow) {
+            LivingEntity attacker = defense.attacker();
+            if (attacker == null || attacker != defense.source().getDirectEntity() || attacker == defense.defender()
+                    || blow.damage() <= 0.0F) {
+                return;
+            }
+            ItemStack piece = defense.tool();
+            ShockingCharge charge = shockingCharge(piece, defense.defender());
+            if (charge.isFull()) {
+                setShockingCharge(piece, charge.discharged());
+                SecondaryDamage.deal(attacker, defense.level().damageSources().lightningBolt(), STATIC_SHELL_DAMAGE);
+                TraitFeedback.fire(this, TraitFeedback.Kind.SHOCK, defense.level(), attacker);
+            }
+        }
+    };
+
+    /** Whether {@code holder} wears {@code stack}, or holds it as a shield. */
+    private static boolean defends(LivingEntity holder, ItemStack stack) {
+        return wornSlot(holder, stack) != null || stack.getItem() instanceof PlateShieldItem
+                && (holder.getMainHandItem() == stack || holder.getOffhandItem() == stack);
+    }
 
     /** Writes accrued charge, firing the full-charge cue on the transition to full (upstream's addCharge sound). */
     private static void addShockingCharge(ItemStack stack, ServerLevel level, LivingEntity holder, ShockingCharge newCharge) {
@@ -1004,22 +1060,33 @@ public final class ForgeweaveTraits {
     private static final int TASTY_CHICKENWING = 2;
     private static final int TASTY_NOM_COST = 5;
 
+    /** A worn piece feeds its wearer only this low on food, so a set does not spend itself on every snack. */
+    private static final int TASTY_WORN_FOOD_LEVEL = 5 * TASTY_CHICKENWING;
+
     /**
-     * Slime wood. Upstream {@code TraitTasty}: while held by a hungry player, a random chance per
+     * Pig iron. Upstream {@code TraitTasty}: while held by a hungry player, a random chance per
      * tick to take a bite out of the tool -- +1 food for 5 durability. Base chance 1% (+2% while the
      * holder is missing health); below 10 food the chance grows by 0.25% per missing food point and
      * shrinks by 0.5% per saturation point; above 10 food only the base chance applies; at full
      * hunger ({@code needsFood()} false) it never eats. A bite that the tool lacks the durability
      * for is skipped ({@code nom}'s guard).
+     *
+     * <p>A worn piece bites as well since issue #1481, each piece on its own roll. Upstream has no armor,
+     * so the limits are Forgeweave's: it waits for {@link #TASTY_WORN_FOOD_LEVEL}, because armor is worn
+     * all day and a tool is held for a moment, and it stops before the bite that would break the piece.
      */
     public static final Trait TASTY = new Trait() {
         @Override
         public void inventoryTick(ItemStack stack, ServerLevel level, LivingEntity holder) {
-            if (!(holder instanceof Player player) || player.getMainHandItem() != stack) {
+            if (!(holder instanceof Player player)) {
+                return;
+            }
+            boolean held = player.getMainHandItem() == stack;
+            if (!held && wornSlot(player, stack) == null) {
                 return;
             }
             FoodData food = player.getFoodData();
-            if (!food.needsFood()) {
+            if (!food.needsFood() || !held && food.getFoodLevel() > TASTY_WORN_FOOD_LEVEL) {
                 return;
             }
             float chance = 0.01F;
@@ -1041,12 +1108,26 @@ public final class ForgeweaveTraits {
      * a GameTest can drive it deterministically, past the per-tick roll above.
      */
     public static void tastyNom(ItemStack stack, ServerLevel level, Player player) {
-        if (ToolItem.isBroken(stack) || stack.getMaxDamage() - stack.getDamageValue() < TASTY_NOM_COST) {
+        EquipmentSlot worn = wornSlot(player, stack);
+        int left = stack.getMaxDamage() - stack.getDamageValue();
+        // A piece breaks with 1 point left, and nobody should lose their armor to a snack.
+        if (ToolItem.isBroken(stack) || left < TASTY_NOM_COST || worn != null && left <= TASTY_NOM_COST + 1) {
             return;
         }
         player.getFoodData().eat(1, 0.0F);
         level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.8F, 1.0F);
-        stack.hurtAndBreak(TASTY_NOM_COST, player, EquipmentSlot.MAINHAND);
+        stack.hurtAndBreak(TASTY_NOM_COST, player, worn == null ? EquipmentSlot.MAINHAND : worn);
+    }
+
+    /** The armor slot {@code stack} is worn in, or {@code null}. */
+    @Nullable
+    private static EquipmentSlot wornSlot(LivingEntity wearer, ItemStack stack) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.isArmor() && wearer.getItemBySlot(slot) == stack) {
+                return slot;
+            }
+        }
+        return null;
     }
 
     /** Vintage's two magnitudes: the maintainer decision recorded on issue #230 (2026-08-13). */
@@ -2437,7 +2518,7 @@ public final class ForgeweaveTraits {
      * piece, rising as it nears breaking.
      */
     public static final Trait BATTLEWORN =
-            new StatScalesWithWear(StatScalesWithWear.Stat.PROTECTION, BATTLEWORN_COEFFICIENT);
+            StatScalesWithWear.of(StatScalesWithWear.Stat.PROTECTION, BATTLEWORN_COEFFICIENT);
 
     /** A trait whose whole behavior is one worn-armor seam (the four protections). */
     private static Trait defendTrait(CombatSeam seam) {
@@ -3621,6 +3702,7 @@ public final class ForgeweaveTraits {
             // #230 M3.2 stateful/special traits.
             Map.entry(id("alien"), ALIEN),
             Map.entry(id("shocking"), SHOCKING),
+            Map.entry(id("static_shell"), STATIC_SHELL),
             Map.entry(id("slimey_green"), SLIMEY_GREEN),
             Map.entry(id("slimey_blue"), SLIMEY_BLUE),
             Map.entry(id("baconlicious"), BACONLICIOUS),

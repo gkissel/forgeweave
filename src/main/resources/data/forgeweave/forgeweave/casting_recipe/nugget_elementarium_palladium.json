@@ -3,12 +3,10 @@
   "cast": {
     "item": "forgeweave:cast_nugget"
   },
-  "fluid": "forgeweave:molten_elementarium_vanadium",
+  "fluid": "forgeweave:molten_elementarium_palladium",
   "amount": 16,
   "result": {
-    "common_tag": [
-      "c:nuggets/vanadium"
-    ]
+    "id": "elementarium:palladium_nugget"
   },
   "neoforge:conditions": [
     {
@@ -20,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/vanadium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:palladium_nugget"
     }
   ]
 }

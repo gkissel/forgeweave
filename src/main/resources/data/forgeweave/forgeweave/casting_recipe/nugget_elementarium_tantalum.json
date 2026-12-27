@@ -3,12 +3,10 @@
   "cast": {
     "item": "forgeweave:cast_nugget"
   },
-  "fluid": "forgeweave:molten_elementarium_hafnium",
+  "fluid": "forgeweave:molten_elementarium_tantalum",
   "amount": 16,
   "result": {
-    "common_tag": [
-      "c:nuggets/hafnium"
-    ]
+    "id": "elementarium:tantalum_nugget"
   },
   "neoforge:conditions": [
     {
@@ -20,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/hafnium"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:tantalum_nugget"
     }
   ]
 }

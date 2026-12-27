@@ -254,6 +254,22 @@ are new pairings of existing traits: `warded` mirrors `stonewake`'s full-health 
 `enderclearance` is the closest worn answer to a confusing hit, and `overshield` spends the
 overslime pool `overlord` builds.
 
+### Issue #1481: traits that ran on armor and did nothing
+
+The guard read hooks, so a trait whose hook exists on armor but gives up on a worn piece passed it.
+Five materials had one. Each has a trait that works when worn now, and the tool side is unchanged.
+
+| Material | Idle on armor | Armor side now | What ties them |
+| --- | --- | --- | --- |
+| `zanite` | `stonebound` | `battleworn` | the more it wears the better it works: faster digging in the hand, more protection when worn |
+| `warspar` | `warmemory`, `warcharge` | `backlash` | the tool banks kills for the next blow; the armor banks the blows you take and gives them back |
+| `psigem` | `solar_recharge` with no buffer to fill | `solar_recharge`, `energized` | sunlight fills a buffer that is spent before durability |
+| `pig_iron` | `tasty`, main hand only | `tasty`, now also when worn | it feeds a hungry holder with its own durability |
+| `electrum` | `shocking`, main hand only | `static_shell` (new, own) | moving charges it; the tool discharges into what you hit, the armor into whoever hits you |
+
+`TraitReachabilityTest#everyWornHookGetsPastItsOwnChecks` runs each armor hook on a worn piece and
+compares the ones that give up with `TraitSides.HELD_ONLY`.
+
 ## One-sided materials
 
 Twenty-five materials build tools and no armor at all, so the rule asks nothing of them on the armor

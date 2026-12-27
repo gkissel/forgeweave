@@ -1,6 +1,13 @@
 {
   "neoforge:conditions": [
     {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "elementarium"
+      }
+    },
+    {
       "type": "neoforge:item_exists",
       "item": "forgeweave:cobalt_small_dust"
     },

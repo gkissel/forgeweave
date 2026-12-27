@@ -236,9 +236,9 @@ public final class ForgeweaveItems {
     /**
      * The four armor platings and the maille (issue #677, M4-2; docs/SCOPE.md D9/D12), the 1.20
      * clone's {@code TinkerToolParts#plating} ({@code EnumObject<ArmorItem.Type, ToolPartItem>},
-     * one item per piece) and {@code TinkerToolParts#maille}. A plating is the piece's whole stat
-     * block ({@link PartItem.Kind#PLATING}); the maille is statless ({@link PartItem.Kind#MAILLE}),
-     * traits and the inner texture layer only. Assembly into armor is #678.
+     * one item per piece) and {@code TinkerToolParts#maille}. A plating gives the piece armor and
+     * durability ({@link PartItem.Kind#PLATING}); the maille gives toughness, knockback resistance and
+     * the inner texture layer ({@link PartItem.Kind#MAILLE}). Assembly into armor is #678.
      */
     public static final DeferredItem<PartItem> PART_PLATING_HELMET = part("plating_helmet", PartItem.Kind.PLATING);
     public static final DeferredItem<PartItem> PART_PLATING_CHESTPLATE = part("plating_chestplate", PartItem.Kind.PLATING);

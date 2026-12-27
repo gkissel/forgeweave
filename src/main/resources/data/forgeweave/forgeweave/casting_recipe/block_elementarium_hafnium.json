@@ -1,11 +1,9 @@
 {
   "station": "basin",
-  "fluid": "forgeweave:molten_elementarium_tantalum",
+  "fluid": "forgeweave:molten_elementarium_hafnium",
   "amount": 1296,
   "result": {
-    "common_tag": [
-      "c:storage_blocks/tantalum"
-    ]
+    "id": "elementarium:hafnium_block"
   },
   "neoforge:conditions": [
     {
@@ -17,10 +15,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:storage_blocks/tantalum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:hafnium_block"
     }
   ]
 }

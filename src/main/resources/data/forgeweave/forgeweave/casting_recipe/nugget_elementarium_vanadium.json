@@ -1,16 +1,13 @@
 {
   "station": "table",
   "cast": {
-    "item": "forgeweave:clay_cast_nugget"
+    "item": "forgeweave:cast_nugget"
   },
-  "fluid": "forgeweave:molten_elementarium_tantalum",
+  "fluid": "forgeweave:molten_elementarium_vanadium",
   "amount": 16,
   "result": {
-    "common_tag": [
-      "c:nuggets/tantalum"
-    ]
+    "id": "elementarium:vanadium_nugget"
   },
-  "consumes_cast": true,
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -21,10 +18,8 @@
       "toggle": "elementariumMaterials"
     },
     {
-      "type": "forgeweave:common_tag_filled",
-      "tags": [
-        "c:nuggets/tantalum"
-      ]
+      "type": "neoforge:item_exists",
+      "item": "elementarium:vanadium_nugget"
     }
   ]
 }

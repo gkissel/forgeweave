@@ -1,8 +1,17 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+import io.netty.channel.embedded.EmbeddedChannel;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -101,6 +110,69 @@ public class SmelteryMeltingGameTests {
         core.loadWithComponents(empty, registries);
         helper.assertTrue(core.meltingItems().stream().allMatch(ItemStack::isEmpty), "expected the melted ore to be gone");
         helper.succeed();
+    }
+
+    /**
+     * With no fuel there is no melt tick to send the core's items along with. A client watching still has to
+     * hear about every item that goes in or comes out, once per tick however many slots changed, and about
+     * nothing when nothing did.
+     */
+    @GameTest(template = "smeltery")
+    public static void aCoreWithoutFuelSendsItsItemsOncePerTick(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 3, 3, 2);
+        BlockPos corePos = SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.STANDARD_CORE.get());
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(corePos);
+        ServerPlayer watcher = helper.makeMockServerPlayerInLevel();
+        watcher.setPos(Vec3.atCenterOf(helper.absolutePos(corePos)));
+        helper.getLevel().getChunkSource().move(watcher);
+
+        helper.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    itemCountsSent(helper, watcher, corePos); // the chunk and the core as it was built
+                    core.insertForMelting(new ItemStack(Items.IRON_ORE, 18));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(itemCountsSent(helper, watcher, corePos), List.of(18), "packets for 18 ores put in");
+                    for (int slot = 0; slot < 18; slot++) {
+                        core.itemHandler().extractItem(slot, 1, false);
+                    }
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(itemCountsSent(helper, watcher, corePos), List.of(0), "packets for 18 ores taken by a hopper");
+                    core.meltingContainer().clearContent();
+                    core.itemHandler().extractItem(0, 1, false);
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(itemCountsSent(helper, watcher, corePos), List.of(), "packets for emptying an empty core");
+                    insert(helper, core, Items.IRON_ORE);
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(itemCountsSent(helper, watcher, corePos), List.of(1), "packets for one ore put in");
+                    SmelteryGameTests.openMenu(helper, corePos).quickMoveStack(watcher, 0);
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(itemCountsSent(helper, watcher, corePos), List.of(0), "packets for one ore taken by hand");
+                    helper.getLevel().getServer().getPlayerList().remove(watcher);
+                })
+                .thenSucceed();
+    }
+
+    /** How many items each packet about the core at {@code corePos} named, since the last call. */
+    private static List<Integer> itemCountsSent(GameTestHelper helper, ServerPlayer watcher, BlockPos corePos) {
+        Queue<Object> sent = ((EmbeddedChannel) watcher.connection.getConnection().channel()).outboundMessages();
+        List<Integer> counts = new ArrayList<>();
+        for (Object packet = sent.poll(); packet != null; packet = sent.poll()) {
+            if (packet instanceof ClientboundBlockEntityDataPacket data && data.getPos().equals(helper.absolutePos(corePos))) {
+                counts.add(data.getTag().getCompound("melting").getList("Items", Tag.TAG_COMPOUND).size());
+            }
+        }
+        return counts;
     }
 
     /** A processed ore starts at its own amount in a Standard Core, so a Nether Core gives a third more: 192 mB. */
