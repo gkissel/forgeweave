@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.block;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -769,6 +770,33 @@ public final class ForgeweaveBlocks {
         SlimeFamily family = new SlimeFamily(colour, congealed, slimeBlock);
         SLIME_FAMILIES.add(family);
         return family;
+    }
+
+    private static final Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> SLIME_CHANNELS = registerSlimeChannels();
+
+    /** The six slime channels by colour, in colour order (issue #1497). */
+    public static Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> slimeChannels() {
+        return SLIME_CHANNELS;
+    }
+
+    /**
+     * Upstream {@code BlockSlimeChannel}: {@code Material.CLAY}, hardness 0, {@code SoundType.SLIME} and
+     * nothing to collide with. {@code forceSolidOn} is the part of the clay material that keeps running
+     * water from washing it away.
+     */
+    private static Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> registerSlimeChannels() {
+        Map<SlimeColour, DeferredBlock<SlimeChannelBlock>> channels = new EnumMap<>(SlimeColour.class);
+        for (SlimeColour colour : SlimeColour.values()) {
+            channels.put(colour, BLOCKS.register(colour.id() + "_slime_channel",
+                    () -> new SlimeChannelBlock(BlockBehaviour.Properties.of()
+                            .mapColor(colour.mapColor())
+                            .instabreak()
+                            .sound(SoundType.SLIME_BLOCK)
+                            .forceSolidOn()
+                            .noCollission()
+                            .noOcclusion())));
+        }
+        return Collections.unmodifiableMap(channels);
     }
 
     /**
