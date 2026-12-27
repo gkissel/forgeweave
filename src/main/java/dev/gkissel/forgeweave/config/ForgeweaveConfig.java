@@ -253,7 +253,7 @@ public final class ForgeweaveConfig {
 
     /**
      * The gadgets family: the Slimesling in every colour, the Drying Rack, the stone torch, stone
-     * ladder, stone rod, wooden rail and punji sticks. Off, their crafting recipes stop matching and
+     * ladder, stone rod, wooden rail, punji sticks and slime channels. Off, their recipes stop matching and
      * they leave the creative tab; one already in a world still works.
      *
      * @see #HARVEST_TOOLS
@@ -1150,7 +1150,7 @@ public final class ForgeweaveConfig {
                 .define("armor", true);
         GADGETS = builder
                 .comment("If true, gadgets (the Slimesling in every colour, the Drying Rack, and the small stone, wood",
-                        "and punji gadgets) can be crafted and obtained.")
+                        "and punji gadgets, and the slime channels) can be crafted and obtained.")
                 .define("gadgets", true);
         SMELTERY = builder
                 .comment("If true, the smeltery melts, alloys and casts. With this off its blocks stay placeable",

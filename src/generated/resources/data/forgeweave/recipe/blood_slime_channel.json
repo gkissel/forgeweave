@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:gated_smelting",
+  "category": "blocks",
+  "cookingtime": 200,
+  "experience": 0.15,
+  "ingredient": "forgeweave:blood_congealed_slime",
+  "result": {
+    "count": 3,
+    "id": "forgeweave:blood_slime_channel"
+  }
+}
