@@ -962,12 +962,22 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return false;
     }
 
+    /**
+     * Puts {@code stack} in {@code slot} and tells every client watching, because clients draw the items and
+     * no melt tick sends them while nothing melts (issue #1601). The chunk sends a changed block once at the
+     * end of the tick, so changing many slots in one tick costs one packet.
+     */
     private void setMeltingItem(int slot, ItemStack stack) {
-        meltingItems.set(slot, stack);
+        // An empty slot always holds ItemStack.EMPTY itself. A stack the caller already shrank to nothing
+        // is a different object, so taking an item out still counts as a change.
+        boolean changed = !stack.isEmpty() || meltingItems.get(slot) != ItemStack.EMPTY;
+        meltingItems.set(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
         meltProgress[slot] = 0;
         meltRecipes[slot] = null;
         meltStalled[slot] = false; // #290: a new (or removed) item has no finished melt to be stalled on
-        setChanged();
+        if (changed) {
+            syncToClients();
+        }
         armMeltTick();
     }
 
