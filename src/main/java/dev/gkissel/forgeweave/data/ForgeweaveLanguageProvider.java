@@ -166,6 +166,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
         add("forgeweave.configuration.lumberAxeSneak", "Sneak to Break One Block with the Lumber Axe");
+        add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -271,6 +272,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.PUNJI_STICKS, "Punji Sticks");
         add("tooltip.forgeweave.punji_sticks", "Pointy! Also sticks to walls.");
         addItem(ForgeweaveItems.STONE_STICK, "Stone Rod");
+        // Upstream calls every slime channel but blood's plainly "Slime Channel"; the other colours take
+        // their colour into the name, as the congealed blocks do.
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.GREEN), "Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.BLUE), "Blue Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.PURPLE), "Purple Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.BLOOD), "Blood Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.MAGMA), "Magma Slime Channel");
+        addBlock(ForgeweaveBlocks.slimeChannels().get(SlimeColour.PINK), "Pink Slime Channel");
+        add("tooltip.forgeweave.slime_channel", "Flows like water, feels like gelatin");
 
         // Grout (docs/SCOPE.md M2 issue #93; block per issue #129), name ported from upstream 1.12's
         // tile.tconstruct.soil.grout.name entry (NOTICE.md).
@@ -591,9 +601,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
             addBlock(color.block(), titleCase(color.dye().getName()) + " Stained Clear Glass");
             addBlock(color.borderless(), titleCase(color.dye().getName()) + " Stained Borderless Clear Glass");
             addBlock(color.glinting(), titleCase(color.dye().getName()) + " Stained Glinting Borderless Clear Glass");
+            addBlock(color.pane(), titleCase(color.dye().getName()) + " Stained Clear Glass Pane");
         }
         addBlock(ForgeweaveBlocks.BORDERLESS_CLEAR_GLASS, "Borderless Clear Glass"); // #1282
         addBlock(ForgeweaveBlocks.GLINTING_BORDERLESS_CLEAR_GLASS, "Glinting Borderless Clear Glass");
+        addBlock(ForgeweaveBlocks.CLEAR_GLASS_PANE, "Clear Glass Pane"); // #1494
 
         // What a core reports when a player uses it (issue #95: "the controller reports why an
         // invalid structure fails to form"). Positions are passed as three numbers so the message
@@ -1181,6 +1193,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // this world has no definition for, so the station can build nothing from it.
         add("gui.forgeweave.tool_station.wrong_material_part",
                 "One or multiple items have an unsupported material for this tool.");
+
+        // Issue #1510: what another mod's worker is told where a player would see an empty result slot.
+        add("gui.forgeweave.playerless.no_station", "There is no station to work at here.");
+        add("gui.forgeweave.playerless.nothing_to_make", "These items don't make anything here.");
 
         // The captions a rejection takes an info panel over with (issue #378), upstream's gui.error
         // and gui.warning. Errors are crafts that were refused, warnings are loadouts that were
@@ -2278,6 +2294,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.guarded_gaze.name", "Guarded Gaze");
         add("modifier.forgeweave.guarded_gaze.description", "Looking at an enderman does not anger it. 1 level, "
                 + "on a helmet.");
+        // #1495 -- a Forgeweave original too.
+        add("modifier.forgeweave.night_vision.name", "Night Vision");
+        add("modifier.forgeweave.night_vision.description", "You see in the dark for as long as you wear the helmet. "
+                + "Works once all 8 golden carrots are in.");
 
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
@@ -4406,6 +4426,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.gadgets.punji_sticks.title", "Punji Sticks");
         add("book.forgeweave.gadgets.punji_sticks.text",
                 "5 sugar cane in an X make 3 Punji Sticks. They stick to floors, walls and ceilings, and fall off when the block they sit on is gone.\n\nAnything that walks into them takes 3 damage and gets Slowness II for 1 second. Falling onto them hurts more: 1.5 damage per block fallen, plus 2. Punji Sticks next to each other on the same face join up with extra sticks between them.");
+        // Numbers from ForgeweaveRecipeProvider#slimeChannelRecipes and SlimeChannelBlock.
+        add("book.forgeweave.gadgets.slime_channel.title", "Slime Channels");
+        add("book.forgeweave.gadgets.slime_channel.text",
+                "Smelt 1 congealed slime in a furnace to get 3 Slime Channels of its colour. They lie on floors, walls and ceilings, half a block thick.\n\nThe slime carries items, mobs and players along, up walls too. It flows towards the edge or corner you click. Click the middle to send it the way you look, and sneak to turn it around. Channels that meet at an edge join into 1 stream.\n\nThe slime breaks your fall, and items in it never despawn. A redstone signal stops the flow.");
 
         // Issue #651: the tool pages' "Properties:" and modifier pages' "Effects:" bullet lists --
         // upstream ContentTool#properties / ContentModifier#effects, headers from the 1.12 book's
@@ -4737,6 +4761,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Fits any armor piece", "One level only", "Costs 1 modifier slot");
         modifierEffects("guarded_gaze",
                 "Nothing covers your view, unlike a worn pumpkin", "Costs 1 carved pumpkin",
+                "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
+        modifierEffects("night_vision",
+                "A Night Vision potion keeps its own time", "Costs 8 golden carrots",
                 "Only fits a helmet, heavy or light", "One level only", "Costs 1 modifier slot");
 
         // Issue #796: the built-in Legacy resource pack's display name (Options > Resource Packs).

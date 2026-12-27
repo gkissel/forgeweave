@@ -61,8 +61,8 @@ class PlateGearCastingTest {
             boolean clay = cast.contains(":clay_");
             assertEquals("table", row.get("station").getAsString(), entry.getKey());
             assertEquals(clay, row.has("consumes_cast") && row.get("consumes_cast").getAsBoolean(), entry.getKey());
-            JsonArray tags = row.getAsJsonObject("result").getAsJsonArray("common_tag");
-            assertTrue(row.getAsJsonArray("neoforge:conditions").contains(filled(tags)), entry.getKey() + " must wait for an item");
+            JsonArray tags = tags(row);
+            assertTrue(row.getAsJsonArray("neoforge:conditions").contains(waitsFor(row)), entry.getKey() + " must wait for an item");
             for (JsonElement tag : tags) {
                 String metal = tag.getAsString().substring(("c:" + form + "s/").length());
                 JsonObject melt = melts.entrySet().stream()
@@ -101,7 +101,7 @@ class PlateGearCastingTest {
                         long found = casts.values().stream().filter(row -> form.equals(form(row))
                                 && row.getAsJsonObject("cast").get("item").getAsString().equals(cast)
                                 && row.get("fluid").equals(melt.get("fluid"))
-                                && row.getAsJsonObject("result").getAsJsonArray("common_tag").toString().contains('"' + made + '"')
+                                && tags(row).toString().contains('"' + made + '"')
                                 && row.getAsJsonArray("neoforge:conditions").asList().containsAll(gate(melt))).count();
                         if (found != 1) {
                             missing.add(entry.getKey() + ": " + found + " rows pour " + made + " through " + cast);
@@ -126,13 +126,32 @@ class PlateGearCastingTest {
         }
     }
 
-    /** {@code plate} or {@code gear} for a row that pours one of those by tag, else {@code null}. */
-    private static String form(JsonObject row) {
+    /**
+     * The tags a row pours from. Elementarium ships no tag files for {@code common_tag} to read, so its rows
+     * name {@code elementarium:palladium_plate}, which the mod puts in {@code c:plates/palladium} itself.
+     */
+    private static JsonArray tags(JsonObject row) {
         JsonObject result = row.getAsJsonObject("result");
-        if (!result.has("common_tag")) {
+        if (result.has("common_tag")) {
+            return result.getAsJsonArray("common_tag");
+        }
+        JsonArray tags = new JsonArray();
+        String id = result.has("id") ? result.get("id").getAsString() : "";
+        for (String form : INGOTS.keySet()) {
+            if (id.startsWith("elementarium:") && id.endsWith("_" + form)) {
+                tags.add("c:" + form + "s/" + id.substring("elementarium:".length(), id.length() - form.length() - 1));
+            }
+        }
+        return tags;
+    }
+
+    /** {@code plate} or {@code gear} for a row that pours one of those, else {@code null}. */
+    private static String form(JsonObject row) {
+        JsonArray tags = tags(row);
+        if (tags.isEmpty()) {
             return null;
         }
-        String tag = result.getAsJsonArray("common_tag").get(0).getAsString();
+        String tag = tags.get(0).getAsString();
         return INGOTS.keySet().stream().filter(form -> tag.startsWith("c:" + form + "s/")).findFirst().orElse(null);
     }
 
@@ -147,10 +166,17 @@ class PlateGearCastingTest {
         return melt.has("neoforge:conditions") ? melt.getAsJsonArray("neoforge:conditions").asList() : List.of();
     }
 
-    private static JsonObject filled(JsonArray tags) {
+    /** The condition that keeps a row out while nothing it could pour is there. */
+    private static JsonObject waitsFor(JsonObject row) {
+        JsonObject result = row.getAsJsonObject("result");
         JsonObject condition = new JsonObject();
-        condition.addProperty("type", "forgeweave:common_tag_filled");
-        condition.add("tags", tags);
+        if (result.has("id")) {
+            condition.addProperty("type", "neoforge:item_exists");
+            condition.add("item", result.get("id"));
+        } else {
+            condition.addProperty("type", "forgeweave:common_tag_filled");
+            condition.add("tags", result.get("common_tag"));
+        }
         return condition;
     }
 

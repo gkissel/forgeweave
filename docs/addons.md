@@ -22,6 +22,7 @@ The test addon is not published. It lives in the GameTest-only `gametest` source
 | Smeltery wall, floor, tank and I-O blocks | block tag | block tag | block tag |
 | Reclaiming an upgrade on a part swap | — | — | `UpgradeHosts.register` |
 | Granting tool XP | — | — | `ToolLeveling.addXp` |
+| Running the smeltery and the stations without a player | — | — | `ForgeweaveSmithing` |
 | Guide book sections and pages | **no** | **no** | **no** |
 | Part kinds, armor piece kinds | **no** | **no** | **no** |
 
@@ -418,8 +419,146 @@ That is a server where 85 of Forgeweave's own materials passed their `neoforge:c
 
 The same caveat applies to JEI: its display-recipe budget was measured against Forgeweave's own material roster, so an install with several large addons builds larger lists than anything CI measures.
 
+## Running the stations without a player
+
+A villager, a golem or a machine from your mod can do a smith's whole job: melt ore, open faucets, cast parts, build tools, repair them, swap parts, and add or remove modifiers. `ForgeweaveSmithing.stations()` works at blocks and `ForgeweaveSmithing.gear()` answers questions about tools, parts and materials. Both follow the rules a player follows, because they run the code behind the menus. A large tool still needs a Tool Forge, and a family or material the server switched off stays off.
+
+Call them on the server thread, from common setup on. They throw an `IllegalStateException` before that, and everything that takes a `ServerLevel` throws one on any other thread.
+
+`VillageSmith` is the example. The test that uses it starts a villager with raw iron and coal and ends with a repaired steel broadsword.
+
+<!-- from src/gametest/java/dev/gkissel/forgeweave/gametest/addon/VillageSmith.java -->
+```java
+/**
+ * Works at a Tool Station, Tool Forge or Part Builder with what lies in those slots of the villager's
+ * bag. Returns {@code null} when it worked, or what a player would have read instead.
+ */
+static Component work(ServerLevel level, BlockPos station, Villager smith, int... slots) {
+    SimpleContainer bag = smith.getInventory();
+    List<ItemStack> inputs = IntStream.of(slots).mapToObj(bag::getItem).toList();
+    StationResult made = ForgeweaveSmithing.stations().work(level, station, inputs, smith, false);
+    if (!made.succeeded()) {
+        return made.refusal();
+    }
+    // The inputs are paid for by now. What was made and what is left over still needs a place.
+    Stream.concat(Stream.of(made.output()), made.returned().stream())
+            .map(bag::addItem)
+            .filter(noRoom -> !noRoom.isEmpty())
+            .forEach(smith::spawnAtLocation);
+    return null;
+}
+
+/** Sets a Caster to make {@code part} out of the metal that is put into it. */
+static boolean prepareCaster(ServerLevel level, BlockPos caster, ResourceLocation part) {
+    Stations stations = ForgeweaveSmithing.stations();
+    return ForgeweaveSmithing.gear().part(level, part).flatMap(PartInfo::cast)
+            .map(cast -> stations.setCast(level, caster, cast) && stations.setSource(level, caster, null))
+            .orElse(false);
+}
+```
+
+### Working at a station
+
+`Stations.work` takes the block's position and a stack for each slot, does one job and returns a `StationResult`. The block and the stacks decide the job, and `action` says which it was.
+
+| Block | Stacks | `action` |
+| --- | --- | --- |
+| Tool Station, Tool Forge | one part per slot, in the order of `GearType.parts` | `ASSEMBLE` |
+| Tool Station, Tool Forge | a tool, then its repair material | `REPAIR` |
+| Tool Station, Tool Forge | a tool, then new parts for it | `SWAP_PARTS` |
+| Tool Station, Tool Forge | a tool, then what a modifier takes | `MODIFY` |
+| Part Builder | a pattern, then one or two stacks of material | `MAKE_PART` |
+| Stencil Table | a blank pattern, or a cut one if the server allows that | `MAKE_PATTERN` |
+| Modifier Worktable | a tool, then the two reagent slots | `REWORK_MODIFIERS` |
+
+- The stacks are yours. The call shrinks them by what the job costs, and never touches items a player left in the station. Store `output` and `returned` yourself: `returned` holds the shards left over at a Part Builder, the parts a swap took off and the dry sponge of a Modifier Worktable.
+- A repair works on a broken tool too. The tool keeps its level, XP, modifiers, embossment, name and enchantments, and each repair makes the next one restore less, as it does for a player. A part swap keeps the level, XP, modifiers, name and enchantments as well.
+- With `simulate` set to `true` nothing is shrunk and you get the same answer.
+- A refusal spends nothing. `refusal` is the message a player would read at that station, ready to show. Where a player only sees an empty result slot, it says that these items don't make anything.
+- Never shrink a stack that belongs to someone's item handler. Pass copies instead, then take the counts in `used` out of the handler.
+- `worker` is optional and decides where the crafting sound comes from. No advancement, statistic or XP is given to anyone.
+- Forgeweave doesn't check claims or any other protection. Ask the claim mod before you send a worker to a block.
+- A position with no station, or in a chunk that isn't loaded, is refused as well. The same stack object in two slots, or more stacks than the station has slots, throws an `IllegalArgumentException`.
+
+The Stencil Table and the Modifier Worktable have buttons, and `work` takes the player's pick as `choice`. `choices` lists what there is to pick:
+
+- At the Stencil Table it is the item id of the pattern, such as `forgeweave:pattern_sword_blade`.
+- At the Modifier Worktable it is the id of a modifier on the tool. A wet sponge takes a level off it. A compass moves it one place on, or one place back if the compass is in the second slot and the first is an empty stack. The compass isn't used up. Paper and glass hide and show how the modifiers look, and need no choice.
+
+### Faucets, casting tables and other blocks to click
+
+These calls do what a click or a button does, and each one can be read as well.
+
+| Call | Block | What it does |
+| --- | --- | --- |
+| `setPouring`, `isPouring` | faucet | Opens or closes it. An open faucet fills the table below and then stops by itself, so opening it once makes one cast. |
+| `takeByHand` | casting table, casting basin | Takes the result, or the cast once the result is gone. Gives nothing while there is fluid on the table. |
+| `takeByHand` | drying rack | Takes what hangs there, dry or not. |
+| `takeByHand` | Seared Caster, Alloy Caster | Takes back one stack that waits to be melted. |
+| `setAlloying`, `SmelteryState.alloying` | smeltery core | Switches alloying on or off. |
+| `setFlow`, `flow` | seared channel, Casters, Caster Hub | Sets what one side lets through. |
+| `setItemMoving`, `itemMoving` | Casters, Caster Hub | Sets whether the block pulls and pushes items, and whether a Hub fills one Caster before the next. |
+| `setOverdrive`, `isOverdriven` | energized tank | Switches overdrive on or off. |
+
+To cast a part, put its cast into slot 0 of the table, call `pourFirst` with the metal, and open the faucet. Take the part out once it has cooled. Then `takeByHand` gives the cast back, and the table is free for another.
+
+With a duct in place of the drain you don't need `pourFirst`. Put a bucket of the metal into the duct's item slot and only that metal comes through. Read the slot to see the filter, and take the bucket out to clear it. The bucket has to be a full one, as it does for a player, and a worker can fill an empty one at a drain.
+
+### The smeltery and the Casters
+
+`smeltery` reads a core: whether it stands, its heat, its fuel, the fluids inside and what melts in each slot. `melting` says what an item would melt into there and whether it is hot enough. `pourFirst` moves a fluid to the bottom, where a drain or a faucet takes from first. It works for a seared reservoir too.
+
+`caster` reads a seared Caster or an Alloy Caster, and `setCast`, `setAlloy` and `setSource` change what a player sets on its screen. Casts are built into a Caster, so no cast item is needed. The Casting Basin item stands for the basin.
+
+A Caster that casts from the smeltery's tank makes as many at once as the metal allows and goes on until the metal runs out. For one sword blade, let it melt items and put in two ingots.
+
+Moving items and fluids needs no Forgeweave class. These blocks have the NeoForge capabilities:
+
+| Block | Items | Fluids and energy |
+| --- | --- | --- |
+| Smeltery core | one item in each melting slot, in and out | only the fluid that upgrades the core |
+| Chute | the core's slots | none |
+| Drain | none | the smeltery's tank: the bottom fluid first, or the one you name |
+| Duct | its filter slot, one full bucket | the smeltery's tank, that filter's fluid only |
+| Seared tank | none | fluid, which is also where fuel goes |
+| Energized tank | none | energy, and the fluid sample |
+| Casting table, casting basin | slot 0 takes a cast while it is empty, slot 1 gives the result | fill it with exactly what the recipe needs |
+| Seared Caster, Alloy Caster, Caster Hub | in and out as each face is set. With no side given, both | leftover metal, out only |
+| Seared channel | none | fluid, only in: at the top, and at each side set to `IN` |
+| Pattern Chest, Part Chest, seared furnace | in and out | none |
+| Drying rack | in, and out once it is dry | none |
+| Tool Station, Tool Forge, Part Builder, Stencil Table, Modifier Worktable | none, use `work` | none |
+
+A hopper or a pipe never gets a cast back out of a casting table. Use `takeByHand` for that.
+
+### What is left to you
+
+- The Crafting Station runs vanilla recipes. Ask the recipe manager for those.
+- To name a tool, set `minecraft:custom_name` on the stack.
+- A seared furnace doesn't tell how far it is. Wait until the finished item shows up in its slot.
+- Items a player left inside a station stay there, since they are the player's.
+
+### Gear without a block
+
+`Gear.info` tells what a stack is, whether it is broken and what each part is made of. `types` and `type` list the tools and armor with their parts in order. `part` has the pattern, the cast, the cost in millibuckets (144 to an ingot) and the materials for one part.
+
+`buildForFree` makes a finished tool out of nothing. It is there for trades and rewards, and it is the only call here that makes an item nobody paid for. A loot table can do the same with the `forgeweave:assemble_tool` function and no Java.
+
+To recognize our gear by tag, these are the ones it is in:
+
+- `minecraft:swords`, `axes`, `pickaxes`, `shovels`, `hoes`, `head_armor`, `chest_armor`, `leg_armor` and `foot_armor`.
+- `c:tools/melee_weapon`, `mining_tool`, `ranged_weapon`, `bow`, `crossbow`, `shield`, `spear`, `mace` and `shear`.
+- `forgeweave:large_tools`, for what only a Tool Forge builds.
+- `c:casts` and `c:patterns`, for the casts and patterns.
+
+A broken tool keeps its tags. Ask `Gear.info` before you hand it to a fighter.
+
+### Level and wear on a mob
+
+In melee, a mob's weapon earns no XP and loses no durability. Armor on a mob earns XP and levels from the blows it takes, and doesn't wear out either. Player armor and weapons do both.
+
 ## Stability
 
 What is promised, for how long, and how a break is announced: [ADR-0006](adr/0006-addon-api-stability.md).
 
-The short version. Datapack JSON shapes and the stack serialization contract are stable from the release the api package shipped in. The Java API under `dev.gkissel.forgeweave.api` is provisional for one minor release, then stable on the same terms. Everything outside that package is internal and may change without notice, whatever its visibility.
+The short version. Datapack JSON shapes and the stack serialization contract are stable from the release the api package shipped in. The Java API under `dev.gkissel.forgeweave.api` is provisional for one minor release, then stable on the same terms. The `api.smithing` package is newer than the rest, so its provisional release is the first one that carries it. Everything outside that package is internal and may change without notice, whatever its visibility.

@@ -79,7 +79,7 @@ public abstract class CasterBlockEntity extends CasterPartBlockEntity {
     public static final int LEFTOVER_LIMIT = 4 * MeltingRecipe.VALUE_BLOCK;
 
     /** Below this a melt tick makes no progress, see {@link MeltHeat#heatStep}. */
-    private static final int MIN_HEAT = 100;
+    static final int MIN_HEAT = 100;
 
     private static final String TAG_CAST = "cast";
     private static final String TAG_INPUT = "input";

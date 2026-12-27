@@ -36,6 +36,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.api.smithing.StationResult;
 import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
@@ -376,11 +377,12 @@ public final class ToolAssemblyRecipes {
      * spend from each input slot, indexed by slot -- what lets every recipe here share one output
      * slot: assembly always spends one of each part, a repair spends the tool plus only as many
      * repair items as it actually consumed, an embossment spends one of everything it matched.
+     * {@code returned} is what comes back besides the output, which only a part exchange has.
      */
-    record Result(ItemStack output, List<Integer> slotsUsed) {
+    record Result(StationResult.Action action, ItemStack output, List<Integer> slotsUsed, List<ItemStack> returned) {
 
-        static Result of(ItemStack output, int... slotsUsed) {
-            return new Result(output, Arrays.stream(slotsUsed).boxed().toList());
+        static Result of(StationResult.Action action, ItemStack output, int... slotsUsed) {
+            return new Result(action, output, Arrays.stream(slotsUsed).boxed().toList(), List.of());
         }
     }
 
@@ -483,7 +485,8 @@ public final class ToolAssemblyRecipes {
             Exchange swap = exchange.get();
             return swap.output().isEmpty()
                     ? Optional.empty()
-                    : Optional.of(new Result(swap.output(), swap.slotsUsed()));
+                    : Optional.of(new Result(StationResult.Action.SWAP_PARTS, swap.output(), swap.slotsUsed(),
+                            swap.displacedParts()));
         }
         // Embossing before modifier application: a donor tool part is nothing any modifier recipe
         // accepts, so the two can never both match, and trying the more specific one first keeps the
@@ -518,7 +521,7 @@ public final class ToolAssemblyRecipes {
         Arrays.fill(oneOfEach, 1);
         return Fortification.resolve(registries, toolStack, freeSlots)
                 .filter(outcome -> !outcome.output().isEmpty())
-                .map(outcome -> Result.of(outcome.output(), oneOfEach));
+                .map(outcome -> Result.of(StationResult.Action.MODIFY, outcome.output(), oneOfEach));
     }
 
     /**
@@ -535,7 +538,7 @@ public final class ToolAssemblyRecipes {
         Arrays.fill(oneOfEach, 1);
         return Embossing.resolve(registries, toolStack, freeSlots)
                 .filter(outcome -> !outcome.output().isEmpty())
-                .map(outcome -> Result.of(outcome.output(), oneOfEach));
+                .map(outcome -> Result.of(StationResult.Action.MODIFY, outcome.output(), oneOfEach));
     }
 
     /**
@@ -1025,7 +1028,8 @@ public final class ToolAssemblyRecipes {
                     List<Integer> slotsUsed = new ArrayList<>(1 + freeSlots.size());
                     slotsUsed.add(1);
                     slotsUsed.addAll(outcome.used());
-                    return new Result(grantEnchantments(registries, outcome.output()), slotsUsed);
+                    return new Result(StationResult.Action.MODIFY, grantEnchantments(registries, outcome.output()),
+                            slotsUsed, List.of());
                 });
     }
 
@@ -1070,9 +1074,11 @@ public final class ToolAssemblyRecipes {
         List<ResourceLocation> materialIds = new ArrayList<>(entry.slotCount());
         for (int i = 0; i < entry.slotCount(); i++) {
             ResourceLocation id = inputs.get(i).get(ForgeweaveDataComponents.MATERIAL.get());
-            if (id == null || !MaterialFamily.materialEnabled(id)) {
+            if (id == null || !MaterialFamily.materialEnabled(id)
+                    || PartItem.hasUnusableMaterial(registries, inputs.get(i))) {
                 // A switched-off material group (issue #1336) builds nothing new. Refused here and not
-                // in #assemble, which also re-derives the stats of tools that already exist.
+                // in #assemble, which also re-derives the stats of tools that already exist. Nor does a
+                // material without this part's stats, which #assemble would throw over.
                 return Optional.empty();
             }
             materialIds.add(id);
@@ -1081,7 +1087,8 @@ public final class ToolAssemblyRecipes {
         // One of every part it used, and nothing from a slot this tool doesn't have.
         int[] used = new int[entry.slotCount()];
         Arrays.fill(used, 1);
-        return assemble(registries, entry, materialIds).map(output -> Result.of(output, used));
+        return assemble(registries, entry, materialIds)
+                .map(output -> Result.of(StationResult.Action.ASSEMBLE, output, used));
     }
 
     /**
@@ -1564,7 +1571,7 @@ public final class ToolAssemblyRecipes {
         for (int count : spend) {
             slotsUsed.add(count);
         }
-        return Optional.of(new Result(result, slotsUsed));
+        return Optional.of(new Result(StationResult.Action.REPAIR, result, slotsUsed, List.of()));
     }
 
     /**
