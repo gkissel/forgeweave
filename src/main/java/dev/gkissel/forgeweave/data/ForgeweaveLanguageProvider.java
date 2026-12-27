@@ -1099,6 +1099,60 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.sort.attack", "Attack");
         add("gui.forgeweave.planner.sort.armor", "Armor");
         add("gui.forgeweave.planner.sort.toughness", "Toughness");
+        // Issue #1562: modifiers in the planner.
+        add("gui.forgeweave.planner.modifiers", "Modifiers");
+        add("gui.forgeweave.planner.sort.planned", "Added first");
+        add("gui.forgeweave.planner.filter_modifiers", "Filter by name or effect");
+        add("gui.forgeweave.planner.no_modifier_matches", "No modifier matches");
+        add("gui.forgeweave.planner.removed_modifiers", "Removed: %s");
+        add("gui.forgeweave.planner.missing_modifier", "Missing modifier: %s");
+        add("gui.forgeweave.planner.slots.none", "free");
+        add("gui.forgeweave.planner.slots.one", "1 slot");
+        add("gui.forgeweave.planner.slots.many", "%s slots");
+        add("gui.forgeweave.planner.level", "Level %s of %s");
+        add("gui.forgeweave.planner.up_to_level", "Up to level %s");
+        add("gui.forgeweave.planner.takes", "Modifier slots: %s");
+        add("gui.forgeweave.planner.next_level_takes", "Modifier slots for the next level: %s");
+        add("gui.forgeweave.planner.costs", "Costs %s");
+        add("gui.forgeweave.planner.cost", "Modifier cost");
+        add("gui.forgeweave.planner.cost.item", "%s %s");
+        add("gui.forgeweave.planner.cost.any", "%s %s or similar");
+        add("gui.forgeweave.planner.cost.or", "%s or %s");
+        add("gui.forgeweave.planner.cost.held", "%s/%s %s");
+        // The last word of a list row. The whole refusal is in the row's tooltip.
+        add("gui.forgeweave.planner.refused", "can't add");
+        add("gui.forgeweave.planner.refused.no_slots", "no slot");
+        add("gui.forgeweave.planner.refused.max_level", "max");
+        add("gui.forgeweave.planner.refused.incompatible_trait", "clashes");
+        add("gui.forgeweave.planner.refused.incompatible_modifiers", "clashes");
+        add("gui.forgeweave.planner.refused.incompatible_enchantment", "clashes");
+        add("gui.forgeweave.planner.refused.requires_elytra_flight", "needs Elytra");
+        add("gui.forgeweave.planner.refused.modifiers_disabled", "off");
+        // The same refusals, and what can be wrong with a code, for the title line. At most 116 pixels wide:
+        // PlannerTitleTextTest measures them and says which refusal has none.
+        add("gui.forgeweave.planner.title_says", "Can't be added");
+        add("gui.forgeweave.planner.title_says.no_slots", "No modifier slots left");
+        add("gui.forgeweave.planner.title_says.needs_slots", "Needs %s free slots");
+        add("gui.forgeweave.planner.title_says.max_level", "Already at max level");
+        add("gui.forgeweave.planner.title_says.incompatible_trait", "Clashes with a trait");
+        add("gui.forgeweave.planner.title_says.incompatible_modifiers", "Clashes with a modifier");
+        add("gui.forgeweave.planner.title_says.incompatible_enchantment", "Enchantment clash");
+        add("gui.forgeweave.planner.title_says.requires_elytra_flight", "Needs Elytra Flight");
+        add("gui.forgeweave.planner.title_says.modifiers_disabled", "Modifiers are off");
+        add("gui.forgeweave.planner.title_says.apotheosis_sockets_disabled", "Gem sockets are off");
+        add("gui.forgeweave.planner.title_says.unsupported_tool", "Doesn't fit this item");
+        add("gui.forgeweave.planner.title_says.surgebound_out_of_order", "Wrong crystal order");
+        add("gui.forgeweave.planner.title_says.unavailable", "Not in this world");
+        add("gui.forgeweave.planner.title_says.not_a_code", "Not a blueprint code");
+        add("gui.forgeweave.planner.title_says.unknown_tool", "Unknown tool");
+        add("gui.forgeweave.planner.title_says.wrong_part_count", "Wrong part count");
+        add("gui.forgeweave.planner.title_says.unknown_material", "Unknown material");
+        add("gui.forgeweave.planner.title_says.no_materials", "No material fits it");
+        // On the station's panel, for the pinned plan.
+        add("gui.forgeweave.planner.then_add", "Then add");
+        add("gui.forgeweave.planner.nothing_left", "Nothing left to add.");
+        add("gui.forgeweave.planner.not_allowed", "Not allowed here");
+        add("gui.forgeweave.modifier.unavailable", "Nothing in this world applies that modifier.");
         add("gui.forgeweave.planner.error.not_a_code", "That is not a blueprint code.");
         add("gui.forgeweave.planner.error.unknown_tool", "This world has no tool called %s.");
         add("gui.forgeweave.planner.error.wrong_part_count", "The code has the wrong number of parts for %s.");

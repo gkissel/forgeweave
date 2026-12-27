@@ -18,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ToolTooltip;
+import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierPlan;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
 
 /** The planner's stat panel: the station's {@link InfoPanel} with its text, scroll and slider drag. */
@@ -41,17 +43,20 @@ final class PlannerStats {
     }
 
     /** Describes {@code built}, or says what the panel is for when it is empty. The scroll stays, so materials can be compared. */
-    void show(@Nullable HolderLookup.Provider registries, ItemStack built, boolean forgeOnly, ScreenRectangle area) {
+    void show(@Nullable HolderLookup.Provider registries, @Nullable ModifierPlan.Result plan, boolean forgeOnly,
+            ScreenRectangle area) {
+        ItemStack built = plan == null ? ItemStack.EMPTY : plan.built();
         this.area = area;
         name = built.isEmpty() ? null : built.getHoverName();
         lines = built.isEmpty() ? List.of(Component.translatable("gui.forgeweave.planner.stats_hint")
-                .withStyle(ChatFormatting.GRAY)) : lines(registries, built, forgeOnly);
+                .withStyle(ChatFormatting.GRAY)) : lines(registries, plan, forgeOnly);
         scroll(0);
     }
 
-    /** The station's own info-panel text for the built item, plus the planner's two extra lines. */
-    private static List<Component> lines(@Nullable HolderLookup.Provider registries, ItemStack built,
+    /** The station's own info-panel text for the built item, plus what its modifiers cost and where it is built. */
+    private static List<Component> lines(@Nullable HolderLookup.Provider registries, ModifierPlan.Result plan,
             boolean forgeOnly) {
+        ItemStack built = plan.built();
         List<Component> lines = new ArrayList<>(StationText.toolStats(built));
         ToolTooltip.tierLine(registries, built).ifPresent(lines::add);
         List<Component> armorParts = StationText.armorParts(registries, built);
@@ -70,7 +75,14 @@ final class PlannerStats {
                 : traits);
         lines.addAll(StationText.armorTraitNotes(registries, built));
         lines.add(null);
-        lines.addAll(StationText.toolModifiers(built));
+        if (!plan.steps().isEmpty()) {
+            lines.add(Component.translatable("gui.forgeweave.tool_station.modifiers").withStyle(ChatFormatting.UNDERLINE));
+        }
+        lines.addAll(StationText.toolModifiers(built, entry -> ModifierPlanText.name(entry.id(),
+                ForgeweaveModifiers.displayLevel(entry.id(), entry.level()))));
+        if (registries != null) {
+            lines.addAll(ModifierPlanText.summary(registries, plan));
+        }
         if (forgeOnly) {
             lines.add(null);
             lines.add(Component.translatable("gui.forgeweave.planner.forge_only").withStyle(ChatFormatting.GOLD));

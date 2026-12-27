@@ -368,7 +368,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         int buttonsX = plannerButtonsX();
         int buttonsY = plannerButtonsY();
         addRenderableWidget(new PlannerWidgets.TextButton(panelStyle(), Component.translatable("gui.forgeweave.planner.open"),
-                        () -> minecraft.gui.setScreen(new PlannerScreen(this))))
+                        () -> minecraft.gui.setScreen(new PlannerScreen(this, planOfLoadedTool()))))
                 .place(new ScreenRectangle(buttonsX, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
         pinned = PlannerBookmarks.pinned().flatMap(code -> {
             try {
@@ -386,6 +386,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         updateInfo();
     }
 
+    /** The plan of the finished tool in the station, which is how a player copies one (issue #1562). */
+    private Optional<Blueprint> planOfLoadedTool() {
+        return Blueprint.of(menu.getSlot(ToolStationMenu.HEAD_SLOT).getItem());
+    }
+
     private int plannerButtonsX() {
         return leftPos + grid.x(0);
     }
@@ -398,10 +403,14 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         return topPos - PLANNER_BUTTON_GAP - PLANNER_BUTTON_H;
     }
 
-    /** The one-click fill (issue #1240): the server redoes every check, see {@code FillBlueprintPayload}. */
+    /**
+     * The one-click fill (issue #1240): the server redoes every check, see {@code FillBlueprintPayload}. Only
+     * the parts are sent. Modifiers go on a finished tool, by hand and by the station's usual rules.
+     */
     private void assemblePinned() {
         if (pinned != null && pinnedFill().filter(BlueprintFill::complete).isPresent()) {
-            ClientPacketDistributor.sendToServer(new FillBlueprintPayload(menu.containerId, pinned.encode()));
+            ClientPacketDistributor.sendToServer(new FillBlueprintPayload(menu.containerId,
+                    pinned.withModifiers(List.of()).encode()));
         }
     }
 
@@ -554,6 +563,9 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         }
         if (pinned != null && subject.isEmpty()) {
             describePinned(pinned);
+        } else if (pinned != null && !pinned.modifiers().isEmpty()
+                && Blueprint.of(subject).filter(pinned::sameParts).isPresent()) {
+            describeModifiersLeft(pinned, subject);
         }
         StationMenu.Rejection rejection = menu.rejection();
         if (rejection != null) {
@@ -622,7 +634,23 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                     .append(Blueprint.part(entry, slot, blueprint.materials().get(slot)).getHoverName());
             lines.add(name.copy().withStyle(missing ? ChatFormatting.RED : carried ? ChatFormatting.WHITE : ChatFormatting.GREEN));
         }
+        blueprint.check(registries()).map(ModifierPlanText::later).ifPresent(lines::addAll);
         traitLines = lines;
+    }
+
+    /** The plan's second half: its tool is built, so say which modifiers it still needs. The traits move below. */
+    private void describeModifiersLeft(Blueprint blueprint, ItemStack tool) {
+        List<ItemStack> carried = new ArrayList<>(minecraft.player.getInventory().getNonEquipmentItems());
+        carried.add(minecraft.player.getOffhandItem());
+        blueprint.check(registries()).ifPresent(whole -> {
+            List<Component> lines = new ArrayList<>(ModifierPlanText.remaining(registries(), whole, tool, carried));
+            lines.add(null);
+            lines.add(traitCaption.copy().withStyle(ChatFormatting.UNDERLINE));
+            lines.addAll(traitLines);
+            traitLines = lines;
+            traitCaption = Component.translatable("gui.forgeweave.planner.pinned_caption",
+                    new ItemStack(tool.getItem()).getHoverName());
+        });
     }
 
     /** " * Part Name" per required component, red while its slot doesn't hold that part yet. */
