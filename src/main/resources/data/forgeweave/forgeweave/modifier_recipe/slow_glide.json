@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:slow_glide",
+  "reagent": {
+    "item": "minecraft:phantom_membrane"
+  },
+  "cost": 1,
+  "max_level": 4
+}

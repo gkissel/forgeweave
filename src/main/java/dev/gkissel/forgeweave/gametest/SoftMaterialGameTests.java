@@ -134,13 +134,21 @@ public class SoftMaterialGameTests {
         helper.succeed();
     }
 
-    /** At the Tool Station none of the items is a modifier reagent, so a repair item can't turn into a modifier. */
+    /**
+     * At the Tool Station none of the items that repair something is a modifier reagent, so a repair
+     * item can't turn into a modifier. A material with no head and no plating repairs nothing, which
+     * leaves phantom membrane free to be Slow Glide's reagent (issue #1498).
+     */
     @GameTest(template = "empty")
-    public static void noModifierTakesTheItems(GameTestHelper helper) {
+    public static void noModifierTakesTheRepairItems(GameTestHelper helper) {
         List<String> clashes = new ArrayList<>();
         helper.getLevel().registryAccess().registryOrThrow(ModifierRecipe.REGISTRY).holders().forEach(recipe -> {
             for (String name : MATERIALS) {
-                for (Material.CraftingItem crafting : material(helper, name).craftingItems()) {
+                Material material = material(helper, name);
+                if (material.head().isEmpty() && material.plating().isEmpty()) {
+                    continue;
+                }
+                for (Material.CraftingItem crafting : material.craftingItems()) {
                     for (ItemStack stack : crafting.ingredient().getItems()) {
                         if (recipe.value().matches(stack)) {
                             clashes.add(recipe.key().location() + " takes " + stack);

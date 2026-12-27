@@ -29,7 +29,7 @@ public final class ModifierReplacement {
      */
     private static final Map<ResourceLocation, Set<ResourceLocation>> REPLACES = Map.of(
             ForgeweaveModifiers.CREATIVE_FLIGHT_ID, Set.of(ForgeweaveModifiers.ELYTRA_FLIGHT_ID),
-            ForgeweaveModifiers.ELYTRA_FLIGHT_ID, Set.of(WornModifiers.DOUBLE_JUMP_ID));
+            ForgeweaveModifiers.ELYTRA_FLIGHT_ID, Set.of(WornModifiers.DOUBLE_JUMP_ID, WornModifiers.SLOW_GLIDE_ID));
 
     /** Every modifier {@code id} takes the place of, however long the chain. */
     public static Set<ResourceLocation> replacedBy(ResourceLocation id) {
