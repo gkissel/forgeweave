@@ -25,6 +25,7 @@ import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.combat.DamageRamp;
 import dev.gkissel.forgeweave.compat.apotheosis.GemSockets;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.planner.Blueprint;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.LauncherStats;
 import dev.gkissel.forgeweave.tool.ProjectileStats;
@@ -49,6 +50,11 @@ public final class ForgeweaveDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> MATERIAL =
             DATA_COMPONENTS.registerComponentType("material",
                     builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+    /** The plan on a paper blueprint (issue #1559). Fixture {@code m1559_blueprint.snbt} pins the shape. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Blueprint>> BLUEPRINT =
+            DATA_COMPONENTS.registerComponentType("blueprint",
+                    builder -> builder.persistent(Blueprint.CODEC).networkSynchronized(Blueprint.STREAM_CODEC));
 
     /**
      * What Mom's Spaghetti has been topped with in a crafting grid: upstream's {@code spaghetti_sauce}

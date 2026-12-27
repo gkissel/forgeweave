@@ -22,6 +22,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
+import dev.gkissel.forgeweave.item.BlueprintItem;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
@@ -59,6 +60,7 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
     protected void registerModels() {
         // The guide book (issue #273), art derived from upstream 1.12's items/book.png (NOTICE.md).
         singleLayerModel(ForgeweaveItems.GUIDE_BOOK, derivedItem("guide_book"));
+        blueprint();
         // The Dusk Cage (issue #886): original art, no upstream equivalent to derive from -- a
         // procedural sprite under the standard item texture folder, scripts/generate_dusk_cage_texture.py.
         singleLayerModel(ForgeweaveItems.DUSK_CAGE, itemTexture("dusk_cage"));
@@ -901,6 +903,23 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                 .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                 .rotation(0, 90, -25).translation(1.13F, 3.2F, 1.13F).scale(0.68F).end()
                 .end();
+    }
+
+    /**
+     * The paper blueprint (issue #1559): the empty sheet, with one override per built-in tool that shows
+     * the sheet with its drawing. Original art, hand drawn, {@code textures/item/blueprint/}.
+     */
+    private void blueprint() {
+        ItemModelBuilder sheet = getBuilder(ForgeweaveItems.BLUEPRINT.getId().toString())
+                .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                .texture("layer0", itemTexture("blueprint/blank"));
+        for (int i = 0; i < ToolAssemblyRecipes.BUILT_IN.size(); i++) {
+            String tool = ToolAssemblyRecipes.BUILT_IN.get(i).constants().id();
+            sheet.override().predicate(modLoc("tool"), BlueprintItem.drawingThreshold(i))
+                    .model(withExistingParent("item/blueprint/" + tool, mcLoc("item/generated"))
+                            .texture("layer0", itemTexture("blueprint/" + tool)))
+                    .end();
+        }
     }
 
     /**

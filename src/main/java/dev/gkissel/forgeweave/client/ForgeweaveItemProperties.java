@@ -17,13 +17,16 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.HeldBowPose;
+import dev.gkissel.forgeweave.item.BlueprintItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.MomsSpaghettiItem;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.planner.Blueprint;
 
 /**
  * The {@code forgeweave:broken} item property every assembled tool's model branches on (issue #284):
@@ -94,12 +97,17 @@ public final class ForgeweaveItemProperties {
      */
     private static final ResourceLocation TOPPINGS = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "toppings");
 
+    /** Which tool a paper blueprint shows (issue #1559), see {@link #blueprintTool}. */
+    private static final ResourceLocation TOOL = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "tool");
+
     @SubscribeEvent
     static void registerItemProperties(FMLClientSetupEvent event) {
         // ItemProperties' map is not thread-safe; enqueueWork is the documented way onto the main thread.
         event.enqueueWork(() -> {
             ItemProperties.register(ForgeweaveItems.MOMS_SPAGHETTI.get(), TOPPINGS,
                     (stack, level, holder, seed) -> toppings(stack));
+            ItemProperties.register(ForgeweaveItems.BLUEPRINT.get(), TOOL,
+                    (stack, level, holder, seed) -> blueprintTool(stack));
             for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
                 Item tool = entry.tool().get();
                 ItemProperties.register(tool, BROKEN, (stack, level, holder, seed) -> broken(stack));
@@ -132,6 +140,16 @@ public final class ForgeweaveItemProperties {
     static float toppings(ItemStack stack) {
         MomsSpaghettiItem.Toppings toppings = MomsSpaghettiItem.toppings(stack);
         return toppings.meat() ? 1.0F : toppings.sauce() ? 0.5F : 0.0F;
+    }
+
+    /**
+     * {@code forgeweave:tool}: just past the threshold {@code ForgeweaveItemModelProvider} gives the planned
+     * tool's drawing. 0, the sheet with no drawing, for a blank one and for a tool from another mod.
+     */
+    static float blueprintTool(ItemStack stack) {
+        Blueprint plan = stack.get(ForgeweaveDataComponents.BLUEPRINT.get());
+        int index = plan == null ? -1 : plan.entry().map(ToolAssemblyRecipes.BUILT_IN::indexOf).orElse(-1);
+        return index < 0 ? 0.0F : BlueprintItem.drawingThreshold(index) + 0.005F;
     }
 
     /** {@code forgeweave:broken}: 1 once the tool's {@code BROKEN} component is set. */
