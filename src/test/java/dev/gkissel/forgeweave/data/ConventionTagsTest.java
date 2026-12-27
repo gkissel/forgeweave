@@ -71,6 +71,23 @@ class ConventionTagsTest {
         }
     }
 
+    /** Issue #1494: the panes sit in vanilla's own pane tag, and stay out of the colorless one like the block. */
+    @Test
+    void glassPanesTagCoversAllSeventeenPanes() throws IOException {
+        for (String side : java.util.List.of("item", "block")) {
+            var panes = values("src/generated/resources/data/c/tags/" + side + "/glass_panes.json");
+            assertTrue(panes.contains("forgeweave:clear_glass_pane"), panes.toString());
+            for (var dye : net.minecraft.world.item.DyeColor.values()) {
+                String id = "forgeweave:" + dye.getName() + "_stained_clear_glass_pane";
+                assertTrue(panes.contains(id), side + " glass_panes missing " + id);
+                assertTrue(values("src/generated/resources/data/c/tags/" + side + "/dyed/" + dye.getName() + ".json")
+                        .contains(id), side + " dyed/" + dye.getName() + " missing " + id);
+            }
+            org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.exists(java.nio.file.Path.of(
+                    "src/generated/resources/data/c/tags/" + side + "/glass_panes/colorless.json")));
+        }
+    }
+
     @Test
     void dyedColorTagsCoverTheMatchingStainedClearGlass() throws IOException {
         var itemWhite = values("src/generated/resources/data/c/tags/item/dyed/white.json");
