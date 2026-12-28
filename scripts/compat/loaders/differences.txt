@@ -7,3 +7,5 @@
 ^different: tag\tminecraft:(block|item)\tc:(flowers|flowers/small|ice|natural_logs|natural_logs/overworld)\t :: the loaders list a few other vanilla items in these c: tags, and nothing of ours reads them
 ^only on NeoForge: tag\tminecraft:fluid\tc:lighter_than_air\t :: an empty tag only NeoForge defines, and nothing of ours reads it
 ^different: tag\tminecraft:damage_type\tforgeweave:magic_protection\t.*,neoforge:poison$ :: neoforge:poison is NeoForge's own damage type; on Fabric poison deals minecraft:magic, which the tag has
+^only on Fabric: tag\tminecraft:damage_type\tforgeweave:is_magic\t :: stands in for NeoForge's own neoforge:is_magic tag
+^only on Fabric: tag\tminecraft:fluid\tforgeweave:ingot_metals\t :: which fluids trade by the ingot with other Fabric mods, who count another amount to an ingot than ours

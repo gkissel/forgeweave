@@ -85,15 +85,36 @@ The screenshot harness takes the root's `-Pharness...` switches on Fabric too, a
 
 ## Status
 
+Counted on 2026-12-28.
+
 | Piece | State |
 | --- | --- |
-| Build for both loaders | Works |
-| Shared code on Fabric | 608 of the root's files outside the GameTests, and 246 GameTest files, compile for Fabric |
-| Dedicated server | Boots with no warning or error of ours: 84 materials, 3,026 recipes, all 12 datapack registries |
-| Data and assets | A Fabric server loads the same recipes, materials, loot, advancements and ores as a NeoForge one (`docs/fabric-data.md`) |
-| Shared GameTests | Running on Fabric, results below as they are worked through |
-| Client | Boots with the mod |
+| Build for both loaders | Works, in CI too |
+| Shared code | 642 of the root's 735 Java files outside the GameTests, from one copy. The other 93 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
+| Only for Fabric | 253 Java files, 11,900 lines, 57 of them mixins |
+| Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
+| GameTests | 1,955 pass on Fabric, 1,959 on NeoForge. Fabric leaves out 12 that ask NeoForge for its biome modifiers and its crafting event, and has 5 of its own |
+| Pickaxe | A client test builds one at the Tool Station, mines until it breaks and repairs it with mouse and keyboard |
+| Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
+| Stations, planner, guide book | Work, same as above |
+| Smeltery, casting, casters, tanks | Work, fluids and rendering included |
+| Pictures | The harness takes the same 278 pictures as on NeoForge. Compared side by side, they match |
+| JEI | Works |
+| Jade, CC: Tweaked | Compile and load only with their mod. Jade's tooltip and a computer reading a smeltery have not been tried on Fabric |
+
+## What is missing
+
+- Nobody has played it. The tests cover what we thought of.
+- No other Fabric mod has been tried next to it except JEI. Sodium and Iris matter most, because the item and block models are ours.
+- Speed has not been measured against the NeoForge build.
+- `release.yml` does not publish the Fabric jar, and the jar has not run in a client outside the development setup.
+- The small differences in gameplay events are in `docs/fabric-hooks.md`.
 
 ## Decisions players would notice
 
-None yet.
+Each one is the closest we get to the NeoForge version.
+
+- Molten metal trades with other mods by the ingot, as described above. A bucket of our molten metal is worth just under seven ingots to them, and never nine.
+- The config screen opens from Mod Menu. Without Mod Menu, players edit the files, which are the same files as on NeoForge.
+- Materials and features that need a mod without a Fabric build do not load. `docs/fabric-data.md` lists what is left.
+- Outside of slots, only our own items get long tooltip lines wrapped. NeoForge does it for every item.

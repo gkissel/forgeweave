@@ -265,6 +265,11 @@ tasks.withType(Jar).configureEach {
 
 tasks.named('jar', Jar) {
     from(rootProject.file('LICENSE'))
+    // For night-config, which the jar carries.
+    from(rootProject.file('licenses')) {
+        include 'LGPL-3.0.txt', 'GPL-3.0.txt'
+        into 'META-INF/licenses'
+    }
 }
 
 tasks.named('test', Test) {
