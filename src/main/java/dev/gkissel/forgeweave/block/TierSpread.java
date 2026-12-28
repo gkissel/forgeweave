@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.block;
 
+import java.util.function.Consumer;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -17,7 +19,17 @@ public final class TierSpread {
     /** Set by the client. Does nothing on a dedicated server. */
     public static volatile Listener listener = (level, pos, before, after) -> {};
 
+    /** Set by the client too: hears that a core was placed in this level, so a new tier may follow. */
+    public static volatile Consumer<Level> coreListener = level -> {};
+
     private TierSpread() {}
+
+    /** What a core block passes on from {@link IBlockExtension#onBlockStateChange}. */
+    static void coreChanged(LevelReader reader, BlockState before, BlockState after) {
+        if (reader instanceof Level level && level.isClientSide() && !before.is(after.getBlock())) {
+            coreListener.accept(level);
+        }
+    }
 
     /** Hears that the block at {@code pos} went from {@code before} to {@code after}, another tier of the same block. */
     @FunctionalInterface
