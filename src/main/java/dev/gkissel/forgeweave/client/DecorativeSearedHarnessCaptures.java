@@ -182,7 +182,7 @@ final class DecorativeSearedHarnessCaptures {
         BlockState pillar = ForgeweaveBlocks.SEARED_PILLAR.get().defaultBlockState();
         for (SmelteryCore tier : SmelteryCore.values()) {
             BlockPos at = corner.offset(4 * (3 - tier.ordinal()), 0, 0);
-            BlockState tiered = pillar.setValue(SearedTier.TIER, tier);
+            BlockState tiered = SearedTier.withTier(pillar, tier);
             for (int i = 0; i < 3; i++) {
                 level.setBlockAndUpdate(at.offset(0, i, 2), tiered);
                 level.setBlockAndUpdate(at.offset(i, 0, 0), tiered.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
@@ -261,7 +261,7 @@ final class DecorativeSearedHarnessCaptures {
     }
 
     private static void set(ServerLevel level, BlockPos pos, Block block, SmelteryCore tier) {
-        level.setBlockAndUpdate(pos, block.defaultBlockState().setValue(SearedTier.TIER, tier));
+        level.setBlockAndUpdate(pos, SearedTier.withTier(block.defaultBlockState(), tier));
     }
 
     private DecorativeSearedHarnessCaptures() {}

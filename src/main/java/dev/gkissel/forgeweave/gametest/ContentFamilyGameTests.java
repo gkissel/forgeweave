@@ -38,6 +38,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.ModifierWorktableBlockEntity;
 import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SlimeColour;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
@@ -528,7 +529,9 @@ public class ContentFamilyGameTests {
         Set<ResourceKey<Recipe<?>>> gated = crafting.stream()
                 // The switched-off metals' blocks and forms are gated too, by issue #1336's toggles.
                 .filter(holder -> holder.value() instanceof GatedShapedRecipe recipe && MaterialFamily.ofItem(
-                        BuiltInRegistries.ITEM.getKey(((ShapedRecipe) recipe).result.item().value())) == null)
+                        BuiltInRegistries.ITEM.getKey(((ShapedRecipe) recipe).result.item().value())) == null
+                        // Seared stairs and slabs are of that type for the look they carry over, not for a toggle.
+                        && !SearedLook.isTrim(new ItemStack(((ShapedRecipe) recipe).result.item())))
                 .map(RecipeHolder::id)
                 .collect(Collectors.toCollection(java.util.HashSet::new));
         // Gated too, but by its own toggle: see modifierWorktableOffLeavesAPlacedTableIdleButIntact.

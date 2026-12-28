@@ -40,6 +40,7 @@ import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,6 +58,9 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 
 import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
 
@@ -73,6 +77,7 @@ import dev.gkissel.forgeweave.block.PunjiBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock;
 import dev.gkissel.forgeweave.block.SearedChannelBlock.ChannelConnection;
 import dev.gkissel.forgeweave.block.SearedChuteBlock;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 import dev.gkissel.forgeweave.block.SlimeChannelBlock;
 import dev.gkissel.forgeweave.block.SmelteryCore;
@@ -295,13 +300,13 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         // rotations here are upstream's blockstates/seared_chute.json y-values rather than
         // horizontalBlock's north-facing convention.
         Identifier chuteModel = modLoc("block/seared_chute");
-        tiered(ForgeweaveBlocks.SEARED_CHUTE.get(), tier -> tier == SmelteryCore.STANDARD ? chuteModel
-                : model("block/seared_chute_" + tier.getSerializedName(), chuteModel, textures(
-                        "particle", tierTexture("seared_chute_side", tier),
-                        "top", tierTexture("seared_chute_top", tier),
-                        "side", tierTexture("seared_chute_side", tier),
-                        "back", tierTexture("seared_drain_back", tier),
-                        "bricks", tierTexture("seared_bricks", tier))),
+        tiered(ForgeweaveBlocks.SEARED_CHUTE.get(), art -> art.equals(SearedLook.STANDARD.art()) ? chuteModel
+                : model("block/" + lookName("seared_chute", art), chuteModel, textures(
+                        "particle", lookTexture("seared_chute_side", art),
+                        "top", lookTexture("seared_chute_top", art),
+                        "side", lookTexture("seared_chute_side", art),
+                        "back", lookTexture("seared_drain_back", art),
+                        "bricks", lookTexture("seared_bricks", art))),
                 state -> (int) state.getValue(SearedChuteBlock.FACING).toYRot());
 
         // #441 (parity audit T9) -- the seared channel. Its blockstate is upstream 1.12's own
@@ -678,7 +683,12 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     /** {@code derived/block/<base>} at the standard tier, {@code derived/block/<base>_<tier>} otherwise (SearedTier). */
     private Identifier tierTexture(String base, SmelteryCore tier) {
-        return modLoc("derived/block/" + base + (tier == SmelteryCore.STANDARD ? "" : "_" + tier.getSerializedName()));
+        return lookTexture(base, tier.getSerializedName());
+    }
+
+    /** {@link #tierTexture} for a block that can keep a look, by the look's {@link SearedLook#art()}. */
+    private Identifier lookTexture(String base, String art) {
+        return modLoc("derived/block/" + lookName(base, art));
     }
 
     /** One of the hand-authored channel parts in {@code tier}'s colours; {@code plate} is its arrow texture, if any. */
@@ -703,25 +713,51 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     /** {@code name} at the standard tier, {@code name_<tier>} otherwise -- the model file name per tier. */
     private static String tierName(String name, SmelteryCore tier) {
-        return tier == SmelteryCore.STANDARD ? name : name + "_" + tier.getSerializedName();
+        return lookName(name, tier.getSerializedName());
+    }
+
+    /** {@link #tierName} by a look's {@link SearedLook#art()}. */
+    private static String lookName(String name, String art) {
+        return art.equals(SearedLook.STANDARD.art()) ? name : name + "_" + art;
     }
 
     /**
-     * One variant per {@link SearedTier#TIER} value (times {@code rotationY} for a facing block),
-     * with the standard tier's model as the block item. Models are built once per tier, not per
-     * state, so a facing block's four rotations share them.
+     * One variant per {@link SearedTier#LOOK} value (times {@code rotationY} for a facing block). A look a
+     * core painted and the same look kept by the block share their model, which is built once per
+     * {@link SearedLook#art()}.
      */
-    private void tiered(Block block, Function<SmelteryCore, Identifier> model, ToIntFunction<BlockState> rotationY) {
-        Map<SmelteryCore, Identifier> models = new EnumMap<>(SmelteryCore.class);
-        for (SmelteryCore tier : SmelteryCore.values()) {
-            models.put(tier, model.apply(tier));
+    private void tiered(Block block, Function<String, Identifier> model, ToIntFunction<BlockState> rotationY) {
+        Map<String, Identifier> models = perArt(model);
+        forAllStates(block, state -> variant(models.get(state.getValue(SearedTier.LOOK).art()), 0, rotationY.applyAsInt(state)));
+        lookItem(block, models);
+    }
+
+    /** What {@code make} gives for each {@link SearedLook#art()}, made once however many looks share the art. */
+    private static <T> Map<String, T> perArt(Function<String, T> make) {
+        Map<String, T> made = new LinkedHashMap<>();
+        for (SearedLook look : SearedLook.values()) {
+            made.computeIfAbsent(look.art(), make);
         }
-        forAllStates(block, state -> variant(models.get(state.getValue(SearedTier.TIER)), 0, rotationY.applyAsInt(state)));
-        simpleBlockItem(block, models.get(SmelteryCore.STANDARD));
+        return made;
+    }
+
+    /**
+     * The block item: the standard model, or the one of the look the stack keeps, which vanilla's own
+     * {@code block_state} item property reads off it.
+     */
+    private void lookItem(Block block, Map<String, Identifier> models) {
+        Map<SearedLook, ItemModel.Unbaked> kept = new LinkedHashMap<>();
+        for (SearedLook look : SearedLook.KEPT) {
+            if (look != SearedLook.KEPT_STANDARD) {
+                kept.put(look, ItemModelUtils.plainModel(models.get(look.art())));
+            }
+        }
+        items.accept(block.asItem(), ItemModelUtils.selectBlockItemProperty(SearedTier.LOOK,
+                ItemModelUtils.plainModel(blockItemModel(block, models.get(SearedLook.STANDARD.art()))), kept));
     }
 
     private void tieredCubeAll(String name, Block block) {
-        tiered(block, tier -> cubeAll("block/" + tierName(name, tier), tierTexture(name, tier)), state -> 0);
+        tiered(block, art -> cubeAll("block/" + lookName(name, art), lookTexture(name, art)), state -> 0);
     }
 
     /**
@@ -734,30 +770,26 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         } else if (block == ForgeweaveBlocks.SEARED_RUNES.get()) {
             searedRunes(name, block);
         } else if (block == ForgeweaveBlocks.SEARED_ROPE_TRIM.get()) {
-            tiered(block, tier -> column(tierName(name, tier), "cube_column", modLoc("block/" + tierName(name, tier)),
-                    modLoc("block/" + tierName("seared_frame", tier))), state -> 0);
+            tiered(block, art -> column(lookName(name, art), "cube_column", modLoc("block/" + lookName(name, art)),
+                    modLoc("block/" + lookName("seared_frame", art))), state -> 0);
         } else {
-            tiered(block, tier -> cubeAll("block/" + tierName(name, tier), modLoc("block/" + tierName(name, tier))), state -> 0);
+            tiered(block, art -> cubeAll("block/" + lookName(name, art), modLoc("block/" + lookName(name, art))), state -> 0);
         }
     }
 
     /** Vanilla's own log blockstate, once per tier. */
     private void searedPillar(String name, Block block) {
-        Map<SmelteryCore, Identifier> upright = new EnumMap<>(SmelteryCore.class);
-        Map<SmelteryCore, Identifier> lying = new EnumMap<>(SmelteryCore.class);
-        for (SmelteryCore tier : SmelteryCore.values()) {
-            Identifier side = modLoc("block/" + tierName(name, tier));
-            Identifier end = modLoc("block/" + tierName(name + "_top", tier));
-            upright.put(tier, column(tierName(name, tier), "cube_column", side, end));
-            lying.put(tier, column(tierName(name + "_horizontal", tier), "cube_column_horizontal", side, end));
-        }
+        Map<String, Identifier> upright = perArt(art -> column(lookName(name, art), "cube_column",
+                modLoc("block/" + lookName(name, art)), modLoc("block/" + lookName(name + "_top", art))));
+        Map<String, Identifier> lying = perArt(art -> column(lookName(name + "_horizontal", art), "cube_column_horizontal",
+                modLoc("block/" + lookName(name, art)), modLoc("block/" + lookName(name + "_top", art))));
         forAllStates(block, state -> {
-            SmelteryCore tier = state.getValue(SearedTier.TIER);
+            String art = state.getValue(SearedTier.LOOK).art();
             Direction.Axis axis = state.getValue(RotatedPillarBlock.AXIS);
-            return axis == Direction.Axis.Y ? variant(upright.get(tier), 0, 0)
-                    : variant(lying.get(tier), 90, axis == Direction.Axis.X ? 90 : 0);
+            return axis == Direction.Axis.Y ? variant(upright.get(art), 0, 0)
+                    : variant(lying.get(art), 90, axis == Direction.Axis.X ? 90 : 0);
         });
-        simpleBlockItem(block, upright.get(SmelteryCore.STANDARD));
+        lookItem(block, upright);
     }
 
     private Identifier column(String name, String parent, Identifier side, Identifier end) {
@@ -766,15 +798,12 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     /** The four letters are equal-weight variants of one state, so a placed block's position picks its letter. */
     private void searedRunes(String name, Block block) {
-        Map<SmelteryCore, Variant[]> letters = new EnumMap<>(SmelteryCore.class);
-        for (SmelteryCore tier : SmelteryCore.values()) {
-            letters.put(tier, Stream.of("a", "e", "g", "m")
-                    .map(letter -> tierName(name + "_" + letter, tier))
-                    .map(model -> variant(cubeAll("block/" + model, modLoc("block/" + model)), 0, 0))
-                    .toArray(Variant[]::new));
-        }
-        forAllStatesUnbaked(block, state -> BlockModelGenerators.variants(letters.get(state.getValue(SearedTier.TIER))).toUnbaked());
-        simpleBlockItem(block, modLoc("block/" + name + "_a"));
+        Map<String, Variant[]> letters = perArt(art -> Stream.of("a", "e", "g", "m")
+                .map(letter -> lookName(name + "_" + letter, art))
+                .map(model -> variant(cubeAll("block/" + model, modLoc("block/" + model)), 0, 0))
+                .toArray(Variant[]::new));
+        forAllStatesUnbaked(block, state -> BlockModelGenerators.variants(letters.get(state.getValue(SearedTier.LOOK).art())).toUnbaked());
+        lookItem(block, perArt(art -> modLoc("block/" + lookName(name + "_a", art))));
     }
 
     /**
@@ -873,7 +902,7 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
      * itself.
      */
     private void tieredTank(String name, Block block, String sideTexture, String topTexture) {
-        tiered(block, tier -> cubeBottomTop(tierName(name, tier), tierTexture(sideTexture, tier), tierTexture(topTexture, tier)),
+        tiered(block, art -> cubeBottomTop(lookName(name, art), lookTexture(sideTexture, art), lookTexture(topTexture, art)),
                 state -> 0);
     }
 
@@ -888,13 +917,13 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
      * way horizontalBlock rotates a north-authored model.
      */
     private void tieredDrainLike(String name, Block block, String frontTexture) {
-        tiered(block, tier -> {
-            Identifier side = tierTexture("seared_bricks", tier);
-            return model("block/" + tierName(name, tier), mcLoc("block/cube"), textures(
+        tiered(block, art -> {
+            Identifier side = lookTexture("seared_bricks", art);
+            return model("block/" + lookName(name, art), mcLoc("block/cube"), textures(
                     "down", side,
                     "up", side,
-                    "north", tierTexture(frontTexture, tier),
-                    "south", tierTexture("seared_drain_back", tier),
+                    "north", lookTexture(frontTexture, art),
+                    "south", lookTexture("seared_drain_back", art),
                     "east", side,
                     "west", side,
                     "particle", side));
@@ -922,29 +951,65 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         return model(path, mcLoc("block/cube_all"), textures("all", texture));
     }
 
-    /** A seared stairs block (issue #274), textured from its parent seared block's derived texture. */
+    /**
+     * A seared stairs block (issue #274), textured from its parent block's derived texture, once per look for
+     * the seared ones ({@link SearedTier#TRIM_LOOK}); brownstone goes through here too and has none. The
+     * rotations are {@code stairsBlock}'s own, which cannot pick a model by a property it does not know.
+     */
     private void searedStairs(String name, StairBlock block, String parentTexture) {
-        Map<String, Material> texture = sameTexture(modLoc("derived/block/" + parentTexture));
-        Identifier stairs = model("block/" + name, mcLoc("block/stairs"), texture);
-        Identifier inner = model("block/" + name + "_inner", mcLoc("block/inner_stairs"), texture);
-        Identifier outer = model("block/" + name + "_outer", mcLoc("block/outer_stairs"), texture);
-        blockStates.accept(BlockModelGenerators.createStairs(block,
-                BlockModelGenerators.plainVariant(inner), BlockModelGenerators.plainVariant(stairs),
-                BlockModelGenerators.plainVariant(outer)));
-        simpleBlockItem(block, stairs);
+        Map<String, Identifier> straight = trimModels(block, art -> model("block/" + lookName(name, art), mcLoc("block/stairs"),
+                sameTexture(lookTexture(parentTexture, art))));
+        Map<String, Identifier> inner = trimModels(block, art -> model("block/" + lookName(name + "_inner", art),
+                mcLoc("block/inner_stairs"), sameTexture(lookTexture(parentTexture, art))));
+        Map<String, Identifier> outer = trimModels(block, art -> model("block/" + lookName(name + "_outer", art),
+                mcLoc("block/outer_stairs"), sameTexture(lookTexture(parentTexture, art))));
+        forAllStatesExcept(block, StairBlock.WATERLOGGED, state -> {
+            StairsShape shape = state.getValue(StairBlock.SHAPE);
+            boolean top = state.getValue(StairBlock.HALF) == Half.TOP;
+            boolean left = shape == StairsShape.INNER_LEFT || shape == StairsShape.OUTER_LEFT;
+            int turn = ((int) state.getValue(StairBlock.FACING).getClockWise().toYRot() + (left ? 270 : 0)
+                    + (top && shape != StairsShape.STRAIGHT ? 90 : 0)) % 360;
+            Map<String, Identifier> models = shape == StairsShape.STRAIGHT ? straight
+                    : shape == StairsShape.INNER_LEFT || shape == StairsShape.INNER_RIGHT ? inner : outer;
+            return variant(models.get(trimArt(state)), top ? 180 : 0, turn).withUvLock(turn != 0 || top);
+        });
+        trimItem(block, straight);
     }
 
     /**
-     * A seared slab block (issue #274), textured from its parent seared block's derived texture. The
-     * double-slab model reuses the parent cube_all block model registered by {@link #tieredCubeAll}.
+     * A seared slab block (issue #274), textured like {@link #searedStairs}. The double-slab model reuses
+     * the parent cube_all block model registered by {@link #tieredCubeAll}.
      */
     private void searedSlab(String name, SlabBlock block, String parentTexture) {
-        Map<String, Material> texture = sameTexture(modLoc("derived/block/" + parentTexture));
-        Identifier bottom = model("block/" + name, mcLoc("block/slab"), texture);
-        Identifier top = model("block/" + name + "_top", mcLoc("block/slab_top"), texture);
-        blockStates.accept(BlockModelGenerators.createSlab(block, BlockModelGenerators.plainVariant(bottom),
-                BlockModelGenerators.plainVariant(top), BlockModelGenerators.plainVariant(modLoc("block/" + parentTexture))));
-        simpleBlockItem(block, bottom);
+        Map<String, Identifier> bottom = trimModels(block, art -> model("block/" + lookName(name, art), mcLoc("block/slab"),
+                sameTexture(lookTexture(parentTexture, art))));
+        Map<String, Identifier> top = trimModels(block, art -> model("block/" + lookName(name + "_top", art), mcLoc("block/slab_top"),
+                sameTexture(lookTexture(parentTexture, art))));
+        forAllStatesExcept(block, SlabBlock.WATERLOGGED, state -> variant(switch (state.getValue(SlabBlock.TYPE)) {
+            case BOTTOM -> bottom.get(trimArt(state));
+            case TOP -> top.get(trimArt(state));
+            case DOUBLE -> modLoc("block/" + lookName(parentTexture, trimArt(state)));
+        }, 0, 0));
+        trimItem(block, bottom);
+    }
+
+    /** {@link #perArt} for a block that takes looks, the standard art alone for one that doesn't. */
+    private static Map<String, Identifier> trimModels(Block block, Function<String, Identifier> model) {
+        String standard = SearedLook.STANDARD.art();
+        return block.defaultBlockState().hasProperty(SearedTier.TRIM_LOOK) ? perArt(model) : Map.of(standard, model.apply(standard));
+    }
+
+    /** The art of a stairs or slab state: its look's, or the standard one for a block that takes no look. */
+    private static String trimArt(BlockState state) {
+        return state.getOptionalValue(SearedTier.TRIM_LOOK).orElse(SearedLook.STANDARD).art();
+    }
+
+    private void trimItem(Block block, Map<String, Identifier> models) {
+        if (block.defaultBlockState().hasProperty(SearedTier.TRIM_LOOK)) {
+            lookItem(block, models);
+        } else {
+            simpleBlockItem(block, models.get(SearedLook.STANDARD.art()));
+        }
     }
 
     /** The bottom/top/side triple vanilla's stairs and slab models bind, all one texture. */
@@ -1197,6 +1262,27 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
 
     private void forAllStatesUnbaked(Block block, Function<BlockState, BlockStateModel.Unbaked> model) {
         forAllStatesUnbaked(block, model, false);
+    }
+
+    /** {@link #forAllStates} for a model {@code ignored} has no say in, which leaves it out of the file. */
+    private void forAllStatesExcept(Block block, Property<?> ignored, Function<BlockState, Variant> variant) {
+        blockStates.accept(new BlockModelDefinitionGenerator() {
+            @Override
+            public BlockStateModelDispatcher create() {
+                Map<String, BlockStateModel.Unbaked> variants = new HashMap<>();
+                for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                    variants.put(new PropertyValueList(state.getValues().filter(value -> value.property() != ignored).toList()).getKey(),
+                            BlockModelGenerators.variant(variant.apply(state)).toUnbaked());
+                }
+                return new BlockStateModelDispatcher(Optional.of(new BlockStateModelDispatcher.SimpleModelSelectors(variants)),
+                        Optional.empty());
+            }
+
+            @Override
+            public Block block() {
+                return block;
+            }
+        });
     }
 
     private void forAllStatesUnbaked(Block block, Function<BlockState, BlockStateModel.Unbaked> model, boolean single) {
