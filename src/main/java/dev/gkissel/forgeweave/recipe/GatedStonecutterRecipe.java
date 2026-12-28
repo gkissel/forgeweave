@@ -1,5 +1,8 @@
 package dev.gkissel.forgeweave.recipe;
 
+import java.util.List;
+
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +13,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.Level;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -31,6 +35,12 @@ public class GatedStonecutterRecipe extends StonecutterRecipe {
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
         return enabled() && super.matches(input, level);
+    }
+
+    /** A seared block that keeps a look keeps it through the stonecutter; its recipes name plain blocks only. */
+    @Override
+    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
+        return SearedLook.carry(List.of(input.item()), super.assemble(input, registries));
     }
 
     /**

@@ -96,7 +96,7 @@ public class SmelteryTierWaveGameTests {
     private static void assertEveryWallBlockIs(GameTestHelper helper, SmelteryCore tier) {
         int tiered = 0;
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(WIDTH + 1, 1 + HEIGHT, DEPTH + 1))) {
-            if (helper.getBlockState(pos).hasProperty(SearedTier.TIER)) {
+            if (SearedTier.hasTier(helper.getBlockState(pos))) {
                 assertTier(helper, pos, tier);
                 tiered++;
             }
@@ -106,7 +106,7 @@ public class SmelteryTierWaveGameTests {
 
     private static void assertTier(GameTestHelper helper, BlockPos pos, SmelteryCore tier) {
         BlockState state = helper.getBlockState(pos);
-        helper.assertTrue(state.hasProperty(SearedTier.TIER), "expected a tiered wall block at " + pos);
-        helper.assertValueEqual(state.getValue(SearedTier.TIER), tier, "tier at " + pos);
+        helper.assertTrue(SearedTier.hasTier(state), "expected a tiered wall block at " + pos);
+        helper.assertValueEqual(SearedTier.tierOf(state), tier, "tier at " + pos);
     }
 }

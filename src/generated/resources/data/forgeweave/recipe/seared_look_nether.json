@@ -1,0 +1,11 @@
+{
+  "type": "forgeweave:seared_look",
+  "blocks": {
+    "tag": "forgeweave:takes_seared_look"
+  },
+  "category": "building",
+  "look": "kept_nether",
+  "material": {
+    "tag": "c:bricks/nether"
+  }
+}

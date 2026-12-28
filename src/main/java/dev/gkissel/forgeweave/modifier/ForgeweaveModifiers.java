@@ -2706,12 +2706,13 @@ public final class ForgeweaveModifiers {
         int xpGained = 0;
         for (ItemEntity itemEntity : event.getDrops()) {
             ItemStack drop = itemEntity.getItem();
+            SingleRecipeInput input = new SingleRecipeInput(drop);
             Optional<RecipeHolder<SmeltingRecipe>> recipe = level.getRecipeManager()
-                    .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(drop), level);
+                    .getRecipeFor(RecipeType.SMELTING, input, level);
             if (recipe.isEmpty()) {
                 continue;
             }
-            ItemStack smelted = recipe.get().value().getResultItem(level.registryAccess()).copy();
+            ItemStack smelted = recipe.get().value().assemble(input, level.registryAccess());
             smelted.setCount(drop.getCount());
             itemEntity.setItem(smelted);
             xpGained += roundedSmeltingXp(recipe.get().value().getExperience(), level.getRandom());

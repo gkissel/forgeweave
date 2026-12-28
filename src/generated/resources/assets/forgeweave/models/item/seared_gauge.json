@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_gauge"
+  "parent": "forgeweave:block/seared_gauge",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_gauge_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_gauge_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_gauge_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

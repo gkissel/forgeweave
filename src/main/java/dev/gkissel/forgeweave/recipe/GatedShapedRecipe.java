@@ -2,14 +2,17 @@ package dev.gkissel.forgeweave.recipe;
 
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -35,6 +38,12 @@ public class GatedShapedRecipe extends ShapedRecipe {
     @Override
     public boolean matches(CraftingInput input, Level level) {
         return ContentFamilies.itemEnabled(getResultItem(RegistryAccess.EMPTY)) && super.matches(input, level);
+    }
+
+    /** Seared blocks come out in the look of the blocks that go in, see {@link SearedLook#carry}. */
+    @Override
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        return SearedLook.carry(input.items(), super.assemble(input, registries));
     }
 
     @Override

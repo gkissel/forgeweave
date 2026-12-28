@@ -53,13 +53,17 @@ public final class ForgeweaveRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, GatedShapelessRecipe.Serializer> GATED_SHAPELESS =
             RECIPE_SERIALIZERS.register("gated_shapeless", () -> GatedShapelessRecipe.Serializer.INSTANCE);
 
-    /** {@link GatedSmeltingRecipe}: the slime channels, behind the {@code gadgets} toggle. */
+    /** {@link GatedSmeltingRecipe}: the slime channels, behind the {@code gadgets} toggle, and Seared Cracked Bricks for their look. */
     public static final DeferredHolder<RecipeSerializer<?>, GatedSmeltingRecipe.Serializer> GATED_SMELTING =
             RECIPE_SERIALIZERS.register("gated_smelting", () -> GatedSmeltingRecipe.Serializer.INSTANCE);
 
     /** {@link GatedStonecutterRecipe}: the borderless glass cuts, behind the {@code borderlessGlass} toggle. */
     public static final DeferredHolder<RecipeSerializer<?>, GatedStonecutterRecipe.Serializer> GATED_STONECUTTING =
             RECIPE_SERIALIZERS.register("gated_stonecutting", () -> GatedStonecutterRecipe.Serializer.INSTANCE);
+
+    /** {@link SearedLookRecipe}: gives seared blocks a look to keep. */
+    public static final DeferredHolder<RecipeSerializer<?>, SearedLookRecipe.Serializer> SEARED_LOOK =
+            RECIPE_SERIALIZERS.register("seared_look", () -> SearedLookRecipe.Serializer.INSTANCE);
 
     /** {@link DryingRecipe}: the Drying Rack's rows. */
     public static final DeferredHolder<RecipeSerializer<?>, DryingRecipe.Serializer> DRYING =

@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -168,10 +169,11 @@ public final class ContentFamilies {
 
     /**
      * {@link #itemEnabled(Item)} for a stack; an empty stack is never gated. A part also answers for
-     * the material it is made of ({@link MaterialFamily}).
+     * the material it is made of ({@link MaterialFamily}), and a seared block for the look it keeps.
      */
     public static boolean itemEnabled(ItemStack stack) {
-        return stack.isEmpty() || (itemEnabled(stack.getItem()) && partMaterialEnabled(stack));
+        return stack.isEmpty() || (itemEnabled(stack.getItem()) && partMaterialEnabled(stack)
+                && (SearedLook.of(stack) == null || ForgeweaveConfig.enabled(ForgeweaveConfig.SEARED_LOOKS)));
     }
 
     /** Whether the material {@code stack} is made of may be put into anything new; true if it names none. */

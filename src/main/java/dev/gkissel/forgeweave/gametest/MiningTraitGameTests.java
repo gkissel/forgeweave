@@ -37,6 +37,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.modifier.GrantedEnchantments;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -375,6 +376,12 @@ public class MiningTraitGameTests {
 
         helper.assertTrue(drop.getItem().is(Items.IRON_INGOT) && drop.getItem().getCount() == 2,
                 "expected 2 iron ingot (the furnace result of iron ore), got " + drop.getItem());
+
+        // Seared Bricks that keep a look crack in it, as they do in a furnace.
+        drop.setItem(SearedLook.KEPT_DEEP.on(new ItemStack(ForgeweaveItems.SEARED_BRICKS.get())));
+        ForgeweaveModifiers.onBlockDrops(dropsEvent(helper, pickaxe, null, drop));
+        helper.assertTrue(drop.getItem().is(ForgeweaveItems.SEARED_CRACKED_BRICKS.get()) && SearedLook.of(drop.getItem()) == SearedLook.KEPT_DEEP,
+                "expected Deep cracked bricks, got " + drop.getItem() + " " + drop.getItem().getComponentsPatch());
         helper.succeed();
     }
 

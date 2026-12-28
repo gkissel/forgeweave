@@ -13,8 +13,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.HeldBowPose;
 import dev.gkissel.forgeweave.item.BlueprintItem;
@@ -24,6 +26,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.MomsSpaghettiItem;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
+import dev.gkissel.forgeweave.item.SearedLookItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.planner.Blueprint;
@@ -97,6 +100,9 @@ public final class ForgeweaveItemProperties {
      */
     private static final ResourceLocation TOPPINGS = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "toppings");
 
+    /** Which look a seared block's item keeps: the {@link SearedLook}'s place in its enum, 0 for none. */
+    private static final ResourceLocation SEARED_LOOK = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_look");
+
     /** Which tool a paper blueprint shows (issue #1559), see {@link #blueprintTool}. */
     private static final ResourceLocation TOOL = ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "tool");
 
@@ -106,6 +112,8 @@ public final class ForgeweaveItemProperties {
         event.enqueueWork(() -> {
             ItemProperties.register(ForgeweaveItems.MOMS_SPAGHETTI.get(), TOPPINGS,
                     (stack, level, holder, seed) -> toppings(stack));
+            ForgeweaveItems.ITEMS.getEntries().stream().map(DeferredHolder::get).filter(SearedLookItem.class::isInstance)
+                    .forEach(item -> ItemProperties.register(item, SEARED_LOOK, (stack, level, holder, seed) -> searedLook(stack)));
             ItemProperties.register(ForgeweaveItems.BLUEPRINT.get(), TOOL,
                     (stack, level, holder, seed) -> blueprintTool(stack));
             for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
@@ -134,6 +142,12 @@ public final class ForgeweaveItemProperties {
                 }
             }
         });
+    }
+
+    /** {@code forgeweave:seared_look}, see {@link #SEARED_LOOK}. */
+    static float searedLook(ItemStack stack) {
+        SearedLook look = SearedLook.of(stack);
+        return look == null ? 0 : look.ordinal();
     }
 
     /** {@code forgeweave:toppings}, see {@link #TOPPINGS}. */
