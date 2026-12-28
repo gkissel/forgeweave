@@ -173,15 +173,16 @@ public class BowReleaseGameTests {
                 ToolAssembly.entryFor(ForgeweaveItems.TOOL_CROSSBOW.get()), List.of("iron", "iron", "iron", "string"));
         player.setItemInHand(InteractionHand.MAIN_HAND, bow);
         click(helper, player, bow);
-        helper.onEachTick(() -> {
-            if (player.isUsingItem() && player.getTicksUsingItem() == serverTicks) {
-                player.releaseUsingItem();
-                helper.assertTrue(!CrossbowItem.isLoaded(player.getMainHandItem()), "the release alone must not load it");
-                then.accept(player, player.getMainHandItem());
-                player.discard();
-                helper.succeed();
-            }
-        });
+        // Ticked here and not by onEachTick, whose callbacks run in no fixed order within a tick.
+        for (int tick = 0; tick < serverTicks; tick++) {
+            player.doTick();
+        }
+        helper.assertTrue(player.getTicksUsingItem() == serverTicks, "cranked for " + player.getTicksUsingItem() + " ticks");
+        player.releaseUsingItem();
+        helper.assertTrue(!CrossbowItem.isLoaded(player.getMainHandItem()), "the release alone must not load it");
+        then.accept(player, player.getMainHandItem());
+        player.discard();
+        helper.succeed();
     }
 
     /** How often the crossbow's loading sound plays during {@code action}. */
@@ -201,7 +202,7 @@ public class BowReleaseGameTests {
         return heard.get();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 300)
+    @GameTest(template = "empty")
     public static void aServerATickBehindStillLoadsTheCrossbowTheClientShowsLoaded(GameTestHelper helper) {
         releaseShort(helper, 69, (player, bow) -> {
             int sounds = loadingSounds(() -> CrossbowItem.confirmLoaded(player, InteractionHand.MAIN_HAND));
@@ -212,7 +213,7 @@ public class BowReleaseGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 300)
+    @GameTest(template = "empty")
     public static void aCrankTheServerSawTooLittleOfStaysUnloadedAndTheClientIsTold(GameTestHelper helper) {
         releaseShort(helper, 40, (player, bow) -> {
             List<AbstractContainerMenu> sent = new ArrayList<>();
