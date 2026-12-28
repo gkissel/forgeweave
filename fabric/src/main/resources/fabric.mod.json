@@ -19,6 +19,7 @@
     "modmenu": ["dev.gkissel.forgeweave.fabric.client.ModMenuEntry"],
     "jei_mod_plugin": ["dev.gkissel.forgeweave.jei.ForgeweaveJeiPlugin"],
     "emi": ["dev.gkissel.forgeweave.emi.ForgeweaveEmiPlugin"],
+    "refinedstorage_plugin": ["dev.gkissel.forgeweave.compat.rs2.Rs2Plugin"],
     "jade": ["dev.gkissel.forgeweave.jade.ForgeweaveJadePlugin"]
   },
   "accessWidener": "forgeweave.classtweaker",

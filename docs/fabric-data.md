@@ -60,5 +60,4 @@ Checked on 2026-12-28, by starting a Fabric server with every partner found on M
 - The 31 are aluminium, ambrosium, blazing crystal, brass, bronze, ebony psimetal, electrum, elementarium palladium, energised steel, gravitite, invar, iridium, ivory psimetal, lead, nickel, niotic crystal, nitro crystal, osmium, platinum, psigem, psimetal, quartz enriched iron, silicon, silver, spirited crystal, tin, titanium, tungsten, uraninite, zanite and zinc.
 - The mods were The Aether 1.5.11, Galosphere 1.5.4, Psi 111, Powah 5.1.0 (Refabricated), Tech Reborn 5.11.19, Energized Power 3.0.17, Mythic Metals 0.24.6 and Refined Storage 2.0.14.
 - Applied Energistics 2, Create, Modern Industrialization, Botania, Occultism, Re:Avaritia, Silent Gear and L_Ender's Cataclysm have no Fabric build for 1.21.1 on Modrinth. The files for them stay in the jar behind their conditions, which reject a file without a log line.
-- Refined Storage's own link to our casters, which hands an Autocrafter's pattern to a caster, is not in the Fabric build.
-- JEI, EMI, Jade, WTHIT and CC: Tweaked have Fabric builds, and our plugins for them are in the jar.
+- JEI, EMI, Jade, WTHIT, CC: Tweaked and Refined Storage have Fabric builds, and our plugins for them are in the jar. Refined Storage's Autocrafters order from casters as on NeoForge.

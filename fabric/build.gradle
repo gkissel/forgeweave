@@ -224,6 +224,8 @@ dependencies {
     modCompileOnly "maven.modrinth:emi:${emi_version}+fabric"
     modCompileOnly "maven.modrinth:wthit:${fabric_wthit_version}"
     modCompileOnly "maven.modrinth:jade:${fabric_jade_version}"
+    // The mod itself, whose jar has the API inside.
+    modCompileOnly "maven.modrinth:refined-storage:${fabric_refined_storage_version}"
     if (project.hasProperty('harnessDryingRackOnly')) {
         modRuntimeOnly "maven.modrinth:jade:${fabric_jade_version}"
     }

@@ -27,3 +27,9 @@ arrow.isInfinite(ammo, bow, player) => false
 .build("shuriken") => .build()
 .build("indestructible_item") => .build()
 .build("blue_slime") => .build()
+
+# Refined Storage has its own loader side for each loader.
+import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApi; => import com.refinedmods.refinedstorage.fabric.api.RefinedStorageFabricApi;
+level.getCapability(RefinedStorageNeoForgeApi.INSTANCE.getNetworkNodeContainerProviderCapability(), pos, side) => RefinedStorageFabricApi.INSTANCE.getNetworkNodeContainerProviderLookup().find(level, pos, side)
+# And on Fabric it calls its addons when it is ready: compat/rs2/Rs2Plugin.
+modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CasterPatternSink::register)); => // Rs2Plugin registers the sink.

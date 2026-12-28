@@ -29,8 +29,6 @@ dev/gkissel/forgeweave/**
 !dev/gkissel/forgeweave/compat/mysticalagriculture/MysticalAgricultureCompat.java
 !dev/gkissel/forgeweave/compat/mysticalagriculture/MysticalItems.java
 !dev/gkissel/forgeweave/compat/occultism/SpiritBindingRitual.java
-!dev/gkissel/forgeweave/compat/rs2/AutocrafterPatterns.java
-!dev/gkissel/forgeweave/compat/rs2/CasterPatternSink.java
 !dev/gkissel/forgeweave/compat/scc/**
 dev/gkissel/forgeweave/compat/scc/SccPort.java
 
