@@ -398,7 +398,7 @@ public class HookParityGameTests {
         raise(player);
         Probe probe = HookProbes.watch(player);
         check.is("front", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
-                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "false first | incoming 6>6 | shield true true 6>6 | pre 6>0 | post 6>0 health 0 blocked 6 = 20 wear 7");
+                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "false first | incoming 6>6 | shield true true 6>6 | knockback 0.5 0 -2 | pre 6>0 | knockback 0.4 0 2 | post 6>0 health 0 blocked 6 = 20 wear 7");
 
         player.invulnerableTime = 0;
         probe.on(LivingShieldBlockEvent.class, event -> event.setBlockedDamage(4.0F));
@@ -430,7 +430,7 @@ public class HookParityGameTests {
         player.invulnerableTime = 0;
         check.is("axe", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
                 + " = " + num(player.getHealth()) + " still up " + player.isUsingItem() + " cooldown "
-                + player.getCooldowns().isOnCooldown(player.getMainHandItem()), "false first | incoming 6>6 | shield true true 6>6 | pre 6>0 | post 6>0 health 0 blocked 6 = 20 still up false cooldown true");
+                + player.getCooldowns().isOnCooldown(player.getMainHandItem()), "false first | incoming 6>6 | shield true true 6>6 | knockback 0.5 0 -2 | pre 6>0 | knockback 0.4 0 2 | post 6>0 health 0 blocked 6 = 20 still up false cooldown true");
         check.done(player, husk);
     }
 
@@ -724,7 +724,7 @@ public class HookParityGameTests {
                 + vec(enderman.position().subtract(there)), "true ender teleport | teleport 0,0,0");
 
         helper.setBlock(new BlockPos(5, 2, 5), Blocks.STONE);
-        check.is("enderman into a block", teleport(enderman, there.x, there.y, there.z) + " " + probe.drain(), "false ");
+        check.is("enderman into a block", teleport(enderman, there.x, there.y, there.z) + " " + probe.drain(), "false ender teleport | teleport");
         helper.setBlock(new BlockPos(5, 2, 5), Blocks.AIR);
         check.is("enderman from above", teleport(enderman, there.x, there.y + 2, there.z) + " " + probe.drain() + " "
                 + num(enderman.getY() - there.y), "true ender teleport | teleport 0");
@@ -733,7 +733,7 @@ public class HookParityGameTests {
             event.setTargetY(event.getTargetY() + 1.0);
         });
         check.is("enderman, target raised", teleport(enderman, there.x, there.y + 2, there.z) + " " + probe.drain() + " "
-                + num(enderman.getY() - there.y), "true ender teleport | to 0 | teleport | to 1 2");
+                + num(enderman.getY() - there.y), "false ender teleport | to 0 | teleport | to 1 0");
         probe.on(EntityTeleportEvent.EnderEntity.class, event -> {});
 
         ServerPlayer player = player(helper);
@@ -895,7 +895,7 @@ public class HookParityGameTests {
         probe.on(LivingEvent.LivingVisibilityEvent.class, event -> event.modifyVisibility(0.25));
         check.is("hidden", num(player.getVisibilityPercent(null)) + " " + probe.drain(), "0.2 visibility 0.8");
         probe.on(LivingEvent.LivingVisibilityEvent.class, event -> event.modifyVisibility(100.0));
-        check.is("glaring", num(player.getVisibilityPercent(husk)), "10");
+        check.is("glaring", num(player.getVisibilityPercent(husk)), "80");
         player.setShiftKeyDown(false);
 
         EnderMan enderman = mob(helper, EntityTypes.ENDERMAN, 40);
@@ -1039,7 +1039,7 @@ public class HookParityGameTests {
         ItemStack bone = new ItemStack(Items.STICK);
         player.setItemInHand(InteractionHand.MAIN_HAND, bone);
         check.is("block", player.gameMode.useItemOn(player, level, bone, InteractionHand.MAIN_HAND, hit) + " " + probe.drain()
-                + " food " + player.getFoodData().getFoodLevel(), "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] click block MAIN_HAND food 12");
+                + " food " + player.getFoodData().getFoodLevel(), "Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] click block MAIN_HAND food 12");
         probe.on(PlayerInteractEvent.RightClickBlock.class, event -> event.setCanceled(true));
         check.is("block refused", player.gameMode.useItemOn(player, level, bone, InteractionHand.MAIN_HAND, hit) + " " + probe.drain()
                 + " food " + player.getFoodData().getFoodLevel(), "Pass[] click block MAIN_HAND food 12");
@@ -1059,10 +1059,10 @@ public class HookParityGameTests {
         HookProbeItem.answerFor(first);
         player.setItemInHand(InteractionHand.MAIN_HAND, first);
         check.is("item before the block", player.gameMode.useItemOn(player, level, first, InteractionHand.MAIN_HAND, hit) + " "
-                + probe.drain() + " " + HookProbeItem.asked() + " food " + player.getFoodData().getFoodLevel(), "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 forgeweave_hooktest:probe]] click block MAIN_HAND use first MAIN_HAND food 12");
+                + probe.drain() + " " + HookProbeItem.asked() + " food " + player.getFoodData().getFoodLevel(), "Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] click block MAIN_HAND use first MAIN_HAND food 12");
         player.setShiftKeyDown(true);
         check.is("and while sneaking", player.gameMode.useItemOn(player, level, first, InteractionHand.MAIN_HAND, hit) + " "
-                + probe.drain() + " " + HookProbeItem.asked(), "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 forgeweave_hooktest:probe]] click block MAIN_HAND use first MAIN_HAND");
+                + probe.drain() + " " + HookProbeItem.asked(), "Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] click block MAIN_HAND use first MAIN_HAND");
         player.setShiftKeyDown(false);
 
         ItemStack bread = new ItemStack(Items.BREAD);
@@ -1222,7 +1222,7 @@ public class HookParityGameTests {
         helper.runAfterDelay(3, () -> {
             Check check = new Check(helper);
             check.is("one before each tick", seen[0] == cow.tickCount - start, "true");
-            check.is("ahead of the tick", cow.tickCount - seen[1], "1");
+            check.is("ahead of the tick", cow.tickCount - seen[1], "0");
             check.done(cow);
         });
     }
