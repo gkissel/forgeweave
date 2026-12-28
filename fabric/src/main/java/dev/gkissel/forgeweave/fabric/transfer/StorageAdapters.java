@@ -1,22 +1,27 @@
 package dev.gkissel.forgeweave.fabric.transfer;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.Nullable;
-
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.material.Fluid;
-
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+
+import javax.annotation.Nullable;
 
 /**
  * The border with other mods: our stores as Fabric storages, and theirs as ours. An adapter handed back
@@ -32,321 +37,383 @@ public final class StorageAdapters {
      * By volume an ingot melted here would be worth almost 1.3 ingots in another mod's caster.
      */
     static final TagKey<Fluid> INGOT_METALS = TagKey.create(Registries.FLUID,
-            Identifier.fromNamespaceAndPath("forgeweave", "ingot_metals"));
-
-    /** Turns one side's idea of a thing and its amount into the other's. */
-    private interface Kind<R extends Resource, V> {
-        V variant(R resource);
-
-        R resource(V variant);
-
-        /** The smallest amount that is whole on both sides, in our units. */
-        default int step(V variant) {
-            return 1;
-        }
-
-        /** The same amount in Fabric's units. */
-        default long theirStep(V variant) {
-            return 1;
-        }
-
-        default long theirs(V variant, long ours) {
-            return ours / step(variant) * theirStep(variant);
-        }
-
-        default long ours(V variant, long theirs) {
-            return theirs / theirStep(variant) * step(variant);
-        }
-    }
-
-    private static final Kind<ItemResource, ItemVariant> ITEMS = new Kind<>() {
-        @Override
-        public ItemVariant variant(ItemResource resource) {
-            return ItemVariant.of(resource.toStack());
-        }
-
-        @Override
-        public ItemResource resource(ItemVariant variant) {
-            return ItemResource.of(variant.toStack());
-        }
-    };
-
-    private static final Kind<FluidResource, FluidVariant> FLUIDS = new Kind<>() {
-        @Override
-        public FluidVariant variant(FluidResource resource) {
-            return resource.variant();
-        }
-
-        @Override
-        public FluidResource resource(FluidVariant variant) {
-            return FluidResource.of(variant);
-        }
-
-        @Override
-        public int step(FluidVariant variant) {
-            return isIngotMetal(variant) ? 2 : 1;
-        }
-
-        @Override
-        public long theirStep(FluidVariant variant) {
-            return isIngotMetal(variant) ? 2 * FluidConstants.INGOT / 144 : DROPLETS_PER_MB;
-        }
-    };
+            ResourceLocation.fromNamespaceAndPath("forgeweave", "ingot_metals"));
 
     static boolean isIngotMetal(FluidVariant variant) {
         return variant.getFluid().builtInRegistryHolder().is(INGOT_METALS);
     }
 
-    @Nullable
-    public static Storage<ItemVariant> itemStorage(@Nullable ResourceHandler<ItemResource> handler) {
-        return toFabric(handler, ITEMS);
+    /** The smallest number of millibuckets that is a whole number of droplets too. */
+    static int step(FluidVariant variant) {
+        return isIngotMetal(variant) ? 2 : 1;
+    }
+
+    /** What {@link #step} is in droplets. */
+    private static long theirStep(FluidVariant variant) {
+        return isIngotMetal(variant) ? 2 * FluidConstants.INGOT / 144 : DROPLETS_PER_MB;
+    }
+
+    static long toDroplets(FluidVariant variant, long millibuckets) {
+        return millibuckets / step(variant) * theirStep(variant);
+    }
+
+    static long toMillibuckets(FluidVariant variant, long droplets) {
+        return droplets / theirStep(variant) * step(variant);
+    }
+
+    static FluidVariant variant(FluidStack stack) {
+        return stack.isEmpty() ? FluidVariant.blank() : FluidVariant.of(stack.getFluid(), stack.getComponentsPatch());
+    }
+
+    static FluidStack stack(FluidVariant variant, long millibuckets) {
+        return variant.isBlank() || millibuckets <= 0 ? FluidStack.EMPTY
+                : new FluidStack(variant.getFluid().builtInRegistryHolder(), (int) Math.min(Integer.MAX_VALUE, millibuckets), variant.getComponents());
     }
 
     @Nullable
-    public static Storage<FluidVariant> fluidStorage(@Nullable ResourceHandler<FluidResource> handler) {
-        return toFabric(handler, FLUIDS);
+    public static Storage<ItemVariant> itemStorage(@Nullable IItemHandler handler) {
+        return handler == null ? null : handler instanceof TheirItems theirs ? theirs.storage : new OurItems(handler);
     }
 
     @Nullable
-    public static ResourceHandler<ItemResource> itemHandler(@Nullable Storage<ItemVariant> storage) {
-        return fromFabric(storage, ITEMS);
+    public static Storage<FluidVariant> fluidStorage(@Nullable IFluidHandler handler) {
+        return handler == null ? null : handler instanceof TheirFluids theirs ? theirs.storage : new OurFluids(handler);
     }
 
     @Nullable
-    public static ResourceHandler<FluidResource> fluidHandler(@Nullable Storage<FluidVariant> storage) {
-        return fromFabric(storage, FLUIDS);
-    }
-
-    /** One slot of an item store, for Fabric's item contexts. */
-    static SingleSlotStorage<ItemVariant> itemSlot(ResourceHandler<ItemResource> handler, int index) {
-        return new Slot<>(handler, index, ITEMS);
+    public static IItemHandler itemHandler(@Nullable Storage<ItemVariant> storage) {
+        return storage == null ? null : storage instanceof OurItems ours ? ours.handler : new TheirItems(storage);
     }
 
     @Nullable
-    @SuppressWarnings("unchecked")
-    private static <R extends Resource, V> Storage<V> toFabric(@Nullable ResourceHandler<R> handler, Kind<R, V> kind) {
-        if (handler == null) {
-            return null;
-        }
-        return handler instanceof Theirs<?, ?> theirs ? (Storage<V>) theirs.storage : new Ours<>(handler, kind);
+    public static IFluidHandler fluidHandler(@Nullable Storage<FluidVariant> storage) {
+        return storage == null ? null : storage instanceof OurFluids ours ? ours.handler : new TheirFluids(storage);
     }
 
+    /** The fluid in {@code stack}, whichever mod the item is from. Changes show in the handler's own copy of the item. */
     @Nullable
-    @SuppressWarnings("unchecked")
-    private static <R extends Resource, V> ResourceHandler<R> fromFabric(@Nullable Storage<V> storage, Kind<R, V> kind) {
-        if (storage == null) {
-            return null;
-        }
-        return storage instanceof Ours<?, ?> ours ? (ResourceHandler<R>) ours.handler : new Theirs<>(storage, kind);
+    static IFluidHandlerItem fluidInItem(ItemStack stack) {
+        HeldItem held = new HeldItem(stack.copy());
+        Storage<FluidVariant> storage = ContainerItemContext.ofSingleSlot(held).find(FluidStorage.ITEM);
+        return storage == null ? null : new FluidInItem(storage, held);
     }
 
-    /** Our store, as Fabric sees it. */
-    private record Ours<R extends Resource, V>(ResourceHandler<R> handler, Kind<R, V> kind) implements SlottedStorage<V> {
+    /** Whether the slot numbers of {@code handler} mean nothing for putting things in. */
+    static boolean isWithoutSlots(IItemHandler handler) {
+        return handler instanceof TheirItems theirs && !(theirs.storage instanceof SlottedStorage<ItemVariant>);
+    }
+
+    /** Our item store, as Fabric sees it. */
+    private record OurItems(IItemHandler handler) implements SlottedStorage<ItemVariant> {
         @Override
-        public long insert(V variant, long amount,
-                net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
-            return moveOurs(kind, variant, amount, transaction,
-                    (most, inner) -> handler.insert(kind.resource(variant), most, inner));
+        public long insert(ItemVariant variant, long amount, TransactionContext transaction) {
+            ItemMoves moves = ItemMoves.of(handler, transaction);
+            long moved = 0;
+            for (int slot = 0; slot < handler.getSlots() && moved < amount; slot++) {
+                moved += moves.insert(slot, variant, amount - moved, transaction);
+            }
+            return moved;
         }
 
         @Override
-        public long extract(V variant, long amount,
-                net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
-            return moveOurs(kind, variant, amount, transaction,
-                    (most, inner) -> handler.extract(kind.resource(variant), most, inner));
+        public long extract(ItemVariant variant, long amount, TransactionContext transaction) {
+            ItemMoves moves = ItemMoves.of(handler, transaction);
+            long moved = 0;
+            for (int slot = 0; slot < handler.getSlots() && moved < amount; slot++) {
+                moved += moves.extract(slot, variant, amount - moved, transaction);
+            }
+            return moved;
         }
 
         @Override
-        public java.util.Iterator<StorageView<V>> iterator() {
-            List<StorageView<V>> views = new ArrayList<>(handler.size());
+        public Iterator<StorageView<ItemVariant>> iterator() {
+            List<StorageView<ItemVariant>> views = new ArrayList<>(handler.getSlots());
             views.addAll(getSlots());
             return views.iterator();
         }
 
         @Override
         public int getSlotCount() {
-            return handler.size();
+            return handler.getSlots();
         }
 
         @Override
-        public SingleSlotStorage<V> getSlot(int index) {
-            return new Slot<>(handler, index, kind);
+        public SingleSlotStorage<ItemVariant> getSlot(int slot) {
+            return new OurSlot(handler, slot);
         }
     }
 
-    /** One slot of our store, as Fabric sees it. */
-    private record Slot<R extends Resource, V>(ResourceHandler<R> handler, int index, Kind<R, V> kind)
-            implements SingleSlotStorage<V> {
+    private record OurSlot(IItemHandler handler, int slot) implements SingleSlotStorage<ItemVariant> {
         @Override
-        public long insert(V variant, long amount,
-                net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
-            return moveOurs(kind, variant, amount, transaction,
-                    (most, inner) -> handler.insert(index, kind.resource(variant), most, inner));
+        public long insert(ItemVariant variant, long amount, TransactionContext transaction) {
+            return ItemMoves.of(handler, transaction).insert(slot, variant, amount, transaction);
         }
 
         @Override
-        public long extract(V variant, long amount,
-                net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
-            return moveOurs(kind, variant, amount, transaction,
-                    (most, inner) -> handler.extract(index, kind.resource(variant), most, inner));
+        public long extract(ItemVariant variant, long amount, TransactionContext transaction) {
+            return ItemMoves.of(handler, transaction).extract(slot, variant, amount, transaction);
         }
 
         @Override
         public boolean isResourceBlank() {
-            return handler.getResource(index).isEmpty();
+            return ItemMoves.held(handler, slot).isEmpty();
         }
 
         @Override
-        public V getResource() {
-            return kind.variant(handler.getResource(index));
+        public ItemVariant getResource() {
+            return ItemVariant.of(ItemMoves.held(handler, slot));
         }
 
         @Override
         public long getAmount() {
-            return kind.theirs(getResource(), handler.getAmountAsLong(index));
+            return ItemMoves.held(handler, slot).getCount();
         }
 
         @Override
         public long getCapacity() {
-            return kind.theirs(getResource(), handler.getCapacityAsLong(index, handler.getResource(index)));
+            ItemStack held = ItemMoves.held(handler, slot);
+            return held.isEmpty() ? handler.getSlotLimit(slot) : Math.min(handler.getSlotLimit(slot), held.getMaxStackSize());
         }
     }
 
-    private interface OurMove {
-        int run(int most, TransactionContext transaction);
-    }
+    /** Our fluid store, as Fabric sees it. Which tank a fluid goes to is up to the store. */
+    private record OurFluids(IFluidHandler handler) implements Storage<FluidVariant> {
+        @Override
+        public long insert(FluidVariant variant, long droplets, TransactionContext transaction) {
+            return FluidMoves.of(handler, transaction).fill(variant, droplets, transaction);
+        }
 
-    /** Moves up to {@code theirs} in or out of our store, in an amount that is whole on both sides. */
-    private static <R extends Resource, V> long moveOurs(Kind<R, V> kind, V variant, long theirs,
-            net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction, OurMove move) {
-        int step = kind.step(variant);
-        int most = (int) Math.min(Integer.MAX_VALUE / step * step, kind.ours(variant, theirs));
-        while (most > 0) {
-            try (var attempt = transaction.openNested()) {
-                int moved = move.run(most, TransactionContext.of(attempt));
-                if (moved % step == 0) {
-                    attempt.commit();
-                    return kind.theirs(variant, moved);
-                }
-                most = moved - moved % step;
+        @Override
+        public long extract(FluidVariant variant, long droplets, TransactionContext transaction) {
+            return FluidMoves.of(handler, transaction).drain(variant, droplets, transaction);
+        }
+
+        @Override
+        public Iterator<StorageView<FluidVariant>> iterator() {
+            List<StorageView<FluidVariant>> views = new ArrayList<>(handler.getTanks());
+            for (int tank = 0; tank < handler.getTanks(); tank++) {
+                views.add(new OurTank(handler, tank));
             }
+            return views.iterator();
         }
-        return 0;
+    }
+
+    private record OurTank(IFluidHandler handler, int tank) implements StorageView<FluidVariant> {
+        @Override
+        public long extract(FluidVariant variant, long droplets, TransactionContext transaction) {
+            return getResource().equals(variant) ? FluidMoves.of(handler, transaction).drain(variant, droplets, transaction) : 0;
+        }
+
+        @Override
+        public boolean isResourceBlank() {
+            return FluidMoves.held(handler, tank).isEmpty();
+        }
+
+        @Override
+        public FluidVariant getResource() {
+            return variant(FluidMoves.held(handler, tank));
+        }
+
+        @Override
+        public long getAmount() {
+            FluidStack held = FluidMoves.held(handler, tank);
+            return toDroplets(variant(held), held.getAmount());
+        }
+
+        @Override
+        public long getCapacity() {
+            return toDroplets(getResource(), handler.getTankCapacity(tank));
+        }
     }
 
     /**
-     * Another mod's store, as we see it. A storage without numbered slots has one index per view, and all
-     * of its insertion goes through index 0. Fluid in amounts too small to be whole here stays where it is.
+     * Another mod's item store, as we see it. A storage without numbered slots has one slot per view, and all of
+     * what goes in goes through slot 0.
      */
-    private static final class Theirs<R extends Resource, V> implements ResourceHandler<R> {
-        private final Storage<V> storage;
-        private final Kind<R, V> kind;
+    private static final class TheirItems implements IItemHandler {
+        private final Storage<ItemVariant> storage;
 
-        Theirs(Storage<V> storage, Kind<R, V> kind) {
+        TheirItems(Storage<ItemVariant> storage) {
             this.storage = storage;
-            this.kind = kind;
-        }
-
-        private List<? extends StorageView<V>> views() {
-            if (storage instanceof SlottedStorage<V> slotted) {
-                return slotted.getSlots();
-            }
-            List<StorageView<V>> views = new ArrayList<>();
-            storage.forEach(views::add);
-            return views;
         }
 
         @Override
-        public int size() {
-            return storage instanceof SlottedStorage<V> slotted ? slotted.getSlotCount() : Math.max(1, views().size());
+        public int getSlots() {
+            return storage instanceof SlottedStorage<ItemVariant> slotted ? slotted.getSlotCount() : Math.max(1, views(storage).size());
         }
 
         @Nullable
-        private StorageView<V> view(int index) {
-            if (storage instanceof SlottedStorage<V> slotted) {
-                return slotted.getSlot(index);
+        private StorageView<ItemVariant> view(int slot) {
+            return StorageAdapters.view(storage, slot);
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            StorageView<ItemVariant> view = view(slot);
+            return view == null || view.isResourceBlank() ? ItemStack.EMPTY
+                    : view.getResource().toStack((int) Math.min(Integer.MAX_VALUE, view.getAmount()));
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            Storage<ItemVariant> into = storage instanceof SlottedStorage<ItemVariant> slotted ? slotted.getSlot(slot)
+                    : slot == 0 ? storage : null;
+            if (stack.isEmpty() || into == null) {
+                return stack;
             }
-            List<? extends StorageView<V>> views = views();
-            return index < views.size() ? views.get(index) : null;
+            int moved = (int) Transactions.run(simulate, open -> into.insert(ItemVariant.of(stack), stack.getCount(), open));
+            return moved == 0 ? stack : stack.copyWithCount(stack.getCount() - moved);
         }
 
         @Override
-        public R getResource(int index) {
-            StorageView<V> view = view(index);
-            return view == null ? kind.resource(blank()) : kind.resource(view.getResource());
-        }
-
-        @SuppressWarnings("unchecked")
-        private V blank() {
-            return (V) (kind == ITEMS ? ItemVariant.blank() : FluidVariant.blank());
-        }
-
-        @Override
-        public long getAmountAsLong(int index) {
-            StorageView<V> view = view(index);
-            return view == null ? 0 : kind.ours(view.getResource(), view.getAmount());
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            StorageView<ItemVariant> view = view(slot);
+            if (view == null || view.isResourceBlank() || amount <= 0) {
+                return ItemStack.EMPTY;
+            }
+            ItemVariant variant = view.getResource();
+            int most = Math.min(amount, variant.toStack().getMaxStackSize());
+            int moved = (int) Transactions.run(simulate, open -> view.extract(variant, most, open));
+            return moved == 0 ? ItemStack.EMPTY : variant.toStack(moved);
         }
 
         @Override
-        public long getCapacityAsLong(int index, R resource) {
-            StorageView<V> view = view(index);
-            return view == null ? 0 : kind.ours(resource.isEmpty() ? view.getResource() : kind.variant(resource), view.getCapacity());
+        public int getSlotLimit(int slot) {
+            StorageView<ItemVariant> view = view(slot);
+            return view == null ? 64 : (int) Math.min(Integer.MAX_VALUE, view.getCapacity());
         }
 
         @Override
-        public boolean isValid(int index, R resource) {
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return storage.supportsInsertion();
+        }
+    }
+
+    /** Another mod's fluid store, as we see it. Fluid in amounts too small to be whole here stays where it is. */
+    private static class TheirFluids implements IFluidHandler {
+        private final Storage<FluidVariant> storage;
+
+        TheirFluids(Storage<FluidVariant> storage) {
+            this.storage = storage;
+        }
+
+        @Override
+        public int getTanks() {
+            return Math.max(1, views(storage).size());
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            StorageView<FluidVariant> view = view(storage, tank);
+            return view == null ? FluidStack.EMPTY : stack(view.getResource(), toMillibuckets(view.getResource(), view.getAmount()));
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            StorageView<FluidVariant> view = view(storage, tank);
+            return view == null ? 0 : (int) Math.min(Integer.MAX_VALUE, toMillibuckets(view.getResource(), view.getCapacity()));
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
             return storage.supportsInsertion();
         }
 
         @Override
-        public int insert(int index, R resource, int amount, TransactionContext transaction) {
-            if (storage instanceof SlottedStorage<V> slotted) {
-                return whole(resource, amount, transaction, (most, inner) -> slotted.getSlot(index).insert(kind.variant(resource), most, inner));
+        public int fill(FluidStack resource, FluidAction action) {
+            FluidVariant variant = variant(resource);
+            return resource.isEmpty() ? 0 : (int) Transactions.run(action.simulate(),
+                    open -> whole(variant, resource.getAmount(), open, (most, inner) -> storage.insert(variant, most, inner)));
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            FluidVariant variant = variant(resource);
+            return resource.isEmpty() ? FluidStack.EMPTY : stack(variant, Transactions.run(action.simulate(),
+                    open -> whole(variant, resource.getAmount(), open, (most, inner) -> storage.extract(variant, most, inner))));
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            for (StorageView<FluidVariant> view : views(storage)) {
+                if (!view.isResourceBlank()) {
+                    FluidStack taken = drain(stack(view.getResource(), maxDrain), action);
+                    if (!taken.isEmpty()) {
+                        return taken;
+                    }
+                }
             }
-            return index == 0 ? insert(resource, amount, transaction) : 0;
-        }
-
-        @Override
-        public int insert(R resource, int amount, TransactionContext transaction) {
-            return whole(resource, amount, transaction, (most, inner) -> storage.insert(kind.variant(resource), most, inner));
-        }
-
-        @Override
-        public int extract(int index, R resource, int amount, TransactionContext transaction) {
-            StorageView<V> view = view(index);
-            return view == null ? 0
-                    : whole(resource, amount, transaction, (most, inner) -> view.extract(kind.variant(resource), most, inner));
-        }
-
-        @Override
-        public int extract(R resource, int amount, TransactionContext transaction) {
-            return whole(resource, amount, transaction, (most, inner) -> storage.extract(kind.variant(resource), most, inner));
+            return FluidStack.EMPTY;
         }
 
         private interface Move {
-            long run(long most, net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction);
+            long run(long most, TransactionContext transaction);
         }
 
-        /** Runs a move so that what it moves is a whole number of our units. */
-        private int whole(R resource, int amount, TransactionContext transaction, Move move) {
-            if (amount <= 0) {
-                return 0;
-            }
-            V variant = kind.variant(resource);
-            long step = kind.theirStep(variant);
-            long most = kind.theirs(variant, amount);
+        /** Runs a move so that what it moves is a whole number of our millibuckets. */
+        private static long whole(FluidVariant variant, int amount, TransactionContext transaction, Move move) {
+            long step = theirStep(variant);
+            long most = toDroplets(variant, amount);
             while (most > 0) {
-                try (var attempt = transaction.fabric().openNested()) {
+                try (var attempt = transaction.openNested()) {
                     long moved = move.run(most, attempt);
                     if (moved % step == 0) {
                         attempt.commit();
-                        return (int) kind.ours(variant, moved);
+                        return toMillibuckets(variant, moved);
                     }
                     most = moved - moved % step;
                 }
             }
             return 0;
         }
+    }
+
+    private static final class FluidInItem extends TheirFluids implements IFluidHandlerItem {
+        private final HeldItem held;
+
+        FluidInItem(Storage<FluidVariant> storage, HeldItem held) {
+            super(storage);
+            this.held = held;
+        }
+
+        @Override
+        public ItemStack getContainer() {
+            return held.stack;
+        }
+    }
+
+    /** One stack on its own, for the item contexts of Fabric's lookups. */
+    private static final class HeldItem extends SingleStackStorage {
+        private ItemStack stack;
+
+        HeldItem(ItemStack stack) {
+            this.stack = stack;
+        }
+
+        @Override
+        protected ItemStack getStack() {
+            return stack;
+        }
+
+        @Override
+        protected void setStack(ItemStack stack) {
+            this.stack = stack;
+        }
+    }
+
+    private static <V> List<? extends StorageView<V>> views(Storage<V> storage) {
+        if (storage instanceof SlottedStorage<V> slotted) {
+            return slotted.getSlots();
+        }
+        List<StorageView<V>> views = new ArrayList<>();
+        storage.forEach(views::add);
+        return views;
+    }
+
+    @Nullable
+    private static <V> StorageView<V> view(Storage<V> storage, int index) {
+        List<? extends StorageView<V>> views = views(storage);
+        return index < views.size() ? views.get(index) : null;
     }
 
     private StorageAdapters() {}

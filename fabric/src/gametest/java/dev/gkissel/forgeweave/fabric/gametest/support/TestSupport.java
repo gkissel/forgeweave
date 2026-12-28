@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +28,7 @@ public final class TestSupport {
         return FakePlayer.get(level, profile);
     }
 
-    public static TagKey<Item> itemTag(Identifier id) {
+    public static TagKey<Item> itemTag(ResourceLocation id) {
         return TagKey.create(Registries.ITEM, id);
     }
 

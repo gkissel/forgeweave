@@ -1,7 +1,7 @@
 package dev.gkissel.forgeweave.fabric.world;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
-import net.fabricmc.fabric.api.blockgetter.v2.RenderDataBlockEntity;
+import net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -51,7 +51,7 @@ public interface BlockEntityExtension extends RenderDataBlockEntity {
 
         public static void install() {
             ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> add(blockEntity, level));
-            ServerTickEvents.START_LEVEL_TICK.register(Loading::run);
+            ServerTickEvents.START_WORLD_TICK.register(Loading::run);
         }
 
         public static synchronized void add(BlockEntity blockEntity, Level level) {

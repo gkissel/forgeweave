@@ -11,6 +11,17 @@ import dev.gkissel.forgeweave.fabric.event.MiningTarget;
 
 /** Added to {@code Player}. */
 public interface PlayerExtension {
+    /** Whether the player may fly in the air at will, as in creative. */
+    default boolean mayFly() {
+        return ((Player) (Object) this).getAbilities().mayfly;
+    }
+
+    /** Opens one of our menus, whose client side reads what {@code data} writes. */
+    default java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,
+            java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> data) {
+        return ((Player) (Object) this).openMenu(new dev.gkissel.forgeweave.fabric.menu.DataMenuProvider(provider, data));
+    }
+
     default boolean isFakePlayer() {
         return this instanceof FakePlayer;
     }

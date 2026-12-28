@@ -2,6 +2,8 @@ package dev.gkissel.forgeweave.material;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,11 +14,10 @@ import com.mojang.serialization.JsonOps;
 
 import org.slf4j.Logger;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagFile;
 
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.jarcontents.JarResource;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 
 /**
@@ -28,15 +29,14 @@ final class ModTagFiles {
 
     private ModTagFiles() {}
 
-    static List<TagFile> read(Identifier tag) {
+    static List<TagFile> read(ResourceLocation tag) {
         List<TagFile> files = new ArrayList<>();
         for (IModFileInfo mod : ModList.get().getModFiles()) {
-            JarResource resource = mod.getFile().getContents()
-                    .get("data/" + tag.getNamespace() + "/tags/item/" + tag.getPath() + ".json");
-            if (resource == null) {
+            Path path = mod.getFile().findResource("data", tag.getNamespace(), "tags", "item", tag.getPath() + ".json");
+            if (!Files.isRegularFile(path)) {
                 continue;
             }
-            try (Reader reader = resource.bufferedReader()) {
+            try (Reader reader = Files.newBufferedReader(path)) {
                 files.add(TagFile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
                         .getOrThrow(JsonParseException::new));
             } catch (IOException | JsonParseException failure) {

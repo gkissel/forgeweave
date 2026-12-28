@@ -13,5 +13,10 @@ public final class PacketDistributor {
         }
     }
 
+    /** Only a client calls this. */
+    public static void sendToServer(CustomPacketPayload payload) {
+        dev.gkissel.forgeweave.fabric.client.ClientPacketDistributor.sendToServer(payload);
+    }
+
     private PacketDistributor() {}
 }

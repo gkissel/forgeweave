@@ -1,28 +1,16 @@
 package dev.gkissel.forgeweave.fabric.client;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.fabricmc.fabric.api.recipe.v1.sync.SynchronizedRecipes;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Camera;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.ClientInput;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.player.Input;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
 
 import dev.gkissel.forgeweave.fabric.event.Event;
 import dev.gkissel.forgeweave.fabric.event.ICancellableEvent;
@@ -40,9 +28,9 @@ public final class ClientEvents {
     /** The keys were read and are about to move the player. */
     public static final class MovementInputUpdateEvent extends Event {
         private final Player player;
-        private final ClientInput input;
+        private final Input input;
 
-        public MovementInputUpdateEvent(Player player, ClientInput input) {
+        public MovementInputUpdateEvent(Player player, Input input) {
             this.player = player;
             this.input = input;
         }
@@ -51,29 +39,64 @@ public final class ClientEvents {
             return player;
         }
 
-        public ClientInput getInput() {
+        public Input getInput() {
             return input;
         }
     }
 
-    /** One part of the heads-up display. */
-    public static final class RenderHudLayerEvent {
-        /** It is about to be drawn. Cancelling leaves it out. */
-        public static final class Pre extends Event implements ICancellableEvent {
-            private final Identifier name;
-            private final GuiGraphicsExtractor graphics;
+    /** A key of the player's. */
+    public static final class InputEvent {
+        /** The attack key is about to hit or mine something. Cancelling leaves that out. */
+        public static final class InteractionKeyMappingTriggered extends Event implements ICancellableEvent {
+            private boolean swingHand = true;
             private boolean canceled;
 
-            public Pre(Identifier name, GuiGraphicsExtractor graphics) {
+            /** Only the attack key posts this. */
+            public boolean isAttack() {
+                return true;
+            }
+
+            /** Whether the hand still swings when this is canceled. */
+            public void setSwingHand(boolean swing) {
+                swingHand = swing;
+            }
+
+            public boolean shouldSwingHand() {
+                return swingHand;
+            }
+
+            @Override
+            public boolean isCanceled() {
+                return canceled;
+            }
+
+            @Override
+            public void setCanceled(boolean canceled) {
+                this.canceled = canceled;
+            }
+        }
+
+        private InputEvent() {}
+    }
+
+    /** One part of the heads-up display. */
+    public static final class RenderGuiLayerEvent {
+        /** It is about to be drawn. Cancelling leaves it out. */
+        public static final class Pre extends Event implements ICancellableEvent {
+            private final ResourceLocation name;
+            private final GuiGraphics graphics;
+            private boolean canceled;
+
+            public Pre(ResourceLocation name, GuiGraphics graphics) {
                 this.name = name;
                 this.graphics = graphics;
             }
 
-            public Identifier getName() {
+            public ResourceLocation getName() {
                 return name;
             }
 
-            public GuiGraphicsExtractor getGuiGraphics() {
+            public GuiGraphics getGuiGraphics() {
                 return graphics;
             }
 
@@ -88,7 +111,7 @@ public final class ClientEvents {
             }
         }
 
-        private RenderHudLayerEvent() {}
+        private RenderGuiLayerEvent() {}
     }
 
     /** An item tooltip. */
@@ -141,82 +164,69 @@ public final class ClientEvents {
         private ScreenEvent() {}
     }
 
-    /** What is drawn of the world this frame is known, and nothing is drawn yet. */
-    public static final class ExtractLevelRenderStateEvent extends Event {
-        private final ClientLevel level;
-        private final LevelRenderState state;
+    /** What the crosshair points at. */
+    public static final class RenderHighlightEvent {
+        /** The outline of a block is about to be drawn. */
+        public static final class Block extends Event {
+            private final Camera camera;
+            private final BlockHitResult target;
+            private final PoseStack poseStack;
+            private final MultiBufferSource buffers;
 
-        public ExtractLevelRenderStateEvent(ClientLevel level, LevelRenderState state) {
-            this.level = level;
-            this.state = state;
+            public Block(Camera camera, BlockHitResult target, PoseStack poseStack, MultiBufferSource buffers) {
+                this.camera = camera;
+                this.target = target;
+                this.poseStack = poseStack;
+                this.buffers = buffers;
+            }
+
+            public Camera getCamera() {
+                return camera;
+            }
+
+            public BlockHitResult getTarget() {
+                return target;
+            }
+
+            public PoseStack getPoseStack() {
+                return poseStack;
+            }
+
+            public MultiBufferSource getMultiBufferSource() {
+                return buffers;
+            }
         }
 
-        public ClientLevel getLevel() {
-            return level;
-        }
-
-        public LevelRenderState getRenderState() {
-            return state;
-        }
+        private RenderHighlightEvent() {}
     }
 
-    /** The outline of the block under the crosshair is known. */
-    public static final class ExtractBlockOutlineRenderStateEvent extends Event {
-        /** Draws something with the outline, and says whether the game leaves out its own. */
-        @FunctionalInterface
-        public interface CustomRenderer {
-            boolean render(BlockOutlineRenderState target, SubmitNodeCollector collector, PoseStack poses, LevelRenderState level);
+    /** A part of the world was drawn. */
+    public static final class RenderLevelStageEvent extends Event {
+        /** Which part. Only the ones shared code asks for are posted. */
+        public enum Stage {
+            AFTER_BLOCK_ENTITIES
         }
 
-        private final ClientLevel level;
-        private final BlockHitResult hit;
-        private final CollisionContext context;
-        private final List<CustomRenderer> renderers = new ArrayList<>();
+        private final Stage stage;
+        private final Camera camera;
+        private final PoseStack poseStack;
 
-        public ExtractBlockOutlineRenderStateEvent(ClientLevel level, BlockHitResult hit, CollisionContext context) {
-            this.level = level;
-            this.hit = hit;
-            this.context = context;
+        public RenderLevelStageEvent(Stage stage, Camera camera, PoseStack poseStack) {
+            this.stage = stage;
+            this.camera = camera;
+            this.poseStack = poseStack;
         }
 
-        public ClientLevel getLevel() {
-            return level;
+        public Stage getStage() {
+            return stage;
         }
 
-        public BlockHitResult getHitResult() {
-            return hit;
+        public Camera getCamera() {
+            return camera;
         }
 
-        public CollisionContext getCollisionContext() {
-            return context;
-        }
-
-        public void addCustomRenderer(CustomRenderer renderer) {
-            renderers.add(renderer);
-        }
-
-        public List<CustomRenderer> renderers() {
-            return renderers;
-        }
-    }
-
-    /** The recipes the server sends arrived. */
-    public static final class RecipesReceivedEvent extends Event {
-        private final RecipeMap recipes;
-
-        public RecipesReceivedEvent(SynchronizedRecipes recipes) {
-            this.recipes = new RecipeMap(recipes);
-        }
-
-        public RecipeMap getRecipeMap() {
-            return recipes;
-        }
-    }
-
-    /** The recipes that came, by type. */
-    public record RecipeMap(SynchronizedRecipes recipes) {
-        public <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(RecipeType<T> type) {
-            return recipes.getAllOfType(type);
+        public PoseStack getPoseStack() {
+            return poseStack;
         }
     }
 

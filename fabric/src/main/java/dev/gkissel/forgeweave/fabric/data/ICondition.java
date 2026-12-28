@@ -2,11 +2,11 @@ package dev.gkissel.forgeweave.fabric.data;
 
 import com.mojang.serialization.MapCodec;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 
 /** What a data file waits for before it loads. Each one is also a Fabric condition, so Fabric API can ask it. */
 public interface ICondition extends ResourceCondition {
@@ -17,7 +17,7 @@ public interface ICondition extends ResourceCondition {
     MapCodec<? extends ICondition> codec();
 
     @Override
-    default boolean test(HolderGetter.@Nullable Provider registries) {
+    default boolean test(@Nullable HolderLookup.Provider registries) {
         return test(IContext.EMPTY);
     }
 

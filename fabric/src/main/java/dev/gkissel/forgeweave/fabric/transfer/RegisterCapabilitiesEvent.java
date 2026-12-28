@@ -16,8 +16,8 @@ public final class RegisterCapabilitiesEvent extends Event {
         capability.register(type, provider);
     }
 
-    public <T> void registerItem(ItemCapability<T> capability, BiFunction<ItemStack, ItemAccess, ? extends T> provider,
+    public <T> void registerItem(ItemCapability<T> capability, BiFunction<ItemStack, Void, ? extends T> provider,
             ItemLike... items) {
-        capability.register(provider, items);
+        capability.register(stack -> provider.apply(stack, null), items);
     }
 }

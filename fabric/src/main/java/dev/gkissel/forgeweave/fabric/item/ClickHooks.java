@@ -1,8 +1,8 @@
 package dev.gkissel.forgeweave.fabric.item;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
-import net.minecraft.util.TriState;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,17 +20,14 @@ public final class ClickHooks {
         return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, hand, hit));
     }
 
-    public static InteractionResult useFirst(PlayerInteractEvent.@Nullable RightClickBlock click, ItemStack stack, UseOnContext context) {
+    public static InteractionResult useFirst(@Nullable PlayerInteractEvent.RightClickBlock click, ItemStack stack, UseOnContext context) {
         if (!ItemHooks.answers(stack) || click != null && click.getUseItem() == TriState.FALSE) {
             return InteractionResult.PASS;
         }
-        InteractionResult result = stack.getItem().onItemUseFirst(stack, context);
-        // As on NeoForge, a success names the stack that did it.
-        return result instanceof InteractionResult.Success success && success.heldItemTransformedTo() == null
-                ? success.heldItemTransformedTo(stack) : result;
+        return stack.getItem().onItemUseFirst(stack, context);
     }
 
-    public static boolean skipBlock(PlayerInteractEvent.@Nullable RightClickBlock click, boolean skip) {
+    public static boolean skipBlock(@Nullable PlayerInteractEvent.RightClickBlock click, boolean skip) {
         return click == null ? skip : switch (click.getUseBlock()) {
             case TRUE -> false;
             case FALSE -> true;

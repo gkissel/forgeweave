@@ -1,26 +1,17 @@
 package dev.gkissel.forgeweave.fabric.fluid;
 
-import javax.annotation.Nullable;
-
-import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
-import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.material.Fluid;
 
-/** Added to {@code Fluid}: its name and sounds, through Fabric's attributes so other mods' fluids answer too. */
+/** Added to {@code Fluid}. */
 public interface FluidExtension {
-    default Component getDescription() {
-        return FluidVariantAttributes.getName(FluidVariant.of((Fluid) this));
+    default FluidType getFluidType() {
+        return FluidType.of((Fluid) this);
     }
 
-    default int getLightEmission() {
-        return FluidVariantAttributes.getLuminance(FluidVariant.of((Fluid) this));
-    }
-
-    @Nullable
-    default SoundEvent getSound(SoundAction action) {
-        return action.equals(SoundActions.BUCKET_EMPTY)
-                ? FluidVariantAttributes.getEmptySound(FluidVariant.of((Fluid) this)) : null;
+    /** Added to {@code FluidState}. */
+    interface State {
+        default FluidType getFluidType() {
+            return FluidType.of(((net.minecraft.world.level.material.FluidState) (Object) this).getType());
+        }
     }
 }

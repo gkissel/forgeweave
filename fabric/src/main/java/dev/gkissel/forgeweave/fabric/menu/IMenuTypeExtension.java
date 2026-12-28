@@ -1,6 +1,6 @@
 package dev.gkissel.forgeweave.fabric.menu;
 
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,7 +20,7 @@ public final class IMenuTypeExtension {
     }
 
     public static <T extends AbstractContainerMenu> MenuType<T> create(Factory<T> factory) {
-        return new ExtendedMenuType<>((containerId, inventory, data) -> {
+        return new ExtendedScreenHandlerType<>((containerId, inventory, data) -> {
             RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(
                     io.netty.buffer.Unpooled.wrappedBuffer(data), inventory.player.registryAccess());
             return factory.create(containerId, inventory, buffer);

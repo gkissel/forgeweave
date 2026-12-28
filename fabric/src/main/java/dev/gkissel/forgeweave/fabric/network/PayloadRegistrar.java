@@ -31,17 +31,23 @@ public final class PayloadRegistrar {
 
     public <T extends CustomPacketPayload> PayloadRegistrar playToClient(CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler) {
-        PayloadTypeRegistry.clientboundPlay().register(type, codec);
+        PayloadTypeRegistry.playS2C().register(type, codec);
         CLIENT_HANDLERS.add(new ClientHandler<>(type, handler, false));
         return this;
     }
 
     public <T extends CustomPacketPayload> PayloadRegistrar playToServer(CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler) {
-        PayloadTypeRegistry.serverboundPlay().register(type, codec);
+        PayloadTypeRegistry.playC2S().register(type, codec);
         ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.handle(payload,
                 new IPayloadContext(context.player(), reason -> context.player().connection.disconnect(reason))));
         return this;
+    }
+
+    /** Both ends handle it the same way. */
+    public <T extends CustomPacketPayload> PayloadRegistrar playBidirectional(CustomPacketPayload.Type<T> type,
+            StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler) {
+        return playBidirectional(type, codec, handler, handler);
     }
 
     public <T extends CustomPacketPayload> PayloadRegistrar playBidirectional(CustomPacketPayload.Type<T> type,
@@ -52,7 +58,7 @@ public final class PayloadRegistrar {
 
     public <T extends CustomPacketPayload> PayloadRegistrar configurationToClient(CustomPacketPayload.Type<T> type,
             StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler) {
-        PayloadTypeRegistry.clientboundConfiguration().register(type, codec);
+        PayloadTypeRegistry.configurationS2C().register(type, codec);
         CLIENT_HANDLERS.add(new ClientHandler<>(type, handler, true));
         return this;
     }

@@ -6,16 +6,22 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import org.slf4j.Logger;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -25,11 +31,14 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import dev.gkissel.forgeweave.fabric.fluid.FluidType;
+
 /**
  * An amount of a fluid in millibuckets, a bucket being 1000. It saves in the shape NeoForge gives it
  * ({@code id}, {@code amount} and optional {@code components}), so a world opens on either loader.
  */
 public final class FluidStack {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Codec<Holder<Fluid>> FLUID_CODEC = BuiltInRegistries.FLUID.holderByNameCodec().validate(
             fluid -> fluid.value() == Fluids.EMPTY
                     ? com.mojang.serialization.DataResult.error(() -> "The empty fluid is not allowed here")
@@ -83,6 +92,23 @@ public final class FluidStack {
 
     public FluidStack(Fluid fluid, int amount) {
         this(fluid.builtInRegistryHolder(), amount);
+    }
+
+    public static Optional<FluidStack> parse(HolderLookup.Provider registries, Tag tag) {
+        return CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+                .resultOrPartial(problem -> LOGGER.error("Not a fluid stack: {}", problem));
+    }
+
+    public static FluidStack parseOptional(HolderLookup.Provider registries, CompoundTag tag) {
+        return tag.isEmpty() ? EMPTY : parse(registries, tag).orElse(EMPTY);
+    }
+
+    public Tag save(HolderLookup.Provider registries) {
+        return CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), orThrow(this)).getOrThrow();
+    }
+
+    public Tag saveOptional(HolderLookup.Provider registries) {
+        return isEmpty() ? new CompoundTag() : save(registries);
     }
 
     private static FluidStack orThrow(FluidStack stack) {
@@ -150,6 +176,11 @@ public final class FluidStack {
         return isEmpty() || amount <= 0 ? EMPTY : new FluidStack(fluid, amount, components);
     }
 
+    /** What kind of fluid this is. */
+    public FluidType getFluidType() {
+        return getFluid().getFluidType();
+    }
+
     public boolean is(Fluid other) {
         return getFluid() == other;
     }
@@ -172,7 +203,8 @@ public final class FluidStack {
 
     @Nullable
     public <D> D get(DataComponentType<? extends D> type) {
-        return components.get(getFluid().builtInRegistryHolder().components(), type);
+        Optional<? extends D> set = components.get(type);
+        return set == null ? null : set.orElse(null);
     }
 
     public Component getHoverName() {

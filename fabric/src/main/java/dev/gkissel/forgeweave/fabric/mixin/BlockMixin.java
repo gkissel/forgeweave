@@ -3,7 +3,7 @@ package dev.gkissel.forgeweave.fabric.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -11,10 +11,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BeaconBeamBlock;
@@ -33,9 +35,6 @@ abstract class BlockMixin implements IBlockExtension {
     @Shadow
     protected abstract void popExperience(ServerLevel level, BlockPos pos, int amount);
 
-    @Shadow
-    public abstract float getBounceRestitution();
-
     /** The one overload every other one ends in. */
     @WrapMethod(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V")
     private static void forgeweave$drops(BlockState state, Level level, BlockPos pos, @Nullable BlockEntity blockEntity,
@@ -50,10 +49,14 @@ abstract class BlockMixin implements IBlockExtension {
     }
 
     @WrapMethod(method = "playerDestroy")
-    private void forgeweave$playerDrops(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state,
+    private void forgeweave$playerDrops(Level level, Player player, BlockPos pos, BlockState state,
             @Nullable BlockEntity blockEntity, ItemStack tool, Operation<Void> original) {
-        GameHooks.blockDrops(level, pos, state, blockEntity, player, tool, false,
-                () -> original.call(level, player, pos, state, blockEntity, tool), amount -> popExperience(level, pos, amount));
+        if (level instanceof ServerLevel server) {
+            GameHooks.blockDrops(server, pos, state, blockEntity, player, tool, false,
+                    () -> original.call(level, player, pos, state, blockEntity, tool), amount -> popExperience(server, pos, amount));
+        } else {
+            original.call(level, player, pos, state, blockEntity, tool);
+        }
     }
 
     @Inject(method = "popExperience", at = @At("HEAD"), cancellable = true)
@@ -68,16 +71,16 @@ abstract class BlockMixin implements IBlockExtension {
     @Override
     @Nullable
     public Integer getBeaconColorMultiplier(BlockState state, LevelReader level, BlockPos pos, BlockPos beaconPos) {
-        return (Object) this instanceof BeaconBeamBlock beam ? beam.getColor() : null;
-    }
-
-    @Override
-    public float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
-        return getBounceRestitution();
+        return (Object) this instanceof BeaconBeamBlock beam ? (Integer) beam.getColor().getTextureDiffuseColor() : null;
     }
 
     @Override
     public boolean isStickyBlock(BlockState state) {
         return state.is(Blocks.SLIME_BLOCK) || state.is(Blocks.HONEY_BLOCK);
+    }
+
+    @Override
+    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+        return false;
     }
 }

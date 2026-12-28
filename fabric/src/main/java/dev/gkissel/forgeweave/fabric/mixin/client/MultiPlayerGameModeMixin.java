@@ -13,14 +13,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.TriState;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.fabric.event.GameHooks;
 import dev.gkissel.forgeweave.fabric.event.PlayerInteractEvent;
@@ -55,7 +58,7 @@ abstract class MultiPlayerGameModeMixin {
         }
     }
 
-    @ModifyVariable(method = "performUseItemOn", at = @At("STORE"), name = "suppressUsingBlock")
+    @ModifyVariable(method = "performUseItemOn", at = @At("STORE"), ordinal = 1)
     private boolean forgeweave$skipBlock(boolean skip, @Share("click") LocalRef<PlayerInteractEvent.RightClickBlock> shared) {
         return ClickHooks.skipBlock(shared.get(), skip);
     }
@@ -66,11 +69,18 @@ abstract class MultiPlayerGameModeMixin {
         return shared.get() != null && shared.get().getUseItem() == TriState.FALSE || original.call(stack);
     }
 
-    @WrapOperation(method = "lambda$useItem$0", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/ItemStack;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
-    private InteractionResult forgeweave$clickItem(ItemStack stack, Level level, Player player, InteractionHand hand,
-            Operation<InteractionResult> original) {
+    @WrapOperation(method = "method_41929", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;"))
+    private InteractionResultHolder<ItemStack> forgeweave$clickItem(ItemStack stack, Level level, Player player, InteractionHand hand,
+            Operation<InteractionResultHolder<ItemStack>> original) {
         PlayerInteractEvent.RightClickItem event = GameHooks.clickItem(player, hand);
-        return event.isCanceled() ? event.getCancellationResult() : original.call(stack, level, player, hand);
+        return event.isCanceled() ? new InteractionResultHolder<>(event.getCancellationResult(), stack) : original.call(stack, level, player, hand);
+    }
+
+    /** A click on a place on an entity. The server has been told by now. */
+    @WrapOperation(method = "interactAt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;interactAt(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
+    private InteractionResult forgeweave$clickEntityAt(Entity target, Player player, Vec3 where, InteractionHand hand,
+            Operation<InteractionResult> original) {
+        return GameHooks.clickEntityAt(player, target, hand, () -> original.call(target, player, where, hand));
     }
 }

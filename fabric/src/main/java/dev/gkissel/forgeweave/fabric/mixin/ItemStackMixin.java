@@ -7,7 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -35,7 +36,7 @@ abstract class ItemStackMixin implements ItemStackExtension {
     public abstract DataComponentPatch getComponentsPatch();
 
     @Shadow
-    public abstract void hurtAndBreak(int amount, ServerLevel level, @Nullable ServerPlayer player, Consumer<ItemStack> onBreak);
+    public abstract void hurtAndBreak(int amount, ServerLevel level, @Nullable ServerPlayer player, Consumer<Item> onBreak);
 
     // ---------------------------------------------------------------- durability
 
@@ -51,12 +52,12 @@ abstract class ItemStackMixin implements ItemStackExtension {
     @ModifyVariable(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",
             at = @At("HEAD"), argsOnly = true)
     private int forgeweave$loss(int amount, @Local(argsOnly = true) @Nullable ServerPlayer player,
-            @Local(argsOnly = true) Consumer<ItemStack> onBreak) {
+            @Local(argsOnly = true) Consumer<Item> onBreak) {
         return ItemHooks.loss((ItemStack) (Object) this, amount, player, onBreak);
     }
 
     @Override
-    public void hurtAndBreak(int amount, ServerLevel level, @Nullable LivingEntity owner, Consumer<ItemStack> onBroken) {
+    public void hurtAndBreak(int amount, ServerLevel level, @Nullable LivingEntity owner, Consumer<Item> onBroken) {
         ServerPlayer player = owner instanceof ServerPlayer serverPlayer ? serverPlayer : null;
         if (owner == null || player != null) {
             hurtAndBreak(amount, level, player, onBroken);
@@ -68,7 +69,7 @@ abstract class ItemStackMixin implements ItemStackExtension {
     // ---------------------------------------------------------------- attributes
 
     @ModifyExpressionValue(method = {
-            "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
+            "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
             "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"))
     private Object forgeweave$modifiers(Object own) {

@@ -1,11 +1,13 @@
 package dev.gkissel.forgeweave.fabric.item;
 
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -14,7 +16,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -22,6 +23,9 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 /** What the item mixins call. */
 public final class ItemHooks {
+
+    /** Item properties that asked for it, until the item is made from them. */
+    public static final Set<Item.Properties> NO_REPAIR = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private static final Set<String> QUESTIONS = new HashSet<>();
 
@@ -71,7 +75,7 @@ public final class ItemHooks {
         }
     }
 
-    public static int loss(ItemStack stack, int amount, @Nullable ServerPlayer player, Consumer<ItemStack> onBroken) {
+    public static int loss(ItemStack stack, int amount, @Nullable ServerPlayer player, Consumer<Item> onBroken) {
         if (!answers(stack)) {
             return amount;
         }
@@ -86,8 +90,8 @@ public final class ItemHooks {
         return own.modifiers().isEmpty() && answers(stack) ? stack.getItem().getDefaultAttributeModifiers(stack) : own;
     }
 
-    public static int enchantmentLevel(ItemInstance stack, Holder<Enchantment> enchantment, int own) {
-        Item item = stack.typeHolder().value();
+    public static int enchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment, int own) {
+        Item item = stack.getItem();
         return answers(item) ? item.getEnchantmentLevel(stack, enchantment) : own;
     }
 

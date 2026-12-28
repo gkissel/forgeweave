@@ -4,13 +4,12 @@ dev/gkissel/forgeweave/**
 
 # Files with a Fabric version of their own, under fabric/src/main/java at the same path.
 !dev/gkissel/forgeweave/material/ModTagFiles.java
-!dev/gkissel/forgeweave/client/model/ForgeweaveQuads.java
 !dev/gkissel/forgeweave/jei/JeiFluids.java
 
 # Datagen runs on NeoForge only. Its output is committed and shared.
 !dev/gkissel/forgeweave/data/**
 
-# Integrations with mods that have no Fabric build for 26.4.1, or whose code names NeoForge-only API.
+# Integrations with mods that have no Fabric build for 1.21.1, or whose code names NeoForge-only API.
 # The files that decide whether a mod is there stay in, since shared code asks them. Some of the files taken
 # out have a stand-in under fabric/src/main/java that does nothing.
 !dev/gkissel/forgeweave/emi/**
@@ -31,6 +30,10 @@ dev/gkissel/forgeweave/ponder/ForgeweavePonderHint.java
 !dev/gkissel/forgeweave/compat/mysticalagriculture/MysticalAgricultureCompat.java
 !dev/gkissel/forgeweave/compat/mysticalagriculture/MysticalItems.java
 !dev/gkissel/forgeweave/compat/occultism/SpiritBindingRitual.java
+!dev/gkissel/forgeweave/compat/rs2/AutocrafterPatterns.java
+!dev/gkissel/forgeweave/compat/rs2/CasterPatternSink.java
+!dev/gkissel/forgeweave/compat/scc/**
+dev/gkissel/forgeweave/compat/scc/SccPort.java
 
 # The NeoForge harness and its captures. On Fabric the harness is part of the test mod.
 !dev/gkissel/forgeweave/client/*Harness*.java

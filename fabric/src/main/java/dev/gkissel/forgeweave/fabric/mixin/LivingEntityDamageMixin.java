@@ -1,31 +1,32 @@
 package dev.gkissel.forgeweave.fabric.mixin;
 
-import java.util.Optional;
-
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Cancellable;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 
-import org.jspecify.annotations.Nullable;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.component.BlocksAttacks;
 
 import dev.gkissel.forgeweave.fabric.event.BlowHolder;
 import dev.gkissel.forgeweave.fabric.event.DamageContainer;
 import dev.gkissel.forgeweave.fabric.event.GameHooks;
 import dev.gkissel.forgeweave.fabric.event.LivingIncomingDamageEvent;
+import dev.gkissel.forgeweave.fabric.item.ItemHooks;
+
+import javax.annotation.Nullable;
 
 /**
  * A blow's way through a living entity, from the last immunity check to the end of everything it causes.
@@ -36,7 +37,6 @@ import dev.gkissel.forgeweave.fabric.event.LivingIncomingDamageEvent;
  */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityDamageMixin implements BlowHolder {
-
     @Unique
     @Nullable
     private DamageContainer forgeweave$blow;
@@ -48,24 +48,20 @@ abstract class LivingEntityDamageMixin implements BlowHolder {
         return forgeweave$blow;
     }
 
-    @WrapMethod(method = "hurtServer")
-    private boolean forgeweave$keepOuterBlow(ServerLevel level, DamageSource source, float damage, Operation<Boolean> original) {
+    @WrapMethod(method = "hurt")
+    private boolean forgeweave$keepOuterBlow(DamageSource source, float damage, Operation<Boolean> original) {
         DamageContainer outer = forgeweave$blow;
         try {
-            return original.call(level, source, damage);
+            return original.call(source, damage);
         } finally {
             forgeweave$blow = outer;
         }
     }
 
     /** The first line after the immunity checks. */
-    @Inject(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isSleeping()Z"), cancellable = true)
-    private void forgeweave$incoming(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir,
+    @Inject(method = "hurt", at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/world/entity/LivingEntity;isSleeping()Z"), cancellable = true)
+    private void forgeweave$incoming(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir,
             @Local(argsOnly = true) LocalFloatRef damage) {
-        if (damage.get() < 0.0F) {
-            cir.setReturnValue(false); // as on NeoForge, where vanilla would go on with 0
-            return;
-        }
         LivingIncomingDamageEvent event = GameHooks.incoming((LivingEntity) (Object) this, source, damage.get(), forgeweave$blow, 20);
         if (event.isCanceled()) {
             cir.setReturnValue(false);
@@ -75,33 +71,47 @@ abstract class LivingEntityDamageMixin implements BlowHolder {
         damage.set(event.getAmount());
     }
 
-    @ModifyExpressionValue(method = "hurtServer", at = @At(value = "CONSTANT", args = "intValue=20"))
+    @ModifyExpressionValue(method = "hurt", at = @At(value = "CONSTANT", args = "intValue=20"))
     private int forgeweave$cooldown(int ticks) {
         return forgeweave$blow == null ? ticks : GameHooks.cooldownTicks(forgeweave$blow);
     }
 
-    @Inject(method = "hurtServer", at = @At("TAIL"))
-    private void forgeweave$landed(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
-        if (forgeweave$blow != null) {
-            GameHooks.landed((LivingEntity) (Object) this, forgeweave$blow);
+    // ---------------------------------------------------------------- a shield
+
+    @ModifyExpressionValue(method = "hurt", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
+    private boolean forgeweave$shieldBlock(boolean covered) {
+        return forgeweave$blow == null ? covered : GameHooks.shieldBlock((LivingEntity) (Object) this, forgeweave$blow, covered);
+    }
+
+    @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V"))
+    private void forgeweave$wearShield(LivingEntity self, float damage, Operation<Void> original, @Share("faced") LocalFloatRef faced) {
+        faced.set(damage);
+        float wear = forgeweave$blow == null ? damage : GameHooks.shieldDamage(forgeweave$blow);
+        if (wear > 0.0F) {
+            original.call(self, wear);
         }
     }
 
-    /** Ordinal 1 is the call for a blow that does damage; 0 is a wind charge or the like, which does none. */
-    @WrapOperation(method = "applyItemBlocking", at = @At(value = "INVOKE", ordinal = 1,
-            target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)Ljava/util/Optional;"))
-    private Optional<Float> forgeweave$shieldBlock(BlocksAttacks shield, DamageSource source, float damage, double angle,
-            Operation<Optional<Float>> original, @Cancellable CallbackInfoReturnable<Optional<Float>> cir) {
-        Optional<Float> covered = original.call(shield, source, damage, angle);
-        if (forgeweave$blow == null) {
-            return covered;
+    /** Vanilla has just called all of the blow blocked. A listener may have left some of it. */
+    @Inject(method = "hurt", at = @At(value = "FIELD", ordinal = 0, target = "Lnet/minecraft/tags/DamageTypeTags;IS_PROJECTILE:Lnet/minecraft/tags/TagKey;"))
+    private void forgeweave$partlyBlocked(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LocalFloatRef damage,
+            @Local(ordinal = 2) LocalFloatRef blocked, @Share("faced") LocalFloatRef faced) {
+        if (forgeweave$blow != null) {
+            blocked.set(forgeweave$blow.getBlockedDamage());
+            damage.set(Math.max(0.0F, faced.get() - forgeweave$blow.getBlockedDamage()));
         }
-        float blocked = GameHooks.shieldBlock((LivingEntity) (Object) this, forgeweave$blow, covered.orElse(0.0F));
-        if (blocked < 0.0F) {
-            cir.setReturnValue(Optional.empty()); // before the shield wears
-        }
-        return blocked > 0.0F ? Optional.of(blocked) : Optional.empty();
     }
+
+    /** What takes a shield down with a hit. */
+    @ModifyReturnValue(method = "canDisableShield", at = @At("RETURN"))
+    private boolean forgeweave$disablesShields(boolean axe) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        ItemStack held = self.getMainHandItem();
+        return ItemHooks.answers(held) ? held.getItem().canDisableShield(held, ItemStack.EMPTY, self, self) : axe;
+    }
+
+    // ---------------------------------------------------------------- what gets through
 
     @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
@@ -125,5 +135,10 @@ abstract class LivingEntityDamageMixin implements BlowHolder {
     private float forgeweave$afterReductions(LivingEntity self, DamageSource source, float damage, Operation<Float> original) {
         float left = original.call(self, source, damage);
         return forgeweave$blow == null ? left : GameHooks.settle(self, forgeweave$blow, left);
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void forgeweave$landed(DamageSource source, float damage, CallbackInfo info) {
+        GameHooks.landed((LivingEntity) (Object) this, forgeweave$blow);
     }
 }

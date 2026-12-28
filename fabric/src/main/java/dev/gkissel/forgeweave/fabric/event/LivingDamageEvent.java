@@ -39,19 +39,14 @@ public abstract class LivingDamageEvent extends LivingEvent {
         }
     }
 
-    /** After all of it, knockback and death included. */
+    /** Health and absorption are paid. Knockback and death are still to come. */
     public static final class Post extends LivingDamageEvent {
         public Post(LivingEntity entity, DamageContainer container) {
             super(entity, container);
         }
 
-        /** What absorption and health paid together. */
-        public float getInflictedDamage() {
-            return container.inflicted;
-        }
-
-        /** What health paid. */
-        public float getHealthDamage() {
+        /** What the blow took. */
+        public float getNewDamage() {
             return container.getNewDamage();
         }
 

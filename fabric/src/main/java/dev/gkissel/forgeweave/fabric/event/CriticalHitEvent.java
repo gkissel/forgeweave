@@ -9,7 +9,6 @@ public final class CriticalHitEvent extends PlayerEvent {
     private final boolean vanillaCritical;
     private boolean critical;
     private float multiplier;
-    private boolean disableSweep = true;
 
     public CriticalHitEvent(Player player, Entity target, float multiplier, boolean critical) {
         super(player);
@@ -42,14 +41,5 @@ public final class CriticalHitEvent extends PlayerEvent {
 
     public void setDamageMultiplier(float multiplier) {
         this.multiplier = multiplier;
-    }
-
-    /** Whether being a critical hit keeps the swing from sweeping, as in vanilla. */
-    public boolean disableSweep() {
-        return disableSweep;
-    }
-
-    public void setDisableSweep(boolean disableSweep) {
-        this.disableSweep = disableSweep;
     }
 }

@@ -11,5 +11,13 @@ import java.lang.annotation.Target;
 public @interface EventBusSubscriber {
     Dist[] value() default {Dist.CLIENT, Dist.DEDICATED_SERVER};
 
+    /** NeoForge's two buses. Here there is one. */
+    enum Bus {
+        GAME,
+        MOD
+    }
+
+    Bus bus() default Bus.GAME;
+
     String modid() default "";
 }

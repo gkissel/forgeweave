@@ -4,20 +4,20 @@ import net.minecraft.world.entity.LivingEntity;
 
 /** A living entity has landed. If it is canceled the landing costs nothing. Clients hear it too. */
 public final class LivingFallEvent extends LivingEvent implements ICancellableEvent {
-    private double distance;
+    private float distance;
     private float damageMultiplier;
 
-    public LivingFallEvent(LivingEntity entity, double distance, float damageMultiplier) {
+    public LivingFallEvent(LivingEntity entity, float distance, float damageMultiplier) {
         super(entity);
         this.distance = distance;
         this.damageMultiplier = damageMultiplier;
     }
 
-    public double getDistance() {
+    public float getDistance() {
         return distance;
     }
 
-    public void setDistance(double distance) {
+    public void setDistance(float distance) {
         this.distance = distance;
     }
 

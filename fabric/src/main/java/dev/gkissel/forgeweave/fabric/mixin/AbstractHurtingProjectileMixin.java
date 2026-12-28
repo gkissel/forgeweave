@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
-import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.phys.HitResult;
 
 import dev.gkissel.forgeweave.fabric.event.GameHooks;
@@ -17,7 +17,7 @@ import dev.gkissel.forgeweave.fabric.event.GameHooks;
 abstract class AbstractHurtingProjectileMixin {
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile;hitTargetOrDeflectSelf(Lnet/minecraft/world/phys/HitResult;)Lnet/minecraft/world/entity/projectile/ProjectileDeflection;"))
+            target = "Lnet/minecraft/world/entity/projectile/AbstractHurtingProjectile;hitTargetOrDeflectSelf(Lnet/minecraft/world/phys/HitResult;)Lnet/minecraft/world/entity/projectile/ProjectileDeflection;"))
     private ProjectileDeflection forgeweave$impact(AbstractHurtingProjectile self, HitResult hit, Operation<ProjectileDeflection> original) {
         return GameHooks.passesThrough(self, hit) ? ProjectileDeflection.NONE : original.call(self, hit);
     }

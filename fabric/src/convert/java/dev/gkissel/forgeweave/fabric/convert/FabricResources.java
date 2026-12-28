@@ -4,11 +4,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -33,12 +35,16 @@ public final class FabricResources {
 
     /** What the Fabric mod does without. {@code docs/fabric-data.md} says why for each. */
     private static final Pattern LEFT_OUT = Pattern.compile("META-INF/.*|datapacks/.*|wthit_plugins\\.json"
-            + "|data/forgeweave/loot_modifiers/.*|data/neoforge/data_maps/fluid/fluid_temperatures\\.json");
+            + "|data/forgeweave/loot_modifiers/.*|data/neoforge/loot_modifiers/.*");
     private static final Pattern BIOME_MODIFIER = Pattern.compile("(data/[^/]+)/neoforge/(biome_modifier/.*)");
     private static final Pattern NEOFORGE_FOLDER = Pattern.compile("data/neoforge/.*|data/[^/]+/neoforge/.*");
-    private static final Pattern BLOCKSTATE = Pattern.compile("(.*/)?assets/[^/]+/blockstates/.*");
+    private static final Pattern BLOCKSTATE = Pattern.compile("assets/([^/]+)/blockstates/(.*)\\.json");
+    private static final Pattern MODEL = Pattern.compile("assets/([^/]+)/models/(.*)\\.json");
     private static final Pattern CASTING_RECIPE = Pattern.compile("data/forgeweave/forgeweave/casting_recipe/.*");
 
+    private static final String BLOCK_LAYERS = "assets/forgeweave/fabric_block_layers.json";
+    /** What a block with several kinds of models is drawn as: the last of these that any of them asks for. */
+    private static final List<String> LAYERS = List.of("minecraft:cutout_mipped", "minecraft:cutout", "minecraft:translucent");
     private static final String INGOT_METALS = "data/forgeweave/tags/fluid/ingot_metals.json";
     private static final int INGOT = 144;
 
@@ -50,6 +56,8 @@ public final class FabricResources {
     static void convert(Path output, List<Path> roots) throws IOException {
         Set<String> seen = new HashSet<>();
         Set<String> metals = new TreeSet<>();
+        Map<String, JsonObject> blockstates = new TreeMap<>();
+        Map<String, JsonObject> models = new HashMap<>();
         for (Path root : roots) {
             for (Path file : files(root)) {
                 String path = root.relativize(file).toString().replace('\\', '/');
@@ -69,6 +77,14 @@ public final class FabricResources {
                 if (CASTING_RECIPE.matcher(path).matches()) {
                     ingotMetal(json.getAsJsonObject()).ifPresent(metals::add);
                 }
+                var blockstate = BLOCKSTATE.matcher(path);
+                if (blockstate.matches()) {
+                    blockstates.put(blockstate.group(1) + ":" + blockstate.group(2), json.getAsJsonObject());
+                }
+                var model = MODEL.matcher(path);
+                if (model.matches()) {
+                    models.put(model.group(1) + ":" + model.group(2), json.getAsJsonObject());
+                }
                 if (!target.equals(path) || !converted.equals(json)) {
                     write(output.resolve(target), converted);
                 }
@@ -77,6 +93,59 @@ public final class FabricResources {
         if (!metals.isEmpty()) {
             write(output.resolve(INGOT_METALS), tag(metals));
         }
+        if (!blockstates.isEmpty()) {
+            write(output.resolve(BLOCK_LAYERS), layers(blockstates, models));
+        }
+    }
+
+    /** The blocks by the {@code render_type} their models ask for, which the game keeps in a list of its own. */
+    static JsonObject layers(Map<String, JsonObject> blockstates, Map<String, JsonObject> models) {
+        JsonObject layers = new JsonObject();
+        blockstates.forEach((block, blockstate) -> {
+            int layer = -1;
+            for (String model : modelNames(blockstate, new TreeSet<>())) {
+                String type = renderType(model, models);
+                if (!type.isEmpty()) {
+                    if (!LAYERS.contains(type)) {
+                        throw new JsonParseException("no Fabric form for the render type " + type);
+                    }
+                    layer = Math.max(layer, LAYERS.indexOf(type));
+                }
+            }
+            if (layer >= 0) {
+                String type = LAYERS.get(layer);
+                if (!layers.has(type)) {
+                    layers.add(type, new JsonArray());
+                }
+                layers.getAsJsonArray(type).add(block);
+            }
+        });
+        return layers;
+    }
+
+    /** Every {@code model} field, however deep it is in the file. */
+    private static Set<String> modelNames(JsonElement json, Set<String> names) {
+        if (json instanceof JsonArray list) {
+            list.forEach(value -> modelNames(value, names));
+        } else if (json instanceof JsonObject object) {
+            object.asMap().forEach((key, value) -> {
+                if (key.equals("model") && value.isJsonPrimitive()) {
+                    names.add(value.getAsString());
+                } else {
+                    modelNames(value, names);
+                }
+            });
+        }
+        return names;
+    }
+
+    /** What a model or the nearest of its parents says, or an empty string. */
+    private static String renderType(String name, Map<String, JsonObject> models) {
+        JsonObject model = models.get(name.contains(":") ? name : "minecraft:" + name);
+        if (model == null) {
+            return "";
+        }
+        return model.has("render_type") ? text(model, "render_type") : renderType(text(model, "parent"), models);
     }
 
     private static List<Path> files(Path root) throws IOException {
@@ -117,34 +186,33 @@ public final class FabricResources {
             });
             converted = top;
         }
-        converted = values(converted, BLOCKSTATE.matcher(path).matches());
+        converted = values(converted);
         refuseNeoForge(converted);
         return converted;
     }
 
-    /** Converts ingredients, models and biome modifiers, however deep they are in the file. */
-    private static JsonElement values(JsonElement json, boolean blockstate) {
+    /** Converts ingredients, buckets and biome modifiers, however deep they are in the file. */
+    private static JsonElement values(JsonElement json) {
         if (json instanceof JsonArray list) {
             JsonArray converted = new JsonArray(list.size());
-            list.forEach(value -> converted.add(values(value, blockstate)));
+            list.forEach(value -> converted.add(values(value)));
             return converted;
         }
         if (!(json instanceof JsonObject object)) {
             return json;
         }
         JsonObject converted = new JsonObject();
-        object.asMap().forEach((key, value) -> converted.add(key, values(value, blockstate)));
-        if (converted.has("neoforge:ingredient_type")) {
-            return ingredient(converted);
+        object.asMap().forEach((key, value) -> converted.add(key, values(value)));
+        if (text(converted, "loader").equals("neoforge:fluid_container")) {
+            return bucket(converted);
         }
-        String type = text(converted, "type");
-        return switch (type) {
-            case "neoforge:fluid_container" -> bucket(converted);
+        return switch (text(converted, "type")) {
+            case "neoforge:compound", "neoforge:difference", "neoforge:components" -> ingredient(converted);
             case "neoforge:add_features" -> {
                 converted.addProperty("type", "fabric:add_features");
                 yield converted;
             }
-            default -> blockstate && type.startsWith("forgeweave:") ? rename(converted, "type", "fabric:type") : converted;
+            default -> converted;
         };
     }
 
@@ -172,14 +240,13 @@ public final class FabricResources {
                 fields(condition, "type", "modid");
                 yield condition("fabric:all_mods_loaded", "values", list(condition.get("modid")));
             }
-            case "neoforge:registered" -> {
-                // Both sides mean the item registry when the file names none.
-                fields(condition, "type", "value", "registry");
-                JsonObject converted = condition("fabric:registry_contains", "values", list(condition.get("value")));
-                if (condition.has("registry")) {
-                    converted.add("registry", condition.get("registry"));
-                }
-                yield converted;
+            case "neoforge:and" -> {
+                fields(condition, "type", "values");
+                yield condition("fabric:and", "values", conditions(condition.get("values")));
+            }
+            case "neoforge:item_exists" -> {
+                fields(condition, "type", "item");
+                yield condition("forgeweave:item_exists", "item", condition.get("item"));
             }
             case "neoforge:tag_empty" -> {
                 fields(condition, "type", "tag");
@@ -203,9 +270,8 @@ public final class FabricResources {
         JsonArray entries = new JsonArray();
         for (JsonElement element : overlays.getAsJsonArray("entries")) {
             JsonObject entry = element.getAsJsonObject();
-            fields(entry, "neoforge:conditions", "directory", "min_format", "max_format");
-            if (entry.get("min_format").getAsInt() > pack.get("min_format").getAsInt()
-                    || entry.get("max_format").getAsInt() < pack.get("max_format").getAsInt()) {
+            fields(entry, "neoforge:conditions", "directory", "formats");
+            if (!entry.get("formats").equals(pack.get("supported_formats"))) {
                 throw new JsonParseException("Fabric would use this overlay for every pack format: " + entry);
             }
             JsonArray conditions = conditions(entry.get("neoforge:conditions"));
@@ -220,24 +286,24 @@ public final class FabricResources {
     }
 
     private static JsonObject ingredient(JsonObject ingredient) {
-        String type = text(ingredient, "neoforge:ingredient_type");
+        String type = text(ingredient, "type");
         JsonObject converted = new JsonObject();
         switch (type) {
             case "neoforge:compound" -> {
-                fields(ingredient, "neoforge:ingredient_type", "children");
+                fields(ingredient, "type", "children");
                 converted.addProperty("fabric:type", "forgeweave:any");
                 converted.add("ingredients", ingredient.get("children"));
             }
             case "neoforge:difference" -> {
-                fields(ingredient, "neoforge:ingredient_type", "base", "subtracted");
+                fields(ingredient, "type", "base", "subtracted");
                 converted.addProperty("fabric:type", "fabric:difference");
                 converted.add("base", ingredient.get("base"));
                 converted.add("subtracted", ingredient.get("subtracted"));
             }
             case "neoforge:components" -> {
-                fields(ingredient, "neoforge:ingredient_type", "items", "components");
+                fields(ingredient, "type", "items", "components");
                 converted.addProperty("fabric:type", "fabric:components");
-                converted.add("base", ingredient.get("items"));
+                converted.add("base", items(ingredient.get("items")));
                 converted.add("components", ingredient.get("components"));
             }
             default -> throw new JsonParseException("no Fabric form for the ingredient " + ingredient);
@@ -245,27 +311,33 @@ public final class FabricResources {
         return converted;
     }
 
-    /** Vanilla's bucket with the fluid over it. */
-    private static JsonObject bucket(JsonObject model) {
-        fields(model, "type", "fluid", "textures");
-        JsonObject textures = model.getAsJsonObject("textures");
-        fields(textures, "base", "fluid");
-        if (!text(textures, "base").equals("minecraft:item/bucket") || !text(textures, "fluid").equals("neoforge:item/mask/bucket_fluid")) {
-            throw new JsonParseException("no Fabric form for a fluid container with the textures " + textures);
+    /** Items as a tag file names them, in the words of an ingredient. */
+    private static JsonElement items(JsonElement items) {
+        if (items instanceof JsonArray list) {
+            JsonArray converted = new JsonArray();
+            list.forEach(item -> converted.add(items(item)));
+            return converted;
         }
-        JsonObject bucket = new JsonObject();
-        bucket.addProperty("type", "minecraft:model");
-        bucket.addProperty("model", "minecraft:item/bucket");
-        JsonObject fluid = new JsonObject();
-        fluid.addProperty("type", "forgeweave:masked_fluid");
-        fluid.add("fluid", model.get("fluid"));
-        fluid.addProperty("mask", "forgeweave:item/mask/bucket_fluid");
-        JsonArray models = new JsonArray();
-        models.add(bucket);
-        models.add(fluid);
+        String name = items.getAsString();
         JsonObject converted = new JsonObject();
-        converted.addProperty("type", "minecraft:composite");
-        converted.add("models", models);
+        converted.addProperty(name.startsWith("#") ? "tag" : "item", name.startsWith("#") ? name.substring(1) : name);
+        return converted;
+    }
+
+    /** Vanilla's bucket with the fluid over it, for {@code MaskedFluidItemModel}. */
+    private static JsonObject bucket(JsonObject model) {
+        fields(model, "loader", "parent", "fluid", "flip_gas");
+        if (!text(model, "parent").equals("neoforge:item/bucket")) {
+            throw new JsonParseException("no Fabric form for a fluid container that looks like " + text(model, "parent"));
+        }
+        JsonObject textures = new JsonObject();
+        textures.addProperty("base", "minecraft:item/bucket");
+        textures.addProperty("mask", "forgeweave:item/mask/bucket_fluid");
+        JsonObject converted = new JsonObject();
+        converted.addProperty("parent", "minecraft:item/generated");
+        converted.addProperty("loader", "forgeweave:masked_fluid");
+        converted.add("fluid", model.get("fluid"));
+        converted.add("textures", textures);
         return converted;
     }
 

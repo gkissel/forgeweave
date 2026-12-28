@@ -5,14 +5,14 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -51,29 +51,34 @@ public final class GameHooks {
         return blow.afterArmor(vanilla);
     }
 
-    /** All reductions are done: settles what the blow takes and splits it over absorption and health. */
+    /** All reductions are done: settles what the blow takes. */
     public static float settle(LivingEntity target, DamageContainer blow, float damage) {
         blow.setNewDamage(damage);
         NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(target, blow));
-        float settled = blow.getNewDamage();
-        blow.inflicted = settled;
-        // From here on, knockback and death handlers read the health it took.
-        blow.setNewDamage(Math.max(settled - target.getAbsorptionAmount(), 0.0F));
-        return settled;
+        blow.settled = true;
+        return blow.getNewDamage();
     }
 
-    public static void landed(LivingEntity target, DamageContainer blow) {
-        NeoForge.EVENT_BUS.post(new LivingDamageEvent.Post(target, blow));
-    }
-
-    /** @return the damage the shield stops, or a negative number when it does not block after all */
-    public static float shieldBlock(LivingEntity defender, DamageContainer blow, float blocked) {
-        LivingShieldBlockEvent event = NeoForge.EVENT_BUS.post(new LivingShieldBlockEvent(defender, blow, blocked));
-        if (!event.getBlocked()) {
-            return -1.0F;
+    /** Health and absorption are paid. */
+    public static void landed(LivingEntity target, @Nullable DamageContainer blow) {
+        if (blow != null && blow.settled) {
+            blow.settled = false;
+            NeoForge.EVENT_BUS.post(new LivingDamageEvent.Post(target, blow));
         }
-        blow.setBlockedDamage(event.getBlockedDamage());
-        return event.getBlockedDamage();
+    }
+
+    /** @return whether a shield is in the way, when vanilla says {@code covered} */
+    public static boolean shieldBlock(LivingEntity defender, DamageContainer blow, boolean covered) {
+        LivingShieldBlockEvent event = NeoForge.EVENT_BUS.post(new LivingShieldBlockEvent(defender, blow, covered));
+        if (event.getBlocked()) {
+            blow.setBlockedDamage(event.getBlockedDamage());
+            blow.shieldDamage = event.shieldDamage();
+        }
+        return event.getBlocked();
+    }
+
+    public static float shieldDamage(DamageContainer blow) {
+        return blow.shieldDamage;
     }
 
     /** @return whether the death is called off */
@@ -81,9 +86,8 @@ public final class GameHooks {
         return NeoForge.EVENT_BUS.post(new LivingDeathEvent(entity, source)).isCanceled();
     }
 
-    public static int experience(LivingEntity dead, @Nullable EntityReference<Player> attacker, int experience) {
-        Player player = EntityReference.getPlayer(attacker, dead.level());
-        LivingExperienceDropEvent event = NeoForge.EVENT_BUS.post(new LivingExperienceDropEvent(dead, player, experience));
+    public static int experience(LivingEntity dead, @Nullable Player attacker, int experience) {
+        LivingExperienceDropEvent event = NeoForge.EVENT_BUS.post(new LivingExperienceDropEvent(dead, attacker, experience));
         return event.isCanceled() ? 0 : event.getDroppedExperience();
     }
 
@@ -198,12 +202,6 @@ public final class GameHooks {
                 && NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(projectile, hit)).isCanceled();
     }
 
-    /** Which event a random teleport posts once vanilla has found a place for it. */
-    @FunctionalInterface
-    public interface Teleport {
-        EntityTeleportEvent to(LivingEntity entity, double x, double y, double z);
-    }
-
     // ---------------------------------------------------------------- items in use
 
     /** @return the ticks of use left, 0 or less to end it */
@@ -217,6 +215,13 @@ public final class GameHooks {
 
     public static PlayerInteractEvent.RightClickItem clickItem(Player player, InteractionHand hand) {
         return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, hand));
+    }
+
+    public static InteractionResult clickEntityAt(Player player, Entity target, InteractionHand hand,
+            java.util.function.Supplier<InteractionResult> vanilla) {
+        PlayerInteractEvent.EntityInteractSpecific event =
+                NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteractSpecific(player, hand, target));
+        return event.isCanceled() ? event.getCancellationResult() : vanilla.get();
     }
 
     private GameHooks() {}

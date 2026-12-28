@@ -11,36 +11,49 @@ import dev.gkissel.forgeweave.fabric.event.EventBus;
  */
 public final class Subscribers {
     static final List<String> COMMON = List.of(
-            "block.BrownstoneBlock",
-            "block.PunjiBlock",
             "block.SlimeChannelMovement",
-            "block.SlimeSaplingBlock",
             "entity.ForgeweaveEntities",
-            "item.TwoHandedClicks",
-            "recipe.DryingRecipe$Sync");
-
+            "item.TwoHandedClicks");
     static final List<String> CLIENT = List.of(
             "client.AirControls",
+            "client.AlloyCasterScreen",
             "client.AoePreview",
             "client.BowCrosshair",
             "client.BowDrawMovement",
+            "client.CasterHubScreen",
             "client.CasterTooltip",
+            "client.ChestScreen",
+            "client.CraftingStationScreen",
             "client.CreativeTabRefresh",
+            "client.EnergizedTankScreen",
+            "client.ForgeweaveBlockEntityRenderers",
             "client.ForgeweaveConfigScreen",
             "client.ForgeweaveEffectClientExtensions",
             "client.ForgeweaveFluidClientExtensions",
             "client.ForgeweaveFoliageColors",
             "client.ForgeweaveGlassColors",
             "client.ForgeweaveItemClientExtensions",
+            "client.ForgeweaveItemColors",
+            "client.ForgeweaveItemProperties",
             "client.ForgeweaveSlimeChannelColors",
             "client.MaterialFormsScreen",
+            "client.ModifierOverlayModels",
+            "client.ModifierWorktableScreen",
+            "client.PartBuilderScreen",
+            "client.SearedCasterScreen",
+            "client.SearedDuctScreen",
+            "client.SearedFurnaceScreen",
+            "client.SearedReservoirScreen",
+            "client.SmelteryScreen",
+            "client.SpearControls",
+            "client.StencilTableScreen",
+            "client.ToolStationScreen",
             "client.TwoHandedPose",
             "client.VeinmineKeyMapping",
             "client.WaterSteps",
             "client.WornModifierMarks",
-            "client.book.StructureRenderer",
-            "client.particle.ForgeweaveParticleProviders",
-            "recipe.DryingRecipe$ClientSync");
+            "client.model.ForgeweaveModelLoaders",
+            "client.particle.ForgeweaveParticleProviders");
 
     public static void registerCommon() {
         COMMON.forEach(Subscribers::register);

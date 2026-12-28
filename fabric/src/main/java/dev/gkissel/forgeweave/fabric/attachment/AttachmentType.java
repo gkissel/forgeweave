@@ -5,16 +5,16 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 
 /** A kind of data an entity can carry. */
 public final class AttachmentType<T> {
     final Supplier<T> initial;
     @Nullable
-    final MapCodec<T> codec;
+    final Codec<T> codec;
     final Predicate<? super T> shouldSave;
 
-    private AttachmentType(Supplier<T> initial, @Nullable MapCodec<T> codec, Predicate<? super T> shouldSave) {
+    private AttachmentType(Supplier<T> initial, @Nullable Codec<T> codec, Predicate<? super T> shouldSave) {
         this.initial = initial;
         this.codec = codec;
         this.shouldSave = shouldSave;
@@ -28,19 +28,19 @@ public final class AttachmentType<T> {
     public static final class Builder<T> {
         private final Supplier<T> initial;
         @Nullable
-        private MapCodec<T> codec;
+        private Codec<T> codec;
         private Predicate<? super T> shouldSave = value -> true;
 
         private Builder(Supplier<T> initial) {
             this.initial = initial;
         }
 
-        public Builder<T> serialize(MapCodec<T> codec) {
+        public Builder<T> serialize(Codec<T> codec) {
             this.codec = codec;
             return this;
         }
 
-        public Builder<T> serialize(MapCodec<T> codec, Predicate<? super T> shouldSave) {
+        public Builder<T> serialize(Codec<T> codec, Predicate<? super T> shouldSave) {
             this.shouldSave = shouldSave;
             return serialize(codec);
         }

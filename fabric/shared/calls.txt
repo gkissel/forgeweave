@@ -1,15 +1,21 @@
 # Text on one line of a shared file => what the Fabric build compiles in its place.
 # For constructors and static methods NeoForge changed, which no stand-in or added method can reach.
-CreativeModeTab.builder() => net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder()
-ShapedRecipePattern.getMaxWidth() * ShapedRecipePattern.getMaxHeight() => 9
-public boolean update(Entity entity, Predicate<Fluid> pushes) => public boolean update(Entity entity, boolean pushes)
+CreativeModeTab.builder() => net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()
+RecipeType.simple( => dev.gkissel.forgeweave.fabric.recipe.RecipeTypes.simple(
+food.effect(() -> new MobEffectInstance(effect), 1.0F); => food.effect(new MobEffectInstance(effect), 1.0F);
+
+# The dragon is the only thing of several parts in the game.
+entity instanceof PartEntity<?> part ? part.getParent() => entity instanceof EnderDragonPart part ? part.parentMob
+
+# Whether a quad takes the light of its corners, which NeoForge adds to it. The game asks the model.
+quad.isShade(), quad.hasAmbientOcclusion() => quad.isShade()
+
+# What a screen draws over an item in a slot. An added method has to be public.
+protected void renderSlotContents( => public void renderSlotContents(
+
+# Vanilla's five minutes on the ground are a constant, and its own word for "never" is a method.
 this.lifespan = NEVER; => setUnlimitedLifetime();
+# NeoForge's buffers know who they are for.
 new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess()
 player.connection.getConnectionType()); => );
-entity.getFluidHeight(fluid) => entity.getFluidHeight(fluid.builtInRegistryHolder().key())
-new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityTypes.of(
 EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())
-new ParticleRenderType("FORGEWEAVE_SLASHES", => new ParticleRenderType("forgeweave:slashes",
-
-# JEI's page for smeltery fuels asks a fluid for its bucket through NeoForge.
-recipe.fluid().getBucket(new FluidStack(recipe.fluid(), recipe.amount())) => new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(recipe.fluid().getBucket()))

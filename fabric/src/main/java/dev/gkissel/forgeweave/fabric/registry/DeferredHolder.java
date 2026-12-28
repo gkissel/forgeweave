@@ -11,9 +11,8 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 
@@ -52,9 +51,9 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
     @SuppressWarnings("unchecked")
     private Holder<R> find() {
         if (holder == null) {
-            Registry<R> registry = (Registry<R>) BuiltInRegistries.REGISTRY.getValue(key.registry());
+            Registry<R> registry = (Registry<R>) BuiltInRegistries.REGISTRY.get(key.registry());
             if (registry != null) {
-                holder = registry.get(key).orElse(null);
+                holder = registry.getHolder(key).orElse(null);
             }
         }
         return holder;
@@ -84,8 +83,8 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
         return isBound() ? Optional.of(get()) : Optional.empty();
     }
 
-    public Identifier getId() {
-        return key.identifier();
+    public ResourceLocation getId() {
+        return key.location();
     }
 
     public ResourceKey<R> getKey() {
@@ -108,13 +107,8 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
     }
 
     @Override
-    public boolean areComponentsBound() {
-        return find() != null && holder.areComponentsBound();
-    }
-
-    @Override
-    public boolean is(Identifier id) {
-        return key.identifier().equals(id);
+    public boolean is(ResourceLocation id) {
+        return key.location().equals(id);
     }
 
     @Override
@@ -140,11 +134,6 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
     @Override
     public Stream<TagKey<R>> tags() {
         return find() == null ? Stream.empty() : holder.tags();
-    }
-
-    @Override
-    public DataComponentMap components() {
-        return bound().components();
     }
 
     @Override

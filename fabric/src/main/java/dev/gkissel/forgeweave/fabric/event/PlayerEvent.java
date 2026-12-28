@@ -2,7 +2,7 @@ package dev.gkissel.forgeweave.fabric.event;
 
 import java.util.Optional;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;

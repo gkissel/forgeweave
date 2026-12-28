@@ -1,51 +1,48 @@
 package dev.gkissel.forgeweave.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Cancellable;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 
-import org.jspecify.annotations.Nullable;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import dev.gkissel.forgeweave.fabric.event.EntityTeleportEvent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
 import dev.gkissel.forgeweave.fabric.event.GameHooks;
+import dev.gkissel.forgeweave.fabric.event.LivingBreatheEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingFallEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingHealEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingKnockBackEvent;
 import dev.gkissel.forgeweave.fabric.event.NeoForge;
-import dev.gkissel.forgeweave.fabric.event.TeleportHolder;
 import dev.gkissel.forgeweave.fabric.item.ItemHooks;
+
+import javax.annotation.Nullable;
 
 /** Everything about a living entity that is not the damage itself. */
 @Mixin(LivingEntity.class)
-abstract class LivingEntityMixin implements TeleportHolder {
-
+abstract class LivingEntityMixin {
     @Shadow
     @Nullable
-    protected EntityReference<Player> lastHurtByPlayer;
+    protected Player lastHurtByPlayer;
     @Shadow
-    protected int lastHurtByPlayerMemoryTime;
+    protected int lastHurtByPlayerTime;
     @Shadow
     protected ItemStack useItem;
     @Shadow
@@ -57,21 +54,12 @@ abstract class LivingEntityMixin implements TeleportHolder {
     @Shadow
     public abstract void stopUsingItem();
 
-    /** Which event the random teleport under way posts, or null for one no event is about. */
-    @Unique
-    private GameHooks.@Nullable Teleport forgeweave$teleport;
-
-    @Override
-    public void forgeweave$teleport(GameHooks.@Nullable Teleport kind) {
-        forgeweave$teleport = kind;
-    }
-
     // ---------------------------------------------------------------- knockback, healing, death
 
-    @Inject(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), cancellable = true)
-    private void forgeweave$knockback(double power, double x, double z, DamageSource source, float damage, boolean fromEffect,
-            CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strength,
-            @Local(argsOnly = true, ordinal = 1) LocalDoubleRef ratioX, @Local(argsOnly = true, ordinal = 2) LocalDoubleRef ratioZ) {
+    @Inject(method = "knockback", at = @At("HEAD"), cancellable = true)
+    private void forgeweave$knockback(double power, double x, double z, CallbackInfo ci,
+            @Local(argsOnly = true, ordinal = 0) LocalDoubleRef strength, @Local(argsOnly = true, ordinal = 1) LocalDoubleRef ratioX,
+            @Local(argsOnly = true, ordinal = 2) LocalDoubleRef ratioZ) {
         LivingKnockBackEvent event = NeoForge.EVENT_BUS.post(
                 new LivingKnockBackEvent((LivingEntity) (Object) this, (float) strength.get(), ratioX.get(), ratioZ.get()));
         if (event.isCanceled()) {
@@ -105,7 +93,7 @@ abstract class LivingEntityMixin implements TeleportHolder {
 
     @WrapMethod(method = "dropAllDeathLoot")
     private void forgeweave$drops(ServerLevel level, DamageSource source, Operation<Void> original) {
-        GameHooks.entityDrops(level, (LivingEntity) (Object) this, source, lastHurtByPlayerMemoryTime > 0,
+        GameHooks.entityDrops(level, (LivingEntity) (Object) this, source, lastHurtByPlayerTime > 0,
                 () -> original.call(level, source));
     }
 
@@ -117,9 +105,16 @@ abstract class LivingEntityMixin implements TeleportHolder {
 
     // ---------------------------------------------------------------- moving about
 
+    /** Which fluids it is in is known, and it has not moved yet. */
+    @Inject(method = "baseTick", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/world/entity/LivingEntity;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
+    private void forgeweave$breathe(CallbackInfo ci) {
+        NeoForge.EVENT_BUS.post(new LivingBreatheEvent((LivingEntity) (Object) this));
+    }
+
     @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
-    private void forgeweave$fall(double fallDistance, float damageModifier, DamageSource source, CallbackInfoReturnable<Boolean> cir,
-            @Local(argsOnly = true) LocalDoubleRef distance, @Local(argsOnly = true) LocalFloatRef multiplier) {
+    private void forgeweave$fall(float fallDistance, float damageModifier, DamageSource source, CallbackInfoReturnable<Boolean> cir,
+            @Local(argsOnly = true, ordinal = 0) LocalFloatRef distance, @Local(argsOnly = true, ordinal = 1) LocalFloatRef multiplier) {
         LivingFallEvent event = NeoForge.EVENT_BUS.post(
                 new LivingFallEvent((LivingEntity) (Object) this, distance.get(), multiplier.get()));
         if (event.isCanceled()) {
@@ -135,31 +130,22 @@ abstract class LivingEntityMixin implements TeleportHolder {
         NeoForge.EVENT_BUS.post(new LivingEvent.LivingJumpEvent((LivingEntity) (Object) this));
     }
 
-    /** The one place both ways of teleporting at random end in, with a spot vanilla has found safe. */
-    @WrapOperation(method = "checkPositionAndTeleport", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;teleportTo(DDD)V"))
-    private void forgeweave$randomTeleport(LivingEntity self, double x, double y, double z, Operation<Void> original,
-            @Cancellable CallbackInfoReturnable<Boolean> cir) {
-        if (forgeweave$teleport == null) {
-            original.call(self, x, y, z);
-            return;
-        }
-        EntityTeleportEvent event = NeoForge.EVENT_BUS.post(forgeweave$teleport.to(self, x, y, z));
-        if (event.isCanceled()) {
-            cir.setReturnValue(false);
-        } else {
-            original.call(self, event.getTargetX(), event.getTargetY(), event.getTargetZ());
-        }
-    }
-
-    /** The product of everything vanilla counts, before it is held between 0 and 10. */
-    @ModifyArg(method = "getVisibilityPercent", index = 0, at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(DDD)D"))
-    private double forgeweave$visibility(double visibility, @Local(argsOnly = true) @Nullable Entity looking) {
+    @ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
+    private double forgeweave$visibility(double visibility, @Nullable Entity looking) {
         return NeoForge.EVENT_BUS.post(new LivingEvent.LivingVisibilityEvent((LivingEntity) (Object) this, looking, visibility))
                 .getVisibilityModifier();
     }
 
     // ---------------------------------------------------------------- using an item
+
+    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At("HEAD"), cancellable = true)
+    private void forgeweave$swing(InteractionHand hand, boolean tellOwn, CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        ItemStack held = self.getItemInHand(hand);
+        if (ItemHooks.answers(held) && held.getItem().onEntitySwing(held, self, hand)) {
+            ci.cancel();
+        }
+    }
 
     @WrapOperation(method = "updatingUsingItem", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;updateUsingItem(Lnet/minecraft/world/item/ItemStack;)V"))

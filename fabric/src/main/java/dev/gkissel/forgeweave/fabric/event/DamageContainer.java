@@ -3,7 +3,7 @@ package dev.gkissel.forgeweave.fabric.event;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import net.minecraft.world.damagesource.DamageSource;
 
@@ -31,7 +31,10 @@ public final class DamageContainer {
     final DamageContainer outer;
     private float damage;
     private float blocked;
-    float inflicted;
+    /** What a shield stopped of it, and how much the shield wears by. */
+    float shieldDamage;
+    /** Whether the reductions were settled and the event about the outcome is still due. */
+    boolean settled;
     int cooldownTicks;
     @Nullable
     private List<IReductionFunction> armor;

@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.fabric.client;
 import java.util.List;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -44,7 +45,7 @@ public final class ConfigurationScreen extends OptionsSubScreen {
 
     private AbstractWidget file(ModConfig config) {
         Button button = Button.builder(Component.translatable(section(config)),
-                pressed -> minecraft.gui.setScreen(new Page(this, config))).width(WIDGET_WIDTH).build();
+                pressed -> minecraft.setScreen(new Page(this, config))).width(WIDGET_WIDTH).build();
         // A world's options are there while it runs, and on someone else's server they are the server's.
         button.active = config.isEditable();
         return button;
@@ -73,12 +74,12 @@ public final class ConfigurationScreen extends OptionsSubScreen {
                 if (!parent.equals(section)) {
                     section = parent;
                     if (!parent.isEmpty()) {
-                        list.addHeader(label(parent.getLast()));
+                        list.addSmall(new StringWidget(WIDGET_WIDTH, WIDGET_HEIGHT,
+                                label(parent.getLast()).copy().withStyle(ChatFormatting.YELLOW), font), null);
                     }
                 }
                 Component name = label(path.getLast());
                 StringWidget label = new StringWidget(WIDGET_WIDTH, WIDGET_HEIGHT, name, font);
-                label.setMaxWidth(WIDGET_WIDTH);
                 AbstractWidget editor = editor(value, name);
                 Tooltip tooltip = Tooltip.create(Component.empty().append(name).append("\n")
                         .append(value.getComment().replaceAll("(?m)^ ", "")));
@@ -95,7 +96,7 @@ public final class ConfigurationScreen extends OptionsSubScreen {
         private <T> AbstractWidget editor(ModConfigSpec.ConfigValue<T> value, Component name) {
             List<T> choices = value.choices();
             if (!choices.isEmpty()) {
-                return CycleButton.<T>builder(Page::show, value.getRaw()).withValues(choices).displayOnlyValue()
+                return CycleButton.<T>builder(Page::show).withValues(choices).withInitialValue(value.getRaw()).displayOnlyValue()
                         .create(0, 0, WIDGET_WIDTH, WIDGET_HEIGHT, name, (button, chosen) -> {
                             value.set(chosen);
                             changed = true;

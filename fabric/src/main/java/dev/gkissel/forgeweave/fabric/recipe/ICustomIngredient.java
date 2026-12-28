@@ -10,6 +10,14 @@ public interface ICustomIngredient extends CustomIngredient {
 
     IngredientType<?> getType();
 
+    /** The items that fit, for those who show them. */
+    java.util.stream.Stream<net.minecraft.world.item.ItemStack> getItems();
+
+    @Override
+    default java.util.List<net.minecraft.world.item.ItemStack> getMatchingStacks() {
+        return getItems().toList();
+    }
+
     @Override
     default boolean requiresTesting() {
         return !isSimple();

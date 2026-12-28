@@ -1,9 +1,9 @@
 {
   "required": true,
   "package": "dev.gkissel.forgeweave.fabric.data.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "MappedRegistryMixin"
+    "TagLoaderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

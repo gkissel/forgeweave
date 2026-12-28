@@ -3,30 +3,29 @@ package dev.gkissel.forgeweave.fabric.world;
 import net.minecraft.core.RegistryAccess;
 
 import dev.gkissel.forgeweave.fabric.event.Event;
-
 /** The tags and the datapack registries are loaded, on a server or from one. */
-public class TagsUpdatedEvent extends Event {
-    private final RegistryAccess registries;
-
-    public TagsUpdatedEvent(RegistryAccess registries) {
-        this.registries = registries;
+public final class TagsUpdatedEvent extends Event {
+    /** Who has them now. */
+    public enum UpdateCause {
+        /** The server's own, after it started or reloaded its datapacks. */
+        SERVER_DATA_LOAD,
+        /** What a client got from its server. */
+        CLIENT_PACKET_RECEIVED
     }
 
-    public RegistryAccess getRegistries() {
+    private final RegistryAccess registries;
+    private final UpdateCause cause;
+
+    public TagsUpdatedEvent(RegistryAccess registries, UpdateCause cause) {
+        this.registries = registries;
+        this.cause = cause;
+    }
+
+    public RegistryAccess getRegistryAccess() {
         return registries;
     }
 
-    /** The server's own, after it started or reloaded its datapacks. */
-    public static final class ServerDataLoad extends TagsUpdatedEvent {
-        public ServerDataLoad(RegistryAccess registries) {
-            super(registries);
-        }
-    }
-
-    /** What a client got from its server. */
-    public static final class ClientPacketReceived extends TagsUpdatedEvent {
-        public ClientPacketReceived(RegistryAccess registries) {
-            super(registries);
-        }
+    public UpdateCause getUpdateCause() {
+        return cause;
     }
 }

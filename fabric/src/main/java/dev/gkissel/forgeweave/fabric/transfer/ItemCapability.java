@@ -1,40 +1,42 @@
 package dev.gkissel.forgeweave.fabric.transfer;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 
-import javax.annotation.Nullable;
-
-import net.fabricmc.fabric.api.lookup.v1.item.ItemApiLookup;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
+import javax.annotation.Nullable;
+
 /** Something an item offers, such as the fluid in it. */
 public final class ItemCapability<T> {
-    /** What other mods and the game's own items offer, before our own items are asked. */
-    private final BiFunction<ItemStack, ItemAccess, T> others;
-    private final ItemApiLookup<T, ItemAccess> ours;
+    private final Map<Item, Function<ItemStack, ? extends T>> ours = new HashMap<>();
+    /** What other mods and the game's own items offer. */
+    private final Function<ItemStack, T> others;
     /** Offers what our own items have to other mods. */
-    private final BiConsumer<BiFunction<ItemStack, ItemAccess, ? extends T>, ItemLike[]> outside;
+    private final BiConsumer<Function<ItemStack, ? extends T>, ItemLike[]> outside;
 
-    ItemCapability(ItemApiLookup<T, ItemAccess> ours, BiFunction<ItemStack, ItemAccess, T> others,
-            BiConsumer<BiFunction<ItemStack, ItemAccess, ? extends T>, ItemLike[]> outside) {
-        this.ours = ours;
+    ItemCapability(Function<ItemStack, T> others, BiConsumer<Function<ItemStack, ? extends T>, ItemLike[]> outside) {
         this.others = others;
         this.outside = outside;
     }
 
     @Nullable
-    public T find(ItemStack stack, ItemAccess access) {
+    public T find(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
         }
-        T own = ours.find(stack, access);
-        return own != null ? own : others.apply(stack, access);
+        Function<ItemStack, ? extends T> own = ours.get(stack.getItem());
+        return own != null ? own.apply(stack) : others.apply(stack);
     }
 
-    void register(BiFunction<ItemStack, ItemAccess, ? extends T> provider, ItemLike... items) {
-        ours.registerForItems(provider::apply, items);
+    void register(Function<ItemStack, ? extends T> provider, ItemLike... items) {
+        for (ItemLike item : items) {
+            ours.put(item.asItem(), provider);
+        }
         outside.accept(provider, items);
     }
 }

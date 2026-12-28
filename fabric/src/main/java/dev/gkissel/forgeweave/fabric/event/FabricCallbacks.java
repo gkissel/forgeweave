@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.fabric.event;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -12,6 +13,7 @@ import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,12 +33,10 @@ public final class FabricCallbacks {
     public static void install() {
         // Fabric asks right before the block goes, when every check that could still refuse is over.
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
-                !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, player)).isCanceled());
+                !NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, player)).isCanceled());
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, from, to) ->
                 NeoForge.EVENT_BUS.post(new LivingEquipmentChangeEvent(entity, slot, from, to)));
-        ServerTickEvents.END_LEVEL_TICK.register(level -> NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(level)));
-        ServerPlayerEvents.JOIN.register(player -> NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player)));
-        ServerPlayerEvents.LEAVE.register(player -> NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player)));
+        ServerTickEvents.END_WORLD_TICK.register(level -> NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(level)));
         ServerPlayerEvents.COPY_FROM.register((from, to, alive) -> NeoForge.EVENT_BUS.post(new PlayerEvent.Clone(to, from, !alive)));
 
         EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, target, context) -> {
@@ -44,11 +44,15 @@ public final class FabricCallbacks {
                 return TriState.DEFAULT;
             }
             boolean primary = context != EnchantingContext.PRIMARY || enchantment.value().definition().primaryItems()
-                    .map(items -> items.contains(target.typeHolder())).orElse(true);
+                    .map(items -> items.contains(target.getItemHolder())).orElse(true);
             return TriState.of(primary && target.getItem().supportsEnchantment(target, enchantment));
         });
 
-        ServerEntityEvents.ALLOW_LOAD.register((entity, level, reason, fromDisk) -> !replaced(entity, level));
+        EntityElytraEvents.CUSTOM.register((entity, tick) -> {
+            ItemStack worn = entity.getItemBySlot(EquipmentSlot.CHEST);
+            return ItemHooks.answers(worn) && worn.getItem().canElytraFly(worn, entity)
+                    && (!tick || worn.getItem().elytraFlightTick(worn, entity, entity.getFallFlyingTicks()));
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (!REPLACEMENTS.isEmpty()) {
                 List<Replacement> due = List.copyOf(REPLACEMENTS);
@@ -63,8 +67,8 @@ public final class FabricCallbacks {
         });
     }
 
-    /** Swaps a plain item entity for the one its item wants to be. */
-    private static boolean replaced(Entity entity, ServerLevel level) {
+    /** Swaps a plain item entity for the one its item wants to be. {@code ServerLevelMixin} asks as one enters the world. */
+    public static boolean replaced(Entity entity, ServerLevel level) {
         if (placing || entity.getClass() != ItemEntity.class) {
             return false;
         }

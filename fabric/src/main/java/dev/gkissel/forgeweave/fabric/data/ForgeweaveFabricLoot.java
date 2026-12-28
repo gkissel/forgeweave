@@ -4,7 +4,7 @@ import java.util.Map;
 
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -29,13 +29,13 @@ public final class ForgeweaveFabricLoot {
             ResourceKey<LootTable> ours = ADDED.get(key);
             if (ours != null) {
                 // A pool rolls once unless told otherwise, and this one has nothing else to pick.
-                table.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(registries.getOrThrow(ours))));
+                table.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(ours)));
             }
         });
     }
 
     private static ResourceKey<LootTable> table(String namespace, String path) {
-        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(namespace, path));
+        return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(namespace, path));
     }
 
     private ForgeweaveFabricLoot() {}

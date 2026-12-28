@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
@@ -64,7 +64,7 @@ public final class RealPlayer {
     /** A part of one of Forgeweave's materials. */
     public static ItemStack part(Item item, String material) {
         ItemStack stack = new ItemStack(item);
-        stack.set(ForgeweaveDataComponents.MATERIAL.get(), Identifier.fromNamespaceAndPath(Forgeweave.MODID, material));
+        stack.set(ForgeweaveDataComponents.MATERIAL.get(), ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, material));
         return stack;
     }
 

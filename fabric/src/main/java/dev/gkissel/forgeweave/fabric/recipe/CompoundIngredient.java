@@ -5,11 +5,9 @@ import java.util.stream.Stream;
 
 import com.mojang.serialization.MapCodec;
 
-import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -30,9 +28,8 @@ public record CompoundIngredient(List<Ingredient> children) implements ICustomIn
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public Stream<Holder<Item>> items() {
-        return children.stream().flatMap(Ingredient::items).distinct();
+    public Stream<ItemStack> getItems() {
+        return children.stream().flatMap(child -> Stream.of(child.getItems()));
     }
 
     @Override

@@ -24,7 +24,7 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -53,7 +53,7 @@ public final class SharedGameTests implements ModInitializer {
         Registry.register(BuiltInRegistries.BLOCK, HookProbeContent.BLOCK_ID, HookProbeContent.createBlock());
         Registry.register(BuiltInRegistries.ITEM, HookProbeContent.ITEM_ID, HookProbeContent.createItem());
 
-        Map<Identifier, Entry> tests = discover();
+        Map<ResourceLocation, Entry> tests = discover();
         tests.forEach((id, entry) -> {
             MethodHandle body = handle(entry.method());
             Registry.register(BuiltInRegistries.TEST_FUNCTION, id, helper -> run(body, new SouthFacingPlayers(helper)));
@@ -61,21 +61,21 @@ public final class SharedGameTests implements ModInitializer {
         DynamicRegistrySetupCallback.EVENT.register(view -> view.getOptional(Registries.TEST_INSTANCE).ifPresent(instances ->
                 view.getOptional(Registries.TEST_ENVIRONMENT).ifPresent(environments -> {
                     Holder<TestEnvironmentDefinition<?>> plain = Registry.registerForHolder(environments,
-                            Identifier.fromNamespaceAndPath("forgeweave", "default"), new TestEnvironmentDefinition.AllOf(List.of()));
+                            ResourceLocation.fromNamespaceAndPath("forgeweave", "default"), new TestEnvironmentDefinition.AllOf(List.of()));
                     tests.forEach((id, entry) -> {
                         GameTest spec = entry.spec();
                         Registry.register(instances, id, new FunctionGameTestInstance(
                                 ResourceKey.create(Registries.TEST_FUNCTION, id),
                                 new TestData<>(plain, Level.OVERWORLD,
-                                        Identifier.fromNamespaceAndPath(entry.namespace(), spec.template()),
+                                        ResourceLocation.fromNamespaceAndPath(entry.namespace(), spec.template()),
                                         spec.timeoutTicks(), spec.setupTicks(), spec.required(), Rotation.NONE, false, 1, 1,
                                         spec.skyAccess(), 0)));
                     });
                 })));
     }
 
-    private static Map<Identifier, Entry> discover() {
-        Map<Identifier, Entry> tests = new TreeMap<>();
+    private static Map<ResourceLocation, Entry> discover() {
+        Map<ResourceLocation, Entry> tests = new TreeMap<>();
         for (Path root : FabricLoader.getInstance().getModContainer("forgeweave_gametest").orElseThrow().getRootPaths()) {
             Path classes = root.resolve(PACKAGE);
             if (!Files.isDirectory(classes)) {
@@ -91,7 +91,7 @@ public final class SharedGameTests implements ModInitializer {
         return tests;
     }
 
-    private static void addTests(String className, Map<Identifier, Entry> tests) {
+    private static void addTests(String className, Map<ResourceLocation, Entry> tests) {
         Class<?> holder;
         try {
             holder = Class.forName(className, false, SharedGameTests.class.getClassLoader());
@@ -106,7 +106,7 @@ public final class SharedGameTests implements ModInitializer {
             GameTest spec = method.getAnnotation(GameTest.class);
             if (spec != null) {
                 String name = holder.getSimpleName() + "." + method.getName();
-                tests.put(Identifier.fromNamespaceAndPath(annotation.value(), name.toLowerCase(Locale.ROOT)),
+                tests.put(ResourceLocation.fromNamespaceAndPath(annotation.value(), name.toLowerCase(Locale.ROOT)),
                         new Entry(method, spec, annotation.value()));
             }
         }

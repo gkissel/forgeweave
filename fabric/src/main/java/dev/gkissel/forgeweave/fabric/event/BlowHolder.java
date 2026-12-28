@@ -1,6 +1,6 @@
 package dev.gkissel.forgeweave.fabric.event;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /** Put on {@code LivingEntity} by a mixin. */
 public interface BlowHolder {

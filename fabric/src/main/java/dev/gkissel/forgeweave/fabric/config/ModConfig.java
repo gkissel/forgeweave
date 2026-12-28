@@ -24,7 +24,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import dev.gkissel.forgeweave.fabric.event.EventBus;
 
 /**
- * One config file. {@link ConfigSync} drives the {@link Type#SYNCED} ones: they load when a server
+ * One config file. {@link ConfigSync} drives the {@link Type#SERVER} ones: they load when a server
  * starts, and a client playing on someone else's server uses that server's values.
  */
 public final class ModConfig {
@@ -38,10 +38,10 @@ public final class ModConfig {
         /** Read once the mod is set up, on a client only. */
         CLIENT,
         /** Read when a server starts. The server's values also go to its players. */
-        SYNCED;
+        SERVER;
 
         public String extension() {
-            return this == SYNCED ? "server" : name().toLowerCase(Locale.ROOT);
+            return this == SERVER ? "server" : name().toLowerCase(Locale.ROOT);
         }
     }
 

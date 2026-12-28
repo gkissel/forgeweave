@@ -1,7 +1,7 @@
 package dev.gkissel.forgeweave.fabric.registry;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +14,7 @@ public class DeferredBlock<T extends Block> extends DeferredHolder<Block, T> imp
         super(key);
     }
 
-    public static <T extends Block> DeferredBlock<T> createBlock(Identifier id) {
+    public static <T extends Block> DeferredBlock<T> createBlock(ResourceLocation id) {
         return new DeferredBlock<>(ResourceKey.create(Registries.BLOCK, id));
     }
 

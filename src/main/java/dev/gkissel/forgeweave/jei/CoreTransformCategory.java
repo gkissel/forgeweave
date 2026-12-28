@@ -116,9 +116,9 @@ final class CoreTransformCategory implements IRecipeCategory<CoreTransformRecipe
     public void setRecipe(IRecipeLayoutBuilder builder, CoreTransformRecipe recipe, IFocusGroup focuses) {
         builder.addInputSlot(FROM_BLOCK_X, FROM_BLOCK_Y).addItemStack(new ItemStack(recipe.fromBlock()));
         builder.addInputSlot(FLUID_X, FLUID_Y)
-                .setFluidRenderer(recipe.amount(), false, TANK_SIZE, TANK_SIZE)
+                .setFluidRenderer(JeiFluids.amount(recipe.amount()), false, TANK_SIZE, TANK_SIZE)
                 .setOverlay(tankOverlay, 0, 0)
-                .addFluidStack(recipe.fluid(), recipe.amount());
+                .addFluidStack(recipe.fluid(), JeiFluids.amount(recipe.amount()));
         builder.addOutputSlot(TO_BLOCK_X, TO_BLOCK_Y).addItemStack(new ItemStack(recipe.toBlock()));
     }
 

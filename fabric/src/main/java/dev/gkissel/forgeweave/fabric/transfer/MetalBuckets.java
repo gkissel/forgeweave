@@ -13,7 +13,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.InsertionOnlyStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
@@ -23,13 +23,13 @@ import net.minecraft.world.level.material.Fluid;
  * ingots, so to other mods it holds that much and not the nine ingots Fabric counts to a bucket.
  */
 public final class MetalBuckets {
-    private static final Identifier FIRST = Identifier.fromNamespaceAndPath("forgeweave", "metal_buckets");
+    private static final ResourceLocation FIRST = ResourceLocation.fromNamespaceAndPath("forgeweave", "metal_buckets");
 
     /** Called once every item is registered. Which fluids are metals comes from a tag, so that is asked at use. */
     public static void register() {
         Map<Fluid, BucketItem> ours = new HashMap<>();
         for (Fluid fluid : BuiltInRegistries.FLUID) {
-            if (BuiltInRegistries.ITEM.getValue(fluid.getBucket()) instanceof BucketItem bucket && fluid.isSource(fluid.defaultFluidState())
+            if (fluid.getBucket() instanceof BucketItem bucket && fluid.isSource(fluid.defaultFluidState())
                     && BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals("forgeweave")) {
                 ours.put(fluid, bucket);
                 FluidVariant variant = FluidVariant.of(fluid);

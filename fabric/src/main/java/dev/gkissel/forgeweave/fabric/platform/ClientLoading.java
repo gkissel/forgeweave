@@ -1,34 +1,28 @@
 package dev.gkissel.forgeweave.fabric.platform;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
 
 import dev.gkissel.forgeweave.client.CrossbowChargeArmPose;
-import dev.gkissel.forgeweave.client.ForgeweaveClientRegistries;
+import dev.gkissel.forgeweave.client.SpearPose;
 import dev.gkissel.forgeweave.client.TwoHandedPose;
 import dev.gkissel.forgeweave.fabric.client.ClientEvents;
+import dev.gkissel.forgeweave.fabric.client.BlockLayers;
 import dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents;
-import dev.gkissel.forgeweave.fabric.client.NeoForgeClientRegistries;
-import dev.gkissel.forgeweave.fabric.client.VanillaHudLayers;
+import dev.gkissel.forgeweave.fabric.client.model.IGeometryLoader;
+import dev.gkissel.forgeweave.fabric.client.model.MaskedFluidItemModel;
 import dev.gkissel.forgeweave.fabric.config.ConfigSync;
 import dev.gkissel.forgeweave.fabric.config.ModConfig;
 import dev.gkissel.forgeweave.fabric.event.EventBus;
@@ -36,7 +30,6 @@ import dev.gkissel.forgeweave.fabric.item.CommonHooks;
 import dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent;
 import dev.gkissel.forgeweave.fabric.network.IPayloadContext;
 import dev.gkissel.forgeweave.fabric.network.PayloadRegistrar;
-import dev.gkissel.forgeweave.fabric.registry.Registrations;
 import dev.gkissel.forgeweave.fabric.world.BlockEntityExtension;
 import dev.gkissel.forgeweave.fabric.world.SpawnData;
 import dev.gkissel.forgeweave.fabric.world.TooltipFlagExtension;
@@ -50,27 +43,26 @@ public final class ClientLoading {
         EventBus bus = EventBus.INSTANCE;
         Subscribers.registerClient();
         ConfigSync.load(ModConfig.Type.CLIENT);
-        TooltipFlagExtension.Keyboard.shiftIs(() -> Minecraft.getInstance().hasShiftDown());
+        TooltipFlagExtension.Keyboard.shiftIs(Screen::hasShiftDown);
 
         CrossbowChargeArmPose.PROXY.bind("FORGEWEAVE_CROSSBOW_CHARGE");
+        SpearPose.PROXY.bind("FORGEWEAVE_SPEAR");
         TwoHandedPose.PROXY.bind("FORGEWEAVE_TWO_HANDED");
 
         CommonHooks.clientRegistries = () -> Minecraft.getInstance().level == null ? null
                 : Minecraft.getInstance().level.registryAccess();
 
-        Registrations.addRoot(BuiltInClientRegistries.REGISTRY);
-        Registrations.sink(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, CustomUnbakedBlockStateModel::register);
-        new ForgeweaveClientRegistries(bus);
-        Registrations.run();
-
-        bus.post(new ClientRegistrationEvents.RegisterPictureInPictureRenderersEvent());
-        bus.post(new ClientRegistrationEvents.RegisterParticleGroupsEvent());
-        bus.post(new ClientRegistrationEvents.RegisterFluidModelsEvent());
-        bus.post(new ClientRegistrationEvents.RegisterColorHandlersEvent.BlockTintSources());
-        bus.post(new ClientRegistrationEvents.AddClientReloadListenersEvent());
+        ClientRegistrationEvents.ModelEvent.RegisterGeometryLoaders loaders = bus.post(new ClientRegistrationEvents.ModelEvent.RegisterGeometryLoaders());
+        loaders.register(MaskedFluidItemModel.ID, (IGeometryLoader<MaskedFluidItemModel.Unbaked>) MaskedFluidItemModel.Unbaked::read);
+        BlockLayers.register();
+        bus.post(new ClientRegistrationEvents.EntityRenderersEvent.RegisterRenderers());
+        bus.post(new ClientRegistrationEvents.RegisterParticleProvidersEvent());
+        bus.post(new ClientRegistrationEvents.RegisterMenuScreensEvent());
+        bus.post(new ClientRegistrationEvents.RegisterColorHandlersEvent.Block());
+        bus.post(new ClientRegistrationEvents.RegisterColorHandlersEvent.Item());
+        bus.post(new ClientRegistrationEvents.RegisterClientReloadListenersEvent());
         bus.post(new ClientRegistrationEvents.RegisterKeyMappingsEvent());
         bus.post(new ClientRegistrationEvents.RegisterClientExtensionsEvent());
-        bus.post(new ClientRegistrationEvents.RegisterRenderStateModifiersEvent());
         bus.post(new ModLifecycleEvent.FMLClientSetupEvent());
 
         payloads();
@@ -122,35 +114,22 @@ public final class ClientLoading {
             }
         });
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register(BlockEntityExtension.Loading::add);
-        ClientTickEvents.START_LEVEL_TICK.register(BlockEntityExtension.Loading::run);
-        ClientRecipeSynchronizedEvent.EVENT.register(
-                (client, recipes) -> bus.post(new ClientEvents.RecipesReceivedEvent(recipes)));
+        ClientTickEvents.START_WORLD_TICK.register(BlockEntityExtension.Loading::run);
     }
 
     private static void drawing(EventBus bus) {
-        HudElementRegistry.replaceElement(VanillaHudLayers.CROSSHAIR, original -> graphics -> {
-            if (!bus.post(new ClientEvents.RenderHudLayerEvent.Pre(VanillaHudLayers.CROSSHAIR, graphics)).isCanceled()) {
-                original.extractRenderState(graphics);
+        WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
+            if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit) {
+                bus.post(new ClientEvents.RenderHighlightEvent.Block(context.camera(), hit, context.matrixStack(), context.consumers()));
             }
+            return true;
         });
-
-        List<ClientEvents.ExtractBlockOutlineRenderStateEvent.CustomRenderer> outlines = new ArrayList<>();
-        LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register((context, hit) -> {
-            outlines.clear();
-            if (hit instanceof BlockHitResult block) {
-                outlines.addAll(bus.post(new ClientEvents.ExtractBlockOutlineRenderStateEvent(context.level(), block,
-                        CollisionContext.of(context.camera().entity()))).renderers());
-            }
+        // The next moment Fabric tells of after the block entities. Nothing is drawn in between that we would cover.
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, target) -> {
+            bus.post(new ClientEvents.RenderLevelStageEvent(ClientEvents.RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES,
+                    context.camera(), context.matrixStack()));
+            return true;
         });
-        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, target) -> {
-            boolean ours = false;
-            for (var renderer : outlines) {
-                ours |= renderer.render(target, context.submitNodeCollector(), context.poseStack(), context.levelState());
-            }
-            return !ours;
-        });
-        LevelExtractionEvents.END_EXTRACTION.register(
-                context -> bus.post(new ClientEvents.ExtractLevelRenderStateEvent(context.level(), context.levelState())));
     }
 
     private ClientLoading() {}

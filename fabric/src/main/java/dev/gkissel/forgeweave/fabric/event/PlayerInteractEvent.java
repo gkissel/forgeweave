@@ -1,7 +1,7 @@
 package dev.gkissel.forgeweave.fabric.event;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.TriState;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -83,6 +83,20 @@ public abstract class PlayerInteractEvent extends PlayerEvent implements ICancel
     public static final class RightClickItem extends PlayerInteractEvent {
         public RightClickItem(Player player, InteractionHand hand) {
             super(player, hand, player.blockPosition());
+        }
+    }
+
+    /** On a place on an entity, which comes before the click on the entity as a whole. */
+    public static final class EntityInteractSpecific extends PlayerInteractEvent {
+        private final Entity target;
+
+        public EntityInteractSpecific(Player player, InteractionHand hand, Entity target) {
+            super(player, hand, target.blockPosition());
+            this.target = target;
+        }
+
+        public Entity getTarget() {
+            return target;
         }
     }
 

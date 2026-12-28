@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -29,7 +29,7 @@ import dev.gkissel.forgeweave.fabric.event.IEventBus;
 public class DeferredRegister<T> {
     final ResourceKey<? extends Registry<T>> registryKey;
     final Map<DeferredHolder<T, ? extends T>, Supplier<? extends T>> entries = new LinkedHashMap<>();
-    final Map<Identifier, Identifier> aliases = new LinkedHashMap<>();
+    final Map<ResourceLocation, ResourceLocation> aliases = new LinkedHashMap<>();
     private final String namespace;
 
     protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
@@ -61,8 +61,8 @@ public class DeferredRegister<T> {
         return register(name, id -> factory.get());
     }
 
-    public <I extends T> DeferredHolder<T, I> register(String name, Function<Identifier, ? extends I> factory) {
-        Identifier id = Identifier.fromNamespaceAndPath(namespace, name);
+    public <I extends T> DeferredHolder<T, I> register(String name, Function<ResourceLocation, ? extends I> factory) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, name);
         DeferredHolder<T, I> holder = createHolder(id);
         if (entries.putIfAbsent(holder, () -> factory.apply(id)) != null) {
             throw new IllegalArgumentException("Registered twice: " + id);
@@ -70,12 +70,12 @@ public class DeferredRegister<T> {
         return holder;
     }
 
-    protected <I extends T> DeferredHolder<T, I> createHolder(Identifier id) {
+    protected <I extends T> DeferredHolder<T, I> createHolder(ResourceLocation id) {
         return DeferredHolder.create(ResourceKey.create(registryKey, id));
     }
 
     /** Lets saves that hold {@code from} load as {@code to}. */
-    public void addAlias(Identifier from, Identifier to) {
+    public void addAlias(ResourceLocation from, ResourceLocation to) {
         aliases.put(from, to);
     }
 
@@ -95,7 +95,7 @@ public class DeferredRegister<T> {
         Registrations.add(this);
     }
 
-    /** Items, whose properties need the item's key before the item is built. */
+    /** Items. */
     public static class Items extends DeferredRegister<Item> {
         protected Items(String namespace) {
             super(Registries.ITEM, namespace);
@@ -103,12 +103,12 @@ public class DeferredRegister<T> {
 
         @Override
         @SuppressWarnings("unchecked")
-        protected <I extends Item> DeferredItem<I> createHolder(Identifier id) {
+        protected <I extends Item> DeferredItem<I> createHolder(ResourceLocation id) {
             return DeferredItem.createItem(id);
         }
 
         @Override
-        public <I extends Item> DeferredItem<I> register(String name, Function<Identifier, ? extends I> factory) {
+        public <I extends Item> DeferredItem<I> register(String name, Function<ResourceLocation, ? extends I> factory) {
             return (DeferredItem<I>) super.<I>register(name, factory);
         }
 
@@ -118,56 +118,40 @@ public class DeferredRegister<T> {
         }
 
         public <I extends Item> DeferredItem<I> registerItem(String name, Function<Item.Properties, ? extends I> factory,
-                Supplier<Item.Properties> properties) {
-            return register(name, id -> factory.apply(properties.get().setId(ResourceKey.create(Registries.ITEM, id))));
-        }
-
-        public <I extends Item> DeferredItem<I> registerItem(String name, Function<Item.Properties, ? extends I> factory,
-                UnaryOperator<Item.Properties> properties) {
-            return registerItem(name, factory, () -> properties.apply(new Item.Properties()));
+                Item.Properties properties) {
+            return register(name, () -> factory.apply(properties));
         }
 
         public <I extends Item> DeferredItem<I> registerItem(String name, Function<Item.Properties, ? extends I> factory) {
-            return registerItem(name, factory, Item.Properties::new);
+            return registerItem(name, factory, new Item.Properties());
+        }
+
+        public DeferredItem<Item> registerSimpleItem(String name, Item.Properties properties) {
+            return registerItem(name, Item::new, properties);
         }
 
         public DeferredItem<Item> registerSimpleItem(String name) {
             return registerItem(name, Item::new);
         }
 
-        public DeferredItem<Item> registerSimpleItem(String name, Supplier<Item.Properties> properties) {
-            return registerItem(name, Item::new, properties);
-        }
-
-        public DeferredItem<Item> registerSimpleItem(String name, UnaryOperator<Item.Properties> properties) {
-            return registerItem(name, Item::new, properties);
-        }
-
-        public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block,
-                Supplier<Item.Properties> properties) {
-            return registerItem(name, props -> new BlockItem(block.get(), props),
-                    () -> properties.get().useBlockDescriptionPrefix());
-        }
-
-        public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block,
-                UnaryOperator<Item.Properties> properties) {
-            return registerSimpleBlockItem(name, block, () -> properties.apply(new Item.Properties()));
+        public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block, Item.Properties properties) {
+            return registerItem(name, props -> new BlockItem(block.get(), props), properties);
         }
 
         public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block) {
-            return registerSimpleBlockItem(name, block, Item.Properties::new);
+            return registerSimpleBlockItem(name, block, new Item.Properties());
         }
 
-        public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block, Supplier<Item.Properties> properties) {
-            return registerSimpleBlockItem(block.unwrapKey().orElseThrow().identifier().getPath(), block::value, properties);
+        public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block, Item.Properties properties) {
+            return registerSimpleBlockItem(block.unwrapKey().orElseThrow().location().getPath(), block::value, properties);
         }
 
         public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block) {
-            return registerSimpleBlockItem(block, Item.Properties::new);
+            return registerSimpleBlockItem(block, new Item.Properties());
         }
     }
 
-    /** Blocks, whose properties need the block's key before the block is built. */
+    /** Blocks. */
     public static class Blocks extends DeferredRegister<Block> {
         protected Blocks(String namespace) {
             super(Registries.BLOCK, namespace);
@@ -175,12 +159,12 @@ public class DeferredRegister<T> {
 
         @Override
         @SuppressWarnings("unchecked")
-        protected <B extends Block> DeferredBlock<B> createHolder(Identifier id) {
+        protected <B extends Block> DeferredBlock<B> createHolder(ResourceLocation id) {
             return DeferredBlock.createBlock(id);
         }
 
         @Override
-        public <B extends Block> DeferredBlock<B> register(String name, Function<Identifier, ? extends B> factory) {
+        public <B extends Block> DeferredBlock<B> register(String name, Function<ResourceLocation, ? extends B> factory) {
             return (DeferredBlock<B>) super.<B>register(name, factory);
         }
 
@@ -190,11 +174,11 @@ public class DeferredRegister<T> {
         }
 
         public <B extends Block> DeferredBlock<B> registerBlock(String name,
-                Function<BlockBehaviour.Properties, ? extends B> factory, Supplier<BlockBehaviour.Properties> properties) {
-            return register(name, id -> factory.apply(properties.get().setId(ResourceKey.create(Registries.BLOCK, id))));
+                Function<BlockBehaviour.Properties, ? extends B> factory, BlockBehaviour.Properties properties) {
+            return register(name, () -> factory.apply(properties));
         }
 
-        public DeferredBlock<Block> registerSimpleBlock(String name, Supplier<BlockBehaviour.Properties> properties) {
+        public DeferredBlock<Block> registerSimpleBlock(String name, BlockBehaviour.Properties properties) {
             return registerBlock(name, Block::new, properties);
         }
     }

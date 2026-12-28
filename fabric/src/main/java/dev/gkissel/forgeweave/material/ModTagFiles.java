@@ -15,7 +15,7 @@ import com.mojang.serialization.JsonOps;
 
 import org.slf4j.Logger;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagFile;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,7 +27,7 @@ final class ModTagFiles {
 
     private ModTagFiles() {}
 
-    static List<TagFile> read(Identifier tag) {
+    static List<TagFile> read(ResourceLocation tag) {
         List<TagFile> files = new ArrayList<>();
         for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
             Optional<Path> file = mod.findPath("data/" + tag.getNamespace() + "/tags/item/" + tag.getPath() + ".json");

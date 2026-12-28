@@ -4,7 +4,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** An entity is about to be teleported to a place already found safe. A listener can move the place. */
+/** An entity is about to be teleported. A listener can move the place. */
 public abstract class EntityTeleportEvent extends EntityEvent implements ICancellableEvent {
     private double targetX;
     private double targetY;
@@ -56,9 +56,9 @@ public abstract class EntityTeleportEvent extends EntityEvent implements ICancel
         }
     }
 
-    /** Something eaten, a chorus fruit in vanilla. */
-    public static final class ItemConsumption extends EntityTeleportEvent {
-        public ItemConsumption(LivingEntity entity, double targetX, double targetY, double targetZ) {
+    /** Someone ate a chorus fruit. */
+    public static final class ChorusFruit extends EntityTeleportEvent {
+        public ChorusFruit(LivingEntity entity, double targetX, double targetY, double targetZ) {
             super(entity, targetX, targetY, targetZ);
         }
 

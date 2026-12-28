@@ -4,13 +4,9 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /** How the game was started. */
 public final class FMLEnvironment {
-    public static Dist getDist() {
-        return Dist.current();
-    }
+    public static final Dist dist = Dist.current();
 
-    public static boolean isProduction() {
-        return !FabricLoader.getInstance().isDevelopmentEnvironment();
-    }
+    public static final boolean production = !FabricLoader.getInstance().isDevelopmentEnvironment();
 
     private FMLEnvironment() {}
 }

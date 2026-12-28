@@ -229,6 +229,7 @@ dependencies {
     if (project.hasProperty('harnessDryingRackOnly')) {
         modRuntimeOnly "maven.modrinth:jade:${fabric_jade_version}"
     }
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${fabric_cc_tweaked_version}") { transitive = false }
     modCompileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-common-api:${fabric_cc_tweaked_version}") { transitive = false }
     modCompileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-fabric-api:${fabric_cc_tweaked_version}") { transitive = false }
 
@@ -321,4 +322,5 @@ tasks.matching { it.name == 'runFabricScreenshotHarness' }.configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '9999', '-Xmaxwarns', '5']
 }

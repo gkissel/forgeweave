@@ -9,7 +9,7 @@ import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** How one kind of {@link ICustomIngredient} is read and written. */
 public final class IngredientType<T extends ICustomIngredient> {
@@ -23,11 +23,16 @@ public final class IngredientType<T extends ICustomIngredient> {
         this.streamCodec = streamCodec;
     }
 
-    private record Serializer<T extends ICustomIngredient>(Identifier getIdentifier, MapCodec<T> getCodec,
-            StreamCodec<RegistryFriendlyByteBuf, T> getStreamCodec) implements CustomIngredientSerializer<T> {}
+    private record Serializer<T extends ICustomIngredient>(ResourceLocation getIdentifier, MapCodec<T> codec,
+            StreamCodec<RegistryFriendlyByteBuf, T> getPacketCodec) implements CustomIngredientSerializer<T> {
+        @Override
+        public MapCodec<T> getCodec(boolean allowEmpty) {
+            return codec;
+        }
+    }
 
     /** Gives the type its id. The mod's registration calls this once. */
-    public void register(Identifier id) {
+    public void register(ResourceLocation id) {
         serializer = new Serializer<>(id, codec, streamCodec);
         CustomIngredientSerializer.register(serializer);
     }
