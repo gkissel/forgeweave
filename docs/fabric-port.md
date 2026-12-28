@@ -123,3 +123,5 @@ Each one is the closest we get to the NeoForge version.
 - The config screen opens from Mod Menu. Without Mod Menu, players edit the files, which are the same files as on NeoForge.
 - Materials and features that need a mod without a Fabric build do not load. `docs/fabric-data.md` lists what is left.
 - Outside of slots, only our own items get long tooltip lines wrapped. NeoForge does it for every item.
+- The fluid in our buckets fills the whole opening, the same pixels as in vanilla's lava bucket. On NeoForge it fills a narrower strip, because NeoForge's own mask is smaller. The fluid is as opaque and as bright in the dark as on NeoForge.
+- An enchanted bucket of molten metal is a little darker than on NeoForge when it is seen from an angle. Nothing in the game enchants a bucket.

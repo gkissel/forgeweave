@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.fabric.data;
 
 import java.util.Map;
 
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -9,34 +10,33 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import dev.gkissel.forgeweave.Forgeweave;
 
-/**
- * The loot tables we add to other tables, which the NeoForge build does with the {@code neoforge:add_table}
- * files in {@code data/forgeweave/loot_modifiers}. {@code ForgeweaveFabricLootTest} keeps the two lists the
- * same. Like those files, this applies whichever pack the table comes from.
- */
+/** Our loot in vanilla's tables. The chances are in our own tables. */
 public final class ForgeweaveFabricLoot {
-    /** The table added to, and the table of ours that joins it as a pool rolled once. */
+    private static final ResourceKey<LootTable> HARD_SPAGHETTI = table(Forgeweave.MODID, "chests/hard_spaghetti");
+
+    /** Vanilla's table, and the one of ours that is rolled with it. */
     static final Map<ResourceKey<LootTable>, ResourceKey<LootTable>> ADDED = Map.of(
-            table("minecraft:chests/desert_pyramid"), table("forgeweave:chests/hard_spaghetti"),
-            table("minecraft:chests/jungle_temple"), table("forgeweave:chests/hard_spaghetti"),
-            table("minecraft:chests/stronghold_crossing"), table("forgeweave:chests/hard_spaghetti"),
-            table("minecraft:entities/wither_skeleton"), table("forgeweave:inject/wither_skeleton"));
+            table("minecraft", "chests/desert_pyramid"), HARD_SPAGHETTI,
+            table("minecraft", "chests/jungle_temple"), HARD_SPAGHETTI,
+            table("minecraft", "chests/stronghold_crossing"), HARD_SPAGHETTI,
+            table("minecraft", "entities/wither_skeleton"), table(Forgeweave.MODID, "inject/wither_skeleton"));
 
-    private ForgeweaveFabricLoot() {}
-
+    /** Called once at startup. */
     public static void register() {
         LootTableEvents.MODIFY.register((key, table, source, registries) -> {
-            ResourceKey<LootTable> added = ADDED.get(key);
-            if (added != null) {
-                table.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(
-                        registries.lookupOrThrow(Registries.LOOT_TABLE).getOrThrow(added))));
+            ResourceKey<LootTable> ours = ADDED.get(key);
+            if (ours != null) {
+                // A pool rolls once unless told otherwise, and this one has nothing else to pick.
+                table.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(registries.getOrThrow(ours))));
             }
         });
     }
 
-    private static ResourceKey<LootTable> table(String id) {
-        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(id));
+    private static ResourceKey<LootTable> table(String namespace, String path) {
+        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(namespace, path));
     }
+
+    private ForgeweaveFabricLoot() {}
 }

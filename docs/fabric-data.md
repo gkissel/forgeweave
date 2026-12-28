@@ -20,6 +20,8 @@ The converter is `FabricResources` in `fabric/src/convert`. It stops the build o
 | `neoforge:fluid_container` item models | Vanilla's bucket model with `forgeweave:masked_fluid` over it |
 | `type` in a blockstate, for our own model types | `fabric:type` |
 
+The converter also writes the fluid tag `forgeweave:ingot_metals`: each fluid that a casting recipe pours into an ingot cast at 144 mB, except clay and dirt, which make bricks there. `docs/fabric-port.md` says what the tag is for.
+
 `forgeweave:any` takes what any of its children take, like `fabric:any`. The smeltery reads the children to list melting forms, and Fabric's own type does not hand them out.
 
 `fabric:tags_populated` cannot replace `tag_empty`. It passes as soon as a tag has a file, and we ship files for tags whose entries are all optional. The game also refuses to say what a tag holds while recipes load, so a small mixin (`MappedRegistryMixin`) remembers which item tags the reload filled.
