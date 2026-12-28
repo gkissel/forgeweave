@@ -18,6 +18,8 @@ accessible	field	net/minecraft/world/entity/Entity	fluidInteraction	Lnet/minecra
 accessible	method	net/minecraft/world/entity/EntityFluidInteraction	getOrCreateTrackerFor	(Lnet/minecraft/core/Holder;)Lnet/minecraft/world/entity/EntityFluidInteraction$Tracker;
 accessible	class	net/minecraft/world/entity/EntityFluidInteraction$Tracker
 accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	height	D
+accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	fluidType	Lnet/minecraft/core/Holder;
+accessible	field	net/minecraft/world/entity/EntityFluidInteraction	fluidTrackers	Ljava/util/List;
 
 # Private things NeoForge opens for every mod.
 accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
@@ -30,6 +32,7 @@ accessible	field	net/minecraft/world/level/biome/Biome	climateSettings	Lnet/mine
 extendable	method	net/minecraft/world/level/block/entity/HopperBlockEntity	setCooldown	(I)V
 accessible	method	net/minecraft/world/entity/ExperienceOrb	setValue	(I)V
 accessible	method	net/minecraft/core/particles/SimpleParticleType	<init>	(Z)V
+accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;
 accessible	method	net/minecraft/client/particle/CritParticle	<init>	(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
 accessible	method	net/minecraft/client/gui/GuiGraphicsExtractor	componentHoverEffect	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V
 accessible	class	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack

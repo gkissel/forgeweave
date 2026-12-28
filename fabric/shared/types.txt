@@ -126,6 +126,8 @@ net.neoforged.neoforge.client.fluid.FluidTintSource = dev.gkissel.forgeweave.fab
 net.neoforged.neoforge.client.fluid.FluidTintSources = dev.gkissel.forgeweave.fabric.client.FluidTintSources
 
 # What happens on a client
+net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent = dev.gkissel.forgeweave.fabric.client.ClientEvents.SubmitCustomGeometryEvent
+net.neoforged.neoforge.event.level.LevelEvent = dev.gkissel.forgeweave.fabric.client.ClientEvents.LevelEvent
 net.neoforged.neoforge.client.event.ClientTickEvent = dev.gkissel.forgeweave.fabric.client.ClientEvents.ClientTickEvent
 net.neoforged.neoforge.client.event.MovementInputUpdateEvent = dev.gkissel.forgeweave.fabric.client.ClientEvents.MovementInputUpdateEvent
 net.neoforged.neoforge.client.event.RenderHudLayerEvent = dev.gkissel.forgeweave.fabric.client.ClientEvents.RenderHudLayerEvent

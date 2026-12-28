@@ -26,6 +26,7 @@ public final class Subscribers {
             "client.BowDrawMovement",
             "client.CasterTooltip",
             "client.CreativeTabRefresh",
+            "client.CrossbowRelease",
             "client.ForgeweaveConfigScreen",
             "client.ForgeweaveEffectClientExtensions",
             "client.ForgeweaveFluidClientExtensions",
@@ -40,6 +41,7 @@ public final class Subscribers {
             "client.WornModifierMarks",
             "client.book.StructureRenderer",
             "client.particle.ForgeweaveParticleProviders",
+            "client.tierspread.MortarFlow",
             "recipe.DryingRecipe$ClientSync");
 
     public static void registerCommon() {

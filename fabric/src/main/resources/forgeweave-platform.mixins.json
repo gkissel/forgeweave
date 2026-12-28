@@ -8,8 +8,10 @@
     "AddedMethodsMixin",
     "BlockEntityMixin",
     "EntityMixin",
+    "ItemFluidMovementMixin",
     "ItemStackTooltipMixin",
     "LivingEntityMixin",
+    "LivingFluidMovementMixin",
     "MobEffectInstanceMixin",
     "ServerPlayerMixin"
   ],
