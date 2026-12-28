@@ -21,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 
 import net.neoforged.neoforge.common.Tags;
+import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -191,6 +192,10 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
 
         addMaterialFormTags();
         addAlloyDepthTags();
+        // AvaritiaNeo and Re:Avaritia are both the mod "avaritia" and name the ingot differently. No c: tag has both.
+        tag(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Forgeweave.MODID, "ingots/cosmic_neutronium")))
+                .add(TagEntry.optionalElement(Identifier.parse("avaritia:neutronium_ingot")))
+                .add(TagEntry.optionalElement(Identifier.parse("avaritia:neutron_ingot")));
         addReferencedTags();
 
         // Vanilla's axe rule for shields, one row per tool that has it. See ToolItem#DISABLES_SHIELDS.
