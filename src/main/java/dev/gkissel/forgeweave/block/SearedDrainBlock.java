@@ -43,7 +43,7 @@ import net.neoforged.neoforge.transfer.resource.ResourceStack;
  * against the wall instead -- both straight out of upstream's {@code BlockSmelteryIO#onBlockActivated}
  * (issue #604).
  */
-public class SearedDrainBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class SearedDrainBlock extends HorizontalDirectionalBlock implements EntityBlock, TierSpread.Wearer {
     public SearedDrainBlock(Properties properties) {
         super(properties);
         registerDefaultState(SearedTier.standard(defaultBlockState().setValue(FACING, Direction.NORTH)));

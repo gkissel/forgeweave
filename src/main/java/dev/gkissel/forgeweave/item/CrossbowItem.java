@@ -2,16 +2,22 @@ package dev.gkissel.forgeweave.item;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.TickRateManager;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
+import dev.gkissel.forgeweave.tool.ForgeweaveAttachments;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -49,6 +55,51 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * (docs/SCOPE.md). Nor the {@code ICustomCrosshairUser} crosshair.
  */
 public class CrossbowItem extends BowItem {
+
+    /**
+     * How many ticks short of the end the server still takes a crank for a full one, when the client says it
+     * was. The packets for the start and the end of a crank are not equally late.
+     */
+    private static final int LATE_TICKS = 5;
+    /** The length of a client tick unless {@code /tick rate} slows it. */
+    private static final float MILLIS_PER_TICK = 50.0F;
+
+    /**
+     * What the server knows of a player's crank (issue #1655). Client and server count its ticks each on their
+     * own, and a server that cannot keep up counts fewer. So the server also takes the time.
+     */
+    public static final class Crank {
+        private long started;
+        /** The crossbow that was let go before the end by the server's count, or empty. */
+        private ItemStack released = ItemStack.EMPTY;
+        private int ticks;
+        /** The client showed a full crank, but its time is not up yet. */
+        private boolean waiting;
+
+        private void begin(ItemStack stack) {
+            if (!waiting || released != stack) { // or else it goes on where the player let go
+                started = Util.getMillis();
+            }
+            end();
+        }
+
+        private void end() {
+            released = ItemStack.EMPTY;
+            waiting = false;
+        }
+
+        private boolean isOver(ServerLevel level) {
+            TickRateManager rate = level.tickRateManager();
+            // How long a client tick is: Minecraft#getTickTargetMillis.
+            float millis = rate.runsNormally() ? Math.max(MILLIS_PER_TICK, rate.millisecondsPerTick()) : MILLIS_PER_TICK;
+            int byClock = (int) ((Util.getMillis() - started) / millis);
+            return ((CrossbowItem) released.getItem()).drawbackProgress(released, Math.max(ticks, byClock) + LATE_TICKS) >= 1.0F;
+        }
+    }
+
+    private static Crank crank(LivingEntity user) {
+        return user.getData(ForgeweaveAttachments.CROSSBOW_CRANK.get());
+    }
 
     public CrossbowItem(Properties properties, ToolConstants.Entry constants, int drawTime,
             float baseProjectileSpeed, float baseInaccuracy, float baseProjectileDamage,
@@ -88,6 +139,9 @@ public class CrossbowItem extends BowItem {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!isLoaded(stack) || isBroken(stack)) {
+            if (!level.isClientSide() && !player.isUsingItem()) {
+                crank(player).begin(stack);
+            }
             return super.use(level, player, hand);
         }
         // BowItem#releaseUsing, not this class's -- upstream calls super.onPlayerStoppedUsing here.
@@ -103,17 +157,71 @@ public class CrossbowItem extends BowItem {
         if (isBroken(stack) || !(user instanceof Player)) {
             return false;
         }
-        int useTime = getUseDuration(stack, user) - timeLeft;
-        if (drawbackProgress(stack, useTime) < 1.0F) {
-            return false;
+        if (releaseProgress(stack, user, timeLeft) >= 1.0F) {
+            load(stack, level, user);
+        } else if (!level.isClientSide()) {
+            Crank crank = crank(user);
+            crank.released = stack;
+            crank.ticks = getUseDuration(stack, user) - timeLeft;
         }
+        return false;
+    }
+
+    /** How far a crank let go with {@code timeLeft} ticks of use to spare had come, 0 to 1. */
+    public float releaseProgress(ItemStack stack, LivingEntity user, int timeLeft) {
+        return drawbackProgress(stack, getUseDuration(stack, user) - timeLeft);
+    }
+
+    private static void load(ItemStack stack, Level level, LivingEntity user) {
         // Sounds.crossbow_reload at volume 1.5, pitch 0.9 + rand*0.1. Deviation (recorded in the PR):
         // that is a Tinkers' sound file M3.5 does not ship, so vanilla's own crossbow reload plays at
         // upstream's volume and pitch.
         level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.CROSSBOW_LOADING_END,
                 SoundSource.PLAYERS, 1.5F, 0.9F + level.getRandom().nextFloat() * 0.1F);
         setLoaded(stack, true);
-        return false;
+    }
+
+    /**
+     * {@code player}'s client let go of the crossbow in {@code hand} fully cranked, and shows it loaded (issue
+     * #1655). If the server is short of the end, the crossbow loads all the same once the crank has taken its
+     * time. That is mostly now. After a freeze that held up the start of the crank it is later, in {@link
+     * #inventoryTick}. Until then the client gets its inventory again: the server's own stack never changed, so
+     * nothing else would take the loaded picture off it.
+     */
+    public static void confirmLoaded(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.getItem() instanceof CrossbowItem && isLoaded(stack)) {
+            return;
+        }
+        Crank crank = crank(player);
+        if (!stack.isEmpty() && crank.released == stack && !isBroken(stack) && player.level() instanceof ServerLevel level) {
+            if (crank.isOver(level)) {
+                crank.end();
+                load(stack, level, player);
+                return;
+            }
+            crank.waiting = true;
+        }
+        player.inventoryMenu.sendAllDataToRemote();
+    }
+
+    /** Loads a crank whose time was not up when the player let go, if the crossbow stayed in the hand. */
+    @Override
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        if (!(entity instanceof Player player) || !player.hasData(ForgeweaveAttachments.CROSSBOW_CRANK.get())) {
+            return;
+        }
+        Crank crank = crank(player);
+        if (!crank.waiting || crank.released != stack) {
+            return;
+        }
+        if (isBroken(stack) || player.getMainHandItem() != stack && player.getOffhandItem() != stack) {
+            crank.end();
+        } else if (crank.isOver(level)) {
+            crank.end();
+            load(stack, level, player);
+        }
     }
 
     /**

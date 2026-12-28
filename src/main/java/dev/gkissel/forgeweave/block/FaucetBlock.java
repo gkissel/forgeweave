@@ -38,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>The faucet wears the {@link SearedTier#TIER} of the block behind it, standard when that block
  * has none. {@link #updateShape} keeps it in step, so a wall flipping tier takes its faucet along.
  */
-public class FaucetBlock extends Block implements EntityBlock {
+public class FaucetBlock extends Block implements EntityBlock, TierSpread.Wearer {
     /** Upstream's {@code BlockFaucet.FACING}: the side the fluid comes from, never {@code DOWN}. */
     public static final EnumProperty<Direction> FACING = EnumProperty.create("facing", Direction.class,
             direction -> direction != Direction.DOWN);

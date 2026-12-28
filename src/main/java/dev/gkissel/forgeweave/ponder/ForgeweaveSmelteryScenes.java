@@ -290,10 +290,12 @@ public final class ForgeweaveSmelteryScenes {
         scene.idle(10);
     }
 
+    private static final int WAVE_TICKS = 60;
+
     /**
-     * The scene's copy of the in-world wave: every tiered block in the smeltery's shell (bricks,
+     * The scene's simpler copy of the in-world change, without the molten metal: every tiered block in the smeltery's shell (bricks,
      * the tank, the glass) flips to {@code tier}, one Manhattan ring from the core at a time, the
-     * last ring landing {@link SearedTier#WAVE_TICKS} after the first. Scripted here because a Ponder
+     * last ring landing {@link #WAVE_TICKS} after the first. Scripted here because a Ponder
      * scene never runs the core's scan.
      */
     private static void spreadTier(SceneBuilder scene, BlockPos core, SmelteryCore tier, BlockPos from, BlockPos to) {
@@ -305,7 +307,7 @@ public final class ForgeweaveSmelteryScenes {
                 rings.computeIfAbsent(core.distManhattan(pos), key -> new ArrayList<>()).add(pos.immutable());
             }
         }
-        int step = SearedTier.WAVE_TICKS / ((TreeMap<Integer, List<BlockPos>>) rings).lastKey();
+        int step = WAVE_TICKS / ((TreeMap<Integer, List<BlockPos>>) rings).lastKey();
         for (List<BlockPos> ring : rings.values()) {
             for (BlockPos pos : ring) {
                 scene.world().modifyBlock(pos, state -> SearedTier.withTier(state, tier), true);

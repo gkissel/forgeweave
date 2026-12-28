@@ -34,7 +34,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidUtil;
  * from a glowing fluid. Both are block-entity rendering, which arrives with the smeltery's own fluid
  * rendering in issue #101 -- and until melting lands (#96) there is no Forgeweave fluid to show.
  */
-public class SearedTankBlock extends Block implements EntityBlock {
+public class SearedTankBlock extends Block implements EntityBlock, TierSpread.Wearer {
     public SearedTankBlock(Properties properties) {
         super(properties);
         registerDefaultState(SearedTier.standard(stateDefinition.any()));

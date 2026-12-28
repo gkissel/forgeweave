@@ -86,6 +86,7 @@ import dev.gkissel.forgeweave.data.ForgeweaveDataGenerators;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.CreativeFlightHandler;
+import dev.gkissel.forgeweave.item.CrossbowLoadedPayload;
 import dev.gkissel.forgeweave.item.FlightSpeedHandler;
 import dev.gkissel.forgeweave.item.ForgeweaveCreativeTab;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -565,7 +566,7 @@ public class Forgeweave {
 
     /**
      * The Tool Station's rename field, planner fill and paper blueprint, the guide book's bookmark, the veinmine
-     * key, a double jump, a glide, a step onto water, a trait proc's particle/sound cue and the
+     * key, a loaded crossbow, a double jump, a glide, a step onto water, a trait proc's particle/sound cue and the
      * server's material forms ride custom payloads.
      */
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
@@ -574,6 +575,7 @@ public class Forgeweave {
         MakeBlueprintPayload.register(event.registrar("1"));
         SavedBookPagePayload.register(event.registrar("1"));
         VeinmineKey.Payload.register(event.registrar("1"));
+        CrossbowLoadedPayload.register(event.registrar("1"));
         DoubleJump.Payload.register(event.registrar("1"));
         SlowGlide.Payload.register(event.registrar("1"));
         WaterWalking.Payload.register(event.registrar("1"));
