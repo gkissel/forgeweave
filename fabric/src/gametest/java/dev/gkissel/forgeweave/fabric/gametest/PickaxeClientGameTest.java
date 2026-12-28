@@ -5,7 +5,6 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -24,6 +23,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
+import dev.gkissel.forgeweave.menu.ToolStationTabs;
 
 /**
  * A player builds a pickaxe at the Tool Station, mines with it until it breaks and repairs it, all with the
@@ -36,6 +36,7 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         this.context = context;
+        context.getInput().resizeWindow(1920, 1080);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             this.world = world;
             play();
@@ -61,11 +62,12 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
             player.getInventory().add(part(ForgeweaveItems.PART_TOOL_HANDLE.get(), "wood"));
             player.getInventory().add(new ItemStack(Items.COBBLESTONE, 4));
         });
-        context.waitTicks(20);
+        context.waitTicks(200); // the advancement toasts have gone
         lookAt(station);
         picture("01_tool_station");
 
         openStation(station);
+        selectTab(ToolStationTabs.indexOfTool(ForgeweaveItems.TOOL_PICKAXE.get()));
         quickMove(slot -> slot.getItem().getItem() instanceof dev.gkissel.forgeweave.item.PartItem);
         context.waitTicks(5);
         hover(ToolStationMenu.OUTPUT_SLOT);
@@ -98,6 +100,7 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
 
         lookAt(station);
         openStation(station);
+        selectTab(ToolStationTabs.REPAIR);
         quickMove(slot -> slot.getItem().is(ForgeweaveItems.TOOL_PICKAXE.get()) && slot.index > ToolStationMenu.OUTPUT_SLOT);
         quickMove(slot -> slot.getItem().is(Items.COBBLESTONE) && slot.index > ToolStationMenu.OUTPUT_SLOT);
         context.waitTicks(5);
@@ -125,6 +128,14 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
     private void openStation(BlockPos station) {
         context.getInput().pressKey(options -> options.keyUse);
         context.waitForScreen(ToolStationScreen.class);
+        context.waitTicks(5);
+    }
+
+    private void selectTab(int tab) {
+        context.runOnClient(client -> {
+            client.player.containerMenu.clickMenuButton(client.player, tab);
+            client.gameMode.handleInventoryButtonClick(client.player.containerMenu.containerId, tab);
+        });
         context.waitTicks(5);
     }
 
@@ -176,7 +187,7 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
     }
 
     private void picture(String name) {
-        context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1920, 1080));
+        context.takeScreenshot(name);
     }
 
     private static void check(String what, boolean holds) {

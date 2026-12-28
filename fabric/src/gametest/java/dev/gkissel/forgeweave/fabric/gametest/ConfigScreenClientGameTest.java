@@ -2,7 +2,6 @@ package dev.gkissel.forgeweave.fabric.gametest;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.gui.components.CycleButton;
 
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
@@ -14,6 +13,7 @@ import dev.gkissel.forgeweave.fabric.loader.ModList;
 public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        context.getInput().resizeWindow(1920, 1080);
         context.runOnClient(client -> client.gui.setScreen(
                 new ConfigurationScreen(ModList.get().forgeweave(), client.gui.screen())));
         context.waitTicks(5);
@@ -44,6 +44,6 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
     }
 
     private static void picture(ClientGameTestContext context, String name) {
-        context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1920, 1080));
+        context.takeScreenshot(name);
     }
 }
