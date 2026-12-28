@@ -26,20 +26,10 @@ abstract class LocalPlayerMixin {
         EventBus.INSTANCE.post(new ClientEvents.MovementInputUpdateEvent((LocalPlayer) (Object) this, input));
     }
 
-    /** A sprint goes on in a fluid one can swim in, and ends at its surface, as in water. The last call is about sinking. */
-    @ModifyExpressionValue(method = "aiStep", at = {
-            @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"),
-            @At(value = "INVOKE", ordinal = 1, target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"),
-            @At(value = "INVOKE", ordinal = 2, target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z")})
+    /** In a fluid one can swim in, a sprint goes on and ends at the surface, and sneaking goes down, as in water. */
+    @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"))
     private boolean forgeweave$swims(boolean inWater) {
         return inWater || FluidMovement.inRunny((LocalPlayer) (Object) this);
-    }
-
-    /** Sneaking goes down in all of our fluids. */
-    @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", ordinal = 3,
-            target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"))
-    private boolean forgeweave$goesDown(boolean inWater) {
-        return inWater || FluidMovement.in((LocalPlayer) (Object) this);
     }
 
     @ModifyExpressionValue(method = {"aiStep", "hasEnoughImpulseToStartSprinting"}, at = @At(value = "INVOKE",

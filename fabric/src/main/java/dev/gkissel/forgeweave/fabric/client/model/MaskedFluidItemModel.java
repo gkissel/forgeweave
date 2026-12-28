@@ -87,7 +87,14 @@ public final class MaskedFluidItemModel extends BakedModelWrapper<BakedModel> {
         RenderMaterial plain = RendererAccess.INSTANCE.getRenderer().materialFinder().find();
         RenderMaterial glowing = RendererAccess.INSTANCE.getRenderer().materialFinder().emissive(true).find();
         item.forEach(quad -> emitter.fromVanilla(quad, plain, null).emit());
-        fluid.forEach(quad -> emitter.fromVanilla(quad, glows ? glowing : plain, null).emit());
+        for (BakedQuad quad : fluid) {
+            emitter.fromVanilla(quad, glowing, null);
+            // Lit from above, however the hand holds it, as on NeoForge.
+            for (int corner = 0; corner < 4; corner++) {
+                emitter.normal(corner, 0.0F, 1.0F, 0.0F);
+            }
+            emitter.emit();
+        }
     }
 
     /** A rectangle of the mask, in sixteenths of the item and from its top left corner. */
