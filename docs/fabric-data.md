@@ -49,6 +49,7 @@ NeoForge and Fabric API define the same `c:` tags, except `c:lighter_than_air`, 
 ## Checks
 
 - `FabricResourcesTest` reads the conditions of every file in both forms, with a reader for each loader that shares no code with the converter, and compares the answers.
+- `BucketModelClientGameTest` draws the bucket model in a real client.
 - `scripts/compat/loaders/run_loaders.sh` boots a server of each loader and compares what they loaded. `scripts/compat/README.md` describes it.
 
 ## Partner mods on Fabric 26.4.1
