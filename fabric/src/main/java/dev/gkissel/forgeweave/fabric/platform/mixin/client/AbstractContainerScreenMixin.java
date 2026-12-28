@@ -24,7 +24,7 @@ abstract class AbstractContainerScreenMixin {
     @Inject(method = "extractSlot", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/client/gui/"
             + "GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
     private void forgeweave$overStack(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo info,
-            @Local ItemStack stack, @Local String count) {
+            @Local(name = "itemStack") ItemStack stack, @Local(name = "itemCount") String count) {
         ((AbstractContainerScreen<?>) (Object) this).renderSlotContents(graphics, stack, slot, count);
     }
 
