@@ -68,7 +68,7 @@ import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
  *       storage-block recipes leave this {@code false} so re-melting a refined metal always stays 1:1,
  *       per docs/SCOPE.md M2 ("core tier is the ONLY yield axis; ingot re-melts 1:1").
  *   <li>{@code processed_ore} -- optional, defaults to {@code false}. Marks an ore that a machine has
- *       already multiplied, such as Create's crushed ores. The core scales it like an ore, but divided
+ *       already multiplied: Create's crushed ores and dirty dust. The core scales it like an ore, but divided
  *       by the Standard Core's own multiplier, so {@code amount} is what a Standard Core gives and
  *       better cores give more. A recipe is {@code ore} or {@code processed_ore}, never both.
  *   <li>{@code byproduct} -- optional, {@code {"fluid": ..., "amount": ...}}: a second fluid layered
@@ -168,7 +168,7 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
         return withDerivedTemperature(input, fluid, amount, temperature, ore, false, byproduct);
     }
 
-    private static MeltingRecipe withDerivedTemperature(Ingredient input, Fluid fluid, int amount,
+    static MeltingRecipe withDerivedTemperature(Ingredient input, Fluid fluid, int amount,
             Optional<Integer> temperature, boolean ore, boolean processedOre, Optional<Byproduct> byproduct) {
         return new MeltingRecipe(input, fluid, amount,
                 temperature.orElseGet(() -> FluidTemperatures.known(fluid).stream()

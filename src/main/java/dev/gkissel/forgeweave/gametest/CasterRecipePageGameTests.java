@@ -4,8 +4,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import net.minecraft.core.registries.Registries;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -82,7 +85,13 @@ public class CasterRecipePageGameTests {
         CasterDisplay pigIron = alloyPage(helper, pages, ForgeweaveItems.INGOT_PIG_IRON.get(), false);
         helper.assertValueEqual(pigIron.counts(SmelteryCore.STANDARD).inputCounts(), List.of(2, 2, 1), "iron, blood and clay for two");
 
+        // Dirty dust scales with the core too, but the ore page of a metal with an ore is about the ore.
+        TagKey<Item> dirtyDusts = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dirty_dusts"));
         for (CasterDisplay page : pages) {
+            for (int input = 0; input < page.inputSlots(); input++) {
+                helper.assertTrue(page.inputs(input).stream().noneMatch(item -> item.is(dirtyDusts)),
+                        "a page for " + page.casting().result() + " starts from " + page.inputs(input));
+            }
             AlloyRecipe alloy = page.alloy();
             for (SmelteryCore core : SmelteryCore.values()) {
                 CasterDisplay.Counts counts = page.counts(core);

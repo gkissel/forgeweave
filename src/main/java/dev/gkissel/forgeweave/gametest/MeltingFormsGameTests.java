@@ -29,6 +29,8 @@ import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
+import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -66,6 +68,8 @@ public class MeltingFormsGameTests {
 
         ItemStack named = new ItemStack(Items.POISONOUS_POTATO, 16);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("plate"));
+        // Nor is a dirty dust of a metal without an ore the end of an ore chain.
+        assertMelts(helper, new ItemStack(Items.MUSIC_DISC_WARD), bronze, 144, false);
         assertMelts(helper, named, bronze, 144, false);
         helper.succeed();
     }
@@ -86,11 +90,16 @@ public class MeltingFormsGameTests {
 
     /**
      * Mekanism 10.8 tags its clumps, crystals and dirty dusts {@code mekanism:clumps/<metal>} and so on. No
-     * row names bronze's, so the price comes from the ingot row.
+     * row names bronze's crystal or cobalt's dirty dust, so their prices come from the ingot rows, and the
+     * dirty dust still grows with the core.
      */
     @GameTest(template = "empty")
     public static void aFormOnlyMekanismsOwnTagNamesMelts(GameTestHelper helper) {
         assertMelts(helper, new ItemStack(Items.MUSIC_DISC_CAT), ForgeweaveFluids.BRONZE.still().get(), 144, false); // crystal
+        ItemStack dirtyCobalt = new ItemStack(Items.MUSIC_DISC_FAR);
+        assertMelts(helper, dirtyCobalt, ForgeweaveFluids.COBALT.still().get(), 144, false, true);
+        helper.assertValueEqual(SmelteryControllerBlockEntity.meltAmount(find(helper, dirtyCobalt).orElseThrow(),
+                SmelteryCore.DEEP.yieldMultiplier()), 288, "dirty cobalt dust in a Deep Core");
         helper.succeed();
     }
 
@@ -108,7 +117,10 @@ public class MeltingFormsGameTests {
         helper.succeed();
     }
 
-    /** Every form Forgeweave makes melts at its {@link MaterialForm#meltAmount()}, into its own metal. */
+    /**
+     * Every form Forgeweave makes melts at its {@link MaterialForm#meltAmount()}, into its own metal and by
+     * the same amount in every core. Dirty dust alone grows with the core, from one ingot to two.
+     */
     @GameTest(template = "empty")
     public static void everyForgeweaveFormMeltsAtItsOwnPrice(GameTestHelper helper) {
         RegistryAccess registries = helper.getLevel().registryAccess();
@@ -120,8 +132,14 @@ public class MeltingFormsGameTests {
                 continue; // Its mod is absent, or it is a gem (brimspar).
             }
             for (MaterialForm form : material.forms()) {
-                Item item = ForgeweaveItems.materialForm(material.id(), form).get();
-                assertMelts(helper, new ItemStack(item), unit.fluid(), form.meltAmount(), false);
+                ItemStack stack = new ItemStack(ForgeweaveItems.materialForm(material.id(), form).get());
+                boolean dirty = form == MaterialForm.DIRTY_DUST;
+                assertMelts(helper, stack, unit.fluid(), form.meltAmount(), false, dirty);
+                int[] dirtyDust = {144, 192, 240, 288};
+                for (SmelteryCore core : SmelteryCore.values()) {
+                    helper.assertValueEqual(SmelteryControllerBlockEntity.meltAmount(find(helper, stack).orElseThrow(), core.yieldMultiplier()),
+                            dirty ? dirtyDust[core.ordinal()] : form.meltAmount(), stack + " in a " + core.id());
+                }
                 checked++;
             }
         }
@@ -147,7 +165,7 @@ public class MeltingFormsGameTests {
                 continue;
             }
             checked++;
-            if (melt.get().ore() || melt.get().amount() * cast.result().getCount() > cast.amount()) {
+            if (melt.get().ore() || melt.get().processedOre() || melt.get().amount() * cast.result().getCount() > cast.amount()) {
                 gains.add(entry.getKey().identifier() + ": " + cast.amount() + " mB in, " + melt.get().amount() + " out");
             }
         }
@@ -181,7 +199,7 @@ public class MeltingFormsGameTests {
                 continue; // Made from something else: seared bricks, glass, armor with no metal row.
             }
             checked++;
-            if (melt.get().amount() * result.getCount() > in) {
+            if (melt.get().processedOre() || melt.get().amount() * result.getCount() > in) {
                 gains.add(holder.id() + ": " + in + " mB in, " + melt.get().amount() * result.getCount() + " out");
             }
         }
@@ -202,7 +220,7 @@ public class MeltingFormsGameTests {
             for (ItemStack stack : display.input().items().map(ItemStack::new).toList()) {
                 helper.assertTrue(seen.add(stack.getItem()), stack + " is listed twice");
                 helper.assertTrue(MeltingRecipe.resolve(rows, stack).isEmpty(), stack + " already has a row");
-                assertMelts(helper, stack, display.fluid(), display.amount(), display.ore());
+                assertMelts(helper, stack, display.fluid(), display.amount(), display.ore(), display.processedOre());
             }
         }
         helper.assertTrue(seen.contains(Items.POISONOUS_POTATO), "expected the bronze plate to be listed");
@@ -220,8 +238,12 @@ public class MeltingFormsGameTests {
     }
 
     private static void assertMelts(GameTestHelper helper, ItemStack stack, Fluid fluid, int amount, boolean ore) {
+        assertMelts(helper, stack, fluid, amount, ore, false);
+    }
+
+    private static void assertMelts(GameTestHelper helper, ItemStack stack, Fluid fluid, int amount, boolean ore, boolean processedOre) {
         MeltingRecipe recipe = find(helper, stack).orElseThrow(() -> new AssertionError(stack + " does not melt"));
-        helper.assertTrue(recipe.fluid() == fluid && recipe.amount() == amount && recipe.ore() == ore && !recipe.processedOre(),
+        helper.assertTrue(recipe.fluid() == fluid && recipe.amount() == amount && recipe.ore() == ore && recipe.processedOre() == processedOre,
                 "expected " + stack + " to melt into " + amount + " mB, found " + recipe);
     }
 

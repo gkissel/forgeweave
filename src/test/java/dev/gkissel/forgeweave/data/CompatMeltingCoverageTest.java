@@ -83,7 +83,7 @@ class CompatMeltingCoverageTest {
                 common.forEach(input -> both.add(input.replace("#c:", "#mekanism:")));
                 assertEquals(both, inputs(recipe), path.toString());
                 assertEquals(144, recipe.get("amount").getAsInt(), path.toString());
-                assertFalse(recipe.has("ore") || recipe.has("processed_ore"), path + " must give 144 mB in every core");
+                assertFalse(recipe.has("ore"), path.toString()); // ProcessedOreTest covers processed_ore.
                 rows++;
             }
         }
@@ -409,17 +409,6 @@ class CompatMeltingCoverageTest {
             assertEquals(item, conditions.getFirst().getAsJsonObject().get("value").getAsString());
             assertEquals(clump.has("neoforge:conditions") ? clump.getAsJsonArray("neoforge:conditions").asList() : List.of(),
                     conditions.subList(1, conditions.size()), item);
-        }
-    }
-
-    /** Dusts, clumps, shards, crystals and every other row keep one yield in every core. */
-    @Test
-    void onlyCreateCrushedOresAreProcessedOres() throws IOException {
-        try (var files = Files.list(DATA.resolve("melting_recipe"))) {
-            for (Path path : files.filter(p -> p.toString().endsWith(".json")).toList()) {
-                assertEquals(path.getFileName().toString().endsWith("_crushed.json"),
-                        read("melting_recipe/" + path.getFileName()).has("processed_ore"), path.toString());
-            }
         }
     }
 

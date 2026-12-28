@@ -7,5 +7,6 @@
     ]
   },
   "fluid": "forgeweave:molten_gold",
-  "amount": 144
+  "amount": 144,
+  "processed_ore": true
 }
