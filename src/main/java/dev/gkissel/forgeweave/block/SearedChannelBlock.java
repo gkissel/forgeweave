@@ -66,7 +66,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
  * through its shape updates. A channel that already matches changes nothing, which is what ends the
  * chain, and vanilla stops any chain of shape updates after 512 blocks.
  */
-public class SearedChannelBlock extends Block implements EntityBlock {
+public class SearedChannelBlock extends Block implements EntityBlock, TierSpread.Wearer {
     /** Upstream's {@code DOWN}: whether the channel pours out of its bottom. */
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
 
