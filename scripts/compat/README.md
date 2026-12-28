@@ -171,14 +171,7 @@ tables we add to drop over 4,000 seeds. `loaders/check.py` fails on:
 
 A server loads no models, so the last check reads the jar. It does not bake anything.
 
-<<<<<<< HEAD
-`FW_STAND_INS=1` registers a stand-in on Fabric for every item, block, fluid, codec and registry the Fabric
-mod lacks, and the summary counts them. With stand-ins, the game's own code still reads every file, with its
-conditions, tags, vanilla recipes, Fabric ingredients, loot, advancements and features. What they cannot
-show is that our own recipe and registry codecs accept the files. The summary lands in
-=======
 The summary lands in
->>>>>>> origin/fabric/data
 `build/compat/loaders/summary.md`. `loaders/test_check.py` checks `check.py` with no server.
 
 ## The other scripts

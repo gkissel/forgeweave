@@ -15,11 +15,7 @@
       "dev.gkissel.forgeweave.fabric.gametest.BootGameTests"
     ],
     "fabric-client-gametest": [
-<<<<<<< HEAD
       "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest",
-=======
-      "dev.gkissel.forgeweave.fabric.gametest.BootClientGameTest",
->>>>>>> origin/fabric/data
       "dev.gkissel.forgeweave.fabric.gametest.BucketModelClientGameTest"
     ]
   },

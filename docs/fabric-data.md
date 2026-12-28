@@ -14,21 +14,14 @@ The converter is `FabricResources` in `fabric/src/convert`. It stops the build o
 | `neoforge:registered` | `fabric:registry_contains` |
 | `neoforge:tag_empty` | `forgeweave:tag_empty` |
 | `forgeweave:item_registered`, `common_tag_filled`, `compat_toggle` | The same id and fields, registered by `ForgeweaveFabricConditions` |
-<<<<<<< HEAD
 | `neoforge:compound`, `difference` and `components` ingredients | `forgeweave:any`, `fabric:difference`, `fabric:components` |
-=======
-| `neoforge:compound`, `difference` and `components` ingredients | `fabric:any`, `fabric:difference`, `fabric:components` |
->>>>>>> origin/fabric/data
 | `neoforge:overlays` in `pack.mcmeta` | `fabric:overlays` |
 | `data/forgeweave/neoforge/biome_modifier/` | `data/forgeweave/fabric/biome_modifier/`, with `fabric:add_features` |
 | `neoforge:fluid_container` item models | Vanilla's bucket model with `forgeweave:masked_fluid` over it |
 | `type` in a blockstate, for our own model types | `fabric:type` |
 
-<<<<<<< HEAD
 `forgeweave:any` takes what any of its children take, like `fabric:any`. The smeltery reads the children to list melting forms, and Fabric's own type does not hand them out.
 
-=======
->>>>>>> origin/fabric/data
 `fabric:tags_populated` cannot replace `tag_empty`. It passes as soon as a tag has a file, and we ship files for tags whose entries are all optional. The game also refuses to say what a tag holds while recipes load, so a small mixin (`MappedRegistryMixin`) remembers which item tags the reload filled.
 
 Some files have no Fabric form and stay out of the Fabric jar:
@@ -72,8 +65,4 @@ Checked on 2026-12-27, on Modrinth and in the jars' own data.
 - Tech Reborn and Re:Avaritia are listed for 26.4. Their own metadata accepts 26.4.1.
 - `cosmic_neutronium` waits for `avaritia:neutronium_ingot`. Re:Avaritia calls it `avaritia:neutron_ingot` on both loaders, so the material stays closed on NeoForge too.
 - No other partner on Modrinth that a material, recipe or compat class names has a Fabric build for 26.4 or 26.4.1. Just Dire Things, ProjectE and Twilight Forest are not on Modrinth, and the study in #1492 counted no Fabric 26.4.1 build among them. The files for all of these stay in the jar behind their conditions, which reject a file without a log line.
-<<<<<<< HEAD
-- JEI, Jade, WTHIT and CC: Tweaked have Fabric builds for 26.4.1. Our plugins for them are not on Fabric yet, and `fabric.mod.json` should name their entry points when they are.
-=======
 - JEI, Jade, WTHIT and CC: Tweaked have Fabric builds for 26.4.1. Our plugins for them are not in the Fabric build yet, and `fabric.mod.json` needs their entry points when they are.
->>>>>>> origin/fabric/data
