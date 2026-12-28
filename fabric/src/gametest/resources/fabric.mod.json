@@ -20,6 +20,7 @@
     ],
     "fabric-client-gametest": [
       "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest",
+      "dev.gkissel.forgeweave.fabric.gametest.ConfigScreenClientGameTest",
       "dev.gkissel.forgeweave.fabric.gametest.BucketModelClientGameTest"
     ]
   },

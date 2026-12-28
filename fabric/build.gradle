@@ -36,6 +36,10 @@ repositories {
         filter { includeGroup 'maven.modrinth' }
     }
     exclusiveContent {
+        forRepository { maven { url = 'https://maven.terraformersmc.com/releases' } }
+        filter { includeGroup 'com.terraformersmc' }
+    }
+    exclusiveContent {
         forRepository { maven { url = 'https://maven.squiddev.cc' } }
         filter { includeGroup 'cc.tweaked' }
     }
@@ -225,6 +229,9 @@ dependencies {
         runtimeOnly "maven.modrinth:jade:${jade_version.replace('+neoforge', '+fabric')}"
     }
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-fabric-api:${cc_tweaked_version}"
+
+    // Mod Menu opens the config screen, which NeoForge does by itself.
+    compileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
 
     // SaveCompatGameTests runs a JUnit class inside the game.
     gametestImplementation platform('org.junit:junit-bom:6.1.3')
