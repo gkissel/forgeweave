@@ -605,6 +605,40 @@ def computer(options):
     return passed
 
 
+def recast(options):
+    """What only a client shows of 1.3.3, on both loaders: the tier change, a crossbow's release and a walk through a fluid."""
+    folder, passed = OUT / 'recast', True
+    bow = saved_item('m3_5_tool_crossbow_loaded')
+    for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
+        if options.step and options.step != loader:
+            continue
+        shutil.rmtree(folder / f'server-{loader}', ignore_errors=True)
+        shutil.rmtree(folder / f'client-{loader}', ignore_errors=True)
+        mods = [jar] + ([fabric_api()] if loader == 'fabric' else [])
+        server = Server(folder / f'server-{loader}', loader, mods, {'level-type': 'minecraft\\:flat', 'generate-structures': 'false',
+                                                                    'difficulty': 'peaceful'}).start()
+        try:
+            for line in ('gamerule advance_time false', 'time set noon', 'forceload add -16 -16 47 31',
+                         'fill 0 -60 0 10 -54 10 forgeweave:seared_bricks', 'fill 1 -59 1 9 -54 9 air', 'setblock 2 -59 0 forgeweave:seared_tank',
+                         'fill 7 -58 0 9 -57 0 forgeweave:seared_glass', 'setblock 5 -59 0 forgeweave:standard_core[facing=north]',
+                         'fill 29 -61 -1 35 -58 15 minecraft:stone', 'fill 30 -60 0 34 -58 14 air',
+                         f'setblock 5 -60 -11 minecraft:chest{{Items:[{{Slot:0b,{bow}}}]}}'):
+                said = server.command(line, 0.1)
+                if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
+                    raise SystemExit(f'{line[:160]}\n{said[-300:]}')
+            player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], 'recast', folder)
+            try:
+                passed &= player.wait(600)
+            finally:
+                player.close()
+            report(f'{loader} client log', (player.folder / 'console.out').read_text(errors='replace'))
+            report(f'{loader} server log', server.text())
+        finally:
+            server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
 def deaths(options):
     """A player dies far from the spawn point and comes back: Fabric without Forgeweave, Fabric with it, NeoForge with it."""
     folder, passed = OUT / 'deaths', True
@@ -742,7 +776,7 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'deaths', 'shaders', 'modpack'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'deaths', 'shaders', 'modpack'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
