@@ -173,6 +173,21 @@ public final class RealPlayer {
         quickMove(slot -> slot.index == index);
     }
 
+    /** Picks up what a slot holds, once, and puts it down in the inventory. A shift-click would craft all it can. */
+    public void takeOnce(int index) {
+        context.runOnClient(client -> {
+            var menu = client.player.containerMenu;
+            client.gameMode.handleContainerInput(menu.containerId, index, 0, ContainerInput.PICKUP, client.player);
+        });
+        context.waitTicks(3);
+        context.runOnClient(client -> {
+            var menu = client.player.containerMenu;
+            Slot free = menu.slots.stream().filter(slot -> slot.container instanceof Inventory && !slot.hasItem()).findFirst().orElseThrow();
+            client.gameMode.handleContainerInput(menu.containerId, free.index, 0, ContainerInput.PICKUP, client.player);
+        });
+        context.waitTicks(3);
+    }
+
     /** Rests the pointer on a slot, for its tooltip. */
     public void hover(int slot, int panelWidth, int panelHeight) {
         double[] point = context.computeOnClient(client -> {

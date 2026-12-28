@@ -141,7 +141,7 @@ public final class SurvivalLoopClientGameTest implements FabricClientGameTest {
                         player.press(button);
                     }
                 }
-                player.quickMove(slot -> slot.index == StencilTableMenu.OUTPUT_SLOT);
+                player.takeOnce(StencilTableMenu.OUTPUT_SLOT);
                 check("no " + pattern, player.has(stack -> stack.is(pattern)));
             }
             player.picture("01_stencil_table");
@@ -154,7 +154,7 @@ public final class SurvivalLoopClientGameTest implements FabricClientGameTest {
                 if (pattern == ForgeweaveItems.PATTERN_PICKAXE_HEAD.get()) {
                     player.picture("02_part_builder");
                 }
-                player.takeOut(PartBuilderMenu.OUTPUT_SLOT);
+                player.takeOnce(PartBuilderMenu.OUTPUT_SLOT);
                 player.quickMove(slot -> slot.index < PartBuilderMenu.CONTAINER_SLOTS);
             });
             player.close();
