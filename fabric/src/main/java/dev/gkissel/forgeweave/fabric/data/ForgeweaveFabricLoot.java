@@ -10,6 +10,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * The loot tables we add to other tables, which the NeoForge build does with the {@code neoforge:add_table}
@@ -27,6 +28,9 @@ public final class ForgeweaveFabricLoot {
     private ForgeweaveFabricLoot() {}
 
     public static void register() {
+        if (FabricLoader.getInstance().getModContainer("forgeweave").orElseThrow().findPath("data/forgeweave").isEmpty()) {
+            return; // a build without fabric_ship_data (gradle.properties) has no tables to add
+        }
         LootTableEvents.MODIFY.register((key, table, source, registries) -> {
             ResourceKey<LootTable> added = ADDED.get(key);
             if (added != null) {
