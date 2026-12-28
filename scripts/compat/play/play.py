@@ -752,7 +752,8 @@ def modpack(options):
             said = server.command(line, 0.1)
             if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                 print(f'{line[:160]}\n{said[-300:]}')
-        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G')
+        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G',
+                        properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods)}.items())
         try:
             passed = player.wait(1800)
         finally:

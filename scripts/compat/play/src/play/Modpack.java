@@ -37,7 +37,9 @@ final class Modpack {
         String all = gear();
         bot.log("carries " + all);
 
-        grave(all);
+        if (System.getProperty("play.mods", "").contains("graves")) { // without one, drops scatter
+            grave(all);
+        }
         backpack(all);
         carry();
         vein();
