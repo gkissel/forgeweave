@@ -27,7 +27,7 @@ description='''
 Forgeweave brings modular tool building, material traits, modifiers, melting, alloying, and casting to modern Minecraft.
 '''
 
-# One mixin into the vanilla stonecutter menu, see dev.gkissel.forgeweave.mixin.StonecutterMenuMixin.
+# The mixins into vanilla, in dev.gkissel.forgeweave.mixin: the stonecutter menu and natural healing.
 [[mixins]]
 config="forgeweave.vanilla.mixins.json"
 

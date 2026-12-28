@@ -4589,25 +4589,34 @@ public final class ForgeweaveTraits {
      * listener reads it" idiom as {@link #onEnderTeleport}.
      */
     public static void onLivingHeal(LivingHealEvent event) {
-        MobEffectInstance mark = event.getEntity().getEffect(ForgeweaveMobEffects.REDUCED_HEALING);
-        float amount = event.getAmount();
+        float amount = healing(event.getEntity(), event.getAmount());
+        if (amount != event.getAmount()) {
+            event.setAmount(amount);
+        }
+    }
+
+    /**
+     * What a heal of {@code amount} comes to for {@code entity}, with its mark and its armor counted. Two
+     * callers, each for its own half of vanilla's healing: {@link #onLivingHeal}, and
+     * {@code LivingEntityHealMixin} for the healing from food and time that NeoForge posts no event for.
+     */
+    public static float healing(LivingEntity entity, float amount) {
+        MobEffectInstance mark = entity.getEffect(ForgeweaveMobEffects.REDUCED_HEALING);
         if (mark != null) {
             amount = Math.max(0.0F, amount * (1.0F - mark.getAmplifier() / 100.0F));
         }
         // #831 amplify_incoming_healing: every worn piece's traits scale what is left, multiplied
         // together the way vanilla's own multiplicative modifiers compose.
         for (EquipmentSlot slot : ARMOR_SLOTS) {
-            ItemStack piece = event.getEntity().getItemBySlot(slot);
+            ItemStack piece = entity.getItemBySlot(slot);
             if (piece.isEmpty() || ToolItem.isBroken(piece)) {
                 continue;
             }
             for (Trait trait : of(piece)) {
-                amount *= trait.healingMultiplier(piece, event.getEntity(), amount);
+                amount *= trait.healingMultiplier(piece, entity, amount);
             }
         }
-        if (amount != event.getAmount()) {
-            event.setAmount(Math.max(0.0F, amount));
-        }
+        return Math.max(0.0F, amount);
     }
 
     /**

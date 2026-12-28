@@ -86,7 +86,7 @@ Whether a tool can harvest a block, and how long an axe hit disables a shield, a
 - A listener cannot move the target of an ender pearl.
 - An item that wants its own entity gets it at the end of the tick it was dropped in.
 
-On NeoForge 26.4.1, `LivingHealEvent` does not fire for healing over time. Vanilla moved that to a method of its own, `healNaturally`. The Fabric build does the same, so effects that weaken or strengthen healing do not touch natural regeneration on either loader.
+On NeoForge 26.4.1, `LivingHealEvent` does not fire for healing from food, from feeding a mob or over time. Vanilla moved that to a method of its own, `healNaturally`, and the Fabric event keeps to the same rule. Grievous Wound and Mendward reach that healing through `LivingEntityHealMixin`, which is in the root's `forgeweave.vanilla.mixins.json` and runs on both loaders. `NaturalHealingGameTests` checks the numbers on both.
 
 ## Living with other mods
 
