@@ -133,21 +133,21 @@ final class Census {
     }
 
     private static void recipes(MinecraftServer server, Collection<String> lines) {
-        server.reloadableRegistries().lookup().lookupOrThrow(Registries.RECIPE).listElements()
-                .filter(recipe -> ours(recipe.key().identifier()))
+        server.getRecipeManager().getRecipes().stream()
+                .filter(recipe -> ours(recipe.id().identifier()))
                 .forEach(recipe -> {
                     Recipe<?> value = recipe.value();
                     String takes = value.placementInfo().ingredients().stream()
                             .map(Ingredient::items).map(Census::names).collect(Collectors.joining(";"));
-                    lines.add("recipe\t" + recipe.key().identifier() + "\t"
+                    lines.add("recipe\t" + recipe.id().identifier() + "\t"
                             + BuiltInRegistries.RECIPE_SERIALIZER.getKey(value.getSerializer()) + "\t" + takes);
                 });
     }
 
     private static void advancements(MinecraftServer server, Collection<String> lines) {
-        server.reloadableRegistries().lookup().lookupOrThrow(Registries.ADVANCEMENT).listElements()
-                .filter(advancement -> ours(advancement.key().identifier()))
-                .forEach(advancement -> lines.add("advancement\t" + advancement.key().identifier() + "\t"
+        server.getAdvancements().getAllAdvancements().stream()
+                .filter(advancement -> ours(advancement.id()))
+                .forEach(advancement -> lines.add("advancement\t" + advancement.id() + "\t"
                         + advancement.value().parent().map(Object::toString).orElse("") + "\t"
                         + String.join(",", new TreeSet<>(advancement.value().criteria().keySet()))));
     }
