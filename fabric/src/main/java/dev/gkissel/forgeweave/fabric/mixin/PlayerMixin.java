@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -120,6 +121,13 @@ abstract class PlayerMixin implements MiningTarget {
         Player self = (Player) (Object) this;
         ItemStack held = self.getMainHandItem();
         return ItemHooks.answers(held) ? held.getItem().getSweepHitBox(held, self, entity) : original.call(target, x, y, z);
+    }
+
+    /** A sweep stops at 3 blocks in vanilla. With one of our items it goes as far as the player can hit. */
+    @ModifyExpressionValue(method = "doSweepAttack", at = @At(value = "CONSTANT", args = "doubleValue=9.0"))
+    private double forgeweave$sweepReach(double vanilla) {
+        Player self = (Player) (Object) this;
+        return ItemHooks.answers(self.getMainHandItem()) ? Mth.square(self.entityInteractionRange()) : vanilla;
     }
 
     // ---------------------------------------------------------------- mining

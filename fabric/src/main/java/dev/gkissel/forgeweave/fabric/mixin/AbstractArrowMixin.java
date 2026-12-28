@@ -16,9 +16,19 @@ import dev.gkissel.forgeweave.fabric.event.GameHooks;
 @Mixin(AbstractArrow.class)
 abstract class AbstractArrowMixin {
 
-    @WrapOperation(method = {"stepMoveAndHit", "hitTargetsOrDeflectSelf"}, at = @At(value = "INVOKE",
+    @WrapOperation(method = "stepMoveAndHit", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;hitTargetOrDeflectSelf(Lnet/minecraft/world/phys/HitResult;)Lnet/minecraft/world/entity/projectile/ProjectileDeflection;"))
-    private ProjectileDeflection forgeweave$impact(AbstractArrow self, HitResult hit, Operation<ProjectileDeflection> original) {
+    private ProjectileDeflection forgeweave$impactBlock(AbstractArrow self, HitResult hit, Operation<ProjectileDeflection> original) {
         return GameHooks.passesThrough(self, hit) ? ProjectileDeflection.NONE : original.call(self, hit);
+    }
+
+    /**
+     * A refused hit ends the arrow's flight for this tick, as on NeoForge. Vanilla stops looking for more
+     * targets, piercing or not, when it is told the arrow was deflected, and does nothing else with that.
+     */
+    @WrapOperation(method = "hitTargetsOrDeflectSelf", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;hitTargetOrDeflectSelf(Lnet/minecraft/world/phys/HitResult;)Lnet/minecraft/world/entity/projectile/ProjectileDeflection;"))
+    private ProjectileDeflection forgeweave$impactEntity(AbstractArrow self, HitResult hit, Operation<ProjectileDeflection> original) {
+        return GameHooks.passesThrough(self, hit) ? ProjectileDeflection.REVERSE : original.call(self, hit);
     }
 }
