@@ -76,11 +76,7 @@ public class UtilityTraitGameTests {
         daytime(helper, NOON);
         tick(helper, player, pickaxe, 8000);
         helper.assertTrue(pickaxe.getDamageValue() < 500,
-                "sunmend should have healed over 8000 ticks of noon, still at " + pickaxe.getDamageValue()
-                        + " DIAG bright=" + helper.getLevel().isBrightOutside() + " darken=" + helper.getLevel().getSkyDarken() + " rain=" + helper.getLevel().isRaining()
-                        + " sky=" + helper.getLevel().canSeeSky(player.blockPosition()) + " light=" + helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.SKY, player.blockPosition())
-                        + " height=" + helper.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) + " pos=" + player.blockPosition()
-                        + " time=" + helper.getLevel().getOverworldClockTime());
+                "sunmend should have healed over 8000 ticks of noon, still at " + pickaxe.getDamageValue());
         helper.succeed();
     }
 
