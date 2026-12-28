@@ -83,7 +83,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Build | `./gradlew :build` | `./gradlew :fabric:build` |
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
-| GameTests | 1,981 pass on Fabric, 1,984 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| GameTests | `./gradlew :runGameTestServer` | `./gradlew :fabric:runFabricGameTest` |
 | Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
 | Client tests | | `scripts/fabric-client-headless.sh` |
 
@@ -93,33 +93,16 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 ## Status
 
-Counted on 2026-12-28.
+On 2026-12-28, for Minecraft 26.1.2. `fabric/26.4.1` has the furthest state and its own table.
 
 | Piece | State |
 | --- | --- |
-| Build for both loaders | Works, in CI too |
-| Shared code | 650 of the root's 745 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
-| Only for Fabric | 257 Java files, 12,000 lines, 60 of them mixins |
-| Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | FABRICTESTS pass on Fabric, NEOTESTS on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
-| The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
-| Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
-| Stations, planner, guide book | Work, same as above |
-| Smeltery, casting, casters, tanks | Work, fluids and rendering included |
-| Pictures | The harness takes the same 278 pictures as on NeoForge, and its own checks pass. 67 of them were looked at side by side, and only the test mod's extra materials and the order of JEI's pages differ |
-| JEI | Works. A server needs JEI as well for its players to see Forgeweave's crafting recipes |
-| Jade | Works |
-| CC: Tweaked | Works. A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
+| Build for both loaders | Compiles. The Fabric jar builds with its unit tests |
+| GameTests | Only the 18 fluid tests ran on Fabric, and they pass. The full suites have not run on either loader. `HookParityGameTests` still has the answers read off NeoForge 26.3, so some of its tests may need new ones |
+| Dedicated server | The GameTest server starts with every mixin applied. The built jar has not run on a real server |
+| A real client | Not run yet |
 
-## What is missing
-
-- Nobody has played it. The tests cover what we thought of.
-- The survival loop on a dedicated server ran with one player. Nobody has tried several at once, or a long session.
-- Sodium, Iris, Lithium, Mod Menu, JEI and Jade run next to it, and the pictures come out right. Iris ran without a shader pack. `docs/fabric-hooks.md` lists the gameplay mods tried on a server.
-- Speed has not been measured against the NeoForge build.
-- `release.yml` does not publish the Fabric jar, and the jar has not run in a client outside the development setup.
-- Forgeweave's config screen has been opened by a test, not from Mod Menu's own list.
-- The small differences in gameplay events are in `docs/fabric-hooks.md`.
+The survival loop, the screenshot harness, two players on a server, other mods next to ours, and JEI, Jade and CC: Tweaked all still have to be tried here.
 
 ## Decisions players would notice
 
