@@ -16,19 +16,18 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -60,16 +59,16 @@ final class Census {
     private Census() {}
 
     /** The items open_gates.py listed, if this pass has them. */
-    static Map<Identifier, Supplier<Item>> partnerItems() {
+    static Map<ResourceLocation, Supplier<Item>> partnerItems() {
         String list = System.getProperty("forgeweave.census.items");
         if (list == null) {
             return Map.of();
         }
         try {
-            Map<Identifier, Supplier<Item>> items = new TreeMap<>();
+            Map<ResourceLocation, Supplier<Item>> items = new TreeMap<>();
             for (String id : Files.readAllLines(Path.of(list))) {
-                Identifier item = Identifier.parse(id);
-                items.put(item, () -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, item))));
+                ResourceLocation item = ResourceLocation.parse(id);
+                items.put(item, () -> new Item(new Item.Properties()));
             }
             return items;
         } catch (IOException failure) {
@@ -83,8 +82,9 @@ final class Census {
             return;
         }
         TreeSet<String> lines = new TreeSet<>();
-        Stream.concat(server.registryAccess().listRegistries(), server.reloadableRegistries().lookup().listRegistries())
-                .forEach(registry -> registry(registry, lines));
+        // The second one holds the loot tables, which reload on their own.
+        Stream.of(server.registryAccess(), server.reloadableRegistries().get()).flatMap(RegistryAccess::registries)
+                .map(RegistryAccess.RegistryEntry::value).distinct().forEach(registry -> registry(registry, lines));
         blocks(lines);
         recipes(server, lines);
         advancements(server, lines);
@@ -101,15 +101,14 @@ final class Census {
         }
     }
 
-    private static <T> void registry(HolderLookup.RegistryLookup<T> registry, Collection<String> lines) {
-        String name = registry.key().identifier().toString();
-        registry.listElementIds().map(ResourceKey::identifier).filter(Census::ours)
-                .forEach(id -> lines.add("entry\t" + name + "\t" + id));
-        registry.listTags().filter(tag -> ours(tag.key().location()) || tag.key().location().getNamespace().equals("c"))
-                .forEach(tag -> lines.add("tag\t" + name + "\t" + tag.key().location() + "\t" + members(tag)));
+    private static <T> void registry(Registry<T> registry, Collection<String> lines) {
+        String name = registry.key().location().toString();
+        registry.keySet().stream().filter(Census::ours).forEach(id -> lines.add("entry\t" + name + "\t" + id));
+        registry.getTags().filter(tag -> ours(tag.getFirst().location()) || tag.getFirst().location().getNamespace().equals("c"))
+                .forEach(tag -> lines.add("tag\t" + name + "\t" + tag.getFirst().location() + "\t" + members(tag.getSecond())));
     }
 
-    private static boolean ours(Identifier id) {
+    private static boolean ours(ResourceLocation id) {
         return id.getNamespace().equals(MOD);
     }
 
@@ -122,8 +121,8 @@ final class Census {
     }
 
     private static void blocks(Collection<String> lines) {
-        BuiltInRegistries.BLOCK.listElements().filter(block -> ours(block.key().identifier())).forEach(block ->
-                lines.add("block\t" + block.key().identifier() + "\t" + block.value().getStateDefinition()
+        BuiltInRegistries.BLOCK.holders().filter(block -> ours(block.key().location())).forEach(block ->
+                lines.add("block\t" + block.key().location() + "\t" + block.value().getStateDefinition()
                         .getProperties().stream().map(Census::property).sorted().collect(Collectors.joining(";"))));
     }
 
@@ -133,32 +132,29 @@ final class Census {
     }
 
     private static void recipes(MinecraftServer server, Collection<String> lines) {
-        server.reloadableRegistries().lookup().lookupOrThrow(Registries.RECIPE).listElements()
-                .filter(recipe -> ours(recipe.key().identifier()))
-                .forEach(recipe -> {
-                    Recipe<?> value = recipe.value();
-                    String takes = value.placementInfo().ingredients().stream()
-                            .map(Ingredient::items).map(Census::names).collect(Collectors.joining(";"));
-                    lines.add("recipe\t" + recipe.key().identifier() + "\t"
-                            + BuiltInRegistries.RECIPE_SERIALIZER.getKey(value.getSerializer()) + "\t" + takes);
-                });
+        server.getRecipeManager().getRecipes().stream().filter(recipe -> ours(recipe.id())).forEach(recipe -> {
+            Recipe<?> value = recipe.value();
+            String takes = value.getIngredients().stream().map(ingredient -> names(Stream.of(ingredient.getItems())
+                    .map(ItemStack::getItemHolder))).collect(Collectors.joining(";"));
+            lines.add("recipe\t" + recipe.id() + "\t" + BuiltInRegistries.RECIPE_SERIALIZER.getKey(value.getSerializer())
+                    + "\t" + takes);
+        });
     }
 
     private static void advancements(MinecraftServer server, Collection<String> lines) {
-        server.reloadableRegistries().lookup().lookupOrThrow(Registries.ADVANCEMENT).listElements()
-                .filter(advancement -> ours(advancement.key().identifier()))
-                .forEach(advancement -> lines.add("advancement\t" + advancement.key().identifier() + "\t"
+        server.getAdvancements().getAllAdvancements().stream().filter(advancement -> ours(advancement.id()))
+                .forEach(advancement -> lines.add("advancement\t" + advancement.id() + "\t"
                         + advancement.value().parent().map(Object::toString).orElse("") + "\t"
                         + String.join(",", new TreeSet<>(advancement.value().criteria().keySet()))));
     }
 
     private static void features(MinecraftServer server, Collection<String> lines) {
-        server.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(biome -> {
+        server.registryAccess().registryOrThrow(Registries.BIOME).holders().forEach(biome -> {
             var steps = biome.value().getGenerationSettings().features();
             for (int step = 0; step < steps.size(); step++) {
                 int at = step;
                 steps.get(step).stream().map(Holder::getRegisteredName).filter(name -> name.startsWith(MOD + ":"))
-                        .forEach(name -> lines.add("feature\t" + biome.key().identifier() + "\t" + at + "\t" + name));
+                        .forEach(name -> lines.add("feature\t" + biome.key().location() + "\t" + at + "\t" + name));
             }
         });
     }
@@ -169,7 +165,7 @@ final class Census {
             roll(server, table, new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                     .create(LootContextParamSets.CHEST), lines);
         }
-        var skeleton = EntityTypes.WITHER_SKELETON.create(level, EntitySpawnReason.COMMAND);
+        var skeleton = EntityType.WITHER_SKELETON.create(level);
         roll(server, "entities/wither_skeleton", new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .withParameter(LootContextParams.THIS_ENTITY, skeleton)
@@ -178,12 +174,12 @@ final class Census {
     }
 
     private static void roll(MinecraftServer server, String table, LootParams params, Collection<String> lines) {
-        Identifier id = Identifier.withDefaultNamespace(table);
+        ResourceLocation id = ResourceLocation.withDefaultNamespace(table);
         LootTable loot = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
         Map<String, Integer> dropped = new TreeMap<>(Comparator.naturalOrder());
         for (int seed = 1; seed <= ROLLS; seed++) {
             for (ItemStack stack : loot.getRandomItems(params, (long) seed)) {
-                dropped.merge(stack.typeHolder().getRegisteredName(), stack.getCount(), Integer::sum);
+                dropped.merge(stack.getItemHolder().getRegisteredName(), stack.getCount(), Integer::sum);
             }
         }
         dropped.forEach((item, count) -> lines.add("loot\t" + id + "\t" + item + "\t" + count));

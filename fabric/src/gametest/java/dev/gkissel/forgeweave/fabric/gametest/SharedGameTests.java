@@ -16,6 +16,8 @@ import java.util.stream.Stream;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestRegistry;
@@ -23,6 +25,7 @@ import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.world.level.block.Rotation;
 
 import dev.gkissel.forgeweave.fabric.gametest.support.GameTestHolder;
+import dev.gkissel.forgeweave.gametest.hook.HookProbeContent;
 
 /**
  * Registers the GameTests both loaders run, under the names they have on NeoForge:
@@ -37,6 +40,8 @@ public final class SharedGameTests implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Registry.register(BuiltInRegistries.BLOCK, HookProbeContent.BLOCK_ID, HookProbeContent.createBlock());
+        Registry.register(BuiltInRegistries.ITEM, HookProbeContent.ITEM_ID, HookProbeContent.createItem());
         Pattern filter = Pattern.compile(Pattern.quote(FILTER).replace("*", "\\E.*\\Q").replace(",", "\\E|\\Q"));
         Map<String, TestFunction> tests = discover();
         Collection<TestFunction> registered = GameTestRegistry.getAllTestFunctions();

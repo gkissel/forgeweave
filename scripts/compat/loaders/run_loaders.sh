@@ -40,7 +40,8 @@ if [ ! -f "$API_JAR" ]; then
     mv "$API_JAR.part" "$API_JAR" || { echo "could not fetch Fabric API $API" >&2; exit 1; }
 fi
 
-# The probe: Census.java is one source for both, compiled against each server's own jars.
+# The probe: Census.java is one source for both. NeoForge's is compiled against its server's own jars. Fabric's
+# server has other names for the game's classes than the sources, so Loom makes that one (fabric/build.gradle).
 cat > "$OUT/neoforge.mods.toml" <<T
 modLoader="javafml"
 loaderVersion="[1,)"
@@ -54,20 +55,18 @@ cat > "$OUT/fabric.mod.json" <<J
 {"schemaVersion": 1, "id": "forgeweave_census", "version": "1", "name": "Forgeweave census", "environment": "server",
  "entrypoints": {"server": ["census.FabricCensus"]}, "depends": {"fabric-api": "*"}}
 J
-probe() { # probe <loader> <classpath> <metadata path in the jar>
+probe() { # probe <loader> <metadata path in the jar>
   local classes=$OUT/probe-$1
-  mkdir -p "$classes/$(dirname "$3")"; cp "$OUT/$(basename "$3")" "$classes/$3"
-  "$JAVAC" -nowarn -proc:none -d "$classes" -cp "$2" "$HERE"/src/census/*.java "$HERE/src/$1"/*.java > "$OUT/probe-$1.txt" 2>&1 ||
-    { echo "the $1 probe does not compile:" >&2; tail -20 "$OUT/probe-$1.txt" >&2; exit 1; }
+  mkdir -p "$classes/$(dirname "$2")"; cp "$OUT/$(basename "$2")" "$classes/$2"
+  if [ "$1" = neoforge ]; then
+    "$JAVAC" -nowarn -proc:none -d "$classes" -cp "$(find "$NEO_BASE/libraries" -name '*.jar' | paste -sd:)" "$HERE"/src/census/*.java "$HERE/src/$1"/*.java
+  else
+    (cd "$REPO" && ${FW_GRADLE:-./gradlew} -q :fabric:remapCensusJar) && unzip -qo "$REPO"/fabric/build/compat/*-census.jar 'census/*' -d "$classes"
+  fi > "$OUT/probe-$1.txt" 2>&1 || { echo "the $1 probe does not compile:" >&2; tail -20 "$OUT/probe-$1.txt" >&2; exit 1; }
   (cd "$classes" && python3 -I -m zipfile -c "$OUT/census-$1.jar" *)
 }
-jars() { find "$@" -name '*.jar' | paste -sd:; }
-# The game's own jar is inside the bundled server jar, and Fabric API's modules are inside its jar.
-mkdir -p "$OUT/fabric-libs"
-(cd "$OUT/fabric-libs" && unzip -qoj "$FABRIC_BASE/server.jar" 'META-INF/versions/*.jar' 'META-INF/libraries/*.jar' && unzip -qoj "$API_JAR" 'META-INF/jars/*.jar')
-probe neoforge "$(jars "$NEO_BASE/libraries")" META-INF/neoforge.mods.toml
-probe fabric "$(jars "$OUT/fabric-libs" "$FABRIC_BASE/libraries"):$API_JAR:$FABRIC_JAR" fabric.mod.json
-rm -rf "${OUT:?}/fabric-libs"
+probe neoforge META-INF/neoforge.mods.toml
+probe fabric fabric.mod.json
 
 # The open pass adds an item for everything our load conditions wait for, and a second copy of the probe
 # whose jar holds the tags of those items.

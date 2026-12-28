@@ -1,5 +1,7 @@
 package play;
 
+import java.util.List;
+
 import static play.Bot.item;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -38,21 +40,23 @@ final class Looks {
     /** Rests the pointer on a slot of the open screen. */
     private void point(int index) {
         double[] at = bot.get(() -> {
-            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) bot.mc().gui.screen();
+            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) bot.mc().screen;
             Slot slot = screen.getMenu().getSlot(index);
             // A chest of three rows is 176 by 168.
             double scale = bot.mc().getWindow().getGuiScale();
             return new double[] {((screen.width - 176) / 2.0 + slot.x + 8) * scale, ((screen.height - 168) / 2.0 + slot.y + 8) * scale};
         });
         bot.run(() -> {
+            // Its first two numbers are where the pointer is. They have other names outside the build.
+            List<java.lang.reflect.Field> fields = java.util.Arrays.stream(net.minecraft.client.MouseHandler.class.getDeclaredFields())
+                    .filter(field -> field.getType() == double.class).toList();
             try {
                 for (int axis = 0; axis < 2; axis++) {
-                    var field = net.minecraft.client.MouseHandler.class.getDeclaredField(axis == 0 ? "xpos" : "ypos");
-                    field.setAccessible(true);
-                    field.setDouble(bot.mc().mouseHandler, at[axis]);
+                    fields.get(axis).setAccessible(true);
+                    fields.get(axis).setDouble(bot.mc().mouseHandler, at[axis]);
                 }
-            } catch (ReflectiveOperationException renamed) {
-                throw new IllegalStateException(renamed);
+            } catch (IllegalAccessException impossible) {
+                throw new IllegalStateException(impossible);
             }
         });
         bot.ticks(10);

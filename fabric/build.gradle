@@ -168,13 +168,6 @@ loom {
             }
             property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
         }
-        fabricClientGameTest {
-            client()
-            configName = 'Fabric client GameTests'
-            source sourceSets.gametest
-            runDir = 'run/clientgametest'
-            property 'fabric.client.gametest'
-        }
         // The root's screenshot harness on Fabric, with the root's own -Pharness... switches. See its
         // screenshotHarness run for what each one photographs.
         fabricScreenshotHarness {
@@ -307,15 +300,6 @@ tasks.matching { it.name == 'runFabricGameTest' }.configureEach {
     }
 }
 
-// One of the client tests plays on a dedicated server.
-def clientGametestRun = file('run/clientgametest')
-tasks.matching { it.name == 'runFabricClientGameTest' }.configureEach {
-    doFirst {
-        clientGametestRun.mkdirs()
-        new File(clientGametestRun, 'eula.txt').text = 'eula=true'
-    }
-}
-
 // The harness builds its scenes in a world of its own, and would find the last run's in it.
 def harnessWorlds = file('run/harness/saves')
 tasks.matching { it.name == 'runFabricScreenshotHarness' }.configureEach {
@@ -324,5 +308,27 @@ tasks.matching { it.name == 'runFabricScreenshotHarness' }.configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.compilerArgs += ['-Xmaxerrs', '9999', '-Xmaxwarns', '5']
+}
+
+// The small mods scripts/compat puts beside the built jar: the census of what a server loaded, and the bot
+// that plays. The game outside this build has Fabric's intermediary names on 1.21.1, so javac alone cannot
+// make them, and Loom has to translate them like the mod itself. `remapCensusJar` and `remapPlayJar`.
+[census: 'loaders/src', play: 'play/src'].each { name, folder ->
+    def set = sourceSets.create(name) {
+        java.srcDirs = ["${folder}/${name}", "${folder}/fabric"].collect { rootProject.file("scripts/compat/${it}") }
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+    def named = tasks.register("${name}Jar", Jar) {
+        from set.output
+        archiveClassifier = "${name}-dev"
+        destinationDirectory = layout.buildDirectory.dir('devlibs')
+    }
+    tasks.register("remap${name.capitalize()}Jar", net.fabricmc.loom.task.RemapJarTask) {
+        description = "Builds the ${name} mod of scripts/compat for a game outside this build."
+        inputFile = named.flatMap { it.archiveFile }
+        classpath.from(set.compileClasspath)
+        archiveClassifier = name
+        destinationDirectory = layout.buildDirectory.dir('compat')
+        addNestedDependencies = false
+    }
 }

@@ -9,7 +9,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -17,9 +18,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
@@ -51,9 +52,9 @@ public class HookProbeItem extends Item implements IItemExtension {
     /** A stack with this much durability lost cuts like shears. */
     public static final int CUTS_LIKE_SHEARS = 9;
 
-    public static final Identifier ATTACK_ID = Identifier.fromNamespaceAndPath("forgeweave_hooktest", "attack");
+    public static final ResourceLocation ATTACK_ID = ResourceLocation.fromNamespaceAndPath("forgeweave_hooktest", "attack");
 
-    public HookProbeItem(Properties properties) {
+    public HookProbeItem(Item.Properties properties) {
         super(properties);
     }
 
@@ -74,7 +75,7 @@ public class HookProbeItem extends Item implements IItemExtension {
     }
 
     @Override
-    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<ItemStack> onBroken) {
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
         if (!answers(stack)) {
             return amount;
         }
@@ -91,7 +92,7 @@ public class HookProbeItem extends Item implements IItemExtension {
     }
 
     @Override
-    public boolean canPerformAction(ItemInstance stack, ItemAbility ability) {
+    public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
         return ability == ItemAbilities.SWORD_SWEEP && answers(stack)
                 || ability == ItemAbilities.SHEARS_DIG && stack.getOrDefault(DataComponents.DAMAGE, 0) == CUTS_LIKE_SHEARS;
     }
@@ -102,8 +103,8 @@ public class HookProbeItem extends Item implements IItemExtension {
     }
 
     @Override
-    public int getEnchantmentLevel(ItemInstance stack, Holder<Enchantment> enchantment) {
-        int own = stack instanceof ItemStack real ? real.getEnchantments().getLevel(enchantment) : 0;
+    public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
+        int own = stack.getEnchantments().getLevel(enchantment);
         return answers(stack) && enchantment.is(Enchantments.UNBREAKING) ? own + 3 : own;
     }
 
@@ -122,7 +123,7 @@ public class HookProbeItem extends Item implements IItemExtension {
     }
 
     @Override
-    public boolean isCombineRepairable(ItemStack stack) {
+    public boolean isRepairable(ItemStack stack) {
         return false;
     }
 
@@ -144,6 +145,37 @@ public class HookProbeItem extends Item implements IItemExtension {
     @Override
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
         return answers(stack);
+    }
+
+    @Override
+    public boolean isEnderMask(ItemStack stack, Player player, EnderMan enderMan) {
+        return answers(stack);
+    }
+
+    @Override
+    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+        return answers(stack);
+    }
+
+    @Override
+    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
+        return answers(stack);
+    }
+
+    @Override
+    public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
+        if (answers(stack)) {
+            ASKED.add("glide " + flightTicks);
+        }
+        return answers(stack) && flightTicks < 3;
+    }
+
+    @Override
+    public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
+        if (answers(stack)) {
+            ASKED.add("swing " + hand);
+        }
+        return answers(stack) && spared < 0;
     }
 
     @Override

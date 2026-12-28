@@ -3,7 +3,7 @@
 usage: python3 -I open_gates.py <neoforge-jar> <out-dir>
 
 Writes <out-dir>/items.txt, the ids the probe registers as plain items on both loaders: each id of a mod that
-a `forgeweave:item_registered` condition names an item of, and one `census:` item for each tag a
+a `neoforge:item_exists` condition names an item of, and one `census:` item for each tag a
 `forgeweave:common_tag_filled` condition names. The tag files that hold the latter go in <out-dir>/data.
 `mod_loaded` gates stay closed, since what they guard needs the partner's own recipe types. So do the gates
 of a mod whose fluids our recipes pour, since the probe makes items only.
@@ -12,8 +12,8 @@ import json, os, re, sys, zipfile
 
 
 def gates(condition, items, tags):
-    if condition['type'] == 'forgeweave:item_registered':
-        items.add(condition['value'])
+    if condition['type'] == 'neoforge:item_exists':
+        items.add(condition['item'])
     elif condition['type'] == 'forgeweave:common_tag_filled':
         tags.update(condition['tags'])
     value = condition.get('value')

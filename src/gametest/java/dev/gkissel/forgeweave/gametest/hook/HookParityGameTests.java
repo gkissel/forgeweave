@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -26,28 +27,23 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,7 +55,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BeaconBeamOwner;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -67,10 +62,11 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
-import net.neoforged.neoforge.event.entity.living.EndermanAngerEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -88,13 +84,13 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import dev.gkissel.forgeweave.gametest.GameTest;
-import dev.gkissel.forgeweave.gametest.GameTestHolder;
-import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
+import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.gametest.hook.HookProbes.Probe;
 
 /**
@@ -126,7 +122,7 @@ public class HookParityGameTests {
             for (Entity entity : used) {
                 HookProbes.forget(entity);
                 if (entity instanceof ServerPlayer player) {
-                    player.level().getServer().getPlayerList().remove(player);
+                    player.server.getPlayerList().remove(player);
                 } else {
                     entity.discard();
                 }
@@ -142,26 +138,26 @@ public class HookParityGameTests {
     @GameTest(template = "empty")
     public static void plainHit(GameTestHelper helper) {
         Check check = new Check(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         Probe probe = HookProbes.watch(cow);
         ServerPlayer player = player(helper);
         DamageSource source = helper.getLevel().damageSources().playerAttack(player);
-        check.is("hurt", cow.hurtServer(helper.getLevel(), source, 4.0F), "true");
-        check.is("order", probe.drain(), "first | incoming 4>4 | pre 4>4 | knockback 0.4 0 -2 | post 4>4 health 4 blocked 0");
+        check.is("hurt", cow.hurt(source, 4.0F), "true");
+        check.is("order", probe.drain(), "first | incoming 4>4 | pre 4>4 | knockback 0.4 0 -2 | post 4>4 blocked 0");
         check.is("health", num(cow.getHealth()), "36");
-        check.is("cooldown", cow.damageCooldownTime, "20");
-        check.is("weaker hit in the cooldown", cow.hurtServer(helper.getLevel(), source, 3.0F), "false");
+        check.is("cooldown", cow.invulnerableTime, "20");
+        check.is("weaker hit in the cooldown", cow.hurt(source, 3.0F), "false");
         check.is("its order", probe.drain(), "first | incoming 3>3");
-        check.is("stronger hit in the cooldown", cow.hurtServer(helper.getLevel(), source, 6.5F), "true");
-        check.is("its order too", probe.drain(), "first | incoming 6.5>6.5 | pre 6.5>2.5 | post 6.5>2.5 health 2.5 blocked 0");
+        check.is("stronger hit in the cooldown", cow.hurt(source, 6.5F), "true");
+        check.is("its order too", probe.drain(), "first | incoming 6.5>6.5 | pre 6.5>2.5 | post 6.5>2.5 blocked 0");
         check.is("health after", num(cow.getHealth()), "33.5");
-        cow.damageCooldownTime = 0;
-        check.is("zero", cow.hurtServer(helper.getLevel(), source, 0.0F) + " " + probe.drain() + " " + cow.damageCooldownTime, "true first | incoming 0>0 | pre 0>0 | knockback 0.4 0 -2 | post 0>0 health 0 blocked 0 20");
-        cow.damageCooldownTime = 0;
-        check.is("negative", cow.hurtServer(helper.getLevel(), source, -3.0F), "false");
+        cow.invulnerableTime = 0;
+        check.is("zero", cow.hurt(source, 0.0F) + " " + probe.drain() + " " + cow.invulnerableTime, "true first | incoming 0>0 | pre 0>0 | knockback 0.4 0 -2 | post 0>0 blocked 0 20");
+        cow.invulnerableTime = 0;
+        check.is("negative", cow.hurt(source, -3.0F), "false");
         check.is("negative order", probe.drain(), "");
-        check.is("endless", cow.hurtServer(helper.getLevel(), source, Float.POSITIVE_INFINITY), "true");
-        check.is("endless order", probe.drain().replaceAll("xp \\d+>\\d+", "xp").replaceAll("drops \\d", "drops"), "first | incoming Infinity>Infinity | pre Infinity>340282346638528860000000000000000000000 | knockback 0.4 0 -2 | death 0 | xp by player | drops by player | post Infinity>340282346638528860000000000000000000000 health 340282346638528860000000000000000000000 blocked 0");
+        check.is("endless", cow.hurt(source, Float.POSITIVE_INFINITY), "true");
+        check.is("endless order", probe.drain().replaceAll("xp \\d+>\\d+", "xp").replaceAll("drops \\d", "drops"), "first | incoming Infinity>Infinity | pre Infinity>340282346638528860000000000000000000000 | knockback 0.4 0 -2 | death 0 | xp by player | drops by player | post Infinity>340282346638528860000000000000000000000 blocked 0");
         check.done(cow, player);
     }
 
@@ -172,19 +168,19 @@ public class HookParityGameTests {
         Probe probe = HookProbes.watch(husk);
         DamageSource source = helper.getLevel().damageSources().mobAttack(husk);
         check.is("armor", num(husk.getArmorValue()) + " " + num(husk.getAttributeValue(Attributes.ARMOR_TOUGHNESS)), "12 4");
-        husk.hurtServer(helper.getLevel(), source, 10.0F);
-        check.is("armor alone", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>6.5333 | knockback 0.4 0 0 | post 10>6.5333 health 6.5333 blocked 0 = 33.4667");
+        husk.hurt(source, 10.0F);
+        check.is("armor alone", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>6.5333 | knockback 0.4 0 0 | post 10>6.5333 blocked 0 = 33.4667");
 
         reset(husk);
         probe.on(LivingIncomingDamageEvent.class, event -> {
             event.setAmount(event.getAmount() * 1.5F + 1.0F);
             event.setInvulnerabilityTicks(33);
         });
-        husk.hurtServer(helper.getLevel(), source, 10.0F);
-        check.is("raised", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>11.7333 | knockback 0.4 0 0 | post 10>11.7333 health 11.7333 blocked 0 = 28.2667");
-        check.is("cooldown", husk.damageCooldownTime, "33");
-        check.is("same hit again", husk.hurtServer(helper.getLevel(), source, 10.0F) + " " + probe.drain(), "false first | incoming 10>10");
-        check.is("cooldown after", husk.damageCooldownTime, "33");
+        husk.hurt(source, 10.0F);
+        check.is("raised", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>11.7333 | knockback 0.4 0 0 | post 10>11.7333 blocked 0 = 28.2667");
+        check.is("cooldown", husk.invulnerableTime, "33");
+        check.is("same hit again", husk.hurt(source, 10.0F) + " " + probe.drain(), "false first | incoming 10>10");
+        check.is("cooldown after", husk.invulnerableTime, "33");
 
         reset(husk);
         probe.on(LivingIncomingDamageEvent.class, event -> {
@@ -197,40 +193,40 @@ public class HookParityGameTests {
                 return reduction + 0.25F;
             });
         });
-        husk.hurtServer(helper.getLevel(), source, 10.0F);
-        check.is("reduced less", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | reduction 3.4667 of 10 | then 1.7333 | pre 10>8.0167 | knockback 0.4 0 0 | post 10>8.0167 health 8.0167 blocked 0 = 31.9833");
+        husk.hurt(source, 10.0F);
+        check.is("reduced less", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | reduction 3.4667 of 10 | then 1.7333 | pre 10>8.0167 | knockback 0.4 0 0 | post 10>8.0167 blocked 0 = 31.9833");
 
         reset(husk);
         probe.on(LivingIncomingDamageEvent.class, event -> event.addReductionModifier(DamageContainer.Reduction.ARMOR,
                 (container, reduction) -> reduction + 100.0F));
-        husk.hurtServer(helper.getLevel(), source, 10.0F);
-        check.is("reduced past zero", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>0 | knockback 0.4 0 0 | post 10>0 health 0 blocked 0 = 40");
+        husk.hurt(source, 10.0F);
+        check.is("reduced past zero", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>0 | knockback 0.4 0 0 | post 10>0 blocked 0 = 40");
 
         reset(husk);
         probe.on(LivingIncomingDamageEvent.class, event -> event.addReductionModifier(DamageContainer.Reduction.ARMOR,
                 (container, reduction) -> -3.0F));
-        husk.hurtServer(helper.getLevel(), source, 10.0F);
-        check.is("reduced below zero", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>13 | knockback 0.4 0 0 | post 10>13 health 13 blocked 0 = 27");
+        husk.hurt(source, 10.0F);
+        check.is("reduced below zero", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>13 | knockback 0.4 0 0 | post 10>13 blocked 0 = 27");
 
         reset(husk);
         probe.on(LivingIncomingDamageEvent.class, event -> event.setCanceled(true));
-        check.is("canceled", husk.hurtServer(helper.getLevel(), source, 10.0F) + " " + probe.drain() + " = "
-                + num(husk.getHealth()) + " cooldown " + husk.damageCooldownTime, "false first | incoming 10>10 = 40 cooldown 0");
+        check.is("canceled", husk.hurt(source, 10.0F) + " " + probe.drain() + " = "
+                + num(husk.getHealth()) + " cooldown " + husk.invulnerableTime, "false first | incoming 10>10 = 40 cooldown 0");
 
         probe.on(LivingIncomingDamageEvent.class, event -> event.setAmount(0.0F));
-        check.is("zeroed", husk.hurtServer(helper.getLevel(), source, 10.0F) + " " + probe.drain() + " = "
-                + num(husk.getHealth()) + " cooldown " + husk.damageCooldownTime, "true first | incoming 10>10 | pre 10>0 | knockback 0.4 0 0 | post 10>0 health 0 blocked 0 = 40 cooldown 20");
+        check.is("zeroed", husk.hurt(source, 10.0F) + " " + probe.drain() + " = "
+                + num(husk.getHealth()) + " cooldown " + husk.invulnerableTime, "true first | incoming 10>10 | pre 10>0 | knockback 0.4 0 0 | post 10>0 blocked 0 = 40 cooldown 20");
 
         reset(husk);
         probe.on(LivingIncomingDamageEvent.class, event -> {});
         probe.on(LivingDamageEvent.Pre.class, event -> event.setNewDamage(event.getNewDamage() * 2.0F));
-        husk.hurtServer(helper.getLevel(), source, 10.0F);
-        check.is("doubled after armor", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>6.5333 | knockback 0.4 0 0 | post 10>13.0667 health 13.0667 blocked 0 = 26.9333");
+        husk.hurt(source, 10.0F);
+        check.is("doubled after armor", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>6.5333 | knockback 0.4 0 0 | post 10>13.0667 blocked 0 = 26.9333");
 
         reset(husk);
         probe.on(LivingDamageEvent.Pre.class, event -> event.setNewDamage(0.0F));
-        check.is("nothing after armor", husk.hurtServer(helper.getLevel(), source, 10.0F) + " " + probe.drain() + " = "
-                + num(husk.getHealth()), "true first | incoming 10>10 | pre 10>6.5333 | knockback 0.4 0 0 | post 10>0 health 0 blocked 0 = 40");
+        check.is("nothing after armor", husk.hurt(source, 10.0F) + " " + probe.drain() + " = "
+                + num(husk.getHealth()), "true first | incoming 10>10 | pre 10>6.5333 | knockback 0.4 0 0 | post 10>0 blocked 0 = 40");
         check.done(husk);
     }
 
@@ -241,10 +237,10 @@ public class HookParityGameTests {
         Mob husk = armored(helper);
         Probe probe = HookProbes.watch(husk);
         ServerLevel level = helper.getLevel();
-        husk.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1000, 1));
+        husk.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1000, 1));
         husk.getItemBySlot(EquipmentSlot.CHEST).enchant(enchantment(level, Enchantments.PROTECTION), 4);
-        husk.hurtServer(level, level.damageSources().mobAttack(husk), 10.0F);
-        check.is("resisted", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>3.2928 | knockback 0.4 0 0 | post 10>3.2928 health 3.2928 blocked 0 = 36.7072");
+        husk.hurt(level.damageSources().mobAttack(husk), 10.0F);
+        check.is("resisted", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>3.2928 | knockback 0.4 0 0 | post 10>3.2928 blocked 0 = 36.7072");
 
         reset(husk);
         husk.removeAllEffects();
@@ -255,27 +251,27 @@ public class HookParityGameTests {
         DamageContainer[] container = new DamageContainer[1];
         probe.on(LivingDamageEvent.Pre.class, event -> container[0] = event.getContainer());
         probe.on(LivingKnockBackEvent.class, event -> seen[0] = container[0].getNewDamage());
-        target.hurtServer(level, level.damageSources().mobAttack(husk), 10.0F);
-        check.is("absorbed", probe.drain() + " = " + num(husk.getHealth()) + " + " + num(husk.getAbsorptionAmount()), "first | incoming 10>10 | pre 10>5.488 | knockback 0.4 0 0 | post 10>5.488 health 2.988 blocked 0 = 37.012 + 0");
+        target.hurt(level.damageSources().mobAttack(husk), 10.0F);
+        check.is("absorbed", probe.drain() + " = " + num(husk.getHealth()) + " + " + num(husk.getAbsorptionAmount()), "first | incoming 10>10 | pre 10>5.488 | knockback 0.4 0 0 | post 10>5.488 blocked 0 = 37.012 + 0");
         check.is("container at the knockback", num(seen[0]), "2.988");
         check.is("container at the end", num(container[0].getNewDamage()) + " of " + num(container[0].getOriginalDamage()), "2.988 of 10");
 
         reset(husk);
         husk.setAbsorptionAmount(20.0F);
-        target.hurtServer(level, level.damageSources().mobAttack(husk), 10.0F);
-        check.is("fully absorbed", probe.drain() + " = " + num(husk.getHealth()) + " + " + num(husk.getAbsorptionAmount()), "first | incoming 10>10 | pre 10>5.488 | knockback 0.4 0 0 | post 10>5.488 health 0 blocked 0 = 40 + 14.512");
+        target.hurt(level.damageSources().mobAttack(husk), 10.0F);
+        check.is("fully absorbed", probe.drain() + " = " + num(husk.getHealth()) + " + " + num(husk.getAbsorptionAmount()), "first | incoming 10>10 | pre 10>5.488 | knockback 0.4 0 0 | post 10>5.488 blocked 0 = 40 + 14.512");
 
         reset(husk);
         husk.setAbsorptionAmount(0.0F);
         husk.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-        husk.hurtServer(level, level.damageSources().anvil(husk), 10.0F);
-        check.is("anvil", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>3.906 | knockback 0.4 0 0 | post 10>3.906 health 3.906 blocked 0 = 36.094");
+        husk.hurt(level.damageSources().anvil(husk), 10.0F);
+        check.is("anvil", probe.drain() + " = " + num(husk.getHealth()), "first | incoming 10>10 | pre 10>3.906 | knockback 0.4 0 0 | post 10>3.906 blocked 0 = 36.094");
         check.is("helmet wear", husk.getItemBySlot(EquipmentSlot.HEAD).getDamageValue(), "0");
 
-        Mob blaze = mob(helper, EntityTypes.BLAZE, 40);
+        Mob blaze = mob(helper, EntityType.BLAZE, 40);
         Probe frozen = HookProbes.watch(blaze);
-        blaze.hurtServer(level, level.damageSources().freeze(), 2.0F);
-        check.is("frozen", frozen.drain() + " = " + num(blaze.getHealth()), "first | incoming 2>2 | pre 2>10 | post 2>10 health 10 blocked 0 = 30");
+        blaze.hurt(level.damageSources().freeze(), 2.0F);
+        check.is("frozen", frozen.drain() + " = " + num(blaze.getHealth()), "first | incoming 2>2 | pre 2>10 | post 2>10 blocked 0 = 30");
         check.done(husk, blaze);
     }
 
@@ -283,7 +279,7 @@ public class HookParityGameTests {
     public static void killingHit(GameTestHelper helper) {
         Check check = new Check(helper);
         ServerPlayer player = player(helper);
-        Mob husk = mob(helper, EntityTypes.HUSK, 6);
+        Mob husk = mob(helper, EntityType.HUSK, 6);
         husk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         husk.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
         Probe probe = HookProbes.watch(husk);
@@ -293,37 +289,37 @@ public class HookParityGameTests {
             event.getDrops().add(new ItemEntity(helper.getLevel(), where.x, where.y, where.z, new ItemStack(Items.DIAMOND, 3)));
         });
         probe.on(LivingExperienceDropEvent.class, event -> event.setDroppedExperience(event.getDroppedExperience() * 2 + 1));
-        husk.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 20.0F);
-        check.is("order", probe.drain().replaceAll("drops \\d", "drops"), "first | incoming 20>20 | pre 20>19.68 | knockback 0.4 0 -2 | death 0 | xp 5>5 by player | drops by player | post 20>19.68 health 19.68 blocked 0");
+        husk.hurt(helper.getLevel().damageSources().playerAttack(player), 20.0F);
+        check.is("order", probe.drain().replaceAll("drops \\d", "drops"), "first | incoming 20>20 | pre 20>19.68 | knockback 0.4 0 -2 | death 0 | xp 5>5 by player | drops by player | post 20>19.68 blocked 0");
         List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, husk.getBoundingBox().inflate(3));
         check.is("dropped", dropped.stream().map(drop -> drop.getItem().toString()).sorted().toList(), "[1 minecraft:iron_sword, 3 minecraft:diamond]");
         check.is("experience", experience(helper, husk), "11");
         dropped.forEach(Entity::discard);
 
-        Mob second = mob(helper, EntityTypes.HUSK, 6);
+        Mob second = mob(helper, EntityType.HUSK, 6);
         Probe canceled = HookProbes.watch(second);
         canceled.on(LivingDropsEvent.class, event -> event.setCanceled(true));
         canceled.on(LivingExperienceDropEvent.class, event -> event.setCanceled(true));
         second.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         second.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
-        second.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 20.0F);
-        check.is("canceled", canceled.drain().replaceAll("drops \\d", "drops"), "first | incoming 20>20 | pre 20>19.68 | knockback 0.4 0 -2 | death 0 | xp 5>5 by player | drops by player | post 20>19.68 health 19.68 blocked 0");
+        second.hurt(helper.getLevel().damageSources().playerAttack(player), 20.0F);
+        check.is("canceled", canceled.drain().replaceAll("drops \\d", "drops"), "first | incoming 20>20 | pre 20>19.68 | knockback 0.4 0 -2 | death 0 | xp 5>5 by player | drops by player | post 20>19.68 blocked 0");
         check.is("nothing dropped", helper.getLevel().getEntitiesOfClass(ItemEntity.class, second.getBoundingBox().inflate(3)).size()
                 + " " + experience(helper, second), "0 0");
 
-        Mob third = mob(helper, EntityTypes.HUSK, 6);
+        Mob third = mob(helper, EntityType.HUSK, 6);
         Probe fall = HookProbes.watch(third);
-        third.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 20.0F);
-        check.is("nobody's kill", fall.drain().replaceAll("drops \\d", "drops"), "first | incoming 20>20 | pre 20>20 | death 0 | drops | post 20>20 health 20 blocked 0");
+        third.hurt(helper.getLevel().damageSources().fall(), 20.0F);
+        check.is("nobody's kill", fall.drain().replaceAll("drops \\d", "drops"), "first | incoming 20>20 | pre 20>20 | death 0 | drops | post 20>20 blocked 0");
         helper.getLevel().getEntitiesOfClass(ItemEntity.class, third.getBoundingBox().inflate(3)).forEach(Entity::discard);
-        Mob spared = mob(helper, EntityTypes.HUSK, 6);
+        Mob spared = mob(helper, EntityType.HUSK, 6);
         Probe saved = HookProbes.watch(spared);
         saved.on(LivingDeathEvent.class, event -> {
             event.setCanceled(true);
             spared.setHealth(2.0F);
         });
-        check.is("death called off", spared.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 20.0F) + " "
-                + saved.drain() + " = " + num(spared.getHealth()) + " " + spared.isAlive(), "true first | incoming 20>20 | pre 20>20 | death 0 | post 20>20 health 20 blocked 0 = 2 true");
+        check.is("death called off", spared.hurt(helper.getLevel().damageSources().fall(), 20.0F) + " "
+                + saved.drain() + " = " + num(spared.getHealth()) + " " + spared.isAlive(), "true first | incoming 20>20 | pre 20>20 | death 0 | post 20>20 blocked 0 = 2 true");
         check.done(husk, second, third, spared, player);
     }
 
@@ -344,13 +340,13 @@ public class HookParityGameTests {
             }
         });
         probe.on(LivingDeathEvent.class, event -> event.setCanceled(true));
-        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 100.0F);
-        check.is("called off", probe.drain() + " " + player.getInventory().countItem(Items.STICK), "first | incoming 100>100 | pre 100>100 | death 0 | post 100>100 health 100 blocked 0 5");
+        player.hurt(helper.getLevel().damageSources().generic(), 100.0F);
+        check.is("called off", probe.drain() + " " + player.getInventory().countItem(Items.STICK), "first | incoming 100>100 | pre 100>100 | death 0 | post 100>100 blocked 0 5");
         probe.on(LivingDeathEvent.class, event -> {});
         player.setHealth(20.0F);
-        player.damageCooldownTime = 0;
-        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 100.0F);
-        check.is("order", probe.drain(), "first | incoming 100>100 | pre 100>100 | death 0 | xp 0>0 | drops 2 | post 100>100 health 100 blocked 0");
+        player.invulnerableTime = 0;
+        player.hurt(helper.getLevel().damageSources().generic(), 100.0F);
+        check.is("order", probe.drain(), "first | incoming 100>100 | pre 100>100 | death 0 | xp 0>0 | drops 2 | post 100>100 blocked 0");
         check.is("kept", player.getInventory().countItem(Items.DIAMOND) + " " + player.getInventory().countItem(Items.STICK), "2 0");
         List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(3));
         check.is("dropped", dropped.stream().map(drop -> drop.getItem().toString()).toList(), "[5 minecraft:stick]");
@@ -361,11 +357,11 @@ public class HookParityGameTests {
     @GameTest(template = "empty")
     public static void knockback(GameTestHelper helper) {
         Check check = new Check(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         Probe probe = HookProbes.watch(cow);
         DamageSource source = helper.getLevel().damageSources().generic();
         cow.setOnGround(true);
-        cow.knockback(0.5, 1.0, 0.0, source, 1.0F);
+        cow.knockback(0.5, 1.0, 0.0);
         check.is("plain", probe.drain() + " = " + vec(cow.getDeltaMovement()), "knockback 0.5 1 0 = -0.5,0.4,0");
         cow.setDeltaMovement(Vec3.ZERO);
         probe.on(LivingKnockBackEvent.class, event -> {
@@ -373,15 +369,15 @@ public class HookParityGameTests {
             event.setRatioX(0.0);
             event.setRatioZ(-3.0);
         });
-        cow.knockback(0.5, 1.0, 0.0, source, 1.0F);
+        cow.knockback(0.5, 1.0, 0.0);
         check.is("doubled and turned", probe.drain() + " = " + vec(cow.getDeltaMovement()), "knockback 0.5 1 0 = 0,0.4,1");
         cow.setDeltaMovement(Vec3.ZERO);
         cow.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5);
-        cow.knockback(0.5, 1.0, 0.0, source, 1.0F, true);
+        cow.knockback(0.5, 1.0, 0.0);
         check.is("resisted", probe.drain() + " = " + vec(cow.getDeltaMovement()), "knockback 0.5 1 0 = 0,0.4,0.5");
         cow.setDeltaMovement(Vec3.ZERO);
         probe.on(LivingKnockBackEvent.class, event -> event.setCanceled(true));
-        cow.knockback(0.5, 1.0, 0.0, source, 1.0F);
+        cow.knockback(0.5, 1.0, 0.0);
         check.is("canceled", probe.drain() + " = " + vec(cow.getDeltaMovement()), "knockback 0.5 1 0 = 0,0,0");
         check.done(cow);
     }
@@ -392,73 +388,66 @@ public class HookParityGameTests {
         ServerPlayer player = player(helper);
         ServerLevel level = helper.getLevel();
         check.is("difficulty", level.getDifficulty(), "NORMAL");
-        Mob husk = mob(helper, EntityTypes.HUSK, 40);
+        Mob husk = mob(helper, EntityType.HUSK, 40);
         husk.setPos(player.position().add(0, 0, 2));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
         raise(player);
         Probe probe = HookProbes.watch(player);
-        check.is("front", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
-                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "false first | incoming 6>6 | shield true true 6>6 | pre 6>0 | post 6>0 health 0 blocked 6 = 20 wear 7");
+        check.is("front", player.hurt(level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
+                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "false first | incoming 6>6 | shield true true 6>6 | pre 6>0 | post 6>0 blocked 6 = 20 wear 7");
 
-        player.damageCooldownTime = 0;
+        player.invulnerableTime = 0;
         probe.on(LivingShieldBlockEvent.class, event -> event.setBlockedDamage(4.0F));
-        check.is("part of it", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
-                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | shield true true 6>6 | knockback 0.5 0 -2 | pre 6>2 | knockback 0.4 0 2 | post 6>2 health 2 blocked 4 = 18 wear 12");
+        check.is("part of it", player.hurt(level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
+                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | shield true true 6>6 | knockback 0.5 0 -2 | pre 6>2 | knockback 0.4 0 2 | post 6>2 blocked 4 = 18 wear 12");
 
-        player.damageCooldownTime = 0;
+        player.invulnerableTime = 0;
         player.setHealth(20.0F);
         probe.on(LivingShieldBlockEvent.class, event -> event.setBlocked(false));
-        check.is("not blocked after all", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " "
-                + probe.drain() + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | shield true true 6>6 | pre 6>6 | knockback 0.4 0 2 | post 6>6 health 6 blocked 0 = 14 wear 12");
+        check.is("not blocked after all", player.hurt(level.damageSources().mobAttack(husk), 6.0F) + " "
+                + probe.drain() + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | shield true true 6>6 | pre 6>6 | knockback 0.4 0 2 | post 6>6 blocked 0 = 14 wear 12");
 
-        player.damageCooldownTime = 0;
+        player.invulnerableTime = 0;
         player.setHealth(20.0F);
         probe.on(LivingShieldBlockEvent.class, event -> {});
         husk.setPos(player.position().add(0, 0, -2));
-        check.is("behind", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
-                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | shield true true 0>0 | pre 6>6 | knockback 0.4 0 -2 | post 6>6 health 6 blocked 0 = 14 wear 12");
+        check.is("behind", player.hurt(level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
+                + " = " + num(player.getHealth()) + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | shield true true 0>0 | pre 6>6 | knockback 0.4 0 -2 | post 6>6 blocked 0 = 14 wear 12");
 
-        player.damageCooldownTime = 0;
+        player.invulnerableTime = 0;
         player.setHealth(20.0F);
         husk.setPos(player.position().add(0, 0, 2));
         husk.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
         raise(player);
         probe.on(LivingIncomingDamageEvent.class, event -> event.setAmount(0.0F));
-        check.is("zero damage at the shield", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " "
-                + probe.drain() + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | pre 6>0 | knockback 0.4 0 2 | post 6>0 health 0 blocked 0 wear 12");
+        check.is("zero damage at the shield", player.hurt(level.damageSources().mobAttack(husk), 6.0F) + " "
+                + probe.drain() + " wear " + player.getMainHandItem().getDamageValue(), "true first | incoming 6>6 | pre 6>0 | knockback 0.4 0 2 | post 6>0 blocked 0 wear 12");
         probe.on(LivingIncomingDamageEvent.class, event -> {});
-        player.damageCooldownTime = 0;
-        check.is("axe", player.hurtServer(level, level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
+        player.invulnerableTime = 0;
+        check.is("axe", player.hurt(level.damageSources().mobAttack(husk), 6.0F) + " " + probe.drain()
                 + " = " + num(player.getHealth()) + " still up " + player.isUsingItem() + " cooldown "
-                + player.getCooldowns().isOnCooldown(player.getMainHandItem()), "false first | incoming 6>6 | shield true true 6>6 | pre 6>0 | post 6>0 health 0 blocked 6 = 20 still up false cooldown true");
+                + player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()), "false first | incoming 6>6 | shield true true 6>6 | pre 6>0 | post 6>0 blocked 6 = 20 still up false cooldown true");
         check.done(player, husk);
     }
 
     @GameTest(template = "empty")
     public static void heal(GameTestHelper helper) {
         Check check = new Check(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         Probe probe = HookProbes.watch(cow);
         cow.setHealth(10.0F);
         cow.heal(3.0F);
         check.is("plain", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 13");
-        cow.healNaturally(3.0F);
-        check.is("naturally", probe.drain() + " = " + num(cow.getHealth()), " = 16");
         probe.on(LivingHealEvent.class, event -> event.setAmount(event.getAmount() * 0.5F));
         cow.heal(3.0F);
         check.is("halved", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 17.5");
-        cow.healNaturally(3.0F);
-        check.is("naturally halved", probe.drain() + " = " + num(cow.getHealth()), " = 20.5");
         probe.on(LivingHealEvent.class, event -> event.setCanceled(true));
         cow.heal(3.0F);
-        cow.healNaturally(3.0F);
         check.is("canceled", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 23.5");
         probe.on(LivingHealEvent.class, event -> event.setAmount(-2.0F));
         cow.heal(3.0F);
         check.is("turned into harm", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 23.5");
         cow.setHealth(40.0F);
-        cow.healNaturally(3.0F);
-        check.is("naturally at full health", probe.drain(), "");
         cow.heal(3.0F);
         check.is("at full health", probe.drain(), "heal 3");
         cow.heal(-1.0F);
@@ -472,32 +461,32 @@ public class HookParityGameTests {
     public static void swing(GameTestHelper helper) {
         Check check = new Check(helper);
         ServerPlayer player = player(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 100);
+        Mob cow = mob(helper, EntityType.COW, 100);
         cow.setPos(player.position().add(0, 0, 1.5));
         Probe blow = HookProbes.watch(cow);
         Probe swing = HookProbes.watch(player);
         player.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(8.0);
         swing(player, cow, true, false);
-        check.is("charged", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit false false x1 / first | incoming 8>8 | pre 8>8 | knockback 0.4 0 -1.5 | post 8>8 health 8 blocked 0 = 92");
+        check.is("charged", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit false false x1 / first | incoming 8>8 | pre 8>8 | knockback 0.4 0 -1.5 | post 8>8 blocked 0 = 92");
         swing(player, cow, false, false);
-        check.is("uncharged", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 0.1 | crit false false x1 / first | incoming 1.664>1.664 | pre 1.664>1.664 | knockback 0.4 0 -1.5 | post 1.664>1.664 health 1.664 blocked 0 = 90.336");
+        check.is("uncharged", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 0.1 | crit false false x1 / first | incoming 1.664>1.664 | pre 1.664>1.664 | knockback 0.4 0 -1.5 | post 1.664>1.664 blocked 0 = 90.336");
         swing(player, cow, true, true);
-        check.is("critical", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit true true x1.5 / first | incoming 12>12 | pre 12>12 | knockback 0.4 0 -1.5 | post 12>12 health 12 blocked 0 = 78.336");
+        check.is("critical", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit true true x1.5 / first | incoming 12>12 | pre 12>12 | knockback 0.4 0 -1.5 | post 12>12 blocked 0 = 78.336");
 
         swing.on(CriticalHitEvent.class, event -> event.setDamageMultiplier(3.0F));
         swing(player, cow, true, true);
-        check.is("critical times 3", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit true true x1.5 / first | incoming 24>24 | pre 24>24 | knockback 0.4 0 -1.5 | post 24>24 health 24 blocked 0 = 54.336");
+        check.is("critical times 3", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit true true x1.5 / first | incoming 24>24 | pre 24>24 | knockback 0.4 0 -1.5 | post 24>24 blocked 0 = 54.336");
         swing(player, cow, true, false);
-        check.is("times 3 without a critical", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit false false x1 / first | incoming 8>8 | pre 8>8 | knockback 0.4 0 -1.5 | post 8>8 health 8 blocked 0 = 46.336");
+        check.is("times 3 without a critical", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit false false x1 / first | incoming 8>8 | pre 8>8 | knockback 0.4 0 -1.5 | post 8>8 blocked 0 = 46.336");
         swing.on(CriticalHitEvent.class, event -> {
             event.setCriticalHit(true);
             event.setDamageMultiplier(2.0F);
         });
         swing(player, cow, false, false);
-        check.is("made critical", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 0.1 | crit false false x1 / first | incoming 3.328>3.328 | pre 3.328>3.328 | knockback 0.4 0 -1.5 | post 3.328>3.328 health 3.328 blocked 0 = 43.008");
+        check.is("made critical", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 0.1 | crit false false x1 / first | incoming 3.328>3.328 | pre 3.328>3.328 | knockback 0.4 0 -1.5 | post 3.328>3.328 blocked 0 = 43.008");
         swing.on(CriticalHitEvent.class, event -> event.setCriticalHit(false));
         swing(player, cow, true, true);
-        check.is("critical taken away", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit true true x1.5 / first | incoming 8>8 | pre 8>8 | knockback 0.4 0 -1.5 | post 8>8 health 8 blocked 0 = 35.008");
+        check.is("critical taken away", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 | crit true true x1.5 / first | incoming 8>8 | pre 8>8 | knockback 0.4 0 -1.5 | post 8>8 blocked 0 = 35.008");
         swing.on(AttackEntityEvent.class, event -> event.setCanceled(true));
         swing(player, cow, true, true);
         check.is("canceled", swing.drain() + " / " + blow.drain() + " = " + num(cow.getHealth()), "attack 1 /  = 35.008");
@@ -508,11 +497,11 @@ public class HookParityGameTests {
     public static void sweep(GameTestHelper helper) {
         Check check = new Check(helper);
         ServerPlayer player = player(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 100);
+        Mob cow = mob(helper, EntityType.COW, 100);
         cow.setPos(player.position().add(0, 0, 1.0));
-        Mob near = mob(helper, EntityTypes.PIG, 100);
+        Mob near = mob(helper, EntityType.PIG, 100);
         near.setPos(cow.position().add(1.2, 0, 0));
-        Mob far = mob(helper, EntityTypes.PIG, 100);
+        Mob far = mob(helper, EntityType.PIG, 100);
         far.setPos(cow.position().add(2.6, 0, 0));
         player.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(8.0);
         player.getAttribute(Attributes.SWEEPING_DAMAGE_RATIO).setBaseValue(0.5);
@@ -523,7 +512,7 @@ public class HookParityGameTests {
         };
         hold.accept(new ItemStack(Items.IRON_SWORD));
         swing(player, cow, true, false);
-        check.is("sword", healths(cow, near, far) + " " + nearby.drain(), "92 95 100 first | incoming 5>5 | pre 5>5 | knockback 0.4 -1.2 -1 | post 5>5 health 5 blocked 0 | knockback 0.4 0 -1");
+        check.is("sword", healths(cow, near, far) + " " + nearby.drain(), "92 95 100 first | incoming 5>5 | pre 5>5 | knockback 0.4 -1.2 -1 | post 5>5 blocked 0 | knockback 0.4 0 -1");
         hold.accept(new ItemStack(Items.IRON_AXE));
         swing(player, cow, true, false);
         check.is("axe", healths(cow, near, far), "84 95 100");
@@ -532,17 +521,14 @@ public class HookParityGameTests {
         swing(player, cow, true, false);
         check.is("item that does not sweep", healths(cow, near, far), "76 95 100");
         HookProbeItem.answerFor(probe);
-        near.damageCooldownTime = 0;
+        near.invulnerableTime = 0;
         swing(player, cow, true, false);
-        check.is("item that sweeps wide", healths(cow, near, far) + " " + nearby.drain(), "65 87 92 first | incoming 8>8 | pre 8>8 | knockback 0.4 -1.2 -1 | post 8>8 health 8 blocked 0 | knockback 0.4 0 -1");
+        check.is("item that sweeps wide", healths(cow, near, far) + " " + nearby.drain(), "65 87 92 first | incoming 8>8 | pre 8>8 | knockback 0.4 -1.2 -1 | post 8>8 blocked 0 | knockback 0.4 0 -1");
         check.is("asked", HookProbeItem.asked(), "left click cow");
-        near.damageCooldownTime = 0;
-        far.damageCooldownTime = 0;
+        near.invulnerableTime = 0;
+        far.invulnerableTime = 0;
         swing(player, cow, true, true);
         check.is("critical does not sweep", healths(cow, near, far), "50 87 92");
-        HookProbes.watch(player).on(CriticalHitEvent.class, event -> event.setDisableSweep(false));
-        swing(player, cow, true, true);
-        check.is("critical in the air", healths(cow, near, far), "35 87 92");
         HookProbeItem.spared = -1;
         HookProbeItem.asked();
         swing(player, cow, true, false);
@@ -555,9 +541,9 @@ public class HookParityGameTests {
     public static void sweepReach(GameTestHelper helper) {
         Check check = new Check(helper);
         ServerPlayer player = player(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 100);
+        Mob cow = mob(helper, EntityType.COW, 100);
         cow.setPos(player.position().add(0, 0, 2.6));
-        Mob far = mob(helper, EntityTypes.PIG, 100);
+        Mob far = mob(helper, EntityType.PIG, 100);
         far.setPos(cow.position().add(0, 0, 1.2));
         player.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(8.0);
         ItemStack held = new ItemStack(HookProbeContent.item);
@@ -588,7 +574,7 @@ public class HookParityGameTests {
         probe.on(PlayerEvent.BreakSpeed.class, event -> event.setNewSpeed(event.getNewSpeed() * 3.0F));
         check.is("tripled", num(stone.getDestroyProgress(player, helper.getLevel(), pos)) + " " + probe.drain(), "0.4 speed 6>6 at a block");
         player.setOnGround(false);
-        player.addEffect(new MobEffectInstance(MobEffects.HASTE, 1000, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 1000, 1));
         check.is("in the air with haste", num(stone.getDestroyProgress(player, helper.getLevel(), pos)) + " " + probe.drain(), "0.112 speed 1.68>1.68 at a block");
         probe.on(PlayerEvent.BreakSpeed.class, event -> event.setCanceled(true));
         check.is("canceled", num(player.getDestroySpeed(stone)) + " " + num(stone.getDestroyProgress(player, helper.getLevel(), pos)), "-1 -0.0222");
@@ -628,7 +614,7 @@ public class HookParityGameTests {
         probe.on(BlockDropsEvent.class, event -> {});
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         check.is("stone by hand", breakBlock(helper, player, Blocks.STONE) + " " + probe.drain(), "true break block.minecraft.stone");
-        probe.on(BreakBlockEvent.class, event -> event.setCanceled(true));
+        probe.on(BlockEvent.BreakEvent.class, event -> event.setCanceled(true));
         check.is("break refused", breakBlock(helper, player, Blocks.DIRT) + " " + probe.drain() + " " + dropsAt(helper)
                 + " " + helper.getBlockState(new BlockPos(3, 2, 3)).getBlock().getDescriptionId(), "false break block.minecraft.dirt [] block.minecraft.dirt");
         check.done(player);
@@ -654,7 +640,7 @@ public class HookParityGameTests {
         orb.playerTouch(player);
         check.is("orb during the delay", probe.drain() + " = " + player.totalExperience, " = 29");
         player.takeXpDelay = 0;
-        probe.on(PlayerXpEvent.PickupXp.class, event -> event.getOrb().setValue(event.getOrb().getValue() - 4));
+        probe.on(PlayerXpEvent.PickupXp.class, event -> poke(ExperienceOrb.class, event.getOrb(), "value", event.getOrb().getValue() - 4));
         orb.playerTouch(player);
         check.is("orb made smaller", probe.drain() + " = " + player.totalExperience, "xp pickup 7 | xp change 3 = 35");
         player.takeXpDelay = 0;
@@ -673,20 +659,20 @@ public class HookParityGameTests {
     @GameTest(template = "empty")
     public static void fallAndJump(GameTestHelper helper) {
         Check check = new Check(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         Probe probe = HookProbes.watch(cow);
         DamageSource fall = helper.getLevel().damageSources().fall();
-        check.is("short", cow.causeFallDamage(2.0, 1.0F, fall) + " " + probe.drain(), "false fall 2 x1");
-        check.is("long", cow.causeFallDamage(10.0, 1.0F, fall) + " " + probe.drain() + " = " + num(cow.getHealth()), "true fall 10 x1 | first | incoming 7>7 | pre 7>7 | post 7>7 health 7 blocked 0 = 33");
-        cow.damageCooldownTime = 0;
+        check.is("short", cow.causeFallDamage(2.0F, 1.0F, fall) + " " + probe.drain(), "false fall 2 x1");
+        check.is("long", cow.causeFallDamage(10.0F, 1.0F, fall) + " " + probe.drain() + " = " + num(cow.getHealth()), "true fall 10 x1 | first | incoming 7>7 | pre 7>7 | post 7>7 blocked 0 = 33");
+        cow.invulnerableTime = 0;
         probe.on(LivingFallEvent.class, event -> {
-            event.setDistance(event.getDistance() + 5.0);
+            event.setDistance(event.getDistance() + 5.0F);
             event.setDamageMultiplier(0.5F);
         });
-        check.is("changed", cow.causeFallDamage(10.0, 1.0F, fall) + " " + probe.drain() + " = " + num(cow.getHealth()), "true fall 10 x1 | first | incoming 6>6 | pre 6>6 | post 6>6 health 6 blocked 0 = 27");
-        cow.damageCooldownTime = 0;
+        check.is("changed", cow.causeFallDamage(10.0F, 1.0F, fall) + " " + probe.drain() + " = " + num(cow.getHealth()), "true fall 10 x1 | first | incoming 6>6 | pre 6>6 | post 6>6 blocked 0 = 27");
+        cow.invulnerableTime = 0;
         probe.on(LivingFallEvent.class, event -> event.setCanceled(true));
-        check.is("canceled", cow.causeFallDamage(10.0, 1.0F, fall) + " " + probe.drain() + " = " + num(cow.getHealth()), "false fall 10 x1 = 27");
+        check.is("canceled", cow.causeFallDamage(10.0F, 1.0F, fall) + " " + probe.drain() + " = " + num(cow.getHealth()), "false fall 10 x1 = 27");
 
         cow.setDeltaMovement(Vec3.ZERO);
         cow.jumpFromGround();
@@ -700,15 +686,15 @@ public class HookParityGameTests {
         Probe jumper = HookProbes.watch(player);
         player.jumpFromGround();
         check.is("player's jump", jumper.drain(), "jump 0.42");
-        player.causeFallDamage(10.0, 1.0F, fall);
-        check.is("player's fall", jumper.drain() + " = " + num(player.getHealth()), "fall 10 x1 | first | incoming 7>7 | pre 7>7 | post 7>7 health 7 blocked 0 = 13");
+        player.causeFallDamage(10.0F, 1.0F, fall);
+        check.is("player's fall", jumper.drain() + " = " + num(player.getHealth()), "fall 10 x1 | first | incoming 7>7 | pre 7>7 | post 7>7 blocked 0 = 13");
         player.getAbilities().mayfly = true;
-        check.is("flier's fall", player.causeFallDamage(10.0, 1.0F, fall) + " " + jumper.drain(), "false ");
-        Mob slime = mob(helper, EntityTypes.SLIME, 10);
+        check.is("flier's fall", player.causeFallDamage(10.0F, 1.0F, fall) + " " + jumper.drain(), "false ");
+        Mob slime = mob(helper, EntityType.SLIME, 10);
         Probe hopper = HookProbes.watch(slime);
         slime.jumpFromGround();
         check.is("slime's jump", hopper.drain(), "jump 0.42");
-        Mob cube = mob(helper, EntityTypes.MAGMA_CUBE, 10);
+        Mob cube = mob(helper, EntityType.MAGMA_CUBE, 10);
         Probe lava = HookProbes.watch(cube);
         cube.jumpFromGround();
         check.is("magma cube's jump", lava.drain(), "jump 0.52");
@@ -720,38 +706,38 @@ public class HookParityGameTests {
         Check check = new Check(helper);
         helper.setBlock(new BlockPos(5, 1, 5), Blocks.STONE);
         Vec3 there = helper.absoluteVec(new Vec3(5.5, 2.0, 5.5));
-        Enderman enderman = mob(helper, EntityTypes.ENDERMAN, 40);
+        EnderMan enderman = mob(helper, EntityType.ENDERMAN, 40);
         Vec3 start = enderman.position();
         Probe probe = HookProbes.watch(enderman);
         probe.on(EntityTeleportEvent.EnderEntity.class, event -> event.setCanceled(true));
-        check.is("enderman held", enderman.teleport(there.x, there.y, there.z) + " " + probe.drain() + " "
+        check.is("enderman held", teleport(enderman, there.x, there.y, there.z) + " " + probe.drain() + " "
                 + enderman.position().equals(start), "false ender teleport true");
         probe.on(EntityTeleportEvent.EnderEntity.class, event -> {});
-        check.is("enderman", enderman.teleport(there.x, there.y, there.z) + " " + probe.drain() + " "
+        check.is("enderman", teleport(enderman, there.x, there.y, there.z) + " " + probe.drain() + " "
                 + vec(enderman.position().subtract(there)), "true ender teleport | teleport 0,0,0");
 
         helper.setBlock(new BlockPos(5, 2, 5), Blocks.STONE);
-        check.is("enderman into a block", enderman.teleport(there.x, there.y, there.z) + " " + probe.drain(), "false ");
+        check.is("enderman into a block", teleport(enderman, there.x, there.y, there.z) + " " + probe.drain(), "false ");
         helper.setBlock(new BlockPos(5, 2, 5), Blocks.AIR);
-        check.is("enderman from above", enderman.teleport(there.x, there.y + 2, there.z) + " " + probe.drain() + " "
+        check.is("enderman from above", teleport(enderman, there.x, there.y + 2, there.z) + " " + probe.drain() + " "
                 + num(enderman.getY() - there.y), "true ender teleport | teleport 0");
         probe.on(EntityTeleportEvent.EnderEntity.class, event -> {
             probe.note("to " + num(event.getTargetY() - there.y));
             event.setTargetY(event.getTargetY() + 1.0);
         });
-        check.is("enderman, target raised", enderman.teleport(there.x, there.y + 2, there.z) + " " + probe.drain() + " "
+        check.is("enderman, target raised", teleport(enderman, there.x, there.y + 2, there.z) + " " + probe.drain() + " "
                 + num(enderman.getY() - there.y), "true ender teleport | to 0 | teleport | to 1 2");
         probe.on(EntityTeleportEvent.EnderEntity.class, event -> {});
 
         ServerPlayer player = player(helper);
         Probe eater = HookProbes.watch(player);
-        eater.on(EntityTeleportEvent.ItemConsumption.class, event -> event.setCanceled(true));
+        eater.on(EntityTeleportEvent.ChorusFruit.class, event -> event.setCanceled(true));
         Vec3 stood = player.position();
         new ItemStack(Items.CHORUS_FRUIT).finishUsingItem(helper.getLevel(), player);
         // How many of its 16 tries find a safe spot, and so ask, is up to chance.
         check.is("chorus fruit held", eater.drain().replaceAll("^item teleport( \\| item teleport)*$", "asked") + " "
                 + player.position().equals(stood), "asked true");
-        eater.on(EntityTeleportEvent.ItemConsumption.class, event -> {
+        eater.on(EntityTeleportEvent.ChorusFruit.class, event -> {
             event.setTargetX(there.x);
             event.setTargetY(there.y);
             event.setTargetZ(there.z);
@@ -759,8 +745,7 @@ public class HookParityGameTests {
         new ItemStack(Items.CHORUS_FRUIT).finishUsingItem(helper.getLevel(), player);
         check.is("chorus fruit", eater.drain() + " " + vec(player.position().subtract(there)), "item teleport | teleport 0,0,0");
         helper.getLevel().getServer().getCommands().performPrefixedCommand(
-                player.createCommandSourceStack().withSuppressedOutput().withPermission(
-                        net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER),
+                player.createCommandSourceStack().withSuppressedOutput().withPermission(2),
                 "tp @s ~ ~1 ~");
         check.is("command", eater.drain() + " " + num(player.getY() - there.y), "teleport 1");
         check.done(enderman, player);
@@ -768,8 +753,8 @@ public class HookParityGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 60)
     public static void projectileImpact(GameTestHelper helper) {
-        Mob cow = mob(helper, EntityTypes.COW, 40);
-        Mob pig = mob(helper, EntityTypes.PIG, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
+        Mob pig = mob(helper, EntityType.PIG, 40);
         cow.setPos(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
         pig.setPos(helper.absoluteVec(new Vec3(3.5, 2, 5.5)));
         Arrow arrow = arrow(helper, new Vec3(3.5, 2.5, 1.5));
@@ -826,11 +811,8 @@ public class HookParityGameTests {
         Check check = new Check(helper);
         BlockPos at = new BlockPos(3, 2, 3);
         helper.setBlock(at, HookProbeContent.block);
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         cow.setPos(helper.absoluteVec(new Vec3(3.5, 3.05, 3.5)));
-        cow.setDeltaMovement(0, -0.5, 0);
-        cow.move(net.minecraft.world.entity.MoverType.SELF, cow.getDeltaMovement());
-        check.is("bounce", num(cow.getDeltaMovement().y), "0.3802");
 
         helper.setBlock(new BlockPos(5, 2, 3), Blocks.STONE);
         helper.setBlock(new BlockPos(5, 3, 3), HookProbeContent.block);
@@ -856,7 +838,7 @@ public class HookParityGameTests {
         Check check = new Check(helper);
         BlockPos at = new BlockPos(3, 1, 3);
         helper.setBlock(at, Blocks.BEACON);
-        helper.setBlock(at.above(), Blocks.STAINED_GLASS.red());
+        helper.setBlock(at.above(), Blocks.RED_STAINED_GLASS);
         helper.setBlock(at.above(2), HookProbeContent.block);
         BlockPos pos = helper.absolutePos(at);
         BeaconBlockEntity beacon = (BeaconBlockEntity) helper.getLevel().getBlockEntity(pos);
@@ -864,7 +846,7 @@ public class HookParityGameTests {
             BeaconBlockEntity.tick(helper.getLevel(), pos, helper.getLevel().getBlockState(pos), beacon);
         }
         List<?> sections = (List<?>) peek(BeaconBlockEntity.class, beacon, "beamSections");
-        check.is("sections", sections.stream().map(section -> Integer.toHexString(((BeaconBeamOwner.Section) section).getColor())).toList(), "[fff9fffe, ffb02e26, ff61313e]");
+        check.is("sections", sections.stream().map(section -> Integer.toHexString(((BeaconBlockEntity.BeaconBeamSection) section).getColor())).toList(), "[fff9fffe, ffb02e26, ff61313e]");
         helper.setBlock(at, Blocks.AIR);
         check.done();
     }
@@ -896,22 +878,23 @@ public class HookParityGameTests {
         Check check = new Check(helper);
         ServerPlayer player = player(helper);
         Probe probe = HookProbes.watch(player);
-        Mob husk = mob(helper, EntityTypes.HUSK, 20);
-        check.is("plain", num(player.getVisibilityPercent(helper.getLevel(), husk)) + " " + probe.drain(), "1 visibility 1 looked at");
+        Mob husk = mob(helper, EntityType.HUSK, 20);
+        check.is("plain", num(player.getVisibilityPercent(husk)) + " " + probe.drain(), "1 visibility 1 looked at");
         player.setShiftKeyDown(true);
         probe.on(LivingEvent.LivingVisibilityEvent.class, event -> event.modifyVisibility(0.25));
-        check.is("hidden", num(player.getVisibilityPercent(helper.getLevel(), null)) + " " + probe.drain(), "0.2 visibility 0.8");
+        check.is("hidden", num(player.getVisibilityPercent(null)) + " " + probe.drain(), "0.2 visibility 0.8");
         probe.on(LivingEvent.LivingVisibilityEvent.class, event -> event.modifyVisibility(100.0));
-        check.is("glaring", num(player.getVisibilityPercent(helper.getLevel(), husk)), "10");
+        check.is("glaring", num(player.getVisibilityPercent(husk)), "10");
         player.setShiftKeyDown(false);
 
-        Enderman enderman = mob(helper, EntityTypes.ENDERMAN, 40);
+        EnderMan enderman = mob(helper, EntityType.ENDERMAN, 40);
         enderman.setPos(player.position().add(0, 0, 4));
         player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, enderman.getEyePosition());
-        Probe stared = HookProbes.watch(enderman);
-        check.is("stare", stare(enderman, player) + " " + stared.drain(), "true stared at");
-        stared.on(EndermanAngerEvent.class, event -> event.setCanceled(true));
-        check.is("stare forgiven", stare(enderman, player) + " " + stared.drain(), "false stared at");
+        check.is("stare", stare(enderman, player), "true");
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(HookProbeContent.item));
+        check.is("stare from under a plain hat", stare(enderman, player), "true");
+        HookProbeItem.answerFor(player.getItemBySlot(EquipmentSlot.HEAD));
+        check.is("stare from under a mask", stare(enderman, player), "false");
         check.done(player, husk, enderman);
     }
 
@@ -943,7 +926,7 @@ public class HookParityGameTests {
                 + helper.getLevel().getEntitiesOfClass(ItemEntity.class, box(helper)).size(), "false true 0");
         helper.runAfterDelay(2, () -> {
             List<ItemEntity> there = helper.getLevel().getEntitiesOfClass(ItemEntity.class, box(helper));
-            check.is("replaced", there.size() + " " + there.stream().map(entity -> entity.entityTags() + " "
+            check.is("replaced", there.size() + " " + there.stream().map(entity -> entity.getTags() + " "
                     + entity.getItem()).toList() + " " + plain.isRemoved(), "1 [[custom] 1 forgeweave_hooktest:probe] true");
             there.forEach(Entity::discard);
             check.done(item, plain);
@@ -972,7 +955,7 @@ public class HookParityGameTests {
         own.setDamageValue(7);
         own.set(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        net.minecraft.resources.Identifier.withDefaultNamespace("own"), 2.0,
+                        net.minecraft.resources.ResourceLocation.withDefaultNamespace("own"), 2.0,
                         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
                         net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND).build());
         List<String> found = new ArrayList<>();
@@ -983,7 +966,7 @@ public class HookParityGameTests {
         own.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> found.add(num(modifier.amount())));
         own.remove(DataComponents.ATTRIBUTE_MODIFIERS);
         own.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> found.add(num(modifier.amount())));
-        own.forEachModifier(net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND, (attribute, modifier, shown) -> found.add(num(modifier.amount())));
+        own.forEachModifier(net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND, (attribute, modifier) -> found.add(num(modifier.amount())));
         check.is("stack with an empty one, then none", found, "[5, 5, 5]");
         held.setDamageValue(8);
         player.doTick();
@@ -1004,7 +987,7 @@ public class HookParityGameTests {
         check.is("the tick after", probe.drain() + " using " + player.isUsingItem(), " using false");
         player.stopUsingItem();
 
-        held.set(DataComponents.CONSUMABLE, new ItemStack(Items.BREAD).get(DataComponents.CONSUMABLE));
+        held.set(DataComponents.FOOD, new ItemStack(Items.BREAD).get(DataComponents.FOOD));
         held.setDamageValue(0);
         HookProbeItem.answerFor(held);
         probe.on(LivingEntityUseItemEvent.Tick.class, event -> {});
@@ -1081,19 +1064,292 @@ public class HookParityGameTests {
         check.is("item", player.gameMode.useItem(player, level, bread, InteractionHand.OFF_HAND) + " " + probe.drain()
                 + " using " + player.isUsingItem(), "Success[swingSource=NONE, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]] click item OFF_HAND using true");
         player.stopUsingItem();
-        player.getCooldowns().addCooldown(bread, 20);
+        player.getCooldowns().addCooldown(Items.BREAD, 20);
         check.is("item on cooldown", player.gameMode.useItem(player, level, bread, InteractionHand.OFF_HAND) + " " + probe.drain(), "Pass[] ");
 
-        Mob cow = mob(helper, EntityTypes.COW, 20);
+        Mob cow = mob(helper, EntityType.COW, 20);
         ItemStack bucket = new ItemStack(Items.BUCKET);
         player.setItemInHand(InteractionHand.MAIN_HAND, bucket);
         probe.on(PlayerInteractEvent.EntityInteract.class, event -> event.setCanceled(true));
-        check.is("cow refused", player.interactOn(cow, InteractionHand.MAIN_HAND, Vec3.ZERO) + " " + probe.drain() + " "
+        check.is("cow refused", player.interactOn(cow, InteractionHand.MAIN_HAND) + " " + probe.drain() + " "
                 + player.getMainHandItem(), "Pass[] click entity MAIN_HAND 1 minecraft:bucket");
         probe.on(PlayerInteractEvent.EntityInteract.class, event -> {});
-        player.interactOn(cow, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        player.interactOn(cow, InteractionHand.MAIN_HAND);
         check.is("cow milked", probe.drain() + " " + player.getMainHandItem(), "click entity MAIN_HAND 1 minecraft:milk_bucket");
         check.done(player, cow);
+    }
+
+    /** Wings from the item in the chest slot, for as long as it says so. */
+    @GameTest(template = "empty")
+    public static void gliding(GameTestHelper helper) {
+        Check check = new Check(helper);
+        ServerPlayer player = player(helper);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(HookProbeContent.item));
+        Vec3 up = helper.absoluteVec(new Vec3(3.5, 7, 1.5));
+        player.moveTo(up.x, up.y, up.z, 0.0F, 0.0F);
+        player.setOnGround(false);
+        check.is("plain item", player.tryToStartFallFlying(), "?");
+        HookProbeItem.answerFor(player.getItemBySlot(EquipmentSlot.CHEST));
+        check.is("wings", player.tryToStartFallFlying() + " " + player.isFallFlying(), "?");
+        List<String> gliding = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            player.setOnGround(false);
+            player.doTick();
+            gliding.add(player.isFallFlying() + " " + player.getFallFlyingTicks());
+        }
+        check.is("six ticks", gliding + " " + HookProbeItem.asked(), "?");
+        check.done(player);
+    }
+
+    @GameTest(template = "empty")
+    public static void armSwing(GameTestHelper helper) {
+        Check check = new Check(helper);
+        ServerPlayer player = player(helper);
+        ItemStack held = new ItemStack(HookProbeContent.item);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        HookProbeItem.answerFor(held);
+        player.swing(InteractionHand.MAIN_HAND);
+        check.is("swing", HookProbeItem.asked() + " " + player.swinging, "?");
+        player.swinging = false;
+        HookProbeItem.spared = -1;
+        player.swing(InteractionHand.MAIN_HAND);
+        check.is("held still", HookProbeItem.asked() + " " + player.swinging, "?");
+        check.done(player);
+    }
+
+    @GameTest(template = "empty")
+    public static void shieldDisabling(GameTestHelper helper) {
+        Check check = new Check(helper);
+        ServerPlayer player = player(helper);
+        ServerLevel level = helper.getLevel();
+        Mob husk = mob(helper, EntityType.HUSK, 40);
+        husk.setPos(player.position().add(0, 0, 2));
+        husk.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HookProbeContent.item));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        for (String what : List.of("plain item", "item that breaks a guard")) {
+            raise(player);
+            player.invulnerableTime = 0;
+            player.hurt(level.damageSources().mobAttack(husk), 6.0F);
+            check.is(what, player.isUsingItem() + " " + player.getCooldowns().isOnCooldown(Items.SHIELD), "?");
+            HookProbeItem.answerFor(husk.getMainHandItem());
+        }
+        check.done(player, husk);
+    }
+
+    /** Once a tick for whatever lives, in water or out of it, with the air already counted. */
+    @GameTest(template = "empty")
+    public static void breathing(GameTestHelper helper) {
+        Check check = new Check(helper);
+        Mob cow = mob(helper, EntityType.COW, 40);
+        List<Integer> air = new ArrayList<>();
+        HookProbes.watch(cow).on(LivingBreatheEvent.class, event -> air.add(cow.getAirSupply()));
+        cow.baseTick();
+        check.is("in the open", air + " " + cow.getAirSupply(), "?");
+        air.clear();
+        for (int y = 2; y < 5; y++) {
+            helper.setBlock(new BlockPos(3, y, 3), Blocks.WATER);
+        }
+        cow.baseTick();
+        cow.baseTick();
+        check.is("under water", air + " " + cow.getAirSupply(), "?");
+        air.clear();
+        cow.setAirSupply(-19);
+        cow.baseTick();
+        check.is("drowning", air + " " + cow.getAirSupply() + " " + num(cow.getHealth()), "?");
+        for (int y = 2; y < 5; y++) {
+            helper.setBlock(new BlockPos(3, y, 3), Blocks.AIR);
+        }
+        check.done(cow);
+    }
+
+    /** The packet a client sends for a click on a point of an entity, which an armor stand answers. */
+    @GameTest(template = "empty")
+    public static void pointClicks(GameTestHelper helper) {
+        Check check = new Check(helper);
+        ServerPlayer player = player(helper);
+        net.minecraft.world.entity.decoration.ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, new BlockPos(3, 2, 3));
+        Probe probe = HookProbes.watch(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_HELMET));
+        Runnable click = () -> player.connection.handleInteract(net.minecraft.network.protocol.game.ServerboundInteractPacket
+                .createInteractionPacket(stand, false, InteractionHand.MAIN_HAND, new Vec3(0, 1.7, 0)));
+        probe.on(PlayerInteractEvent.EntityInteractSpecific.class, event -> event.setCanceled(true));
+        click.run();
+        check.is("refused", probe.drain() + " " + stand.getItemBySlot(EquipmentSlot.HEAD), "?");
+        probe.on(PlayerInteractEvent.EntityInteractSpecific.class, event -> {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        });
+        click.run();
+        check.is("answered by the listener", probe.drain() + " " + stand.getItemBySlot(EquipmentSlot.HEAD), "?");
+        probe.on(PlayerInteractEvent.EntityInteractSpecific.class, event -> {});
+        click.run();
+        check.is("helmet handed over", probe.drain() + " " + stand.getItemBySlot(EquipmentSlot.HEAD), "?");
+        check.done(player, stand);
+    }
+
+    /** What a hoe, a shovel and an axe make of a block, asked and then done. */
+    @GameTest(template = "empty")
+    public static void toolTransforms(GameTestHelper helper) {
+        Check check = new Check(helper);
+        ServerPlayer player = player(helper);
+        BlockPos at = new BlockPos(3, 2, 3);
+        BlockPos pos = helper.absolutePos(at);
+        List<BlockState> blocks = List.of(Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(),
+                Blocks.DIRT_PATH.defaultBlockState(), Blocks.COARSE_DIRT.defaultBlockState(), Blocks.ROOTED_DIRT.defaultBlockState(),
+                Blocks.PODZOL.defaultBlockState(), Blocks.OAK_LOG.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X),
+                Blocks.WAXED_EXPOSED_COPPER.defaultBlockState(), Blocks.EXPOSED_COPPER.defaultBlockState(),
+                Blocks.COPPER_BLOCK.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState(), Blocks.STONE.defaultBlockState());
+        var abilities = new java.util.LinkedHashMap<net.neoforged.neoforge.common.ItemAbility, net.minecraft.world.item.Item>();
+        abilities.put(net.neoforged.neoforge.common.ItemAbilities.HOE_TILL, Items.IRON_HOE);
+        abilities.put(net.neoforged.neoforge.common.ItemAbilities.SHOVEL_FLATTEN, Items.IRON_SHOVEL);
+        abilities.put(net.neoforged.neoforge.common.ItemAbilities.SHOVEL_DOUSE, Items.IRON_SHOVEL);
+        abilities.put(net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP, Items.IRON_AXE);
+        abilities.put(net.neoforged.neoforge.common.ItemAbilities.AXE_SCRAPE, Items.IRON_AXE);
+        abilities.put(net.neoforged.neoforge.common.ItemAbilities.AXE_WAX_OFF, Items.IRON_AXE);
+        abilities.forEach((ability, tool) -> {
+            for (Direction face : List.of(Direction.UP, Direction.DOWN)) {
+                List<String> made = new ArrayList<>();
+                for (BlockState block : blocks) {
+                    helper.setBlock(at, block);
+                    ItemStack stack = new ItemStack(tool);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                    var context = new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false));
+                    BlockState asked = block.getToolModifiedState(context, ability, true);
+                    if (asked != null) {
+                        made.add(brief(block) + ">" + brief(asked));
+                    }
+                }
+                check.is(ability.name() + " " + face, made, "?");
+            }
+            List<String> done = new ArrayList<>();
+            for (BlockState block : blocks) {
+                helper.setBlock(at, block);
+                ItemStack stack = new ItemStack(tool);
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                var result = stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+                if (helper.getBlockState(at) != block) {
+                    done.add(result + " " + brief(helper.getBlockState(at)) + " wear " + stack.getDamageValue() + dropsAt(helper));
+                }
+            }
+            check.is(ability.name() + " done", done, "?");
+        });
+        helper.setBlock(at.above(), Blocks.STONE);
+        helper.setBlock(at, Blocks.DIRT);
+        ItemStack hoe = new ItemStack(Items.IRON_HOE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, hoe);
+        check.is("under a block", hoe.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false))), "?");
+        ItemStack probe = new ItemStack(HookProbeContent.item);
+        player.setItemInHand(InteractionHand.MAIN_HAND, probe);
+        helper.setBlock(at.above(), Blocks.AIR);
+        check.is("tool that cannot till", helper.getBlockState(at).getToolModifiedState(new net.minecraft.world.item.context.UseOnContext(
+                player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)),
+                net.neoforged.neoforge.common.ItemAbilities.HOE_TILL, false), "?");
+        check.done(player);
+    }
+
+    private static String brief(BlockState state) {
+        return state.toString().replace("Block{minecraft:", "").replace("}", "");
+    }
+
+    // ---------------------------------------------------------------- our fluids
+
+    @GameTest(template = "empty")
+    public static void movingInMoltenMetal(GameTestHelper helper) {
+        movingIn(helper, ForgeweaveFluids.IRON.block().get());
+    }
+
+    @GameTest(template = "empty")
+    public static void movingInBlood(GameTestHelper helper) {
+        movingIn(helper, ForgeweaveFluids.BLOOD.block().get());
+    }
+
+    /** An item, a cow and a player in a pool 3 blocks deep: sinking, wading, swimming up and drifting. */
+    private static void movingIn(GameTestHelper helper, Block fluid) {
+        Check check = new Check(helper);
+        for (int x = 1; x < 6; x++) {
+            for (int z = 1; z < 6; z++) {
+                boolean wall = x == 1 || x == 5 || z == 1 || z == 5;
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+                for (int y = 2; y < 5; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), wall ? Blocks.STONE : fluid);
+                }
+            }
+        }
+        Vec3 start = helper.absoluteVec(new Vec3(2.8, 4.5, 2.8));
+        ItemEntity item = new ItemEntity(helper.getLevel(), start.x, start.y, start.z, new ItemStack(Items.NETHERITE_INGOT), 0, 0, 0);
+        helper.getLevel().addFreshEntity(item);
+        check.is("item", path(item, start, 60, () -> {}), "?");
+
+        Mob cow = mob(helper, EntityType.COW, 1000);
+        cow.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 10000));
+        cow.moveTo(start.x, start.y, start.z, 0.0F, 0.0F);
+        check.is("cow sinking", path(cow, start, 40, () -> {}), "?");
+        cow.moveTo(start.x, start.y - 2.5, start.z, 0.0F, 0.0F);
+        cow.setDeltaMovement(Vec3.ZERO);
+        check.is("cow swimming up", path(cow, start, 60, () -> cow.getJumpControl().jump()), "?");
+        cow.moveTo(start.x, start.y + 4.0, start.z, 0.0F, 0.0F);
+        cow.setDeltaMovement(Vec3.ZERO);
+        check.is("cow falling in", path(cow, start, 40, () -> {}), "?");
+        cow.discard();
+
+        ServerPlayer player = player(helper);
+        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 10000));
+        for (String how : List.of("walking", "sprinting", "sneaking", "jumping")) {
+            player.moveTo(start.x, start.y - 2.4, start.z, 0.0F, 0.0F);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setSprinting(how.equals("sprinting"));
+            player.setShiftKeyDown(how.equals("sneaking"));
+            player.setJumping(how.equals("jumping"));
+            check.is("player " + how, path(player, start, 30, () -> player.zza = 1.0F) + " swimming " + player.isSwimming()
+                    + " wet " + player.isInWaterOrBubble() + " air " + player.getAirSupply(), "?");
+        }
+        player.setJumping(false);
+        for (int x = 2; x < 5; x++) {
+            helper.setBlock(new BlockPos(x, 2, 3), fluid.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL,
+                    (x - 2) * 2));
+            helper.setBlock(new BlockPos(x, 3, 3), Blocks.AIR);
+            helper.setBlock(new BlockPos(x, 4, 3), Blocks.AIR);
+            helper.setBlock(new BlockPos(x, 2, 2), Blocks.STONE);
+            helper.setBlock(new BlockPos(x, 2, 4), Blocks.STONE);
+        }
+        Vec3 bank = helper.absoluteVec(new Vec3(2.5, 2.3, 3.5));
+        item.setPos(bank);
+        item.setDeltaMovement(Vec3.ZERO);
+        check.is("item carried off", path(item, bank, 20, () -> {}), "?");
+        player.moveTo(bank.x, bank.y - 0.3, bank.z, 0.0F, 0.0F);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.setShiftKeyDown(false);
+        check.is("player carried off", path(player, bank, 20, () -> {}), "?");
+        for (int x = 1; x < 6; x++) {
+            for (int z = 1; z < 6; z++) {
+                for (int y = 2; y < 5; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
+        check.done(item, player);
+    }
+
+    /** Where {@code entity} is after 1 tick and at 4 points on its way, and how fast. */
+    private static String path(Entity entity, Vec3 from, int ticks, Runnable each) {
+        List<String> seen = new ArrayList<>();
+        for (int i = 1; i <= ticks; i++) {
+            each.run();
+            if (entity instanceof ServerPlayer player) {
+                player.doTick();
+            } else {
+                entity.tick();
+            }
+            if (i == 1 || i % (ticks / 4) == 0) {
+                seen.add(vec(entity.position().subtract(from)) + " at " + vec(entity.getDeltaMovement()) + " fallen "
+                        + num(entity.fallDistance));
+            }
+        }
+        return String.join("; ", seen);
     }
 
     // ---------------------------------------------------------------- stack-aware methods
@@ -1102,7 +1358,7 @@ public class HookParityGameTests {
     public static void durability(GameTestHelper helper) {
         Check check = new Check(helper);
         ServerPlayer player = player(helper);
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         ItemStack stack = new ItemStack(HookProbeContent.item);
         HookProbeItem.answerFor(stack);
         stack.hurtAndBreak(4, player, EquipmentSlot.MAINHAND);
@@ -1115,8 +1371,6 @@ public class HookParityGameTests {
         HookProbeItem.spared = 0;
         stack.hurtAndBreak(2, helper.getLevel(), (ServerPlayer) null, broken -> {});
         check.is("nobody", HookProbeItem.asked() + " = " + stack.getDamageValue(), "damage 2 = 7");
-        stack.hurtWithoutBreaking(2, player);
-        check.is("without breaking", HookProbeItem.asked() + " = " + stack.getDamageValue(), " = 9");
         player.getAbilities().instabuild = true;
         stack.hurtAndBreak(2, player, EquipmentSlot.MAINHAND);
         check.is("creative", HookProbeItem.asked() + " = " + stack.getDamageValue(), "damage 2 by player = 9");
@@ -1141,7 +1395,7 @@ public class HookParityGameTests {
         HookProbeItem.answerFor(stack);
         check.is("levels", EnchantmentHelper.getItemEnchantmentLevel(unbreaking, stack) + " "
                 + EnchantmentHelper.getItemEnchantmentLevel(sharpness, stack), "4 0");
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         check.is("sharpness damage", num(EnchantmentHelper.modifyDamage(level, stack, cow, level.damageSources().generic(), 1.0F)), "4");
         check.is("tag", EnchantmentHelper.has(stack, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.DAMAGE), "true");
         check.is("has a tag", EnchantmentHelper.hasTag(stack, net.minecraft.tags.EnchantmentTags.DAMAGE_EXCLUSIVE), "true");
@@ -1156,7 +1410,7 @@ public class HookParityGameTests {
         net.minecraft.world.inventory.AnvilMenu anvil = new net.minecraft.world.inventory.AnvilMenu(1, player(helper).getInventory());
         for (Holder<Enchantment> book : List.of(power, sharpness)) {
             anvil.getSlot(0).set(kept);
-            anvil.getSlot(1).set(EnchantmentHelper.createBook(new net.minecraft.world.item.enchantment.EnchantmentInstance(book, 1)));
+            anvil.getSlot(1).set(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(new net.minecraft.world.item.enchantment.EnchantmentInstance(book, 1)));
             check.is("anvil " + book.getRegisteredName(), !anvil.getSlot(2).getItem().isEmpty(), String.valueOf(book == power));
         }
         HookProbeItem.answerFor(stack);
@@ -1164,26 +1418,8 @@ public class HookParityGameTests {
         check.is("supports", power.value().canEnchant(stack) + " " + power.value().isSupportedItem(stack) + " "
                 + sharpness.value().canEnchant(stack), "false false false");
         check.is("table", EnchantmentHelper.getAvailableEnchantmentResults(30, stack,
-                java.util.stream.Stream.of(power, sharpness)).stream().map(found -> found.enchantment().getRegisteredName()).toList(), "[minecraft:power]");
+                java.util.stream.Stream.of(power, sharpness)).stream().map(found -> found.enchantment.getRegisteredName()).toList(), "[minecraft:power]");
         check.done(cow);
-    }
-
-    @GameTest(template = "empty")
-    public static void enchantingTable(GameTestHelper helper) {
-        Check check = new Check(helper);
-        ServerPlayer player = player(helper);
-        BlockPos table = helper.absolutePos(new BlockPos(3, 2, 3));
-        helper.setBlock(new BlockPos(3, 2, 3), Blocks.ENCHANTING_TABLE);
-        EnchantmentMenu menu = new EnchantmentMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), table));
-        ItemStack sword = new ItemStack(Items.IRON_SWORD);
-        menu.getSlot(0).set(sword);
-        check.is("offers", menu.costs[0] > 0 && menu.costs[2] > 0, "true");
-        HookProbes.closedToEnchanting = menu.getSlot(0).getItem();
-        menu.slotsChanged(menu.getSlot(0).container);
-        check.is("closed", menu.costs[0] + " " + menu.costs[1] + " " + menu.costs[2] + " " + menu.enchantClue[0], "0 0 0 -1");
-        check.is("rows asked", HookProbes.rowsAsked(), "[0, 1, 2]");
-        HookProbes.closedToEnchanting = null;
-        check.done(player);
     }
 
     @GameTest(template = "empty")
@@ -1194,7 +1430,7 @@ public class HookParityGameTests {
         worn.setDamageValue(50);
         ItemStack sword = new ItemStack(Items.IRON_SWORD);
         sword.setDamageValue(50);
-        check.is("two swords", level.recipeAccess().getRecipeFor(RecipeType.CRAFTING,
+        check.is("two swords", level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,
                 CraftingInput.of(2, 1, List.of(sword, sword.copy())), level).isPresent(), "true");
         GrindstoneMenu grindstone = new GrindstoneMenu(1, player(helper).getInventory());
         grindstone.getSlot(0).set(sword.copy());
@@ -1203,23 +1439,23 @@ public class HookParityGameTests {
         grindstone.getSlot(0).set(worn.copy());
         grindstone.getSlot(1).set(worn.copy());
         check.is("two probes at the grindstone", grindstone.getSlot(2).getItem(), "0 minecraft:air");
-        check.is("two probes", level.recipeAccess().getRecipeFor(RecipeType.CRAFTING,
+        check.is("two probes", level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,
                 CraftingInput.of(2, 1, List.of(worn, worn.copy())), level).isPresent(), "false");
-        Mob husk = mob(helper, EntityTypes.HUSK, 20);
-        check.is("bare", PiglinAi.isWearingSafeArmor(husk), "false");
+        Mob husk = mob(helper, EntityType.HUSK, 20);
+        check.is("bare", PiglinAi.isWearingGold(husk), "false");
         ItemStack safe = new ItemStack(HookProbeContent.item);
         husk.setItemSlot(EquipmentSlot.HEAD, safe);
         HookProbeItem.answerFor(husk.getItemBySlot(EquipmentSlot.HEAD));
-        check.is("safe helmet", PiglinAi.isWearingSafeArmor(husk), "true");
+        check.is("safe helmet", PiglinAi.isWearingGold(husk), "true");
         ItemStack strong = new ItemStack(HookProbeContent.item);
         strong.setDamageValue(7);
-        check.is("stronger by its stack", husk.equipItemIfPossible(level, strong).isEmpty(), "false");
+        check.is("stronger by its stack", husk.equipItemIfPossible(strong).isEmpty(), "false");
         check.done(husk);
     }
 
     @GameTest(template = "empty")
     public static void entityTicks(GameTestHelper helper) {
-        Mob cow = mob(helper, EntityTypes.COW, 40);
+        Mob cow = mob(helper, EntityType.COW, 40);
         int[] seen = new int[2];
         int start = cow.tickCount;
         HookProbes.watch(cow).on(EntityTickEvent.Pre.class, event -> {
@@ -1263,12 +1499,12 @@ public class HookParityGameTests {
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
-        // Until the client says it is ready, nothing can hurt a new player.
-        poke(ServerGamePacketListenerImpl.class, player.connection, "clientLoadedTimeoutTimer", 0);
+        // For its first 3 seconds nothing can hurt a new player.
+        poke(ServerPlayer.class, player, "spawnInvulnerableTime", 0);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         Vec3 at = helper.absoluteVec(new Vec3(3.5, 2, 1.5));
-        player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        player.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         player.setYHeadRot(0.0F);
         player.setOnGround(true);
         player.doTick();
@@ -1277,7 +1513,7 @@ public class HookParityGameTests {
 
     private static <T extends Mob> T mob(GameTestHelper helper, EntityType<T> type, float health) {
         T mob = helper.spawnWithNoFreeWill(type, new BlockPos(3, 2, 3));
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
             mob.setItemSlot(slot, ItemStack.EMPTY);
         }
         mob.setBaby(false);
@@ -1290,7 +1526,7 @@ public class HookParityGameTests {
 
     /** A husk whose armor is set by attribute, so it does not depend on a tick to count. */
     private static Mob armored(GameTestHelper helper) {
-        Mob husk = mob(helper, EntityTypes.HUSK, 40);
+        Mob husk = mob(helper, EntityType.HUSK, 40);
         husk.getAttribute(Attributes.ARMOR).setBaseValue(12.0);
         husk.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(4.0);
         husk.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
@@ -1299,7 +1535,7 @@ public class HookParityGameTests {
 
     private static void reset(LivingEntity entity) {
         entity.setHealth(entity.getMaxHealth());
-        entity.damageCooldownTime = 0;
+        entity.invulnerableTime = 0;
     }
 
     private static void raise(ServerPlayer player) {
@@ -1309,13 +1545,13 @@ public class HookParityGameTests {
     }
 
     private static void swing(ServerPlayer player, LivingEntity target, boolean charged, boolean falling) {
-        target.damageCooldownTime = 0;
+        target.invulnerableTime = 0;
         player.resetAttackStrengthTicker();
         if (charged) {
             poke(LivingEntity.class, player, "attackStrengthTicker", 100);
         }
         player.setOnGround(!falling);
-        player.fallDistance = falling ? 1.0 : 0.0;
+        player.fallDistance = falling ? 1.0F : 0.0F;
         player.attack(target);
     }
 
@@ -1370,9 +1606,19 @@ public class HookParityGameTests {
         return arrow;
     }
 
-    private static boolean stare(Enderman enderman, Player player) {
+    private static boolean teleport(EnderMan enderman, double x, double y, double z) {
         try {
-            Method method = Enderman.class.getDeclaredMethod("isBeingStaredBy", Player.class);
+            Method method = EnderMan.class.getDeclaredMethod("teleport", double.class, double.class, double.class);
+            method.setAccessible(true);
+            return (boolean) method.invoke(enderman, x, y, z);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static boolean stare(EnderMan enderman, Player player) {
+        try {
+            Method method = EnderMan.class.getDeclaredMethod("isLookingAtMe", Player.class);
             method.setAccessible(true);
             return (boolean) method.invoke(enderman, player);
         } catch (ReflectiveOperationException e) {

@@ -9,18 +9,16 @@ import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
-import net.neoforged.neoforge.event.entity.living.EndermanAngerEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -39,7 +37,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -137,7 +135,7 @@ public final class HookProbes {
         NeoForge.EVENT_BUS.addListener(HookProbes::onAnyTeleport);
         NeoForge.EVENT_BUS.addListener(HookProbes::onEnderTeleport);
         NeoForge.EVENT_BUS.addListener(HookProbes::onItemTeleport);
-        NeoForge.EVENT_BUS.addListener(HookProbes::onAnger);
+        NeoForge.EVENT_BUS.addListener(HookProbes::onBreathe);
         NeoForge.EVENT_BUS.addListener(HookProbes::onItemExpire);
         NeoForge.EVENT_BUS.addListener(HookProbes::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(HookProbes::onRightClickItem);
@@ -145,7 +143,7 @@ public final class HookProbes {
         NeoForge.EVENT_BUS.addListener(HookProbes::onPlayerTickPre);
         NeoForge.EVENT_BUS.addListener(HookProbes::onPlayerTickPost);
         NeoForge.EVENT_BUS.addListener(HookProbes::onEntityTickPre);
-        NeoForge.EVENT_BUS.addListener(HookProbes::onEnchantmentLevelSet);
+        NeoForge.EVENT_BUS.addListener(HookProbes::onEntityInteractSpecific);
     }
 
     private static void onIncomingFirst(LivingIncomingDamageEvent event) {
@@ -164,8 +162,8 @@ public final class HookProbes {
     }
 
     private static void onDamagePost(LivingDamageEvent.Post event) {
-        saw(event.getEntity(), event, "post " + num(event.getOriginalDamage()) + ">" + num(event.getInflictedDamage())
-                + " health " + num(event.getHealthDamage()) + " blocked " + num(event.getBlockedDamage()));
+        saw(event.getEntity(), event, "post " + num(event.getOriginalDamage()) + ">" + num(event.getNewDamage())
+                + " blocked " + num(event.getBlockedDamage()));
     }
 
     private static void onKnockback(LivingKnockBackEvent event) {
@@ -231,7 +229,7 @@ public final class HookProbes {
                 + (event.getPosition().isPresent() ? " at a block" : ""));
     }
 
-    private static void onBreakBlock(BreakBlockEvent event) {
+    private static void onBreakBlock(BlockEvent.BreakEvent event) {
         saw(event.getPlayer(), event, "break " + event.getState().getBlock().getDescriptionId()
                 + (event.isCanceled() ? " refused" : ""));
     }
@@ -265,12 +263,13 @@ public final class HookProbes {
         saw(event.getEntityLiving(), event, "ender teleport");
     }
 
-    private static void onItemTeleport(EntityTeleportEvent.ItemConsumption event) {
+    private static void onItemTeleport(EntityTeleportEvent.ChorusFruit event) {
         saw(event.getEntityLiving(), event, "item teleport");
     }
 
-    private static void onAnger(EndermanAngerEvent event) {
-        saw(event.getEntity(), event, "stared at");
+    /** Fires on every tick, so only a test that asked for it hears of one. */
+    private static void onBreathe(LivingBreatheEvent event) {
+        quietly(event.getEntity(), event);
     }
 
     private static void onItemExpire(ItemExpireEvent event) {
@@ -287,6 +286,10 @@ public final class HookProbes {
 
     private static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         saw(event.getEntity(), event, "click entity " + event.getHand());
+    }
+
+    private static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        saw(event.getEntity(), event, "click point " + event.getHand());
     }
 
     private static void onPlayerTickPre(PlayerTickEvent.Pre event) {
@@ -308,23 +311,6 @@ public final class HookProbes {
         if (reaction != null) {
             reaction.accept(event);
         }
-    }
-
-    /** The stack whose enchanting table rows are forced to 0, and which rows that was asked for. */
-    public static ItemStack closedToEnchanting;
-    private static final List<Integer> ROWS = new ArrayList<>();
-
-    private static void onEnchantmentLevelSet(EnchantmentLevelSetEvent event) {
-        if (event.getItem() == closedToEnchanting) {
-            ROWS.add(event.getEnchantRow());
-            event.setEnchantLevel(0);
-        }
-    }
-
-    public static String rowsAsked() {
-        String all = ROWS.toString();
-        ROWS.clear();
-        return all;
     }
 
     /** Two events of our own, for the order the bus calls listeners in. */

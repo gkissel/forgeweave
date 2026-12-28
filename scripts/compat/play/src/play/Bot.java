@@ -28,7 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -75,7 +75,7 @@ public final class Bot {
             Bot bot = new Bot();
             int code = 0;
             try {
-                bot.waitFor("the title screen", () -> bot.mc.gui.screen() != null && bot.mc.gui.overlay() == null, 20 * 300);
+                bot.waitFor("the title screen", () -> bot.mc.screen != null && bot.mc.getOverlay() == null, 20 * 300);
                 bot.log("start-up took " + java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() + " ms");
                 Scripts.run(bot, script);
                 bot.log("DONE");
@@ -182,13 +182,17 @@ public final class Bot {
             ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address),
                     new ServerData("play", address, ServerData.Type.OTHER), false, null);
         });
-        waitFor("the server to let us in", () -> mc.player != null && mc.level != null && mc.gui.screen() == null, 20 * 120);
+        waitFor("the server to let us in", () -> mc.player != null && mc.level != null && mc.screen == null, 20 * 120);
         ticks(60);
         log("joined " + address + " at " + get(() -> mc.player.blockPosition().toShortString()));
     }
 
     public void leave() {
-        run(mc::disconnectWithProgressScreen);
+        run(() -> {
+            mc.level.disconnect();
+            mc.disconnect();
+            mc.setScreen(new TitleScreen());
+        });
         waitFor("the title screen", () -> mc.level == null, 20 * 60);
         ticks(20);
         log("left");
@@ -200,28 +204,25 @@ public final class Bot {
     }
 
     public void picture(String name) {
-        run(() -> mc.gui.toastManager().clear());
+        run(() -> mc.getToasts().clear());
         ticks(2);
-        CompletableFuture<Void> written = new CompletableFuture<>();
-        run(() -> Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
-            try (image) {
-                Path folder = mc.gameDirectory.toPath().resolve("pictures");
+        run(() -> {
+            Path folder = mc.gameDirectory.toPath().resolve("pictures");
+            try (com.mojang.blaze3d.platform.NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
                 Files.createDirectories(folder);
                 image.writeToFile(folder.resolve(name + ".png"));
-                written.complete(null);
             } catch (IOException failure) {
-                written.completeExceptionally(failure);
+                throw new java.io.UncheckedIOException(failure);
             }
-        }));
-        written.join();
+        });
     }
 
     public void respawn() {
-        waitFor("the death screen", () -> mc.gui.screen() instanceof DeathScreen, 200);
+        waitFor("the death screen", () -> mc.screen instanceof DeathScreen, 200);
         ticks(30);
         run(() -> {
             mc.player.respawn();
-            mc.gui.setScreen(null);
+            mc.setScreen(null);
         });
         waitFor("a new life", () -> mc.player.isAlive() && mc.player.getHealth() > 0, 200);
         ticks(40);
@@ -457,6 +458,17 @@ public final class Bot {
         }
     }
 
+    /** Where items lie around the player. */
+    public List<BlockPos> items(int reach) {
+        return get(() -> itemsNow(reach));
+    }
+
+    public List<BlockPos> itemsNow(int reach) {
+        return mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(mc.player.blockPosition()).inflate(reach)).stream()
+                .map(net.minecraft.world.entity.Entity::blockPosition).distinct().toList();
+    }
+
     // ---------------------------------------------------------------- items
 
     public static Predicate<ItemStack> item(String id) {
@@ -503,10 +515,10 @@ public final class Bot {
         check("nothing like that to hold", slot >= 0);
         run(() -> {
             if (slot < 9) {
-                mc.player.getInventory().setSelectedSlot(slot);
+                mc.player.getInventory().selected = slot;
             } else {
-                mc.player.getInventory().setSelectedSlot(8);
-                mc.gameMode.handleContainerInput(mc.player.inventoryMenu.containerId, slot, 8, ContainerInput.SWAP, mc.player);
+                mc.player.getInventory().selected = 8;
+                mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, slot, 8, ClickType.SWAP, mc.player);
             }
         });
         ticks(6);
@@ -543,7 +555,7 @@ public final class Bot {
         for (int tries = 0; tries < 4; tries++) {
             check("cannot reach " + pos.toShortString() + " " + state(pos), reach(pos, null, false));
             press(mc.options.keyUse);
-            if (waits(() -> mc.gui.screen() != null, 30)) {
+            if (waits(() -> mc.screen != null, 30)) {
                 ticks(6);
                 return;
             }
@@ -552,7 +564,7 @@ public final class Bot {
     }
 
     public Class<? extends Screen> screen() {
-        return get(() -> mc.gui.screen() == null ? null : mc.gui.screen().getClass());
+        return get(() -> mc.screen == null ? null : mc.screen.getClass());
     }
 
     public void close() {
@@ -568,8 +580,8 @@ public final class Bot {
         ticks(6);
     }
 
-    public void click(int slot, int mouse, ContainerInput how) {
-        run(() -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, mouse, how, mc.player));
+    public void click(int slot, int mouse, ClickType how) {
+        run(() -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot, mouse, how, mc.player));
     }
 
     public ItemStack slot(int index) {
@@ -585,7 +597,7 @@ public final class Bot {
     /** Shift-clicks matching items into the open station. */
     public void putIn(Predicate<ItemStack> which) {
         for (int slot : own(which)) {
-            click(slot, 0, ContainerInput.QUICK_MOVE);
+            click(slot, 0, ClickType.QUICK_MOVE);
         }
         ticks(5);
     }
@@ -597,12 +609,12 @@ public final class Bot {
             if (left == 0) {
                 break;
             }
-            click(from, 0, ContainerInput.PICKUP);
+            click(from, 0, ClickType.PICKUP);
             int held = get(() -> mc.player.containerMenu.getCarried().getCount());
             for (int i = 0; i < held && left > 0; i++, left--) {
-                click(into, 1, ContainerInput.PICKUP);
+                click(into, 1, ClickType.PICKUP);
             }
-            click(from, 0, ContainerInput.PICKUP);
+            click(from, 0, ClickType.PICKUP);
             ticks(2);
         }
         ticks(4);
@@ -610,16 +622,16 @@ public final class Bot {
     }
 
     public void takeOut(int index) {
-        click(index, 0, ContainerInput.QUICK_MOVE);
+        click(index, 0, ClickType.QUICK_MOVE);
         ticks(5);
     }
 
     /** Takes what one craft gives, which a shift-click would repeat. */
     public void takeOnce(int index) {
-        click(index, 0, ContainerInput.PICKUP);
+        click(index, 0, ClickType.PICKUP);
         ticks(3);
         int free = own(ItemStack::isEmpty).getFirst();
-        click(free, 0, ContainerInput.PICKUP);
+        click(free, 0, ClickType.PICKUP);
         ticks(4);
     }
 

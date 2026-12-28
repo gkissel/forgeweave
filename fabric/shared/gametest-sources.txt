@@ -1,8 +1,7 @@
 # GameTests both loaders run: paths under src/main/java, src/gametest/java and src/test/java, one pattern a line, read like
 # sources.txt. SharedGameTests finds and registers the test methods on Fabric.
 dev/gkissel/forgeweave/gametest/**
-!dev/gkissel/forgeweave/gametest/hook/**
-!dev/gkissel/forgeweave/gametest/PickaxeLifeGameTests.java
+!dev/gkissel/forgeweave/gametest/hook/NeoForgeHookProbes.java
 !dev/gkissel/forgeweave/gametest/PonderPresentGameTests.java
 
 # These ask NeoForge itself: its biome modifiers, and the crafting event it has for other mods.

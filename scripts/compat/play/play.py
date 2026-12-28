@@ -182,7 +182,7 @@ class Server:
             shutil.copytree(world, self.folder / 'world')
         (self.folder / 'eula.txt').write_text('eula=true\n')
         settings = {'online-mode': 'false', 'server-port': PORT, 'spawn-protection': 0, 'view-distance': 12, 'simulation-distance': 8,
-                    'max-tick-time': -1, 'pause-when-empty-seconds': 0, 'motd': 'play', 'allow-flight': 'true', 'enforce-secure-profile': 'false', **properties}
+                    'max-tick-time': -1, 'motd': 'play', 'allow-flight': 'true', 'enforce-secure-profile': 'false', **properties}
         (self.folder / 'server.properties').write_text(''.join(f'{key}={value}\n' for key, value in settings.items()))
         (self.folder / 'ops.json').write_text(json.dumps([
             {'uuid': offline(name), 'name': name, 'level': 4, 'bypassesPlayerLimit': True} for name in ('Host', 'Guest')]))
@@ -324,7 +324,8 @@ class Client:
 # ---------------------------------------------------------------------------------------------- the bot
 
 def driver(loader, mod):
-    """Compiles the bot against the mod's jar and the loader's, as another mod's author would."""
+    """The bot as a mod. NeoForge's is compiled against the mod's jar and the loader's. Fabric's comes from Gradle, because
+    the game has other class names there on 1.21.1, which Loom has to put in (fabric/build.gradle)."""
     install = client_install(loader)
     work = OUT / f'driver-{loader}'
     shutil.rmtree(work, ignore_errors=True)
@@ -332,8 +333,10 @@ def driver(loader, mod):
     classes.mkdir(parents=True)
     path = install['classpath'] + ':' + str(mod)
     if loader == 'fabric':
-        for nested in unpack(fabric_api(), work / 'api'):
-            path += ':' + str(nested)
+        import zipfile
+        subprocess.run([*os.environ.get('FW_GRADLE', './gradlew').split(), '-q', ':fabric:remapPlayJar'], cwd=REPO, check=True)
+        with zipfile.ZipFile(next((REPO / 'fabric/build/compat').glob('*-play.jar'))) as built:
+            built.extractall(classes, [name for name in built.namelist() if name.endswith('.class')])
         (classes / 'fabric.mod.json').write_text(json.dumps({
             'schemaVersion': 1, 'id': 'forgeweave_play', 'version': '1', 'environment': 'client',
             'entrypoints': {'client': ['fabric.FabricPlay']}, 'depends': {'forgeweave': '*'}}))
@@ -343,21 +346,13 @@ def driver(loader, mod):
         (classes / 'META-INF').mkdir()
         (classes / 'META-INF/neoforge.mods.toml').write_text(
             'modLoader="javafml"\nloaderVersion="[1,)"\nlicense="MIT"\n[[mods]]\nmodId="forgeweave_play"\nversion="1"\ndisplayName="play"\n')
-    sources = [*(HERE / 'src/play').glob('*.java'), *(HERE / f'src/{loader}').glob('*.java')]
     javac = Path(JAVA).resolve().parent / 'javac'
-    subprocess.run([javac, '-nowarn', '-proc:none', '-Xlint:none', '-Xlint:-deprecation', '-d', classes, '-cp', path, *sources], check=True)
+    if loader != 'fabric':
+        sources = [*(HERE / 'src/play').glob('*.java'), *(HERE / f'src/{loader}').glob('*.java')]
+        subprocess.run([javac, '-nowarn', '-proc:none', '-Xlint:none', '-Xlint:-deprecation', '-d', classes, '-cp', path, *sources], check=True)
     jar = work / f'forgeweave-play-{loader}.jar'
     subprocess.run([javac.parent / 'jar', '--create', '--file', jar, '-C', classes, '.'], check=True)
     return jar
-
-
-def unpack(jar, to):
-    import zipfile
-    with zipfile.ZipFile(jar) as archive:
-        for name in archive.namelist():
-            if name.startswith('META-INF/jars/') and name.endswith('.jar'):
-                archive.extract(name, to)
-    return sorted(Path(to).rglob('*.jar'))
 
 
 def fabric_api():
@@ -445,7 +440,7 @@ def scene():
     """Commands for a flat world: a smeltery of the largest size at work, and 20 mobs that fight and do not die."""
     def saved(name):
         return '{' + saved_item(name) + '}'
-    lines = ['gamerule advance_time false', 'gamerule advance_weather false', 'gamerule spawn_mobs false', 'gamerule mob_griefing false',
+    lines = ['gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule doMobSpawning false', 'gamerule mobGriefing false',
              'time set midnight', 'difficulty hard', 'forceload add -32 -32 64 64',
              'fill 0 -60 0 10 -54 10 forgeweave:seared_bricks', 'fill 1 -59 1 9 -54 9 air',
              'fill 10 -58 1 10 -55 9 forgeweave:seared_glass', 'fill 0 -59 1 0 -59 9 forgeweave:seared_tank',
@@ -453,11 +448,9 @@ def scene():
     lines += [f'data merge block 0 -59 {z} {{tank:{{Fluid:{{amount:4000,id:"minecraft:lava"}}}}}}' for z in range(1, 10)]
     lines += ['fill 30 -60 0 50 -60 20 minecraft:stone', 'fill 30 -59 0 50 -56 20 minecraft:glass hollow',
               'fill 30 -56 0 50 -56 20 minecraft:light', 'fill 31 -59 1 49 -57 19 air']
-    armor = {slot: saved(f'm4_3_armor_{piece}') for slot, piece in
-             (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots'))}
-    weapon = saved('m3_5_tool_broadsword_smite_necrotic')
-    worn = 'equipment:{' + ','.join(f'{slot}:{item}' for slot, item in armor.items()) + f',mainhand:{weapon}}}'
-    tough = 'PersistenceRequired:1b,Health:1024f,attributes:[{id:"minecraft:max_health",base:1024d}]'
+    armor = ','.join(saved(f'm4_3_armor_{piece}') for piece in ('boots', 'leggings', 'chestplate', 'helmet'))
+    worn = f"ArmorItems:[{armor}],HandItems:[{saved('m3_5_tool_broadsword_smite_necrotic')},{{}}]"
+    tough = 'PersistenceRequired:1b,Health:1024f,attributes:[{id:"minecraft:generic.max_health",base:1024d}]'
     for i in range(10):
         lines.append(f'summon zombie {33 + i} -59 5 {{{tough},{worn}}}')
         lines.append(f'summon iron_golem {33 + i} -59 12 {{{tough}}}')
@@ -650,7 +643,7 @@ def modpack(options):
         bound = saved_item('m7_tool_level').replace('"forgeweave:modifiers":[', '"forgeweave:modifiers":[{id:"forgeweave:soulbound",level:1},', 1)
         gear = [bound, saved_item('m4_3_armor_boots'), saved_item('m4_3_armor_chestplate'), saved_item('m3_5_tool_broadsword_smite_necrotic'),
                 saved_item('m3_5_tool_longbow'), saved_item('m735_heavy_helmet')]
-        lines = ['gamerule spawn_mobs false', 'gamerule advance_time false', 'forceload add -32 -32 48 48',
+        lines = ['gamerule doMobSpawning false', 'gamerule doDaylightCycle false', 'forceload add -32 -32 48 48',
                  'setblock 0 -60 0 minecraft:chest{Items:[' + ','.join(f'{{Slot:{slot}b,{text}}}' for slot, text in enumerate(gear)) + ']}',
                  'fill 18 -60 -1 22 -57 3 forgeweave:seared_bricks', 'setblock 20 -59 1 air', 'fill 19 -59 0 21 -57 2 air',
                  'fill 18 -59 3 22 -57 3 forgeweave:seared_bricks', 'setblock 20 -59 3 forgeweave:standard_core[facing=south]',

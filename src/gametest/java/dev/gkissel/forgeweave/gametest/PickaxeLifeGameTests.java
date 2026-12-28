@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -12,6 +13,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
@@ -33,7 +37,7 @@ public final class PickaxeLifeGameTests {
     public static void isBuiltMinesWearsOutAndIsRepaired(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
-        player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(ROCK.east())));
+        player.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(ROCK.east())));
 
         // Built. The stone head's Cheapskate takes a fifth of its durability: 160 becomes 128.
         ItemStack built = ToolAssembly.pickaxe(helper, player, STATION, "stone", "wood", "wood");
@@ -60,7 +64,7 @@ public final class PickaxeLifeGameTests {
         helper.assertFalse(pickaxe.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()), "a broken tool harvests nothing");
 
         // Repaired, with one cobblestone at the station.
-        ToolStationBlockEntity station = helper.getBlockEntity(STATION, ToolStationBlockEntity.class);
+        ToolStationBlockEntity station = helper.getBlockEntity(STATION);
         station.container().setItem(0, pickaxe.copy());
         station.container().setItem(1, new ItemStack(Items.COBBLESTONE));
         ToolStationMenu menu = ToolAssembly.menu(helper, player, STATION, station);
