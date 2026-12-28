@@ -1,4 +1,4 @@
-# GameTests both loaders run: paths under src/main/java and src/gametest/java, one pattern a line, read like
+# GameTests both loaders run: paths under src/main/java, src/gametest/java and src/test/java, one pattern a line, read like
 # sources.txt. SharedGameTests finds and registers the test methods on Fabric.
 dev/gkissel/forgeweave/gametest/**
 !dev/gkissel/forgeweave/gametest/ForgeweaveGameTestRegistrar.java
@@ -9,3 +9,6 @@ dev/gkissel/forgeweave/gametest/**
 !dev/gkissel/forgeweave/gametest/AdvancementPathGameTests.java
 !dev/gkissel/forgeweave/gametest/CraftingStationReportGameTests.java
 !dev/gkissel/forgeweave/gametest/TrackBOreGameTests.java
+
+# The unit test for saved formats, which SaveCompatGameTests runs inside the game.
+dev/gkissel/forgeweave/savecompat/SaveCompatCorpusTest.java

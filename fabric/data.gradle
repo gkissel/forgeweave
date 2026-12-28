@@ -47,6 +47,9 @@ tasks.named('processGametestResources', ProcessResources) {
     from(gametestResources) {
         exclude 'META-INF/**', 'README.md'
     }
+    from(rootProject.file('src/test/resources')) {
+        include 'fixtures/save_compat/**', 'fixtures/corrupt/**'
+    }
 }
 
 tasks.named('processResources', ProcessResources) {

@@ -43,7 +43,7 @@ import dev.gkissel.forgeweave.gametest.hook.HookProbes;
  * which finds its classes through NeoForge's annotation scan; this one looks through its own class files.
  */
 public final class SharedGameTests implements ModInitializer {
-    private static final String PACKAGE = "dev/gkissel/forgeweave/gametest";
+    private static final String PACKAGE = "dev/gkissel/forgeweave";
 
     /** One test: the method, its annotation, and the namespace its structure is in. */
     private record Entry(Method method, GameTest spec, String namespace) {}
