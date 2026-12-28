@@ -2,6 +2,8 @@
 
 All eight files this page names, the four below and the four at its end, were written again from it on 2026-12-28, by someone who had read neither NeoForge's source nor the files they replaced.
 
+On this branch the page is history. `ICondition`, `ForgeweaveFabricLoot` and the converter came over from `fabric/26.4.1` after the rewrite and were changed for 1.21.1. `MaskedFluidItemModel` is another class here, because item models work differently, and its writer did not open NeoForge's source for it either.
+
 Four files in the Fabric module were written by someone who had read NeoForge's source: its load condition classes, its "add table" loot modifier and its fluid container item model. NeoForge is LGPL and Forgeweave is MIT, so someone who has not read that source writes them again from this page.
 
 | File, under `fabric/src/main/java/dev/gkissel/forgeweave/fabric/` | Job |

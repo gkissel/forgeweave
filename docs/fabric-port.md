@@ -1,6 +1,6 @@
 # The Fabric port
 
-The integration branch is `fabric/26.4.1`, cut from `mc/26.4.1`. It targets Minecraft 26.4.1 on Java 25. The study behind it is issue #1492.
+This branch, `fabric/1.21.1`, is cut from `master` and targets Minecraft 1.21.1 on Java 21. The layout comes from `fabric/26.4.1`, the first of the Fabric branches. The study behind it is issue #1492.
 
 ## Module layout
 
@@ -14,7 +14,7 @@ The integration branch is `fabric/26.4.1`, cut from `mc/26.4.1`. It targets Mine
 | `fabric/shared/gametest-*.txt` | The same three lists for the GameTests. |
 | `fabric/src/main/java/dev/gkissel/forgeweave/fabric/` | The stand-ins, the entry points and the Fabric API glue. |
 | `fabric/src/main/java/dev/gkissel/forgeweave/`, outside `fabric/` | The few shared files that have a Fabric version of their own, at the path of the original. |
-| `fabric/src/gametest/` | What the shared GameTests need on Fabric, tests for what only Fabric has, and the client tests that take pictures. |
+| `fabric/src/gametest/` | What the shared GameTests need on Fabric, and tests for what only Fabric has. |
 
 There is one copy of every shared file, in `src/main/java`, and both loaders compile it.
 
@@ -56,17 +56,13 @@ Which fluids are metals comes from the fluid tag `forgeweave:ingot_metals`. The 
 
 Fabric API has no energy storage. Mods there share Team Reborn's Energy API (MIT), so the jar carries it and players download nothing. One unit of it is one FE.
 
-### Packages and who owns them
+### Transactions
 
-| Package | Contents | Branch |
-| --- | --- | --- |
-| `fabric.event` | Stand-ins for the gameplay events. The bus itself (`IEventBus`, `EventBus`, `EventPriority`, `Event`, `ICancellableEvent`, `NeoForge`) is there already | `fabric/hooks` |
-| `fabric.item` | Stack-aware item and block methods, item abilities | `fabric/hooks` |
-| `fabric.mixin`, `forgeweave.mixins.json` | Mixins | `fabric/hooks` |
-| Resources in `fabric/build.gradle` and `fabric/src/main/resources`, except `fabric.mod.json` | Shared assets and data, load conditions, models | `fabric/data` |
-| `fabric.data` | Load conditions and loot | `fabric/data` |
-| `forgeweave.classtweaker` | Access to private members, and the interfaces that add NeoForge's methods to the game's classes. Everyone adds the lines they need | shared |
-| Everything else in `fabric/` | Registration, config, networking, menus, attachments, item/fluid/energy access, client registration | `fabric/26.4.1` |
+Other Fabric mods move items, fluids and energy inside a transaction that can still be called off. Our own stores have NeoForge 1.21.1's simulate and execute calls and know nothing of that. While a transaction is open, `Transactions.Pending` writes down each move, answers later questions as if it had happened, and repeats the moves on the store once the outermost transaction commits.
+
+### Names in the built jar
+
+Minecraft 1.21.1 ships with scrambled names. Loom compiles against Mojang's names, as NeoForge does, and translates the jar to Fabric's intermediary names at the end. A class or method name inside a plain string is not translated. Mixins may name them in `method`, `target` and `targets`, but not in `args`; use `@Definition` and `@Expression` for a type. Reflection on the game's fields by name fails outside the development setup. `scripts/compat/loaders/run_loaders.sh` starts the built jar on a real server and finds such mistakes in server code.
 
 ## Building and testing
 
@@ -77,13 +73,15 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Build | `./gradlew :build` | `./gradlew :fabric:build` |
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
-| GameTests | 1,981 pass on Fabric, 1,984 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
-| Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
-| Client tests | | `scripts/fabric-client-headless.sh` |
+| GameTests | `./gradlew runGameTestServer` | `./gradlew runFabricGameTest` |
+| Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh` |
+| The survival loop on the built jar | | `scripts/compat/play/play.py survival --guest` |
 
 `./gradlew build` builds and unit-tests NeoForge alone. The Fabric module joins the build only when a task name says so, with `-Pfabric`, or in an IDE import (`settings.gradle`), so that a NeoForge build never waits for Fabric's maven. The Fabric jar is `fabric/build/libs/forgeweave-fabric-<version>.jar`, and the NeoForge one stays in `build/libs`. `runFabricServer` needs `eula=true` in `fabric/run/server/eula.txt`.
 
 `-PwithMods=sodium:<version>` puts mods from Modrinth next to ours in any of the runs. The screenshot harness takes the root's `-Pharness...` switches on Fabric too, and writes to `fabric/build/screenshots`.
+
+`-PfwTests='forgeweave:hookparitygametests.*'` picks GameTests by name on Fabric, with `*` for anything and commas between patterns. NeoForge 1.21.1 has no such switch and always runs them all.
 
 ## Status
 
@@ -92,28 +90,17 @@ Counted on 2026-12-28.
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works, in CI too |
-| Shared code | 650 of the root's 745 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
-| Only for Fabric | 257 Java files, 12,000 lines, 60 of them mixins |
-| Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | 1,981 pass on Fabric, 1,984 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
-| The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
-| Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
-| Stations, planner, guide book | Work, same as above |
-| Smeltery, casting, casters, tanks | Work, fluids and rendering included |
-| Pictures | The harness takes the same 278 pictures as on NeoForge, and its own checks pass. 67 of them were looked at side by side, and only the test mod's extra materials and the order of JEI's pages differ |
-| JEI | Works. A server needs JEI as well for its players to see Forgeweave's crafting recipes |
-| Jade | Works |
-| CC: Tweaked | Works. A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
+| Shared code | 675 of the root's 746 Java files outside the GameTests, from one copy. The other 71 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
+| Only for Fabric | 283 Java files, 14,400 lines, 73 of them mixins |
+| GameTests | 2,008 pass on Fabric, 2,011 on NeoForge. Fabric leaves out 14 that ask NeoForge for its biome modifiers, its crafting event or Ponder, and has 7 of its own that NeoForge leaves out |
+| Dedicated server | The built jar starts on a real Fabric server and logs no problem. It loads the same 84 materials, 919 recipes, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
+| CC: Tweaked | A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
+| EMI, WTHIT | Our plugins are in the jar. WTHIT loads ours on a server |
+| Real client | TODO-CLIENT |
 
 ## What is missing
 
-- Nobody has played it. The tests cover what we thought of.
-- The survival loop on a dedicated server ran with one player. Nobody has tried several at once, or a long session.
-- Sodium, Iris, Lithium, Mod Menu, JEI and Jade run next to it, and the pictures come out right. Iris ran without a shader pack. `docs/fabric-hooks.md` lists the gameplay mods tried on a server.
-- Speed has not been measured against the NeoForge build.
-- `release.yml` does not publish the Fabric jar, and the jar has not run in a client outside the development setup.
-- Forgeweave's config screen has been opened by a test, not from Mod Menu's own list.
-- The small differences in gameplay events are in `docs/fabric-hooks.md`.
+TODO-MISSING
 
 ## Decisions players would notice
 
@@ -125,4 +112,4 @@ Each one is the closest we get to the NeoForge version.
 - Outside of slots, only our own items get long tooltip lines wrapped. NeoForge does it for every item.
 - Knockback resistance in the lines a tooltip lists under "When on Feet" is vanilla's number there, such as +0.13. NeoForge prints the same amount as 1.25%.
 - A computer from CC: Tweaked cannot move fluids or read energy through its general `tanks`, `pushFluid`, `pullFluid` and `getEnergy` methods. CC: Tweaked's Fabric build has them for no mod. Forgeweave's own methods, such as `getFluids` on a core, work.
-- An enchanted bucket of molten metal is a little darker than on NeoForge when it is seen from an angle. Nothing in the game enchants a bucket.
+- A datapack cannot change where our ores generate. NeoForge has biome modifiers for that. Fabric API on 1.21.1 takes such changes from code only, so the jar reads its own files once at the start. The config switch for the ores works on both.

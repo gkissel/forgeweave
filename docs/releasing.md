@@ -182,6 +182,23 @@ README's Gaps section says why each one isn't automated:
   back on brings everything back.
 - Line 220: Track B ores generate in Allthemodium's mining dimension.
 
+## Fabric
+
+The Fabric jar goes out as a beta, from a `fabric/<minecraft-version>` branch, through `.github/workflows/release-fabric.yml`. Tags look like this:
+
+```text
+mc1.21.1-fabric-v1.4.0-beta.1
+```
+
+- The version is the NeoForge version the branch has the content of, or the next one if it is ahead of the last release, and then `-beta.<n>`. Start again at `beta.1` for each version.
+- The `mc*-v*` tag ruleset covers these tags too, so they cannot be moved or deleted. No NeoForge tag has `-fabric-` in it, and `release.yml` leaves tags that do alone.
+- The workflow builds the jar, runs the Fabric GameTests, and only then publishes to Modrinth, CurseForge and a GitHub prerelease of its own. Loader Fabric, version type beta, Fabric API as a required dependency. It never touches a NeoForge release.
+- `scripts/fabric-release-version.sh` refuses a tag that is not a beta or not for the branch's Minecraft version.
+- `docs/fabric-beta-notes.md` is the changelog players read. Keep it true, and add what changed since the last beta.
+- A pull request that changes the workflow or the notes rehearses everything up to the publishing.
+
+Push each tag in its own `git push`, as below. Before the first beta, and whenever the mixins changed, run `scripts/compat/loaders/run_loaders.sh`, `scripts/fabric-client-headless.sh` and `scripts/compat/play/play.py survival --guest` with the built jar. The development setup has other class names than the jar, so its tests cannot show that the mixins apply there.
+
 ## Publishing
 
 From the branch or commit being released:
