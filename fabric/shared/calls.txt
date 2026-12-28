@@ -14,5 +14,11 @@ new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityType
 EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())
 new ParticleRenderType("FORGEWEAVE_SLASHES", => new ParticleRenderType("forgeweave:slashes",
 
+# See IBlockExtension: the name is ours on Fabric.
+void onBlockStateChange( => void forgeweave$onBlockStateChange(
+# Only NeoForge has the method, and no arrow of ours answers it.
+arrow.isInfinite(ammo, bow, player) => false
+sprite.getPixelRGBA(0, => sprite.contents().originalImage.getPixel(
+
 # JEI's page for smeltery fuels asks a fluid for its bucket through NeoForge.
 recipe.fluid().getBucket(new FluidStack(recipe.fluid(), recipe.amount())) => new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(recipe.fluid().getBucket()))

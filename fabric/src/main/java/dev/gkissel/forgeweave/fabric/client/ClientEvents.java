@@ -162,6 +162,49 @@ public final class ClientEvents {
         }
     }
 
+    /** The world's own entities and blocks are handed in for drawing, and more can go with them. Positions are relative to the camera. */
+    public static final class SubmitCustomGeometryEvent extends Event {
+        private final LevelRenderState state;
+        private final SubmitNodeCollector collector;
+        private final PoseStack poses;
+
+        public SubmitCustomGeometryEvent(LevelRenderState state, SubmitNodeCollector collector, PoseStack poses) {
+            this.state = state;
+            this.collector = collector;
+            this.poses = poses;
+        }
+
+        public LevelRenderState getLevelRenderState() {
+            return state;
+        }
+
+        public SubmitNodeCollector getSubmitNodeCollector() {
+            return collector;
+        }
+
+        public PoseStack getPoseStack() {
+            return poses;
+        }
+    }
+
+    /** What happens to the client's own level. */
+    public static final class LevelEvent {
+        /** The client shows this level no more. */
+        public static final class Unload extends Event {
+            private final ClientLevel level;
+
+            public Unload(ClientLevel level) {
+                this.level = level;
+            }
+
+            public ClientLevel getLevel() {
+                return level;
+            }
+        }
+
+        private LevelEvent() {}
+    }
+
     /** The outline of the block under the crosshair is known. */
     public static final class ExtractBlockOutlineRenderStateEvent extends Event {
         /** Draws something with the outline, and says whether the game leaves out its own. */

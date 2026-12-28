@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -112,7 +113,14 @@ public final class ClientLoading {
 
     private static void world(EventBus bus) {
         int[] ticks = {0};
+        ClientLevel[] shown = {null};
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (shown[0] != client.level) {
+                if (shown[0] != null) {
+                    bus.post(new ClientEvents.LevelEvent.Unload(shown[0]));
+                }
+                shown[0] = client.level;
+            }
             bus.post(new ClientEvents.ClientTickEvent.Post());
             if (client.getSingleplayerServer() == null && ++ticks[0] % CONFIG_WATCH_INTERVAL == 0) {
                 ConfigSync.readEdited();
@@ -146,6 +154,8 @@ public final class ClientLoading {
             }
             return !ours;
         });
+        LevelRenderEvents.COLLECT_SUBMITS.register(context -> bus.post(new ClientEvents.SubmitCustomGeometryEvent(
+                context.levelState(), context.submitNodeCollector(), context.poseStack())));
         LevelExtractionEvents.END_EXTRACTION.register(
                 context -> bus.post(new ClientEvents.ExtractLevelRenderStateEvent(context.level(), context.levelState())));
     }

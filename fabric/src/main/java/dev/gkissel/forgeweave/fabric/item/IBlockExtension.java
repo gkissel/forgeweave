@@ -29,6 +29,13 @@ public interface IBlockExtension {
         throw added();
     }
 
+    /**
+     * This block's state in the world went from {@code before} to {@code after}, or this block took another's place. Called
+     * on both sides. The name is our own, so no other mod's method can clash with it. That lets {@code AddedMethods} leave it
+     * out of {@code Block}, where it would win over the defaults of the interfaces our blocks implement.
+     */
+    default void forgeweave$onBlockStateChange(LevelReader level, BlockPos pos, BlockState before, BlockState after) {}
+
     private static AssertionError added() {
         return new AssertionError("BlockMixin did not apply");
     }
