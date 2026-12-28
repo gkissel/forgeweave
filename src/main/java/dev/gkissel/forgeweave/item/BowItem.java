@@ -6,10 +6,12 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -24,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -71,6 +74,7 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * held-hands-first then inventory-in-slot-order ({@code AmmoHelper#findAmmoFromInventory}: the
  * offhand equipment first, then hotbar, then the rest) and one is consumed unless the player has
  * infinite materials, in which case a plain arrow is conjured ({@code getCreativeProjectileStack}).
+ * Infinity and its like change that as on a vanilla bow ({@link #ammoCost}, issue #1661).
  *
  * <p>Pickup follows {@code BowCore#getProjectileEntity} exactly: creative arrows are
  * {@code CREATIVE_ONLY}, an arrow that cost no ammo is {@code DISALLOWED}, and an arrow that did cost
@@ -378,7 +382,11 @@ public class BowItem extends ToolItem {
         DraconicModules.Projectile projectile = DraconicModules.projectile(bow);
         velocity *= 1.0F + projectile.velocity();
 
-        if (level instanceof ServerLevel) {
+        if (level instanceof ServerLevel serverLevel) {
+            int ammoCost = ammoCost(ammo, bow, serverLevel, player);
+            if (ammoCost > ammo.getCount()) {
+                return; // as vanilla, where an enchantment can ask for more arrows than there are
+            }
             if (projectile.any()) {
                 EnergyBuffer.extract(bow, DraconicModules.shotEnergyCost(bow), false);
             }
@@ -397,9 +405,13 @@ public class BowItem extends ToolItem {
             }
             DamageXpLedger.toolId(bow); // before the arrow copies the bow, so the copy can be matched to it
             ItemStack toShoot = ammo.copy();
+            if (ammoCost == 0) {
+                // Vanilla's own mark for a free arrow: only a creative player can pick it up.
+                toShoot.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
+            }
             for (int i = 0; i < projectileCount; i++) {
                 // Splitting's consumeAmmoPerProjectile = false: only the first arrow costs ammo.
-                boolean usedAmmo = i == 0 && consumeAmmo(ammo, player);
+                boolean usedAmmo = i == 0 && consumeAmmo(ammo, player, ammoCost);
                 float shotInaccuracy = i == 0 ? inaccuracy : inaccuracy + SPLITTING_BONUS_INACCURACY;
                 AbstractArrow arrow =
                         createArrow(toShoot, bow, level, player, velocity, shotInaccuracy, usedAmmo, progress);
@@ -514,11 +526,26 @@ public class BowItem extends ToolItem {
     }
 
     /**
+     * How much of {@code ammo} a shot costs: what vanilla's {@code ProjectileWeaponItem#useAmmo} charges, so
+     * Infinity and every other enchantment with an {@code ammo_use} effect works as on a vanilla bow (issue
+     * #1661). A material arrow always costs one, whatever the enchantment says (maintainer decision).
+     */
+    private static int ammoCost(ItemStack ammo, ItemStack bow, ServerLevel level, Player player) {
+        if (player.hasInfiniteMaterials() || ammo.getItem() instanceof MaterialArrowItem) {
+            return 1;
+        }
+        if (ammo.getItem() instanceof ArrowItem arrow && arrow.isInfinite(ammo, bow, player)) {
+            return 0;
+        }
+        return Math.max(0, EnchantmentHelper.processAmmoUse(level, bow, ammo, 1));
+    }
+
+    /**
      * {@code BowCore#consumeAmmo}: a material arrow pays through its ammo counter
-     * ({@code IAmmo#useAmmo} -- one ammo, breaking at empty, #653); vanilla ammo is one off the
+     * ({@code IAmmo#useAmmo} -- one ammo, breaking at empty, #653); vanilla ammo is {@code cost} off the
      * stack, gone from the inventory when that empties it.
      */
-    protected boolean consumeAmmo(ItemStack ammo, Player player) {
+    protected boolean consumeAmmo(ItemStack ammo, Player player, int cost) {
         if (player.hasInfiniteMaterials()) {
             return false;
         }
@@ -530,7 +557,7 @@ public class BowItem extends ToolItem {
         if (ammo.getItem() instanceof MaterialArrowItem materialArrow) {
             return materialArrow.consumeShot(ammo, player);
         }
-        ammo.shrink(1);
+        ammo.shrink(cost);
         if (ammo.isEmpty()) {
             player.getInventory().removeItem(ammo);
         }
