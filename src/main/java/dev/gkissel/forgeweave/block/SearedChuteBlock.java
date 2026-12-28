@@ -26,7 +26,7 @@ import net.minecraft.util.RandomSource;
  * <p>It has no GUI of its own: it re-exposes the smeltery's melting inventory outside the walls, so a
  * hopper or pipe can feed the smeltery and pull items back out. See {@link SearedChuteBlockEntity}.
  */
-public class SearedChuteBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class SearedChuteBlock extends HorizontalDirectionalBlock implements EntityBlock, TierSpread.Wearer {
     public static final MapCodec<SearedChuteBlock> CODEC = simpleCodec(SearedChuteBlock::new);
 
     public SearedChuteBlock(Properties properties) {
