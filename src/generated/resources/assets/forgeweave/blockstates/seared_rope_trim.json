@@ -6,6 +6,18 @@
     "tier=end": {
       "model": "forgeweave:block/seared_rope_trim_end"
     },
+    "tier=kept_deep": {
+      "model": "forgeweave:block/seared_rope_trim_deep"
+    },
+    "tier=kept_end": {
+      "model": "forgeweave:block/seared_rope_trim_end"
+    },
+    "tier=kept_nether": {
+      "model": "forgeweave:block/seared_rope_trim_nether"
+    },
+    "tier=kept_standard": {
+      "model": "forgeweave:block/seared_rope_trim"
+    },
     "tier=nether": {
       "model": "forgeweave:block/seared_rope_trim_nether"
     },

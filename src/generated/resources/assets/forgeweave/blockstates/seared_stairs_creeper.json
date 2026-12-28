@@ -1,205 +1,820 @@
 {
   "variants": {
-    "facing=east,half=bottom,shape=inner_left": {
+    "facing=east,half=bottom,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "y": 270
     },
-    "facing=east,half=bottom,shape=inner_right": {
+    "facing=east,half=bottom,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep"
+    },
+    "facing=east,half=bottom,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end"
+    },
+    "facing=east,half=bottom,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether"
+    },
+    "facing=east,half=bottom,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner"
     },
-    "facing=east,half=bottom,shape=outer_left": {
+    "facing=east,half=bottom,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=east,half=bottom,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "y": 270
     },
-    "facing=east,half=bottom,shape=outer_right": {
+    "facing=east,half=bottom,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep"
+    },
+    "facing=east,half=bottom,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end"
+    },
+    "facing=east,half=bottom,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether"
+    },
+    "facing=east,half=bottom,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer"
     },
-    "facing=east,half=bottom,shape=straight": {
+    "facing=east,half=bottom,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep"
+    },
+    "facing=east,half=bottom,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end"
+    },
+    "facing=east,half=bottom,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether"
+    },
+    "facing=east,half=bottom,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper"
     },
-    "facing=east,half=top,shape=inner_left": {
+    "facing=east,half=top,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180
     },
-    "facing=east,half=top,shape=inner_right": {
+    "facing=east,half=top,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=east,half=top,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=east,half=top,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=east,half=top,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180,
       "y": 90
     },
-    "facing=east,half=top,shape=outer_left": {
+    "facing=east,half=top,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180
     },
-    "facing=east,half=top,shape=outer_right": {
+    "facing=east,half=top,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=east,half=top,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=east,half=top,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=east,half=top,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180,
       "y": 90
     },
-    "facing=east,half=top,shape=straight": {
+    "facing=east,half=top,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=east,half=top,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper",
       "uvlock": true,
       "x": 180
     },
-    "facing=north,half=bottom,shape=inner_left": {
+    "facing=north,half=bottom,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "y": 180
     },
-    "facing=north,half=bottom,shape=inner_right": {
+    "facing=north,half=bottom,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "y": 270
     },
-    "facing=north,half=bottom,shape=outer_left": {
+    "facing=north,half=bottom,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=north,half=bottom,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "y": 180
     },
-    "facing=north,half=bottom,shape=outer_right": {
+    "facing=north,half=bottom,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "y": 270
     },
-    "facing=north,half=bottom,shape=straight": {
+    "facing=north,half=bottom,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=north,half=bottom,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper",
       "uvlock": true,
       "y": 270
     },
-    "facing=north,half=top,shape=inner_left": {
+    "facing=north,half=top,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180,
       "y": 270
     },
-    "facing=north,half=top,shape=inner_right": {
+    "facing=north,half=top,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=north,half=top,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=north,half=top,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=north,half=top,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180
     },
-    "facing=north,half=top,shape=outer_left": {
+    "facing=north,half=top,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180,
       "y": 270
     },
-    "facing=north,half=top,shape=outer_right": {
+    "facing=north,half=top,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=north,half=top,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=north,half=top,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180
+    },
+    "facing=north,half=top,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180
     },
-    "facing=north,half=top,shape=straight": {
+    "facing=north,half=top,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=top,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper",
       "uvlock": true,
       "x": 180,
       "y": 270
     },
-    "facing=south,half=bottom,shape=inner_left": {
+    "facing=south,half=bottom,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep"
+    },
+    "facing=south,half=bottom,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end"
+    },
+    "facing=south,half=bottom,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether"
+    },
+    "facing=south,half=bottom,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner"
     },
-    "facing=south,half=bottom,shape=inner_right": {
+    "facing=south,half=bottom,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "y": 90
     },
-    "facing=south,half=bottom,shape=outer_left": {
+    "facing=south,half=bottom,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep"
+    },
+    "facing=south,half=bottom,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end"
+    },
+    "facing=south,half=bottom,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether"
+    },
+    "facing=south,half=bottom,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer"
     },
-    "facing=south,half=bottom,shape=outer_right": {
+    "facing=south,half=bottom,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "y": 90
     },
-    "facing=south,half=bottom,shape=straight": {
+    "facing=south,half=bottom,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=south,half=bottom,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper",
       "uvlock": true,
       "y": 90
     },
-    "facing=south,half=top,shape=inner_left": {
+    "facing=south,half=top,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180,
       "y": 90
     },
-    "facing=south,half=top,shape=inner_right": {
+    "facing=south,half=top,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=south,half=top,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=south,half=top,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=south,half=top,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180,
       "y": 180
     },
-    "facing=south,half=top,shape=outer_left": {
+    "facing=south,half=top,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180,
       "y": 90
     },
-    "facing=south,half=top,shape=outer_right": {
+    "facing=south,half=top,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=south,half=top,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=south,half=top,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=south,half=top,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180,
       "y": 180
     },
-    "facing=south,half=top,shape=straight": {
+    "facing=south,half=top,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=top,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper",
       "uvlock": true,
       "x": 180,
       "y": 90
     },
-    "facing=west,half=bottom,shape=inner_left": {
+    "facing=west,half=bottom,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "y": 90
     },
-    "facing=west,half=bottom,shape=inner_right": {
+    "facing=west,half=bottom,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "y": 180
     },
-    "facing=west,half=bottom,shape=outer_left": {
+    "facing=west,half=bottom,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=west,half=bottom,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "y": 90
     },
-    "facing=west,half=bottom,shape=outer_right": {
+    "facing=west,half=bottom,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "y": 180
     },
-    "facing=west,half=bottom,shape=straight": {
+    "facing=west,half=bottom,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,half=bottom,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper",
       "uvlock": true,
       "y": 180
     },
-    "facing=west,half=top,shape=inner_left": {
+    "facing=west,half=top,shape=inner_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=inner_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=inner_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=inner_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180,
       "y": 180
     },
-    "facing=west,half=top,shape=inner_right": {
+    "facing=west,half=top,shape=inner_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,half=top,shape=inner_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,half=top,shape=inner_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_inner_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,half=top,shape=inner_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_inner",
       "uvlock": true,
       "x": 180,
       "y": 270
     },
-    "facing=west,half=top,shape=outer_left": {
+    "facing=west,half=top,shape=outer_left,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=outer_left,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=outer_left,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=outer_left,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180,
       "y": 180
     },
-    "facing=west,half=top,shape=outer_right": {
+    "facing=west,half=top,shape=outer_right,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,half=top,shape=outer_right,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,half=top,shape=outer_right,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_outer_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 270
+    },
+    "facing=west,half=top,shape=outer_right,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper_outer",
       "uvlock": true,
       "x": 180,
       "y": 270
     },
-    "facing=west,half=top,shape=straight": {
+    "facing=west,half=top,shape=straight,tier=kept_deep": {
+      "model": "forgeweave:block/seared_stairs_creeper_deep",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=straight,tier=kept_end": {
+      "model": "forgeweave:block/seared_stairs_creeper_end",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=straight,tier=kept_nether": {
+      "model": "forgeweave:block/seared_stairs_creeper_nether",
+      "uvlock": true,
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=top,shape=straight,tier=standard": {
       "model": "forgeweave:block/seared_stairs_creeper",
       "uvlock": true,
       "x": 180,

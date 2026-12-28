@@ -46,6 +46,7 @@ import dev.gkissel.forgeweave.recipe.GatedShapelessRecipe;
 import dev.gkissel.forgeweave.recipe.GatedSmeltingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
+import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 
 /**
@@ -221,7 +222,7 @@ public record RecipeViewerContent(
      * Issue #1153: the vanilla crafting recipes a viewer must hide, i.e. every {@link
      * GatedShapedRecipe} and {@link GatedShapelessRecipe} whose result is off (the gadgets under
      * {@code gadgets}, the Modifier Worktable under its own toggle, the blocks, dusts and plates of a
-     * switched-off material group).
+     * switched-off material group), and every {@link SearedLookRecipe} with {@code searedLooks} off.
      * The 16 lists above (and {@link #drying}, read from the recipes the server sent) are Forgeweave's own; these live in the viewers' own crafting category, so
      * each plugin hides them there instead ({@link ForgeweaveJeiPlugin#onRuntimeAvailable}, and the EMI
      * plugin's {@code register}).
@@ -236,7 +237,8 @@ public record RecipeViewerContent(
      */
     public static List<RecipeHolder<CraftingRecipe>> disabledCrafting(Collection<RecipeHolder<CraftingRecipe>> crafting) {
         return crafting.stream()
-                .filter(holder -> holder.value() instanceof GatedShapedRecipe gated && !gated.familyEnabled()
+                .filter(holder -> holder.value() instanceof SearedLookRecipe && !SearedLookRecipe.enabled()
+                        || holder.value() instanceof GatedShapedRecipe gated && !gated.familyEnabled()
                         || holder.value() instanceof GatedShapelessRecipe shapeless && !shapeless.familyEnabled()
                         || holder.value() instanceof RetexturedShapedRecipe retextured && !retextured.familyEnabled()
                         || holder.id().identifier().getNamespace().equals(Forgeweave.MODID)

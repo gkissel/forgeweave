@@ -1,0 +1,7 @@
+{
+  "type": "forgeweave:seared_look",
+  "blocks": "#forgeweave:takes_seared_look",
+  "category": "building",
+  "look": "kept_end",
+  "material": "#c:end_stones"
+}
