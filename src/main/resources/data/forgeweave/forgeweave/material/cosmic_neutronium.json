@@ -53,18 +53,27 @@
   },
   "crafting_items": [
     {
-      "ingredient": "avaritia:neutronium_ingot",
+      "ingredient": "#forgeweave:ingots/cosmic_neutronium",
       "value": 144
     }
   ],
-  "repair_item": "avaritia:neutronium_ingot",
+  "repair_item": "#forgeweave:ingots/cosmic_neutronium",
   "cast_only": true,
   "enchantability": 15,
   "color": "#3F424D",
   "neoforge:conditions": [
     {
-      "type": "forgeweave:item_registered",
-      "value": "avaritia:neutronium_ingot"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "forgeweave:item_registered",
+          "value": "avaritia:neutronium_ingot"
+        },
+        {
+          "type": "forgeweave:item_registered",
+          "value": "avaritia:neutron_ingot"
+        }
+      ]
     }
   ]
 }

@@ -63,6 +63,7 @@ way: several mods that each add their own plates, gears, rods, wires and dusts o
 `common-metals.txt` runs the same way too: the real providers of the metals that melt and cast without a
 Forgeweave tool material (issue #1277). `create-spout.txt` also runs only by name: Create's spout pouring
 into the casting table and basin (issue #1333). Create has no 26.4 build, so on this branch it is a SKIP.
+`avaritia.txt` runs only by name too: Re:Avaritia, whose neutronium ingot has another id than AvaritiaNeo's.
 `ae2.txt` runs by name as well: Applied Energistics 2 networks that order from the Casters (issue #1329).
 One directive per line; `#` starts a comment.
 
