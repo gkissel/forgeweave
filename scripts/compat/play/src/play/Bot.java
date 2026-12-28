@@ -283,7 +283,18 @@ public final class Bot {
     }
 
     public int surface(int x, int z) {
-        return get(() -> mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
+        // A 1.21.1 client has the height map without leaves, but nobody fills it.
+        return get(() -> {
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+            while (pos.getY() > mc.level.getMinBuildHeight()) {
+                BlockState below = mc.level.getBlockState(pos.below());
+                if (!below.is(net.minecraft.tags.BlockTags.LEAVES) && (below.blocksMotion() || !below.getFluidState().isEmpty())) {
+                    break;
+                }
+                pos.move(Direction.DOWN);
+            }
+            return pos.getY();
+        });
     }
 
     /** Walks in one step: to the middle of a block. */
