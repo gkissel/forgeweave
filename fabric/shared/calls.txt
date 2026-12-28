@@ -9,3 +9,4 @@ player.connection.getConnectionType()); => );
 entity.getFluidHeight(fluid) => entity.getFluidHeight(fluid.builtInRegistryHolder().key())
 new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityTypes.of(
 EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())
+new ParticleRenderType("FORGEWEAVE_SLASHES", => new ParticleRenderType("forgeweave:slashes",

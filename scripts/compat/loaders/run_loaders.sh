@@ -4,7 +4,10 @@
 # differences.txt. Three passes: `bare` has nothing but Forgeweave (and Fabric API), `open` adds a plain item
 # for every partner item our load conditions name, and `off` turns the content toggles off. See README.md,
 # "Fabric against NeoForge".
+<<<<<<< HEAD
 # With FW_STAND_INS=1 the Fabric server registers a stand-in for every id the Fabric mod does not have yet.
+=======
+>>>>>>> origin/fabric/data
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 COMPAT=$(dirname "$HERE")
@@ -102,8 +105,7 @@ pass() { # pass <name> [probe suffix] [extra JVM argument] : both servers, with 
   local D=$DIR/fabric; mkdir -p "$D/mods"
   cp "$FABRIC_BASE/fabric-server-launch.jar" "$FABRIC_BASE/server.jar" "$D/"; ln -s "$FABRIC_BASE/libraries" "$D/libraries"
   cp "$DIR/neoforge/server.properties" "$DIR/neoforge/eula.txt" "$D/"
-  { echo "-Xmx${FW_SERVER_XMX:-6G}"; echo "-Dforgeweave.census=$DIR/fabric.census"; [ -z "$extra" ] || echo "$extra"
-    [ "${FW_STAND_INS:-0}" != 1 ] || echo "-Dforgeweave.standins=$DIR/neoforge.census"; } > "$D/user_jvm_args.txt"
+  { echo "-Xmx${FW_SERVER_XMX:-6G}"; echo "-Dforgeweave.census=$DIR/fabric.census"; [ -z "$extra" ] || echo "$extra"; } > "$D/user_jvm_args.txt"
   printf '#!/usr/bin/env bash\nexec "%s" @user_jvm_args.txt -jar fabric-server-launch.jar "$@"\n' "$FW_JAVA" > "$D/run.sh"; chmod +x "$D/run.sh"
   cp "$FABRIC_JAR" "$API_JAR" "$OUT/census-fabric$suffix.jar" "$D/mods/"
   if [ -d "$DIR/config" ]; then mkdir -p "$D/config"; cp -r "$DIR/config" "$D/config/forgeweave"; fi
@@ -118,6 +120,10 @@ mkdir -p "$OUT/off"; cp -r "$OUT/bare/neoforge/config/forgeweave" "$OUT/off/conf
 sed -i -E "s/^(\s*(${OFF//,/|}) = )true\s*\$/\1false/" "$OUT"/off/config/*-server.toml
 off=$(cat "$OUT"/off/config/*-server.toml | grep -cE "^\s*(${OFF//,/|}) = false\s*\$")
 [ "$off" = 12 ] || { echo "turned off $off toggles, expected 12" >&2; FAILED=1; }
+<<<<<<< HEAD
 pass off '' "-Dforgeweave.census.off=$OFF"
+=======
+pass off
+>>>>>>> origin/fabric/data
 python3 -I "$HERE/check.py" "$OUT" "$FABRIC_JAR" "$HERE" bare open off || FAILED=1
 exit $FAILED

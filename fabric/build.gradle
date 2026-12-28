@@ -220,6 +220,7 @@ def gametestWorld = file('run/gametest/world')
 tasks.matching { it.name == 'runFabricGameTest' }.configureEach {
     doFirst {
         gametestWorld.deleteDir()
+        gametestWorld.parentFile.mkdirs()
         new File(gametestWorld.parentFile, 'eula.txt').text = 'eula=true'
     }
 }
