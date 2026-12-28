@@ -16,7 +16,7 @@
     ],
     "fabric-gametest": [
       "dev.gkissel.forgeweave.fabric.gametest.BootGameTests",
-      "dev.gkissel.forgeweave.fabric.gametest.MetalBorderGameTests"
+      "dev.gkissel.forgeweave.fabric.gametest.BorderGameTests"
     ],
     "fabric-client-gametest": [
       "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest",

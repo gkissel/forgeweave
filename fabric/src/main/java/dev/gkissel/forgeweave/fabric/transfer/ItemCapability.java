@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.fabric.transfer;
 
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 import javax.annotation.Nullable;
@@ -13,10 +14,14 @@ public final class ItemCapability<T> {
     /** What other mods and the game's own items offer, before our own items are asked. */
     private final BiFunction<ItemStack, ItemAccess, T> others;
     private final ItemApiLookup<T, ItemAccess> ours;
+    /** Offers what our own items have to other mods. */
+    private final BiConsumer<BiFunction<ItemStack, ItemAccess, ? extends T>, ItemLike[]> outside;
 
-    ItemCapability(ItemApiLookup<T, ItemAccess> ours, BiFunction<ItemStack, ItemAccess, T> others) {
+    ItemCapability(ItemApiLookup<T, ItemAccess> ours, BiFunction<ItemStack, ItemAccess, T> others,
+            BiConsumer<BiFunction<ItemStack, ItemAccess, ? extends T>, ItemLike[]> outside) {
         this.ours = ours;
         this.others = others;
+        this.outside = outside;
     }
 
     @Nullable
@@ -30,5 +35,6 @@ public final class ItemCapability<T> {
 
     void register(BiFunction<ItemStack, ItemAccess, ? extends T> provider, ItemLike... items) {
         ours.registerForItems(provider::apply, items);
+        outside.accept(provider, items);
     }
 }

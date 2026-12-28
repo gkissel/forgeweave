@@ -16,6 +16,10 @@ public final class ItemAccess {
         this.context = context;
     }
 
+    static ItemAccess of(ContainerItemContext context) {
+        return new ItemAccess(context);
+    }
+
     /** A look at a stack that nothing is written back to. */
     public static ItemAccess forStack(ItemStack stack) {
         return new ItemAccess(ContainerItemContext.withConstant(stack));

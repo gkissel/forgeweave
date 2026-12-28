@@ -203,6 +203,10 @@ dependencies {
     implementation include("com.electronwill.night-config:core:${night_config_version}")
     implementation include("com.electronwill.night-config:toml:${night_config_version}")
 
+    // The energy other Fabric mods share, since Fabric API has none. MIT, and carried by the jar as most mods
+    // that use it do, so it is nothing a player has to download.
+    implementation include("teamreborn:energy:${energy_version}")
+
     // javax.annotation.Nullable, and JetBrains' annotations, which NeoForge has on its classpath. Only the
     // compiler needs them.
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'

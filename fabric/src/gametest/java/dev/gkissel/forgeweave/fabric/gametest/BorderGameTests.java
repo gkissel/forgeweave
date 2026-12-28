@@ -18,12 +18,17 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import team.reborn.energy.api.EnergyStorage;
+
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 
-/** An ingot of molten metal is worth an ingot on both sides of the border: 144 mB here, a ninth of a bucket there. */
-public final class MetalBorderGameTests {
+/**
+ * What other Fabric mods find when they reach into our blocks. An ingot of molten metal is worth an ingot on
+ * both sides: 144 mB here, a ninth of a bucket there.
+ */
+public final class BorderGameTests {
     private static final BlockPos TANK = new BlockPos(1, 1, 1);
 
     @GameTest
@@ -68,6 +73,19 @@ public final class MetalBorderGameTests {
         helper.assertTrue(FluidStorageUtil.interactWithFluidStorage(outside, player, InteractionHand.MAIN_HAND), "filled nothing");
         holds(helper, tank, 1440);
         helper.assertTrue(ItemStack.isSameItem(player.getMainHandItem(), full), "filled into " + player.getMainHandItem());
+        helper.succeed();
+    }
+
+    @GameTest
+    public void energyGoesIntoTheEnergizedTank(GameTestHelper helper) {
+        helper.setBlock(TANK, ForgeweaveBlocks.ENERGIZED_TANK.get());
+        EnergyStorage energy = EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(TANK), Direction.UP);
+        helper.assertTrue(energy != null, "no energy storage");
+        try (Transaction transaction = Transaction.openOuter()) {
+            helper.assertTrue(energy.insert(100, transaction) == 100, "took no energy");
+            transaction.commit();
+        }
+        helper.assertTrue(energy.getAmount() == 100, "holds " + energy.getAmount());
         helper.succeed();
     }
 
