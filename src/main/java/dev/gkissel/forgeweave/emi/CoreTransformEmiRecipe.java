@@ -49,7 +49,7 @@ final class CoreTransformEmiRecipe extends BasicEmiRecipe {
         super(ForgeweaveEmiCategories.CORE_TRANSFORM, id, PANEL.width(), PANEL.height());
         amount = recipe.amount();
         fromBlock = EmiStack.of(recipe.fromBlock());
-        fluid = EmiStack.of(recipe.fluid(), recipe.amount());
+        fluid = EmiFluids.of(recipe.fluid(), recipe.amount());
         toBlock = EmiStack.of(recipe.toBlock());
         inputs = List.of(fromBlock, fluid);
         outputs = List.of(toBlock);

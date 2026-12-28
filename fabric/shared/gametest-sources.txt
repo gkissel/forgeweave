@@ -13,4 +13,5 @@ dev/gkissel/forgeweave/savecompat/SaveCompatCorpusTest.java
 
 # The screenshot harness, which on Fabric only the client tests have.
 dev/gkissel/forgeweave/client/*Harness*.java
+dev/gkissel/forgeweave/emi/*Harness*.java
 !dev/gkissel/forgeweave/client/PonderHarnessCaptures.java

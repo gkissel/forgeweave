@@ -60,7 +60,7 @@ final class MeltingEmiRecipe extends BasicEmiRecipe {
         super(ForgeweaveEmiCategories.MELTING, id, PANEL.width(), PANEL.height());
         this.display = display;
         input = EmiArt.items(display.inputs());
-        result = EmiStack.of(display.fluid(), display.amount());
+        result = EmiFluids.of(display.fluid(), display.amount());
         inputs = List.of(input);
         outputs = List.of(result);
     }
@@ -82,7 +82,7 @@ final class MeltingEmiRecipe extends BasicEmiRecipe {
 
         if (!display.fuels().isEmpty()) {
             EmiIngredient fuels = EmiIngredient.of(display.fuels().stream()
-                    .map(fuel -> EmiStack.of(fuel.fluid(), FUEL_DISPLAY_AMOUNT))
+                    .map(fuel -> EmiFluids.of(fuel.fluid(), FUEL_DISPLAY_AMOUNT))
                     .toList());
             EmiArt.tank(widgets, fuels, FUEL_X, FUEL_Y, FUEL_WIDTH, FUEL_HEIGHT, FUEL_DISPLAY_AMOUNT)
                     .appendTooltip(shown -> EmiArt.line(fuelTemperature(shown)));

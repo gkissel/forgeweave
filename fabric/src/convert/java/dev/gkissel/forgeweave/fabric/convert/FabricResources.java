@@ -34,7 +34,7 @@ public final class FabricResources {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().serializeNulls().create();
 
     /** What the Fabric mod does without. {@code docs/fabric-data.md} says why for each. */
-    private static final Pattern LEFT_OUT = Pattern.compile("META-INF/.*|datapacks/.*|wthit_plugins\\.json"
+    private static final Pattern LEFT_OUT = Pattern.compile("META-INF/.*|datapacks/.*"
             + "|data/forgeweave/loot_modifiers/.*|data/neoforge/loot_modifiers/.*");
     private static final Pattern BIOME_MODIFIER = Pattern.compile("(data/[^/]+)/neoforge/(biome_modifier/.*)");
     private static final Pattern NEOFORGE_FOLDER = Pattern.compile("data/neoforge/.*|data/[^/]+/neoforge/.*");

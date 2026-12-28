@@ -84,7 +84,7 @@ class FabricResourcesTest {
 
     @Test
     void leavesOutWhatFabricDoesInCode() {
-        for (String path : List.of("data/forgeweave/loot_modifiers", "data/neoforge", "datapacks", "META-INF", "wthit_plugins.json")) {
+        for (String path : List.of("data/forgeweave/loot_modifiers", "data/neoforge", "datapacks", "META-INF")) {
             assertFalse(Files.exists(output.resolve(path)), path);
         }
     }

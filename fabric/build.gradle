@@ -220,6 +220,9 @@ dependencies {
         // JEI's own configuration library, which its release jar does not carry.
         modRuntimeOnly("net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}") { transitive = false }
     }
+    // EMI and WTHIT, for the players who have one of them instead of JEI and Jade.
+    modCompileOnly "maven.modrinth:emi:${emi_version}+fabric"
+    modCompileOnly "maven.modrinth:wthit:${fabric_wthit_version}"
     modCompileOnly "maven.modrinth:jade:${fabric_jade_version}"
     if (project.hasProperty('harnessDryingRackOnly')) {
         modRuntimeOnly "maven.modrinth:jade:${fabric_jade_version}"

@@ -18,6 +18,7 @@
     "client": ["dev.gkissel.forgeweave.fabric.client.ForgeweaveFabricClient"],
     "modmenu": ["dev.gkissel.forgeweave.fabric.client.ModMenuEntry"],
     "jei_mod_plugin": ["dev.gkissel.forgeweave.jei.ForgeweaveJeiPlugin"],
+    "emi": ["dev.gkissel.forgeweave.emi.ForgeweaveEmiPlugin"],
     "jade": ["dev.gkissel.forgeweave.jade.ForgeweaveJadePlugin"]
   },
   "accessWidener": "forgeweave.classtweaker",
