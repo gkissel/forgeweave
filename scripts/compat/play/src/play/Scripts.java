@@ -1,0 +1,16 @@
+package play;
+
+/** The scripts by name. */
+final class Scripts {
+    static void run(Bot bot, String name) throws Exception {
+        switch (name) {
+            case "loop" -> new Survival(bot).loop();
+            case "guest" -> new Survival(bot).guest();
+            case "after-restart" -> new Survival(bot).afterRestart();
+            case "frames" -> new Frames(bot).run();
+            default -> throw new IllegalArgumentException("no script " + name);
+        }
+    }
+
+    private Scripts() {}
+}

@@ -1,0 +1,647 @@
+#!/usr/bin/env python3
+"""Plays built jars in ordinary clients on an ordinary server, with no development setup around them.
+
+    play.py survival --fabric-jar forgeweave-fabric-X.jar [--mods a.jar b.jar ...] [--guest] [--minutes N]
+    play.py speed --fabric-jar ... --neoforge-jar ...
+
+Each client gets a hidden display of its own (sway with Xwayland), so nothing opens on the desktop. The game,
+its libraries and the loaders download once into ~/.cache/forgeweave-play. README.md has the scenarios.
+"""
+import argparse, hashlib, json, os, re, shutil, signal, subprocess, sys, tempfile, time, urllib.request, uuid
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+CACHE = Path(os.environ.get('FW_PLAY_CACHE', Path.home() / '.cache/forgeweave-play'))
+OUT = Path(os.environ.get('FW_PLAY_OUT', REPO / 'build/play'))
+JAVA = os.environ.get('FW_JAVA') or shutil.which('java')
+# A wrapper for the heavy processes, such as one that lowers their priority.
+NICE = os.environ.get('FW_PLAY_WRAP', '').split()
+PORT = int(os.environ.get('FW_PLAY_PORT', '25599'))
+
+
+def prop(name):
+    return re.search(rf'^{name}=(.*)$', (REPO / 'gradle.properties').read_text(), re.M).group(1).strip()
+
+
+MC, LOADER, FABRIC_API, NEO = prop('minecraft_version'), prop('fabric_loader_version'), prop('fabric_api_version'), prop('neo_version')
+
+
+def fetch(url, to, sha1=None):
+    to = Path(to)
+    if to.exists() and (not sha1 or hashlib.sha1(to.read_bytes()).hexdigest() == sha1):
+        return to
+    to.parent.mkdir(parents=True, exist_ok=True)
+    part = to.with_suffix(to.suffix + '.part')
+    request = urllib.request.Request(url, headers={'User-Agent': 'compat-play/1'})
+    with urllib.request.urlopen(request) as reply, open(part, 'wb') as out:
+        shutil.copyfileobj(reply, out)
+    if sha1 and hashlib.sha1(part.read_bytes()).hexdigest() != sha1:
+        raise SystemExit(f'{url} did not download whole')
+    part.rename(to)
+    return to
+
+
+def fetch_json(url, to):
+    return json.loads(fetch(url, to).read_text())
+
+
+# ---------------------------------------------------------------------------------------------- installs
+
+def allowed(rules):
+    """Whether launcher rules let something through on 64-bit Linux without extra features."""
+    verdict = not rules
+    for rule in rules:
+        system = rule.get('os', {})
+        if rule.get('features') or system.get('name', 'linux') != 'linux' or system.get('arch', 'x86_64') not in ('x86_64', 'amd64'):
+            continue
+        verdict = rule['action'] == 'allow'
+    return verdict
+
+
+def maven_path(name):
+    group, artifact, version, *rest = name.split(':')
+    classifier = '-' + rest[0] if rest else ''
+    return f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}{classifier}.jar"
+
+
+def vanilla():
+    index = fetch_json('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json', CACHE / f'manifest-{MC}.json')
+    url = next(version['url'] for version in index['versions'] if version['id'] == MC)
+    info = fetch_json(url, CACHE / f'versions/{MC}/{MC}.json')
+    fetch(info['downloads']['client']['url'], CACHE / f'versions/{MC}/{MC}.jar', info['downloads']['client']['sha1'])
+    assets = fetch_json(info['assetIndex']['url'], CACHE / f"assets/indexes/{info['assetIndex']['id']}.json")
+    loom = Path.home() / '.gradle/caches/fabric-loom/assets/objects'
+    for asset in assets['objects'].values():
+        path = f"{asset['hash'][:2]}/{asset['hash']}"
+        to = CACHE / 'assets/objects' / path
+        if not to.exists():
+            if (loom / path).exists():
+                to.parent.mkdir(parents=True, exist_ok=True)
+                os.link(loom / path, to)
+            else:
+                fetch(f'https://resources.download.minecraft.net/{path}', to)
+    return info
+
+
+def libraries(info):
+    jars = {}
+    for library in info['libraries']:
+        if not allowed(library.get('rules', [])):
+            continue
+        artifact = library.get('downloads', {}).get('artifact')
+        name = library['name'].split('@')[0]
+        parts = name.split(':')
+        key = (parts[0], parts[1], tuple(parts[3:]))
+        path = artifact['path'] if artifact else maven_path(name)
+        to = CACHE / 'libraries' / path
+        url = artifact['url'] if artifact else library['url'].rstrip('/') + '/' + path
+        if url:
+            fetch(url, to, artifact.get('sha1') if artifact else library.get('sha1'))
+        jars.setdefault(key, to)
+    return jars
+
+
+def client_install(loader):
+    """The class path, main class and extra arguments of a client, from the loader's own launcher profile."""
+    base = vanilla()
+    if loader == 'fabric':
+        profile = fetch_json(f'https://meta.fabricmc.net/v2/versions/loader/{MC}/{LOADER}/profile/json',
+                             CACHE / f'versions/fabric-{MC}-{LOADER}.json')
+    else:
+        target = CACHE / f'neoforge-client-{NEO}'
+        done = list(target.glob('versions/neoforge-*/*.json'))
+        if not done:
+            installer = fetch(f'https://maven.neoforged.net/releases/net/neoforged/neoforge/{NEO}/neoforge-{NEO}-installer.jar',
+                              target / 'installer.jar')
+            (target / 'launcher_profiles.json').write_text('{"profiles": {}}')
+            (target / f'versions/{MC}').mkdir(parents=True, exist_ok=True)
+            for suffix in ('jar', 'json'):
+                shutil.copy(CACHE / f'versions/{MC}/{MC}.{suffix}', target / f'versions/{MC}/{MC}.{suffix}')
+            subprocess.run([JAVA, '-jar', installer, '--installClient', target], cwd=target, check=True, stdout=subprocess.DEVNULL)
+            done = list(target.glob('versions/neoforge-*/*.json'))
+        profile = json.loads(done[0].read_text())
+        for made in (target / 'libraries').rglob('*.jar'):
+            to = CACHE / 'libraries' / made.relative_to(target / 'libraries')
+            if not to.exists():
+                to.parent.mkdir(parents=True, exist_ok=True)
+                os.link(made, to)
+    jars = libraries(profile)
+    for key, jar in libraries(base).items():
+        jars.setdefault(key, jar)
+    paths = list(dict.fromkeys(str(jar) for jar in jars.values()))
+    if loader == 'fabric':
+        paths.append(str(CACHE / f'versions/{MC}/{MC}.jar'))
+    words = {'${library_directory}': str(CACHE / 'libraries'), '${classpath_separator}': ':', '${version_name}': profile['id'],
+             '${natives_directory}': str(CACHE / 'natives'), '${launcher_name}': 'play', '${launcher_version}': '1',
+             '${classpath}': ':'.join(paths), '${primary_jar_name}': f'{MC}.jar'}
+
+    def flat(arguments):
+        for argument in arguments:
+            if isinstance(argument, dict):
+                if allowed(argument['rules']):
+                    value = argument['value']
+                    yield from ([value] if isinstance(value, str) else value)
+            else:
+                yield argument
+
+    def fill(text):
+        for word, value in words.items():
+            text = text.replace(word, value)
+        return text
+    jvm = [fill(a) for a in flat(base['arguments']['jvm']) if a not in ('-cp', '${classpath}')]
+    jvm += [fill(a).strip() for a in flat(profile['arguments'].get('jvm', []))]
+    game = [fill(a) for a in flat(profile['arguments'].get('game', []))]
+    return {'jvm': jvm, 'classpath': ':'.join(paths), 'main': profile['mainClass'], 'game': game, 'assets': base['assetIndex']['id']}
+
+
+def server_install(loader):
+    compat = Path(os.environ.get('FW_COMPAT_CACHE', Path.home() / '.cache/forgeweave-compat'))
+    base = compat / (f'fabric-{MC}-{LOADER}' if loader == 'fabric' else f'neoforge-{NEO}')
+    if not base.exists():
+        raise SystemExit(f'{base} is missing: scripts/compat/loaders/run_loaders.sh installs both servers')
+    return base
+
+
+# ---------------------------------------------------------------------------------------------- processes
+
+class Server:
+    def __init__(self, folder, loader, mods, properties, memory='2500M', world=None):
+        self.folder, self.loader, self.memory = Path(folder), loader, memory
+        base = server_install(loader)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        for item in base.iterdir():
+            to = self.folder / item.name
+            if not to.exists() and item.name not in ('mods', 'world', 'logs', 'config', 'installer.jar'):
+                os.symlink(item, to)
+        shutil.rmtree(self.folder / 'mods', ignore_errors=True)
+        (self.folder / 'mods').mkdir()
+        for mod in mods:
+            shutil.copy(mod, self.folder / 'mods')
+        if world and not (self.folder / 'world').exists():
+            shutil.copytree(world, self.folder / 'world')
+        (self.folder / 'eula.txt').write_text('eula=true\n')
+        settings = {'online-mode': 'false', 'server-port': PORT, 'spawn-protection': 0, 'view-distance': 12, 'simulation-distance': 8,
+                    'max-tick-time': -1, 'pause-when-empty-seconds': 0, 'motd': 'play', 'allow-flight': 'true', 'enforce-secure-profile': 'false', **properties}
+        (self.folder / 'server.properties').write_text(''.join(f'{key}={value}\n' for key, value in settings.items()))
+        (self.folder / 'ops.json').write_text(json.dumps([
+            {'uuid': offline(name), 'name': name, 'level': 4, 'bypassesPlayerLimit': True} for name in ('Host', 'Guest')]))
+
+    def start(self):
+        began = time.time()
+        if self.loader == 'fabric':
+            command = [JAVA, f'-Xmx{self.memory}', '-jar', 'fabric-server-launch.jar', 'nogui']
+        else:
+            arguments = next((self.folder / 'libraries/net/neoforged/neoforge').glob('*/unix_args.txt'))
+            command = [JAVA, f'-Xmx{self.memory}', f'@{arguments.relative_to(self.folder)}', 'nogui']
+        self.console = open(self.folder / 'console.out', 'ab')
+        self.start_at = self.console.tell()
+        self.process = subprocess.Popen(NICE + command, cwd=self.folder, stdin=subprocess.PIPE, stdout=self.console,
+                                        stderr=subprocess.STDOUT, start_new_session=True)
+        while 'Done (' not in self.text():
+            if self.process.poll() is not None or time.time() - began > 900:
+                raise SystemExit('the server did not start:\n' + self.text()[-3000:])
+            time.sleep(0.5)
+        self.boot = time.time() - began
+        print(f'server up in {self.boot:.1f}s', flush=True)
+        return self
+
+    def text(self):
+        with open(self.folder / 'console.out', 'rb') as file:
+            file.seek(self.start_at)
+            return file.read().decode(errors='replace')
+
+    def command(self, line, wait=1.0):
+        before = len(self.text())
+        self.process.stdin.write((line + '\n').encode())
+        self.process.stdin.flush()
+        time.sleep(wait)
+        return self.text()[before:]
+
+    def java(self):
+        """The game's own process, below whatever wraps it."""
+        found = subprocess.run(['pgrep', '-f', '-n', '--', f'-Xmx{self.memory} .*nogui'], capture_output=True, text=True).stdout.split()
+        return found[-1] if found else None
+
+    def stop(self):
+        if self.process.poll() is None:
+            self.command('stop', 0)
+            try:
+                self.process.wait(180)
+            except subprocess.TimeoutExpired:
+                os.killpg(self.process.pid, signal.SIGKILL)
+                raise SystemExit('the server did not stop')
+
+
+def offline(name):
+    digest = bytearray(hashlib.md5(f'OfflinePlayer:{name}'.encode()).digest())
+    digest[6] = digest[6] & 0x0f | 0x30
+    digest[8] = digest[8] & 0x3f | 0x80
+    return str(uuid.UUID(bytes=bytes(digest)))
+
+
+class Display:
+    """A hidden screen with a window manager, so that the client's window has the focus."""
+    def __init__(self):
+        self.work = Path(tempfile.mkdtemp(prefix='play-display-'))
+        (self.work / 'report.sh').write_text(f'printf "%s\\n" "$DISPLAY" > "{self.work}/display"\n')
+        (self.work / 'config').write_text('xwayland enable\ndefault_border none\ndefault_floating_border none\n'
+                                          f'output HEADLESS-1 resolution 1920x1080\nexec sh "{self.work}/report.sh"\n')
+        environment = {key: value for key, value in os.environ.items()
+                       if key not in ('DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE', 'SWAYSOCK', 'I3SOCK')}
+        self.environment = environment
+        self.process = subprocess.Popen(['sway', '-c', self.work / 'config'], stdout=open(self.work / 'sway.log', 'wb'), stderr=subprocess.STDOUT,
+                                        env={**environment, 'WLR_BACKENDS': 'headless', 'WLR_LIBINPUT_NO_DEVICES': '1'})
+        for _ in range(100):
+            if (self.work / 'display').exists() and (self.work / 'display').read_text().strip():
+                break
+            time.sleep(0.1)
+        self.name = (self.work / 'display').read_text().strip()
+        if not self.name or self.name == os.environ.get('DISPLAY'):
+            raise SystemExit('no hidden display')
+
+    def close(self):
+        self.process.terminate()
+        self.process.wait()
+        shutil.rmtree(self.work, ignore_errors=True)
+
+
+class Client:
+    def __init__(self, name, folder, loader, mods, script, shared, memory='2G', properties=(), options=()):
+        self.name, self.folder = name, Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(self.folder / 'mods', ignore_errors=True)
+        (self.folder / 'mods').mkdir()
+        for mod in mods:
+            shutil.copy(mod, self.folder / 'mods')
+        settings = {'soundCategory_master': '0.0', 'pauseOnLostFocus': 'false', 'onboardAccessibility': 'false', 'tutorialStep': 'none',
+                    'skipMultiplayerWarning': 'true', 'renderDistance': '12', 'enableVsync': 'false', 'joinedFirstServer': 'true',
+                    'guiScale': '0', **dict(options)}
+        (self.folder / 'options.txt').write_text(''.join(f'{key}:{value}\n' for key, value in settings.items()))
+        install = client_install(loader)
+        self.display = Display()
+        properties = {'play.script': script, 'play.shared': shared, 'play.server': f'localhost:{PORT}', **dict(properties)}
+        command = [JAVA, f'-Xmx{memory}', *[f'-D{key}={value}' for key, value in properties.items()], *install['jvm'],
+                   '-cp', install['classpath'], install['main'], *install['game'],
+                   '--username', name, '--version', MC, '--gameDir', self.folder, '--assetsDir', CACHE / 'assets',
+                   '--assetIndex', install['assets'], '--uuid', offline(name).replace('-', ''), '--accessToken', '0',
+                   '--width', '1920', '--height', '1080']
+        (self.folder / 'play.log').unlink(missing_ok=True)
+        self.process = subprocess.Popen(NICE + [str(part) for part in command], cwd=self.folder, start_new_session=True,
+                                        stdout=open(self.folder / 'console.out', 'wb'), stderr=subprocess.STDOUT,
+                                        env={**self.display.environment, 'DISPLAY': self.display.name})
+
+    def log(self):
+        path = self.folder / 'play.log'
+        return path.read_text() if path.exists() else ''
+
+    def java(self):
+        found = subprocess.run(['pgrep', '-f', '-n', '--', f'--username {self.name} '], capture_output=True, text=True).stdout.split()
+        return found[-1] if found else None
+
+    def wait(self, limit):
+        """Waits for the script to end, printing its log. Returns whether it got through."""
+        shown, began = 0, time.time()
+        while self.process.poll() is None and time.time() - began < limit:
+            text = self.log()
+            if len(text) > shown:
+                print(''.join(f'  {self.name}: {line}\n' for line in text[shown:].splitlines()), end='', flush=True)
+                shown = len(text)
+            time.sleep(2)
+        print(''.join(f'  {self.name}: {line}\n' for line in self.log()[shown:].splitlines()), end='', flush=True)
+        return self.log().rstrip().endswith('DONE')
+
+    def close(self):
+        if self.process.poll() is None:
+            try:
+                self.process.wait(60 if self.log().rstrip().endswith('DONE') else 1)
+            except subprocess.TimeoutExpired:
+                os.killpg(self.process.pid, signal.SIGKILL)
+                self.process.wait()
+        self.display.close()
+
+
+# ---------------------------------------------------------------------------------------------- the bot
+
+def driver(loader, mod):
+    """Compiles the bot against the mod's jar and the loader's, as another mod's author would."""
+    install = client_install(loader)
+    work = OUT / f'driver-{loader}'
+    shutil.rmtree(work, ignore_errors=True)
+    classes = work / 'classes'
+    classes.mkdir(parents=True)
+    path = install['classpath'] + ':' + str(mod)
+    if loader == 'fabric':
+        for nested in unpack(fabric_api(), work / 'api'):
+            path += ':' + str(nested)
+        (classes / 'fabric.mod.json').write_text(json.dumps({
+            'schemaVersion': 1, 'id': 'forgeweave_play', 'version': '1', 'environment': 'client',
+            'entrypoints': {'client': ['fabric.FabricPlay']}, 'depends': {'forgeweave': '*'}}))
+    else:
+        for jar in (CACHE / f'neoforge-client-{NEO}/libraries').rglob('*.jar'):
+            path += ':' + str(jar)
+        (classes / 'META-INF').mkdir()
+        (classes / 'META-INF/neoforge.mods.toml').write_text(
+            'modLoader="javafml"\nloaderVersion="[1,)"\nlicense="MIT"\n[[mods]]\nmodId="forgeweave_play"\nversion="1"\ndisplayName="play"\n')
+    sources = [*(HERE / 'src/play').glob('*.java'), *(HERE / f'src/{loader}').glob('*.java')]
+    javac = Path(JAVA).resolve().parent / 'javac'
+    subprocess.run([javac, '-nowarn', '-proc:none', '-Xlint:none', '-d', classes, '-cp', path, *sources], check=True)
+    jar = work / f'forgeweave-play-{loader}.jar'
+    subprocess.run([javac.parent / 'jar', '--create', '--file', jar, '-C', classes, '.'], check=True)
+    return jar
+
+
+def unpack(jar, to):
+    import zipfile
+    with zipfile.ZipFile(jar) as archive:
+        for name in archive.namelist():
+            if name.startswith('META-INF/jars/') and name.endswith('.jar'):
+                archive.extract(name, to)
+    return sorted(Path(to).rglob('*.jar'))
+
+
+def fabric_api():
+    return fetch('https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{0}/fabric-api-{0}.jar'.format(FABRIC_API.replace('+', '%2B')),
+                 CACHE / f'mods/fabric-api-{FABRIC_API}.jar')
+
+
+def heap(pid):
+    """Megabytes the game still holds after a full collection."""
+    if not pid:
+        return None
+    jcmd = Path(JAVA).resolve().parent / 'jcmd'
+    subprocess.run([jcmd, pid, 'GC.run'], capture_output=True)
+    text = subprocess.run([jcmd, pid, 'GC.heap_info'], capture_output=True, text=True).stdout
+    used = re.search(r'used (\d+)([KM])', text)
+    return None if not used else int(used.group(1)) // (1024 if used.group(2) == 'K' else 1)
+
+
+def problems(text):
+    """Lines a player would worry about."""
+    allowlist = [re.compile(line) for line in (HERE / 'log-allowlist.txt').read_text().splitlines() if line and not line.startswith('#')]
+    return [line for line in text.splitlines() if re.search(r'/(WARN|ERROR|FATAL)\]|Exception', line) and not any(a.search(line) for a in allowlist)]
+
+
+# ---------------------------------------------------------------------------------------------- scenarios
+
+def report(title, text):
+    found = problems(text)
+    print(f'{title}: {len(found)} lines worth a look')
+    for line, count in sorted({re.sub(r'^\[[^]]*\] ?', '', line): sum(line.split('] ', 1)[-1] == other.split('] ', 1)[-1] for other in found)
+                               for line in found}.items(), key=lambda pair: -pair[1])[:40]:
+        print(f'    {count}x {line[:300]}')
+
+
+def survival(options):
+    """The whole loop from an empty inventory, a second player, and what a session does to both."""
+    folder, shared = OUT / 'survival', OUT / 'survival/shared'
+    if not options.keep:
+        shutil.rmtree(folder, ignore_errors=True)
+        shutil.rmtree(shared, ignore_errors=True)
+    shared.mkdir(parents=True, exist_ok=True)
+    (shared / 'host-done').unlink(missing_ok=True)
+    bot = driver('fabric', options.fabric_jar)
+    server_mods = [fabric_api(), options.fabric_jar, *options.mods]
+    server = Server(folder / 'server', 'fabric', [mod for mod in server_mods if runs_on(mod, 'server')],
+                    {'level-seed': options.seed, 'gamemode': 'survival', 'difficulty': 'easy'}).start()
+    clients, passed = [], True
+    try:
+        first = heap(server.java())
+        client_mods = [*server_mods, bot]
+        host = Client('Host', folder / 'host', 'fabric', client_mods, 'loop', shared, properties={'play.from': options.step}.items())
+        clients.append(host)
+        guest = None
+        if options.guest:
+            guest = Client('Guest', folder / 'guest', 'fabric', client_mods, 'guest', shared, properties={'play.minutes': str(options.minutes)}.items())
+            clients.append(guest)
+        passed = host.wait(4 * 3600)
+        if guest:
+            if not passed:
+                (shared / 'host-done').write_text('')
+            passed &= guest.wait(options.minutes * 60 + 1200)
+        print(f'server heap after a collection: {first} MB at the start, {heap(server.java())} MB at the end')
+        for client in clients:
+            client.close()
+        report('server log', server.text())
+        for client in clients:
+            report(f'{client.name} log', (client.folder / 'console.out').read_text(errors='replace'))
+        clients.clear()
+        if passed:
+            server.stop()
+            server.start()
+            again = Client('Host', folder / 'host', 'fabric', client_mods, 'after-restart', shared)
+            clients.append(again)
+            passed = again.wait(900)
+            report('server log after the restart', server.text())
+    finally:
+        for client in clients:
+            client.close()
+        server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
+def scene():
+    """Commands for a flat world: a smeltery of the largest size at work, and 20 mobs that fight and do not die."""
+    sys.path.insert(0, str(HERE.parent))
+    from fixtures_to_cmds import compact, value_after
+    fixtures = REPO / 'src/test/resources/fixtures/save_compat'
+
+    def saved(name):
+        return compact(value_after((fixtures / f'{name}.snbt').read_text(), 'nbt'))
+    lines = ['gamerule advance_time false', 'gamerule advance_weather false', 'gamerule spawn_mobs false', 'gamerule mob_griefing false',
+             'time set midnight', 'difficulty hard', 'forceload add -32 -32 64 64',
+             'fill 0 -60 0 10 -54 10 forgeweave:seared_bricks', 'fill 1 -59 1 9 -54 9 air',
+             'fill 10 -58 1 10 -55 9 forgeweave:seared_glass', 'fill 0 -59 1 0 -59 9 forgeweave:seared_tank',
+             'setblock 5 -59 0 forgeweave:standard_core[facing=north]']
+    lines += [f'data merge block 0 -59 {z} {{tank:{{Fluid:{{amount:4000,id:"minecraft:lava"}}}}}}' for z in range(1, 10)]
+    lines += ['fill 30 -60 0 50 -60 20 minecraft:stone', 'fill 30 -59 0 50 -56 20 minecraft:glass hollow',
+              'fill 30 -56 0 50 -56 20 minecraft:light', 'fill 31 -59 1 49 -57 19 air']
+    armor = {slot: saved(f'm4_3_armor_{piece}') for slot, piece in
+             (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots'))}
+    weapon = saved('m3_5_tool_broadsword_smite_necrotic')
+    worn = 'equipment:{' + ','.join(f'{slot}:{item}' for slot, item in armor.items()) + f',mainhand:{weapon}}}'
+    tough = 'PersistenceRequired:1b,Health:1024f,attributes:[{id:"minecraft:max_health",base:1024d}]'
+    for i in range(10):
+        lines.append(f'summon zombie {33 + i} -59 5 {{{tough},{worn}}}')
+        lines.append(f'summon iron_golem {33 + i} -59 12 {{{tough}}}')
+    return lines
+
+
+def ore(server):
+    """Fills the smeltery's slots again, by the way items thrown in from above take."""
+    for i in range(24):
+        server.command(f'summon item {1.5 + i % 8} -55 {2.5 + i // 8 * 2} {{Item:{{id:"minecraft:raw_iron",count:64}}}}', 0.02)
+    time.sleep(3)
+
+
+def sprint(server, ticks):
+    """Milliseconds a tick takes when the server runs as fast as it can."""
+    before = len(server.text())
+    server.command(f'tick sprint {ticks}', 0.5)
+    began = time.time()
+    while 'Sprint completed' not in (said := server.text()[before:]) and time.time() - began < 600:
+        time.sleep(0.5)
+    found = re.findall(r'Sprint completed with .*?([\d.]+) ms per tick', said)
+    if not found:
+        raise SystemExit('no sprint result in\n' + said[-1500:])
+    return float(found[-1])
+
+
+def speed(options):
+    """The same world, the same Java and the same machine under each loader. Prints a table."""
+    folder = OUT / 'speed'
+    shutil.rmtree(folder, ignore_errors=True)
+    jars = {'fabric': options.fabric_jar, 'neoforge': options.neoforge_jar}
+    base = {'fabric': [fabric_api()], 'neoforge': []}
+    flat = {'level-type': 'minecraft\\:flat', 'level-seed': 'speed', 'generate-structures': 'false', 'view-distance': 10}
+    table = []
+
+    def row(what, unit, values):
+        table.append((what, unit, values))
+        print(f'{what}: ' + ', '.join(f'{loader} {value}' for loader, value in values.items()) + f' {unit}', flush=True)
+
+    # One world for both, saved by the Fabric server.
+    maker = Server(folder / 'maker', 'fabric', [*base['fabric'], jars['fabric']], flat).start()
+    for line in scene():
+        said = maker.command(line, 0.05)
+        if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
+            raise SystemExit(f'{line[:200]}\n{said}')
+    ore(maker)
+    print(maker.command('data get block 5 -59 0 structure', 2).strip()[-300:])
+    maker.command('save-all flush', 5)
+    maker.stop()
+
+    boots, plain, results = {}, {}, {}
+    for loader in ('fabric', 'neoforge'):
+        times = []
+        for run in range(3):
+            shutil.rmtree(folder / f'plain-{loader}', ignore_errors=True)
+            server = Server(folder / f'plain-{loader}', loader, base[loader], flat).start()
+            times.append(server.boot)
+            server.stop()
+        plain[loader] = round(sorted(times)[1], 1)
+        times, ticks = [], {}
+        for run in range(3):
+            shutil.rmtree(folder / loader, ignore_errors=True)
+            server = Server(folder / loader, loader, [*base[loader], jars[loader]], flat, world=folder / 'maker/world').start()
+            times.append(server.boot)
+            time.sleep(10)
+            sprint(server, 1200)  # warms the Java machine up
+            ore(server)
+            ticks.setdefault('smeltery and 20 mobs in combat', []).append(sprint(server, 2400))
+            server.command('kill @e[type=!player,type=!item]', 2)
+            ore(server)
+            ticks.setdefault('smeltery alone', []).append(sprint(server, 2400))
+            server.command('fill 0 -60 0 10 -54 10 air', 2)
+            server.command('kill @e[type=item]', 2)
+            ticks.setdefault('empty world', []).append(sprint(server, 2400))
+            if run == 2:
+                results.setdefault('heap', {})[loader] = heap(server.java())
+            server.stop()
+        boots[loader] = round(sorted(times)[1], 1)
+        for what, values in ticks.items():
+            results.setdefault(what, {})[loader] = sorted(values)
+    row('server start without Forgeweave', 's, median of 3', plain)
+    row('server start with it', 's, median of 3', boots)
+    for what in ('empty world', 'smeltery alone', 'smeltery and 20 mobs in combat'):
+        row(f'server tick, {what}', 'ms, 3 runs', results[what])
+    row('server heap after a collection', 'MB', results['heap'])
+
+    client = {}
+    for loader in ('fabric', 'neoforge'):
+        shutil.rmtree(folder / loader, ignore_errors=True)
+        server = Server(folder / loader, loader, [*base[loader], jars[loader]], flat, world=folder / 'maker/world').start()
+        try:
+            ore(server)
+            bot = driver(loader, jars[loader])
+            for run in range(3):
+                shared = folder / f'shared-{loader}'
+                shared.mkdir(exist_ok=True)
+                player = Client('Host', folder / f'client-{loader}', loader, [*base[loader], jars[loader], bot], 'frames', shared,
+                                options={'maxFps': '260', 'renderDistance': '10', 'guiScale': '0'}.items())
+                try:
+                    if not player.wait(900):
+                        raise SystemExit('the client did not finish')
+                    for what, value in re.findall(r'measured (.+?): ([\d.]+)', player.log()):
+                        client.setdefault(what, {}).setdefault(loader, []).append(float(value))
+                finally:
+                    player.close()
+        finally:
+            server.stop()
+    for what, values in client.items():
+        row(what, '3 runs', {loader: sorted(numbers) for loader, numbers in values.items()})
+    lines = ['| Measured | Fabric | NeoForge | Unit |', '| --- | --- | --- | --- |']
+    lines += [f"| {what} | {values.get('fabric')} | {values.get('neoforge')} | {unit} |" for what, unit, values in table]
+    (OUT / 'speed.md').write_text('\n'.join(lines) + '\n')
+    print('\n'.join(lines))
+    return True
+
+
+def computer(options):
+    """The matrix's CC: Tweaked rig (fixtures/cc-tweaked) on a Fabric server: a computer and a turtle work a smeltery."""
+    folder, rig = OUT / 'computer', HERE.parent / 'fixtures/cc-tweaked'
+    shutil.rmtree(folder, ignore_errors=True)
+    server = Server(folder, 'fabric', [fabric_api(), options.fabric_jar, *options.mods], {'level-type': 'minecraft\\:flat', 'generate-structures': 'false'})
+    disks = folder / 'world/computercraft'
+    scripts = sorted(rig.glob('*.lua'))
+    for lua in scripts:
+        for kind in ('computer', 'command_computer'):
+            to = disks / kind / lua.stem
+            to.mkdir(parents=True)
+            shutil.copy(lua, to / 'startup.lua')
+            (to / 'no-tank-methods').touch()
+    server.start()
+    passed = True
+    try:
+        for line in (rig / 'place.cmds').read_text().splitlines():
+            if line and not line.startswith('#'):
+                server.command(line, 0.1)
+        for lua in scripts:
+            began, result = time.time(), ''
+            while 'DONE' not in result and time.time() - began < 420:
+                time.sleep(1)
+                result = ''.join(path.read_text() for path in disks.glob(f'*/{lua.stem}/result.txt'))
+            lines = result.splitlines()
+            failed = [line for line in lines if line.startswith('FAIL')]
+            print(f"computer {lua.stem}: {sum(line.startswith('PASS') for line in lines)} checks passed, {len(failed)} failed"
+                  + ('' if 'DONE' in result else ', never finished'))
+            print(''.join(f'    {line}\n' for line in failed), end='')
+            passed &= not failed and 'DONE' in result
+        report('server log', server.text())
+    finally:
+        server.stop()
+    return passed
+
+
+def runs_on(mod, side):
+    """Whether a Fabric jar wants to be on that side."""
+    import zipfile
+    with zipfile.ZipFile(mod) as archive:
+        return json.loads(archive.read('fabric.mod.json'), strict=False).get('environment', '*') in ('*', side)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer'])
+    parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
+    parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
+    parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
+    parser.add_argument('--guest', action='store_true', help='a second player at the same time')
+    parser.add_argument('--minutes', type=int, default=0, help='how long the second player goes on at least')
+    parser.add_argument('--seed', default='forgeweave')
+    parser.add_argument('--step', default='', help='with --keep, the step to go on from')
+    parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
+    parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
+    options = parser.parse_args()
+    if options.pack:
+        jars = OUT / 'pack' / options.pack.stem
+        shutil.rmtree(jars, ignore_errors=True)
+        jars.mkdir(parents=True)
+        subprocess.run([sys.executable, '-I', HERE.parent / 'pack.py', 'mods', options.pack, jars], check=True)
+        options.mods += sorted(jars.glob('*.jar'))
+    sys.exit(0 if globals()[options.scenario](options) else 1)
+
+
+if __name__ == '__main__':
+    main()
