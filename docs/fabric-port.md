@@ -14,7 +14,7 @@ The integration branch is `fabric/26.4.1`, cut from `mc/26.4.1`. It targets Mine
 | `fabric/shared/gametest-*.txt` | The same three lists for the GameTests. |
 | `fabric/src/main/java/dev/gkissel/forgeweave/fabric/` | The stand-ins, the entry points and the Fabric API glue. |
 | `fabric/src/main/java/dev/gkissel/forgeweave/`, outside `fabric/` | The few shared files that have a Fabric version of their own, at the path of the original. |
-| `fabric/src/gametest/` | What the shared GameTests need on Fabric, and the client tests that take pictures. |
+| `fabric/src/gametest/` | What the shared GameTests need on Fabric, tests for what only Fabric has, and the client tests that take pictures. |
 
 There is one copy of every shared file, in `src/main/java`, and both loaders compile it.
 
@@ -45,7 +45,14 @@ An addon that registers tools, traits or modifiers from Java names a `Runnable` 
 - When a shared file is nothing but NeoForge wiring, leave it out of `sources.txt` and write the Fabric counterpart under `fabric/`.
 - Edit a shared file only when neither of those works. The edit must leave NeoForge as it was.
 - Mod id, registry ids and saved formats are the same on both loaders.
-- A metal ingot is 144 mB inside the mod. Convert at the border with other mods, whose Fabric ingot is a ninth of a bucket.
+
+### Fluids and energy at the border with other mods
+
+An ingot of molten metal is 144 mB inside the mod, as on NeoForge. Other Fabric mods count a ninth of a bucket (9,000 droplets) to an ingot, so `StorageAdapters` trades metals by the ingot: 144 mB of ours for 9,000 droplets of theirs. By volume, an ingot melted here would be worth almost 1.3 ingots in another mod's caster. Every other fluid crosses by volume, 1,000 mB to the bucket.
+
+Which fluids are metals comes from the fluid tag `forgeweave:ingot_metals`. The Fabric build writes it from the casting recipes, and a pack can add to it. Our own buckets of molten metal hold 1,000 mB for the player and just under seven ingots for other mods (`MetalBuckets`). The smallest amount of metal that crosses is 2 mB.
+
+Fabric API has no energy storage. Mods there share Team Reborn's Energy API (MIT), so the jar carries it and players download nothing. One unit of it is one FE.
 
 ### Packages and who owns them
 
@@ -69,9 +76,12 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
 | GameTests | `./gradlew runGameTestServer` | `./gradlew runFabricGameTest` |
-| Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh` |
+| Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
+| Client tests | | `scripts/fabric-client-headless.sh` |
 
-`./gradlew build` builds and unit-tests both. The Fabric jar is `fabric/build/libs/forgeweave-fabric-<version>.jar`, and the NeoForge one stays in `build/libs`. The server and GameTest runs need `eula=true` in `fabric/run/<run>/eula.txt`.
+`./gradlew build` builds and unit-tests both. The Fabric jar is `fabric/build/libs/forgeweave-fabric-<version>.jar`, and the NeoForge one stays in `build/libs`. `runFabricServer` needs `eula=true` in `fabric/run/server/eula.txt`.
+
+The screenshot harness takes the root's `-Pharness...` switches on Fabric too, and writes to `fabric/build/screenshots`.
 
 ## Status
 
