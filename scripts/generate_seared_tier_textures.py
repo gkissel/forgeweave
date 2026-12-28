@@ -2,9 +2,9 @@
 
 Each block a smeltery wall or floor accepts carries a `tier` blockstate (SearedTier), so it needs one
 texture per tier. The designer drew one brick per tier (`seared_bricks.png` and `seared_bricks_<tier>.png`).
-The End's is laid and shaded here, on the joints of the designer's, in the colours of END_BODY, END_MORTAR
-and END_FIRE. To give that tier another look, change those three lists and run this script and
-`generate_decorative_seared_textures.py`. Everything else is made here from the brick:
+The End's colours are read off its brick, specks and all. To change that tier, edit `seared_bricks_end.png`
+and run this script and `generate_decorative_seared_textures.py`; END_FIRE is the core's fire and the holes.
+Everything else is made here from the brick:
 
 - openings (glass, tank side, gauge, window, drain): the brick itself with a hole cut in it, after the
   designer's own `seared_tank_side_nether.png`;
@@ -29,6 +29,7 @@ Requires Pillow (`pip install pillow`).
 """
 from bisect import bisect_left, bisect_right
 from pathlib import Path
+from zlib import crc32
 
 from PIL import Image
 
@@ -39,15 +40,43 @@ ENERGIZED_ASSETS = RESOURCES / "assets/forgeweave/textures/block"
 UPSTREAM = RESOURCES / "resourcepacks/legacy/assets/forgeweave/textures/derived/block"
 
 
+def luma(colour: tuple) -> float:
+    return .3 * colour[0] + .59 * colour[1] + .11 * colour[2]
+
+
 def tones(text: str) -> list:
     return [tuple(int(colour[i:i + 2], 16) for i in (0, 2, 4)) for colour in text.split()]
 
 
-# The End's colours, each list from dark to light: End stone, the mortar, and the core's fire. The first two
-# of the fire are the shadow and the inside of every hole in the tier.
-END_BODY = tones("ab9c78 bdae89 cabd96 dacfa9 e3dab8 ebe4c8 f5f0dc")
-END_MORTAR = tones("5a3b6e 6e4d83 836396 9c7fac b79fc3 cbb8d3")
-END_FIRE = tones("1c0f2a 2c1840 6a2bc0 a64ff5 d698ff f8e6ff")
+# The End's brick, sorted into stone and mortar. Mortar is any clearly green pixel.
+END_PIXELS = [p[:3] for p in Image.open(ASSETS / "seared_bricks_end.png").convert("RGBA").get_flattened_data()]
+END_STONE = sorted((p for p in END_PIXELS if p[1] <= p[0] + 20), key=lambda p: (luma(p), p))
+END_GREENS = sorted({p for p in END_PIXELS if p[1] > p[0] + 20}, key=lambda p: (luma(p), p))
+# Six steps of the mortar from dark to light, for the blocks that draw their own joints.
+END_MORTAR = [END_GREENS[i * (len(END_GREENS) - 1) // 5] for i in range(6)]
+# The stone in seven steps from dark to light, each with every colour the designer gave it, and one colour
+# per step to draw with. `end_grain` then puts the other colours back.
+END_STEPS = [[] for _ in range(7)]
+for stone_ in END_STONE:
+    place = (luma(stone_) - luma(END_STONE[0])) / (luma(END_STONE[-1]) - luma(END_STONE[0]))
+    END_STEPS[min(6, int(place * 7))].append(stone_)
+# A step no stone fell in borrows the nearest one's colours, so an edited brick never breaks the script.
+END_STEPS = [step or min(filter(None, END_STEPS), key=lambda s: abs(END_STEPS.index(s) - i)) for i, step in enumerate(END_STEPS)]
+END_BODY = [step[len(step) // 2] for step in END_STEPS]
+
+
+def end_grain(image: Image.Image, seed: str) -> Image.Image:
+    """Swaps each stone pixel for one of the brick's own colours just as light, pink and green specks included."""
+    for x, y in ((x, y) for y in range(16) for x in range(16)):
+        colour = image.getpixel((x, y))[:3]
+        if colour in END_BODY:
+            step = END_STEPS[END_BODY.index(colour)]
+            image.putpixel((x, y), step[crc32(f"{seed}{x},{y}".encode()) % len(step)] + (255,))
+    return image
+
+
+# The core's fire from dark to light. The first two are the shadow and the inside of every hole in the tier.
+END_FIRE = tones("0b231c 14382c 17a06c 3cf0a4 a6ff8e f6ffcc")
 
 # Brick-body colours read off each brick, darkest first (every other colour in a brick is its mortar),
 # then the inside of a hole and the shadow its top and left edges cast.
@@ -61,7 +90,7 @@ PALETTES = {
          (56, 24, 30), (50, 28, 36), (59, 27, 32), (62, 30, 36), (68, 36, 42)],
         (28, 26, 27), (10, 9, 9)),
     "end": (
-        END_BODY, END_FIRE[1], END_FIRE[0]),
+        list(dict.fromkeys(END_STONE)), END_FIRE[1], END_FIRE[0]),
     "deep": (
         [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)],
         (17, 27, 33), (8, 12, 16)),
@@ -76,27 +105,9 @@ SPECK = (41, 223, 235)
 SPECK_REACH = 3
 
 # The designer's own files, which this script reads but never writes.
-HAND_DRAWN = {"seared_bricks_nether", "seared_bricks_deep", "seared_tank_side_nether", "seared_tank_top_nether"}
+HAND_DRAWN = {"seared_bricks_nether", "seared_bricks_end", "seared_bricks_deep",
+              "seared_tank_side_nether", "seared_tank_top_nether"}
 
-# The End's brick: `0` to `5` are its mortar and `a` to `g` its stone, both from dark to light. The mortar is
-# where the designer put it.
-END_BRICK = """
-12gfffffffffff10
-2gdccdcedecdddf2
-geccdcdddcddcdc4
-eddddddcdeddddc5
-edeeeddeddddcdc4
-bddeddddddedddb2
-1bbbbbbbbbbbbb20
-0124541000145410
-fffffff101gfffff
-ecdddedf1gdddedd
-dccdccec2eddcddd
-ddddddcc3edccddd
-cdedddec2edddcdd
-dddecddb3bdeddde
-bbbbbbb343bbbbbb
-0124323453223410"""
 # The End Core's mouth and vents on that brick, cold and burning: `u` to `z` are END_FIRE.
 END_CORE_COLD = """
 ................
@@ -403,9 +414,15 @@ def pattern(base: str, tier: str) -> Image.Image:
     greys = sorted(grey for grey in shades.values() if grey > MORTAR_MAX)
     rank = {g: (bisect_left(greys, g) + bisect_right(greys, g)) / 2 / len(greys) for g in set(greys)}
     result = Image.new("RGBA", source.size)
-    for at, grey in shades.items():
-        if grey > MORTAR_MAX:
-            result.putpixel(at, spread[int(rank[grey] * len(spread))] + (255,))
+    if tier == "end":  # a rank of its own for each pixel, so that one grey still gets the brick's specks
+        stones = sorted((at for at, grey in shades.items() if grey > MORTAR_MAX),
+                        key=lambda at: (shades[at], crc32(f"{base}{at}".encode())))
+        for index, at in enumerate(stones):
+            result.putpixel(at, spread[index * len(spread) // len(stones)] + (255,))
+    else:
+        for at, grey in shades.items():
+            if grey > MORTAR_MAX:
+                result.putpixel(at, spread[int(rank[grey] * len(spread))] + (255,))
     lay_mortar(result, [at for at, grey in shades.items() if grey <= MORTAR_MAX], tier)
     return result
 
@@ -591,17 +608,8 @@ def tank_top(tier: str) -> Image.Image:
     return result
 
 
-def end_brick() -> Image.Image:
-    colours = dict(zip("012345abcdefg", END_MORTAR + END_BODY))
-    result = Image.new("RGBA", (SIZE, SIZE))
-    for y, row in enumerate(END_BRICK.split()):
-        for x, cell in enumerate(row):
-            result.putpixel((x, y), colours[cell] + (255,))
-    return result
-
-
 def end_core_front(openings: str) -> Image.Image:
-    result, fire = end_brick(), dict(zip("uvwxyz", END_FIRE))
+    result, fire = brick("end"), dict(zip("uvwxyz", END_FIRE))
     for y, row in enumerate(openings.split()):
         for x, cell in enumerate(row):
             if cell in fire:
@@ -619,8 +627,7 @@ def unlit_core_front() -> Image.Image:
 
 
 def main() -> None:
-    save(end_brick(), "seared_bricks_end")
-    save(end_brick(), "end_core_side")
+    save(brick("end"), "end_core_side")
     save(end_core_front(END_CORE_COLD), "end_core_front_inactive")
     save(end_core_front(END_CORE_BURNING), "end_core_front_active")
     for tier in PALETTES:
