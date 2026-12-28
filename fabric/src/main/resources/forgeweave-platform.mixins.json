@@ -32,6 +32,7 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.ItemInHandRendererMixin",
+    "client.ItemModelGeneratorMixin",
     "client.ItemRendererMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",
