@@ -15,7 +15,8 @@
       "dev.gkissel.forgeweave.fabric.gametest.BootGameTests"
     ],
     "fabric-client-gametest": [
-      "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest"
+      "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest",
+      "dev.gkissel.forgeweave.fabric.gametest.BucketModelClientGameTest"
     ]
   },
   "mixins": ["forgeweave-gametest.mixins.json"],

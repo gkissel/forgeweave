@@ -10,8 +10,11 @@ The integration branch is `fabric/26.4.1`, cut from `mc/26.4.1`. It targets Mine
 | `fabric/` | The Fabric module, built with Loom. Holds only what Fabric needs extra. |
 | `fabric/shared/sources.txt` | Which files under `src/main/java` are part of the Fabric mod. |
 | `fabric/shared/types.txt` | Which class of ours stands in for each NeoForge class those files name. |
+| `fabric/shared/calls.txt` | The few calls that need other words on Fabric, such as constructors NeoForge changed. |
+| `fabric/shared/gametest-*.txt` | The same three lists for the GameTests. |
 | `fabric/src/main/java/dev/gkissel/forgeweave/fabric/` | The stand-ins, the entry points and the Fabric API glue. |
-| `fabric/src/gametest/` | GameTests that run on Fabric: server ones, and client ones that take pictures. |
+| `fabric/src/main/java/dev/gkissel/forgeweave/`, outside `fabric/` | The few shared files that have a Fabric version of their own, at the path of the original. |
+| `fabric/src/gametest/` | What the shared GameTests need on Fabric, and the client tests that take pictures. |
 
 There is one copy of every shared file, in `src/main/java`, and both loaders compile it.
 
@@ -28,6 +31,12 @@ The cost is that a stand-in must behave the way the shared code expects. Each on
 ### Events
 
 There is one bus, `EventBus.INSTANCE`, for mod loading and for the game. Shared code adds its listeners the way it does on NeoForge. A Fabric callback or a mixin builds the event and calls `EventBus.INSTANCE.post(event)`, then reads the answers back from the event. `hasListeners(type)` says whether building it is worth the trouble.
+
+### Starting up
+
+`ModLoading` runs the shared mod constructor from Fabric's entry point, then registers what it collected and posts the lifecycle events in NeoForge's order. `ClientLoading` does the client's half. `Subscribers` lists the classes that carry `@EventBusSubscriber`.
+
+An addon that registers tools, traits or modifiers from Java names a `Runnable` under the `forgeweave` entry point in its `fabric.mod.json`. It runs before the registration window closes, which is what depending on Forgeweave does on NeoForge.
 
 ### Rules for the Fabric side
 
@@ -69,10 +78,10 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works |
-| Empty mod on a Fabric server, client and GameTest server | Works |
-| Stand-ins for loading, config, registration, networking, menus, attachments, fluids, items and energy | Written, not run yet |
-| Shared sources on Fabric | Two files. With all 577 listed files switched on, 650 compile errors are left, mostly events (`fabric.event`), stack-aware item methods (`fabric.item`) and client rendering |
-| Data and assets, stations, tools, traits, smeltery | Not started |
+| Shared code on Fabric | 608 of the root's files outside the GameTests, and 246 GameTest files, compile for Fabric |
+| Dedicated server | Boots with no warning or error of ours: 84 materials, 3,026 recipes, all 12 datapack registries |
+| Shared GameTests | Running on Fabric, results below as they are worked through |
+| Client | Boots with the mod |
 
 ## Decisions players would notice
 

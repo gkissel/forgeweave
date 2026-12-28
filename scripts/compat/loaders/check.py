@@ -38,13 +38,13 @@ def kind(line):
         return f'tag in {f[1]}'
     if f[0] == 'entry' and f[1].endswith(':biome_modifier'):
         return 'biome modifiers'
-    return f[1] if f[0] == 'entry' else {'block': 'block states', 'feature': 'our ores in biomes', 'loot': 'loot added'}[f[0]]
+    return f[1] if f[0] == 'entry' else {'block': 'block states', 'advancement': 'advancement parents and criteria', 'feature': 'our ores in biomes', 'loot': 'loot added'}[f[0]]
 
 
 def key(line):
     """What a line is about, without what it says, so that a changed one is one difference and not two."""
     f = line.replace('neoforge:biome_modifier', 'fabric:biome_modifier').split('\t')
-    return '\t'.join(f[:{'recipe': 2, 'tag': 3, 'block': 2, 'entry': 3, 'feature': 4, 'loot': 3}[f[0]]])
+    return '\t'.join(f[:{'recipe': 2, 'tag': 3, 'block': 2, 'advancement': 2, 'entry': 3, 'feature': 4, 'loot': 3}[f[0]]])
 
 
 def compare(neo, fabric, reasons):
