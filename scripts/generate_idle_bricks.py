@@ -49,7 +49,8 @@ def lists():
     for tier in ("nether", "end", "deep"):
         yield tier, f"seared_bricks_{tier}", "seared_bricks", 8
         for part in ("core_side", "core_front_active", "core_front_inactive"):
-            yield tier, f"{tier}_{part}", None, 1
+            # The mouth of the End's core is as purple as its mortar: only the mask tells them apart.
+            yield tier, f"{tier}_{part}", f"{tier}_{part}" if tier == "end" else None, 1
         for name, strips in (PARTS | PATTERNS).items():
             yield tier, f"{name}_{tier}", name, strips
     yield "nether", "nether_core_v2_front_active", None, 1

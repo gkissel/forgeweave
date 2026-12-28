@@ -32,7 +32,8 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
 [[mixins]]
 config="forgeweave.mixins.json"
 
-# One mixin into the vanilla stonecutter menu, see dev.gkissel.forgeweave.mixin.StonecutterMenuMixin.
+# Mixins into vanilla: the stonecutter menu (dev.gkissel.forgeweave.mixin.StonecutterMenuMixin) and, on the client,
+# the texture atlas (TextureAtlasMixin).
 [[mixins]]
 config="forgeweave.vanilla.mixins.json"
 

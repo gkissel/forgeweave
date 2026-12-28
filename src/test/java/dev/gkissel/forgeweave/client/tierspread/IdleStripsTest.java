@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.client.tierspread;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,9 +10,11 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
 import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
@@ -20,6 +23,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.Test;
+
+import net.minecraft.resources.ResourceLocation;
 
 /** The strips {@code scripts/generate_idle_bricks.py} draws have to fit the still textures they move. */
 class IdleStripsTest {
@@ -133,5 +138,85 @@ class IdleStripsTest {
         assertEquals("seared_bricks_nether", IdleBricks.stillName("block/idle/seared_bricks_nether_3"));
         assertEquals("seared_bricks", IdleBricks.stillName("block/idle/seared_bricks_10"));
         assertEquals("seared_pillar_top", IdleBricks.stillName("block/seared_pillar_top"));
+    }
+
+    private static int[] pixels(BufferedImage image) {
+        return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+    }
+
+    private static int[] recoloured(int[] pixels, IntUnaryOperator change) {
+        return Arrays.stream(pixels).map(change).toArray();
+    }
+
+    @Test
+    void everyStripFitsTheTextureItIsShippedWith() throws IOException {
+        for (Path strip : strips()) {
+            assertTrue(IdleBricks.fits(pixels(still(name(strip))), pixels(ImageIO.read(strip.toFile()))), name(strip));
+        }
+    }
+
+    @Test
+    void aStripDoesNotFitAResourcePacksTexture() throws IOException {
+        for (Path strip : strips()) {
+            int[] still = pixels(still(name(strip)));
+            int[] moving = pixels(ImageIO.read(strip.toFile()));
+            assertFalse(IdleBricks.fits(recoloured(still, pixel -> pixel ^ 0x808080), moving), name(strip) + " in other colours");
+            // the smallest change a pack can make, and only where the strip never moves
+            int[] touched = still.clone();
+            for (int i = 0; i < touched.length; i++) {
+                if (touched[i] >>> 24 != 0 && rests(moving, i)) {
+                    touched[i] ^= 1;
+                    break;
+                }
+            }
+            assertFalse(IdleBricks.fits(touched, moving), name(strip) + " with one other pixel");
+        }
+    }
+
+    @Test
+    void aPackThatOnlyRecoloursTheMortarIsNoticed() throws IOException {
+        for (Path strip : strips()) {
+            int[] still = pixels(still(name(strip)));
+            int[] moving = pixels(ImageIO.read(strip.toFile()));
+            for (int i = 0; i < still.length; i++) {
+                if (!rests(moving, i)) {
+                    still[i] ^= 0x808080;
+                }
+            }
+            assertFalse(IdleBricks.fits(still, moving), name(strip));
+        }
+    }
+
+    @Test
+    void aStripDoesNotFitATextureOfAnotherSizeOrOneThatMovesItself() throws IOException {
+        BufferedImage still = still("seared_bricks_nether_1");
+        BufferedImage large = new BufferedImage(2 * SIZE, 2 * SIZE, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < 4 * SIZE * SIZE; i++) {
+            large.setRGB(i % (2 * SIZE), i / (2 * SIZE), still.getRGB(i % (2 * SIZE) / 2, i / (2 * SIZE) / 2));
+        }
+        for (Path strip : strips()) {
+            if (name(strip).startsWith("seared_bricks_nether_")) {
+                int[] moving = pixels(ImageIO.read(strip.toFile()));
+                assertFalse(IdleBricks.fits(pixels(large), moving), name(strip) + " on a 32x texture");
+                assertFalse(IdleBricks.fits(moving, moving), name(strip) + " on a texture with frames");
+            }
+        }
+    }
+
+    private static boolean rests(int[] strip, int pixel) {
+        for (int at = pixel; at < strip.length; at += SIZE * SIZE) {
+            if (strip[at] != strip[pixel]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Test
+    void onlyOurOwnStripsAreTakenFromTheAtlas() {
+        assertTrue(IdleBricks.isStrip(ResourceLocation.fromNamespaceAndPath("forgeweave", "block/idle/seared_bricks_1")));
+        assertFalse(IdleBricks.isStrip(ResourceLocation.fromNamespaceAndPath("othermod", "block/idle/seared_bricks_1")));
+        assertFalse(IdleBricks.isStrip(ResourceLocation.fromNamespaceAndPath("forgeweave", "block/molten_metal")));
+        assertFalse(IdleBricks.isStrip(ResourceLocation.withDefaultNamespace("block/water_still")));
     }
 }

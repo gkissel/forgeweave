@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.client.tierspread;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,15 +9,19 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+
+import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -53,11 +58,11 @@ import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
  * a wall does not move in step. The blockstates and the still textures know nothing of this: item icons, the
  * joint masks and resource packs keep working with the still ones.
  *
- * <p>The strips are taken out of the atlas's own animations and updated from here. That lets the option switch
+ * <p>The strips are taken out of the atlas's own animations ({@code mixin.TextureAtlasMixin}) and updated from here. That lets the option switch
  * them off at once, and only the strips of blocks in view are updated, so without any they cost nothing.
  */
 @EventBusSubscriber(modid = "forgeweave", value = Dist.CLIENT)
-final class IdleBricks {
+public final class IdleBricks {
     static final String FOLDER = "block/idle/";
     /** The plain Standard brick: half of those have no ember. */
     private static final String QUIET = "seared_bricks";
@@ -68,6 +73,8 @@ final class IdleBricks {
         final TextureAtlasSprite moving;
         /** Whether a chunk was built with it. Set from the threads that do so. */
         volatile boolean used;
+        /** Null if another mod switched this animation off. */
+        @Nullable
         private TextureAtlasSprite.Ticker ticker;
 
         private Strip(TextureAtlasSprite still, TextureAtlasSprite moving) {
@@ -97,10 +104,14 @@ final class IdleBricks {
     }
 
     private static final long NEW_BUILD = 1000;
+    /** How far the still colour of a pixel may lie outside those it takes in a strip. */
+    private static final int STRAY = 48;
     private static final int SIZE = SectionPos.SECTION_SIZE;
 
     /** The strips of each still texture; null among them stands for a block that stays still. */
     private static volatile Map<TextureAtlasSprite, Strip[]> strips = Map.of();
+    /** The same strips by the sprite they are drawn with. */
+    private static volatile Map<TextureAtlasSprite, Strip> bySprite = Map.of();
     private static final Map<Long, Section> SECTIONS = new ConcurrentHashMap<>();
     /** Where {@link #forgetEmpty} is in the sections. */
     private static Iterator<Long> checking = Collections.emptyIterator();
@@ -113,6 +124,22 @@ final class IdleBricks {
     static String stillName(String path) {
         String name = path.substring(path.lastIndexOf('/') + 1);
         return path.startsWith(FOLDER) ? name.substring(0, name.lastIndexOf('_')) : name;
+    }
+
+    public static boolean isStrip(ResourceLocation sprite) {
+        return sprite.getNamespace().equals("forgeweave") && sprite.getPath().startsWith(FOLDER);
+    }
+
+    /** Takes the animation of a strip from the atlas that has just made it. @return null, so that the atlas leaves it alone */
+    @Nullable
+    public static TextureAtlasSprite.Ticker take(TextureAtlasSprite sprite, @Nullable TextureAtlasSprite.Ticker ticker) {
+        Strip strip = bySprite.get(sprite);
+        if (strip != null) {
+            strip.ticker = ticker;
+        } else if (ticker != null) {
+            ticker.close(); // it does not fit its still texture, and no block shows it
+        }
+        return null;
     }
 
     @SubscribeEvent
@@ -132,19 +159,18 @@ final class IdleBricks {
                     continue;
                 }
                 TextureAtlasSprite base = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS, still));
-                List<Strip> all = new ArrayList<>();
-                for (ResourceLocation sprite : sprites) {
-                    TextureAtlasSprite moving = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS, sprite));
-                    if (belongs(base, moving)) {
-                        all.add(new Strip(base, moving));
-                    }
-                }
-                if (!all.isEmpty()) {
+                List<Strip> all = sprites.stream()
+                        .map(sprite -> new Strip(base, event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS, sprite)))).toList();
+                // All or none: a pixel that one strip moves may rest in another, and only there shows that the brick is another one.
+                if (all.stream().allMatch(strip -> fits(strip.still, strip.moving))) {
                     found.put(base, all.toArray(new Strip[name.equals(QUIET) ? all.size() * 2 : all.size()]));
                 }
                 return;
             }
         });
+        Map<TextureAtlasSprite, Strip> sprites = new IdentityHashMap<>();
+        found.values().forEach(all -> Arrays.stream(all).filter(Objects::nonNull).forEach(strip -> sprites.put(strip.moving, strip)));
+        bySprite = sprites;
         strips = found;
         Map<BakedModel, BakedModel> done = new HashMap<>();
         event.getModels().replaceAll((id, model) -> id.id().getNamespace().equals("forgeweave") && !id.variant().equals(ModelResourceLocation.INVENTORY_VARIANT)
@@ -165,32 +191,61 @@ final class IdleBricks {
         return quads.stream().anyMatch(quad -> moves(quad.getSprite())) ? new IdleModel(model) : model;
     }
 
+    private static boolean fits(TextureAtlasSprite still, TextureAtlasSprite moving) {
+        SpriteContents one = still.contents();
+        SpriteContents all = moving.contents();
+        // A pack may animate the still texture itself. Then that is what the player wants to see.
+        return one.getUniqueFrames().count() == 1 && one.width() == all.width() && one.height() == all.height()
+                && fits(pixels(one.getOriginalImage()), pixels(all.getOriginalImage()));
+    }
+
+    private static int[] pixels(NativeImage image) {
+        int[] pixels = new int[image.getWidth() * image.getHeight()];
+        for (int i = 0; i < pixels.length; i++) {
+            pixels[i] = image.getPixelRGBA(i % image.getWidth(), i / image.getWidth());
+        }
+        return pixels;
+    }
+
     /**
      * Whether a strip still fits the still texture. A resource pack that changes the brick does not know of the
-     * strips: then the pixels that never move differ, and that brick just stays still.
+     * strips, and then its brick just stays still. A pixel that never moves has to be the very same. One that
+     * moves has to lie among the colours it takes, give or take {@link #STRAY}.
+     *
+     * @param still the pixels of the still texture, row by row
+     * @param strip the same of the strip, whose frames lie below one another
      */
-    private static boolean belongs(TextureAtlasSprite still, TextureAtlasSprite moving) {
-        int width = still.contents().width();
-        int height = still.contents().height();
-        if (moving.contents().width() != width || moving.contents().height() != height || moving.contents().getUniqueFrames().count() < 2) {
+    static boolean fits(int[] still, int[] strip) {
+        if (strip.length < 2 * still.length || strip.length % still.length != 0) {
             return false;
         }
-        NativeImage one = still.contents().getOriginalImage();
-        NativeImage all = moving.contents().getOriginalImage();
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int first = all.getPixelRGBA(x, y);
-                boolean rests = true;
-                for (int frame = height; frame < all.getHeight() && rests; frame += height) {
-                    rests = all.getPixelRGBA(x, y + frame) == first;
+        for (int i = 0; i < still.length; i++) {
+            boolean clear = still[i] >>> 24 == 0;
+            for (int shift = 0; shift < 32; shift += 8) {
+                int least = 255;
+                int most = 0;
+                for (int at = i; at < strip.length; at += still.length) {
+                    clear &= strip[at] >>> 24 == 0;
+                    least = Math.min(least, strip[at] >>> shift & 255);
+                    most = Math.max(most, strip[at] >>> shift & 255);
                 }
-                int pixel = one.getPixelRGBA(x, y);
-                if (rests && pixel != first && (pixel >>> 24 != 0 || first >>> 24 != 0)) {
+                int stray = moves(still.length, strip, i) ? STRAY : 0;
+                int value = still[i] >>> shift & 255;
+                if (!clear && (value < least - stray || value > most + stray)) {
                     return false;
                 }
             }
         }
         return true;
+    }
+
+    private static boolean moves(int size, int[] strip, int pixel) {
+        for (int at = pixel; at < strip.length; at += size) {
+            if (strip[at] != strip[pixel]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The strip a quad with this texture gets at a position, or null if it stays still. */
@@ -257,51 +312,40 @@ final class IdleBricks {
         if (!atlas.location().equals(TextureAtlas.LOCATION_BLOCKS)) {
             return;
         }
-        live.forEach(strip -> strip.ticker.close());
-        Map<TextureAtlasSprite, Strip> ours = new IdentityHashMap<>();
-        for (Strip[] all : strips.values()) {
-            for (Strip strip : all) {
-                if (strip != null) {
-                    ours.put(strip.moving, strip);
-                }
+        for (Strip strip : live) {
+            if (strip.ticker != null) {
+                strip.ticker.close();
             }
         }
-        live = List.copyOf(ours.values());
+        live = List.copyOf(bySprite.values());
         moved = true;
         SECTIONS.clear();
-        // The atlas's own list does not say whose a ticker is, so it is made again without the strips.
-        List<TextureAtlasSprite.Ticker> others = new ArrayList<>();
-        for (TextureAtlasSprite sprite : atlas.getTextures().values()) {
-            TextureAtlasSprite.Ticker ticker = sprite.createTicker();
-            if (ours.containsKey(sprite)) {
-                ours.get(sprite).ticker = ticker;
-            } else if (ticker != null && !sprite.contents().name().getPath().startsWith(FOLDER)) {
-                others.add(ticker);
-            } else if (ticker != null) {
-                ticker.close();
-            }
-        }
-        atlas.animatedTextures.forEach(TextureAtlasSprite.Ticker::close);
-        atlas.animatedTextures = List.copyOf(others);
+        atlas.bind();
+        live.stream().filter(strip -> strip.ticker == null).forEach(IdleBricks::showStill);
+    }
+
+    private static void showStill(Strip strip) {
+        strip.still.contents().uploadFirstFrame(strip.moving.getX(), strip.moving.getY());
     }
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        boolean moves = ForgeweaveClientConfig.BRICK_ANIMATION.get();
-        if (mc.level == null || live.isEmpty() || (moves ? mc.isPaused() : !moved)) {
+        if (mc.level == null || live.isEmpty()) {
             return;
         }
+        // Kept up with the option off as well: it may be switched on again, and the list must not grow until then.
         forgetEmpty(mc);
-        Set<TextureAtlasSprite> shown = moves ? inView(mc) : Set.of();
-        if (moves && shown.isEmpty()) {
+        Set<TextureAtlasSprite> shown = inView(mc);
+        boolean moves = ForgeweaveClientConfig.BRICK_ANIMATION.get();
+        if (moves ? mc.isPaused() || shown.isEmpty() : !moved) {
             return;
         }
         mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).bind();
         for (Strip strip : live) {
             if (!moves) {
-                strip.still.contents().uploadFirstFrame(strip.moving.getX(), strip.moving.getY());
-            } else if (strip.used && shown.contains(strip.still)) {
+                showStill(strip);
+            } else if (strip.ticker != null && strip.used && shown.contains(strip.still)) {
                 strip.ticker.tickAndUpload();
             }
         }
