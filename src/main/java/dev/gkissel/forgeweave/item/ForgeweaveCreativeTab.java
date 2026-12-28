@@ -719,7 +719,11 @@ public final class ForgeweaveCreativeTab {
                 .filter(SearedLookItem.class::isInstance).toList();
         for (SearedLook look : SearedLook.KEPT) {
             for (Item block : blocks) {
-                output.accept(look.on(new ItemStack(block)), block == ForgeweaveItems.SEARED_BRICKS.get()
+                ItemStack stack = look.on(new ItemStack(block));
+                if (SearedLook.of(stack) == null) {
+                    continue; // Standard stairs and slabs are the plain ones, already listed.
+                }
+                output.accept(stack, block == ForgeweaveItems.SEARED_BRICKS.get()
                         ? CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS : CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
             }
         }

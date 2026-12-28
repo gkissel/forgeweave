@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_slab_tile"
+  "parent": "forgeweave:block/seared_slab_tile",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_slab_tile_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_slab_tile_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_slab_tile_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

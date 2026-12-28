@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_stairs_cobblestone"
+  "parent": "forgeweave:block/seared_stairs_cobblestone",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_stairs_cobblestone_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_stairs_cobblestone_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_stairs_cobblestone_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

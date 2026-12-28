@@ -106,12 +106,12 @@ public class SearedLookRecipe extends CustomRecipe {
                 return ItemStack.EMPTY;
             }
         }
-        // Crafting on the look a block already keeps would only waste the material.
-        if (!paid || count == 0 || count > block.getMaxStackSize() || SearedLook.of(block) == look
-                || !ContentFamilies.itemEnabled(block.getItem())) {
+        if (!paid || count == 0 || count > block.getMaxStackSize() || !ContentFamilies.itemEnabled(block.getItem())) {
             return ItemStack.EMPTY;
         }
-        return look.on(block.copyWithCount(count));
+        ItemStack made = look.on(block.copyWithCount(count));
+        // Crafting on the look a block already has would only waste the material.
+        return ItemStack.isSameItemSameComponents(made, block) ? ItemStack.EMPTY : made;
     }
 
     /** Whether looks can be crafted at all right now. */
@@ -132,9 +132,10 @@ public class SearedLookRecipe extends CustomRecipe {
         return grid;
     }
 
-    /** The blocks a viewer can show going in, those of a switched-off family left out. */
+    /** The blocks a viewer can show going in: those the look changes, a switched-off family left out. */
     public List<ItemStack> displayBlocks() {
-        return new ArrayList<>(Arrays.stream(blocks.getItems()).filter(ContentFamilies::itemEnabled).toList());
+        return new ArrayList<>(Arrays.stream(blocks.getItems()).filter(ContentFamilies::itemEnabled)
+                .filter(block -> !ItemStack.isSameItemSameComponents(look.on(block.copy()), block)).toList());
     }
 
     /** What comes out for each of {@link #displayBlocks}, in the same order. */

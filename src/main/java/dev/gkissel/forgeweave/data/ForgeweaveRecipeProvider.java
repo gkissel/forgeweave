@@ -1050,19 +1050,27 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         }
 
         for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
-            searedStairsAndSlab(recipeOutput, brownstone.block().get(), brownstone.stairs().get(), brownstone.slab().get());
+            stairsAndSlab(recipeOutput, StonecutterRecipe::new, brownstone.block().get(), brownstone.stairs().get(), brownstone.slab().get());
         }
     }
 
-    /** One seared variant's stairs + slab crafting and stonecutting recipes -- see {@link #buildSearedStairsSlabRecipes}. */
+    /**
+     * One seared variant's stairs + slab crafting and stonecutting recipes -- see {@link #buildSearedStairsSlabRecipes}.
+     * They are the gated types, which hand the look of the block on to what is made of it.
+     */
     private void searedStairsAndSlab(RecipeOutput recipeOutput, ItemLike base, ItemLike stairs, ItemLike slab) {
+        stairsAndSlab(gated(recipeOutput), GatedStonecutterRecipe::new, base, stairs, slab);
+    }
+
+    private void stairsAndSlab(RecipeOutput recipeOutput, SingleItemRecipe.Factory<?> cutting, ItemLike base, ItemLike stairs,
+            ItemLike slab) {
         String hasBase = "has_" + BuiltInRegistries.ITEM.getKey(base.asItem()).getPath();
 
         stairBuilder(stairs, Ingredient.of(base)).unlockedBy(hasBase, has(base)).save(recipeOutput);
         slabBuilder(RecipeCategory.BUILDING_BLOCKS, slab, Ingredient.of(base)).unlockedBy(hasBase, has(base)).save(recipeOutput);
 
-        stonecutting(recipeOutput, base, stairs, 1);
-        stonecutting(recipeOutput, base, slab, 2);
+        stonecutting(recipeOutput, cutting, base, stairs, 1);
+        stonecutting(recipeOutput, cutting, base, slab, 2);
     }
 
     /**
@@ -1366,7 +1374,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
             @Override
             public void accept(ResourceLocation id, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
                 output.accept(id, recipe instanceof ShapedRecipe shaped ? new GatedShapedRecipe(shaped)
-                        : new GatedShapelessRecipe((ShapelessRecipe) recipe), advancement, conditions);
+                        : recipe instanceof ShapelessRecipe shapeless ? new GatedShapelessRecipe(shapeless) : recipe,
+                        advancement, conditions);
             }
         };
     }

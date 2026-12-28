@@ -2,14 +2,17 @@ package dev.gkissel.forgeweave.recipe;
 
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -35,6 +38,16 @@ public class GatedShapedRecipe extends ShapedRecipe {
     @Override
     public boolean matches(CraftingInput input, Level level) {
         return ContentFamilies.itemEnabled(getResultItem(RegistryAccess.EMPTY)) && super.matches(input, level);
+    }
+
+    /**
+     * Seared stairs and slabs come out in the look of the blocks they are cut from. The swaps between
+     * patterns do not carry it, which makes them the way back to a plain block.
+     */
+    @Override
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        ItemStack made = super.assemble(input, registries);
+        return SearedLook.isTrim(made) ? SearedLook.carry(input.items(), made) : made;
     }
 
     @Override

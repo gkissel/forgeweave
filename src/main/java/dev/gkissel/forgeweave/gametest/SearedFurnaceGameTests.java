@@ -35,7 +35,9 @@ import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity;
 import dev.gkissel.forgeweave.block.SearedFurnaceBlockEntity.Progress;
 import dev.gkissel.forgeweave.block.SearedFurnaceControllerBlock;
 import dev.gkissel.forgeweave.block.SearedFurnaceScan;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
+import dev.gkissel.forgeweave.block.SearedTier;
 import dev.gkissel.forgeweave.block.SmelteryStructure;
 
 /**
@@ -90,29 +92,34 @@ public class SearedFurnaceGameTests {
         helper.succeed();
     }
 
-    /** Issue #369's rule: bottom-half seared slabs and stairs roof a furnace; top-half ones do not. */
+    /** Issue #369's rule: bottom-half seared slabs and stairs roof a furnace; top-half ones do not. Their look changes nothing. */
     @GameTest(template = "smeltery")
     public static void ceilingTakesBottomHalfSlabsAndStairs(GameTestHelper helper) {
         buildFurnace(helper, 3, 3, 1);
-        BlockState bottomSlab = ForgeweaveBlocks.SEARED_SLAB_BRICKS.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
-        BlockState bottomStairs = ForgeweaveBlocks.SEARED_STAIRS_BRICKS.get().defaultBlockState().setValue(StairBlock.HALF, Half.BOTTOM);
-        for (int x = 1; x <= 3; x++) {
-            for (int z = 1; z <= 3; z++) {
-                helper.setBlock(new BlockPos(x, 3, z), (x + z) % 2 == 0 ? bottomSlab : bottomStairs);
-            }
-        }
         SearedFurnaceBlockEntity furnace = placeController(helper);
-        helper.assertTrue(furnace.isFormed(), "expected a slab-and-stairs ceiling to form: " + furnace.lastResult().getString());
+        for (SearedLook look : SearedTier.TRIM_LOOK.getPossibleValues()) {
+            BlockState bottomSlab = ForgeweaveBlocks.SEARED_SLAB_BRICKS.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM)
+                    .setValue(SearedTier.TRIM_LOOK, look);
+            BlockState bottomStairs = ForgeweaveBlocks.SEARED_STAIRS_BRICKS.get().defaultBlockState().setValue(StairBlock.HALF, Half.BOTTOM)
+                    .setValue(SearedTier.TRIM_LOOK, look);
+            for (int x = 1; x <= 3; x++) {
+                for (int z = 1; z <= 3; z++) {
+                    helper.setBlock(new BlockPos(x, 3, z), (x + z) % 2 == 0 ? bottomSlab : bottomStairs);
+                }
+            }
+            furnace.updateStructure();
+            helper.assertTrue(furnace.isFormed(), "expected a slab-and-stairs ceiling to form in the look " + look + ": " + furnace.lastResult().getString());
 
-        helper.setBlock(new BlockPos(2, 3, 2), bottomSlab.setValue(SlabBlock.TYPE, SlabType.TOP));
-        furnace.updateStructure();
-        helper.assertTrue(!furnace.isFormed(), "expected a top-half slab in the ceiling to be refused");
-        assertReason(helper, furnace, SearedFurnaceScan.KEY_INVALID_CEILING);
+            helper.setBlock(new BlockPos(2, 3, 2), bottomSlab.setValue(SlabBlock.TYPE, SlabType.TOP));
+            furnace.updateStructure();
+            helper.assertTrue(!furnace.isFormed(), "expected a top-half slab in the ceiling to be refused");
+            assertReason(helper, furnace, SearedFurnaceScan.KEY_INVALID_CEILING);
 
-        helper.setBlock(new BlockPos(2, 3, 2), bottomStairs.setValue(StairBlock.HALF, Half.TOP));
-        furnace.updateStructure();
-        helper.assertTrue(!furnace.isFormed(), "expected top-half stairs in the ceiling to be refused");
-        assertReason(helper, furnace, SearedFurnaceScan.KEY_INVALID_CEILING);
+            helper.setBlock(new BlockPos(2, 3, 2), bottomStairs.setValue(StairBlock.HALF, Half.TOP));
+            furnace.updateStructure();
+            helper.assertTrue(!furnace.isFormed(), "expected top-half stairs in the ceiling to be refused");
+            assertReason(helper, furnace, SearedFurnaceScan.KEY_INVALID_CEILING);
+        }
         helper.succeed();
     }
 

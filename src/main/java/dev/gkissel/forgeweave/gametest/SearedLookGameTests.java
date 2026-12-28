@@ -7,8 +7,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -27,7 +30,13 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -70,19 +79,43 @@ public class SearedLookGameTests {
                 .filter(SearedLookItem.class::isInstance).toList();
     }
 
+    private static boolean isTrim(Item block) {
+        return SearedLook.isTrim(new ItemStack(block));
+    }
+
+    private static List<Item> trim(Class<? extends Block> shape) {
+        return blocks().stream().filter(SearedLookGameTests::isTrim)
+                .filter(item -> shape.isInstance(((BlockItem) item).getBlock())).toList();
+    }
+
+    /** The look of a placed block, whichever of the two properties it is in. */
+    private static SearedLook lookOf(BlockState state) {
+        return state.getValue(SearedTier.lookProperty(state));
+    }
+
+    /** What {@code look} is on {@code block}: the Standard look of stairs and slabs is the plain block. */
+    private static SearedLook expected(Item block, SearedLook look) {
+        return isTrim(block) && look == SearedLook.KEPT_STANDARD ? null : look;
+    }
+
     // ------------------------------------------------------------------------------ crafting
 
     @GameTest(template = "empty")
     public static void onePieceOfMaterialGivesOneToEightBlocksTheLook(GameTestHelper helper) {
-        helper.assertValueEqual(blocks().size(), 32, "blocks that can keep a look");
+        helper.assertValueEqual(blocks().size(), 32 + 12 + 12, "blocks that can keep a look, the stairs and slabs last");
         helper.assertValueEqual(materials().keySet(), Set.copyOf(SearedLook.KEPT), "looks with a material");
         for (Item block : blocks()) {
             helper.assertTrue(new ItemStack(block).is(ForgeweaveItemTagsProvider.TAKES_SEARED_LOOK), block + " must be in the tag");
             for (SearedLook look : SearedLook.KEPT) {
+                if (expected(block, look) == null) {
+                    assertNoLook(helper, "Grout on a plain " + block, new ItemStack(block), new ItemStack(materials().get(look)));
+                    continue;
+                }
                 for (int count : new int[] {1, 3, 8}) {
                     ItemStack made = craft(helper, grid(new ItemStack(block), count, materials().get(look)));
                     helper.assertTrue(ItemStack.matches(made, look.on(new ItemStack(block, count))),
                             count + " " + block + " with " + materials().get(look) + " gave " + made + " " + made.getComponentsPatch());
+                    helper.assertValueEqual(SearedLook.of(made), look, "look of " + made);
                 }
             }
         }
@@ -100,7 +133,41 @@ public class SearedLookGameTests {
 
         helper.assertValueEqual(SearedLook.of(made), SearedLook.KEPT_DEEP, "look of the tank");
         helper.assertValueEqual(made.get(ForgeweaveDataComponents.FLUID_CONTENT.get()), lava, "fluid in the tank");
+
+        // The Standard look of stairs is the plain block again, so it joins a stack of new ones.
+        ItemStack stairs = new ItemStack(ForgeweaveItems.SEARED_STAIRS_BRICKS.get());
+        made = craft(helper, grid(SearedLook.KEPT_DEEP.on(stairs.copy()), 2, ForgeweaveItems.GROUT.get()));
+        helper.assertTrue(ItemStack.matches(made, stairs.copyWithCount(2)), "Grout on Deep stairs gave " + made + " " + made.getComponentsPatch());
         helper.succeed();
+    }
+
+    /** Six blocks to four stairs and three to six slabs, in the look of the blocks. */
+    @GameTest(template = "empty")
+    public static void stairsAndSlabsAreCraftedInTheLookOfTheirBlocks(GameTestHelper helper) {
+        ItemStack bricks = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get());
+        ItemStack stairs = new ItemStack(ForgeweaveItems.SEARED_STAIRS_BRICKS.get(), 4);
+        ItemStack slabs = new ItemStack(ForgeweaveItems.SEARED_SLAB_BRICKS.get(), 6);
+        ItemStack none = ItemStack.EMPTY;
+        List<ItemStack> from = new ArrayList<>(List.of(bricks));
+        SearedLook.KEPT.forEach(look -> from.add(look.on(bricks.copy())));
+        for (ItemStack b : from) {
+            assertMade(helper, craft(helper, List.of(b, none, none, b, b, none, b, b, b)), stairs, SearedLook.of(b));
+            assertMade(helper, craft(helper, List.of(b, b, b)), slabs, SearedLook.of(b));
+        }
+        ItemStack nether = SearedLook.KEPT_NETHER.on(bricks.copy());
+        assertMade(helper, craft(helper, List.of(nether, nether, SearedLook.KEPT_END.on(bricks.copy()))), slabs, null);
+        assertMade(helper, craft(helper, List.of(nether, bricks, bricks)), slabs, null);
+        ItemStack loose = new ItemStack(ForgeweaveItems.SEARED_BRICK.get());
+        assertMade(helper, craft(helper, List.of(loose, loose)), slabs.copyWithCount(1), null);
+        // A swap from pattern to pattern is the way back to a plain block.
+        helper.assertTrue(craft(helper, List.of(nether)).getComponentsPatch().isEmpty(), "a swapped pattern must be plain");
+        helper.succeed();
+    }
+
+    private static void assertMade(GameTestHelper helper, ItemStack made, ItemStack plain, @Nullable SearedLook look) {
+        ItemStack expected = look == null ? plain : look.on(plain.copy());
+        helper.assertTrue(ItemStack.matches(made, expected), "expected " + expected + " " + expected.getComponentsPatch()
+                + ", crafted " + made + " " + made.getComponentsPatch());
     }
 
     @GameTest(template = "empty")
@@ -114,7 +181,9 @@ public class SearedLookGameTests {
         assertNoLook(helper, "the look the block already keeps", nether, brick);
         assertNoLook(helper, "no block", brick);
         assertNoLook(helper, "something else in the grid", bricks, brick, new ItemStack(Items.STICK));
-        assertNoLook(helper, "stairs, which have no tier", new ItemStack(ForgeweaveItems.SEARED_STAIRS_BRICKS.get()), brick);
+        assertNoLook(helper, "stairs and the slab of the same block", new ItemStack(ForgeweaveItems.SEARED_STAIRS_BRICKS.get()),
+                new ItemStack(ForgeweaveItems.SEARED_SLAB_BRICKS.get()), brick);
+        assertNoLook(helper, "brownstone stairs", new ItemStack(ForgeweaveBlocks.BROWNSTONE_BRICKS.stairs().get()), brick);
         assertNoLook(helper, "a Caster", new ItemStack(ForgeweaveItems.SEARED_CASTER.get()), brick);
         helper.succeed();
     }
@@ -124,10 +193,11 @@ public class SearedLookGameTests {
     public static void theStonecutterKeepsTheLook(GameTestHelper helper) {
         ItemStack bricks = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get());
         for (SearedLook look : SearedLook.KEPT) {
-            List<ItemStack> cuts = cuts(helper, look.on(bricks.copy())).stream()
-                    .filter(cut -> cut.getItem() instanceof SearedLookItem).toList();
-            helper.assertValueEqual(cuts.size(), 23, "patterns cut from " + look);
-            cuts.forEach(cut -> helper.assertValueEqual(SearedLook.of(cut), look, "look of " + cut));
+            List<ItemStack> cuts = cuts(helper, look.on(bricks.copy()));
+            helper.assertValueEqual(cuts.size(), 23 + 2, "patterns, stairs and slabs cut from " + look);
+            cuts.forEach(cut -> helper.assertTrue(SearedLook.of(cut) == expected(cut.getItem(), look), cut + " is " + SearedLook.of(cut)));
+            helper.assertValueEqual(cuts.stream().filter(cut -> cut.is(ForgeweaveItems.SEARED_SLAB_BRICKS.get()))
+                    .mapToInt(ItemStack::getCount).sum(), 2, "slabs from one block");
         }
         cuts(helper, bricks).forEach(cut -> helper.assertTrue(cut.getComponentsPatch().isEmpty(), cut + " must be plain"));
         helper.succeed();
@@ -147,14 +217,80 @@ public class SearedLookGameTests {
                 place(helper, at, stack.copy());
                 BlockState placed = helper.getBlockState(pos);
                 helper.assertTrue(placed.is(((BlockItem) item).getBlock()), item + " was not placed, found " + placed);
-                helper.assertValueEqual(placed.getValue(SearedTier.LOOK), look, "look of the placed " + item);
+                helper.assertValueEqual(lookOf(placed), expected(item, look) == null ? SearedLook.STANDARD : look, "look of the placed " + item);
 
                 ItemStack picked = placed.getBlock().getCloneItemStack(helper.getLevel(), at, placed);
                 helper.assertTrue(ItemStack.matches(picked, stack), "picking " + placed + " gave " + picked);
                 ItemStack drop = drop(helper, at, placed);
                 helper.assertTrue(ItemStack.isSameItemSameComponents(new ItemStack(item), withoutLookAndFluid(drop))
-                        && SearedLook.of(drop) == look, "breaking " + placed + " gave " + drop + " " + drop.getComponentsPatch());
+                        && SearedLook.of(drop) == expected(item, look), "breaking " + placed + " gave " + drop + " " + drop.getComponentsPatch());
             }
+        }
+        helper.succeed();
+    }
+
+    /** Two halves join only in the same look, and the double slab drops both of them in it. */
+    @GameTest(template = "smeltery")
+    public static void twoSlabsJoinOnlyInTheSameLook(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos at = helper.absolutePos(pos);
+        for (Item item : trim(SlabBlock.class)) {
+            List<ItemStack> halves = new ArrayList<>(List.of(new ItemStack(item)));
+            SearedLook.KEPT.stream().filter(look -> look != SearedLook.KEPT_STANDARD)
+                    .forEach(look -> halves.add(look.on(new ItemStack(item))));
+            for (ItemStack first : halves) {
+                for (ItemStack second : halves) {
+                    helper.setBlock(pos, Blocks.AIR);
+                    helper.setBlock(pos.above(), Blocks.AIR);
+                    place(helper, at, first.copy());
+                    BlockState half = helper.getBlockState(pos);
+                    helper.assertValueEqual(half.getValue(SlabBlock.TYPE), SlabType.BOTTOM, "first " + first);
+                    // On top of the half that is there, the way a player finishes a double slab.
+                    ((BlockItem) item).place(new BlockPlaceContext(helper.makeMockPlayer(GameType.SURVIVAL), InteractionHand.MAIN_HAND,
+                            second.copy(), new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
+                    BlockState now = helper.getBlockState(pos);
+                    if (first != second) {
+                        helper.assertValueEqual(now, half, "a half in another look");
+                        BlockState above = helper.getBlockState(pos.above());
+                        helper.assertTrue(above.is(half.getBlock()) && ItemStack.matches(picked(helper, at.above(), above), second),
+                                "the other half must go on top as a slab of its own, found " + above);
+                        continue;
+                    }
+                    helper.assertValueEqual(now, half.setValue(SlabBlock.TYPE, SlabType.DOUBLE), "two halves of " + first);
+                    ItemStack drop = drop(helper, at, now);
+                    helper.assertTrue(ItemStack.matches(drop, first.copyWithCount(2)), now + " dropped " + drop + " " + drop.getComponentsPatch());
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Water gets in and out and corners form around it, and the look stays through all of it. */
+    @GameTest(template = "smeltery")
+    public static void stairsAndSlabsInWaterKeepTheirLook(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BlockPos at = helper.absolutePos(pos);
+        List<Item> trim = new ArrayList<>(trim(StairBlock.class));
+        trim.addAll(trim(SlabBlock.class));
+        helper.assertValueEqual(trim.size(), 24, "stairs and slabs");
+        for (Item item : trim) {
+            helper.setBlock(pos, Blocks.WATER);
+            place(helper, at, SearedLook.KEPT_DEEP.on(new ItemStack(item)));
+            BlockState placed = helper.getBlockState(pos);
+            helper.assertTrue(placed.getValue(BlockStateProperties.WATERLOGGED), item + " must hold the water it was put in");
+            helper.assertValueEqual(lookOf(placed), SearedLook.KEPT_DEEP, "look under water");
+            if (placed.getBlock() instanceof StairBlock) {
+                BlockState facing = placed.setValue(StairBlock.FACING, Direction.NORTH);
+                helper.setBlock(pos, facing);
+                // Plain stairs at a right angle: a corner is about shape, not about looks.
+                helper.setBlock(pos.north(), placed.getBlock().defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
+                BlockState corner = helper.getBlockState(pos);
+                helper.assertValueEqual(corner, facing.setValue(StairBlock.SHAPE, StairsShape.OUTER_RIGHT), "the corner");
+                helper.setBlock(pos.north(), Blocks.AIR);
+            }
+            ItemStack bucket = ((BucketPickup) placed.getBlock()).pickupBlock(null, helper.getLevel(), at, helper.getBlockState(pos));
+            helper.assertTrue(bucket.is(Items.WATER_BUCKET), "the water must come out of " + item);
+            helper.assertValueEqual(lookOf(helper.getBlockState(pos)), SearedLook.KEPT_DEEP, "look without the water");
         }
         helper.succeed();
     }
@@ -164,6 +300,9 @@ public class SearedLookGameTests {
     public static void aPaintedBlockStillGivesThePlainItem(GameTestHelper helper) {
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         for (Item item : blocks()) {
+            if (isTrim(item)) {
+                continue; // No core paints these, see stairsAndSlabsAreNoWallInAnyLook.
+            }
             for (SmelteryCore tier : SmelteryCore.values()) {
                 BlockState painted = SearedTier.withTier(((BlockItem) item).getBlock().defaultBlockState(), tier);
                 helper.getLevel().setBlockAndUpdate(at, painted);
@@ -197,6 +336,36 @@ public class SearedLookGameTests {
                 .thenWaitUntil(() -> assertWall(helper, SmelteryCore.NETHER, kept))
                 .thenExecute(() -> SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.DEEP_CORE.get()))
                 .thenWaitUntil(() -> assertWall(helper, SmelteryCore.DEEP, kept))
+                .thenSucceed();
+    }
+
+    /** Plain or not, stairs and slabs are refused in a smeltery wall and floor, and a core next to them paints none. */
+    @GameTest(template = "smeltery", timeoutTicks = 400)
+    public static void stairsAndSlabsAreNoWallInAnyLook(GameTestHelper helper) {
+        SmelteryGameTests.buildWalls(helper, 3, 3, 2);
+        SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.NETHER_CORE.get());
+        SmelteryControllerBlockEntity core = helper.getBlockEntity(SmelteryGameTests.CORE_POS);
+        helper.assertTrue(core.isFormed(), "the smeltery must form: " + core.lastResult().getString());
+        BlockState stairs = ForgeweaveBlocks.SEARED_STAIRS_BRICKS.get().defaultBlockState();
+        BlockState slab = ForgeweaveBlocks.SEARED_SLAB_BRICKS.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE);
+        for (BlockState trim : List.of(stairs, slab)) {
+            for (SearedLook look : SearedTier.TRIM_LOOK.getPossibleValues()) {
+                for (BlockPos pos : List.of(new BlockPos(2, 2, 4), new BlockPos(2, 1, 2))) {
+                    helper.setBlock(pos, trim.setValue(SearedTier.TRIM_LOOK, look));
+                    core.updateStructure();
+                    helper.assertFalse(core.isFormed(), trim.getBlock() + " in the look " + look + " must be no wall or floor");
+                    helper.setBlock(pos, ForgeweaveBlocks.SEARED_BRICKS.get());
+                }
+            }
+        }
+        // On the rim of the wall, right above blocks the core does paint.
+        BlockPos rim = new BlockPos(2, 4, 4);
+        helper.setBlock(rim, stairs);
+        core.updateStructure();
+        helper.assertTrue(core.isFormed(), "the smeltery must form again: " + core.lastResult().getString());
+        helper.startSequence()
+                .thenWaitUntil(() -> assertWall(helper, SmelteryCore.NETHER, Map.of()))
+                .thenExecute(() -> helper.assertValueEqual(helper.getBlockState(rim), stairs, "stairs on the rim"))
                 .thenSucceed();
     }
 
@@ -247,20 +416,26 @@ public class SearedLookGameTests {
         helper.succeed();
     }
 
-    /** The property kept its name and its first four values, so a wall saved before looks loads as it was. */
+    /**
+     * The property kept its name and its first four values, so a wall saved before looks loads as it was, and
+     * so do stairs and slabs, which had no such property: every state of theirs is checked.
+     */
     @GameTest(template = "empty")
-    public static void aWallFromAnOlderWorldLoadsUnchanged(GameTestHelper helper) {
+    public static void blocksFromAnOlderWorldLoadUnchanged(GameTestHelper helper) {
+        HolderGetter<Block> lookup = helper.getLevel().holderLookup(Registries.BLOCK);
         for (Item item : blocks()) {
-            Block block = ((BlockItem) item).getBlock();
-            CompoundTag saved = NbtUtils.writeBlockState(block.defaultBlockState());
-            for (SmelteryCore tier : SmelteryCore.values()) {
-                saved.getCompound("Properties").putString("tier", tier.getSerializedName());
-                BlockState loaded = NbtUtils.readBlockState(helper.getLevel().holderLookup(Registries.BLOCK), saved);
-                helper.assertValueEqual(loaded.getValue(SearedTier.LOOK), SearedLook.painted(tier), block + " saved as " + tier);
+            for (BlockState state : ((BlockItem) item).getBlock().getStateDefinition().getPossibleStates()) {
+                if (lookOf(state).kept()) {
+                    continue;
+                }
+                CompoundTag saved = NbtUtils.writeBlockState(state);
+                if (isTrim(item)) {
+                    saved.getCompound("Properties").remove("tier");
+                }
+                helper.assertValueEqual(NbtUtils.readBlockState(lookup, saved), state, "loaded from " + saved);
+                saved.getCompound("Properties").remove("tier");
+                helper.assertValueEqual(lookOf(NbtUtils.readBlockState(lookup, saved)), SearedLook.STANDARD, item + " from before tiers");
             }
-            saved.getCompound("Properties").remove("tier");
-            helper.assertValueEqual(NbtUtils.readBlockState(helper.getLevel().holderLookup(Registries.BLOCK), saved)
-                    .getValue(SearedTier.LOOK), SearedLook.STANDARD, block + " from before tiers");
         }
         helper.succeed();
     }
@@ -332,6 +507,10 @@ public class SearedLookGameTests {
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), at, helper.getLevel().getBlockEntity(at));
         helper.assertValueEqual(drops.size(), 1, "drops of " + state);
         return drops.get(0);
+    }
+
+    private static ItemStack picked(GameTestHelper helper, BlockPos at, BlockState state) {
+        return state.getBlock().getCloneItemStack(helper.getLevel(), at, state);
     }
 
     /** A broken tank says it is empty, which its plain item does not. */

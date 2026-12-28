@@ -1,6 +1,5 @@
 package dev.gkissel.forgeweave.data;
 
-import java.util.Arrays;
 import java.util.Set;
 
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
@@ -14,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -31,7 +31,6 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SearedTier;
-import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
@@ -162,31 +161,31 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274): stairs always drop themselves
         // (upstream's BlockSearedStairs overrides no loot either); slabs use vanilla's own
         // createSlabItemTable, which drops 2 from the double-slab state, matching every vanilla slab.
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_STONE.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_COBBLESTONE.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_PAVER.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_CRACKED_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_FANCY_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_SQUARE_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_TRIANGLE_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_SMALL_BRICKS.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_ROAD.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_TILE.get());
-        dropSelf(ForgeweaveBlocks.SEARED_STAIRS_CREEPER.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_STONE.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_COBBLESTONE.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_PAVER.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_CRACKED_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_FANCY_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_SQUARE_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_TRIANGLE_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_SMALL_BRICKS.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_ROAD.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_TILE.get());
+        searedDrop(ForgeweaveBlocks.SEARED_STAIRS_CREEPER.get());
 
-        add(ForgeweaveBlocks.SEARED_SLAB_STONE.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_STONE.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_COBBLESTONE.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_COBBLESTONE.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_PAVER.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_PAVER.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_BRICKS.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_BRICKS.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_CRACKED_BRICKS.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_CRACKED_BRICKS.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_FANCY_BRICKS.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_FANCY_BRICKS.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_SQUARE_BRICKS.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_SQUARE_BRICKS.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_TRIANGLE_BRICKS.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_TRIANGLE_BRICKS.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_SMALL_BRICKS.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_SMALL_BRICKS.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_ROAD.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_ROAD.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_TILE.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_TILE.get()));
-        add(ForgeweaveBlocks.SEARED_SLAB_CREEPER.get(), createSlabItemTable(ForgeweaveBlocks.SEARED_SLAB_CREEPER.get()));
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_STONE.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_COBBLESTONE.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_PAVER.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_BRICKS.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_CRACKED_BRICKS.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_FANCY_BRICKS.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_SQUARE_BRICKS.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_TRIANGLE_BRICKS.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_SMALL_BRICKS.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_ROAD.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_TILE.get());
+        searedSlabDrop(ForgeweaveBlocks.SEARED_SLAB_CREEPER.get());
 
         // Brownstone: upstream's BlockBrownstone and its slabs and stairs override no loot, so each
         // drops itself, and a double slab drops 2 like every vanilla slab.
@@ -308,15 +307,20 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         add(block, createSingleItemTable(block).apply(keptLook(block)));
     }
 
+    private void searedSlabDrop(Block slab) {
+        add(slab, createSlabItemTable(slab).apply(keptLook(slab)));
+    }
+
     /**
-     * Copies the look onto the drop unless a core painted it. Naming the four painted values keeps this
-     * right for every look added later.
+     * Copies the look onto the drop unless it is one a core paints, or the plain look of stairs and slabs.
+     * Naming those values keeps this right for every look added later.
      */
     private static LootItemFunction.Builder keptLook(Block block) {
-        return CopyBlockState.copyState(block).copy(SearedTier.LOOK).when(InvertedLootItemCondition.invert(
-                AnyOfCondition.anyOf(Arrays.stream(SmelteryCore.values()).map(SearedLook::painted)
+        EnumProperty<SearedLook> property = SearedTier.lookProperty(block.defaultBlockState());
+        return CopyBlockState.copyState(block).copy(property).when(InvertedLootItemCondition.invert(
+                AnyOfCondition.anyOf(property.getPossibleValues().stream().filter(look -> !look.kept())
                         .map(look -> LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(
-                                StatePropertiesPredicate.Builder.properties().hasProperty(SearedTier.LOOK, look)))
+                                StatePropertiesPredicate.Builder.properties().hasProperty(property, look)))
                         .toArray(LootItemCondition.Builder[]::new))));
     }
 

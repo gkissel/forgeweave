@@ -1,17 +1,23 @@
 package dev.gkissel.forgeweave.block;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+
+import dev.gkissel.forgeweave.item.SearedLookItem;
 
 /**
  * What a seared wall block looks like, and who decided it. The first four are painted by the core of the
@@ -21,7 +27,8 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>Both kinds are values of the one property {@link SearedTier#LOOK}, saved under the name
  * {@code tier} as before, so a wall from an older world loads as it was. A look costs each block one more
- * state per facing or axis; a second property would multiply them.
+ * state per facing or axis; a second property would multiply them. Stairs and slabs, which no core paints,
+ * have the shorter {@link SearedTier#TRIM_LOOK}.
  *
  * <p>The item keeps its look in vanilla's {@code minecraft:block_state} component. Placing, stacking,
  * loot tables and commands already understand that, so Forgeweave needs no component of its own.
@@ -86,15 +93,53 @@ public enum SearedLook implements StringRepresentable {
         return look != null && look.kept ? look : null;
     }
 
-    /** {@code stack} with this look set on it, whatever else it carries. */
+    /**
+     * {@code stack} with this look set on it, whatever else it carries. On stairs and slabs the Standard
+     * look is the plain block, see {@link SearedTier#TRIM_LOOK}.
+     */
     public ItemStack on(ItemStack stack) {
-        stack.update(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY, state -> state.with(SearedTier.LOOK, this));
+        BlockItemStateProperties state = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        if (stack.getItem() instanceof BlockItem item && !fits(item.getBlock().defaultBlockState())) {
+            Map<String, String> others = new HashMap<>(state.properties());
+            others.remove(SearedTier.LOOK.getName());
+            state = new BlockItemStateProperties(others);
+        } else {
+            state = state.with(SearedTier.LOOK, this);
+        }
+        // Taking the component off, rather than leaving an empty one, is what lets the stack join plain ones.
+        stack.set(DataComponents.BLOCK_STATE, state.isEmpty() ? null : state);
         return stack;
+    }
+
+    private boolean fits(BlockState state) {
+        EnumProperty<SearedLook> property = SearedTier.lookProperty(state);
+        return property == null || property.getPossibleValues().contains(this);
     }
 
     /** What picking {@code state} gives: {@code stack}, with the look on it if the block keeps one. */
     static ItemStack picked(ItemStack stack, BlockState state) {
-        SearedLook look = state.getValue(SearedTier.LOOK);
+        SearedLook look = state.getValue(SearedTier.lookProperty(state));
         return look.kept ? look.on(stack) : stack;
+    }
+
+    /** The look {@code state} would have if {@code stack} were placed. */
+    static SearedLook placed(BlockState state, ItemStack stack) {
+        SearedLook look = of(stack);
+        return look != null && look.fits(state) ? look : STANDARD;
+    }
+
+    /**
+     * {@code made} in the look that everything in {@code used} keeps, for recipes that cut seared blocks into
+     * another shape. Blocks of different looks make a plain one.
+     */
+    public static ItemStack carry(List<ItemStack> used, ItemStack made) {
+        List<SearedLook> looks = used.stream().filter(stack -> !stack.isEmpty()).map(SearedLook::of).distinct().toList();
+        return looks.size() == 1 && looks.getFirst() != null && made.getItem() instanceof SearedLookItem
+                ? looks.getFirst().on(made) : made;
+    }
+
+    /** Whether {@code stack} is seared stairs or a seared slab. */
+    public static boolean isTrim(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem item && item.getBlock().defaultBlockState().hasProperty(SearedTier.TRIM_LOOK);
     }
 }

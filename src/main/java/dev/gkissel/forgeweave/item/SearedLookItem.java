@@ -27,7 +27,8 @@ public class SearedLookItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        if (SearedLook.of(stack) != null) {
+        // Nothing ever repaints stairs and slabs, so there the line would answer a question nobody has.
+        if (SearedLook.of(stack) != null && !SearedLook.isTrim(stack)) {
             tooltip.add(Component.translatable("tooltip.forgeweave.seared_look").withStyle(ChatFormatting.GRAY));
         }
     }

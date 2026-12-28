@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -48,6 +50,15 @@ public final class SearedTier {
      */
     public static final EnumProperty<SearedLook> LOOK = EnumProperty.create("tier", SearedLook.class);
 
+    /**
+     * The look of the seared stairs and slabs. They hang outside every wall and floor, so no core paints
+     * them and {@link #hasTier} is false for them: they are plain, or a player gave them a look. Plain ones
+     * already look like the Standard tier for good, so they need no kept Standard value, which saves a fifth
+     * of the states.
+     */
+    public static final EnumProperty<SearedLook> TRIM_LOOK = EnumProperty.create("tier", SearedLook.class,
+            look -> look == SearedLook.STANDARD || look.kept() && look != SearedLook.KEPT_STANDARD);
+
     /** How long the wave takes to reach the block farthest from the core: three seconds. */
     public static final int WAVE_TICKS = 60;
 
@@ -60,6 +71,12 @@ public final class SearedTier {
     /** {@code state} at the standard tier -- what every tiered block registers as its default. */
     public static BlockState standard(BlockState state) {
         return withTier(state, SmelteryCore.STANDARD);
+    }
+
+    /** The property {@code state} has its look in, or {@code null} for a block that takes none. */
+    @Nullable
+    public static EnumProperty<SearedLook> lookProperty(BlockState state) {
+        return state.hasProperty(LOOK) ? LOOK : state.hasProperty(TRIM_LOOK) ? TRIM_LOOK : null;
     }
 
     /** Whether {@code state} is of a block that wears a tier at all. */

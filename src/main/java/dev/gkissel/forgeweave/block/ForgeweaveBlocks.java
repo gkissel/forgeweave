@@ -291,7 +291,8 @@ public final class ForgeweaveBlocks {
     // (MultiblockSearedFurnace#isCeilingBlock/MultiblockTinkerTank, NOTICE.md). The 12 plain seared
     // blocks above are already TE-less "decorative cubes only" because Forgeweave's smeltery-structure
     // scan (SmelteryScan) has no stairs/slab support yet -- these follow suit as plain vanilla
-    // StairBlock/SlabBlock with no BlockEntity, same as their parents, until SmelteryScan grows that.
+    // StairBlock/SlabBlock with no BlockEntity, same as their parents, until SmelteryScan grows that. A
+    // player can give them a look to keep, but no core paints them (SearedTier#TRIM_LOOK).
     public static final DeferredBlock<StairBlock> SEARED_STAIRS_STONE = searedStairs("seared_stairs_stone", SEARED_STONE);
     public static final DeferredBlock<StairBlock> SEARED_STAIRS_COBBLESTONE = searedStairs("seared_stairs_cobblestone", SEARED_COBBLESTONE);
     public static final DeferredBlock<StairBlock> SEARED_STAIRS_PAVER = searedStairs("seared_stairs_paver", SEARED_PAVER);
@@ -1073,13 +1074,13 @@ public final class ForgeweaveBlocks {
     }
 
     private static DeferredBlock<StairBlock> searedStairs(String name, DeferredBlock<? extends Block> base) {
-        DeferredBlock<StairBlock> block = BLOCKS.register(name, () -> new StairBlock(base.get().defaultBlockState(), searedProperties()));
+        DeferredBlock<StairBlock> block = BLOCKS.register(name, () -> new SearedStairBlock(base.get().defaultBlockState(), searedProperties()));
         SEARED_STAIRS_SLABS.add(block);
         return block;
     }
 
     private static DeferredBlock<SlabBlock> searedSlab(String name) {
-        DeferredBlock<SlabBlock> block = BLOCKS.register(name, () -> new SlabBlock(searedProperties()));
+        DeferredBlock<SlabBlock> block = BLOCKS.register(name, () -> new SearedSlabBlock(searedProperties()));
         SEARED_STAIRS_SLABS.add(block);
         return block;
     }

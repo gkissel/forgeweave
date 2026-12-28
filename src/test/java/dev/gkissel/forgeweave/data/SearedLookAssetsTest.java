@@ -20,6 +20,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -65,17 +66,26 @@ class SearedLookAssetsTest {
         assertEquals(SearedLook.values().length - SmelteryCore.values().length, SearedLook.KEPT.size());
     }
 
-    /** One state per look and no multiplying: 43 facings and axes over 32 blocks, times the looks. */
+    /**
+     * What the looks cost in block states. A wall block has one per look and facing or axis, 43 of those over
+     * 32 blocks. The 12 stairs with 80 states each and the 12 slabs with 6 leave out the kept Standard look and
+     * the painted ones, so they have a state per look a player can tell apart.
+     */
     @Test
-    void aLookCostsOneStatePerFacingOrAxis() {
-        int states = items().stream().mapToInt(item -> ((BlockItem) item.get()).getBlock().getStateDefinition()
-                .getPossibleStates().size()).sum();
-        assertEquals(32, items().size());
-        assertEquals(43 * SearedLook.values().length, states);
+    void whatTheLooksCostInBlockStates() {
+        assertEquals(32 + 12 + 12, items().size());
+        assertEquals(43 * SearedLook.values().length, states(SearedTier.LOOK));
+        assertEquals((12 * 80 + 12 * 6) * SearedLook.KEPT.size(), states(SearedTier.TRIM_LOOK));
         for (Block machine : List.of(ForgeweaveBlocks.SEARED_CHANNEL.get(), ForgeweaveBlocks.FAUCET.get(),
                 ForgeweaveBlocks.SEARED_CASTER.get(), ForgeweaveBlocks.ENERGIZED_TANK.get())) {
             assertTrue(machine.defaultBlockState().hasProperty(SearedTier.TIER), machine + " has no states to spare for looks");
         }
+    }
+
+    private static int states(EnumProperty<SearedLook> property) {
+        return items().stream().map(item -> ((BlockItem) item.get()).getBlock())
+                .filter(block -> block.defaultBlockState().hasProperty(property))
+                .mapToInt(block -> block.getStateDefinition().getPossibleStates().size()).sum();
     }
 
     @Test
@@ -85,7 +95,7 @@ class SearedLookAssetsTest {
             String name = item.getId().getPath();
             JsonObject variants = read(GENERATED.resolve("blockstates/" + name + ".json")).getAsJsonObject("variants");
             JsonArray overrides = read(GENERATED.resolve("models/item/" + name + ".json")).getAsJsonArray("overrides");
-            for (SearedLook look : SearedLook.values()) {
+            for (SearedLook look : SearedTier.lookProperty(((BlockItem) item.get()).getBlock().defaultBlockState()).getPossibleValues()) {
                 String suffix = look.art().equals("standard") ? "" : "_" + look.art();
                 List<String> keys = variants.keySet().stream()
                         .filter(key -> List.of(key.split(",")).contains("tier=" + look.getSerializedName())).toList();

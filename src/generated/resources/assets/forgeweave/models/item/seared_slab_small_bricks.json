@@ -1,3 +1,23 @@
 {
-  "parent": "forgeweave:block/seared_slab_small_bricks"
+  "parent": "forgeweave:block/seared_slab_small_bricks",
+  "overrides": [
+    {
+      "model": "forgeweave:block/seared_slab_small_bricks_nether",
+      "predicate": {
+        "forgeweave:seared_look": 5.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_slab_small_bricks_end",
+      "predicate": {
+        "forgeweave:seared_look": 6.0
+      }
+    },
+    {
+      "model": "forgeweave:block/seared_slab_small_bricks_deep",
+      "predicate": {
+        "forgeweave:seared_look": 7.0
+      }
+    }
+  ]
 }

@@ -25,9 +25,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SearedReservoirBlockEntity;
 import dev.gkissel.forgeweave.block.SearedReservoirControllerBlock;
 import dev.gkissel.forgeweave.block.SearedReservoirScan;
+import dev.gkissel.forgeweave.block.SearedTier;
 import dev.gkissel.forgeweave.block.SmelteryStructure;
 
 /**
@@ -118,20 +120,23 @@ public class SearedReservoirGameTests {
         helper.succeed();
     }
 
-    /** A bottom-half seared slab roofs a reservoir; a top-half one does not (upstream's {@code isCeilingBlock}). */
+    /** A bottom-half seared slab roofs a reservoir; a top-half one does not (upstream's {@code isCeilingBlock}), in any look. */
     @GameTest(template = "smeltery")
     public static void theCeilingTakesBottomHalfSlabsOnly(GameTestHelper helper) {
         buildReservoir(helper, 1, 1, 1);
-        BlockState slab = ForgeweaveBlocks.SEARED_SLAB_BRICKS.get().defaultBlockState();
-        helper.setBlock(new BlockPos(1, 3, 1), slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
         SearedReservoirBlockEntity reservoir = placeController(helper);
-        helper.assertTrue(reservoir.isFormed(),
-                "expected a bottom-half slab ceiling to form: " + reservoir.lastResult().getString());
+        for (SearedLook look : SearedTier.TRIM_LOOK.getPossibleValues()) {
+            BlockState slab = ForgeweaveBlocks.SEARED_SLAB_BRICKS.get().defaultBlockState().setValue(SearedTier.TRIM_LOOK, look);
+            helper.setBlock(new BlockPos(1, 3, 1), slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+            reservoir.updateStructure();
+            helper.assertTrue(reservoir.isFormed(),
+                    "expected a bottom-half slab ceiling to form in the look " + look + ": " + reservoir.lastResult().getString());
 
-        helper.setBlock(new BlockPos(1, 3, 1), slab.setValue(SlabBlock.TYPE, SlabType.TOP));
-        reservoir.updateStructure();
-        helper.assertTrue(!reservoir.isFormed(), "expected a top-half slab in the ceiling to be refused");
-        assertReason(helper, reservoir, SearedReservoirScan.KEY_INVALID_CEILING);
+            helper.setBlock(new BlockPos(1, 3, 1), slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+            reservoir.updateStructure();
+            helper.assertTrue(!reservoir.isFormed(), "expected a top-half slab in the ceiling to be refused");
+            assertReason(helper, reservoir, SearedReservoirScan.KEY_INVALID_CEILING);
+        }
         helper.succeed();
     }
 
