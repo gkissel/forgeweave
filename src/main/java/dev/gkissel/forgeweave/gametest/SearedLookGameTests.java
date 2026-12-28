@@ -26,6 +26,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -243,6 +245,47 @@ public class SearedLookGameTests {
         assertNoLook(helper, "brownstone stairs", new ItemStack(ForgeweaveBlocks.BROWNSTONE_BRICKS.stairs().get()), brick);
         assertNoLook(helper, "a Caster", new ItemStack(ForgeweaveItems.SEARED_CASTER.get()), brick);
         helper.succeed();
+    }
+
+    /**
+     * A furnace cracks Seared Bricks in every look, in its usual 200 ticks, and the cracked ones keep it. Any
+     * other cooking recipe from one seared block to another has to do the same.
+     */
+    @GameTest(template = "smeltery", timeoutTicks = 300)
+    public static void aFurnaceKeepsTheLook(GameTestHelper helper) {
+        ItemStack bricks = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get());
+        ItemStack cracked = new ItemStack(ForgeweaveItems.SEARED_CRACKED_BRICKS.get());
+        int recipes = 0;
+        for (RecipeHolder<?> holder : helper.getLevel().getRecipeManager().getRecipes()) {
+            if (!(holder.value() instanceof AbstractCookingRecipe cooking)
+                    || !(cooking.getResultItem(helper.getLevel().registryAccess()).getItem() instanceof SearedLookItem)) {
+                continue;
+            }
+            for (ItemStack block : cooking.getIngredients().getFirst().getItems()) {
+                if (block.getItem() instanceof SearedLookItem) {
+                    recipes++;
+                    ItemStack made = cooking.assemble(new SingleRecipeInput(SearedLook.KEPT_END.on(block.copy())), helper.getLevel().registryAccess());
+                    helper.assertTrue(SearedLook.of(made) == SearedLook.KEPT_END, holder.id() + " must keep the look");
+                    helper.assertValueEqual(cooking.getCookingTime(), 200, "ticks of " + holder.id());
+                    helper.assertValueEqual(cooking.getExperience(), 0.1F, "experience of " + holder.id());
+                }
+            }
+        }
+        helper.assertValueEqual(recipes, 1, "cooking recipes from a seared block to a seared block");
+
+        List<SearedLook> looks = new ArrayList<>(SearedLook.KEPT);
+        looks.add(null);
+        for (int i = 0; i < looks.size(); i++) {
+            helper.setBlock(new BlockPos(i, 2, 1), Blocks.FURNACE);
+            FurnaceBlockEntity furnace = helper.getBlockEntity(new BlockPos(i, 2, 1));
+            furnace.setItem(0, looks.get(i) == null ? bricks.copy() : looks.get(i).on(bricks.copy()));
+            furnace.setItem(1, new ItemStack(Items.COAL));
+        }
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < looks.size(); i++) {
+                assertMade(helper, helper.<FurnaceBlockEntity>getBlockEntity(new BlockPos(i, 2, 1)).getItem(2), cracked, looks.get(i));
+            }
+        });
     }
 
     /** The stonecutter hands the look on, and a plain block still comes out plain. */

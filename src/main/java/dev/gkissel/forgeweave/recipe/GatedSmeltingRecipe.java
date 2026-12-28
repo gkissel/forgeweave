@@ -1,5 +1,8 @@
 package dev.gkissel.forgeweave.recipe;
 
+import java.util.List;
+
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -10,6 +13,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -27,6 +31,12 @@ public class GatedSmeltingRecipe extends SmeltingRecipe {
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
         return ContentFamilies.itemEnabled(getResultItem(RegistryAccess.EMPTY)) && super.matches(input, level);
+    }
+
+    /** Seared blocks come out in the look of the one that goes in, see {@link SearedLook#carry}. */
+    @Override
+    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
+        return SearedLook.carry(List.of(input.item()), super.assemble(input, registries));
     }
 
     @Override

@@ -332,8 +332,9 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         if (level == null || stack.isEmpty() || !ForgeweaveConfig.enabled(ForgeweaveConfig.SMELTERY)) {
             return ItemStack.EMPTY;
         }
-        return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
-                .map(holder -> holder.value().getResultItem(level.registryAccess()))
+        SingleRecipeInput input = new SingleRecipeInput(stack);
+        return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level)
+                .map(holder -> holder.value().assemble(input, level.registryAccess()))
                 .orElse(ItemStack.EMPTY);
     }
 

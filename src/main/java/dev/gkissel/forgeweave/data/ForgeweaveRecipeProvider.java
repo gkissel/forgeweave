@@ -44,6 +44,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -758,10 +759,11 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_grout", has(ForgeweaveItems.GROUT.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_brick_from_smelting"));
 
+        // The gated type hands the look of the bricks on.
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ForgeweaveItems.SEARED_BRICKS.get()), RecipeCategory.BUILDING_BLOCKS,
                         ForgeweaveItems.SEARED_CRACKED_BRICKS.get(), 0.1F, 200)
                 .unlockedBy("has_seared_bricks", has(ForgeweaveItems.SEARED_BRICKS.get()))
-                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_cracked_bricks_from_smelting"));
+                .save(gated(recipeOutput), ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "seared_cracked_bricks_from_smelting"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ForgeweaveItems.SEARED_BRICKS.get())
                 .pattern("AA")
@@ -1382,7 +1384,11 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
             @Override
             public void accept(ResourceLocation id, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
                 output.accept(id, recipe instanceof ShapedRecipe shaped ? new GatedShapedRecipe(shaped)
-                        : recipe instanceof ShapelessRecipe shapeless ? new GatedShapelessRecipe(shapeless) : recipe,
+                        : recipe instanceof ShapelessRecipe shapeless ? new GatedShapelessRecipe(shapeless)
+                        : recipe instanceof SmeltingRecipe smelting ? new GatedSmeltingRecipe(smelting.getGroup(), smelting.category(),
+                                smelting.getIngredients().getFirst(), smelting.getResultItem(RegistryAccess.EMPTY),
+                                smelting.getExperience(), smelting.getCookingTime())
+                        : recipe,
                         advancement, conditions);
             }
         };

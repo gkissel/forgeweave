@@ -39,6 +39,7 @@ import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SearedTankBlockEntity;
 import dev.gkissel.forgeweave.block.SearedTier;
 import dev.gkissel.forgeweave.block.SmelteryStructure;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
 
 /**
  * The seared furnace multiblock (issue #442): its framed floor/wall/ceiling rules from upstream
@@ -185,6 +186,23 @@ public class SearedFurnaceGameTests {
         furnace.updateStructure();
         helper.assertTrue(furnace.isFormed(), "expected a floor-ring tank to satisfy the tank rule: " + furnace.lastResult().getString());
         helper.succeed();
+    }
+
+    /** It cooks by the furnace's recipes, so Seared Bricks that keep a look come out as cracked ones in that look. */
+    @GameTest(template = "smeltery", timeoutTicks = 600)
+    public static void crackedBricksKeepTheLook(GameTestHelper helper) {
+        SearedFurnaceBlockEntity furnace = lavaFuelledFurnace(helper);
+        ItemStack bricks = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get(), 2);
+        ItemStack cracked = new ItemStack(ForgeweaveItems.SEARED_CRACKED_BRICKS.get(), 2);
+        furnace.container().setItem(0, bricks.copy());
+        furnace.container().setItem(1, SearedLook.KEPT_NETHER.on(bricks.copy()));
+        helper.succeedWhen(() -> {
+            ItemStack plain = furnace.container().getItem(0);
+            helper.assertTrue(ItemStack.matches(plain, cracked), "plain bricks became " + plain + " " + plain.getComponentsPatch());
+            ItemStack nether = furnace.container().getItem(1);
+            helper.assertTrue(ItemStack.matches(nether, SearedLook.KEPT_NETHER.on(cracked.copy())),
+                    "Nether bricks became " + nether + " " + nether.getComponentsPatch());
+        });
     }
 
     /**

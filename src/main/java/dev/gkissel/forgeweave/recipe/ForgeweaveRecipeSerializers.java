@@ -53,7 +53,7 @@ public final class ForgeweaveRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, GatedShapelessRecipe.Serializer> GATED_SHAPELESS =
             RECIPE_SERIALIZERS.register("gated_shapeless", () -> GatedShapelessRecipe.Serializer.INSTANCE);
 
-    /** {@link GatedSmeltingRecipe}: the slime channels, behind the {@code gadgets} toggle. */
+    /** {@link GatedSmeltingRecipe}: the slime channels, behind the {@code gadgets} toggle, and Seared Cracked Bricks for their look. */
     public static final DeferredHolder<RecipeSerializer<?>, GatedSmeltingRecipe.Serializer> GATED_SMELTING =
             RECIPE_SERIALIZERS.register("gated_smelting", () -> GatedSmeltingRecipe.Serializer.INSTANCE);
 

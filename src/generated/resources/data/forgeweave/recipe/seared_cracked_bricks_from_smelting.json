@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:smelting",
+  "type": "forgeweave:gated_smelting",
   "category": "blocks",
   "cookingtime": 200,
   "experience": 0.1,
