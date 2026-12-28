@@ -616,7 +616,7 @@ def recast(options):
         server = Server(folder / f'server-{loader}', loader, mods, {'level-type': 'minecraft\\:flat', 'generate-structures': 'false',
                                                                     'difficulty': 'peaceful'}).start()
         try:
-            for line in ('gamerule advance_time false', 'time set noon', 'forceload add -16 -16 47 31',
+            for line in ('gamerule doDaylightCycle false', 'time set noon', 'forceload add -16 -16 47 31',
                          'fill 0 -60 0 10 -54 10 forgeweave:seared_bricks', 'fill 1 -59 1 9 -54 9 air', 'setblock 2 -59 0 forgeweave:seared_tank',
                          'fill 7 -58 0 9 -57 0 forgeweave:seared_glass', 'setblock 5 -59 0 forgeweave:standard_core[facing=north]',
                          'fill 29 -61 -1 35 -58 15 minecraft:stone', 'fill 30 -60 0 34 -58 14 air',

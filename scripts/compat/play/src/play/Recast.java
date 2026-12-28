@@ -61,20 +61,37 @@ final class Recast {
         check("a full crank must load", loaded == 6);
     }
 
-    /** The server laid a pool of blood three deep at 30 -60 0, ten blocks to the south. */
+    /** Walks, sprints, dives and comes up in a pool three deep, ten blocks to the south, through the client's own keys. */
     private void swim() {
-        for (String fluid : new String[] {"forgeweave:blood", "water"}) {
+        var keys = bot.mc().options;
+        bot.command("effect give @s fire_resistance 9999 0 true");
+        bot.command("effect give @s resistance 9999 4 true");
+        for (String fluid : new String[] {"forgeweave:blood", "forgeweave:molten_iron", "water"}) {
             bot.command("fill 30 -60 0 34 -58 14 " + fluid);
-            bot.command("tp @s 32.5 -59 1.5 0 0");
-            bot.ticks(40);
-            bot.command("tp @s 32.5 -59 1.5 0 0");
-            bot.ticks(5);
-            double from = bot.get(() -> bot.mc().player.getZ());
-            bot.key(bot.mc().options.keyUp, true);
-            bot.ticks(20);
-            bot.key(bot.mc().options.keyUp, false);
-            bot.log("walked " + Math.round((bot.get(() -> bot.mc().player.getZ()) - from) * 100) / 100.0 + " blocks in 20 ticks through " + fluid);
+            bot.log("in " + fluid + ": walks " + moved(-59, 0, 20, keys.keyUp) + ", sprints " + moved(-60, 0, 40, keys.keyUp, keys.keySprint)
+                    + ", dives " + moved(-58, 0, 12, keys.keyShift) + ", comes up " + moved(-60, 0, 20, keys.keyJump)
+                    + ", sprints down " + moved(-58, 40, 20, keys.keyUp, keys.keySprint));
         }
+        bot.command("effect clear @s");
+    }
+
+    /** How far these keys take the player in so many ticks, and whether that was a swim. */
+    private String moved(int y, int pitch, int ticks, net.minecraft.client.KeyMapping... keys) {
+        bot.command("tp @s 32.5 " + y + " 1.5 0 " + pitch);
+        bot.ticks(20);
+        bot.command("tp @s 32.5 " + y + " 1.5 0 " + pitch);
+        bot.ticks(4);
+        Vec3 from = bot.get(() -> bot.mc().player.position());
+        for (var key : keys) {
+            bot.key(key, true);
+        }
+        bot.ticks(ticks);
+        Vec3 way = bot.get(() -> bot.mc().player.position().subtract(from));
+        boolean swims = bot.get(() -> bot.mc().player.isSwimming());
+        for (var key : keys) {
+            bot.key(key, false);
+        }
+        return Math.round(way.z * 10) / 10.0 + " along and " + Math.round(way.y * 10) / 10.0 + " up" + (swims ? " swimming" : "");
     }
 
     private void walls() {
