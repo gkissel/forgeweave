@@ -40,7 +40,7 @@ import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
  * against the wall instead -- both straight out of upstream's {@code BlockSmelteryIO#onBlockActivated}
  * (issue #604).
  */
-public class SearedDrainBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class SearedDrainBlock extends HorizontalDirectionalBlock implements EntityBlock, TierSpread.Wearer {
     public static final MapCodec<SearedDrainBlock> CODEC = simpleCodec(SearedDrainBlock::new);
 
     public SearedDrainBlock(Properties properties) {
