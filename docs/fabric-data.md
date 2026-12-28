@@ -16,7 +16,7 @@ The converter is `FabricResources` in `fabric/src/convert`. It stops the build o
 | `forgeweave:item_registered`, `common_tag_filled`, `compat_toggle` | The same id and fields, registered by `ForgeweaveFabricConditions` |
 | `neoforge:compound`, `difference` and `components` ingredients | `forgeweave:any`, `fabric:difference`, `fabric:components` |
 | `neoforge:overlays` in `pack.mcmeta` | `fabric:overlays` |
-| `data/forgeweave/neoforge/biome_modifier/` | `data/forgeweave/fabric/biome_modifier/`, with `fabric:add_features` |
+| `data/forgeweave/neoforge/biome_modifier/` | `data/forgeweave/fabric/biome_modifier/`, with `fabric:add_features`. Fabric API reads such files from 26.3 on, so here `ForgeweaveFabricBiomes` does |
 | `neoforge:fluid_container` item models | Vanilla's bucket model with `forgeweave:masked_fluid` over it |
 | `type` in a blockstate, for our own model types | `fabric:type` |
 
