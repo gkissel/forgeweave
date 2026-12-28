@@ -614,6 +614,29 @@ def computer(options):
     return passed
 
 
+def looks(options):
+    """The same few items in the inventory under each loader, one with its tooltip, for a look side by side."""
+    folder = OUT / 'looks'
+    shutil.rmtree(folder, ignore_errors=True)
+    sys.path.insert(0, str(HERE.parent))
+    from fixtures_to_cmds import compact, value_after
+    boots = compact(value_after((REPO / 'src/test/resources/fixtures/save_compat/m4_3_armor_boots.snbt').read_text(), 'nbt'))
+    for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
+        mods = [jar] + ([fabric_api()] if loader == 'fabric' else [])
+        server = Server(folder / f'server-{loader}', loader, mods, {'level-type': 'minecraft\\:flat', 'gamemode': 'creative'}).start()
+        try:
+            server.command(f'setblock 0 -60 0 minecraft:chest{{Items:[{{Slot:0b,{boots[1:]}]}}')
+            player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], 'looks', folder)
+            try:
+                if not player.wait(600):
+                    return False
+            finally:
+                player.close()
+        finally:
+            server.stop()
+    return True
+
+
 def runs_on(mod, side):
     """Whether a Fabric jar wants to be on that side."""
     import zipfile
@@ -623,7 +646,7 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
