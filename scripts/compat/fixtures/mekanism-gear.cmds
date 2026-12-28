@@ -1,0 +1,4 @@
+# An atomic matter alloy pickaxe with a Mekanism energy unit installed, the third item of partner-gear.cmds
+# on 1.21.1. It sits in a file of its own because Mekanism is the first of that file's three mods to reach
+# 26.4, and a setblock naming a component of a missing mod fails whole.
+setblock 2 -60 8 minecraft:barrel{Items:[{count: 1, Slot: 0b, components: {"mekanism:module_container": {enchantments: {levels: {}}, modules: [{type: {type: "mekanism:energy_unit", amount: 4}}]}, "forgeweave:energy": 41250, "forgeweave:tool_materials": {head: "forgeweave:atomic_matter_alloy", parts: ["forgeweave:atomic_matter_alloy", "forgeweave:atomic_matter_alloy", "forgeweave:atomic_matter_alloy"], binding: "forgeweave:atomic_matter_alloy", handle: "forgeweave:atomic_matter_alloy"}}, id: "forgeweave:pickaxe"}]} replace

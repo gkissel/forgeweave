@@ -1,0 +1,33 @@
+package dev.gkissel.forgeweave.fabric.item;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** The same as {@link IItemExtension} for blocks. {@code BlockMixin} holds what a plain block answers. */
+public interface IBlockExtension {
+
+    /** The colour, opaque ARGB, this block gives a beacon beam that passes through it, or null for none. */
+    @Nullable
+    default Integer getBeaconColorMultiplier(BlockState state, LevelReader level, BlockPos pos, BlockPos beaconPos) {
+        throw added();
+    }
+
+    /** How much of its speed {@code entity} keeps when it bounces off this block. */
+    default float getBounceRestitution(Level level, BlockPos pos, BlockState state, Entity entity) {
+        throw added();
+    }
+
+    /** Whether a piston that moves this block moves what touches it. */
+    default boolean isStickyBlock(BlockState state) {
+        throw added();
+    }
+
+    private static AssertionError added() {
+        return new AssertionError("BlockMixin did not apply");
+    }
+}

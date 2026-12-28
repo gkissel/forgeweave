@@ -1,0 +1,13 @@
+# Lines the game, the loaders and the machine write by themselves. One regular expression a line.
+vkGetInstanceProcAddr
+Realms|SignedJWT|Failed to (fetch|retrieve) (profile|user)|InsecurePublicKeyException
+Illegal option value 0 for Anisotropic
+offline mode|SERVER IS RUNNING IN OFFLINE|will make no attempt to authenticate|To change this, set "online-mode"
+Unable to play (unknown|empty) sound|music.menu
+MinecraftClientHttpException|InvalidCredentialsException|wrapInCompletionException|Signaling|connect to realms
+opens up the ability for hackers
+Requested post effect does not exist: minecraft:end_of_frame
+# The game's own atlas of item icons, when a screen with many items opens while the last one's are still in it.
+Too many items \(\d+\) in UI
+# A flat world without settings of its own.
+No key layers in MapLike
