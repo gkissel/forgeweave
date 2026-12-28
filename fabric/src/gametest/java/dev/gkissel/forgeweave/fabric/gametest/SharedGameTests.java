@@ -35,7 +35,6 @@ import net.minecraft.world.level.block.Rotation;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.hook.HookProbeContent;
-import dev.gkissel.forgeweave.gametest.hook.HookProbes;
 
 /**
  * Registers the GameTests both loaders run, under the ids they have on NeoForge:
@@ -53,7 +52,6 @@ public final class SharedGameTests implements ModInitializer {
     public void onInitialize() {
         Registry.register(BuiltInRegistries.BLOCK, HookProbeContent.BLOCK_ID, HookProbeContent.createBlock());
         Registry.register(BuiltInRegistries.ITEM, HookProbeContent.ITEM_ID, HookProbeContent.createItem());
-        HookProbes.register();
 
         Map<Identifier, Entry> tests = discover();
         tests.forEach((id, entry) -> {

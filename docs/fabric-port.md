@@ -77,7 +77,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Build | `./gradlew :build` | `./gradlew :fabric:build` |
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
-| GameTests | `./gradlew runGameTestServer` | `./gradlew runFabricGameTest` |
+| GameTests | FABRICTESTS pass on Fabric, NEOTESTS on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
 | Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
 | Client tests | | `scripts/fabric-client-headless.sh` |
 
@@ -92,17 +92,18 @@ Counted on 2026-12-28.
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works, in CI too |
-| Shared code | 642 of the root's 735 Java files outside the GameTests, from one copy. The other 93 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
-| Only for Fabric | 253 Java files, 11,900 lines, 57 of them mixins |
+| Shared code | 650 of the root's 745 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
+| Only for Fabric | 257 Java files, 12,000 lines, 60 of them mixins |
 | Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | 1,955 pass on Fabric, 1,959 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 5 of its own |
-| Pickaxe | A client test builds one at the Tool Station, mines until it breaks and repairs it with mouse and keyboard |
+| GameTests | FABRICTESTS pass on Fabric, NEOTESTS on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
 | Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
 | Stations, planner, guide book | Work, same as above |
 | Smeltery, casting, casters, tanks | Work, fluids and rendering included |
 | Pictures | The harness takes the same 278 pictures as on NeoForge. Compared side by side, they match |
-| JEI | Works |
-| Jade, CC: Tweaked | Compile and load only with their mod. Jade's tooltip and a computer reading a smeltery have not been tried on Fabric |
+| JEI | Works. A server needs JEI as well for its players to see Forgeweave's crafting recipes, as on NeoForge |
+| Jade | Works |
+| CC: Tweaked | Compiles and loads only with the mod. No computer has read a smeltery on Fabric yet |
 
 ## What is missing
 
