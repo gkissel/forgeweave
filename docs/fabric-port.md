@@ -56,6 +56,14 @@ Which fluids are metals comes from the fluid tag `forgeweave:ingot_metals`. The 
 
 Fabric API has no energy storage. Mods there share Team Reborn's Energy API (MIT), so the jar carries it and players download nothing. One unit of it is one FE.
 
+### Moving in a fluid
+
+NeoForge 26.4.1 lets players, mobs and dropped items move in our fluids as in water. The game alone moves players and mobs in any fluid but water as in lava, and lets items sink in it. On Fabric `LivingFluidMovementMixin` and `ItemFluidMovementMixin` make our fluids count as water there. `FluidMovementGameTests` compares every step with water, on both loaders.
+
+### The tier change
+
+`TierSpread` hears of a new block state through `IBlockExtension.onBlockStateChange`. On Fabric the method is called `forgeweave$onBlockStateChange`, and `calls.txt` renames it. `AddedMethods` leaves it out of `Block`: a method in the class would win over the one in `TierSpread.Wearer`, and nothing would play.
+
 ### Packages and who owns them
 
 | Package | Contents | Branch |
@@ -77,7 +85,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Build | `./gradlew :build` | `./gradlew :fabric:build` |
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
-| GameTests | 1,981 pass on Fabric, 1,984 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| GameTests | 1,997 pass on Fabric, 2,000 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
 | Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
 | Client tests | | `scripts/fabric-client-headless.sh` |
 
@@ -95,7 +103,7 @@ Counted on 2026-12-28.
 | Shared code | 650 of the root's 745 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
 | Only for Fabric | 257 Java files, 12,000 lines, 60 of them mixins |
 | Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | 1,981 pass on Fabric, 1,984 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| GameTests | 1,997 pass on Fabric, 2,000 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
 | The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
 | Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
 | Stations, planner, guide book | Work, same as above |
