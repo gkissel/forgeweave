@@ -4,7 +4,8 @@
 A pattern has its joints on the same pixels in every tier, so one mask does for all four. The Nether and the
 End versions tell joint and brick apart by colour: glowing orange on dark red, purple on beige. Pixels that
 no tier changes are metal, lamps or holes, never mortar. Reads our own textures and writes
-`textures/mortar/<name>.png`, white where there is mortar, and the fresh mortar itself.
+`textures/mortar/<name>.png`, white where there is mortar; the molten metal that runs through it; and
+`textures/mortar_heat/<name>.png`, the bricks in five grey tones that the tiers' palettes make glow.
 
 Every colour comes from the tier's own `seared_bricks_<tier>.png`: change that brick and run this again. The
 masks stay as they are, because a new look keeps its joints; `--masks` redraws them for a new pattern.
@@ -20,7 +21,6 @@ from PIL import Image
 
 TEXTURES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/forgeweave/textures"
 OUT = TEXTURES / "mortar"
-GOO = TEXTURES / "mortar_goo"
 HEAT = TEXTURES / "mortar_heat"
 N = 16
 
@@ -54,39 +54,6 @@ def bricks(nether, end, joints):
     """Everything else that takes the tier's look: not the metal, the lamps or the holes."""
     return {(x, y) for y in range(N) for x in range(N)
             if (x, y) not in joints and nether[x, y] != end[x, y] and nether[x, y][3] and sum(end[x, y][:3]) > 330}
-
-
-# The goo that comes out of the joints, in the grey tones of generate_tier_goo.py so that its palettes colour it.
-SHADOW, DEEP, BODY, LIGHT, SHINE, GLINT = ((16 + 32 * i,) * 3 + (255,) for i in range(1, 7))
-
-
-def goo(name, joints, brick):
-    """A thin skin over each brick, swelling a little to its middle: lit along the top and the left, dark below."""
-    cells = {}
-    for x, y in brick:
-        def depth(dx, dy):
-            for step in range(1, 4):
-                if ((x + dx * step) % N, (y + dy * step) % N) not in brick:
-                    return step
-            return 4
-        up, down, left, right = depth(0, -1), depth(0, 1), depth(-1, 0), depth(1, 0)
-        if min(up, left) == 1 and min(down, right) > 1:
-            tone = LIGHT
-        elif min(down, right) == 1 and min(up, left) > 1:
-            tone = SHADOW if down == 1 else DEEP
-        elif up == 2 and left == 2:
-            tone = GLINT if down > 1 and right > 2 else SHINE
-        elif up == 2 and left == 3 or up == 3 and left == 2:
-            tone = SHINE
-        elif min(down, right) == 2:
-            tone = DEEP
-        else:
-            tone = LIGHT if up == 2 and right > 2 else BODY
-        cells[x, y] = tone
-    image = Image.new("RGBA", (N, N))
-    for at, color in cells.items():
-        image.putpixel(at, color)
-    image.save(GOO / f"{name}.png", optimize=True)
 
 
 # How much of the brick shows through its first two heats: 255 is none.
@@ -132,7 +99,7 @@ def accent(tier, joints):
 
 def palette(tier, joints):
     """
-    Six colours for a tier, dull to white: all that the mortar, the metal, the hot bricks and the sparks are made
+    Six colours for a tier, dull to white: all that the metal, the hot bricks and the sparks are made
     of. Metal glows redder the colder it is and yellower the hotter; a blue fire goes bluer instead, a green
     one pales to yellow, and violet keeps its hue.
     """
@@ -184,15 +151,9 @@ def ramps(joints):
         ripples(f"white_{tier}", white, mix(white, bright, 0.45))
         ripples(f"hot_{tier}", mix(orange, bright, 0.65), mix(orange, bright, 0.2))
         ripples(f"glowing_{tier}", mix(red, orange, 0.45), mix(red, dull, 0.1))
-        # Plain mortar is not that hot, and grey mortar is only wet.
         found = accent(tier, joints)
         if found:
             hues[tier] = found[0]
-            ripples(f"front_{tier}", mix(bright, white, 0.5), mix(bright, white, 0.1))
-            ripples(f"wet_{tier}", mix(orange, bright, 0.35), mix(orange, red, 0.1))
-        else:
-            ripples(f"front_{tier}", (228, 232, 236), (196, 202, 209))
-            ripples(f"wet_{tier}", (163, 170, 178), (138, 145, 153))
     print("accents:", {tier: round(hue) for tier, hue in hues.items()})
     for one in hues:
         for other in hues:
@@ -219,21 +180,14 @@ def cores():
                               if joints[x, y][3] and sum(abs(a - b) for a, b in zip(core[x, y], brick[x, y])) < 40})
 
 
-def rims():
-    """The lower edge of the goo while it moves."""
-    for tier in ("standard", "nether", "end", "deep"):
-        tones = Image.open(TEXTURES / f"tier_goo/palette/{tier}.png").convert("RGBA")
-        write(f"rim_{tier}", {(x, y): tones.getpixel((1, 0)) for x in range(N) for y in range(N)})
-
-
 def masks():
-    for folder in (OUT, GOO, HEAT):
+    for folder in (OUT, HEAT):
         folder.mkdir(exist_ok=True)
     few = []
     for path in sorted(TEXTURES.rglob("*_nether.png")):
         base = path.with_name(path.name.replace("_nether", ""))
         end = path.with_name(path.name.replace("_nether", "_end"))
-        if path.is_relative_to(OUT) or "tier_goo" in str(path) or not base.exists() or not end.exists():
+        if path.is_relative_to(OUT) or not base.exists() or not end.exists():
             continue
         name = base.stem
         for state in ("_active", "_overdrive"):  # the lamp is not mortar, though it takes the tier's colour
@@ -242,7 +196,6 @@ def masks():
                 path, end, base = still, still.with_name(name.removesuffix(state) + "_end.png"), still.with_name(name.removesuffix(state) + ".png")
         joints = mask(frame(path), frame(end), frame(base))
         write(name, {at: (255, 255, 255, 255) for at in joints})
-        goo(name, joints, bricks(frame(path), frame(end), joints))
         heat(name, frame(base), bricks(frame(path), frame(end), joints))
         inner = sum(1 for x, y in joints if x < N - 1 and y < N - 1)
         if inner < 12:
@@ -256,7 +209,6 @@ def main():
     (HEAT / "palette").mkdir(parents=True, exist_ok=True)
     plain = Image.open(OUT / "seared_bricks.png").convert("RGBA").load()
     cores()
-    rims()
     ramps({(x, y) for x in range(N) for y in range(N) if plain[x, y][3]})
 
 

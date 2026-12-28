@@ -190,86 +190,6 @@ final class BlockFace {
         return Math.round(block) | Math.round(sky) << 16;
     }
 
-    /** Which way is right for someone looking at the face, and which way is down. */
-    Direction right() {
-        return side.getAxis() == Direction.Axis.Y ? Direction.EAST : side.getCounterClockWise();
-    }
-
-    Direction down() {
-        return side == Direction.UP ? Direction.SOUTH : side == Direction.DOWN ? Direction.NORTH : Direction.DOWN;
-    }
-
-    /**
-     * Draws a goo sheet over the face, or over as much of the block's side as a smaller face covers, with the
-     * light and shade of the block's own texture.
-     *
-     * @param lift how far it stands off the wall, in blocks
-     */
-    void drawSheet(VertexConsumer out, float x, float y, float z, TextureAtlasSprite sheet, float lift) {
-        boolean mirrored = right().getAxisDirection() == Direction.AxisDirection.NEGATIVE;
-        boolean upright = down().getAxisDirection() == Direction.AxisDirection.NEGATIVE;
-        for (int corner : order) {
-            float a = (corner & 1) != 0 ? a1 : a0;
-            float b = (corner & 2) != 0 ? b1 : b0;
-            float across = Math.clamp(a / 16.0F, 0.0F, 1.0F);
-            float along = Math.clamp(b / 16.0F, 0.0F, 1.0F);
-            out.addVertex(x + x(a, b, lift), y + y(a, b, lift), z + z(a, b, lift))
-                    .setColor(rgb[corner][0], rgb[corner][1], rgb[corner][2], 1.0F)
-                    .setUv(sheet.getU(mirrored ? 1.0F - across : across), sheet.getV(upright ? 1.0F - along : along))
-                    .setLight(light[corner])
-                    .setNormal(side.getStepX(), side.getStepY(), side.getStepZ());
-        }
-    }
-
-    /**
-     * Draws the thickness of a sheet along its outline, as an item in the hand has. Each rim is a run of
-     * pixels in the sheet's own rows and columns.
-     *
-     * @param joined by {@link GooSheets.Way#ordinal}, where the goo goes on over the next block, so it has no rim
-     */
-    void drawRims(VertexConsumer out, float x, float y, float z, TextureAtlasSprite sheet, GooSheets.Rim[] rims, float lift,
-            float[] shades, boolean[] joined) {
-        Direction right = right();
-        Direction down = down();
-        float red = (rgb[0][0] + rgb[3][0]) / 2.0F;
-        float green = (rgb[0][1] + rgb[3][1]) / 2.0F;
-        float blue = (rgb[0][2] + rgb[3][2]) / 2.0F;
-        for (GooSheets.Rim rim : rims) {
-            if (joined[rim.towards().ordinal()] && rim.atEnd()) {
-                continue;
-            }
-            Direction faces = switch (rim.towards()) {
-                case RIGHT -> right;
-                case LEFT -> right.getOpposite();
-                case DOWN -> down;
-                case UP -> down.getOpposite();
-            };
-            float shade = shades[faces.ordinal()] / shades[side.ordinal()];
-            boolean upright = rim.towards() == GooSheets.Way.LEFT || rim.towards() == GooSheets.Way.RIGHT;
-            // Out from the wall is one way round the rim or the other, depending on which side this is.
-            Direction runs = upright ? down : right;
-            boolean turned = runs.getNormal().cross(side.getNormal()).distManhattan(faces.getNormal()) != 0;
-            for (int i = 0; i < CORNERS; i++) {
-                int corner = turned ? CORNERS - 1 - i : i;
-                boolean far = corner == 1 || corner == 2;
-                boolean high = corner >= 2;
-                float along = far ? rim.to() : rim.from();
-                float sheetX = upright ? rim.line() : along;
-                float sheetY = upright ? along : rim.line();
-                float a = right.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 16.0F - sheetX : sheetX;
-                float b = down.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 16.0F - sheetY : sheetY;
-                float inX = upright ? rim.pixel() + 0.5F : along;
-                float inY = upright ? along : rim.pixel() + 0.5F;
-                float up = high ? lift : 0.0F;
-                out.addVertex(x + x(a, b, up), y + y(a, b, up), z + z(a, b, up))
-                        .setColor(Math.min(1.0F, red * shade), Math.min(1.0F, green * shade), Math.min(1.0F, blue * shade), 1.0F)
-                        .setUv(sheet.getU(inX / 16.0F), sheet.getV(inY / 16.0F))
-                        .setLight(light[0])
-                        .setNormal(faces.getStepX(), faces.getStepY(), faces.getStepZ());
-            }
-        }
-    }
-
     /** Every quad of {@code state} at {@code pos} that nothing covers, lit as it is right now. */
     static BlockFace[] capture(ClientLevel level, BlockPos pos, BlockState state) {
         BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
@@ -312,7 +232,7 @@ final class BlockFace {
             }
         }
 
-        /** A tilted or skewed quad has no room for a sheet of goo. It is left out, and just changes at once. */
+        /** A tilted or skewed quad has no place on the pixel grid. It is left out, and just changes at once. */
         private static boolean isUprightRectangle(float[] pa, float[] pb, float[] depth) {
             for (int i = 0; i < CORNERS; i++) {
                 int next = (i + 1) % CORNERS;

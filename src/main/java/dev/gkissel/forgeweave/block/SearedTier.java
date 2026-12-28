@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  *
  * <p>The spread is server-side scheduling, not a ticking block entity: the core's scan (the one
  * moment it already knows its shell) calls {@link #spreadTier}, which schedules one block tick per
- * mismatched block, at the time the goo gets there ({@link GooPath}). Each block's own
+ * mismatched block, at the time the change gets there ({@link TierPath}). Each block's own
  * {@code tick} then calls {@link #flip}, which swaps the state. How the change looks is up to each
  * client ({@link TierSpread}). A block placed later into a formed tiered smeltery is caught by the
  * next scan the same way.
@@ -108,7 +108,7 @@ public final class SearedTier {
     /**
      * Schedules every tiered block in {@code structure}'s shell (floor and walls, corners included)
      * whose tier is not {@code tier} and which keeps no look of its own to flip, one by one
-     * along the goo's way out from {@code corePos} ({@link GooPath}). Blocks already waiting on a tick keep their slot and only have their
+     * on the way out from {@code corePos} ({@link TierPath}). Blocks already waiting on a tick keep their slot and only have their
      * target updated, so a core swapped twice inside one wave still ends on the last tier. The level's
      * own tick list says who is waiting: a block replaced mid-wave leaves its {@link #PENDING} entry
      * behind without a tick to serve it.
@@ -129,7 +129,7 @@ public final class SearedTier {
         if (mismatched.isEmpty()) {
             return;
         }
-        ToIntFunction<BlockPos> delays = GooPath.from(corePos, structure, level.random);
+        ToIntFunction<BlockPos> delays = TierPath.from(corePos, structure);
         for (BlockPos pos : mismatched) {
             PENDING.put(GlobalPos.of(level.dimension(), pos), tier);
             Block block = level.getBlockState(pos).getBlock();

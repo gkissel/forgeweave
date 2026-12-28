@@ -6,9 +6,9 @@ package dev.gkissel.forgeweave.config;
  * server whatever this says.
  */
 public enum TierChangeAnimation {
-    /** Goo creeps over the walls, with drops and quiet sounds. */
+    /** Molten metal runs through the joints and the bricks glow, with sparks and sounds. */
     FULL,
-    /** Each block fades to its new look. No goo, drops or sound. */
+    /** Each block fades to its new look. Nothing glows, flies or makes a sound. */
     REDUCED,
     /** Each block changes at once. */
     OFF;

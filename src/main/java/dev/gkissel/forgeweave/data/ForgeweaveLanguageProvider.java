@@ -235,8 +235,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + " an armor stand, or your own character in your skin.");
         add("forgeweave.configuration.tierChangeAnimation", "Tier Change Animation");
         add("forgeweave.configuration.tierChangeAnimation.tooltip",
-                "What you see and hear while a smeltery's walls change to a new tier. Full spreads goo from block to block."
-                        + " Reduced fades each block to its new look, with no goo, drops or sound."
+                "What you see and hear while a smeltery's walls change to a new tier. Full runs molten metal through the joints and recasts the bricks."
+                        + " Reduced fades each block to its new look, with no glow, sparks or sound."
                         + " Off changes each block at once.");
         add("itemGroup.forgeweave.general", "Forgeweave General Items");
         // #719 -- the veinmine hold-key in vanilla's Controls menu (client/VeinmineKeyMapping).

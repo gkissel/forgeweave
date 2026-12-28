@@ -12,11 +12,11 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 
 /**
- * The batches the goo is drawn in: quads with the block atlas, with and without mipmaps to match the chunk
+ * The batches the change is drawn in: quads with the block atlas, with and without mipmaps to match the chunk
  * layer under them. They use vanilla's own cut-out shader and nothing else.
  */
-final class GooCanvas {
-    /** Any pixel of the full sheet's plain body, as a share of its width and height. */
+final class MortarCanvas {
+    /** Any pixel of the metal, as a share of the sheet's width and height. */
     private static final float DROP_PIXEL = 0.5F / 16.0F;
 
     private static final class Types extends RenderType {
@@ -29,7 +29,7 @@ final class GooCanvas {
             RenderSystem.disablePolygonOffset();
         });
 
-        /** New mortar lies in the joints of that old look. */
+        /** New mortar and hot bricks lie on that old look. */
         private static final LayeringStateShard OVER_LOOK = new LayeringStateShard("forgeweave_over_look", () -> {
             RenderSystem.polygonOffset(-1.5F, -12.0F);
             RenderSystem.enablePolygonOffset();
@@ -105,27 +105,7 @@ final class GooCanvas {
         face.drawPart(mortar.get(), x, y, z, a0, b0, a1, b1, sheet, glows);
     }
 
-    /** Lays a sheet of goo over the face, {@code lift} blocks thick; with its rims if {@code shades} are given. */
-    void drawSheet(BlockFace face, GooSheets.Sheet sheet, float lift, float[] shades, boolean[] joined) {
-        BufferBuilder out = plain.get();
-        face.drawSheet(out, x, y, z, sheet.sprite(), lift);
-        if (shades != null) {
-            face.drawRims(out, x, y, z, sheet.sprite(), sheet.rims(), lift, shades, joined);
-        }
-    }
-
-    /** The same on the next block that way: goo hanging over from this one. */
-    void drawLip(BlockFace face, Direction way, GooSheets.Sheet sheet, float lift, float[] shades, boolean[] joined) {
-        x += way.getStepX();
-        y += way.getStepY();
-        z += way.getStepZ();
-        drawSheet(face, sheet, lift, shades, joined);
-        x -= way.getStepX();
-        y -= way.getStepY();
-        z -= way.getStepZ();
-    }
-
-    /** A drop of goo or a chip of mortar, {@code wide} pixels across and {@code tall} high, its corner at the given place in the world relative to the camera. */
+    /** A spark or a drip, {@code wide} pixels across and {@code tall} high, its corner at the given place in the world relative to the camera. */
     void drawDrop(TextureAtlasSprite sheet, float x, float y, float z, float wide, float tall, int light) {
         BufferBuilder out = plain.get();
         float u = sheet.getU(DROP_PIXEL);

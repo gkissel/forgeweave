@@ -2,10 +2,11 @@ package dev.gkissel.forgeweave.client.tierspread;
 
 import java.util.List;
 
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 
 import dev.gkissel.forgeweave.block.SmelteryCore;
-import dev.gkissel.forgeweave.client.tierspread.GooVoice.Note;
 
 /**
  * What it sounds like when a tier's bricks are recast: a foundry, nothing wet. All of them are vanilla's own
@@ -36,6 +37,13 @@ enum ForgeVoice {
             List.of(new Note(SoundEvents.BELL_BLOCK, 0.07F, 0.5F, 0.65F), new Note(SoundEvents.HEAVY_CORE_PLACE, 0.4F, 0.5F, 0.7F)),
             List.of(new Note(SoundEvents.GENERIC_EXTINGUISH_FIRE, 0.07F, 0.5F, 0.7F)), List.of(new Note(SoundEvents.DEEPSLATE_BRICKS_PLACE, 0.45F, 0.5F, 0.75F)),
             List.of(new Note(SoundEvents.BELL_BLOCK, 0.6F, 0.5F, 0.5F), new Note(SoundEvents.BELL_RESONATE, 0.4F, 0.5F, 0.5F)));
+
+    /** A sound, how loud, and between which two pitches. */
+    record Note(SoundEvent sound, float volume, float low, float high) {
+        float pitch(RandomSource random) {
+            return low + (high - low) * random.nextFloat();
+        }
+    }
 
     /** All together, as the metal leaves the core, and when the last brick has set. */
     final List<Note> pouring;

@@ -294,7 +294,7 @@ public final class ForgeweaveSmelteryScenes {
     private static final int WAVE_TICKS = 60;
 
     /**
-     * The scene's simpler copy of the in-world spread, without the goo: every tiered block in the smeltery's shell (bricks,
+     * The scene's simpler copy of the in-world change, without the molten metal: every tiered block in the smeltery's shell (bricks,
      * the tank, the glass) flips to {@code tier}, one Manhattan ring from the core at a time, the
      * last ring landing {@link #WAVE_TICKS} after the first. Scripted here because a Ponder
      * scene never runs the core's scan.

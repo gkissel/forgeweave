@@ -17,7 +17,7 @@ import dev.gkissel.forgeweave.block.SmelteryCore;
 /**
  * The walls follow the core's tier ({@link SearedTier}): forming a smeltery around a higher core
  * re-skins every wall and floor block in its shell -- bricks, another seared style, glass, the tank,
- * a drain -- the change creeps out from the core from block to block ({@code GooPath}) rather than landing all
+ * a drain -- the change creeps out from the core from block to block ({@code TierPath}) rather than landing all
  * at once, and swapping a Standard Core back in undoes it the same way.
  */
 @GameTestHolder(Forgeweave.MODID)

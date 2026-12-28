@@ -87,7 +87,7 @@ public final class ForgeweaveClientConfig {
 
     /**
      * Forgeweave's own (no upstream counterpart): how much a player sees while a smeltery's walls take a
-     * new tier. Read by {@code client.tierspread.GooCreep} as each block changes, so it applies at once.
+     * new tier. Read by {@code client.tierspread.MortarFlow} as each block changes, so it applies at once.
      */
     public static final ModConfigSpec.EnumValue<TierChangeAnimation> TIER_CHANGE_ANIMATION;
 
@@ -122,8 +122,8 @@ public final class ForgeweaveClientConfig {
                         "see and hear nothing when a trait fires.")
                 .define("traitFeedback", true);
         TIER_CHANGE_ANIMATION = builder
-                .comment("What you see and hear while a smeltery's walls change to a new tier. FULL spreads goo from block to block;",
-                        "REDUCED fades each block to its new look, with no goo, drops or sound;",
+                .comment("What you see and hear while a smeltery's walls change to a new tier. FULL runs molten metal through the joints;",
+                        "REDUCED fades each block to its new look, with no glow, sparks or sound;",
                         "OFF changes each block at once.")
                 .defineEnum("tierChangeAnimation", TierChangeAnimation.DEFAULT);
 
