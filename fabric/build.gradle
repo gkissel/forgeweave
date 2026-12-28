@@ -49,7 +49,7 @@ static List<List<Object>> filePatterns(List<String> lines) {
 // Copies the listed root sources to build/, with each NeoForge class name from types.txt replaced by its
 // Fabric stand-in. Only the name changes, so line numbers match the file under src/, and that is the file
 // to edit. A NeoForge class with no row in types.txt is left alone and fails to compile.
-def swapNames = { Sync task, File from, List<String> lines ->
+def swapNames = { Sync task, File from, List<String> lines, List<File> typeLists, List<File> callLists ->
     // The last line that matches a file decides, as in a .gitignore.
     List<List<Object>> patterns = filePatterns(lines).reverse()
     task.from(from) {
@@ -59,8 +59,8 @@ def swapNames = { Sync task, File from, List<String> lines ->
     }
     task.includeEmptyDirs = false
     task.filteringCharset = 'UTF-8'
-    Map<String, String> types = listFile(typeList).collectEntries { it.split(/\s*=\s*/, 2).toList() }
-    List<List<String>> calls = listFile(callList).collect { it.split(/\s+=>\s+/, 2).toList() }
+    Map<String, String> types = typeLists.collectMany { listFile(it) }.collectEntries { it.split(/\s*=\s*/, 2).toList() }
+    List<List<String>> calls = callLists.collectMany { listFile(it) }.collect { it.split(/\s+=>\s+/, 2).toList() }
     Pattern name = Pattern.compile(/net\.neoforged(?:\.\w+)+/)
     task.filter { String line ->
         for (List<String> call : calls) {
@@ -91,20 +91,18 @@ def sharedSources = tasks.register('sharedSources', Sync) {
     description = 'Prepares the shared sources for the Fabric compiler.'
     into layout.buildDirectory.dir('generated/sources/shared')
     inputs.files(sourceList, typeList, callList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
-    swapNames(it, rootProject.file('src/main/java'), listFile(sourceList))
+    swapNames(it, rootProject.file('src/main/java'), listFile(sourceList), [typeList], [callList])
 }
 
 // The same for GameTests that run on both loaders. SharedGameTests registers them on Fabric.
-def gametestList = file('shared/gametest-sources.txt')
+def gametestLists = ['sources', 'types', 'calls'].collect { file("shared/gametest-${it}.txt") }
 def sharedGametestSources = tasks.register('sharedGametestSources', Sync) {
     description = 'Prepares the GameTests both loaders run for the Fabric compiler.'
     into layout.buildDirectory.dir('generated/sources/sharedGametest')
-    inputs.files(gametestList, typeList, callList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
-    swapNames(it, rootProject.file('src/gametest/java'), listFile(gametestList))
-    swapNames(it, rootProject.file('src/main/java'), [
-            'dev/gkissel/forgeweave/gametest/GameTest.java',
-            'dev/gkissel/forgeweave/gametest/GameTestHolder.java',
-            'dev/gkissel/forgeweave/gametest/PrefixGameTestTemplate.java'])
+    inputs.files(gametestLists, typeList, callList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    for (String root : ['src/main/java', 'src/gametest/java']) {
+        swapNames(it, rootProject.file(root), listFile(gametestLists[0]), [typeList, gametestLists[1]], [callList, gametestLists[2]])
+    }
 }
 
 sourceSets {

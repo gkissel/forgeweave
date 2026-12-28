@@ -1,0 +1,7 @@
+# Like types.txt, for the NeoForge classes only the GameTests name.
+net.neoforged.neoforge.event.entity.EntityJoinLevelEvent = dev.gkissel.forgeweave.fabric.gametest.support.EntityJoinLevelEvent
+net.neoforged.neoforge.event.PlayLevelSoundEvent = dev.gkissel.forgeweave.fabric.gametest.support.PlayLevelSoundEvent
+net.neoforged.neoforge.event.level.ExplosionEvent = dev.gkissel.forgeweave.fabric.gametest.support.ExplosionEvent
+net.neoforged.neoforge.network.connection.ConnectionType = dev.gkissel.forgeweave.fabric.gametest.support.ConnectionType
+net.neoforged.neoforge.attachment.AttachmentHolder = dev.gkissel.forgeweave.fabric.gametest.support.AttachmentHolder
+net.neoforged.neoforge.transfer.item.VanillaContainerWrapper = dev.gkissel.forgeweave.fabric.gametest.support.VanillaContainerWrapper

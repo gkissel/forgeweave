@@ -36,6 +36,14 @@ accessible	class	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
 accessible	field	net/minecraft/client/renderer/entity/EntityRenderDispatcher	blockModelResolver	Lnet/minecraft/client/renderer/block/BlockModelResolver;
 accessible	method	net/minecraft/client/resources/model/cuboid/ItemModelGenerator	bakeSideFaces	(Lnet/minecraft/client/resources/model/geometry/QuadCollection$Builder;Lnet/minecraft/client/resources/model/ModelBaker$Interner;Lnet/minecraft/client/renderer/block/dispatch/ModelState;Lnet/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo;I)V
 
+# Only the GameTests reach these.
+accessible	field	net/minecraft/world/item/crafting/RecipeManager	recipes	Lnet/minecraft/world/item/crafting/RecipeMap;
+accessible	method	net/minecraft/server/network/ServerGamePacketListenerImpl	markClientLoaded	()V
+accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Channel;
+accessible	field	net/minecraft/gametest/framework/GameTestHelper	testInfo	Lnet/minecraft/gametest/framework/GameTestInfo;
+accessible	field	net/minecraft/world/entity/item/ItemEntity	age	I
+accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+
 # Methods NeoForge adds to the game's classes, for the ones shared code calls or overrides.
 inject-interface	net/minecraft/world/MenuProvider	dev/gkissel/forgeweave/fabric/menu/MenuDataWriter
 inject-interface	net/minecraft/network/protocol/configuration/ServerConfigurationPacketListener	dev/gkissel/forgeweave/fabric/network/RegisterConfigurationTasksEvent$Channels
@@ -69,3 +77,7 @@ inject-interface	net/minecraft/world/item/ItemStack	dev/gkissel/forgeweave/fabri
 inject-interface	net/minecraft/world/level/block/Block	dev/gkissel/forgeweave/fabric/item/IBlockExtension
 inject-interface	net/minecraft/world/level/block/state/BlockState	dev/gkissel/forgeweave/fabric/item/BlockStateExtension
 inject-interface	net/minecraft/world/entity/Shearable	dev/gkissel/forgeweave/fabric/item/IShearable
+
+# Only the GameTests call these.
+inject-interface	net/minecraft/world/item/crafting/RecipeManager	dev/gkissel/forgeweave/fabric/recipe/RecipeManagerExtension
+inject-interface	net/minecraft/network/Connection	dev/gkissel/forgeweave/fabric/network/ConnectionExtension

@@ -37,6 +37,11 @@ public final class BlockCapabilityCache<T, C> {
         return new BlockCapabilityCache<>(capability, level, pos, side, isValid, onChange);
     }
 
+    public static <T, C> BlockCapabilityCache<T, C> create(BlockCapability<T, C> capability, ServerLevel level, BlockPos pos,
+            @Nullable C side) {
+        return create(capability, level, pos, side, () -> true, () -> {});
+    }
+
     @Nullable
     public T getCapability() {
         T found = level.isLoaded(pos) ? capability.find(level, pos, side) : null;

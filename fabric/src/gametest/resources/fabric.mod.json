@@ -8,13 +8,17 @@
     "main": [
       "dev.gkissel.forgeweave.fabric.gametest.SharedGameTests"
     ],
+    "forgeweave": [
+      "dev.gkissel.forgeweave.fabric.gametest.TestAddonEntrypoint"
+    ],
     "fabric-gametest": [
       "dev.gkissel.forgeweave.fabric.gametest.BootGameTests"
     ],
     "fabric-client-gametest": [
-      "dev.gkissel.forgeweave.fabric.gametest.BootClientGameTest"
+      "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest"
     ]
   },
+  "mixins": ["forgeweave-gametest.mixins.json"],
   "depends": {
     "forgeweave": "*"
   }

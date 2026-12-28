@@ -30,6 +30,11 @@ public final class ItemAccess {
         return new ItemAccess(ContainerItemContext.ofSingleSlot(StorageAdapters.itemSlot(handler, index)));
     }
 
+    /** The same, but with nowhere else to put what does not fit. */
+    public static ItemAccess forHandlerIndexStrict(ResourceHandler<ItemResource> handler, int index) {
+        return forHandlerIndex(handler, index);
+    }
+
     /** Handles one item of the stack at a time, which Fabric's item storages always do. */
     public ItemAccess oneByOne() {
         return this;
@@ -44,7 +49,7 @@ public final class ItemAccess {
     }
 
     public int getAmount() {
-        return (int) Math.min(Integer.MAX_VALUE, context.getAmount());
+        return (int) Math.min(Integer.MAX_VALUE, context.getMainSlot().getAmount());
     }
 
     /** Turns up to {@code amount} of the items here into {@code into}, and says how many. */
@@ -54,6 +59,6 @@ public final class ItemAccess {
 
     @Nullable
     public <T> T getCapability(ItemCapability<T> capability) {
-        return capability.find(context.getItemVariant().toStack((int) Math.max(1, context.getAmount())), this);
+        return capability.find(context.getItemVariant().toStack((int) context.getMainSlot().getAmount()), this);
     }
 }

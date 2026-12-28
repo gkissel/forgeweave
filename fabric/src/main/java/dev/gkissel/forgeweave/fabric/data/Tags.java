@@ -15,6 +15,9 @@ public final class Tags {
     public static final class Items {
         public static final TagKey<Item> SLIME_BALLS = ConventionalItemTags.SLIME_BALLS;
 
+        public static final TagKey<Item> TOOLS = ConventionalItemTags.TOOLS;
+        public static final TagKey<Item> MELEE_WEAPON_TOOLS = ConventionalItemTags.MELEE_WEAPON_TOOLS;
+
         private Items() {}
     }
 

@@ -18,7 +18,7 @@ import dev.gkissel.forgeweave.fabric.loader.SubscribeEvent;
 public final class EventBus implements IEventBus {
     public static final EventBus INSTANCE = new EventBus();
 
-    private record Entry(Class<?> type, EventPriority priority, Consumer<Event> listener) {}
+    private record Entry(Class<?> type, EventPriority priority, boolean receiveCanceled, Consumer<Event> listener) {}
 
     private final List<Entry> entries = new CopyOnWriteArrayList<>();
     /** The listeners for each event class posted so far, sorted. Adding a listener empties it. */
@@ -26,7 +26,19 @@ public final class EventBus implements IEventBus {
 
     @Override
     public <T extends Event> void addListener(EventPriority priority, Listener<T> listener) {
-        add(eventTypeOf(listener), priority, listener);
+        add(eventTypeOf(listener), priority, false, listener);
+    }
+
+    @Override
+    public <T extends Event> void addListener(EventPriority priority, boolean receiveCanceled, Class<T> type,
+            Consumer<T> listener) {
+        add(type, priority, receiveCanceled, listener);
+    }
+
+    @Override
+    public void unregister(Consumer<?> listener) {
+        entries.removeIf(entry -> entry.listener == listener);
+        sorted.clear();
     }
 
     @Override
@@ -43,7 +55,7 @@ public final class EventBus implements IEventBus {
             try {
                 MethodHandle handle = MethodHandles.privateLookupIn(subscriber, MethodHandles.lookup()).unreflect(method)
                         .asType(MethodType.methodType(void.class, Event.class));
-                add(type, annotation.priority(), event -> {
+                add(type, annotation.priority(), false, event -> {
                     try {
                         handle.invokeExact(event);
                     } catch (Throwable failure) {
@@ -62,8 +74,8 @@ public final class EventBus implements IEventBus {
     }
 
     @SuppressWarnings("unchecked")
-    private void add(Class<?> type, EventPriority priority, Consumer<? extends Event> listener) {
-        entries.add(new Entry(type, priority, (Consumer<Event>) listener));
+    private void add(Class<?> type, EventPriority priority, boolean receiveCanceled, Consumer<? extends Event> listener) {
+        entries.add(new Entry(type, priority, receiveCanceled, (Consumer<Event>) listener));
         sorted.clear();
     }
 
@@ -94,9 +106,8 @@ public final class EventBus implements IEventBus {
     public <T extends Event> T post(T event) {
         ICancellableEvent cancellable = event instanceof ICancellableEvent can ? can : null;
         for (Entry entry : listeners(event.getClass())) {
-            entry.listener.accept(event);
-            if (cancellable != null && cancellable.isCanceled()) {
-                break;
+            if (cancellable == null || entry.receiveCanceled || !cancellable.isCanceled()) {
+                entry.listener.accept(event);
             }
         }
         return event;

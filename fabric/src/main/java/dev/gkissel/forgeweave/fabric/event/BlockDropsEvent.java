@@ -40,6 +40,12 @@ public final class BlockDropsEvent extends Event implements ICancellableEvent {
         this.experience = experience;
     }
 
+    /** A break that drops no experience by itself. */
+    public BlockDropsEvent(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity,
+            List<ItemEntity> drops, @Nullable Entity breaker, ItemStack tool) {
+        this(level, pos, state, blockEntity, drops, breaker, tool, 0);
+    }
+
     public ServerLevel getLevel() {
         return level;
     }

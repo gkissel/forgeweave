@@ -1,3 +1,11 @@
-# GameTests both loaders run: paths under src/gametest/java, one Ant pattern a line. See docs/fabric-port.md.
-dev/gkissel/forgeweave/gametest/hook/*.java
+# GameTests both loaders run: paths under src/main/java and src/gametest/java, one pattern a line, read like
+# sources.txt. SharedGameTests finds and registers the test methods on Fabric.
+dev/gkissel/forgeweave/gametest/**
+!dev/gkissel/forgeweave/gametest/ForgeweaveGameTestRegistrar.java
 !dev/gkissel/forgeweave/gametest/hook/NeoForgeHookProbes.java
+!dev/gkissel/forgeweave/gametest/PonderPresentGameTests.java
+
+# These ask NeoForge itself: its biome modifiers, its pack finder and the crafting event it has for other mods.
+!dev/gkissel/forgeweave/gametest/AdvancementPathGameTests.java
+!dev/gkissel/forgeweave/gametest/CraftingStationReportGameTests.java
+!dev/gkissel/forgeweave/gametest/TrackBOreGameTests.java

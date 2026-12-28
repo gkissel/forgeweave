@@ -31,5 +31,6 @@ public interface ICondition extends ResourceCondition {
 
     interface IContext {
         IContext EMPTY = new IContext() {};
+        IContext TAGS_INVALID = EMPTY;
     }
 }

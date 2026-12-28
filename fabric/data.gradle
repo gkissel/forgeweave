@@ -14,20 +14,39 @@ dependencies {
 
 def sharedResources = [rootProject.file('src/main/resources'), rootProject.file('src/generated/resources')]
 
+def conversion = { JavaExec task, List<File> roots, String name ->
+    def output = layout.buildDirectory.dir("generated/resources/${name}")
+    task.inputs.files(roots.collect { root -> fileTree(root) { include '**/*.json', '**/*.mcmeta' } })
+            .withPropertyName('resources').withPathSensitivity(PathSensitivity.RELATIVE)
+    task.outputs.dir(output).withPropertyName('converted')
+    task.outputs.cacheIf { true }
+    task.classpath = sourceSets.convert.runtimeClasspath
+    task.mainClass = 'dev.gkissel.forgeweave.fabric.convert.FabricResources'
+    task.javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    task.args output.get().asFile.path
+    task.args roots*.path
+    def stale = output.get().asFile
+    task.doFirst { stale.deleteDir() }
+}
+
 def convertResources = tasks.register('convertResources', JavaExec) {
     description = 'Writes the Fabric form of every resource that names a NeoForge type.'
-    def output = layout.buildDirectory.dir('generated/resources/converted')
-    inputs.files(sharedResources.collect { root -> fileTree(root) { include '**/*.json', '**/*.mcmeta' } })
-            .withPropertyName('resources').withPathSensitivity(PathSensitivity.RELATIVE)
-    outputs.dir(output).withPropertyName('converted')
-    outputs.cacheIf { true }
-    classpath = sourceSets.convert.runtimeClasspath
-    mainClass = 'dev.gkissel.forgeweave.fabric.convert.FabricResources'
-    javaLauncher = javaToolchains.launcherFor(java.toolchain)
-    args output.get().asFile.path
-    args sharedResources*.path
-    def stale = output.get().asFile
-    doFirst { stale.deleteDir() }
+    conversion(it, sharedResources, 'converted')
+}
+
+// The GameTests' own datapack, which never ships.
+def gametestResources = [rootProject.file('src/gametest/resources')]
+def convertGametestResources = tasks.register('convertGametestResources', JavaExec) {
+    description = 'The same for the datapack of the shared GameTests.'
+    conversion(it, gametestResources, 'convertedGametest')
+}
+
+tasks.named('processGametestResources', ProcessResources) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from convertGametestResources
+    from(gametestResources) {
+        exclude 'META-INF/**', 'README.md'
+    }
 }
 
 tasks.named('processResources', ProcessResources) {

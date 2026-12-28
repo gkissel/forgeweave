@@ -53,6 +53,13 @@ public final class ResourceHandlerUtil {
         return null;
     }
 
+    /** {@link #moveFirst}, saying only how much moved. */
+    public static <T extends Resource> int move(ResourceHandler<T> from, ResourceHandler<T> to, Predicate<T> filter,
+            int amount, @Nullable TransactionContext parent) {
+        ResourceStack<T> moved = moveFirst(from, to, filter, amount, parent);
+        return moved == null ? 0 : moved.amount();
+    }
+
     private static <T extends Resource> int move(ResourceHandler<T> from, ResourceHandler<T> to, T resource, int amount,
             @Nullable TransactionContext parent) {
         int offered;

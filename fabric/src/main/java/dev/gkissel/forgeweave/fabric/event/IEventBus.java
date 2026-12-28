@@ -17,6 +17,20 @@ public interface IEventBus {
 
     <T extends Event> void addListener(EventPriority priority, Listener<T> listener);
 
+    /** The same for a listener that cannot say which event it takes, being held as a plain {@code Consumer}. */
+    <T extends Event> void addListener(EventPriority priority, boolean receiveCanceled, Class<T> type, Consumer<T> listener);
+
+    default <T extends Event> void addListener(EventPriority priority, Class<T> type, Consumer<T> listener) {
+        addListener(priority, false, type, listener);
+    }
+
+    default <T extends Event> void addListener(Class<T> type, Consumer<T> listener) {
+        addListener(EventPriority.NORMAL, false, type, listener);
+    }
+
+    /** Takes a listener off that was added as a plain {@code Consumer}. */
+    void unregister(Consumer<?> listener);
+
     /** Adds every static method of {@code subscriber} that carries {@code @SubscribeEvent}. */
     void register(Class<?> subscriber);
 
