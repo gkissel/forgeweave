@@ -98,11 +98,17 @@ Counted on 2026-12-28.
 | CC: Tweaked | A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
 | Refined Storage | The compat matrix's rig passes its 14 checks on the built jar: Autocrafters order ingots, gears, blocks and alloys from casters in 4 networks, and no metal is lost or made |
 | EMI, WTHIT | Our plugins are in the jar. WTHIT loads ours on a server |
-| Real client | TODO-CLIENT |
+| The whole loop | `play.py survival --guest` played it on the built jar, from an empty inventory, on a dedicated server with a second player: stations, stone tools, a smeltery laid by hand, clay casts, an iron pickaxe, boots, haste and a tool level. Then 3 rejoins, 5 deaths, the Nether and the End, a smeltery left melting in an unloaded chunk, an hour of game time and a server restart. Nothing was lost |
+| Tier change, crossbow, swimming | `play.py recast` on both loaders: the pictures look alike, a crossbow let go at once loads 6 times out of 6, and a player covers the same distances in blood, molten iron and water |
+| Sodium and Iris | `play.py shaders`, with and without the BSL shader pack: smeltery glass, molten metal, the tier change, armor and held weapons come out right |
 
 ## What is missing
 
-TODO-MISSING
+- No person has played it. A bot has, and the tests cover what we thought of.
+- The longest session was about 35 minutes, with two players.
+- Speed has not been measured against the NeoForge build on 1.21.1.
+- KubeJS has no Fabric build for 1.21.1, so scripts cannot define traits there.
+- The small differences in gameplay events are in `docs/fabric-hooks.md`.
 
 ## Decisions players would notice
 
