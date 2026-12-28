@@ -64,6 +64,7 @@ way: several mods that each add their own plates, gears, rods, wires and dusts o
 Forgeweave tool material (issue #1277). `create-spout.txt` also runs only by name: Create's spout pouring
 into the casting table and basin (issue #1333).
 `galosphere.txt` and `galosphere-elementarium.txt` check palladium with Galosphere alone and with both of its mods (issue #1485).
+`avaritia.txt` runs only by name too: Re:Avaritia, whose neutronium ingot has another id than AvaritiaNeo's.
 `ae2.txt` runs by name as well: Applied Energistics 2 networks that order from the Casters (issue #1329). So does
 `rs2.txt`, for Refined Storage 2 (issue #1330), and `one-hub.txt` has both order through one Caster Hub at the same
 time (issue #1328). `scc.txt` is Super Cool Calculator, whose jar is on CurseForge only (issue #1328).

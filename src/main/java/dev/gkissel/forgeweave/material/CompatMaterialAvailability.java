@@ -93,7 +93,7 @@ public final class CompatMaterialAvailability {
             entry("graphite", "bigreactors:graphite_ingot", "eternalores:graphite_ingot", "immersiveengineering:ingot_hop_graphite"),
             entry("dark_matter", "projecte:dark_matter"),
             entry("red_matter", "projecte:red_matter"),
-            entry("cosmic_neutronium", "avaritia:neutronium_ingot"),
+            entry("cosmic_neutronium", "avaritia:neutronium_ingot", "avaritia:neutron_ingot"),
             entry("crystal_matrix", "avaritia:crystal_matrix_ingot"),
             entry("infinity", "avaritia:infinity_ingot"),
             entry("chaotic", "draconicevolution:chaotic_core"),

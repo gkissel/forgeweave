@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_cosmic_neutronium",
+  "amount": 144,
+  "result": {
+    "id": "avaritia:neutron_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "avaritia:neutron_ingot"
+    }
+  ],
+  "priority": -1
+}

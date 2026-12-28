@@ -1007,16 +1007,16 @@ class MaterialTest {
      * Issue #872's own inversion of the guard #836 shipped when the concrete-item-id constraint
      * still stood: ProjectE ({@code sinkillerj/ProjectE}'s {@code mc1.21.1} branch) and Avaritia
      * ({@code AquaThree/AvaritiaNeo}'s {@code main} branch) ship zero {@code c:} tags for any of
-     * these five materials, but {@code Material.LENIENT_INGREDIENT_CODEC} means that no longer
+     * these materials, but {@code Material.LENIENT_INGREDIENT_CODEC} means that no longer
      * blocks shipping them -- each keys {@code crafting_items}/{@code repair_item} on its provider's
      * real concrete item id instead of a tag, verified directly against each mod's own tree (PR body).
+     * Cosmic neutronium has two such ids, so {@code AvaritiaMaterialsTest} checks it instead.
      */
     @ParameterizedTest
     @CsvSource({
             "dark_matter,projecte:dark_matter",
             "red_matter,projecte:red_matter",
             "crystal_matrix,avaritia:crystal_matrix_ingot",
-            "cosmic_neutronium,avaritia:neutronium_ingot",
             "infinity,avaritia:infinity_ingot",
     })
     void projectEAndAvaritiaMaterialsCarryTheirConcreteItemId(String name, String expectedItem) {

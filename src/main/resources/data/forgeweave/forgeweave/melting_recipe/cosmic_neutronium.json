@@ -1,14 +1,23 @@
 {
   "input": {
-    "item": "avaritia:neutronium_ingot"
+    "tag": "forgeweave:ingots/cosmic_neutronium"
   },
   "fluid": "forgeweave:molten_cosmic_neutronium",
   "amount": 144,
   "temperature": 1600,
   "neoforge:conditions": [
     {
-      "type": "neoforge:item_exists",
-      "item": "avaritia:neutronium_ingot"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "avaritia:neutronium_ingot"
+        },
+        {
+          "type": "neoforge:item_exists",
+          "item": "avaritia:neutron_ingot"
+        }
+      ]
     }
   ]
 }
