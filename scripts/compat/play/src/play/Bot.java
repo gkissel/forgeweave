@@ -691,6 +691,13 @@ public final class Bot {
         log("crafted " + made + " " + name);
     }
 
+    /** In a fixed order: 1.21.1 keeps them in whatever order they came. */
+    private static String components(ItemStack stack) {
+        return stack.getComponentsPatch().entrySet().stream()
+                .map(entry -> BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(entry.getKey()) + "=>" + entry.getValue().map(Object::toString).orElse("none"))
+                .sorted().collect(java.util.stream.Collectors.joining(", ", "{", "}"));
+    }
+
     /** Everything the player carries and wears, for a comparison later. */
     public String belongings() {
         return get(() -> {
@@ -700,7 +707,7 @@ public final class Bot {
                 ItemStack stack = inventory.getItem(slot);
                 if (!stack.isEmpty()) {
                     all.append(slot).append(' ').append(stack.getCount()).append(' ').append(id(stack.getItem())).append(' ')
-                            .append(stack.getComponentsPatch()).append('\n');
+                            .append(components(stack)).append('\n');
                 }
             }
             return all.toString();

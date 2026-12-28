@@ -111,7 +111,12 @@ final class Survival {
                 visit(read("base.txt"));
             }
             bot.standAt(surface(base.offset(3, 0, 12)));
-            exercise(10);
+            ItemStack pickaxe = find("forgeweave:pickaxe");
+            if (pickaxe.getMaxDamage() - pickaxe.getDamageValue() > 20) {
+                exercise(10);
+            } else {
+                bot.ticks(200); // it has no way to mend a stone one far from home
+            }
         }
         bot.leave();
     }
