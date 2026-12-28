@@ -81,6 +81,7 @@ sourceSets {
 }
 
 loom {
+    accessWidenerPath = file('src/main/resources/forgeweave.classtweaker')
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
@@ -124,6 +125,16 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Reads and writes the config files, which shared code also does itself. NeoForge brings this library
+    // along; Fabric does not, so the jar carries it. LGPL-3.0, embedded unchanged as jars of their own.
+    implementation include("com.electronwill.night-config:core:${night_config_version}")
+    implementation include("com.electronwill.night-config:toml:${night_config_version}")
+
+    // javax.annotation.Nullable, and JetBrains' annotations, which NeoForge has on its classpath. Only the
+    // compiler needs them.
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.jetbrains:annotations:26.0.2'
 
     testImplementation "net.fabricmc:fabric-loader-junit:${fabric_loader_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

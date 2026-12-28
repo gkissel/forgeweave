@@ -1,0 +1,38 @@
+classTweaker	v2	official
+
+# The counterpart of src/main/resources/META-INF/accesstransformer.cfg, which says why each one is needed.
+accessible	field	net/minecraft/world/entity/LivingEntity	lastHurt	F
+accessible	field	net/minecraft/world/entity/LivingEntity	jumping	Z
+accessible	field	net/minecraft/client/player/ClientInput	moveVector	Lnet/minecraft/world/phys/Vec2;
+accessible	field	net/minecraft/world/item/crafting/ShapedRecipe	result	Lnet/minecraft/world/item/ItemStackTemplate;
+accessible	field	net/minecraft/world/item/crafting/ShapelessRecipe	ingredients	Ljava/util/List;
+accessible	field	net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState	quads	Lnet/minecraft/client/resources/model/geometry/ItemQuads;
+accessible	method	net/minecraft/world/entity/projectile/Projectile	hitTargetOrDeflectSelf	(Lnet/minecraft/world/phys/HitResult;)Lnet/minecraft/world/entity/projectile/ProjectileDeflection;
+accessible	field	net/minecraft/world/entity/projectile/arrow/AbstractArrow	baseDamage	D
+accessible	field	net/minecraft/world/entity/Entity	finalMovementsThisTick	Ljava/util/List;
+accessible	class	net/minecraft/world/entity/Entity$Movement
+accessible	field	net/minecraft/world/entity/projectile/Projectile	owner	Lnet/minecraft/world/entity/EntityReference;
+accessible	field	net/minecraft/world/item/CreativeModeTabs	CACHED_PARAMETERS	Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;
+mutable	field	net/minecraft/world/entity/Entity	fluidInteraction	Lnet/minecraft/world/entity/EntityFluidInteraction;
+accessible	field	net/minecraft/world/entity/Entity	fluidInteraction	Lnet/minecraft/world/entity/EntityFluidInteraction;
+accessible	method	net/minecraft/world/entity/EntityFluidInteraction	getOrCreateTrackerFor	(Lnet/minecraft/core/Holder;)Lnet/minecraft/world/entity/EntityFluidInteraction$Tracker;
+accessible	class	net/minecraft/world/entity/EntityFluidInteraction$Tracker
+accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	height	D
+
+# Private things NeoForge opens for every mod.
+accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
+accessible	field	net/minecraft/server/network/ServerCommonPacketListenerImpl	connection	Lnet/minecraft/network/Connection;
+
+# Methods NeoForge adds to the game's classes, for the ones shared code calls or overrides.
+inject-interface	net/minecraft/world/MenuProvider	dev/gkissel/forgeweave/fabric/menu/MenuDataWriter
+inject-interface	net/minecraft/network/protocol/configuration/ServerConfigurationPacketListener	dev/gkissel/forgeweave/fabric/network/RegisterConfigurationTasksEvent$Channels
+inject-interface	net/minecraft/world/level/Level	dev/gkissel/forgeweave/fabric/world/LevelExtension
+inject-interface	net/minecraft/world/level/block/entity/BlockEntity	dev/gkissel/forgeweave/fabric/world/BlockEntityExtension
+inject-interface	net/minecraft/world/entity/player/Player	dev/gkissel/forgeweave/fabric/world/PlayerExtension
+inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric/attachment/EntityDataAccess
+inject-interface	net/minecraft/world/level/storage/ValueOutput	dev/gkissel/forgeweave/fabric/attachment/ValueIOSerializable$Output
+inject-interface	net/minecraft/world/level/storage/ValueInput	dev/gkissel/forgeweave/fabric/attachment/ValueIOSerializable$Input
+inject-interface	net/minecraft/world/level/material/Fluid	dev/gkissel/forgeweave/fabric/fluid/FluidExtension
+inject-interface	net/minecraft/world/level/material/Fluid$Properties	dev/gkissel/forgeweave/fabric/fluid/FluidPropertiesExtension
+inject-interface	net/minecraft/core/Holder$Reference	dev/gkissel/forgeweave/fabric/data/NeoForgeDataMaps$Lookup<TT;>
+inject-interface	net/minecraft/world/item/crafting/Ingredient	dev/gkissel/forgeweave/fabric/recipe/IngredientExtension

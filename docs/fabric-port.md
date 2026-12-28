@@ -25,6 +25,10 @@ The study proposed interfaces with one implementation per loader instead. About 
 
 The cost is that a stand-in must behave the way the shared code expects. Each one is written from our own call sites and holds only the methods we call. NeoForge is LGPL, so nobody opens its source to write one.
 
+### Events
+
+There is one bus, `EventBus.INSTANCE`, for mod loading and for the game. Shared code adds its listeners the way it does on NeoForge. A Fabric callback or a mixin builds the event and calls `EventBus.INSTANCE.post(event)`, then reads the answers back from the event. `hasListeners(type)` says whether building it is worth the trouble.
+
 ### Rules for the Fabric side
 
 - A stand-in has the NeoForge class's simple name and lives below `dev.gkissel.forgeweave.fabric`, never in a `net.neoforged` package. Other mods look for those packages to find out which loader they are on.
@@ -38,10 +42,12 @@ The cost is that a stand-in must behave the way the shared code expects. Each on
 
 | Package | Contents | Branch |
 | --- | --- | --- |
-| `fabric.event` | Stand-ins for the gameplay events, the game event bus and event priorities | `fabric/hooks` |
+| `fabric.event` | Stand-ins for the gameplay events. The bus itself (`IEventBus`, `EventBus`, `EventPriority`, `Event`, `ICancellableEvent`, `NeoForge`) is there already | `fabric/hooks` |
 | `fabric.item` | Stack-aware item and block methods, item abilities | `fabric/hooks` |
 | `fabric.mixin`, `forgeweave.mixins.json` | Mixins | `fabric/hooks` |
 | Resources in `fabric/build.gradle` and `fabric/src/main/resources`, except `fabric.mod.json` | Shared assets and data, load conditions, models | `fabric/data` |
+| `fabric.data` | Load conditions and loot | `fabric/data` |
+| `forgeweave.classtweaker` | Access to private members, and the interfaces that add NeoForge's methods to the game's classes. Everyone adds the lines they need | shared |
 | Everything else in `fabric/` | Registration, config, networking, menus, attachments, item/fluid/energy access, client registration | `fabric/26.4.1` |
 
 ## Building and testing
@@ -64,8 +70,9 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | --- | --- |
 | Build for both loaders | Works |
 | Empty mod on a Fabric server, client and GameTest server | Works |
-| Shared sources on Fabric | None yet |
-| Registration, data, stations, tools, traits, smeltery | Not started |
+| Stand-ins for loading, config, registration, networking, menus, attachments, fluids, items and energy | Written, not run yet |
+| Shared sources on Fabric | Two files. With all 577 listed files switched on, 650 compile errors are left, mostly events (`fabric.event`), stack-aware item methods (`fabric.item`) and client rendering |
+| Data and assets, stations, tools, traits, smeltery | Not started |
 
 ## Decisions players would notice
 

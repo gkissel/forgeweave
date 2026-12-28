@@ -16,6 +16,7 @@
     "main": ["dev.gkissel.forgeweave.fabric.ForgeweaveFabric"],
     "client": ["dev.gkissel.forgeweave.fabric.client.ForgeweaveFabricClient"]
   },
+  "accessWidener": "forgeweave.classtweaker",
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": ">=${fabric_api_version}",

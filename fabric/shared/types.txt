@@ -1,1 +1,105 @@
 # NeoForge class = the class of ours that stands in for it in the Fabric build. See docs/fabric-port.md.
+
+# Loading
+net.neoforged.api.distmarker.Dist = dev.gkissel.forgeweave.fabric.loader.Dist
+net.neoforged.fml.common.EventBusSubscriber = dev.gkissel.forgeweave.fabric.loader.EventBusSubscriber
+net.neoforged.bus.api.SubscribeEvent = dev.gkissel.forgeweave.fabric.loader.SubscribeEvent
+net.neoforged.fml.common.Mod = dev.gkissel.forgeweave.fabric.loader.Mod
+net.neoforged.fml.ModContainer = dev.gkissel.forgeweave.fabric.loader.ModContainer
+net.neoforged.fml.ModList = dev.gkissel.forgeweave.fabric.loader.ModList
+net.neoforged.fml.InterModComms = dev.gkissel.forgeweave.fabric.loader.InterModComms
+net.neoforged.fml.loading.FMLPaths = dev.gkissel.forgeweave.fabric.loader.FMLPaths
+net.neoforged.fml.loading.FMLEnvironment = dev.gkissel.forgeweave.fabric.loader.FMLEnvironment
+net.neoforged.neoforge.data.loading.DatagenModLoader = dev.gkissel.forgeweave.fabric.loader.DatagenModLoader
+net.neoforged.neoforge.server.ServerLifecycleHooks = dev.gkissel.forgeweave.fabric.loader.ServerLifecycleHooks
+net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent = dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent.Common
+net.neoforged.fml.event.lifecycle.FMLClientSetupEvent = dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent.Client
+net.neoforged.fml.event.lifecycle.InterModEnqueueEvent = dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent.InterModEnqueue
+
+# The event bus
+net.neoforged.bus.api.IEventBus = dev.gkissel.forgeweave.fabric.event.IEventBus
+net.neoforged.bus.api.EventPriority = dev.gkissel.forgeweave.fabric.event.EventPriority
+net.neoforged.neoforge.common.NeoForge = dev.gkissel.forgeweave.fabric.event.NeoForge
+
+# Config
+net.neoforged.neoforge.common.ModConfigSpec = dev.gkissel.forgeweave.fabric.config.ModConfigSpec
+net.neoforged.fml.config.ModConfig = dev.gkissel.forgeweave.fabric.config.ModConfig
+net.neoforged.fml.event.config.ModConfigEvent = dev.gkissel.forgeweave.fabric.config.ModConfigEvent
+
+# Registration
+net.neoforged.neoforge.registries.DeferredRegister = dev.gkissel.forgeweave.fabric.registry.DeferredRegister
+net.neoforged.neoforge.registries.DeferredHolder = dev.gkissel.forgeweave.fabric.registry.DeferredHolder
+net.neoforged.neoforge.registries.DeferredItem = dev.gkissel.forgeweave.fabric.registry.DeferredItem
+net.neoforged.neoforge.registries.DeferredBlock = dev.gkissel.forgeweave.fabric.registry.DeferredBlock
+net.neoforged.neoforge.registries.NeoForgeRegistries = dev.gkissel.forgeweave.fabric.registry.NeoForgeRegistries
+net.neoforged.neoforge.registries.NewDatapackRegistryEvent = dev.gkissel.forgeweave.fabric.registry.NewDatapackRegistryEvent
+net.neoforged.neoforge.common.extensions.IMenuTypeExtension = dev.gkissel.forgeweave.fabric.menu.IMenuTypeExtension
+
+# Networking
+net.neoforged.neoforge.network.registration.PayloadRegistrar = dev.gkissel.forgeweave.fabric.network.PayloadRegistrar
+net.neoforged.neoforge.network.registration.HandlerThread = dev.gkissel.forgeweave.fabric.network.HandlerThread
+net.neoforged.neoforge.network.registration.NetworkRegistry = dev.gkissel.forgeweave.fabric.network.NetworkRegistry
+net.neoforged.neoforge.network.handling.IPayloadContext = dev.gkissel.forgeweave.fabric.network.IPayloadContext
+net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent = dev.gkissel.forgeweave.fabric.network.RegisterPayloadHandlersEvent
+net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent = dev.gkissel.forgeweave.fabric.network.RegisterConfigurationTasksEvent
+net.neoforged.neoforge.network.PacketDistributor = dev.gkissel.forgeweave.fabric.network.PacketDistributor
+net.neoforged.neoforge.network.payload.AdvancedOpenScreenPayload = dev.gkissel.forgeweave.fabric.menu.AdvancedOpenScreenPayload
+net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs = dev.gkissel.forgeweave.fabric.network.NeoForgeStreamCodecs
+net.neoforged.neoforge.client.network.ClientPacketDistributor = dev.gkissel.forgeweave.fabric.client.ClientPacketDistributor
+
+# Items, fluids and energy
+net.neoforged.neoforge.fluids.FluidStack = dev.gkissel.forgeweave.fabric.transfer.FluidStack
+net.neoforged.neoforge.fluids.FluidStackTemplate = dev.gkissel.forgeweave.fabric.transfer.FluidStackTemplate
+net.neoforged.neoforge.fluids.SimpleFluidContent = dev.gkissel.forgeweave.fabric.transfer.SimpleFluidContent
+net.neoforged.neoforge.fluids.FluidInstance = dev.gkissel.forgeweave.fabric.transfer.FluidInstance
+net.neoforged.neoforge.fluids.BaseFlowingFluid = dev.gkissel.forgeweave.fabric.fluid.BaseFlowingFluid
+net.neoforged.neoforge.common.SoundActions = dev.gkissel.forgeweave.fabric.fluid.SoundActions
+net.neoforged.neoforge.transfer.ResourceHandler = dev.gkissel.forgeweave.fabric.transfer.ResourceHandler
+net.neoforged.neoforge.transfer.ResourceHandlerUtil = dev.gkissel.forgeweave.fabric.transfer.ResourceHandlerUtil
+net.neoforged.neoforge.transfer.TransferPreconditions = dev.gkissel.forgeweave.fabric.transfer.TransferPreconditions
+net.neoforged.neoforge.transfer.IndexModifier = dev.gkissel.forgeweave.fabric.transfer.IndexModifier
+net.neoforged.neoforge.transfer.resource.ResourceStack = dev.gkissel.forgeweave.fabric.transfer.ResourceStack
+net.neoforged.neoforge.transfer.item.ItemResource = dev.gkissel.forgeweave.fabric.transfer.ItemResource
+net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler = dev.gkissel.forgeweave.fabric.transfer.ItemStacksResourceHandler
+net.neoforged.neoforge.transfer.item.ItemUtil = dev.gkissel.forgeweave.fabric.transfer.ItemUtil
+net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper = dev.gkissel.forgeweave.fabric.transfer.PlayerInventoryWrapper
+net.neoforged.neoforge.transfer.item.ResourceHandlerSlot = dev.gkissel.forgeweave.fabric.transfer.ResourceHandlerSlot
+net.neoforged.neoforge.transfer.fluid.FluidResource = dev.gkissel.forgeweave.fabric.transfer.FluidResource
+net.neoforged.neoforge.transfer.fluid.FluidUtil = dev.gkissel.forgeweave.fabric.transfer.FluidUtil
+net.neoforged.neoforge.transfer.energy.EnergyHandler = dev.gkissel.forgeweave.fabric.transfer.EnergyHandler
+net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler = dev.gkissel.forgeweave.fabric.transfer.ItemAccessEnergyHandler
+net.neoforged.neoforge.transfer.access.ItemAccess = dev.gkissel.forgeweave.fabric.transfer.ItemAccess
+net.neoforged.neoforge.transfer.transaction.Transaction = dev.gkissel.forgeweave.fabric.transfer.Transaction
+net.neoforged.neoforge.transfer.transaction.TransactionContext = dev.gkissel.forgeweave.fabric.transfer.TransactionContext
+net.neoforged.neoforge.transfer.transaction.SnapshotJournal = dev.gkissel.forgeweave.fabric.transfer.SnapshotJournal
+net.neoforged.neoforge.capabilities.Capabilities = dev.gkissel.forgeweave.fabric.transfer.Capabilities
+net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent = dev.gkissel.forgeweave.fabric.transfer.RegisterCapabilitiesEvent
+net.neoforged.neoforge.capabilities.BlockCapabilityCache = dev.gkissel.forgeweave.fabric.transfer.BlockCapabilityCache
+
+# Data, saving and recipes
+net.neoforged.neoforge.attachment.AttachmentType = dev.gkissel.forgeweave.fabric.attachment.AttachmentType
+net.neoforged.neoforge.common.util.ValueIOSerializable = dev.gkissel.forgeweave.fabric.attachment.ValueIOSerializable
+net.neoforged.neoforge.common.conditions.ICondition = dev.gkissel.forgeweave.fabric.data.ICondition
+net.neoforged.neoforge.common.Tags = dev.gkissel.forgeweave.fabric.data.Tags
+net.neoforged.neoforge.common.DataMapHooks = dev.gkissel.forgeweave.fabric.data.DataMapHooks
+net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps = dev.gkissel.forgeweave.fabric.data.NeoForgeDataMaps
+net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature = dev.gkissel.forgeweave.fabric.data.FluidTemperature
+net.neoforged.neoforge.common.crafting.ICustomIngredient = dev.gkissel.forgeweave.fabric.recipe.ICustomIngredient
+net.neoforged.neoforge.common.crafting.IngredientType = dev.gkissel.forgeweave.fabric.recipe.IngredientType
+net.neoforged.neoforge.common.crafting.CompoundIngredient = dev.gkissel.forgeweave.fabric.recipe.CompoundIngredient
+net.neoforged.neoforge.common.crafting.DataComponentIngredient = dev.gkissel.forgeweave.fabric.recipe.DataComponentIngredient
+
+# The world and its lifecycle
+net.neoforged.neoforge.event.server.ServerStartedEvent = dev.gkissel.forgeweave.fabric.world.ServerStartedEvent
+net.neoforged.neoforge.event.TagsUpdatedEvent = dev.gkissel.forgeweave.fabric.world.TagsUpdatedEvent
+net.neoforged.neoforge.event.OnDatapackSyncEvent = dev.gkissel.forgeweave.fabric.world.OnDatapackSyncEvent
+net.neoforged.neoforge.event.AddPackFindersEvent = dev.gkissel.forgeweave.fabric.world.AddPackFindersEvent
+net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent = dev.gkissel.forgeweave.fabric.world.EntityAttributeCreationEvent
+net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent = dev.gkissel.forgeweave.fabric.world.RegisterSpawnPlacementsEvent
+net.neoforged.neoforge.entity.IEntityWithComplexSpawn = dev.gkissel.forgeweave.fabric.world.IEntityWithComplexSpawn
+net.neoforged.neoforge.common.util.FakePlayer = net.fabricmc.fabric.api.entity.FakePlayer
+
+# Client registration
+net.neoforged.neoforge.client.registries.DependentDeferredRegister = dev.gkissel.forgeweave.fabric.client.DependentDeferredRegister
+net.neoforged.neoforge.client.registries.NeoForgeClientRegistries = dev.gkissel.forgeweave.fabric.client.NeoForgeClientRegistries
+

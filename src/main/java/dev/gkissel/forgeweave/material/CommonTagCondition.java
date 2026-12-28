@@ -1,8 +1,5 @@
 package dev.gkissel.forgeweave.material;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -15,13 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-import com.mojang.logging.LogUtils;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
-
-import org.slf4j.Logger;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -30,10 +21,7 @@ import net.minecraft.tags.TagFile;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
 
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.jarcontents.JarResource;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforgespi.language.IModFileInfo;
 
 /**
  * Issue #1250: passes when an installed mod puts a registered item in any of the given item tags:
@@ -67,8 +55,6 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
 
     private static final String LAST_RESORT = "eternalores";
 
-    private static final Logger LOGGER = LogUtils.getLogger();
-
     /** Mod files and the item registry are both fixed before anything can ask, so one read is enough. */
     private static final Map<Identifier, List<Item>> CACHE = new ConcurrentHashMap<>();
 
@@ -85,7 +71,7 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
     /** Every registered item the installed mods put in {@code tags}: tags in order, items by id within one. */
     public static List<Item> items(List<Identifier> tags) {
         return tags.stream()
-                .flatMap(tag -> CACHE.computeIfAbsent(tag, key -> resolve(key, CommonTagCondition::modTagFiles)).stream())
+                .flatMap(tag -> CACHE.computeIfAbsent(tag, key -> resolve(key, ModTagFiles::read)).stream())
                 .distinct()
                 .toList();
     }
@@ -148,24 +134,5 @@ public record CommonTagCondition(List<Identifier> tags) implements ICondition {
         for (TagFile file : files.apply(tag)) {
             file.entries().forEach(entry -> entry.build(lookup, found::add));
         }
-    }
-
-    private static List<TagFile> modTagFiles(Identifier tag) {
-        List<TagFile> files = new ArrayList<>();
-        for (IModFileInfo mod : ModList.get().getModFiles()) {
-            JarResource resource = mod.getFile().getContents()
-                    .get("data/" + tag.getNamespace() + "/tags/item/" + tag.getPath() + ".json");
-            if (resource == null) {
-                continue;
-            }
-            try (Reader reader = resource.bufferedReader()) {
-                files.add(TagFile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
-                        .getOrThrow(JsonParseException::new));
-            } catch (IOException | JsonParseException failure) {
-                // Not Forgeweave's file: vanilla's own tag loader reports it as an error later.
-                LOGGER.debug("Skipping unreadable tag {} in {}", tag, mod.getFile().getFileName(), failure);
-            }
-        }
-        return files;
     }
 }

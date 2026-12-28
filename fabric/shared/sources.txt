@@ -1,2 +1,40 @@
 # The root's files that are part of the Fabric mod: paths under src/main/java, one Ant pattern a line.
 # A leading ! takes files out again. See docs/fabric-port.md.
+# The list below is meant to be every file, less the ones taken out. The line that says so waits here until
+# they all compile:
+#     dev/gkissel/forgeweave/**
+dev/gkissel/forgeweave/material/CommonTagCondition.java
+dev/gkissel/forgeweave/material/ItemRegisteredCondition.java
+
+# Files with a Fabric version of their own, under fabric/src/main/java at the same path.
+!dev/gkissel/forgeweave/material/ModTagFiles.java
+
+# Datagen runs on NeoForge only. Its output is committed and shared.
+!dev/gkissel/forgeweave/data/**
+
+# Integrations with mods that have no Fabric build for 26.4.1, or whose code names NeoForge-only API.
+# The files that decide whether a mod is there stay in, since shared code asks them.
+!dev/gkissel/forgeweave/emi/**
+!dev/gkissel/forgeweave/ponder/**
+!dev/gkissel/forgeweave/wthit/**
+!dev/gkissel/forgeweave/kubejs/**
+!dev/gkissel/forgeweave/jei/**
+!dev/gkissel/forgeweave/jade/**
+!dev/gkissel/forgeweave/compat/ae2/CasterCraftingMachine.java
+!dev/gkissel/forgeweave/compat/apotheosis/ApotheosisGemBonuses.java
+!dev/gkissel/forgeweave/compat/computercraft/ForgeweaveComputerCraftCompat.java
+!dev/gkissel/forgeweave/compat/create/ForgeweaveCreateCompat.java
+!dev/gkissel/forgeweave/compat/draconic/DraconicGuardianCrystals.java
+!dev/gkissel/forgeweave/compat/draconic/FusionUpgradeRecipe.java
+!dev/gkissel/forgeweave/compat/draconic/modules/DraconicModuleEffects.java
+!dev/gkissel/forgeweave/compat/draconic/modules/DraconicModuleHost.java
+!dev/gkissel/forgeweave/compat/mekanism/modules/MekanismModuleContainer.java
+!dev/gkissel/forgeweave/compat/mekanism/modules/MekanismModuleEffects.java
+!dev/gkissel/forgeweave/compat/mekanism/modules/MekanismWornModules.java
+!dev/gkissel/forgeweave/compat/mysticalagriculture/MysticalAgricultureCompat.java
+!dev/gkissel/forgeweave/compat/mysticalagriculture/MysticalItems.java
+!dev/gkissel/forgeweave/compat/occultism/SpiritBindingRitual.java
+
+# The NeoForge harness and its captures. Fabric's pictures come from fabric/src/gametest.
+!dev/gkissel/forgeweave/client/*Harness*.java
+!dev/gkissel/forgeweave/gametest/**
