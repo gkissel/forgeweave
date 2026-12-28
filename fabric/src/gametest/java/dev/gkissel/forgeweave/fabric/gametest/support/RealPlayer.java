@@ -231,6 +231,8 @@ public final class RealPlayer {
     }
 
     public void picture(String name) {
+        context.runOnClient(client -> client.gui.toastManager().clear()); // they cover the tooltips
+        context.waitTicks(1);
         context.takeScreenshot(pictures + name);
     }
 

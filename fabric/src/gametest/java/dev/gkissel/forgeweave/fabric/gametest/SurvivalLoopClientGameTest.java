@@ -256,8 +256,8 @@ public final class SurvivalLoopClientGameTest implements FabricClientGameTest {
         }
 
         private void armor() {
-            Item clayBoots = ForgeweaveItems.CLAY_CASTS.get("plating_boots").get();
-            Item clayMaille = ForgeweaveItems.CLAY_CASTS.get("maille").get();
+            Item clayBoots = ForgeweaveItems.CLAY_CASTS.get("cast_plating_boots").get();
+            Item clayMaille = ForgeweaveItems.CLAY_CASTS.get("cast_maille").get();
             player.give(new ItemStack(clayBoots), new ItemStack(clayMaille));
             cast(clayBoots, ForgeweaveItems.PART_PLATING_BOOTS.get(), "09_casting_a_plating");
             cast(clayMaille, ForgeweaveItems.PART_MAILLE.get(), "10_casting_maille");
