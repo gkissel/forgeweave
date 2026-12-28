@@ -7,5 +7,5 @@ mod modrinth extra-utilities-reutilized bv0.2.0_PreRelease_3 1e05948dcfcbbb81e1e
 material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:evil_infused_iron forgeweave:experience
 no-material forgeweave:unstable forgeweave:bedrockium forgeweave:magical_wood forgeweave:moon_stone
 rig euru
-recipes 2568
+recipes 2573
 materials 88
