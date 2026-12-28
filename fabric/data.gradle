@@ -57,7 +57,7 @@ tasks.named('processResources', ProcessResources) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from convertResources
     from(sharedResources) {
-        exclude 'META-INF/**', 'kubejs.plugins.txt', 'wthit_plugins.json'
+        exclude 'META-INF/**', 'kubejs.plugins.txt', 'wthit_plugins.json', '.cache/**'
         // NeoForge's own folders and the forms that have a Fabric path or class instead (FabricResources#path).
         exclude 'data/neoforge/**', 'data/*/neoforge/**', 'data/forgeweave/loot_modifiers/**', 'datapacks/**'
     }

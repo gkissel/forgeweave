@@ -41,6 +41,7 @@ An addon that registers tools, traits or modifiers from Java names a `Runnable` 
 ### Rules for the Fabric side
 
 - A stand-in has the NeoForge class's simple name and lives below `dev.gkissel.forgeweave.fabric`, never in a `net.neoforged` package. Other mods look for those packages to find out which loader they are on.
+- A method added to a game class goes in through an `inject-interface` line in `forgeweave.classtweaker`. The class also needs its name in `AddedMethodsMixin`, or in `AddedInterfaceMethodsMixin` when it is an interface, so that the method ends up in the class itself.
 - Prefer Fabric API and vanilla inside a stand-in. Fabric API is the only dependency a player needs besides the loader.
 - When a shared file is nothing but NeoForge wiring, leave it out of `sources.txt` and write the Fabric counterpart under `fabric/`.
 - Edit a shared file only when neither of those works. The edit must leave NeoForge as it was.

@@ -270,6 +270,13 @@ tasks.withType(Jar).configureEach {
 }
 
 tasks.named('jar', Jar) {
+    // Other mods look for NeoForge's packages to find out which loader they are on, and a class in someone
+    // else's package would clash with theirs.
+    eachFile { file ->
+        if (file.path.endsWith('.class') && !file.path.startsWith('dev/gkissel/forgeweave/')) {
+            throw new GradleException("${file.path} is outside Forgeweave's own packages")
+        }
+    }
     from(rootProject.file('LICENSE'))
     // For night-config, which the jar carries.
     from(rootProject.file('licenses')) {

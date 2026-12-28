@@ -1,8 +1,11 @@
 {
   "required": true,
   "package": "dev.gkissel.forgeweave.fabric.platform.mixin",
+  "plugin": "dev.gkissel.forgeweave.fabric.platform.AddedMethods",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AddedInterfaceMethodsMixin",
+    "AddedMethodsMixin",
     "BlockEntityMixin",
     "EntityMixin",
     "ItemStackTooltipMixin",
@@ -11,6 +14,8 @@
     "ServerPlayerMixin"
   ],
   "client": [
+    "client.AddedInterfaceMethodsMixin",
+    "client.AddedMethodsMixin",
     "client.ArmPoseMixin",
     "client.AvatarRendererMixin",
     "client.EffectsInInventoryMixin",
@@ -19,8 +24,8 @@
     "client.GuiMixin",
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
-    "client.LocalPlayerMixin",
-    "client.ItemTooltipMixin"
+    "client.ItemTooltipMixin",
+    "client.LocalPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
