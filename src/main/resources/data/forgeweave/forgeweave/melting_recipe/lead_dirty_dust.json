@@ -2,6 +2,7 @@
   "input": "#c:dirty_dusts/lead",
   "fluid": "forgeweave:molten_lead",
   "amount": 144,
+  "processed_ore": true,
   "temperature": 1200,
   "neoforge:conditions": [
     {
