@@ -873,6 +873,8 @@
   "forgeweave.configuration.surgeboundNitroMiningSpeedMultiplier": "涌能束缚硝基采掘速度倍率",
   "forgeweave.configuration.tierChangeAnimation": "等级变化动画",
   "forgeweave.configuration.tierChangeAnimation.tooltip": "冶炼炉墙体变为新等级时，你会看到和听到什么。完整（FULL）：熔融金属沿砖缝流淌，砖块随之重铸。简化（REDUCED）：每个方块淡入新外观，没有发光、火花或声音。关闭（OFF）：每个方块立即变化。",
+  "forgeweave.configuration.brickAnimation": "冶炼炉砖块动画",
+  "forgeweave.configuration.brickAnimation.tooltip": "若为 true，冶炼炉方块的砖缝会缓慢地发光和闪烁，每个等级各不相同。设为 false 则方块保持静止。",
   "forgeweave.configuration.toolLeveling": "工具升级",
   "forgeweave.configuration.traitFeedback": "特质反馈",
   "forgeweave.configuration.worldgen": "世界生成",
