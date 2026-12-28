@@ -680,6 +680,7 @@ public final class Bot {
     }
 
     /** Everything the player carries and wears, for a comparison later. */
+    /** What the player has, a line a stack, without the traits' timers. The wear comes last on the line. */
     public String belongings() {
         return get(() -> {
             StringBuilder all = new StringBuilder();
@@ -688,7 +689,9 @@ public final class Bot {
                 ItemStack stack = inventory.getItem(slot);
                 if (!stack.isEmpty()) {
                     all.append(slot).append(' ').append(stack.getCount()).append(' ').append(id(stack.getItem())).append(' ')
-                            .append(stack.getComponentsPatch()).append('\n');
+                            .append(stack.getComponentsPatch().forget(type -> type == net.minecraft.core.component.DataComponents.DAMAGE
+                                    || BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type).getPath().endsWith("_stacks")))
+                            .append(" worn ").append(stack.getDamageValue()).append('\n');
                 }
             }
             return all.toString();
