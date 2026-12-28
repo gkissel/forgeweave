@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# run_loaders.sh <neoforge-jar> <fabric-jar> : boots a dedicated server of each loader with nothing but
-# Forgeweave (and Fabric API), and fails when the Fabric one logs a problem or loads something else than the
-# NeoForge one without a reason in differences.txt. See README.md, "Fabric against NeoForge".
+# run_loaders.sh <neoforge-jar> <fabric-jar> : boots a dedicated server of each loader and fails when the
+# Fabric one logs a problem, or loads something else than the NeoForge one without a reason in
+# differences.txt. Two passes: `bare` has nothing but Forgeweave (and Fabric API), and `open` adds a plain
+# item for every partner item our load conditions name. See README.md, "Fabric against NeoForge".
 # With FW_STAND_INS=1 the Fabric server registers a stand-in for every id the Fabric mod does not have yet.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -17,7 +18,7 @@ MC=$(prop minecraft_version) NEO=$(prop neo_version) LOADER=$(prop fabric_loader
 NEO_BASE=$CACHE/neoforge-$NEO FABRIC_BASE=$CACHE/fabric-$MC-$LOADER
 JAVAC=$(dirname "$(readlink -f "$(command -v "$FW_JAVA")")")/javac
 [ -x "$JAVAC" ] || { echo "no javac beside $FW_JAVA: this needs a JDK" >&2; exit 1; }
-rm -rf "$OUT"; mkdir -p "$OUT"
+rm -rf "${OUT:?}"; mkdir -p "$OUT"
 
 if [ ! -f "$NEO_BASE/run.sh" ]; then
   echo "installing NeoForge $NEO server into $NEO_BASE"; mkdir -p "$NEO_BASE"
@@ -66,32 +67,47 @@ mkdir -p "$OUT/fabric-libs"
 (cd "$OUT/fabric-libs" && unzip -qoj "$FABRIC_BASE/server.jar" 'META-INF/versions/*.jar' 'META-INF/libraries/*.jar' && unzip -qoj "$API_JAR" 'META-INF/jars/*.jar')
 probe neoforge "$(jars "$NEO_BASE/libraries")" META-INF/neoforge.mods.toml
 probe fabric "$(jars "$OUT/fabric-libs" "$FABRIC_BASE/libraries"):$API_JAR" fabric.mod.json
-rm -rf "$OUT/fabric-libs"
+rm -rf "${OUT:?}/fabric-libs"
 
-run() { # run <loader> : boot, wait for the census, stop
-  local dir=$OUT/$1
-  "$COMPAT/start.sh" "$dir" > "$OUT/$1.boot.txt" 2>&1; local rc=$?
-  if [ $rc -eq 0 ]; then for _ in $(seq 1 120); do [ -f "$OUT/$1.census" ] && break; sleep 1; done; fi
-  "$COMPAT/stop.sh" "$dir" >> "$OUT/$1.boot.txt" 2>&1
-  cp "$dir/logs/latest.log" "$OUT/$1.log"
-  [ $rc -eq 0 ] && [ -f "$OUT/$1.census" ] || { echo "[$1] FAIL: no census. $(grep -E '^booted|died|timed out' "$OUT/$1.boot.txt")"; grep -E '/(ERROR|FATAL)\]' "$OUT/$1.log" | head -10; return 1; }
-  echo "[$1] $(grep '^booted' "$OUT/$1.boot.txt")"
+# The open pass adds an item for everything our load conditions wait for, and a second copy of the probe
+# whose jar holds the tags of those items.
+python3 -I "$HERE/open_gates.py" "$NEO_JAR" "$OUT/open-gates" || exit 1
+for loader in neoforge fabric; do
+  cp -r "$OUT/open-gates/data" "$OUT/probe-$loader/"
+  (cd "$OUT/probe-$loader" && python3 -I -m zipfile -c "$OUT/census-$loader-open.jar" *) || exit 1
+done
+: > "$OUT/empty-pack.txt"
+FAILED=0
+
+run() { # run <loader> <pass> : boot, wait for the census, stop
+  local dir=$DIR/$1
+  "$COMPAT/start.sh" "$dir" > "$DIR/$1.boot.txt" 2>&1; local rc=$?
+  if [ $rc -eq 0 ]; then for _ in $(seq 1 120); do [ -f "$DIR/$1.census" ] && break; sleep 1; done; fi
+  "$COMPAT/stop.sh" "$dir" >> "$DIR/$1.boot.txt" 2>&1
+  cp "$dir/logs/latest.log" "$DIR/$1.log"
+  if [ $rc -eq 0 ] && [ -f "$DIR/$1.census" ]; then echo "[$2 $1] $(grep '^booted' "$DIR/$1.boot.txt")"; return; fi
+  echo "[$2 $1] FAIL: no census"; grep -m 10 -E '/(ERROR|FATAL)\]|^Caused by' "$DIR/$1.log" | cut -c1-300; FAILED=1
 }
 
-: > "$OUT/empty-pack.txt"
-FW_SERVER_BASE=$NEO_BASE "$COMPAT/mk.sh" "$OUT/neoforge" "$NEO_JAR" "$OUT/empty-pack.txt" > "$OUT/neoforge.mk.txt" 2>&1 || { tail -3 "$OUT/neoforge.mk.txt" >&2; exit 1; }
-cp "$OUT/census-neoforge.jar" "$OUT/neoforge/mods/"
-echo "-Dforgeweave.census=$OUT/neoforge.census" >> "$OUT/neoforge/user_jvm_args.txt"
-run neoforge || exit 1
+pass() { # pass <bare|open> [probe suffix] [extra JVM argument]
+  local suffix=${2:-} extra=${3:-}; DIR=$OUT/$1; mkdir -p "$DIR"
+  FW_SERVER_BASE=$NEO_BASE "$COMPAT/mk.sh" "$DIR/neoforge" "$NEO_JAR" "$OUT/empty-pack.txt" > "$DIR/neoforge.mk.txt" 2>&1 ||
+    { tail -3 "$DIR/neoforge.mk.txt" >&2; exit 1; }
+  cp "$OUT/census-neoforge$suffix.jar" "$DIR/neoforge/mods/"
+  { echo "-Dforgeweave.census=$DIR/neoforge.census"; [ -z "$extra" ] || echo "$extra"; } >> "$DIR/neoforge/user_jvm_args.txt"
+  run neoforge "$1"
 
-D=$OUT/fabric; mkdir -p "$D/mods"
-cp "$FABRIC_BASE/fabric-server-launch.jar" "$FABRIC_BASE/server.jar" "$D/"; ln -s "$FABRIC_BASE/libraries" "$D/libraries"
-cp "$OUT/neoforge/server.properties" "$OUT/neoforge/eula.txt" "$D/"
-{ echo "-Xmx${FW_SERVER_XMX:-6G}"; echo "-Dforgeweave.census=$OUT/fabric.census"
-  if [ "${FW_STAND_INS:-0}" = 1 ]; then echo "-Dforgeweave.standins=$OUT/neoforge.census"; fi; } > "$D/user_jvm_args.txt"
-printf '#!/usr/bin/env bash\nexec "%s" @user_jvm_args.txt -jar fabric-server-launch.jar "$@"\n' "$FW_JAVA" > "$D/run.sh"; chmod +x "$D/run.sh"
-cp "$FABRIC_JAR" "$API_JAR" "$OUT/census-fabric.jar" "$D/mods/"
-run fabric; booted=$?
+  local D=$DIR/fabric; mkdir -p "$D/mods"
+  cp "$FABRIC_BASE/fabric-server-launch.jar" "$FABRIC_BASE/server.jar" "$D/"; ln -s "$FABRIC_BASE/libraries" "$D/libraries"
+  cp "$DIR/neoforge/server.properties" "$DIR/neoforge/eula.txt" "$D/"
+  { echo "-Xmx${FW_SERVER_XMX:-6G}"; echo "-Dforgeweave.census=$DIR/fabric.census"; [ -z "$extra" ] || echo "$extra"
+    [ "${FW_STAND_INS:-0}" != 1 ] || echo "-Dforgeweave.standins=$DIR/neoforge.census"; } > "$D/user_jvm_args.txt"
+  printf '#!/usr/bin/env bash\nexec "%s" @user_jvm_args.txt -jar fabric-server-launch.jar "$@"\n' "$FW_JAVA" > "$D/run.sh"; chmod +x "$D/run.sh"
+  cp "$FABRIC_JAR" "$API_JAR" "$OUT/census-fabric$suffix.jar" "$D/mods/"
+  run fabric "$1"
+}
 
-python3 -I "$HERE/check.py" "$OUT" "$FABRIC_JAR" "$HERE"; checked=$?
-[ $booted -eq 0 ] && [ $checked -eq 0 ]
+pass bare
+pass open -open "-Dforgeweave.census.items=$OUT/open-gates/items.txt"
+python3 -I "$HERE/check.py" "$OUT" "$FABRIC_JAR" "$HERE" bare open || FAILED=1
+exit $FAILED

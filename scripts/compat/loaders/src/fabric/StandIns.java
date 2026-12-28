@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import com.google.gson.JsonElement;
@@ -31,6 +32,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -113,6 +115,8 @@ final class StandIns {
         fill(entries, BuiltInRegistries.SOUND_EVENT, SoundEvent::createVariableRangeEvent);
         fill(entries, BuiltInRegistries.DATA_COMPONENT_TYPE, id -> DataComponentType.<JsonElement>builder()
                 .persistent(json(StandIns::anything)).build());
+        fill(entries, BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, id -> new DataComponentPredicate.ConcreteType<>(
+                json(StandIns::anything).<DataComponentPredicate>xmap(read -> components -> false, predicate -> null)));
         fill(entries, BuiltInRegistries.TRIGGER_TYPES, id -> new StandInTrigger());
         fill(entries, BuiltInRegistries.RECIPE_TYPE, id -> new RecipeType<>() {});
         fill(entries, BuiltInRegistries.RECIPE_SERIALIZER, StandInRecipe::serializer);
@@ -319,8 +323,12 @@ final class StandIns {
         }
     }
 
-    /** Reads the ingredients the way our recipes lay them out, with the game's own ingredient codec. */
-    private record StandInRecipe(RecipeSerializer<StandInRecipe>[] serializer, PlacementInfo placementInfo) implements Recipe<RecipeInput> {
+    /**
+     * Reads the ingredients the way our recipes lay them out, with the game's own ingredient codec. The
+     * placement waits until it is asked for, since a recipe loads before its tags are filled in.
+     */
+    private record StandInRecipe(RecipeSerializer<StandInRecipe>[] serializer, Supplier<PlacementInfo> placement)
+            implements Recipe<RecipeInput> {
         @SuppressWarnings({"unchecked", "deprecation"})
         static RecipeSerializer<StandInRecipe> serializer(Identifier id) {
             RecipeSerializer<StandInRecipe>[] self = new RecipeSerializer[1];
@@ -334,21 +342,27 @@ final class StandIns {
             return self[0];
         }
 
-        private static <T> DataResult<PlacementInfo> placement(DynamicOps<T> ops, T input) {
+        private static <T> DataResult<Supplier<PlacementInfo>> placement(DynamicOps<T> ops, T input) {
             if (ops.get(input, "pattern").isSuccess()) {
                 return ShapedRecipePattern.MAP_CODEC.codec().parse(ops, input)
-                        .map(pattern -> PlacementInfo.createFromOptionals(pattern.ingredients()));
+                        .map(pattern -> () -> PlacementInfo.createFromOptionals(pattern.ingredients()));
             }
             if (ops.get(input, "ingredients").result().isPresent()) {
                 return Ingredient.CODEC.listOf().parse(ops, ops.get(input, "ingredients").getOrThrow())
-                        .map(PlacementInfo::create);
+                        .map(ingredients -> () -> PlacementInfo.create(ingredients));
             }
-            for (String field : List.of("ingredient", "input")) {
-                if (ops.get(input, field).result().isPresent()) {
-                    return Ingredient.CODEC.parse(ops, ops.get(input, field).getOrThrow()).map(PlacementInfo::create);
-                }
+            if (ops.get(input, "ingredient").result().isPresent()) {
+                return Ingredient.CODEC.parse(ops, ops.get(input, "ingredient").getOrThrow())
+                        .map(ingredient -> () -> PlacementInfo.create(ingredient));
             }
-            return DataResult.success(PlacementInfo.NOT_PLACEABLE);
+            // A drying recipe is not one the recipe book can place, but its input still has to be readable.
+            return ops.get(input, "input").result().isEmpty() ? DataResult.success(() -> PlacementInfo.NOT_PLACEABLE)
+                    : Ingredient.CODEC.parse(ops, ops.get(input, "input").getOrThrow()).map(read -> () -> PlacementInfo.NOT_PLACEABLE);
+        }
+
+        @Override
+        public PlacementInfo placementInfo() {
+            return placement.get();
         }
 
         @Override

@@ -1,5 +1,8 @@
 package census;
 
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 
@@ -7,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 public final class FabricCensus implements DedicatedServerModInitializer {
     @Override
     public void onInitializeServer() {
+        Census.partnerItems().forEach((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item.get()));
         StandIns.register();
         ServerLifecycleEvents.SERVER_STARTED.register(Census::write);
     }

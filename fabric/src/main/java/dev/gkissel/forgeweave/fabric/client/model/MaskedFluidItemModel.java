@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import com.google.common.base.Suppliers;
+import com.mojang.math.Quadrant;
+import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -41,18 +43,13 @@ import net.minecraft.world.level.material.Fluid;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 
-import com.mojang.math.Quadrant;
-import com.mojang.math.Transparency;
-
-import dev.gkissel.forgeweave.Forgeweave;
-
 /**
  * {@code {"type": "forgeweave:masked_fluid", "fluid": "forgeweave:iron", "mask": "forgeweave:item/mask/bucket_fluid"}}:
  * a fluid's still texture, in its color, wherever the mask is opaque. The buckets put it over vanilla's
  * empty bucket, where the NeoForge build uses NeoForge's fluid container model.
  */
 public final class MaskedFluidItemModel implements ItemModel {
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "masked_fluid");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("forgeweave", "masked_fluid");
 
     /** Just outside an item's own faces, which are at 7.51 and 8.49, so the fluid does not flicker with them. */
     private static final float BACK = 7.49F;

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -25,6 +26,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -50,6 +52,24 @@ final class Census {
     private static final int ROLLS = 4000;
 
     private Census() {}
+
+    /** The items open_gates.py listed, if this pass has them. */
+    static Map<Identifier, Supplier<Item>> partnerItems() {
+        String list = System.getProperty("forgeweave.census.items");
+        if (list == null) {
+            return Map.of();
+        }
+        try {
+            Map<Identifier, Supplier<Item>> items = new TreeMap<>();
+            for (String id : Files.readAllLines(Path.of(list))) {
+                Identifier item = Identifier.parse(id);
+                items.put(item, () -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, item))));
+            }
+            return items;
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+    }
 
     static void write(MinecraftServer server) {
         String target = System.getProperty("forgeweave.census");

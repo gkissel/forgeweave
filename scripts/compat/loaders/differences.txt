@@ -3,3 +3,7 @@
 # `only on NeoForge: <census line>`, `only on Fabric: <census line>` or `different: <NeoForge's line>`, and
 # Census.java says what a census line holds. An entry that matches nothing fails the check, so none outlives
 # its cause.
+^only on NeoForge: entry\tneoforge:(attachment_types|condition_codecs|ingredient_serializer)\t :: NeoForge keeps these types in registries; Fabric keeps its own in plain maps
+^different: tag\tminecraft:(block|item)\tc:(flowers|flowers/small|ice|natural_logs|natural_logs/overworld)\t :: the loaders list a few other vanilla items in these c: tags, and nothing of ours reads them
+^only on NeoForge: tag\tminecraft:fluid\tc:lighter_than_air\t :: an empty tag only NeoForge defines, and nothing of ours reads it
+^different: tag\tminecraft:damage_type\tforgeweave:magic_protection\t.*,neoforge:poison$ :: neoforge:poison is NeoForge's own damage type; on Fabric poison deals minecraft:magic, which the tag has
