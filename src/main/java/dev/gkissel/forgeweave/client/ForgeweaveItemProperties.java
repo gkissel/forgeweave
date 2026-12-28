@@ -218,8 +218,17 @@ public final class ForgeweaveItemProperties {
      */
     static float pull(ItemStack stack, @Nullable LivingEntity holder) {
         return holder != null && stack.getItem() instanceof BowItem bow
-                ? bow.drawbackProgress(stack, holder)
+                ? shownPull(bow.drawbackProgress(stack, holder))
                 : 0.0F;
+    }
+
+    /**
+     * What the model sees of a draw that is {@code progress} along. The crossbow shows its fully cranked limb
+     * from 0.999, 1.12's own number, but loads only at 1, and some draw speeds stop a tick in between (issue
+     * #1655). So a draw that is not over stays under it.
+     */
+    static float shownPull(float progress) {
+        return progress < 1.0F ? Math.min(progress, 0.998F) : progress;
     }
 
     /**
