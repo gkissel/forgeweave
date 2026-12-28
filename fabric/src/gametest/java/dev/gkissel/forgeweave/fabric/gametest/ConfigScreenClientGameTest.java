@@ -29,7 +29,7 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
                 .flatMap(child -> child instanceof net.minecraft.client.gui.components.events.ContainerEventHandler row
                         ? row.children().stream() : java.util.stream.Stream.of(child))
                 .filter(CycleButton.class::isInstance).map(CycleButton.class::cast)
-                .filter(button -> button.getValue() instanceof HeldBowPose).findFirst().orElseThrow().onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0)));
+                .filter(button -> button.getValue() instanceof HeldBowPose).findFirst().orElseThrow().onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0, false)));
         context.runOnClient(client -> client.gui.screen().onClose());
         HeldBowPose after = context.computeOnClient(client -> ForgeweaveClientConfig.HELD_BOW_POSE.get());
         if (after == before) {
