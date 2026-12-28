@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.fabric.item;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -31,8 +32,13 @@ public final class ItemHooks {
 
     static {
         for (Method method : IItemExtension.class.getMethods()) {
-            QUESTIONS.add(method.getName());
+            QUESTIONS.add(signature(method));
         }
+    }
+
+    /** By name alone, vanilla's {@code getEnchantmentValue()} would count as an answer to ours. */
+    private static String signature(Method method) {
+        return method.getName() + Arrays.toString(method.getParameterTypes());
     }
 
     /** Whether a class of items answers anything in {@link IItemExtension} its own way. */
@@ -41,7 +47,7 @@ public final class ItemHooks {
         protected Boolean computeValue(Class<?> type) {
             for (Class<?> at = type; at != null && at != Item.class; at = at.getSuperclass()) {
                 for (Method method : at.getDeclaredMethods()) {
-                    if (QUESTIONS.contains(method.getName())) {
+                    if (QUESTIONS.contains(signature(method))) {
                         return true;
                     }
                 }

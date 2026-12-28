@@ -19,7 +19,8 @@ import dev.gkissel.forgeweave.fabric.gametest.support.EntityJoinLevelEvent;
 import dev.gkissel.forgeweave.fabric.gametest.support.PlayLevelSoundEvent;
 
 /** Lets the tests see what a level is told to add and to play. */
-@Mixin(ServerLevel.class)
+// Before the mod's own mixin, which stops an item from joining to put another entity in its place.
+@Mixin(value = ServerLevel.class, priority = 500)
 abstract class ServerLevelMixin {
     @Inject(method = "addEntity", at = @At("HEAD"))
     private void forgeweave$join(Entity entity, CallbackInfoReturnable<Boolean> info) {

@@ -5,6 +5,7 @@ dev/gkissel/forgeweave/**
 # Files with a Fabric version of their own, under fabric/src/main/java at the same path.
 !dev/gkissel/forgeweave/material/ModTagFiles.java
 !dev/gkissel/forgeweave/jei/JeiFluids.java
+!dev/gkissel/forgeweave/recipe/GatedSmeltingRecipe.java
 
 # Datagen runs on NeoForge only. Its output is committed and shared.
 !dev/gkissel/forgeweave/data/**
