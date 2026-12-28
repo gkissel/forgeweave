@@ -81,7 +81,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 `./gradlew build` builds and unit-tests both. The Fabric jar is `fabric/build/libs/forgeweave-fabric-<version>.jar`, and the NeoForge one stays in `build/libs`. `runFabricServer` needs `eula=true` in `fabric/run/server/eula.txt`.
 
-The screenshot harness takes the root's `-Pharness...` switches on Fabric too, and writes to `fabric/build/screenshots`.
+`-PwithMods=sodium:<version>` puts mods from Modrinth next to ours in any of the runs. The screenshot harness takes the root's `-Pharness...` switches on Fabric too, and writes to `fabric/build/screenshots`.
 
 ## Status
 
@@ -93,7 +93,7 @@ Counted on 2026-12-28.
 | Shared code | 642 of the root's 735 Java files outside the GameTests, from one copy. The other 93 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
 | Only for Fabric | 253 Java files, 11,900 lines, 57 of them mixins |
 | Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | 1,955 pass on Fabric, 1,959 on NeoForge. Fabric leaves out 12 that ask NeoForge for its biome modifiers and its crafting event, and has 5 of its own |
+| GameTests | 1,955 pass on Fabric, 1,959 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 5 of its own |
 | Pickaxe | A client test builds one at the Tool Station, mines until it breaks and repairs it with mouse and keyboard |
 | Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
 | Stations, planner, guide book | Work, same as above |
