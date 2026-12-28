@@ -178,15 +178,15 @@ abstract class CastingCategory implements IRecipeCategory<CastingRecipe> {
         // One fluid for a normal recipe; every fluid the container takes for the fluid-agnostic
         // bucket recipe (#604), which JEI then cycles through in step with its filled results.
         IRecipeSlotBuilder fluidSlot = builder.addInputSlot(FLUID_X, FLUID_Y)
-                .setFluidRenderer(recipe.amount(), false, TANK_SIZE, TANK_SIZE)
+                .setFluidRenderer(JeiFluids.amount(recipe.amount()), false, TANK_SIZE, TANK_SIZE)
                 .setOverlay(tankOverlay, 0, 0);
         IRecipeSlotBuilder faucetSlot = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, FAUCET_X, FAUCET_Y)
-                .setFluidRenderer(1, false, FAUCET_WIDTH,
+                .setFluidRenderer(JeiFluids.amount(1), false, FAUCET_WIDTH,
                         hasCast ? FAUCET_HEIGHT_WITH_CAST : FAUCET_HEIGHT_NO_CAST);
         IRecipeSlotBuilder resultSlot = builder.addOutputSlot(OUTPUT_X, OUTPUT_Y);
         for (Fluid poured : recipe.displayFluids()) {
-            fluidSlot.addFluidStack(poured, recipe.amount());
-            faucetSlot.addFluidStack(poured, recipe.amount());
+            fluidSlot.addFluidStack(poured, JeiFluids.amount(recipe.amount()));
+            faucetSlot.addFluidStack(poured, JeiFluids.amount(recipe.amount()));
             resultSlot.addItemStack(recipe.resultFor(poured));
         }
     }
