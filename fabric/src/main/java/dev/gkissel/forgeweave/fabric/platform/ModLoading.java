@@ -11,6 +11,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.fabric.attachment.EntityData;
 import dev.gkissel.forgeweave.fabric.config.ConfigSync;
 import dev.gkissel.forgeweave.fabric.event.EventBus;
+import dev.gkissel.forgeweave.fabric.event.FabricCallbacks;
 import dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent;
 import dev.gkissel.forgeweave.fabric.loader.ModList;
 import dev.gkissel.forgeweave.fabric.loader.ServerLifecycleHooks;
@@ -65,6 +66,7 @@ public final class ModLoading {
         bus.post(new ModLifecycleEvent.FMLCommonSetupEvent());
         bus.post(new OnDatapackSyncEvent());
         callbacks(bus);
+        FabricCallbacks.install();
     }
 
     /** Where the entries go that NeoForge keeps in registries of its own. */

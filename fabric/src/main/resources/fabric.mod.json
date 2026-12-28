@@ -17,7 +17,7 @@
     "client": ["dev.gkissel.forgeweave.fabric.client.ForgeweaveFabricClient"]
   },
   "accessWidener": "forgeweave.classtweaker",
-  "mixins": ["forgeweave-platform.mixins.json"],
+  "mixins": ["forgeweave-platform.mixins.json", "forgeweave.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": ">=${fabric_api_version}",

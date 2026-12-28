@@ -62,3 +62,10 @@ inject-interface	net/minecraft/world/item/crafting/ShapelessRecipe	dev/gkissel/f
 inject-interface	net/minecraft/world/inventory/Slot	dev/gkissel/forgeweave/fabric/menu/SlotExtension
 inject-interface	net/minecraft/world/level/biome/Biome	dev/gkissel/forgeweave/fabric/world/BiomeExtension
 inject-interface	net/minecraft/world/item/TooltipFlag	dev/gkissel/forgeweave/fabric/world/TooltipFlagExtension
+
+# Stack-aware item and block methods. ItemMixin, ItemStackMixin, BlockMixin and BlockStateMixin hold what vanilla answers.
+inject-interface	net/minecraft/world/item/Item	dev/gkissel/forgeweave/fabric/item/IItemExtension
+inject-interface	net/minecraft/world/item/ItemStack	dev/gkissel/forgeweave/fabric/item/ItemStackExtension
+inject-interface	net/minecraft/world/level/block/Block	dev/gkissel/forgeweave/fabric/item/IBlockExtension
+inject-interface	net/minecraft/world/level/block/state/BlockState	dev/gkissel/forgeweave/fabric/item/BlockStateExtension
+inject-interface	net/minecraft/world/entity/Shearable	dev/gkissel/forgeweave/fabric/item/IShearable

@@ -8,3 +8,4 @@ new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new R
 player.connection.getConnectionType()); => );
 entity.getFluidHeight(fluid) => entity.getFluidHeight(fluid.builtInRegistryHolder().key())
 new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityTypes.of(
+EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())

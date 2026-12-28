@@ -8,6 +8,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -32,6 +33,8 @@ import dev.gkissel.forgeweave.fabric.client.VanillaHudLayers;
 import dev.gkissel.forgeweave.fabric.config.ConfigSync;
 import dev.gkissel.forgeweave.fabric.config.ModConfig;
 import dev.gkissel.forgeweave.fabric.event.EventBus;
+import dev.gkissel.forgeweave.fabric.event.ItemTooltipEvent;
+import dev.gkissel.forgeweave.fabric.item.CommonHooks;
 import dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent;
 import dev.gkissel.forgeweave.fabric.network.IPayloadContext;
 import dev.gkissel.forgeweave.fabric.network.PayloadRegistrar;
@@ -53,6 +56,9 @@ public final class ClientLoading {
 
         CrossbowChargeArmPose.PROXY.bind("FORGEWEAVE_CROSSBOW_CHARGE");
         TwoHandedPose.PROXY.bind("FORGEWEAVE_TWO_HANDED");
+
+        CommonHooks.clientRegistries = () -> Minecraft.getInstance().level == null ? null
+                : Minecraft.getInstance().level.registryAccess();
 
         Registrations.addRoot(BuiltInClientRegistries.REGISTRY);
         Registrations.sink(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, CustomUnbakedBlockStateModel::register);
@@ -124,6 +130,8 @@ public final class ClientLoading {
     }
 
     private static void drawing(EventBus bus) {
+        ItemTooltipCallback.EVENT.register(
+                (stack, context, flags, lines) -> bus.post(new ItemTooltipEvent(stack, context, flags, lines)));
         HudElementRegistry.replaceElement(VanillaHudLayers.CROSSHAIR, original -> graphics -> {
             if (!bus.post(new ClientEvents.RenderHudLayerEvent.Pre(VanillaHudLayers.CROSSHAIR, graphics)).isCanceled()) {
                 original.extractRenderState(graphics);

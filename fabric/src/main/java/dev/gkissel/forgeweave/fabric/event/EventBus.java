@@ -70,8 +70,19 @@ public final class EventBus implements IEventBus {
     private Entry[] listeners(Class<?> type) {
         return sorted.computeIfAbsent(type, posted -> entries.stream()
                 .filter(entry -> entry.type.isAssignableFrom(posted))
-                .sorted(Comparator.comparing(Entry::priority)) // a stable sort, so equals stay in the order they were added
+                // Within a priority, NeoForge tells the listeners of the event's own class before those of its
+                // parents. The sort is stable, so the rest stay in the order they were added.
+                .sorted(Comparator.comparing(Entry::priority).thenComparing(entry -> -depth(entry.type)))
                 .toArray(Entry[]::new));
+    }
+
+    /** How many classes are above {@code type}. */
+    private static int depth(Class<?> type) {
+        int depth = 0;
+        for (Class<?> parent = type.getSuperclass(); parent != null; parent = parent.getSuperclass()) {
+            depth++;
+        }
+        return depth;
     }
 
     @Override
