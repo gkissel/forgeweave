@@ -4,8 +4,8 @@ import java.util.function.Predicate;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
@@ -48,7 +48,7 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
         // Again on a dedicated server, where everything goes over the network.
         pictures = "server_";
         try (TestDedicatedServerContext dedicated = context.worldBuilder().createServer();
-                TestServerConnection connection = dedicated.connect()) {
+                TestDedicatedServerConnection connection = dedicated.connect()) {
             connection.waitForChunksRender();
             server = dedicated;
             play();
