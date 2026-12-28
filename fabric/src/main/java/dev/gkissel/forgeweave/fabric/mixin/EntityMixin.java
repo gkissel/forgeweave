@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -9,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -38,14 +39,13 @@ abstract class EntityMixin {
         return dropped instanceof ItemEntity item && GameHooks.holdEntityDrop((Entity) (Object) this, item) || original.call(level, dropped);
     }
 
-    @WrapOperation(method = "getBlockBounciness", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getBounceRestitution()F"))
-    private float forgeweave$bounce(Block block, Operation<Float> original) {
-        Entity self = (Entity) (Object) this;
-        BlockPos pos = self.getBlockPosBelowThatAffectsMyMovement();
-        BlockState state = self.level().getBlockState(pos);
-        float vanilla = original.call(block);
-        // A block that does not answer for itself gives back vanilla's number, so another mod's change to it stays.
-        float own = state.is(block) ? block.getBounceRestitution(self.level(), pos, state, self) : vanilla;
-        return own == block.getBounceRestitution() ? vanilla : own;
+    @WrapOperation(method = "restituteMovementAfterCollisions", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;getBlockBounciness(Lnet/minecraft/world/level/block/Block;)D"))
+    private double forgeweave$bounce(Entity self, Block block, Operation<Double> original, @Local(argsOnly = true) BlockState state) {
+        float own = block.getBounceRestitution(self.level(), self.getOnPosLegacy(), state, self);
+        if (own == block.getBounceRestitution()) {
+            return original.call(self, block); // the block has no answer of its own
+        }
+        return self instanceof LivingEntity ? own : own * 0.8F; // vanilla's share for everything not alive
     }
 }

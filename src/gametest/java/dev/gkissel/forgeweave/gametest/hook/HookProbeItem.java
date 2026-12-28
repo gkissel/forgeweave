@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -46,6 +47,9 @@ public class HookProbeItem extends Item implements IItemExtension {
     public static final List<String> ASKED = new ArrayList<>();
     /** {@link #damageItem} takes this much off each loss. */
     public static int spared;
+
+    /** A stack with this much durability lost cuts like shears. */
+    public static final int CUTS_LIKE_SHEARS = 9;
 
     public static final Identifier ATTACK_ID = Identifier.fromNamespaceAndPath("forgeweave_hooktest", "attack");
 
@@ -88,7 +92,8 @@ public class HookProbeItem extends Item implements IItemExtension {
 
     @Override
     public boolean canPerformAction(ItemInstance stack, ItemAbility ability) {
-        return answers(stack) && (ability == ItemAbilities.SWORD_SWEEP || ability == ItemAbilities.SHEARS_DIG);
+        return ability == ItemAbilities.SWORD_SWEEP && answers(stack)
+                || ability == ItemAbilities.SHEARS_DIG && stack.getOrDefault(DataComponents.DAMAGE, 0) == CUTS_LIKE_SHEARS;
     }
 
     @Override
@@ -128,7 +133,8 @@ public class HookProbeItem extends Item implements IItemExtension {
 
     @Override
     public Entity createEntity(Level level, Entity location, ItemStack stack) {
-        ItemEntity entity = new ItemEntity(level, location.getX(), location.getY(), location.getZ(), stack);
+        // A class of its own: both loaders only replace entities of exactly ItemEntity's class.
+        ItemEntity entity = new ItemEntity(level, location.getX(), location.getY(), location.getZ(), stack) {};
         entity.setDeltaMovement(location.getDeltaMovement());
         entity.setPickUpDelay(123);
         entity.addTag("custom");

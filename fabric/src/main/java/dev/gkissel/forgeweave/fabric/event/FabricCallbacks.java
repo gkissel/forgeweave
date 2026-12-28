@@ -25,6 +25,8 @@ public final class FabricCallbacks {
     private record Replacement(ServerLevel level, Entity entity) {}
 
     private static final List<Replacement> REPLACEMENTS = new ArrayList<>();
+    /** While one of them enters the world. It has had its turn, whatever kind of entity it is. */
+    private static boolean placing;
 
     public static void install() {
         // Fabric asks right before the block goes, when every check that could still refuse is over.
@@ -51,14 +53,19 @@ public final class FabricCallbacks {
             if (!REPLACEMENTS.isEmpty()) {
                 List<Replacement> due = List.copyOf(REPLACEMENTS);
                 REPLACEMENTS.clear();
-                due.forEach(replacement -> replacement.level.addFreshEntity(replacement.entity));
+                placing = true;
+                try {
+                    due.forEach(replacement -> replacement.level.addFreshEntity(replacement.entity));
+                } finally {
+                    placing = false;
+                }
             }
         });
     }
 
     /** Swaps a plain item entity for the one its item wants to be. */
     private static boolean replaced(Entity entity, ServerLevel level) {
-        if (entity.getClass() != ItemEntity.class) {
+        if (placing || entity.getClass() != ItemEntity.class) {
             return false;
         }
         ItemStack stack = ((ItemEntity) entity).getItem();

@@ -13,7 +13,6 @@
     "DeathDropMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
-    "EnderDragonMixin",
     "EndermanMixin",
     "EntityMixin",
     "ExperienceOrbMixin",
@@ -45,7 +44,9 @@
     "ThrowableProjectileMixin",
     "ThrownEnderpearlMixin"
   ],
-  "client": [],
+  "client": [
+    "client.MultiPlayerGameModeMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -96,6 +97,18 @@ public final class ItemHooks {
         }
         HolderLookup.RegistryLookup<Enchantment> lookup = CommonHooks.resolveLookup(Registries.ENCHANTMENT);
         return lookup == null ? own : stack.getItem().getAllEnchantments(stack, lookup);
+    }
+
+    /** The stack for something that only reads components: a copy that stores every enchantment in play, or itself. */
+    public static ItemStack withAllEnchantments(ItemStack stack) {
+        ItemEnchantments own = stack.getEnchantments();
+        ItemEnchantments all = enchantments(stack, own);
+        if (all.equals(own)) {
+            return stack;
+        }
+        ItemStack copy = stack.copy();
+        copy.set(DataComponents.ENCHANTMENTS, all);
+        return copy;
     }
 
     private ItemHooks() {}
