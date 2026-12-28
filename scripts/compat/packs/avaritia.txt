@@ -1,0 +1,7 @@
+# SKIP on 26.4.1: the newest Re:Avaritia is for 26.4, and it refuses to load on 26.4.1 (checked 2026-12-28)
+# Re:Avaritia alone. Its neutronium ingot is avaritia:neutron_ingot, and AvaritiaNeo, another mod with the same
+# mod id, calls it avaritia:neutronium_ingot.
+
+mod modrinth re-avaritia 1.4.6.r3 283fc581cee1bacc4daa625ed8d7ddfbe8e64de94899b83173e6f8552783e276b50815318b9214e88bfb042e6425926abfffede14149c284be91e7a69142af09 Re-Avaritia-neoforge-26.4-1.4.6.r3.jar
+
+material forgeweave:cosmic_neutronium forgeweave:crystal_matrix forgeweave:infinity

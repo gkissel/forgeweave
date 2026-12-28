@@ -11,8 +11,17 @@
   },
   "neoforge:conditions": [
     {
-      "type": "forgeweave:item_registered",
-      "value": "avaritia:neutronium_ingot"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "forgeweave:item_registered",
+          "value": "avaritia:neutronium_ingot"
+        },
+        {
+          "type": "forgeweave:item_registered",
+          "value": "avaritia:neutron_ingot"
+        }
+      ]
     }
   ]
 }
