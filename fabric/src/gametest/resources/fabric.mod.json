@@ -6,7 +6,10 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": ["dev.gkissel.forgeweave.fabric.gametest.BootGameTests"],
-    "fabric-client-gametest": ["dev.gkissel.forgeweave.fabric.gametest.BootClientGameTest"]
+    "fabric-client-gametest": [
+      "dev.gkissel.forgeweave.fabric.gametest.BootClientGameTest",
+      "dev.gkissel.forgeweave.fabric.gametest.BucketModelClientGameTest"
+    ]
   },
   "depends": {
     "forgeweave": "*"

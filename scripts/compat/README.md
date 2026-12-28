@@ -142,6 +142,41 @@ reproducible equivalent, and CI can build it too.
 | `FW_SERVER_PORT` | a free port | The server's port. Unset, `mk.sh` asks the kernel for a free one each time it builds a server, so two runs on one machine don't collide, and prints it (the runner keeps that in `mk.txt`). Rcon and query stay off; the runner talks to the server through the console FIFO and the log only. |
 | `FW_BOOT_TIMEOUT` | `900` | Seconds to wait for `Done (`. |
 
+## Fabric against NeoForge
+
+`loaders/run_loaders.sh` boots a dedicated server of each loader and compares what they loaded.
+
+```bash
+./gradlew :assemble
+./gradlew :fabric:assemble -Pfabric_ship_data=true
+scripts/compat/loaders/run_loaders.sh build/libs/forgeweave-<version>.jar fabric/build/libs/forgeweave-fabric-<version>.jar
+```
+
+It installs both servers and Fabric API on the first run, compiles a small probe mod against each server
+(`loaders/src`), and needs a JDK, not only a Java runtime. No partner mod runs. There are three passes:
+
+| Pass | What it adds |
+| --- | --- |
+| `bare` | Nothing: Forgeweave, and Fabric API on Fabric. |
+| `open` | A plain item for every partner item our load conditions name, so the files behind them load. `mod_loaded` gates stay closed, and so do the ones of mods whose fluids we pour. |
+| `off` | The 12 toggles that load conditions and the `pack.mcmeta` overlays read, turned off. |
+
+The probe writes down every registry entry of ours, each recipe with the items its ingredients take, each
+advancement's parent and criteria, the `c:` tags and ours, our ores in each biome, and what the four loot
+tables we add to drop over 4,000 seeds. `loaders/check.py` fails on:
+
+- a difference that `loaders/differences.txt` gives no reason for, or a reason that no difference needs;
+- a WARN or ERROR line in the Fabric log that `loaders/log-allowlist.txt` does not name;
+- a blockstate, item or model in the Fabric jar that names a missing file or a NeoForge type.
+
+A server loads no models, so the last check reads the jar. It does not bake anything.
+
+`FW_STAND_INS=1` registers a stand-in on Fabric for every item, block, fluid, codec and registry the Fabric
+mod lacks, and the summary counts them. With stand-ins, the game's own code still reads every file, with its
+conditions, tags, vanilla recipes, Fabric ingredients, loot, advancements and features. What they cannot
+show is that our own recipe and registry codecs accept the files. The summary lands in
+`build/compat/loaders/summary.md`. `loaders/test_check.py` checks `check.py` with no server.
+
 ## The other scripts
 
 They work on their own too, against any server directory `mk.sh` built:
