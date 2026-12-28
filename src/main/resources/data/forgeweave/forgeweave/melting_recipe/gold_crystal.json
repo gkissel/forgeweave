@@ -1,5 +1,11 @@
 {
-  "input": "#c:crystals/gold",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:crystals/gold",
+      "#mekanism:crystals/gold"
+    ]
+  },
   "fluid": "forgeweave:molten_gold",
   "amount": 144
 }

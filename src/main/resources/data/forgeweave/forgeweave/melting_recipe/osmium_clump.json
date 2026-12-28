@@ -1,5 +1,11 @@
 {
-  "input": "#c:clumps/osmium",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:clumps/osmium",
+      "#mekanism:clumps/osmium"
+    ]
+  },
   "fluid": "forgeweave:molten_osmium",
   "amount": 144,
   "temperature": 1200,

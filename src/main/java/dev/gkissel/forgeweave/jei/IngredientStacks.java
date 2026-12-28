@@ -10,7 +10,8 @@ import net.minecraft.world.item.crafting.Ingredient;
  */
 public final class IngredientStacks {
     public static ItemStack[] of(Ingredient ingredient) {
-        return ingredient.items().map(ItemStack::new).toArray(ItemStack[]::new);
+        // A compound ingredient repeats an item that two of its parts name.
+        return ingredient.items().distinct().map(ItemStack::new).toArray(ItemStack[]::new);
     }
 
     private IngredientStacks() {}

@@ -1,0 +1,20 @@
+# For the rig pass, at x 64-111 and clear of the corpus. Mekanism 10.8 moved its clumps, shards, crystals and
+# dirty dusts from the common tags to its own, and they stopped melting.
+# A smeltery with a 3x3x4 inside, fuelled by molten magma, holds one of each processed form of Mekanism's seven
+# metals. Alloying is off, so each metal stays apart in the tank.
+forceload add 64 0 111 15
+fill 65 -60 1 69 -56 5 forgeweave:seared_bricks replace
+fill 66 -59 2 68 -56 4 minecraft:air replace
+setblock 65 -59 3 forgeweave:seared_tank replace
+data merge block 65 -59 3 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+setblock 67 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+data merge block 67 -59 1 {alloying_disabled:1b,melting:{Items:[{Slot:0b,count:1,id:"mekanism:dust_iron"},{Slot:1b,count:1,id:"mekanism:dirty_dust_iron"},{Slot:2b,count:1,id:"mekanism:clump_iron"},{Slot:3b,count:1,id:"mekanism:shard_iron"},{Slot:4b,count:1,id:"mekanism:crystal_iron"},{Slot:5b,count:1,id:"mekanism:dust_gold"},{Slot:6b,count:1,id:"mekanism:dirty_dust_gold"},{Slot:7b,count:1,id:"mekanism:clump_gold"},{Slot:8b,count:1,id:"mekanism:shard_gold"},{Slot:9b,count:1,id:"mekanism:crystal_gold"},{Slot:10b,count:1,id:"mekanism:dust_copper"},{Slot:11b,count:1,id:"mekanism:dirty_dust_copper"},{Slot:12b,count:1,id:"mekanism:clump_copper"},{Slot:13b,count:1,id:"mekanism:shard_copper"},{Slot:14b,count:1,id:"mekanism:crystal_copper"},{Slot:15b,count:1,id:"mekanism:dust_tin"},{Slot:16b,count:1,id:"mekanism:dirty_dust_tin"},{Slot:17b,count:1,id:"mekanism:clump_tin"},{Slot:18b,count:1,id:"mekanism:shard_tin"},{Slot:19b,count:1,id:"mekanism:crystal_tin"},{Slot:20b,count:1,id:"mekanism:dust_lead"},{Slot:21b,count:1,id:"mekanism:dirty_dust_lead"},{Slot:22b,count:1,id:"mekanism:clump_lead"},{Slot:23b,count:1,id:"mekanism:shard_lead"},{Slot:24b,count:1,id:"mekanism:crystal_lead"},{Slot:25b,count:1,id:"mekanism:dust_osmium"},{Slot:26b,count:1,id:"mekanism:dirty_dust_osmium"},{Slot:27b,count:1,id:"mekanism:clump_osmium"},{Slot:28b,count:1,id:"mekanism:shard_osmium"},{Slot:29b,count:1,id:"mekanism:crystal_osmium"},{Slot:30b,count:1,id:"mekanism:dust_uranium"},{Slot:31b,count:1,id:"mekanism:dirty_dust_uranium"},{Slot:32b,count:1,id:"mekanism:clump_uranium"},{Slot:33b,count:1,id:"mekanism:shard_uranium"},{Slot:34b,count:1,id:"mekanism:crystal_uranium"}]}}
+# One charged machine for each step of Forgeweave's own ore chain.
+setblock 90 -60 3 mekanism:enrichment_chamber{energy_container:{stored:20000L},items:[{container:0b,stored:{amount:1,type:{id:"forgeweave:warspar_ore"}}}]} replace
+setblock 92 -60 3 mekanism:purification_chamber{energy_container:{stored:20000L},chemical_tanks:[{container:0b,stored:{amount:200L,type:"mekanism:oxygen"}}],items:[{container:0b,stored:{amount:1,type:{id:"forgeweave:warspar_ore"}}}]} replace
+setblock 94 -60 3 mekanism:chemical_injection_chamber{energy_container:{stored:20000L},chemical_tanks:[{container:0b,stored:{amount:200L,type:"mekanism:hydrogen_chloride"}}],items:[{container:0b,stored:{amount:1,type:{id:"forgeweave:warspar_ore"}}}]} replace
+setblock 96 -60 3 mekanism:purification_chamber{energy_container:{stored:20000L},chemical_tanks:[{container:0b,stored:{amount:200L,type:"mekanism:oxygen"}}],items:[{container:0b,stored:{amount:1,type:{id:"forgeweave:warspar_shard"}}}]} replace
+setblock 98 -60 3 mekanism:crusher{energy_container:{stored:20000L},items:[{container:0b,stored:{amount:1,type:{id:"forgeweave:warspar_clump"}}}]} replace
+setblock 100 -60 3 mekanism:enrichment_chamber{energy_container:{stored:20000L},items:[{container:0b,stored:{amount:1,type:{id:"forgeweave:warspar_dirty_dust"}}}]} replace
+# The hottest metal needs about 2500 ticks, more than the pass waits.
+tick sprint 4000

@@ -1,5 +1,11 @@
 {
-  "input": "#c:shards/tin",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:shards/tin",
+      "#mekanism:shards/tin"
+    ]
+  },
   "fluid": "forgeweave:molten_tin",
   "amount": 144,
   "temperature": 1200,

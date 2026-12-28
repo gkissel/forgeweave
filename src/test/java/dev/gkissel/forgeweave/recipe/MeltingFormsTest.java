@@ -66,6 +66,11 @@ class MeltingFormsTest {
         "eternalores,             c:enriched_blocks/iron,    9,   1",
         "eternalores,             c:gem_shards/amethyst,     1,   9",
         "geore,                   geore:geore_blocks/iron,   4,   1",
+        // Mekanism 10.8's own tags. Each step back down its ore chain is one to one.
+        "mekanism,                mekanism:clumps/tin,       1,   1",
+        "mekanism,                mekanism:shards/tin,       1,   1",
+        "mekanism,                mekanism:crystals/tin,     1,   1",
+        "mekanism,                mekanism:dirty_dusts/tin,  1,   1",
         "createsifter,            createsifter:raw_iron_piece, 1, 4",
         "modern_industrialization, modern_industrialization:iron_bolt, 1, 4",
         "modern_industrialization, modern_industrialization:iron_ring, 1, 2",

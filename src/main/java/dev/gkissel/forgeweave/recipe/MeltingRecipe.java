@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -239,13 +240,22 @@ public record MeltingRecipe(Ingredient input, Fluid fluid, int amount, int tempe
      * that covers every mod's version of a metal; an item recipe is a deliberate override for one
      * block whose drops are not one raw unit, and {@link #find} lets it win.
      *
-     * <p>A NeoForge custom ingredient refuses to expose its values at all, and counts as specific --
-     * it was written for a particular case, which is the same side of the tie-break. That covers the
-     * shipped {@code vanilla_copper_ore} recipe, whose two-item list form NeoForge models as one.
+     * <p>A compound of nothing but tags counts as a tag: {@code c:clumps/tin} with Mekanism's own
+     * {@code mekanism:clumps/tin}, or two spellings of aluminium. Any other NeoForge custom ingredient
+     * refuses to expose its values at all, and counts as specific -- it was written for a particular
+     * case, which is the same side of the tie-break. That covers the shipped {@code vanilla_copper_ore}
+     * recipe, whose two-item list form NeoForge models as one.
      */
     public boolean isTagInput() {
-        return !input.isCustom()
-                && input.getValues().unwrapKey().isPresent();
+        return isTag(input);
+    }
+
+    private static boolean isTag(Ingredient input) {
+        if (!input.isCustom()) {
+            return input.getValues().unwrapKey().isPresent();
+        }
+        return input.getCustomIngredient() instanceof CompoundIngredient compound
+                && compound.children().stream().allMatch(MeltingRecipe::isTag);
     }
 
     /**

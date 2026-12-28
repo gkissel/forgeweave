@@ -281,6 +281,16 @@ class MeltingRecipeTest {
                 {"input": ["minecraft:copper_ore", "minecraft:deepslate_copper_ore"],
                  "fluid": "minecraft:lava", "amount": 504}
                 """).isTagInput(), "nor is a list of items, which is how the shipped override is written");
+        assertTrue(parse("""
+                {"input": {"neoforge:ingredient_type": "neoforge:compound",
+                           "children": ["#c:clumps/tin", "#mekanism:clumps/tin"]},
+                 "fluid": "minecraft:lava", "amount": 144}
+                """).isTagInput(), "two tags are still a default, so a pack's row for one item wins");
+        assertTrue(!parse("""
+                {"input": {"neoforge:ingredient_type": "neoforge:compound",
+                           "children": ["#c:clumps/tin", "minecraft:copper_ore"]},
+                 "fluid": "minecraft:lava", "amount": 144}
+                """).isTagInput(), "a tag next to an item is not");
     }
 
     /**

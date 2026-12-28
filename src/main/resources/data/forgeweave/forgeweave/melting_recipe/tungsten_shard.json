@@ -1,5 +1,11 @@
 {
-  "input": "#c:shards/tungsten",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:shards/tungsten",
+      "#mekanism:shards/tungsten"
+    ]
+  },
   "fluid": "forgeweave:molten_tungsten",
   "amount": 144,
   "temperature": 1400,
