@@ -478,12 +478,6 @@ public final class Bot {
         return get(() -> mc.player.getMainHandItem().copy());
     }
 
-    /** Throws an item away where the player stands. */
-    public void dropAt(Predicate<ItemStack> which) {
-        click(own(which).getFirst(), 1, ContainerInput.THROW);
-        ticks(4);
-    }
-
     public int count(String id) {
         return count(item(id));
     }

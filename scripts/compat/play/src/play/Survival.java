@@ -333,11 +333,17 @@ final class Survival {
         boolean pick = bot.state(pos).is(BlockTags.MINEABLE_WITH_PICKAXE);
         String tool = shovel ? "forgeweave:shovel" : pick ? "forgeweave:pickaxe" : null;
         if (tool != null && bot.count(item(tool)) > 0) {
-            if (!item(tool).test(bot.held())) {
-                bot.hold(item(tool));
+            if (!best(tool).test(bot.held())) {
+                bot.hold(best(tool));
             }
             check("the " + tool + " has broken", !ToolItem.isBroken(bot.held()));
         }
+    }
+
+    /** The best of the tools of a kind, since the old ones stay in the bag. */
+    private Predicate<ItemStack> best(String tool) {
+        ItemStack best = find(tool);
+        return stack -> item(tool).test(stack) && stack.getMaxDamage() == best.getMaxDamage();
     }
 
     /** Digs straight down beside something that lies buried, to its height. */
@@ -456,7 +462,6 @@ final class Survival {
         build("pickaxe", "03_wooden_pickaxe", "pickaxe_head", "tool_binding", "tool_handle");
         gather("cobblestone", state -> state.is(Blocks.STONE), item("cobblestone"), 12);
         bot.standAt(base.offset(1, 0, 1));
-        bot.dropAt(item("forgeweave:pickaxe"));
         part("pickaxe_head", item("cobblestone"), 2);
         part("tool_binding", PLANKS, 1);
         part("tool_handle", PLANKS, 1);
@@ -680,7 +685,6 @@ final class Survival {
         bot.standAt(base.offset(1, 0, 1));
         part("tool_binding", PLANKS, 1);
         part("tool_handle", PLANKS, 1);
-        bot.dropAt(item("forgeweave:pickaxe"));
         build("pickaxe", "13_iron_pickaxe", "pickaxe_head", "tool_binding", "tool_handle");
     }
 
@@ -699,13 +703,13 @@ final class Survival {
         bot.standAt(base.offset(1, 0, 1));
         bot.open(toolStation());
         bot.button(ToolStationTabs.REPAIR);
-        bot.putIn(item("forgeweave:pickaxe"), 0, 1);
+        bot.putIn(best("forgeweave:pickaxe"), 0, 1);
         bot.putIn(item("redstone"));
         bot.picture("15_haste");
         bot.takeOut(ToolStationMenu.OUTPUT_SLOT);
         bot.empty(ToolStationMenu.INPUT_SLOTS);
         bot.close();
-        bot.hold(item("forgeweave:pickaxe"));
+        bot.hold(best("forgeweave:pickaxe"));
         check("the pickaxe must have a modifier", !bot.held().getOrDefault(ForgeweaveDataComponents.MODIFIERS.get(), List.of()).isEmpty());
         bot.log("haste is on the pickaxe");
     }
@@ -740,7 +744,7 @@ final class Survival {
         bot.standAt(base.offset(1, 0, 1));
         bot.open(toolStation());
         bot.button(ToolStationTabs.REPAIR);
-        bot.putIn(item("forgeweave:pickaxe"), 0, 1);
+        bot.putIn(best("forgeweave:pickaxe"), 0, 1);
         bot.putIn(item("iron_ingot"), 1, 1);
         bot.takeOut(ToolStationMenu.OUTPUT_SLOT);
         bot.empty(ToolStationMenu.INPUT_SLOTS);
@@ -750,12 +754,14 @@ final class Survival {
 
     private ItemStack find(String id) {
         return bot.get(() -> {
+            ItemStack best = ItemStack.EMPTY;
             for (int slot = 0; slot < bot.mc().player.getInventory().getContainerSize(); slot++) {
-                if (item(id).test(bot.mc().player.getInventory().getItem(slot))) {
-                    return bot.mc().player.getInventory().getItem(slot).copy();
+                ItemStack stack = bot.mc().player.getInventory().getItem(slot);
+                if (item(id).test(stack) && (best.isEmpty() || stack.getMaxDamage() > best.getMaxDamage())) {
+                    best = stack;
                 }
             }
-            return ItemStack.EMPTY;
+            return best.copy();
         });
     }
 
