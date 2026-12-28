@@ -101,6 +101,16 @@ class ForgeweaveParticlesTest {
         }
     }
 
+    /** The End Core's breath is on neither list above, and a type added later may not be either. */
+    @Test
+    void everyParticleTypeNamesASprite() throws IOException {
+        for (DeferredHolder<ParticleType<?>, ? extends ParticleType<?>> type : ForgeweaveParticles.PARTICLE_TYPES.getEntries()) {
+            Path definition = projectRoot().resolve(PARTICLE_DEFINITIONS).resolve(type.getId().getPath() + ".json");
+            assertTrue(Files.isRegularFile(definition), () -> "missing particle definition: " + definition);
+            assertTrue(!sprites(definition).isEmpty(), () -> definition + " names no sprite");
+        }
+    }
+
     @Test
     void everyUpstreamSlashWeaponIsRegistered() {
         assertEquals(UPSTREAM_SLASHES.keySet().stream().sorted().toList(),
