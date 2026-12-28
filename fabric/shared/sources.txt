@@ -14,7 +14,6 @@ dev/gkissel/forgeweave/**
 # out have a stand-in under fabric/src/main/java that does nothing.
 !dev/gkissel/forgeweave/emi/**
 !dev/gkissel/forgeweave/ponder/**
-dev/gkissel/forgeweave/ponder/ForgeweavePonderHint.java
 !dev/gkissel/forgeweave/wthit/**
 !dev/gkissel/forgeweave/kubejs/**
 !dev/gkissel/forgeweave/compat/ae2/CasterCraftingMachine.java

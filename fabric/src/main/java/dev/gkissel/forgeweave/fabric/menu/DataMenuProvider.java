@@ -26,6 +26,13 @@ public final class DataMenuProvider implements ExtendedScreenHandlerFactory<byte
         this.writer = writer;
     }
 
+    /** Wraps {@code provider} when it is ours and not wrapped yet. */
+    @Nullable
+    public static MenuProvider wrap(@Nullable MenuProvider provider) {
+        return provider != null && !(provider instanceof ExtendedScreenHandlerFactory<?>)
+                && provider.getClass().getName().startsWith("dev.gkissel.forgeweave.") ? new DataMenuProvider(provider, data -> {}) : provider;
+    }
+
     @Override
     public Component getDisplayName() {
         return provider.getDisplayName();

@@ -32,12 +32,12 @@ import dev.gkissel.forgeweave.fabric.gametest.support.GameTestHolder;
 public final class SharedGameTests implements ModInitializer {
     /** Where the shared tests are. Below it, {@code fabric} holds the mixins, which nobody may load by hand. */
     private static final String PACKAGE = "dev/gkissel/forgeweave";
-    /** {@code -PfwTests=} of the run, a name with {@code *} for anything. */
+    /** {@code -PfwTests=} of the run: names with {@code *} for anything, and commas between them. */
     private static final String FILTER = System.getProperty("forgeweave.gametest.filter", "*");
 
     @Override
     public void onInitialize() {
-        Pattern filter = Pattern.compile(Pattern.quote(FILTER).replace("*", "\\E.*\\Q"));
+        Pattern filter = Pattern.compile(Pattern.quote(FILTER).replace("*", "\\E.*\\Q").replace(",", "\\E|\\Q"));
         Map<String, TestFunction> tests = discover();
         Collection<TestFunction> registered = GameTestRegistry.getAllTestFunctions();
         registered.removeIf(test -> !filter.matcher(test.testName()).matches());

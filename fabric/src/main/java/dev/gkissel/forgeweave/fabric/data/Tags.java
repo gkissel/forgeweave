@@ -13,14 +13,17 @@ import net.minecraft.world.item.Item;
 public final class Tags {
     /** Item tags. */
     public static final class Items {
-        public static final TagKey<Item> SLIMEBALLS = ConventionalItemTags.SLIME_BALLS;
+        public static final TagKey<Item> SLIMEBALLS = common("slimeballs");
 
         public static final TagKey<Item> TOOLS = ConventionalItemTags.TOOLS;
         public static final TagKey<Item> MELEE_WEAPON_TOOLS = ConventionalItemTags.MELEE_WEAPON_TOOLS;
 
-        /** NeoForge's name for the tag Fabric API leaves to {@code c:tools/spears}. */
-        public static final TagKey<Item> TOOLS_SPEAR =
-                TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/spear"));
+        public static final TagKey<Item> TOOLS_SPEAR = common("tools/spear");
+
+        /** The tags NeoForge has under another name than Fabric API. Our data fills them. */
+        private static TagKey<Item> common(String path) {
+            return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
+        }
 
         private Items() {}
     }

@@ -11,7 +11,9 @@
     "EntityMixin",
     "ItemStackTooltipMixin",
     "LivingEntityMixin",
-    "MobEffectInstanceMixin"
+    "MappedRegistryMixin",
+    "MobEffectInstanceMixin",
+    "ServerPlayerMixin"
   ],
   "client": [
     "client.AddedInterfaceMethodsMixin",

@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -96,6 +97,11 @@ public final class StorageAdapters {
         HeldItem held = new HeldItem(stack.copy());
         Storage<FluidVariant> storage = ContainerItemContext.ofSingleSlot(held).find(FluidStorage.ITEM);
         return storage == null ? null : new FluidInItem(storage, held);
+    }
+
+    /** Whether {@code handler} is one of the game's containers, which Fabric makes a storage of by itself. */
+    static boolean isContainer(@Nullable IItemHandler handler) {
+        return handler instanceof TheirItems theirs && theirs.storage instanceof InventoryStorage;
     }
 
     /** Whether the slot numbers of {@code handler} mean nothing for putting things in. */

@@ -27,6 +27,7 @@ accessible	class	net/minecraft/world/item/crafting/Ingredient$ItemValue
 accessible	class	net/minecraft/world/item/crafting/Ingredient$TagValue
 accessible	field	net/minecraft/world/item/crafting/ShapedRecipe	pattern	Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
 accessible	field	net/minecraft/world/item/ItemStackLinkedSet	TYPE_AND_TAG	Lit/unimi/dsi/fastutil/Hash$Strategy;
+accessible	method	net/minecraft/world/level/block/entity/HopperBlockEntity	getBlockContainer	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/Container;
 extendable	method	net/minecraft/world/level/block/entity/HopperBlockEntity	setCooldown	(I)V
 accessible	field	net/minecraft/world/entity/ExperienceOrb	value	I
 accessible	field	net/minecraft/world/item/component/ItemContainerContents	items	Lnet/minecraft/core/NonNullList;

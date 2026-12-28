@@ -24,6 +24,7 @@ import dev.gkissel.forgeweave.fabric.event.BlowHolder;
 import dev.gkissel.forgeweave.fabric.event.DamageContainer;
 import dev.gkissel.forgeweave.fabric.event.GameHooks;
 import dev.gkissel.forgeweave.fabric.event.LivingIncomingDamageEvent;
+import dev.gkissel.forgeweave.fabric.item.ItemAbilities;
 import dev.gkissel.forgeweave.fabric.item.ItemHooks;
 
 import javax.annotation.Nullable;
@@ -101,6 +102,13 @@ abstract class LivingEntityDamageMixin implements BlowHolder {
             blocked.set(forgeweave$blow.getBlockedDamage());
             damage.set(Math.max(0.0F, faced.get() - forgeweave$blow.getBlockedDamage()));
         }
+    }
+
+    /** A shield of ours can be too broken to block, though it is held up the same way. */
+    @ModifyReturnValue(method = "isBlocking", at = @At("RETURN"))
+    private boolean forgeweave$canStillBlock(boolean blocking) {
+        ItemStack used = ((LivingEntity) (Object) this).getUseItem();
+        return blocking && (!ItemHooks.answers(used) || used.canPerformAction(ItemAbilities.SHIELD_BLOCK));
     }
 
     /** What takes a shield down with a hit. */

@@ -347,7 +347,8 @@ public final class FabricResources {
      * Clay and dirt go in the same cast, but they make a brick and are no metal.
      */
     static Optional<String> ingotMetal(JsonObject recipe) {
-        return text(recipe, "cast").equals("forgeweave:cast_ingot") && recipe.get("amount").getAsInt() == INGOT
+        return recipe.has("cast") && recipe.get("cast").isJsonObject()
+                && text(recipe.getAsJsonObject("cast"), "item").equals("forgeweave:cast_ingot") && recipe.get("amount").getAsInt() == INGOT
                 && !text(recipe.getAsJsonObject("result"), "id").endsWith("brick")
                 ? Optional.of(text(recipe, "fluid")) : Optional.empty();
     }

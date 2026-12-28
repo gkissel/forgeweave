@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /** Something a block offers its neighbours on a side, answered through a Fabric lookup. */
-public final class BlockCapability<T, C> {
+public class BlockCapability<T, C> {
     /** The lookup and the two directions across it. The Fabric type stays in here. */
     private record Route<T, A, C>(BlockApiLookup<A, C> lookup, Function<A, T> in, Function<T, A> out) {
         @Nullable

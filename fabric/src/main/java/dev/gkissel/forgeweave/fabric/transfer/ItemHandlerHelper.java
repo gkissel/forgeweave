@@ -43,8 +43,7 @@ public final class ItemHandlerHelper {
         if (stack.isEmpty()) {
             return;
         }
-        ItemStack rest = stack.copy();
-        player.getInventory().add(rest);
+        ItemStack rest = insertItemStacked(new PlayerMainInvWrapper(player.getInventory()), stack.copy(), false);
         if (rest.getCount() != stack.getCount()) {
             player.level().playSound(null, player.getX(), player.getY() + 0.5, player.getZ(), SoundEvents.ITEM_PICKUP,
                     SoundSource.PLAYERS, 0.2F,

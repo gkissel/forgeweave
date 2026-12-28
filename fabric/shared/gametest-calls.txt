@@ -20,3 +20,6 @@ Runnable::run, List.of()).join() => Runnable::run).join()
 
 # NeoForge tells the loader of advancements what its conditions may ask.
 manager.injectContext(ICondition.IContext.EMPTY, helper.getLevel().registryAccess()); => assert ICondition.IContext.EMPTY != null;
+# The converted file has the item of a components ingredient in another field and form.
+helper.assertValueEqual(shape.get("items").getAsString(), "excessive_utilities:unstable_ingot", "the item"); => helper.assertValueEqual(shape.getAsJsonObject("base").get("item").getAsString(), "excessive_utilities:unstable_ingot", "the item");
+shape.addProperty("items", "minecraft:iron_ingot"); => shape.getAsJsonObject("base").addProperty("item", "minecraft:iron_ingot");
