@@ -81,7 +81,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
 | Client tests | | `scripts/fabric-client-headless.sh` |
 
-`./gradlew build` builds and unit-tests both. The Fabric jar is `fabric/build/libs/forgeweave-fabric-<version>.jar`, and the NeoForge one stays in `build/libs`. `runFabricServer` needs `eula=true` in `fabric/run/server/eula.txt`.
+`./gradlew build` builds and unit-tests NeoForge alone. The Fabric module joins the build only when a task name says so, with `-Pfabric`, or in an IDE import (`settings.gradle`), so that a NeoForge build never waits for Fabric's maven. The Fabric jar is `fabric/build/libs/forgeweave-fabric-<version>.jar`, and the NeoForge one stays in `build/libs`. `runFabricServer` needs `eula=true` in `fabric/run/server/eula.txt`.
 
 `-PwithMods=sodium:<version>` puts mods from Modrinth next to ours in any of the runs. The screenshot harness takes the root's `-Pharness...` switches on Fabric too, and writes to `fabric/build/screenshots`.
 
@@ -113,7 +113,6 @@ Counted on 2026-12-28.
 - Speed has not been measured against the NeoForge build.
 - `release.yml` does not publish the Fabric jar, and the jar has not run in a client outside the development setup.
 - Forgeweave's config screen has been opened by a test, not from Mod Menu's own list.
-- The NeoForge build now needs `maven.fabricmc.net` to be up, because Gradle sets up both modules. One CI run failed on that.
 - The small differences in gameplay events are in `docs/fabric-hooks.md`.
 
 ## Decisions players would notice

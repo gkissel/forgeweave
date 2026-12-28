@@ -174,6 +174,17 @@ README's Gaps section says why each one isn't automated:
 On 26.4.1 these three can't run yet: Draconic Evolution, Create, Immersive Engineering, EnderIO and
 Allthemodium have no 26.4 NeoForge build. Check them once those mods have one.
 
+## Fabric
+
+On this line `release.yml` has a second job, `publish-fabric`. It builds `forgeweave-fabric-<version>.jar` and adds it to the same GitHub release, and to Modrinth and CurseForge as a version of its own (`<tag>-fabric`, loader Fabric, always beta). The text of `docs/fabric-beta-notes.md` goes above the shared changelog there, so keep that file true.
+
+- The job does nothing until the repository variable `PUBLISH_FABRIC` is `true`.
+- It starts after the NeoForge job has published. If it fails, the NeoForge release stays as it is. Fix the cause and re-run the failed job, or leave Fabric out of that release.
+- The `release` environment asks for its approval again, since it is another job.
+- The NeoForge build never sets up the Fabric module, so it does not need Fabric's maven.
+
+Before the first Fabric release, and whenever the mixins changed, run `scripts/fabric-client-headless.sh` and `scripts/fabric-client-headless.sh --harness`.
+
 ## Publishing
 
 From the branch or commit being released:
