@@ -14,6 +14,10 @@ public interface FluidExtension {
         return FluidVariantAttributes.getName(FluidVariant.of((Fluid) this));
     }
 
+    default int getLightEmission() {
+        return FluidVariantAttributes.getLuminance(FluidVariant.of((Fluid) this));
+    }
+
     @Nullable
     default SoundEvent getSound(SoundAction action) {
         return action.equals(SoundActions.BUCKET_EMPTY)

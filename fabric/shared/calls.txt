@@ -1,0 +1,10 @@
+# Text on one line of a shared file => what the Fabric build compiles in its place.
+# For constructors and static methods NeoForge changed, which no stand-in or added method can reach.
+CreativeModeTab.builder() => net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder()
+ShapedRecipePattern.getMaxWidth() * ShapedRecipePattern.getMaxHeight() => 9
+public boolean update(Entity entity, Predicate<Fluid> pushes) => public boolean update(Entity entity, boolean pushes)
+this.lifespan = NEVER; => setUnlimitedLifetime();
+new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess()
+player.connection.getConnectionType()); => );
+entity.getFluidHeight(fluid) => entity.getFluidHeight(fluid.builtInRegistryHolder().key())
+new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityTypes.of(

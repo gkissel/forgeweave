@@ -10,11 +10,11 @@ public abstract class ModLifecycleEvent extends Event {
     }
 
     /** Every mod's content is registered. */
-    public static final class Common extends ModLifecycleEvent {}
+    public static final class FMLCommonSetupEvent extends ModLifecycleEvent {}
 
     /** The same moment, on a client. */
-    public static final class Client extends ModLifecycleEvent {}
+    public static final class FMLClientSetupEvent extends ModLifecycleEvent {}
 
     /** Mods may message each other. No mod Forgeweave messages is on Fabric. */
-    public static final class InterModEnqueue extends ModLifecycleEvent {}
+    public static final class InterModEnqueueEvent extends ModLifecycleEvent {}
 }

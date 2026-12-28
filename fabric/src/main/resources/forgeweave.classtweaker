@@ -22,6 +22,19 @@ accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	heigh
 # Private things NeoForge opens for every mod.
 accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
 accessible	field	net/minecraft/server/network/ServerCommonPacketListenerImpl	connection	Lnet/minecraft/network/Connection;
+accessible	field	net/minecraft/world/item/crafting/ShapedRecipe	pattern	Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
+accessible	field	net/minecraft/world/item/ItemStackLinkedSet	TYPE_AND_TAG	Lit/unimi/dsi/fastutil/Hash$Strategy;
+accessible	class	net/minecraft/world/level/biome/Biome$ClimateSettings
+accessible	field	net/minecraft/world/item/crafting/ShapelessRecipe	result	Lnet/minecraft/world/item/ItemStackTemplate;
+accessible	field	net/minecraft/world/level/biome/Biome	climateSettings	Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
+extendable	method	net/minecraft/world/level/block/entity/HopperBlockEntity	setCooldown	(I)V
+accessible	method	net/minecraft/world/entity/ExperienceOrb	setValue	(I)V
+accessible	method	net/minecraft/core/particles/SimpleParticleType	<init>	(Z)V
+accessible	method	net/minecraft/client/particle/CritParticle	<init>	(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
+accessible	method	net/minecraft/client/gui/GuiGraphicsExtractor	componentHoverEffect	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V
+accessible	class	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
+accessible	field	net/minecraft/client/renderer/entity/EntityRenderDispatcher	blockModelResolver	Lnet/minecraft/client/renderer/block/BlockModelResolver;
+accessible	method	net/minecraft/client/resources/model/cuboid/ItemModelGenerator	bakeSideFaces	(Lnet/minecraft/client/resources/model/geometry/QuadCollection$Builder;Lnet/minecraft/client/resources/model/ModelBaker$Interner;Lnet/minecraft/client/renderer/block/dispatch/ModelState;Lnet/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo;I)V
 
 # Methods NeoForge adds to the game's classes, for the ones shared code calls or overrides.
 inject-interface	net/minecraft/world/MenuProvider	dev/gkissel/forgeweave/fabric/menu/MenuDataWriter
@@ -36,3 +49,16 @@ inject-interface	net/minecraft/world/level/material/Fluid	dev/gkissel/forgeweave
 inject-interface	net/minecraft/world/level/material/Fluid$Properties	dev/gkissel/forgeweave/fabric/fluid/FluidPropertiesExtension
 inject-interface	net/minecraft/core/Holder$Reference	dev/gkissel/forgeweave/fabric/data/NeoForgeDataMaps$Lookup<TT;>
 inject-interface	net/minecraft/world/item/crafting/Ingredient	dev/gkissel/forgeweave/fabric/recipe/IngredientExtension
+inject-interface	net/minecraft/client/renderer/block/BlockAndTintGetter	dev/gkissel/forgeweave/fabric/world/ModelData$Getter
+inject-interface	net/minecraft/client/renderer/block/FluidModel	dev/gkissel/forgeweave/fabric/client/FluidTintSource$Model
+inject-interface	net/minecraft/client/gui/GuiGraphicsExtractor	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Graphics
+inject-interface	net/minecraft/client/Minecraft	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Game
+inject-interface	net/minecraft/client/resources/language/LanguageManager	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Languages
+inject-interface	net/minecraft/client/renderer/block/BlockModelRenderState	dev/gkissel/forgeweave/fabric/client/ClientExtensions$BlockModel
+inject-interface	net/minecraft/client/renderer/block/dispatch/BlockStateModel	dev/gkissel/forgeweave/fabric/client/ClientExtensions$StateModel
+inject-interface	net/minecraft/client/renderer/blockentity/BlockEntityRenderer	dev/gkissel/forgeweave/fabric/client/ClientExtensions$BlockEntityBounds<TT;>
+inject-interface	net/minecraft/server/network/ServerGamePacketListenerImpl	dev/gkissel/forgeweave/fabric/network/PlayChannels
+inject-interface	net/minecraft/world/item/crafting/ShapelessRecipe	dev/gkissel/forgeweave/fabric/recipe/ShapelessRecipeExtension
+inject-interface	net/minecraft/world/inventory/Slot	dev/gkissel/forgeweave/fabric/menu/SlotExtension
+inject-interface	net/minecraft/world/level/biome/Biome	dev/gkissel/forgeweave/fabric/world/BiomeExtension
+inject-interface	net/minecraft/world/item/TooltipFlag	dev/gkissel/forgeweave/fabric/world/TooltipFlagExtension

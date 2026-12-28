@@ -2,10 +2,12 @@ package dev.gkissel.forgeweave.client.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
+import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 
@@ -15,6 +17,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
@@ -36,6 +39,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.client.model.ExtraFaceData;
+import net.neoforged.neoforge.client.model.quad.BakedColors;
 import net.neoforged.neoforge.client.model.quad.MutableQuad;
 import net.neoforged.neoforge.client.model.quad.QuadTransforms;
 
@@ -120,6 +124,28 @@ public final class ForgeweaveQuads {
                 Direction.NORTH, state, null, ExtraFaceData.DEFAULT));
         ItemModelGenerator.bakeSideFaces(builder, NO_INTERNING, state, info, 0, ExtraFaceData.DEFAULT);
         return builder.build().getAll();
+    }
+
+    /** One face of a block, from {@code from} to {@code to} in sixteenths, showing {@code uvs} of {@code frame}. */
+    static BakedQuad blockFace(Direction facing, Vector3fc from, Vector3fc to, Material.Baked frame, CuboidFace.UVs uvs,
+            int tintIndex) {
+        Transparency transparency = frame.forceTranslucent() ? Transparency.TRANSLUCENT : frame.sprite().transparency();
+        return FaceBakery.bakeQuad(NO_INTERNING, from, to, uvs, Quadrant.R0,
+                BakedQuad.MaterialInfo.of(frame, transparency, tintIndex, null, 0, true), facing, BlockModelRotation.IDENTITY,
+                null, ExtraFaceData.DEFAULT);
+    }
+
+    /** {@code quad} moved by {@code transformation}, with what {@code colors} says of its tint baked in and the tint gone. */
+    public static BakedQuad placed(BakedQuad quad, Transformation transformation, IntUnaryOperator colors) {
+        BakedQuad placed = QuadTransforms.applyTransformation(quad, transformation);
+        BakedQuad.MaterialInfo info = placed.materialInfo();
+        BakedColors baked = info.isTinted() ? BakedColors.of(colors.applyAsInt(info.tintIndex())) : placed.bakedColors();
+        return new BakedQuad(placed.position0(), placed.position1(), placed.position2(), placed.position3(),
+                placed.packedUV0(), placed.packedUV1(), placed.packedUV2(), placed.packedUV3(), placed.direction(),
+                new BakedQuad.MaterialInfo(info.sprite(), info.layer(), info.itemRenderType(), info.itemGlintRenderType(),
+                        info.itemGlintSpecialRenderType(), -1, info.shadeDirectionOverride(),
+                        info.lightEmission(), info.ambientOcclusion()),
+                placed.bakedNormals(), baked);
     }
 
     /** {@code id} on the block atlas, or {@code null} when no such sprite was stitched. */

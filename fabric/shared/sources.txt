@@ -1,19 +1,20 @@
 # The root's files that are part of the Fabric mod: paths under src/main/java, one Ant pattern a line.
-# A leading ! takes files out again. See docs/fabric-port.md.
-# The list below is meant to be every file, less the ones taken out. The line that says so waits here until
-# they all compile:
-#     dev/gkissel/forgeweave/**
+# A leading ! takes files out again, and the last line that matches a file decides. See docs/fabric-port.md.
+# Waiting for the event and item stand-ins: dev/gkissel/forgeweave/**
 dev/gkissel/forgeweave/material/CommonTagCondition.java
 dev/gkissel/forgeweave/material/ItemRegisteredCondition.java
 
 # Files with a Fabric version of their own, under fabric/src/main/java at the same path.
 !dev/gkissel/forgeweave/material/ModTagFiles.java
+!dev/gkissel/forgeweave/client/model/ForgeweaveQuads.java
 
 # Datagen runs on NeoForge only. Its output is committed and shared.
 !dev/gkissel/forgeweave/data/**
 
 # Integrations with mods that have no Fabric build for 26.4.1, or whose code names NeoForge-only API.
-# The files that decide whether a mod is there stay in, since shared code asks them.
+# The files that decide whether a mod is there stay in, since shared code asks them, and so do the recipe
+# lists behind the JEI pages, which name no JEI class. Some of the files taken out have a stand-in under
+# fabric/src/main/java that does nothing.
 !dev/gkissel/forgeweave/emi/**
 !dev/gkissel/forgeweave/ponder/**
 !dev/gkissel/forgeweave/wthit/**

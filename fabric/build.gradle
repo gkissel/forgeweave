@@ -11,6 +11,7 @@ plugins {
 // src/main/java where it is. docs/fabric-port.md explains the layout and the two files that drive it:
 //   shared/sources.txt   which of the root's files are part of the Fabric mod
 //   shared/types.txt     which class of ours stands in for each NeoForge class those files name
+//   shared/calls.txt     the few calls that need other words on Fabric
 
 version = mod_version
 group = mod_group_id
@@ -32,7 +33,16 @@ static List<String> listFile(File file) {
 
 def sourceList = file('shared/sources.txt')
 def typeList = file('shared/types.txt')
-def sharedPatterns = listFile(sourceList)
+def callList = file('shared/calls.txt')
+
+/** An Ant pattern as a regular expression. */
+static Pattern antPattern(String pattern) {
+    String regex = pattern.replaceAll(/[.]/, '\\\\.').replace('**', '\0').replace('*', '[^/]*').replace('\0', '.*')
+    return Pattern.compile(regex)
+}
+
+// The last line that matches a file decides, as in a .gitignore.
+def sharedPatterns = listFile(sourceList).collect { [antPattern(it.startsWith('!') ? it.substring(1) : it), !it.startsWith('!')] }
 
 // Writes the listed root sources to build/, with each NeoForge class name from types.txt replaced by its
 // Fabric stand-in. Only the name changes, so line numbers match the file under src/main/java, and that is
@@ -40,17 +50,21 @@ def sharedPatterns = listFile(sourceList)
 def sharedSources = tasks.register('sharedSources', Sync) {
     description = 'Prepares the shared sources for the Fabric compiler.'
     from(rootProject.file('src/main/java')) {
-        // An empty include list would mean every file.
-        include sharedPatterns.findAll { !it.startsWith('!') } ?: ['none']
-        exclude sharedPatterns.findAll { it.startsWith('!') }.collect { it.substring(1) }
+        include { element ->
+            element.directory || (sharedPatterns.reverse().find { it[0].matcher(element.path).matches() }?.getAt(1) ?: false)
+        }
     }
     into layout.buildDirectory.dir('generated/sources/shared')
     includeEmptyDirs = false
     filteringCharset = 'UTF-8'
-    inputs.files(sourceList, typeList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(sourceList, typeList, callList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
     Map<String, String> types = listFile(typeList).collectEntries { it.split(/\s*=\s*/, 2).toList() }
     Pattern name = Pattern.compile(/net\.neoforged(?:\.\w+)+/)
+    List<List<String>> calls = listFile(callList).collect { it.split(/\s+=>\s+/, 2).toList() }
     filter { String line ->
+        for (List<String> call : calls) {
+            line = line.replace(call[0], call[1])
+        }
         if (!line.contains('net.neoforged')) {
             return line
         }
