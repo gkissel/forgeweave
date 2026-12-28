@@ -36,7 +36,7 @@ There is one bus, `EventBus.INSTANCE`, for mod loading and for the game. Shared 
 
 `ModLoading` runs the shared mod constructor from Fabric's entry point, then registers what it collected and posts the lifecycle events in NeoForge's order. `ClientLoading` does the client's half. `Subscribers` lists the classes that carry `@EventBusSubscriber`.
 
-An addon that registers tools, traits or modifiers from Java names a `Runnable` under the `forgeweave` entry point in its `fabric.mod.json`. It runs before the registration window closes, which is what depending on Forgeweave does on NeoForge.
+An addon that registers tools, traits or modifiers from Java names a `Runnable` under the `forgeweave` entry point in its `fabric.mod.json`. It runs before the registration window closes, which is what depending on Forgeweave does on NeoForge. Event listeners belong there too: Fabric runs the `main` entry points in no fixed order, so a listener added in one may come before Forgeweave's own.
 
 ### Rules for the Fabric side
 
@@ -77,7 +77,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Build | `./gradlew :build` | `./gradlew :fabric:build` |
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
-| GameTests | FABRICTESTS pass on Fabric, NEOTESTS on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| GameTests | 1,981 pass on Fabric, 1,984 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
 | Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
 | Client tests | | `scripts/fabric-client-headless.sh` |
 
@@ -100,17 +100,20 @@ Counted on 2026-12-28.
 | Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
 | Stations, planner, guide book | Work, same as above |
 | Smeltery, casting, casters, tanks | Work, fluids and rendering included |
-| Pictures | The harness takes the same 278 pictures as on NeoForge. Compared side by side, they match |
-| JEI | Works. A server needs JEI as well for its players to see Forgeweave's crafting recipes, as on NeoForge |
+| Pictures | The harness takes the same 278 pictures as on NeoForge, and its own checks pass. 67 of them were looked at side by side, and only the test mod's extra materials and the order of JEI's pages differ |
+| JEI | Works. A server needs JEI as well for its players to see Forgeweave's crafting recipes |
 | Jade | Works |
 | CC: Tweaked | Compiles and loads only with the mod. No computer has read a smeltery on Fabric yet |
 
 ## What is missing
 
 - Nobody has played it. The tests cover what we thought of.
-- No other Fabric mod has been tried next to it except JEI. Sodium and Iris matter most, because the item and block models are ours.
+- The survival loop on a dedicated server ran with one player. Nobody has tried several at once, or a long session.
+- Sodium, Iris, Lithium, Mod Menu, JEI and Jade run next to it, and the pictures come out right. Iris ran without a shader pack. `docs/fabric-hooks.md` lists the gameplay mods tried on a server.
 - Speed has not been measured against the NeoForge build.
 - `release.yml` does not publish the Fabric jar, and the jar has not run in a client outside the development setup.
+- Forgeweave's config screen has been opened by a test, not from Mod Menu's own list.
+- The NeoForge build now needs `maven.fabricmc.net` to be up, because Gradle sets up both modules. One CI run failed on that.
 - The small differences in gameplay events are in `docs/fabric-hooks.md`.
 
 ## Decisions players would notice
