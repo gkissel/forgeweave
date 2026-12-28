@@ -46,7 +46,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidUtil;
  * <p>Original Forgeweave design: the 1.12 generation has no energized tank, so neither this block
  * nor its art derives from either clone.
  */
-public class EnergizedTankBlock extends Block implements EntityBlock {
+public class EnergizedTankBlock extends Block implements EntityBlock, TierSpread.Wearer {
     public static final BooleanProperty OVERDRIVE = BooleanProperty.create("overdrive");
 
     public EnergizedTankBlock(Properties properties) {

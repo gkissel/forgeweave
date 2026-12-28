@@ -2,15 +2,25 @@ package dev.gkissel.forgeweave.gametest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import com.google.common.util.concurrent.Uninterruptibles;
 
 import net.minecraft.core.BlockPos;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerSynchronizer;
+import net.minecraft.world.inventory.RemoteSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -19,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
 import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
@@ -26,7 +37,9 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
 
 /**
  * Issue #670: every launcher drawn in a real client stuck at full draw and never fired. The other
@@ -158,6 +171,147 @@ public class BowReleaseGameTests {
             InteractionResult fire = player.gameMode.useItem(player, helper.getLevel(), held, InteractionHand.MAIN_HAND);
             helper.assertTrue(fire.consumesAction(), "a loaded crossbow fires on the click, got " + fire);
             assertFired(helper, player, arrows, "crossbow");
+        });
+    }
+
+    /**
+     * Issue #1655: the client let go of a full crank, but the server lost a few ticks and is short of the
+     * end. The iron crossbow takes 70 ticks (0.5 draw speed over 35).
+     */
+    private static void releaseShort(GameTestHelper helper, int serverTicks, BiConsumer<ServerPlayer, ItemStack> then) {
+        releaseShort(helper, serverTicks, 0, 0, then);
+    }
+
+    private static void releaseShort(GameTestHelper helper, int serverTicks, int haste, long millis,
+            BiConsumer<ServerPlayer, ItemStack> then) {
+        crank(helper, serverTicks, haste, millis, then);
+        helper.succeed();
+    }
+
+    /** Cranks a crossbow with {@code haste} for {@code serverTicks} ticks and at least {@code millis}. */
+    private static void crank(GameTestHelper helper, int serverTicks, int haste, long millis,
+            BiConsumer<ServerPlayer, ItemStack> then) {
+        ServerPlayer player = survivalPlayer(helper);
+        ItemStack bow = ToolAssembly.assembleAtForge(helper, player, new BlockPos(1, 1, 1),
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_CROSSBOW.get()), List.of("iron", "iron", "iron", "string"));
+        if (haste > 0) {
+            bow.set(ForgeweaveDataComponents.MODIFIERS.get(),
+                    List.of(new ModifierEntry(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "haste"), haste)));
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        click(helper, player, bow);
+        Uninterruptibles.sleepUninterruptibly(millis, TimeUnit.MILLISECONDS);
+        // Ticked here and not by onEachTick, whose callbacks run in no fixed order within a tick.
+        for (int tick = 0; tick < serverTicks; tick++) {
+            player.doTick();
+        }
+        helper.assertTrue(player.getTicksUsingItem() == serverTicks, "cranked for " + player.getTicksUsingItem() + " ticks");
+        player.releaseUsingItem();
+        helper.assertTrue(!CrossbowItem.isLoaded(player.getMainHandItem()), "the release alone must not load it");
+        then.accept(player, player.getMainHandItem());
+        player.discard();
+    }
+
+    /** How often the crossbow's loading sound plays during {@code action}. */
+    private static int loadingSounds(Runnable action) {
+        AtomicInteger heard = new AtomicInteger();
+        Consumer<PlayLevelSoundEvent.AtPosition> listener = event -> {
+            if (event.getSound() != null && event.getSound().value() == SoundEvents.CROSSBOW_LOADING_END.value()) {
+                heard.incrementAndGet();
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayLevelSoundEvent.AtPosition.class, listener);
+        try {
+            action.run();
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+        }
+        return heard.get();
+    }
+
+    @GameTest(template = "empty")
+    public static void aServerATickBehindStillLoadsTheCrossbowTheClientShowsLoaded(GameTestHelper helper) {
+        releaseShort(helper, 69, (player, bow) -> {
+            int sounds = loadingSounds(() -> CrossbowItem.confirmLoaded(player, InteractionHand.MAIN_HAND));
+            helper.assertTrue(CrossbowItem.isLoaded(bow), "69 of 70 ticks on the server and 70 on the client is loaded");
+            helper.assertTrue(sounds == 1, "the loading sound plays once, got " + sounds);
+            int again = loadingSounds(() -> CrossbowItem.confirmLoaded(player, InteractionHand.MAIN_HAND));
+            helper.assertTrue(again == 0, "a loaded crossbow is not loaded a second time");
+        });
+    }
+
+    /**
+     * A server at 10 ticks a second has counted half a crank when the client shows a full one. With this much
+     * haste a crank takes 10 ticks (0.5 draw speed x 7 over 35). The server counts 2 of them in 600 ms.
+     */
+    @GameTest(template = "empty")
+    public static void aSlowServerLoadsACrankThatTookItsFullTime(GameTestHelper helper) {
+        releaseShort(helper, 2, 3000, 600, (player, bow) -> {
+            int sounds = loadingSounds(() -> CrossbowItem.confirmLoaded(player, InteractionHand.MAIN_HAND));
+            helper.assertTrue(CrossbowItem.isLoaded(bow), "a crank that took its full time is loaded");
+            helper.assertTrue(sounds == 1, "the loading sound plays once, got " + sounds);
+        });
+    }
+
+    /**
+     * A freeze can hold up the start of a crank until its end arrives too. The server has then seen nothing of
+     * it, and loads the crossbow only when the 10 ticks are over, or never if the player put it away.
+     */
+    @GameTest(template = "empty")
+    public static void aCrankHeldUpByAFreezeLoadsOnceItsTimeIsUp(GameTestHelper helper) {
+        for (boolean putAway : new boolean[] {false, true}) {
+            crank(helper, 0, 3000, 0, (player, bow) -> {
+                int sounds = loadingSounds(() -> {
+                    CrossbowItem.confirmLoaded(player, InteractionHand.MAIN_HAND);
+                    player.doTick();
+                });
+                helper.assertTrue(!CrossbowItem.isLoaded(bow) && sounds == 0, "a crank of 0 ms is not over");
+                if (putAway) {
+                    player.getInventory().setSelectedSlot(player.getInventory().getSelectedSlot() + 1);
+                    player.doTick();
+                    player.getInventory().setSelectedSlot(player.getInventory().getSelectedSlot() - 1);
+                }
+                Uninterruptibles.sleepUninterruptibly(600, TimeUnit.MILLISECONDS);
+                sounds = loadingSounds(() -> {
+                    player.doTick();
+                    player.doTick();
+                });
+                helper.assertTrue(CrossbowItem.isLoaded(bow) != putAway, "loaded unless put away, put away: " + putAway);
+                helper.assertTrue(sounds == (putAway ? 0 : 1), "one sound if it loads, got " + sounds);
+            });
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aCrankTheServerSawTooLittleOfStaysUnloadedAndTheClientIsTold(GameTestHelper helper) {
+        releaseShort(helper, 40, (player, bow) -> {
+            List<AbstractContainerMenu> sent = new ArrayList<>();
+            player.inventoryMenu.setSynchronizer(new ContainerSynchronizer() {
+                @Override
+                public void sendInitialData(AbstractContainerMenu menu, List<ItemStack> items, ItemStack carried,
+                        int[] data) {
+                    sent.add(menu);
+                }
+
+                @Override
+                public void sendSlotChange(AbstractContainerMenu menu, int slot, ItemStack stack) {}
+
+                @Override
+                public void sendCarriedChange(AbstractContainerMenu menu, ItemStack stack) {}
+
+                @Override
+                public void sendDataChange(AbstractContainerMenu menu, int id, int value) {}
+
+                @Override
+                public RemoteSlot createSlot() {
+                    return RemoteSlot.PLACEHOLDER;
+                }
+            });
+            sent.clear(); // setSynchronizer sends everything once by itself
+            int sounds = loadingSounds(() -> CrossbowItem.confirmLoaded(player, InteractionHand.MAIN_HAND));
+            helper.assertTrue(!CrossbowItem.isLoaded(bow) && sounds == 0, "40 of 70 ticks is not a crank");
+            helper.assertTrue(sent.size() == 1, "the client must get its real, unloaded crossbow back, got " + sent.size());
         });
     }
 
