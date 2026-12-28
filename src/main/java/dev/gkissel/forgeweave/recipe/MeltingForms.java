@@ -44,13 +44,22 @@ import dev.gkissel.forgeweave.material.MaterialForm;
  * cheaper than the rest, {@link #CHEAPER} prices that mod's own items instead of lowering everyone's, and
  * {@link #shareOfUsualPrice} carries the same discount to the casting table.
  * Only ores, raw ores and raw blocks take the ore bonus, and a raw form only when its metal has an ore:
- * the raw steel some mods craft from iron is not a mined thing to multiply.
+ * the raw steel some mods craft from iron is not a mined thing to multiply. Under the same condition the
+ * forms in {@link #PROCESSED_ORES} grow with the core as a {@code processed_ore}.
  */
 public final class MeltingForms {
 
     /** Items the rule leaves alone. An explicit melting row for one still works. */
     public static final TagKey<Item> EXCLUDED = TagKey.create(Registries.ITEM,
             Identifier.fromNamespaceAndPath(Forgeweave.MODID, "smeltery/no_form_melting"));
+
+    /**
+     * The families whose price grows with the core the way Create's crushed ores do. Dirty dust is the last
+     * step of an ore chain before plain dust, so nobody gets the bonus by skipping machines. Plain dust can
+     * never join it, because players grind ingots into that. {@code scripts/generate_compat_melting_forms.py}
+     * gives the same flag to the rows.
+     */
+    private static final Set<String> PROCESSED_ORES = Set.of("dirty_dusts");
 
     private static final String INGOTS = "c:ingots/";
     private static final String GEMS = "c:gems/";
@@ -85,6 +94,10 @@ public final class MeltingForms {
         /** {@code c:rods/%s} is {@code rods}. */
         String family() {
             return pattern.substring(pattern.indexOf(':') + 1).replace("/%s", "");
+        }
+
+        boolean processedOre() {
+            return PROCESSED_ORES.contains(family());
         }
     }
 
@@ -182,6 +195,7 @@ public final class MeltingForms {
     private static final Comparator<Priced> CHEAPEST = Comparator
             .<Priced>comparingInt(priced -> priced.recipe.amount())
             .thenComparing(priced -> priced.recipe.ore())
+            .thenComparing(priced -> priced.recipe.processedOre())
             .thenComparing(priced -> BuiltInRegistries.FLUID.getKey(priced.recipe.fluid()))
             .thenComparing(priced -> -priced.recipe.temperature())
             .thenComparing(priced -> FORMS.indexOf(priced.form));
@@ -216,7 +230,8 @@ public final class MeltingForms {
             }
             price(units, matches, stack).ifPresent(priced -> {
                 MeltingRecipe recipe = priced.recipe;
-                List<Object> key = List.of(recipe.fluid(), priced.form, recipe.amount(), recipe.temperature());
+                List<Object> key = List.of(recipe.fluid(), priced.form, recipe.amount(), recipe.temperature(),
+                        recipe.ore(), recipe.processedOre());
                 items.computeIfAbsent(key, ignored -> new ArrayList<>()).add(item);
                 recipes.putIfAbsent(key, recipe);
             });
@@ -224,7 +239,7 @@ public final class MeltingForms {
         return items.entrySet().stream().map(entry -> {
             MeltingRecipe recipe = recipes.get(entry.getKey());
             return new MeltingRecipe(Ingredient.of(entry.getValue().stream()), recipe.fluid(), recipe.amount(),
-                    recipe.temperature(), recipe.ore());
+                    recipe.temperature(), recipe.ore(), recipe.processedOre(), Optional.empty());
         }).toList();
     }
 
@@ -236,7 +251,7 @@ public final class MeltingForms {
                 Form form = match.form;
                 if ((form.units == For.BOTH || (form.units == For.GEM) == unit.gem) && (form.refined || !unit.crafted)) {
                     found.add(new Priced(priced(unit.row, stack, share(form, mod).price(unit.row.amount()),
-                            form.ore && hasOre(match.metal)), form));
+                            form.ore && hasOre(match.metal), form.processedOre() && hasOre(match.metal)), form));
                 }
             }
         }
@@ -249,13 +264,13 @@ public final class MeltingForms {
     }
 
     /** The form asks for the fuel its ingot row asks for, or derives its own heat when that row does. */
-    private static MeltingRecipe priced(MeltingRecipe unit, ItemStack stack, int amount, boolean ore) {
+    private static MeltingRecipe priced(MeltingRecipe unit, ItemStack stack, int amount, boolean ore, boolean processedOre) {
         boolean derived = unit.temperature()
                 == MeltingRecipe.calcTemperature(FluidTemperatures.of(unit.fluid()), unit.amount());
         // The item, not its tag: the smeltery keeps a slot's recipe while its input still matches, and
         // two items in one tag can have different prices.
         return MeltingRecipe.withDerivedTemperature(Ingredient.of(stack.getItem()), unit.fluid(), amount,
-                derived ? Optional.empty() : Optional.of(unit.temperature()), ore, Optional.empty());
+                derived ? Optional.empty() : Optional.of(unit.temperature()), ore, processedOre, Optional.empty());
     }
 
     /** What {@code mod}'s item under {@code id}, a tag or an item id, is worth next to a {@code unit} mB ingot. For tests. */

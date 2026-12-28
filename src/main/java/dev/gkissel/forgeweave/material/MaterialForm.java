@@ -56,7 +56,8 @@ public enum MaterialForm {
      * <p>No crystal. The 5x chain's crystal comes out of the
      * Chemical Crystallizer, which is fed by a slurry -- a chemical form of the metal, and D-M8-6's
      * own non-goal ("no liquid or gas forms of Forgeweave materials"). Each of the three melts as one
-     * ingot with no ore bonus, like every other mod's.
+     * ingot in a Standard Core, like every other mod's. Only the dirty dust gives more in a better one
+     * ({@link dev.gkissel.forgeweave.recipe.MeltingForms}).
      */
     public static final List<MaterialForm> ORE_CHAIN = List.of(CLUMP, DIRTY_DUST, SHARD);
 
