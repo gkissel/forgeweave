@@ -346,8 +346,9 @@ def driver(loader, mod):
             'schemaVersion': 1, 'id': 'forgeweave_play', 'version': '1', 'environment': 'client',
             'entrypoints': {'client': ['fabric.FabricPlay']}}))
     else:
-        for jar in (CACHE / f'neoforge-client-{NEO}/libraries').rglob('*.jar'):
-            path += ':' + str(jar)
+        # The game as NeoForge patches it, then as Mojang names it, but not Mojang's own file, whose names are scrambled.
+        jars = sorted((CACHE / f'neoforge-client-{NEO}/libraries').rglob('*.jar'), key=lambda jar: not re.fullmatch(r'neoforge-.*-client\.jar', jar.name))
+        path = ':'.join([*(str(jar) for jar in jars if not re.fullmatch(r'client-.*-slim\.jar', jar.name)), str(mod), install['classpath']])
         (classes / 'META-INF').mkdir()
         (classes / 'META-INF/neoforge.mods.toml').write_text(
             'modLoader="javafml"\nloaderVersion="[1,)"\nlicense="MIT"\n[[mods]]\nmodId="forgeweave_play"\nversion="1"\ndisplayName="play"\n')

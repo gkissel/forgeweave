@@ -55,11 +55,13 @@ cat > "$OUT/fabric.mod.json" <<J
 {"schemaVersion": 1, "id": "forgeweave_census", "version": "1", "name": "Forgeweave census", "environment": "server",
  "entrypoints": {"server": ["census.FabricCensus"]}, "depends": {"fabric-api": "*"}}
 J
+# The game as NeoForge patches it, then as Mojang names it, but not Mojang's own file, whose names are scrambled.
+neo_jars() { { find "$NEO_BASE/libraries" -name 'neoforge-*-server.jar'; find "$NEO_BASE/libraries" -name '*.jar' ! -name 'server-*-slim.jar'; } | paste -sd:; }
 probe() { # probe <loader> <metadata path in the jar>
   local classes=$OUT/probe-$1
   mkdir -p "$classes/$(dirname "$2")"; cp "$OUT/$(basename "$2")" "$classes/$2"
   if [ "$1" = neoforge ]; then
-    "$JAVAC" -nowarn -proc:none -d "$classes" -cp "$(find "$NEO_BASE/libraries" -name '*.jar' | paste -sd:)" "$HERE"/src/census/*.java "$HERE/src/$1"/*.java
+    "$JAVAC" -nowarn -proc:none -d "$classes" -cp "$(neo_jars)" "$HERE"/src/census/*.java "$HERE/src/$1"/*.java
   else
     (cd "$REPO" && ${FW_GRADLE:-./gradlew} -q :fabric:remapCensusJar) && unzip -qo "$REPO"/fabric/build/compat/*-census.jar 'census/*' -d "$classes"
   fi > "$OUT/probe-$1.txt" 2>&1 || { echo "the $1 probe does not compile:" >&2; tail -20 "$OUT/probe-$1.txt" >&2; exit 1; }

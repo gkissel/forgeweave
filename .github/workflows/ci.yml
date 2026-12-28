@@ -100,3 +100,12 @@ jobs:
 
       - name: Run the shared GameTests on a Fabric server
         run: ./gradlew :fabric:runFabricGameTest
+
+      # The log names the tests that failed and not what they said. The report has that.
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fabric-gametest-report
+          path: fabric/build/junit-gametest.xml
+          if-no-files-found: ignore

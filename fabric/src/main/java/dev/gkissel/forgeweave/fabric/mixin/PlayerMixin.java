@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.fabric.mixin;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -18,6 +20,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -103,7 +106,9 @@ abstract class PlayerMixin implements MiningTarget {
     }
 
     /** Vanilla only sweeps with its own swords. */
-    @WrapOperation(method = "attack", at = @At(value = "CONSTANT", args = "classValue=net/minecraft/world/item/SwordItem"))
+    @Definition(id = "SwordItem", type = SwordItem.class)
+    @Expression("? instanceof SwordItem")
+    @WrapOperation(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean forgeweave$sweeps(Object item, Operation<Boolean> original) {
         ItemStack held = ((Player) (Object) this).getMainHandItem();
         return ItemHooks.answers(held) ? held.getItem().canPerformAction(held, ItemAbilities.SWORD_SWEEP) : original.call(item);

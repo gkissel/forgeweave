@@ -128,8 +128,11 @@ public class BattlesignReflectGameTests {
                 .thenSucceed();
     }
 
-    /** Without Loyalty the trident lands, and only the thrower can pick it up, as in vanilla. */
-    @GameTest(template = "empty", timeoutTicks = 300)
+    /**
+     * Without Loyalty the trident lands, and only the thrower can pick it up, as in vanilla. A batch of its own,
+     * because the test above turns PvP off for the whole server when it ends.
+     */
+    @GameTest(template = "empty", timeoutTicks = 300, batch = "landed_trident")
     public static void battlesignLeavesALandedTridentToItsThrower(GameTestHelper helper) {
         ServerPlayer thrower = tridentThrower(helper);
         Scene scene = scene(helper, thrower);

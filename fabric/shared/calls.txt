@@ -22,3 +22,8 @@ EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.
 
 # NeoForge lets another mod's arrow be free on every bow. No Fabric mod has that method.
 arrow.isInfinite(ammo, bow, player) => false
+
+# Fabric API's word for a type whose saved data vanilla never has to update. Vanilla logs an error for the name.
+.build("shuriken") => .build()
+.build("indestructible_item") => .build()
+.build("blue_slime") => .build()

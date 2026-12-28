@@ -46,7 +46,7 @@ def main(jar, out):
                 for condition in data.get('neoforge:conditions', []) if isinstance(data, dict) else []:
                     gates(condition, items, tags)
     closed = pours - {'forgeweave', 'minecraft'}
-    partners = {item.partition(':')[0] for item in items} - closed
+    partners = {item.partition(':')[0] for item in items} - closed - {'forgeweave', 'minecraft'}
     items = {name for name in named if name.partition(':')[0] in partners}
     for tag in tags:
         namespace, path = tag.split(':')
