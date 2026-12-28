@@ -2,6 +2,8 @@ package dev.gkissel.forgeweave.fabric.config;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -48,6 +50,11 @@ public final class ModConfigSpec {
     /** Every option under its path, a section being another config. */
     public UnmodifiableConfig getSpec() {
         return tree;
+    }
+
+    /** The options in the order the file lists them. */
+    public Collection<ConfigValue<?>> values() {
+        return Collections.unmodifiableCollection(values.values());
     }
 
     public boolean isLoaded() {
@@ -138,6 +145,39 @@ public final class ModConfigSpec {
             return path;
         }
 
+        /** What the file says about the option. */
+        public String getComment() {
+            return comment;
+        }
+
+        /** Every value the option can have, or none when they are too many to list. */
+        public List<T> choices() {
+            return List.of();
+        }
+
+        /** The value as the player types it. */
+        public String asText() {
+            return getRaw().toString();
+        }
+
+        /** Takes what the player typed, or leaves the value as it is when the option does not allow it. */
+        public boolean setText(String text) {
+            T value = accept(parse(text));
+            if (value != null) {
+                set(value);
+            }
+            return value != null;
+        }
+
+        @Nullable
+        Object parse(String text) {
+            try {
+                return Double.valueOf(text.trim());
+            } catch (NumberFormatException wrong) {
+                return null;
+            }
+        }
+
         public T getDefault() {
             return defaultValue.get();
         }
@@ -184,6 +224,11 @@ public final class ModConfigSpec {
                 return Boolean.valueOf(text);
             }
             return raw instanceof Boolean value ? value : null;
+        }
+
+        @Override
+        public List<Boolean> choices() {
+            return List.of(true, false);
         }
 
         @Override
@@ -257,6 +302,11 @@ public final class ModConfigSpec {
         }
 
         @Override
+        public List<E> choices() {
+            return List.of(type.getEnumConstants());
+        }
+
+        @Override
         Object write(E value) {
             return value.name();
         }
@@ -278,6 +328,16 @@ public final class ModConfigSpec {
         List<? extends T> accept(@Nullable Object raw) {
             return raw instanceof List<?> list && size.contains(list.size()) && list.stream().allMatch(element)
                     ? List.copyOf((List<? extends T>) list) : null;
+        }
+
+        @Override
+        public String asText() {
+            return getRaw().stream().map(Object::toString).collect(Collectors.joining(", "));
+        }
+
+        @Override
+        Object parse(String text) {
+            return Arrays.stream(text.split(",")).map(String::trim).filter(part -> !part.isEmpty()).toList();
         }
 
         @Override

@@ -24,6 +24,25 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.blamejared.com' } }
+        filter {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.terraformersmc.com/releases' } }
+        filter { includeGroup 'com.terraformersmc' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.squiddev.cc' } }
+        filter { includeGroup 'cc.tweaked' }
+    }
 }
 
 /** Non-blank lines of a list file, without its # comments. */
@@ -100,7 +119,7 @@ def sharedGametestSources = tasks.register('sharedGametestSources', Sync) {
     description = 'Prepares the GameTests both loaders run for the Fabric compiler.'
     into layout.buildDirectory.dir('generated/sources/sharedGametest')
     inputs.files(gametestLists, typeList, callList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
-    for (String root : ['src/main/java', 'src/gametest/java']) {
+    for (String root : ['src/main/java', 'src/gametest/java', 'src/test/java']) {
         swapNames(it, rootProject.file(root), listFile(gametestLists[0]), [typeList, gametestLists[1]], [callList, gametestLists[2]])
     }
 }
@@ -156,6 +175,25 @@ loom {
             runDir = 'run/clientgametest'
             property 'fabric.client.gametest'
         }
+        // The root's screenshot harness on Fabric, with the root's own -Pharness... switches. See its
+        // screenshotHarness run for what each one photographs.
+        fabricScreenshotHarness {
+            client()
+            configName = 'Fabric screenshot harness'
+            source sourceSets.gametest
+            runDir = 'run/harness'
+            property 'forgeweave.screenshot_harness', 'true'
+            property 'forgeweave.screenshot_output_dir', layout.buildDirectory.dir('screenshots').get().asFile.absolutePath
+            property 'forgeweave.harness_log_allowlist', rootProject.file('scripts/harness-log-allowlist.txt').absolutePath
+            ['JeiOnly', 'SmelteryOnly', 'InnerRenderOnly', 'PlannerOnly', 'AoeOnly', 'NightVisionOnly', 'TwoHandedOnly', 'BrownstoneOnly',
+             'DecorativeSearedOnly', 'BookOnly', 'DryingRackOnly', 'SmallGadgetsOnly', 'WorldOnly'].each { only ->
+                if (project.hasProperty('harness' + only)) {
+                    property 'forgeweave.screenshot_harness' + only.replaceAll(/[A-Z]/) { '_' + it.toLowerCase() }, 'true'
+                }
+            }
+            def window = (project.findProperty('harnessWindow') ?: '854x480').toString().split('x')
+            programArgs '--width', window[0], '--height', window[1]
+        }
     }
 }
 
@@ -169,10 +207,36 @@ dependencies {
     implementation include("com.electronwill.night-config:core:${night_config_version}")
     implementation include("com.electronwill.night-config:toml:${night_config_version}")
 
+    // The energy other Fabric mods share, since Fabric API has none. MIT, and carried by the jar as most mods
+    // that use it do, so it is nothing a player has to download.
+    implementation include("teamreborn:energy:${energy_version}")
+
     // javax.annotation.Nullable, and JetBrains' annotations, which NeoForge has on its classpath. Only the
     // compiler needs them.
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    // The integrations whose mods have a Fabric build. As on NeoForge, none is needed to play, JEI is there in
+    // the dev runs, and Jade only for the picture of its tooltip.
+    compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    if (!project.hasProperty('harnessNoJei')) {
+        // The one jar has all of JEI, though its pom also lists the parts it was put together from.
+        runtimeOnly("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}") { transitive = false }
+        runtimeOnly("net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}") { transitive = false }
+    }
+    compileOnly "maven.modrinth:jade:${jade_version.replace('+neoforge', '+fabric')}"
+    if (project.hasProperty('harnessDryingRackOnly')) {
+        runtimeOnly "maven.modrinth:jade:${jade_version.replace('+neoforge', '+fabric')}"
+    }
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-fabric-api:${cc_tweaked_version}"
+
+    // Mod Menu opens the config screen, which NeoForge does by itself.
+    compileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
+
+    // SaveCompatGameTests runs a JUnit class inside the game.
+    gametestImplementation platform('org.junit:junit-bom:6.1.3')
+    gametestImplementation 'org.junit.jupiter:junit-jupiter-api'
+    gametestImplementation 'org.junit.jupiter:junit-jupiter-params'
 
     testImplementation "net.fabricmc:fabric-loader-junit:${fabric_loader_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -213,7 +277,11 @@ tasks.named('test', Test) {
 // The test server keeps its world, weather included, and the tests expect a new one.
 def gametestWorld = file('run/gametest/world')
 tasks.matching { it.name == 'runFabricGameTest' }.configureEach {
-    doFirst { gametestWorld.deleteDir() }
+    doFirst {
+        gametestWorld.deleteDir()
+        gametestWorld.parentFile.mkdirs()
+        new File(gametestWorld.parentFile, 'eula.txt').text = 'eula=true'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

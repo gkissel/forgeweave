@@ -121,9 +121,9 @@ final class SmelteryFuelCategory implements IRecipeCategory<SmelteryFuelDisplay>
             builder.addInputSlot(BUCKET_X, BUCKET_Y).addItemStack(input);
         }
         builder.addOutputSlot(FLUID_X, FLUID_Y)
-                .setFluidRenderer(recipe.amount(), false, FLUID_SIZE, FLUID_SIZE)
+                .setFluidRenderer(JeiFluids.amount(recipe.amount()), false, FLUID_SIZE, FLUID_SIZE)
                 .setOverlay(tankOverlay, 0, 0)
-                .addFluidStack(recipe.fluid(), recipe.amount())
+                .addFluidStack(recipe.fluid(), JeiFluids.amount(recipe.amount()))
                 .addRichTooltipCallback((view, tooltip) -> {
                     if (recipe.energizedTank()) {
                         tooltip.add(Component.translatable("jei.category.forgeweave.smeltery_fuel.energized_sample"));

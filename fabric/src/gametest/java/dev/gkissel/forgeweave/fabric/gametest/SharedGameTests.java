@@ -43,7 +43,8 @@ import dev.gkissel.forgeweave.gametest.hook.HookProbes;
  * which finds its classes through NeoForge's annotation scan; this one looks through its own class files.
  */
 public final class SharedGameTests implements ModInitializer {
-    private static final String PACKAGE = "dev/gkissel/forgeweave/gametest";
+    /** Where the shared tests are. Below it, {@code fabric} holds the mixins, which nobody may load by hand. */
+    private static final String PACKAGE = "dev/gkissel/forgeweave";
 
     /** One test: the method, its annotation, and the namespace its structure is in. */
     private record Entry(Method method, GameTest spec, String namespace) {}
@@ -83,7 +84,7 @@ public final class SharedGameTests implements ModInitializer {
                 continue;
             }
             try (Stream<Path> files = Files.walk(classes)) {
-                files.map(file -> root.relativize(file).toString()).filter(name -> name.endsWith(".class"))
+                files.map(file -> root.relativize(file).toString()).filter(name -> name.endsWith(".class") && !name.startsWith(PACKAGE + "/fabric/"))
                         .forEach(name -> addTests(name.substring(0, name.length() - 6).replace('/', '.'), tests));
             } catch (IOException failure) {
                 throw new UncheckedIOException(failure);

@@ -3,8 +3,11 @@ package dev.gkissel.forgeweave.fabric.client;
 import java.util.List;
 import java.util.Locale;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -44,6 +47,13 @@ public final class ClientExtensions {
     public interface Game {
         default BlockModelResolver getBlockModelResolver() {
             return ((Minecraft) this).getEntityRenderDispatcher().blockModelResolver;
+        }
+    }
+
+    /** Added to {@code KeyMapping}. */
+    public interface Keys {
+        default InputConstants.Key getKey() {
+            return KeyMappingHelper.getBoundKeyOf((KeyMapping) this);
         }
     }
 

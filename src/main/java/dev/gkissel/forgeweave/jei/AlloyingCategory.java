@@ -123,14 +123,14 @@ final class AlloyingCategory implements IRecipeCategory<AlloyRecipe> {
             boolean last = i == shown - 1;
             int width = last ? INPUT_TOTAL_WIDTH - slotWidth * (shown - 1) : slotWidth;
             builder.addInputSlot(INPUT_X + i * slotWidth, INPUT_Y)
-                    .setFluidRenderer(input.getAmount(), false, width, TANK_HEIGHT)
-                    .addFluidStack(input.getFluid(), input.getAmount());
+                    .setFluidRenderer(JeiFluids.amount(input.getAmount()), false, width, TANK_HEIGHT)
+                    .addFluidStack(input.getFluid(), JeiFluids.amount(input.getAmount()));
         }
 
         FluidStack result = recipe.result();
         builder.addOutputSlot(OUTPUT_X, OUTPUT_Y)
-                .setFluidRenderer(result.getAmount(), false, OUTPUT_WIDTH, TANK_HEIGHT)
-                .addFluidStack(result.getFluid(), result.getAmount())
+                .setFluidRenderer(JeiFluids.amount(result.getAmount()), false, OUTPUT_WIDTH, TANK_HEIGHT)
+                .addFluidStack(result.getFluid(), JeiFluids.amount(result.getAmount()))
                 .addRichTooltipCallback((view, tooltip) ->
                         tooltip.add(Component.translatable("jei.category.forgeweave.alloying.ratio_note")));
     }

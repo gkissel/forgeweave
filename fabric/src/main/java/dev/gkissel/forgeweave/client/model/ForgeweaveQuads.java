@@ -11,6 +11,8 @@ import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 
+import it.unimi.dsi.fastutil.ints.IntList;
+
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
@@ -35,6 +37,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -126,17 +129,46 @@ public final class ForgeweaveQuads {
     }
 
     /**
-     * {@code quad} moved by {@code transformation}, with its tint gone. The root project's version bakes the
-     * tint's color into the quad, which the game's quads have no room for, so a tipped arrow on a bow is
-     * drawn without its color for now.
+     * {@code quad} moved by {@code transformation}, with the color {@code colors} gives its tint in place of the
+     * tint. The root project's version bakes that color into the quad. The game's quads have no room for one, so
+     * here it hides in the tint index, below -1, until {@link #fillLayer} makes it a tint of the finished layer.
      */
     public static BakedQuad placed(BakedQuad quad, Transformation transformation, IntUnaryOperator colors) {
         BakedQuad placed = QuadTransforms.applyTransformation(quad, transformation);
         BakedQuad.MaterialInfo info = placed.materialInfo();
-        return new BakedQuad(placed.position0(), placed.position1(), placed.position2(), placed.position3(),
-                placed.packedUV0(), placed.packedUV1(), placed.packedUV2(), placed.packedUV3(), placed.direction(),
+        int color = info.isTinted() ? colors.applyAsInt(info.tintIndex()) & 0xFFFFFF : 0xFFFFFF;
+        return withTint(placed, color == 0xFFFFFF ? -1 : -2 - color);
+    }
+
+    private static BakedQuad withTint(BakedQuad quad, int tintIndex) {
+        BakedQuad.MaterialInfo info = quad.materialInfo();
+        return new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+                quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(),
                 new BakedQuad.MaterialInfo(info.sprite(), info.layer(), info.itemRenderType(), info.itemGlintRenderType(),
-                        info.itemGlintSpecialRenderType(), -1, info.shadeDirectionOverride(), info.lightEmission()));
+                        info.itemGlintSpecialRenderType(), tintIndex, info.shadeDirectionOverride(), info.lightEmission()));
+    }
+
+    /** {@code quads} with each color {@link #placed} hid added to the layer's tints, and pointing at it there. */
+    private static List<BakedQuad> resolveColors(List<BakedQuad> quads, IntList tints) {
+        if (quads.stream().noneMatch(quad -> quad.materialInfo().tintIndex() < -1)) {
+            return quads;
+        }
+        int first = tints.size();
+        List<BakedQuad> resolved = new ArrayList<>(quads.size());
+        for (BakedQuad quad : quads) {
+            int hidden = quad.materialInfo().tintIndex();
+            if (hidden < -1) {
+                int color = ARGB.opaque(-2 - hidden);
+                int index = tints.subList(first, tints.size()).indexOf(color);
+                if (index < 0) {
+                    index = tints.size() - first;
+                    tints.add(color);
+                }
+                quad = withTint(quad, first + index);
+            }
+            resolved.add(quad);
+        }
+        return resolved;
     }
 
     /** {@code id} on the block atlas, or {@code null} when no such sprite was stitched. */
@@ -169,8 +201,9 @@ public final class ForgeweaveQuads {
         layer.setExtents(extents);
         layer.setLocalTransform(transformation);
         properties.applyToLayer(layer, displayContext);
-        layer.setQuads(ItemQuads.split(quads));
-        for (BakedQuad quad : quads) {
+        List<BakedQuad> resolved = resolveColors(quads, layer.tintLayers());
+        layer.setQuads(ItemQuads.split(resolved));
+        for (BakedQuad quad : resolved) {
             if ((quad.materialInfo().flags() & BakedQuad.FLAG_ANIMATED) != 0) {
                 output.setAnimated();
                 break;

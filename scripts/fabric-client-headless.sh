@@ -4,18 +4,27 @@
 # fabric/run/clientgametest/screenshots. Needs sway with Xwayland, or falls back to Xvfb.
 #
 #   scripts/fabric-client-headless.sh             any argument goes to Gradle
+#   scripts/fabric-client-headless.sh --harness   the root's screenshot harness instead, with its own
+#                                                 -Pharness... switches; pictures in fabric/build/screenshots
 #
 # The counterpart of scripts/screenshots-headless.sh, which does the same for the NeoForge harness.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+task=runFabricClientGameTest
+game_dir=fabric/run/clientgametest
+if [ "${1:-}" = --harness ]; then
+    shift
+    task=runFabricScreenshotHarness
+    game_dir=fabric/run/harness
+fi
+
 desktop_display="${DISPLAY:-}"
 unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK I3SOCK
 
 # No daemon and no configuration cache: either could hand the client the desktop's DISPLAY.
-gradle=(./gradlew --no-daemon --no-configuration-cache :fabric:runFabricClientGameTest "$@")
+gradle=(./gradlew --no-daemon --no-configuration-cache ":fabric:$task" "$@")
 
-game_dir=fabric/run/clientgametest
 mkdir -p "$game_dir"
 touch "$game_dir/options.txt"
 # Silent through its own options, never through the sound server, which remembers mutes by name.

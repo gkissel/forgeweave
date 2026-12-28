@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import com.google.gson.Gson;
@@ -45,6 +46,50 @@ public final class FabricResources {
         Path output = Path.of(args[0]);
         for (String root : List.of(args).subList(1, args.length)) {
             convertAll(Path.of(root), output);
+            writeIngotMetals(Path.of(root), output);
+        }
+    }
+
+    /**
+     * The fluids that come out as an ingot at 144 mB, read off the casting recipes. Other Fabric mods count a
+     * ninth of a bucket to an ingot, and {@code StorageAdapters} converts these where they meet ours.
+     */
+    static JsonObject ingotMetals(Path root) throws IOException {
+        Path recipes = root.resolve("data/forgeweave/forgeweave/casting_recipe");
+        TreeSet<String> metals = new TreeSet<>();
+        if (Files.isDirectory(recipes)) {
+            try (Stream<Path> files = Files.list(recipes)) {
+                for (Path file : files.filter(file -> file.getFileName().toString().startsWith("ingot_")).toList()) {
+                    JsonObject recipe = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                    if (recipe.get("amount").getAsInt() == 144) {
+                        metals.add(recipe.get("fluid").getAsString());
+                    }
+                }
+            }
+        }
+        JsonArray values = new JsonArray();
+        for (String metal : metals) {
+            values.add(optional(metal));
+            values.add(optional("#c:" + metal.substring(metal.indexOf(':') + 1)));
+        }
+        JsonObject tag = new JsonObject();
+        tag.add("values", values);
+        return tag;
+    }
+
+    private static JsonObject optional(String id) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("id", id);
+        entry.addProperty("required", false);
+        return entry;
+    }
+
+    private static void writeIngotMetals(Path root, Path output) throws IOException {
+        JsonObject tag = ingotMetals(root);
+        if (!tag.getAsJsonArray("values").isEmpty()) {
+            Path written = output.resolve("data/forgeweave/tags/fluid/ingot_metals.json");
+            Files.createDirectories(written.getParent());
+            Files.writeString(written, GSON.toJson(tag) + "\n");
         }
     }
 

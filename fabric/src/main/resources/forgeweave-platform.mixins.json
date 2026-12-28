@@ -15,10 +15,12 @@
     "client.AvatarRendererMixin",
     "client.EffectsInInventoryMixin",
     "client.EquipmentLayerRendererMixin",
+    "client.FirstPersonHandsMixin",
     "client.GuiMixin",
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
-    "client.LocalPlayerMixin"
+    "client.LocalPlayerMixin",
+    "client.ItemTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1

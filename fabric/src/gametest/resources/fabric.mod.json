@@ -8,14 +8,19 @@
     "main": [
       "dev.gkissel.forgeweave.fabric.gametest.SharedGameTests"
     ],
+    "client": [
+      "dev.gkissel.forgeweave.fabric.gametest.HarnessEntrypoint"
+    ],
     "forgeweave": [
       "dev.gkissel.forgeweave.fabric.gametest.TestAddonEntrypoint"
     ],
     "fabric-gametest": [
-      "dev.gkissel.forgeweave.fabric.gametest.BootGameTests"
+      "dev.gkissel.forgeweave.fabric.gametest.BootGameTests",
+      "dev.gkissel.forgeweave.fabric.gametest.BorderGameTests"
     ],
     "fabric-client-gametest": [
       "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest",
+      "dev.gkissel.forgeweave.fabric.gametest.ConfigScreenClientGameTest",
       "dev.gkissel.forgeweave.fabric.gametest.BucketModelClientGameTest"
     ]
   },

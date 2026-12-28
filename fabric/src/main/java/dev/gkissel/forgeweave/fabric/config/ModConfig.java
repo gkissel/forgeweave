@@ -72,6 +72,24 @@ public final class ModConfig {
         }
     }
 
+    /** The files of a mod, in the order it registered them. */
+    public static List<ModConfig> of(String modId) {
+        return ALL.stream().filter(config -> config.modId.equals(modId)).toList();
+    }
+
+    /** Whether the player may change the values: they are loaded, and nobody else's. */
+    public boolean isEditable() {
+        return spec.isLoaded() && !remote;
+    }
+
+    /** Writes what the config screen changed, and tells the mod as an edit of the file would. */
+    public void saveChanges() {
+        if (isEditable()) {
+            write();
+            EventBus.INSTANCE.post(new ModConfigEvent.Reloading(this));
+        }
+    }
+
     public Type getType() {
         return type;
     }

@@ -65,4 +65,4 @@ Checked on 2026-12-27, on Modrinth and in the jars' own data.
 - Tech Reborn and Re:Avaritia are listed for 26.4. Their own metadata accepts 26.4.1.
 - `cosmic_neutronium` waits for `avaritia:neutronium_ingot`. Re:Avaritia calls it `avaritia:neutron_ingot` on both loaders, so the material stays closed on NeoForge too.
 - No other partner on Modrinth that a material, recipe or compat class names has a Fabric build for 26.4 or 26.4.1. Just Dire Things, ProjectE and Twilight Forest are not on Modrinth, and the study in #1492 counted no Fabric 26.4.1 build among them. The files for all of these stay in the jar behind their conditions, which reject a file without a log line.
-- JEI, Jade, WTHIT and CC: Tweaked have Fabric builds for 26.4.1. Our plugins for them are not on Fabric yet, and `fabric.mod.json` should name their entry points when they are.
+- JEI, Jade and CC: Tweaked have Fabric builds for 26.4.1, and our plugins for them are in the Fabric build. WTHIT has one too, but our WTHIT plugin is off on 26.4.1 on both loaders.
