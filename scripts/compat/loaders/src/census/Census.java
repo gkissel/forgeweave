@@ -25,7 +25,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -169,7 +169,7 @@ final class Census {
             roll(server, table, new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                     .create(LootContextParamSets.CHEST), lines);
         }
-        var skeleton = EntityTypes.WITHER_SKELETON.create(level, EntitySpawnReason.COMMAND);
+        var skeleton = EntityType.WITHER_SKELETON.create(level, EntitySpawnReason.COMMAND);
         roll(server, "entities/wither_skeleton", new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .withParameter(LootContextParams.THIS_ENTITY, skeleton)
