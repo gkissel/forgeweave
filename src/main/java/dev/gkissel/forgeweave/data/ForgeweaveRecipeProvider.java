@@ -61,6 +61,7 @@ import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.block.SlimeColour;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.material.MaterialFamily;
@@ -77,6 +78,7 @@ import dev.gkissel.forgeweave.recipe.GatedSmeltingRecipe;
 import dev.gkissel.forgeweave.recipe.GatedStonecutterRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeSlingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 import dev.gkissel.forgeweave.recipe.SharpeningKitRepairRecipe;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -751,8 +753,9 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_grout", has(ForgeweaveItems.GROUT.get()))
                 .save(recipeOutput, id("seared_brick_from_smelting"));
 
-        smelting(Ingredient.of(ForgeweaveItems.SEARED_BRICKS.get()), RecipeCategory.BUILDING_BLOCKS,
-                        ForgeweaveItems.SEARED_CRACKED_BRICKS.get(), 0.1F, 200)
+        // The gated type hands the look of the bricks on.
+        SimpleCookingRecipeBuilder.generic(Ingredient.of(ForgeweaveItems.SEARED_BRICKS.get()), RecipeCategory.BUILDING_BLOCKS,
+                        CookingBookCategory.BLOCKS, ForgeweaveItems.SEARED_CRACKED_BRICKS.get(), 0.1F, 200, GatedSmeltingRecipe::new)
                 .unlockedBy("has_seared_bricks", has(ForgeweaveItems.SEARED_BRICKS.get()))
                 .save(recipeOutput, id("seared_cracked_bricks_from_smelting"));
 
@@ -776,6 +779,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
 
         buildSearedStairsSlabRecipes(recipeOutput);
         buildDecorativeSearedRecipes(recipeOutput);
+        buildSearedLookRecipes(recipeOutput);
 
         buildBrownstoneRecipes(recipeOutput);
 
@@ -935,10 +939,9 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 ForgeweaveItems.SEARED_SQUARE_BRICKS, ForgeweaveItems.SEARED_TRIANGLE_BRICKS,
                 ForgeweaveItems.SEARED_SMALL_BRICKS, ForgeweaveItems.SEARED_ROAD, ForgeweaveItems.SEARED_TILE,
                 ForgeweaveItems.SEARED_CREEPER)) {
-            searedPatternCutting(recipeOutput, StonecutterRecipe::new, pattern.value());
+            searedPatternCutting(recipeOutput, pattern.value());
         }
-        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block ->
-                searedPatternCutting(recipeOutput, GatedStonecutterRecipe::new, block.get()));
+        ForgeweaveBlocks.DECORATIVE_SEARED.forEach(block -> searedPatternCutting(recipeOutput, block.get()));
 
         decorativeSearedChain(recipeOutput, List.of("##"), ForgeweaveBlocks.SEARED_LONG_BRICKS.get(),
                 ForgeweaveBlocks.SEARED_SMOOTH_COURSES.get(), ForgeweaveBlocks.SEARED_HERRINGBONE.get(),
@@ -951,12 +954,35 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 ForgeweaveBlocks.SEARED_SCALES.get());
     }
 
-    private void searedPatternCutting(RecipeOutput recipeOutput, SingleItemRecipe.Factory<?> factory, ItemLike result) {
+    /** Always a {@link GatedStonecutterRecipe}, which also carries a look over from the block that is cut. */
+    private void searedPatternCutting(RecipeOutput recipeOutput, ItemLike result) {
         TagKey<Item> patterns = ForgeweaveItemTagsProvider.SEARED_PATTERNS;
-        new SingleItemRecipeBuilder(RecipeCategory.BUILDING_BLOCKS, factory,
+        new SingleItemRecipeBuilder(RecipeCategory.BUILDING_BLOCKS, GatedStonecutterRecipe::new,
                 DifferenceIngredient.of(tag(patterns), Ingredient.of(result)), result, 1)
                 .unlockedBy("has_seared_pattern", has(patterns))
                 .save(recipeOutput, id(BuiltInRegistries.ITEM.getKey(result.asItem()).getPath() + "_from_seared_patterns_stonecutting"));
+    }
+
+    /**
+     * One recipe per look: up to eight of any one seared block and one piece of the look's material. The
+     * materials are the common ones of the place each tier comes from, since a look changes nothing but looks.
+     * Grout does two things: a plain block gets the Standard look to keep, and a block with any look goes back
+     * to plain. No block is plain and not at once, so the two recipes never fight.
+     */
+    private void buildSearedLookRecipes(RecipeOutput recipeOutput) {
+        Ingredient grout = Ingredient.of(ForgeweaveItems.GROUT.get());
+        searedLook(recipeOutput, SearedLook.KEPT_STANDARD, grout);
+        searedLook(recipeOutput, SearedLook.KEPT_NETHER, tag(Tags.Items.BRICKS_NETHER));
+        searedLook(recipeOutput, SearedLook.KEPT_END, tag(Tags.Items.END_STONES));
+        searedLook(recipeOutput, SearedLook.KEPT_DEEP, Ingredient.of(Items.SCULK));
+        searedLook(recipeOutput, null, grout);
+    }
+
+    /** The recipe that gives {@code look}, or with {@code null} the one that takes any look off. */
+    private void searedLook(RecipeOutput recipeOutput, @Nullable SearedLook look, Ingredient material) {
+        recipeOutput.accept(id("seared_look_" + (look == null ? "off" : look.art())),
+                new SearedLookRecipe(CraftingBookCategory.BUILDING, Optional.ofNullable(look),
+                        tag(ForgeweaveItemTagsProvider.TAKES_SEARED_LOOK), material), null);
     }
 
     /** {@code shape} filled with Seared Bricks makes as many of {@code first}; each block then swaps for the next. */
@@ -970,7 +996,7 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .save(gatedOutput);
         Block last = first;
         for (Block next : rest) {
-            searedConversion(gatedOutput, last, next, null);
+            searedConversion(recipeOutput, last, next, null);
             last = next;
         }
         searedConversion(recipeOutput, last, ForgeweaveBlocks.SEARED_BRICKS.get(),
@@ -1023,19 +1049,27 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         }
 
         for (ForgeweaveBlocks.Brownstone brownstone : ForgeweaveBlocks.BROWNSTONE) {
-            searedStairsAndSlab(recipeOutput, brownstone.block().get(), brownstone.stairs().get(), brownstone.slab().get());
+            stairsAndSlab(recipeOutput, StonecutterRecipe::new, brownstone.block().get(), brownstone.stairs().get(), brownstone.slab().get());
         }
     }
 
-    /** One seared variant's stairs + slab crafting and stonecutting recipes -- see {@link #buildSearedStairsSlabRecipes}. */
+    /**
+     * One seared variant's stairs + slab crafting and stonecutting recipes -- see {@link #buildSearedStairsSlabRecipes}.
+     * They are the gated types, which hand the look of the block on to what is made of it.
+     */
     private void searedStairsAndSlab(RecipeOutput recipeOutput, ItemLike base, ItemLike stairs, ItemLike slab) {
+        stairsAndSlab(gated(recipeOutput), GatedStonecutterRecipe::new, base, stairs, slab);
+    }
+
+    private void stairsAndSlab(RecipeOutput recipeOutput, SingleItemRecipe.Factory<?> cutting, ItemLike base, ItemLike stairs,
+            ItemLike slab) {
         String hasBase = "has_" + BuiltInRegistries.ITEM.getKey(base.asItem()).getPath();
 
         stairBuilder(stairs, Ingredient.of(base)).unlockedBy(hasBase, has(base)).save(recipeOutput);
         slabBuilder(RecipeCategory.BUILDING_BLOCKS, slab, Ingredient.of(base)).unlockedBy(hasBase, has(base)).save(recipeOutput);
 
-        stonecutting(recipeOutput, base, stairs, 1);
-        stonecutting(recipeOutput, base, slab, 2);
+        stonecutting(recipeOutput, cutting, base, stairs, 1);
+        stonecutting(recipeOutput, cutting, base, slab, 2);
     }
 
     /**
@@ -1221,15 +1255,18 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
                 .save(recipeOutput);
     }
 
-    /** A shapeless 1:1 block-variant conversion; {@code id} disambiguates when two conversions share a result (paver). */
+    /**
+     * A shapeless 1:1 block-variant conversion; {@code id} disambiguates when two conversions share a result
+     * (paver). Of the gated type, which hands the look of the block on, as {@link #searedPatternCutting} does.
+     */
     private void searedConversion(RecipeOutput recipeOutput, ItemLike from, ItemLike to, @Nullable String id) {
         ShapelessRecipeBuilder builder = shapeless(RecipeCategory.BUILDING_BLOCKS, to)
                 .requires(from)
                 .unlockedBy("has_" + BuiltInRegistries.ITEM.getKey(from.asItem()).getPath(), has(from));
         if (id != null) {
-            builder.save(recipeOutput, id(id));
+            builder.save(gated(recipeOutput), id(id));
         } else {
-            builder.save(recipeOutput);
+            builder.save(gated(recipeOutput));
         }
     }
 
@@ -1361,7 +1398,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
             public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement,
                     ICondition... conditions) {
                 output.accept(id, recipe instanceof ShapedRecipe shaped ? new GatedShapedRecipe(shaped)
-                        : new GatedShapelessRecipe((ShapelessRecipe) recipe), advancement, conditions);
+                        : recipe instanceof ShapelessRecipe shapeless ? new GatedShapelessRecipe(shapeless) : recipe,
+                        advancement, conditions);
             }
         };
     }

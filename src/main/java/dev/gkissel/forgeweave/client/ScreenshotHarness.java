@@ -614,7 +614,7 @@ public final class ScreenshotHarness {
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
         OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION,
-        DECORATIVE_SEARED, DONE
+        DECORATIVE_SEARED, SEARED_LOOKS, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -642,6 +642,8 @@ public final class ScreenshotHarness {
 
     /** Opt-in, {@code -PharnessDecorativeSearedOnly}: capture issue #1476's seared blocks and exit. */
     private static final String DECORATIVE_SEARED_ONLY_PROPERTY = "forgeweave.screenshot_harness_decorative_seared_only";
+    /** Opt-in, {@code -PharnessSearedLooksOnly}: capture builds and smelteries in every look a seared block can keep and exit. */
+    private static final String SEARED_LOOKS_ONLY_PROPERTY = "forgeweave.screenshot_harness_seared_looks_only";
     /** Opt-in, {@code -PharnessAoeOnly}: capture the area tools' block outlines and cracks and exit. */
     private static final String AOE_ONLY_PROPERTY = "forgeweave.screenshot_harness_aoe_only";
     /** Opt-in, {@code -PharnessBookOnly}: capture the guide-book scenes and exit. */
@@ -892,6 +894,12 @@ public final class ScreenshotHarness {
                     advance(Stage.DONE);
                 }
             }
+            case SEARED_LOOKS -> {
+                if (SearedLookHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case AOE_PREVIEW -> {
                 if (AoeHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
@@ -1117,6 +1125,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(DECORATIVE_SEARED_ONLY_PROPERTY)) {
             mc.gui.setScreen(null);
             advance(Stage.DECORATIVE_SEARED);
+            return;
+        }
+        if (Boolean.getBoolean(SEARED_LOOKS_ONLY_PROPERTY)) {
+            mc.gui.setScreen(null);
+            advance(Stage.SEARED_LOOKS);
             return;
         }
         if (Boolean.getBoolean(DRYING_RACK_ONLY_PROPERTY)) {

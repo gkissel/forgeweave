@@ -1,5 +1,48 @@
 {
   "type": "minecraft:block",
+  "modifier": {
+    "type": "minecraft:copy_state",
+    "block": "forgeweave:seared_cracked_bricks",
+    "condition": {
+      "type": "minecraft:inverted",
+      "term": {
+        "type": "minecraft:any_of",
+        "terms": [
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_cracked_bricks",
+            "state": {
+              "tier": "standard"
+            }
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_cracked_bricks",
+            "state": {
+              "tier": "nether"
+            }
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_cracked_bricks",
+            "state": {
+              "tier": "end"
+            }
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_cracked_bricks",
+            "state": {
+              "tier": "deep"
+            }
+          }
+        ]
+      }
+    },
+    "properties": [
+      "tier"
+    ]
+  },
   "pools": [
     {
       "condition": {
