@@ -5,3 +5,5 @@ net.neoforged.neoforge.event.level.ExplosionEvent = dev.gkissel.forgeweave.fabri
 net.neoforged.neoforge.network.connection.ConnectionType = dev.gkissel.forgeweave.fabric.gametest.support.ConnectionType
 net.neoforged.neoforge.attachment.AttachmentHolder = dev.gkissel.forgeweave.fabric.gametest.support.AttachmentHolder
 net.neoforged.neoforge.transfer.item.VanillaContainerWrapper = dev.gkissel.forgeweave.fabric.gametest.support.VanillaContainerWrapper
+net.neoforged.neoforge.client.gui.LoadingErrorScreen = dev.gkissel.forgeweave.fabric.gametest.support.LoadingErrorScreen
+net.neoforged.fml.ModLoader = dev.gkissel.forgeweave.fabric.gametest.support.ModLoader

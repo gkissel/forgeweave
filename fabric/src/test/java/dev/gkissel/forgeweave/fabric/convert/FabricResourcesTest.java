@@ -223,4 +223,12 @@ class FabricResourcesTest {
     private static void assertConverts(String neoForge, String fabric) {
         assertEquals(JsonParser.parseString(fabric), convert(neoForge));
     }
+
+    @Test
+    void ingotMetalsAreWhatCastsIntoIngots() throws IOException {
+        String metals = FabricResources.ingotMetals(ROOTS.getFirst()).toString();
+        assertTrue(metals.contains("\"forgeweave:molten_iron\""), metals);
+        assertTrue(metals.contains("\"#c:molten_steel\""), metals);
+        assertFalse(metals.contains("molten_clay\"") || metals.contains("molten_glass\""), metals);
+    }
 }

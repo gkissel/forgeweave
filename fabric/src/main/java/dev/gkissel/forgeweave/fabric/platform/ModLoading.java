@@ -21,6 +21,7 @@ import dev.gkissel.forgeweave.fabric.recipe.CompoundIngredient;
 import dev.gkissel.forgeweave.fabric.registry.NeoForgeRegistries;
 import dev.gkissel.forgeweave.fabric.registry.NewDatapackRegistryEvent;
 import dev.gkissel.forgeweave.fabric.registry.Registrations;
+import dev.gkissel.forgeweave.fabric.transfer.MetalBuckets;
 import dev.gkissel.forgeweave.fabric.transfer.RegisterCapabilitiesEvent;
 import dev.gkissel.forgeweave.fabric.world.AddPackFindersEvent;
 import dev.gkissel.forgeweave.fabric.world.BlockEntityExtension;
@@ -57,6 +58,7 @@ public final class ModLoading {
         bus.post(new NewDatapackRegistryEvent());
         bus.post(new RegisterPayloadHandlersEvent());
         bus.post(new RegisterCapabilitiesEvent());
+        MetalBuckets.register();
         bus.post(new EntityAttributeCreationEvent());
         bus.post(new RegisterSpawnPlacementsEvent());
         bus.post(new AddPackFindersEvent());
