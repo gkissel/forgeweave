@@ -152,8 +152,6 @@ final class MortarFlow {
     /** Mortar about to reach a cell. */
     private record Run(float at, Face face, int cell) {}
 
-    private record Cell(Face face, int cell) {}
-
     /** A spark or a drip: a speck of metal that comes off the wall. */
     private static final class Chip {
         private final TextureAtlasSprite sheet;
@@ -186,12 +184,13 @@ final class MortarFlow {
     private static final Map<BlockPos, Wall> NEWEST = new HashMap<>();
     private static final PriorityQueue<Run> RUNS = new PriorityQueue<>((a, b) -> Float.compare(a.at, b.at));
     /** Border cells by the point on the block's edge they touch, and when mortar got to that point. */
-    private static final Map<Long, List<Cell>> EDGES = new HashMap<>();
+    private static final Edges<Face> EDGES = new Edges<>();
     private static final Map<Long, Run> CROSSED = new HashMap<>();
     /** Cores whose bricks are being recast. They ring once the last one has set. */
     private static final Map<BlockPos, SmelteryCore> CASTING = new HashMap<>();
     private static final List<Chip> FLYING = new ArrayList<>();
     private static final List<Fading> FADING = new ArrayList<>();
+    private static final Repaints REPAINTS = new Repaints();
     private static final int[] CELLS = new int[SIDE * SIDE];
     private static MortarCanvas canvas;
     private static ClientLevel level;
@@ -208,19 +207,44 @@ final class MortarFlow {
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         TierSpread.listener = MortarFlow::repainted;
+        TierSpread.coreListener = MortarFlow::corePlaced;
+    }
+
+    private static void corePlaced(Level where) {
+        if (follow(where)) {
+            REPAINTS.corePlaced(where.getGameTime());
+        }
+    }
+
+    /** @return false for a level this client does not show */
+    private static boolean follow(Level where) {
+        ClientLevel shown = Minecraft.getInstance().level;
+        if (where != shown) {
+            return false;
+        }
+        if (level != shown) {
+            clear();
+            REPAINTS.clear();
+            level = shown;
+        }
+        return true;
     }
 
     /** The server has just given a block another tier. */
     private static void repainted(Level where, BlockPos pos, BlockState before, BlockState after) {
         Minecraft mc = Minecraft.getInstance();
         TierChangeAnimation wanted = ForgeweaveClientConfig.TIER_CHANGE_ANIMATION.get();
-        if (where != mc.level || wanted == TierChangeAnimation.OFF || WALLS.size() + FADING.size() >= MOST
-                || !pos.closerToCenterThan(mc.gameRenderer.getMainCamera().position(), RANGE)) {
+        if (!follow(where)) {
             return;
         }
-        if (level != where) {
-            clear();
-            level = mc.level;
+        if (REPAINTS.undone(pos, SearedTier.tierOf(before), SearedTier.tierOf(after), level.getGameTime())) {
+            WALLS.forEach(wall -> wall.gone |= wall.pos.equals(pos));
+            FADING.removeIf(block -> block.pos.equals(pos));
+            return;
+        }
+        if (wanted == TierChangeAnimation.OFF || WALLS.size() + FADING.size() >= MOST
+                || !pos.closerToCenterThan(mc.gameRenderer.getMainCamera().position(), RANGE)) {
+            return;
         }
         if (wanted == TierChangeAnimation.REDUCED) {
             FADING.add(new Fading(pos, after, BlockFace.capture(level, pos, before), ticks));
@@ -275,7 +299,7 @@ final class MortarFlow {
                     if (point == NO_POINT) {
                         continue;
                     }
-                    EDGES.computeIfAbsent(point, key -> new ArrayList<>(2)).add(new Cell(face, cell));
+                    EDGES.add(point, face, cell);
                     Run crossed = CROSSED.get(point);
                     if (crossed != null && holds(crossed)) {
                         enter(Math.max(crossed.at, ticks), face, cell);
@@ -416,10 +440,11 @@ final class MortarFlow {
                     continue;
                 }
                 CROSSED.put(point, run);
-                for (Cell other : EDGES.getOrDefault(point, List.of())) {
-                    if (other.face != face && !other.face.wall.gone) {
-                        other.face.wall.speed = Math.max(other.face.wall.speed, wall.speed);
-                        enter(run.at + 0.5F / wall.speed, other.face, other.cell);
+                for (Edges.Cell<Face> other : EDGES.at(point)) {
+                    Wall beside = other.face().wall;
+                    if (other.face() != face && !beside.gone) {
+                        beside.speed = Math.max(beside.speed, wall.speed);
+                        enter(run.at + 0.5F / wall.speed, other.face(), other.cell());
                     }
                 }
             }
@@ -551,14 +576,16 @@ final class MortarFlow {
             reach(RUNS.poll());
         }
         WALLS.removeIf(wall -> {
+            boolean dropped = wall.gone; // painted back, so what it was changing to is no longer there
             boolean swaps = ticks >= wall.swaps + (wall.before == null ? GLOWING_METAL / wall.speed : 0.0F) && (wall.before != null || !waiting);
             boolean buried = NEWEST.get(wall.pos) != wall && NEWEST.get(wall.pos) != null && ticks >= NEWEST.get(wall.pos).swaps;
-            wall.gone = swaps || buried || !level.getBlockState(wall.pos).is(wall.after.getBlock());
+            wall.gone = dropped || swaps || buried || !level.getBlockState(wall.pos).is(wall.after.getBlock());
             if (wall.gone) {
-                if (swaps && wall.before != null) {
+                if (swaps && !dropped && wall.before != null) {
                     set(wall);
                 }
                 NEWEST.remove(wall.pos, wall);
+                wall.faces.forEach(EDGES::leave);
             }
             return wall.gone;
         });
