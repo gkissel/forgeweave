@@ -12,9 +12,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.fabric.transfer.FluidStack;
 
@@ -105,6 +107,11 @@ public class FluidType {
     /** How mobs treat a path through it. */
     public PathType pathType() {
         return properties.pathType;
+    }
+
+    /** Where NeoForge lets a fluid move what is in it. Here {@code LivingFluidMovementMixin} does that for all of ours. */
+    public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
+        return false;
     }
 
     @Nullable

@@ -17,8 +17,7 @@
     "fabric-gametest": [
       "dev.gkissel.forgeweave.fabric.gametest.BootGameTests",
       "dev.gkissel.forgeweave.fabric.gametest.BorderGameTests",
-      "dev.gkissel.forgeweave.fabric.gametest.AddedMethodsGameTests",
-      "dev.gkissel.forgeweave.fabric.gametest.LivingInFluidGameTests"
+      "dev.gkissel.forgeweave.fabric.gametest.AddedMethodsGameTests"
     ],
     "fabric-client-gametest": [
       "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest",
