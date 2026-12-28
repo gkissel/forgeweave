@@ -86,6 +86,7 @@ final class Survival {
         steps.put("death", this::death);
         steps.put("dimension", this::dimension);
         steps.put("unload", this::unload);
+        steps.put("hour", this::hour);
         boolean on = from.isEmpty();
         for (Map.Entry<String, Runnable> step : steps.entrySet()) {
             on |= step.getKey().equals(from);
@@ -810,7 +811,8 @@ final class Survival {
             bot.respawn();
             check("a dead player keeps nothing, has\n" + bot.belongings(), bot.belongings().isEmpty());
             bot.standAt(grave);
-            bot.waits(() -> !bot.itemsNow(12).isEmpty(), 100); // the respawn was far away
+            bot.waits(() -> !bot.itemsNow(12).isEmpty() || bot.countNow(stack -> !stack.isEmpty()) > 0, 1200); // the chunk may have to load
+            bot.ticks(20);
             List<BlockPos> lying = bot.items(12);
             bot.log("death " + round + ": " + before.lines().count() + " stacks before, " + lying.size() + " places to look, "
                     + bot.belongings().lines().count() + " picked up at once");
@@ -836,7 +838,7 @@ final class Survival {
     }
 
     /** Without the slots, which a death shuffles. */
-    private static String sorted(String belongings) {
+    static String sorted(String belongings) {
         return String.join("\n", belongings.lines().map(line -> line.substring(line.indexOf(' ') + 1)).sorted().toList());
     }
 
@@ -872,6 +874,19 @@ final class Survival {
         bot.log("unloaded: " + before + ", on return " + contents());
         bot.waitFor("the melting to go on", () -> coreEntity().meltingItems().stream().allMatch(ItemStack::isEmpty), 2400);
         bot.log("after that: " + contents());
+    }
+
+    /** An hour of the game's time with everybody on, run as fast as the server can. */
+    private void hour() {
+        String before = bot.belongings();
+        long from = bot.get(() -> bot.mc().level.getGameTime());
+        long began = System.nanoTime();
+        bot.command("tick sprint 72000");
+        bot.waitFor("an hour of game time", () -> bot.mc().level.getGameTime() >= from + 72000, 20 * 1800);
+        bot.ticks(60);
+        check("belongings changed in an hour, before:\n" + before + "after:\n" + bot.belongings(), before.equals(bot.belongings()));
+        check("the smeltery must still be formed", bot.get(() -> coreEntity() != null && coreEntity().isFormed()));
+        bot.log("an hour of game time went by in " + (System.nanoTime() - began) / 1_000_000_000 + " s");
     }
 
     private void remember() throws IOException {
