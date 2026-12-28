@@ -12,3 +12,7 @@ dev/gkissel/forgeweave/gametest/**
 
 # The unit test for saved formats, which SaveCompatGameTests runs inside the game.
 dev/gkissel/forgeweave/savecompat/SaveCompatCorpusTest.java
+
+# The screenshot harness, which on Fabric only the client tests have.
+dev/gkissel/forgeweave/client/*Harness*.java
+!dev/gkissel/forgeweave/client/PonderHarnessCaptures.java
