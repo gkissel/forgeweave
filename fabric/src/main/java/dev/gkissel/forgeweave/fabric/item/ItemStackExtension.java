@@ -1,0 +1,28 @@
+package dev.gkissel.forgeweave.fabric.item;
+
+import java.util.function.Consumer;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+
+/** Added to {@code ItemStack}, where {@code ItemStackMixin} answers. */
+public interface ItemStackExtension {
+
+    /** The modifiers that count: the stack's own component, or what its item gives a stack without any. */
+    default ItemAttributeModifiers getAttributeModifiers() {
+        throw new AssertionError("ItemStackMixin did not apply");
+    }
+
+    /** Vanilla's method of the same name, for an owner that need not be a player. */
+    default void hurtAndBreak(int amount, ServerLevel level, @Nullable LivingEntity owner, Consumer<ItemStack> onBroken) {
+        throw new AssertionError("ItemStackMixin did not apply");
+    }
+
+    default boolean isComponentsPatchEmpty() {
+        throw new AssertionError("ItemStackMixin did not apply");
+    }
+}

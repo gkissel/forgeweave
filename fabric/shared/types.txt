@@ -103,3 +103,45 @@ net.neoforged.neoforge.common.util.FakePlayer = net.fabricmc.fabric.api.entity.F
 net.neoforged.neoforge.client.registries.DependentDeferredRegister = dev.gkissel.forgeweave.fabric.client.DependentDeferredRegister
 net.neoforged.neoforge.client.registries.NeoForgeClientRegistries = dev.gkissel.forgeweave.fabric.client.NeoForgeClientRegistries
 
+
+# Gameplay events (branch fabric/hooks). The mixins under fabric.mixin and the callbacks in FabricCallbacks post them.
+net.neoforged.bus.api.Event = dev.gkissel.forgeweave.fabric.event.Event
+net.neoforged.bus.api.ICancellableEvent = dev.gkissel.forgeweave.fabric.event.ICancellableEvent
+net.neoforged.neoforge.common.damagesource.DamageContainer = dev.gkissel.forgeweave.fabric.event.DamageContainer
+net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent = dev.gkissel.forgeweave.fabric.event.EnchantmentLevelSetEvent
+net.neoforged.neoforge.event.entity.EntityEvent = dev.gkissel.forgeweave.fabric.event.EntityEvent
+net.neoforged.neoforge.event.entity.EntityTeleportEvent = dev.gkissel.forgeweave.fabric.event.EntityTeleportEvent
+net.neoforged.neoforge.event.entity.ProjectileImpactEvent = dev.gkissel.forgeweave.fabric.event.ProjectileImpactEvent
+net.neoforged.neoforge.event.entity.item.ItemExpireEvent = dev.gkissel.forgeweave.fabric.event.ItemExpireEvent
+net.neoforged.neoforge.event.entity.living.EndermanAngerEvent = dev.gkissel.forgeweave.fabric.event.EndermanAngerEvent
+net.neoforged.neoforge.event.entity.living.LivingDamageEvent = dev.gkissel.forgeweave.fabric.event.LivingDamageEvent
+net.neoforged.neoforge.event.entity.living.LivingDeathEvent = dev.gkissel.forgeweave.fabric.event.LivingDeathEvent
+net.neoforged.neoforge.event.entity.living.LivingDropsEvent = dev.gkissel.forgeweave.fabric.event.LivingDropsEvent
+net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent = dev.gkissel.forgeweave.fabric.event.LivingEntityUseItemEvent
+net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent = dev.gkissel.forgeweave.fabric.event.LivingEquipmentChangeEvent
+net.neoforged.neoforge.event.entity.living.LivingEvent = dev.gkissel.forgeweave.fabric.event.LivingEvent
+net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent = dev.gkissel.forgeweave.fabric.event.LivingExperienceDropEvent
+net.neoforged.neoforge.event.entity.living.LivingFallEvent = dev.gkissel.forgeweave.fabric.event.LivingFallEvent
+net.neoforged.neoforge.event.entity.living.LivingHealEvent = dev.gkissel.forgeweave.fabric.event.LivingHealEvent
+net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent = dev.gkissel.forgeweave.fabric.event.LivingIncomingDamageEvent
+net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent = dev.gkissel.forgeweave.fabric.event.LivingKnockBackEvent
+net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent = dev.gkissel.forgeweave.fabric.event.LivingShieldBlockEvent
+net.neoforged.neoforge.event.entity.player.AttackEntityEvent = dev.gkissel.forgeweave.fabric.event.AttackEntityEvent
+net.neoforged.neoforge.event.entity.player.CriticalHitEvent = dev.gkissel.forgeweave.fabric.event.CriticalHitEvent
+net.neoforged.neoforge.event.entity.player.PlayerEvent = dev.gkissel.forgeweave.fabric.event.PlayerEvent
+net.neoforged.neoforge.event.entity.player.PlayerInteractEvent = dev.gkissel.forgeweave.fabric.event.PlayerInteractEvent
+net.neoforged.neoforge.event.entity.player.PlayerXpEvent = dev.gkissel.forgeweave.fabric.event.PlayerXpEvent
+net.neoforged.neoforge.event.level.BlockDropsEvent = dev.gkissel.forgeweave.fabric.event.BlockDropsEvent
+net.neoforged.neoforge.event.level.block.BreakBlockEvent = dev.gkissel.forgeweave.fabric.event.BreakBlockEvent
+net.neoforged.neoforge.event.tick.EntityTickEvent = dev.gkissel.forgeweave.fabric.event.EntityTickEvent
+net.neoforged.neoforge.event.tick.LevelTickEvent = dev.gkissel.forgeweave.fabric.event.LevelTickEvent
+net.neoforged.neoforge.event.tick.PlayerTickEvent = dev.gkissel.forgeweave.fabric.event.PlayerTickEvent
+
+# Stack-aware item and block methods (branch fabric/hooks)
+net.neoforged.neoforge.common.ItemAbility = dev.gkissel.forgeweave.fabric.item.ItemAbility
+net.neoforged.neoforge.common.ItemAbilities = dev.gkissel.forgeweave.fabric.item.ItemAbilities
+net.neoforged.neoforge.common.IShearable = dev.gkissel.forgeweave.fabric.item.IShearable
+net.neoforged.neoforge.common.CommonHooks = dev.gkissel.forgeweave.fabric.item.CommonHooks
+net.neoforged.neoforge.event.EventHooks = dev.gkissel.forgeweave.fabric.item.EventHooks
+net.neoforged.neoforge.common.extensions.IItemExtension = dev.gkissel.forgeweave.fabric.item.IItemExtension
+net.neoforged.neoforge.common.extensions.IBlockExtension = dev.gkissel.forgeweave.fabric.item.IBlockExtension

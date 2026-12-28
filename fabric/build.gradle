@@ -34,23 +34,20 @@ def sourceList = file('shared/sources.txt')
 def typeList = file('shared/types.txt')
 def sharedPatterns = listFile(sourceList)
 
-// Writes the listed root sources to build/, with each NeoForge class name from types.txt replaced by its
-// Fabric stand-in. Only the name changes, so line numbers match the file under src/main/java, and that is
-// the file to edit. A NeoForge class with no row in types.txt is left alone and fails to compile.
-def sharedSources = tasks.register('sharedSources', Sync) {
-    description = 'Prepares the shared sources for the Fabric compiler.'
-    from(rootProject.file('src/main/java')) {
+// Copies the listed root sources to build/, with each NeoForge class name from types.txt replaced by its
+// Fabric stand-in. Only the name changes, so line numbers match the file under src/, and that is the file
+// to edit. A NeoForge class with no row in types.txt is left alone and fails to compile.
+def swapNames = { Sync task, File from, List<String> patterns ->
+    task.from(from) {
         // An empty include list would mean every file.
-        include sharedPatterns.findAll { !it.startsWith('!') } ?: ['none']
-        exclude sharedPatterns.findAll { it.startsWith('!') }.collect { it.substring(1) }
+        include patterns.findAll { !it.startsWith('!') } ?: ['none']
+        exclude patterns.findAll { it.startsWith('!') }.collect { it.substring(1) }
     }
-    into layout.buildDirectory.dir('generated/sources/shared')
-    includeEmptyDirs = false
-    filteringCharset = 'UTF-8'
-    inputs.files(sourceList, typeList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    task.includeEmptyDirs = false
+    task.filteringCharset = 'UTF-8'
     Map<String, String> types = listFile(typeList).collectEntries { it.split(/\s*=\s*/, 2).toList() }
     Pattern name = Pattern.compile(/net\.neoforged(?:\.\w+)+/)
-    filter { String line ->
+    task.filter { String line ->
         if (!line.contains('net.neoforged')) {
             return line
         }
@@ -72,9 +69,30 @@ def sharedSources = tasks.register('sharedSources', Sync) {
     }
 }
 
+def sharedSources = tasks.register('sharedSources', Sync) {
+    description = 'Prepares the shared sources for the Fabric compiler.'
+    into layout.buildDirectory.dir('generated/sources/shared')
+    inputs.files(sourceList, typeList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    swapNames(it, rootProject.file('src/main/java'), sharedPatterns)
+}
+
+// The same for GameTests that run on both loaders. SharedGameTests registers them on Fabric.
+def gametestList = file('shared/gametest-sources.txt')
+def sharedGametestSources = tasks.register('sharedGametestSources', Sync) {
+    description = 'Prepares the GameTests both loaders run for the Fabric compiler.'
+    into layout.buildDirectory.dir('generated/sources/sharedGametest')
+    inputs.files(gametestList, typeList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    swapNames(it, rootProject.file('src/gametest/java'), listFile(gametestList))
+    swapNames(it, rootProject.file('src/main/java'), [
+            'dev/gkissel/forgeweave/gametest/GameTest.java',
+            'dev/gkissel/forgeweave/gametest/GameTestHolder.java',
+            'dev/gkissel/forgeweave/gametest/PrefixGameTestTemplate.java'])
+}
+
 sourceSets {
     main.java.srcDir sharedSources
     gametest {
+        java.srcDir sharedGametestSources
         compileClasspath += main.compileClasspath + main.output
         runtimeClasspath += main.runtimeClasspath + main.output
     }
@@ -109,6 +127,10 @@ loom {
             source sourceSets.gametest
             runDir = 'run/gametest'
             property 'fabric-api.gametest'
+            // The same selector as on NeoForge: `-PfwTests=forgeweave:hookparitygametests.*`
+            if (project.hasProperty('fwTests')) {
+                property 'fabric-api.gametest.filter', project.property('fwTests').toString()
+            }
             property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
         }
         fabricClientGameTest {

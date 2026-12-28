@@ -22,6 +22,7 @@ accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	heigh
 # Private things NeoForge opens for every mod.
 accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
 accessible	field	net/minecraft/server/network/ServerCommonPacketListenerImpl	connection	Lnet/minecraft/network/Connection;
+accessible	method	net/minecraft/world/entity/ExperienceOrb	setValue	(I)V
 
 # Methods NeoForge adds to the game's classes, for the ones shared code calls or overrides.
 inject-interface	net/minecraft/world/MenuProvider	dev/gkissel/forgeweave/fabric/menu/MenuDataWriter
@@ -36,3 +37,10 @@ inject-interface	net/minecraft/world/level/material/Fluid	dev/gkissel/forgeweave
 inject-interface	net/minecraft/world/level/material/Fluid$Properties	dev/gkissel/forgeweave/fabric/fluid/FluidPropertiesExtension
 inject-interface	net/minecraft/core/Holder$Reference	dev/gkissel/forgeweave/fabric/data/NeoForgeDataMaps$Lookup<TT;>
 inject-interface	net/minecraft/world/item/crafting/Ingredient	dev/gkissel/forgeweave/fabric/recipe/IngredientExtension
+
+# Stack-aware item and block methods. ItemMixin, ItemStackMixin, BlockMixin and BlockStateMixin hold what vanilla answers.
+inject-interface	net/minecraft/world/item/Item	dev/gkissel/forgeweave/fabric/item/IItemExtension
+inject-interface	net/minecraft/world/item/ItemStack	dev/gkissel/forgeweave/fabric/item/ItemStackExtension
+inject-interface	net/minecraft/world/level/block/Block	dev/gkissel/forgeweave/fabric/item/IBlockExtension
+inject-interface	net/minecraft/world/level/block/state/BlockState	dev/gkissel/forgeweave/fabric/item/BlockStateExtension
+inject-interface	net/minecraft/world/entity/Shearable	dev/gkissel/forgeweave/fabric/item/IShearable

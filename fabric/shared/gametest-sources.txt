@@ -1,0 +1,3 @@
+# GameTests both loaders run: paths under src/gametest/java, one Ant pattern a line. See docs/fabric-port.md.
+dev/gkissel/forgeweave/gametest/hook/*.java
+!dev/gkissel/forgeweave/gametest/hook/NeoForgeHookProbes.java
