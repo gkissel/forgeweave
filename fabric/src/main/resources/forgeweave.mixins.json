@@ -10,7 +10,6 @@
     "BlockMixin",
     "BlockStateBaseMixin",
     "BlockStateMixin",
-    "DeathDropMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
     "EndermanMixin",

@@ -89,25 +89,35 @@ public final class GameHooks {
 
     // ---------------------------------------------------------------- drops
 
-    /** Item entities held back on their way into the world, until an event about all of them is over. */
+    /**
+     * Items and experience held back on their way into the world, until an event about all of them is over.
+     * They are caught at the world's door and not where vanilla makes them, so what another mod drops in
+     * vanilla's place is caught too.
+     */
     private static final class Held {
         final List<ItemEntity> items = new ArrayList<>();
-        int experience;
+        /** Whether this is a block. An entity's experience has an event of its own. */
+        final boolean block;
+        /** Where the block is, or null for an entity. */
         @Nullable
-        final Entity owner;
+        final BlockPos pos;
+        int experience;
+        /** Whether vanilla got as far as dropping something. */
+        boolean dropped;
 
-        Held(@Nullable Entity owner) {
-            this.owner = owner;
+        Held(@Nullable BlockPos pos) {
+            this.block = pos != null;
+            this.pos = pos;
         }
     }
 
     /** The drops being gathered, innermost last. Only the server thread drops anything. */
     private static final Deque<Held> HELD = new ArrayDeque<>();
 
-    /** @return whether {@code item} was held back and must not enter the world now */
-    public static boolean holdBlockDrop(ItemEntity item) {
+    /** @return whether {@code entity} was held back and must not enter the world now */
+    public static boolean holdItem(Entity entity) {
         Held held = HELD.peekLast();
-        if (held == null || held.owner != null) {
+        if (held == null || !(entity instanceof ItemEntity item)) {
             return false;
         }
         held.items.add(item);
@@ -115,29 +125,13 @@ public final class GameHooks {
     }
 
     /** @return whether the experience was held back */
-    public static boolean holdBlockExperience(int amount) {
+    public static boolean holdExperience(int amount) {
         Held held = HELD.peekLast();
-        if (held == null || held.owner != null) {
+        if (held == null || !held.block) {
             return false;
         }
         held.experience += amount;
         return true;
-    }
-
-    /** @return whether {@code item}, dropped by {@code owner}, was held back */
-    public static boolean holdEntityDrop(Entity owner, ItemEntity item) {
-        Held held = HELD.peekLast();
-        if (held == null || held.owner != owner) {
-            return false;
-        }
-        held.items.add(item);
-        return true;
-    }
-
-    /** The same for an owner the caller does not know: whoever's drops are being gathered. */
-    public static boolean holdDeathDrop(ItemEntity item) {
-        Held held = HELD.peekLast();
-        return held != null && held.owner != null && holdEntityDrop(held.owner, item);
     }
 
     /** Puts what is left of a block's experience into the world. */
@@ -146,14 +140,29 @@ public final class GameHooks {
         void drop(int amount);
     }
 
+    /**
+     * Runs {@code vanilla} and then settles what it dropped. A player's break comes through here twice, from
+     * {@code playerDestroy} and from {@code dropResources} inside it. The outer one posts the event, because
+     * mods pay out more of what a block is worth after the inner one.
+     */
     public static void blockDrops(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity,
-            @Nullable Entity breaker, ItemStack tool, Runnable vanilla, ExperienceDropper experience) {
-        Held held = new Held(null);
+            @Nullable Entity breaker, ItemStack tool, boolean drops, Runnable vanilla, ExperienceDropper experience) {
+        Held outer = HELD.peekLast();
+        if (drops && outer != null && pos.equals(outer.pos)) {
+            outer.dropped = true;
+            vanilla.run();
+            return;
+        }
+        Held held = new Held(pos.immutable());
+        held.dropped = drops;
         HELD.addLast(held);
         try {
             vanilla.run();
         } finally {
             HELD.removeLast();
+        }
+        if (!held.dropped && held.items.isEmpty() && held.experience == 0) {
+            return; // a block that drops nothing this way, like ice that turns to water
         }
         BlockDropsEvent event = NeoForge.EVENT_BUS.post(new BlockDropsEvent(level, pos, state, blockEntity, held.items,
                 breaker, tool, held.experience));
@@ -168,7 +177,7 @@ public final class GameHooks {
 
     public static void entityDrops(ServerLevel level, LivingEntity dead, DamageSource source, boolean recentlyHit,
             Runnable vanilla) {
-        Held held = new Held(dead);
+        Held held = new Held(null);
         HELD.addLast(held);
         try {
             vanilla.run();
