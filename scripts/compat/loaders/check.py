@@ -9,9 +9,6 @@ missing. Writes <out-dir>/summary.md.
 """
 import collections, json, os, re, sys, zipfile
 
-# What StandIns.java leaves out, because no data file names it.
-NO_STAND_IN = re.compile(r'entry\tminecraft:(block_entity_type|creative_mode_tab|loot_function_type|menu|particle_type'
-                         r'|worldgen/structure_piece)\t')
 
 def rules(path):
     """[(regex, reason)] : `<regex> :: <reason>` a line, # starts a comment line."""
@@ -138,12 +135,6 @@ def main(out, jar, here, *passes):
         if not neo or not fabric:
             problems.append(f'{name}: no census from ' + ('NeoForge' if not neo else 'Fabric'))
             continue
-        standins = re.findall(r'STAND-INS (.*)', text)
-        if standins:
-            lines += ['Stand-ins, for what the Fabric mod does not register yet: ' + standins[-1], '']
-            missing = collections.Counter(l.split('\t')[1] for l in neo - fabric if NO_STAND_IN.match(l))
-            neo = {l for l in neo if l in fabric or not NO_STAND_IN.match(l)}
-            lines += ['Not registered yet, and no data needs it: ' + ', '.join(f'{n} {k}' for k, n in sorted(missing.items())), '']
         table, explained, unexplained, matched = compare(neo, fabric, reasons)
         used |= matched
         problems += [f'{name}: {l}' for l in unexplained]

@@ -49,12 +49,6 @@ NeoForge and Fabric API define the same `c:` tags, except `c:lighter_than_air`, 
 - `FabricResourcesTest` reads the conditions of every file in both forms, with a reader for each loader that shares no code with the converter, and compares the answers.
 - `scripts/compat/loaders/run_loaders.sh` boots a server of each loader and compares what they loaded. `scripts/compat/README.md` describes it.
 
-## Until the Fabric mod registers its content
-
-A server does not start on data that names an item nobody registered. So `fabric_ship_data` in `gradle.properties` is `false`, and the Fabric jar has the assets but not the data. Build with `-Pfabric_ship_data=true` for the server check. Remove the property once items, blocks, fluids and our registries are on Fabric.
-
-`ForgeweaveFabricConditions` answers "on" for every `compat_toggle`, which is each option's default. The config calls `readTogglesWith` when it is ready.
-
 ## Partner mods on Fabric 26.4.1
 
 Checked on 2026-12-27, on Modrinth and in the jars' own data.
@@ -69,4 +63,4 @@ Checked on 2026-12-27, on Modrinth and in the jars' own data.
 - Tech Reborn and Re:Avaritia are listed for 26.4. Their own metadata accepts 26.4.1.
 - `cosmic_neutronium` waits for `avaritia:neutronium_ingot`. Re:Avaritia calls it `avaritia:neutron_ingot` on both loaders, so the material stays closed on NeoForge too.
 - No other partner on Modrinth that a material, recipe or compat class names has a Fabric build for 26.4 or 26.4.1. Just Dire Things, ProjectE and Twilight Forest are not on Modrinth, and the study in #1492 counted no Fabric 26.4.1 build among them. The files for all of these stay in the jar behind their conditions, which reject a file without a log line.
-- JEI, Jade, WTHIT and CC: Tweaked have Fabric builds for 26.4.1. Our plugins for them are not on Fabric yet, and `fabric.mod.json` should name their entry points when they are.
+- JEI, Jade, WTHIT and CC: Tweaked have Fabric builds for 26.4.1. Our plugins for them are not in the Fabric build yet, and `fabric.mod.json` needs their entry points when they are.

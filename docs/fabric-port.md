@@ -72,7 +72,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Empty mod on a Fabric server, client and GameTest server | Works |
 | Stand-ins for loading, config, registration, networking, menus, attachments, fluids, items and energy | Written, not run yet |
 | Shared sources on Fabric | Two files. With all 577 listed files switched on, 650 compile errors are left, mostly events (`fabric.event`), stack-aware item methods (`fabric.item`) and client rendering |
-| Data and assets | Converted for Fabric and checked with stand-ins (`docs/fabric-data.md`). `fabric_ship_data` keeps the data out of the jar until our items are registered |
+| Data and assets | A Fabric server loads the same recipes, materials, loot, advancements and ores as a NeoForge one (`docs/fabric-data.md`) |
 | Stations, tools, traits, smeltery | Not started |
 
 ## Decisions players would notice

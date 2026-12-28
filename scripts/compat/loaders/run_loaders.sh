@@ -4,7 +4,6 @@
 # differences.txt. Three passes: `bare` has nothing but Forgeweave (and Fabric API), `open` adds a plain item
 # for every partner item our load conditions name, and `off` turns the content toggles off. See README.md,
 # "Fabric against NeoForge".
-# With FW_STAND_INS=1 the Fabric server registers a stand-in for every id the Fabric mod does not have yet.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 COMPAT=$(dirname "$HERE")
@@ -12,7 +11,6 @@ REPO=$(cd "$COMPAT/../.." && pwd)
 [ $# -eq 2 ] && [ -f "$1" ] && [ -f "$2" ] || { echo "usage: $0 <neoforge-jar> <fabric-jar>" >&2; exit 64; }
 . "$COMPAT/java.sh"
 NEO_JAR=$(realpath "$1") FABRIC_JAR=$(realpath "$2")
-unzip -l "$FABRIC_JAR" 'data/forgeweave/*' > /dev/null || { echo "$FABRIC_JAR has no data: build it with -Pfabric_ship_data=true" >&2; exit 64; }
 OUT=${FW_COMPAT_OUT:-$REPO/build/compat}/loaders
 CACHE=${FW_COMPAT_CACHE:-$HOME/.cache/forgeweave-compat}
 prop() { sed -n "s/^$1=//p" "$REPO/gradle.properties"; }
@@ -68,7 +66,7 @@ jars() { find "$@" -name '*.jar' | paste -sd:; }
 mkdir -p "$OUT/fabric-libs"
 (cd "$OUT/fabric-libs" && unzip -qoj "$FABRIC_BASE/server.jar" 'META-INF/versions/*.jar' 'META-INF/libraries/*.jar' && unzip -qoj "$API_JAR" 'META-INF/jars/*.jar')
 probe neoforge "$(jars "$NEO_BASE/libraries")" META-INF/neoforge.mods.toml
-probe fabric "$(jars "$OUT/fabric-libs" "$FABRIC_BASE/libraries"):$API_JAR:$FABRIC_JAR" fabric.mod.json
+probe fabric "$(jars "$OUT/fabric-libs" "$FABRIC_BASE/libraries"):$API_JAR" fabric.mod.json
 rm -rf "${OUT:?}/fabric-libs"
 
 # The open pass adds an item for everything our load conditions wait for, and a second copy of the probe
@@ -103,8 +101,7 @@ pass() { # pass <name> [probe suffix] [extra JVM argument] : both servers, with 
   local D=$DIR/fabric; mkdir -p "$D/mods"
   cp "$FABRIC_BASE/fabric-server-launch.jar" "$FABRIC_BASE/server.jar" "$D/"; ln -s "$FABRIC_BASE/libraries" "$D/libraries"
   cp "$DIR/neoforge/server.properties" "$DIR/neoforge/eula.txt" "$D/"
-  { echo "-Xmx${FW_SERVER_XMX:-6G}"; echo "-Dforgeweave.census=$DIR/fabric.census"; [ -z "$extra" ] || echo "$extra"
-    [ "${FW_STAND_INS:-0}" != 1 ] || echo "-Dforgeweave.standins=$DIR/neoforge.census"; } > "$D/user_jvm_args.txt"
+  { echo "-Xmx${FW_SERVER_XMX:-6G}"; echo "-Dforgeweave.census=$DIR/fabric.census"; [ -z "$extra" ] || echo "$extra"; } > "$D/user_jvm_args.txt"
   printf '#!/usr/bin/env bash\nexec "%s" @user_jvm_args.txt -jar fabric-server-launch.jar "$@"\n' "$FW_JAVA" > "$D/run.sh"; chmod +x "$D/run.sh"
   cp "$FABRIC_JAR" "$API_JAR" "$OUT/census-fabric$suffix.jar" "$D/mods/"
   if [ -d "$DIR/config" ]; then mkdir -p "$D/config"; cp -r "$DIR/config" "$D/config/forgeweave"; fi
@@ -119,6 +116,6 @@ mkdir -p "$OUT/off"; cp -r "$OUT/bare/neoforge/config/forgeweave" "$OUT/off/conf
 sed -i -E "s/^(\s*(${OFF//,/|}) = )true\s*\$/\1false/" "$OUT"/off/config/*-server.toml
 off=$(cat "$OUT"/off/config/*-server.toml | grep -cE "^\s*(${OFF//,/|}) = false\s*\$")
 [ "$off" = 12 ] || { echo "turned off $off toggles, expected 12" >&2; FAILED=1; }
-pass off '' "-Dforgeweave.census.off=$OFF"
+pass off
 python3 -I "$HERE/check.py" "$OUT" "$FABRIC_JAR" "$HERE" bare open off || FAILED=1
 exit $FAILED

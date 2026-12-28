@@ -30,14 +30,7 @@ def convertResources = tasks.register('convertResources', JavaExec) {
     doFirst { stale.deleteDir() }
 }
 
-// gradle.properties says when to flip this. -Pfabric_ship_data=true builds the jar scripts/compat/loaders wants.
-def shipData = Boolean.parseBoolean(fabric_ship_data)
-
 tasks.named('processResources', ProcessResources) {
-    inputs.property 'shipData', shipData
-    if (!shipData) {
-        exclude 'data/**', 'without_*/**', 'pack.mcmeta'
-    }
     // The first copy of a path wins: this module's own file, then the converted one, then the shared one.
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from convertResources
