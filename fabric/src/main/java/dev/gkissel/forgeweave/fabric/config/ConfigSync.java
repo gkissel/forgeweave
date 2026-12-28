@@ -44,7 +44,7 @@ public final class ConfigSync {
                 .filter(config -> config.getType() == ModConfig.Type.SYNCED).forEach(ModConfig::unload));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % WATCH_INTERVAL == 0) {
-                ModConfig.ALL.forEach(ModConfig::readIfEdited);
+                readEdited();
             }
         });
         PayloadTypeRegistry.clientboundConfiguration().register(Payload.TYPE, Payload.CODEC);
@@ -63,6 +63,11 @@ public final class ConfigSync {
     /** Reads every file of a type. */
     public static void load(ModConfig.Type type) {
         ModConfig.ALL.stream().filter(config -> config.getType() == type).forEach(config -> config.read(true));
+    }
+
+    /** Reads the files someone edited since they were last read. */
+    public static void readEdited() {
+        ModConfig.ALL.forEach(ModConfig::readIfEdited);
     }
 
     /** Drops the values a server sent. */
