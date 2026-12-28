@@ -33,3 +33,11 @@ import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApi; =>
 level.getCapability(RefinedStorageNeoForgeApi.INSTANCE.getNetworkNodeContainerProviderCapability(), pos, side) => RefinedStorageFabricApi.INSTANCE.getNetworkNodeContainerProviderLookup().find(level, pos, side)
 # And on Fabric it calls its addons when it is ready: compat/rs2/Rs2Plugin.
 modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CasterPatternSink::register)); => // Rs2Plugin registers the sink.
+
+# How a block hears that its state changed: IBlockExtension.Watcher says why this needs an interface of its own.
+public interface Wearer extends IBlockExtension { => public interface Wearer extends IBlockExtension.Watcher {
+default void onBlockStateChange(LevelReader reader, => default void changed(LevelReader reader,
+
+# The tier change draws a block's quads itself.
+blocks.getModelRenderer().tesselateBlock(level, => dev.gkissel.forgeweave.fabric.client.model.BlockQuads.tesselate(blocks.getModelRenderer(), level,
+sprite.getPixelRGBA(0, => sprite.contents().originalImage.getPixelRGBA(

@@ -80,3 +80,4 @@ accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/worl
 accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Channel;
 inject-interface	net/minecraft/network/Connection	dev/gkissel/forgeweave/fabric/network/ConnectionExtension
 inject-interface	net/minecraft/client/KeyMapping	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Keys
+accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;

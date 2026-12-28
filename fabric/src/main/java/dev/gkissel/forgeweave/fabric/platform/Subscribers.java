@@ -54,7 +54,8 @@ public final class Subscribers {
             "client.WaterSteps",
             "client.WornModifierMarks",
             "client.model.ForgeweaveModelLoaders",
-            "client.particle.ForgeweaveParticleProviders");
+            "client.particle.ForgeweaveParticleProviders",
+            "client.tierspread.MortarFlow");
 
     public static void registerCommon() {
         COMMON.forEach(Subscribers::register);

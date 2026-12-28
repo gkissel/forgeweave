@@ -4,6 +4,13 @@ All eight files this page names, the four below and the four at its end, were wr
 
 On this branch the page is history. `ICondition`, `ForgeweaveFabricLoot` and the converter came over from `fabric/26.4.1` after the rewrite and were changed for 1.21.1. `MaskedFluidItemModel` is another class here, because item models work differently, and its writer did not open NeoForge's source for it either.
 
+## What was read of NeoForge
+
+- The gameplay events and item methods (`docs/fabric-hooks.md`) were first written for 26.4.1. Their writer had unpacked NeoForge 26.4.1's sources jar and printed the doc comments and method signatures of its event classes, and read the signatures of its extension interfaces from the compiled jar. They read no method bodies and no patches.
+- The port to 1.21.1 opened no NeoForge source. The stand-ins that are new here were written from our own call sites, vanilla's code and Fabric API. How NeoForge 21.1.248 behaves was measured with the tests in `HookParityGameTests`.
+
+## The four files
+
 Four files in the Fabric module were written by someone who had read NeoForge's source: its load condition classes, its "add table" loot modifier and its fluid container item model. NeoForge is LGPL and Forgeweave is MIT, so someone who has not read that source writes them again from this page.
 
 | File, under `fabric/src/main/java/dev/gkissel/forgeweave/fabric/` | Job |

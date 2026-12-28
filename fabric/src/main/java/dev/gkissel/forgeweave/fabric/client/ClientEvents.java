@@ -3,10 +3,12 @@ package dev.gkissel.forgeweave.fabric.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -210,11 +212,23 @@ public final class ClientEvents {
         private final Stage stage;
         private final Camera camera;
         private final PoseStack poseStack;
+        private final DeltaTracker partialTick;
+        private final Frustum frustum;
 
-        public RenderLevelStageEvent(Stage stage, Camera camera, PoseStack poseStack) {
+        public RenderLevelStageEvent(Stage stage, Camera camera, PoseStack poseStack, DeltaTracker partialTick, Frustum frustum) {
             this.stage = stage;
             this.camera = camera;
             this.poseStack = poseStack;
+            this.partialTick = partialTick;
+            this.frustum = frustum;
+        }
+
+        public DeltaTracker getPartialTick() {
+            return partialTick;
+        }
+
+        public Frustum getFrustum() {
+            return frustum;
         }
 
         public Stage getStage() {

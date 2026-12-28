@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
+import dev.gkissel.forgeweave.fabric.client.model.ChunkRenderTypeSet;
 import dev.gkissel.forgeweave.fabric.world.ModelData;
 
 import javax.annotation.Nullable;
@@ -84,6 +86,11 @@ public final class ClientExtensions {
         /** What the model wants to know about the block at {@code pos}, on top of what its block entity says. */
         default ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
             return data;
+        }
+
+        /** The layer the chunk draws a block of {@code state} in. */
+        default ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
+            return ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state));
         }
 
         /** Places the model for {@code context} and returns the one to draw there. {@code ItemRendererMixin} calls it. */

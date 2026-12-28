@@ -24,6 +24,7 @@
     "ItemEntityMixin",
     "ItemMixin",
     "ItemStackMixin",
+    "LevelMixin",
     "LivingEntityDamageMixin",
     "LivingEntityMixin",
     "LlamaSpitMixin",

@@ -29,6 +29,19 @@ public interface IBlockExtension {
         throw added();
     }
 
+    /** The block at {@code pos} has just become {@code after}, on either side. The new state's block hears of it. */
+    default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState before, BlockState after) {
+        throw added();
+    }
+
+    /**
+     * For an interface of ours that wants to answer {@link #onBlockStateChange} for its blocks. A default method
+     * cannot do that by itself: {@code Block} has the method too, and a class wins over an interface.
+     */
+    interface Watcher {
+        void changed(LevelReader level, BlockPos pos, BlockState before, BlockState after);
+    }
+
     private static AssertionError added() {
         return new AssertionError("BlockMixin did not apply");
     }

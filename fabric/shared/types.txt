@@ -158,6 +158,7 @@ net.neoforged.neoforge.event.entity.player.CriticalHitEvent = dev.gkissel.forgew
 net.neoforged.neoforge.event.entity.player.PlayerEvent = dev.gkissel.forgeweave.fabric.event.PlayerEvent
 net.neoforged.neoforge.event.entity.player.PlayerInteractEvent = dev.gkissel.forgeweave.fabric.event.PlayerInteractEvent
 net.neoforged.neoforge.event.entity.player.PlayerXpEvent = dev.gkissel.forgeweave.fabric.event.PlayerXpEvent
+net.neoforged.neoforge.event.level.LevelEvent = dev.gkissel.forgeweave.fabric.event.LevelEvent
 net.neoforged.neoforge.event.level.BlockEvent = dev.gkissel.forgeweave.fabric.event.BlockEvent
 net.neoforged.neoforge.event.level.BlockDropsEvent = dev.gkissel.forgeweave.fabric.event.BlockDropsEvent
 net.neoforged.neoforge.event.tick.EntityTickEvent = dev.gkissel.forgeweave.fabric.event.EntityTickEvent

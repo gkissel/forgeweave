@@ -83,4 +83,11 @@ abstract class BlockMixin implements IBlockExtension {
     public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         return false;
     }
+
+    @Override
+    public void onBlockStateChange(LevelReader level, BlockPos pos, BlockState before, BlockState after) {
+        if ((Object) this instanceof IBlockExtension.Watcher watcher) {
+            watcher.changed(level, pos, before, after);
+        }
+    }
 }

@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,6 +27,7 @@ import dev.gkissel.forgeweave.fabric.client.model.MaskedFluidItemModel;
 import dev.gkissel.forgeweave.fabric.config.ConfigSync;
 import dev.gkissel.forgeweave.fabric.config.ModConfig;
 import dev.gkissel.forgeweave.fabric.event.EventBus;
+import dev.gkissel.forgeweave.fabric.event.LevelEvent;
 import dev.gkissel.forgeweave.fabric.item.CommonHooks;
 import dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent;
 import dev.gkissel.forgeweave.fabric.network.IPayloadContext;
@@ -113,6 +115,15 @@ public final class ClientLoading {
                 ConfigSync.readEdited();
             }
         });
+        ClientLevel[] shown = {null};
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            if (shown[0] != client.level) {
+                if (shown[0] != null) {
+                    bus.post(new LevelEvent.Unload(shown[0]));
+                }
+                shown[0] = client.level;
+            }
+        });
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register(BlockEntityExtension.Loading::add);
         ClientTickEvents.START_WORLD_TICK.register(BlockEntityExtension.Loading::run);
     }
@@ -127,7 +138,7 @@ public final class ClientLoading {
         // The next moment Fabric tells of after the block entities. Nothing is drawn in between that we would cover.
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, target) -> {
             bus.post(new ClientEvents.RenderLevelStageEvent(ClientEvents.RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES,
-                    context.camera(), context.matrixStack()));
+                    context.camera(), context.matrixStack(), context.tickCounter(), context.frustum()));
             return true;
         });
     }
