@@ -26,9 +26,11 @@ import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import dev.gkissel.forgeweave.fabric.event.EntityTeleportEvent;
 import dev.gkissel.forgeweave.fabric.event.GameHooks;
+import dev.gkissel.forgeweave.fabric.event.LivingEntityUseItemEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingFallEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingHealEvent;
@@ -170,6 +172,15 @@ abstract class LivingEntityMixin implements TeleportHolder {
         }
         useItemRemaining = left;
         original.call(self, item);
+    }
+
+    @WrapOperation(method = "releaseUsingItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;releaseUsing(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V"))
+    private void forgeweave$useStop(ItemStack item, Level level, LivingEntity user, int left, Operation<Void> original) {
+        LivingEntityUseItemEvent.Stop event = GameHooks.useStop(user, item, left);
+        if (!event.isCanceled()) {
+            original.call(item, level, user, event.getDuration());
+        }
     }
 
     @Inject(method = "stopUsingItem", at = @At("HEAD"))

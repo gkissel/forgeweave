@@ -21,7 +21,7 @@ import org.spongepowered.asm.service.MixinService;
  * Puts the methods Forgeweave adds to the game's classes into those classes themselves. The class tweaker
  * only makes them inherit an interface with default methods, and when another mod does the same with a method
  * of the same name and shape, the game crashes on the first call because it cannot choose between the two. A
- * method in the class itself settles that. Each one passes the call on to the interface.
+ * method in the class itself settles that. Each one passes the call on to the interface. A name of our own needs none.
  */
 public final class AddedMethods implements IMixinConfigPlugin {
     private static final String OURS = "dev/gkissel/forgeweave/fabric/";
@@ -32,6 +32,7 @@ public final class AddedMethods implements IMixinConfigPlugin {
             if (name.startsWith(OURS)) {
                 for (MethodNode method : read(name).methods) {
                     if ((method.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC)) == 0
+                            && !method.name.startsWith("forgeweave$")
                             && target.methods.stream().noneMatch(own -> own.name.equals(method.name) && own.desc.equals(method.desc))
                             && !inherits(target, method)) {
                         target.methods.add(passOn(name, method));

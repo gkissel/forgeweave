@@ -32,7 +32,7 @@ public final class AddedMethodsGameTests {
             }
             Class<?> target = load(parts[1]);
             for (Method method : load(parts[2].replaceAll("<.*", "")).getDeclaredMethods()) {
-                if (method.isDefault() && !method.isSynthetic()) {
+                if (method.isDefault() && !method.isSynthetic() && !method.getName().startsWith("forgeweave$")) {
                     checked++;
                     if (target.getMethod(method.getName(), method.getParameterTypes()).getDeclaringClass().getName()
                             .startsWith("dev.gkissel.")) {
