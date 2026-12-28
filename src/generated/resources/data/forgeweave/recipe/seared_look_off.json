@@ -1,0 +1,6 @@
+{
+  "type": "forgeweave:seared_look",
+  "blocks": "#forgeweave:takes_seared_look",
+  "category": "building",
+  "material": "forgeweave:grout"
+}

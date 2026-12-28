@@ -175,7 +175,7 @@ public class SearedTierFollowerGameTests {
     }
 
     private static BlockState tiered(Block block, SmelteryCore tier) {
-        return block.defaultBlockState().setValue(SearedTier.TIER, tier);
+        return SearedTier.withTier(block.defaultBlockState(), tier);
     }
 
     private static BlockState faucet() {
@@ -204,7 +204,7 @@ public class SearedTierFollowerGameTests {
     }
 
     private static void assertTier(GameTestHelper helper, BlockState state, SmelteryCore tier, String what) {
-        helper.assertTrue(state.hasProperty(SearedTier.TIER), "expected a tier on " + what);
-        helper.assertValueEqual(state.getValue(SearedTier.TIER), tier, "tier of " + what);
+        helper.assertTrue(SearedTier.hasTier(state), "expected a tier on " + what);
+        helper.assertValueEqual(SearedTier.tierOf(state), tier, "tier of " + what);
     }
 }

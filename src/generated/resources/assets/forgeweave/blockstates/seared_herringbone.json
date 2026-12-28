@@ -6,6 +6,18 @@
     "tier=end": {
       "model": "forgeweave:block/seared_herringbone_end"
     },
+    "tier=kept_deep": {
+      "model": "forgeweave:block/seared_herringbone_deep"
+    },
+    "tier=kept_end": {
+      "model": "forgeweave:block/seared_herringbone_end"
+    },
+    "tier=kept_nether": {
+      "model": "forgeweave:block/seared_herringbone_nether"
+    },
+    "tier=kept_standard": {
+      "model": "forgeweave:block/seared_herringbone"
+    },
     "tier=nether": {
       "model": "forgeweave:block/seared_herringbone_nether"
     },

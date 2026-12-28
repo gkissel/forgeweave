@@ -295,6 +295,10 @@ neoForge {
             if (project.hasProperty('harnessDecorativeSearedOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_decorative_seared_only', 'true'
             }
+            // -PharnessSearedLooksOnly: capture builds and smelteries in every look a seared block can keep and exit.
+            if (project.hasProperty('harnessSearedLooksOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_seared_looks_only', 'true'
+            }
             // -PharnessBookOnly: capture just the guide-book pages and exit.
             if (project.hasProperty('harnessBookOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_book_only', 'true'

@@ -1,5 +1,48 @@
 {
   "type": "minecraft:block",
+  "modifier": {
+    "type": "minecraft:copy_state",
+    "block": "forgeweave:seared_stone",
+    "condition": {
+      "type": "minecraft:inverted",
+      "term": {
+        "type": "minecraft:any_of",
+        "terms": [
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_stone",
+            "state": {
+              "tier": "standard"
+            }
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_stone",
+            "state": {
+              "tier": "nether"
+            }
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_stone",
+            "state": {
+              "tier": "end"
+            }
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "forgeweave:seared_stone",
+            "state": {
+              "tier": "deep"
+            }
+          }
+        ]
+      }
+    },
+    "properties": [
+      "tier"
+    ]
+  },
   "pools": [
     {
       "condition": {

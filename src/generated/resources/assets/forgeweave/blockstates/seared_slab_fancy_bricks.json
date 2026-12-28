@@ -1,12 +1,39 @@
 {
   "variants": {
-    "type=bottom": {
+    "tier=kept_deep,type=bottom": {
+      "model": "forgeweave:block/seared_slab_fancy_bricks_deep"
+    },
+    "tier=kept_deep,type=double": {
+      "model": "forgeweave:block/seared_fancy_bricks_deep"
+    },
+    "tier=kept_deep,type=top": {
+      "model": "forgeweave:block/seared_slab_fancy_bricks_top_deep"
+    },
+    "tier=kept_end,type=bottom": {
+      "model": "forgeweave:block/seared_slab_fancy_bricks_end"
+    },
+    "tier=kept_end,type=double": {
+      "model": "forgeweave:block/seared_fancy_bricks_end"
+    },
+    "tier=kept_end,type=top": {
+      "model": "forgeweave:block/seared_slab_fancy_bricks_top_end"
+    },
+    "tier=kept_nether,type=bottom": {
+      "model": "forgeweave:block/seared_slab_fancy_bricks_nether"
+    },
+    "tier=kept_nether,type=double": {
+      "model": "forgeweave:block/seared_fancy_bricks_nether"
+    },
+    "tier=kept_nether,type=top": {
+      "model": "forgeweave:block/seared_slab_fancy_bricks_top_nether"
+    },
+    "tier=standard,type=bottom": {
       "model": "forgeweave:block/seared_slab_fancy_bricks"
     },
-    "type=double": {
+    "tier=standard,type=double": {
       "model": "forgeweave:block/seared_fancy_bricks"
     },
-    "type=top": {
+    "tier=standard,type=top": {
       "model": "forgeweave:block/seared_slab_fancy_bricks_top"
     }
   }

@@ -48,6 +48,7 @@ import dev.gkissel.forgeweave.client.ModifierWorktableScreen; // #1057
 import dev.gkissel.forgeweave.client.StencilTableScreen;
 import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 import dev.gkissel.forgeweave.client.ToolStationScreen;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
@@ -177,6 +178,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.registerSubtypeInterpreter(ForgeweaveItems.CRAFTING_STATION.get(), textureInterpreter);
         registration.registerSubtypeInterpreter(ForgeweaveItems.STENCIL_TABLE.get(), textureInterpreter);
         registration.registerSubtypeInterpreter(ForgeweaveItems.DRYING_RACK.get(), textureInterpreter);
+        registration.registerSubtypeInterpreter(ForgeweaveItems.SEARED_BRICKS.get(),
+                (stack, context) -> SubtypeKeys.look(stack));
     }
 
     @Override
@@ -367,6 +370,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
     @Override
     public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
         registration.getCraftingCategory().addExtension(RetexturedShapedRecipe.class, new RetexturedCraftingExtension());
+        registration.getCraftingCategory().addExtension(SearedLookRecipe.class, new SearedLookCraftingExtension());
     }
 
     @Override

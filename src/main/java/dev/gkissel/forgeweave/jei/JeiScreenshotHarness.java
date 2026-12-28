@@ -2,8 +2,13 @@ package dev.gkissel.forgeweave.jei;
 
 import java.util.List;
 
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.recipe.IFocus;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.runtime.IJeiRuntime;
+
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Issue #804: opens JEI's own Recipes GUI on each registered category, one at a time, so {@code
@@ -15,7 +20,7 @@ import mezz.jei.api.runtime.IJeiRuntime;
  * same reason {@link JeiCategoryGeometry} does: {@code ScreenshotHarness} is an always-loaded
  * {@code @EventBusSubscriber}, verified by the JVM whether or not JEI is installed, while this
  * package is only ever touched by JEI's own plugin loader. Every method below that {@code
- * ScreenshotHarness} calls takes and returns only {@code int}/{@code String}/{@code boolean}, so
+ * ScreenshotHarness} calls takes and returns only {@code int}/{@code String}/{@code boolean} or a vanilla type, so
  * referencing this class from there never pulls a JEI type onto that class's own classpath.
  */
 public final class JeiScreenshotHarness {
@@ -56,6 +61,39 @@ public final class JeiScreenshotHarness {
             return false;
         }
         runtime.getRecipesGui().showTypes(List.of(TYPES.get(index)));
+        return true;
+    }
+
+    /** Opens the recipes that make any of {@code stacks}, as pressing R on one does. */
+    public static boolean openRecipes(List<ItemStack> stacks) {
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
+        if (runtime == null) {
+            return false;
+        }
+        var focuses = runtime.getJeiHelpers().getFocusFactory();
+        runtime.getRecipesGui().show(stacks.stream().<IFocus<?>>map(stack ->
+                focuses.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack)).toList());
+        return true;
+    }
+
+    /** Opens the recipes that take {@code stack}, as pressing U on it does. */
+    public static boolean openUses(ItemStack stack) {
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
+        if (runtime == null) {
+            return false;
+        }
+        runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory()
+                .createFocus(RecipeIngredientRole.INPUT, VanillaTypes.ITEM_STACK, stack));
+        return true;
+    }
+
+    /** Types {@code text} into JEI's search box, so its list shows what a player finds with it. */
+    public static boolean search(String text) {
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
+        if (runtime == null) {
+            return false;
+        }
+        runtime.getIngredientFilter().setFilterText(text);
         return true;
     }
 }
