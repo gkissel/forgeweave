@@ -902,6 +902,8 @@
   "forgeweave.configuration.armorOverflow": "Armor Past the Vanilla Limits",
   "forgeweave.configuration.armorReductionCeiling": "Armor Reduction Ceiling",
   "forgeweave.configuration.borderlessGlass": "Borderless Clear Glass",
+  "forgeweave.configuration.brickAnimation": "Animated Smeltery Bricks",
+  "forgeweave.configuration.brickAnimation.tooltip": "If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way. Set to false for still blocks.",
   "forgeweave.configuration.chestsKeepInventory": "Chests Keep Their Contents",
   "forgeweave.configuration.classic": "Classic Preset",
   "forgeweave.configuration.clearGlassPanes": "Clear Glass Panes",
