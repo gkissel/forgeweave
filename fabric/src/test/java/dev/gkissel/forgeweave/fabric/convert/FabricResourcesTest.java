@@ -134,7 +134,7 @@ class FabricResourcesTest {
     @Test
     void blockLayers() throws IOException {
         JsonObject layers = converted("assets/forgeweave/fabric_block_layers.json");
-        assertTrue(layers.getAsJsonArray("minecraft:translucent").toString().contains("\"forgeweave:clear_glass\""), layers.toString());
+        assertTrue(layers.getAsJsonArray("minecraft:translucent").toString().contains("\"forgeweave:borderless_clear_glass\""), layers.toString());
         assertEquals(JsonParser.parseString("{\"minecraft:translucent\": [\"a:two\"], \"minecraft:cutout\": [\"a:child\"]}"),
                 FabricResources.layers(new TreeMap<>(Map.of(
                         "a:child", object("{'variants': {'': {'model': 'a:block/child'}}}"),

@@ -25,6 +25,7 @@ public final class Subscribers {
             "client.ChestScreen",
             "client.CraftingStationScreen",
             "client.CreativeTabRefresh",
+            "client.CrossbowRelease",
             "client.EnergizedTankScreen",
             "client.ForgeweaveBlockEntityRenderers",
             "client.ForgeweaveConfigScreen",
