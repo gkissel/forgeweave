@@ -4,6 +4,9 @@ import java.util.function.Predicate;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,30 +30,39 @@ import dev.gkissel.forgeweave.menu.ToolStationTabs;
 
 /**
  * A player builds a pickaxe at the Tool Station, mines with it until it breaks and repairs it, all with the
- * mouse and the keyboard of a real client. Leaves a picture of each step.
+ * mouse and the keyboard of a real client, in singleplayer and on a dedicated server. Leaves a picture of each step.
  */
 public final class PickaxeClientGameTest implements FabricClientGameTest {
     private ClientGameTestContext context;
-    private TestSingleplayerContext world;
+    private TestServerContext server;
+    private String pictures = "";
 
     @Override
     public void runTest(ClientGameTestContext context) {
         this.context = context;
         context.getInput().resizeWindow(1920, 1080);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            this.world = world;
+            server = world.getServer();
+            play();
+        }
+        // Again on a dedicated server, where everything goes over the network.
+        pictures = "server_";
+        try (TestDedicatedServerContext dedicated = context.worldBuilder().createServer();
+                TestServerConnection connection = dedicated.connect()) {
+            connection.waitForChunksRender();
+            server = dedicated;
             play();
         }
     }
 
     private void play() {
-        world.getServer().runCommand("time set noon");
-        world.getServer().runCommand("gamemode survival @a");
+        server.runCommand("time set noon");
+        server.runCommand("gamemode survival @a");
         BlockPos feet = context.computeOnClient(client -> client.player.blockPosition());
         BlockPos station = feet.relative(Direction.SOUTH, 2);
         BlockPos rock = feet.offset(2, 1, 1);
-        world.getServer().runOnServer(server -> {
-            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        server.runOnServer(running -> {
+            ServerPlayer player = running.getPlayerList().getPlayers().getFirst();
             player.level().setBlockAndUpdate(station, ForgeweaveBlocks.TOOL_STATION.get().defaultBlockState());
             for (int x = 1; x <= 3; x++) {
                 for (int y = 0; y <= 2; y++) {
@@ -87,7 +99,7 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         check("mining must cost durability", held().getDamageValue() >= 1);
 
-        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getMainHandItem().setDamageValue(126));
+        server.runOnServer(running -> running.getPlayerList().getPlayers().getFirst().getMainHandItem().setDamageValue(126));
         context.waitTicks(5);
         BlockPos next = rock.below();
         lookAt(next);
@@ -187,7 +199,7 @@ public final class PickaxeClientGameTest implements FabricClientGameTest {
     }
 
     private void picture(String name) {
-        context.takeScreenshot(name);
+        context.takeScreenshot(pictures + name);
     }
 
     private static void check(String what, boolean holds) {
