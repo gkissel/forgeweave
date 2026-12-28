@@ -1,6 +1,6 @@
 # The Fabric port
 
-The integration branch is `fabric/26.4.1`, cut from `mc/26.4.1`. It targets Minecraft 26.4.1 on Java 25. The study behind it is issue #1492.
+This is `fabric/26.3`, cut from `mc/26.3`, for Minecraft 26.3 on Java 25. The port was written on `fabric/26.4.1` and each older version starts from the next newer one. The study behind it is issue #1492.
 
 ## Module layout
 
@@ -55,6 +55,12 @@ An ingot of molten metal is 144 mB inside the mod, as on NeoForge. Other Fabric 
 Which fluids are metals comes from the fluid tag `forgeweave:ingot_metals`. The Fabric build writes it from the casting recipes, and a pack can add to it. Our own buckets of molten metal hold 1,000 mB for the player and just under seven ingots for other mods (`MetalBuckets`). The smallest amount of metal that crosses is 2 mB.
 
 Fabric API has no energy storage. Mods there share Team Reborn's Energy API (MIT), so the jar carries it and players download nothing. One unit of it is one FE.
+
+### Moving in our fluids
+
+Up to 26.3 the game only knows how things move in water and in lava, and takes any other fluid for air. NeoForge adds that knowledge through `FluidType`. On Fabric, `FluidType` is a class of ours, and `FluidMovementMixin`, `LivingFluidMovementMixin` and `ItemFluidMovementMixin` do the rest: currents push, falls are slowed, breath runs out in the bloods and slimes, items float, and players swim. `FluidPhysicsGameTests` holds both loaders to the numbers NeoForge gives.
+
+Mobs and players are the exception. On NeoForge 26.3.0.99 and 26.3.0.119 nothing alive moves at all inside another mod's fluid, Forgeweave's included: it keeps its speed and stays where it is. Turning our own fluid tracking off changes nothing, so this is NeoForge's. The Fabric build does not copy it. There, a living thing moves in our fluids the way Minecraft 26.4 moves it, and `LivingInFluidGameTests` checks that.
 
 ### Packages and who owns them
 

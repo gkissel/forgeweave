@@ -68,7 +68,7 @@ abstract class BlockMixin implements IBlockExtension {
     @Override
     @Nullable
     public Integer getBeaconColorMultiplier(BlockState state, LevelReader level, BlockPos pos, BlockPos beaconPos) {
-        return (Object) this instanceof BeaconBeamBlock beam ? beam.getColor() : null;
+        return (Object) this instanceof BeaconBeamBlock beam ? beam.getColor().getTextureDiffuseColor() : null;
     }
 
     @Override

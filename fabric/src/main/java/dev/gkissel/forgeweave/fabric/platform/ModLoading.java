@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
+import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -12,6 +13,7 @@ import dev.gkissel.forgeweave.fabric.attachment.EntityData;
 import dev.gkissel.forgeweave.fabric.config.ConfigSync;
 import dev.gkissel.forgeweave.fabric.event.EventBus;
 import dev.gkissel.forgeweave.fabric.event.FabricCallbacks;
+import dev.gkissel.forgeweave.fabric.fluid.BaseFlowingFluid;
 import dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent;
 import dev.gkissel.forgeweave.fabric.loader.ModList;
 import dev.gkissel.forgeweave.fabric.loader.ServerLifecycleHooks;
@@ -33,6 +35,8 @@ import dev.gkissel.forgeweave.fabric.world.SpawnData;
 import dev.gkissel.forgeweave.fabric.world.TagsUpdatedEvent;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.pathfinder.PathType;
 
 /** Takes the mod through the steps NeoForge would, in the same order, from Fabric's one entry point. */
 public final class ModLoading {
@@ -63,7 +67,11 @@ public final class ModLoading {
         bus.post(new RegisterSpawnPlacementsEvent());
         bus.post(new AddPackFindersEvent());
         for (ForgeweaveFluids.MoltenMetal metal : ForgeweaveFluids.all()) {
-            FluidVariantAttributes.register(metal.still().get(), metal.still().get().attributes(metal.temperature()));
+            register(metal.still().get());
+            register(metal.flowing().get());
+            // The game works out from this what mobs think of the ground beside it.
+            PathType path = metal.fluidType().get().pathType();
+            LandPathTypeRegistry.register(metal.block().get(), path, path);
         }
         bus.post(new ModLifecycleEvent.FMLCommonSetupEvent());
         bus.post(new OnDatapackSyncEvent());
@@ -76,9 +84,14 @@ public final class ModLoading {
     private static void sinks() {
         Registrations.sink(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, EntityData::register);
         Registrations.sink(NeoForgeRegistries.Keys.INGREDIENT_TYPES, (id, type) -> type.register(id));
+        Registrations.sink(NeoForgeRegistries.Keys.FLUID_TYPES, (id, type) -> type.named(id));
         // ForgeweaveFabricConditions registers these, along with the ones only Fabric needs.
         Registrations.sink(NeoForgeRegistries.Keys.CONDITION_CODECS, (id, codec) -> {});
         CompoundIngredient.TYPE.register(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "any"));
+    }
+
+    private static void register(Fluid fluid) {
+        FluidVariantAttributes.register(fluid, ((BaseFlowingFluid) fluid).attributes());
     }
 
     private static void callbacks(EventBus bus) {

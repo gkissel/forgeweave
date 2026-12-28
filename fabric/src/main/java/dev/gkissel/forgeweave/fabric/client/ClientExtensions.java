@@ -3,6 +3,8 @@ package dev.gkissel.forgeweave.fabric.client;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.Nullable;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -22,6 +24,8 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -79,6 +83,12 @@ public final class ClientExtensions {
                 List<BlockStateModelPart> output) {
             ((BlockStateModel) this).collectParts(random, output);
         }
+    }
+
+    /** Added to {@code AbstractContainerScreen}. */
+    public interface SlotContents {
+        /** Draws what a screen puts over the stack in a slot. The stack itself is there already. */
+        default void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, @Nullable String count) {}
     }
 
     /** Added to {@code BlockEntityRenderer}. */

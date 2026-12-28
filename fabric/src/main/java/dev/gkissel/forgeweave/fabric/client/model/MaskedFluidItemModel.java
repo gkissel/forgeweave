@@ -121,7 +121,7 @@ public final class MaskedFluidItemModel implements ItemModel {
             Material.Baked still = model.stillMaterial();
             SpriteContents texture = still.sprite().contents();
             Transparency transparency = still.forceTranslucent() ? Transparency.TRANSLUCENT : texture.transparency();
-            BakedQuad.MaterialInfo material = fluid.getLightEmission() > 0 ? glowing(still, transparency)
+            BakedQuad.MaterialInfo material = fluid.getFluidType().getLightLevel() > 0 ? glowing(still, transparency)
                     : BakedQuad.MaterialInfo.of(still, transparency, 0, null, 0);
             List<BakedQuad> faces = new ArrayList<>();
             for (Area area : shape) {

@@ -2,8 +2,7 @@ package dev.gkissel.forgeweave.fabric.client;
 
 import dev.gkissel.forgeweave.fabric.client.model.MaskedFluidItemModel;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.core.Registry;
+import net.minecraft.client.renderer.item.ItemModels;
 
 import dev.gkissel.forgeweave.fabric.platform.ClientLoading;
 
@@ -12,7 +11,6 @@ public final class ForgeweaveFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientLoading.run();
-        Registry.register(BuiltInClientRegistries.ITEM_MODEL_TYPE, MaskedFluidItemModel.ID,
-                MaskedFluidItemModel.Unbaked.MAP_CODEC);
+        ItemModels.ID_MAPPER.put(MaskedFluidItemModel.ID, MaskedFluidItemModel.Unbaked.MAP_CODEC);
     }
 }

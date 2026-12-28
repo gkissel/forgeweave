@@ -22,12 +22,12 @@ import dev.gkissel.forgeweave.fabric.client.IClientItemExtensions;
 @Mixin(HumanoidArmorLayer.class)
 abstract class HumanoidArmorLayerMixin {
     @WrapOperation(method = "renderArmorPiece", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;II)I"))
-    private int forgeweave$model(EquipmentLayerRenderer renderer, EquipmentClientInfo.LayerType type, ResourceKey<?> asset,
+            target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;II)V"))
+    private void forgeweave$model(EquipmentLayerRenderer renderer, EquipmentClientInfo.LayerType type, ResourceKey<?> asset,
             Model<?> model, Object state, ItemStack stack, PoseStack poses, SubmitNodeCollector collector, int light, int outline,
-            Operation<Integer> original) {
+            Operation<Void> original) {
         IClientItemExtensions extensions = ClientRegistrationEvents.RegisterClientExtensionsEvent.of(stack.getItem());
-        return original.call(renderer, type, asset,
+        original.call(renderer, type, asset,
                 extensions == null ? model : extensions.getGenericArmorModel(stack, type, model), state, stack, poses, collector,
                 light, outline);
     }

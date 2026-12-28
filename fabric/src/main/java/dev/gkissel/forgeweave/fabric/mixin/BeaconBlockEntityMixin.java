@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BeaconBeamBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -30,8 +31,8 @@ abstract class BeaconBlockEntityMixin {
         return tint.get() == null ? state : Blocks.STAINED_GLASS.white().defaultBlockState();
     }
 
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/BeaconBeamBlock;getColor()I"))
-    private static int forgeweave$tint(BeaconBeamBlock block, Operation<Integer> original, @Share("tint") LocalRef<Integer> tint) {
-        return tint.get() == null ? original.call(block) : tint.get();
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/DyeColor;getTextureDiffuseColor()I"))
+    private static int forgeweave$tint(DyeColor color, Operation<Integer> original, @Share("tint") LocalRef<Integer> tint) {
+        return tint.get() == null ? original.call(color) : tint.get();
     }
 }

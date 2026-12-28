@@ -22,7 +22,7 @@ public final class EventHooks {
     }
 
     /** @return the ticks the bow counts as drawn for */
-    public static int onArrowLoose(ItemStack bow, Level level, Player player, int charge) {
+    public static int onArrowLoose(ItemStack bow, Level level, Player player, int charge, boolean hasAmmo) {
         return charge;
     }
 

@@ -6,7 +6,7 @@ Shared code does not know about any of this. It listens on `NeoForge.EVENT_BUS` 
 
 ## How the order was found
 
-NeoForge is LGPL, so nobody read its patches. Its event classes document when each event is meant to fire. Everything finer, such as which event comes first and what number a listener reads, was measured: `HookParityGameTests` plays about 200 small scenes and writes down each event with its numbers. The answers in that file were recorded on NeoForge 26.4.1.5-beta. Both loaders run the same file and have to give the same answers.
+NeoForge is LGPL, so nobody read its patches. Its event classes document when each event is meant to fire. Everything finer, such as which event comes first and what number a listener reads, was measured: `HookParityGameTests` plays about 200 small scenes and writes down each event with its numbers. The answers in that file were recorded on NeoForge 26.3.0.99. Both loaders run the same file and have to give the same answers.
 
 ```
 ./gradlew :runGameTestServer -PfwTests='forgeweave:hookparitygametests.*'
@@ -75,7 +75,7 @@ These are added to `Item`, `ItemStack`, `Block` and `BlockState`. The mixins ask
 | `shouldCauseReequipAnimation`, `shouldCauseBlockBreakReset` | No arm dip or restart when durability changes | Fabric API, `FabricItem` |
 | `getBeaconColorMultiplier`, `isStickyBlock`, `getBounceRestitution` | Clear glass, coloured slime, congealed slime | Mixin |
 
-Whether a tool can harvest a block, and how long an axe hit disables a shield, are vanilla methods and components on 26.4.1 and need no hook. Forgeweave has no elytra item, and its worn effects run on `PlayerTickEvent` and vanilla's `inventoryTick`.
+Whether a tool can harvest a block, and how long an axe hit disables a shield, are vanilla methods and components on 26.3 and need no hook. Forgeweave has no elytra item, and its worn effects run on `PlayerTickEvent` and vanilla's `inventoryTick`.
 
 ## Known differences
 
@@ -86,14 +86,14 @@ Whether a tool can harvest a block, and how long an axe hit disables a shield, a
 - A listener cannot move the target of an ender pearl.
 - An item that wants its own entity gets it at the end of the tick it was dropped in.
 
-On NeoForge 26.4.1, `LivingHealEvent` does not fire for healing from food, from feeding a mob or over time. Vanilla moved that to a method of its own, `healNaturally`, and the Fabric event keeps to the same rule. Grievous Wound and Mendward reach that healing through `LivingEntityHealMixin`, which is in the root's `forgeweave.vanilla.mixins.json` and runs on both loaders. `NaturalHealingGameTests` checks the numbers on both.
+`LivingHealEvent` fires for every kind of healing on 26.3, food and time included. 26.4 splits the last two off, and the 26.4.1 branch has a mixin for them that this one does not need.
 
 ## Living with other mods
 
 The mixins use MixinExtras and never `@Overwrite` or `@Redirect`. Where two mods wrap the same call, both run. Where a hook has nothing to say, the value passes through as it came.
 
 
-The parity GameTests were also run with other mods in `fabric/run/gametest/mods`, on 2026-12-28:
+The parity GameTests were also run with other mods in `fabric/run/gametest/mods` on the 26.4.1 branch, on 2026-12-28:
 
 | Mods | Result |
 | --- | --- |
@@ -114,4 +114,4 @@ What to expect from the mods most likely to meet these hooks:
 | Graves | `dropAllDeathLoot` | It steps in before the inventory is dropped, so a soulbound tool may end up in the grave. Not tested |
 | Additional Entity Attributes 2.2.5 | None | With the second set of mods it crashed the test world while refreshing attributes. No Forgeweave code was involved, and without it the crash was gone. It is left out of the table above |
 
-Methods that Forgeweave adds to vanilla classes can share a name with another mod's. For `Item`, `ItemStack`, `Block` and `BlockState` the mixins put real methods in the class, because two mods that each add only a default interface method of one shape crash the game when it is called. The same goes for the interfaces added straight from `forgeweave.classtweaker`: `AddedMethods`, a mixin plugin, writes their methods into the classes when they load, and `AddedMethodsGameTests` checks that none is left out. If another mod's mixin adds a method of the same name and shape, one of the two is kept and both mods call it. Porting Lib is the library most likely to use the same names, and has no build for 26.4.1.
+Methods that Forgeweave adds to vanilla classes can share a name with another mod's. For `Item`, `ItemStack`, `Block` and `BlockState` the mixins put real methods in the class, because two mods that each add only a default interface method of one shape crash the game when it is called. The same goes for the interfaces added straight from `forgeweave.classtweaker`: `AddedMethods`, a mixin plugin, writes their methods into the classes when they load, and `AddedMethodsGameTests` checks that none is left out. If another mod's mixin adds a method of the same name and shape, one of the two is kept and both mods call it. Porting Lib is the library most likely to use the same names, and has no build for 26.3.

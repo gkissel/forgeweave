@@ -8,7 +8,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -17,18 +16,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 import dev.gkissel.forgeweave.client.CrossbowChargeArmPose;
-import dev.gkissel.forgeweave.client.ForgeweaveClientRegistries;
 import dev.gkissel.forgeweave.client.TwoHandedPose;
 import dev.gkissel.forgeweave.fabric.client.ClientEvents;
 import dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents;
-import dev.gkissel.forgeweave.fabric.client.NeoForgeClientRegistries;
-import dev.gkissel.forgeweave.fabric.client.VanillaHudLayers;
+import dev.gkissel.forgeweave.fabric.client.VanillaGuiLayers;
 import dev.gkissel.forgeweave.fabric.config.ConfigSync;
 import dev.gkissel.forgeweave.fabric.config.ModConfig;
 import dev.gkissel.forgeweave.fabric.event.EventBus;
@@ -36,7 +32,6 @@ import dev.gkissel.forgeweave.fabric.item.CommonHooks;
 import dev.gkissel.forgeweave.fabric.loader.ModLifecycleEvent;
 import dev.gkissel.forgeweave.fabric.network.IPayloadContext;
 import dev.gkissel.forgeweave.fabric.network.PayloadRegistrar;
-import dev.gkissel.forgeweave.fabric.registry.Registrations;
 import dev.gkissel.forgeweave.fabric.world.BlockEntityExtension;
 import dev.gkissel.forgeweave.fabric.world.SpawnData;
 import dev.gkissel.forgeweave.fabric.world.TooltipFlagExtension;
@@ -58,11 +53,13 @@ public final class ClientLoading {
         CommonHooks.clientRegistries = () -> Minecraft.getInstance().level == null ? null
                 : Minecraft.getInstance().level.registryAccess();
 
-        Registrations.addRoot(BuiltInClientRegistries.REGISTRY);
-        Registrations.sink(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, CustomUnbakedBlockStateModel::register);
-        new ForgeweaveClientRegistries(bus);
-        Registrations.run();
-
+        bus.post(new ClientRegistrationEvents.RegisterItemModelsEvent());
+        bus.post(new ClientRegistrationEvents.RegisterBlockStateModels());
+        bus.post(new ClientRegistrationEvents.RegisterConditionalItemModelPropertyEvent());
+        bus.post(new ClientRegistrationEvents.RegisterRangeSelectItemModelPropertyEvent());
+        bus.post(new ClientRegistrationEvents.RegisterMenuScreensEvent());
+        bus.post(new ClientRegistrationEvents.EntityRenderersEvent.RegisterRenderers());
+        bus.post(new ClientRegistrationEvents.RegisterParticleProvidersEvent());
         bus.post(new ClientRegistrationEvents.RegisterPictureInPictureRenderersEvent());
         bus.post(new ClientRegistrationEvents.RegisterParticleGroupsEvent());
         bus.post(new ClientRegistrationEvents.RegisterFluidModelsEvent());
@@ -128,9 +125,9 @@ public final class ClientLoading {
     }
 
     private static void drawing(EventBus bus) {
-        HudElementRegistry.replaceElement(VanillaHudLayers.CROSSHAIR, original -> graphics -> {
-            if (!bus.post(new ClientEvents.RenderHudLayerEvent.Pre(VanillaHudLayers.CROSSHAIR, graphics)).isCanceled()) {
-                original.extractRenderState(graphics);
+        HudElementRegistry.replaceElement(VanillaGuiLayers.CROSSHAIR, original -> (graphics, delta) -> {
+            if (!bus.post(new ClientEvents.RenderGuiLayerEvent.Pre(VanillaGuiLayers.CROSSHAIR, graphics)).isCanceled()) {
+                original.extractRenderState(graphics, delta);
             }
         });
 

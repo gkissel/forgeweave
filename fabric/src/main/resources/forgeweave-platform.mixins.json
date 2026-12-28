@@ -7,7 +7,11 @@
     "AddedInterfaceMethodsMixin",
     "AddedMethodsMixin",
     "BlockEntityMixin",
+    "EntityFluidInteractionMixin",
     "EntityMixin",
+    "FluidMovementMixin",
+    "ItemFluidMovementMixin",
+    "LivingFluidMovementMixin",
     "ItemStackTooltipMixin",
     "LivingEntityMixin",
     "MobEffectInstanceMixin",
@@ -15,6 +19,7 @@
   ],
   "client": [
     "client.AddedInterfaceMethodsMixin",
+    "client.AbstractContainerScreenMixin",
     "client.AddedMethodsMixin",
     "client.ArmPoseMixin",
     "client.AvatarRendererMixin",
@@ -25,7 +30,8 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.ItemTooltipMixin",
-    "client.LocalPlayerMixin"
+    "client.LocalPlayerMixin",
+    "client.SwimSprintMixin"
   ],
   "injectors": {
     "defaultRequire": 1

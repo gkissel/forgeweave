@@ -25,6 +25,8 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import dev.gkissel.forgeweave.fabric.fluid.FluidType;
+
 /**
  * An amount of a fluid in millibuckets, a bucket being 1000. It saves in the shape NeoForge gives it
  * ({@code id}, {@code amount} and optional {@code components}), so a world opens on either loader.
@@ -98,6 +100,10 @@ public final class FluidStack {
 
     public Fluid getFluid() {
         return isEmpty() ? Fluids.EMPTY : fluid.value();
+    }
+
+    public FluidType getFluidType() {
+        return getFluid().getFluidType();
     }
 
     public Holder<Fluid> typeHolder() {

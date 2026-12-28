@@ -57,7 +57,7 @@ public final class ClientEvents {
     }
 
     /** One part of the heads-up display. */
-    public static final class RenderHudLayerEvent {
+    public static final class RenderGuiLayerEvent {
         /** It is about to be drawn. Cancelling leaves it out. */
         public static final class Pre extends Event implements ICancellableEvent {
             private final Identifier name;
@@ -88,7 +88,7 @@ public final class ClientEvents {
             }
         }
 
-        private RenderHudLayerEvent() {}
+        private RenderGuiLayerEvent() {}
     }
 
     /** An item tooltip. */

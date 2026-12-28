@@ -29,7 +29,7 @@ public final class MetalBuckets {
     public static void register() {
         Map<Fluid, BucketItem> ours = new HashMap<>();
         for (Fluid fluid : BuiltInRegistries.FLUID) {
-            if (BuiltInRegistries.ITEM.getValue(fluid.getBucket()) instanceof BucketItem bucket && fluid.isSource(fluid.defaultFluidState())
+            if (fluid.getBucket() instanceof BucketItem bucket && fluid.isSource(fluid.defaultFluidState())
                     && BuiltInRegistries.FLUID.getKey(fluid).getNamespace().equals("forgeweave")) {
                 ours.put(fluid, bucket);
                 FluidVariant variant = FluidVariant.of(fluid);

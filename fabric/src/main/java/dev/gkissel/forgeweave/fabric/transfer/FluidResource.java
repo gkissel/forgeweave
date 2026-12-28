@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.level.material.Fluid;
 
+import dev.gkissel.forgeweave.fabric.fluid.FluidType;
+
 /** A fluid and its components, without an amount. */
 public final class FluidResource implements Resource {
     public static final FluidResource EMPTY = new FluidResource(FluidVariant.blank());
@@ -37,6 +39,10 @@ public final class FluidResource implements Resource {
 
     public Fluid getFluid() {
         return variant.getFluid();
+    }
+
+    public FluidType getFluidType() {
+        return getFluid().getFluidType();
     }
 
     public DataComponentPatch getComponentsPatch() {

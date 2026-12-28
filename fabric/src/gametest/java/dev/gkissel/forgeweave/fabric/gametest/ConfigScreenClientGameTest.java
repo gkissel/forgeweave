@@ -19,7 +19,7 @@ import dev.gkissel.forgeweave.fabric.loader.ModList;
 
 /** Opens the config screen from the title screen, changes an option, and looks for it in the config. */
 public final class ConfigScreenClientGameTest implements FabricClientGameTest {
-    private static final KeyEvent ENTER = new KeyEvent(257, 0, 0, false);
+    private static final KeyEvent ENTER = new KeyEvent(257, 0, 0);
 
     @Override
     public void runTest(ClientGameTestContext context) {

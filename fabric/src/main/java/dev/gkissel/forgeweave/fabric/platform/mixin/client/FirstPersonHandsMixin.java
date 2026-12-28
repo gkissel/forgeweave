@@ -50,7 +50,7 @@ abstract class FirstPersonHandsMixin {
         if (extensions != null && player.avatarRenderState != null) {
             HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.avatarRenderState.mainArm
                     : player.avatarRenderState.mainArm.getOpposite();
-            ours = extensions.applyCustomHandTransform(start.get(), player, arm, stack, partialTick, equip, swing);
+            ours = extensions.applyForgeHandTransform(start.get(), player, arm, stack, partialTick, equip, swing);
         }
         original.call(item, ours ? start.get() : poses, collector, light, overlay, outline);
     }

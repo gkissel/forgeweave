@@ -38,7 +38,7 @@ public interface IClientItemExtensions {
     }
 
     /** Places it in the first-person hand, or returns {@code false} for the game's own way. */
-    default boolean applyCustomHandTransform(PoseStack poseStack, PlayerRenderState renderState, HumanoidArm arm,
+    default boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState renderState, HumanoidArm arm,
             ItemStack stack, float partialTick, float equipProcess, float swingProcess) {
         return false;
     }

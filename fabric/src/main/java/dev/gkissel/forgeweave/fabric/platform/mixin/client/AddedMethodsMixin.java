@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
         "net.minecraft.client.Minecraft",
         "net.minecraft.client.resources.language.LanguageManager",
         "net.minecraft.client.renderer.block.BlockModelRenderState",
-        "net.minecraft.client.KeyMapping"
+        "net.minecraft.client.KeyMapping",
+        "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen"
 })
 abstract class AddedMethodsMixin {}

@@ -18,6 +18,11 @@ accessible	field	net/minecraft/world/entity/Entity	fluidInteraction	Lnet/minecra
 accessible	method	net/minecraft/world/entity/EntityFluidInteraction	getOrCreateTrackerFor	(Lnet/minecraft/core/Holder;)Lnet/minecraft/world/entity/EntityFluidInteraction$Tracker;
 accessible	class	net/minecraft/world/entity/EntityFluidInteraction$Tracker
 accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	height	D
+accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	eyesInside	Z
+accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	fluidType	Lnet/minecraft/core/Holder;
+accessible	field	net/minecraft/world/entity/EntityFluidInteraction	fluidTrackers	Ljava/util/List;
+accessible	class	net/minecraft/world/entity/EntityFluidInteraction$CurrentAccumulator
+accessible	method	net/minecraft/world/entity/EntityFluidInteraction$CurrentAccumulator	<init>	()V
 
 # Private things NeoForge opens for every mod.
 accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
@@ -34,7 +39,7 @@ accessible	method	net/minecraft/client/particle/CritParticle	<init>	(Lnet/minecr
 accessible	method	net/minecraft/client/gui/GuiGraphicsExtractor	componentHoverEffect	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V
 accessible	class	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
 accessible	field	net/minecraft/client/renderer/entity/EntityRenderDispatcher	blockModelResolver	Lnet/minecraft/client/renderer/block/BlockModelResolver;
-accessible	method	net/minecraft/client/resources/model/cuboid/ItemModelGenerator	bakeSideFaces	(Lnet/minecraft/client/resources/model/geometry/QuadCollection$Builder;Lnet/minecraft/client/resources/model/ModelBaker$Interner;Lnet/minecraft/client/renderer/block/dispatch/ModelState;Lnet/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo;I)V
+accessible	method	net/minecraft/client/resources/model/cuboid/ItemModelGenerator	bakeSideFaces	(Lnet/minecraft/client/resources/model/geometry/QuadCollection$Builder;Lnet/minecraft/client/resources/model/ModelBaker$Interner;Lnet/minecraft/client/renderer/block/dispatch/ModelState;Lnet/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo;)V
 
 # Only the GameTests reach these.
 accessible	field	net/minecraft/world/item/crafting/RecipeManager	recipes	Lnet/minecraft/world/item/crafting/RecipeMap;
@@ -43,9 +48,9 @@ accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Chan
 accessible	field	net/minecraft/gametest/framework/GameTestHelper	testInfo	Lnet/minecraft/gametest/framework/GameTestInfo;
 accessible	field	net/minecraft/world/entity/item/ItemEntity	age	I
 accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+accessible	field	net/minecraft/world/item/BucketItem	content	Lnet/minecraft/world/level/material/Fluid;
 
 # Methods NeoForge adds to the game's classes, for the ones shared code calls or overrides.
-inject-interface	net/minecraft/world/MenuProvider	dev/gkissel/forgeweave/fabric/menu/MenuDataWriter
 inject-interface	net/minecraft/network/protocol/configuration/ServerConfigurationPacketListener	dev/gkissel/forgeweave/fabric/network/RegisterConfigurationTasksEvent$Channels
 inject-interface	net/minecraft/world/level/Level	dev/gkissel/forgeweave/fabric/world/LevelExtension
 inject-interface	net/minecraft/world/level/block/entity/BlockEntity	dev/gkissel/forgeweave/fabric/world/BlockEntityExtension
@@ -54,8 +59,10 @@ inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric
 inject-interface	net/minecraft/world/level/storage/ValueOutput	dev/gkissel/forgeweave/fabric/attachment/ValueIOSerializable$Output
 inject-interface	net/minecraft/world/level/storage/ValueInput	dev/gkissel/forgeweave/fabric/attachment/ValueIOSerializable$Input
 inject-interface	net/minecraft/world/level/material/Fluid	dev/gkissel/forgeweave/fabric/fluid/FluidExtension
-inject-interface	net/minecraft/world/level/material/Fluid$Properties	dev/gkissel/forgeweave/fabric/fluid/FluidPropertiesExtension
-inject-interface	net/minecraft/core/Holder$Reference	dev/gkissel/forgeweave/fabric/data/NeoForgeDataMaps$Lookup<TT;>
+inject-interface	net/minecraft/world/entity/EntityFluidInteraction	dev/gkissel/forgeweave/fabric/fluid/FluidTracking
+inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric/fluid/FluidTracking$Of
+inject-interface	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	dev/gkissel/forgeweave/fabric/client/ClientExtensions$SlotContents
+inject-interface	net/minecraft/world/level/material/FluidState	dev/gkissel/forgeweave/fabric/fluid/FluidExtension$State
 inject-interface	net/minecraft/world/item/crafting/Ingredient	dev/gkissel/forgeweave/fabric/recipe/IngredientExtension
 inject-interface	net/minecraft/client/renderer/block/BlockAndTintGetter	dev/gkissel/forgeweave/fabric/world/ModelData$Getter
 inject-interface	net/minecraft/client/renderer/block/FluidModel	dev/gkissel/forgeweave/fabric/client/FluidTintSource$Model

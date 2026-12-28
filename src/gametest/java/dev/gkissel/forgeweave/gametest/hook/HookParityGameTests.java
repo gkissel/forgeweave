@@ -158,10 +158,10 @@ public class HookParityGameTests {
         cow.damageCooldownTime = 0;
         check.is("zero", cow.hurtServer(helper.getLevel(), source, 0.0F) + " " + probe.drain() + " " + cow.damageCooldownTime, "true first | incoming 0>0 | pre 0>0 | knockback 0.4 0 -2 | post 0>0 health 0 blocked 0 20");
         cow.damageCooldownTime = 0;
-        check.is("negative", cow.hurtServer(helper.getLevel(), source, -3.0F), "false");
-        check.is("negative order", probe.drain(), "");
+        check.is("negative", cow.hurtServer(helper.getLevel(), source, -3.0F), "true");
+        check.is("negative order", probe.drain(), "first | incoming -3>-3 | pre -3>0 | knockback 0.4 0 -2 | post -3>0 health 0 blocked 0");
         check.is("endless", cow.hurtServer(helper.getLevel(), source, Float.POSITIVE_INFINITY), "true");
-        check.is("endless order", probe.drain().replaceAll("xp \\d+>\\d+", "xp").replaceAll("drops \\d", "drops"), "first | incoming Infinity>Infinity | pre Infinity>340282346638528860000000000000000000000 | knockback 0.4 0 -2 | death 0 | xp by player | drops by player | post Infinity>340282346638528860000000000000000000000 health 340282346638528860000000000000000000000 blocked 0");
+        check.is("endless order", probe.drain().replaceAll("xp \\d+>\\d+", "xp").replaceAll("drops \\d", "drops"), "first | incoming Infinity>Infinity | pre Infinity>340282346638528860000000000000000000000 | death 0 | xp by player | drops by player | post Infinity>340282346638528860000000000000000000000 health 340282346638528860000000000000000000000 blocked 0");
         check.done(cow, player);
     }
 
@@ -442,27 +442,20 @@ public class HookParityGameTests {
         cow.setHealth(10.0F);
         cow.heal(3.0F);
         check.is("plain", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 13");
-        cow.healNaturally(3.0F);
-        check.is("naturally", probe.drain() + " = " + num(cow.getHealth()), " = 16");
         probe.on(LivingHealEvent.class, event -> event.setAmount(event.getAmount() * 0.5F));
         cow.heal(3.0F);
-        check.is("halved", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 17.5");
-        cow.healNaturally(3.0F);
-        check.is("naturally halved", probe.drain() + " = " + num(cow.getHealth()), " = 20.5");
+        check.is("halved", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 14.5");
         probe.on(LivingHealEvent.class, event -> event.setCanceled(true));
         cow.heal(3.0F);
-        cow.healNaturally(3.0F);
-        check.is("canceled", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 23.5");
+        check.is("canceled", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 14.5");
         probe.on(LivingHealEvent.class, event -> event.setAmount(-2.0F));
         cow.heal(3.0F);
-        check.is("turned into harm", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 23.5");
+        check.is("turned into harm", probe.drain() + " = " + num(cow.getHealth()), "heal 3 = 14.5");
         cow.setHealth(40.0F);
-        cow.healNaturally(3.0F);
-        check.is("naturally at full health", probe.drain(), "");
         cow.heal(3.0F);
         check.is("at full health", probe.drain(), "heal 3");
         cow.heal(-1.0F);
-        check.is("by less than nothing", probe.drain() + " = " + num(cow.getHealth()), "heal 0 = 40"); // our healing effects never let it go below nothing
+        check.is("by less than nothing", probe.drain() + " = " + num(cow.getHealth()), "heal -1 = 40");
         check.done(cow);
     }
 

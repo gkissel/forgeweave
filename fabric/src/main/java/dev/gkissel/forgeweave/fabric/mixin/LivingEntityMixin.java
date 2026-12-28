@@ -153,7 +153,7 @@ abstract class LivingEntityMixin implements TeleportHolder {
     }
 
     /** The product of everything vanilla counts, before it is held between 0 and 10. */
-    @ModifyArg(method = "getVisibilityPercent", index = 0, at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(DDD)D"))
+    @ModifyArg(method = "getVisibilityPercent", index = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(DDD)D"))
     private double forgeweave$visibility(double visibility, @Local(argsOnly = true) @Nullable Entity looking) {
         return NeoForge.EVENT_BUS.post(new LivingEvent.LivingVisibilityEvent((LivingEntity) (Object) this, looking, visibility))
                 .getVisibilityModifier();

@@ -1,7 +1,5 @@
 package dev.gkissel.forgeweave.fabric.mixin;
 
-import java.util.Optional;
-
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -62,10 +60,6 @@ abstract class LivingEntityDamageMixin implements BlowHolder {
     @Inject(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isSleeping()Z"), cancellable = true)
     private void forgeweave$incoming(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir,
             @Local(argsOnly = true) LocalFloatRef damage) {
-        if (damage.get() < 0.0F) {
-            cir.setReturnValue(false); // as on NeoForge, where vanilla would go on with 0
-            return;
-        }
         LivingIncomingDamageEvent event = GameHooks.incoming((LivingEntity) (Object) this, source, damage.get(), forgeweave$blow, 20);
         if (event.isCanceled()) {
             cir.setReturnValue(false);
@@ -87,20 +81,19 @@ abstract class LivingEntityDamageMixin implements BlowHolder {
         }
     }
 
-    /** Ordinal 1 is the call for a blow that does damage; 0 is a wind charge or the like, which does none. */
-    @WrapOperation(method = "applyItemBlocking", at = @At(value = "INVOKE", ordinal = 1,
-            target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)Ljava/util/Optional;"))
-    private Optional<Float> forgeweave$shieldBlock(BlocksAttacks shield, DamageSource source, float damage, double angle,
-            Operation<Optional<Float>> original, @Cancellable CallbackInfoReturnable<Optional<Float>> cir) {
-        Optional<Float> covered = original.call(shield, source, damage, angle);
+    @WrapOperation(method = "applyItemBlocking", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)F"))
+    private float forgeweave$shieldBlock(BlocksAttacks shield, DamageSource source, float damage, double angle,
+            Operation<Float> original, @Cancellable CallbackInfoReturnable<Float> cir) {
+        float covered = original.call(shield, source, damage, angle);
         if (forgeweave$blow == null) {
             return covered;
         }
-        float blocked = GameHooks.shieldBlock((LivingEntity) (Object) this, forgeweave$blow, covered.orElse(0.0F));
+        float blocked = GameHooks.shieldBlock((LivingEntity) (Object) this, forgeweave$blow, covered);
         if (blocked < 0.0F) {
-            cir.setReturnValue(Optional.empty()); // before the shield wears
+            cir.setReturnValue(0.0F); // before the shield wears
         }
-        return blocked > 0.0F ? Optional.of(blocked) : Optional.empty();
+        return Math.max(0.0F, blocked);
     }
 
     @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE",

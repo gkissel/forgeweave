@@ -24,8 +24,8 @@ public class ResourceHandlerSlot extends Slot {
     private ItemStack original = ItemStack.EMPTY;
 
     public ResourceHandlerSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> modifier, int index,
-            int x, int y, Section section) {
-        super(NO_CONTAINER, index, x, y, section);
+            int x, int y) {
+        super(NO_CONTAINER, index, x, y);
         this.handler = handler;
         this.modifier = modifier;
         this.slotIndex = index;

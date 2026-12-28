@@ -10,8 +10,12 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
+import com.mojang.serialization.MapCodec;
+
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
@@ -19,17 +23,41 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleGroup;
+import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.ItemModels;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluid;
 
 import dev.gkissel.forgeweave.fabric.event.Event;
@@ -52,8 +80,11 @@ public final class ClientRegistrationEvents {
 
     /** Asks how fluids look. */
     public static final class RegisterFluidModelsEvent extends Event {
-        public void register(Supplier<? extends Fluid> fluid, FluidModel.Unbaked model) {
-            FluidRenderingRegistry.register(fluid.get(), model);
+        @SafeVarargs
+        public final void register(FluidModel.Unbaked model, Supplier<? extends Fluid>... fluids) {
+            for (Supplier<? extends Fluid> fluid : fluids) {
+                FluidRenderingRegistry.register(fluid.get(), model);
+            }
         }
     }
 
@@ -125,6 +156,66 @@ public final class ClientRegistrationEvents {
 
         public void registerAvatarEntityModifier(AvatarRenderStateModifier modifier) {
             AVATAR.add(modifier);
+        }
+    }
+
+    /** Asks for the screens of menus. */
+    public static final class RegisterMenuScreensEvent extends Event {
+        public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> menu,
+                MenuScreens.ScreenConstructor<M, U> screen) {
+            MenuScreens.register(menu, screen);
+        }
+    }
+
+    /** What draws entities and block entities. */
+    public static final class EntityRenderersEvent {
+        /** Asks for it. */
+        public static final class RegisterRenderers extends Event {
+            public <T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> renderer) {
+                EntityRenderers.register(type, renderer);
+            }
+
+            public <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(
+                    BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> renderer) {
+                BlockEntityRenderers.register(type, renderer);
+            }
+        }
+
+        private EntityRenderersEvent() {}
+    }
+
+    /** Asks for what draws a particle. */
+    public static final class RegisterParticleProvidersEvent extends Event {
+        public <T extends ParticleOptions> void registerSpriteSet(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> provider) {
+            ParticleProviderRegistry.getInstance().register(type, provider::apply);
+        }
+    }
+
+    /** Asks for kinds of item models. */
+    public static final class RegisterItemModelsEvent extends Event {
+        public void register(Identifier id, MapCodec<? extends ItemModel.Unbaked> codec) {
+            ItemModels.ID_MAPPER.put(id, codec);
+        }
+    }
+
+    /** Asks for kinds of block models. */
+    public static final class RegisterBlockStateModels extends Event {
+        public void registerModel(Identifier id, MapCodec<? extends CustomUnbakedBlockStateModel> codec) {
+            CustomUnbakedBlockStateModel.register(id, codec);
+        }
+    }
+
+    /** Asks for yes-or-no questions an item model can ask. */
+    public static final class RegisterConditionalItemModelPropertyEvent extends Event {
+        public void register(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec) {
+            ConditionalItemModelProperties.ID_MAPPER.put(id, codec);
+        }
+    }
+
+    /** Asks for numbers an item model can go by. */
+    public static final class RegisterRangeSelectItemModelPropertyEvent extends Event {
+        public void register(Identifier id, MapCodec<? extends RangeSelectItemModelProperty> codec) {
+            RangeSelectItemModelProperties.ID_MAPPER.put(id, codec);
         }
     }
 
