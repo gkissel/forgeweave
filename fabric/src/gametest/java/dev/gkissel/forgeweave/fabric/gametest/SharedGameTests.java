@@ -7,7 +7,6 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
@@ -57,13 +56,14 @@ public final class SharedGameTests implements ModInitializer {
         });
         DynamicRegistrySetupCallback.EVENT.register(view -> view.getOptional(Registries.TEST_INSTANCE).ifPresent(instances ->
                 view.getOptional(Registries.TEST_ENVIRONMENT).ifPresent(environments -> {
-                    Holder<TestEnvironmentDefinition<?>> plain = Registry.registerForHolder(environments,
-                            Identifier.fromNamespaceAndPath("forgeweave", "default"), new TestEnvironmentDefinition.AllOf(List.of()));
+                    Holder<TestEnvironmentDefinition<?>> clear = Registry.registerForHolder(environments,
+                            Identifier.fromNamespaceAndPath("forgeweave", "default"),
+                            new TestEnvironmentDefinition.Weather(TestEnvironmentDefinition.Weather.Type.CLEAR));
                     tests.forEach((id, entry) -> {
                         GameTest spec = entry.spec();
                         Registry.register(instances, id, new FunctionGameTestInstance(
                                 ResourceKey.create(Registries.TEST_FUNCTION, id),
-                                new TestData<>(plain, Level.OVERWORLD,
+                                new TestData<>(clear, Level.OVERWORLD,
                                         Identifier.fromNamespaceAndPath(entry.namespace(), spec.template()),
                                         spec.timeoutTicks(), spec.setupTicks(), spec.required(), Rotation.NONE, false, 1, 1,
                                         spec.skyAccess(), 0)));
