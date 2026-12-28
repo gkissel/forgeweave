@@ -31,7 +31,7 @@ import net.minecraft.util.RandomSource;
  *
  * <p>Faces outward like the drain and the core do.
  */
-public class SearedDuctBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class SearedDuctBlock extends HorizontalDirectionalBlock implements EntityBlock, TierSpread.Wearer {
     public static final MapCodec<SearedDuctBlock> CODEC = simpleCodec(SearedDuctBlock::new);
 
     public SearedDuctBlock(Properties properties) {
