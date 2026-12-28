@@ -233,6 +233,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.stationPreviewModel.tooltip",
                 "What the Tool Station, Tool Forge and Modifier Worktable preview their result on:"
                         + " an armor stand, or your own character in your skin.");
+        add("forgeweave.configuration.tierChangeAnimation", "Tier Change Animation");
+        add("forgeweave.configuration.tierChangeAnimation.tooltip",
+                "What you see and hear while a smeltery's walls change to a new tier. Full spreads goo from block to block."
+                        + " Reduced fades each block to its new look, with no goo, drops or sound."
+                        + " Off changes each block at once.");
         add("itemGroup.forgeweave.general", "Forgeweave General Items");
         // #719 -- the veinmine hold-key in vanilla's Controls menu (client/VeinmineKeyMapping).
         add("key.categories.forgeweave", "Forgeweave");

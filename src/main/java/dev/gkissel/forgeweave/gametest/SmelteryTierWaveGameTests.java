@@ -17,7 +17,7 @@ import dev.gkissel.forgeweave.block.SmelteryCore;
 /**
  * The walls follow the core's tier ({@link SearedTier}): forming a smeltery around a higher core
  * re-skins every wall and floor block in its shell -- bricks, another seared style, glass, the tank,
- * a drain -- the change spreads out from the core over about three seconds rather than landing all
+ * a drain -- the change creeps out from the core from block to block ({@code GooPath}) rather than landing all
  * at once, and swapping a Standard Core back in undoes it the same way.
  */
 @GameTestHolder(Forgeweave.MODID)
@@ -30,9 +30,6 @@ public class SmelteryTierWaveGameTests {
     /** The wall block farthest from the core: the far corner of the +X wall, top course. */
     private static final BlockPos FARTHEST_BLOCK = new BlockPos(WIDTH + 1, 1 + HEIGHT, DEPTH);
 
-    /** The brick right next to the core in the same wall. */
-    private static final BlockPos NEAREST_BLOCK = SmelteryGameTests.CORE_POS.south();
-
     @GameTest(template = "smeltery", timeoutTicks = 200)
     public static void wallsTakeTheCoresTierSpreadingOutFromIt(GameTestHelper helper) {
         buildMixedWalls(helper);
@@ -40,10 +37,7 @@ public class SmelteryTierWaveGameTests {
 
         helper.startSequence()
                 .thenIdle(10)
-                .thenExecute(() -> {
-                    assertTier(helper, NEAREST_BLOCK, SmelteryCore.NETHER);
-                    assertTier(helper, FARTHEST_BLOCK, SmelteryCore.STANDARD);
-                })
+                .thenExecute(() -> assertTier(helper, FARTHEST_BLOCK, SmelteryCore.STANDARD))
                 .thenWaitUntil(() -> assertEveryWallBlockIs(helper, SmelteryCore.NETHER))
                 .thenSucceed();
     }

@@ -4,6 +4,105 @@
     {"type": "directory", "source": "derived/tools", "prefix": "derived/tools/"},
     {"type": "directory", "source": "derived/block", "prefix": "derived/block/"},
     {"type": "directory", "source": "tools", "prefix": "tools/"},
-    {"type": "directory", "source": "material_finishes", "prefix": "material_finishes/"}
+    {"type": "directory", "source": "material_finishes", "prefix": "material_finishes/"},
+    {"type": "directory", "source": "mortar", "prefix": "mortar/"},
+    {
+      "type": "paletted_permutations",
+      "palette_key": "forgeweave:mortar_heat/palette/key",
+      "permutations": {
+        "standard_1": "forgeweave:mortar_heat/palette/standard_1",
+        "standard_2": "forgeweave:mortar_heat/palette/standard_2",
+        "standard_3": "forgeweave:mortar_heat/palette/standard_3",
+        "standard_4": "forgeweave:mortar_heat/palette/standard_4",
+        "nether_1": "forgeweave:mortar_heat/palette/nether_1",
+        "nether_2": "forgeweave:mortar_heat/palette/nether_2",
+        "nether_3": "forgeweave:mortar_heat/palette/nether_3",
+        "nether_4": "forgeweave:mortar_heat/palette/nether_4",
+        "end_1": "forgeweave:mortar_heat/palette/end_1",
+        "end_2": "forgeweave:mortar_heat/palette/end_2",
+        "end_3": "forgeweave:mortar_heat/palette/end_3",
+        "end_4": "forgeweave:mortar_heat/palette/end_4",
+        "deep_1": "forgeweave:mortar_heat/palette/deep_1",
+        "deep_2": "forgeweave:mortar_heat/palette/deep_2",
+        "deep_3": "forgeweave:mortar_heat/palette/deep_3",
+        "deep_4": "forgeweave:mortar_heat/palette/deep_4"
+      },
+      "textures": [
+        "forgeweave:mortar_heat/alloy_caster_front", "forgeweave:mortar_heat/alloy_caster_front_active", "forgeweave:mortar_heat/alloy_caster_front_open",
+        "forgeweave:mortar_heat/caster_hub_front", "forgeweave:mortar_heat/caster_hub_front_active", "forgeweave:mortar_heat/channel_in",
+        "forgeweave:mortar_heat/channel_out", "forgeweave:mortar_heat/energized_tank_side", "forgeweave:mortar_heat/energized_tank_side_overdrive",
+        "forgeweave:mortar_heat/energized_tank_top", "forgeweave:mortar_heat/energized_tank_top_overdrive", "forgeweave:mortar_heat/faucet",
+        "forgeweave:mortar_heat/seared_brace", "forgeweave:mortar_heat/seared_bricks", "forgeweave:mortar_heat/seared_caster_front",
+        "forgeweave:mortar_heat/seared_caster_front_active", "forgeweave:mortar_heat/seared_chiseled_stone", "forgeweave:mortar_heat/seared_chute_side",
+        "forgeweave:mortar_heat/seared_chute_top", "forgeweave:mortar_heat/seared_cobblestone", "forgeweave:mortar_heat/seared_cracked_bricks",
+        "forgeweave:mortar_heat/seared_creeper", "forgeweave:mortar_heat/seared_drain_back", "forgeweave:mortar_heat/seared_drain_front",
+        "forgeweave:mortar_heat/seared_duct_front", "forgeweave:mortar_heat/seared_fancy_bricks", "forgeweave:mortar_heat/seared_frame",
+        "forgeweave:mortar_heat/seared_gauge_side", "forgeweave:mortar_heat/seared_glass", "forgeweave:mortar_heat/seared_herringbone",
+        "forgeweave:mortar_heat/seared_honeycomb", "forgeweave:mortar_heat/seared_long_bricks", "forgeweave:mortar_heat/seared_paver",
+        "forgeweave:mortar_heat/seared_pillar", "forgeweave:mortar_heat/seared_pillar_top", "forgeweave:mortar_heat/seared_riveted_plate",
+        "forgeweave:mortar_heat/seared_road", "forgeweave:mortar_heat/seared_rope_trim", "forgeweave:mortar_heat/seared_runes_a",
+        "forgeweave:mortar_heat/seared_runes_e", "forgeweave:mortar_heat/seared_runes_g", "forgeweave:mortar_heat/seared_runes_m",
+        "forgeweave:mortar_heat/seared_scales", "forgeweave:mortar_heat/seared_small_bricks", "forgeweave:mortar_heat/seared_smooth_courses",
+        "forgeweave:mortar_heat/seared_square_bricks", "forgeweave:mortar_heat/seared_stone", "forgeweave:mortar_heat/seared_tank_side",
+        "forgeweave:mortar_heat/seared_tank_top", "forgeweave:mortar_heat/seared_tile", "forgeweave:mortar_heat/seared_triangle_bricks",
+        "forgeweave:mortar_heat/seared_weave", "forgeweave:mortar_heat/seared_window_side", "forgeweave:mortar_heat/seared_window_top"
+      ]
+    },
+    {
+      "type": "paletted_permutations",
+      "palette_key": "forgeweave:tier_goo/palette/key",
+      "permutations": {
+        "standard": "forgeweave:tier_goo/palette/standard",
+        "nether": "forgeweave:tier_goo/palette/nether",
+        "end": "forgeweave:tier_goo/palette/end",
+        "deep": "forgeweave:tier_goo/palette/deep"
+      },
+      "textures": [
+        "forgeweave:mortar_goo/alloy_caster_front", "forgeweave:mortar_goo/alloy_caster_front_active", "forgeweave:mortar_goo/alloy_caster_front_open",
+        "forgeweave:mortar_goo/caster_hub_front", "forgeweave:mortar_goo/caster_hub_front_active", "forgeweave:mortar_goo/channel_in",
+        "forgeweave:mortar_goo/channel_out", "forgeweave:mortar_goo/energized_tank_side", "forgeweave:mortar_goo/energized_tank_side_overdrive",
+        "forgeweave:mortar_goo/energized_tank_top", "forgeweave:mortar_goo/energized_tank_top_overdrive", "forgeweave:mortar_goo/faucet",
+        "forgeweave:mortar_goo/seared_brace", "forgeweave:mortar_goo/seared_bricks", "forgeweave:mortar_goo/seared_caster_front",
+        "forgeweave:mortar_goo/seared_caster_front_active", "forgeweave:mortar_goo/seared_chiseled_stone", "forgeweave:mortar_goo/seared_chute_side",
+        "forgeweave:mortar_goo/seared_chute_top", "forgeweave:mortar_goo/seared_cobblestone", "forgeweave:mortar_goo/seared_cracked_bricks",
+        "forgeweave:mortar_goo/seared_creeper", "forgeweave:mortar_goo/seared_drain_back", "forgeweave:mortar_goo/seared_drain_front",
+        "forgeweave:mortar_goo/seared_duct_front", "forgeweave:mortar_goo/seared_fancy_bricks", "forgeweave:mortar_goo/seared_frame",
+        "forgeweave:mortar_goo/seared_gauge_side", "forgeweave:mortar_goo/seared_glass", "forgeweave:mortar_goo/seared_herringbone",
+        "forgeweave:mortar_goo/seared_honeycomb", "forgeweave:mortar_goo/seared_long_bricks", "forgeweave:mortar_goo/seared_paver",
+        "forgeweave:mortar_goo/seared_pillar", "forgeweave:mortar_goo/seared_pillar_top", "forgeweave:mortar_goo/seared_riveted_plate",
+        "forgeweave:mortar_goo/seared_road", "forgeweave:mortar_goo/seared_rope_trim", "forgeweave:mortar_goo/seared_runes_a",
+        "forgeweave:mortar_goo/seared_runes_e", "forgeweave:mortar_goo/seared_runes_g", "forgeweave:mortar_goo/seared_runes_m",
+        "forgeweave:mortar_goo/seared_scales", "forgeweave:mortar_goo/seared_small_bricks", "forgeweave:mortar_goo/seared_smooth_courses",
+        "forgeweave:mortar_goo/seared_square_bricks", "forgeweave:mortar_goo/seared_stone", "forgeweave:mortar_goo/seared_tank_side",
+        "forgeweave:mortar_goo/seared_tank_top", "forgeweave:mortar_goo/seared_tile", "forgeweave:mortar_goo/seared_triangle_bricks",
+        "forgeweave:mortar_goo/seared_weave", "forgeweave:mortar_goo/seared_window_side", "forgeweave:mortar_goo/seared_window_top"
+      ]
+    },
+    {
+      "type": "paletted_permutations",
+      "palette_key": "forgeweave:tier_goo/palette/key",
+      "permutations": {
+        "standard": "forgeweave:tier_goo/palette/standard",
+        "nether": "forgeweave:tier_goo/palette/nether",
+        "end": "forgeweave:tier_goo/palette/end",
+        "deep": "forgeweave:tier_goo/palette/deep"
+      },
+      "textures": [
+        "forgeweave:tier_goo/creep_left_a_0", "forgeweave:tier_goo/creep_left_a_1", "forgeweave:tier_goo/creep_left_a_2", "forgeweave:tier_goo/creep_left_a_3", "forgeweave:tier_goo/creep_left_a_4",
+        "forgeweave:tier_goo/creep_left_b_0", "forgeweave:tier_goo/creep_left_b_1", "forgeweave:tier_goo/creep_left_b_2", "forgeweave:tier_goo/creep_left_b_3", "forgeweave:tier_goo/creep_left_b_4",
+        "forgeweave:tier_goo/creep_right_a_0", "forgeweave:tier_goo/creep_right_a_1", "forgeweave:tier_goo/creep_right_a_2", "forgeweave:tier_goo/creep_right_a_3", "forgeweave:tier_goo/creep_right_a_4",
+        "forgeweave:tier_goo/creep_right_b_0", "forgeweave:tier_goo/creep_right_b_1", "forgeweave:tier_goo/creep_right_b_2", "forgeweave:tier_goo/creep_right_b_3", "forgeweave:tier_goo/creep_right_b_4",
+        "forgeweave:tier_goo/creep_top_a_0", "forgeweave:tier_goo/creep_top_a_1", "forgeweave:tier_goo/creep_top_a_2", "forgeweave:tier_goo/creep_top_a_3", "forgeweave:tier_goo/creep_top_a_4",
+        "forgeweave:tier_goo/creep_top_b_0", "forgeweave:tier_goo/creep_top_b_1", "forgeweave:tier_goo/creep_top_b_2", "forgeweave:tier_goo/creep_top_b_3", "forgeweave:tier_goo/creep_top_b_4",
+        "forgeweave:tier_goo/creep_bottom_a_0", "forgeweave:tier_goo/creep_bottom_a_1", "forgeweave:tier_goo/creep_bottom_a_2", "forgeweave:tier_goo/creep_bottom_a_3", "forgeweave:tier_goo/creep_bottom_a_4",
+        "forgeweave:tier_goo/creep_bottom_b_0", "forgeweave:tier_goo/creep_bottom_b_1", "forgeweave:tier_goo/creep_bottom_b_2", "forgeweave:tier_goo/creep_bottom_b_3", "forgeweave:tier_goo/creep_bottom_b_4",
+        "forgeweave:tier_goo/full_a_0", "forgeweave:tier_goo/full_a_1", "forgeweave:tier_goo/full_a_2", "forgeweave:tier_goo/full_a_3", "forgeweave:tier_goo/full_a_4",
+        "forgeweave:tier_goo/full_a_5", "forgeweave:tier_goo/full_a_6", "forgeweave:tier_goo/full_a_7", "forgeweave:tier_goo/full_b_0", "forgeweave:tier_goo/full_b_1",
+        "forgeweave:tier_goo/full_b_2", "forgeweave:tier_goo/full_b_3", "forgeweave:tier_goo/full_b_4", "forgeweave:tier_goo/full_b_5", "forgeweave:tier_goo/full_b_6",
+        "forgeweave:tier_goo/full_b_7", "forgeweave:tier_goo/dry_a_0", "forgeweave:tier_goo/dry_a_1", "forgeweave:tier_goo/dry_a_2", "forgeweave:tier_goo/dry_a_3",
+        "forgeweave:tier_goo/dry_a_4", "forgeweave:tier_goo/dry_b_0", "forgeweave:tier_goo/dry_b_1", "forgeweave:tier_goo/dry_b_2", "forgeweave:tier_goo/dry_b_3",
+        "forgeweave:tier_goo/dry_b_4"
+      ]
+    }
   ]
 }

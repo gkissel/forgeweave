@@ -85,6 +85,12 @@ public final class ForgeweaveClientConfig {
      */
     public static final ModConfigSpec.BooleanValue TRAIT_FEEDBACK;
 
+    /**
+     * Forgeweave's own (no upstream counterpart): how much a player sees while a smeltery's walls take a
+     * new tier. Read by {@code client.tierspread.GooCreep} as each block changes, so it applies at once.
+     */
+    public static final ModConfigSpec.EnumValue<TierChangeAnimation> TIER_CHANGE_ANIMATION;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -115,6 +121,11 @@ public final class ForgeweaveClientConfig {
                 .comment("If true, a trait firing draws a small particle and plays a quiet sound. Set to false to",
                         "see and hear nothing when a trait fires.")
                 .define("traitFeedback", true);
+        TIER_CHANGE_ANIMATION = builder
+                .comment("What you see and hear while a smeltery's walls change to a new tier. FULL spreads goo from block to block;",
+                        "REDUCED fades each block to its new look, with no goo, drops or sound;",
+                        "OFF changes each block at once.")
+                .defineEnum("tierChangeAnimation", TierChangeAnimation.DEFAULT);
 
         SPEC = builder.build();
     }

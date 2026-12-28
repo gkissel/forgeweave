@@ -4,13 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToIntFunction;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,17 +21,16 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * in a wall or floor -- the twelve plain seared blocks and the thirteen decorative ones, seared glass, the tank, gauge and window,
  * the drain, duct and chute, the energized tank -- carries {@link #TIER} or {@link #LOOK}; swap a Standard Core for a Nether Core, or
  * pour a core up a tier ({@code CoreTransformRecipe}), and the whole shell takes that tier's look,
- * spreading out from the core over {@link #WAVE_TICKS} the way Just Dire Things' goo creeps across
- * blocks. Only the look changes: same blocks, same scan, same block entities and contents, and a
+ * spreading out from the core block by block. Only the look changes: same blocks, same scan, same block entities and contents, and a
  * broken block still drops its plain item. A block that keeps a look a player crafted onto it is left
  * alone.
  *
  * <p>The spread is server-side scheduling, not a ticking block entity: the core's scan (the one
  * moment it already knows its shell) calls {@link #spreadTier}, which schedules one block tick per
- * mismatched block at a delay proportional to its distance from the core. Each block's own
- * {@code tick} then calls {@link #flip}, which swaps the state and puffs a few block particles of
- * the new face, which is what reads as the goo front moving. A block placed later into a formed
- * tiered smeltery is caught by the next scan the same way.
+ * mismatched block, at the time the goo gets there ({@link GooPath}). Each block's own
+ * {@code tick} then calls {@link #flip}, which swaps the state. How the change looks is up to each
+ * client ({@link TierSpread}). A block placed later into a formed tiered smeltery is caught by the
+ * next scan the same way.
  *
  * <p>Faucets and channels hang outside the shell, so the wave never reaches them. They carry the
  * property too and copy the tier of the block that feeds them in {@code updateShape}, which the
@@ -58,9 +56,6 @@ public final class SearedTier {
      */
     public static final EnumProperty<SearedLook> TRIM_LOOK = EnumProperty.create("tier", SearedLook.class,
             look -> look == SearedLook.STANDARD || look.kept() && look != SearedLook.KEPT_STANDARD);
-
-    /** How long the wave takes to reach the block farthest from the core: three seconds. */
-    public static final int WAVE_TICKS = 60;
 
     // ponytail: transient and server-only. A chunk unloading mid-wave just drops its pending flips;
     // the core's next formed scan reschedules whatever is still mismatched.
@@ -100,15 +95,20 @@ public final class SearedTier {
         return state.trySetValue(TIER, tier);
     }
 
+    /** Whether a core of {@code tier} has painted {@code state}, or it is painted like it: not if the block keeps its own look. */
+    public static boolean wears(BlockState state, SmelteryCore tier) {
+        return hasTier(state) && tierOf(state) == tier && !(state.hasProperty(LOOK) && state.getValue(LOOK).kept());
+    }
+
     /** Whether a core of {@code tier} has to repaint {@code state}: not if the block keeps its own look. */
-    private static boolean needsPaint(BlockState state, SmelteryCore tier) {
+    public static boolean needsPaint(BlockState state, SmelteryCore tier) {
         return hasTier(state) && tierOf(state) != tier && !(state.hasProperty(LOOK) && state.getValue(LOOK).kept());
     }
 
     /**
      * Schedules every tiered block in {@code structure}'s shell (floor and walls, corners included)
-     * whose tier is not {@code tier} and which keeps no look of its own to flip, nearest to {@code corePos} first and the farthest one
-     * {@link #WAVE_TICKS} later. Blocks already waiting on a tick keep their slot and only have their
+     * whose tier is not {@code tier} and which keeps no look of its own to flip, one by one
+     * along the goo's way out from {@code corePos} ({@link GooPath}). Blocks already waiting on a tick keep their slot and only have their
      * target updated, so a core swapped twice inside one wave still ends on the last tier. The level's
      * own tick list says who is waiting: a block replaced mid-wave leaves its {@link #PENDING} entry
      * behind without a tick to serve it.
@@ -129,12 +129,12 @@ public final class SearedTier {
         if (mismatched.isEmpty()) {
             return;
         }
-        int farthest = Math.max(1, mismatched.stream().mapToInt(corePos::distManhattan).max().orElse(1));
+        ToIntFunction<BlockPos> delays = GooPath.from(corePos, structure, level.random);
         for (BlockPos pos : mismatched) {
             PENDING.put(GlobalPos.of(level.dimension(), pos), tier);
             Block block = level.getBlockState(pos).getBlock();
             if (!level.getBlockTicks().hasScheduledTick(pos, block)) {
-                level.scheduleTick(pos, block, 1 + WAVE_TICKS * pos.distManhattan(corePos) / farthest);
+                level.scheduleTick(pos, block, delays.applyAsInt(pos));
             }
         }
     }
@@ -148,9 +148,6 @@ public final class SearedTier {
         if (tier == null || !needsPaint(state, tier)) {
             return;
         }
-        BlockState next = withTier(state, tier);
-        level.setBlock(pos, next, Block.UPDATE_ALL);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, next),
-                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.0);
+        level.setBlock(pos, withTier(state, tier), Block.UPDATE_ALL);
     }
 }
