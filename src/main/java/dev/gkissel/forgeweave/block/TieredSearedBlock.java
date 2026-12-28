@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
  * A plain seared block (the wall and floor styles and seared glass) that follows its core's tier
  * -- see {@link SearedTier}. No block entity; the tier is a blockstate property.
  */
-public class TieredSearedBlock extends Block {
+public class TieredSearedBlock extends Block implements TierSpread.Wearer {
     public TieredSearedBlock(Properties properties) {
         super(properties);
         registerDefaultState(SearedTier.standard(stateDefinition.any()));

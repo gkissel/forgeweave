@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -89,6 +90,11 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new SmelteryControllerBlockEntity(pos, state, core);
+    }
+
+    @Override
+    public void onBlockStateChange(LevelReader level, BlockPos pos, BlockState before, BlockState after) {
+        TierSpread.coreChanged(level, before, after);
     }
 
     @Override
