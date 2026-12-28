@@ -1070,7 +1070,7 @@ The seven pieces of Stellar gear melt into 288 mB of molten stellar steel each, 
 
 **Stellar Modules are not supported on Forgeweave armor.** SCC 1.7.3's API package has one class about modules, `SccModuleSlots`, and it covers the module slots of network blocks. The modules of worn gear live in SCC's internal `gear` package, which has no entry point for another mod's items. So there is no "Stellar Modular" trait yet. It needs either an API from SCC's author or Forgeweave modifiers that take the module items and do the same with our own code.
 
-**One client mixin, in SCC's terminal.** Forgeweave tells SCC through its API that a Caster holds its own tool, and SCC's planner counts that tool. Two checks in SCC 1.7.3 don't, because they look for the tool in the network's storage. The one behind the Order button refuses every order for a Caster, and the one behind the filter **Only with ingredients**, which is on by default, hides everything the Casters make. No way of describing the step through the API gets past them. The maintainer approved a mixin for 1.3.0 that corrects these two checks. `OrderCheckMixin` is the only mixin in Forgeweave. It loads only on a client with SCC installed, and if SCC renames what it changes, the game still starts and the terminal refuses or hides the orders again. Remove the mixin once SCC counts held tools itself.
+**One client mixin, in SCC's terminal.** Forgeweave tells SCC through its API that a Caster holds its own tool, and SCC's planner counts that tool. Two checks in SCC 1.7.3 don't, because they look for the tool in the network's storage. The one behind the Order button refuses every order for a Caster, and the one behind the filter **Only with ingredients**, which is on by default, hides everything the Casters make. No way of describing the step through the API gets past them. The maintainer approved a mixin for 1.3.0 that corrects these two checks. `OrderCheckMixin` is the only mixin into another mod. It loads only on a client with SCC installed, and if SCC renames what it changes, the game still starts and the terminal refuses or hides the orders again. Remove the mixin once SCC counts held tools itself.
 
 ### Extra Utilities materials ([#1482](https://github.com/gkissel/forgeweave/issues/1482), 2026-12-26)
 
@@ -1208,6 +1208,20 @@ Holding the key while falling uses Slow Glide, never on open wings or while flyi
 *Replacing one modifier with a stronger one* (maintainer decision, 2026-12-26; upstream has no such rule). Applying a modifier that takes another's place removes the weaker one and gives its slots back, but not its ingredients. Creative Flight replaces Elytra Flight, and Elytra Flight replaces Double Jump and Slow Glide. The station lists what goes before the player takes the result, and refuses the weaker one on a piece that has the stronger one. Which replaces which is one table, `ModifierReplacement.REPLACES`. A chestplate made before the rule with both loses Elytra Flight and gets the slot back once somebody carries it. So that the upgrade costs nothing, Creative Flight also glides like an elytra whenever the full set is not there to fly.
 
 The Tool Planner follows the same rule: adding the stronger modifier takes the weaker one off the plan, and a plan or shared code with both is refused, except Creative Flight with the Elytra Flight it needs first.
+
+### Seared looks ([#1635](https://github.com/gkissel/forgeweave/pull/1635), 2026-12-27)
+
+A seared block can keep the look of a smeltery tier, so a player can build with that look away from a smeltery. 1.12 has nothing like it. The maintainer approved the system, the materials and the rules below on 2026-12-27.
+
+- **Kept per block.** The look is a value of the block's `tier` property, and the item carries it in vanilla's `minecraft:block_state` component. There is no block per look, and none is chosen at the core. A core repaints plain blocks as before and leaves a block that keeps a look alone. That block is still smeltery wall and floor.
+- **Four looks, the four tiers.** One to eight of the same block and one material: Grout for Standard, a Nether Brick for Nether, End Stone for End, Sculk for Deep. Three End looks drawn for this (Pale End, Dragonbone, Dragonscale) are not chosen yet and wait on the branch `art/end-looks-parked`.
+- **Grout is the way back.** On a block with any look, the Standard one included, it gives the plain block. On a plain block it gives the Standard look to keep.
+- **Recipes hand the look on.** Swapping patterns, making stairs and slabs, the stonecutter and the furnace all do. Different looks in one recipe make a plain block.
+- **Which blocks.** The 25 flat patterns, glass, tank, gauge, window, drain, duct, chute, and the 12 stairs and 12 slabs. No core paints stairs and slabs, so their Standard look is the plain block. Two half slabs join only in the same look. The cores, the energized tank, the Casters, the faucet and the channel take none.
+- **Option.** `content.searedLooks`, off in the classic preset. With it off no look can be made and none is listed. Blocks keep the look they have, and Grout still takes it off.
+- **One vanilla mixin.** `StonecutterMenuMixin` makes the stonecutter start over when a block is swapped for the same one in another look. Vanilla only compares items there, and NeoForge has no event for it.
+
+A new look costs 1,075 block states and one recipe file.
 
 ### Non-goals for M8
 

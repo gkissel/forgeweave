@@ -32,6 +32,10 @@ Forgeweave brings modular tool building, material traits, modifiers, melting, al
 [[mixins]]
 config="forgeweave.mixins.json"
 
+# One mixin into the vanilla stonecutter menu, see dev.gkissel.forgeweave.mixin.StonecutterMenuMixin.
+[[mixins]]
+config="forgeweave.vanilla.mixins.json"
+
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 # side="BOTH" here (both on neoforge and minecraft below) is the vanilla-server join policy itself,
 # unchanged from the NeoForge MDK default -- and, on inspection, the deliberately correct one (T80):

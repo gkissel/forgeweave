@@ -21,6 +21,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -301,6 +305,74 @@ public class SearedLookGameTests {
         }
         cuts(helper, bricks).forEach(cut -> helper.assertTrue(cut.getComponentsPatch().isEmpty(), cut + " must be plain"));
         helper.succeed();
+    }
+
+    /**
+     * The menu a player uses, clicked the way a player does: swapping the block in it for the same one in
+     * another look throws the old result away. Otherwise plain bricks would cut into Nether slabs, and with
+     * the option off too.
+     */
+    @GameTest(template = "empty")
+    public static void theStonecutterStartsOverWhenTheLookChanges(GameTestHelper helper) {
+        ItemStack bricks = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get());
+        List<ItemStack> inputs = new ArrayList<>(List.of(bricks));
+        SearedLook.KEPT.forEach(look -> inputs.add(look.on(bricks.copy())));
+        for (boolean enabled : new boolean[] {true, false}) {
+            ForgeweaveConfig.SEARED_LOOKS.set(enabled);
+            try {
+                for (ItemStack first : inputs) {
+                    for (ItemStack second : inputs) {
+                        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                        StonecutterMenu menu = new StonecutterMenu(1, player.getInventory(),
+                                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BlockPos.ZERO)));
+                        menu.setCarried(first.copy());
+                        menu.clicked(StonecutterMenu.INPUT_SLOT, 0, ClickType.PICKUP, player);
+                        cutSlabs(helper, menu, player, SearedLook.of(first));
+
+                        menu.setCarried(second.copy());
+                        menu.clicked(StonecutterMenu.INPUT_SLOT, 0, ClickType.PICKUP, player);
+                        if (first == second) {
+                            helper.assertValueEqual(menu.getSlot(StonecutterMenu.INPUT_SLOT).getItem().getCount(), 2, "bricks in the slot");
+                            helper.assertTrue(menu.getSelectedRecipeIndex() >= 0, "more of the same block must leave the choice alone");
+                            continue;
+                        }
+                        helper.assertTrue(ItemStack.matches(menu.getCarried(), first), "the first block must come back, got " + menu.getCarried());
+                        ItemStack stale = menu.getSlot(StonecutterMenu.RESULT_SLOT).getItem();
+                        helper.assertTrue(stale.isEmpty() && menu.getSelectedRecipeIndex() == -1,
+                                "after " + first.getComponentsPatch() + " the result must be cleared, it is " + stale + " " + stale.getComponentsPatch());
+
+                        cutSlabs(helper, menu, player, SearedLook.of(second));
+                        menu.setCarried(ItemStack.EMPTY);
+                        menu.clicked(StonecutterMenu.RESULT_SLOT, 0, ClickType.PICKUP, player);
+                        assertMade(helper, menu.getCarried(), new ItemStack(ForgeweaveItems.SEARED_SLAB_BRICKS.get(), 2), trimLook(SearedLook.of(second)));
+                        helper.assertFalse(menu.hasInputItem(), "the block must be used up");
+                        helper.assertTrue(menu.getSlot(StonecutterMenu.RESULT_SLOT).getItem().isEmpty(), "one block, one cut");
+                    }
+                }
+            } finally {
+                ForgeweaveConfig.SEARED_LOOKS.set(true);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Clicks the slab recipe in {@code menu} and checks what lies in the result slot. */
+    private static void cutSlabs(GameTestHelper helper, StonecutterMenu menu, Player player, @Nullable SearedLook look) {
+        Item slab = ForgeweaveItems.SEARED_SLAB_BRICKS.get();
+        for (int i = 0; i < menu.getNumRecipes(); i++) {
+            if (menu.getRecipes().get(i).value().getResultItem(helper.getLevel().registryAccess()).is(slab)) {
+                menu.clickMenuButton(player, i);
+                assertMade(helper, menu.getSlot(StonecutterMenu.RESULT_SLOT).getItem(), new ItemStack(slab, 2), trimLook(look));
+                return;
+            }
+        }
+        helper.fail("no slab among " + menu.getNumRecipes() + " recipes");
+    }
+
+    /** {@code look} on stairs or a slab, where the Standard one is the plain block. */
+    @Nullable
+    private static SearedLook trimLook(@Nullable SearedLook look) {
+        return look == SearedLook.KEPT_STANDARD ? null : look;
     }
 
     // --------------------------------------------------------------------- placing and breaking
