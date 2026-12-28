@@ -94,6 +94,7 @@ Counted on 2026-12-28.
 | Only for Fabric | 283 Java files, 14,400 lines, 73 of them mixins |
 | GameTests | 2,008 pass on Fabric, 2,011 on NeoForge. Fabric leaves out 14 that ask NeoForge for its biome modifiers, its crafting event or Ponder, and has 7 of its own that NeoForge leaves out |
 | Dedicated server | The built jar starts on a real Fabric server and logs no problem. It loads the same 84 materials, 919 recipes, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
+| Saves | A world with a melting smeltery and the 85 items of the save fixtures went from a NeoForge server to a Fabric one and back, with nothing changed |
 | CC: Tweaked | A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
 | Refined Storage | The compat matrix's rig passes its 14 checks on the built jar: Autocrafters order ingots, gears, blocks and alloys from casters in 4 networks, and no metal is lost or made |
 | EMI, WTHIT | Our plugins are in the jar. WTHIT loads ours on a server |
