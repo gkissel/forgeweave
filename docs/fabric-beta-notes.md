@@ -1,6 +1,6 @@
 **This is a beta for Fabric.** Back up your world before you add it, and report what breaks on [GitHub](https://github.com/gkissel/forgeweave/issues).
 
-You need Fabric Loader and Fabric API. Ids and saved data are the same as in the NeoForge version.
+It has the content of Forgeweave 1.3.3. You need Fabric Loader and Fabric API. Ids and saved data are the same as in the NeoForge version.
 
 What is missing or different compared with NeoForge:
 
