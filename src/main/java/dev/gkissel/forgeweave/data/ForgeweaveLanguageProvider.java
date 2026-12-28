@@ -2560,7 +2560,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("jei.category.forgeweave.melting.core_multiplier",
                 "Base yield: your smeltery's core tier multiplies ore inputs (Standard 1.5x, Nether 2x, End 2.5x, Deep 3x).");
         add("jei.category.forgeweave.melting.processed_ore_multiplier",
-                "Standard Core yield: a better core gives more from crushed ore (Nether 1.33x, End 1.67x, Deep 2x).");
+                "Standard Core yield: a better core gives more from crushed ore and dirty dust (Nether 1.33x, End 1.67x, Deep 2x).");
         add("jei.category.forgeweave.melting.core_speed",
                 "Melt speed by core: Standard %sx, Nether %sx, End %sx, Deep %sx.");
         // #893: the fuel column's tooltip, one per cycling smeltery_fuel entry hot enough for the recipe.
@@ -4235,7 +4235,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "A Deep Core returns twice what a Standard Core does, so it is worth "
                         + "upgrading before you mine the late ores rather than after.\n\n"
                         + "Create's crushed ores follow the same steps from a lower start: one ingot "
-                        + "in a Standard Core, then one and a third, one and two thirds, and two.");
+                        + "in a Standard Core, then one and a third, one and two thirds, and two. Dirty "
+                        + "dust does the same, but clumps, shards, crystals and plain dust give one "
+                        + "ingot in every core.");
         add("book.forgeweave.smeltery.entity_melting.title", "Melting What Walks In");
         add("book.forgeweave.smeltery.entity_melting.text",
                 "A living thing standing inside a formed smeltery is treated as an input. Once a "

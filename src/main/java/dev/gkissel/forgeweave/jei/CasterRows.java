@@ -92,6 +92,11 @@ final class CasterRows {
                         .computeIfAbsent(group.melting().fluid(), fluid -> new ArrayList<>()).add(group);
             }
         }
+        // Dirty dust and crushed ore scale too, but where the metal has a real ore the page is about that one.
+        ores.replaceAll((fluid, groups) -> {
+            List<CasterDisplay.Input> mined = groups.stream().filter(group -> group.melting().ore()).toList();
+            return mined.isEmpty() ? groups : mined;
+        });
         refined.replaceAll((fluid, groups) -> {
             List<CasterDisplay.Input> plain = groups.stream().filter(group -> group.items().stream().anyMatch(CasterRows::isPlain))
                     .map(group -> new CasterDisplay.Input(group.items().stream()
