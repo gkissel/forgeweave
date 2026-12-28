@@ -33,6 +33,12 @@ abstract class EntityFluidMixin {
         }
     }
 
+    /** A swimmer out of the water is a crawler to the game, and slow. */
+    @ModifyExpressionValue(method = "isVisuallyCrawling", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInWater()Z"))
+    private boolean forgeweave$isNoCrawler(boolean inWater) {
+        return inWater || FluidMovement.inRunny((Entity) (Object) this);
+    }
+
     @ModifyExpressionValue(method = "updateSwimming", at = {
             @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInWater()Z"),
             @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z")})
