@@ -16,3 +16,6 @@ reloadedDrop.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.game
 + dropped.lifespan) => + dropped.getAge())
 + reloadedDrop.lifespan) => + reloadedDrop.getAge())
 item.lifespan = 10; => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.expireIn(item, 10);
+
+# NeoForge adds a list to the call that reads registries from packs.
+Runnable::run, List.of()).join() => Runnable::run).join()
