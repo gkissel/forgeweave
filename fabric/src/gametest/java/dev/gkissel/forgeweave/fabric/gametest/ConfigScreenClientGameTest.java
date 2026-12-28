@@ -1,8 +1,16 @@
 package dev.gkissel.forgeweave.fabric.gametest;
 
+import java.util.stream.Stream;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
 
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 import dev.gkissel.forgeweave.config.HeldBowPose;
@@ -11,25 +19,25 @@ import dev.gkissel.forgeweave.fabric.loader.ModList;
 
 /** Opens the config screen from the title screen, changes an option, and looks for it in the config. */
 public final class ConfigScreenClientGameTest implements FabricClientGameTest {
+    private static final KeyEvent ENTER = new KeyEvent(257, 0, 0, false);
+
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1080);
         context.runOnClient(client -> client.gui.setScreen(
                 new ConfigurationScreen(ModList.get().forgeweave(), client.gui.screen())));
         context.waitTicks(5);
-        picture(context, "config_files");
-        context.clickScreenButton("forgeweave.configuration.section.forgeweave.client.toml");
+        context.takeScreenshot("config_files");
+        Component file = Component.translatable("forgeweave.configuration.section.forgeweave.client.toml");
+        context.runOnClient(client -> buttons(client).filter(button -> button.getMessage().equals(file))
+                .findFirst().orElseThrow().onPress(ENTER));
         context.waitTicks(5);
-        picture(context, "config_client");
+        context.takeScreenshot("config_client");
 
         HeldBowPose before = context.computeOnClient(client -> ForgeweaveClientConfig.HELD_BOW_POSE.get());
-        context.runOnClient(client -> client.gui.screen().children().stream()
-                .flatMap(child -> child instanceof net.minecraft.client.gui.components.events.ContainerEventHandler list
-                        ? list.children().stream() : java.util.stream.Stream.of(child))
-                .flatMap(child -> child instanceof net.minecraft.client.gui.components.events.ContainerEventHandler row
-                        ? row.children().stream() : java.util.stream.Stream.of(child))
-                .filter(CycleButton.class::isInstance).map(CycleButton.class::cast)
-                .filter(button -> button.getValue() instanceof HeldBowPose).findFirst().orElseThrow().onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0, false)));
+        context.runOnClient(client -> buttons(client)
+                .filter(button -> button instanceof CycleButton<?> cycle && cycle.getValue() instanceof HeldBowPose)
+                .findFirst().orElseThrow().onPress(ENTER));
         context.runOnClient(client -> client.gui.screen().onClose());
         HeldBowPose after = context.computeOnClient(client -> ForgeweaveClientConfig.HELD_BOW_POSE.get());
         if (after == before) {
@@ -43,7 +51,12 @@ public final class ConfigScreenClientGameTest implements FabricClientGameTest {
         context.waitTicks(2);
     }
 
-    private static void picture(ClientGameTestContext context, String name) {
-        context.takeScreenshot(name);
+    private static Stream<AbstractButton> buttons(Minecraft client) {
+        return widgets(client.gui.screen()).filter(AbstractButton.class::isInstance).map(AbstractButton.class::cast);
+    }
+
+    private static Stream<GuiEventListener> widgets(GuiEventListener widget) {
+        return widget instanceof ContainerEventHandler container
+                ? container.children().stream().flatMap(ConfigScreenClientGameTest::widgets) : Stream.of(widget);
     }
 }

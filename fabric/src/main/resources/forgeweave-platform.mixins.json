@@ -20,7 +20,7 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.LocalPlayerMixin",
-    "client.ScreenMixin"
+    "client.ItemTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1
