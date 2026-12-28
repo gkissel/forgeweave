@@ -6,6 +6,18 @@
     "tier=end": {
       "model": "forgeweave:block/seared_gauge_end"
     },
+    "tier=kept_deep": {
+      "model": "forgeweave:block/seared_gauge_deep"
+    },
+    "tier=kept_end": {
+      "model": "forgeweave:block/seared_gauge_end"
+    },
+    "tier=kept_nether": {
+      "model": "forgeweave:block/seared_gauge_nether"
+    },
+    "tier=kept_standard": {
+      "model": "forgeweave:block/seared_gauge"
+    },
     "tier=nether": {
       "model": "forgeweave:block/seared_gauge_nether"
     },

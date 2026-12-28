@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.recipe;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.MapCodec;
@@ -17,12 +18,14 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -61,6 +64,12 @@ public class GatedStonecutterRecipe extends StonecutterRecipe {
     @SuppressWarnings("unchecked")
     public RecipeSerializer<StonecutterRecipe> getSerializer() {
         return (RecipeSerializer<StonecutterRecipe>) (RecipeSerializer<?>) ForgeweaveRecipeSerializers.GATED_STONECUTTING.get();
+    }
+
+    /** A seared block that keeps a look keeps it through the stonecutter; its recipes name plain blocks only. */
+    @Override
+    public ItemStack assemble(SingleRecipeInput input) {
+        return SearedLook.carry(List.of(input.item()), super.assemble(input));
     }
 
     /**

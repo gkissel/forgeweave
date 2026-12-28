@@ -6,6 +6,18 @@
     "tier=end": {
       "model": "forgeweave:block/seared_frame_end"
     },
+    "tier=kept_deep": {
+      "model": "forgeweave:block/seared_frame_deep"
+    },
+    "tier=kept_end": {
+      "model": "forgeweave:block/seared_frame_end"
+    },
+    "tier=kept_nether": {
+      "model": "forgeweave:block/seared_frame_nether"
+    },
+    "tier=kept_standard": {
+      "model": "forgeweave:block/seared_frame"
+    },
     "tier=nether": {
       "model": "forgeweave:block/seared_frame_nether"
     },

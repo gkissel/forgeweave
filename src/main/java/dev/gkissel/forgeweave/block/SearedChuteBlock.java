@@ -6,7 +6,9 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -39,13 +41,19 @@ public class SearedChuteBlock extends HorizontalDirectionalBlock implements Enti
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, SearedTier.TIER);
+        builder.add(FACING, SearedTier.LOOK);
     }
 
     /** The tier wave's own tick -- see {@link SearedTier#flip}. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         SearedTier.flip(state, level, pos);
+    }
+
+    /** Picking a block that keeps its look gives an item with that look. */
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return SearedLook.picked(super.getCloneItemStack(level, pos, state, includeData), state);
     }
 
     @Override

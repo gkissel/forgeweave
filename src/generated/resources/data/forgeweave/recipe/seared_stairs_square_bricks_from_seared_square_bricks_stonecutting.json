@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:stonecutting",
+  "type": "forgeweave:gated_stonecutting",
   "ingredient": "forgeweave:seared_square_bricks",
   "result": {
     "id": "forgeweave:seared_stairs_square_bricks"

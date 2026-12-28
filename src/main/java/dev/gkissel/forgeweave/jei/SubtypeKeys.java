@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.jei;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
@@ -65,6 +66,16 @@ public final class SubtypeKeys {
             return "minecraft:iron_block";
         }
         return textureId == null ? null : textureId.toString();
+    }
+
+    /**
+     * Seared Bricks, keyed on the {@link SearedLook} they keep, so a viewer lists them once per look. The other
+     * blocks that take a look have no key and stay one entry each: listing every pair would add more than a
+     * hundred, and the look's crafting page already shows them all.
+     */
+    public static String look(ItemStack stack) {
+        SearedLook look = SearedLook.of(stack);
+        return look == null ? null : look.getSerializedName();
     }
 
     private SubtypeKeys() {}

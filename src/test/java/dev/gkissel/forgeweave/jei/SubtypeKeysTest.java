@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.tool.ToolMaterials;
@@ -101,6 +102,15 @@ class SubtypeKeysTest {
         spruce.set(ForgeweaveDataComponents.TEXTURE.get(), Identifier.withDefaultNamespace("spruce_log"));
 
         assertNotEquals(SubtypeKeys.texture(oak), SubtypeKeys.texture(spruce));
+    }
+
+    @Test
+    void lookKeyIsTheLookABlockKeepsAndNothingForAPlainOne() {
+        ItemStack bricks = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get());
+
+        assertNull(SubtypeKeys.look(bricks));
+        assertNull(SubtypeKeys.look(SearedLook.NETHER.on(bricks.copy())), "a painted look is not the item's");
+        assertNotEquals(SubtypeKeys.look(SearedLook.KEPT_NETHER.on(bricks.copy())), SubtypeKeys.look(SearedLook.KEPT_END.on(bricks.copy())));
     }
 
     @Test
