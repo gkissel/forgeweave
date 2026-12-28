@@ -180,6 +180,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         addMaterialFormTags();
         addAlloyDepthTags();
         addExtraUtilitiesTags();
+        // AvaritiaNeo and Re:Avaritia are both the mod "avaritia" and name the ingot differently. No c: tag has both.
+        optional("ingots/cosmic_neutronium", "avaritia:neutronium_ingot", "avaritia:neutron_ingot");
 
         // Vanilla's axe rule for shields, one row per tool that has it. See ToolItem#DISABLES_SHIELDS.
         tag(ToolItem.DISABLES_SHIELDS)

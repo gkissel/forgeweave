@@ -1,0 +1,8 @@
+# Re:Avaritia alone. Its neutronium ingot is avaritia:neutron_ingot, and AvaritiaNeo, another mod with the same
+# mod id, calls it avaritia:neutronium_ingot.
+
+mod modrinth re-avaritia 1.4.6.r3 99ea83090b309abb245cd2adb74b37618fbeafc0268ff722598eb001c0cdd5661a5a4080e4f5c69336b5f6903dc4e427eda40f0c01bc9249e3878549db90c062 Re-Avaritia-neoforge-1.21.1-1.4.6.r3.jar
+
+material forgeweave:cosmic_neutronium forgeweave:crystal_matrix forgeweave:infinity
+recipes 2355
+materials 87
