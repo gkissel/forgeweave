@@ -29,7 +29,7 @@ import net.minecraft.util.RandomSource;
  *
  * <p>Faces outward like the drain and the core do.
  */
-public class SearedDuctBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public class SearedDuctBlock extends HorizontalDirectionalBlock implements EntityBlock, TierSpread.Wearer {
     public SearedDuctBlock(Properties properties) {
         super(properties);
         registerDefaultState(SearedTier.standard(defaultBlockState().setValue(FACING, Direction.NORTH)));
