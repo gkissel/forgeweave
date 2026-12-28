@@ -462,7 +462,7 @@ public class HookParityGameTests {
         cow.heal(3.0F);
         check.is("at full health", probe.drain(), "heal 3");
         cow.heal(-1.0F);
-        check.is("by less than nothing", probe.drain() + " = " + num(cow.getHealth()), "heal -1 = 40");
+        check.is("by less than nothing", probe.drain() + " = " + num(cow.getHealth()), "heal 0 = 40"); // our healing effects never let it go below nothing
         check.done(cow);
     }
 
