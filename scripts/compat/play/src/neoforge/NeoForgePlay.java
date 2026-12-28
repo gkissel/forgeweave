@@ -9,6 +9,5 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class NeoForgePlay {
     public NeoForgePlay() {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> play.Bot.clientTick());
-        play.Bot.start();
     }
 }

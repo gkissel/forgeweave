@@ -345,7 +345,7 @@ def driver(loader, mod):
             'modLoader="javafml"\nloaderVersion="[1,)"\nlicense="MIT"\n[[mods]]\nmodId="forgeweave_play"\nversion="1"\ndisplayName="play"\n')
     sources = [*(HERE / 'src/play').glob('*.java'), *(HERE / f'src/{loader}').glob('*.java')]
     javac = Path(JAVA).resolve().parent / 'javac'
-    subprocess.run([javac, '-nowarn', '-proc:none', '-Xlint:none', '-d', classes, '-cp', path, *sources], check=True)
+    subprocess.run([javac, '-nowarn', '-proc:none', '-Xlint:none', '-Xlint:-deprecation', '-d', classes, '-cp', path, *sources], check=True)
     jar = work / f'forgeweave-play-{loader}.jar'
     subprocess.run([javac.parent / 'jar', '--create', '--file', jar, '-C', classes, '.'], check=True)
     return jar

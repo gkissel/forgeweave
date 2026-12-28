@@ -55,16 +55,18 @@ public final class Bot {
     private final Minecraft mc = Minecraft.getInstance();
     private final Path log = mc.gameDirectory.toPath().resolve("play.log");
 
-    /** Called by the loader's side once a client tick. */
+    /** Called by the loader's side once a client tick. The first one starts the script. */
     public static void clientTick() {
-        tick++;
+        if (tick++ == 0) {
+            start();
+        }
         synchronized (Bot.class) {
             Bot.class.notifyAll();
         }
     }
 
     /** Starts the script the system property {@code play.script} names. */
-    public static void start() {
+    private static void start() {
         String script = System.getProperty("play.script");
         if (script == null) {
             return;

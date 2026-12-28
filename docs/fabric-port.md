@@ -103,7 +103,7 @@ Counted on 2026-12-28.
 | Pictures | The harness takes the same 278 pictures as on NeoForge, and its own checks pass. 67 of them were looked at side by side, and only the test mod's extra materials and the order of JEI's pages differ |
 | JEI | Works. A server needs JEI as well for its players to see Forgeweave's crafting recipes |
 | Jade | Works |
-| CC: Tweaked | Compiles and loads only with the mod. No computer has read a smeltery on Fabric yet |
+| CC: Tweaked | Works. A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
 
 ## What is missing
 
@@ -123,5 +123,6 @@ Each one is the closest we get to the NeoForge version.
 - The config screen opens from Mod Menu. Without Mod Menu, players edit the files, which are the same files as on NeoForge.
 - Materials and features that need a mod without a Fabric build do not load. `docs/fabric-data.md` lists what is left.
 - Outside of slots, only our own items get long tooltip lines wrapped. NeoForge does it for every item.
-- The fluid in our buckets fills the whole opening, the same pixels as in vanilla's lava bucket. On NeoForge it fills a narrower strip, because NeoForge's own mask is smaller. The fluid is as opaque and as bright in the dark as on NeoForge.
+- Knockback resistance in the lines a tooltip lists under "When on Feet" is vanilla's number there, such as +0.13. NeoForge prints the same amount as 1.25%.
+- A computer from CC: Tweaked cannot move fluids or read energy through its general `tanks`, `pushFluid`, `pullFluid` and `getEnergy` methods. CC: Tweaked's Fabric build has them for no mod. Forgeweave's own methods, such as `getFluids` on a core, work.
 - An enchanted bucket of molten metal is a little darker than on NeoForge when it is seen from an angle. Nothing in the game enchants a bucket.
