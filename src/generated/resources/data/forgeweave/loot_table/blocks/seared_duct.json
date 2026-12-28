@@ -1,5 +1,52 @@
 {
   "type": "minecraft:block",
+  "functions": [
+    {
+      "block": "forgeweave:seared_duct",
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:any_of",
+            "terms": [
+              {
+                "block": "forgeweave:seared_duct",
+                "condition": "minecraft:block_state_property",
+                "properties": {
+                  "tier": "standard"
+                }
+              },
+              {
+                "block": "forgeweave:seared_duct",
+                "condition": "minecraft:block_state_property",
+                "properties": {
+                  "tier": "nether"
+                }
+              },
+              {
+                "block": "forgeweave:seared_duct",
+                "condition": "minecraft:block_state_property",
+                "properties": {
+                  "tier": "end"
+                }
+              },
+              {
+                "block": "forgeweave:seared_duct",
+                "condition": "minecraft:block_state_property",
+                "properties": {
+                  "tier": "deep"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "function": "minecraft:copy_state",
+      "properties": [
+        "tier"
+      ]
+    }
+  ],
   "pools": [
     {
       "conditions": [

@@ -8,6 +8,22 @@
       "model": "forgeweave:block/seared_drain_end",
       "y": 90
     },
+    "facing=east,tier=kept_deep": {
+      "model": "forgeweave:block/seared_drain_deep",
+      "y": 90
+    },
+    "facing=east,tier=kept_end": {
+      "model": "forgeweave:block/seared_drain_end",
+      "y": 90
+    },
+    "facing=east,tier=kept_nether": {
+      "model": "forgeweave:block/seared_drain_nether",
+      "y": 90
+    },
+    "facing=east,tier=kept_standard": {
+      "model": "forgeweave:block/seared_drain",
+      "y": 90
+    },
     "facing=east,tier=nether": {
       "model": "forgeweave:block/seared_drain_nether",
       "y": 90
@@ -22,6 +38,18 @@
     "facing=north,tier=end": {
       "model": "forgeweave:block/seared_drain_end"
     },
+    "facing=north,tier=kept_deep": {
+      "model": "forgeweave:block/seared_drain_deep"
+    },
+    "facing=north,tier=kept_end": {
+      "model": "forgeweave:block/seared_drain_end"
+    },
+    "facing=north,tier=kept_nether": {
+      "model": "forgeweave:block/seared_drain_nether"
+    },
+    "facing=north,tier=kept_standard": {
+      "model": "forgeweave:block/seared_drain"
+    },
     "facing=north,tier=nether": {
       "model": "forgeweave:block/seared_drain_nether"
     },
@@ -34,6 +62,22 @@
     },
     "facing=south,tier=end": {
       "model": "forgeweave:block/seared_drain_end",
+      "y": 180
+    },
+    "facing=south,tier=kept_deep": {
+      "model": "forgeweave:block/seared_drain_deep",
+      "y": 180
+    },
+    "facing=south,tier=kept_end": {
+      "model": "forgeweave:block/seared_drain_end",
+      "y": 180
+    },
+    "facing=south,tier=kept_nether": {
+      "model": "forgeweave:block/seared_drain_nether",
+      "y": 180
+    },
+    "facing=south,tier=kept_standard": {
+      "model": "forgeweave:block/seared_drain",
       "y": 180
     },
     "facing=south,tier=nether": {
@@ -50,6 +94,22 @@
     },
     "facing=west,tier=end": {
       "model": "forgeweave:block/seared_drain_end",
+      "y": 270
+    },
+    "facing=west,tier=kept_deep": {
+      "model": "forgeweave:block/seared_drain_deep",
+      "y": 270
+    },
+    "facing=west,tier=kept_end": {
+      "model": "forgeweave:block/seared_drain_end",
+      "y": 270
+    },
+    "facing=west,tier=kept_nether": {
+      "model": "forgeweave:block/seared_drain_nether",
+      "y": 270
+    },
+    "facing=west,tier=kept_standard": {
+      "model": "forgeweave:block/seared_drain",
       "y": 270
     },
     "facing=west,tier=nether": {
