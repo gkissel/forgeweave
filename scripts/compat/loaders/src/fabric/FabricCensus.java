@@ -1,14 +1,10 @@
 package census;
 
-import java.util.List;
-
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-
-import dev.gkissel.forgeweave.fabric.data.ForgeweaveFabricConditions;
 
 /** Runs {@link Census} on a Fabric server. A server entry point runs after every mod's main one. */
 public final class FabricCensus implements DedicatedServerModInitializer {
