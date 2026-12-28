@@ -977,6 +977,12 @@ This is a second exception to D-M8-5's "materials are never toggled", and it kee
 
 The gate is checked when something is made, not when data loads, so changing the option needs no restart. Two places lag: recipe viewers build their lists once per session, and the rows in other mods' machines carry a datapack condition, so they follow after `/reload`.
 
+**D-M8-29: dirty dust gives more metal under a better core.** Maintainer decision, 2026-12-28. One dirty dust gives 1 ingot in a Standard Core, 1.33 in a Nether Core, 1.67 in an End Core and 2 in a Deep Core, which is the scale Create's crushed ores already had. It holds for every metal, whether the dirty dust is another mod's or Forgeweave's own. Clumps, shards, crystals and plain dusts give 1 ingot in every core.
+
+The bonus comes at the last step before plain dust, so nobody gets it by skipping machines. Plain dust cannot have it, because players can grind ingots into dust and would gain metal every time around. No recipe of ours makes a dirty dust from an ingot, a plate or a dust, and `ProcessedOreTest` keeps it that way.
+
+In a Deep Core, one iron ore through Mekanism's 5x chain comes to 10 ingots if it is melted as dirty dust, and to 5 as anything else. Occultism's Marid spirit makes 6 dirty dusts from a clump, so the two mods together give 60. `MeltingForms` prices the metals without a row of their own, and there a dirty dust grows with the core only if `c:ores/<metal>` has an item in it.
+
 `MaterialFamily` holds both lists. `ClassicPresetTest` fails when a new unconditional material is in neither list and not among upstream's 36. Some names are shared with things that stay on: seared stone blocks and molten seared stone (knightslime needs it), molten emerald, the necrotic bone item, and every vanilla item.
 
 ### Create materials (maintainer decision, 2026-10-01)
