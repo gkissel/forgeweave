@@ -5,17 +5,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.mojang.blaze3d.platform.Transparency;
-import com.mojang.math.Quadrant;
 
 import org.joml.Vector3f;
 
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.cuboid.CuboidFace;
-import net.minecraft.client.resources.model.cuboid.FaceBakery;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -25,7 +21,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
-import net.neoforged.neoforge.client.model.ExtraFaceData;
 
 import dev.gkissel.forgeweave.block.ClearGlassPaneBlock;
 import dev.gkissel.forgeweave.block.ClearGlassPaneBlock.Shape;
@@ -219,9 +214,6 @@ final class ConnectedPaneBakedModel implements DynamicBlockStateModel {
     /** Tint index 0, the one {@code ForgeweaveGlassColors} answers. */
     private static BakedQuad quad(Direction facing, Vector3f from, Vector3f to, Material.Baked frame,
             float u0, float v0, float u1, float v1) {
-        Transparency transparency = frame.forceTranslucent() ? Transparency.TRANSLUCENT : frame.sprite().transparency();
-        return FaceBakery.bakeQuad(ForgeweaveQuads.NO_INTERNING, from, to, new CuboidFace.UVs(u0, v0, u1, v1), Quadrant.R0,
-                BakedQuad.MaterialInfo.of(frame, transparency, 0, null, 0, true), facing, BlockModelRotation.IDENTITY, null,
-                ExtraFaceData.DEFAULT);
+        return ForgeweaveQuads.blockFace(facing, from, to, frame, new CuboidFace.UVs(u0, v0, u1, v1), 0);
     }
 }
