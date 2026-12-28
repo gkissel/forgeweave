@@ -24,10 +24,7 @@ public final class ClickHooks {
         if (!ItemHooks.answers(stack) || click != null && click.getUseItem() == TriState.FALSE) {
             return InteractionResult.PASS;
         }
-        InteractionResult result = stack.getItem().onItemUseFirst(stack, context);
-        // As on NeoForge, a success names the stack that did it.
-        return result instanceof InteractionResult.Success success && success.heldItemTransformedTo() == null
-                ? success.heldItemTransformedTo(stack) : result;
+        return stack.getItem().onItemUseFirst(stack, context);
     }
 
     public static boolean skipBlock(PlayerInteractEvent.@Nullable RightClickBlock click, boolean skip) {
