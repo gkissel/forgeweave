@@ -64,6 +64,7 @@ Checked on 2026-12-27, on Modrinth and in the jars' own data.
 
 - Tech Reborn's 15 are aluminium, brass, bronze, electrum, invar, iridium, lead, nickel, platinum, silver, tin, titanium, tungsten, uranium and zinc. For uranium it fills the raw material tag and ships no `c:ingots/uranium`.
 - Tech Reborn and Re:Avaritia are listed for 26.4. Their own metadata accepts 26.4.1.
-- `cosmic_neutronium` waits for `avaritia:neutronium_ingot`. Re:Avaritia calls it `avaritia:neutron_ingot` on both loaders, so the material stays closed on NeoForge too.
+- `cosmic_neutronium` waits for `avaritia:neutronium_ingot`, the id AvaritiaNeo uses on 1.21.1. Re:Avaritia calls it `avaritia:neutron_ingot`, on both loaders. Once #1653 reaches this branch the material opens with Re:Avaritia too, which makes 3 of the 129.
+- Re:Avaritia's NeoForge file for 26.4 refuses to load on 26.4.1, so on this version only the Fabric one can be used.
 - No other partner on Modrinth that a material, recipe or compat class names has a Fabric build for 26.4 or 26.4.1. Just Dire Things, ProjectE and Twilight Forest are not on Modrinth, and the study in #1492 counted no Fabric 26.4.1 build among them. The files for all of these stay in the jar behind their conditions, which reject a file without a log line.
 - JEI, Jade and CC: Tweaked have Fabric builds for 26.4.1, and our plugins for them are in the Fabric build. WTHIT has one too, but our WTHIT plugin is off on 26.4.1 on both loaders.
