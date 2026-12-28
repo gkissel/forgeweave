@@ -7,6 +7,8 @@ final class Scripts {
             case "loop" -> new Survival(bot).loop();
             case "guest" -> new Survival(bot).guest();
             case "after-restart" -> new Survival(bot).afterRestart();
+            case "deaths" -> new Deaths(bot).run();
+            case "shaders" -> new Shaders(bot).run();
             case "looks" -> new Looks(bot).run();
             case "modpack" -> new Modpack(bot).run();
             case "frames" -> new Frames(bot).run();
