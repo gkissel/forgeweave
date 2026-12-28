@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -33,7 +35,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 public final class ForgeweaveFabricBiomes {
     static final String FOLDER = "data/forgeweave/fabric/biome_modifier";
 
-    /** Called once at startup, after the conditions are registered. */
+    /** Called once at startup. */
     public static void register() {
         Path folder = FabricLoader.getInstance().getModContainer(Forgeweave.MODID).orElseThrow().findPath(FOLDER).orElseThrow();
         try (Stream<Path> files = Files.list(folder)) {
@@ -48,11 +50,11 @@ public final class ForgeweaveFabricBiomes {
     }
 
     private static void add(JsonObject modifier) {
-        if (modifier.has("fabric:load_conditions") && !ResourceCondition.CONDITION_CODEC
-                .parse(JsonOps.INSTANCE, modifier.get("fabric:load_conditions")).getOrThrow().test(null)) {
-            return;
-        }
-        Predicate<BiomeSelectionContext> biomes = biomes(modifier.get("biomes"));
+        // Asked when a world first loads: Fabric API may not know its own conditions yet as mods start.
+        Supplier<Boolean> wanted = Suppliers.memoize(() -> !modifier.has("fabric:load_conditions") || ResourceCondition.CONDITION_CODEC
+                .parse(JsonOps.INSTANCE, modifier.get("fabric:load_conditions")).getOrThrow().test(null));
+        Predicate<BiomeSelectionContext> named = biomes(modifier.get("biomes"));
+        Predicate<BiomeSelectionContext> biomes = context -> wanted.get() && named.test(context);
         GenerationStep.Decoration step = GenerationStep.Decoration.CODEC.parse(JsonOps.INSTANCE, modifier.get("step")).getOrThrow();
         for (JsonElement feature : modifier.getAsJsonArray("features")) {
             BiomeModifications.addFeature(biomes, step,

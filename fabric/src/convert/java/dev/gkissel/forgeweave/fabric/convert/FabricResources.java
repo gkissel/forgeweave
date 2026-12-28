@@ -301,8 +301,9 @@ public final class FabricResources {
                 converted.add("subtracted", ingredient.get("subtracted"));
             }
             case "neoforge:components" -> {
-                fields(ingredient, "type", "items", "components");
-                converted.addProperty("fabric:type", "fabric:components");
+                fields(ingredient, "type", "items", "components", "strict");
+                boolean strict = ingredient.has("strict") && ingredient.get("strict").getAsBoolean();
+                converted.addProperty("fabric:type", strict ? "forgeweave:exact" : "fabric:components");
                 converted.add("base", items(ingredient.get("items")));
                 converted.add("components", ingredient.get("components"));
             }

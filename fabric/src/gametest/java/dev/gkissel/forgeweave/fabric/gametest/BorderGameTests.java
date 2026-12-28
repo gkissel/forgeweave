@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.fabric.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorageUtil;
@@ -31,7 +32,7 @@ import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 public final class BorderGameTests {
     private static final BlockPos TANK = new BlockPos(1, 1, 1);
 
-    @GameTest
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void anIngotStaysAnIngot(GameTestHelper helper) {
         FluidVariant iron = FluidVariant.of(ForgeweaveFluids.IRON.still().get());
         SearedTankBlockEntity tank = tank(helper);
@@ -46,7 +47,7 @@ public final class BorderGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void otherFluidsCrossByVolume(GameTestHelper helper) {
         SearedTankBlockEntity tank = tank(helper);
         moves(helper, "a bucket of lava in", FluidConstants.BUCKET,
@@ -56,7 +57,7 @@ public final class BorderGameTests {
     }
 
     /** A bucket is 1000 mB to the player whatever is in it, and gains nothing on the way through a tank. */
-    @GameTest
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void aBucketOfMetalIsStillAThousand(GameTestHelper helper) {
         SearedTankBlockEntity tank = tank(helper);
         Storage<FluidVariant> outside = outside(helper);
@@ -76,7 +77,7 @@ public final class BorderGameTests {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void energyGoesIntoTheEnergizedTank(GameTestHelper helper) {
         helper.setBlock(TANK, ForgeweaveBlocks.ENERGIZED_TANK.get());
         EnergyStorage energy = EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(TANK), Direction.UP);
@@ -91,7 +92,7 @@ public final class BorderGameTests {
 
     private static SearedTankBlockEntity tank(GameTestHelper helper) {
         helper.setBlock(TANK, ForgeweaveBlocks.SEARED_TANK.get());
-        return helper.getBlockEntity(TANK, SearedTankBlockEntity.class);
+        return helper.getBlockEntity(TANK);
     }
 
     private static Storage<FluidVariant> outside(GameTestHelper helper) {
@@ -119,7 +120,7 @@ public final class BorderGameTests {
     }
 
     private static void holds(GameTestHelper helper, SearedTankBlockEntity tank, int expected) {
-        int held = tank.tank().getAmountAsInt(0);
+        int held = tank.tank().getFluidAmount();
         helper.assertTrue(held == expected, "expected " + expected + " mB in the tank, found " + held);
     }
 }

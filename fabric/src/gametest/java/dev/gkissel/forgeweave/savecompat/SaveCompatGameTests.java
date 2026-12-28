@@ -6,8 +6,8 @@ import java.util.List;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 
-import dev.gkissel.forgeweave.gametest.GameTest;
-import dev.gkissel.forgeweave.gametest.GameTestHolder;
+import net.minecraft.gametest.framework.GameTest;
+import dev.gkissel.forgeweave.fabric.gametest.support.GameTestHolder;
 
 /**
  * Runs the root project's {@code SaveCompatCorpusTest} inside a Fabric game: everything a NeoForge world of

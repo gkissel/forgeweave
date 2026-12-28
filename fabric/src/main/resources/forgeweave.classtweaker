@@ -73,6 +73,9 @@ inject-interface	net/minecraft/world/level/block/state/BlockState	dev/gkissel/fo
 inject-interface	net/minecraft/world/entity/Shearable	dev/gkissel/forgeweave/fabric/item/IShearable
 
 # Only the GameTests reach these.
+accessible	field	net/minecraft/world/item/BucketItem	content	Lnet/minecraft/world/level/material/Fluid;
+accessible	field	net/minecraft/world/entity/item/ItemEntity	age	I
+accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;
 accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Channel;
 inject-interface	net/minecraft/network/Connection	dev/gkissel/forgeweave/fabric/network/ConnectionExtension
 inject-interface	net/minecraft/client/KeyMapping	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Keys

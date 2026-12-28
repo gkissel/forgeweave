@@ -162,9 +162,9 @@ loom {
             source sourceSets.gametest
             runDir = 'run/gametest'
             property 'fabric-api.gametest'
-            // The same selector as on NeoForge: `-PfwTests=forgeweave:hookparitygametests.*`
+            // The same selector as on NeoForge: `-PfwTests=forgeweave:hookparitygametests.*`, which SharedGameTests reads
             if (project.hasProperty('fwTests')) {
-                property 'fabric-api.gametest.filter', project.property('fwTests').toString()
+                property 'forgeweave.gametest.filter', project.property('fwTests').toString()
             }
             property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
         }
@@ -224,6 +224,8 @@ dependencies {
     modCompileOnly("mezz.jei:jei-${minecraft_version}-fabric-api:${fabric_jei_version}") { transitive = false }
     if (!project.hasProperty('harnessNoJei')) {
         modRuntimeOnly("mezz.jei:jei-${minecraft_version}-fabric:${fabric_jei_version}") { transitive = false }
+        // JEI's own configuration library, which its release jar does not carry.
+        modRuntimeOnly("net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}") { transitive = false }
     }
     modCompileOnly "maven.modrinth:jade:${fabric_jade_version}"
     if (project.hasProperty('harnessDryingRackOnly')) {

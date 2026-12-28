@@ -103,6 +103,11 @@ class FabricResourcesTest {
                 """, """
                 {"cast": {"fabric:type": "fabric:components", "base": {"item": "forgeweave:arrow_head"}, "components": {"a:b": 1}}}
                 """);
+        assertConverts("data/forgeweave/forgeweave/material/x.json", """
+                {"repair_item": {"type": "neoforge:components", "items": "a:b", "components": {}, "strict": true}}
+                """, """
+                {"repair_item": {"fabric:type": "forgeweave:exact", "base": {"item": "a:b"}, "components": {}}}
+                """);
     }
 
     @Test
@@ -170,7 +175,7 @@ class FabricResourcesTest {
                 "{\"neoforge:conditions\": [{\"type\": \"neoforge:never\"}]}",
                 "{\"neoforge:conditions\": [{\"type\": \"neoforge:tag_empty\", \"tag\": \"c:x\", \"registry\": \"minecraft:block\"}]}",
                 "{\"input\": {\"type\": \"neoforge:intersection\", \"children\": []}}",
-                "{\"input\": {\"type\": \"neoforge:components\", \"items\": \"a:b\", \"components\": {}, \"strict\": true}}",
+                "{\"input\": {\"type\": \"neoforge:components\", \"items\": \"a:b\", \"components\": {}, \"count\": 2}}",
                 "{\"values\": [\"#neoforge:is_magic\"]}",
                 "{\"nested\": {\"neoforge:conditions\": []}}")) {
             assertThrows(RuntimeException.class,

@@ -16,6 +16,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+
 /** What a bucket in the hand does to a tank. */
 public final class FluidUtil {
     public static Optional<IFluidHandlerItem> getFluidHandler(ItemStack stack) {
@@ -32,6 +34,34 @@ public final class FluidUtil {
             }
             return null;
         });
+    }
+
+    /** Fills one {@code container} with up to {@code most} from {@code from}. The result is the filled item. */
+    public static FluidActionResult tryFillContainer(ItemStack container, IFluidHandler from, int most, @Nullable Player player, boolean execute) {
+        return move(getFluidHandler(container.copyWithCount(1)).orElse(null), from, false, most, execute);
+    }
+
+    /** Empties one {@code container} into {@code into}, up to {@code most}. The result is the emptied item. */
+    public static FluidActionResult tryEmptyContainer(ItemStack container, IFluidHandler into, int most, @Nullable Player player, boolean execute) {
+        return move(getFluidHandler(container.copyWithCount(1)).orElse(null), into, true, most, execute);
+    }
+
+    private static FluidActionResult move(@Nullable IFluidHandlerItem item, IFluidHandler tank, boolean emptying, int most, boolean execute) {
+        if (item == null) {
+            return FluidActionResult.FAILURE;
+        }
+        IFluidHandler from = emptying ? item : tank;
+        IFluidHandler into = emptying ? tank : item;
+        FluidStack offered = from.drain(most, IFluidHandler.FluidAction.SIMULATE);
+        FluidStack taken = offered.isEmpty() ? offered
+                : from.drain(offered.copyWithAmount(into.fill(offered, IFluidHandler.FluidAction.SIMULATE)), IFluidHandler.FluidAction.SIMULATE);
+        if (taken.isEmpty()) {
+            return FluidActionResult.FAILURE;
+        }
+        if (execute) {
+            into.fill(from.drain(taken, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+        }
+        return new FluidActionResult(true, item.getContainer());
     }
 
     /** Fills what the player holds from {@code tank}, or empties it into there, with the sound for it. */

@@ -18,6 +18,10 @@ public final class Tags {
         public static final TagKey<Item> TOOLS = ConventionalItemTags.TOOLS;
         public static final TagKey<Item> MELEE_WEAPON_TOOLS = ConventionalItemTags.MELEE_WEAPON_TOOLS;
 
+        /** NeoForge's name for the tag Fabric API leaves to {@code c:tools/spears}. */
+        public static final TagKey<Item> TOOLS_SPEAR =
+                TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/spear"));
+
         private Items() {}
     }
 

@@ -7,7 +7,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.gametest.framework.GameTestHelper;
 
@@ -18,7 +19,7 @@ import dev.gkissel.forgeweave.Forgeweave;
  * tweaker adds. Another mod that adds one of the same shape would otherwise crash the game.
  */
 public final class AddedMethodsGameTests {
-    @GameTest
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void addedMethodsAreInTheirClasses(GameTestHelper helper) throws IOException, ReflectiveOperationException {
         Path tweaker = FabricLoader.getInstance().getModContainer(Forgeweave.MODID).orElseThrow()
                 .findPath("forgeweave.classtweaker").orElseThrow();

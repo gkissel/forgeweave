@@ -49,6 +49,32 @@ public interface ItemStackExtension {
         throw new AssertionError("ItemStackMixin did not apply");
     }
 
+    /** How well it takes enchantments at the table. */
+    default int getEnchantmentValue() {
+        ItemStack self = (ItemStack) (Object) this;
+        return self.getItem().getEnchantmentValue(self);
+    }
+
+    default boolean isBookEnchantable(ItemStack book) {
+        ItemStack self = (ItemStack) (Object) this;
+        return self.getItem().isBookEnchantable(self, book);
+    }
+
+    default boolean canDisableShield(ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+        ItemStack self = (ItemStack) (Object) this;
+        return self.getItem().canDisableShield(self, shield, entity, attacker);
+    }
+
+    default boolean canElytraFly(LivingEntity entity) {
+        ItemStack self = (ItemStack) (Object) this;
+        return self.getItem().canElytraFly(self, entity);
+    }
+
+    default boolean elytraFlightTick(LivingEntity entity, int flightTicks) {
+        ItemStack self = (ItemStack) (Object) this;
+        return self.getItem().elytraFlightTick(self, entity, flightTicks);
+    }
+
     default boolean canPerformAction(ItemAbility ability) {
         throw new AssertionError("ItemStackMixin did not apply");
     }

@@ -5,23 +5,23 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
 
 import dev.gkissel.forgeweave.fabric.event.EventBus;
 import dev.gkissel.forgeweave.fabric.gametest.support.ExplosionEvent;
 
 /** Lets the tests count explosions. */
-@Mixin(ServerExplosion.class)
-abstract class ServerExplosionMixin {
+@Mixin(Explosion.class)
+abstract class ExplosionMixin {
     @Shadow
     @Final
-    private ServerLevel level;
+    private Level level;
 
     @Inject(method = "explode", at = @At("HEAD"))
-    private void forgeweave$start(CallbackInfoReturnable<Integer> info) {
-        EventBus.INSTANCE.post(new ExplosionEvent.Start(level, (ServerExplosion) (Object) this));
+    private void forgeweave$start(CallbackInfo info) {
+        EventBus.INSTANCE.post(new ExplosionEvent.Start(level, (Explosion) (Object) this));
     }
 }

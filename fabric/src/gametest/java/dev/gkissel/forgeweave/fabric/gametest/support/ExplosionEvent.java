@@ -2,7 +2,6 @@ package dev.gkissel.forgeweave.fabric.gametest.support;
 
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerExplosion;
 
 import dev.gkissel.forgeweave.fabric.event.Event;
 
@@ -11,9 +10,9 @@ public final class ExplosionEvent {
     /** It is about to go off. */
     public static final class Start extends Event {
         private final Level level;
-        private final ServerExplosion explosion;
+        private final Explosion explosion;
 
-        public Start(Level level, ServerExplosion explosion) {
+        public Start(Level level, Explosion explosion) {
             this.level = level;
             this.explosion = explosion;
         }

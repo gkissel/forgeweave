@@ -20,6 +20,7 @@ import dev.gkissel.forgeweave.fabric.loader.ServerLifecycleHooks;
 import dev.gkissel.forgeweave.fabric.network.RegisterConfigurationTasksEvent;
 import dev.gkissel.forgeweave.fabric.network.RegisterPayloadHandlersEvent;
 import dev.gkissel.forgeweave.fabric.recipe.CompoundIngredient;
+import dev.gkissel.forgeweave.fabric.recipe.ExactIngredient;
 import dev.gkissel.forgeweave.fabric.registry.NeoForgeRegistries;
 import dev.gkissel.forgeweave.fabric.registry.DataPackRegistryEvent;
 import dev.gkissel.forgeweave.fabric.registry.Registrations;
@@ -82,6 +83,7 @@ public final class ModLoading {
         // ForgeweaveFabricConditions registers these, along with the ones only Fabric needs.
         Registrations.sink(NeoForgeRegistries.Keys.CONDITION_CODECS, (id, codec) -> {});
         CompoundIngredient.TYPE.register(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "any"));
+        ExactIngredient.TYPE.register(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "exact"));
     }
 
     private static void callbacks(EventBus bus) {

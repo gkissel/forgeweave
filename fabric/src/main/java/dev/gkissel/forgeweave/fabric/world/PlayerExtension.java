@@ -27,7 +27,7 @@ public interface PlayerExtension {
     }
 
     /** How fast the player mines {@code state}, for listeners that also want to know where it is. */
-    default float getDestroySpeed(BlockState state, @Nullable BlockPos pos) {
+    default float getDigSpeed(BlockState state, @Nullable BlockPos pos) {
         MiningTarget self = (MiningTarget) this;
         BlockPos before = self.forgeweave$mine(pos);
         try {

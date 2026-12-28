@@ -17,7 +17,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import dev.gkissel.forgeweave.fabric.event.EnchantmentLevelSetEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingEntityUseItemEvent;
 import dev.gkissel.forgeweave.fabric.event.NeoForge;
 
@@ -53,10 +52,6 @@ public final class TestSupport {
     public static int onItemUseTick(LivingEntity user, ItemStack stack, int remaining) {
         LivingEntityUseItemEvent.Tick event = NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Tick(user, stack, remaining));
         return event.isCanceled() ? -1 : event.getDuration();
-    }
-
-    public static int onEnchantmentLevelSet(ServerLevel level, BlockPos pos, int row, int power, ItemStack stack, int cost) {
-        return NeoForge.EVENT_BUS.post(new EnchantmentLevelSetEvent(level, pos, row, power, stack, cost)).getEnchantLevel();
     }
 
     private TestSupport() {}

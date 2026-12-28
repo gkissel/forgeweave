@@ -40,6 +40,10 @@ public final class FluidMovement {
             }
             return self.getFluidHeight(type.motionScale() < RUNNY_PUSH ? MOLTEN : RUNNY);
         }
+
+        default boolean isInFluidType(FluidType type) {
+            return getFluidTypeHeight(type) > 0.0D;
+        }
     }
 
     /** Added to {@code LivingEntity}. */

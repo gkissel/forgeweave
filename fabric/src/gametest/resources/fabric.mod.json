@@ -18,12 +18,6 @@
       "dev.gkissel.forgeweave.fabric.gametest.BootGameTests",
       "dev.gkissel.forgeweave.fabric.gametest.BorderGameTests",
       "dev.gkissel.forgeweave.fabric.gametest.AddedMethodsGameTests"
-    ],
-    "fabric-client-gametest": [
-      "dev.gkissel.forgeweave.fabric.gametest.PickaxeClientGameTest",
-      "dev.gkissel.forgeweave.fabric.gametest.SurvivalLoopClientGameTest",
-      "dev.gkissel.forgeweave.fabric.gametest.ConfigScreenClientGameTest",
-      "dev.gkissel.forgeweave.fabric.gametest.BucketModelClientGameTest"
     ]
   },
   "mixins": ["forgeweave-gametest.mixins.json"],
