@@ -1,9 +1,10 @@
 """Draws the thirteen decorative seared blocks of issue #1476, one texture per smeltery tier.
 
 Original Forgeweave art: no pixel comes from upstream, so NOTICE.md has no row for these files. The
-colours are the ones the designer used for the brick of each tier (`seared_bricks.png` and
-`seared_bricks_<tier>.png`), and the mortar is read off those bricks. The four runes are the letters
-M, A, G and E of the enchanting table's alphabet, drawn here and not copied from the game's font.
+colours are the ones of each tier's brick (`seared_bricks.png` and `seared_bricks_<tier>.png`), and the
+mortar is read off those bricks. The End's colours come from `generate_seared_tier_textures.py`, which draws
+its brick, so run that one first. The four runes are the letters M, A, G and E of the enchanting table's
+alphabet, drawn here and not copied from the game's font.
 
 The maintainer approved these pixels, so this script has to go on producing them exactly. There are three
 ways of shading because the blocks were drawn in three rounds:
@@ -23,6 +24,8 @@ from zlib import crc32
 
 from PIL import Image
 
+from generate_seared_tier_textures import END_BODY, END_MORTAR
+
 TEXTURES = Path(__file__).resolve().parent.parent / "src/main/resources/assets/forgeweave/textures"
 BRICKS = TEXTURES / "derived/block"
 OUTPUT = TEXTURES / "block"
@@ -41,14 +44,14 @@ def greys(*values: int) -> list:
 RAMP = {
     "": greys(47, 54, 57, 59, 61, 66, 76, 82, 88),
     "_nether": [(38, 16, 20), (41, 21, 25), (48, 24, 28), (56, 24, 30), (62, 30, 36), (68, 36, 42)],
-    "_end": [(214, 214, 149), (221, 228, 165), (232, 244, 178), (236, 251, 175), (238, 246, 201)],
+    "_end": END_BODY[1:],
     "_deep": [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)],
 }
 # The brick's other body colours. Whatever is in neither list is its mortar.
-OTHER_BODY = {"": greys(60, 65, 77, 98, 117)}
+OTHER_BODY = {"": greys(60, 65, 77, 98, 117), "_end": END_BODY[:1]}
 OTHER_BODY_ABOVE_STANDARD = [(38, 18, 23), (46, 23, 27), (50, 28, 36), (59, 27, 32)]
 # A joint that stays dark. In the Nether only the mortar and the runes glow.
-GROOVE = {"": (38, 38, 38), "_nether": (28, 26, 27), "_end": (198, 155, 182), "_deep": (17, 27, 33)}
+GROOVE = {"": (38, 38, 38), "_nether": (28, 26, 27), "_end": END_MORTAR[3], "_deep": (17, 27, 33)}
 # The Deep brick's few lit joints.
 SPECK = (41, 223, 235)
 
@@ -222,12 +225,12 @@ RUNES = {
 RUNE = {
     "": greys(117, 98, 88, 82),
     "_nether": [(241, 203, 92), (232, 177, 74), (219, 129, 40), (206, 84, 15)],
-    "_end": [(178, 119, 150), (170, 86, 126), (154, 53, 115), (154, 53, 115)],
+    "_end": [END_MORTAR[i] for i in (2, 1, 0, 0)],
     "_deep": [(10, 147, 160), (10, 147, 160), (7, 96, 111), (7, 96, 111)],
 }
 # The standard runes were drawn and approved with the mortar of the brick before #1393 in this one stretch.
 RUNE_JOINT = dict(zip(range(9, 15), greys(85, 85, 46, 46, 46, 28)))
-RUNE_SHADOW = {"": (26, 26, 26), "_nether": (28, 26, 27), "_end": (214, 214, 149), "_deep": (13, 18, 23)}
+RUNE_SHADOW = {"": (26, 26, 26), "_nether": (28, 26, 27), "_end": END_BODY[0], "_deep": (13, 18, 23)}
 
 
 def rune(letter: str) -> Relief:
@@ -285,7 +288,7 @@ def paint_relief(a: Relief, seed: str, tier: str) -> Image.Image:
 SEEP = {
     "": greys(26, 26, 26, 38, 38),
     "_nether": [(241, 203, 92), (225, 150, 54), (213, 108, 26), (202, 75, 11)],
-    "_end": [(154, 53, 115), (154, 53, 115), (170, 86, 126), (178, 119, 150)],
+    "_end": [END_MORTAR[i] for i in (0, 0, 1, 2)],
     "_deep": [(41, 223, 235), (10, 147, 160), (7, 96, 111), (5, 42, 50)],
 }
 
@@ -338,8 +341,7 @@ TONES = {
     "": dict(zip("CTLAMBRS", greys(88, 76, 66, 66, 61, 57, 54, 47))),
     "_nether": dict(zip("CTLAMBRS", [(68, 36, 42), (68, 36, 42), (62, 30, 36), (56, 24, 30), (48, 24, 28), (46, 23, 27),
                                      (41, 21, 25), (38, 16, 20)])),
-    "_end": dict(zip("CTLAMBRS", [(238, 246, 201), (238, 246, 201), (236, 251, 175), (236, 251, 175), (232, 244, 178),
-                                  (221, 228, 165), (221, 228, 165), (214, 214, 149)])),
+    "_end": dict(zip("CTLAMBRS", [END_BODY[i] for i in (6, 5, 4, 4, 3, 2, 2, 1)])),
     "_deep": dict(zip("CTLAMBRS", [(110, 110, 110), (110, 110, 110), (88, 88, 88), (88, 88, 88), (75, 76, 79),
                                    (65, 65, 65), (65, 65, 65), (56, 55, 55)])),
 }
@@ -349,7 +351,7 @@ for tier_, tones in TONES.items():
 MORTAR = {
     "": greys(38),
     "_nether": [(241, 203, 92), (232, 177, 74), (225, 150, 54), (219, 129, 40), (213, 108, 26), (206, 84, 15), (202, 75, 11)],
-    "_end": [(154, 53, 115), (170, 86, 126), (178, 119, 150), (198, 155, 182), (223, 203, 217)],
+    "_end": END_MORTAR[:5],
     "_deep": [(17, 27, 33), (17, 27, 33), (5, 42, 50), (17, 27, 33), (13, 18, 23)],
 }
 
