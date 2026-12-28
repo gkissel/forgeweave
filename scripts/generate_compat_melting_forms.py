@@ -128,9 +128,9 @@ def main():
             existing.add(key)
             count += 1
     print(f"wrote {count} missing melting forms")
-    processed_ore_flags()
     crushed_rows()
     uranium_powder_row()
+    processed_ore_flags()
 
 
 if __name__ == "__main__":
