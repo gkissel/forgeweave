@@ -35,6 +35,7 @@ accessible	field	net/minecraft/world/level/biome/Biome	climateSettings	Lnet/mine
 extendable	method	net/minecraft/world/level/block/entity/HopperBlockEntity	setCooldown	(I)V
 accessible	method	net/minecraft/world/entity/ExperienceOrb	setValue	(I)V
 accessible	method	net/minecraft/core/particles/SimpleParticleType	<init>	(Z)V
+accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;
 accessible	method	net/minecraft/client/particle/CritParticle	<init>	(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
 accessible	method	net/minecraft/client/gui/GuiGraphicsExtractor	componentHoverEffect	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V
 accessible	class	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack

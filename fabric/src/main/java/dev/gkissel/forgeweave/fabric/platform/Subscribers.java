@@ -30,6 +30,7 @@ public final class Subscribers {
             "client.ChestScreen",
             "client.CraftingStationScreen",
             "client.CreativeTabRefresh",
+            "client.CrossbowRelease",
             "client.EnergizedTankScreen",
             "client.ForgeweaveBlockEntityRenderers",
             "client.ForgeweaveConfigScreen",
@@ -57,6 +58,7 @@ public final class Subscribers {
             "client.book.StructureRenderer",
             "client.model.ForgeweaveModelLoaders",
             "client.particle.ForgeweaveParticleProviders",
+            "client.tierspread.MortarFlow",
             "recipe.DryingRecipe$ClientSync");
 
     public static void registerCommon() {

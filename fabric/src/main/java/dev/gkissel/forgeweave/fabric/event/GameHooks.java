@@ -215,6 +215,10 @@ public final class GameHooks {
         return event.isCanceled() ? 0 : event.getDuration();
     }
 
+    public static LivingEntityUseItemEvent.Stop useStop(LivingEntity user, ItemStack item, int left) {
+        return NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Stop(user, item, left));
+    }
+
     public static PlayerInteractEvent.RightClickItem clickItem(Player player, InteractionHand hand) {
         return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, hand));
     }
