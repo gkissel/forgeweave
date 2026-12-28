@@ -1,0 +1,1 @@
+# NeoForge class = the class of ours that stands in for it in the Fabric build. See docs/fabric-port.md.

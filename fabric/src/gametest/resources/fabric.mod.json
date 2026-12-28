@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "forgeweave_gametest",
+  "version": "1",
+  "name": "Forgeweave GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.gkissel.forgeweave.fabric.gametest.BootGameTests"],
+    "fabric-client-gametest": ["dev.gkissel.forgeweave.fabric.gametest.BootClientGameTest"]
+  },
+  "depends": {
+    "forgeweave": "*"
+  }
+}

@@ -1,0 +1,163 @@
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
+plugins {
+    id 'java-library'
+    id 'net.fabricmc.fabric-loom'
+    id 'idea'
+}
+
+// The Fabric mod. It has no copy of the shared code: `sharedSources` below reads the root project's
+// src/main/java where it is. docs/fabric-port.md explains the layout and the two files that drive it:
+//   shared/sources.txt   which of the root's files are part of the Fabric mod
+//   shared/types.txt     which class of ours stands in for each NeoForge class those files name
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-fabric"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenCentral()
+}
+
+/** Non-blank lines of a list file, without its # comments. */
+static List<String> listFile(File file) {
+    file.readLines('UTF-8').collect { it.replaceAll(/\s*#.*$/, '').trim() }.findAll { !it.empty }
+}
+
+def sourceList = file('shared/sources.txt')
+def typeList = file('shared/types.txt')
+def sharedPatterns = listFile(sourceList)
+
+// Writes the listed root sources to build/, with each NeoForge class name from types.txt replaced by its
+// Fabric stand-in. Only the name changes, so line numbers match the file under src/main/java, and that is
+// the file to edit. A NeoForge class with no row in types.txt is left alone and fails to compile.
+def sharedSources = tasks.register('sharedSources', Sync) {
+    description = 'Prepares the shared sources for the Fabric compiler.'
+    from(rootProject.file('src/main/java')) {
+        // An empty include list would mean every file.
+        include sharedPatterns.findAll { !it.startsWith('!') } ?: ['none']
+        exclude sharedPatterns.findAll { it.startsWith('!') }.collect { it.substring(1) }
+    }
+    into layout.buildDirectory.dir('generated/sources/shared')
+    includeEmptyDirs = false
+    filteringCharset = 'UTF-8'
+    inputs.files(sourceList, typeList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    Map<String, String> types = listFile(typeList).collectEntries { it.split(/\s*=\s*/, 2).toList() }
+    Pattern name = Pattern.compile(/net\.neoforged(?:\.\w+)+/)
+    filter { String line ->
+        if (!line.contains('net.neoforged')) {
+            return line
+        }
+        Matcher match = name.matcher(line)
+        StringBuilder out = new StringBuilder()
+        while (match.find()) {
+            // A name may go on past the class, into a nested class or a member: match the longest prefix.
+            String found = match.group()
+            String key = found
+            while (key != null && !types.containsKey(key)) {
+                int dot = key.lastIndexOf('.')
+                key = dot < 0 ? null : key.substring(0, dot)
+            }
+            match.appendReplacement(out, Matcher.quoteReplacement(
+                    key == null ? found : types[key] + found.substring(key.length())))
+        }
+        match.appendTail(out)
+        return out.toString()
+    }
+}
+
+sourceSets {
+    main.java.srcDir sharedSources
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_gametest" {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        // Named so that the root's runClient, runServer and runGameTestServer keep meaning NeoForge.
+        clear()
+        fabricClient {
+            client()
+            configName = 'Fabric client'
+            runDir = 'run/client'
+        }
+        fabricServer {
+            server()
+            configName = 'Fabric server'
+            runDir = 'run/server'
+        }
+        fabricGameTest {
+            server()
+            configName = 'Fabric GameTests'
+            source sourceSets.gametest
+            runDir = 'run/gametest'
+            property 'fabric-api.gametest'
+            property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
+        }
+        fabricClientGameTest {
+            client()
+            configName = 'Fabric client GameTests'
+            source sourceSets.gametest
+            runDir = 'run/clientgametest'
+            property 'fabric.client.gametest'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    testImplementation "net.fabricmc:fabric-loader-junit:${fabric_loader_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('processResources', ProcessResources) {
+    def modProperties = [
+            mod_version          : mod_version,
+            minecraft_version    : minecraft_version,
+            fabric_loader_version: fabric_loader_version,
+            fabric_api_version   : fabric_api_version,
+    ]
+    inputs.properties modProperties
+    filesMatching('fabric.mod.json') {
+        expand modProperties
+    }
+}
+
+// Same reason as the root's jar: the weapon finishes take it past what a plain zip holds.
+tasks.withType(Jar).configureEach {
+    zip64 = true
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE'))
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,2 @@
+# The root's files that are part of the Fabric mod: paths under src/main/java, one Ant pattern a line.
+# A leading ! takes files out again. See docs/fabric-port.md.
