@@ -66,8 +66,8 @@ material forgeweave:silver
 # material forgeweave:empowered_void_crystal forgeweave:empowered_emeradic_crystal forgeweave:empowered_enori_crystal
 # material forgeweave:blutonium forgeweave:cyanite forgeweave:ludicrite
 no-material forgeweave:alumite forgeweave:constantan forgeweave:electrum forgeweave:nickel
-recipes 4273
-recipes-off 4273
+recipes 4352
+recipes-off 4352
 materials 94
 
 # 26.1.2:
