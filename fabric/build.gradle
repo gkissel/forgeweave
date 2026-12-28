@@ -263,7 +263,8 @@ tasks.named('processResources', ProcessResources) {
 }
 
 // Same reason as the root's jar: the weapon finishes take it past what a plain zip holds.
-tasks.withType(Jar).configureEach {
+// Loom's own jar tasks extend this class and not the `Jar` a build script names.
+tasks.withType(org.gradle.jvm.tasks.Jar).configureEach {
     zip64 = true
 }
 
