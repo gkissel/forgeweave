@@ -1,5 +1,8 @@
 package dev.gkissel.forgeweave.item;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.sounds.SoundEvents;
@@ -49,6 +52,14 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * (docs/SCOPE.md). Nor the {@code ICustomCrosshairUser} crosshair.
  */
 public class CrossbowItem extends BowItem {
+
+    /**
+     * How much of a crank the server must have counted to take the client's word for the rest. Vanilla's own
+     * number for a block the client says it has broken ({@code ServerPlayerGameMode#handleBlockBreakAction}).
+     */
+    private static final float NEARLY_LOADED_PROGRESS = 0.7F;
+    /** The crossbow each player last let go of that close to the end. Server thread only. */
+    private static final Map<LivingEntity, ItemStack> NEARLY_LOADED = new WeakHashMap<>();
 
     public CrossbowItem(Properties properties, ToolConstants.Entry constants, int drawTime,
             float baseProjectileSpeed, float baseInaccuracy, float baseProjectileDamage,
@@ -103,17 +114,47 @@ public class CrossbowItem extends BowItem {
         if (isBroken(stack) || !(user instanceof Player)) {
             return false;
         }
-        int useTime = getUseDuration(stack, user) - timeLeft;
-        if (drawbackProgress(stack, useTime) < 1.0F) {
-            return false;
+        float progress = releaseProgress(stack, user, timeLeft);
+        if (progress >= 1.0F) {
+            load(stack, level, user);
+        } else if (!level.isClientSide() && progress >= NEARLY_LOADED_PROGRESS) {
+            NEARLY_LOADED.put(user, stack);
         }
+        return false;
+    }
+
+    /** How far a crank let go with {@code timeLeft} ticks of use to spare had come, 0 to 1. */
+    public float releaseProgress(ItemStack stack, LivingEntity user, int timeLeft) {
+        return drawbackProgress(stack, getUseDuration(stack, user) - timeLeft);
+    }
+
+    private static void load(ItemStack stack, Level level, LivingEntity user) {
         // Sounds.crossbow_reload at volume 1.5, pitch 0.9 + rand*0.1. Deviation (recorded in the PR):
         // that is a Tinkers' sound file M3.5 does not ship, so vanilla's own crossbow reload plays at
         // upstream's volume and pitch.
         level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.CROSSBOW_LOADING_END,
                 SoundSource.PLAYERS, 1.5F, 0.9F + level.getRandom().nextFloat() * 0.1F);
         setLoaded(stack, true);
-        return false;
+    }
+
+    /**
+     * {@code player}'s client let go of the crossbow in {@code hand} fully cranked, and shows it loaded
+     * (issue #1655). Client and server count the ticks of a crank each on their own, so after a slow server
+     * tick the server can be short of the end. It then loads the crossbow all the same if the crank was at
+     * least {@link #NEARLY_LOADED_PROGRESS} done. If not, it sends the inventory again: its own stack never
+     * changed, so nothing else would take the loaded picture off the client.
+     */
+    public static void confirmLoaded(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        boolean nearly = NEARLY_LOADED.remove(player) == stack;
+        if (stack.getItem() instanceof CrossbowItem && isLoaded(stack)) {
+            return;
+        }
+        if (nearly && !isBroken(stack)) {
+            load(stack, player.level(), player);
+        } else {
+            player.inventoryMenu.sendAllDataToRemote();
+        }
     }
 
     /**
