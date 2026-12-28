@@ -67,6 +67,7 @@ public final class ModLoading {
         }
         bus.post(new ModLifecycleEvent.FMLCommonSetupEvent());
         bus.post(new OnDatapackSyncEvent());
+        OnDatapackSyncEvent.sendForJei();
         callbacks(bus);
         FabricCallbacks.install();
     }
