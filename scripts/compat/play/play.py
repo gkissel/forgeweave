@@ -443,12 +443,8 @@ def survival(options):
 
 def scene():
     """Commands for a flat world: a smeltery of the largest size at work, and 20 mobs that fight and do not die."""
-    sys.path.insert(0, str(HERE.parent))
-    from fixtures_to_cmds import compact, value_after
-    fixtures = REPO / 'src/test/resources/fixtures/save_compat'
-
     def saved(name):
-        return compact(value_after((fixtures / f'{name}.snbt').read_text(), 'nbt'))
+        return '{' + saved_item(name) + '}'
     lines = ['gamerule advance_time false', 'gamerule advance_weather false', 'gamerule spawn_mobs false', 'gamerule mob_griefing false',
              'time set midnight', 'difficulty hard', 'forceload add -32 -32 64 64',
              'fill 0 -60 0 10 -54 10 forgeweave:seared_bricks', 'fill 1 -59 1 9 -54 9 air',
@@ -618,14 +614,12 @@ def looks(options):
     """The same few items in the inventory under each loader, one with its tooltip, for a look side by side."""
     folder = OUT / 'looks'
     shutil.rmtree(folder, ignore_errors=True)
-    sys.path.insert(0, str(HERE.parent))
-    from fixtures_to_cmds import compact, value_after
-    boots = compact(value_after((REPO / 'src/test/resources/fixtures/save_compat/m4_3_armor_boots.snbt').read_text(), 'nbt'))
+    boots = saved_item('m4_3_armor_boots')
     for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
         mods = [jar] + ([fabric_api()] if loader == 'fabric' else [])
         server = Server(folder / f'server-{loader}', loader, mods, {'level-type': 'minecraft\\:flat', 'gamemode': 'creative'}).start()
         try:
-            server.command(f'setblock 0 -60 0 minecraft:chest{{Items:[{{Slot:0b,{boots[1:]}]}}')
+            server.command(f'setblock 0 -60 0 minecraft:chest{{Items:[{{Slot:0b,{boots}}}]}}')
             player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], 'looks', folder)
             try:
                 if not player.wait(600):
@@ -637,6 +631,50 @@ def looks(options):
     return True
 
 
+def saved_item(fixture):
+    """An item of the save fixtures, as the fields of an inventory slot."""
+    sys.path.insert(0, str(HERE.parent))
+    from fixtures_to_cmds import compact, value_after
+    return compact(value_after((REPO / f'src/test/resources/fixtures/save_compat/{fixture}.snbt').read_text(), 'nbt'))[1:-1]
+
+
+def modpack(options):
+    """Forgeweave among the mods of --pack, on a flat world with the gear and blocks the script wants."""
+    folder = OUT / 'modpack'
+    shutil.rmtree(folder, ignore_errors=True)
+    mods = [fabric_api(), options.fabric_jar, *options.mods]
+    server = Server(folder / 'server', 'fabric', [mod for mod in mods if runs_on(mod, 'server')],
+                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}, memory='3G').start()
+    passed = False
+    try:
+        bound = saved_item('m7_tool_level').replace('"forgeweave:modifiers":[', '"forgeweave:modifiers":[{id:"forgeweave:soulbound",level:1},', 1)
+        gear = [bound, saved_item('m4_3_armor_boots'), saved_item('m4_3_armor_chestplate'), saved_item('m3_5_tool_broadsword_smite_necrotic'),
+                saved_item('m3_5_tool_longbow'), saved_item('m735_heavy_helmet')]
+        lines = ['gamerule spawn_mobs false', 'gamerule advance_time false', 'forceload add -32 -32 48 48',
+                 'setblock 0 -60 0 minecraft:chest{Items:[' + ','.join(f'{{Slot:{slot}b,{text}}}' for slot, text in enumerate(gear)) + ']}',
+                 'fill 18 -60 -1 22 -57 3 forgeweave:seared_bricks', 'setblock 20 -59 1 air', 'fill 19 -59 0 21 -57 2 air',
+                 'fill 18 -59 3 22 -57 3 forgeweave:seared_bricks', 'setblock 20 -59 3 forgeweave:standard_core[facing=south]',
+                 'setblock 19 -59 3 forgeweave:seared_tank', 'data merge block 19 -59 3 {tank:{Fluid:{amount:4000,id:"minecraft:lava"}}}',
+                 'fill 21 -58 3 21 -58 3 forgeweave:seared_glass', 'fill -11 -60 19 -9 -58 19 minecraft:iron_ore', 'setblock -10 -60 20 minecraft:iron_ore']
+        lines += [f'setblock {10 + 2 * i} -60 20 forgeweave:{block}' for i, block in enumerate(
+            ('stencil_table', 'part_builder', 'tool_station', 'tool_forge', 'crafting_station', 'modifier_worktable'))]
+        for line in lines:
+            said = server.command(line, 0.1)
+            if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
+                print(f'{line[:160]}\n{said[-300:]}')
+        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G')
+        try:
+            passed = player.wait(1800)
+        finally:
+            player.close()
+        report('server log', server.text())
+        report('client log', (player.folder / 'console.out').read_text(errors='replace'))
+    finally:
+        server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
 def runs_on(mod, side):
     """Whether a Fabric jar wants to be on that side."""
     import zipfile
@@ -646,7 +684,7 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'modpack'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
