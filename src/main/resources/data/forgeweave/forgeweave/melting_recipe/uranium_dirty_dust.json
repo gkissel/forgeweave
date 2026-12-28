@@ -2,6 +2,7 @@
   "input": "#c:dirty_dusts/uranium",
   "fluid": "forgeweave:molten_uranium",
   "amount": 144,
+  "processed_ore": true,
   "temperature": 1400,
   "neoforge:conditions": [
     {

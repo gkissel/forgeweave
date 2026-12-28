@@ -2,6 +2,7 @@
   "input": "#c:dirty_dusts/silver",
   "fluid": "forgeweave:molten_silver",
   "amount": 144,
+  "processed_ore": true,
   "temperature": 1200,
   "neoforge:conditions": [
     {

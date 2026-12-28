@@ -1,5 +1,6 @@
 {
   "input": "#c:dirty_dusts/iron",
   "fluid": "forgeweave:molten_iron",
-  "amount": 144
+  "amount": 144,
+  "processed_ore": true
 }
