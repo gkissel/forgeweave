@@ -16,8 +16,7 @@ public final class Subscribers {
             "block.SlimeChannelMovement",
             "block.SlimeSaplingBlock",
             "entity.ForgeweaveEntities",
-            "item.TwoHandedClicks",
-            "recipe.DryingRecipe$Sync");
+            "item.TwoHandedClicks");
 
     static final List<String> CLIENT = List.of(
             "client.AirControls",
@@ -57,7 +56,7 @@ public final class Subscribers {
             "client.book.StructureRenderer",
             "client.model.ForgeweaveModelLoaders",
             "client.particle.ForgeweaveParticleProviders",
-            "recipe.DryingRecipe$ClientSync");
+            "jei.ClientDryingRecipes");
 
     public static void registerCommon() {
         COMMON.forEach(Subscribers::register);

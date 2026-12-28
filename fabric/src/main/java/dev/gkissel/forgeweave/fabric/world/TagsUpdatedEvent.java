@@ -21,7 +21,7 @@ public final class TagsUpdatedEvent extends Event {
         this.cause = cause;
     }
 
-    public RegistryAccess getRegistryAccess() {
+    public RegistryAccess getRegistries() {
         return registries;
     }
 

@@ -75,7 +75,7 @@ These are added to `Item`, `ItemStack`, `Block` and `BlockState`. The mixins ask
 | `shouldCauseReequipAnimation`, `shouldCauseBlockBreakReset` | No arm dip or restart when durability changes | Fabric API, `FabricItem` |
 | `getBeaconColorMultiplier`, `isStickyBlock`, `getBounceRestitution` | Clear glass, coloured slime, congealed slime | Mixin |
 
-Whether a tool can harvest a block, and how long an axe hit disables a shield, are vanilla methods and components on 26.3 and need no hook. Forgeweave has no elytra item, and its worn effects run on `PlayerTickEvent` and vanilla's `inventoryTick`.
+Stripping, paths and tilling come from the lists vanilla's own tools use (`ToolTransforms`), and a mixin lets redstone dust point at our faucets. Whether a tool can harvest a block, and how long an axe hit disables a shield, are vanilla methods and components on 26.2 and need no hook. Forgeweave has no elytra item, and its worn effects run on `PlayerTickEvent` and vanilla's `inventoryTick`.
 
 ## Known differences
 
@@ -86,7 +86,7 @@ Whether a tool can harvest a block, and how long an axe hit disables a shield, a
 - A listener cannot move the target of an ender pearl.
 - An item that wants its own entity gets it at the end of the tick it was dropped in.
 
-`LivingHealEvent` fires for every kind of healing on 26.3, food and time included. 26.4 splits the last two off, and the 26.4.1 branch has a mixin for them that this one does not need.
+`LivingHealEvent` fires for every kind of healing on 26.2, food and time included. 26.4 splits the last two off, and the 26.4.1 branch has a mixin for them that this one does not need.
 
 ## Living with other mods
 
@@ -114,4 +114,4 @@ What to expect from the mods most likely to meet these hooks:
 | Graves | `dropAllDeathLoot` | It steps in before the inventory is dropped, so a soulbound tool may end up in the grave. Not tested |
 | Additional Entity Attributes 2.2.5 | None | With the second set of mods it crashed the test world while refreshing attributes. No Forgeweave code was involved, and without it the crash was gone. It is left out of the table above |
 
-Methods that Forgeweave adds to vanilla classes can share a name with another mod's. For `Item`, `ItemStack`, `Block` and `BlockState` the mixins put real methods in the class, because two mods that each add only a default interface method of one shape crash the game when it is called. The same goes for the interfaces added straight from `forgeweave.classtweaker`: `AddedMethods`, a mixin plugin, writes their methods into the classes when they load, and `AddedMethodsGameTests` checks that none is left out. If another mod's mixin adds a method of the same name and shape, one of the two is kept and both mods call it. Porting Lib is the library most likely to use the same names, and has no build for 26.3.
+Methods that Forgeweave adds to vanilla classes can share a name with another mod's. For `Item`, `ItemStack`, `Block` and `BlockState` the mixins put real methods in the class, because two mods that each add only a default interface method of one shape crash the game when it is called. The same goes for the interfaces added straight from `forgeweave.classtweaker`: `AddedMethods`, a mixin plugin, writes their methods into the classes when they load, and `AddedMethodsGameTests` checks that none is left out. If another mod's mixin adds a method of the same name and shape, one of the two is kept and both mods call it. Porting Lib is the library most likely to use the same names, and has no build for 26.2.

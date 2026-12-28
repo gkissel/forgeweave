@@ -193,7 +193,7 @@ public final class SurvivalLoopClientGameTest implements FabricClientGameTest {
             player.use(lavaTank);
             check("the lava must be in the tank", player.held().is(Items.BUCKET));
             player.waitFor("the lava to be 1000 mB", server -> server.level().getBlockEntity(lavaTank)
-                    instanceof SearedTankBlockEntity tank && tank.tank().getAmountAsInt(0) == 1000, 20);
+                    instanceof SearedTankBlockEntity tank && tank.tank().getFluidAmount() == 1000, 20);
             player.waitFor("the smeltery to form", server -> core(server).isFormed(), 100);
 
             player.hold(ItemStack::isEmpty);

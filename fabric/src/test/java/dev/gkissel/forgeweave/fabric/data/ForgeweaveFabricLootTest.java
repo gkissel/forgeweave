@@ -20,12 +20,12 @@ class ForgeweaveFabricLootTest {
     @Test
     void addsWhatTheLootModifierFilesAdd() throws IOException {
         Map<String, String> files = new TreeMap<>();
-        try (Stream<Path> modifiers = Files.list(Path.of("../src/main/resources/data/forgeweave/loot_modifiers"))) {
+        try (Stream<Path> modifiers = Files.list(Path.of("../src/generated/resources/data/forgeweave/loot_modifiers"))) {
             for (Path file : modifiers.toList()) {
                 JsonObject modifier = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 assertEquals("neoforge:add_table", modifier.get("type").getAsString(), file.toString());
-                JsonObject condition = modifier.getAsJsonObject("condition");
-                assertEquals("neoforge:loot_table_id", condition.get("type").getAsString(), file.toString());
+                JsonObject condition = modifier.getAsJsonArray("conditions").get(0).getAsJsonObject();
+                assertEquals("neoforge:loot_table_id", condition.get("condition").getAsString(), file.toString());
                 files.put(condition.get("loot_table_id").getAsString(), modifier.get("table").getAsString());
             }
         }

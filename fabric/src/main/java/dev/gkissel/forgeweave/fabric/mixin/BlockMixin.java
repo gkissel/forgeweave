@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BeaconBeamBlock;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -52,10 +52,14 @@ abstract class BlockMixin implements IBlockExtension {
     }
 
     @WrapMethod(method = "playerDestroy")
-    private void forgeweave$playerDrops(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state,
+    private void forgeweave$playerDrops(Level level, Player player, BlockPos pos, BlockState state,
             @Nullable BlockEntity blockEntity, ItemStack tool, Operation<Void> original) {
-        GameHooks.blockDrops(level, pos, state, blockEntity, player, tool, false,
-                () -> original.call(level, player, pos, state, blockEntity, tool), amount -> popExperience(level, pos, amount));
+        if (!(level instanceof ServerLevel server)) {
+            original.call(level, player, pos, state, blockEntity, tool);
+            return;
+        }
+        GameHooks.blockDrops(server, pos, state, blockEntity, player, tool, false,
+                () -> original.call(level, player, pos, state, blockEntity, tool), amount -> popExperience(server, pos, amount));
     }
 
     @Inject(method = "popExperience", at = @At("HEAD"), cancellable = true)

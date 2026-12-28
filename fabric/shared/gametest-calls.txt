@@ -19,3 +19,6 @@ item.lifespan = 10; => dev.gkissel.forgeweave.fabric.gametest.support.TestSuppor
 
 # NeoForge adds a list to the call that reads registries from packs.
 Runnable::run, List.of()).join() => Runnable::run).join()
+
+# NeoForge hands the load conditions to the advancement manager here. Fabric API asks them by itself.
+manager.injectContext(ICondition.IContext.EMPTY, helper.getLevel().registryAccess()); => ;

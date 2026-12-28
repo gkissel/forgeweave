@@ -1,6 +1,6 @@
 # The Fabric port
 
-This is `fabric/26.3`, cut from `mc/26.3`, for Minecraft 26.3 on Java 25. The port was written on `fabric/26.4.1` and each older version starts from the next newer one. The study behind it is issue #1492.
+This is `fabric/26.2`, cut from `mc/26.2`, for Minecraft 26.2 on Java 25. The port was written on `fabric/26.4.1` and each older version starts from the next newer one. The study behind it is issue #1492.
 
 ## Module layout
 

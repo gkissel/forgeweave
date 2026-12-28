@@ -119,7 +119,7 @@ public final class BorderGameTests {
     }
 
     private static void holds(GameTestHelper helper, SearedTankBlockEntity tank, int expected) {
-        int held = tank.tank().getAmountAsInt(0);
+        int held = tank.tank().getFluidAmount();
         helper.assertTrue(held == expected, "expected " + expected + " mB in the tank, found " + held);
     }
 }

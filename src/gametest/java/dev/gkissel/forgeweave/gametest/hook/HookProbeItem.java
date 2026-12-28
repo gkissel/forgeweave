@@ -74,7 +74,7 @@ public class HookProbeItem extends Item implements IItemExtension {
     }
 
     @Override
-    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<ItemStack> onBroken) {
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
         if (!answers(stack)) {
             return amount;
         }

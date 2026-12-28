@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
-import net.neoforged.neoforge.event.entity.living.EndermanAngerEvent;
+import net.neoforged.neoforge.event.entity.living.EnderManAngerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -269,7 +269,7 @@ public final class HookProbes {
         saw(event.getEntityLiving(), event, "item teleport");
     }
 
-    private static void onAnger(EndermanAngerEvent event) {
+    private static void onAnger(EnderManAngerEvent event) {
         saw(event.getEntity(), event, "stared at");
     }
 

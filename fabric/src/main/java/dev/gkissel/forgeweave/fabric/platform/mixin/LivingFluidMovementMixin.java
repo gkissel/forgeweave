@@ -37,7 +37,7 @@ abstract class LivingFluidMovementMixin {
     }
 
     /** They carry a swimmer like water, not like lava, as on NeoForge 1.21.1 and 26.4.1. */
-    @ModifyExpressionValue(method = "travelInFluid", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
+    @ModifyExpressionValue(method = {"shouldTravelInFluid", "travelInFluid"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
     private boolean forgeweave$likeWater(boolean inWater) {
         return inWater || !((LivingEntity) (Object) this).isInLava() && ((LivingEntity) (Object) this).isInSmelteryFluid();
     }

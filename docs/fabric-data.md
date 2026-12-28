@@ -30,7 +30,7 @@ Some files have no Fabric form and stay out of the Fabric jar:
 
 - The four loot modifiers. `ForgeweaveFabricLoot` adds the same tables with Fabric API's loot event, and a test keeps the two lists the same.
 - NeoForge's fluid temperature map. The Fabric stand-in for it is code.
-- `datapacks/`, for Mekanism, Powah and Apotheosis, which have no Fabric build for 26.4.1.
+- `datapacks/`, for Mekanism, Powah and Apotheosis, which have no Fabric build for 26.2.
 - NeoForge's own metadata in `META-INF`, and the KubeJS and WTHIT plugin lists. The Fabric mod does not have those plugin classes.
 
 ## Why the conditions are not in every file twice
@@ -54,19 +54,15 @@ NeoForge and Fabric API define the same `c:` tags. A few tags hold other vanilla
 - `BucketModelClientGameTest` draws the bucket model in a real client.
 - `scripts/compat/loaders/run_loaders.sh` boots a server of each loader and compares what they loaded. `scripts/compat/README.md` describes it.
 
-## Partner mods on Fabric 26.4.1
+## Partner mods on Fabric 26.2
 
-Checked on 2026-12-27, on Modrinth and in the jars' own data.
+Looked up on Modrinth on 2026-12-28.
 
-| Waits for | Materials | On Fabric 26.4.1 |
+| Waits for | Materials | On Fabric 26.2 |
 | --- | --- | --- |
 | Nothing | 84 | Load |
-| Any mod that fills the metal's `c:` tag | 19 | 15 open with Tech Reborn 6.3.0, and tin also with Energized Power 3.0.17 |
-| A specific partner | 129 | 2 open with Re:Avaritia 1.4.6: `crystal_matrix` and `infinity` |
+| Any mod that fills the metal's `c:` tag | 19 | Tech Reborn 6.1.1 and Energized Power 3.0.13 have builds. On 26.4.1, Tech Reborn opens 15 of them; nobody has counted here |
+| A specific partner | 129 | None has a build |
 
-- Tech Reborn's 15 are aluminium, brass, bronze, electrum, invar, iridium, lead, nickel, platinum, silver, tin, titanium, tungsten, uranium and zinc. For uranium it fills the raw material tag and ships no `c:ingots/uranium`.
-- Tech Reborn and Re:Avaritia are listed for 26.4. Their own metadata accepts 26.4.1.
-- `cosmic_neutronium` waits for `avaritia:neutronium_ingot`, the id AvaritiaNeo uses on 1.21.1. Re:Avaritia calls it `avaritia:neutron_ingot`, on both loaders. Once #1653 reaches this branch the material opens with Re:Avaritia too, which makes 3 of the 129.
-- Re:Avaritia's NeoForge file for 26.4 refuses to load on 26.4.1, so on this version only the Fabric one can be used.
-- No other partner on Modrinth that a material, recipe or compat class names has a Fabric build for 26.4 or 26.4.1. Just Dire Things, ProjectE and Twilight Forest are not on Modrinth, and the study in #1492 counted no Fabric 26.4.1 build among them. The files for all of these stay in the jar behind their conditions, which reject a file without a log line.
-- JEI, Jade and CC: Tweaked have Fabric builds for 26.4.1, and our plugins for them are in the Fabric build. WTHIT has one too, but our WTHIT plugin is off on 26.4.1 on both loaders.
+- Mekanism, Powah, Applied Energistics 2, Mystical Agriculture, Occultism and Create have no Fabric build for 26.2. Their files stay in the jar behind their conditions, which reject a file without a log line.
+- JEI, Jade and CC: Tweaked have Fabric builds for 26.2, and our plugins for them are in the Fabric build.

@@ -10,7 +10,7 @@ dev/gkissel/forgeweave/**
 # Datagen runs on NeoForge only. Its output is committed and shared.
 !dev/gkissel/forgeweave/data/**
 
-# Integrations with mods that have no Fabric build for 26.4.1, or whose code names NeoForge-only API.
+# Integrations with mods that have no Fabric build for 26.2, or whose code names NeoForge-only API.
 # The files that decide whether a mod is there stay in, since shared code asks them. Some of the files taken
 # out have a stand-in under fabric/src/main/java that does nothing.
 !dev/gkissel/forgeweave/emi/**

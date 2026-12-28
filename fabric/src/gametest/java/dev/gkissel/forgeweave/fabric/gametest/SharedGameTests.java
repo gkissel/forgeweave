@@ -26,7 +26,6 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 
 import dev.gkissel.forgeweave.gametest.GameTest;
@@ -63,7 +62,7 @@ public final class SharedGameTests implements ModInitializer {
                         GameTest spec = entry.spec();
                         Registry.register(instances, id, new FunctionGameTestInstance(
                                 ResourceKey.create(Registries.TEST_FUNCTION, id),
-                                new TestData<>(plain, Level.OVERWORLD,
+                                new TestData<>(plain,
                                         Identifier.fromNamespaceAndPath(entry.namespace(), spec.template()),
                                         spec.timeoutTicks(), spec.setupTicks(), spec.required(), Rotation.NONE, false, 1, 1,
                                         spec.skyAccess(), 0)));
