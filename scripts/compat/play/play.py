@@ -183,7 +183,7 @@ class Server:
         (self.folder / 'eula.txt').write_text('eula=true\n')
         # Written at once, as is the default, chunks can keep a busy disk minutes behind: drops then come back late.
         settings = {'sync-chunk-writes': 'false', 'online-mode': 'false', 'server-port': PORT, 'spawn-protection': 0, 'view-distance': 12, 'simulation-distance': 8,
-                    'max-tick-time': -1, 'motd': 'play', 'allow-flight': 'true', 'enforce-secure-profile': 'false', **properties}
+                    'max-tick-time': -1, 'enable-command-block': 'true', 'motd': 'play', 'allow-flight': 'true', 'enforce-secure-profile': 'false', **properties}
         (self.folder / 'server.properties').write_text(''.join(f'{key}={value}\n' for key, value in settings.items()))
         (self.folder / 'ops.json').write_text(json.dumps([
             {'uuid': offline(name), 'name': name, 'level': 4, 'bypassesPlayerLimit': True} for name in ('Host', 'Guest')]))

@@ -15,6 +15,9 @@ local function eventually(seconds, condition)
   return false
 end
 
+-- CC: Tweaked's Fabric build has methods for items only, for any mod. play.py leaves this file there to say so.
+local TANKS = not fs.exists("no-tank-methods")
+
 local function main()
   sleep(3)
   local modem
@@ -48,7 +51,7 @@ local function main()
       end
     end
   end
-  local function lava(p) local tank = p.tanks()[1] return tank and tank.amount or 0 end
+  local function lava(p) if not TANKS then return nil end local tank = p.tanks()[1] return tank and tank.amount or 0 end
   local function need(type, methodList, test)
     local p, name = find(type, test)
     local missing = {}
@@ -59,22 +62,25 @@ local function main()
     return p, name
   end
 
-  local ITEMS, FLUIDS = "size list getItemDetail pushItems pullItems", "tanks pushFluid pullFluid"
+  local ITEMS, FLUIDS = "size list getItemDetail pushItems pullItems", TANKS and "tanks pushFluid pullFluid" or ""
   local core, coreName = need("forgeweave:standard_core",
     ITEMS .. " isFormed getTier getSize getFuel getFluids getItems")
   local endCore = need("forgeweave:end_core", ITEMS)
   local chute, chuteName = need("forgeweave:seared_chute", ITEMS)
   local duct, ductName = need("forgeweave:seared_duct", ITEMS .. " " .. FLUIDS)
-  local tank, tankName = need("forgeweave:seared_tank", FLUIDS, function(p) return lava(p) == 4000 end)
-  local reservoir, reservoirName = need("forgeweave:seared_drain", FLUIDS, function(p) return lava(p) == 500 end)
-  local drain, drainName = need("forgeweave:seared_drain", FLUIDS, function(p) return lava(p) == 0 end)
+  local tank, tankName, reservoir, reservoirName, drain, drainName
+  if TANKS then
+  tank, tankName = need("forgeweave:seared_tank", FLUIDS, function(p) return lava(p) == 4000 end)
+  reservoir, reservoirName = need("forgeweave:seared_drain", FLUIDS, function(p) return lava(p) == 500 end)
+  drain, drainName = need("forgeweave:seared_drain", FLUIDS, function(p) return lava(p) == 0 end)
+  end
   local table_, tableName = need("forgeweave:casting_table", ITEMS .. " " .. FLUIDS .. " getCoolingProgress",
     function(p) return not p.list()[1] end)
   local basin = need("forgeweave:casting_basin", ITEMS .. " " .. FLUIDS .. " getCoolingProgress")
   local patterns, patternsName = need("forgeweave:pattern_chest", ITEMS)
   local parts, partsName = need("forgeweave:part_chest", ITEMS)
   local furnace, furnaceName = need("forgeweave:seared_furnace_controller", ITEMS)
-  local energized, energizedName = need("forgeweave:energized_tank", FLUIDS .. " getEnergy getEnergyCapacity")
+  local energized, energizedName = need("forgeweave:energized_tank", TANKS and FLUIDS .. " getEnergy getEnergyCapacity" or "")
   local faucet = need("forgeweave:faucet", "isPouring pour stop")
   local barrel, barrelName = need("minecraft:barrel", ITEMS)
   check("a chest next to the computer needs no modem", peripheral.hasType("top", "inventory"), { peripheral.getType("top") })
@@ -94,6 +100,7 @@ local function main()
   check("the duct's filter slot refuses sticks", barrel.pushItems(ductName, 2) == 0)
 
   -- Fluid filters.
+  if TANKS then
   check("a tank pushes lava into the drain", tank.pushFluid(drainName, 1000) == 1000, drain.tanks())
   check("a duct with no filter passes nothing", duct.pushFluid(tankName) == 0)
   check("the duct takes a lava bucket as its filter", barrel.pushItems(ductName, 4) == 1)
@@ -102,6 +109,7 @@ local function main()
   check("the reservoir takes lava through its drain", tank.pushFluid(reservoirName, 100) == 100, reservoir.tanks())
   check("the energized tank takes a fuel sample", tank.pushFluid(energizedName, 250) == 250, energized.tanks())
   check("the energized tank reports its buffer", energized.getEnergyCapacity() > 0, energized.getEnergyCapacity())
+  end
 
   -- The furnace smelts what a computer gave it.
   if furnace then
@@ -129,6 +137,7 @@ local function main()
     end), core.getItems())
     check("melted iron lands on top of the lava", eventually(60, function()
       local fluids = core.getFluids()
+      if not TANKS then return #fluids == 1 and fluids[1].name == "forgeweave:molten_iron" end -- no lava was pushed
       return #fluids == 2 and fluids[1].name == "minecraft:lava" and fluids[2].name == "forgeweave:molten_iron"
     end), core.getFluids())
     check("an argument too many is harmless", pcall(core.getTier, {}))
@@ -141,7 +150,7 @@ local function main()
     check("an idle faucet", not faucet.isPouring() and not faucet.stop())
     check("pour starts it", faucet.pour() and faucet.isPouring())
     check("pour again does not stop it", faucet.pour() and faucet.isPouring())
-    check("the table cools", eventually(10, function() return casting.getCoolingProgress() ~= nil end), casting.tanks())
+    check("the table cools", eventually(10, function() return casting.getCoolingProgress() ~= nil end), casting.list())
     local cooling = casting.getCoolingProgress()
     check("cooling is between 0 and 1", cooling and cooling >= 0 and cooling <= 1, cooling)
     check("the cast ingot comes out", eventually(30, function() return casting.pushItems(barrelName, 2) == 1 end))
@@ -155,9 +164,13 @@ local function main()
     local ok, tanks = pcall(peripheral.call, drainName, "tanks")
     return ok and tanks and tanks[1] and tanks[1].amount or nil
   end
-  check("the drain shows the melt", drainAmount() ~= nil, drainAmount())
+  if TANKS then check("the drain shows the melt", drainAmount() ~= nil, drainAmount()) end
   commands.exec("setblock 68 -60 4 minecraft:air")
-  check("a broken floor closes the drain", eventually(10, function() return drainAmount() == nil end), drainAmount())
+  if TANKS then
+    check("a broken floor closes the drain", eventually(10, function() return drainAmount() == nil end), drainAmount())
+  else
+    eventually(10, function() return core.isFormed() == false end)
+  end
   if core.isFormed then
     check("a broken floor unforms the core", core.isFormed() == false and core.getSize() == nil and core.getFuel() == nil
       and core.getFluids() == nil and core.getItems() == nil)
@@ -165,11 +178,15 @@ local function main()
   end
   sleep(6) -- longer than the core's 5 s settle window: it has to notice a late repair as well
   commands.exec("setblock 68 -60 4 forgeweave:seared_bricks")
-  check("a repaired floor reopens the drain", eventually(10, function() return drainAmount() ~= nil end), drainAmount())
+  if TANKS then
+    check("a repaired floor reopens the drain", eventually(10, function() return drainAmount() ~= nil end), drainAmount())
+  else
+    check("a repaired floor forms the core again", eventually(10, function() return core.isFormed() end))
+  end
 
   commands.exec("setblock 68 -59 3 minecraft:air")
   sleep(1)
-  check("a broken core closes the drain", drainAmount() == nil, drainAmount())
+  if TANKS then check("a broken core closes the drain", drainAmount() == nil, drainAmount()) end
   if core.isFormed then
     local ok, message = pcall(core.isFormed)
     check("calling a removed core is an error or nil, not a crash", not ok or not message, message)
