@@ -33,4 +33,11 @@ public abstract class LivingEntityUseItemEvent extends LivingEvent {
             super(entity, item, duration);
         }
     }
+
+    /** The item is let go of before its use is over. If it is canceled, the use ends and the item is not told. */
+    public static final class Stop extends LivingEntityUseItemEvent implements ICancellableEvent {
+        public Stop(LivingEntity entity, ItemStack item, int duration) {
+            super(entity, item, duration);
+        }
+    }
 }

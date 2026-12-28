@@ -142,7 +142,16 @@ abstract class LivingEntityDamageMixin implements BlowHolder {
             target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
     private float forgeweave$afterReductions(LivingEntity self, DamageSource source, float damage, Operation<Float> original) {
         float left = original.call(self, source, damage);
-        return forgeweave$blow == null ? left : GameHooks.settle(self, forgeweave$blow, left);
+        return forgeweave$blow == null ? left : GameHooks.settle(self, forgeweave$blow, damage, left);
+    }
+
+    @ModifyExpressionValue(method = "actuallyHurt", at = @At(value = "INVOKE", ordinal = 0, target = "Ljava/lang/Math;max(FF)F"))
+    private float forgeweave$afterAbsorption(float left) {
+        DamageContainer blow = forgeweave$blow;
+        if (blow != null) {
+            blow.absorbed(left);
+        }
+        return left;
     }
 
     @Inject(method = "actuallyHurt", at = @At("RETURN"))

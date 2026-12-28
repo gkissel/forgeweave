@@ -243,13 +243,17 @@ def offline(name):
 
 class Display:
     """A hidden screen with a window manager, so that the client's window has the focus."""
+    # What picks the graphics card. For the game alone: a window manager that has them leaks the card's memory.
+    CARD = ('__NV_PRIME_RENDER_OFFLOAD', '__GLX_VENDOR_LIBRARY_NAME', '__EGL_VENDOR_LIBRARY_FILENAMES')
+
     def __init__(self):
         self.work = Path(tempfile.mkdtemp(prefix='play-display-'))
         (self.work / 'report.sh').write_text(f'printf "%s\\n" "$DISPLAY" > "{self.work}/display"\n')
         (self.work / 'config').write_text('xwayland enable\ndefault_border none\ndefault_floating_border none\n'
                                           f'output HEADLESS-1 resolution 1920x1080\nexec sh "{self.work}/report.sh"\n')
         environment = {key: value for key, value in os.environ.items()
-                       if key not in ('DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE', 'SWAYSOCK', 'I3SOCK')}
+                       if key not in ('DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE', 'SWAYSOCK', 'I3SOCK', *self.CARD)}
+        self.card = {key: os.environ[key] for key in self.CARD if key in os.environ}
         self.environment = environment
         self.process = subprocess.Popen(['sway', '-c', self.work / 'config'], stdout=open(self.work / 'sway.log', 'wb'), stderr=subprocess.STDOUT,
                                         env={**environment, 'WLR_BACKENDS': 'headless', 'WLR_LIBINPUT_NO_DEVICES': '1'})
@@ -290,7 +294,7 @@ class Client:
         (self.folder / 'play.log').unlink(missing_ok=True)
         self.process = subprocess.Popen(NICE + [str(part) for part in command], cwd=self.folder, start_new_session=True,
                                         stdout=open(self.folder / 'console.out', 'wb'), stderr=subprocess.STDOUT,
-                                        env={**self.display.environment, 'DISPLAY': self.display.name})
+                                        env={**self.display.environment, **self.display.card, 'DISPLAY': self.display.name})
 
     def log(self):
         path = self.folder / 'play.log'

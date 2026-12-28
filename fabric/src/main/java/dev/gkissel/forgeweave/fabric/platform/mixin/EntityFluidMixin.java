@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.fabric.platform.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.Fluid;
@@ -16,6 +18,9 @@ import dev.gkissel.forgeweave.fabric.fluid.FluidMovement;
 @Mixin(Entity.class)
 abstract class EntityFluidMixin {
     @Shadow
+    public float fallDistance;
+
+    @Shadow
     public abstract boolean updateFluidHeightAndDoFluidPushing(TagKey<Fluid> fluids, double push);
 
     @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At("RETURN"), cancellable = true)
@@ -24,6 +29,19 @@ abstract class EntityFluidMixin {
         boolean runny = updateFluidHeightAndDoFluidPushing(FluidMovement.RUNNY, FluidMovement.RUNNY_PUSH);
         if (molten || runny) {
             info.setReturnValue(true);
+            fallDistance *= 0.5F; // like lava, little by little
         }
+    }
+
+    @ModifyExpressionValue(method = "updateSwimming", at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInWater()Z"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z")})
+    private boolean forgeweave$swimsOn(boolean inWater) {
+        return inWater || FluidMovement.inRunny((Entity) (Object) this);
+    }
+
+    @ModifyExpressionValue(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isUnderWater()Z"))
+    private boolean forgeweave$divesIn(boolean underWater) {
+        return underWater || ((Entity) (Object) this).isEyeInFluid(FluidMovement.RUNNY);
     }
 }

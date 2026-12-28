@@ -58,9 +58,9 @@ public final class LivingShieldBlockEvent extends LivingEvent {
         this.blockedDamage = Math.clamp(blockedDamage, 0.0F, originalBlockedDamage);
     }
 
-    /** The blow the shield wears by: all that was blocked, unless a listener said otherwise. */
+    /** The blow the shield wears by: all of it, however much was blocked, unless a listener said otherwise. */
     public float shieldDamage() {
-        return !blocked ? 0.0F : shieldDamage >= 0.0F ? shieldDamage : blockedDamage;
+        return !blocked ? 0.0F : shieldDamage >= 0.0F ? shieldDamage : originalBlockedDamage;
     }
 
     public void setShieldDamage(float damage) {

@@ -1,23 +1,16 @@
 #!/usr/bin/env bash
-# Runs the Fabric client GameTests (fabric/src/gametest) on a private, hidden display, so a real client
-# can be checked and photographed without opening a window on the desktop. The pictures land in
-# fabric/run/clientgametest/screenshots. Needs sway with Xwayland, or falls back to Xvfb.
+# Runs the root's screenshot harness on Fabric, on a private, hidden display, so that no window opens on the
+# desktop. The pictures land in fabric/build/screenshots. Needs sway with Xwayland, or falls back to Xvfb.
 #
-#   scripts/fabric-client-headless.sh             any argument goes to Gradle
-#   scripts/fabric-client-headless.sh --harness   the root's screenshot harness instead, with its own
-#                                                 -Pharness... switches; pictures in fabric/build/screenshots
+#   scripts/fabric-client-headless.sh             any argument goes to Gradle, such as the -Pharness... switches
 #
-# The counterpart of scripts/screenshots-headless.sh, which does the same for the NeoForge harness.
+# The counterpart of scripts/screenshots-headless.sh, which does the same on NeoForge. The client GameTests of
+# the 26.x branches are not on this one: Fabric API has no module for them on 1.21.1.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-task=runFabricClientGameTest
-game_dir=fabric/run/clientgametest
-if [ "${1:-}" = --harness ]; then
-    shift
-    task=runFabricScreenshotHarness
-    game_dir=fabric/run/harness
-fi
+task=runFabricScreenshotHarness
+game_dir=fabric/run/harness
 
 desktop_display="${DISPLAY:-}"
 unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK I3SOCK
@@ -52,7 +45,10 @@ default_floating_border none
 output HEADLESS-1 resolution 1920x1080
 exec sh "$work/report.sh"
 CONFIG
-WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/config" > "$work/sway.log" 2>&1 &
+# The variables that pick the graphics card are for the game alone: a window manager that has them leaks the
+# card's memory.
+env -u __NV_PRIME_RENDER_OFFLOAD -u __GLX_VENDOR_LIBRARY_NAME -u __EGL_VENDOR_LIBRARY_FILENAMES \
+    WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/config" > "$work/sway.log" 2>&1 &
 sway_pid=$!
 for _ in $(seq 100); do
     [ -s "$work/display" ] && break

@@ -1,12 +1,14 @@
 package dev.gkissel.forgeweave.fabric.item;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 
@@ -40,8 +42,11 @@ final class ToolTransforms {
             return state.setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false);
         }
         if (ability == ItemAbilities.HOE_TILL) {
+            // Vanilla's hoe does not till from below. A tool that asks here may, as on NeoForge.
+            UseOnContext fromAbove = new UseOnContext(level, context.getPlayer(), context.getHand(), context.getItemInHand(),
+                    new BlockHitResult(context.getClickLocation(), Direction.UP, pos, context.isInside())) {};
             var tillable = HoeItem.TILLABLES.get(state.getBlock());
-            if (tillable == null || !tillable.getFirst().test(context) || !(tillable.getSecond() instanceof Tilling tilling)) {
+            if (tillable == null || !tillable.getFirst().test(fromAbove) || !(tillable.getSecond() instanceof Tilling tilling)) {
                 return null;
             }
             if (!simulate && !level.isClientSide && tilling.drop() != null) {

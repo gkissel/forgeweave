@@ -51,12 +51,18 @@ public final class GameHooks {
         return blow.afterArmor(vanilla);
     }
 
-    /** All reductions are done: settles what the blow takes. */
-    public static float settle(LivingEntity target, DamageContainer blow, float damage) {
-        blow.setNewDamage(damage);
+    /**
+     * All reductions are done: settles what the blow takes. A reduction can take more than there was. Listeners
+     * see that, and the game gets nothing instead.
+     *
+     * @param armored what armor left
+     * @param left    what effects and enchantments left of that, which vanilla never lets go below nothing
+     */
+    public static float settle(LivingEntity target, DamageContainer blow, float armored, float left) {
+        blow.setNewDamage(armored < 0.0F ? armored : left);
         NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(target, blow));
         blow.settled = true;
-        return blow.getNewDamage();
+        return Math.max(0.0F, blow.getNewDamage());
     }
 
     /** Health and absorption are paid. */

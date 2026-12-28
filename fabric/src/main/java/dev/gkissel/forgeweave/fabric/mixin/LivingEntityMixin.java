@@ -26,6 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.gkissel.forgeweave.fabric.event.GameHooks;
 import dev.gkissel.forgeweave.fabric.event.LivingBreatheEvent;
+import dev.gkissel.forgeweave.fabric.event.LivingEntityUseItemEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingFallEvent;
 import dev.gkissel.forgeweave.fabric.event.LivingHealEvent;
@@ -157,6 +158,16 @@ abstract class LivingEntityMixin {
         }
         useItemRemaining = left;
         original.call(self, item);
+    }
+
+    @Inject(method = "releaseUsingItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;releaseUsing(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V"),
+            cancellable = true)
+    private void forgeweave$release(CallbackInfo ci) {
+        if (NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Stop((LivingEntity) (Object) this, useItem, useItemRemaining)).isCanceled()) {
+            stopUsingItem();
+            ci.cancel();
+        }
     }
 
     @Inject(method = "stopUsingItem", at = @At("HEAD"))

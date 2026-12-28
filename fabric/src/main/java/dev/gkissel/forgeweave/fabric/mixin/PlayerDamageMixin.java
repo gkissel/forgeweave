@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.fabric.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -38,7 +39,16 @@ abstract class PlayerDamageMixin {
     private float forgeweave$afterReductions(Player self, DamageSource source, float damage, Operation<Float> original) {
         float left = original.call(self, source, damage);
         DamageContainer blow = ((BlowHolder) self).forgeweave$blow();
-        return blow == null ? left : GameHooks.settle(self, blow, left);
+        return blow == null ? left : GameHooks.settle(self, blow, damage, left);
+    }
+
+    @ModifyExpressionValue(method = "actuallyHurt", at = @At(value = "INVOKE", ordinal = 0, target = "Ljava/lang/Math;max(FF)F"))
+    private float forgeweave$afterAbsorption(float left) {
+        DamageContainer blow = ((BlowHolder) this).forgeweave$blow();
+        if (blow != null) {
+            blow.absorbed(left);
+        }
+        return left;
     }
 
     @Inject(method = "actuallyHurt", at = @At("RETURN"))

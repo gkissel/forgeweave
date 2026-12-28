@@ -80,6 +80,11 @@ public final class DamageContainer {
         armor.add(function);
     }
 
+    /** Absorption has taken its share, and this is what health pays. */
+    public void absorbed(float left) {
+        this.damage = left;
+    }
+
     /** What armor leaves of {@link #getNewDamage}, given what vanilla's formula alone would leave. */
     float afterArmor(float vanilla) {
         if (armor == null) {
@@ -89,6 +94,6 @@ public final class DamageContainer {
         for (IReductionFunction function : armor) {
             reduction = function.modify(this, reduction);
         }
-        return Math.max(0.0F, damage - reduction);
+        return damage - reduction;
     }
 }

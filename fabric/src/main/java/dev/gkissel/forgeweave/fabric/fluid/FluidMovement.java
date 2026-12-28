@@ -30,6 +30,16 @@ public final class FluidMovement {
         return Math.max(entity.getFluidHeight(MOLTEN), entity.getFluidHeight(RUNNY));
     }
 
+    /** Whether {@code entity} is in one of our fluids. All of them carry it the way water does. */
+    public static boolean in(Entity entity) {
+        return depth(entity) > 0.0D;
+    }
+
+    /** Whether it is in one of those a player can swim in. The molten ones are too thick for that. */
+    public static boolean inRunny(Entity entity) {
+        return entity.getFluidHeight(RUNNY) > 0.0D;
+    }
+
     /** Added to {@code Entity}. */
     public interface Depth {
         /** How deep the entity is in the fluids that move like {@code type}. */
