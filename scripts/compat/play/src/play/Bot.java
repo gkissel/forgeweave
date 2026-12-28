@@ -398,8 +398,17 @@ public final class Bot {
         ticks(3);
     }
 
-    /** Holds the attack key until the block is gone, and picks up what it dropped. */
+    /** Mines a block and picks up what it dropped. */
     public boolean mine(BlockPos pos, int most) {
+        boolean gone = dig(pos, most);
+        if (gone) {
+            pickUp(pos);
+        }
+        return gone;
+    }
+
+    /** Holds the attack key until the block is gone. */
+    public boolean dig(BlockPos pos, int most) {
         breathe();
         if (!reach(pos, null, false)) {
             return false;
@@ -408,9 +417,6 @@ public final class Bot {
         key(mc.options.keyAttack, true);
         boolean gone = waits(() -> mc.level.getBlockState(pos).getBlock() != before.getBlock(), most);
         key(mc.options.keyAttack, false);
-        if (gone) {
-            pickUp(pos);
-        }
         return gone;
     }
 
@@ -615,16 +621,6 @@ public final class Bot {
         int free = own(ItemStack::isEmpty).getFirst();
         click(free, 0, ContainerInput.PICKUP);
         ticks(4);
-    }
-
-    /** Throws a whole kind of item away. */
-    public void drop(Predicate<ItemStack> which, int keep) {
-        for (int slot : own(which)) {
-            if (count(which) - slot(slot).getCount() >= keep) {
-                click(slot, 1, ContainerInput.THROW);
-                ticks(2);
-            }
-        }
     }
 
     /** Empties the station's own slots into the inventory. */

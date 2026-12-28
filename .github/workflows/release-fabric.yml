@@ -62,7 +62,9 @@ jobs:
           cp "fabric/build/libs/forgeweave-fabric-${{ steps.release.outputs.mod_version }}.jar" release/
           cp docs/fabric-beta-notes.md release/changelog.md
           test -s release/changelog.md
-          unzip -p release/*.jar fabric.mod.json | tee /dev/stderr | grep -q '"version": "${{ steps.release.outputs.mod_version }}"'
+          # The jar has to say what the tag says, and for which Minecraft.
+          test "$(unzip -p release/*.jar fabric.mod.json | jq -r '.version + " " + .depends.minecraft')" \
+            = "${{ steps.release.outputs.mod_version }} ${{ steps.release.outputs.minecraft_version }}"
 
       - name: Keep it for the publishing job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -108,6 +110,9 @@ jobs:
 
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          # The NeoForge versions stay the featured ones.
+          modrinth-featured: false
+          modrinth-unfeature-mode: none
 
           curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}

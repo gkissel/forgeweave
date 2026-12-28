@@ -110,8 +110,7 @@ final class Survival {
                 visit(read("base.txt"));
             }
             bot.standAt(surface(base.offset(3, 0, 12)));
-            gather("stone for exercise", state -> state.is(Blocks.STONE), item("cobblestone"), Math.min(400, bot.count("cobblestone") + 10));
-            bot.drop(item("cobblestone"), 64);
+            exercise(10);
         }
         bot.leave();
     }
@@ -314,6 +313,28 @@ final class Survival {
     }
 
     private int dug;
+
+    /** Mines some stone for the sake of it, and leaves it lying. */
+    private void exercise(int blocks) {
+        int mined = 0;
+        for (int round = 0; mined < blocks; round++) {
+            check("no stone to mine", round < 10);
+            for (BlockPos pos : bot.exposed(bot.find(state -> state.is(Blocks.STONE), 4000))) {
+                if (mined >= blocks) {
+                    return;
+                }
+                if (!hopeless.contains(pos) && !nearHome(pos)) {
+                    equip(pos);
+                    if (bot.dig(pos, 200)) {
+                        mined++;
+                    } else {
+                        hopeless.add(pos);
+                    }
+                }
+            }
+            bot.travel(bot.feet().getX() + 60, bot.feet().getZ());
+        }
+    }
 
     private boolean nearHome(BlockPos pos) {
         for (String file : List.of("base.txt", "guest-base.txt")) {
@@ -717,8 +738,7 @@ final class Survival {
     /** Mines and mends until the pickaxe has a level, however long that takes. */
     private void level() {
         while (ToolLevel.of(find("forgeweave:pickaxe")).level() == 0) {
-            gather("stone", state -> state.is(Blocks.STONE), item("cobblestone"), bot.count("cobblestone") + 24);
-            bot.drop(item("cobblestone"), 64);
+            exercise(24);
             ItemStack pickaxe = find("forgeweave:pickaxe");
             bot.log("pickaxe: " + ToolLevel.of(pickaxe) + ", wear " + pickaxe.getDamageValue() + " of " + pickaxe.getMaxDamage());
             if (pickaxe.getDamageValue() > pickaxe.getMaxDamage() - 40) {
