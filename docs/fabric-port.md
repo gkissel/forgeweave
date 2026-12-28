@@ -60,7 +60,7 @@ Fabric API has no energy storage. Mods there share Team Reborn's Energy API (MIT
 
 Up to 26.3 the game only knows how things move in water and in lava, and takes any other fluid for air. NeoForge adds that knowledge through `FluidType`. On Fabric, `FluidType` is a class of ours, and `FluidMovementMixin`, `LivingFluidMovementMixin` and `ItemFluidMovementMixin` do the rest: currents push, falls are slowed, breath runs out in the bloods and slimes, items float, and players swim. `FluidPhysicsGameTests` holds both loaders to the numbers NeoForge gives.
 
-Mobs and players are the exception. On NeoForge 26.3.0.99 and 26.3.0.119 nothing alive moves at all inside another mod's fluid, Forgeweave's included: it keeps its speed and stays where it is. Turning our own fluid tracking off changes nothing, so this is NeoForge's. The Fabric build does not copy it. There, a living thing moves in our fluids the way Minecraft 26.4 moves it, and `LivingInFluidGameTests` checks that.
+Players and mobs move in our fluids as in water, on every version and both loaders. NeoForge 26.1 to 26.3 needs `SmelteryFluidType` for that, because it leaves anything alive stuck in a mod's fluid. On Fabric `LivingFluidMovementMixin` does it. `FluidMovementGameTests` checks both.
 
 ### Packages and who owns them
 

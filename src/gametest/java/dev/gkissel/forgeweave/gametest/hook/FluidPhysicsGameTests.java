@@ -34,8 +34,7 @@ import dev.gkissel.forgeweave.gametest.PrefixGameTestTemplate;
  * 26.3 the game knows no fluids but water and lava, so NeoForge and the Fabric build each carry the rest
  * themselves. The numbers were read off NeoForge, and both loaders have to reach them.
  *
- * <p>How a mob walks and swims in our fluids is left out. On NeoForge 26.3.0.99 and 26.3.0.119 nothing alive
- * can move in any mod's fluid. The Fabric build has a test of its own for that.
+ * <p>How players and mobs walk and swim in our fluids is in {@code FluidMovementGameTests}.
  */
 @GameTestHolder("forgeweave")
 @PrefixGameTestTemplate(false)
@@ -163,7 +162,7 @@ public class FluidPhysicsGameTests {
         return type;
     }
 
-    public static void fill(GameTestHelper helper, BlockState state, int height) {
+    private static void fill(GameTestHelper helper, BlockState state, int height) {
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
                 for (int y = 1; y <= height; y++) {
@@ -173,21 +172,13 @@ public class FluidPhysicsGameTests {
         }
     }
 
-    public static String pig(GameTestHelper helper, Consumer<Mob> start, int ticks) {
-        return pig(helper, start, pig -> {}, ticks);
-    }
-
-    public static String pig(GameTestHelper helper, Consumer<Mob> start, Consumer<Mob> eachTick, int ticks) {
+    private static String pig(GameTestHelper helper, Consumer<Mob> start, int ticks) {
         Mob pig = EntityTypes.PIG.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         pig.goalSelector.removeAllGoals(goal -> true);
-        return moved(helper, pig, start, eachTick, ticks);
+        return moved(helper, pig, start, ticks);
     }
 
     private static <E extends Entity> String moved(GameTestHelper helper, E entity, Consumer<E> start, int ticks) {
-        return moved(helper, entity, start, unchanged -> {}, ticks);
-    }
-
-    private static <E extends Entity> String moved(GameTestHelper helper, E entity, Consumer<E> start, Consumer<E> eachTick, int ticks) {
         Vec3 from = helper.absoluteVec(MIDDLE);
         entity.setYRot(0);
         entity.setYHeadRot(0);
@@ -199,7 +190,6 @@ public class FluidPhysicsGameTests {
         entity.setDeltaMovement(Vec3.ZERO);
         start.accept(entity);
         for (int tick = 0; tick < ticks; tick++) {
-            eachTick.accept(entity);
             entity.tick();
         }
         Vec3 way = entity.position().subtract(from);

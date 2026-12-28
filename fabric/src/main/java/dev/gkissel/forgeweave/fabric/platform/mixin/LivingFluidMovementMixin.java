@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.gkissel.forgeweave.fabric.fluid.FluidType;
 
-/** The other half of {@link FluidMovementMixin}: breath, and swimming up. */
+/** The other half of {@link FluidMovementMixin}: breath, and how players and mobs swim. */
 @Mixin(LivingEntity.class)
 abstract class LivingFluidMovementMixin {
     @Shadow
@@ -34,6 +34,12 @@ abstract class LivingFluidMovementMixin {
             target = "Lnet/minecraft/world/entity/LivingEntity;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
     private boolean forgeweave$holdBreath(boolean underWater) {
         return underWater || ((LivingEntity) (Object) this).fluidInteraction.isEyeInOurs(FluidType::canDrown);
+    }
+
+    /** They carry a swimmer like water, not like lava, as on NeoForge 1.21.1 and 26.4.1. */
+    @ModifyExpressionValue(method = "travelInFluid", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
+    private boolean forgeweave$likeWater(boolean inWater) {
+        return inWater || !((LivingEntity) (Object) this).isInLava() && ((LivingEntity) (Object) this).isInSmelteryFluid();
     }
 
     /** Deep enough to swim up in, from the ground or from the middle of it. */

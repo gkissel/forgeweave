@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * What our fluids do to anything in them. Up to 26.3 the game's movement code asks for water and for lava by
- * name and takes every other fluid for air. Since 26.4 it treats them all alike, and this does the same.
+ * name and takes every other fluid for air.
  */
 @Mixin(Entity.class)
 abstract class FluidMovementMixin {
