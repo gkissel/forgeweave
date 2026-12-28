@@ -25,9 +25,13 @@ final class Recast {
     void run() {
         bot.join(System.getProperty("play.server"));
         bot.command("gamemode survival");
-        crossbow();
+        if (!Boolean.getBoolean("play.trace")) {
+            crossbow();
+        }
         swim();
-        walls();
+        if (!Boolean.getBoolean("play.trace")) {
+            walls();
+        }
         bot.leave();
     }
 
@@ -85,13 +89,44 @@ final class Recast {
         for (var key : keys) {
             bot.key(key, true);
         }
-        bot.ticks(ticks);
+        if (Boolean.getBoolean("play.trace")) {
+            for (int tick = 0; tick < ticks; tick++) {
+                bot.log(bot.get(this::trace));
+                bot.ticks(1);
+            }
+        } else {
+            bot.ticks(ticks);
+        }
         Vec3 way = bot.get(() -> bot.mc().player.position().subtract(from));
         boolean swims = bot.get(() -> bot.mc().player.isSwimming());
         for (var key : keys) {
             bot.key(key, false);
         }
         return Math.round(way.z * 10) / 10.0 + " along and " + Math.round(way.y * 10) / 10.0 + " up" + (swims ? " swimming" : "");
+    }
+
+    /** Everything the game asks before it lets a player sprint or swim. */
+    private String trace() {
+        var player = bot.mc().player;
+        StringBuilder line = new StringBuilder("  z " + Math.round(player.getZ() * 1000) / 1000.0 + " " + player.getPose());
+        for (String question : new String[] {"isSprinting", "isSwimming", "isInWater", "isUnderWater", "isInSwimmableLiquid", "isMovingSlowly",
+                "isMobilityRestricted", "hasEnoughFoodToDoExhaustiveManoeuvres", "isSlowDueToUsingItem", "canStartSprinting",
+                "shouldStopRunSprinting", "shouldStopSwimSprinting", "onGround"}) {
+            for (Class<?> type = player.getClass(); type != Object.class; type = type.getSuperclass()) {
+                try {
+                    var method = type.getDeclaredMethod(question);
+                    method.setAccessible(true);
+                    line.append((boolean) method.invoke(player) ? " +" + question : "");
+                    break;
+                } catch (NoSuchMethodException above) {
+                    // a superclass has it
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException(failure);
+                }
+            }
+        }
+        return line + (player.horizontalCollision ? " +collides" : "") + (player.input.hasForwardImpulse() ? " +forward" : "")
+                + (player.input.keyPresses.sprint() ? " +key" : "");
     }
 
     private void walls() {

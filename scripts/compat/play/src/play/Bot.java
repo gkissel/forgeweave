@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -679,8 +680,7 @@ public final class Bot {
         log("crafted " + made + " " + name);
     }
 
-    /** Everything the player carries and wears, for a comparison later. */
-    /** What the player has, a line a stack, without the traits' timers. The wear comes last on the line. */
+    /** Everything the player carries and wears, for {@link #same} later. The game keeps an item's components in no fixed order. */
     public String belongings() {
         return get(() -> {
             StringBuilder all = new StringBuilder();
@@ -688,13 +688,38 @@ public final class Bot {
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
                 if (!stack.isEmpty()) {
-                    all.append(slot).append(' ').append(stack.getCount()).append(' ').append(id(stack.getItem())).append(' ')
-                            .append(stack.getComponentsPatch().forget(type -> type == net.minecraft.core.component.DataComponents.DAMAGE
-                                    || BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type).getPath().endsWith("_stacks")))
-                            .append(" worn ").append(stack.getDamageValue()).append('\n');
+                    var parts = stack.getComponentsPatch().split();
+                    var added = new TreeMap<String, String>();
+                    parts.added().forEach(part -> added.put(part.type().toString(), part.value().toString()));
+                    added.keySet().removeIf(part -> part.endsWith("_stacks") || part.equals("minecraft:damage"));
+                    all.append(slot).append(' ').append(stack.getCount()).append(' ').append(id(stack.getItem())).append(' ').append(added)
+                            .append(parts.removed().stream().map(Object::toString).sorted().toList())
+                            .append(" damage ").append(stack.getDamageValue()).append('\n');
                 }
             }
             return all.toString();
         });
+    }
+
+    /** Whether two lists of belongings hold the same. A trait may have repaired a few points in between, and its timers are left out. */
+    static boolean same(String before, String after) {
+        return same(before, after, 12);
+    }
+
+    static boolean same(String before, String after, int repairs) {
+        List<String> had = before.lines().toList();
+        List<String> has = after.lines().toList();
+        if (had.size() != has.size()) {
+            return false;
+        }
+        for (int i = 0; i < had.size(); i++) {
+            int one = had.get(i).lastIndexOf(' ') + 1;
+            int two = has.get(i).lastIndexOf(' ') + 1;
+            int repaired = Integer.parseInt(had.get(i).substring(one)) - Integer.parseInt(has.get(i).substring(two));
+            if (!had.get(i).substring(0, one).equals(has.get(i).substring(0, two)) || repaired < 0 || repaired > repairs) {
+                return false;
+            }
+        }
+        return true;
     }
 }

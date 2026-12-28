@@ -40,14 +40,14 @@ final class Deaths {
             long began = System.nanoTime();
             boolean seen = bot.waits(() -> !bot.itemsNow(16).isEmpty(), 1200);
             bot.log((seen ? "in sight" : "NOT in sight") + " after " + (System.nanoTime() - began) / 1_000_000 + " ms");
-            for (int look = 0; look < 40 && !Survival.same(before, Survival.sorted(bot.belongings())); look++) {
+            for (int look = 0; look < 40 && !Survival.sorted(bot.belongings()).equals(before); look++) {
                 for (BlockPos drop : bot.items(16)) {
                     bot.standAt(drop);
                     bot.ticks(5);
                 }
                 bot.ticks(5);
             }
-            boolean whole = Survival.same(before, Survival.sorted(bot.belongings()));
+            boolean whole = Survival.sorted(bot.belongings()).equals(before);
             lost |= !whole;
             bot.log((whole ? "all there" : "LOST, has\n" + bot.belongings()) + " after " + (System.nanoTime() - began) / 1_000_000 + " ms");
             bot.standAt(grave);

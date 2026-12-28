@@ -626,7 +626,8 @@ def recast(options):
                 said = server.command(line, 0.1)
                 if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                     raise SystemExit(f'{line[:160]}\n{said[-300:]}')
-            player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], 'recast', folder)
+            player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], 'recast', folder,
+                            properties={'play.trace': str(options.trace).lower()}.items())
             try:
                 passed &= player.wait(600)
             finally:
@@ -754,7 +755,8 @@ def modpack(options):
             said = server.command(line, 0.1)
             if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                 print(f'{line[:160]}\n{said[-300:]}')
-        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G')
+        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G',
+                        properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods)}.items())
         try:
             passed = player.wait(1800)
         finally:
@@ -786,6 +788,7 @@ def main():
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
+    parser.add_argument('--trace', action='store_true', help='for recast, only the swim, tick by tick')
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:
