@@ -108,10 +108,10 @@ What to expect from the mods most likely to meet these hooks:
 | --- | --- | --- |
 | Better Combat | `Player.attack`, `isSweepAttack`, `knockback` | It calls `Player.attack` for each target, so every trait runs for each. Vanilla-style sweeps are off for swords by its own setting |
 | Mods on Puzzles Lib, Collective or Balm | Nearly all the same methods | Both sides run. Puzzles Lib gathers drops and pays ore experience in its own way, so drops are held from `playerDestroy` and `dropAllDeathLoot` on, at the point where they enter the world |
-| Pufferfish's Attributes and Skills | Armor, healing, mining speed, experience | Both apply. Its share is worked out on vanilla's numbers before ours |
+| Pufferfish's Attributes and Skills | Armor, healing, mining speed, experience | Both apply. Which one goes first depends on mixin load order |
 | Mods that change damage after Protection, such as Passive Shield | `actuallyHurt` | Their change comes after ours. The health loss is right, but on-hit effects and tool experience read the number before it |
 | Mods that stop a death, such as Hardcore Revival | `die` | `die` never runs, so no kill effect and no soulbound handling, as it should be |
-| Graves | `dropAllDeathLoot` | It takes the inventory before the drops. Soulbound tools were not tested beside it |
+| Graves | `dropAllDeathLoot` | It steps in before the inventory is dropped, so a soulbound tool may end up in the grave. Not tested |
 | Additional Entity Attributes 2.2.5 | None | With the second set of mods it crashed the test world while refreshing attributes. No Forgeweave code was involved, and without it the crash was gone. It is left out of the table above |
 
 Methods that Forgeweave adds to vanilla classes can share a name with another mod's. For `Item`, `ItemStack`, `Block` and `BlockState` the mixins put real methods in the class, because two mods that each add only a default interface method of one shape crash the game when it is called. The interfaces added straight from `forgeweave.classtweaker`, without a mixin, do not have that protection. Porting Lib is the library most likely to use the same names, and has no build for 26.4.1.
