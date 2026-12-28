@@ -98,16 +98,20 @@ public enum SearedLook implements StringRepresentable {
      * look is the plain block, see {@link SearedTier#TRIM_LOOK}.
      */
     public ItemStack on(ItemStack stack) {
-        BlockItemStateProperties state = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
         if (stack.getItem() instanceof BlockItem item && !fits(item.getBlock().defaultBlockState())) {
-            Map<String, String> others = new HashMap<>(state.properties());
-            others.remove(SearedTier.LOOK.getName());
-            state = new BlockItemStateProperties(others);
-        } else {
-            state = state.with(SearedTier.LOOK, this);
+            return off(stack);
         }
+        stack.update(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY, state -> state.with(SearedTier.LOOK, this));
+        return stack;
+    }
+
+    /** {@code stack} as the plain block again, whatever else it carries. */
+    public static ItemStack off(ItemStack stack) {
+        Map<String, String> others = new HashMap<>(
+                stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).properties());
+        others.remove(SearedTier.LOOK.getName());
         // Taking the component off, rather than leaving an empty one, is what lets the stack join plain ones.
-        stack.set(DataComponents.BLOCK_STATE, state.isEmpty() ? null : state);
+        stack.set(DataComponents.BLOCK_STATE, others.isEmpty() ? null : new BlockItemStateProperties(others));
         return stack;
     }
 
@@ -129,8 +133,8 @@ public enum SearedLook implements StringRepresentable {
     }
 
     /**
-     * {@code made} in the look that everything in {@code used} keeps, for recipes that cut seared blocks into
-     * another shape. Blocks of different looks make a plain one.
+     * {@code made} in the look that everything in {@code used} keeps, for recipes that turn seared blocks into
+     * another pattern or shape. Blocks of different looks make a plain one.
      */
     public static ItemStack carry(List<ItemStack> used, ItemStack made) {
         List<SearedLook> looks = used.stream().filter(stack -> !stack.isEmpty()).map(SearedLook::of).distinct().toList();

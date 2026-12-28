@@ -296,7 +296,8 @@ public final class ForgeweaveConfig {
 
     /**
      * The looks a player can craft onto seared blocks ({@code SearedLookRecipe}). Off, no look can be
-     * crafted and the creative tab and recipe viewers list none. Blocks and items that have one keep it.
+     * crafted and the creative tab and recipe viewers list none. Blocks and items that have one keep it until
+     * grout takes it off.
      *
      * @see #HARVEST_TOOLS
      */
@@ -1293,7 +1294,7 @@ public final class ForgeweaveConfig {
         SEARED_LOOKS = builder
                 .comment("If true, seared blocks can be crafted into the look of any smeltery core. They keep it",
                         "next to every core, for walls and for building elsewhere. With this off the ones that",
-                        "already have a look keep it, but no more can be made.")
+                        "already have a look keep it and grout still takes it off, but no more can be made.")
                 .define("searedLooks", true);
         builder.pop();
         CONTENT_SPEC = builder.build();

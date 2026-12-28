@@ -1,11 +1,13 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -25,6 +27,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
@@ -60,6 +65,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.SearedLookItem;
 import dev.gkissel.forgeweave.jei.RecipeViewerContent;
+import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 
 /**
  * The looks a player crafts onto seared blocks: made in a crafting grid, kept through placing, breaking,
@@ -134,11 +140,63 @@ public class SearedLookGameTests {
         helper.assertValueEqual(SearedLook.of(made), SearedLook.KEPT_DEEP, "look of the tank");
         helper.assertValueEqual(made.get(ForgeweaveDataComponents.FLUID_CONTENT.get()), lava, "fluid in the tank");
 
-        // The Standard look of stairs is the plain block again, so it joins a stack of new ones.
-        ItemStack stairs = new ItemStack(ForgeweaveItems.SEARED_STAIRS_BRICKS.get());
-        made = craft(helper, grid(SearedLook.KEPT_DEEP.on(stairs.copy()), 2, ForgeweaveItems.GROUT.get()));
-        helper.assertTrue(ItemStack.matches(made, stairs.copyWithCount(2)), "Grout on Deep stairs gave " + made + " " + made.getComponentsPatch());
+        made = craft(helper, grid(tank, 1, ForgeweaveItems.GROUT.get()));
+        helper.assertTrue(SearedLook.of(made) == null, "Grout must take the look off the tank");
+        helper.assertValueEqual(made.get(ForgeweaveDataComponents.FLUID_CONTENT.get()), lava, "fluid in the plain tank");
         helper.succeed();
+    }
+
+    /** Grout takes any look off every block, the Standard one too, and what is left stacks with new ones. */
+    @GameTest(template = "empty")
+    public static void groutTakesAnyLookOff(GameTestHelper helper) {
+        for (Item block : blocks()) {
+            for (SearedLook look : SearedLook.KEPT) {
+                if (expected(block, look) == null) {
+                    continue;
+                }
+                for (int count : new int[] {1, 8}) {
+                    ItemStack made = craft(helper, grid(look.on(new ItemStack(block)), count, ForgeweaveItems.GROUT.get()));
+                    helper.assertTrue(ItemStack.matches(made, new ItemStack(block, count)),
+                            "Grout on " + count + " " + block + " in " + look + " gave " + made + " " + made.getComponentsPatch());
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Every swap of one seared pattern for another at the crafting table hands the look on, and a mix gives a plain block. */
+    @GameTest(template = "empty")
+    public static void swappingPatternsKeepsTheLook(GameTestHelper helper) {
+        int swaps = 0;
+        for (RecipeHolder<CraftingRecipe> holder : helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            List<Ingredient> used = holder.value().getIngredients().stream().filter(input -> !input.isEmpty()).toList();
+            ItemStack plain = holder.value().getResultItem(helper.getLevel().registryAccess());
+            if (holder.value() instanceof SearedLookRecipe || !(plain.getItem() instanceof SearedLookItem) || used.isEmpty()
+                    || !used.stream().allMatch(input -> Arrays.stream(input.getItems()).allMatch(item -> item.getItem() instanceof SearedLookItem))) {
+                continue;
+            }
+            swaps++;
+            List<ItemStack> blocks = used.stream().map(input -> input.getItems()[0]).toList();
+            // Only what is in the grid matters to assemble, not where.
+            assertMade(helper, assemble(helper, holder, blocks), plain, null);
+            for (SearedLook look : SearedLook.KEPT) {
+                List<ItemStack> kept = new ArrayList<>(blocks.stream().map(block -> look.on(block.copy())).toList());
+                assertMade(helper, assemble(helper, holder, kept), plain, look);
+                if (kept.size() > 1) {
+                    kept.set(0, blocks.getFirst());
+                    assertMade(helper, assemble(helper, holder, kept), plain, null);
+                    kept.set(0, (look == SearedLook.KEPT_END ? SearedLook.KEPT_DEEP : SearedLook.KEPT_END).on(blocks.getFirst().copy()));
+                    assertMade(helper, assemble(helper, holder, kept), plain, null);
+                }
+            }
+        }
+        // The ten swaps of the 1.12 cycle, thirteen decorative blocks and three ways back, twelve stairs and twelve slabs.
+        helper.assertValueEqual(swaps, 10 + 13 + 3 + 12 + 12, "recipes from seared blocks to seared blocks");
+        helper.succeed();
+    }
+
+    private static ItemStack assemble(GameTestHelper helper, RecipeHolder<CraftingRecipe> holder, List<ItemStack> items) {
+        return holder.value().assemble(CraftingInput.of(items.size(), 1, items), helper.getLevel().registryAccess());
     }
 
     /** Six blocks to four stairs and three to six slabs, in the look of the blocks. */
@@ -159,8 +217,7 @@ public class SearedLookGameTests {
         assertMade(helper, craft(helper, List.of(nether, bricks, bricks)), slabs, null);
         ItemStack loose = new ItemStack(ForgeweaveItems.SEARED_BRICK.get());
         assertMade(helper, craft(helper, List.of(loose, loose)), slabs.copyWithCount(1), null);
-        // A swap from pattern to pattern is the way back to a plain block.
-        helper.assertTrue(craft(helper, List.of(nether)).getComponentsPatch().isEmpty(), "a swapped pattern must be plain");
+        assertMade(helper, craft(helper, List.of(nether)), new ItemStack(ForgeweaveItems.SEARED_FANCY_BRICKS.get()), SearedLook.KEPT_NETHER);
         helper.succeed();
     }
 
@@ -442,7 +499,7 @@ public class SearedLookGameTests {
 
     // -------------------------------------------------------------------------------- the option
 
-    /** {@code searedLooks} off, as in the classic preset: no new looks, and the old ones stay. */
+    /** {@code searedLooks} off, as in the classic preset: no new looks, and the old ones stay until grout takes them off. */
     @GameTest(template = "smeltery")
     public static void switchedOffNoLookIsCraftedAndTheOldOnesStay(GameTestHelper helper) {
         ItemStack bricks = new ItemStack(ForgeweaveItems.SEARED_BRICKS.get());
@@ -454,7 +511,10 @@ public class SearedLookGameTests {
             }
             Set<String> hidden = RecipeViewerContent.disabledCrafting(helper.getLevel().getRecipeManager()).stream()
                     .map(holder -> holder.id().getPath()).collect(Collectors.toSet());
-            helper.assertValueEqual(hidden, SearedLook.KEPT.stream().map(look -> "seared_look_" + look.art()).collect(Collectors.toSet()),
+            helper.assertTrue(ItemStack.matches(craft(helper, List.of(kept, new ItemStack(ForgeweaveItems.GROUT.get()))), bricks),
+                    "Grout must still take a look off");
+            helper.assertValueEqual(hidden, Stream.concat(SearedLook.KEPT.stream().map(SearedLook::art), Stream.of("off"))
+                            .map(name -> "seared_look_" + name).collect(Collectors.toSet()),
                     "recipes the viewers hide");
 
             BlockPos pos = new BlockPos(1, 2, 1);

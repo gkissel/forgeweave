@@ -40,14 +40,10 @@ public class GatedShapedRecipe extends ShapedRecipe {
         return ContentFamilies.itemEnabled(getResultItem(RegistryAccess.EMPTY)) && super.matches(input, level);
     }
 
-    /**
-     * Seared stairs and slabs come out in the look of the blocks they are cut from. The swaps between
-     * patterns do not carry it, which makes them the way back to a plain block.
-     */
+    /** Seared blocks come out in the look of the blocks that go in, see {@link SearedLook#carry}. */
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        ItemStack made = super.assemble(input, registries);
-        return SearedLook.isTrim(made) ? SearedLook.carry(input.items(), made) : made;
+        return SearedLook.carry(input.items(), super.assemble(input, registries));
     }
 
     @Override

@@ -136,5 +136,7 @@ class SearedLookAssetsTest {
             JsonObject recipe = read(ROOT.resolve("src/generated/resources/data/forgeweave/recipe/seared_look_" + look.art() + ".json"));
             assertEquals(look.getSerializedName(), recipe.get("look").getAsString());
         }
+        JsonObject off = read(ROOT.resolve("src/generated/resources/data/forgeweave/recipe/seared_look_off.json"));
+        assertTrue(!off.has("look"), "the recipe that takes a look off names none");
     }
 }

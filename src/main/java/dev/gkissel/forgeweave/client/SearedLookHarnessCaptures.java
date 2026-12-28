@@ -140,6 +140,8 @@ final class SearedLookHarnessCaptures {
             list.add(jei("seared_look_jei", failCheck, () -> JeiScreenshotHarness.openRecipes(List.of(
                     SearedLook.KEPT_NETHER.on(new ItemStack(ForgeweaveItems.SEARED_BRICKS.get())),
                     SearedLook.KEPT_DEEP.on(new ItemStack(ForgeweaveItems.SEARED_BRICKS.get()))))));
+            list.add(jei("seared_look_jei_grout", failCheck, () -> JeiScreenshotHarness.openUses(
+                    SearedLook.KEPT_NETHER.on(new ItemStack(ForgeweaveItems.SEARED_BRICKS.get())))));
             list.add(jei("seared_look_jei_stairs", failCheck, () -> JeiScreenshotHarness.openRecipes(List.of(
                     SearedLook.KEPT_NETHER.on(new ItemStack(ForgeweaveItems.SEARED_STAIRS_BRICKS.get()))))));
             list.add(jei("seared_look_jei_list", failCheck, () -> JeiScreenshotHarness.search("seared brick")

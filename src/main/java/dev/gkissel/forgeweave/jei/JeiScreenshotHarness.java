@@ -76,6 +76,17 @@ public final class JeiScreenshotHarness {
         return true;
     }
 
+    /** Opens the recipes that take {@code stack}, as pressing U on it does. */
+    public static boolean openUses(ItemStack stack) {
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
+        if (runtime == null) {
+            return false;
+        }
+        runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory()
+                .createFocus(RecipeIngredientRole.INPUT, VanillaTypes.ITEM_STACK, stack));
+        return true;
+    }
+
     /** Types {@code text} into JEI's search box, so its list shows what a player finds with it. */
     public static boolean search(String text) {
         IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
