@@ -42,10 +42,16 @@ import net.minecraft.world.phys.Vec3;
  * the NeoForge and the Fabric server line by line. It only names vanilla classes: the same source is
  * compiled against each server.
  *
- * <p>Lines: {@code entry <registry> <id>} for every entry in our namespace, {@code tag <registry> <tag>
- * <members>} for every {@code c:} and own tag, {@code recipe <id> <type> <items each ingredient takes>},
- * {@code block <id> <properties>} for each of our blocks, {@code feature <biome> <step> <placed feature>} for our features in each biome, and
- * {@code loot <table> <item> <count>} for what the four tables we add to dropped over a fixed set of seeds.
+ * <p>Lines, where {@code ours} means in our namespace:
+ * <ul>
+ * <li>{@code entry <registry> <id>}: every entry of ours
+ * <li>{@code tag <registry> <tag> <members>}: every {@code c:} tag and every one of ours
+ * <li>{@code recipe <id> <type> <items each ingredient takes>}
+ * <li>{@code advancement <id> <parent> <criteria>}
+ * <li>{@code block <id> <properties>}
+ * <li>{@code feature <biome> <step> <placed feature>}: our features in each biome
+ * <li>{@code loot <table> <item> <count>}: what the four tables we add to dropped over a fixed set of seeds
+ * </ul>
  */
 final class Census {
     private static final String MOD = "forgeweave";
@@ -81,6 +87,7 @@ final class Census {
                 .forEach(registry -> registry(registry, lines));
         blocks(lines);
         recipes(server, lines);
+        advancements(server, lines);
         features(server, lines);
         loot(server, lines);
         try {
@@ -135,6 +142,14 @@ final class Census {
                     lines.add("recipe\t" + recipe.key().identifier() + "\t"
                             + BuiltInRegistries.RECIPE_SERIALIZER.getKey(value.getSerializer()) + "\t" + takes);
                 });
+    }
+
+    private static void advancements(MinecraftServer server, Collection<String> lines) {
+        server.reloadableRegistries().lookup().lookupOrThrow(Registries.ADVANCEMENT).listElements()
+                .filter(advancement -> ours(advancement.key().identifier()))
+                .forEach(advancement -> lines.add("advancement\t" + advancement.key().identifier() + "\t"
+                        + advancement.value().parent().map(Object::toString).orElse("") + "\t"
+                        + String.join(",", new TreeSet<>(advancement.value().criteria().keySet()))));
     }
 
     private static void features(MinecraftServer server, Collection<String> lines) {
