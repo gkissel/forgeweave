@@ -181,7 +181,8 @@ class Server:
         if world and not (self.folder / 'world').exists():
             shutil.copytree(world, self.folder / 'world')
         (self.folder / 'eula.txt').write_text('eula=true\n')
-        settings = {'online-mode': 'false', 'server-port': PORT, 'spawn-protection': 0, 'view-distance': 12, 'simulation-distance': 8,
+        # Written at once, as is the default, chunks can keep a busy disk minutes behind: drops then come back late.
+        settings = {'sync-chunk-writes': 'false', 'online-mode': 'false', 'server-port': PORT, 'spawn-protection': 0, 'view-distance': 12, 'simulation-distance': 8,
                     'max-tick-time': -1, 'motd': 'play', 'allow-flight': 'true', 'enforce-secure-profile': 'false', **properties}
         (self.folder / 'server.properties').write_text(''.join(f'{key}={value}\n' for key, value in settings.items()))
         (self.folder / 'ops.json').write_text(json.dumps([
@@ -339,7 +340,7 @@ def driver(loader, mod):
             built.extractall(classes, [name for name in built.namelist() if name.endswith('.class')])
         (classes / 'fabric.mod.json').write_text(json.dumps({
             'schemaVersion': 1, 'id': 'forgeweave_play', 'version': '1', 'environment': 'client',
-            'entrypoints': {'client': ['fabric.FabricPlay']}, 'depends': {'forgeweave': '*'}}))
+            'entrypoints': {'client': ['fabric.FabricPlay']}}))
     else:
         for jar in (CACHE / f'neoforge-client-{NEO}/libraries').rglob('*.jar'):
             path += ':' + str(jar)
@@ -603,6 +604,32 @@ def computer(options):
     return passed
 
 
+def deaths(options):
+    """A player dies far from the spawn point and comes back: Fabric without Forgeweave, Fabric with it, NeoForge with it."""
+    folder, passed = OUT / 'deaths', True
+    shutil.rmtree(folder, ignore_errors=True)
+    for label, loader, jar, mods in (('fabric without Forgeweave', 'fabric', options.fabric_jar, [fabric_api()]),
+                                     ('fabric', 'fabric', options.fabric_jar, [fabric_api(), options.fabric_jar]),
+                                     ('neoforge', 'neoforge', options.neoforge_jar, [options.neoforge_jar])):
+        if options.step and options.step != label:
+            continue
+        print(f'== {label}', flush=True)
+        name = label.replace(' ', '-')
+        server = Server(folder / f'server-{name}', loader, mods, {'level-type': 'minecraft\\:flat', 'generate-structures': 'false',
+                                                                 'gamemode': 'survival', 'difficulty': 'peaceful'}).start()
+        try:
+            player = Client('Host', folder / f'client-{name}', loader, [*mods, driver(loader, jar)], 'deaths', folder)
+            try:
+                passed &= player.wait(900)
+            finally:
+                player.close()
+            report('server log', server.text())
+        finally:
+            server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
 def looks(options):
     """The same few items in the inventory under each loader, one with its tooltip, for a look side by side."""
     folder = OUT / 'looks'
@@ -622,6 +649,43 @@ def looks(options):
         finally:
             server.stop()
     return True
+
+
+def shaders(options):
+    """What we draw ourselves with --mods (Sodium and Iris) and --shaders, a pack's zip, once without the pack and once with it."""
+    folder = OUT / 'shaders'
+    shutil.rmtree(folder, ignore_errors=True)
+    mods = [fabric_api(), options.fabric_jar, *options.mods]
+    server = Server(folder / 'server', 'fabric', [mod for mod in mods if runs_on(mod, 'server')],
+                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'gamemode': 'survival'}).start()
+    passed = True
+    try:
+        chest = ','.join(f'{{Slot:{slot}b,{saved_item(name)}}}' for slot, name in enumerate(
+            ('m4_3_armor_boots', 'm4_3_armor_chestplate', 'm3_5_tool_broadsword_smite_necrotic')))
+        for line in [*scene(), f'setblock -2 -60 -8 minecraft:chest{{Items:[{chest}]}}', 'difficulty peaceful', 'time set 1000']:
+            said = server.command(line, 0.05)
+            if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
+                print(f'{line[:160]}\n{said[-300:]}')
+        ore(server)
+        bot = driver('fabric', options.fabric_jar)
+        for kind in ('plain', 'pack'):
+            client = folder / f'client-{kind}'
+            (client / 'shaderpacks').mkdir(parents=True)
+            shutil.copy(options.shaders, client / 'shaderpacks')
+            (client / 'config').mkdir()
+            (client / 'config/iris.properties').write_text(f"enableShaders={str(kind == 'pack').lower()}\nshaderPack={options.shaders.name}\n")
+            player = Client('Host', client, 'fabric', [*mods, bot], 'shaders', folder, properties={'play.kind': kind}.items())
+            try:
+                passed &= player.wait(900)
+            finally:
+                player.close()
+            text = (client / 'console.out').read_text(errors='replace')
+            print('\n'.join(line for line in text.splitlines() if 'haderpack' in line or 'shader pack' in line.lower())[:1500])
+            report(f'{kind} log', text)
+    finally:
+        server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
 
 
 def saved_item(fixture):
@@ -677,7 +741,7 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'modpack'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'deaths', 'shaders', 'modpack'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
@@ -687,6 +751,7 @@ def main():
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
+    parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:
         jars = OUT / 'pack' / options.pack.stem

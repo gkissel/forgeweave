@@ -95,7 +95,7 @@ Counted on 2026-12-28.
 | Shared code | 650 of the root's 745 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
 | Only for Fabric | 257 Java files, 12,000 lines, 60 of them mixins |
 | Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | FABRICTESTS pass on Fabric, NEOTESTS on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| GameTests | 1,981 pass on Fabric, 1,984 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
 | The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
 | Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
 | Stations, planner, guide book | Work, same as above |
