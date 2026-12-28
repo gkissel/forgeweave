@@ -1,0 +1,57 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "dev.gkissel.forgeweave.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbstractArrowMixin",
+    "AbstractHurtingProjectileMixin",
+    "BeaconBlockEntityMixin",
+    "BlockMixin",
+    "BlockStateBaseMixin",
+    "BlockStateMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMenuMixin",
+    "EnderManMixin",
+    "EntityMixin",
+    "ExperienceOrbMixin",
+    "FireworkRocketEntityMixin",
+    "FishingHookMixin",
+    "GrindstoneMenuMixin",
+    "HoeItemMixin",
+    "ItemEntityMixin",
+    "ItemMixin",
+    "ItemStackMixin",
+    "LivingEntityDamageMixin",
+    "LivingEntityMixin",
+    "LlamaSpitMixin",
+    "MatchToolMixin",
+    "MountJumpMixin",
+    "PiglinAiMixin",
+    "PistonStructureResolverMixin",
+    "PlayerDamageMixin",
+    "PlayerMixin",
+    "RedStoneWireBlockMixin",
+    "RepairItemRecipeMixin",
+    "ServerLevelMixin",
+    "ServerPlayerGameModeMixin",
+    "ServerPlayerMixin",
+    "ShulkerBulletMixin",
+    "ShulkerMixin",
+    "SlimeJumpMixin",
+    "SpreadPlayersCommandMixin",
+    "TeleportCommandMixin",
+    "TeleportRandomlyConsumeEffectMixin",
+    "ThrowableProjectileMixin",
+    "ThrownEnderpearlMixin"
+  ],
+  "client": [
+    "client.MultiPlayerGameModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

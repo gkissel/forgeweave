@@ -20,6 +20,7 @@ Forgeweave also derives its tool leveling from [Tinkers' Tool Leveling](https://
 
 Forgeweave also **embeds** (jar-in-jar, unmodified binaries under `META-INF/jarjar/` in the shipped jar; issue #664) two MIT-licensed libraries by Creators of Create: [Ponder](https://github.com/Creators-of-Create/Ponder) (`net.createmod.ponder:ponder-neoforge`), the in-world animated tutorial system Forgeweave's scenes run on, and [Flywheel](https://github.com/Engine-Room/Flywheel) (`dev.engine-room.flywheel:flywheel-neoforge-1.21.1`), Ponder's own required client-side dependency. This is a dependency relationship, not derivation: no Ponder or Flywheel source or assets are copied into this tree (Forgeweave's scene code and schematics are original), and each embedded jar ships its own MIT license text (`LICENSE_Ponder`, `META-INF/LICENSE.md`), satisfying the MIT notice condition for the binaries.
 
+The Fabric jar embeds three unmodified libraries under `META-INF/jars/`: `core` and `toml` of [night-config](https://github.com/TheElectronWill/night-config) 3.8.3 by TheElectronWill (LGPL-3.0), which read and write the config files, and Team Reborn's [Energy](https://github.com/TechReborn/Energy) API (MIT, its license text inside its own jar). Each sits there as a jar of its own that anyone can replace, and the jar carries the LGPL and GPL texts under `META-INF/licenses/`. No source of theirs is in this tree.
 
 ## Derived files
 

@@ -1,0 +1,24 @@
+# Like calls.txt, for the calls only the GameTests make.
+new FakePlayer( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.fakePlayer(
+ItemTags.create( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.itemTag(
+new RegistryFriendlyByteBuf( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.buffer(
+EventHooks.onItemUseTick( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.onItemUseTick(
+EventHooks.onEnchantmentLevelSet( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.onEnchantmentLevelSet(
+Attributes.ATTACK_DAMAGE.getKey() => Attributes.ATTACK_DAMAGE.unwrapKey().orElseThrow()
+Attributes.ATTACK_SPEED.getKey() => Attributes.ATTACK_SPEED.unwrapKey().orElseThrow()
+Attributes.KNOCKBACK_RESISTANCE.getKey() => Attributes.KNOCKBACK_RESISTANCE.unwrapKey().orElseThrow()
+getFluidHeight(fluid.still().get()) => getFluidHeight(fluid.still().getKey())
+restored.handleUpdateTag( => restored.loadWithComponents(
+condition.test(null) => condition.test(dev.gkissel.forgeweave.fabric.data.ICondition.IContext.EMPTY)
+NeoForge.EVENT_BUS.addListener(listener); => NeoForge.EVENT_BUS.addListener(ExplosionEvent.Start.class, listener);
+dropped.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.neverExpires(dropped)
+reloadedDrop.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.neverExpires(reloadedDrop)
++ dropped.lifespan) => + dropped.getAge())
++ reloadedDrop.lifespan) => + reloadedDrop.getAge())
+item.lifespan = 10; => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.expireIn(item, 10);
+
+# NeoForge adds a list to the call that reads registries from packs.
+Runnable::run, List.of()).join() => Runnable::run).join()
+
+# NeoForge hands the load conditions to the advancement manager here. Fabric API asks them by itself.
+manager.injectContext(ICondition.IContext.EMPTY, helper.getLevel().registryAccess()); => ;

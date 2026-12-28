@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.gkissel.forgeweave.fabric.data.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "MappedRegistryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
