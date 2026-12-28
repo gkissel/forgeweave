@@ -125,10 +125,7 @@ final class SmelteryTierScene {
 
     /** Places {@code block} facing the camera and already at {@code tier}, so no tier wave has to run. */
     private static void set(ServerLevel level, BlockPos pos, Block block, SmelteryCore tier) {
-        BlockState state = block.defaultBlockState();
-        if (state.hasProperty(SearedTier.TIER)) {
-            state = state.setValue(SearedTier.TIER, tier);
-        }
+        BlockState state = SearedTier.withTier(block.defaultBlockState(), tier);
         if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
         }

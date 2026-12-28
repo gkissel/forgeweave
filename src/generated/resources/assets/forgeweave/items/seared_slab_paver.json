@@ -1,6 +1,34 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "forgeweave:item/seared_slab_paver"
+    "type": "minecraft:select",
+    "block_state_property": "tier",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "forgeweave:block/seared_slab_paver_nether"
+        },
+        "when": "kept_nether"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "forgeweave:block/seared_slab_paver_end"
+        },
+        "when": "kept_end"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "forgeweave:block/seared_slab_paver_deep"
+        },
+        "when": "kept_deep"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "forgeweave:item/seared_slab_paver"
+    },
+    "property": "minecraft:block_state"
   }
 }

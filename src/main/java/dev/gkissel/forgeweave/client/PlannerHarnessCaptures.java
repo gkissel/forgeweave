@@ -195,7 +195,7 @@ final class PlannerHarnessCaptures {
     // ------------------------------------------------------------------ cursor and keys
 
     /** Moves the cursor the game thinks it has; the real one belongs to whoever is at the machine. */
-    private static void point(Minecraft mc, int x, int y, Consumer<String> fail) {
+    static void point(Minecraft mc, int x, int y, Consumer<String> fail) {
         try {
             for (String axis : List.of("xpos", "ypos")) {
                 Field field = MouseHandler.class.getDeclaredField(axis);
@@ -206,7 +206,7 @@ final class PlannerHarnessCaptures {
                         : (double) y * mc.getWindow().getScreenHeight() / mc.getWindow().getGuiScaledHeight());
             }
         } catch (ReflectiveOperationException e) {
-            fail.accept("planner: could not place the cursor: " + e);
+            fail.accept("could not place the cursor: " + e);
         }
     }
 

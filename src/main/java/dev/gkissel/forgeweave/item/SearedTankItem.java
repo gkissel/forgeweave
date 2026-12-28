@@ -7,7 +7,6 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +22,7 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
  * copies onto the drop ({@code ForgeweaveBlockLootSubProvider#tankDrop}), so the lines come from
  * there instead of raw NBT.
  */
-public class SearedTankItem extends BlockItem {
+public class SearedTankItem extends SearedLookItem {
 
     public SearedTankItem(Block block, Properties properties) {
         super(block, properties);

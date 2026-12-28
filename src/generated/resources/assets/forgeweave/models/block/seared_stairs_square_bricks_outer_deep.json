@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "forgeweave:derived/block/seared_square_bricks_deep",
+    "side": "forgeweave:derived/block/seared_square_bricks_deep",
+    "top": "forgeweave:derived/block/seared_square_bricks_deep"
+  }
+}

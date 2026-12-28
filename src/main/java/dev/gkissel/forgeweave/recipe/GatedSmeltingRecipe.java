@@ -1,5 +1,8 @@
 package dev.gkissel.forgeweave.recipe;
 
+import java.util.List;
+
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -9,6 +12,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -31,6 +35,12 @@ public class GatedSmeltingRecipe extends SmeltingRecipe {
     /** Whether the result may be made right now; recipe viewers hide this recipe while it may not. */
     public boolean familyEnabled() {
         return ContentFamilies.itemEnabled(result().item().value());
+    }
+
+    /** Seared blocks come out in the look of the one that goes in, see {@link SearedLook#carry}. */
+    @Override
+    public ItemStack assemble(SingleRecipeInput input) {
+        return SearedLook.carry(List.of(input.item()), super.assemble(input));
     }
 
     /** The vanilla parent pins its own serializer type; ours encodes this subclass, which is all dispatch needs. */
