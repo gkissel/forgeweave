@@ -176,14 +176,20 @@ Allthemodium have no 26.4 NeoForge build. Check them once those mods have one.
 
 ## Fabric
 
-On this line `release.yml` has a second job, `publish-fabric`. It builds `forgeweave-fabric-<version>.jar` and adds it to the same GitHub release, and to Modrinth and CurseForge as a version of its own (`<tag>-fabric`, loader Fabric, always beta). The text of `docs/fabric-beta-notes.md` goes above the shared changelog there, so keep that file true.
+The Fabric jar goes out as a beta, from a `fabric/<minecraft-version>` branch, through `.github/workflows/release-fabric.yml`. Tags look like this:
 
-- The job does nothing until the repository variable `PUBLISH_FABRIC` is `true`.
-- It starts after the NeoForge job has published. If it fails, the NeoForge release stays as it is. Fix the cause and re-run the failed job, or leave Fabric out of that release.
-- The `release` environment asks for its approval again, since it is another job.
-- The NeoForge build never sets up the Fabric module, so it does not need Fabric's maven.
+```text
+mc26.4.1-fabric-v1.4.0-beta.1
+```
 
-Before the first Fabric release, and whenever the mixins changed, run `scripts/fabric-client-headless.sh` and `scripts/fabric-client-headless.sh --harness`.
+- The version is the NeoForge version the branch has the content of, or the next one if it is ahead of the last release, and then `-beta.<n>`. Start again at `beta.1` for each version.
+- The `mc*-v*` tag ruleset covers these tags too, so they cannot be moved or deleted. No NeoForge tag has `-fabric-` in it, and `release.yml` leaves tags that do alone.
+- The workflow builds the jar, runs the Fabric GameTests, and only then publishes to Modrinth, CurseForge and a GitHub prerelease of its own. Loader Fabric, version type beta, Fabric API as a required dependency. It never touches a NeoForge release.
+- `scripts/fabric-release-version.sh` refuses a tag that is not a beta or not for the branch's Minecraft version.
+- `docs/fabric-beta-notes.md` is the changelog players read. Keep it true, and add what changed since the last beta.
+- A pull request that changes the workflow or the notes rehearses everything up to the publishing.
+
+Push each tag in its own `git push`, as below. Before the first beta, and whenever the mixins changed, run `scripts/fabric-client-headless.sh`, the same with `--harness`, and `scripts/compat/play/play.py survival --guest` with the built jar.
 
 ## Publishing
 
