@@ -1,0 +1,2 @@
+# Lines a clean Fabric server logs at WARN or above without anything being wrong with our data.
+# `<Python regular expression> :: <reason>` a line, matched with re.search.

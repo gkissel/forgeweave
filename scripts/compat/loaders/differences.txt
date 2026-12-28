@@ -1,0 +1,5 @@
+# Why the Fabric server may load something else than the NeoForge one.
+# `<Python regular expression> :: <reason>` a line. The expression is matched against
+# `only on NeoForge: <census line>`, `only on Fabric: <census line>` or `different: <NeoForge's line>`, and
+# Census.java says what a census line holds. An entry that matches nothing fails the check, so none outlives
+# its cause.
