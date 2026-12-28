@@ -1,5 +1,11 @@
 {
-  "input": "#c:shards/iridium",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:shards/iridium",
+      "#mekanism:shards/iridium"
+    ]
+  },
   "fluid": "forgeweave:molten_iridium",
   "amount": 144,
   "temperature": 1600,

@@ -1,5 +1,11 @@
 {
-  "input": "#c:dirty_dusts/iesnium",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:dirty_dusts/iesnium",
+      "#mekanism:dirty_dusts/iesnium"
+    ]
+  },
   "fluid": "forgeweave:molten_iesnium",
   "amount": 144,
   "temperature": 1600,

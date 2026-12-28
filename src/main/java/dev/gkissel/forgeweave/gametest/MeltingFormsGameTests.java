@@ -84,6 +84,16 @@ public class MeltingFormsGameTests {
         helper.succeed();
     }
 
+    /**
+     * Mekanism 10.8 tags its clumps, crystals and dirty dusts {@code mekanism:clumps/<metal>} and so on. No
+     * row names bronze's, so the price comes from the ingot row.
+     */
+    @GameTest(template = "empty")
+    public static void aFormOnlyMekanismsOwnTagNamesMelts(GameTestHelper helper) {
+        assertMelts(helper, new ItemStack(Items.MUSIC_DISC_CAT), ForgeweaveFluids.BRONZE.still().get(), 144, false); // crystal
+        helper.succeed();
+    }
+
     /** A nugget only a tag names pours, plain and through clay, and the block nobody tags has no row. */
     @GameTest(template = "empty")
     public static void aTaggedNuggetPours(GameTestHelper helper) {

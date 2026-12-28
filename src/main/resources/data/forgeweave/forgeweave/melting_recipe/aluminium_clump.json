@@ -3,7 +3,9 @@
     "neoforge:ingredient_type": "neoforge:compound",
     "children": [
       "#c:clumps/aluminium",
-      "#c:clumps/aluminum"
+      "#c:clumps/aluminum",
+      "#mekanism:clumps/aluminium",
+      "#mekanism:clumps/aluminum"
     ]
   },
   "fluid": "forgeweave:molten_aluminium",

@@ -29,6 +29,10 @@ ORE_FORMS = {
     "dirty_dust": ("dirty_dusts", 144, False),
 }
 
+# Mekanism 10.8 tags its own items mekanism:clumps/<metal> and so on, and no longer c:clumps/<metal>.
+# Rows for these families take both tags. Its dusts are still in c:dusts.
+MEKANISM_FAMILIES = ("clumps", "shards", "crystals", "dirty_dusts")
+
 # Create's crushed ores (issue #1250), by the metal's name in Create's own ids. They share one tag
 # for every metal (create:crushed_raw_materials), so each row names its item. Crushing has already
 # multiplied the ore, so they start at one ingot in a Standard Core and grow with the core tier from
@@ -39,6 +43,26 @@ CREATE_CRUSHED = {
     "nickel": "nickel", "osmium": "osmium", "platinum": "platinum", "silver": "silver", "tin": "tin",
     "uranium": "uranium", "zinc": "zinc",
 }
+
+def mekanism_tag_rows():
+    """Put Mekanism's own tag next to the common one, in rows that already exist too. One row with both
+    lists the form once in a recipe viewer, where a second row would list it twice."""
+    count = 0
+    for path in sorted((DATA / "melting_recipe").glob("*.json")):
+        recipe = json.loads(path.read_text())
+        value = recipe["input"]
+        tags = value["children"] if isinstance(value, dict) else [value]
+        common = [tag for tag in tags if isinstance(tag, str)
+                  and tag.startswith(tuple(f"#c:{family}/" for family in MEKANISM_FAMILIES))]
+        if not common:
+            continue
+        recipe["input"] = {
+            "neoforge:ingredient_type": "neoforge:compound",
+            "children": common + [tag.replace("#c:", "#mekanism:") for tag in common],
+        }
+        path.write_text(json.dumps(recipe, indent=2) + "\n")
+        count += 1
+    print(f"wrote {count} rows with Mekanism's own tag")
 
 def crushed_rows():
     count = 0
@@ -108,6 +132,7 @@ def main():
             existing.add(key)
             count += 1
     print(f"wrote {count} missing melting forms")
+    mekanism_tag_rows()
     crushed_rows()
     uranium_powder_row()
 

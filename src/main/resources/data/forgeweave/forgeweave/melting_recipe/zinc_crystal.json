@@ -1,5 +1,11 @@
 {
-  "input": "#c:crystals/zinc",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:crystals/zinc",
+      "#mekanism:crystals/zinc"
+    ]
+  },
   "fluid": "forgeweave:molten_zinc",
   "amount": 144,
   "temperature": 1200,

@@ -1,5 +1,11 @@
 {
-  "input": "#c:clumps/iesnium",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:clumps/iesnium",
+      "#mekanism:clumps/iesnium"
+    ]
+  },
   "fluid": "forgeweave:molten_iesnium",
   "amount": 144,
   "temperature": 1600,

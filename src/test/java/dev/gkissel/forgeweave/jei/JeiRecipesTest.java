@@ -27,6 +27,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -468,6 +469,20 @@ class JeiRecipesTest {
         // not suppress an unrelated item that recipe also covers.
         assertTrue(displays.stream().anyMatch(display -> display.amount() == 144
                 && display.inputs().stream().anyMatch(stack -> stack.is(Items.GOLD_INGOT))));
+    }
+
+    /** An item in both {@code c:clumps/iron} and {@code mekanism:clumps/iron} matches both halves of the row's input. */
+    @Test
+    void meltingViewListsAnItemOnceWhenTwoHalvesOfOneInputNameIt() {
+        Map<Identifier, MeltingRecipe> recipes = new LinkedHashMap<>();
+        Ingredient both = CompoundIngredient.of(Ingredient.of(Items.IRON_INGOT), Ingredient.of(Items.IRON_INGOT, Items.GOLD_INGOT));
+        recipes.put(id("both"), new MeltingRecipe(both, Fluids.LAVA, 144, 500, false));
+
+        List<MeltingDisplay> displays = MeltingRecipes.build(recipes, Map.of());
+
+        assertEquals(1, displays.size());
+        assertEquals(List.of(Items.IRON_INGOT, Items.GOLD_INGOT),
+                displays.get(0).inputs().stream().map(ItemStack::getItem).toList());
     }
 
     @Test

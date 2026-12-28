@@ -1,5 +1,11 @@
 {
-  "input": "#c:crystals/platinum",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:crystals/platinum",
+      "#mekanism:crystals/platinum"
+    ]
+  },
   "fluid": "forgeweave:molten_platinum",
   "amount": 144,
   "temperature": 1400,

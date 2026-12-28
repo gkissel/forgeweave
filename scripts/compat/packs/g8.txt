@@ -35,6 +35,8 @@ mod modrinth mekanism-generators 10.8.0.89 4f5af35029c5ae814c25cffb9786ec1f45ae2
 # fixture partner-gear.cmds
 # The atomic matter alloy pickaxe with a Mekanism energy unit from that file, in one of its own:
 fixture mekanism-gear.cmds
+# Every processed form of Mekanism's metals melts, and its machines run Forgeweave's ore chain:
+rig mekanism-forms
 # Mekanism's, back on 26.4.1:
 material forgeweave:infused_alloy forgeweave:reinforced_alloy forgeweave:atomic_alloy forgeweave:osmium forgeweave:tin
 # Draconic Evolution's materials, out until it reaches 26.4:

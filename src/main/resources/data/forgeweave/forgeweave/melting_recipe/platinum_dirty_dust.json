@@ -1,5 +1,11 @@
 {
-  "input": "#c:dirty_dusts/platinum",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:dirty_dusts/platinum",
+      "#mekanism:dirty_dusts/platinum"
+    ]
+  },
   "fluid": "forgeweave:molten_platinum",
   "amount": 144,
   "temperature": 1400,
