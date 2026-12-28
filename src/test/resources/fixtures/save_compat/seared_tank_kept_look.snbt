@@ -1,0 +1,19 @@
+{
+    what: "Kept looks: a Seared Tank that keeps the Nether look, 1.5 buckets of lava in it. The look is the block's own `tier` value in vanilla's block_state component.",
+    decoder: "item_stack",
+    nbt: {
+        id: "forgeweave:seared_tank",
+        count: 1,
+        components: {
+            "forgeweave:fluid_content": { id: "minecraft:lava", amount: 1500 },
+            "minecraft:block_state": { tier: "kept_nether" }
+        }
+    },
+    expect: {
+        id: "forgeweave:seared_tank",
+        components: {
+            "forgeweave:fluid_content": { id: "minecraft:lava", amount: 1500 },
+            "minecraft:block_state": { tier: "kept_nether" }
+        }
+    }
+}

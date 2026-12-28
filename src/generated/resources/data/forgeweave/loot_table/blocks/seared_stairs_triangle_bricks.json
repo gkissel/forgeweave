@@ -1,5 +1,31 @@
 {
   "type": "minecraft:block",
+  "functions": [
+    {
+      "block": "forgeweave:seared_stairs_triangle_bricks",
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:any_of",
+            "terms": [
+              {
+                "block": "forgeweave:seared_stairs_triangle_bricks",
+                "condition": "minecraft:block_state_property",
+                "properties": {
+                  "tier": "standard"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "function": "minecraft:copy_state",
+      "properties": [
+        "tier"
+      ]
+    }
+  ],
   "pools": [
     {
       "conditions": [

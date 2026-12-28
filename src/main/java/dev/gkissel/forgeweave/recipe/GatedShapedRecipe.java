@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.Level;
 
+import dev.gkissel.forgeweave.block.SearedLook;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
 
 /**
@@ -61,6 +63,12 @@ public class GatedShapedRecipe extends ShapedRecipe {
     /** Whether the result's content family is on. Recipe viewers hide this recipe while it is not (issue #1153). */
     public boolean familyEnabled() {
         return ContentFamilies.itemEnabled(result.item().value());
+    }
+
+    /** Seared blocks come out in the look of the blocks that go in, see {@link SearedLook#carry}. */
+    @Override
+    public ItemStack assemble(CraftingInput input) {
+        return SearedLook.carry(input.items(), super.assemble(input));
     }
 
     /** The vanilla parent pins its own serializer type; ours encodes this subclass, which is all dispatch needs. */

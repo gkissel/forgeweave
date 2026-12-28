@@ -50,7 +50,8 @@ class CreativeTabListingTest {
         for (ModConfigSpec.BooleanValue option : List.of(ForgeweaveConfig.CLASSIC, ForgeweaveConfig.HARVEST_TOOLS,
                 ForgeweaveConfig.MELEE_WEAPONS, ForgeweaveConfig.RANGED_WEAPONS, ForgeweaveConfig.ARMOR,
                 ForgeweaveConfig.GADGETS, ForgeweaveConfig.MODIFIER_WORKTABLE, ForgeweaveConfig.SEARED_CASTER,
-                ForgeweaveConfig.BORDERLESS_GLASS, ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS, ForgeweaveConfig.MODERN_MATERIALS, ForgeweaveConfig.TRACK_B_MATERIALS,
+                ForgeweaveConfig.BORDERLESS_GLASS, ForgeweaveConfig.DECORATIVE_SEARED_BLOCKS, ForgeweaveConfig.SEARED_LOOKS,
+                ForgeweaveConfig.MODERN_MATERIALS, ForgeweaveConfig.TRACK_B_MATERIALS,
                 ForgeweaveClientConfig.LIST_ALL_PART_MATERIALS, ForgeweaveClientConfig.LIST_ALL_TABLE_VARIANTS)) {
             Listing before = Listing.now();
             boolean value = option.get();

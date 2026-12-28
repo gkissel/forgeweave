@@ -27,6 +27,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedLook;
 
 /** The files behind issue #1476's thirteen decorative seared blocks: states, models, textures and names. */
 class DecorativeSearedAssetsTest {
@@ -106,11 +107,11 @@ class DecorativeSearedAssetsTest {
         }
     }
 
-    /** One state per tier with four letters of the same weight: the block's position picks one. */
+    /** One state per look with four letters of the same weight: the block's position picks one. */
     @Test
     void aRuneBlockPicksOneOfFourLetters() throws IOException {
         JsonObject variants = variants("seared_runes");
-        assertEquals(4, variants.size(), "the letter is no blockstate property");
+        assertEquals(SearedLook.values().length, variants.size(), "the letter is no blockstate property");
         for (String key : variants.keySet()) {
             assertEquals(4, Set.copyOf(models(variants.get(key))).size(), key);
             variants.getAsJsonArray(key).forEach(entry ->
