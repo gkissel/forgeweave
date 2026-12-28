@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * The block the Casters and the Caster Hub share (issue #986), see {@link CasterPartBlockEntity}. Faces
  * outward like the drain and the core do; which faces take items and which give them is set in its screen.
  */
-public abstract class CasterPartBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public abstract class CasterPartBlock extends HorizontalDirectionalBlock implements EntityBlock, TierSpread.Wearer {
     /** Lights the front up while a Caster melts or casts, or while any of a Hub's Casters does. */
     public static final BooleanProperty WORKING = BooleanProperty.create("working");
 
