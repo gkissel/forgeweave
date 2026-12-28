@@ -4,6 +4,7 @@
   },
   "fluid": "forgeweave:molten_tungsten",
   "amount": 144,
+  "processed_ore": true,
   "temperature": 1400,
   "neoforge:conditions": [
     {

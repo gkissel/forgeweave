@@ -3,5 +3,6 @@
     "tag": "c:dirty_dusts/copper"
   },
   "fluid": "forgeweave:molten_copper",
-  "amount": 144
+  "amount": 144,
+  "processed_ore": true
 }

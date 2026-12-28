@@ -4,6 +4,7 @@
   },
   "fluid": "forgeweave:molten_iesnium",
   "amount": 144,
+  "processed_ore": true,
   "temperature": 1600,
   "neoforge:conditions": [
     {
