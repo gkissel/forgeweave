@@ -741,7 +741,7 @@ final class Survival {
             exercise(24);
             ItemStack pickaxe = find("forgeweave:pickaxe");
             bot.log("pickaxe: " + ToolLevel.of(pickaxe) + ", wear " + pickaxe.getDamageValue() + " of " + pickaxe.getMaxDamage());
-            if (pickaxe.getDamageValue() > pickaxe.getMaxDamage() - 40) {
+            if (ToolLevel.of(pickaxe).level() == 0 && pickaxe.getDamageValue() > pickaxe.getMaxDamage() - 60) {
                 mend();
             }
         }
@@ -751,7 +751,7 @@ final class Survival {
 
     private void mend() {
         if (bot.count("raw_iron") + bot.count("iron_ingot") == 0) {
-            gather("raw iron", state -> state.is(BlockTags.IRON_ORES), item("raw_iron"), 4);
+            gather("raw iron", state -> state.is(BlockTags.IRON_ORES), item("raw_iron"), 6);
         }
         bot.standAt(base.offset(1, 0, 1));
         if (bot.count("iron_ingot") == 0) {
@@ -777,7 +777,8 @@ final class Survival {
             ItemStack best = ItemStack.EMPTY;
             for (int slot = 0; slot < bot.mc().player.getInventory().getContainerSize(); slot++) {
                 ItemStack stack = bot.mc().player.getInventory().getItem(slot);
-                if (item(id).test(stack) && (best.isEmpty() || stack.getMaxDamage() > best.getMaxDamage())) {
+                if (item(id).test(stack) && (best.isEmpty() || ToolItem.isBroken(best) && !ToolItem.isBroken(stack)
+                        || stack.getMaxDamage() > best.getMaxDamage() && !ToolItem.isBroken(stack))) {
                     best = stack;
                 }
             }
@@ -797,20 +798,38 @@ final class Survival {
         bot.log("rejoined 3 times with the same belongings");
     }
 
+    /** Dies five times of falls, and finds all it had on the ground each time. */
     private void death() {
         bot.standAt(surface(base.offset(3, 0, 5)));
-        String before = sorted(bot.belongings());
-        BlockPos grave = bot.feet();
-        bot.command("tp @s ~ ~60 ~");
-        bot.respawn();
-        check("a dead player keeps nothing, has\n" + bot.belongings(), bot.belongings().isEmpty());
-        for (BlockPos near : List.of(grave, grave.east(), grave.west(), grave.north(), grave.south(), grave)) {
-            bot.standAt(near);
-            bot.ticks(20);
+        bot.ticks(60);
+        bot.command("kill @e[type=item]"); // what earlier steps left lying
+        for (int round = 0; round < 5; round++) {
+            String before = sorted(bot.belongings());
+            BlockPos grave = bot.feet();
+            bot.command("tp @s ~ ~60 ~");
+            bot.respawn();
+            check("a dead player keeps nothing, has\n" + bot.belongings(), bot.belongings().isEmpty());
+            bot.standAt(grave);
+            bot.waits(() -> !bot.itemsNow(12).isEmpty(), 100); // the respawn was far away
+            List<BlockPos> lying = bot.items(12);
+            bot.log("death " + round + ": " + before.lines().count() + " stacks before, " + lying.size() + " places to look, "
+                    + bot.belongings().lines().count() + " picked up at once");
+            for (int look = 0; look < 12 && !lying.isEmpty(); look++) {
+                for (BlockPos drop : lying) {
+                    bot.standAt(drop);
+                    bot.ticks(8);
+                }
+                lying = bot.items(12);
+            }
+            String after = sorted(bot.belongings());
+            if (!before.equals(after)) {
+                bot.command("data get entity @e[type=item,limit=1,sort=nearest]");
+                bot.picture("failed_death");
+            }
+            check("belongings changed over a death, still lying " + lying + ", before:\n" + before + "\nafter:\n" + after, before.equals(after));
+            bot.standAt(grave);
         }
-        String after = sorted(bot.belongings());
-        check("belongings changed over a death, before:\n" + before + "after:\n" + after, before.equals(after));
-        bot.log("died of a fall and picked everything up again");
+        bot.log("died of 5 falls and picked everything up again each time");
         bot.hold(item("forgeweave:boots"));
         bot.press(bot.mc().options.keyUse);
         bot.ticks(20);
