@@ -22,8 +22,12 @@ fi
 desktop_display="${DISPLAY:-}"
 unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK I3SOCK
 
+# FW_GAME_ENV: variables for the game alone, such as the ones that pick a GPU. The display must not get them:
+# on sway and Xwayland, NVIDIA's offload variables leak video memory until the machine stops.
+read -ra game_env <<< "${FW_GAME_ENV:-}"
+
 # No daemon and no configuration cache: either could hand the client the desktop's DISPLAY.
-gradle=(./gradlew --no-daemon --no-configuration-cache ":fabric:$task" "$@")
+gradle=(env ${game_env[@]+"${game_env[@]}"} ./gradlew --no-daemon --no-configuration-cache ":fabric:$task" "$@")
 
 mkdir -p "$game_dir"
 touch "$game_dir/options.txt"
