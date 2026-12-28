@@ -457,6 +457,17 @@ public final class Bot {
         }
     }
 
+    /** Where items lie around the player. */
+    public List<BlockPos> items(int reach) {
+        return get(() -> itemsNow(reach));
+    }
+
+    public List<BlockPos> itemsNow(int reach) {
+        return mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(mc.player.blockPosition()).inflate(reach)).stream()
+                .map(net.minecraft.world.entity.Entity::blockPosition).distinct().toList();
+    }
+
     // ---------------------------------------------------------------- items
 
     public static Predicate<ItemStack> item(String id) {
