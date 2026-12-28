@@ -1,6 +1,34 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "forgeweave:item/seared_stairs_stone"
+    "type": "minecraft:select",
+    "block_state_property": "tier",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "forgeweave:block/seared_stairs_stone_nether"
+        },
+        "when": "kept_nether"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "forgeweave:block/seared_stairs_stone_end"
+        },
+        "when": "kept_end"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "forgeweave:block/seared_stairs_stone_deep"
+        },
+        "when": "kept_deep"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "forgeweave:item/seared_stairs_stone"
+    },
+    "property": "minecraft:block_state"
   }
 }

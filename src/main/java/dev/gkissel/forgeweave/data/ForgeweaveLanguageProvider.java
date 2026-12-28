@@ -166,6 +166,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.lumberAxeSneak", "Sneak to Break One Block with the Lumber Axe");
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
+        add("forgeweave.configuration.searedLooks", "Seared Block Looks");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -375,6 +376,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addBlock(ForgeweaveBlocks.SEARED_ROPE_TRIM, "Seared Rope Trim");
         addBlock(ForgeweaveBlocks.SEARED_HONEYCOMB, "Seared Honeycomb");
         addBlock(ForgeweaveBlocks.SEARED_SCALES, "Seared Scales");
+        // A seared block that keeps a look, whatever core it stands next to. %s is the block's name.
+        add("item.forgeweave.seared_look.standard", "Standard %s");
+        add("item.forgeweave.seared_look.nether", "Nether %s");
+        add("item.forgeweave.seared_look.end", "End %s");
+        add("item.forgeweave.seared_look.deep", "Deep %s");
+        add("tooltip.forgeweave.seared_look", "Keeps its look next to any core");
 
         // Seared stairs + slabs (docs/SCOPE.md M3.4-5 issue #274), names ported from upstream 1.12's
         // tile.tconstruct.seared_stairs_*.name / tile.tconstruct.seared_slab(2).*.name entries
