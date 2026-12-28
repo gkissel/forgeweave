@@ -46,7 +46,7 @@ That is 250 KB in a 34 MB jar and about 20 ms, which nobody would notice. We sti
 
 ## Tags
 
-NeoForge and Fabric API define the same `c:` tags, except `c:lighter_than_air`, a fluid tag only NeoForge has. A few tags hold other vanilla items on each side: `c:ice`, `c:flowers`, `c:flowers/small`, `c:natural_logs` and `c:natural_logs/overworld`. None of our files or code reads any of them.
+NeoForge and Fabric API define the same `c:` tags. A few tags hold other vanilla items on each side: `c:ice`, `c:flowers`, `c:flowers/small`, `c:natural_logs` and `c:natural_logs/overworld`. None of our files or code reads any of them.
 
 ## Checks
 
