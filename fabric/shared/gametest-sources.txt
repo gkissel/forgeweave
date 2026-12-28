@@ -5,8 +5,7 @@ dev/gkissel/forgeweave/gametest/**
 !dev/gkissel/forgeweave/gametest/hook/NeoForgeHookProbes.java
 !dev/gkissel/forgeweave/gametest/PonderPresentGameTests.java
 
-# These ask NeoForge itself: its biome modifiers, its pack finder and the crafting event it has for other mods.
-!dev/gkissel/forgeweave/gametest/AdvancementPathGameTests.java
+# These ask NeoForge itself: its biome modifiers, and the crafting event it has for other mods.
 !dev/gkissel/forgeweave/gametest/CraftingStationReportGameTests.java
 !dev/gkissel/forgeweave/gametest/TrackBOreGameTests.java
 
