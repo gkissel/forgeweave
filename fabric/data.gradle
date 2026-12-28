@@ -1,0 +1,42 @@
+// The Fabric mod's data and assets, applied by build.gradle. They are the root project's resources, with
+// everything only NeoForge reads written in Fabric's form (docs/fabric-data.md). Nothing written here is
+// committed: `runData` stays the one generator, and this follows it.
+
+sourceSets {
+    // Plain Java with Gson, away from the mod, so it never ships and needs no game to run.
+    convert
+}
+
+dependencies {
+    convertImplementation 'com.google.code.gson:gson:2.13.2'
+    testImplementation sourceSets.convert.output
+}
+
+def sharedResources = [rootProject.file('src/main/resources'), rootProject.file('src/generated/resources')]
+
+def convertResources = tasks.register('convertResources', JavaExec) {
+    description = 'Writes the Fabric form of every resource that names a NeoForge type.'
+    def output = layout.buildDirectory.dir('generated/resources/converted')
+    inputs.files(sharedResources.collect { root -> fileTree(root) { include '**/*.json', '**/*.mcmeta' } })
+            .withPropertyName('resources').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(output).withPropertyName('converted')
+    outputs.cacheIf { true }
+    classpath = sourceSets.convert.runtimeClasspath
+    mainClass = 'dev.gkissel.forgeweave.fabric.convert.FabricResources'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    args output.get().asFile.path
+    args sharedResources*.path
+    def stale = output.get().asFile
+    doFirst { stale.deleteDir() }
+}
+
+tasks.named('processResources', ProcessResources) {
+    // The first copy of a path wins: this module's own file, then the converted one, then the shared one.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from convertResources
+    from(sharedResources) {
+        exclude 'META-INF/**', 'kubejs.plugins.txt', 'wthit_plugins.json'
+        // NeoForge's own folders and the forms that have a Fabric path or class instead (FabricResources#path).
+        exclude 'data/neoforge/**', 'data/*/neoforge/**', 'data/forgeweave/loot_modifiers/**', 'datapacks/**'
+    }
+}

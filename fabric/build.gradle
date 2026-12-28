@@ -180,6 +180,9 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// The mod's data and assets: the root's own, in the form Fabric reads.
+apply from: 'data.gradle'
+
 tasks.named('processResources', ProcessResources) {
     def modProperties = [
             mod_version          : mod_version,
