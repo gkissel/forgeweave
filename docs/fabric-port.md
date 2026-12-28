@@ -45,6 +45,7 @@ An addon that registers tools, traits or modifiers from Java names a `Runnable` 
 - Prefer Fabric API and vanilla inside a stand-in. Fabric API is the only dependency a player needs besides the loader.
 - When a shared file is nothing but NeoForge wiring, leave it out of `sources.txt` and write the Fabric counterpart under `fabric/`.
 - Edit a shared file only when neither of those works. The edit must leave NeoForge as it was.
+- A mixin both loaders need goes in the root's `forgeweave.vanilla.mixins.json`, which both mods list. It may name the game's classes only.
 - Mod id, registry ids and saved formats are the same on both loaders.
 
 ### Fluids and energy at the border with other mods
