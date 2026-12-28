@@ -1,8 +1,10 @@
 """Builds the smeltery's wall and floor textures so every block matches the brick of its tier.
 
 Each block a smeltery wall or floor accepts carries a `tier` blockstate (SearedTier), so it needs one
-texture per tier. The designer drew one brick per tier (`seared_bricks.png` and `seared_bricks_<tier>.png`);
-everything else is made here from that brick:
+texture per tier. The designer drew one brick per tier (`seared_bricks.png` and `seared_bricks_<tier>.png`).
+The End's is laid and shaded here, on the joints of the designer's, in the colours of END_BODY, END_MORTAR
+and END_FIRE. To give that tier another look, change those three lists and run this script and
+`generate_decorative_seared_textures.py`. Everything else is made here from the brick:
 
 - openings (glass, tank side, gauge, window, drain): the brick itself with a hole cut in it, after the
   designer's own `seared_tank_side_nether.png`;
@@ -11,7 +13,7 @@ everything else is made here from that brick:
 - tank tops: the designer's Nether tank top in the tier's colours;
 - patterns (cobblestone, paver and the rest, plus the faucet and the channel's arrows): upstream's
   pattern in the tier's colours. The standard tier keeps upstream's file;
-- the Standard Core's idle front, and the energized tank's battery on the brick;
+- the Standard Core's idle front, the End Core, and the energized tank's battery on the brick;
 - the press of the seared Caster and of the Alloy Caster, and the Caster Hub's mouth and spouts, drawn
   here on the tier's brick (original art, in `textures/block/`).
 
@@ -36,9 +38,19 @@ ENERGIZED_ASSETS = RESOURCES / "assets/forgeweave/textures/block"
 # Upstream's own pixels for everything this script replaced at the default path.
 UPSTREAM = RESOURCES / "resourcepacks/legacy/assets/forgeweave/textures/derived/block"
 
-# Brick-body colours read off each designer brick, darkest first (every other colour in a brick is its
-# mortar), then the inside of a hole and the shadow its top and left edges cast. The End's are teal
-# because the holes in its core's front are.
+
+def tones(text: str) -> list:
+    return [tuple(int(colour[i:i + 2], 16) for i in (0, 2, 4)) for colour in text.split()]
+
+
+# The End's colours, each list from dark to light: End stone, the mortar, and the core's fire. The first two
+# of the fire are the shadow and the inside of every hole in the tier.
+END_BODY = tones("ab9c78 bdae89 cabd96 dacfa9 e3dab8 ebe4c8 f5f0dc")
+END_MORTAR = tones("9a3573 aa567e b27796 c69bb6 dfcbd9 ebe4e6")
+END_FIRE = tones("240c2a 381542 8a2492 cf4ccb f594ec ffe4fb")
+
+# Brick-body colours read off each brick, darkest first (every other colour in a brick is its mortar),
+# then the inside of a hole and the shadow its top and left edges cast.
 PALETTES = {
     "standard": (
         [(47, 47, 47), (54, 54, 54), (57, 57, 57), (59, 59, 59), (60, 60, 60), (61, 61, 61), (65, 65, 65), (66, 66, 66),
@@ -49,8 +61,7 @@ PALETTES = {
          (56, 24, 30), (50, 28, 36), (59, 27, 32), (62, 30, 36), (68, 36, 42)],
         (28, 26, 27), (10, 9, 9)),
     "end": (
-        [(214, 214, 149), (221, 228, 165), (232, 244, 178), (236, 251, 175), (238, 246, 201)],
-        (6, 57, 49), (3, 38, 32)),
+        END_BODY, END_FIRE[1], END_FIRE[0]),
     "deep": (
         [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)],
         (17, 27, 33), (8, 12, 16)),
@@ -65,8 +76,62 @@ SPECK = (41, 223, 235)
 SPECK_REACH = 3
 
 # The designer's own files, which this script reads but never writes.
-HAND_DRAWN = {"seared_bricks_nether", "seared_bricks_end", "seared_bricks_deep",
-              "seared_tank_side_nether", "seared_tank_top_nether"}
+HAND_DRAWN = {"seared_bricks_nether", "seared_bricks_deep", "seared_tank_side_nether", "seared_tank_top_nether"}
+
+# The End's brick: `0` to `5` are its mortar and `a` to `g` its stone, both from dark to light. The mortar is
+# where the designer put it.
+END_BRICK = """
+12gfffffffffff10
+2gdccdcedecdddf2
+geccdcdddcddcdc4
+eddddddcdeddddc5
+edeeeddeddddcdc4
+bddeddddddedddb2
+1bbbbbbbbbbbbb20
+0124541000145410
+fffffff101gfffff
+ecdddedf1gdddedd
+dccdccec2eddcddd
+ddddddcc3edccddd
+cdedddec2edddcdd
+dddecddb3bdeddde
+bbbbbbb343bbbbbb
+0124323453223410"""
+# The End Core's mouth and vents on that brick, cold and burning: `u` to `z` are END_FIRE.
+END_CORE_COLD = """
+................
+....uuuuuu......
+...uuvvvvvv.....
+...uvvvvvvvv....
+..uvvvvvvvvvv...
+...vvvvvvvvv....
+................
+................
+................
+....uu......u...
+................
+..uuuuu....uuu..
+................
+..uuu.......uu..
+................
+................"""
+END_CORE_BURNING = """
+................
+....uuwuuv......
+...uwvxwuxv.....
+...wxwyxwyxw....
+..wxyxzyxzyxw...
+...yzyzzyzzy....
+................
+................
+................
+....xy......y...
+................
+..wyzyw....wyw..
+................
+..wxw.......wx..
+................
+................"""
 
 # Whole-surface patterns: upstream's greys recoloured per tier. Standard keeps upstream's file.
 PATTERNS = [
@@ -140,7 +205,7 @@ PRESS_GOLD = [(253, 245, 95), (250, 214, 74), (233, 177, 21), (220, 150, 19), (1
 PRESS_MELT = {
     "standard": [(223, 45, 16), (217, 125, 36), (227, 162, 8)],
     "nether": [(204, 68, 9), (238, 154, 42), (243, 207, 96)],
-    "end": [(11, 90, 77), (43, 205, 176), (143, 245, 230)],
+    "end": [END_FIRE[2], END_FIRE[3], END_FIRE[5]],
     "deep": [(7, 96, 111), (43, 224, 238), (165, 247, 251)],
 }
 PRESS_STROKE = [0, 2, 3]  # how far the head is down in each frame of the working Caster
@@ -153,7 +218,8 @@ ALLOY_MELT = (6, 10, 9, 10)
 
 # The Caster Hub: one mouth over three spouts. The fourth colour of its glow, between the first two of
 # PRESS_MELT, and which spouts run in each frame while a Caster works.
-HUB_GLOW = {"standard": (217, 85, 36), "nether": (224, 112, 26), "end": (23, 138, 120), "deep": (10, 147, 160)}
+HUB_GLOW = {"standard": (217, 85, 36), "nether": (224, 112, 26), "deep": (10, 147, 160),
+            "end": tuple(sum(pair) // 2 for pair in zip(END_FIRE[2], END_FIRE[3]))}
 HUB_SPOUTS = [2, 6, 10]
 HUB_FLOW = [(True, False, True), (True, True, True)]
 
@@ -525,6 +591,24 @@ def tank_top(tier: str) -> Image.Image:
     return result
 
 
+def end_brick() -> Image.Image:
+    colours = dict(zip("012345abcdefg", END_MORTAR + END_BODY))
+    result = Image.new("RGBA", (SIZE, SIZE))
+    for y, row in enumerate(END_BRICK.split()):
+        for x, cell in enumerate(row):
+            result.putpixel((x, y), colours[cell] + (255,))
+    return result
+
+
+def end_core_front(openings: str) -> Image.Image:
+    result, fire = end_brick(), dict(zip("uvwxyz", END_FIRE))
+    for y, row in enumerate(openings.split()):
+        for x, cell in enumerate(row):
+            if cell in fire:
+                result.putpixel((x, y), fire[cell] + (255,))
+    return result
+
+
 def unlit_core_front() -> Image.Image:
     """The Standard Core's idle front: the designer's lit one with the fire out."""
     result = load(ASSETS / "standard_core_front_active.png")
@@ -535,6 +619,10 @@ def unlit_core_front() -> Image.Image:
 
 
 def main() -> None:
+    save(end_brick(), "seared_bricks_end")
+    save(end_brick(), "end_core_side")
+    save(end_core_front(END_CORE_COLD), "end_core_front_inactive")
+    save(end_core_front(END_CORE_BURNING), "end_core_front_active")
     for tier in PALETTES:
         for base in OPENINGS:
             if f"{base}{suffix(tier)}" not in HAND_DRAWN:
