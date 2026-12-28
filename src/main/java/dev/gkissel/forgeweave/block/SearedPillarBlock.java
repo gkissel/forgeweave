@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
  * The seared pillar: a {@link TieredSearedBlock} that lies along the axis it was placed on, like a log.
  * The tier wave sets {@link SearedTier#LOOK} alone, so a pillar keeps its axis when its core changes.
  */
-public class SearedPillarBlock extends RotatedPillarBlock {
+public class SearedPillarBlock extends RotatedPillarBlock implements TierSpread.Wearer {
     public SearedPillarBlock(Properties properties) {
         super(properties);
         registerDefaultState(SearedTier.standard(defaultBlockState()));
