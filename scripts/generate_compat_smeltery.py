@@ -145,6 +145,9 @@ def melting_recipes() -> None:
         temperature = melt_temperature(material_id)
         for entry in info["crafting_items"]:
             suffix = form_suffix(entry["ingredient"])
+            if len(info["crafting_items"]) == 1 and str(entry["ingredient"]).startswith("#forgeweave:"):
+                # The mods have only the ingot. An _ingot file would get dust rows for tags that nothing fills.
+                suffix = ""
             name = f"{material_id}{suffix}.json"
             if entry["ingredient"] == "#c:ingots/hop_graphite":
                 name = f"{material_id}{suffix}_immersiveengineering.json"
