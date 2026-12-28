@@ -486,92 +486,86 @@ def sprint(server, ticks):
 
 
 def speed(options):
-    """The same world, the same Java and the same machine under each loader. Prints a table."""
+    """The same world, the same Java and the same machine under each loader. Prints a table.
+
+    --step server or --step client does one half. The client's half needs the world the server's half made."""
     folder = OUT / 'speed'
-    shutil.rmtree(folder, ignore_errors=True)
+    if options.step != 'client':
+        shutil.rmtree(folder, ignore_errors=True)
     jars = {'fabric': options.fabric_jar, 'neoforge': options.neoforge_jar}
     base = {'fabric': [fabric_api()], 'neoforge': []}
     flat = {'level-type': 'minecraft\\:flat', 'level-seed': 'speed', 'generate-structures': 'false', 'view-distance': 10}
     table = []
 
-    def row(what, unit, values):
-        table.append((what, unit, values))
-        print(f'{what}: ' + ', '.join(f'{loader} {value}' for loader, value in values.items()) + f' {unit}', flush=True)
+    def rows(results, half):
+        for (what, unit), values in results.items():
+            values = {loader: sorted(numbers) for loader, numbers in values.items()}
+            table.append((what, unit, values))
+        lines = ['| Measured | Fabric | NeoForge | Unit |', '| --- | --- | --- | --- |']
+        lines += [f"| {what} | {' '.join(map(str, values.get('fabric', [])))} | {' '.join(map(str, values.get('neoforge', [])))} | {unit} |"
+                  for what, unit, values in table]
+        (OUT / f'speed-{half}.md').write_text('\n'.join(lines) + '\n')
+        print('\n'.join(lines), flush=True)
 
-    # One world for both, saved by the Fabric server.
-    maker = Server(folder / 'maker', 'fabric', [*base['fabric'], jars['fabric']], flat).start()
-    for line in scene():
-        said = maker.command(line, 0.05)
-        if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
-            raise SystemExit(f'{line[:200]}\n{said}')
-    ore(maker)
-    print(maker.command('data get block 5 -59 0 structure', 2).strip()[-300:])
-    maker.command('save-all flush', 5)
-    maker.stop()
+    def note(results, what, unit, loader, value):
+        results.setdefault((what, unit), {}).setdefault(loader, []).append(round(value, 2))
+        print(f'{loader}: {what} {value:.2f} {unit}', flush=True)
 
-    boots, plain, results = {}, {}, {}
-    for loader in ('fabric', 'neoforge'):
-        times = []
-        for run in range(3):
+    # The loaders take turns, so that a busy minute of the machine does not fall on one of them alone.
+    turns = [(run, loader) for run in range(3) for loader in (('fabric', 'neoforge') if run % 2 == 0 else ('neoforge', 'fabric'))]
+    if options.step != 'client':
+        maker = Server(folder / 'maker', 'fabric', [*base['fabric'], jars['fabric']], flat).start()
+        for line in scene():
+            said = maker.command(line, 0.05)
+            if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
+                raise SystemExit(f'{line[:200]}\n{said}')
+        ore(maker)
+        print(maker.command('data get block 5 -59 0 structure', 2).strip()[-300:])
+        maker.command('save-all flush', 5)
+        maker.stop()
+        results = {}
+        for run, loader in turns:
             shutil.rmtree(folder / f'plain-{loader}', ignore_errors=True)
             server = Server(folder / f'plain-{loader}', loader, base[loader], flat).start()
-            times.append(server.boot)
+            note(results, 'server start without Forgeweave', 's', loader, server.boot)
             server.stop()
-        plain[loader] = round(sorted(times)[1], 1)
-        times, ticks = [], {}
-        for run in range(3):
             shutil.rmtree(folder / loader, ignore_errors=True)
             server = Server(folder / loader, loader, [*base[loader], jars[loader]], flat, world=folder / 'maker/world').start()
-            times.append(server.boot)
+            note(results, 'server start with it', 's', loader, server.boot)
             time.sleep(10)
             sprint(server, 1200)  # warms the Java machine up
             ore(server)
-            ticks.setdefault('smeltery and 20 mobs in combat', []).append(sprint(server, 2400))
+            note(results, 'server tick, smeltery and 20 mobs in combat', 'ms', loader, sprint(server, 2400))
             server.command('kill @e[type=!player,type=!item]', 2)
             ore(server)
-            ticks.setdefault('smeltery alone', []).append(sprint(server, 2400))
+            note(results, 'server tick, smeltery alone', 'ms', loader, sprint(server, 2400))
             server.command('fill 0 -60 0 10 -54 10 air', 2)
             server.command('kill @e[type=item]', 2)
-            ticks.setdefault('empty world', []).append(sprint(server, 2400))
-            if run == 2:
-                results.setdefault('heap', {})[loader] = heap(server.java())
+            note(results, 'server tick, empty world', 'ms', loader, sprint(server, 2400))
+            note(results, 'server heap after a collection', 'MB', loader, heap(server.java()))
             server.stop()
-        boots[loader] = round(sorted(times)[1], 1)
-        for what, values in ticks.items():
-            results.setdefault(what, {})[loader] = sorted(values)
-    row('server start without Forgeweave', 's, median of 3', plain)
-    row('server start with it', 's, median of 3', boots)
-    for what in ('empty world', 'smeltery alone', 'smeltery and 20 mobs in combat'):
-        row(f'server tick, {what}', 'ms, 3 runs', results[what])
-    row('server heap after a collection', 'MB', results['heap'])
+        rows(results, 'server')
 
-    client = {}
-    for loader in ('fabric', 'neoforge'):
-        shutil.rmtree(folder / loader, ignore_errors=True)
-        server = Server(folder / loader, loader, [*base[loader], jars[loader]], flat, world=folder / 'maker/world').start()
-        try:
-            ore(server)
-            bot = driver(loader, jars[loader])
-            for run in range(3):
-                shared = folder / f'shared-{loader}'
-                shared.mkdir(exist_ok=True)
-                player = Client('Host', folder / f'client-{loader}', loader, [*base[loader], jars[loader], bot], 'frames', shared,
+    if options.step != 'server':
+        results = {}
+        bots = {loader: driver(loader, jars[loader]) for loader in jars}
+        for run, loader in turns:
+            shutil.rmtree(folder / loader, ignore_errors=True)
+            server = Server(folder / loader, loader, [*base[loader], jars[loader]], flat, world=folder / 'maker/world').start()
+            try:
+                ore(server)
+                player = Client('Host', folder / f'client-{loader}', loader, [*base[loader], jars[loader], bots[loader]], 'frames', folder,
                                 options={'maxFps': '260', 'renderDistance': '10', 'guiScale': '0'}.items())
                 try:
                     if not player.wait(900):
                         raise SystemExit('the client did not finish')
-                    for what, value in re.findall(r'measured (.+?): ([\d.]+)', player.log()):
-                        client.setdefault(what, {}).setdefault(loader, []).append(float(value))
+                    for what, unit, value in re.findall(r'measured (.+?), (\w+): ([\d.]+)', player.log()):
+                        note(results, what, unit, loader, float(value))
                 finally:
                     player.close()
-        finally:
-            server.stop()
-    for what, values in client.items():
-        row(what, '3 runs', {loader: sorted(numbers) for loader, numbers in values.items()})
-    lines = ['| Measured | Fabric | NeoForge | Unit |', '| --- | --- | --- | --- |']
-    lines += [f"| {what} | {values.get('fabric')} | {values.get('neoforge')} | {unit} |" for what, unit, values in table]
-    (OUT / 'speed.md').write_text('\n'.join(lines) + '\n')
-    print('\n'.join(lines))
+            finally:
+                server.stop()
+        rows(results, 'client')
     return True
 
 
