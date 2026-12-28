@@ -210,6 +210,12 @@ tasks.named('test', Test) {
     }
 }
 
+// The test server keeps its world, weather included, and the tests expect a new one.
+def gametestWorld = file('run/gametest/world')
+tasks.matching { it.name == 'runFabricGameTest' }.configureEach {
+    doFirst { gametestWorld.deleteDir() }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

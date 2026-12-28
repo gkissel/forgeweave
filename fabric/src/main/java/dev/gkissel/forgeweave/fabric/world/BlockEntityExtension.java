@@ -17,7 +17,13 @@ public interface BlockEntityExtension extends RenderDataBlockEntity {
     /** Runs once the block entity is in its level and may look at its neighbours. */
     default void onLoad() {}
 
-    default void invalidateCapabilities() {}
+    /** What this block entity offers changed. */
+    default void invalidateCapabilities() {
+        BlockEntity self = (BlockEntity) this;
+        if (self.getLevel() != null) {
+            self.getLevel().invalidateCapabilities(self.getBlockPos());
+        }
+    }
 
     /** What the block's model asks about this one. */
     default ModelData getModelData() {

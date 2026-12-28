@@ -29,10 +29,10 @@ public final class Tags {
         private EntityTypes() {}
     }
 
-    /** Damage type tags. Fabric API has none, so this mod's own data fills the ones used. */
+    /** Damage type tags. Fabric API has none, so our own Fabric data has the ones used. */
     public static final class DamageTypes {
         public static final TagKey<DamageType> IS_MAGIC =
-                TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("c", "is_magic"));
+                TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("forgeweave", "is_magic"));
 
         private DamageTypes() {}
     }

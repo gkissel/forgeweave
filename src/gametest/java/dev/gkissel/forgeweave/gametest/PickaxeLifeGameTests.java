@@ -43,9 +43,10 @@ public final class PickaxeLifeGameTests {
         ItemStack pickaxe = player.getMainHandItem();
 
         // Mines: faster than a hand, at one durability a block, and the block drops what a pickaxe gets from it.
-        float byHand = Blocks.STONE.defaultBlockState().getDestroySpeed(helper.getLevel(), helper.absolutePos(ROCK));
-        helper.assertTrue(player.getDestroySpeed(Blocks.STONE.defaultBlockState()) > 1.0F && byHand > 0,
-                "the pickaxe must speed up mining stone");
+        float withIt = player.getDestroySpeed(Blocks.STONE.defaultBlockState());
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertTrue(withIt > player.getDestroySpeed(Blocks.STONE.defaultBlockState()), "the pickaxe must speed up mining stone");
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
         mine(helper, player, Blocks.STONE);
         helper.assertValueEqual(pickaxe.getDamageValue(), 1, "damage after one block");
         helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1)).stream()

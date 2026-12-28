@@ -7,7 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-/** The lines of an item's tooltip are written and may still change. Posted on a client only. */
+/** The lines of an item's tooltip are written and may still change. */
 public final class ItemTooltipEvent extends Event {
     private final ItemStack stack;
     private final Item.TooltipContext context;
