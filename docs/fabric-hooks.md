@@ -92,3 +92,26 @@ On NeoForge 26.4.1, `LivingHealEvent` does not fire for healing over time. Vanil
 
 The mixins use MixinExtras and never `@Overwrite` or `@Redirect`. Where two mods wrap the same call, both run. Where a hook has nothing to say, the value passes through as it came.
 
+
+The parity GameTests were also run with other mods in `fabric/run/gametest/mods`, on 2026-12-28:
+
+| Mods | Result |
+| --- | --- |
+| Better Combat 3.2.2, its Minecraft 26.3 build made to load on 26.4.1 (it has no build for that yet) | 29 of 30 tests pass. It switches off vanilla's sword sweep, and that is the difference |
+| Pufferfish's Attributes and Skills, Puzzles Lib with Better Tridents, Cut Through, Universal Enchants and Mutant Monsters, Collective with Passive Shield, Balm with Hardcore Revival, Universal Graves, Veinminer, Carry On, Axes Are Weapons, Lithium | 27 of 30 pass. The rest are what those mods are for: a player is knocked out where they would die, a shield in the off hand takes some damage off, and more items sweep |
+
+All mixins applied in both runs. To repeat one, put the jars in that folder and run the parity tests. The differences show up as "got" and "want" lines.
+
+What to expect from the mods most likely to meet these hooks:
+
+| Mod | Where we meet | What happens |
+| --- | --- | --- |
+| Better Combat | `Player.attack`, `isSweepAttack`, `knockback` | It calls `Player.attack` for each target, so every trait runs for each. Vanilla-style sweeps are off for swords by its own setting |
+| Mods on Puzzles Lib, Collective or Balm | Nearly all the same methods | Both sides run. Puzzles Lib gathers drops and pays ore experience in its own way, so drops are held from `playerDestroy` and `dropAllDeathLoot` on, at the point where they enter the world |
+| Pufferfish's Attributes and Skills | Armor, healing, mining speed, experience | Both apply. Which one goes first depends on mixin load order |
+| Mods that change damage after Protection, such as Passive Shield | `actuallyHurt` | Their change comes after ours. The health loss is right, but on-hit effects and tool experience read the number before it |
+| Mods that stop a death, such as Hardcore Revival | `die` | `die` never runs, so no kill effect and no soulbound handling, as it should be |
+| Graves | `dropAllDeathLoot` | It steps in before the inventory is dropped, so a soulbound tool may end up in the grave. Not tested |
+| Additional Entity Attributes 2.2.5 | None | With the second set of mods it crashed the test world while refreshing attributes. No Forgeweave code was involved, and without it the crash was gone. It is left out of the table above |
+
+Methods that Forgeweave adds to vanilla classes can share a name with another mod's. For `Item`, `ItemStack`, `Block` and `BlockState` the mixins put real methods in the class, because two mods that each add only a default interface method of one shape crash the game when it is called. The interfaces added straight from `forgeweave.classtweaker`, without a mixin, do not have that protection. Porting Lib is the library most likely to use the same names, and has no build for 26.4.1.

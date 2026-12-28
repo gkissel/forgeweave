@@ -2,7 +2,6 @@ package dev.gkissel.forgeweave.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -37,7 +36,7 @@ abstract class BlockMixin implements IBlockExtension {
     @Shadow
     public abstract float getBounceRestitution();
 
-    /** The one overload every other one, and every player, ends in. */
+    /** The one overload every other one ends in. */
     @WrapMethod(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V")
     private static void forgeweave$drops(BlockState state, Level level, BlockPos pos, @Nullable BlockEntity blockEntity,
             @Nullable Entity breaker, ItemStack tool, Operation<Void> original) {
@@ -45,20 +44,21 @@ abstract class BlockMixin implements IBlockExtension {
             original.call(state, level, pos, blockEntity, breaker, tool);
             return;
         }
-        GameHooks.blockDrops(server, pos, state, blockEntity, breaker, tool,
+        GameHooks.blockDrops(server, pos, state, blockEntity, breaker, tool, true,
                 () -> original.call(state, level, pos, blockEntity, breaker, tool),
                 amount -> ((BlockMixin) (Object) state.getBlock()).popExperience(server, pos, amount));
     }
 
-    @WrapOperation(method = "popResource(Lnet/minecraft/world/level/Level;Ljava/util/function/Supplier;Lnet/minecraft/world/item/ItemStack;)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
-    private static boolean forgeweave$holdItem(Level level, Entity entity, Operation<Boolean> original) {
-        return entity instanceof ItemEntity item && GameHooks.holdBlockDrop(item) || original.call(level, entity);
+    @WrapMethod(method = "playerDestroy")
+    private void forgeweave$playerDrops(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state,
+            @Nullable BlockEntity blockEntity, ItemStack tool, Operation<Void> original) {
+        GameHooks.blockDrops(level, pos, state, blockEntity, player, tool, false,
+                () -> original.call(level, player, pos, state, blockEntity, tool), amount -> popExperience(level, pos, amount));
     }
 
     @Inject(method = "popExperience", at = @At("HEAD"), cancellable = true)
     private void forgeweave$holdExperience(ServerLevel level, BlockPos pos, int amount, CallbackInfo ci) {
-        if (GameHooks.holdBlockExperience(amount)) {
+        if (GameHooks.holdExperience(amount)) {
             ci.cancel();
         }
     }

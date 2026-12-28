@@ -24,24 +24,22 @@ public interface ItemStackExtension {
         throw new AssertionError("ItemStackMixin did not apply");
     }
 
+    /** The level in play, granted ones included. */
     default int getEnchantmentLevel(Holder<Enchantment> enchantment) {
-        ItemStack self = (ItemStack) (Object) this;
-        return self.getItem().getEnchantmentLevel(self, enchantment);
+        throw new AssertionError("ItemStackMixin did not apply");
     }
 
     default boolean supportsEnchantment(Holder<Enchantment> enchantment) {
-        ItemStack self = (ItemStack) (Object) this;
-        return self.getItem().supportsEnchantment(self, enchantment);
+        throw new AssertionError("ItemStackMixin did not apply");
     }
 
     /** Whether an enchanting table may offer the enchantment. */
     default boolean isPrimaryItemFor(Holder<Enchantment> enchantment) {
-        return supportsEnchantment(enchantment) && enchantment.value().isPrimaryItem((ItemStack) (Object) this);
+        throw new AssertionError("ItemStackMixin did not apply");
     }
 
     default boolean canPerformAction(ItemAbility ability) {
-        ItemStack self = (ItemStack) (Object) this;
-        return self.getItem().canPerformAction(self, ability);
+        throw new AssertionError("ItemStackMixin did not apply");
     }
 
     default boolean isComponentsPatchEmpty() {
