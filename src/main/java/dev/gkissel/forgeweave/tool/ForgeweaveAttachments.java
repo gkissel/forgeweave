@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.item.CrossbowItem;
 
 /** Data attachments Forgeweave hangs off entities. Registered in {@code Forgeweave}. */
 public final class ForgeweaveAttachments {
@@ -35,6 +36,10 @@ public final class ForgeweaveAttachments {
             ATTACHMENT_TYPES.register("draw_power", () -> AttachmentType.builder(() -> 1.0F)
                     .serialize(Codec.floatRange(0.0F, 1.0F))
                     .build());
+
+    /** A player's crossbow crank on the server. Not saved, and gone with the player on death and logout. */
+    public static final Supplier<AttachmentType<CrossbowItem.Crank>> CROSSBOW_CRANK =
+            ATTACHMENT_TYPES.register("crossbow_crank", () -> AttachmentType.builder(CrossbowItem.Crank::new).build());
 
     private ForgeweaveAttachments() {}
 }
