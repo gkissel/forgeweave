@@ -66,6 +66,18 @@ class BowItemPropertiesTest {
                 "upstream writes the flag false rather than removing it, and so does this");
     }
 
+    /**
+     * Issue #1655: a draw speed of 0.66 is at 0.9994 after 53 ticks, past the 0.999 the fully cranked limb
+     * shows from and short of the 1 a crossbow loads at.
+     */
+    @Test
+    void theFullyCrankedCrossbowShowsOnlyOnceItWouldLoad() {
+        float almost = 0.66f * 53 / 35;
+        assertEquals(2, ToolArt.drawStage("crossbow", ForgeweaveItemProperties.shownPull(almost)));
+        assertEquals(3, ToolArt.drawStage("crossbow", ForgeweaveItemProperties.shownPull(1.0f)));
+        assertEquals(0.7f, ForgeweaveItemProperties.shownPull(0.7f), 0.0f, "nothing else about the draw changes");
+    }
+
     /** A bow that is not a crossbow never carries the component, so it never resolves the loaded model. */
     @Test
     void onlyACrossbowIsEverLoaded() {
