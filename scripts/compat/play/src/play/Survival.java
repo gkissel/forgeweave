@@ -871,6 +871,10 @@ final class Survival {
     /** Leaves while iron melts, long enough for the chunk to go, and comes back. */
     private void unload() {
         bot.standAt(core().offset(0, -1, 3));
+        if (bot.count("raw_iron") == 0) { // a mend may have taken the last
+            bot.command("give @s raw_iron");
+            bot.waitFor("the ore", () -> bot.countNow(item("raw_iron")) > 0, 100);
+        }
         bot.open(core());
         bot.putIn(item("raw_iron"), 0, 1);
         bot.close();
