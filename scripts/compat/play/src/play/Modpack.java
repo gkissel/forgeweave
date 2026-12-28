@@ -37,7 +37,9 @@ final class Modpack {
         String all = gear();
         bot.log("carries " + all);
 
-        grave(all);
+        if (System.getProperty("play.mods", "").contains("graves")) { // without one, drops scatter
+            grave(all);
+        }
         backpack(all);
         carry();
         vein();
@@ -122,14 +124,14 @@ final class Modpack {
         bot.hold(item("travelersbackpack:standard"));
         bot.look(bot.get(() -> bot.mc().player.getEyePosition().add(0, 5, 1)));
         bot.press(bot.mc().options.keyUse);
-        check("the backpack must open", bot.waits(() -> bot.mc().gui.screen() != null, 60));
+        check("the backpack must open", bot.waits(() -> bot.mc().screen != null, 60));
         bot.ticks(10);
         bot.putIn(item("forgeweave:pickaxe"));
         bot.picture("pack_backpack");
         check("the pickaxe must be in the backpack", bot.count("forgeweave:pickaxe") == 0);
         bot.close();
         bot.press(bot.mc().options.keyUse);
-        bot.waitFor("the backpack", () -> bot.mc().gui.screen() != null, 60);
+        bot.waitFor("the backpack", () -> bot.mc().screen != null, 60);
         bot.ticks(10);
         bot.empty(54);
         bot.close();

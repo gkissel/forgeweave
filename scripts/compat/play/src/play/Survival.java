@@ -121,7 +121,7 @@ final class Survival {
         base = read("base.txt");
         String before = Files.readString(shared.resolve("belongings.txt"));
         String after = bot.belongings();
-        check("belongings changed over the restart, before:\n" + before + "after:\n" + after, before.equals(after));
+        check("belongings changed over the restart, before:\n" + before + "after:\n" + after, Bot.same(before, after));
         bot.standAt(core().south(3));
         bot.ticks(60);
         String smeltery = Files.readString(shared.resolve("smeltery.txt"));
@@ -603,7 +603,7 @@ final class Survival {
             bot.use(lavaTank(), null);
         }
         bot.waitFor("2000 mB of lava", () -> bot.mc().level.getBlockEntity(lavaTank()) instanceof SearedTankBlockEntity tank
-                && tank.tank().getAmountAsInt(0) == 2000, 60);
+                && tank.tank().getFluidAmount() == 2000, 60);
         check("both buckets must come back", bot.count("bucket") == 2);
         bot.log("lava is in the tank");
     }
@@ -794,7 +794,7 @@ final class Survival {
         for (int round = 0; round < 3; round++) {
             bot.leave();
             bot.join(System.getProperty("play.server"));
-            check("belongings changed on rejoining, before:\n" + before + "after:\n" + bot.belongings(), before.equals(bot.belongings()));
+            check("belongings changed on rejoining, before:\n" + before + "after:\n" + bot.belongings(), Bot.same(before, bot.belongings()));
         }
         bot.log("rejoined 3 times with the same belongings");
     }
@@ -824,11 +824,11 @@ final class Survival {
                 lying = bot.items(12);
             }
             String after = sorted(bot.belongings());
-            if (!before.equals(after)) {
+            if (!owned(before).equals(owned(after))) {
                 bot.command("data get entity @e[type=item,limit=1,sort=nearest]");
                 bot.picture("failed_death");
             }
-            check("belongings changed over a death, still lying " + lying + ", before:\n" + before + "\nafter:\n" + after, before.equals(after));
+            check("belongings changed over a death, still lying " + lying + ", before:\n" + before + "\nafter:\n" + after, owned(before).equals(owned(after)));
             bot.standAt(grave);
         }
         bot.log("died of 5 falls and picked everything up again each time");
@@ -842,19 +842,29 @@ final class Survival {
         return String.join("\n", belongings.lines().map(line -> line.substring(line.indexOf(' ') + 1)).sorted().toList());
     }
 
+    /** How many of each item, whatever the stacks. A fall teaches the boots a little, and traits repair. */
+    private static java.util.Map<String, Integer> owned(String sorted) {
+        java.util.Map<String, Integer> all = new java.util.TreeMap<>();
+        for (String line : sorted.lines().toList()) {
+            String item = line.substring(line.indexOf(' ') + 1, line.lastIndexOf(" damage ")).replaceAll("forgeweave:tool_level=ToolLevel\\[[^]]*](, )?", "");
+            all.merge(item, Integer.parseInt(line.substring(0, line.indexOf(' '))), Integer::sum);
+        }
+        return all;
+    }
+
     private void dimension() {
         String before = bot.belongings();
         for (String world : List.of("the_nether", "the_end", "overworld")) {
             bot.command("execute in minecraft:" + world + " run tp @s 0 100 0");
             bot.waitFor("the " + world, () -> bot.mc().level != null && bot.mc().level.dimension().identifier().getPath().equals(world)
-                    && bot.mc().gui.screen() == null, 600);
+                    && bot.mc().screen == null, 600);
             bot.command("gamemode creative"); // floating in the void is not what this is about
             bot.ticks(60);
             bot.picture("17_" + world);
             bot.command("gamemode survival");
         }
         bot.standAt(base.offset(1, 0, 1));
-        check("belongings changed between dimensions, before:\n" + before + "after:\n" + bot.belongings(), before.equals(bot.belongings()));
+        check("belongings changed between dimensions, before:\n" + before + "after:\n" + bot.belongings(), Bot.same(before, bot.belongings()));
         bot.log("went to the Nether, the End and back");
     }
 
@@ -884,7 +894,7 @@ final class Survival {
         bot.command("tick sprint 72000");
         bot.waitFor("an hour of game time", () -> bot.mc().level.getGameTime() >= from + 72000, 20 * 1800);
         bot.ticks(60);
-        check("belongings changed in an hour, before:\n" + before + "after:\n" + bot.belongings(), before.equals(bot.belongings()));
+        check("belongings changed in an hour, before:\n" + before + "after:\n" + bot.belongings(), Bot.same(before, bot.belongings(), Integer.MAX_VALUE));
         check("the smeltery must still be formed", bot.get(() -> coreEntity() != null && coreEntity().isFormed()));
         bot.log("an hour of game time went by in " + (System.nanoTime() - began) / 1_000_000_000 + " s");
     }

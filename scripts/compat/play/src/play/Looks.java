@@ -38,7 +38,7 @@ final class Looks {
     /** Rests the pointer on a slot of the open screen. */
     private void point(int index) {
         double[] at = bot.get(() -> {
-            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) bot.mc().gui.screen();
+            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) bot.mc().screen;
             Slot slot = screen.getMenu().getSlot(index);
             // A chest of three rows is 176 by 168.
             double scale = bot.mc().getWindow().getGuiScale();

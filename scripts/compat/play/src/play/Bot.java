@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -75,7 +76,7 @@ public final class Bot {
             Bot bot = new Bot();
             int code = 0;
             try {
-                bot.waitFor("the title screen", () -> bot.mc.gui.screen() != null && bot.mc.gui.overlay() == null, 20 * 300);
+                bot.waitFor("the title screen", () -> bot.mc.screen != null && bot.mc.getOverlay() == null, 20 * 300);
                 bot.log("start-up took " + java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() + " ms");
                 Scripts.run(bot, script);
                 bot.log("DONE");
@@ -182,7 +183,7 @@ public final class Bot {
             ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address),
                     new ServerData("play", address, ServerData.Type.OTHER), false, null);
         });
-        waitFor("the server to let us in", () -> mc.player != null && mc.level != null && mc.gui.screen() == null, 20 * 120);
+        waitFor("the server to let us in", () -> mc.player != null && mc.level != null && mc.screen == null, 20 * 120);
         ticks(60);
         log("joined " + address + " at " + get(() -> mc.player.blockPosition().toShortString()));
     }
@@ -200,10 +201,10 @@ public final class Bot {
     }
 
     public void picture(String name) {
-        run(() -> mc.gui.toastManager().clear());
+        run(() -> mc.getToastManager().clear());
         ticks(2);
         CompletableFuture<Void> written = new CompletableFuture<>();
-        run(() -> Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+        run(() -> Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
             try (image) {
                 Path folder = mc.gameDirectory.toPath().resolve("pictures");
                 Files.createDirectories(folder);
@@ -217,11 +218,11 @@ public final class Bot {
     }
 
     public void respawn() {
-        waitFor("the death screen", () -> mc.gui.screen() instanceof DeathScreen, 200);
+        waitFor("the death screen", () -> mc.screen instanceof DeathScreen, 200);
         ticks(30);
         run(() -> {
             mc.player.respawn();
-            mc.gui.setScreen(null);
+            mc.setScreen(null);
         });
         waitFor("a new life", () -> mc.player.isAlive() && mc.player.getHealth() > 0, 200);
         ticks(40);
@@ -554,7 +555,7 @@ public final class Bot {
         for (int tries = 0; tries < 4; tries++) {
             check("cannot reach " + pos.toShortString() + " " + state(pos), reach(pos, null, false));
             press(mc.options.keyUse);
-            if (waits(() -> mc.gui.screen() != null, 30)) {
+            if (waits(() -> mc.screen != null, 30)) {
                 ticks(6);
                 return;
             }
@@ -563,7 +564,7 @@ public final class Bot {
     }
 
     public Class<? extends Screen> screen() {
-        return get(() -> mc.gui.screen() == null ? null : mc.gui.screen().getClass());
+        return get(() -> mc.screen == null ? null : mc.screen.getClass());
     }
 
     public void close() {
@@ -679,7 +680,7 @@ public final class Bot {
         log("crafted " + made + " " + name);
     }
 
-    /** Everything the player carries and wears, for a comparison later. */
+    /** Everything the player carries and wears, for {@link #same} later. The game keeps an item's components in no fixed order. */
     public String belongings() {
         return get(() -> {
             StringBuilder all = new StringBuilder();
@@ -687,11 +688,38 @@ public final class Bot {
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
                 if (!stack.isEmpty()) {
-                    all.append(slot).append(' ').append(stack.getCount()).append(' ').append(id(stack.getItem())).append(' ')
-                            .append(stack.getComponentsPatch()).append('\n');
+                    var parts = stack.getComponentsPatch().split();
+                    var added = new TreeMap<String, String>();
+                    parts.added().forEach(part -> added.put(part.type().toString(), part.value().toString()));
+                    added.keySet().removeIf(part -> part.endsWith("_stacks") || part.equals("minecraft:damage"));
+                    all.append(slot).append(' ').append(stack.getCount()).append(' ').append(id(stack.getItem())).append(' ').append(added)
+                            .append(parts.removed().stream().map(Object::toString).sorted().toList())
+                            .append(" damage ").append(stack.getDamageValue()).append('\n');
                 }
             }
             return all.toString();
         });
+    }
+
+    /** Whether two lists of belongings hold the same. A trait may have repaired a few points in between, and its timers are left out. */
+    static boolean same(String before, String after) {
+        return same(before, after, 12);
+    }
+
+    static boolean same(String before, String after, int repairs) {
+        List<String> had = before.lines().toList();
+        List<String> has = after.lines().toList();
+        if (had.size() != has.size()) {
+            return false;
+        }
+        for (int i = 0; i < had.size(); i++) {
+            int one = had.get(i).lastIndexOf(' ') + 1;
+            int two = has.get(i).lastIndexOf(' ') + 1;
+            int repaired = Integer.parseInt(had.get(i).substring(one)) - Integer.parseInt(has.get(i).substring(two));
+            if (!had.get(i).substring(0, one).equals(has.get(i).substring(0, two)) || repaired < 0 || repaired > repairs) {
+                return false;
+            }
+        }
+        return true;
     }
 }
