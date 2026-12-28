@@ -126,17 +126,17 @@ final class EntityMeltingCategory implements IRecipeCategory<EntityMeltingDispla
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, EntityMeltingDisplay recipe, IFocusGroup focuses) {
         builder.addOutputSlot(FLUID_X, FLUID_Y)
-                .setFluidRenderer(recipe.amount(), false, FLUID_WIDTH, FLUID_HEIGHT)
-                .addFluidStack(recipe.fluid(), recipe.amount())
+                .setFluidRenderer(JeiFluids.amount(recipe.amount()), false, FLUID_WIDTH, FLUID_HEIGHT)
+                .addFluidStack(recipe.fluid(), JeiFluids.amount(recipe.amount()))
                 .addRichTooltipCallback((view, tooltip) -> {
                     tooltip.add(damageText);
                     tooltip.add(Component.translatable("jei.category.forgeweave.entity_melting.per_hit"));
                 });
         var fuelSlot = builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, FUEL_X, FUEL_Y)
-                .setFluidRenderer(1, false, FUEL_SIZE, FUEL_SIZE)
+                .setFluidRenderer(JeiFluids.amount(1), false, FUEL_SIZE, FUEL_SIZE)
                 .setOverlay(fuelOverlay, 0, 0);
         for (Fluid fuel : recipe.fuels()) {
-            fuelSlot.addFluidStack(fuel, 1);
+            fuelSlot.addFluidStack(fuel, JeiFluids.amount(1));
         }
     }
 

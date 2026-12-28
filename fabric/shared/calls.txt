@@ -10,3 +10,6 @@ entity.getFluidHeight(fluid) => entity.getFluidHeight(fluid.builtInRegistryHolde
 new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityTypes.of(
 EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())
 new ParticleRenderType("FORGEWEAVE_SLASHES", => new ParticleRenderType("forgeweave:slashes",
+
+# JEI's page for smeltery fuels asks a fluid for its bucket through NeoForge.
+recipe.fluid().getBucket(new FluidStack(recipe.fluid(), recipe.amount())) => new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(recipe.fluid().getBucket()))
