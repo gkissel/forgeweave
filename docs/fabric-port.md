@@ -96,4 +96,5 @@ The screenshot harness takes the root's `-Pharness...` switches on Fabric too, a
 
 ## Decisions players would notice
 
-None yet.
+- The fluid in our buckets fills the whole opening, the same pixels as in vanilla's lava bucket. On NeoForge it fills a narrower strip, because NeoForge's own mask is smaller. The fluid is as opaque and as bright in the dark as on NeoForge.
+- An enchanted bucket of molten metal is a little darker than on NeoForge when it is seen from an angle. Nothing in the game enchants a bucket.

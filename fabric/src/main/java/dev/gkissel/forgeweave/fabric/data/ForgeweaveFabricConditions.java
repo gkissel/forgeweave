@@ -1,67 +1,61 @@
 package dev.gkissel.forgeweave.fabric.data;
 
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import com.mojang.serialization.MapCodec;
 
-import org.jspecify.annotations.Nullable;
-
-import net.minecraft.core.HolderGetter;
-import net.minecraft.resources.Identifier;
-
-import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.minecraft.resources.Identifier;
 
+import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfigCondition;
 import dev.gkissel.forgeweave.material.CommonTagCondition;
 import dev.gkissel.forgeweave.material.ItemRegisteredCondition;
 
-/**
- * The {@code forgeweave:} conditions the converted data files name ({@code docs/fabric-data.md}). Ids and
- * fields are the NeoForge build's own, so a datapack's condition only has to change its key.
- */
+/** The {@code forgeweave:} conditions a {@code fabric:load_conditions} list can name. */
 public final class ForgeweaveFabricConditions {
-    private static final Map<MapCodec<?>, ResourceConditionType<?>> TYPES = new HashMap<>();
+    private static final Map<MapCodec<?>, ResourceConditionType<?>> TYPES = new IdentityHashMap<>();
 
-    private ForgeweaveFabricConditions() {}
-
-    /** Call before the first datapack loads: a file with an unknown condition is skipped with an error. */
+    /** Called once at startup, before any datapack loads. */
     public static void register() {
-        register("item_registered", ItemRegisteredCondition.CODEC);
-        register("common_tag_filled", CommonTagCondition.CODEC);
-        register("tag_empty", TagEmpty.CODEC);
-        register("compat_toggle", ForgeweaveConfigCondition.CODEC);
+        add("item_registered", ItemRegisteredCondition.CODEC);
+        add("common_tag_filled", CommonTagCondition.CODEC);
+        add("compat_toggle", ForgeweaveConfigCondition.CODEC);
+        add("tag_empty", TagEmpty.CODEC);
     }
 
-    private static <T extends ResourceCondition> void register(String name, MapCodec<T> codec) {
-        ResourceConditionType<T> type = ResourceConditionType.create(Identifier.fromNamespaceAndPath("forgeweave", name), codec);
-        TYPES.put(codec, type);
+    private static <T extends ICondition> void add(String name, MapCodec<T> codec) {
+        ResourceConditionType<T> type =
+                ResourceConditionType.create(Identifier.fromNamespaceAndPath(Forgeweave.MODID, name), codec);
         ResourceConditions.register(type);
+        TYPES.put(codec, type);
     }
 
-    static ResourceConditionType<?> typeOf(MapCodec<?> codec) {
-        return Objects.requireNonNull(TYPES.get(codec), "condition is not registered");
+    static ResourceConditionType<?> type(MapCodec<? extends ICondition> codec) {
+        ResourceConditionType<?> type = TYPES.get(codec);
+        if (type == null) {
+            throw new IllegalStateException("No load condition is registered for " + codec
+                    + ". ForgeweaveFabricConditions.register() has to run first and has to know the condition.");
+        }
+        return type;
     }
 
-    /**
-     * {@code {"condition": "forgeweave:tag_empty", "tag": "c:dusts/iron"}}, NeoForge's {@code
-     * neoforge:tag_empty}: passes when nothing is in the item tag. Fabric's own {@code
-     * fabric:tags_populated} only asks whether the tag has a file, and ours exist with optional entries only.
-     */
-    record TagEmpty(Identifier tag) implements ResourceCondition {
-        static final MapCodec<TagEmpty> CODEC = Identifier.CODEC.fieldOf("tag").xmap(TagEmpty::new, TagEmpty::tag);
+    /** Passes when an item tag has no items or does not exist. */
+    private record TagEmpty(Identifier tag) implements ICondition {
+        private static final MapCodec<TagEmpty> CODEC = Identifier.CODEC.fieldOf("tag").xmap(TagEmpty::new, TagEmpty::tag);
 
         @Override
-        public boolean test(HolderGetter.@Nullable Provider registries) {
+        public boolean test(IContext context) {
             return PendingItemTags.isEmpty(tag);
         }
 
         @Override
-        public ResourceConditionType<?> getType() {
-            return typeOf(CODEC);
+        public MapCodec<? extends ICondition> codec() {
+            return CODEC;
         }
     }
+
+    private ForgeweaveFabricConditions() {}
 }

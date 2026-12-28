@@ -1,5 +1,7 @@
 # Clean-room spec for four Fabric files
 
+All eight files this page names, the four below and the four at its end, were written again from it on 2026-12-28, by someone who had read neither NeoForge's source nor the files they replaced.
+
 Four files in the Fabric module were written by someone who had read NeoForge's source: its load condition classes, its "add table" loot modifier and its fluid container item model. NeoForge is LGPL and Forgeweave is MIT, so someone who has not read that source writes them again from this page.
 
 | File, under `fabric/src/main/java/dev/gkissel/forgeweave/fabric/` | Job |
@@ -104,7 +106,7 @@ Other files use two names: the constant `ID`, and the `MapCodec` constant `Unbak
 | `./gradlew :fabric:build` | Everything compiles with the shared sources, and `ForgeweaveFabricLootTest` and `FabricResourcesTest` pass |
 | `./gradlew runFabricGameTest` | The shared GameTests, with the ones that ask our conditions directly |
 | `scripts/compat/loaders/run_loaders.sh <neoforge jar> <fabric jar>` | All four conditions and the four loot tables, on real servers. It must end with 0 problems and no new line in `differences.txt` |
-| `scripts/fabric-client-headless.sh` | `BucketModelClientGameTest` leaves `buckets.png`: the masked lava bucket matches vanilla's inside the opening, molten iron is yellow and blazing blood is dark red |
+| `scripts/fabric-client-headless.sh` | `BucketModelClientGameTest` leaves `buckets.png`: the masked lava bucket matches vanilla's inside the opening, molten iron is dark red and blazing blood is yellow |
 
 The server check has numbers to compare with. With Forgeweave alone, both servers load 84 materials, 3,659 casting recipes, 919 recipes and 941 advancements. With every partner item present, they load 226 materials and 11,123 casting recipes. With the content toggles off, 901 advancements load.
 

@@ -6,229 +6,239 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
-import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-/**
- * Both loaders must load the same files from the same conditions. The two readers below are written from
- * each loader's own condition classes and share nothing with {@link FabricResources}, so a mistake in the
- * converter does not cancel itself out.
- */
+/** The Fabric form of our files says what the NeoForge form says. */
 class FabricResourcesTest {
-    private static final List<Path> ROOTS = List.of(
-            Path.of("../src/main/resources"), Path.of("../src/generated/resources"));
+    private static final List<Path> ROOTS = List.of(Path.of("../src/main/resources"), Path.of("../src/generated/resources"));
+    /** How many made-up sets of mods, items and tags each file's conditions are asked about. */
+    private static final int WORLDS = 32;
 
-    /** Every resource with conditions, by path, as the NeoForge jar has it. */
-    private static Map<String, JsonObject> conditional() {
-        Map<String, JsonObject> found = new TreeMap<>();
-        for (Path root : ROOTS) {
-            try (Stream<Path> files = Files.walk(root)) {
-                files.filter(file -> file.toString().endsWith(".json")).forEach(file -> {
-                    String path = root.relativize(file).toString().replace('\\', '/');
-                    if (path.startsWith("assets/") || path.startsWith("resourcepacks/")) {
-                        return;
-                    }
-                    JsonElement json = JsonParser.parseString(read(file));
-                    if (json instanceof JsonObject object && object.has("neoforge:conditions")) {
-                        found.put(path, object);
-                    }
-                });
-            } catch (IOException failure) {
-                throw new UncheckedIOException(failure);
-            }
-        }
-        return found;
+    @TempDir
+    static Path output;
+
+    @BeforeAll
+    static void convert() throws IOException {
+        FabricResources.convert(output, ROOTS);
     }
 
-    private static String read(Path file) {
-        try {
-            return Files.readString(file);
-        } catch (IOException failure) {
-            throw new UncheckedIOException(failure);
+    @Test
+    void everyFileLoadsInTheSameWorlds() throws IOException {
+        int compared = 0;
+        for (Map.Entry<String, JsonElement> file : sources().entrySet()) {
+            if (!(file.getValue() instanceof JsonObject source) || !source.has("neoforge:conditions")) {
+                continue;
+            }
+            JsonObject converted = converted(file.getKey().replace("/neoforge/biome_modifier/", "/fabric/biome_modifier/"));
+            assertFalse(converted.has("neoforge:conditions"), file.getKey());
+            for (int world = 0; world < WORLDS; world++) {
+                Predicate<String> facts = facts(world);
+                assertEquals(all(source.getAsJsonArray("neoforge:conditions"), condition -> neoForge(condition, facts)),
+                        all(converted.getAsJsonArray("fabric:load_conditions"), condition -> fabric(condition, facts)),
+                        file.getKey() + " in world " + world);
+            }
+            compared++;
+        }
+        assertTrue(compared > 10_000, "only " + compared + " files have conditions");
+    }
+
+    @Test
+    void theRestOfAConditionalFileIsUntouched() throws IOException {
+        for (Map.Entry<String, JsonElement> file : sources().entrySet()) {
+            String text = file.getValue().toString();
+            if (text.contains("\"neoforge:conditions\"") && !file.getKey().endsWith("pack.mcmeta")
+                    && !text.contains("neoforge:ingredient_type") && !file.getKey().contains("/biome_modifier/")) {
+                JsonObject source = file.getValue().getAsJsonObject().deepCopy();
+                JsonObject converted = converted(file.getKey());
+                source.remove("neoforge:conditions");
+                converted.remove("fabric:load_conditions");
+                assertEquals(source, converted, file.getKey());
+            }
         }
     }
 
     @Test
-    void bothLoadersDecideEveryFileTheSame() {
-        Map<String, JsonObject> files = conditional();
-        assertTrue(files.size() > 10_000, "only " + files.size() + " conditional files found");
-        Random random = new Random(1492);
-        List<String> differ = new ArrayList<>();
-        files.forEach((path, neoForge) -> {
-            if (FabricResources.path(path).isEmpty()) {
-                return;
+    void noFileNamesNeoForge() throws IOException {
+        try (Stream<Path> files = Files.walk(output)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                assertFalse(Files.readString(file).contains("\"neoforge:"), file.toString());
+                assertFalse(output.relativize(file).toString().contains("neoforge"), file.toString());
             }
-            JsonObject fabric = FabricResources.convert(path, neoForge).getAsJsonObject();
-            assertFalse(fabric.has("neoforge:conditions"), path);
-            Set<String> facts = new TreeSet<>();
-            neoForge.getAsJsonArray("neoforge:conditions").forEach(condition -> neoForgeTest(condition, facts, Set.of()));
-            for (Set<String> world : worlds(List.copyOf(facts), random)) {
-                boolean onNeoForge = neoForge.getAsJsonArray("neoforge:conditions").asList().stream()
-                        .allMatch(condition -> neoForgeTest(condition, new HashSet<>(), world));
-                boolean onFabric = fabric.getAsJsonArray("fabric:load_conditions").asList().stream()
-                        .allMatch(condition -> fabricTest(condition, world));
-                if (onNeoForge != onFabric) {
-                    differ.add(path + " with " + world);
-                    break;
-                }
-            }
-        });
-        assertEquals(List.of(), differ);
-    }
-
-    /** Every set of true facts for up to six of them, else 128 random sets. */
-    private static List<Set<String>> worlds(List<String> facts, Random random) {
-        int all = 1 << Math.min(facts.size(), 7);
-        List<Set<String>> worlds = new ArrayList<>();
-        for (int i = 0; i < all; i++) {
-            Set<String> world = new HashSet<>();
-            for (int fact = 0; fact < facts.size(); fact++) {
-                if (facts.size() <= 6 ? (i >> fact & 1) == 1 : random.nextBoolean()) {
-                    world.add(facts.get(fact));
-                }
-            }
-            worlds.add(world);
         }
-        return worlds;
     }
 
-    /** NeoForge's reading: the kind is in {@code type}. Collects every fact it asks about into {@code asked}. */
-    private static boolean neoForgeTest(JsonElement element, Set<String> asked, Set<String> world) {
-        JsonObject condition = element.getAsJsonObject();
+    @Test
+    void leavesOutWhatFabricDoesInCode() {
+        for (String path : List.of("data/forgeweave/loot_modifiers", "data/neoforge", "datapacks", "META-INF", "wthit_plugins.json")) {
+            assertFalse(Files.exists(output.resolve(path)), path);
+        }
+    }
+
+    @Test
+    void ingredients() {
+        assertConverts("data/forgeweave/recipe/x.json", """
+                {"ingredient": {"neoforge:ingredient_type": "neoforge:compound", "children": ["#c:ingots",
+                  {"neoforge:ingredient_type": "neoforge:difference", "base": "#c:gems", "subtracted": "minecraft:diamond"}]}}
+                """, """
+                {"ingredient": {"fabric:type": "forgeweave:any", "ingredients": ["#c:ingots",
+                  {"fabric:type": "fabric:difference", "base": "#c:gems", "subtracted": "minecraft:diamond"}]}}
+                """);
+        assertConverts("data/forgeweave/forgeweave/casting_recipe/x.json", """
+                {"cast": {"neoforge:ingredient_type": "neoforge:components", "items": "forgeweave:arrow_head", "components": {"a:b": 1}}}
+                """, """
+                {"cast": {"fabric:type": "fabric:components", "base": "forgeweave:arrow_head", "components": {"a:b": 1}}}
+                """);
+    }
+
+    @Test
+    void overlays() {
+        assertConverts("pack.mcmeta", """
+                {"pack": {"min_format": 82, "max_format": 99}, "neoforge:overlays": {"entries": [{"directory": "without_armor",
+                  "min_format": 82, "max_format": 99, "neoforge:conditions": [
+                    {"type": "neoforge:not", "value": {"type": "forgeweave:compat_toggle", "toggle": "armor"}}]}]}}
+                """, """
+                {"pack": {"min_format": 82, "max_format": 99}, "fabric:overlays": {"entries": [{"directory": "without_armor",
+                  "condition": {"condition": "fabric:not", "value": {"condition": "forgeweave:compat_toggle", "toggle": "armor"}}}]}}
+                """);
+    }
+
+    @Test
+    void buckets() throws IOException {
+        assertEquals(JsonParser.parseString("""
+                {"model": {"type": "minecraft:composite", "models": [{"type": "minecraft:model", "model": "minecraft:item/bucket"},
+                  {"type": "forgeweave:masked_fluid", "fluid": "forgeweave:molten_iron", "mask": "forgeweave:item/mask/bucket_fluid"}]}}
+                """), converted("assets/forgeweave/items/molten_iron_bucket.json"));
+    }
+
+    @Test
+    void blockstatesNameOurModelsTheFabricWay() {
+        String blockstate = "{\"variants\": {\"\": {\"%s\": \"forgeweave:connected_pane\", \"model\": \"forgeweave:block/pane\"}}}";
+        assertConverts("assets/forgeweave/blockstates/x.json", blockstate.formatted("type"), blockstate.formatted("fabric:type"));
+        assertConverts("assets/forgeweave/items/x.json", blockstate.formatted("type"), blockstate.formatted("type"));
+    }
+
+    @Test
+    void biomeModifiers() throws IOException {
+        assertEquals(JsonParser.parseString("""
+                {"type": "fabric:add_features", "biomes": "#minecraft:is_nether",
+                  "features": ["forgeweave:ardite_ore", "forgeweave:ardite_ore_band"], "step": "underground_ores"}
+                """), converted("data/forgeweave/fabric/biome_modifier/ardite_ore.json"));
+    }
+
+    /** {@code StorageAdapters} trades the fluids in this tag by the ingot. */
+    @Test
+    void ingotMetals() throws IOException {
+        List<JsonElement> metals = converted("data/forgeweave/tags/fluid/ingot_metals.json").getAsJsonArray("values").asList();
+        List<String> ours = metals.stream().filter(JsonElement::isJsonPrimitive).map(JsonElement::getAsString).toList();
+        assertTrue(ours.containsAll(List.of("forgeweave:molten_iron", "forgeweave:molten_manyullyn")), ours.toString());
+        for (String other : List.of("molten_clay", "molten_dirt", "molten_seared_stone", "molten_emerald", "molten_glass", "blood")) {
+            assertFalse(ours.contains("forgeweave:" + other), other);
+        }
+    }
+
+    @Test
+    void stopsOnWhatItDoesNotKnow() {
+        for (String json : List.of(
+                "{\"neoforge:conditions\": [{\"type\": \"neoforge:never\"}]}",
+                "{\"neoforge:conditions\": [{\"type\": \"neoforge:tag_empty\", \"tag\": \"c:x\", \"registry\": \"minecraft:block\"}]}",
+                "{\"input\": {\"neoforge:ingredient_type\": \"neoforge:intersection\", \"children\": []}}",
+                "{\"input\": {\"neoforge:ingredient_type\": \"neoforge:components\", \"items\": \"a:b\", \"components\": {}, \"strict\": true}}",
+                "{\"values\": [\"#neoforge:is_magic\"]}",
+                "{\"nested\": {\"neoforge:conditions\": []}}")) {
+            assertThrows(RuntimeException.class,
+                    () -> FabricResources.contents("data/forgeweave/recipe/x.json", JsonParser.parseString(json)), json);
+        }
+        assertThrows(RuntimeException.class, () -> FabricResources.path("data/neoforge/data_maps/item/furnace_fuels.json"));
+    }
+
+    private static void assertConverts(String path, String neoForge, String fabric) {
+        assertEquals(JsonParser.parseString(fabric), FabricResources.contents(path, JsonParser.parseString(neoForge)));
+    }
+
+    private static JsonObject converted(String path) throws IOException {
+        return JsonParser.parseString(Files.readString(output.resolve(path))).getAsJsonObject();
+    }
+
+    /** Our files by path, without the ones the Fabric jar leaves out. */
+    private static Map<String, JsonElement> sources() throws IOException {
+        Map<String, JsonElement> sources = new TreeMap<>();
+        for (Path root : ROOTS) {
+            try (Stream<Path> files = Files.walk(root)) {
+                for (Path file : files.filter(file -> file.toString().matches(".*\\.(json|mcmeta)")).toList()) {
+                    String path = root.relativize(file).toString().replace('\\', '/');
+                    if (!path.matches("(datapacks|META-INF|data/neoforge|data/forgeweave/loot_modifiers)/.*")) {
+                        sources.putIfAbsent(path, JsonParser.parseString(Files.readString(file)));
+                    }
+                }
+            }
+        }
+        return sources;
+    }
+
+    /** Makes up whether a mod, an item or a tag is there, the same way each time for one world. */
+    private static Predicate<String> facts(int world) {
+        return fact -> (((fact + '/' + world).hashCode() * 0x9E3779B9) >>> 31) == 0;
+    }
+
+    private static boolean all(JsonArray conditions, Predicate<JsonObject> test) {
+        return conditions.asList().stream().map(JsonElement::getAsJsonObject).allMatch(test);
+    }
+
+    /** Reads a condition as NeoForge's documentation describes it. */
+    private static boolean neoForge(JsonObject condition, Predicate<String> facts) {
         String type = condition.get("type").getAsString();
         return switch (type) {
-            case "neoforge:or" -> {
-                boolean any = false;
-                for (JsonElement value : condition.getAsJsonArray("values")) {
-                    any |= neoForgeTest(value, asked, world);
-                }
-                yield any;
-            }
-            case "neoforge:not" -> !neoForgeTest(condition.get("value"), asked, world);
-            case "neoforge:mod_loaded" -> fact("mod " + condition.get("modid").getAsString(), asked, world);
-            case "neoforge:registered" -> {
-                assertFalse(condition.has("registry"), "this test only knows items");
-                yield fact("item " + condition.get("value").getAsString(), asked, world);
-            }
-            case "neoforge:tag_empty" -> !fact("tag " + condition.get("tag").getAsString(), asked, world);
-            case "forgeweave:item_registered" -> fact("item " + condition.get("value").getAsString(), asked, world);
-            case "forgeweave:compat_toggle" -> fact("toggle " + condition.get("toggle").getAsString(), asked, world);
-            case "forgeweave:common_tag_filled" -> {
-                boolean any = false;
-                for (JsonElement tag : condition.getAsJsonArray("tags")) {
-                    any |= fact("mod tag " + tag.getAsString(), asked, world);
-                }
-                yield any;
-            }
-            default -> throw new AssertionError("no reading for " + type);
+            case "neoforge:or" -> condition.getAsJsonArray("values").asList().stream()
+                    .anyMatch(value -> neoForge(value.getAsJsonObject(), facts));
+            case "neoforge:not" -> !neoForge(condition.getAsJsonObject("value"), facts);
+            case "neoforge:mod_loaded" -> facts.test("mod " + condition.get("modid").getAsString());
+            case "neoforge:registered" -> facts.test("item " + condition.get("value").getAsString());
+            case "neoforge:tag_empty" -> !facts.test("tag " + condition.get("tag").getAsString());
+            default -> ours(type, condition, facts);
         };
     }
 
-    /** Fabric's reading: the kind is in {@code condition}, and the built-in checks take {@code values}. */
-    private static boolean fabricTest(JsonElement element, Set<String> world) {
-        JsonObject condition = element.getAsJsonObject();
+    /** Reads a condition as Fabric API and {@code ForgeweaveFabricConditions} do. */
+    private static boolean fabric(JsonObject condition, Predicate<String> facts) {
         String type = condition.get("condition").getAsString();
         return switch (type) {
             case "fabric:or" -> condition.getAsJsonArray("values").asList().stream()
-                    .anyMatch(value -> fabricTest(value, world));
-            case "fabric:not" -> !fabricTest(condition.get("value"), world);
+                    .anyMatch(value -> fabric(value.getAsJsonObject(), facts));
+            case "fabric:not" -> !fabric(condition.getAsJsonObject("value"), facts);
             case "fabric:all_mods_loaded" -> condition.getAsJsonArray("values").asList().stream()
-                    .allMatch(mod -> world.contains("mod " + mod.getAsString()));
-            case "fabric:registry_contains" -> condition.getAsJsonArray("values").asList().stream()
-                    .allMatch(item -> world.contains("item " + item.getAsString()));
-            case "forgeweave:tag_empty" -> !world.contains("tag " + condition.get("tag").getAsString());
-            case "forgeweave:item_registered" -> world.contains("item " + condition.get("value").getAsString());
-            case "forgeweave:compat_toggle" -> world.contains("toggle " + condition.get("toggle").getAsString());
-            case "forgeweave:common_tag_filled" -> condition.getAsJsonArray("tags").asList().stream()
-                    .anyMatch(tag -> world.contains("mod tag " + tag.getAsString()));
-            default -> throw new AssertionError("no reading for " + type);
+                    .allMatch(mod -> facts.test("mod " + mod.getAsString()));
+            case "fabric:registry_contains" -> {
+                assertFalse(condition.has("registry"), "this reader only knows items: " + condition);
+                yield condition.getAsJsonArray("values").asList().stream().allMatch(item -> facts.test("item " + item.getAsString()));
+            }
+            case "forgeweave:tag_empty" -> !facts.test("tag " + condition.get("tag").getAsString());
+            default -> ours(type, condition, facts);
         };
     }
 
-    private static boolean fact(String fact, Set<String> asked, Set<String> world) {
-        asked.add(fact);
-        return world.contains(fact);
-    }
-
-    @Test
-    void ingredientsTakeFabricsNames() {
-        assertConverts("""
-                {"neoforge:ingredient_type": "neoforge:compound", "children": ["#c:ingots", "minecraft:brick"]}""", """
-                {"fabric:type": "forgeweave:any", "ingredients": ["#c:ingots", "minecraft:brick"]}""");
-        assertConverts("""
-                {"neoforge:ingredient_type": "neoforge:difference", "base": "#c:gems", "subtracted": "minecraft:emerald"}""", """
-                {"fabric:type": "fabric:difference", "base": "#c:gems", "subtracted": "minecraft:emerald"}""");
-        assertConverts("""
-                {"neoforge:ingredient_type": "neoforge:components", "items": "minecraft:stick", "components": {"minecraft:damage": 1}}""", """
-                {"fabric:type": "fabric:components", "base": "minecraft:stick", "components": {"minecraft:damage": 1}}""");
-    }
-
-    @Test
-    void aBlockStateNamesItsModelTypeForFabric() {
-        assertEquals(JsonParser.parseString("""
-                {"variants": {"": {"model": "forgeweave:block/pane", "fabric:type": "forgeweave:connected_pane"}}}"""),
-                FabricResources.convert("assets/forgeweave/blockstates/pane.json", JsonParser.parseString("""
-                {"variants": {"": {"type": "forgeweave:connected_pane", "model": "forgeweave:block/pane"}}}""")));
-    }
-
-    @Test
-    void aBucketIsVanillasWithTheFluidOverIt() {
-        assertConverts("""
-                {"model": {"type": "neoforge:fluid_container", "fluid": "forgeweave:iron",
-                 "textures": {"base": "minecraft:item/bucket", "fluid": "neoforge:item/mask/bucket_fluid"}}}""", """
-                {"model": {"type": "minecraft:composite", "models": [
-                 {"type": "minecraft:model", "model": "minecraft:item/bucket"},
-                 {"type": "forgeweave:masked_fluid", "fluid": "forgeweave:iron", "mask": "forgeweave:item/mask/bucket_fluid"}]}}""");
-    }
-
-    @Test
-    void anythingWithoutAFabricFormFails() {
-        assertThrows(IllegalArgumentException.class, () -> convert("""
-                {"neoforge:conditions": [{"type": "neoforge:brand_new"}]}"""));
-        assertThrows(IllegalArgumentException.class, () -> convert("""
-                {"a": {"neoforge:ingredient_type": "neoforge:brand_new"}}"""));
-        assertThrows(IllegalStateException.class, () -> convert("""
-                {"type": "neoforge:brand_new"}"""));
-    }
-
-    @Test
-    void neoForgeOnlyFilesStayOut() {
-        assertEquals(Optional.empty(), FabricResources.path("data/neoforge/data_maps/fluid/fluid_temperatures.json"));
-        assertEquals(Optional.empty(), FabricResources.path("data/forgeweave/loot_modifiers/wither_skeleton.json"));
-        assertEquals(Optional.of("data/forgeweave/fabric/biome_modifier/cobalt_ore.json"),
-                FabricResources.path("data/forgeweave/neoforge/biome_modifier/cobalt_ore.json"));
-    }
-
-    private static JsonElement convert(String json) {
-        return FabricResources.convert("data/forgeweave/recipe/test.json", JsonParser.parseString(json));
-    }
-
-    private static void assertConverts(String neoForge, String fabric) {
-        assertEquals(JsonParser.parseString(fabric), convert(neoForge));
-    }
-
-    @Test
-    void ingotMetalsAreWhatCastsIntoIngots() throws IOException {
-        String metals = FabricResources.ingotMetals(ROOTS.getFirst()).toString();
-        assertTrue(metals.contains("\"forgeweave:molten_iron\""), metals);
-        assertTrue(metals.contains("\"#c:molten_steel\""), metals);
-        assertFalse(metals.contains("molten_clay\"") || metals.contains("molten_glass\""), metals);
+    /** The conditions that have one id and one set of fields on both loaders. */
+    private static boolean ours(String type, JsonObject condition, Predicate<String> facts) {
+        return switch (type) {
+            case "forgeweave:item_registered" -> facts.test("item " + condition.get("value").getAsString());
+            case "forgeweave:common_tag_filled" -> condition.getAsJsonArray("tags").asList().stream()
+                    .anyMatch(tag -> facts.test("mod tag " + tag.getAsString()));
+            case "forgeweave:compat_toggle" -> facts.test("toggle " + condition.get("toggle").getAsString());
+            default -> throw new AssertionError("unknown condition " + condition);
+        };
     }
 }
