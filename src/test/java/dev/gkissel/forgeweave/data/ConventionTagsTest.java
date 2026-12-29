@@ -99,6 +99,18 @@ class ConventionTagsTest {
         assertTrue(itemLightBlue.contains("forgeweave:light_blue_stained_clear_glass"), itemLightBlue.toString());
     }
 
+    /** Issue #1709: the smeltery and other mods' machines find the raw blocks by these tags. */
+    @Test
+    void rawCobaltAndArditeBlocksJoinTheStorageBlocksConvention() throws IOException {
+        for (String side : java.util.List.of("item", "block")) {
+            String tags = "src/generated/resources/data/c/tags/" + side + "/storage_blocks";
+            for (String metal : java.util.List.of("raw_cobalt", "raw_ardite")) {
+                assertTrue(values(tags + "/" + metal + ".json").contains("forgeweave:" + metal + "_block"), side + " " + metal);
+                assertTrue(values(tags + ".json").contains("#c:storage_blocks/" + metal), side + " storage_blocks lacks " + metal);
+            }
+        }
+    }
+
     @Test
     void searedBrickJoinsTheIngotsConvention() throws IOException {
         var values = values("src/generated/resources/data/c/tags/item/ingots/seared_brick.json");
