@@ -114,7 +114,7 @@ The mixins use MixinExtras and never `@Overwrite` or `@Redirect`. Where two mods
 
 The built jar was started on a dedicated server with the 50 mods of `scripts/compat/packs/fabric-popular.txt` on 2026-12-28, among them Lithium, Veinminer, Carry On, Universal Graves, Traveler's Backpack, Waystones and Polymer. All mixins applied.
 
-A client then played on that server with the same mods (`play.py modpack`). Every station and the smeltery open and look right beside JEI, Jade, Sodium, Iris and the inventory mods. Universal Graves gives every piece back once, soulbound ones included, a tool stays as it is in a Traveler's Backpack, and Carry On moves a Tool Station. With Veinminer, one of our iron pickaxes takes a vein of 10 ores as vanilla's does.
+A client then played on that server with the same mods (`play.py modpack`). Every station and the smeltery open and look right beside JEI, Jade, Sodium, Iris and the inventory mods. With Universal Graves a soulbound tool stays with the player and the grave gives every other piece back once. A tool stays as it is in a Traveler's Backpack, and Carry On moves a Tool Station. With Veinminer, one of our iron pickaxes takes a vein of 10 ores as vanilla's does.
 
 What to expect from the mods most likely to meet these hooks:
 
@@ -125,6 +125,6 @@ What to expect from the mods most likely to meet these hooks:
 | Pufferfish's Attributes and Skills | Armor, healing, mining speed, experience | Both apply. Which one goes first depends on mixin load order |
 | Mods that change damage after Protection, such as Passive Shield | `actuallyHurt` | Their change comes after ours. The health loss is right, but on-hit effects and tool experience read the number before it |
 | Mods that stop a death, such as Hardcore Revival | `die` | `die` never runs, so no kill effect and no soulbound handling, as it should be |
-| Graves | `dropAllDeathLoot` | It steps in before the inventory is dropped, so a soulbound tool may end up in the grave. Not tested |
+| Graves | `dropAllDeathLoot`, some at the start of `die` | They take the inventory before it is dropped. `SoulboundMixin` holds the soulbound pieces out of it until `die` is over, so they stay with the player |
 
 Methods that Forgeweave adds to vanilla classes can share a name with another mod's. For `Item`, `ItemStack`, `Block` and `BlockState` the mixins put real methods in the class, because two mods that each add only a default interface method of one shape crash the game when it is called. The same goes for the interfaces added straight from `forgeweave.classtweaker`: `AddedMethods`, a mixin plugin, writes their methods into the classes when they load, and `AddedMethodsGameTests` checks that none is left out. If another mod's mixin adds a method of the same name and shape, one of the two is kept and both mods call it. Porting Lib is the library most likely to use the same names.
