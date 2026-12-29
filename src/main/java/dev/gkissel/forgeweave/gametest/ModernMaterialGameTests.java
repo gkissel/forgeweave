@@ -112,7 +112,7 @@ public class ModernMaterialGameTests {
     /**
      * #727: the board is nahuatl's Part Builder crafting item (one ingot of value, the clone's
      * {@code MaterialRecipeProvider:170}), so six boards pay a chestplate plating and two a maille
-     * -- the parts the composite flow could never reach because wood has no plating or maille.
+     * -- the parts the composite flow has no recipe for.
      */
     @GameTest(template = "empty")
     public static void partBuilderStampsNahuatlPlatingAndMailleFromBoards(GameTestHelper helper) {

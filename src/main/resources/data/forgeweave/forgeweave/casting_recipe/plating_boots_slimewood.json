@@ -1,0 +1,12 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plating_boots",
+  "fluid": "forgeweave:molten_slime",
+  "amount": 288,
+  "result": {
+    "id": "forgeweave:plating_boots",
+    "components": {
+      "forgeweave:material": "forgeweave:slimewood"
+    }
+  }
+}

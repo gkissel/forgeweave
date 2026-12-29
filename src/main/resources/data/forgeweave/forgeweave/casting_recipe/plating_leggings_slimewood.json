@@ -1,0 +1,12 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plating_leggings",
+  "fluid": "forgeweave:molten_slime",
+  "amount": 720,
+  "result": {
+    "id": "forgeweave:plating_leggings",
+    "components": {
+      "forgeweave:material": "forgeweave:slimewood"
+    }
+  }
+}
