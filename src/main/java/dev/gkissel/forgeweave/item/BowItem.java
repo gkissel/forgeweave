@@ -401,6 +401,9 @@ public class BowItem extends ToolItem {
                 projectileCount = 2;
             }
             DamageXpLedger.toolId(bow); // before the arrow copies the bow, so the copy can be matched to it
+            if (ammo.getItem() instanceof MaterialArrowItem) {
+                DamageXpLedger.toolId(ammo); // likewise, for the XP the arrow earns
+            }
             ItemStack toShoot = ammo.copy();
             if (ammoCost == 0) {
                 // Vanilla's own mark for a free arrow: only a creative player can pick it up.

@@ -18,8 +18,9 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
-import dev.gkissel.forgeweave.item.ShurikenItem;
+import dev.gkissel.forgeweave.item.MaterialArrowItem;
 
 /**
  * The multi-hit damage ledger melee XP is paid out of (docs/SCOPE.md M7, D-M7-4; issue #919): for
@@ -104,19 +105,37 @@ public final class DamageXpLedger {
      * and gets the same answer. The net grant per tool is unchanged either way: the killing blow is
      * never in the ledger, so {@link #payOut} pays exactly what upstream's ledger paid.
      *
-     * <p>Projectile hits are excluded: upstream grants a launcher off draw time from its own separate
-     * {@code afterHit} overload (docs/SCOPE.md D-M7-6, issue #920), not off damage dealt. The one
-     * exception is a thrown shuriken (issue #1233): it is its own weapon, and upstream runs the same
-     * melee {@code afterHit} on a projectile's stack, which is the treatment PR #944 chose for it.
+     * <p>A launcher's hits are excluded: upstream grants it XP off draw time from its own separate
+     * {@code afterHit} overload (docs/SCOPE.md D-M7-6, issue #920), not off damage dealt. A shuriken
+     * (issue #1233) and a Tool Station arrow (issue #1713) are weapons of their own and earn here, as
+     * upstream runs this same {@code afterHit} on a projectile's stack.
+     *
+     * <p>The arrow that hits is a copy, so its XP goes to the arrows it was shot from, which the shooter
+     * has to be carrying. Upstream pays the arrow in the air when it finds no others. Here that would copy
+     * the level, since the arrows it came from still exist.
      */
     public static void afterMeleeHit(CombatHit hit, float damage) {
-        boolean thrown = hit.weapon().getItem() instanceof ShurikenItem;
-        if ((hit.isProjectile() && !thrown) || damage <= 0.0F
+        boolean ammo = hit.weapon().getItem() instanceof AmmoToolItem;
+        if ((hit.isProjectile() && !ammo) || damage <= 0.0F
                 || !ForgeweaveConfig.enabled(ForgeweaveConfig.TOOL_LEVELING)) {
             return;
         }
         if (!(hit.attacker() instanceof Player player)) {
             return; // upstream's `player instanceof EntityPlayer`: a mob's swing earns nothing
+        }
+        if (hit.weapon().getItem() instanceof MaterialArrowItem) {
+            // Not hit.weapon(): that can be other arrows of the same materials in the shooter's hand.
+            ItemStack shot = hit.source().getWeaponItem();
+            UUID id = shot == null ? null : shot.get(ForgeweaveDataComponents.TOOL_ID.get());
+            if (id == null) {
+                return; // in the air since before arrows had an id
+            }
+            if (hit.target().isDeadOrDying()) {
+                pay(player, id, damage);
+            } else {
+                hit.target().getData(ForgeweaveAttachments.DAMAGE_XP).add(player.getUUID(), id, damage);
+            }
+            return;
         }
         if (hit.target().isDeadOrDying()) {
             ToolLeveling.addXp(hit.weapon(), Math.round(damage), player instanceof ServerPlayer server ? server : null);
@@ -158,11 +177,11 @@ public final class DamageXpLedger {
      * and the offhand, so a tool that has been swapped anywhere the player still carries it is
      * found; one they have dropped or stored is not, exactly as upstream.
      */
-    private static void pay(ServerPlayer player, UUID toolId, float damage) {
+    private static void pay(Player player, UUID toolId, float damage) {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (toolId.equals(stack.get(ForgeweaveDataComponents.TOOL_ID.get()))) {
-                ToolLeveling.addXp(stack, Math.round(damage), player);
+                ToolLeveling.addXp(stack, Math.round(damage), player instanceof ServerPlayer server ? server : null);
                 return;
             }
         }

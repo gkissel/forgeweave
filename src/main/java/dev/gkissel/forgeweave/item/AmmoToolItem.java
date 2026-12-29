@@ -9,6 +9,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
+import dev.gkissel.forgeweave.modifier.Embossing;
+import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.modifier.Worktable;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -118,6 +122,34 @@ public abstract class AmmoToolItem extends ToolItem {
             return true;
         }
         return false;
+    }
+
+    /**
+     * What a projectile becomes when it is an item of its own: picked up with no matching tool to top
+     * up, or dropped off a target it could not hurt. The tool it came from still exists, Empty at worst,
+     * and keeps its level, its XP and the slots it earned (issue #1713). So the copy has none of them,
+     * and loses its latest modifiers until the rest fit the slots it has left.
+     */
+    public static ItemStack loose(ItemStack projectile) {
+        ItemStack loose = projectile.copy();
+        loose.remove(ForgeweaveDataComponents.TOOL_ID.get());
+        if (loose.remove(ForgeweaveDataComponents.TOOL_LEVEL.get()) == null) {
+            return loose;
+        }
+        // Not past what the tool itself is short of: a tool from an old version can be over its slots.
+        int least = Math.min(0, ForgeweaveModifiers.freeSlots(projectile));
+        while (ForgeweaveModifiers.freeSlots(loose) < least) {
+            List<ModifierEntry> charged = ForgeweaveModifiers.of(loose).stream()
+                    .filter(entry -> !Embossing.isEmbossment(entry.id())
+                            && ForgeweaveModifiers.occupiedSlots(entry.id(), entry.level()) > 0)
+                    .toList();
+            if (charged.isEmpty()) {
+                break;
+            }
+            loose = Worktable.oneLevelOff(loose, charged.getLast());
+        }
+        loose.setDamageValue(Math.max(0, loose.getMaxDamage() - DURABILITY_PER_AMMO));
+        return loose;
     }
 
     /**

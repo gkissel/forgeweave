@@ -263,6 +263,12 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
         return super.tryPickup(player);
     }
 
+    /** See {@link AmmoToolItem#loose}. */
+    @Override
+    protected ItemStack getPickupItem() {
+        return AmmoToolItem.loose(super.getPickupItem());
+    }
+
     /** Never reached with a real arrow aboard; vanilla requires a non-null default. */
     @Override
     protected ItemStack getDefaultPickupItem() {

@@ -11,6 +11,7 @@ import net.minecraft.world.phys.EntityHitResult;
 
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
+import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ShurikenItem;
 
 /**
@@ -104,6 +105,12 @@ public class ShurikenEntity extends net.minecraft.world.entity.projectile.Abstra
             return true;
         }
         return super.tryPickup(player);
+    }
+
+    /** See {@link AmmoToolItem#loose}. */
+    @Override
+    protected ItemStack getPickupItem() {
+        return AmmoToolItem.loose(super.getPickupItem());
     }
 
     /** Never reached with a real shuriken aboard; vanilla requires a non-null default. */
