@@ -14,7 +14,7 @@ import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
 
 /**
  * Gives every heart-effect particle type (issue #482) and every attack slash (issue #584) its
- * client-side factory. Upstream 1.12 does the same in {@code ClientProxy#createParticle}'s switch; on
+ * client-side factory, and the End Core's breath its own. Upstream 1.12 does the same in {@code ClientProxy#createParticle}'s switch; on
  * 1.21 a type without a provider registered here simply never appears, so this walks
  * {@link ForgeweaveParticles#HEARTS} and {@link ForgeweaveParticles#SLASHES} rather than naming the
  * twelve by hand -- {@code ForgeweaveParticlesTest} asserts the coverage from the other side.
@@ -29,6 +29,7 @@ public final class ForgeweaveParticleProviders {
         for (DeferredHolder<ParticleType<?>, SimpleParticleType> heart : ForgeweaveParticles.HEARTS) {
             event.registerSpriteSet(heart.get(), HeartEffectParticle.Provider::new);
         }
+        event.registerSpriteSet(ForgeweaveParticles.ENDER_BREATH.get(), EnderBreathParticle.Provider::new);
         for (ForgeweaveParticles.Slash slash : ForgeweaveParticles.SLASHES) {
             event.registerSpriteSet(slash.type().get(), sprites -> new SlashParticle.Provider(sprites, slash));
         }

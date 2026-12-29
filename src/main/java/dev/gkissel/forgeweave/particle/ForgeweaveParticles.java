@@ -62,6 +62,10 @@ public final class ForgeweaveParticles {
     public static final List<DeferredHolder<ParticleType<?>, SimpleParticleType>> HEARTS =
             List.of(HEART_FIRE, HEART_CACTUS, HEART_ELECTRO, HEART_BLOOD, HEART_ARMOR);
 
+    /** The green motes a formed End Core breathes ({@code SmelteryControllerBlock#animateTick}). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ENDER_BREATH =
+            PARTICLE_TYPES.register("ender_breath", () -> new SimpleParticleType(false));
+
     // ------------------------------------------------------------------ attack slashes (#584)
 
     /**
