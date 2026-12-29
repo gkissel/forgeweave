@@ -1,0 +1,34 @@
+{
+  "type": "mekanism:purifying",
+  "chemical_input": {
+    "amount": 1,
+    "chemical": "mekanism:oxygen"
+  },
+  "item_input": {
+    "count": 1,
+    "tag": "c:raw_materials/nightshale"
+  },
+  "output": {
+    "count": 2,
+    "id": "forgeweave:nightshale_clump"
+  },
+  "per_tick_usage": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:nightshale_clump"
+    }
+  ]
+}

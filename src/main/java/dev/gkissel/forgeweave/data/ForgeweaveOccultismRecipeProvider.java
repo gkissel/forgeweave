@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.data;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 import com.google.gson.JsonArray;
@@ -16,6 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.material.MaterialFamily;
+import dev.gkissel.forgeweave.material.MaterialForm;
+import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 
@@ -39,6 +43,11 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  * <p>Fulmenite is the one ore with a single row rather than two: issue #929 gave it a crystal drop
  * instead of a raw item (the brimspar shape), so it has {@code c:gems/fulmenite} where the other ten
  * have {@code c:raw_materials/<id>}, and that crystal is what the second row grinds.
+ *
+ * <p><b>Dusts.</b> Occultism grinds cobalt and steel into dust by itself, and nothing else of ours
+ * (issue #1728, D-M8-30). Every other metal gets an ingot row, and ardite and brimspar, which are on no
+ * Track B roster, get their ore and their raw ardite or crystal too. Only the two ore rows leave the
+ * spirit's multiplier on: an ingot that ground into more than one dust would never run out.
  *
  * <p><b>Miner.</b> One {@code occultism:miner} row per Track B ore, all eleven in Occultism's general
  * {@code #occultism:miners/ores} pool -- the one every miner spirit item matches -- weighted by
@@ -80,6 +89,9 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
     private static final int ORE_CRUSHING_TICKS = 400;
     private static final int RAW_CRUSHING_TICKS = 200;
 
+    /** The metals Occultism has its own ingot to dust row for. */
+    private static final Set<String> OWN_DUSTS = Set.of("cobalt", "steel");
+
     /** How long a binding ritual runs, in seconds -- Occultism's own field, whose default is 30. */
     private static final int RITUAL_SECONDS = 120;
 
@@ -113,6 +125,18 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
                     miner("#c:ores/" + ore.id(), ForgeweaveOccultismCompat.minerWeight(ore.tier()))));
         }
 
+        written.add(save(output, "crushing/ardite_from_ore", dust("#c:ores/ardite", "ardite", 2, false)));
+        written.add(save(output, "crushing/ardite_from_raw", dust("#c:raw_materials/ardite", "ardite", 1, true)));
+        written.add(save(output, "crushing/brimspar_from_ore", dust("#c:ores/brimspar", "brimspar", 2, false)));
+        written.add(save(output, "crushing/brimspar_from_raw", dust("#c:gems/brimspar", "brimspar", 1, true)));
+        for (MaterialForms.FormedMaterial material : MaterialForms.ALL) {
+            // Brimspar is the one material with no ingot.
+            if (!material.id().equals("brimspar") && !OWN_DUSTS.contains(material.id())) {
+                written.add(save(output, "crushing/" + material.id() + "_dust_from_ingot",
+                        dust("#c:ingots/" + material.id(), material.id(), 1, true)));
+            }
+        }
+
         for (ForgeweaveOccultismCompat.Ritual ritual : ForgeweaveOccultismCompat.RITUALS) {
             ResourceLocation modifier = ResourceLocation.parse(ritual.modifier());
             if (ForgeweaveModifiers.get(modifier) == null) {
@@ -133,6 +157,34 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
      */
     private static JsonObject crushing(String ingredient, String resultTag, int count, int minTier,
             int crushingTime, boolean ignoreMultiplier) {
+        JsonObject json = crushing(ingredient, resultTag, count, crushingTime, ignoreMultiplier, trackBConditions());
+        json.addProperty("min_tier", minTier);
+        return json;
+    }
+
+    /** A row that makes {@code material}'s dust. Any spirit can do it, as with Occultism's own cobalt rows. */
+    private static JsonObject dust(String ingredient, String material, int count, boolean ignoreMultiplier) {
+        String dusts = "c:" + MaterialForm.DUST.tagPath(material);
+        MaterialFamily family = MaterialFamily.ofItem(
+                ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, MaterialForm.DUST.itemId(material)));
+        JsonArray conditions = family == null ? conditions() : conditions(family);
+        JsonObject toggle = new JsonObject();
+        toggle.addProperty("type", Forgeweave.MODID + ":compat_toggle");
+        toggle.addProperty("toggle", "occultismRituals");
+        conditions.add(toggle);
+        JsonObject empty = new JsonObject(); // a pack can switch dusts off (#1370)
+        empty.addProperty("type", "neoforge:tag_empty");
+        empty.addProperty("tag", dusts);
+        JsonObject filled = new JsonObject();
+        filled.addProperty("type", "neoforge:not");
+        filled.add("value", empty);
+        conditions.add(filled);
+        return crushing(ingredient, dusts, count,
+                ignoreMultiplier ? RAW_CRUSHING_TICKS : ORE_CRUSHING_TICKS, ignoreMultiplier, conditions);
+    }
+
+    private static JsonObject crushing(String ingredient, String resultTag, int count, int crushingTime,
+            boolean ignoreMultiplier, JsonArray conditions) {
         JsonObject result = new JsonObject();
         result.addProperty("type", ForgeweaveOccultismCompat.MODID + ":tag");
         result.addProperty("tag", resultTag);
@@ -142,10 +194,9 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
         json.addProperty("type", CRUSHING_TYPE);
         json.add("ingredient", ingredient(ingredient));
         json.add("result", result);
-        json.addProperty("min_tier", minTier);
         json.addProperty("crushing_time", crushingTime);
         json.addProperty("ignore_crushing_multiplier", ignoreMultiplier);
-        json.add("neoforge:conditions", trackBConditions());
+        json.add("neoforge:conditions", conditions);
         return json;
     }
 
@@ -219,9 +270,13 @@ public class ForgeweaveOccultismRecipeProvider implements DataProvider {
 
     /** {@link #conditions} plus the Track B material group's own toggle (issue #1336). */
     private static JsonArray trackBConditions() {
+        return conditions(MaterialFamily.TRACK_B);
+    }
+
+    private static JsonArray conditions(MaterialFamily family) {
         JsonObject toggle = new JsonObject();
         toggle.addProperty("type", Forgeweave.MODID + ":compat_toggle");
-        toggle.addProperty("toggle", "trackBMaterials");
+        toggle.addProperty("toggle", family == MaterialFamily.TRACK_B ? "trackBMaterials" : "modernMaterials");
         JsonArray array = conditions();
         array.add(toggle);
         return array;

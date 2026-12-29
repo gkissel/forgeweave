@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.material;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
@@ -33,7 +34,9 @@ import dev.gkissel.forgeweave.trackb.TrackBOre;
  *
  * <p>Issue #994 (M8-10) gives the eleven Track B ores {@link MaterialForm#ORE_CHAIN} on top of
  * whatever they already had: the clump, dirty dust and shard the Mekanism ore chains pass an ore
- * through. Nothing else gets them, because nothing else has an ore block for a chain to start from.
+ * through. Cobalt and ardite have an ore too, so they get the same three (issue #1728, D-M8-31).
+ * Brimspar does not: it is a fuel crystal with no ingot, and a clump is a lump of metal. Mekanism runs
+ * diamond and emerald ore through enriching alone as well.
  */
 public final class MaterialForms {
 
@@ -42,8 +45,8 @@ public final class MaterialForms {
      * (D-M8-7). Display names match the shipped {@code item.forgeweave.<id>_ingot} lang lines.
      */
     public static final List<FormedMaterial> OWN_ITEM_METALS = List.of(
-            new FormedMaterial("cobalt", "Cobalt", MaterialForm.ALL),
-            new FormedMaterial("ardite", "Ardite", MaterialForm.ALL),
+            new FormedMaterial("cobalt", "Cobalt", withOreChain(MaterialForm.ALL)),
+            new FormedMaterial("ardite", "Ardite", withOreChain(MaterialForm.ALL)),
             new FormedMaterial("manyullyn", "Manyullyn", MaterialForm.ALL),
             new FormedMaterial("rose_gold", "Rose Gold", MaterialForm.ALL),
             new FormedMaterial("steel", "Steel", MaterialForm.ALL),
@@ -82,9 +85,7 @@ public final class MaterialForms {
             // because every one of them has an ore block for the chains to start from, fulmenite
             // included (its block is still mined and still crushed; dropsCrystal only changes what
             // falls out of it).
-            List<MaterialForm> forms = new ArrayList<>(base);
-            forms.addAll(MaterialForm.ORE_CHAIN);
-            materials.add(new FormedMaterial(ore.id(), ore.displayName(), List.copyOf(forms)));
+            materials.add(new FormedMaterial(ore.id(), ore.displayName(), withOreChain(base)));
         }
         for (TrackBAlloy alloy : TrackBAlloy.ALL) {
             materials.add(new FormedMaterial(alloy.id(), alloy.displayName(), MaterialForm.ALL));
@@ -92,6 +93,10 @@ public final class MaterialForms {
         materials.addAll(OWN_ITEM_METALS);
         materials.add(BRIMSPAR);
         return List.copyOf(materials);
+    }
+
+    private static List<MaterialForm> withOreChain(List<MaterialForm> base) {
+        return Stream.concat(base.stream(), MaterialForm.ORE_CHAIN.stream()).toList();
     }
 
     private MaterialForms() {}

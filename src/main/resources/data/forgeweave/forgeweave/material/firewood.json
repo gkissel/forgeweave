@@ -14,8 +14,16 @@
     "range": 1.0,
     "bonus_damage": 0.0
   },
+  "plating": {
+    "helmet": { "durability": 88, "armor": 1.0 },
+    "chestplate": { "durability": 128, "armor": 3.0 },
+    "leggings": { "durability": 120, "armor": 2.0 },
+    "boots": { "durability": 104, "armor": 1.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
   "traits": {
+    "armor": ["forgeweave:fire_protection"],
     "general": ["forgeweave:autosmelt"]
   },
   "crafting_items": [

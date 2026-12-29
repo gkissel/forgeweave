@@ -88,9 +88,7 @@ public abstract class AmmoToolItem extends ToolItem {
 
     /**
      * The other half of {@code ProjectileCore#getProjectileStack}: a shot that spent nothing carries no
-     * ammo. Its {@code DISALLOWED} pickup is not enough, because an arrow of a player's that bounces off
-     * something can be picked up again ({@code AbstractArrow#setOwner}). Only the stack to pick up
-     * changes, not the weapon the hit is worked out from.
+     * ammo. Only the stack to pick up changes, not the weapon the hit is worked out from.
      */
     public static void carryNoAmmo(AbstractArrow projectile) {
         ItemStack carried = projectile.getPickupItemStackOrigin();
@@ -107,8 +105,7 @@ public abstract class AmmoToolItem extends ToolItem {
      * <p>A projectile with no ammo of its own ({@link #carryNoAmmo}) finds its stack the same way and adds
      * nothing to it.
      *
-     * @return false when no matching stack has room. The projectile then stays where it is: it never becomes
-     *     an item of its own, since that would be a second copy of the stack it came from
+     * @return false when no matching stack has room. The projectile then stays where it is
      */
     public static boolean restoreAmmo(Player player, ItemStack projectile) {
         if (!(projectile.getItem() instanceof AmmoToolItem)) {

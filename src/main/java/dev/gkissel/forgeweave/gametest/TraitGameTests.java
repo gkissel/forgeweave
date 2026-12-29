@@ -69,7 +69,8 @@ public class TraitGameTests {
         // back to their general list on shafts.
         Map<String, List<String>> shaft = Map.of("bone", List.of("splitting"));
         // #676 (SCOPE.md D17): bone's ARMOR scope, read by both PLATING and MAILLE parts.
-        Map<String, List<String>> armor = Map.of("bone", List.of("piercing_guard"));
+        Map<String, List<String>> armor = Map.of("bone", List.of("piercing_guard"),
+                "flint", List.of("piercing_guard"));
 
         general.forEach((name, generalTraits) -> {
             Material material = materials.get(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, name));

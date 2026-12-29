@@ -13,5 +13,5 @@ material forgeweave:invar forgeweave:iridium forgeweave:platinum forgeweave:tita
 material forgeweave:uraninite forgeweave:quartz_enriched_iron forgeweave:silicon
 recipes 14360
 recipes-off 14360
-materials 109
-materials-off 109
+materials 110
+materials-off 110

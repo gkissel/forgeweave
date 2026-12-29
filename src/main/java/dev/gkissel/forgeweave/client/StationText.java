@@ -419,25 +419,33 @@ public final class StationText {
 
     /** A loose maille's numbers, which are the same for every piece of nearly every material. */
     public static List<Component> mailleStats(Material material) {
-        return List.of(acrossPieces("toughness", material, Material.PlatingPiece::toughness),
-                acrossPieces("knockback_resistance", material, piece -> piece.knockbackResistance() * 10));
+        return List.of(acrossPieces("toughness", material, Material.PlatingPiece::toughness, ARMOR_COLOR),
+                acrossPieces("knockback_resistance", material, piece -> piece.knockbackResistance() * 10, ARMOR_COLOR));
+    }
+
+    /** What the platings of {@code material} give, from the weakest piece to the strongest, while no piece is picked. */
+    private static List<Component> platingRange(Material material) {
+        return material.plating().isEmpty() ? List.of()
+                : List.of(acrossPieces("durability", material, Material.PlatingPiece::durability, DURABILITY_COLOR),
+                        acrossPieces("armor", material, Material.PlatingPiece::armor, ARMOR_COLOR));
     }
 
     /** A loose large plate's extra armor, from the piece that gets the least to the one that gets the most. */
     public static Component largePlateStat(Material material) {
-        return acrossPieces("extra_armor", material, StationText::extraArmor);
+        return acrossPieces("extra_armor", material, StationText::extraArmor, ARMOR_COLOR);
     }
 
-    private static Component acrossPieces(String key, Material material, ToDoubleFunction<Material.PlatingPiece> number) {
+    private static Component acrossPieces(String key, Material material, ToDoubleFunction<Material.PlatingPiece> number,
+            TextColor color) {
         DoubleSummaryStatistics values = ToolConstants.ARMOR.stream()
                 .mapToDouble(entry -> number.applyAsDouble(ArmorStats.pieceOrNothing(entry, material))).summaryStatistics();
         String least = formatNumber((float) values.getMin());
         String most = formatNumber((float) values.getMax());
         if (least.equals(most)) {
-            return stat(key, (float) values.getMax(), ARMOR_COLOR);
+            return stat(key, (float) values.getMax(), color);
         }
         return withHover(Component.translatable("gui.forgeweave.stat." + key,
-                Component.translatable("gui.forgeweave.stat.from_to", least, most).withStyle(Style.EMPTY.withColor(ARMOR_COLOR))),
+                Component.translatable("gui.forgeweave.stat.from_to", least, most).withStyle(Style.EMPTY.withColor(color))),
                 Component.translatable("gui.forgeweave.stat." + key + ".desc"));
     }
 
@@ -527,7 +535,20 @@ public final class StationText {
      * caller has to cope with; the three group accessors below are the flat alternative.
      */
     public static List<Component> materialStats(Material material) {
+        return materialStats(material, null);
+    }
+
+    /**
+     * {@link #materialStats(Material)} with the block of a loaded armor {@code part} first and with its own
+     * numbers. It used to come last or, for a plating, not at all, so a player with obsidian and a
+     * chestplate pattern read about heads and handles and nothing about armor.
+     */
+    public static List<Component> materialStats(Material material, @Nullable PartItem part) {
+        PartItem.Kind first = part == null ? PartItem.Kind.NONE : part.kind();
         List<Component> lines = new ArrayList<>();
+        if (first == PartItem.Kind.PLATING || first == PartItem.Kind.MAILLE) {
+            statGroup(lines, first.name().toLowerCase(Locale.ROOT), material.hasStatsFor(first) ? part.stats(material) : List.of());
+        }
         statGroup(lines, "head", headStats(material));
         statGroup(lines, "handle", handleStats(material));
         statGroup(lines, "extra", extraStats(material));
@@ -535,7 +556,12 @@ public final class StationText {
         statGroup(lines, "bowstring", bowstringStats(material));
         statGroup(lines, "shaft", shaftStats(material));
         statGroup(lines, "fletching", fletchingStats(material));
-        statGroup(lines, "maille", material.maille() ? mailleStats(material) : List.of());
+        if (first != PartItem.Kind.PLATING) {
+            statGroup(lines, "plating", platingRange(material));
+        }
+        if (first != PartItem.Kind.MAILLE) {
+            statGroup(lines, "maille", material.maille() ? mailleStats(material) : List.of());
+        }
         if (!lines.isEmpty()) {
             lines.remove(lines.size() - 1); // upstream drops the last group's trailing spacer
         }

@@ -10,4 +10,4 @@ material forgeweave:enchanted_metal forgeweave:demon_metal forgeweave:unstable f
 no-material forgeweave:experience
 rig excessive-utilities
 recipes 2934
-materials 91
+materials 92
