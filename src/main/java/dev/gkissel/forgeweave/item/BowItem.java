@@ -404,6 +404,9 @@ public class BowItem extends ToolItem {
                 projectileCount = 2;
             }
             DamageXpLedger.toolId(bow); // before the arrow copies the bow, so the copy can be matched to it
+            if (ammo.getItem() instanceof MaterialArrowItem) {
+                DamageXpLedger.toolId(ammo); // likewise, for the XP the arrow earns
+            }
             ItemStack toShoot = ammo.copy();
             if (ammoCost == 0) {
                 // Vanilla's own mark for a free arrow: only a creative player can pick it up.
@@ -504,6 +507,9 @@ public class BowItem extends ToolItem {
                 arrow.setBaseDamage(baseDamage(arrow) + stats.bonusDamage() / velocity);
             }
         }
+        if (!usedAmmo && arrow instanceof ArrowEntity) {
+            AmmoToolItem.carryNoAmmo(arrow);
+        }
         if (player.hasInfiniteMaterials()) {
             arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
         } else if (!usedAmmo) {
@@ -549,10 +555,9 @@ public class BowItem extends ToolItem {
         if (player.hasInfiniteMaterials()) {
             return false;
         }
-        // #1114: an ammo-side save trait (leaf's save_ammo). The arrow still flies and still counts
-        // as drawn from the stack, so the caller's usedAmmo stays true and the shot stays pickable.
+        // #1114: an ammo-side save trait (leaf's save_ammo). The arrow still flies, but nobody gets it back.
         if (ForgeweaveTraits.savesAmmo(ammo, player)) {
-            return true;
+            return false;
         }
         if (ammo.getItem() instanceof MaterialArrowItem materialArrow) {
             return materialArrow.consumeShot(ammo, player);
