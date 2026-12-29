@@ -20,10 +20,14 @@ import dev.gkissel.forgeweave.client.tierspread.IdleBricks;
  *
  * <p>The atlas makes, draws and closes them like all others, and every other sprite is left alone. So mods that
  * switch animations off, such as Sodium Extra, work on both.
+ *
+ * <p>None of this is required. If another mod replaces one of these methods, the bricks stay still or strips are
+ * drawn that nobody sees, which is better than a game that does not start. {@code TextureAtlasMixinTest} tells
+ * if Minecraft itself changes them.
  */
 @Mixin(TextureAtlas.class)
 abstract class TextureAtlasMixin {
-    @WrapOperation(method = "upload", at = @At(value = "INVOKE",
+    @WrapOperation(method = "upload", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;createAnimationState(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;I)Lnet/minecraft/client/renderer/texture/SpriteContents$AnimationState;"))
     private SpriteContents.AnimationState forgeweave$knowIdleStrips(TextureAtlasSprite sprite, GpuBufferSlice ubo, int size,
             Operation<SpriteContents.AnimationState> original) {
@@ -32,13 +36,13 @@ abstract class TextureAtlasMixin {
         return state;
     }
 
-    @WrapWithCondition(method = "cycleAnimationFrames", at = @At(value = "INVOKE",
+    @WrapWithCondition(method = "cycleAnimationFrames", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/texture/SpriteContents$AnimationState;tick()V"))
     private boolean forgeweave$skipIdleStrips(SpriteContents.AnimationState state) {
         return !IdleBricks.rests(state);
     }
 
-    @WrapOperation(method = "uploadAnimationFrames", at = @At(value = "INVOKE",
+    @WrapOperation(method = "uploadAnimationFrames", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/texture/SpriteContents$AnimationState;needsToDraw()Z"))
     private boolean forgeweave$leaveIdleStrips(SpriteContents.AnimationState state, Operation<Boolean> original) {
         return !IdleBricks.rests(state) && original.call(state);
