@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Component;
  * alloying need them.
  */
 public enum MaterialFormFamily {
-    DUSTS("dusts", "Dusts. Off also removes the Create, Immersive Engineering, Ender IO and Mekanism recipes that",
-            "grind a Forgeweave ore into dust."),
+    DUSTS("dusts", "Dusts. Off also removes the recipes that grind Forgeweave ores and ingots into dust in the",
+            "machines of Create, Immersive Engineering, Ender IO, Mekanism and Occultism."),
     SMALL_DUSTS("smallDusts", "Small dusts and tiny dusts."),
     PLATES("plates", "Plates and double plates. Off also removes the Create and Immersive Engineering pressing recipes."),
     RODS("rods", "Rods. Tool rods are tool parts and stay."),
