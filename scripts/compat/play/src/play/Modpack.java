@@ -162,25 +162,27 @@ final class Modpack {
         bot.log("Carry On " + (lifted ? "lifted the Tool Station and set it down as " + bot.state(beside) : "leaves the Tool Station alone"));
     }
 
+    /** The same blow with one of ours and with vanilla's, which has to do as much. */
     private void vein() {
+        bot.command("give @s iron_pickaxe");
+        String ours = vein("forgeweave:pickaxe");
+        String vanilla = vein("minecraft:iron_pickaxe");
+        bot.log("one blow at a vein of 10 ores: ours " + ours + ", vanilla's " + vanilla);
+        bot.command("clear @s iron_pickaxe");
+        check("both pickaxes must take the same of the vein", ours.substring(0, ours.indexOf(',')).equals(vanilla.substring(0, vanilla.indexOf(','))));
+    }
+
+    private String vein(String pickaxe) {
         BlockPos ore = new BlockPos(-10, -60, 20);
+        bot.command("fill -11 -60 19 -9 -58 19 iron_ore");
+        bot.command("setblock -10 -60 20 iron_ore");
         bot.standAt(ore.south(2));
-        bot.hold(item("forgeweave:pickaxe"));
+        bot.hold(item(pickaxe));
         int worn = bot.held().getDamageValue();
-        for (var key : bot.mc().options.keyMappings) {
-            if (key.getName().contains("veinminer")) {
-                bot.key(key, true);
-            }
-        }
-        bot.ticks(5);
-        bot.mine(ore, 400);
+        bot.ticks(40); // Veinminer rests for 20 after a vein
+        boolean gone = bot.dig(ore, 400);
         bot.ticks(20);
         long left = bot.find(state -> state.is(Blocks.IRON_ORE), 100).stream().filter(pos -> pos.closerThan(ore, 6)).count();
-        for (var key : bot.mc().options.keyMappings) {
-            if (key.getName().contains("veinminer")) {
-                bot.key(key, false);
-            }
-        }
-        bot.log("one blow at a vein of 9 ores left " + left + ", the pickaxe wore by " + (bot.held().getDamageValue() - worn));
+        return "leaves " + left + ", " + (gone ? "" : "never breaks it, ") + "wears by " + (bot.held().getDamageValue() - worn);
     }
 }

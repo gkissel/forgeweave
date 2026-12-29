@@ -112,7 +112,9 @@ On 1.21.1 `LivingHealEvent` fires for all healing, food and time included, since
 The mixins use MixinExtras and never `@Overwrite` or `@Redirect`. Where two mods wrap the same call, both run. Where a hook has nothing to say, the value passes through as it came.
 
 
-The built jar was started on a dedicated server with the 50 mods of `scripts/compat/packs/fabric-popular.txt` on 2026-12-28, among them Lithium, Veinminer, Carry On, Universal Graves, Traveler's Backpack, Waystones and Polymer. All mixins applied. TODO-PACK
+The built jar was started on a dedicated server with the 50 mods of `scripts/compat/packs/fabric-popular.txt` on 2026-12-28, among them Lithium, Veinminer, Carry On, Universal Graves, Traveler's Backpack, Waystones and Polymer. All mixins applied.
+
+A client then played on that server with the same mods (`play.py modpack`). Every station and the smeltery open and look right beside JEI, Jade, Sodium, Iris and the inventory mods. Universal Graves gives every piece back once, soulbound ones included, a tool stays as it is in a Traveler's Backpack, and Carry On moves a Tool Station. With Veinminer, one of our iron pickaxes takes a vein of 10 ores as vanilla's does.
 
 What to expect from the mods most likely to meet these hooks:
 

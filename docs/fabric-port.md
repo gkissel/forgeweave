@@ -100,6 +100,8 @@ Counted on 2026-12-28.
 | EMI, WTHIT | Our plugins are in the jar. WTHIT loads ours on a server |
 | The whole loop | `play.py survival --guest` played it on the built jar, from an empty inventory, on a dedicated server with a second player: stations, stone tools, a smeltery laid by hand, clay casts, an iron pickaxe, boots, haste and a tool level. Then 3 rejoins, 5 deaths, the Nether and the End, a smeltery left melting in an unloaded chunk, an hour of game time and a server restart. Nothing was lost |
 | Tier change, crossbow, swimming | `play.py recast` on both loaders: the pictures look alike, a crossbow let go at once loads 6 times out of 6, and a player covers the same distances in blood, molten iron and water |
+| Pictures | The harness takes the same 278 pictures as on NeoForge, without its 11 of Ponder, and its own checks pass. The pairs that differ most were looked at side by side: only the player's skin, the order of JEI's pages and the test mod's extra materials differ |
+| 50 popular mods | `play.py modpack` with `packs/fabric-popular.txt`: passes, `docs/fabric-hooks.md` has the details |
 | Sodium and Iris | `play.py shaders`, with and without the BSL shader pack: smeltery glass, molten metal, the tier change, armor and held weapons come out right |
 
 ## What is missing

@@ -304,6 +304,16 @@ class Client:
         found = subprocess.run(['pgrep', '-f', '-n', '--', f'--username {self.name} '], capture_output=True, text=True).stdout.split()
         return found[-1] if found else None
 
+    def stuck(self, log):
+        """An error screen, or two silent minutes. An hour of game time in one go is silent for longer."""
+        console = self.folder / 'console.out'
+        last = max(path.stat().st_mtime for path in (console, self.folder / 'play.log') if path.exists())
+        with open(console, 'rb') as file:
+            file.seek(max(0, console.stat().st_size - 20000))
+            tail = file.read().decode(errors='replace')
+        broken = 'Incompatible mods found!' in tail or 'to a broken mod state' in tail or 'Mixin apply for mod' in tail and 'FAILED' in tail
+        return broken or time.time() - last > (600 if log.rstrip().endswith('== hour') else 120)
+
     def wait(self, limit):
         """Waits for the script to end, printing its log. Returns whether it got through."""
         shown, began = 0, time.time()
@@ -312,6 +322,10 @@ class Client:
             if len(text) > shown:
                 print(''.join(f'  {self.name}: {line}\n' for line in text[shown:].splitlines()), end='', flush=True)
                 shown = len(text)
+            if self.stuck(text):
+                print(f'  {self.name}: STUCK, nothing new in its logs for 2 minutes or it could not load a mod', flush=True)
+                os.killpg(self.process.pid, signal.SIGKILL)
+                break
             time.sleep(2)
         print(''.join(f'  {self.name}: {line}\n' for line in self.log()[shown:].splitlines()), end='', flush=True)
         return self.log().rstrip().endswith('DONE')
@@ -738,6 +752,9 @@ def modpack(options):
     passed = False
     try:
         bound = saved_item('m7_tool_level').replace('"forgeweave:modifiers":[', '"forgeweave:modifiers":[{id:"forgeweave:soulbound",level:1},', 1)
+        # The fixture has no mining rules, which every tool a station builds has. These are the ones of an iron head.
+        bound = bound.replace('"forgeweave:modifiers":[', '"minecraft:tool":{rules:[{blocks:"#minecraft:incorrect_for_iron_tool",correct_for_drops:0b},'
+                              '{blocks:"#minecraft:mineable/pickaxe",correct_for_drops:1b,speed:6.0f}]},"forgeweave:modifiers":[', 1)
         gear = [bound, saved_item('m4_3_armor_boots'), saved_item('m4_3_armor_chestplate'), saved_item('m3_5_tool_broadsword_smite_necrotic'),
                 saved_item('m3_5_tool_longbow'), saved_item('m735_heavy_helmet')]
         lines = ['gamerule doMobSpawning false', 'gamerule doDaylightCycle false', 'forceload add -32 -32 48 48',
