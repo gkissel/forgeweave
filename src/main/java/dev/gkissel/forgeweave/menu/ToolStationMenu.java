@@ -900,9 +900,10 @@ public class ToolStationMenu extends StationMenu {
             // resolve() itself.
             Optional<ToolAssemblyRecipes.Result> crafted = resolve();
             List<ItemStack> displacedParts = crafted.map(ToolAssemblyRecipes.Result::returned).orElse(List.of());
-            // #1106 -- "part exchange". Read off the same displaced parts, before consume() spends
-            // the slots: a non-empty list is exactly an exchange that resolved and is about to pay out.
-            if (!displacedParts.isEmpty() && player instanceof ServerPlayer exchanger) {
+            // #1106 -- "part exchange". Asked of the action and not of the displaced parts, which are
+            // empty when the swap uses the old part up.
+            if (crafted.filter(result -> result.action() == StationResult.Action.SWAP_PARTS).isPresent()
+                    && player instanceof ServerPlayer exchanger) {
                 ForgeweaveCriteriaTriggers.PART_EXCHANGED.get().trigger(exchanger);
             }
             crafted.ifPresent(result -> {

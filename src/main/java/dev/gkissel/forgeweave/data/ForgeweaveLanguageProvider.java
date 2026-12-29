@@ -1334,6 +1334,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Not enough modifier slots to replace parts! %s more needed.");
         add("gui.forgeweave.exchange.needs_forge",
                 "This is too large to work on here. Exchange its parts at a Tool Forge.");
+        add("gui.forgeweave.exchange.used_up",
+                "This is damaged, so the swap uses up the old %s. Repair it first to get the part back.");
 
         add("gui.forgeweave.stat.durability", "Durability: %s");
         add("gui.forgeweave.stat.mining_speed", "Mining Speed: %s");
@@ -3725,6 +3727,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "earned, and the damage it was carrying. A swap that would leave the tool "
                         + "more damaged than its new maximum allows is refused rather than breaking "
                         + "the tool.\n\n"
+                        + "The old part comes back to you, with one exception. If the tool is damaged, "
+                        + "the part that pays for its repairs, such as a head or a plating, is used "
+                        + "up. Repair the tool first to keep it.\n\n"
                         + "A part in the material the slot already holds is refused, since there would "
                         + "be nothing to change. Armor works the same way, plating and maille both, "
                         + "and large tools and the heavy set exchange only at the Tool Forge.");
