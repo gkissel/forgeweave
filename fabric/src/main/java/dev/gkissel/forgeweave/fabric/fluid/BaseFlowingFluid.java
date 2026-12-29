@@ -61,9 +61,10 @@ public class BaseFlowingFluid extends FlowingFluid {
         return true;
     }
 
+    /** As in water, nobody starts to sprint in a fluid for swimming before their head is under. */
     @Override
     public boolean canEntitySprintInFluid(LivingEntity entity) {
-        return true;
+        return !builtInRegistryHolder().is(FluidTags.SWIMMABLE) || entity.isEyeInFluid(FluidTags.SWIMMABLE);
     }
 
     /** Sneaking dives only where swimming works. */
