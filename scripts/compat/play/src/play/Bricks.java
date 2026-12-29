@@ -82,7 +82,11 @@ final class Bricks {
         }
         int[] now = count();
         bot.log(name + " moves: " + words(now));
-        check(name + " must move", now[3] > 0);
+        if (Boolean.getBoolean("play.still")) {
+            check("another mod has switched animations off", now[1] == 0);
+        } else {
+            check(name + " must move", now[3] > 0);
+        }
     }
 
     private void still(String name) {

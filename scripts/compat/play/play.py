@@ -746,7 +746,8 @@ def bricks(options):
                 shutil.copy(options.shaders, client / 'shaderpacks')
                 (client / 'config').mkdir(exist_ok=True)
                 (client / 'config/iris.properties').write_text(f'enableShaders=true\nshaderPack={options.shaders.name}\n')
-            player = Client('Host', client, loader, [*mods, driver(loader, jar)], 'bricks', folder, options={'renderDistance': '6'}.items())
+            player = Client('Host', client, loader, [*mods, driver(loader, jar)], 'bricks', folder, options={'renderDistance': '6'}.items(),
+                            properties={'play.still': str(bool(options.config and loader == 'fabric')).lower()}.items())
             try:
                 passed &= player.wait(900)
             finally:
@@ -872,7 +873,7 @@ def main():
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
-    parser.add_argument('--config', type=Path, help="for bricks, a folder with the settings of --mods")
+    parser.add_argument('--config', type=Path, help="for bricks, a folder with settings of --mods that switch animations off")
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:
