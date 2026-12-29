@@ -245,6 +245,8 @@ public class ForgeweaveBlockLootSubProvider extends BlockLootSubProvider {
         // vanilla's own iron/gold/copper/netherite storage blocks (no component worth keeping).
         dropSelf(ForgeweaveBlocks.COBALT_BLOCK.get());
         dropSelf(ForgeweaveBlocks.ARDITE_BLOCK.get());
+        dropSelf(ForgeweaveBlocks.RAW_COBALT_BLOCK.get()); // #1709
+        dropSelf(ForgeweaveBlocks.RAW_ARDITE_BLOCK.get()); // #1709
         dropSelf(ForgeweaveBlocks.MANYULLYN_BLOCK.get());
         dropSelf(ForgeweaveBlocks.ROSE_GOLD_BLOCK.get());
         dropSelf(ForgeweaveBlocks.STEEL_BLOCK.get());
