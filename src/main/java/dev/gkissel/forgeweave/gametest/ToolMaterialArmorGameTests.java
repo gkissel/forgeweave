@@ -72,8 +72,9 @@ public class ToolMaterialArmorGameTests {
         List<String> made = new ArrayList<>();
         helper.getLevel().registryAccess().registryOrThrow(Material.REGISTRY).holders().forEach(holder -> {
             Material material = holder.value();
-            // The test addon's own material makes tools only, which an addon may choose.
-            if (!holder.key().location().getNamespace().equals(Forgeweave.MODID) || material.head().isEmpty() || !PartBuilderRecipes.craftableInPartBuilder(material)) {
+            // The materials of the test addon and of the test datapack make tools only, which they may choose.
+            ResourceLocation name = holder.key().location();
+            if (!name.getNamespace().equals(Forgeweave.MODID) || name.getPath().startsWith("gametest_") || material.head().isEmpty() || !PartBuilderRecipes.craftableInPartBuilder(material)) {
                 return;
             }
             Material.CraftingItem item = material.craftingItems().getFirst();
