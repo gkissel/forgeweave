@@ -181,8 +181,12 @@ class MaterialSyncSizeTest {
      *
      * <p>Issue #1485 adds leather, bamboo, phantom membrane and wool. The 234-material roster measures
      * 181,885 bytes. Raised to 184 KB (188,416 bytes), ~6.5 KB (3.6%) of headroom, the same tight step.
+     *
+     * <p>2026-12-29: every material with a tool head makes plating, which gives 27 of the 234 materials a
+     * plating block and 17 of them an armor trait. The roster measures 188,604 bytes. Raised to 193 KB
+     * (197,632 bytes), ~8.8 KB (4.8%) of headroom.
      */
-    private static final int SYNC_BUDGET_BYTES = 184 * 1024;
+    private static final int SYNC_BUDGET_BYTES = 193 * 1024;
 
     /** The {@code trait_definition} registry's own line, first drawn by issue #1103. */
     private static final int DEFINITION_SYNC_BUDGET_BYTES = 12 * 1024;
