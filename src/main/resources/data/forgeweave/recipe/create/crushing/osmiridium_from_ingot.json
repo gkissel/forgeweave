@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "createRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:osmiridium_dust"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/osmiridium"
+    }
+  ],
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "forgeweave:osmiridium_dust",
+      "count": 1
+    }
+  ]
+}

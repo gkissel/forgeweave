@@ -48,17 +48,19 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
  * {@code loot.AssembleTool} exists, because a loot table that hands out the registered item alone
  * hands out something Apotheosis will not touch.
  *
- * <p>The one family the predicate walk gets wrong is the ranged one. Apotheosis' {@code bow}
+ * <p>The predicate walk gets the ranged family wrong. Apotheosis' {@code bow}
  * category tests {@code getItem() instanceof BowItem || CrossbowItem}, and Forgeweave's
  * {@code item.BowItem} extends {@code ToolItem} rather than either vanilla class, on purpose and for
  * the reason {@code ForgeweaveItems} gives for every other vanilla tool class it declined. So a
  * Forgeweave bow never matches {@code bow}: assembled it falls through to {@code melee_weapon} on its
  * melee attack damage and would roll sword affixes, and bare it is {@code none}.
- * {@code datapacks/apotheosis/data/apotheosis/data_maps/item/loot_category_overrides.json} names exactly the shortbow,
- * longbow and crossbow and nothing else, through Apotheosis' own documented override seam. Every
- * other shape is left to the walk, which lands each one where the vanilla tool of the same kind
- * lands: an axe and a hoe are {@code melee_weapon} in a vanilla world too, for the same missing
- * breaker ability.
+ * {@code datapacks/apotheosis/data/apotheosis/data_maps/item/loot_category_overrides.json} names the shortbow,
+ * longbow and crossbow through Apotheosis' own documented override seam.
+ *
+ * <p>It also names the kama. The walk asks for attack damage before it asks for shears, and a kama has
+ * both, so it would be a {@code melee_weapon} and lose the affixes of shears. Every other shape is left to
+ * the walk, which lands each one where the vanilla tool of the same kind lands: an axe and a hoe are
+ * {@code melee_weapon} in a vanilla world too, for the same missing breaker ability.
  *
  * <p>The ammunition, the shuriken and the material arrow, stays {@code none}. Both are
  * {@code AmmoToolItem}, whose attribute modifiers are empty whatever its parts, and Apotheosis leaves

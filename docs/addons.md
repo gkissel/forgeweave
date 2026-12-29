@@ -59,7 +59,7 @@ A material is JSON in your own namespace, at `data/<your namespace>/forgeweave/m
 
 `head`, `handle`, `extra_durability`, `bow`, `bowstring`, `shaft`, `fletching`, `plating` and `maille` are all optional stat blocks; a material supplies the ones its parts need. `plating` and `maille` are the armor stats, so armor materials are datapack-definable even though armor piece kinds are not.
 
-`traits` is one list of trait ids per part. `general` covers every part. `head`, `shaft`, `projectile`, `armor` and `fletching` are optional, and each one replaces `general` on its own part instead of adding to it: tool heads, arrow shafts, arrow heads and shuriken blades (on top of their `head` list), armor plating and maille, and fletching. Leave a list out and that part gives the `general` traits, so a file written before `fletching` existed loads and works as it did. Use `fletching` when a material also makes other parts and its fletching needs an arrow trait. Phantom membrane does this:
+`traits` is one list of trait ids per part. `general` covers every part. `head`, `shaft`, `projectile`, `armor` and `fletching` are optional, and each one replaces `general` on its own part instead of adding to it: tool heads, arrow shafts, arrow heads and shuriken blades (on top of their `head` list), armor plating and maille, and fletching. `shield` is optional too and is what every part of a shield gives; without it a shield gives the `armor` traits. Leave another list out and that part gives the `general` traits, so a file written before `fletching` existed loads and works as it did. Use `fletching` when a material also makes other parts and its fletching needs an arrow trait. Phantom membrane does this:
 
 ```json
 "traits": {
@@ -88,7 +88,7 @@ Every metal Forgeweave melts also pours plates at 144 mB and gears at 576, takin
 One melting row for `c:ingots/<metal>` also prices every other form of that metal, so you don't write rows for them. The forms are nuggets, storage blocks, ores, raw ores, raw blocks, dusts, small and tiny dusts, clumps, shards, crystals, plates, double plates, gears, rods, wires, foils, sheet metal and a few items that mods never tagged. A row for `c:gems/<gem>` does the same for the forms a gem has. `MeltingForms` holds the full table and the prices.
 
 - The form takes its fluid and its fuel from the ingot row, and its price is a share of that row's amount.
-- Only ores, raw ores and raw blocks get the ore bonus. Everything else gives the same amount in every core. A raw form gets it only when `c:ores/<metal>` has an item in it.
+- Ores, raw ores and raw blocks get the ore bonus, and dirty dust grows with the core as a `processed_ore` ([ore yield by core](#ore-yield-by-core)). Everything else gives the same amount in every core. A raw form or a dirty dust grows only when `c:ores/<metal>` has an item in it.
 - A row of your own for the same item or tag always wins, so use one to change a price.
 - Add an item to the `forgeweave:smeltery/no_form_melting` item tag to stop it melting this way.
 - The rule reads live tags. If a datapack or KubeJS tags your item as `c:plates/iron`, it melts as an iron plate.
@@ -302,11 +302,11 @@ A melting recipe holds a base amount. Two optional flags make the core tier scal
 | Flag | Use it for | Standard | Nether | End | Deep |
 | --- | --- | --- | --- | --- | --- |
 | `"ore": true` | Ores, raw ores and raw blocks | 1.5x | 2x | 2.5x | 3x |
-| `"processed_ore": true` | Ores a machine already multiplied, such as Create's crushed ores | 1x | 1.33x | 1.67x | 2x |
+| `"processed_ore": true` | Ores a machine already multiplied: Create's crushed ores and dirty dust | 1x | 1.33x | 1.67x | 2x |
 
 So a 144 mB `processed_ore` row gives 144, 192, 240 and 288 mB. Fractions round down. A row can have one flag, not both, and a row with neither behaves as it always has. The `oreToIngotRatio` server setting scales both flags by the same factor.
 
-Don't put either flag on something players can make from ingots, or a good core turns it into free metal.
+Don't put either flag on something players can make from ingots, or a good core turns it into free metal. That is why plain dust has neither.
 
 ### Recipes from KubeJS
 
@@ -419,7 +419,7 @@ Removing an addon that defined traits or modifiers is safe and reversible. Remov
 
 Every one of the twelve registries passes its codec as its network codec, so all of it is sent to every client on login. Your content rides that path with no extra work, and a client with only Forgeweave installed still receives an addon server's definitions, because the payload is data rather than classes.
 
-Materials are the bulk of it. Forgeweave's own roster is budgeted by a test at 184 KB, but that test walks Forgeweave's own data folder and cannot see yours. What actually goes out is logged at server start:
+Materials are the bulk of it. Forgeweave's own roster is budgeted by a test at 193 KB, but that test walks Forgeweave's own data folder and cannot see yours. What actually goes out is logged at server start:
 
 ```
 Material registry sync payload: 85 of 85 materials encode to 60880 bytes
@@ -482,6 +482,7 @@ static boolean prepareCaster(ServerLevel level, BlockPos caster, Identifier part
 | Modifier Worktable | a tool, then the two reagent slots | `REWORK_MODIFIERS` |
 
 - The stacks are yours. The call shrinks them by what the job costs, and never touches items a player left in the station. Store `output` and `returned` yourself: `returned` holds the shards left over at a Part Builder, the parts a swap took off and the dry sponge of a Modifier Worktable.
+- A part swap on a damaged tool uses up an old part that pays for repairs, such as a head or a plating, and leaves it out of `returned`. Repair the tool first if your worker should keep that part.
 - With `simulate` set to `true` nothing is shrunk and you get the same answer.
 - A refusal spends nothing. `refusal` is the message a player would read at that station, ready to show. Where a player only sees an empty result slot, it says that these items don't make anything.
 - Never shrink a stack that belongs to someone's item handler. Pass copies instead, then take the counts in `used` out of the handler.

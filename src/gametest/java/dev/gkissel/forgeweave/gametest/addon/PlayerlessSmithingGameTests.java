@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -316,8 +317,8 @@ public class PlayerlessSmithingGameTests {
             ItemStack tool = wellUsed(helper, broken);
             for (boolean forge : new boolean[] {false, true}) {
                 StationResult swap = sameAsThePlayer(helper, forge, tool, part("pickaxe_head", "steel"));
-                helper.assertTrue(swap.action() == StationResult.Action.SWAP_PARTS && ForgeweaveSmithing.gear()
-                        .partMaterial(swap.returned().getFirst()).equals(Optional.of(id("stone"))), "the stone head comes back, got " + swap);
+                helper.assertTrue(swap.action() == StationResult.Action.SWAP_PARTS && swap.returned().isEmpty(),
+                        "a damaged tool uses up the stone head, got " + swap);
                 for (DataComponentType<?> kept : List.of(ForgeweaveDataComponents.TOOL_LEVEL.get(), ForgeweaveDataComponents.MODIFIERS.get(),
                         ForgeweaveDataComponents.REPAIR_COUNT.get(), DataComponents.CUSTOM_NAME, DataComponents.ENCHANTMENTS)) {
                     helper.assertTrue(Objects.equals(tool.get(kept), swap.output().get(kept)),
@@ -770,10 +771,13 @@ public class PlayerlessSmithingGameTests {
     }
 
     private static void assertKept(GameTestHelper helper, ItemStack before, ItemStack after, Set<DataComponentType<?>> except) {
-        Stream.concat(before.getComponents().keySet().stream(), after.getComponents().keySet().stream())
+        // What is stored. ItemStack#get also shows the attributes, which a broken tool doesn't have (StoredAttributes).
+        DataComponentMap had = before.getComponents();
+        DataComponentMap has = after.getComponents();
+        Stream.concat(had.keySet().stream(), has.keySet().stream())
                 .filter(type -> !except.contains(type))
-                .forEach(type -> helper.assertTrue(Objects.equals(before.get(type), after.get(type)),
-                        type + " was " + before.get(type) + ", now " + after.get(type)));
+                .forEach(type -> helper.assertTrue(Objects.equals(had.get(type), has.get(type)),
+                        type + " was " + had.get(type) + ", now " + has.get(type)));
     }
 
     /** The parts of {@code gear}, one material each, or all of the same. */

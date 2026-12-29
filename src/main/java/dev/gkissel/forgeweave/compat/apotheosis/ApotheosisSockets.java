@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.compat.apotheosis;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
@@ -302,6 +303,29 @@ public final class ApotheosisSockets {
     // ---------------------------------------------------------------- the mapped quantities
 
     /**
+     * Set while this thread reads a stack's gems for one of the numbers below. To answer, Apotheosis needs the
+     * stack's loot category, and for a tool that is neither a sword nor a pickaxe it works that out from the
+     * attributes the item gives, which are built from these same numbers. A read inside a read therefore finds no
+     * gems, and Apotheosis judges the tool without them. The combat hooks are not covered: a blow a gem deals may
+     * land on somebody whose own gems have to protect them.
+     */
+    private static final ThreadLocal<Boolean> READING = ThreadLocal.withInitial(() -> false);
+
+    /** Whether {@code stack} has gems to read now: a bridge, a socket, and no read under way on this thread. */
+    private static boolean readable(@Nullable Bridge installed, ItemStack stack) {
+        return installed != null && socketCount(stack) > 0 && !READING.get();
+    }
+
+    private static <T> T reading(Supplier<T> read) {
+        READING.set(true);
+        try {
+            return read.get();
+        } finally {
+            READING.set(false);
+        }
+    }
+
+    /**
      * Flat attack damage the seated gems add on top of the tool's own ({@code ToolItem#attackDamage}).
      * Added after {@code ToolItem#cutoffDamage}, the same call the Draconic damage module's bonus
      * makes and for the same reason: that curve bounds Forgeweave's <em>own</em> modifier stacking
@@ -347,10 +371,10 @@ public final class ApotheosisSockets {
      */
     public static int durabilityBonus(ItemStack stack, int baseDurability) {
         Bridge installed = bridge;
-        if (installed == null || socketCount(stack) <= 0) {
+        if (!readable(installed, stack)) {
             return 0;
         }
-        return (int) (baseDurability * installed.durabilityFraction(stack));
+        return (int) (baseDurability * reading(() -> installed.durabilityFraction(stack)));
     }
 
     /**
@@ -363,11 +387,11 @@ public final class ApotheosisSockets {
      */
     private static float sum(ItemStack stack, Identifier... attributes) {
         Bridge installed = bridge;
-        if (installed == null || socketCount(stack) <= 0) {
+        if (!readable(installed, stack)) {
             return 0.0F;
         }
         double total = 0.0;
-        for (AttributeGrant grant : installed.attributeGrants(stack)) {
+        for (AttributeGrant grant : reading(() -> installed.attributeGrants(stack))) {
             boolean mapped = false;
             for (Identifier attribute : attributes) {
                 mapped |= attribute.equals(grant.attribute());

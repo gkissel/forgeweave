@@ -91,6 +91,12 @@ public final class ForgeweaveClientConfig {
      */
     public static final ModConfigSpec.EnumValue<TierChangeAnimation> TIER_CHANGE_ANIMATION;
 
+    /**
+     * Forgeweave's own (no upstream counterpart): whether the mortar of a smeltery's blocks moves. Read by
+     * {@code client.tierspread.IdleBricks} every tick, so it applies at once.
+     */
+    public static final ModConfigSpec.BooleanValue BRICK_ANIMATION;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -126,6 +132,10 @@ public final class ForgeweaveClientConfig {
                         "REDUCED fades each block to its new look, with no glow, sparks or sound;",
                         "OFF changes each block at once.")
                 .defineEnum("tierChangeAnimation", TierChangeAnimation.DEFAULT);
+        BRICK_ANIMATION = builder
+                .comment("If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way.",
+                        "Set to false for still blocks.")
+                .define("brickAnimation", true);
 
         SPEC = builder.build();
     }

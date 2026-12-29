@@ -289,9 +289,9 @@ public final class ScreenshotHarness {
             // #1600: a bow whose panel says what its traits and modifiers add to every arrow.
             new HarnessScreen("tool_station_launcher", ForgeweaveBlocks.TOOL_STATION,
                     ScreenshotHarness::loadModifiedBow),
-            // #733: the selection grid's second page (the Tool Forge's roster is the one that
-            // overflows a page) and the placed-parts preview on a build tab.
-            new HarnessScreen("tool_forge_selection_page2", ForgeweaveBlocks.TOOL_FORGE,
+            // The Tool Forge's last button, heavy armor, with the empty stand beside it, and #733's
+            // placed-parts preview on a build tab.
+            new HarnessScreen("tool_forge_selection_last", ForgeweaveBlocks.TOOL_FORGE,
                     (level, pos) -> {}, ScreenshotHarness::selectLastTab),
             new HarnessScreen("tool_station_preview", ForgeweaveBlocks.TOOL_STATION,
                     ScreenshotHarness::loadPickaxeParts, ScreenshotHarness::selectPickaxeTab),
@@ -315,32 +315,27 @@ public final class ScreenshotHarness {
             // outline ghosting the slot the four platings share.
             new HarnessScreen("tool_station_armor_empty", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> {}, ScreenshotHarness::selectChestplateTab),
-            // #1043: the armor stand preview with something on it. The two frames are the two
-            // branches of StandPreview#setItem -- a pickaxe goes in the stand's off hand, a
-            // chestplate onto its body -- so a reviewer can check both against upstream 1.20's.
-            // Both loadouts are complete, which is what gives the output slot (and so the preview)
-            // a piece to show at all; the #733 frame above deliberately leaves a part missing.
-            new HarnessScreen("tool_station_stand_tool", ForgeweaveBlocks.TOOL_STATION,
+            // #1043: a finished tool, which shows no armor stand, and a finished chestplate, which the
+            // stand wears. Both loadouts are complete, which is what gives the output slot (and so the
+            // stand) a piece to show at all; the #733 frame above deliberately leaves a part missing.
+            new HarnessScreen("tool_station_whole_tool", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_PICKAXE.get()),
                     ScreenshotHarness::selectPickaxeTab),
             new HarnessScreen("tool_station_stand_armor", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get()),
                     ScreenshotHarness::selectChestplateTab),
-            // #1261: the shield's tab with a whole shield in it, so the stand wears it in the off hand.
+            // #1261: the shield's tab with a whole shield in it.
             new HarnessScreen("tool_station_shield", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_SHIELD.get()),
                     player -> selectTab(player, ForgeweaveItems.TOOL_SHIELD.get())),
-            // The same two frames under stationPreviewModel = PLAYER: the result on a copy of the
-            // player in their own skin. The third frame's prepare puts the setting back, so every
-            // capture after these is on the armor stand again.
-            new HarnessScreen("tool_station_player_tool", ForgeweaveBlocks.TOOL_STATION,
+            // The chestplate under stationPreviewModel = PLAYER: worn by a copy of the player in their
+            // own skin. The next frame's prepare puts the setting back, so every capture after this is
+            // on the armor stand again.
+            new HarnessScreen("tool_station_player_armor", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> {
                         ForgeweaveClientConfig.STATION_PREVIEW_MODEL.set(StationPreviewModel.PLAYER);
-                        loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_PICKAXE.get());
-                    }, ScreenshotHarness::selectPickaxeTab),
-            new HarnessScreen("tool_station_player_armor", ForgeweaveBlocks.TOOL_STATION,
-                    (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get()),
-                    ScreenshotHarness::selectChestplateTab),
+                        loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get());
+                    }, ScreenshotHarness::selectChestplateTab),
             // #796: every item icon a Forged sprite in that issue's first batch replaced, one
             // capture -- see prepareForgedLegacyCompareScene's javadoc. Enabling the built-in Legacy
             // resource pack and re-running this one capture is the release-checklist comparison the
@@ -615,7 +610,7 @@ public final class ScreenshotHarness {
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
         OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION,
-        DECORATIVE_SEARED, SEARED_LOOKS, DONE
+        DECORATIVE_SEARED, SEARED_LOOKS, WORN_FINISH, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -655,6 +650,8 @@ public final class ScreenshotHarness {
     private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
     /** Opt-in, {@code -PharnessNightVisionOnly}: capture the Night Vision helmet in a dark room and exit. */
     private static final String NIGHT_VISION_ONLY_PROPERTY = "forgeweave.screenshot_harness_night_vision_only";
+    /** Opt-in, {@code -PharnessWornFinishOnly}: capture worn armor in its materials' finishes and exit. */
+    private static final String WORN_FINISH_ONLY_PROPERTY = "forgeweave.screenshot_harness_worn_finish_only";
     /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station} up to {@code tool_station_launcher}. */
     private static final int PLANNER_STATIONS_FROM = 2;
     private static final int PLANNER_STATIONS_TO = 7;
@@ -778,7 +775,7 @@ public final class ScreenshotHarness {
             new BookScene("book_trait_ecological", -1, "materials.trait_ecological"),
             new BookScene("book_material_a_to_z_iron", -1, "materials.a_to_z_iron"),
             // #1597: the armor block with toughness (cobalt), without it (iron, copper), for a material
-            // that makes maille and no plating (bone) and for one that only makes a large plate (stone).
+            // that makes maille and no plating (vine) and for one with every kind of part (bone, stone).
             // The armor block is on the third leaf of iron and cobalt, so both also get the next spread.
             new BookScene("book_material_iron", -1, "materials.iron"),
             new BookScene("book_material_iron_2", 1, "materials.iron"),
@@ -786,6 +783,7 @@ public final class ScreenshotHarness {
             new BookScene("book_material_copper", -1, "materials.copper"),
             new BookScene("book_material_cobalt", -1, "materials.cobalt"),
             new BookScene("book_material_cobalt_2", 1, "materials.cobalt"),
+            new BookScene("book_material_vine", -1, "materials.vine"),
             new BookScene("book_material_bone", -1, "materials.bone"),
             new BookScene("book_material_stone", -1, "materials.stone"),
             // The Gadgets chapter: the second index page its button lands on, every page, the
@@ -885,6 +883,12 @@ public final class ScreenshotHarness {
             }
             case NIGHT_VISION -> {
                 if (NightVisionHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
+            case WORN_FINISH -> {
+                if (WornFinishHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
                     advance(Stage.DONE);
                 }
@@ -1121,6 +1125,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(BROWNSTONE_ONLY_PROPERTY)) {
             mc.setScreen(null);
             advance(Stage.BROWNSTONE);
+            return;
+        }
+        if (Boolean.getBoolean(WORN_FINISH_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.WORN_FINISH);
             return;
         }
         if (Boolean.getBoolean(DECORATIVE_SEARED_ONLY_PROPERTY)) {
