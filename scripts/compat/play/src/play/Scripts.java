@@ -14,6 +14,10 @@ final class Scripts {
             case "modpack" -> new Modpack(bot).run();
             case "pages" -> new Pages(bot).run();
             case "bricks" -> new Bricks(bot).run();
+            case "news" -> new News(bot).run();
+            case "reads" -> new Reads(bot).run();
+            case "upgrade-before" -> new Upgrade(bot).before();
+            case "upgrade-after" -> new Upgrade(bot).after();
             case "frames" -> new Frames(bot).run();
             default -> throw new IllegalArgumentException("no script " + name);
         }

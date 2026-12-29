@@ -45,6 +45,7 @@ An addon that registers tools, traits or modifiers from Java names a `Runnable` 
 - Prefer Fabric API and vanilla inside a stand-in. Fabric API is the only dependency a player needs besides the loader.
 - When a shared file is nothing but NeoForge wiring, leave it out of `sources.txt` and write the Fabric counterpart under `fabric/`.
 - Edit a shared file only when neither of those works. The edit must leave NeoForge as it was.
+- A shared mixin that names a NeoForge class has a Fabric version at the same path, since both mods list the same `forgeweave.vanilla.mixins.json`. `ItemStackExtensionMixin` is the one there is.
 - A block model that has to know where its block stands extends `BlockModelWrapper` or implements `IDynamicBakedModel`. Fabric's renderer then draws it, with vanilla's own light.
 - A mixin both loaders need goes in the root's `forgeweave.vanilla.mixins.json`, which both mods list. It may name the game's classes only.
 - Mod id, registry ids and saved formats are the same on both loaders.
@@ -94,7 +95,7 @@ Counted on 2026-12-28, for the first beta. The rows that name the moving bricks 
 | Shared code | 675 of the root's 746 Java files outside the GameTests, from one copy. The other 71 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
 | Only for Fabric | 288 Java files, 14,700 lines, 76 of them mixins |
 | GameTests | 2,014 pass on Fabric, 2,014 on NeoForge. Fabric leaves out 14 that ask NeoForge for its biome modifiers, its crafting event or Ponder, and has 10 of its own that NeoForge leaves out |
-| Dedicated server | The built jar starts on a real Fabric server and logs no problem. It loads the same 84 materials, 919 recipes, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
+| Dedicated server | The built jar starts on a real Fabric server and logs no problem. It loads the same 85 materials, 928 recipes, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
 | Saves | A world with a melting smeltery and the 85 items of the save fixtures went from a NeoForge server to a Fabric one and back, with nothing changed |
 | CC: Tweaked | A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
 | Refined Storage | The compat matrix's rig passes its 14 checks on the built jar: Autocrafters order ingots, gears, blocks and alloys from casters in 4 networks, and no metal is lost or made |

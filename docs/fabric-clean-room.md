@@ -117,7 +117,7 @@ Other files use two names: the constant `ID`, and the `MapCodec` constant `Unbak
 | `scripts/compat/loaders/run_loaders.sh <neoforge jar> <fabric jar>` | All four conditions and the four loot tables, on real servers. It must end with 0 problems and no new line in `differences.txt` |
 | `scripts/fabric-client-headless.sh` | `BucketModelClientGameTest` leaves `buckets.png`: the masked lava bucket matches vanilla's inside the opening, molten iron is dark red and blazing blood is yellow |
 
-The server check has numbers to compare with. With Forgeweave alone, both servers load 84 materials, 3,659 casting recipes, 919 recipes and 941 advancements. With every partner item present, they load 226 materials and 11,123 casting recipes. With the content toggles off, 901 advancements load.
+The server check has numbers to compare with. With Forgeweave alone, both servers load 85 materials, 3,667 casting recipes, 928 recipes and 945 advancements. With every partner item present, they load 258 materials and 12,365 casting recipes. With the content toggles off, 905 advancements load.
 
 ## Other files by the same writer
 

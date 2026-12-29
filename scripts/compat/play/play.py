@@ -618,6 +618,191 @@ def computer(options):
     return passed
 
 
+def worn(material, other, heavy=False, more=''):
+    """The four pieces of a set as an armor stand wears them, boots first."""
+    parts = [material, other] + ([material] if heavy else [])
+    materials = 'head:"forgeweave:%s",parts:[%s]' % (material, ','.join(f'"forgeweave:{part}"' for part in parts))
+    return ','.join(f'{{id:"forgeweave:{"heavy_" if heavy else ""}{piece}",count:1,components:{{"forgeweave:tool_materials":{{{materials}}}{more}}}}}'
+                    for piece in ('boots', 'leggings', 'chestplate', 'helmet'))
+
+
+def news(options):
+    """What 1.3.4 brought that a player sees, on each loader given: worn armor, tanks, raw blocks and the stations' messages."""
+    folder, passed = OUT / 'news', True
+    shutil.rmtree(folder, ignore_errors=True)
+    lines = ['gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule sendCommandFeedback false', 'time set 6000',
+             'forceload add -16 -16 63 47', 'fill -8 -61 -8 60 -61 36 smooth_stone']
+    trim = ',"minecraft:trim":{material:"minecraft:gold",pattern:"minecraft:sentry"}'
+    sets = [worn('wood', 'wood'), worn('stone', 'bone'), worn('iron', 'iron'), worn('copper', 'string'), worn('cobalt', 'cobalt'),
+            worn('manyullyn', 'manyullyn'), worn('diamond', 'iron'), worn('obsidian', 'obsidian'), worn('paper', 'wood'), worn('ardite', 'cobalt'),
+            worn('iron', 'iron', True), worn('cobalt', 'wood', True), worn('manyullyn', 'bone', True), worn('stone', 'stone', True), worn('steel', 'steel', True),
+            worn('iron', 'iron', False, trim), worn('cobalt', 'cobalt', True, trim), worn('gold', 'gold'), worn('netherite', 'netherite'), worn('slime', 'slime')]
+    for i, items in enumerate(sets):
+        lines.append(f'summon armor_stand {i % 10 * 2 + 0.5} -60 {i // 10 * 12 + 0.5} {{NoGravity:1b,Invulnerable:1b,ArmorItems:[{items}]}}')
+    for charge in range(6):
+        lines += [f'setblock {30 + charge} -60 0 forgeweave:energized_tank[charge={charge}]{{energy:{charge * 20000}}}',
+                  f'setblock {30 + charge} -58 0 forgeweave:energized_tank[overdrive=true,tier={("standard", "nether", "end", "deep")[charge % 4]}]{{energy:{charge * 20000},overdrive:1b}}']
+    lines += ['setblock 41 -60 0 forgeweave:raw_cobalt_block', 'setblock 43 -60 0 forgeweave:raw_ardite_block',
+              'setblock 50 -60 0 forgeweave:tool_forge', 'setblock 54 -60 0 forgeweave:part_builder']
+    for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
+        if jar is None:
+            continue
+        base = [jar] + ([fabric_api()] if loader == 'fabric' else [])
+        server = Server(folder / f'server-{loader}', loader, base, {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}).start()
+        try:
+            for line in lines:
+                said = server.command(line, 0.05)
+                if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not|No such', said):
+                    print(f'{line[:200]}\n{said[-300:]}')
+            time.sleep(2)
+            for charge in range(6):
+                print(loader, server.command(f'data get block {30 + charge} -60 0 energy', 0.5).strip()[-60:],
+                      'PASS look' if 'Test passed' in server.command(f'execute if block {30 + charge} -60 0 forgeweave:energized_tank[charge={charge}]', 0.5) else 'another look')
+            player = Client('Host', folder / f'client-{loader}', loader, [*base, driver(loader, jar)], 'news', folder)
+            try:
+                passed &= player.wait(900)
+            finally:
+                player.close()
+            report(f'{loader} client', (player.folder / 'console.out').read_text(errors='replace'))
+            report(f'{loader} server', server.text())
+        finally:
+            server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
+def reads(options):
+    """Better Combat and Tensura (--mods) read our weapons' numbers off the item: blows of both hands and an Aura Slash, against an iron sword's."""
+    folder = OUT / 'reads'
+    shutil.rmtree(folder, ignore_errors=True)
+    mods = [fabric_api(), options.fabric_jar, *options.mods]
+    server = Server(folder / 'server', 'fabric', [mod for mod in mods if runs_on(mod, 'server')],
+                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'easy'}).start()
+    passed = False
+    try:
+        katana = saved_item('m3_tool_katana_ramp')
+        for line in ('gamerule doMobSpawning false', 'gamerule doDaylightCycle false', 'time set 6000', 'forceload add -16 -16 15 31',
+                     f'setblock 4 -60 0 minecraft:chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_broadsword_smite_necrotic")}}},{{Slot:1b,{katana}}}]}}'):
+            said = server.command(line, 0.1)
+            if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
+                print(f'{line[:160]}\n{said[-300:]}')
+        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'reads', folder, memory='3G',
+                        properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods)}.items())
+        try:
+            passed = player.wait(900)
+        finally:
+            player.close()
+        report('server log', server.text())
+    finally:
+        server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
+def upgrade(options):
+    """A world made with --old-jar, the published build: every saved fixture, a smeltery at work, tanks and a player in our gear.
+    --fabric-jar opens it, and everything has to be as it was."""
+    folder = OUT / 'upgrade'
+    shutil.rmtree(folder, ignore_errors=True)
+    flat = {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}
+    subprocess.run([sys.executable, '-I', HERE.parent / 'fixtures_to_cmds.py', REPO / 'src/test/resources/fixtures/save_compat',
+                    folder.parent / 'upgrade.cmds', folder.parent / 'upgrade.idx'], check=True)
+    fixtures = (folder.parent / 'upgrade.cmds').read_text().splitlines()
+    gear = [saved_item(name) for name in ('m4_3_armor_boots', 'm4_3_armor_leggings', 'm4_3_armor_chestplate', 'm4_3_armor_helmet', 'm7_tool_level',
+                                          'm3_5_tool_longbow', 'm653_tool_arrow', 'm3_tool_katana_ramp', 'm735_heavy_chestplate', 'm448_tool_shuriken')]
+    lines = ['gamerule doDaylightCycle false', 'gamerule doMobSpawning false', 'gamerule sendCommandFeedback true', 'time set 6000', 'forceload add -16 -16 79 31',
+             *fixtures, 'setblock 20 -60 0 minecraft:chest{Items:[' + ','.join(f'{{Slot:{i}b,{text}}}' for i, text in enumerate(gear)) + ']}',
+             'fill 40 -60 0 50 -54 10 forgeweave:seared_bricks', 'fill 41 -59 1 49 -54 9 air', 'fill 40 -59 1 40 -59 3 forgeweave:seared_tank',
+             'setblock 45 -59 0 forgeweave:standard_core[facing=north]', 'setblock 43 -58 0 forgeweave:seared_drain[facing=north]',
+             'setblock 43 -58 -1 forgeweave:faucet[facing=south]', 'setblock 43 -59 -1 forgeweave:casting_basin', 'setblock 43 -60 -1 stone']
+    lines += [f'data merge block 40 -59 {z} {{tank:{{Fluid:{{amount:4000,id:"minecraft:lava"}}}}}}' for z in (1, 2, 3)]
+    lines += [f'setblock {30 + i} -60 0 forgeweave:energized_tank{{energy:{energy}}}' for i, energy in enumerate((0, 1000, 30000, 60000, 100000))]
+    lines += [f'summon armor_stand {24 + 2 * i}.5 -60 6.5 {{NoGravity:1b,Tags:["stand{i}"],ArmorItems:[{items}]}}'
+              for i, items in enumerate((worn('iron', 'iron'), worn('cobalt', 'cobalt', True), worn('manyullyn', 'bone')))]
+    places = sorted({tuple(map(int, line.split()[1:4])) for line in lines if line.startswith('setblock')} | {(40, -59, z) for z in (1, 2, 3)})
+
+    def dump(server):
+        found = {}
+        for x, y, z in places:
+            said = server.command(f'data get block {x} {y} {z}', 0.15)
+            if 'block data: ' in said:
+                found[f'block {x} {y} {z}'] = said.split('block data: ', 1)[1].splitlines()[0]
+        for i in range(3):
+            said = server.command(f'data get entity @e[tag=stand{i},limit=1] ArmorItems', 0.3)
+            found[f'stand {i}'] = said.split('entity data: ', 1)[1].splitlines()[0]
+        return found
+
+    def client(kind, jar):
+        player = Client('Host', folder / f'client-{kind}', 'fabric', [fabric_api(), jar, driver('fabric', jar)], f'upgrade-{kind}', folder)
+        try:
+            good = player.wait(600)
+        finally:
+            player.close()
+        report(f'{kind} client', (player.folder / 'console.out').read_text(errors='replace'))
+        return good
+
+    old = Server(folder / 'old', 'fabric', [fabric_api(), options.old_jar], flat).start()
+    try:
+        for line in lines:
+            said = old.command(line, 0.05)
+            if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not', said):
+                print(f'{line[:140]}\n{said[-300:]}')
+        for i in range(12):
+            old.command(f'summon item {41.5 + i % 8} -55 {2.5 + i // 8 * 2} {{Item:{{id:"minecraft:raw_iron",count:3}}}}', 0.02)
+        passed = client('before', options.old_jar)
+        time.sleep(20)
+        old.command('tick freeze', 2)
+        before = dump(old)
+        old.command('save-all flush', 5)
+    finally:
+        old.stop()
+    new = Server(folder / 'new', 'fabric', [fabric_api(), options.fabric_jar], flat, world=folder / 'old/world').start()
+    try:
+        new.command('tick freeze', 1)
+        after = dump(new)
+        new.command('tick unfreeze', 1)
+        gone = [place for place in before if place not in after]
+        changed = [place for place in before if place in after and before[place] != after[place]]
+        print(f'{len(before)} blocks and stands: {len(before) - len(gone) - len(changed)} the same, {len(changed)} changed, {len(gone)} gone')
+        for place in changed:
+            print(f'  {place}\n    old {before[place][:1500]}\n    new {after[place][:1500]}')
+        passed &= not gone and client('after', options.fabric_jar)
+        report('new server', new.text())
+    finally:
+        new.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
+def rig(options):
+    """A rig of the compat matrix (fixtures/<--step>.cmds and .check.cmds) on a Fabric server with --mods: every check must pass."""
+    folder, fixtures = OUT / 'rig', HERE.parent / 'fixtures'
+    shutil.rmtree(folder, ignore_errors=True)
+    server = Server(folder, 'fabric', [mod for mod in [fabric_api(), options.fabric_jar, *options.mods] if runs_on(mod, 'server')],
+                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false'}).start()
+    try:
+        def lines(name):
+            return [line for line in (fixtures / name).read_text().splitlines() if line and not line.startswith('#')]
+        for line in lines(f'{options.step}.cmds'):
+            said = server.command(line, 0.1)
+            if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
+                print(f'{line[:160]}\n{said[-300:]}')
+        checks, missing = lines(f'{options.step}.check.cmds'), []
+        began = time.time()
+        while time.time() - began < 300:
+            time.sleep(10)
+            missing = [check.split(' PASS ')[1] for check in checks if 'PASS ' not in server.command(check, 0.3)]
+            if not missing:
+                break
+        print(f'{options.step}: {len(checks) - len(missing)} of {len(checks)} checks passed')
+        print(''.join(f'    missing: {check}\n' for check in missing), end='')
+        report('server log', server.text())
+    finally:
+        server.stop()
+    print('FAIL' if missing else 'PASS')
+    return not missing
+
+
 def recast(options):
     """What only a client shows of 1.3.3, on both loaders: the tier change, a crossbow's release and a walk through a fluid."""
     folder, passed = OUT / 'recast', True
@@ -868,8 +1053,9 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'deaths', 'shaders', 'modpack', 'pages', 'bricks'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'deaths', 'shaders', 'modpack', 'pages', 'bricks', 'rig', 'news', 'reads', 'upgrade'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
+    parser.add_argument('--old-jar', type=lambda text: Path(text).resolve(), help='for upgrade, the published jar the world comes from')
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
     parser.add_argument('--guest', action='store_true', help='a second player at the same time')
