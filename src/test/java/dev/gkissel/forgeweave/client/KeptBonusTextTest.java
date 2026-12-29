@@ -103,12 +103,12 @@ class KeptBonusTextTest {
                 piece("netherite", "iron", "copper")), "an assembly has no piece before it");
     }
 
-    /** Wood makes no plating, which is what a datapack that takes the plating stats away leaves behind. */
+    /** Vine makes no plating, which is what a datapack that takes the plating stats away leaves behind. */
     @Test
     void anOldPieceWhosePlatingLostItsStatsKeepsNothing() {
         ItemStack before = old();
         before.set(ForgeweaveDataComponents.TOOL_MATERIALS.get(), ToolMaterials.of(ToolConstants.HEAVY_CHESTPLATE.parts(),
-                Stream.of("wood", "copper", "copper")
+                Stream.of("vine", "copper", "copper")
                         .map(name -> Identifier.fromNamespaceAndPath("forgeweave", name)).toList()));
         assertEquals(ArmorStats.Kept.NOTHING, ToolAssemblyRecipes.keptBonus(registries, before));
         assertEquals(Optional.empty(), StationText.swapWarning(registries, before, piece("netherite", "iron", "copper")));

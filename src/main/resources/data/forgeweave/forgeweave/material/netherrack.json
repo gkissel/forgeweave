@@ -14,8 +14,16 @@
     "range": 0.4,
     "bonus_damage": -1.0
   },
+  "plating": {
+    "helmet": { "durability": 66, "armor": 1.0 },
+    "chestplate": { "durability": 96, "armor": 3.0 },
+    "leggings": { "durability": 90, "armor": 2.0 },
+    "boots": { "durability": 78, "armor": 1.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_stone_tool",
   "traits": {
+    "armor": ["forgeweave:fire_protection"],
     "general": ["forgeweave:hellish"],
     "head": ["forgeweave:aridiculous", "forgeweave:hellish"]
   },

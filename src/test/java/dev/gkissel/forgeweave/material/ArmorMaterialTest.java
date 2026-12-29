@@ -48,117 +48,17 @@ import dev.gkissel.forgeweave.item.PartItem;
  */
 class ArmorMaterialTest {
 
-    /**
-     * D10: the 15 clone-derived plating materials plus ardite, netherite and nahuatl, plus M6's
-     * Track A preset batches and issue #843's (closes #180) three plating materials from the
-     * 1.20-branch material gap: seared stone, queen's slime, hepatizon.
-     */
-    private static final Set<String> PLATING = Stream.of(
-            Stream.of("iron", "copper", "cobalt", "manyullyn", "knightslime",
-                    "pig_iron", "steel", "bronze", "lead", "silver", "electrum", "amethyst_bronze", "rose_gold",
-                    "obsidian", "ancient", "ardite", "netherite", "nahuatl"),
-            // #833 M6 Track A batch 1: every material but graphite gets plating, matching the four
-            // existing compat metals' precedent; graphite is a soft, brittle mineral with no plausible
-            // armor use and is left off both this set and MAILLE below.
-            Stream.of("tin", "aluminium", "nickel", "constantan", "invar", "platinum", "titanium",
-                    "tungsten", "iridium", "uranium"),
-            // Issue #834 (M6 preset batch 2): every Mekanism/AE2/Occultism preset ships a full
-            // plating + maille block, same as the original four compat metals did.
-            Stream.of("osmium", "refined_obsidian", "refined_glowstone", "hdpe", "fluorite",
-                    "certus_quartz", "fluix", "sky_stone", "iesnium", "dragonyst"),
-            // #835 M6 Track A batch 3: all eight Ender IO alloys are proper metal ingots, so they get
-            // plating like the batch 1 roster above.
-            Stream.of("redstone_alloy", "energetic_alloy", "pulsating_alloy", "conductive_alloy",
-                    "vibrant_alloy", "soularium", "dark_steel", "end_steel"),
-            // #836 M6 Track A batch 4: the Draconic Evolution pair, same full plating + maille shape.
-            Stream.of("draconium", "draconium_awakened"),
-            // issue #843 (closes #180): the 1.20-branch material gap's three plating materials.
-            Stream.of("seared_stone", "queens_slime", "hepatizon"),
-            // #837 M6 Track A batch 5: every gem/crystal tier material ships a full plating + maille
-            // block, same as the earlier preset batches' precedent (JC3 has no bearing on armor).
-            Stream.of("black_quartz", "restonia_crystal", "palis_crystal", "diamatine_crystal",
-                    "void_crystal", "emeradic_crystal", "enori_crystal", "uraninite", "psimetal",
-                    "psigem", "ivory_psimetal", "ebony_psimetal", "pink_slime", "cyanite", "blutonium",
-                    "ludicrite"),
-            // #841 M6 Track B: every one of the (now 29, issue #884 (1) retired cinderstone --
-            // basalt replaces it as a Part-Builder-only material with no plating/maille block at all)
-            // self-contained materials ships a full plating + maille block, same shape as the Track A
-            // preset batches and the original metal roster.
-            Stream.of("fulmenite", "duskspar", "voltcinder", "murkiron", "hardcinder",
-                    "nightshale", "warspar", "hollowstone", "resonite", "starfall_stone", "voidglass",
-                    "ironbrand", "quakestone", "shardline", "embercast", "riftalloy", "tideiron",
-                    "cinderforge", "dreadalloy", "sunsteel", "hollowsteel", "truesteel", "stormalloy",
-                    "glowveil", "daybrass", "faultsteel", "skipalloy", "mendalloy", "mendstone"),
-            // #872 M6 recovery batch: same full plating + maille shape as every other Track A preset.
-            Stream.of("dark_matter", "red_matter", "crystal_matrix", "cosmic_neutronium", "infinity",
-                    "wyvern", "chaotic", "quartz_enriched_iron", "silicon", "energised_steel"),
-            // #873 (M6 epic #824's JC3 reversal): the three PlusTiC-inspiration alloys ship full
-            // plating + maille like every other metal, and the two new vanilla-gem materials get a
-            // lighter gem-tier plating block (certus_quartz/fluorite precedent above already does the
-            // same for a non-metal gem).
-            Stream.of("alumite", "osgloglas", "osmiridium", "emerald", "amethyst"),
-            // #946 M8: the Draconic Evolution fusion metals ship full plating + maille, same shape
-            // as every other metal. #965 added duskweld under the three.
-            Stream.of("duskweld", "emberweld", "starweld", "voidweld"),
-            // #993 M8 (D-M8-13): atomic matter alloy ships full plating + maille the same way.
-            Stream.of("atomic_matter_alloy"),
-            // #953: the awakened core ships the same plating + maille block as the wyvern and chaotic
-            // cores it sits between. Being Part Builder only changes where the part is made, not
-            // which parts the material has stats for. #965 added the draconium core the same way.
-            Stream.of("awakened", "draconium_core"),
-            // #996 (D-M8-17): Powah's four remaining crystals, same full plating + maille shape as
-            // #837's own gem/crystal-tier roster above (diamatine_crystal, uraninite, ...).
-            Stream.of("blazing_crystal", "niotic_crystal", "spirited_crystal", "nitro_crystal"),
-            // #1031 (D-M8-21): Just Dire Things' four tool tiers, same full plating + maille shape.
-            Stream.of("ferricore", "blazegold", "celestigem", "eclipsealloy"),
-            // #1058 (D-M8-24): Silent Gear, PneumaticCraft: Repressurized, Forbidden and Arcanus,
-            // The Aether and L_Ender's Cataclysm, same full plating + maille shape as every other
-            // Track A preset batch.
-            Stream.of("crimson_steel", "azure_silver", "azure_electrum", "blaze_gold", "tyrian_steel",
-                    "compressed_iron", "deorum", "zanite", "gravitite", "ambrosium", "ignitium", "cursium"),
-            // #997 (D-M8-18): Occultism's spirit attuned gem, same full plating + maille shape as the
-            // rest of the gem/crystal-tier roster above.
-            Stream.of("spirit_attuned_gem"),
-            // #998 (D-M8-19): Allthemodium's three metals and three alloys, same full plating +
-            // maille shape as every other Track A preset batch. Elementarium's generated presets are
-            // tool-only (no plating/maille block, see generate_elementarium_materials.py) and are
-            // deliberately absent from both sets below.
-            Stream.of("allthemodium", "vibranium", "unobtainium", "unobtainium_allthemodium_alloy",
-                    "unobtainium_vibranium_alloy", "vibranium_allthemodium_alloy"),
-            // #999 (D-M8-20): Mystical Agriculture's own metals, full plating + maille like every
-            // other Track A metal. Armour matters more than usual here -- the augment seam covers
-            // armour as well as tools, so essence gear has to be buildable in the first place.
-            Stream.of("inferium", "prudentium", "tertium", "imperium", "supremium",
-                    "awakened_supremium", "prosperity", "soulium", "insanium"),
-            // #1059 (D-M8-25): Twilight Forest's four melting tiers plus four Part Builder-only
-            // materials, and Ice and Fire's four melting tiers plus six Part Builder-only materials,
-            // same full plating + maille shape as every other Track A preset batch.
-            Stream.of("ironwood", "steeleaf", "knightmetal", "fiery",
-                    "naga_scale", "arctic_fur", "alpha_yeti_fur", "carminite",
-                    "dragon_bone", "dragonsteel_fire", "dragonsteel_ice", "dragonsteel_lightning",
-                    "deathworm_chitin_yellow", "deathworm_chitin_white", "deathworm_chitin_red",
-                    "troll_leather_mountain", "troll_leather_forest", "troll_leather_frost"),
-            // #1069 (D-M8-26): Actually Additions' six empowered crystals, same full plating +
-            // maille shape as #837's own plain-crystal roster above.
-            Stream.of("empowered_restonia_crystal", "empowered_palis_crystal", "empowered_diamatine_crystal",
-                    "empowered_void_crystal", "empowered_emeradic_crystal", "empowered_enori_crystal"),
-            Stream.of("zinc", "brass", "andesite_alloy", "rose_quartz"),
-            Stream.of("infused_alloy", "reinforced_alloy", "atomic_alloy", "hellforged"),
-            // #1331: Super Cool Calculator's three metals. Its star shard builds no armor.
-            Stream.of("stellar_steel", "stellar_neutronium", "stellar_dark_matter"),
-            // #1485: leather, with vanilla leather armor's points.
-            Stream.of("leather"))
-            .flatMap(java.util.function.Function.identity())
-            .collect(java.util.stream.Collectors.toSet());
+    /** Makes plating without a tool head: vanilla has leather armor and no leather pickaxe. */
+    private static final Set<String> ARMOR_ONLY = Set.of("leather");
 
     /**
-     * D11: every plating material plus the five maille-only ones, plus #843's necrotic bone
-     * (upstream gives it SHIELD_CORE not PLATING, same shape as bone), plus #1485's membrane and wool.
+     * Plating and no maille. Writable gives a modifier slot, and a maille costs so little that every good
+     * piece would get the slot for a few sheets of paper.
      */
-    private static final Set<String> MAILLE = Stream.concat(PLATING.stream(),
-            Stream.of("vine", "chorus", "bone", "cactus", "slimevine_blue", "necrotic_bone",
-                    "phantom_membrane", "wool"))
-            .collect(java.util.stream.Collectors.toSet());
+    private static final Set<String> NO_MAILLE = Set.of("paper");
+
+    /** Too soft for plating: they are woven into maille and make no tool head. */
+    private static final Set<String> MAILLE_ONLY = Set.of("vine", "slimevine_blue", "phantom_membrane", "wool");
 
     private static RegistryOps<JsonElement> ops;
 
@@ -257,14 +157,17 @@ class ArmorMaterialTest {
         assertFalse(encoded.getAsJsonObject("traits").has("armor"), "an empty armor scope must not be encoded");
     }
 
-    /** D10/D11 for every shipped material: exactly the listed ones answer PLATING / MAILLE. */
+    /** docs/SCOPE.md, "Every tool material makes armor": a tool head means plating, with no list to keep. */
     @ParameterizedTest
     @MethodSource("shippedMaterials")
-    void hasStatsForPlatingAndMailleMatchesTheRoster(String name) {
+    void everyMaterialWithAToolHeadMakesPlatingAndMaille(String name) {
         Material material = shipped(name);
+        boolean plating = material.head().isPresent() || ARMOR_ONLY.contains(name);
 
-        assertEquals(PLATING.contains(name), material.hasStatsFor(PartItem.Kind.PLATING), name + " plating");
-        assertEquals(MAILLE.contains(name), material.hasStatsFor(PartItem.Kind.MAILLE), name + " maille");
+        assertEquals(plating, material.hasStatsFor(PartItem.Kind.PLATING), name + ": a material that makes a tool head "
+                + "makes plating too, so give it a plating block, and one without a head makes none");
+        assertEquals(plating && !NO_MAILLE.contains(name) || MAILLE_ONLY.contains(name),
+                material.hasStatsFor(PartItem.Kind.MAILLE), name + " maille");
     }
 
     /**
@@ -309,6 +212,7 @@ class ArmorMaterialTest {
             "cobalt,melee_protection", "manyullyn,warded", "amethyst_bronze,crystalstrike",
             "silver,consecrated", "knightslime,overshield|overslime", "bone,piercing_guard", "cactus,thorns",
             "chorus,enderclearance|overslime_friend", "slimevine_blue,skyfall|vinewarden",
+            "flint,piercing_guard", "slime,ecological", "star_shard,temperward",
             // Checklist line 79: faultsteel plating carries backlash.
             "faultsteel,backlash",
     })
