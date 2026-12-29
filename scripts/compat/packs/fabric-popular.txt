@@ -1,5 +1,6 @@
 # The mods people put together most on Fabric, by Modrinth's download counts on 2026-12-28, with what they
 # need, in their Minecraft 26.1.2 builds. Not for run_matrix.sh: `play/play.py survival --pack` plays with them.
+# Sodium Extra is left out: on 26.1.2 it needs Sodium 0.9.4, and Iris 1.11.4 needs 0.9.2.
 mod modrinth sodium mc26.1.2-0.9.2-fabric 9a3cbc8111979fb2cada74d4df24867f4a8a76053b28d76796f0d1c9156cfc96c4f7d88b07072aea8d9574d46b5bc3ebf3b4d23c09c501f0089ee37681743475 sodium-fabric-0.9.2+mc26.1.2.jar
 mod modrinth iris 1.11.4+26.1-fabric d99b309d282edb1266dfbdfeda792beba1f808334489604818d6b298c328393dcd7eb5b28a56cea14c9cf8e4eb9c088cb2e80b228b3427a836d154a368b1bcb9 iris-fabric-1.11.4+mc26.1.2.jar
 mod modrinth lithium mc26.1.2-0.24.7-fabric 37240bdbf93c19fdc6aa632d89223639f0ef9d923ee1793b33d624946b0482cc972834049ed07d71db3494e16c9de68e755937aac7c4ac5d7291bd38c1425899 lithium-fabric-0.24.7+mc26.1.2.jar
@@ -17,7 +18,6 @@ mod modrinth entitytexturefeatures 7.2.11-fabric-26.1 dc53b2ff6438402f500162a989
 mod modrinth entity-model-features 3.3.17-fabric-26.1 88c1499da2dfb335c088fc53f8a21d6d8cbbbe265095ca9d758058f14a8e038a1ddc3a4047c2a70e06e255845733247abf723b104d6f70962ae57fa0d9a5b250 entity_model_features-3.3.17-26.1-fabric.jar
 mod modrinth veinminer 2.10.3 c464ca89a8cec32892d57e701c9d1d16b5bb2b7c0a989ba9671d72b8d8f0d1279ead59542b7334cf1c7024a711784080c08c16bfa25b9dd7a16c5dddde27e1c5 veinminer-fabric-2.10.3.jar
 mod modrinth architectury-api 20.2.21+fabric 0907ba9262680ea5ce1d446740d1f0aa61ed244226759496e0a45a597dbb15cbbddc93292f2aab5d77abb42adcf5ad9919c7cfe93f57b6f68bcf9555a532b33f architectury-fabric-20.2.21.jar
-mod modrinth sodium-extra mc26.1.2-0.9.6+fabric e2a6867fc5c76d598b6499d73229008c316d1c70d812d08dd3d14762e0307bd724e7c0d1499a57de38b2093cb394ee228dc4d15d7d624075755c74a87fc238bc sodium-extra-fabric-0.9.6+mc26.1.2.jar
 mod modrinth reeses-sodium-options mc26.1.2-2.2.9+fabric fb07caf277ea2246719df2591c63bcba8a167b3c2b024dce949ef1104415fa28821c3e825ed4bb42fd1e6d142fe939bb2fea66ff8bc6d4f011ce817fa3e9e2fb reeses-sodium-options-fabric-2.2.9+mc26.1.2.jar
 mod modrinth appleskin 3.0.10+mc26.1.2 eacb134cc9e03a4fd870c3e75fedd3fba6ef9bf1611dcff5b89f0d35b22bda5709f085436ac071c018cf7d3e5a54c9783477c4f091d4ded74deb5292f25f5644 appleskin-fabric-mc26.1.2-3.0.10.jar
 mod modrinth not-enough-animations 1.12.8 d4a16422edf3902de4cf53626941f04d2cc6ba2b26ed48a36f4b11db55cfdd766b5a8a3bb9f98a5c42fe2fe67d840b0e44e901d0bdcd38e4bdbbeea4be6d07a7 notenoughanimations-fabric-1.12.8-mc26.1.jar

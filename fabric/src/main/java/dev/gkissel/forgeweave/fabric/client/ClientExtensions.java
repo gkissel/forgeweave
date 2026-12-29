@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.TriState;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -82,6 +83,14 @@ public final class ClientExtensions {
         default void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
                 List<BlockStateModelPart> output) {
             ((BlockStateModel) this).collectParts(random, output);
+        }
+    }
+
+    /** Added to {@code BlockStateModelPart}. */
+    public interface StateModelPart {
+        /** Whether the light of the corners is smoothed, or the game's own answer for the block. */
+        default TriState ambientOcclusion() {
+            return ((BlockStateModelPart) this).useAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE;
         }
     }
 
