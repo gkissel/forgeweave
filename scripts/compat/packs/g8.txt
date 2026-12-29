@@ -47,7 +47,7 @@ material forgeweave:infused_alloy forgeweave:reinforced_alloy forgeweave:atomic_
 # material forgeweave:supremium
 recipes 5868
 recipes-off 5801
-materials 101
+materials 102
 
 # 26.1.2:
 # mod modrinth jade 26.1.12+neoforge f4573527b106aa5beedbe6c0945181f01c04a01b8711d815ba6b20c1f136bd22a32bea67169e24be895d380d7360b8ad8a2a9531de11c0150224a31be4f3b173 Jade-mc26.1-NeoForge-26.1.12.jar
