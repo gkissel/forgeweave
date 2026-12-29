@@ -61,6 +61,13 @@ public final class Bot {
         if (tick++ == 0) {
             start();
         }
+        if (tick % 200 == 0) {
+            try { // for play.py, which stops a client that hangs
+                Files.writeString(Minecraft.getInstance().gameDirectory.toPath().resolve("play.alive"), Long.toString(tick));
+            } catch (IOException failure) {
+                throw new java.io.UncheckedIOException(failure);
+            }
+        }
         synchronized (Bot.class) {
             Bot.class.notifyAll();
         }

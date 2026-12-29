@@ -17,6 +17,10 @@ OUT = Path(os.environ.get('FW_PLAY_OUT', REPO / 'build/play'))
 JAVA = os.environ.get('FW_JAVA') or shutil.which('java')
 # A wrapper for the heavy processes, such as one that lowers their priority.
 NICE = os.environ.get('FW_PLAY_WRAP', '').split()
+# For the game alone. The hidden display must never get these: with them it leaked video memory until the PC froze.
+GAME = {'__NV_PRIME_RENDER_OFFLOAD': '1', '__GLX_VENDOR_LIBRARY_NAME': 'nvidia', '__VK_LAYER_NV_optimus': 'NVIDIA_only',
+        '__EGL_VENDOR_LIBRARY_FILENAMES': '/usr/share/glvnd/egl_vendor.d/10_nvidia.json'} if Path('/proc/driver/nvidia').exists() else {}
+SILENT = 120  # seconds without a sign of life after which a client is given up
 PORT = int(os.environ.get('FW_PLAY_PORT', '25599'))
 
 
@@ -249,7 +253,7 @@ class Display:
         (self.work / 'config').write_text('xwayland enable\ndefault_border none\ndefault_floating_border none\n'
                                           f'output HEADLESS-1 resolution 1920x1080\nexec sh "{self.work}/report.sh"\n')
         environment = {key: value for key, value in os.environ.items()
-                       if key not in ('DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE', 'SWAYSOCK', 'I3SOCK')}
+                       if key not in ('DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE', 'SWAYSOCK', 'I3SOCK', *GAME)}
         self.environment = environment
         self.process = subprocess.Popen(['sway', '-c', self.work / 'config'], stdout=open(self.work / 'sway.log', 'wb'), stderr=subprocess.STDOUT,
                                         env={**environment, 'WLR_BACKENDS': 'headless', 'WLR_LIBINPUT_NO_DEVICES': '1'})
@@ -267,6 +271,11 @@ class Display:
         shutil.rmtree(self.work, ignore_errors=True)
 
 
+def memory_left():
+    """Gigabytes the machine can still give."""
+    return int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text()).group(1)) / 1024 ** 2
+
+
 class Client:
     def __init__(self, name, folder, loader, mods, script, shared, memory='2G', properties=(), options=()):
         self.name, self.folder = name, Path(folder)
@@ -280,6 +289,8 @@ class Client:
                     'guiScale': '0', **dict(options)}
         (self.folder / 'options.txt').write_text(''.join(f'{key}:{value}\n' for key, value in settings.items()))
         install = client_install(loader)
+        while memory_left() < 8:
+            time.sleep(10)
         self.display = Display()
         properties = {'play.script': script, 'play.shared': shared, 'play.server': f'localhost:{PORT}', **dict(properties)}
         command = [JAVA, f'-Xmx{memory}', *[f'-D{key}={value}' for key, value in properties.items()], *install['jvm'],
@@ -290,7 +301,7 @@ class Client:
         (self.folder / 'play.log').unlink(missing_ok=True)
         self.process = subprocess.Popen(NICE + [str(part) for part in command], cwd=self.folder, start_new_session=True,
                                         stdout=open(self.folder / 'console.out', 'wb'), stderr=subprocess.STDOUT,
-                                        env={**self.display.environment, 'DISPLAY': self.display.name})
+                                        env={**self.display.environment, **GAME, 'DISPLAY': self.display.name})
 
     def log(self):
         path = self.folder / 'play.log'
@@ -304,6 +315,11 @@ class Client:
         """Waits for the script to end, printing its log. Returns whether it got through."""
         shown, began = 0, time.time()
         while self.process.poll() is None and time.time() - began < limit:
+            # The bot touches a file as long as the client ticks. Before that the game's log grows.
+            signs = [path.stat().st_mtime for path in (self.folder / 'console.out', self.folder / 'play.alive') if path.exists()]
+            if signs and time.time() - max(signs) > SILENT:
+                print(f'  {self.name}: gave no sign of life for {SILENT} s, stopped')
+                break
             text = self.log()
             if len(text) > shown:
                 print(''.join(f'  {self.name}: {line}\n' for line in text[shown:].splitlines()), end='', flush=True)
