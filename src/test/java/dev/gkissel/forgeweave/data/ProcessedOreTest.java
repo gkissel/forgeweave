@@ -83,10 +83,11 @@ class ProcessedOreTest {
      */
     @Test
     void ourOwnRecipesStartEveryOreChainFromAnOre() throws IOException {
+        // A fulmenite crystal is what fulmenite ore drops, and DustRecipeTest checks that nothing makes one from metal.
         Map<String, String> allowed = Map.of(
                 "dirty_dust", "c:clumps/.+",
-                "clump", "c:(ores|raw_materials|shards)/.+|c:storage_blocks/raw_.+|mekanism:oxygen",
-                "shard", "c:(ores|raw_materials|crystals)/.+|c:storage_blocks/raw_.+|mekanism:hydrogen_chloride");
+                "clump", "c:gems/fulmenite|c:(ores|raw_materials|shards)/.+|c:storage_blocks/raw_.+|mekanism:oxygen",
+                "shard", "c:gems/fulmenite|c:(ores|raw_materials|crystals)/.+|c:storage_blocks/raw_.+|mekanism:hydrogen_chloride");
         int checked = 0;
         List<Path> recipes = new ArrayList<>();
         for (Path data : List.of(MAIN, GENERATED)) {
@@ -115,7 +116,8 @@ class ProcessedOreTest {
                 }
             }
         }
-        assertEquals(11 * 4, checked, "four recipes for each of the eleven ores");
+        assertEquals(13 * 4 + 12 * 4 + 2, checked,
+                "four recipes for each of the 13 metal ores, four for each raw ore and its block, two for the fulmenite crystal");
     }
 
     private static List<Integer> perCore(JsonObject row) {

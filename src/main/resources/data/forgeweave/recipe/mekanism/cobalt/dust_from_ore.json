@@ -1,4 +1,13 @@
 {
+  "type": "mekanism:enriching",
+  "input": {
+    "count": 1,
+    "tag": "c:ores/cobalt"
+  },
+  "output": {
+    "count": 2,
+    "id": "forgeweave:cobalt_dust"
+  },
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
@@ -12,14 +21,5 @@
       "type": "neoforge:item_exists",
       "item": "forgeweave:cobalt_dust"
     }
-  ],
-  "type": "mekanism:enriching",
-  "input": {
-    "count": 1,
-    "tag": "c:ores/cobalt"
-  },
-  "output": {
-    "count": 2,
-    "id": "forgeweave:cobalt_dust"
-  }
+  ]
 }
