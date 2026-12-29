@@ -3702,7 +3702,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Built from a blank pattern over a log. Lay a stamped pattern and a non-metal material "
                         + "on it and it carves the material into that part, showing the cost and the "
                         + "finished part's stats before you commit.\n\n"
-                        + "Costs are quoted in ingots' worth, and one ingot's worth is 144 units. A "
+                        + "Costs are quoted in ingots' worth. A "
                         + "head costs two ingots' worth, a handle or a binding one, a sign plate or a "
                         + "pan or a tough rod three, and a large head eight. Armor is carved here too: "
                         + "a helmet plating costs three, a chestplate six, leggings five, boots two and a "
