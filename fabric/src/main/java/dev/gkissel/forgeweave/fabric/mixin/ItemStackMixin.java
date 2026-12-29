@@ -78,7 +78,7 @@ abstract class ItemStackMixin implements ItemStackExtension {
     @Override
     public ItemAttributeModifiers getAttributeModifiers() {
         ItemStack self = (ItemStack) (Object) this;
-        return ItemHooks.attributes(self, self.getComponents().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY));
+        return ItemHooks.attributes(self, self.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY));
     }
 
     // ---------------------------------------------------------------- questions passed on to the item
