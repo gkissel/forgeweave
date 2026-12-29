@@ -6,4 +6,4 @@ mod local a8c26383e291016193a8109f319ada8a9dcb66cf205f8604d0e44b1394dc87819b84de
 material forgeweave:stellar_steel forgeweave:stellar_neutronium forgeweave:stellar_dark_matter forgeweave:star_shard
 recipes 2499
 recipes-off 2499
-materials 88
+materials 89

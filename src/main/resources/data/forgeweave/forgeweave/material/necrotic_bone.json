@@ -9,6 +9,17 @@
     "durability": 0
   },
   "extra_durability": 13,
+  "bow": {
+    "drawspeed": 0.9,
+    "range": 1.1,
+    "bonus_damage": 0.5
+  },
+  "plating": {
+    "helmet": { "durability": 99, "armor": 2.0 },
+    "chestplate": { "durability": 144, "armor": 5.0 },
+    "leggings": { "durability": 135, "armor": 4.0 },
+    "boots": { "durability": 117, "armor": 1.0 }
+  },
   "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
   "traits": {

@@ -1456,7 +1456,7 @@ class MaterialTest {
     /**
      * Checklist line 213, taken from the shipped data where the checklist text disagrees: the
      * checklist names steel, tungsten, knightmetal and certus quartz, but cobalt carries
-     * {@code melee_protection} too.
+     * {@code melee_protection} too. Diamond joined with issue #1710.
      */
     @Test
     void meleeProtectionRosterMatchesTheShippedData() throws Exception {
@@ -1470,7 +1470,7 @@ class MaterialTest {
                 }
             }
         }
-        assertEquals(java.util.Set.of("certus_quartz", "cobalt", "knightmetal", "steel", "tungsten"), roster);
+        assertEquals(java.util.Set.of("certus_quartz", "cobalt", "diamond", "knightmetal", "steel", "tungsten"), roster);
     }
 
     /**

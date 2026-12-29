@@ -20,4 +20,4 @@ without Apotheosis-*.jar Apothic*.jar
 upgrade-from modrinth forgeweave mc1.21.1-v1.1.4 cf0319436d2662032e0b019892ecbb8365e279f8742c1d853f37109d32fd80f91a63a928ca2eba3279dd715f8db1911dd34ec6f213b898f9aa6d4412b3dae90b forgeweave-1.1.4.jar
 recipes 11161
 recipes-off 10959
-materials 135
+materials 136

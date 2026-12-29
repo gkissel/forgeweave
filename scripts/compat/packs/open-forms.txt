@@ -18,4 +18,4 @@ mod modrinth owo-lib 0.12.15.6-beta.1+1.21 fc843ef350c4af6748d9fd6ecd3c28f96262c
 material forgeweave:lead forgeweave:titanium forgeweave:uranium forgeweave:tin forgeweave:silver forgeweave:nickel
 recipes 9923
 recipes-off 9803
-materials 105
+materials 106

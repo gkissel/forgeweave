@@ -33,14 +33,14 @@ import dev.gkissel.forgeweave.config.ForgeweaveConfig;
  *
  * <p>A material's id is not enough to tell which items are its own, so items and fluids have their
  * own tables. {@code seared_stone} is also the seared block and upstream's molten seared stone,
- * {@code emerald} is also upstream's molten emerald, and {@code necrotic_bone} is upstream's modifier
+ * {@code emerald} is also upstream's molten emerald, {@code diamond} is also upstream's modifier, and {@code necrotic_bone} is upstream's modifier
  * item. None of those is gated. The tables hold only the metals' item families, the nahuatl board
  * and the fluids 1.12 had no counterpart for.
  */
 public enum MaterialFamily {
     MODERN(() -> ForgeweaveConfig.MODERN_MATERIALS,
-            List.of("amethyst", "amethyst_bronze", "ancient", "bamboo", "basalt", "chorus", "emerald",
-                    "hepatizon", "leather", "nahuatl", "necrotic_bone", "netherite", "phantom_membrane",
+            List.of("amethyst", "amethyst_bronze", "ancient", "bamboo", "basalt", "chorus", "diamond",
+                    "emerald", "hepatizon", "leather", "nahuatl", "necrotic_bone", "netherite", "phantom_membrane",
                     "queens_slime", "rose_gold", "seared_stone", "slimewood", "wool"),
             List.of("amethyst_bronze", "hepatizon", "queens_slime", "rose_gold"),
             List.of("nahuatl_board"),
