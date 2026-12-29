@@ -3,7 +3,7 @@
 # The upgrade pass loads a world the previous release saved (lines 17, 18).
 
 recipes 2439
-materials 84
+materials 85
 no-material forgeweave:zinc forgeweave:brass forgeweave:andesite_alloy forgeweave:rose_quartz
 no-material forgeweave:infused_alloy forgeweave:reinforced_alloy forgeweave:atomic_alloy forgeweave:hellforged
 no-material forgeweave:thaumium forgeweave:void_metal

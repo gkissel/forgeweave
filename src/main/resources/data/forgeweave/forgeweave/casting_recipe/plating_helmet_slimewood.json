@@ -1,0 +1,12 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plating_helmet",
+  "fluid": "forgeweave:molten_slime",
+  "amount": 432,
+  "result": {
+    "id": "forgeweave:plating_helmet",
+    "components": {
+      "forgeweave:material": "forgeweave:slimewood"
+    }
+  }
+}

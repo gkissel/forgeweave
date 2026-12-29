@@ -325,8 +325,8 @@ Fresh world, dedicated server, no cheats. Craft an **obsidian chestplate plating
 | --- | --- |
 | Pieces (D3, D9) | Exactly four: helmet, chestplate, leggings, boots. **Two parts each**: `plating_<piece>` (armor and durability) + `maille` (toughness, knockback resistance and the inner texture layer). Both give traits. The plating had all the stats until #1481, see § What each armor part gives. No fixed-material sets (travellers' gear, slimesuit, slime wings are non-goals). |
 | Part items | 4 platings + 1 maille; patterns and gold/clay casts for all five; Part Builder recipes for non-cast-only materials; smeltery casting for metals (D12 — same M2 flow, no crafting-table bootstrap). |
-| Plating materials (D10) | The 15 Forgeweave materials with a 1.20 `PlatingMaterialStats` row — iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, bronze, lead, silver, electrum, amethyst bronze, rose gold, obsidian, ancient — with per-piece `durability/armor/toughness/knockback_resistance` derived from the clone; plus **ardite, netherite, nahuatl** by interpolation (ardite ≈ cobalt, netherite > manyullyn, nahuatl ≈ obsidian; values proposed on the issue, maintainer-reviewed). 18 total. Wood/stone/bone/paper/etc. make no plating (parity). |
-| Maille materials (D11) | The 18 above + vine, chorus, **bone, cactus, blue slime vine** = 23. |
+| Plating materials (D10) | The 15 Forgeweave materials with a 1.20 `PlatingMaterialStats` row — iron, copper, cobalt, manyullyn, knightslime, pig iron, steel, bronze, lead, silver, electrum, amethyst bronze, rose gold, obsidian, ancient — with per-piece `durability/armor/toughness/knockback_resistance` derived from the clone; plus **ardite, netherite, nahuatl** by interpolation (ardite ≈ cobalt, netherite > manyullyn, nahuatl ≈ obsidian; values proposed on the issue, maintainer-reviewed). 18 total. This row used to leave out wood, stone, bone, paper and the other carved materials. **Superseded, 2026-12-29:** see § Every tool material makes armor. |
+| Maille materials (D11) | The 18 above + vine, chorus, **bone, cactus, blue slime vine** = 23. **Superseded, 2026-12-29**, by the same section. |
 | Material schema (D14, D17) | New `PartItem.Kind.PLATING`/`MAILLE`; `Material` gains `plating{helmet,chestplate,leggings,boots}` blocks, `maille` marker, and `traits.armor` (scoped list read by both plating and maille). New `ARMOR_STATS` data component (precedent `LAUNCHER_STATS`); `TOOL_STATS` shape untouched. `ToolConstants.Category.ARMOR`. |
 | Station (D13, reversed by issue #782, **restored 2026-09-18 by maintainer decision, issue #1006**) | The Tool Station **and** Tool Forge assemble armor (plating + maille, positional `ENTRIES` rows). Issue #782 briefly moved that onto a dedicated **Armor Station** block; #1006 retired it and brought armor back, with one change to D13 as written: the light set builds at either block, the heavy set (#735) is in `#forgeweave:large_tools` and so builds at the Tool Forge alone. The generic `ENTRIES`/`ToolConstants.Category.ARMOR` machinery was never duplicated, so #1006 is a deletion: the category gate in `ToolStationTabs#visible` and `ToolAssemblyRecipes#resolveAssembly` is gone and the large-tool gate already there answers for the heavy set. Armor Stations placed in existing worlds convert to Tool Stations, contents kept, through registry aliases on the block and item ids. |
 | ARMOR traits (D17) | 12 ported from the clone's ARMOR-scope table: iron projectile_protection · copper depth_protection · obsidian blast_protection · cobalt melee_protection · manyullyn warded · amethyst bronze crystalstrike · silver consecrated · knightslime overshield + overslime (#728: the clone's overslime pool, 50 per trait, -0.5 armor without an overslime_friend maille — blue slime vine, chorus — refilled with slime at the station; armor only) · bone piercing_guard · cactus thorns · chorus enderclearance · blue slime vine skyfall. The four protections share one implementation with the modifier of the same name (trait = level 1, parity). Materials without a clone ARMOR row keep only their general traits; general traits attach unfiltered — hooks that do not apply simply never fire. **Superseded in part by #1093 (maintainer rule, 2026-09-20), a standing decision: every material must carry a trait that does something on each side it can build, and the two must belong together — the same idea seen from the attacking side and from the defending side.** A general trait whose hooks are all on-hit or mining is no longer allowed to stand in for an armor trait; the material gets a companion on the missing side, in its `traits.armor` list or in a tool-side list, so a trait never shows on gear where it cannot act. Materials that build one side only need that side only, and no material gets invented armor stats to satisfy the rule. `TraitReachabilityTest#everySideAMaterialBuildsHasATraitThatWorksThere` is the guard; the pair chosen for each material, and why the two belong together, is in `docs/research/trait-pairing.md`. |
@@ -382,6 +382,35 @@ The maille and the heavy set's large plate gave traits and nothing else, and no 
 
 `ArmorPartRuleTest` and `ArmorKeptBonusGameTests` hold the rule, and `ArmorProgressionTest` holds the bands for mixes.
 
+#### Every tool material makes armor (maintainer decision, 2026-12-29)
+
+**The rule: a solid material that makes a tool head also makes plating, for light and heavy armor.** It replaces the roster of D10, which left out wood, stone and most carved materials. Nobody keeps a list: `ArmorMaterialTest` fails when a material has head stats and no plating. A new material needs both from the start.
+
+- What has no tool head still makes no plating: leaves, feathers, string, vines, wool, phantom membrane, sugar cane, blaze rods, end rods and ice. Leather is the one exception the other way, as in vanilla.
+- Where a part is made does not change. Carved materials use the Part Builder and metals are cast.
+- The war mace head is still cast only, from a cast that takes a Heavy Core (#1044).
+- Paper makes plating and no maille. It gives a modifier slot, and a maille costs two ingots' worth, so eight sheets of paper would add a slot to every good piece.
+- Bow strings, arrow shafts and fletchings keep their own materials, as in Tinkers' Construct 2. Necrotic bone and seared stone now make bow limbs.
+
+| Armor of a set | Materials | Trait on armor |
+| --- | --- | --- |
+| 3 | Paper | Writable |
+| 5 | Wood, bamboo, sponge | Ecological; sponge has Bracing Plate |
+| 7 | Cactus, netherrack, chorus, firewood, slime, blue slime, magma slime | Thorns, Fire Protection, Enderclearance, Fire Protection, Ecological, Ecological, Fire Protection |
+| 8 | Stone, flint, basalt, bone | Cheap, Piercing Guard, Heft, Piercing Guard |
+| 10 | Graphite | Blightward |
+| 12 | Necrotic bone, prismarine | Restore, Tideward |
+| 15 | Endstone, slimewood, star shard | Enderclearance, Overgrowth and Overslime, Temperward |
+| 15.8 to 19.3 | Elementarium's six metals, between iron and tungsten like their other numbers | The armor half of each tool trait's pair |
+
+Overslime takes 0.5 off each slimewood piece, as it does on queen's slime. Only Elementarium's metals have toughness or knockback resistance. Durability follows vanilla's 11 / 16 / 15 / 13 per piece.
+
+**Wood stays at the bottom.** The materials at 3 and 5 protect less than vanilla leather and less than every metal that has to be cast, mods' included. `ArmorProgressionTest` names them in `BEFORE_LEATHER` and holds that. Necrotic bone and endstone are named there too, because they sit below vanilla's set for their mining level.
+
+**Shields** give the traits a material gives worn armor, so a new armor list also changes new shields. Magma slime's Flammable only works in the hand that blocks: worn it would do nothing, and a shield would lose it. `traits.shield` is an optional list for that, and magma slime is the only one that has it. `ShieldTraitScopeTest` compares the shields of these materials before and after.
+
+**Heavy armor players already own** only gains. Its large plate counted as 0 armor when the material made no plating, and now counts for its own number. A trait that worked there stays: that is why slime's armor list repeats Ecological and why paper has no armor list. `ToolMaterialArmorGameTests` checks each of these materials.
+
 #### Trait follow-ups (#1097, maintainer decisions, 2026-09-20)
 
 The seven open items in `docs/research/trait-audit.md` are settled, and the two weak groups in
@@ -400,7 +429,7 @@ The seven open items in `docs/research/trait-audit.md` are settled, and the two 
 
 ### Non-goals for M4
 
-Travellers' gear, slimesuit, slime wings, shields (1.20 content, not mechanics) · DEFENSE slot type · 1.20 armor abilities · plating for non-metal materials beyond obsidian/ancient/nahuatl · Curios/Elytra integration (M8) · custom designer models (M9) · armor leveling (M7 plugs into `onDefend`) · an "armor forge" tier (the smeltery and the existing Tool Forge tier are the only gates). An armor station block stays a non-goal: issue #782 shipped one and issue #1006 retired it again on the maintainer's call — see the Station row above.
+Travellers' gear, slimesuit, slime wings, shields (1.20 content, not mechanics) · DEFENSE slot type · 1.20 armor abilities · Curios/Elytra integration (M8) · custom designer models (M9) · armor leveling (M7 plugs into `onDefend`) · an "armor forge" tier (the smeltery and the existing Tool Forge tier are the only gates). An armor station block stays a non-goal: issue #782 shipped one and issue #1006 retired it again on the maintainer's call — see the Station row above.
 
 ### CI and release gates
 
@@ -968,9 +997,9 @@ The settings sync when a player joins a server (maintainer decision, 2026-12-22)
 
 When both are true, the second case comes first and the first applies after the restart. The screen needs a server and a client that both have this feature. If either is older, the player gets NeoForge's own disconnect message, which lists every missing item.
 
-**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 48 of the 84 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
+**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 49 of the 85 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
 
-- `modernMaterials`: amethyst, amethyst bronze, ancient, bamboo, basalt, chorus, emerald, hepatizon, leather, nahuatl, necrotic bone, netherite, phantom membrane, queen's slime, rose gold, seared stone, slimewood and wool. Leather and wool are older than 1.12, but Tinkers' Construct 2 made no parts from them.
+- `modernMaterials`: amethyst, amethyst bronze, ancient, bamboo, basalt, chorus, diamond, emerald, hepatizon, leather, nahuatl, necrotic bone, netherite, phantom membrane, queen's slime, rose gold, seared stone, slimewood and wool. Leather and wool are older than 1.12, but Tinkers' Construct 2 made no parts from them.
 - `trackBMaterials`: the 11 Track B ores, their 18 alloys and atomic matter alloy. Off also stops the ores from generating, whatever `genTrackBOres` says.
 
 This is a second exception to D-M8-5's "materials are never toggled", and it keeps the reason for that rule. A material is never removed from the registry. With its group off, the stations, the smeltery, the crafting table and the planner refuse to make anything new of it, and the creative tabs, recipe viewers and book stop listing it. Tools, armor and parts that already exist keep their look and stats and can be repaired. No single material has an option, and a compat material is still gated by its own mod.
@@ -1032,7 +1061,7 @@ Thaumium sits low on the diamond rung because Thaumaturge's own thaumium tier ha
 | Stellar steel | `scc:stellar_steel_ingot` | 1400 / 9.6 / 8.5 | 1600 | Energized II | Star Hull |
 | Stellar neutronium | `scc:neutronium` | 2400 / 14 / 12 | 1800 | Kinetic II | Heavy |
 | Stellar dark matter | `scc:dark_matter` | 3600 / 16.5 / 15 | 2000 | Soul Rend III | Voidward II |
-| Star shard | `scc:star_shard` | 220 / 6.5 / 2.5 | not meltable, Part Builder | Keen Edge | no armor |
+| Star shard | `scc:star_shard` | 220 / 6.5 / 2.5 | not meltable, Part Builder | Keen Edge | Temperward |
 
 The issue gave stellar steel 9.0 mining speed and 7.5 damage. Both went up to clear plain netherite by a fifth, as every compat material on that rung has to. Mining speeds follow SCC's Stellar Drill at the star tier each metal belongs to: 9 untiered, 14 at Neutron Star and 16 at Singularity. SCC's gear runs on FE and has no durability, so the durability numbers are Forgeweave's own. Star Hull is new: 5% less fire and explosion damage per piece, 20% for a set, and no fall damage for a full set under the open sky at night. The names carry "Stellar" because `cosmic_neutronium` and `dark_matter` belong to Avaritia and ProjectE.
 
@@ -1049,7 +1078,7 @@ Four materials made of vanilla items. A player asked for leather bindings, bowst
 | Material | Item and value | Parts | Tool trait | Armor trait | Fletching trait |
 | --- | --- | --- | --- | --- | --- |
 | Leather | `minecraft:leather` 144 | handle 1.0 / 20, extra 30, bowstring 1.2, plating 1 / 3 / 2 / 1, maille | Heft | Bracing Plate | |
-| Bamboo | `minecraft:bamboo` 36, `#minecraft:bamboo_blocks` 324 | head 45 / 2.2 / 1.5, handle 1.1 / 15, extra 10, bow 1.2 / 0.9 / 0, arrow shaft 1.1 / 8 | Ecological | | |
+| Bamboo | `minecraft:bamboo` 36, `#minecraft:bamboo_blocks` 324 | head 45 / 2.2 / 1.5, handle 1.1 / 15, extra 10, bow 1.2 / 0.9 / 0, arrow shaft 1.1 / 8, plating 1 / 2 / 1 / 1, maille | Ecological | Ecological | |
 | Phantom membrane | `minecraft:phantom_membrane` 144 | extra 20, bowstring 1.1, fletching 0.9 / 1.25, maille | Duskmend | Skyfall | Featherglide |
 | Wool | `#minecraft:wool` 144 | extra 10, bowstring 0.8, fletching 0.7 / 1.3, maille | Heft | Heft | Leafsprung |
 
@@ -1058,6 +1087,25 @@ A block of bamboo is worth the nine bamboo it is crafted from. Bamboo planks, st
 Featherglide and Leafsprung do nothing except on an arrow, and until now a material could not give its fletching a trait of its own. `traits.fletching` is that list. It is optional and works like `traits.shaft`.
 
 All four are in the `modernMaterials` group (D-M8-28), so `general.classic` turns them off.
+
+### Diamond ([#1710](https://github.com/gkissel/forgeweave/issues/1710), maintainer decision, 2026-12-29)
+
+A player asked for diamond tools made in the smeltery. Tinkers' Construct 2 has diamond as a modifier only and melts none. The maintainer's decision: diamond is a material, shaped at the Part Builder and **never melted**. The modifier stays as it is.
+
+| | Diamond |
+| --- | --- |
+| Head durability / mining speed / attack damage | 700 / 7.5 / 4.0 |
+| Handle, extra, bow limb | 0.9 / 60, 60, 0.7 / 1.2 / 2.5 |
+| Plating | vanilla's diamond set: 3 / 8 / 6 / 3, toughness 2 a piece, durability 363 / 528 / 495 / 429 |
+| Mining level | Obsidian |
+| Traits | Armor Breaker on tools, Melee Protection on armor, the pair certus quartz has |
+
+- **One diamond is one ingot's worth, and a block is nine.** A full set costs 24 diamonds, as in vanilla. An emerald stays at 666, the 4.6 ingots it melts into, because that price is older than this decision.
+- The ingredient is the item `minecraft:diamond` and not `c:gems/diamond`, for the reason leather's is: other mods put gems of their own in shared tags.
+- It lasts long and mines well, and steel still hits harder.
+- A diamond on a worn diamond tool repairs it. On an undamaged one it is the modifier, which gives 500 durability, 1 attack damage and 0.5 mining speed there and no mining level, because the head has the modifier's highest level already. Emerald works the same way.
+- Emerald keeps melting because Tinkers' Construct 2 melts it. No emerald part was ever cast: molten emerald pours back into gems and blocks.
+- It is in the `modernMaterials` group (D-M8-28), so `general.classic` turns it off. The modifier is upstream's and stays on.
 
 ### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
 
@@ -1257,7 +1305,7 @@ Applies across all milestones; the M1 CI/release gates above are the first insta
 ### Performance budgets
 
 - Idle stations and an *unformed* smeltery cost ~zero tick time: block entities tick only while doing work. A *formed* smeltery keeps a once-a-second heartbeat alive regardless of melt work (issue #290's dropped-item pickup, upstream parity), which is still far below upstream's own forever-ticking cadence.
-- The material sync packet stays trivially small even at M6 scale (hundreds of materials). Measured by `MaterialSyncSizeTest`, budget 184 KB.
+- The material sync packet stays trivially small even at M6 scale (hundreds of materials). Measured by `MaterialSyncSizeTest`, budget 193 KB.
 - The `trait_definition` registry syncs beside it and has its own line since issue #1103, budget 12 KB, measured by `MaterialSyncSizeTest#shippedTraitDefinitionsFitTheirOwnSyncBudget`. Nothing measured it before, and the merge took the file count from 106 to 40.
 - Checked by a manual spark profile on the release-checklist dedicated server from M2 onward. No automated performance gates unless a shipped regression proves the need.
 

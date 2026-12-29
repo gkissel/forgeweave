@@ -28,6 +28,9 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.TagKey;
 
 import dev.gkissel.forgeweave.material.Material;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.material.MaterialDisplay;
+import dev.gkissel.forgeweave.material.ShippedMaterials;
 import dev.gkissel.forgeweave.menu.SideInventorySlots;
 
 /**
@@ -138,6 +141,33 @@ class StationPanelHoverTest {
         assertEquals(2, lines.stream().filter(line -> line == null).count(),
                 "a blank line between groups and none after the last, as upstream trims");
         assertFalse(lines.get(lines.size() - 1) == null, "no trailing spacer");
+    }
+
+    /** With obsidian in, the panel listed heads, handles, bindings and bow limbs, and never said it makes armor. */
+    @Test
+    void theMaterialPanelSaysWhatArmorAMaterialMakes() throws IOException {
+        Material obsidian = MaterialDisplay.lookup(ShippedMaterials.registries(),
+                Identifier.fromNamespaceAndPath("forgeweave", "obsidian")).orElseThrow();
+
+        List<String> noPattern = headings(StationText.materialStats(obsidian));
+        assertEquals(List.of("head", "handle", "extra", "bow", "plating", "maille"), noPattern);
+        List<String> chestplate = headings(StationText.materialStats(obsidian, ForgeweaveItems.PART_PLATING_CHESTPLATE.get()));
+        assertEquals(List.of("plating", "head", "handle", "extra", "bow", "maille"), chestplate, "the loaded part comes first");
+        assertEquals(StationText.platingStats(obsidian.plating().orElseThrow().chestplate()),
+                StationText.materialStats(obsidian, ForgeweaveItems.PART_PLATING_CHESTPLATE.get()).subList(1, 5),
+                "with the numbers of that very piece");
+        assertEquals(List.of("maille", "head", "handle", "extra", "bow", "plating"),
+                headings(StationText.materialStats(obsidian, ForgeweaveItems.PART_MAILLE.get())));
+        assertEquals(noPattern, headings(StationText.materialStats(obsidian, ForgeweaveItems.PART_PICKAXE_HEAD.get())),
+                "a tool part leaves upstream's order alone");
+        for (Component line : StationText.materialStats(obsidian)) {
+            assertTrue(line == null || line.getStyle().isUnderlined() || hoverText(line) != null, line + " explains nothing on hover");
+        }
+    }
+
+    private static List<String> headings(List<Component> lines) {
+        return lines.stream().filter(line -> line != null && line.getStyle().isUnderlined())
+                .map(line -> line.getString().replace("tooltip.forgeweave.stat_type.", "")).toList();
     }
 
     // ------------------------------------------------------------------ who asks about them
