@@ -298,9 +298,11 @@ public final class ForgeweaveCreativeTab {
         output.accept(ForgeweaveItems.INGOT_COBALT.get());
         output.accept(ForgeweaveItems.NUGGET_COBALT.get());
         output.accept(ForgeweaveItems.RAW_COBALT.get());
+        output.accept(ForgeweaveItems.RAW_COBALT_BLOCK.get()); // #1709
         output.accept(ForgeweaveItems.INGOT_ARDITE.get());
         output.accept(ForgeweaveItems.NUGGET_ARDITE.get());
         output.accept(ForgeweaveItems.RAW_ARDITE.get());
+        output.accept(ForgeweaveItems.RAW_ARDITE_BLOCK.get()); // #1709
         output.accept(ForgeweaveItems.INGOT_MANYULLYN.get());
         output.accept(ForgeweaveItems.NUGGET_MANYULLYN.get());
         output.accept(ForgeweaveItems.INGOT_ROSE_GOLD.get());

@@ -2358,7 +2358,9 @@ rather than upstream ports, per the maintainer decision comment on issue #103 (2
   `netherite_scrap.png` recoloured yellowish-orange and brightened, both via
   `scripts/recolor_raw_ore.py`, which scales saturation/value by the ratio of a target average
   (matched to this repo's own cobalt/ardite ingot art) to the source average so each source pixel's
-  shading and highlights are preserved. Their melting recipes and `c:raw_materials/*` tags exist for
+  shading and highlights are preserved. Their storage blocks `raw_cobalt_block.png` and
+  `raw_ardite_block.png` (issue #1709) are original art, drawn pixel by pixel in
+  `scripts/generate_raw_metal_blocks.py`. The two items' melting recipes and `c:raw_materials/*` tags exist for
   a future ore-block issue to make reachable in survival; they are not obtainable through any recipe
   shipped in this PR.
 - **`ForgeweaveItemTagsProvider` is new** (issue #103): puts the four metals' ingot/nugget/raw items
