@@ -56,7 +56,7 @@ public final class StandPreview {
     public static final int SCALE = 35;
     /** Upstream's grab box: {@code scale + 30} wide, {@code scale * 2} tall, {@code 5}px past the feet. */
     private static final int GRAB_PAD = 30;
-    private static final int GRAB_DROP = 5;
+    static final int GRAB_DROP = 5;
     /** Upstream {@code ToolTableScreen#mouseDragged}: {@code angle += (mouseX - last) / 10f}. */
     private static final float DEGREES_PER_PIXEL = 1 / 10f;
     /** {@code armorStandLastMouseX = -1}: no drag in progress, so the next move sets the origin. */
@@ -87,6 +87,7 @@ public final class StandPreview {
     private int x;
     private int y;
     private int scale = SCALE;
+    private int width = SCALE + GRAB_PAD;
     private float angle;
     private boolean grabbed;
     private double lastMouseX = NO_DRAG;
@@ -96,9 +97,15 @@ public final class StandPreview {
      * resize: the pose the player dragged the stand into survives, only the position moves.
      */
     public void open(@Nullable Level level, int x, int y, int scale) {
+        open(level, x, y, scale, scale + GRAB_PAD);
+    }
+
+    /** As above with a grab box no wider than {@code width}, for a stand between other things to click. */
+    void open(@Nullable Level level, int x, int y, int scale, int width) {
         this.x = x;
         this.y = y;
         this.scale = scale;
+        this.width = width;
         if (level == null) {
             return; // no client level to build an entity against; nothing to preview yet either
         }
@@ -212,13 +219,16 @@ public final class StandPreview {
      * without a client.
      */
     public static Rect2i box(int x, int y, int scale) {
-        int width = scale + GRAB_PAD;
+        return box(x, y, scale, scale + GRAB_PAD);
+    }
+
+    static Rect2i box(int x, int y, int scale, int width) {
         int height = scale * 2;
         return new Rect2i(x - width / 2, y - height + GRAB_DROP, width, height);
     }
 
     public Rect2i bounds() {
-        return box(x, y, scale);
+        return box(x, y, scale, width);
     }
 
     public boolean isMouseOver(double mouseX, double mouseY) {

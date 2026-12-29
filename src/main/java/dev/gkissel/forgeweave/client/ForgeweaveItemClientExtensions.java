@@ -102,7 +102,8 @@ public final class ForgeweaveItemClientExtensions {
      * getArmorLayerTintColor} once per {@link ArmorMaterial.Layer} pass, and each pass gets its own
      * part's {@code Material.color} over the shared gray base ({@link ArmorPieceItem#layerMaterial}),
      * the same colour {@link ForgeweaveItemColors} puts on the item sprite. A stack without
-     * materials returns white, vanilla's untinted answer. The marks pass is never tinted, and is skipped
+     * materials returns white, vanilla's untinted answer, and so does a pass that draws its material's
+     * finish ({@link WornMaterials}), since that texture is colored already. The marks pass is never tinted, and is skipped
      * on a piece that has none ({@link WornModifierMarks}). A heavy piece also swaps in
      * {@link HeavyArmorModel}; NeoForge copies the wearer's pose and part visibility onto it.
      */
@@ -130,6 +131,10 @@ public final class ForgeweaveItemClientExtensions {
                     int fallbackColor) {
                 if (layer == ArmorPieceItem.MARKS_LAYER) {
                     return WornModifierMarks.of(stack).isEmpty() ? 0 : -1; // 0 skips the pass.
+                }
+                if (stack.getItem() instanceof ArmorPieceItem piece && WornMaterials.texture(stack, layer, layerIdx,
+                        piece.getEquipmentSlot() == EquipmentSlot.LEGS) != null) {
+                    return -1; // The finished texture has the material's color in it.
                 }
                 return ForgeweaveItemColors.opaqueMaterialColor(ArmorPieceItem.layerMaterial(stack, layerIdx));
             }
