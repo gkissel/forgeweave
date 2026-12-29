@@ -1,0 +1,9 @@
+# Every line must print its PASS label.
+execute if data block 65 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:160,id:"forgeweave:molten_silver"}]}} run say PASS melted 160 mB from an ingot and a nugget
+execute if data block 73 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:1512,id:"forgeweave:molten_silver"}]}} run say PASS melted 1512 mB from a block and raw silver
+execute if data block 81 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:432,id:"forgeweave:molten_silver"}]}} run say PASS melted 432 mB from both ores
+execute if data block 89 -59 1 {melting:{Items:[{id:"tensura:mithril_ingot"}]},tank:{fluids:[{amount:1944,id:"forgeweave:molten_silver"}]}} run say PASS melted 1944 mB from raw silver blocks and left the mithril
+execute if data block 100 -60 1 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:silver"}}} run say PASS cast a silver pickaxe head
+execute if data block 104 -60 1 {output:{count:1,id:"tensura:silver_ingot"}} run say PASS cast a silver ingot
+execute if data block 108 -60 1 {output:{count:1,id:"tensura:silver_nugget"}} run say PASS cast a silver nugget
+execute if data block 112 -60 1 {output:{count:1,id:"tensura:silver_block"}} run say PASS cast a silver block
