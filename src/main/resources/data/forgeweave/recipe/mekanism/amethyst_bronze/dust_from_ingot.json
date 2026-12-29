@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modernMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:amethyst_bronze_dust"
+    }
+  ],
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "tag": "c:ingots/amethyst_bronze"
+  },
+  "output": {
+    "count": 1,
+    "id": "forgeweave:amethyst_bronze_dust"
+  }
+}

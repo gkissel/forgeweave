@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "occultism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modernMaterials"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "occultismRituals"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/queens_slime"
+      }
+    }
+  ],
+  "type": "occultism:crushing",
+  "crushing_time": 200,
+  "ignore_crushing_multiplier": true,
+  "ingredient": "#c:ingots/queens_slime",
+  "result": {
+    "type": "occultism:tag",
+    "count": 1,
+    "tag": "c:dusts/queens_slime"
+  }
+}
