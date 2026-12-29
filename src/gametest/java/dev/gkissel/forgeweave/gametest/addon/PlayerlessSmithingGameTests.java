@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -770,10 +771,13 @@ public class PlayerlessSmithingGameTests {
     }
 
     private static void assertKept(GameTestHelper helper, ItemStack before, ItemStack after, Set<DataComponentType<?>> except) {
-        Stream.concat(before.getComponents().keySet().stream(), after.getComponents().keySet().stream())
+        // What is stored. ItemStack#get also shows the attributes, which a broken tool doesn't have (StoredAttributes).
+        DataComponentMap had = before.getComponents();
+        DataComponentMap has = after.getComponents();
+        Stream.concat(had.keySet().stream(), has.keySet().stream())
                 .filter(type -> !except.contains(type))
-                .forEach(type -> helper.assertTrue(Objects.equals(before.get(type), after.get(type)),
-                        type + " was " + before.get(type) + ", now " + after.get(type)));
+                .forEach(type -> helper.assertTrue(Objects.equals(had.get(type), has.get(type)),
+                        type + " was " + had.get(type) + ", now " + has.get(type)));
     }
 
     /** The parts of {@code gear}, one material each, or all of the same. */
