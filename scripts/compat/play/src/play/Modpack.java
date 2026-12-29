@@ -160,6 +160,9 @@ final class Modpack {
             bot.waitFor("the station to be set down", () -> !bot.mc().level.getBlockState(beside).isAir(), 40);
         }
         bot.key(bot.mc().options.keyShift, false);
+        if (bot.screen() != null) {
+            bot.close(); // it opened the station instead
+        }
         bot.log("Carry On " + (lifted ? "lifted the Tool Station and set it down as " + bot.state(beside) : "leaves the Tool Station alone"));
     }
 
@@ -174,7 +177,7 @@ final class Modpack {
             }
         }
         bot.ticks(5);
-        bot.mine(ore, 400);
+        check("the ore must break", bot.mine(ore, 400));
         bot.ticks(20);
         long left = bot.find(state -> state.is(Blocks.IRON_ORE), 100).stream().filter(pos -> pos.closerThan(ore, 6)).count();
         for (var key : bot.mc().options.keyMappings) {

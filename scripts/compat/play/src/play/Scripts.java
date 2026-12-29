@@ -6,6 +6,7 @@ final class Scripts {
         switch (name) {
             case "loop" -> new Survival(bot).loop();
             case "guest" -> new Survival(bot).guest();
+            case "guest-after-restart" -> new Survival(bot).guestAfterRestart();
             case "after-restart" -> new Survival(bot).afterRestart();
             case "deaths" -> new Deaths(bot).run();
             case "shaders" -> new Shaders(bot).run();

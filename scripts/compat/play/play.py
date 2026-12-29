@@ -416,7 +416,8 @@ def survival(options):
         shutil.rmtree(folder, ignore_errors=True)
         shutil.rmtree(shared, ignore_errors=True)
     shared.mkdir(parents=True, exist_ok=True)
-    (shared / 'host-done').unlink(missing_ok=True)
+    for mark in ('host-done', 'host-dies'):
+        (shared / mark).unlink(missing_ok=True)
     bot = driver('fabric', options.fabric_jar)
     server_mods = [fabric_api(), options.fabric_jar, *options.mods]
     server = Server(folder / 'server', 'fabric', [mod for mod in server_mods if runs_on(mod, 'server')],
@@ -429,7 +430,8 @@ def survival(options):
         clients.append(host)
         guest = None
         if options.guest:
-            guest = Client('Guest', folder / 'guest', 'fabric', client_mods, 'guest', shared, properties={'play.minutes': str(options.minutes)}.items())
+            guest = Client('Guest', folder / 'guest', 'fabric', client_mods, 'guest', shared, 
+                           properties={'play.minutes': str(options.minutes), 'play.from': options.step}.items())
             clients.append(guest)
         passed = host.wait(4 * 3600)
         if guest:
@@ -448,7 +450,9 @@ def survival(options):
             server.start()
             again = Client('Host', folder / 'host', 'fabric', client_mods, 'after-restart', shared)
             clients.append(again)
-            passed = again.wait(900)
+            if options.guest:
+                clients.append(Client('Guest', folder / 'guest', 'fabric', client_mods, 'guest-after-restart', shared))
+            passed = all([client.wait(900) for client in clients])
             report('server log after the restart', server.text())
     finally:
         for client in clients:

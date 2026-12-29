@@ -101,12 +101,23 @@ final class Survival {
     void guest() throws IOException {
         bot.join(System.getProperty("play.server"));
         bot.command("gamemode survival");
-        settle();
-        stations();
-        firstPickaxe();
+        if (System.getProperty("play.from", "").isEmpty()) {
+            settle();
+            stations();
+            firstPickaxe();
+        } else {
+            base = read("guest-base.txt");
+        }
         // Whatever the host is doing, look at the same stations and walk in and out of its chunks.
         long until = System.nanoTime() + Long.getLong("play.minutes", 0) * 60_000_000_000L;
         while (!Files.exists(shared.resolve("host-done")) || System.nanoTime() < until) {
+            if (Files.exists(shared.resolve("host-dies"))) { // or the visitor picks up what the host lost
+                bot.command("gamemode creative");
+                bot.standAt(surface(base.offset(60, 0, 60)));
+                bot.ticks(100);
+                bot.command("gamemode survival");
+                continue;
+            }
             if (Files.exists(shared.resolve("base.txt"))) {
                 visit(read("base.txt"));
             }
@@ -119,6 +130,16 @@ final class Survival {
                 bot.ticks(200);
             }
         }
+        Files.writeString(shared.resolve("guest-belongings.txt"), bot.belongings());
+        bot.leave();
+    }
+
+    void guestAfterRestart() throws IOException {
+        bot.join(System.getProperty("play.server"));
+        String before = Files.readString(shared.resolve("guest-belongings.txt"));
+        String after = bot.belongings();
+        check("the guest's belongings changed over the restart, before:\n" + before + "after:\n" + after, Bot.same(before, after));
+        bot.log("restart: the guest's belongings are as they were");
         bot.leave();
     }
 
@@ -807,6 +828,8 @@ final class Survival {
 
     /** Dies five times of falls, and finds all it had on the ground each time. */
     private void death() {
+        mark("host-dies", true);
+        bot.ticks(200);
         bot.standAt(surface(base.offset(3, 0, 5)));
         bot.ticks(60);
         bot.command("kill @e[type=item]"); // what earlier steps left lying
@@ -838,6 +861,7 @@ final class Survival {
             bot.standAt(grave);
         }
         bot.log("died of 5 falls and picked everything up again each time");
+        mark("host-dies", false);
         bot.hold(item("forgeweave:boots"));
         bot.press(bot.mc().options.keyUse);
         bot.ticks(20);
@@ -856,6 +880,18 @@ final class Survival {
             all.merge(item, Integer.parseInt(line.substring(0, line.indexOf(' '))), Integer::sum);
         }
         return all;
+    }
+
+    private void mark(String name, boolean on) {
+        try {
+            if (on) {
+                Files.writeString(shared.resolve(name), "");
+            } else {
+                Files.deleteIfExists(shared.resolve(name));
+            }
+        } catch (IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
+        }
     }
 
     private void dimension() {
@@ -898,13 +934,17 @@ final class Survival {
 
     /** An hour of the game's time with everybody on, run as fast as the server can. */
     private void hour() {
+        mark("host-dies", true); // at this pace the second player's client cannot keep up
+        bot.ticks(200);
         String before = bot.belongings();
         long from = bot.get(() -> bot.mc().level.getGameTime());
         long began = System.nanoTime();
         bot.command("tick sprint 72000");
         bot.waitFor("an hour of game time", () -> bot.mc().level.getGameTime() >= from + 72000, 20 * 1800);
         bot.ticks(60);
-        check("belongings changed in an hour, before:\n" + before + "after:\n" + bot.belongings(), Bot.same(before, bot.belongings(), Integer.MAX_VALUE));
+        check("belongings changed in an hour, before:\n" + before + "after:\n" + bot.belongings(),
+                owned(sorted(before)).equals(owned(sorted(bot.belongings())))); // an animal hit before may die now and pay out XP
+        mark("host-dies", false);
         check("the smeltery must still be formed", bot.get(() -> coreEntity() != null && coreEntity().isFormed()));
         bot.log("an hour of game time went by in " + (System.nanoTime() - began) / 1_000_000_000 + " s");
     }
