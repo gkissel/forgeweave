@@ -1,0 +1,45 @@
+package dev.gkissel.forgeweave.fabric.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+
+import dev.gkissel.forgeweave.fabric.event.EndermanAngerEvent;
+import dev.gkissel.forgeweave.fabric.event.EntityTeleportEvent;
+import dev.gkissel.forgeweave.fabric.event.NeoForge;
+import dev.gkissel.forgeweave.fabric.event.TeleportHolder;
+
+@Mixin(Enderman.class)
+abstract class EndermanMixin {
+
+    /** Past the check for a pumpkin on the player's head. */
+    @Inject(method = "isBeingStaredBy", cancellable = true, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/monster/Enderman;isLookingAtMe(Lnet/minecraft/world/entity/LivingEntity;DZZ[D)Z"))
+    private void forgeweave$staredAt(Player player, CallbackInfoReturnable<Boolean> cir) {
+        if (NeoForge.EVENT_BUS.post(new EndermanAngerEvent((Enderman) (Object) this, player)).isCanceled()) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @WrapMethod(method = "teleport(DDD)Z")
+    private boolean forgeweave$teleport(double x, double y, double z, Operation<Boolean> original) {
+        TeleportHolder self = (TeleportHolder) this;
+        self.forgeweave$teleport(EntityTeleportEvent.EnderEntity::new);
+        try {
+            return original.call(x, y, z);
+        } finally {
+            self.forgeweave$teleport(null);
+        }
+    }
+}

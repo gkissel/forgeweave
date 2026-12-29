@@ -1,0 +1,4 @@
+# Lines a clean Fabric server logs at WARN or above without anything being wrong with our data.
+# `<Python regular expression> :: <reason>` a line, matched with re.search.
+No key layers in MapLike\[\{\}\]$ :: vanilla, on both loaders: the servers use a flat world without layer settings
+SERVER IS RUNNING IN OFFLINE/INSECURE MODE|no attempt to authenticate usernames|ability for hackers to connect|set "online-mode" to "true" :: vanilla, on both loaders: the servers run offline

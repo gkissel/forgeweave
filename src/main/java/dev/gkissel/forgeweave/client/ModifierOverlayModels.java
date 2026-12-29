@@ -27,7 +27,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.neoforge.client.model.quad.BakedColors;
 import net.neoforged.neoforge.client.model.quad.QuadTransforms;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -358,16 +357,7 @@ public final class ModifierOverlayModels {
                 .translate(-0.5f, -0.5f, -0.5f));
         List<BakedQuad> baked = new ArrayList<>(ammoQuads.size());
         for (BakedQuad quad : ammoQuads) {
-            BakedQuad placed = QuadTransforms.applyTransformation(quad, transformation);
-            BakedQuad.MaterialInfo info = placed.materialInfo();
-            BakedColors colors = info.isTinted() ? BakedColors.of(ammoColors.applyAsInt(info.tintIndex()))
-                    : placed.bakedColors();
-            baked.add(new BakedQuad(placed.position0(), placed.position1(), placed.position2(), placed.position3(),
-                    placed.packedUV0(), placed.packedUV1(), placed.packedUV2(), placed.packedUV3(), placed.direction(),
-                    new BakedQuad.MaterialInfo(info.sprite(), info.layer(), info.itemRenderType(), info.itemGlintRenderType(),
-                            info.itemGlintSpecialRenderType(), -1, info.shadeDirectionOverride(),
-                            info.lightEmission(), info.ambientOcclusion()),
-                    placed.bakedNormals(), colors));
+            baked.add(ForgeweaveQuads.placed(quad, transformation, ammoColors));
         }
         return baked;
     }

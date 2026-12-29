@@ -75,8 +75,8 @@ final class CasterCategory implements IRecipeCategory<CasterDisplay> {
             builder.addInputSlot(CasterPage.inputX(recipe, index), CasterPage.SLOT_Y).addItemStacks(
                     recipe.inputs(index).stream().map(stack -> stack.copyWithCount(count)).toList());
             builder.addSlot(RecipeIngredientRole.RENDER_ONLY, CasterPage.fluidX(recipe, index), CasterPage.FLUID_Y)
-                    .setFluidRenderer(1, false, CasterPage.FLUID_SIZE, CasterPage.FLUID_SIZE)
-                    .addFluidStack(recipe.fluid(index), counts.fluidAmounts().get(index));
+                    .setFluidRenderer(JeiFluids.amount(1), false, CasterPage.FLUID_SIZE, CasterPage.FLUID_SIZE)
+                    .addFluidStack(recipe.fluid(index), JeiFluids.amount(counts.fluidAmounts().get(index)));
         }
         builder.addOutputSlot(CasterPage.OUTPUT_X, CasterPage.SLOT_Y).addItemStack(counts.outputs().getFirst());
         if (counts.outputs().size() > 1) {
