@@ -390,7 +390,8 @@ public final class ForgeweaveConfig {
      * part back to the player. Default {@code true}, which is the behaviour issue #813 added and
      * every existing world already has; {@code false} is upstream 1.12's own behaviour, where {@code
      * ToolBuilder#tryReplaceToolParts} never reconstructs an {@code ItemStack} for the part it
-     * overwrites, so it is simply lost.
+     * overwrites, so it is simply lost. Even at {@code true}, a damaged tool uses up a part that pays
+     * for its repairs.
      *
      * <p>Covers only the plain displaced part. An upgrade a registered {@code tool.UpgradeHosts} host
      * reclaims (a Mekanism module, a Draconic module) joins the same {@code displacedParts} list but
@@ -1186,8 +1187,9 @@ public final class ForgeweaveConfig {
                 .define("modifiers", true);
         RETURN_EXCHANGED_PARTS = builder
                 .comment("If true, a part exchange at the Tool Station or Tool Forge hands the part it displaced",
-                        "back to the player. This is the default and matches every existing world. Set to false",
-                        "for upstream 1.12's own behaviour, where the displaced part is simply lost. Either way,",
+                        "back to the player. This is the default. The exception is a damaged tool or armor piece:",
+                        "it uses up a part that pays for its repairs, such as a head or a plating. Set to false",
+                        "for upstream 1.12's own behaviour, where the displaced part is always lost. Either way,",
                         "an upgrade a partner mod's module container had to give up because the new part set",
                         "can no longer carry it is unaffected and always comes back.")
                 .define("returnExchangedParts", true);

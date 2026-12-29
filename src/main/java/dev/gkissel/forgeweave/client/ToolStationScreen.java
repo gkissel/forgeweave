@@ -534,10 +534,10 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         if (!subject.isEmpty()) {
             describeTool(subject);
             if (subject == output) {
-                // First in the panel, so it is read without scrolling before the result is taken: an old
-                // armor piece loses its kept bonus to the first swap (#1481), a stronger modifier takes
-                // the place of a weaker one (#1498).
-                List<Component> lines = new ArrayList<>();
+                // First in the panel, so it is read without scrolling before the result is taken: a
+                // damaged tool uses up its old head, an old armor piece loses its kept bonus to the
+                // first swap (#1481), a stronger modifier takes the place of a weaker one (#1498).
+                List<Component> lines = new ArrayList<>(StationText.usedUpPartWarnings(head, output));
                 StationText.swapWarning(registries(), head, output).ifPresent(lines::add);
                 lines.addAll(StationText.replacedModifiers(head, output));
                 if (!lines.isEmpty()) {
