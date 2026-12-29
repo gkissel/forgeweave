@@ -6,16 +6,21 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
@@ -451,6 +456,9 @@ public class EnergizedTankGameTests {
 
     // ------------------------------------------------------------------ the look of the block
 
+    /** Far from every test, so nothing has loaded these chunks. */
+    private static final int OLD_CHUNK = 4_000;
+
     private static void assertLook(GameTestHelper helper, int charge, boolean heating, boolean overdrive, String when) {
         BlockState state = helper.getBlockState(TANK_A);
         helper.assertValueEqual(state.getValue(EnergizedTankBlock.CHARGE), charge, "charged turns " + when);
@@ -531,6 +539,88 @@ public class EnergizedTankGameTests {
         helper.succeed();
     }
 
+    /** The same through the real thing: a chunk on disk whose tank has no charge yet, read by the server. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aChunkFromAnOlderWorldLoadsItsTank(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos from = new ChunkPos(OLD_CHUNK, OLD_CHUNK);
+        ChunkPos to = new ChunkPos(OLD_CHUNK + 64, OLD_CHUNK);
+        BlockPos first = from.getBlockAt(4, 100, 4);
+        BlockPos second = to.getBlockAt(4, 100, 4);
+
+        level.getChunk(from.x, from.z);
+        level.setBlockAndUpdate(first, SearedTier.withTier(ForgeweaveBlocks.ENERGIZED_TANK.get().defaultBlockState(), SmelteryCore.DEEP));
+        EnergizedTankBlockEntity written = (EnergizedTankBlockEntity) level.getBlockEntity(first);
+        written.sample().fill(new FluidStack(Fluids.LAVA, EnergizedTankBlockEntity.SAMPLE_CAPACITY), IFluidHandler.FluidAction.EXECUTE);
+        written.buffer().receiveEnergy(FULL * 3 / 5, false);
+
+        CompoundTag chunk = ChunkSerializer.write(level, level.getChunk(from.x, from.z));
+        level.setBlockAndUpdate(first, Blocks.AIR.defaultBlockState());
+        chunk.putInt("xPos", to.x);
+        chunk.putInt("zPos", to.z);
+        int tanks = 0;
+        for (Tag section : chunk.getList("sections", Tag.TAG_COMPOUND)) {
+            for (Tag block : ((CompoundTag) section).getCompound("block_states").getList("palette", Tag.TAG_COMPOUND)) {
+                if (((CompoundTag) block).getString("Name").equals("forgeweave:energized_tank")) {
+                    CompoundTag properties = ((CompoundTag) block).getCompound("Properties");
+                    properties.remove("charge");
+                    properties.remove("heating");
+                    helper.assertValueEqual(properties.size(), 2, "the properties a tank had before, in " + properties);
+                    tanks++;
+                }
+            }
+        }
+        helper.assertValueEqual(tanks, 1, "tanks in the written chunk");
+        ListTag entities = chunk.getList("block_entities", Tag.TAG_COMPOUND);
+        helper.assertValueEqual(entities.size(), 1, "block entities in the written chunk");
+        entities.getCompound(0).putInt("x", second.getX());
+        entities.getCompound(0).putInt("z", second.getZ());
+
+        level.getChunkSource().chunkMap.write(to, chunk).join();
+        level.setChunkForced(to.x, to.z, true);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.isLoaded(second), "the old chunk must load");
+            BlockState state = level.getBlockState(second);
+            helper.assertTrue(state.is(ForgeweaveBlocks.ENERGIZED_TANK.get()), "the tank must still stand, got " + state);
+            helper.assertValueEqual(state.getValue(EnergizedTankBlock.CHARGE), 3, "charged turns once the old chunk is loaded");
+            helper.assertValueEqual(SearedTier.tierOf(state), SmelteryCore.DEEP, "the tier of the tank in the old chunk");
+            EnergizedTankBlockEntity tank = (EnergizedTankBlockEntity) level.getBlockEntity(second);
+            helper.assertValueEqual(tank.buffer().getEnergyStored(), FULL * 3 / 5, "the energy of the tank in the old chunk");
+            helper.assertValueEqual(tank.sample().getFluidAmount(), EnergizedTankBlockEntity.SAMPLE_CAPACITY, "the sample in the old chunk");
+            level.setBlockAndUpdate(second, Blocks.AIR.defaultBlockState());
+            level.setChunkForced(to.x, to.z, false);
+        });
+    }
+
+    /** On a weak generator the buffer never gets far from one payment, and the smeltery melts all the same. */
+    @GameTest(template = "smeltery", timeoutTicks = 200)
+    public static void aTankThatWorksGlowsHoweverLittleItHolds(GameTestHelper helper) {
+        placeTank(helper, TANK_A, Fluids.LAVA, 0);
+        EnergizedTankBlockEntity tank = tank(helper, TANK_A);
+        tank.buffer().receiveEnergy(tank.costPerMeltTick(), false);
+        assertLook(helper, 0, false, false, "with the energy for one payment");
+        tank.payMeltTick();
+        helper.assertValueEqual(tank.buffer().getEnergyStored(), 0, "the energy left after the payment");
+        assertLook(helper, 1, true, false, "after it paid with its last energy");
+        tank.toggleOverdrive();
+        assertLook(helper, 1, false, true, "in overdrive without energy");
+        tank.toggleOverdrive();
+        helper.runAfterDelay(60, () -> {
+            assertLook(helper, 0, false, false, "three seconds after its last payment");
+            helper.succeed();
+        });
+    }
+
+    /** Another mod may keep the energy handler of a tank that is gone. Filling it must not put the block back. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aBrokenTankStaysBroken(GameTestHelper helper) {
+        placeTank(helper, TANK_A, Fluids.LAVA, 0);
+        EnergizedTankBlockEntity tank = tank(helper, TANK_A);
+        helper.setBlock(TANK_A, Blocks.AIR);
+        tank.buffer().receiveEnergy(FULL, false);
+        helper.assertBlockPresent(Blocks.AIR, TANK_A);
+        helper.succeed();
+    }
 
     // ------------------------------------------------------------------ rig
 

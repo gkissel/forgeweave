@@ -120,7 +120,9 @@ class EnergizedTankLookTest {
     @Test
     void theCoilIsInFrontOfTheStone() throws IOException {
         for (int turns = 0; turns <= EnergizedTankBlock.TURNS; turns++) {
-            for (JsonElement each : json(MODELS.resolve("block/template_energized_tank_" + turns + ".json")).getAsJsonArray("elements")) {
+            JsonObject template = json(MODELS.resolve("block/template_energized_tank_" + turns + ".json"));
+            assertEquals("minecraft:cutout_mipped", template.get("render_type").getAsString(), "without mipmaps the stone shimmers from afar");
+            for (JsonElement each : template.getAsJsonArray("elements")) {
                 JsonObject element = each.getAsJsonObject();
                 for (Map.Entry<String, JsonElement> face : element.getAsJsonObject("faces").entrySet()) {
                     String texture = face.getValue().getAsJsonObject().get("texture").getAsString();

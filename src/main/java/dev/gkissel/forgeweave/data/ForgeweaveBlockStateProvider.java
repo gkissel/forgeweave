@@ -773,8 +773,9 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
     private static final float COIL_LIFT = 0.1F;
 
     private void energizedTankTemplate(int turns) {
+        // With mipmaps, or the stone would shimmer from afar beside the bricks of its wall.
         BlockModelBuilder model = models().withExistingParent("template_energized_tank_" + turns, mcLoc("block/block"))
-                .renderType("minecraft:cutout").texture("particle", "#side");
+                .renderType("minecraft:cutout_mipped").texture("particle", "#side");
         model.element().from(0, 0, 0).to(16, 16, 16).allFaces((side, face) ->
                 face.uvs(0, 0, 16, 16).texture(side.getAxis().isVertical() ? "#top" : "#side").cullface(side)).end();
         String ring = turns == 0 ? "#off_top" : "#glow_top";

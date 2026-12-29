@@ -57,7 +57,8 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * pays and charges it once per melt tick that actually heated something -- see
  * {@link EnergizedHeat} for the two numbers involved and
  * {@link SmelteryControllerBlockEntity#meltTick()} for how the tank competes with a lit wall-tank
- * fuel. Like a seared tank, this block has no ticker of its own.
+ * fuel. The tank has a ticker of its own only while its coil shows heat, and that one looks after
+ * the coil alone ({@link EnergizedTankBlock#getTicker}).
  *
  * <p>Off under {@link ForgeweaveConfig#ENERGIZED_TANK} the block is dormant, not gone: it still
  * loads, still holds its sample, its buffer and its overdrive setting, and still accepts energy;
@@ -270,15 +271,20 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
     /**
      * Brings the block's look in step with the buffer and the payments. Server-side. The state is set only when
      * it differs, and without a word to the neighbours: this is a look, and nothing may react to it.
+     *
+     * <p>One turn glows in a tank that heats or is in overdrive, however little it holds: on a weak generator
+     * the buffer never gets far from one payment. A removed tank shows nothing, since whoever still holds its
+     * energy handler would put the block back.
      */
     void showLook() {
-        if (level == null || level.isClientSide || !(getBlockState().getBlock() instanceof EnergizedTankBlock)) {
+        if (level == null || level.isClientSide || isRemoved() || !(getBlockState().getBlock() instanceof EnergizedTankBlock)) {
             return;
         }
         BlockState state = getBlockState();
         boolean heats = !overdrive && !payments.isEmpty() && level.getGameTime() - payments.getLast() <= HEAT_SHOWN_TICKS;
-        BlockState shown = state.setValue(EnergizedTankBlock.HEATING, heats).setValue(EnergizedTankBlock.CHARGE,
-                EnergizedTankBlock.turnsLit(state.getValue(EnergizedTankBlock.CHARGE), energy, ForgeweaveConfig.energizedTankBuffer()));
+        int turns = EnergizedTankBlock.turnsLit(state.getValue(EnergizedTankBlock.CHARGE), energy, ForgeweaveConfig.energizedTankBuffer());
+        BlockState shown = state.setValue(EnergizedTankBlock.HEATING, heats)
+                .setValue(EnergizedTankBlock.CHARGE, heats || overdrive ? Math.max(turns, 1) : turns);
         if (shown != state) {
             level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
