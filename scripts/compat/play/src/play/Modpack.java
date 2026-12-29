@@ -3,11 +3,12 @@ package play;
 import static play.Bot.check;
 import static play.Bot.item;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.TreeMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -38,7 +39,7 @@ final class Modpack {
             screens();
         }
         String all = gear();
-        bot.log("carries " + all);
+        bot.log("carries\n" + all);
 
         if (onlyGrave || System.getProperty("play.mods", "").contains("graves")) { // without one, drops scatter
             grave(all);
@@ -56,22 +57,25 @@ final class Modpack {
         bot.picture("pack_world");
         bot.leave();
         bot.join(System.getProperty("play.server"));
-        bot.log("rejoined with " + gear());
+        bot.log("rejoined with\n" + gear());
         bot.leave();
     }
 
-    /** What the player has of ours, wherever it is, with its components. */
+    /** What the player has of ours, wherever it is, with its components, a line each. The wear comes last: wood repairs itself. */
     private String gear() {
         return bot.get(() -> {
-            TreeMap<String, Integer> all = new TreeMap<>();
+            List<String> all = new ArrayList<>();
             var inventory = bot.mc().player.getInventory();
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
                 if (Bot.id(stack.getItem()).startsWith("forgeweave:") && !Bot.id(stack.getItem()).endsWith("book")) {
-                    all.merge(Bot.id(stack.getItem()) + " " + Integer.toHexString(stack.getComponentsPatch().hashCode()), stack.getCount(), Integer::sum);
+                    ItemStack unworn = stack.copy();
+                    unworn.remove(DataComponents.DAMAGE);
+                    all.add(Bot.id(stack.getItem()) + " " + Integer.toHexString(unworn.getComponentsPatch().hashCode()) + " x" + stack.getCount()
+                            + " worn " + stack.getDamageValue());
                 }
             }
-            return all.toString();
+            return String.join("\n", all.stream().sorted().toList());
         });
     }
 
@@ -99,8 +103,8 @@ final class Modpack {
         bot.command("damage @s 1000 minecraft:generic");
         bot.respawn();
         String kept = gear();
-        bot.log("after a death the player has " + kept);
-        check("the soulbound pickaxe must stay with the player, and only that", kept.startsWith("{forgeweave:pickaxe ") && !kept.contains(","));
+        bot.log("after a death the player has\n" + kept);
+        check("the soulbound pickaxe must stay with the player, and only that", kept.startsWith("forgeweave:pickaxe ") && !kept.contains("\n"));
         BlockPos at = new BlockPos(0, -60, 30);
         bot.standAt(at.south(2));
         bot.ticks(20);
@@ -108,6 +112,7 @@ final class Modpack {
         List<BlockPos> graves = bot.find(state -> !state.isAir(), 200000).stream()
                 .filter(pos -> pos.getY() == -60 && pos.closerThan(at, 4)).toList();
         bot.log("where the player died stands " + graves.stream().map(pos -> bot.state(pos).toString()).toList());
+        bot.hold(ItemStack::isEmpty); // the soulbound pickaxe is in hand, and hitting a grave wears a tool
         for (BlockPos grave : graves) {
             if (bot.reach(grave, null, false)) {
                 bot.key(bot.mc().options.keyAttack, true);
@@ -125,7 +130,7 @@ final class Modpack {
                 bot.ticks(8);
             }
         }
-        check("a death with a grave must keep every piece once, had\n" + all + "\nhas\n" + gear(), all.equals(gear()));
+        check("a death with a grave must keep every piece once, had\n" + all + "\nhas\n" + gear(), Bot.same(all, gear()));
         bot.log("the grave gave everything back once");
     }
 
@@ -149,7 +154,7 @@ final class Modpack {
         bot.ticks(10);
         bot.empty(54);
         bot.close();
-        check("the backpack must give the pickaxe back, had\n" + all + "\nhas\n" + gear(), all.equals(gear()));
+        check("the backpack must give the pickaxe back, had\n" + all + "\nhas\n" + gear(), Bot.same(all, gear()));
         bot.log("the backpack keeps a tool as it is");
     }
 
