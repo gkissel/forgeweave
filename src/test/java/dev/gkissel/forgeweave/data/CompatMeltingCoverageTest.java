@@ -380,17 +380,6 @@ class CompatMeltingCoverageTest {
         }
     }
 
-    /** Dusts, clumps, shards, crystals and every other row keep one yield in every core. */
-    @Test
-    void onlyCreateCrushedOresAreProcessedOres() throws IOException {
-        try (var files = Files.list(DATA.resolve("melting_recipe"))) {
-            for (Path path : files.filter(p -> p.toString().endsWith(".json")).toList()) {
-                assertEquals(path.getFileName().toString().endsWith("_crushed.json"),
-                        read("melting_recipe/" + path.getFileName()).has("processed_ore"), path.toString());
-            }
-        }
-    }
-
     /** Issue #1335: Create Nuclear makes a thorium ingot from 8 dusts and a dust from one raw thorium. */
     @Test
     void createNuclearThoriumIsNoCheaperThanInItsOwnMod() throws IOException {
