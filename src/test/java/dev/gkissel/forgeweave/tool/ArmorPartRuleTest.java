@@ -96,7 +96,7 @@ class ArmorPartRuleTest {
         assertSet(10.0F, 12.0F, 0.4F, "copper", "netherite");
         assertSet(15.0F, 8.0F, 0.2F, "iron", "cobalt");
         assertSet(20.0F, 8.0F, 0.15F, "cobalt", "steel");
-        // Cactus makes no plating, so it has neither number.
+        // Cactus has neither number.
         assertSet(20.0F, 9.0F, 0.15F, "manyullyn", "cactus");
     }
 
@@ -104,7 +104,7 @@ class ArmorPartRuleTest {
     void theLargePlateDecidesTheExtraArmorOfAHeavyPiece() {
         assertSet(27.0F, 12.0F, 0.4F, "netherite", "netherite", "copper");
         assertSet(18.0F, 0.0F, 0.0F, "copper", "copper", "netherite");
-        assertSet(26.0F, 12.0F, 0.2F, "manyullyn", "manyullyn", "wood");
+        assertSet(26.5F, 12.0F, 0.2F, "manyullyn", "manyullyn", "wood");
         assertSet(27.0F, 9.0F, 0.3F, "netherite", "copper", "copper");
     }
 

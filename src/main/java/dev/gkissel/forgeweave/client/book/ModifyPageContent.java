@@ -113,8 +113,7 @@ public final class ModifyPageContent {
         if (kind == PartItem.Kind.FLETCHING) {
             return DEMO_FLETCHING;
         }
-        // #682: a plating slot is slot 0 and wood makes no plating (D10), which would throw out of
-        // ArmorStats#of at page build; cobalt is the roster's first plating material.
+        // #682: a plating slot is slot 0, which would draw wood. Cobalt reads as armor.
         if (kind == PartItem.Kind.PLATING) {
             return DEMO_MATERIALS.get(1);
         }

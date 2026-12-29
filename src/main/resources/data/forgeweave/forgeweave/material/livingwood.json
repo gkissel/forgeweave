@@ -18,6 +18,12 @@
     "modifier": 1.0,
     "bonus_ammo": 0
   },
+  "plating": {
+    "helmet": { "durability": 33, "armor": 1.0 },
+    "chestplate": { "durability": 48, "armor": 2.0 },
+    "leggings": { "durability": 45, "armor": 1.0 },
+    "boots": { "durability": 39, "armor": 1.0 }
+  },
   "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
   "traits": {
     "general": [

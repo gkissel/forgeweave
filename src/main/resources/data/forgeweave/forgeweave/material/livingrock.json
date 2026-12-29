@@ -14,8 +14,16 @@
     "range": 0.9,
     "bonus_damage": 0.0
   },
+  "plating": {
+    "helmet": { "durability": 77, "armor": 2.0 },
+    "chestplate": { "durability": 112, "armor": 3.0 },
+    "leggings": { "durability": 105, "armor": 2.0 },
+    "boots": { "durability": 91, "armor": 1.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_stone_tool",
   "traits": {
+    "armor": ["forgeweave:heft"],
     "general": [
       "forgeweave:stonebound"
     ]

@@ -186,8 +186,12 @@ class MaterialSyncSizeTest {
      * <p>Issue #1482 adds the five metals of Excessive Utilities and Extra Utilities: Reutilized, all with
      * a full plating block, on top of the ten materials of issue #1485. The 255-material roster measures
      * 200,646 bytes. Raised to 205 KB (209,920 bytes), ~9.3 KB (4.6%) of headroom, the same step again.
+     *
+     * <p>2026-12-29: every material with a tool head makes plating, which gives 32 of the 262 materials a
+     * plating block and 19 of them an armor trait. The roster measures 211,937 bytes. Raised to 216 KB
+     * (221,184 bytes), ~9.2 KB (4.4%) of headroom, the same step again.
      */
-    private static final int SYNC_BUDGET_BYTES = 205 * 1024;
+    private static final int SYNC_BUDGET_BYTES = 216 * 1024;
 
     /** The {@code trait_definition} registry's own line, first drawn by issue #1103. */
     private static final int DEFINITION_SYNC_BUDGET_BYTES = 12 * 1024;
