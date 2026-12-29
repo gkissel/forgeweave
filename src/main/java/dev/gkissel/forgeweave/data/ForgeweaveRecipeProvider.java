@@ -481,6 +481,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
     private void buildStorageBlockRecipes(RecipeOutput recipeOutput) {
         storageBlockRecipes(recipeOutput, ForgeweaveItems.INGOT_COBALT.get(), ForgeweaveItems.COBALT_BLOCK.get());
         storageBlockRecipes(recipeOutput, ForgeweaveItems.INGOT_ARDITE.get(), ForgeweaveItems.ARDITE_BLOCK.get());
+        storageBlockRecipes(recipeOutput, ForgeweaveItems.RAW_COBALT.get(), ForgeweaveItems.RAW_COBALT_BLOCK.get()); // #1709
+        storageBlockRecipes(recipeOutput, ForgeweaveItems.RAW_ARDITE.get(), ForgeweaveItems.RAW_ARDITE_BLOCK.get()); // #1709
         storageBlockRecipes(recipeOutput, ForgeweaveItems.INGOT_MANYULLYN.get(), ForgeweaveItems.MANYULLYN_BLOCK.get());
         storageBlockRecipes(recipeOutput, ForgeweaveItems.INGOT_ROSE_GOLD.get(), ForgeweaveItems.ROSE_GOLD_BLOCK.get());
         storageBlockRecipes(recipeOutput, ForgeweaveItems.INGOT_KNIGHTSLIME.get(), ForgeweaveItems.KNIGHTSLIME_BLOCK.get()); // #232
