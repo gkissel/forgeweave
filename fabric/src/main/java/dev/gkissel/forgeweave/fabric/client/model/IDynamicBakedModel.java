@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
+import net.fabricmc.fabric.api.renderer.v1.material.ShadeMode;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.model.ModelHelper;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
@@ -47,8 +48,8 @@ public interface IDynamicBakedModel extends BakedModel {
     default void emitBlockQuads(BlockAndTintGetter level, BlockState state, BlockPos pos, Supplier<RandomSource> random,
             RenderContext context) {
         ModelData data = getModelData(level, pos, state, level.getModelData(pos));
-        // Whether the light of the corners is smoothed is the model's word.
-        RenderMaterial material = RendererAccess.INSTANCE.getRenderer().materialFinder()
+        // Lit as the game lights its own blocks. Whether the light of the corners is smoothed is the model's word.
+        RenderMaterial material = RendererAccess.INSTANCE.getRenderer().materialFinder().shadeMode(ShadeMode.VANILLA)
                 .ambientOcclusion(useAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE).find();
         QuadEmitter emitter = context.getEmitter();
         for (int face = 0; face <= ModelHelper.NULL_FACE_ID; face++) {

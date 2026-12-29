@@ -98,6 +98,7 @@ net.neoforged.neoforge.client.event.RegisterMenuScreensEvent = dev.gkissel.forge
 net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent = dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents.RegisterParticleProvidersEvent
 net.neoforged.neoforge.client.event.EntityRenderersEvent = dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents.EntityRenderersEvent
 net.neoforged.neoforge.client.event.ModelEvent = dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents.ModelEvent
+net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent = dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents.TextureAtlasStitchedEvent
 net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent = dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents.RegisterClientReloadListenersEvent
 net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions = dev.gkissel.forgeweave.fabric.client.IClientFluidTypeExtensions
 net.neoforged.neoforge.client.ChunkRenderTypeSet = dev.gkissel.forgeweave.fabric.client.model.ChunkRenderTypeSet

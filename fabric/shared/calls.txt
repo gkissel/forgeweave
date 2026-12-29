@@ -41,3 +41,8 @@ default void onBlockStateChange(LevelReader reader, => default void changed(Leve
 # The tier change draws a block's quads itself.
 blocks.getModelRenderer().tesselateBlock(level, => dev.gkissel.forgeweave.fabric.client.model.BlockQuads.tesselate(blocks.getModelRenderer(), level,
 sprite.getPixelRGBA(0, => sprite.contents().originalImage.getPixelRGBA(
+
+# The strips of the smeltery's bricks: a block's model that is told where the block is, and what NeoForge opened up.
+final class IdleModel extends BakedModelWrapper<BakedModel> { => final class IdleModel extends dev.gkissel.forgeweave.fabric.client.model.BlockModelWrapper<BakedModel> {
+.getOriginalImage() => .originalImage
+mc.levelRenderer.getFrustum() => mc.levelRenderer.cullingFrustum

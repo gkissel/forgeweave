@@ -55,6 +55,7 @@ public final class Subscribers {
             "client.WornModifierMarks",
             "client.model.ForgeweaveModelLoaders",
             "client.particle.ForgeweaveParticleProviders",
+            "client.tierspread.IdleBricks",
             "client.tierspread.MortarFlow");
 
     public static void registerCommon() {

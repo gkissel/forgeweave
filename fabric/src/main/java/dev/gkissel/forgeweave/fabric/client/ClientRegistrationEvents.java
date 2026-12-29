@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
@@ -25,8 +26,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -129,9 +133,16 @@ public final class ClientRegistrationEvents {
         /** Every model is made, and can still be traded for another. */
         public static final class ModifyBakingResult extends Event {
             private final Map<ModelResourceLocation, BakedModel> models;
+            private final Function<Material, TextureAtlasSprite> textures;
 
-            public ModifyBakingResult(Map<ModelResourceLocation, BakedModel> models) {
+            public ModifyBakingResult(Map<ModelResourceLocation, BakedModel> models, Function<Material, TextureAtlasSprite> textures) {
                 this.models = models;
+                this.textures = textures;
+            }
+
+            /** Finds a texture in the atlas that goes with these models, which is not on the graphics card yet. */
+            public Function<Material, TextureAtlasSprite> getTextureGetter() {
+                return textures;
             }
 
             public Map<ModelResourceLocation, BakedModel> getModels() {
@@ -140,6 +151,19 @@ public final class ClientRegistrationEvents {
         }
 
         private ModelEvent() {}
+    }
+
+    /** An atlas was put together again and is on the graphics card. */
+    public static final class TextureAtlasStitchedEvent extends Event {
+        private final TextureAtlas atlas;
+
+        public TextureAtlasStitchedEvent(TextureAtlas atlas) {
+            this.atlas = atlas;
+        }
+
+        public TextureAtlas getAtlas() {
+            return atlas;
+        }
     }
 
     /** Asks for colors. */

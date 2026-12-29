@@ -14,8 +14,8 @@ import dev.gkissel.forgeweave.fabric.event.EventBus;
 @Mixin(ModelBakery.class)
 abstract class ModelBakeryMixin {
     @Inject(method = "bakeModels", at = @At("TAIL"))
-    private void forgeweave$baked(CallbackInfo info) {
+    private void forgeweave$baked(ModelBakery.TextureGetter textures, CallbackInfo info) {
         EventBus.INSTANCE.post(new ClientRegistrationEvents.ModelEvent.ModifyBakingResult(
-                ((ModelBakery) (Object) this).getBakedTopLevelModels()));
+                ((ModelBakery) (Object) this).getBakedTopLevelModels(), texture -> textures.get(ModelBakery.MISSING_MODEL_VARIANT, texture)));
     }
 }
