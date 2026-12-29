@@ -524,7 +524,7 @@ def speed(options):
         print(f'{loader}: {what} {value:.2f} {unit}', flush=True)
 
     # The loaders take turns, so that a busy minute of the machine does not fall on one of them alone.
-    turns = [(run, loader) for run in range(3) for loader in (('fabric', 'neoforge') if run % 2 == 0 else ('neoforge', 'fabric'))]
+    turns = [(run, loader) for run in range(options.runs) for loader in (('fabric', 'neoforge') if run % 2 == 0 else ('neoforge', 'fabric'))]
     if options.step != 'client':
         maker = Server(folder / 'maker', 'fabric', [*base['fabric'], jars['fabric']], flat).start()
         for line in scene():
@@ -698,6 +698,61 @@ def looks(options):
     return True
 
 
+BRICKS = [
+    ['seared_bricks'] * 5,
+    ['seared_small_bricks', 'seared_square_bricks', 'seared_tile', 'seared_paver', 'seared_stone'],
+    ['seared_cobblestone', 'seared_cracked_bricks', 'seared_fancy_bricks', 'seared_long_bricks', 'seared_pillar'],
+    ['seared_tank', 'seared_window', 'seared_gauge', 'energized_tank', 'seared_glass'],
+    ['seared_drain[facing=south]', 'seared_duct[facing=south]', 'seared_chute', 'seared_caster[facing=south]', 'alloy_caster[facing=south]'],
+    ['caster_hub[facing=south]', 'faucet[facing=north]', 'seared_channel', 'seared_stairs_bricks[facing=north]', 'seared_slab_bricks'],
+    ['seared_stairs_tile[facing=south]', 'seared_slab_paver', 'seared_herringbone', 'seared_bricks', 'seared_bricks'],
+]
+
+
+def bricks(options):
+    """The moving mortar in the four tiers under each loader given, with --mods and --shaders on Fabric. The pictures are to lay side by side."""
+    folder = OUT / 'bricks'
+    shutil.rmtree(folder, ignore_errors=True)
+    lines = ['gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule sendCommandFeedback false', 'time set 6000', 'weather clear',
+             'forceload add -16 -16 31 15', 'fill -10 -61 -10 30 -61 20 smooth_stone']
+    for tier, look in enumerate(('standard', 'kept_nether', 'kept_end', 'kept_deep')):
+        for y, row in enumerate(BRICKS):
+            for x, block in enumerate(row):
+                name, _, more = block.partition('[')
+                state = ','.join(part for part in (f'tier={look}', more.rstrip(']')) if part)
+                lines.append(f'setblock {tier * 5 + x} {y - 60} 0 forgeweave:{name}[{state}]')
+        core = ('standard', 'nether', 'end', 'deep')[tier]
+        lines.append(f'setblock {tier * 5} -53 0 forgeweave:{core}_core[facing=south]')
+    passed = True
+    for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
+        if jar is None:
+            continue
+        mods = [jar] + ([fabric_api(), *options.mods] if loader == 'fabric' else [])
+        server = Server(folder / f'server-{loader}', loader, [mod for mod in mods if loader == 'neoforge' or runs_on(mod, 'server')],
+                        {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}).start()
+        try:
+            for line in lines:
+                said = server.command(line, 0.05)
+                if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not', said):
+                    print(f'{line[:160]}\n{said[-300:]}')
+            client = folder / f'client-{loader}'
+            if options.shaders and loader == 'fabric':
+                (client / 'shaderpacks').mkdir(parents=True)
+                shutil.copy(options.shaders, client / 'shaderpacks')
+                (client / 'config').mkdir()
+                (client / 'config/iris.properties').write_text(f'enableShaders=true\nshaderPack={options.shaders.name}\n')
+            player = Client('Host', client, loader, [*mods, driver(loader, jar)], 'bricks', folder, options={'renderDistance': '6'}.items())
+            try:
+                passed &= player.wait(900)
+            finally:
+                player.close()
+            report(f'{loader} client', (client / 'console.out').read_text(errors='replace'))
+        finally:
+            server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
 def shaders(options):
     """What we draw ourselves with --mods (Sodium and Iris) and --shaders, a pack's zip, once without the pack and once with it."""
     folder = OUT / 'shaders'
@@ -742,9 +797,18 @@ def saved_item(fixture):
     return compact(value_after((REPO / f'src/test/resources/fixtures/save_compat/{fixture}.snbt').read_text(), 'nbt'))[1:-1]
 
 
-def modpack(options):
+def pages(options):
+    """What the mods of --mods show of ours: EMI's recipe pages, WTHIT's overlay and Mod Menu's way to the config screen."""
+    return modpack(options, 'pages', [
+        'setblock 25 -58 20 forgeweave:seared_tank', 'data merge block 25 -58 20 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_iron"}}}',
+        'setblock 25 -58 21 forgeweave:faucet[facing=north]', 'setblock 25 -59 21 forgeweave:casting_basin', 'setblock 25 -60 21 stone',
+        'setblock 28 -59 20 forgeweave:drying_rack', 'setblock 31 -60 20 forgeweave:cobalt_ore',
+        'summon item 20 -56.5 1 {Item:{id:"minecraft:raw_iron",count:8}}'])
+
+
+def modpack(options, script='modpack', more=()):
     """Forgeweave among the mods of --pack, on a flat world with the gear and blocks the script wants."""
-    folder = OUT / 'modpack'
+    folder = OUT / script
     shutil.rmtree(folder, ignore_errors=True)
     mods = [fabric_api(), options.fabric_jar, *options.mods]
     server = Server(folder / 'server', 'fabric', [mod for mod in mods if runs_on(mod, 'server')],
@@ -765,11 +829,11 @@ def modpack(options):
                  'fill 21 -58 3 21 -58 3 forgeweave:seared_glass', 'fill -11 -60 19 -9 -58 19 minecraft:iron_ore', 'setblock -10 -60 20 minecraft:iron_ore']
         lines += [f'setblock {10 + 2 * i} -60 20 forgeweave:{block}' for i, block in enumerate(
             ('stencil_table', 'part_builder', 'tool_station', 'tool_forge', 'crafting_station', 'modifier_worktable'))]
-        for line in lines:
+        for line in [*lines, *more]:
             said = server.command(line, 0.1)
             if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                 print(f'{line[:160]}\n{said[-300:]}')
-        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G',
+        player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], script, folder, memory='3G',
                         properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods)}.items())
         try:
             passed = player.wait(1800)
@@ -792,12 +856,13 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'deaths', 'shaders', 'modpack'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'deaths', 'shaders', 'modpack', 'pages', 'bricks'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
     parser.add_argument('--guest', action='store_true', help='a second player at the same time')
     parser.add_argument('--minutes', type=int, default=0, help='how long the second player goes on at least')
+    parser.add_argument('--runs', type=int, default=3, help='how often speed measures each loader')
     parser.add_argument('--seed', default='forgeweave')
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")

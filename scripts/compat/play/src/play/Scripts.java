@@ -12,6 +12,8 @@ final class Scripts {
             case "recast" -> new Recast(bot).run();
             case "looks" -> new Looks(bot).run();
             case "modpack" -> new Modpack(bot).run();
+            case "pages" -> new Pages(bot).run();
+            case "bricks" -> new Bricks(bot).run();
             case "frames" -> new Frames(bot).run();
             default -> throw new IllegalArgumentException("no script " + name);
         }
