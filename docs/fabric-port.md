@@ -105,7 +105,7 @@ On 2026-12-28, for Minecraft 26.3, with the content of Forgeweave 1.3.3.
 | GameTests | 1,995 pass on Fabric, 1,998 on NeoForge |
 | Dedicated server | The built jars of both loaders load the same content on real servers. `scripts/compat/loaders/differences.txt` explains every difference |
 | A real client | Two players with the built jar on a dedicated server. One played from an empty inventory to a smeltery, an iron pickaxe, boots, haste and a first tool level. Leaving, dying, other dimensions, an hour of game time and a server restart lost nothing |
-| The tier change | Looks as on NeoForge in the built jars. A crossbow that is let go at once loads, and blood carries a player as water does |
+| The tier change, swimming, crossbows | The tier change looks as on NeoForge. Walking, sprinting, swimming and diving in blood and molten iron cover the same distances as there. A crossbow that is let go at once loads |
 | Other mods | Every screen opens next to Sodium, Iris, Lithium, JEI and Jade |
 
 Not tried here: a shader pack, the long mod pack in `scripts/compat/packs/fabric-popular.txt`, CC: Tweaked on a server, and the screenshot harness.
