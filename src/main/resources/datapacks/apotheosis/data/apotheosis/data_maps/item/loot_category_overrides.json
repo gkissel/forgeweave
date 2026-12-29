@@ -9,6 +9,7 @@
   "values": {
     "forgeweave:shortbow": "apotheosis:bow",
     "forgeweave:longbow": "apotheosis:bow",
-    "forgeweave:crossbow": "apotheosis:bow"
+    "forgeweave:crossbow": "apotheosis:bow",
+    "forgeweave:kama": "apotheosis:shears"
   }
 }
