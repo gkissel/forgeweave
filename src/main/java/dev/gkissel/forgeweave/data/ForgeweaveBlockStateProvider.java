@@ -287,10 +287,8 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         simpleBlockItem(ForgeweaveBlocks.ALLOY_CASTER.get(), orientable("alloy_caster_item",
                 tierTexture("seared_bricks", SmelteryCore.STANDARD), modLoc("block/alloy_caster_front")));
 
-        // #972 (M8, D-M8-11) -- the energized tank. Original Forgeweave art in the standard
-        // textures/block folder (no 1.12 equivalent exists to derive from), and not tiered: one look
-        // at every core tier, see the block's own registration comment. Two variants, because the
-        // overdrive button shows which way it is pressed.
+        // #972 (M8, D-M8-11) -- the energized tank. Original Forgeweave art in the standard textures/block
+        // folder (no 1.12 equivalent exists to derive from).
         energizedTank();
 
         // #277 -- the chute's trough hangs off three faces plus the top and bottom, so its model is
@@ -809,27 +807,102 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         lookItem(block, perArt(art -> modLoc("block/" + lookName(name + "_a", art))));
     }
 
+    /** The slot of the coil on a side, in pixels from the left and the top. */
+    private static final int COIL_LEFT = 5;
+    private static final int COIL_RIGHT = 11;
+    private static final int COIL_TOP = 3;
+    private static final int COIL_BOTTOM = 13;
+
     /**
-     * The energized tank (#972): a plain six-face cube per tier whose textures all swap on
-     * {@link EnergizedTankBlock#OVERDRIVE}, so its battery is red or blue from every side. The
-     * block item takes the standard un-pressed model, the state a freshly placed tank is in.
+     * The energized tank (#972): the tier's stone, and over it the coil as a layer of its own, because the
+     * stone has the bricks' idle animation ({@code client.tierspread.IdleBricks}) and the coil has another.
+     * The charged turns, counted from the bottom, come from the texture of what the tank does; the rest from
+     * the cold coil's. A tank with no charge looks the same whatever it does. The block item is a charged
+     * one: a cold coil says little about the block.
      */
     private void energizedTank() {
-        Map<SmelteryCore, Identifier> off = new EnumMap<>(SmelteryCore.class);
-        Map<SmelteryCore, Identifier> on = new EnumMap<>(SmelteryCore.class);
-        for (SmelteryCore tier : SmelteryCore.values()) {
-            off.put(tier, energizedTankModel("", tier));
-            on.put(tier, energizedTankModel("_overdrive", tier));
+        Map<String, Identifier> made = new HashMap<>();
+        Identifier charged = energizedTankModel("standard_lit_" + EnergizedTankBlock.TURNS, SmelteryCore.STANDARD, EnergizedTankBlock.TURNS, "lit");
+        made.put("standard_lit_" + EnergizedTankBlock.TURNS, charged); // the states are asked for later, and the item needs it now
+        for (int turns = 0; turns <= EnergizedTankBlock.TURNS; turns++) {
+            energizedTankTemplate(turns);
         }
-        forAllStates(ForgeweaveBlocks.ENERGIZED_TANK.get(), state -> variant(
-                (state.getValue(EnergizedTankBlock.OVERDRIVE) ? on : off).get(state.getValue(SearedTier.TIER)), 0, 0));
-        simpleBlockItem(ForgeweaveBlocks.ENERGIZED_TANK.get(), off.get(SmelteryCore.STANDARD));
+        forAllStates(ForgeweaveBlocks.ENERGIZED_TANK.get(), state -> {
+            int turns = state.getValue(EnergizedTankBlock.CHARGE);
+            String does = state.getValue(EnergizedTankBlock.OVERDRIVE) ? "overdrive"
+                    : state.getValue(EnergizedTankBlock.HEATING) ? "heating" : "lit";
+            SmelteryCore tier = state.getValue(SearedTier.TIER);
+            String name = tier.getSerializedName() + "_" + (turns == 0 ? "off" : does + "_" + turns);
+            return variant(made.computeIfAbsent(name, key -> energizedTankModel(key, tier, turns, does)), 0, 0);
+        });
+        simpleBlockItem(ForgeweaveBlocks.ENERGIZED_TANK.get(), charged);
     }
 
-    private Identifier energizedTankModel(String overdrive, SmelteryCore tier) {
-        return cubeBottomTop(tierName("energized_tank" + overdrive, tier),
-                modLoc("block/" + tierName("energized_tank_side" + overdrive, tier)),
-                modLoc("block/" + tierName("energized_tank_top" + overdrive, tier)));
+    /** How far the coil is in front of the stone, in pixels. In the same plane the two flicker when seen at an angle. */
+    private static final float COIL_LIFT = 0.1F;
+
+    private void energizedTankTemplate(int turns) {
+        JsonArray elements = new JsonArray();
+        JsonObject stone = new JsonObject();
+        for (Direction side : Direction.values()) {
+            stone.add(side.getName(), face(side.getAxis().isVertical() ? "#top" : "#side", side));
+        }
+        elements.add(element(0, stone));
+        String ring = turns == 0 ? "#off_top" : "#glow_top";
+        coil(elements, Direction.Axis.Y, ring, COIL_LEFT, COIL_RIGHT);
+        int cut = COIL_BOTTOM - 2 * turns;
+        for (Direction.Axis axis : List.of(Direction.Axis.Z, Direction.Axis.X)) {
+            if (turns > 0) {
+                // In overdrive a spark flies in the row below the coil, and in the one above a full one.
+                coil(elements, axis, "#glow_side", turns == EnergizedTankBlock.TURNS ? COIL_TOP - 1 : cut, COIL_BOTTOM + 1);
+            }
+            if (turns < EnergizedTankBlock.TURNS) {
+                coil(elements, axis, "#off_side", COIL_TOP, cut);
+            }
+        }
+        model("block/template_energized_tank_" + turns, mcLoc("block/block"), Map.of(), elements);
+    }
+
+    /** The rows of a coil's texture from {@code top} to {@code bottom}, at their place on the two sides of {@code axis}. */
+    private static void coil(JsonArray elements, Direction.Axis axis, String texture, int top, int bottom) {
+        float near = -COIL_LIFT;
+        float far = 16 + COIL_LIFT;
+        JsonObject element = new JsonObject();
+        element.add("from", switch (axis) {
+            case X -> corner(near, 16 - bottom, COIL_LEFT);
+            case Y -> corner(COIL_LEFT, near, COIL_LEFT);
+            case Z -> corner(COIL_LEFT, 16 - bottom, near);
+        });
+        element.add("to", switch (axis) {
+            case X -> corner(far, 16 - top, COIL_RIGHT);
+            case Y -> corner(COIL_RIGHT, far, COIL_RIGHT);
+            case Z -> corner(COIL_RIGHT, 16 - top, far);
+        });
+        JsonObject faces = new JsonObject();
+        for (Direction.AxisDirection way : Direction.AxisDirection.values()) {
+            Direction side = Direction.get(way, axis);
+            JsonObject face = face(texture, side);
+            face.add("uv", jsonArray(COIL_LEFT, top, COIL_RIGHT, bottom));
+            faces.add(side.getName(), face);
+        }
+        element.add("faces", faces);
+        elements.add(element);
+    }
+
+    private Identifier energizedTankModel(String name, SmelteryCore tier, int turns, String does) {
+        String coil = "block/energized_coil/" + tier.getSerializedName();
+        Identifier side = modLoc("block/" + tierName("energized_tank_side", tier));
+        Map<String, Material> textures = textures("particle", side, "side", side,
+                "top", modLoc("block/" + tierName("energized_tank_top", tier)));
+        if (turns == 0) {
+            textures.putAll(textures("off_top", modLoc(coil + "_top_off")));
+        } else {
+            textures.putAll(textures("glow_side", modLoc(coil + "_side_" + does), "glow_top", modLoc(coil + "_top_" + does)));
+        }
+        if (turns < EnergizedTankBlock.TURNS) {
+            textures.putAll(textures("off_side", modLoc(coil + "_side_off")));
+        }
+        return model("block/energized_tank/" + name, modLoc("block/template_energized_tank_" + turns), textures);
     }
 
     /** Returns the standard tier's idle model. */
