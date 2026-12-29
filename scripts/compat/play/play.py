@@ -813,7 +813,10 @@ def modpack(options):
     shutil.rmtree(folder, ignore_errors=True)
     mods = [fabric_api(), options.fabric_jar, *options.mods]
     server = Server(folder / 'server', 'fabric', [mod for mod in mods if runs_on(mod, 'server')],
-                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}, memory='3G').start()
+                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}, memory='3G')
+    if options.config:
+        shutil.copytree(options.config, folder / 'server/config')
+    server.start()
     passed = False
     try:
         bound = saved_item('m7_tool_level').replace('"forgeweave:modifiers":[', '"forgeweave:modifiers":[{id:"forgeweave:soulbound",level:1},', 1)
@@ -832,7 +835,7 @@ def modpack(options):
             if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                 print(f'{line[:160]}\n{said[-300:]}')
         player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G',
-                        properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods)}.items())
+                        properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods), 'play.from': options.step}.items())
         try:
             passed = player.wait(1800)
         finally:
