@@ -39,6 +39,10 @@ public final class FabricResources {
     private static final Pattern BLOCKSTATE = Pattern.compile("(.*/)?assets/[^/]+/blockstates/.*");
     private static final Pattern CASTING_RECIPE = Pattern.compile("data/forgeweave/forgeweave/casting_recipe/.*");
 
+    /** The mixins both loaders list, but for those whose target only NeoForge has. sources.txt leaves the classes out. */
+    private static final String SHARED_MIXINS = "forgeweave.vanilla.mixins.json";
+    private static final Set<String> NEOFORGE_MIXINS = Set.of("ItemStackExtensionMixin");
+
     private static final String INGOT_METALS = "data/forgeweave/tags/fluid/ingot_metals.json";
     private static final int INGOT = 144;
 
@@ -106,6 +110,15 @@ public final class FabricResources {
     /** What Fabric reads in the file. */
     static JsonElement contents(String path, JsonElement json) {
         JsonElement converted = json;
+        if (path.equals(SHARED_MIXINS)) {
+            JsonObject config = json.deepCopy().getAsJsonObject();
+            for (String mixin : NEOFORGE_MIXINS) {
+                if (!config.getAsJsonArray("mixins").remove(new JsonPrimitive(mixin))) {
+                    throw new JsonParseException("lists no " + mixin + " any more");
+                }
+            }
+            return config;
+        }
         if (json instanceof JsonObject file) {
             JsonObject top = new JsonObject();
             file.asMap().forEach((key, value) -> {

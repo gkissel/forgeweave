@@ -37,6 +37,21 @@ class FabricResourcesTest {
         FabricResources.convert(output, ROOTS);
     }
 
+    /** Fabric would crash on start over a mixin whose target only NeoForge has. */
+    @Test
+    void sharedMixinsNameNothingOfNeoForge() throws IOException {
+        JsonObject config = converted("forgeweave.vanilla.mixins.json");
+        int checked = 0;
+        for (String side : List.of("mixins", "client")) {
+            for (JsonElement mixin : config.getAsJsonArray(side)) {
+                Path source = Path.of("../src/main/java/dev/gkissel/forgeweave/mixin", mixin.getAsString() + ".java");
+                assertFalse(Files.readString(source).contains("net.neoforged"), mixin + " needs a line in NEOFORGE_MIXINS and in sources.txt");
+                checked++;
+            }
+        }
+        assertTrue(checked > 3, "only " + checked + " mixins");
+    }
+
     @Test
     void everyFileLoadsInTheSameWorlds() throws IOException {
         int compared = 0;
