@@ -403,7 +403,7 @@ The maille and the heavy set's large plate gave traits and nothing else, and no 
 | 15 | Endstone, slimewood, star shard, experience | Enderclearance, Overgrowth and Overslime, Temperward, Vigorward |
 | 15.8 to 19.3 | Elementarium's six metals, between iron and tungsten like their other numbers | The armor half of each tool trait's pair |
 
-Only Elementarium's metals have toughness or knockback resistance. Durability follows vanilla's 11 / 16 / 15 / 13 per piece.
+Overslime takes 0.5 off each slimewood piece, as it does on queen's slime. Only Elementarium's metals have toughness or knockback resistance. Durability follows vanilla's 11 / 16 / 15 / 13 per piece.
 
 **Wood stays at the bottom.** The materials at 3 and 5 protect less than vanilla leather and less than every metal that has to be cast, mods' included. `ArmorProgressionTest` names them in `BEFORE_LEATHER` and holds that. Necrotic bone and endstone are named there too, because they sit below vanilla's set for their mining level.
 

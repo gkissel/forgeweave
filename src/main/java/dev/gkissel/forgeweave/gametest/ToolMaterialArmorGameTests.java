@@ -72,7 +72,8 @@ public class ToolMaterialArmorGameTests {
         List<String> made = new ArrayList<>();
         helper.getLevel().registryAccess().registryOrThrow(Material.REGISTRY).holders().forEach(holder -> {
             Material material = holder.value();
-            if (material.head().isEmpty() || !PartBuilderRecipes.craftableInPartBuilder(material)) {
+            // The test addon's own material makes tools only, which an addon may choose.
+            if (!holder.key().location().getNamespace().equals(Forgeweave.MODID) || material.head().isEmpty() || !PartBuilderRecipes.craftableInPartBuilder(material)) {
                 return;
             }
             Material.CraftingItem item = material.craftingItems().getFirst();
@@ -133,9 +134,10 @@ public class ToolMaterialArmorGameTests {
                 ItemStack piece = ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_FORGE.get(),
                         ToolAssembly.entryOf(entry), List.of("iron", "iron", plate));
                 Material.PlatingPiece iron = ArmorStats.piece(entry, material(helper, "iron")).orElseThrow();
-                float before = iron.armor() * 1.3F; // 1.4 with an iron plate, a quarter of the extra 0.4 less with none
                 List<ResourceLocation> traits = new ArrayList<>(List.of(id("projectile_protection")));
                 traits.addAll(plateTraitsBefore(helper, plate));
+                // 1.4 with an iron plate, a quarter of the extra 0.4 less with none, and Overslime's own price.
+                float before = iron.armor() * 1.3F - (traits.contains(id("overslime")) ? 0.5F : 0.0F);
                 piece.set(ForgeweaveDataComponents.ARMOR_STATS.get(), new ArmorStats(before, 0.0F, 0.0F,
                         iron.durability(), Optional.of(ArmorStats.Kept.NOTHING)));
                 piece.set(ForgeweaveDataComponents.TRAITS.get(), traits);
