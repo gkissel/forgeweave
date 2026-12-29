@@ -11,6 +11,7 @@ import net.minecraft.world.phys.EntityHitResult;
 
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
+import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ShurikenItem;
 
 /**
@@ -33,8 +34,8 @@ import dev.gkissel.forgeweave.item.ShurikenItem;
  *       {@code (ticks / 10) * 0.04} per tick, integer division included -- a shuriken flies flat and
  *       then drops.</li>
  *   <li><b>Pickup restores ammo</b> ({@code TinkerProjectileHandler#pickup} via {@code AmmoHelper}):
- *       walking over a stuck shuriken first tops up a matching shuriken in the inventory by one ammo
- *       and only hands over the item itself when there is none -- {@link #tryPickup}.</li>
+ *       walking over a stuck shuriken tops up a matching shuriken in the inventory by one ammo. With
+ *       none that has room it stays there and despawns like any arrow -- {@link #tryPickup}.</li>
  * </ul>
  *
  * <h2>Recorded deviations (issue #448 PR)</h2>
@@ -44,8 +45,7 @@ import dev.gkissel.forgeweave.item.ShurikenItem;
  *       ({@code EntityShuriken#getSlowdown} = 0.05): {@code AbstractArrow#tick} offers no hook for
  *       it, and re-implementing the whole move step for 4% drag is not worth the fork. Flat damage
  *       makes the difference cosmetic (range, not damage).</li>
- *   <li>A hit that deals no damage deflects and drops the shuriken where it stops (vanilla's failed-hurt
- *       branch) rather than upstream's immediate {@code setDead} ({@code bounceOnNoDamage = false});
+ *   <li>A hit that deals no damage deflects the shuriken, which falls and can be picked up, rather than upstream's immediate {@code setDead} ({@code bounceOnNoDamage = false});
  *       the shuriken is recoverable either way.</li>
  *   <li>A successful entity hit plays vanilla's arrow-hit ping where upstream's
  *       {@code EntityShuriken#playHitEntitySound} is empty: {@code AbstractArrow} plays its one
@@ -61,7 +61,7 @@ public class ShurikenEntity extends net.minecraft.world.entity.projectile.Abstra
     }
 
     /**
-     * @param stack the single-ammo snapshot the entity carries and hands back on pickup
+     * @param stack the single-ammo snapshot the entity carries and tops a matching stack up with on pickup
      *     ({@code ProjectileCore#getProjectileStack}); also the weapon whose traits and modifiers
      *     ride the hit ({@code AbstractArrow#firedFromWeapon} -- upstream's ammo-side trait branch,
      *     {@code EntityProjectileBase} reads its capability's item stack the same way)
@@ -80,6 +80,7 @@ public class ShurikenEntity extends net.minecraft.world.entity.projectile.Abstra
     /** See the class javadoc: flat tool damage through vanilla's speed-scaled formula. */
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        ArrowEntity.keepMoving(this);
         settleBaseDamage();
         super.onHitEntity(result);
     }
@@ -94,16 +95,13 @@ public class ShurikenEntity extends net.minecraft.world.entity.projectile.Abstra
     }
 
     /**
-     * Upstream {@code TinkerProjectileHandler#pickup}: a matching shuriken already in the inventory
-     * absorbs the pickup as one ammo; only when none exists (or all are full) does the item itself
-     * transfer, which is vanilla's own branch.
+     * Upstream {@code EntityProjectileBase#onCollideWithPlayer}: a matching shuriken in the inventory that
+     * has room, or is Empty, absorbs the pickup as one ammo. Without one nothing happens.
      */
     @Override
     protected boolean tryPickup(Player player) {
-        if (this.pickup == Pickup.ALLOWED && ShurikenItem.restoreAmmo(player, getPickupItemStackOrigin())) {
-            return true;
-        }
-        return super.tryPickup(player);
+        return this.pickup == Pickup.ALLOWED
+                ? AmmoToolItem.restoreAmmo(player, getPickupItemStackOrigin()) : super.tryPickup(player);
     }
 
     /** Never reached with a real shuriken aboard; vanilla requires a non-null default. */
