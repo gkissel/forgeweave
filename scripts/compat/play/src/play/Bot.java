@@ -58,6 +58,9 @@ public final class Bot {
 
     /** Called by the loader's side once a client tick. The first one starts the script. */
     public static void clientTick() {
+        if (tick % 600 == 0) {
+            System.out.println("play: tick " + tick); // play.py stops a silent client
+        }
         if (tick++ == 0) {
             start();
         }
