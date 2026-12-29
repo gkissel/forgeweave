@@ -5,6 +5,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.level.block.Blocks;
 
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -68,8 +69,11 @@ public class MoltenFluidBurnGameTests {
     }
 
     private static void assertColdFluidDoesNotBurn(GameTestHelper helper, ForgeweaveFluids.MoltenMetal fluid) {
+        // A pig left to itself floats, and now and then hops clear of the surface. Without AI it stays in,
+        // and the floor keeps it from sinking out before the fluid has flowed down.
+        helper.setBlock(POOL.below(), Blocks.STONE);
         helper.setBlock(POOL, fluid.block().get());
-        Pig pig = helper.spawn(EntityType.PIG, POOL);
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, POOL);
         helper.runAfterDelay(COLD_SOAK_TICKS, () -> {
             helper.assertTrue(pig.isInFluidType(fluid.fluidType().get()), "the pig must actually be in " + fluid.name());
             helper.assertFalse(pig.isOnFire(), fluid.name() + " must not set the pig alight");
