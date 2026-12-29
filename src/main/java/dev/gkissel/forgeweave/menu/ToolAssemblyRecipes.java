@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
@@ -545,8 +546,8 @@ public final class ToolAssemblyRecipes {
      * A part exchange's outcome (issue #264). Same contract as {@code Embossing.Outcome}: exactly one
      * of {@code output} and {@code rejection} is meaningful, and {@code slotsUsed} is indexed like
      * {@link Result#slotsUsed} (slot 0 is the tool). {@code displacedParts} is the part(s) the
-     * exchange bumped out of the tool (issue #813), one fresh {@code ItemStack} per swapped slot;
-     * empty on a rejection.
+     * exchange bumped out of the tool (issue #813), one fresh {@code ItemStack} per swapped slot
+     * that gives its old part back ({@link #usesUpOldPart}); empty on a rejection.
      */
     public record Exchange(ItemStack output, List<Integer> slotsUsed, List<ItemStack> displacedParts,
             @Nullable Component rejection) {
@@ -618,6 +619,9 @@ public final class ToolAssemblyRecipes {
      *       a choice: {@link ForgeweaveConfig#RETURN_EXCHANGED_PARTS} defaults to today's behaviour and,
      *       set to {@code false}, restores upstream's -- the part is simply lost. An upgrade a
      *       registered {@link UpgradeHosts} host reclaims is never subject to that option; see below.
+     *   <li><b>A damaged tool uses up a part that pays for its repairs.</b> There the deviation above
+     *       stops and upstream's rule applies again: see {@link #usesUpOldPart}. The station says so
+     *       while the swap is loaded.
      * </ul>
      */
     public static Optional<Exchange> resolveExchange(HolderLookup.Provider registries, ItemStack toolStack,
@@ -739,11 +743,8 @@ public final class ToolAssemblyRecipes {
         // this option.
         List<ItemStack> displacedParts = ForgeweaveConfig.read(ForgeweaveConfig.RETURN_EXCHANGED_PARTS)
                 ? assigned.values().stream()
-                        .map(slot -> {
-                            ItemStack part = new ItemStack(entry.part(slot));
-                            part.set(ForgeweaveDataComponents.MATERIAL.get(), ids.get(slot));
-                            return part;
-                        })
+                        .filter(slot -> !usesUpOldPart(toolStack, entry, slot))
+                        .map(slot -> partOf(entry, slot, ids.get(slot)))
                         .toList()
                 : List.of();
         // Maintainer rule, 2026-09-18: a partner mod's upgrade that the new part set can no longer
@@ -758,6 +759,45 @@ public final class ToolAssemblyRecipes {
                 ? displacedParts
                 : Stream.concat(displacedParts.stream(), reclaimed.stream()).toList();
         return Optional.of(new Exchange(result, Arrays.stream(used).boxed().toList(), returned, null));
+    }
+
+    /**
+     * Whether swapping slot {@code slot} of {@code tool} uses up the part that was in it, as upstream
+     * 1.12 does on every swap: the tool is damaged and the slot is one of those that pay for repairs
+     * ({@link ToolConstants.Entry#repairSlots()}). The damage belongs to that part, so the part does
+     * not come back as good as new. Every other part does, and so does every part of an undamaged tool.
+     */
+    private static boolean usesUpOldPart(ItemStack tool, Entry entry, int slot) {
+        // The raw component: ItemStack#isDamaged answers no for an unbreakable stack that carries damage.
+        return tool.getOrDefault(DataComponents.DAMAGE, 0) > 0
+                && entry.constants().repairSlots().stream().anyMatch(repair -> repair.slot() == slot);
+    }
+
+    private static ItemStack partOf(Entry entry, int slot, ResourceLocation material) {
+        ItemStack part = new ItemStack(entry.part(slot));
+        part.set(ForgeweaveDataComponents.MATERIAL.get(), material);
+        return part;
+    }
+
+    /**
+     * The old parts that the swap from {@code before} to {@code after} uses up, for the station's
+     * warning. Empty for anything but a swap, and while {@code returnExchangedParts} is off, because
+     * then no swap gives a part back and repairing first would not change that.
+     */
+    public static List<ItemStack> usedUpParts(ItemStack before, ItemStack after) {
+        Optional<Entry> entry = entryFor(before);
+        ToolMaterials old = before.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        ToolMaterials now = after.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        if (entry.isEmpty() || old == null || now == null || !before.is(after.getItem())
+                || old.parts().size() != entry.get().slotCount() || now.parts().size() != old.parts().size()
+                || !ForgeweaveConfig.read(ForgeweaveConfig.RETURN_EXCHANGED_PARTS)) {
+            return List.of();
+        }
+        return IntStream.range(0, old.parts().size())
+                .filter(slot -> !old.parts().get(slot).equals(now.parts().get(slot))
+                        && usesUpOldPart(before, entry.get(), slot))
+                .mapToObj(slot -> partOf(entry.get(), slot, old.parts().get(slot)))
+                .toList();
     }
 
     /**
@@ -1265,8 +1305,8 @@ public final class ToolAssemblyRecipes {
     private static ToolStats.Stats statsOf(Entry entry, List<Material> materials, List<Material> heads) {
         ToolStats.Stats base = ToolConstants.compute(entry.constants(), materials);
         List<ResourceLocation> headTraits = heads.stream()
-                .flatMap(head -> head.traits().forPart(
-                        entry.constants() == ToolConstants.SHIELD ? DEFENSIVE_TRAITS : PartItem.Kind.HEAD).stream())
+                .flatMap(head -> (entry.constants() == ToolConstants.SHIELD
+                        ? head.traits().forShield() : head.traits().forPart(PartItem.Kind.HEAD)).stream())
                 .distinct()
                 .toList();
         int durability = ForgeweaveTraits.headDurability(headTraits, base.durability());
@@ -1274,10 +1314,10 @@ public final class ToolAssemblyRecipes {
     }
 
     /**
-     * The trait scope every part of a shield (issue #1261) or an armor piece grants. A shield and a
-     * heavy piece's large plate (issue #1349) are tool parts, but what they do is defend, so a
-     * material gives them the traits it gives worn armor and falls back to its general ones where it
-     * has none.
+     * The trait scope every part of an armor piece grants. A heavy piece's large plate (issue #1349) is a
+     * tool part, but what it does is defend, so a material gives it the traits it gives worn armor and
+     * falls back to its general ones where it has none. A shield (issue #1261) does the same through
+     * {@link Material.Traits#forShield}.
      */
     private static final PartItem.Kind DEFENSIVE_TRAITS = PartItem.Kind.PLATING;
 
@@ -1307,9 +1347,10 @@ public final class ToolAssemblyRecipes {
      * and part of heavy armor (issue #1349).
      */
     public static List<ResourceLocation> slotTraits(Entry entry, int slot, Material material) {
-        boolean defends = entry.constants() == ToolConstants.SHIELD
-                || entry.constants().category() == ToolConstants.Category.ARMOR;
-        List<PartItem.Kind> scopes = defends
+        if (entry.constants() == ToolConstants.SHIELD) {
+            return material.traits().forShield().stream().distinct().toList();
+        }
+        List<PartItem.Kind> scopes = entry.constants().category() == ToolConstants.Category.ARMOR
                 ? List.of(DEFENSIVE_TRAITS) : kindsOf(entry.constants().parts().get(slot).role());
         return scopes.stream().flatMap(kind -> material.traits().forPart(kind).stream()).distinct().toList();
     }

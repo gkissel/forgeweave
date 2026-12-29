@@ -83,4 +83,15 @@ class ArmorLayerTintTest {
         assertNull(ArmorPieceItem.layerMaterial(bare, 0));
         assertNull(ArmorPieceItem.layerMaterial(bare, 1));
     }
+
+    /** A mod may ask a piece about a layer of another material. It gets no texture, and no crash. */
+    @Test
+    void aLayerOfAnotherMaterialHasNoTexture() {
+        ItemStack chestplate = new ItemStack(ForgeweaveItems.ARMOR_CHESTPLATE.get());
+        chestplate.set(ForgeweaveDataComponents.TOOL_MATERIALS.get(),
+                ToolMaterials.of(ToolConstants.CHESTPLATE.parts(), List.of(NAHUATL, COBALT)));
+        ArmorMaterial.Layer foreign = new ArmorMaterial.Layer(ResourceLocation.withDefaultNamespace("iron"));
+        assertNull(chestplate.getItem().getArmorTexture(chestplate, null, null, foreign, false));
+        assertNull(ArmorPieceItem.layerMaterial(chestplate, -1));
+    }
 }

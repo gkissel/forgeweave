@@ -14,8 +14,16 @@
     "range": 0.4,
     "bonus_damage": -1.0
   },
+  "plating": {
+    "helmet": { "durability": 132, "armor": 2.0 },
+    "chestplate": { "durability": 192, "armor": 6.0 },
+    "leggings": { "durability": 180, "armor": 5.0 },
+    "boots": { "durability": 156, "armor": 2.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
   "traits": {
+    "armor": ["forgeweave:enderclearance"],
     "general": ["forgeweave:enderference"],
     "head": ["forgeweave:alien"],
     "projectile": ["forgeweave:enderference"]

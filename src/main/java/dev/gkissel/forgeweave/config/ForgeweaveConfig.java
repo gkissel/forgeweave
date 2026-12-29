@@ -329,7 +329,7 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue CLEAR_GLASS_PANES;
 
     /**
-     * Issue #1336 (D-M8-28): the 18 built-in materials outside Track B that Tinkers' Construct 2 never
+     * Issue #1336 (D-M8-28): the 19 built-in materials outside Track B that Tinkers' Construct 2 never
      * had, from amethyst to wool. {@link dev.gkissel.forgeweave.material.MaterialFamily#MODERN} has the
      * list and every question about it. Off, nothing new is made of them; what exists keeps working
      * and can be repaired. Nothing is unregistered, so the toggle follows a live config change.
@@ -390,7 +390,8 @@ public final class ForgeweaveConfig {
      * part back to the player. Default {@code true}, which is the behaviour issue #813 added and
      * every existing world already has; {@code false} is upstream 1.12's own behaviour, where {@code
      * ToolBuilder#tryReplaceToolParts} never reconstructs an {@code ItemStack} for the part it
-     * overwrites, so it is simply lost.
+     * overwrites, so it is simply lost. Even at {@code true}, a damaged tool uses up a part that pays
+     * for its repairs.
      *
      * <p>Covers only the plain displaced part. An upgrade a registered {@code tool.UpgradeHosts} host
      * reclaims (a Mekanism module, a Draconic module) joins the same {@code displacedParts} list but
@@ -1202,8 +1203,9 @@ public final class ForgeweaveConfig {
                 .define("modifiers", true);
         RETURN_EXCHANGED_PARTS = builder
                 .comment("If true, a part exchange at the Tool Station or Tool Forge hands the part it displaced",
-                        "back to the player. This is the default and matches every existing world. Set to false",
-                        "for upstream 1.12's own behaviour, where the displaced part is simply lost. Either way,",
+                        "back to the player. This is the default. The exception is a damaged tool or armor piece:",
+                        "it uses up a part that pays for its repairs, such as a head or a plating. Set to false",
+                        "for upstream 1.12's own behaviour, where the displaced part is always lost. Either way,",
                         "an upgrade a partner mod's module container had to give up because the new part set",
                         "can no longer carry it is unaffected and always comes back.")
                 .define("returnExchangedParts", true);
@@ -1255,7 +1257,8 @@ public final class ForgeweaveConfig {
                 .comment("If true, tools and armor can be made of the materials that newer Minecraft versions",
                         "brought: amethyst, amethyst bronze, ancient, basalt, chorus, emerald, hepatizon,",
                         "nahuatl, necrotic bone, netherite, queen's slime, rose gold, seared stone and slimewood.",
-                        "It also covers bamboo, leather, phantom membrane and wool, which 1.12 made no parts from.",
+                        "It also covers bamboo, diamond, leather, phantom membrane and wool, which 1.12 made no parts",
+                        "from. The Diamond modifier stays.",
                         "With this off nothing new is made of them. Tools, armor and parts that already exist",
                         "keep working and can be repaired. The vanilla items and seared blocks are not affected.",
                         "Recipes in other mods' machines follow after /reload.")

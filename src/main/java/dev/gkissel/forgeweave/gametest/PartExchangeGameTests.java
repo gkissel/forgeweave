@@ -309,14 +309,13 @@ public class PartExchangeGameTests {
      * Issue #813: the part an exchange bumps out of the tool comes back to the player -- a deliberate
      * deviation from both pinned upstream clones (see {@link ToolAssemblyRecipes#resolveExchange}'s
      * javadoc), filed from a maintainer playtest and pinned here as the acceptance test the issue
-     * asked for. The tool's other parts, its modifiers and its damage state are untouched by the swap.
+     * asked for. The tool's other parts and its modifiers are untouched by the swap.
      */
     @GameTest(template = "empty")
     public static void swappingAPartReturnsTheDisplacedPartToThePlayer(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, pos, "stone", "wood", "wood");
-        pickaxe.set(DataComponents.DAMAGE, 3);
         pickaxe.set(ForgeweaveDataComponents.MODIFIERS.get(), modifiers("haste"));
 
         ItemStack swapped = take(helper, player,
@@ -339,25 +338,22 @@ public class PartExchangeGameTests {
                 "the tool must keep its other parts, got " + materialsOf(swapped));
         helper.assertTrue(modifiers("haste").equals(ForgeweaveModifiers.of(swapped)),
                 "the tool must keep its modifiers, got " + ForgeweaveModifiers.of(swapped));
-        helper.assertTrue(swapped.getDamageValue() == 3,
-                "the tool must keep its durability state, got " + swapped.getDamageValue());
         helper.succeed();
     }
 
     /**
      * Issue #1070: with {@code returnExchangedParts} off, a swap keeps upstream 1.12's own behaviour
      * -- the displaced part is simply lost -- while everything else about the exchange (the tool's
-     * other parts, its modifiers, its damage state, the swap itself) is exactly as it is with the
-     * option on. {@code CompatToggleGameTests}' own reasoning for why the set/assert/restore happens
-     * inside one synchronous method applies here too: this flips a global config value and GameTests
-     * in a batch tick concurrently.
+     * other parts, its modifiers, the swap itself) is exactly as it is with the option on. {@code
+     * CompatToggleGameTests}' own reasoning for why the set/assert/restore happens inside one
+     * synchronous method applies here too: this flips a global config value and GameTests in a batch
+     * tick concurrently.
      */
     @GameTest(template = "empty")
     public static void withReturnExchangedPartsOffTheDisplacedPartIsNotReturned(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, pos, "stone", "wood", "wood");
-        pickaxe.set(DataComponents.DAMAGE, 3);
         pickaxe.set(ForgeweaveDataComponents.MODIFIERS.get(), modifiers("haste"));
 
         ForgeweaveConfig.RETURN_EXCHANGED_PARTS.set(false);
@@ -377,10 +373,80 @@ public class PartExchangeGameTests {
                     "the tool must still keep its other parts, got " + materialsOf(swapped));
             helper.assertTrue(modifiers("haste").equals(ForgeweaveModifiers.of(swapped)),
                     "the tool must still keep its modifiers, got " + ForgeweaveModifiers.of(swapped));
-            helper.assertTrue(swapped.getDamageValue() == 3,
-                    "the tool must still keep its durability state, got " + swapped.getDamageValue());
         } finally {
             ForgeweaveConfig.RETURN_EXCHANGED_PARTS.set(true);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A damaged tool uses up its old head, worn or broken, as upstream 1.12 does on every swap. The
+     * swap itself still works and the damage stays. The handle pays for no repair, so it comes back.
+     */
+    @GameTest(template = "empty")
+    public static void aDamagedToolUsesUpItsOldHead(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (boolean broken : new boolean[] {false, true}) {
+            ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, pos, "wood", "wood", "wood");
+            int damage = broken ? pickaxe.getMaxDamage() - 1 : 1;
+            pickaxe.set(DataComponents.DAMAGE, damage);
+            if (broken) {
+                pickaxe.set(ForgeweaveDataComponents.BROKEN.get(), true);
+            }
+            player.getInventory().clearContent();
+
+            ItemStack iron = take(helper, player, load(helper, player, pos, ForgeweaveBlocks.TOOL_STATION.get(), pickaxe,
+                    ToolAssembly.part(ForgeweaveItems.PART_PICKAXE_HEAD.get(), "iron")));
+            helper.assertTrue(IRON.equals(materialsOf(iron).get(0)) && iron.getDamageValue() == damage,
+                    "the swap must work and keep the damage, got " + materialsOf(iron) + " at " + iron.getDamageValue());
+            helper.assertTrue(player.getInventory().isEmpty(),
+                    "a damaged tool must use up its old head, got " + player.getInventory().items);
+
+            take(helper, player, load(helper, player, pos, ForgeweaveBlocks.TOOL_STATION.get(), iron,
+                    ToolAssembly.part(ForgeweaveItems.PART_TOOL_HANDLE.get(), "iron")));
+            helper.assertTrue(player.getInventory().items.stream()
+                            .filter(stack -> stack.is(ForgeweaveItems.PART_TOOL_HANDLE.get())).count() == 1,
+                    "the old handle must come back, got " + player.getInventory().items);
+        }
+        helper.succeed();
+    }
+
+    /** What the station's warning promises: repair the tool, and the swap gives the old head back. */
+    @GameTest(template = "empty")
+    public static void aRepairedToolGivesItsOldHeadBack(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, pos, "stone", "wood", "wood");
+        pickaxe.set(DataComponents.DAMAGE, 5);
+        ItemStack repaired = take(helper, player, load(helper, player, pos, ForgeweaveBlocks.TOOL_STATION.get(), pickaxe,
+                new ItemStack(Items.COBBLESTONE)));
+        helper.assertTrue(repaired.getDamageValue() == 0, "one cobblestone repairs it, got " + repaired.getDamageValue());
+
+        take(helper, player, load(helper, player, pos, ForgeweaveBlocks.TOOL_STATION.get(), repaired,
+                ToolAssembly.part(ForgeweaveItems.PART_PICKAXE_HEAD.get(), "iron")));
+        helper.assertTrue(player.getInventory().items.stream()
+                        .filter(stack -> stack.is(ForgeweaveItems.PART_PICKAXE_HEAD.get())).count() == 1,
+                "the old head must come back, got " + player.getInventory().items);
+        helper.succeed();
+    }
+
+    /** The same on heavy armor: the plating is used up, the maille and the large plate come back. */
+    @GameTest(template = "empty")
+    public static void aDamagedHeavyPieceUsesUpOnlyItsPlating(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ToolAssemblyRecipes.Entry entry = ToolAssembly.entryOf(ToolConstants.HEAVY_CHESTPLATE);
+        for (int slot = 0; slot < entry.slotCount(); slot++) {
+            ItemStack piece = ToolAssembly.assembleAt(helper, player, pos, ForgeweaveBlocks.TOOL_FORGE.get(), entry,
+                    List.of("iron", "iron", "iron"));
+            piece.set(DataComponents.DAMAGE, 1);
+            player.getInventory().clearContent();
+            Item part = entry.part(slot);
+            take(helper, player, load(helper, player, pos, ForgeweaveBlocks.TOOL_FORGE.get(), piece,
+                    ToolAssembly.part(part, "cobalt")));
+            long returned = player.getInventory().items.stream().filter(stack -> stack.is(part)).count();
+            helper.assertTrue(returned == (slot == 0 ? 0 : 1), "slot " + slot + " gave back " + returned);
         }
         helper.succeed();
     }

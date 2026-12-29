@@ -93,6 +93,9 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     /** {@code TraitHovering#onMovement} compensates water back to plain air drag. */
     private static final float HOVERING_WATER_INERTIA = 0.99F;
 
+    /** See {@link #keepMoving}. */
+    private static final double MIN_HIT_SPEED = 0.01;
+
     /** See the class javadoc: the launch-computed flat damage this arrow lands. */
     private float flatDamage;
 
@@ -115,7 +118,7 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     }
 
     /**
-     * @param stack the single-ammo snapshot the entity carries and hands back on pickup
+     * @param stack the single-ammo snapshot the entity carries and tops a matching stack up with on pickup
      *     ({@code ProjectileCore#getProjectileStack}); also the weapon whose traits and modifiers
      *     ride the hit ({@code AbstractArrow#firedFromWeapon} -- upstream's ammo-side trait branch,
      *     {@code EntityProjectileBase} reads its capability's item stack the same way)
@@ -232,8 +235,21 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     /** See the class javadoc: flat launch-computed damage through vanilla's speed-scaled formula. */
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        keepMoving(this);
         settleBaseDamage();
         super.onHitEntity(result);
+    }
+
+    /**
+     * Enough speed for a projectile to bounce and fall, as in 1.12 ({@code EntityProjectileBase#onHitEntity}).
+     * Neither projectile's damage depends on it.
+     */
+    static void keepMoving(net.minecraft.world.entity.projectile.AbstractArrow projectile) {
+        Vec3 movement = projectile.getDeltaMovement();
+        if (movement.length() < MIN_HIT_SPEED) {
+            projectile.setDeltaMovement(movement.lengthSqr() < 1.0E-10 ? new Vec3(0.0, -MIN_HIT_SPEED, 0.0)
+                    : movement.normalize().scale(MIN_HIT_SPEED));
+        }
     }
 
     /** Sets the base damage that lands {@link #flatDamage} at the current speed. */
@@ -254,13 +270,11 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
         }
     }
 
-    /** Upstream {@code TinkerProjectileHandler#pickup}, exactly as {@code ShurikenEntity#tryPickup}. */
+    /** Upstream {@code EntityProjectileBase#onCollideWithPlayer}, exactly as {@code ShurikenEntity#tryPickup}. */
     @Override
     protected boolean tryPickup(Player player) {
-        if (this.pickup == Pickup.ALLOWED && AmmoToolItem.restoreAmmo(player, getPickupItemStackOrigin())) {
-            return true;
-        }
-        return super.tryPickup(player);
+        return this.pickup == Pickup.ALLOWED
+                ? AmmoToolItem.restoreAmmo(player, getPickupItemStackOrigin()) : super.tryPickup(player);
     }
 
     /** Never reached with a real arrow aboard; vanilla requires a non-null default. */

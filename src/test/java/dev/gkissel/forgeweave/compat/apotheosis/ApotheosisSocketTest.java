@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -45,6 +46,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -52,9 +54,11 @@ import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets.AttributeGrant
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets.GemEffect;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets.Quantity;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierApplication.Outcome;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.tool.ToolStats;
 
 /**
  * Issue #969: the socket component's two codecs, the socket arithmetic, the bonus fold, and the
@@ -344,6 +348,57 @@ class ApotheosisSocketTest {
                 "no sockets means the bridge is never asked, whatever it would have said");
     }
 
+    /**
+     * Apotheosis picks a gem's bonus by the item's loot category, and it works that out for an axe or a hoe from
+     * the attributes the item gives. Those contain the gems' bonus again, so without a guard the question has
+     * no end, for an empty socket too. The gems count once, and not in the numbers Apotheosis asks for on the way.
+     */
+    @Test
+    void askingForTheToolsAttributesWhileReadingItsGemsEnds() {
+        ItemStack plain = new ItemStack(ForgeweaveItems.TOOL_HATCHET.get());
+        plain.set(ForgeweaveDataComponents.TOOL_STATS.get(), new ToolStats.Stats(200, 6.0F, 4.0F));
+        double own = attackDamage(plain);
+        ItemStack tool = plain.copy();
+        tool.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(ApotheosisSockets.SOCKETED_ID, 1)));
+
+        List<Double> asked = new ArrayList<>();
+        ApotheosisSockets.install(new FakeBridge(grant("minecraft:generic.attack_damage", 2.5)) {
+            @Override
+            public List<AttributeGrant> attributeGrants(ItemStack stack) {
+                asked.add(attackDamage(stack));
+                return super.attributeGrants(stack);
+            }
+
+            @Override
+            public float durabilityFraction(ItemStack stack) {
+                asked.add(attackDamage(stack));
+                return 0.1F;
+            }
+        });
+
+        assertEquals(own + 2.5, attackDamage(tool), 1.0e-5, "the gem counts once");
+        assertEquals(20, ApotheosisSockets.durabilityBonus(tool, 200), "and so does its durability");
+        assertFalse(asked.isEmpty(), "the bridge must have asked for the attributes");
+        assertTrue(asked.stream().allMatch(damage -> Math.abs(damage - own) < 1.0e-5),
+                "Apotheosis must see the tool without its gems, " + own + ", saw " + asked);
+        assertEquals(own + 2.5, attackDamage(tool), 1.0e-5, "and the next read works like the first");
+    }
+
+    /** A gem that fails to answer must not leave the tool without gems for the rest of the session. */
+    @Test
+    void aReadThatFailsLeavesTheNextOneWorking() {
+        ItemStack tool = socketed(1);
+        ApotheosisSockets.install(new FakeBridge() {
+            @Override
+            public List<AttributeGrant> attributeGrants(ItemStack stack) {
+                throw new IllegalStateException("a broken gem");
+            }
+        });
+        assertThrows(IllegalStateException.class, () -> ApotheosisSockets.attackDamageBonus(tool));
+        ApotheosisSockets.install(new FakeBridge(grant("minecraft:generic.attack_damage", 2.5)));
+        assertEquals(2.5F, ApotheosisSockets.attackDamageBonus(tool));
+    }
+
     // ---------------------------------------------------------------- the mapping table
 
     @Test
@@ -434,6 +489,12 @@ class ApotheosisSocketTest {
         stack.set(ForgeweaveDataComponents.MODIFIERS.get(),
                 List.of(new ModifierEntry(ApotheosisSockets.SOCKETED_ID, level)));
         return stack;
+    }
+
+    private static double attackDamage(ItemStack stack) {
+        return stack.getItem().getDefaultAttributeModifiers(stack).modifiers().stream()
+                .filter(entry -> entry.attribute().is(Attributes.ATTACK_DAMAGE))
+                .mapToDouble(entry -> entry.modifier().amount()).sum();
     }
 
     private static AttributeGrant grant(String attribute, double amount) {

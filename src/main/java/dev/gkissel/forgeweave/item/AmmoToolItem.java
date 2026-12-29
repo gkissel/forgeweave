@@ -6,6 +6,7 @@ import java.util.Objects;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
@@ -86,14 +87,25 @@ public abstract class AmmoToolItem extends ToolItem {
     }
 
     /**
+     * The other half of {@code ProjectileCore#getProjectileStack}: a shot that spent nothing carries no
+     * ammo. Only the stack to pick up changes, not the weapon the hit is worked out from.
+     */
+    public static void carryNoAmmo(AbstractArrow projectile) {
+        ItemStack carried = projectile.getPickupItemStackOrigin();
+        carried.setDamageValue(carried.getMaxDamage());
+    }
+
+    /**
      * Upstream {@code TinkerProjectileHandler#pickup} via {@code AmmoHelper}: a picked-up projectile
      * first tops up a matching tool -- same item, same materials -- anywhere in the inventory by
      * one ammo. Healing across the Broken line is upstream's own {@code ToolHelper#healTool}, which
      * un-breaks a tool the moment it has durability again; {@code ToolAssemblyRecipes} clears the
      * flag the same way on repair.
      *
-     * @return true when a stack absorbed the ammo; false sends the caller down vanilla's own
-     *     add-the-item branch
+     * <p>A projectile with no ammo of its own ({@link #carryNoAmmo}) finds its stack the same way and adds
+     * nothing to it.
+     *
+     * @return false when no matching stack has room. The projectile then stays where it is
      */
     public static boolean restoreAmmo(Player player, ItemStack projectile) {
         if (!(projectile.getItem() instanceof AmmoToolItem)) {
@@ -108,6 +120,9 @@ public abstract class AmmoToolItem extends ToolItem {
             }
             if (candidate.getDamageValue() <= 0 && !isBroken(candidate)) {
                 continue; // already full
+            }
+            if (currentAmmo(projectile) <= 0) {
+                return true;
             }
             // A Broken tool holds whatever ToolItem#damageItem's maxDamage - 1 floor left behind,
             // not a shot's worth (#697): un-breaking it is "exactly one ammo", upstream setAmmo(1).

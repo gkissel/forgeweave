@@ -72,9 +72,9 @@ public class ConditionalMaterialGameTests {
                 "expected no guide-book material page for the mod_loaded-gated material");
 
         Optional<PartBuilderRecipes.MaterialMatch> match =
-                PartBuilderRecipes.materialValue(registries, new ItemStack(Items.DIAMOND));
+                PartBuilderRecipes.materialValue(registries, new ItemStack(Items.DISC_FRAGMENT_5));
         helper.assertTrue(match.isEmpty(),
-                "expected minecraft:diamond to match no material now that its only namer is absent, got " + match);
+                "expected minecraft:disc_fragment_5 to match no material now that its only namer is absent, got " + match);
 
         helper.succeed();
     }

@@ -3,7 +3,8 @@
   "minVersion": "0.8.5",
   "package": "dev.gkissel.forgeweave.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["StonecutterMenuMixin"],
+  "mixins": ["DataComponentHolderMixin", "ItemStackExtensionMixin", "ItemStackMixin", "StonecutterMenuMixin"],
+  "client": ["TextureAtlasMixin"],
   "injectors": {
     "defaultRequire": 1
   }

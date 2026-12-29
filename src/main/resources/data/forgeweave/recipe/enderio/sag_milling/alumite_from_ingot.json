@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enderio"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "enderIoRecipes"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:alumite_dust"
+    }
+  ],
+  "type": "enderio:sag_milling",
+  "input": {
+    "tag": "c:ingots/alumite"
+  },
+  "outputs": [
+    {
+      "item": {
+        "id": "forgeweave:alumite_dust",
+        "count": 1
+      }
+    }
+  ],
+  "energy": 2400,
+  "bonus": "none"
+}

@@ -123,6 +123,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // metal has to add itself in, exactly like any other mod's storage block would.
         tag("storage_blocks/cobalt").add(ForgeweaveItems.COBALT_BLOCK.get());
         tag("storage_blocks/ardite").add(ForgeweaveItems.ARDITE_BLOCK.get());
+        tag("storage_blocks/raw_cobalt").add(ForgeweaveItems.RAW_COBALT_BLOCK.get()); // #1709
+        tag("storage_blocks/raw_ardite").add(ForgeweaveItems.RAW_ARDITE_BLOCK.get()); // #1709
         tag("storage_blocks/manyullyn").add(ForgeweaveItems.MANYULLYN_BLOCK.get());
         tag("storage_blocks/rose_gold").add(ForgeweaveItems.ROSE_GOLD_BLOCK.get());
         tag("storage_blocks/steel").add(ForgeweaveItems.STEEL_BLOCK.get());
@@ -131,7 +133,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .addTag(storageBlock("manyullyn")).addTag(storageBlock("rose_gold"))
                 .addTag(storageBlock("steel")).addTag(storageBlock("knightslime"))
                 .addTag(storageBlock("pig_iron")).addTag(storageBlock("amethyst_bronze"))
-                .addTag(storageBlock("queens_slime")).addTag(storageBlock("hepatizon")); // #843
+                .addTag(storageBlock("queens_slime")).addTag(storageBlock("hepatizon")) // #843
+                .addTag(storageBlock("raw_cobalt")).addTag(storageBlock("raw_ardite")); // #1709
 
         // #233 -- pig iron into the same c: convention tags the other Forgeweave-only metals use.
         // Note storage_blocks/pig_iron also fills in the tool_forge_blocks optional reference below,
@@ -180,6 +183,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         addMaterialFormTags();
         addAlloyDepthTags();
         addExtraUtilitiesTags();
+        addTensuraTags();
         // AvaritiaNeo and Re:Avaritia are both the mod "avaritia" and name the ingot differently. No c: tag has both.
         optional("ingots/cosmic_neutronium", "avaritia:neutronium_ingot", "avaritia:neutron_ingot");
 
@@ -613,8 +617,25 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         optional("storage_blocks/bedrockium", "excessive_utilities:block_of_bedrockium");
     }
 
+    /**
+     * Tensura: Reincarnated's silver. The mod lists its metals in {@code c:ingots} and the like, but in no tag of
+     * one metal, and those are what our silver looks for. Optional, because the mod may be missing.
+     */
+    private void addTensuraTags() {
+        optional(cTag("ingots/silver"), "tensura:silver_ingot");
+        optional(cTag("nuggets/silver"), "tensura:silver_nugget");
+        optional(cTag("storage_blocks/silver"), "tensura:silver_block");
+        optional(cTag("raw_materials/silver"), "tensura:raw_silver");
+        optional(cTag("storage_blocks/raw_silver"), "tensura:raw_silver_block");
+        optional(cTag("ores/silver"), "tensura:silver_ore", "tensura:deepslate_silver_ore");
+    }
+
     private void optional(String path, String... items) {
-        var appender = tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path)));
+        optional(ItemTags.create(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path)), items);
+    }
+
+    private void optional(TagKey<Item> tag, String... items) {
+        var appender = tag(tag);
         for (String item : items) {
             appender.addOptional(ResourceLocation.parse(item));
         }

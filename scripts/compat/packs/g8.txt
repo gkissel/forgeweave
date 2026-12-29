@@ -20,4 +20,4 @@ material forgeweave:chaotic forgeweave:draconium_core forgeweave:duskweld forgew
 material forgeweave:starweld forgeweave:voidweld forgeweave:atomic_alloy forgeweave:supremium
 recipes 10436
 recipes-off 10234
-materials 143
+materials 144

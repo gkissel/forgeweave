@@ -65,12 +65,29 @@ OWN_ITEM_METALS = [
 ]
 PLATE_MATERIALS = TRACK_B_ORES_WITH_PLATE + TRACK_B_ALLOYS + OWN_ITEM_METALS
 
+# The dust routes (issue #1728, docs/SCOPE.md D-M8-30). Every dust Forgeweave registers has to come out
+# of all five machines, so these lists cover the whole of MaterialForms.ALL. DustRecipeTest walks that
+# roster and fails when one is missing.
+ORES = TRACK_B_ORES + ["cobalt", "ardite", "brimspar"]
+RAW_METALS = TRACK_B_ORES_WITH_PLATE + ["cobalt", "ardite"]
+CRYSTALS = ["fulmenite", "brimspar"]
+# The ores that are metal, which Mekanism takes through all its ore steps (D-M8-31). Brimspar is a fuel
+# crystal with no ingot, so it stops at the dust, as diamond and emerald do in Mekanism's own recipes.
+CHAIN_ORES = [ore for ore in ORES if ore != "brimspar"]
+INGOTS = PLATE_MATERIALS + ["fulmenite", "atomic_matter_alloy"]
+
+# What Immersive Engineering and Mekanism already grind into dust by themselves. A row of ours for the
+# same input would be a second recipe for the machine to choose from.
+IE_OWN_ORES = {"cobalt", "ardite"}
+IE_OWN_INGOTS = {"cobalt", "ardite", "manyullyn", "rose_gold", "steel"}
+MEKANISM_OWN_INGOTS = {"steel"}
+
 # Issue #1336: the two groups dev.gkissel.forgeweave.material.MaterialFamily can switch off, cut down
 # to the materials that have rows here. The Track B names below are compat metals with their own mod
 # gate, so no group covers them. GeneratedProcessingRecipeTest checks every row against the enum.
 COMPAT_ALLOYS = {"alumite", "osgloglas", "osmiridium", "duskweld", "emberweld", "starweld", "voidweld"}
 MATERIAL_TOGGLES = {
-    **{material: "trackBMaterials" for material in TRACK_B_ORES + TRACK_B_ALLOYS if material not in COMPAT_ALLOYS},
+    **{material: "trackBMaterials" for material in TRACK_B_ORES + TRACK_B_ALLOYS + ["atomic_matter_alloy"] if material not in COMPAT_ALLOYS},
     **{material: "modernMaterials" for material in ("rose_gold", "amethyst_bronze", "queens_slime", "hepatizon")},
 }
 
@@ -109,6 +126,20 @@ def ingot_tag(material_id: str) -> dict:
     return {"tag": f"c:ingots/{material_id}"}
 
 
+def dust_sources(own_ores: set = frozenset(), own_ingots: set = frozenset()) -> list:
+    """(material, file suffix, input kind, input tag) for everything a grinder turns into a dust.
+
+    The rates sit with each machine below, and they all keep to the same limits: 2 dusts for an ore block,
+    less for a raw ore than a Standard Core gives (1.5), and never more than 1 for a crystal or an ingot.
+    A dust melts into the ingot it came from, so anything above 1 there would make metal out of nothing.
+    """
+    return ([(ore, "", "ore", f"c:ores/{ore}") for ore in ORES if ore not in own_ores]
+            + [(metal, "_from_raw", "raw", f"c:raw_materials/{metal}") for metal in RAW_METALS if metal not in own_ores]
+            + [(metal, "_from_raw_block", "raw_block", f"c:storage_blocks/raw_{metal}")
+               for metal in RAW_METALS if metal not in own_ores]
+            + [(gem, "_from_crystal", "crystal", f"c:gems/{gem}") for gem in CRYSTALS]
+            + [(metal, "_from_ingot", "ingot", f"c:ingots/{metal}") for metal in INGOTS if metal not in own_ingots])
+
 def create_mixing_recipes() -> int:
     count = 0
     for alloy_id, input1, input2 in BASIC_ALLOYS:
@@ -124,14 +155,16 @@ def create_mixing_recipes() -> int:
 
 
 def create_crushing_recipes() -> int:
+    """A raw ore gives one dust, the way Create's own wheels give one crushed ore."""
+    amounts = {"ore": 2, "raw": 1, "raw_block": 9, "crystal": 1, "ingot": 1}
     count = 0
-    for ore_id in TRACK_B_ORES:
-        write_json(RECIPE_DIR / "create/crushing" / f"{ore_id}.json", {
-            "neoforge:conditions": conditions("create", "createRecipes", ore_id, f"{ore_id}_dust"),
+    for material, suffix, kind, tag in dust_sources():
+        write_json(RECIPE_DIR / "create/crushing" / f"{material}{suffix}.json", {
+            "neoforge:conditions": conditions("create", "createRecipes", material, f"{material}_dust"),
             "type": "create:crushing",
-            "ingredients": [{"tag": f"c:ores/{ore_id}"}],
+            "ingredients": [{"tag": tag}],
             "processing_time": 200,
-            "results": [{"id": f"forgeweave:{ore_id}_dust", "count": 2}],
+            "results": [{"id": f"forgeweave:{material}_dust", "count": amounts[kind]}],
         })
         count += 1
     return count
@@ -167,15 +200,21 @@ def ie_arc_furnace_recipes() -> int:
 
 
 def ie_crusher_recipes() -> int:
+    """The rates of IE's own crusher rows for iron: a raw ore has a one in three chance of a second dust."""
+    amounts = {"ore": 2, "raw": 1, "raw_block": 12, "crystal": 1, "ingot": 1}
     count = 0
-    for ore_id in TRACK_B_ORES:
-        write_json(RECIPE_DIR / "immersive_engineering/crusher" / f"{ore_id}.json", {
-            "neoforge:conditions": conditions("immersiveengineering", "immersiveEngineeringRecipes", ore_id, f"{ore_id}_dust"),
+    for material, suffix, kind, tag in dust_sources(IE_OWN_ORES, IE_OWN_INGOTS):
+        dust = f"forgeweave:{material}_dust"
+        recipe = {
+            "neoforge:conditions": conditions("immersiveengineering", "immersiveEngineeringRecipes", material, f"{material}_dust"),
             "type": "immersiveengineering:crusher",
-            "input": {"tag": f"c:ores/{ore_id}"},
-            "result": {"id": f"forgeweave:{ore_id}_dust", "count": 2},
-            "energy": 3000,
-        })
+            "input": {"tag": tag},
+            "result": {"id": dust, "count": amounts[kind]},
+            "energy": 27000 if kind == "raw_block" else 3000,
+        }
+        if kind == "raw":
+            recipe["secondaries"] = [{"chance": 0.33333334, "output": {"id": dust}}]
+        write_json(RECIPE_DIR / "immersive_engineering/crusher" / f"{material}{suffix}.json", recipe)
         count += 1
     return count
 
@@ -214,13 +253,17 @@ def enderio_alloy_smelting_recipes() -> int:
 
 
 def enderio_sag_milling_recipes() -> int:
+    """Every row says "bonus": "none". A grinding ball multiplies any other row, and an ingot that gave
+    more than one dust would never run out. No raw block rows, because Ender IO has none for any metal."""
     count = 0
-    for ore_id in TRACK_B_ORES:
-        write_json(RECIPE_DIR / "enderio/sag_milling" / f"{ore_id}.json", {
-            "neoforge:conditions": conditions("enderio", "enderIoRecipes", ore_id, f"{ore_id}_dust"),
+    for material, suffix, kind, tag in dust_sources():
+        if kind == "raw_block":
+            continue
+        write_json(RECIPE_DIR / "enderio/sag_milling" / f"{material}{suffix}.json", {
+            "neoforge:conditions": conditions("enderio", "enderIoRecipes", material, f"{material}_dust"),
             "type": "enderio:sag_milling",
-            "input": {"tag": f"c:ores/{ore_id}"},
-            "outputs": [{"item": {"id": f"forgeweave:{ore_id}_dust", "count": 2}}],
+            "input": {"tag": tag},
+            "outputs": [{"item": {"id": f"forgeweave:{material}_dust", "count": 2 if kind == "ore" else 1}}],
             "energy": 2400,
             "bonus": "none",
         })
@@ -228,7 +271,8 @@ def enderio_sag_milling_recipes() -> int:
     return count
 
 
-# Issue #994 (M8-10, D-M8-15): Mekanism's own ore chains for the eleven Track B ores. The chemicals
+# Issue #994 (M8-10, D-M8-15): Mekanism's own ore chains, for the eleven Track B ores
+# at first and for cobalt and ardite since issue #1728. The chemicals
 # are Mekanism's own, read off its shipped rows (data/mekanism/recipe/processing/lead/*) rather than
 # retyped from the wiki, and so are the multipliers: 2x enriching, 3x purifying, 4x injecting, then
 # the shard -> clump -> dirty dust -> dust walk back down at 1:1.
@@ -237,19 +281,43 @@ def enderio_sag_milling_recipes() -> int:
 # *slurry* and washes and crystallizes it -- a chemical form of a Forgeweave metal, which D-M8-6
 # names as a non-goal ("no liquid or gas forms of Forgeweave materials"). So the chains stop at the
 # four the issue names, and no crystal form is registered. See MaterialForm.ORE_CHAIN.
+def mekanism_dust_recipes() -> int:
+    """Everything but the ore blocks of CHAIN_ORES, whose rows are the 2x head of mekanism_ore_chain_recipes. The
+    rates are Mekanism's own for lead, and like its own rows an ore is enriched and an ingot is crushed."""
+    steps = {
+        "ore": ("dust_from_ore", 1, 2),
+        "raw": ("dust_from_raw", 3, 4),
+        "raw_block": ("dust_from_raw_block", 1, 12),
+        "crystal": ("dust_from_crystal", 1, 1),
+        "ingot": ("dust_from_ingot", 1, 1),
+    }
+    count = 0
+    for material, _suffix, kind, tag in dust_sources(own_ingots=MEKANISM_OWN_INGOTS):
+        if kind == "ore" and material in CHAIN_ORES:
+            continue
+        name, taken, given = steps[kind]
+        machine = crushing if kind in ("crystal", "ingot") else enriching
+        write_json(RECIPE_DIR / "mekanism" / material / f"{name}.json", {
+            "neoforge:conditions": conditions("mekanism", "mekanismModules", material, f"{material}_dust"),
+            **machine({"count": taken, "tag": tag}, form_output(material, "dust", given)),
+        })
+        count += 1
+    return count
+
 MEKANISM_OXYGEN = "mekanism:oxygen"
 MEKANISM_HYDROGEN_CHLORIDE = "mekanism:hydrogen_chloride"
 
 
 def mekanism_ore_chain_recipes() -> int:
-    """Six rows per ore: the three chain heads, and the three steps back down to a dust."""
+    """Per ore the three chain heads, the three steps back down to a dust, and the 3x and 4x heads for the
+    raw ore and its block at the rates Mekanism gives lead."""
     count = 0
-    for ore_id in TRACK_B_ORES:
-        for name, recipe in mekanism_chain_rows(ore_id):
+    for ore_id in CHAIN_ORES:
+        for name, recipe in mekanism_chain_rows(ore_id) + mekanism_raw_rows(ore_id):
             gate = conditions("mekanism", "mekanismModules", ore_id,
                               recipe["output"]["id"].removeprefix("forgeweave:"))
             source = (recipe.get("input") or recipe["item_input"])["tag"]
-            if not source.startswith("c:ores/"):
+            if source.startswith(("c:shards/", "c:clumps/", "c:dirty_dusts/")):
                 gate.append({"type": "neoforge:not", "value": {"type": "neoforge:tag_empty", "tag": source}})
             recipe["neoforge:conditions"] = gate
             write_json(RECIPE_DIR / "mekanism" / ore_id / f"{name}.json", recipe)
@@ -272,6 +340,25 @@ def mekanism_chain_rows(ore_id: str) -> list:
     ]
 
 
+def mekanism_raw_rows(ore_id: str) -> list:
+    """A fulmenite crystal is what its ore drops, so it counts as the raw ore. It has no block."""
+    if ore_id in CRYSTALS:
+        raw, suffix = f"c:gems/{ore_id}", "crystal"
+    else:
+        raw, suffix = f"c:raw_materials/{ore_id}", "raw"
+    rows = [
+        (f"clump_from_{suffix}", purifying({"count": 1, "tag": raw}, MEKANISM_OXYGEN, form_output(ore_id, "clump", 2))),
+        (f"shard_from_{suffix}", injecting({"count": 3, "tag": raw}, MEKANISM_HYDROGEN_CHLORIDE,
+                                           form_output(ore_id, "shard", 8))),
+    ]
+    if ore_id in RAW_METALS:
+        block = {"count": 1, "tag": f"c:storage_blocks/raw_{ore_id}"}
+        rows += [
+            ("clump_from_raw_block", purifying(block, MEKANISM_OXYGEN, form_output(ore_id, "clump", 18), 2)),
+            ("shard_from_raw_block", injecting(block, MEKANISM_HYDROGEN_CHLORIDE, form_output(ore_id, "shard", 24), 2)),
+        ]
+    return rows
+
 def form_output(ore_id: str, form: str, count: int) -> dict:
     return {"count": count, "id": f"forgeweave:{ore_id}_{form}"}
 
@@ -284,18 +371,18 @@ def crushing(item_input: dict, output: dict) -> dict:
     return {"type": "mekanism:crushing", "input": item_input, "output": output}
 
 
-def purifying(item_input: dict, chemical: str, output: dict) -> dict:
-    return chemical_recipe("mekanism:purifying", item_input, chemical, output)
+def purifying(item_input: dict, chemical: str, output: dict, amount: int = 1) -> dict:
+    return chemical_recipe("mekanism:purifying", item_input, chemical, output, amount)
 
 
-def injecting(item_input: dict, chemical: str, output: dict) -> dict:
-    return chemical_recipe("mekanism:injecting", item_input, chemical, output)
+def injecting(item_input: dict, chemical: str, output: dict, amount: int = 1) -> dict:
+    return chemical_recipe("mekanism:injecting", item_input, chemical, output, amount)
 
 
-def chemical_recipe(recipe_type: str, item_input: dict, chemical: str, output: dict) -> dict:
+def chemical_recipe(recipe_type: str, item_input: dict, chemical: str, output: dict, amount: int) -> dict:
     return {
         "type": recipe_type,
-        "chemical_input": {"amount": 1, "chemical": chemical},
+        "chemical_input": {"amount": amount, "chemical": chemical},
         "item_input": item_input,
         "output": output,
         "per_tick_usage": True,
@@ -323,6 +410,7 @@ def main() -> None:
     total += ie_metal_press_recipes()
     total += enderio_alloy_smelting_recipes()
     total += enderio_sag_milling_recipes()
+    total += mekanism_dust_recipes()
     total += mekanism_ore_chain_recipes()
     print(f"wrote {total} recipe files")
     print(f"wrote {powah_heat_source_data_map()} Powah heat_source entries")
