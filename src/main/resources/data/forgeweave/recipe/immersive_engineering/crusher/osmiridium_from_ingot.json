@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "immersiveEngineeringRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:osmiridium_dust"
+    }
+  ],
+  "type": "immersiveengineering:crusher",
+  "input": {
+    "tag": "c:ingots/osmiridium"
+  },
+  "result": {
+    "id": "forgeweave:osmiridium_dust",
+    "count": 1
+  },
+  "energy": 3000
+}
