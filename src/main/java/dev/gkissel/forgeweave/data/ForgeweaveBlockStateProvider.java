@@ -769,13 +769,16 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(ForgeweaveBlocks.ENERGIZED_TANK.get(), energizedTankModel(SmelteryCore.STANDARD, EnergizedTankBlock.TURNS, "lit"));
     }
 
+    /** How far the coil is in front of the stone, in pixels. In the same plane the two flicker when seen at an angle. */
+    private static final float COIL_LIFT = 0.1F;
+
     private void energizedTankTemplate(int turns) {
         BlockModelBuilder model = models().withExistingParent("template_energized_tank_" + turns, mcLoc("block/block"))
                 .renderType("minecraft:cutout").texture("particle", "#side");
         model.element().from(0, 0, 0).to(16, 16, 16).allFaces((side, face) ->
                 face.uvs(0, 0, 16, 16).texture(side.getAxis().isVertical() ? "#top" : "#side").cullface(side)).end();
         String ring = turns == 0 ? "#off_top" : "#glow_top";
-        model.element().from(COIL_LEFT, 0, COIL_LEFT).to(COIL_RIGHT, 16, COIL_RIGHT)
+        model.element().from(COIL_LEFT, -COIL_LIFT, COIL_LEFT).to(COIL_RIGHT, 16 + COIL_LIFT, COIL_RIGHT)
                 .face(Direction.UP).uvs(COIL_LEFT, COIL_LEFT, COIL_RIGHT, COIL_RIGHT).texture(ring).cullface(Direction.UP).end()
                 .face(Direction.DOWN).uvs(COIL_LEFT, COIL_LEFT, COIL_RIGHT, COIL_RIGHT).texture(ring).cullface(Direction.DOWN).end()
                 .end();
@@ -793,8 +796,8 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
     private static void coilOnTheSides(BlockModelBuilder model, String texture, int top, int bottom) {
         for (Direction.Axis axis : List.of(Direction.Axis.Z, Direction.Axis.X)) {
             boolean z = axis == Direction.Axis.Z;
-            var element = model.element().from(z ? COIL_LEFT : 0, 16 - bottom, z ? 0 : COIL_LEFT)
-                    .to(z ? COIL_RIGHT : 16, 16 - top, z ? 16 : COIL_RIGHT);
+            var element = model.element().from(z ? COIL_LEFT : -COIL_LIFT, 16 - bottom, z ? -COIL_LIFT : COIL_LEFT)
+                    .to(z ? COIL_RIGHT : 16 + COIL_LIFT, 16 - top, z ? 16 + COIL_LIFT : COIL_RIGHT);
             for (Direction.AxisDirection way : Direction.AxisDirection.values()) {
                 Direction side = Direction.get(way, axis);
                 element.face(side).uvs(COIL_LEFT, top, COIL_RIGHT, bottom).texture(texture).cullface(side).end();

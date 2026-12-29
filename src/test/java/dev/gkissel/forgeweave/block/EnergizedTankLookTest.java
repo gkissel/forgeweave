@@ -116,6 +116,31 @@ class EnergizedTankLookTest {
         assertEquals((1 + 3 * EnergizedTankBlock.TURNS) * SmelteryCore.values().length, looks.size());
     }
 
+    /** The coil's faces are smaller than the stone's, so in one plane their depths round apart and the two flicker. */
+    @Test
+    void theCoilIsInFrontOfTheStone() throws IOException {
+        for (int turns = 0; turns <= EnergizedTankBlock.TURNS; turns++) {
+            for (JsonElement each : json(MODELS.resolve("block/template_energized_tank_" + turns + ".json")).getAsJsonArray("elements")) {
+                JsonObject element = each.getAsJsonObject();
+                for (Map.Entry<String, JsonElement> face : element.getAsJsonObject("faces").entrySet()) {
+                    String texture = face.getValue().getAsJsonObject().get("texture").getAsString();
+                    if (texture.equals("#side") || texture.equals("#top")) {
+                        continue;
+                    }
+                    boolean far = List.of("up", "south", "east").contains(face.getKey());
+                    int axis = switch (face.getKey()) {
+                        case "east", "west" -> 0;
+                        case "up", "down" -> 1;
+                        default -> 2;
+                    };
+                    float at = element.getAsJsonArray(far ? "to" : "from").get(axis).getAsFloat();
+                    float lift = far ? at - SIZE : -at;
+                    assertTrue(lift >= 0.05F && lift <= 0.2F, turns + " turns, " + face.getKey() + " is " + lift + " in front");
+                }
+            }
+        }
+    }
+
     /** The coil is a layer of its own: in the stone it would stop with the bricks' idle strips, and take their heat. */
     @Test
     void theStoneLeavesTheCoilOut() throws IOException {
