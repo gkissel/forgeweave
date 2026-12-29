@@ -92,6 +92,8 @@ public record ForgeweaveConfigCondition(String toggle) implements ICondition {
             // #993 (D-M8-15): the nucleosynthesizing row is mekanism:nucleosynthesizing, Mekanism's
             // own recipe type, so it has no Forgeweave-owned lookup site to filter at either.
             Map.entry("mekanismModules", ForgeweaveConfig.MEKANISM_MODULES),
+            // Issue #1728 (D-M8-30): the rows that make dust, which are Occultism's own crushing type.
+            Map.entry("occultismRituals", ForgeweaveConfig.OCCULTISM_RITUALS),
             // Issue #1336 (D-M8-28): the two material groups, for the rows in other mods' machines that
             // make one of their metals. These two live in content-server.toml.
             Map.entry("modernMaterials", ForgeweaveConfig.MODERN_MATERIALS),
