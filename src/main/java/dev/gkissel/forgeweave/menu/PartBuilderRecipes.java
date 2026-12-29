@@ -317,8 +317,8 @@ public final class PartBuilderRecipes {
             ItemStack material1, ItemStack material2) {
         Optional<ResourceLocation> carved = combinedMaterialValue(registries, material1, material2)
                 .map(CombinedMaterialMatch::id);
-        ResourceLocation id = carved.or(() -> castMaterial(registries, material1))
-                .or(() -> castMaterial(registries, material2)).orElse(null);
+        ResourceLocation id = carved.or(() -> castMaterial(registries, material1, MaterialFamily::materialEnabled))
+                .or(() -> castMaterial(registries, material2, MaterialFamily::materialEnabled)).orElse(null);
         // A material no datapack defines is useless_tool_part's business.
         if (id == null || lookupMaterial(registries, id).isEmpty()) {
             return Optional.empty();
@@ -330,22 +330,28 @@ public final class PartBuilderRecipes {
                         MaterialDisplay.plainName(id), new ItemStack(part).getHoverName())));
     }
 
-    /** The material {@code stack} would count as if this station took {@code cast_only} ones. */
-    private static Optional<ResourceLocation> castMaterial(HolderLookup.Provider registries, ItemStack stack) {
+    /** The {@code cast_only} material {@code stack} is, among those {@code counts} keeps. This station takes none of them. */
+    private static Optional<ResourceLocation> castMaterial(HolderLookup.Provider registries, ItemStack stack,
+            Predicate<ResourceLocation> counts) {
         if (stack.isEmpty()) {
             return Optional.empty();
         }
         return registries.lookup(Material.REGISTRY).flatMap(lookup -> lookup.listElements()
                 .filter(holder -> !craftableInPartBuilder(holder.value())
-                        && MaterialFamily.materialEnabled(holder.key().location())
+                        && counts.test(holder.key().location())
                         && unitValueAgainst(registries, holder.key().location(), stack) > 0)
                 .map(holder -> holder.key().location()).findFirst());
     }
 
-    /** Whether {@code stack} would count as a material here if that material's group were on. */
+    /**
+     * Whether {@code stack} is a material whose group is off, and no other. A {@code cast_only} one counts:
+     * nobody can cast it either, so "use a Casting Table" would send the player to a second dead end.
+     */
     private static boolean onlyDisabledMaterial(HolderLookup.Provider registries, ItemStack stack) {
+        Predicate<ResourceLocation> off = id -> !MaterialFamily.materialEnabled(id);
         return !stack.isEmpty() && materialValue(registries, stack).isEmpty()
-                && materialValue(registries, stack, id -> !MaterialFamily.materialEnabled(id)).isPresent();
+                && castMaterial(registries, stack, MaterialFamily::materialEnabled).isEmpty()
+                && (materialValue(registries, stack, off).isPresent() || castMaterial(registries, stack, off).isPresent());
     }
 
     /**
