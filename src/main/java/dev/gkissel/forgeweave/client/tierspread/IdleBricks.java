@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.client.tierspread;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,6 +25,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -57,8 +59,8 @@ import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
  * joint masks and resource packs keep working with the still ones.
  *
  * <p>The atlas animates the strips like every other sprite, but {@code mixin.TextureAtlasMixin} lets it skip
- * those of blocks that are not in view, so without any they cost nothing. With the option off the chunks are
- * built with the still textures.
+ * those of blocks that are not in view, so without any they cost nothing. With the option off all of them rest,
+ * and the chunks are built with the still textures.
  */
 @EventBusSubscriber(modid = "forgeweave", value = Dist.CLIENT)
 public final class IdleBricks {
@@ -74,10 +76,10 @@ public final class IdleBricks {
         volatile boolean used;
         /** Whether the atlas animates it. Another mod may have seen to it that it does not. */
         private volatile boolean animated;
-        /** Whether it is in view. Until the first tick each one counts, so that the atlas draws them all once. */
-        private boolean shown = true;
+        /** Whether the atlas has to draw it. At first it does, so that each has its first frame: see {@link #rest}. */
+        boolean shown = true;
 
-        private Strip(TextureAtlasSprite still, TextureAtlasSprite moving) {
+        Strip(TextureAtlasSprite still, TextureAtlasSprite moving) {
             this.still = still;
             this.moving = moving;
         }
@@ -162,9 +164,9 @@ public final class IdleBricks {
                 if (resources.getResource(still.withPath(path -> "textures/" + path + ".png")).isEmpty()) {
                     continue;
                 }
-                TextureAtlasSprite base = event.getBlockAtlasPreparations().getSprite(still);
+                TextureAtlasSprite base = sprite(event.getBlockAtlasPreparations(), still);
                 List<Strip> all = sprites.stream()
-                        .map(sprite -> new Strip(base, event.getBlockAtlasPreparations().getSprite(sprite))).toList();
+                        .map(sprite -> new Strip(base, sprite(event.getBlockAtlasPreparations(), sprite))).toList();
                 // All or none: a pixel that one strip moves may rest in another, and only there shows that the brick is another one.
                 if (all.stream().allMatch(strip -> fits(strip.still, strip.moving))) {
                     found.put(base, all.toArray(new Strip[name.equals(QUIET) ? all.size() * 2 : all.size()]));
@@ -181,6 +183,12 @@ public final class IdleBricks {
                 ? done.computeIfAbsent(model, IdleBricks::wrap) : model);
     }
 
+    /** The sprite, or the missing one if its file could not be read. That fits nothing, so its brick stays still. */
+    static TextureAtlasSprite sprite(SpriteLoader.Preparations atlas, Identifier name) {
+        TextureAtlasSprite sprite = atlas.getSprite(name);
+        return sprite == null ? atlas.missing() : sprite;
+    }
+
     private static BlockStateModel wrap(BlockStateModel model) {
         List<BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(0), parts);
@@ -195,7 +203,7 @@ public final class IdleBricks {
         return stills.isEmpty() ? model : new IdleModel(model, Set.copyOf(stills));
     }
 
-    private static boolean fits(TextureAtlasSprite still, TextureAtlasSprite moving) {
+    static boolean fits(TextureAtlasSprite still, TextureAtlasSprite moving) {
         SpriteContents one = still.contents();
         SpriteContents all = moving.contents();
         // A pack may animate the still texture itself. Then that is what the player wants to see.
@@ -261,6 +269,9 @@ public final class IdleBricks {
 
     /** A chunk is being built with a block that has these textures. */
     static void built(BlockPos pos, Set<TextureAtlasSprite> stills) {
+        if (!moving) {
+            return; // built with the still textures, and built again once the option is on
+        }
         SECTIONS.computeIfAbsent(SectionPos.asLong(pos), key -> new Section()).add(stills);
     }
 
@@ -317,32 +328,47 @@ public final class IdleBricks {
         live = List.copyOf(bySprite.values());
         BY_STATE.values().removeIf(strip -> bySprite.get(strip.moving) != strip);
         SECTIONS.clear();
+        rest(live); // the atlas has just drawn the first frame of each
+    }
+
+    /** Nothing shows these strips: no world, or no chunk of it yet. */
+    static void rest(Collection<Strip> strips) {
+        for (Strip strip : strips) {
+            strip.used = false;
+            strip.shown = false;
+        }
+    }
+
+    /** Which of these strips the atlas has to draw until the next tick. */
+    static void show(Collection<Strip> strips, boolean moves, Set<TextureAtlasSprite> inView) {
+        for (Strip strip : strips) {
+            strip.shown = moves && strip.used && inView.contains(strip.still);
+        }
     }
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || live.isEmpty()) {
-            return;
-        }
         boolean moves = ForgeweaveClientConfig.BRICK_ANIMATION.get();
         if (moves != moving) {
             moving = moves;
             SECTIONS.clear();
-            mc.levelExtractor.allChanged();
+            if (mc.level != null) {
+                mc.levelExtractor.allChanged();
+            }
+        }
+        if (mc.level == null || live.isEmpty()) {
+            return;
         }
         forgetEmpty(mc);
-        Set<TextureAtlasSprite> shown = inView(mc);
-        for (Strip strip : live) {
-            strip.shown = strip.used && shown.contains(strip.still);
-        }
+        show(live, moves, inView(mc));
     }
 
     @SubscribeEvent
     static void onUnload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
             SECTIONS.clear();
-            live.forEach(strip -> strip.used = false);
+            rest(live);
         }
     }
 }
