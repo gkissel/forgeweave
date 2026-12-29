@@ -20,6 +20,8 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
+import dev.gkissel.forgeweave.item.StoredAttributes;
+
 /** What the item mixins call. */
 public final class ItemHooks {
 
@@ -82,7 +84,16 @@ public final class ItemHooks {
 
     // ---------------------------------------------------------------- components
 
-    public static ItemAttributeModifiers attributes(ItemStack stack, ItemAttributeModifiers own) {
+    /**
+     * The modifiers the game counts: what is really stored, else the item's. {@code read} is what a read of the
+     * component gave. For our gear that is made for other mods and lacks a reach on entities ({@link StoredAttributes}).
+     */
+    public static ItemAttributeModifiers attributes(ItemStack stack, ItemAttributeModifiers read) {
+        ItemAttributeModifiers own = read;
+        if (StoredAttributes.isOurs(stack)) {
+            ItemAttributeModifiers stored = stack.getComponents().get(DataComponents.ATTRIBUTE_MODIFIERS);
+            own = stored == null ? ItemAttributeModifiers.EMPTY : stored;
+        }
         return own.modifiers().isEmpty() && answers(stack) ? stack.getItem().getDefaultAttributeModifiers(stack) : own;
     }
 
