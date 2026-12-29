@@ -45,6 +45,7 @@ An addon that registers tools, traits or modifiers from Java names a `Runnable` 
 - Prefer Fabric API and vanilla inside a stand-in. Fabric API is the only dependency a player needs besides the loader.
 - When a shared file is nothing but NeoForge wiring, leave it out of `sources.txt` and write the Fabric counterpart under `fabric/`.
 - Edit a shared file only when neither of those works. The edit must leave NeoForge as it was.
+- A block model that has to know where its block stands extends `BlockModelWrapper` or implements `IDynamicBakedModel`. Fabric's renderer then draws it, with vanilla's own light.
 - A mixin both loaders need goes in the root's `forgeweave.vanilla.mixins.json`, which both mods list. It may name the game's classes only.
 - Mod id, registry ids and saved formats are the same on both loaders.
 
@@ -85,7 +86,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 ## Status
 
-Counted on 2026-12-28.
+Counted on 2026-12-28, for the first beta. The rows that name the moving bricks are later.
 
 | Piece | State |
 | --- | --- |
@@ -97,18 +98,19 @@ Counted on 2026-12-28.
 | Saves | A world with a melting smeltery and the 85 items of the save fixtures went from a NeoForge server to a Fabric one and back, with nothing changed |
 | CC: Tweaked | A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
 | Refined Storage | The compat matrix's rig passes its 14 checks on the built jar: Autocrafters order ingots, gears, blocks and alloys from casters in 4 networks, and no metal is lost or made |
-| EMI, WTHIT | Our plugins are in the jar. WTHIT loads ours on a server |
+| EMI, WTHIT, Mod Menu | `play.py pages`: EMI opens our 17 pages with the amounts as on NeoForge, WTHIT shows our lines on a basin, a drying rack, an ore and a core, and Mod Menu's button opens the config screen and its sections |
 | The whole loop | `play.py survival --guest` played it on the built jar, from an empty inventory, on a dedicated server with a second player: stations, stone tools, a smeltery laid by hand, clay casts, an iron pickaxe, boots, haste and a tool level. Then 3 rejoins, 5 deaths, the Nether and the End, a smeltery left melting in an unloaded chunk, an hour of game time and a server restart. Nothing was lost |
 | Tier change, crossbow, swimming | `play.py recast` on both loaders: the pictures look alike, a crossbow let go at once loads 6 times out of 6, and a player covers the same distances in blood, molten iron and water |
 | Pictures | The harness takes the same 278 pictures as on NeoForge, without its 11 of Ponder, and its own checks pass. The pairs that differ most were looked at side by side: only the player's skin, the order of JEI's pages and the test mod's extra materials differ |
 | 50 popular mods | `play.py modpack` with `packs/fabric-popular.txt`: passes, `docs/fabric-hooks.md` has the details |
 | Sodium and Iris | `play.py shaders`, with and without the BSL shader pack: smeltery glass, molten metal, the tier change, armor and held weapons come out right |
+| Moving bricks | `play.py bricks` on both loaders, and on Fabric beside Sodium, Sodium Extra, Continuity, and Iris with the BSL shader pack. The bricks move, the option stops them, and so does Sodium Extra's switch for all animations |
+| Speed | `play.py speed`, two runs of each loader in the same world. The server spends as long on a tick with a large smeltery at work (0.07 to 0.08 ms of CPU time). A frame takes 2.1 to 2.2 ms beside that smeltery, 3.0 to 4.0 on NeoForge; 2.2 to 2.3 beside 20 fighting mobs, 2.0 to 2.1 on NeoForge; and 1.7 on open ground on both |
 
 ## What is missing
 
 - No person has played it. A bot has, and the tests cover what we thought of.
 - The longest session was about 35 minutes, with two players.
-- Speed has not been measured against the NeoForge build on 1.21.1.
 - KubeJS has no Fabric build for 1.21.1, so scripts cannot define traits there.
 - The small differences in gameplay events are in `docs/fabric-hooks.md`.
 
