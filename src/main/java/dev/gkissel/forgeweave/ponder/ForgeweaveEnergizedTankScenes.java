@@ -82,12 +82,18 @@ public final class ForgeweaveEnergizedTankScenes {
                 .colored(PonderPalette.OUTPUT)
                 .pointAt(util.vector().centerOf(CABLE))
                 .placeNearTarget();
-        scene.idle(100);
+        for (int turns = 1; turns <= EnergizedTankBlock.TURNS; turns++) {
+            int charge = turns;
+            scene.idle(12);
+            scene.world().modifyBlock(TANK, state -> state.setValue(EnergizedTankBlock.CHARGE, charge), false);
+        }
+        scene.idle(40);
 
         int cost = EnergizedHeat.costPerMeltTick(LAVA_TEMPERATURE, ForgeweaveConfig.energizedTankRfPerMeltTickBase(),
                 ForgeweaveConfig.energizedTankTemperatureDivisor(), false, 1.0D);
         scene.overlay().showControls(util.vector().blockSurface(CORE, Direction.NORTH), Pointing.RIGHT, 100)
                 .withItem(PonderStacks.of(Items.RAW_IRON));
+        scene.world().modifyBlock(TANK, state -> state.setValue(EnergizedTankBlock.HEATING, true), false);
         scene.overlay().showText(100)
                 .attachKeyFrame()
                 .text("The core now melts with FE and burns no lava. At lava's heat it costs %s FE every %s seconds, only while something melts",
@@ -101,7 +107,7 @@ public final class ForgeweaveEnergizedTankScenes {
         scene.world().modifyBlock(TANK, state -> state.setValue(EnergizedTankBlock.OVERDRIVE, true), false);
         scene.overlay().showText(100)
                 .attachKeyFrame()
-                .text("Overdrive is a switch on its screen. It melts %sx as fast for %sx the FE, and the battery turns blue",
+                .text("Overdrive is a switch on its screen. It melts %sx as fast for %sx the FE, and its coil glows white",
                         EnergizedTankScreen.factor(ForgeweaveConfig.energizedTankOverdriveProgress()),
                         EnergizedTankScreen.factor(ForgeweaveConfig.energizedTankOverdriveCost()))
                 .colored(PonderPalette.BLUE)
