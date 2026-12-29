@@ -57,6 +57,8 @@ public class BattlesignReflectGameTests {
     private static final int SPAWN_PROTECTION_TICKS = 65;
     private static final float FACING_SHOOTER = -90.0F;
     private static final float FACING_SIDEWAYS = 0.0F;
+    /** How many running tests need players to be able to hurt each other. */
+    private static int needPvp;
 
     private record Scene(ServerPlayer blocker, LivingEntity shooter) {}
 
@@ -77,9 +79,8 @@ public class BattlesignReflectGameTests {
         Scene scene = scene(helper, shooter);
         AbstractArrow arrow = new Arrow(helper.getLevel(), shooter, new ItemStack(Items.ARROW), null);
         arrow.setCritArrow(true);
-        // Off by default on a GameTest server, where players' arrows pass through each other.
-        helper.getLevel().getServer().setPvpAllowed(true);
-        assertSentBack(helper, scene, arrow, () -> helper.getLevel().getServer().setPvpAllowed(false));
+        pvp(helper, 1);
+        assertSentBack(helper, scene, arrow, () -> pvp(helper, -1));
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
@@ -316,12 +317,21 @@ public class BattlesignReflectGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * PvP is off by default on a GameTest server, where players' arrows pass through each other. These tests run at
+     * the same time and share the server, so it goes off again only when the last one that needs it is done.
+     */
+    private static void pvp(GameTestHelper helper, int more) {
+        needPvp += more;
+        helper.getLevel().getServer().setPvpAllowed(needPvp > 0);
+    }
+
     /** A survival player who can be hit by another player's trident, standing on solid ground. */
     private static ServerPlayer tridentThrower(GameTestHelper helper) {
         floor(helper);
         ServerPlayer thrower = helper.makeMockServerPlayerInLevel();
         thrower.setGameMode(GameType.SURVIVAL);
-        helper.getLevel().getServer().setPvpAllowed(true);
+        pvp(helper, 1);
         return thrower;
     }
 
@@ -366,7 +376,7 @@ public class BattlesignReflectGameTests {
                 "the trident must end up with its thrower, not the blocker");
         helper.assertTrue(scene.blocker().getHealth() == scene.blocker().getMaxHealth(),
                 "the trident must not hurt the blocker again, blocker at " + scene.blocker().getHealth());
-        helper.getLevel().getServer().setPvpAllowed(false);
+        pvp(helper, -1);
     }
 
     private static boolean holdsTrident(ServerPlayer player) {

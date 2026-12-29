@@ -57,7 +57,8 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
  * pays and charges it once per melt tick that actually heated something -- see
  * {@link EnergizedHeat} for the two numbers involved and
  * {@link SmelteryControllerBlockEntity#meltTick()} for how the tank competes with a lit wall-tank
- * fuel. Like a seared tank, this block has no ticker of its own.
+ * fuel. The tank has a ticker of its own only while its coil shows heat, and that one looks after
+ * the coil alone ({@link EnergizedTankBlock#getTicker}).
  *
  * <p>Off under {@link ForgeweaveConfig#ENERGIZED_TANK} the block is dormant, not gone: it still
  * loads, still holds its sample, its buffer and its overdrive setting, and still accepts energy;
@@ -73,6 +74,12 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
      * tick that finishes an item pays nothing and a working smeltery would flicker without it.
      */
     private static final int HEATING_WINDOW_TICKS = SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS * 2;
+
+    /**
+     * How long after a payment the coil still shows heat: long enough that a smeltery which waits for its next
+     * item now and then does not switch it on and off. The numbers on the screens keep to {@link #heating()}.
+     */
+    private static final int HEAT_SHOWN_TICKS = 40;
 
     private static final String TAG_SAMPLE = "sample";
     private static final String TAG_ENERGY = "energy";
@@ -254,10 +261,40 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
         if (level == null || level.isClientSide) {
             return;
         }
+        showLook();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         if (corePos != null && level.getBlockEntity(corePos) instanceof TankOwner core) {
             core.fuelArrived();
         }
+    }
+
+    /**
+     * Brings the block's look in step with the buffer and the payments. Server-side. The state is set only when
+     * it differs, and without a word to the neighbours: this is a look, and nothing may react to it.
+     *
+     * <p>One turn glows in a tank that heats or is in overdrive, however little it holds: on a weak generator
+     * the buffer never gets far from one payment. A removed tank shows nothing, since whoever still holds its
+     * energy handler would put the block back.
+     */
+    void showLook() {
+        if (level == null || level.isClientSide || isRemoved() || !(getBlockState().getBlock() instanceof EnergizedTankBlock)) {
+            return;
+        }
+        BlockState state = getBlockState();
+        boolean heats = !overdrive && !payments.isEmpty() && level.getGameTime() - payments.getLast() <= HEAT_SHOWN_TICKS;
+        int turns = EnergizedTankBlock.turnsLit(state.getValue(EnergizedTankBlock.CHARGE), energy, ForgeweaveConfig.energizedTankBuffer());
+        BlockState shown = state.setValue(EnergizedTankBlock.HEATING, heats)
+                .setValue(EnergizedTankBlock.CHARGE, heats || overdrive ? Math.max(turns, 1) : turns);
+        if (shown != state) {
+            level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    /** A tank from a world older than its charge states loads as an empty one, until it is looked at here. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        showLook();
     }
 
     // ------------------------------------------------------------------ menu

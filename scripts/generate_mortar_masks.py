@@ -3,7 +3,9 @@
 
 A pattern has its joints on the same pixels in every tier, so one mask does for all four. The Nether and the
 End versions tell joint and brick apart by colour: glowing orange on dark red, purple on beige. Pixels that
-no tier changes are metal, lamps or holes, never mortar. Reads our own textures and writes
+no tier changes are metal, lamps or holes, never mortar. That does not hold for the energized tank, whose coil
+takes the tier's colour as well: its joints are drawn by hand in `generate_energized_tank_textures.py`.
+Reads our own textures and writes
 `textures/mortar/<name>.png`, white where there is mortar; the molten metal that runs through it; and
 `textures/mortar_heat/<name>.png`, the bricks in five grey tones that the tiers' palettes make glow.
 
@@ -18,6 +20,8 @@ import pathlib
 import sys
 
 from PIL import Image
+
+import generate_energized_tank_textures as energized_tank
 
 TEXTURES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/forgeweave/textures"
 OUT = TEXTURES / "mortar"
@@ -184,19 +188,26 @@ def masks():
     for folder in (OUT, HEAT):
         folder.mkdir(exist_ok=True)
     few = []
+    by_hand = energized_tank.joints()
+    # The coil lies over the tank as a layer of its own. No metal runs across it.
+    write("energized_coil", {})
     for path in sorted(TEXTURES.rglob("*_nether.png")):
         base = path.with_name(path.name.replace("_nether", ""))
         end = path.with_name(path.name.replace("_nether", "_end"))
         if path.is_relative_to(OUT) or not base.exists() or not end.exists():
             continue
         name = base.stem
-        for state in ("_active", "_overdrive"):  # the lamp is not mortar, though it takes the tier's colour
+        for state in ("_active",):  # the lamp is not mortar, though it takes the tier's colour
             if name.endswith(state):
                 still = path.with_name(name.removesuffix(state) + "_nether.png")
                 path, end, base = still, still.with_name(name.removesuffix(state) + "_end.png"), still.with_name(name.removesuffix(state) + ".png")
-        joints = mask(frame(path), frame(end), frame(base))
+        if name in by_hand:
+            joints, brick = by_hand[name]
+        else:
+            joints = mask(frame(path), frame(end), frame(base))
+            brick = bricks(frame(path), frame(end), joints)
         write(name, {at: (255, 255, 255, 255) for at in joints})
-        heat(name, frame(base), bricks(frame(path), frame(end), joints))
+        heat(name, frame(base), brick)
         inner = sum(1 for x, y in joints if x < N - 1 and y < N - 1)
         if inner < 12:
             few.append(f"{name} ({inner})")
