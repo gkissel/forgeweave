@@ -9,7 +9,6 @@ import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import dev.gkissel.forgeweave.advancement.ForgeweaveCriteriaTriggers;
+import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
 import dev.gkissel.forgeweave.ponder.ForgeweavePonderHint;
 
 /**
@@ -194,8 +194,8 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
     /**
      * T73/issue #504: upstream {@code BlockSmelteryController#randomDisplayTick} -- a formed core
      * puffs flame and smoke out of its front face every client tick, same offsets as upstream's.
-     * Maintainer directive 2026-09-07: the End Core breathes dragon breath instead, the Deep Core
-     * sculk souls, so each tier's front reads like the fluid that made it.
+     * Maintainer directive 2026-09-07: the Deep Core breathes sculk souls instead, and the End Core
+     * motes in the greens of an eye of ender, to match its fire (2026-12-28).
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
@@ -207,7 +207,7 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
         double z = pos.getZ() + 0.5;
         double side = random.nextDouble() * 0.6 - 0.3;
         switch (core) {
-            case END -> spawnFrontParticle(level, PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F), state.getValue(FACING), x, y, z, 0.52, side);
+            case END -> spawnFrontParticle(level, ForgeweaveParticles.ENDER_BREATH.get(), state.getValue(FACING), x, y, z, 0.52, side);
             case DEEP -> spawnFrontParticle(level, ParticleTypes.SCULK_SOUL, state.getValue(FACING), x, y, z, 0.52, side);
             default -> spawnFireParticles(level, state.getValue(FACING), x, y, z, 0.52, side);
         }
