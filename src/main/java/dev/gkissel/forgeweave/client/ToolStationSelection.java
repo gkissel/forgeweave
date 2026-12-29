@@ -1,22 +1,32 @@
 package dev.gkissel.forgeweave.client;
 
+import javax.annotation.Nullable;
+
+import net.minecraft.client.renderer.Rect2i;
+
+import dev.gkissel.forgeweave.menu.SideInventorySlots;
+import dev.gkissel.forgeweave.menu.ToolStationMenu;
+
 /**
- * The Tool Station's tool-selection grid (issue #733): the paging arithmetic of upstream 1.20's
- * {@code SideButtonsWidgetPaged} -- at most {@link #MAX_ROWS} rows a page, previous/next arrows only
- * once the roster overflows one page (NOTICE.md) -- and where each button goes, in GUI pixels from
- * the panel's top-left corner. Pure integers so {@code ToolStationSelectionTest} can pin it without a
- * client; {@link ToolStationScreen} draws it.
+ * The Tool Station's tool-selection grid (issue #733): where each button goes, in GUI pixels from the
+ * panel's top-left corner, and where the armor stand goes beside or under it. Pure integers so
+ * {@code ToolStationSelectionTest} can pin it without a client; {@link ToolStationScreen} draws it.
  *
- * <p>Upstream caps a page at eight rows. Four here: the station panel is 174px tall and the arrow
- * row plus the side-inventory panel ({@code ToolStationMenu#SIDE_PANEL_Y}) have to fit under the
- * grid, which eight 22px rows never could.
+ * <p>The whole roster goes on one page whenever {@link #fit} finds room for it and for the stand, so
+ * that no tool hides behind an arrow and no button moves when the stand appears. Only a window too
+ * small for that, or a roster made much longer by addons, falls back to the paging arithmetic of
+ * upstream 1.20's {@code SideButtonsWidgetPaged} (NOTICE.md): {@link #PAGED_ROWS} rows a page and
+ * previous/next arrows under them.
  *
  * <p>The grid is {@link #COLUMNS} wide with {@link #SPACING}px gaps. A window without room for that
- * gets narrower gaps, then fewer columns, and the pages hold whatever no longer fits.
+ * gets narrower gaps, then fewer columns.
+ *
+ * @param rows the most rows a page has
  */
-record ToolStationSelection(int columns, int spacing) {
+record ToolStationSelection(int columns, int spacing, int rows) {
     static final int COLUMNS = 6;
-    static final int MAX_ROWS = 4;
+    /** What a page holds once there is more than one: the arrow row and the stand still fit under it. */
+    static final int PAGED_ROWS = 4;
     static final int BUTTON_SIZE = 18;
     private static final int SPACING = 4;
     static final int BUTTONS_Y = 9;
@@ -24,22 +34,98 @@ record ToolStationSelection(int columns, int spacing) {
     static final int PANEL_GAP = 2;
     /** How far the beam above the grid reaches past it on each side. */
     static final int BEAM_END_W = 2;
+    /** Where a neighbour's inventory starts, on the same edge as the grid. */
+    static final int SIDE_PANEL_TOP = ToolStationMenu.SIDE_PANEL_Y - SideInventorySlots.SLOT_INSET;
 
-    /** The most columns, and then the widest gaps, that fit in the {@code roomLeft} pixels beside the panel. */
-    static ToolStationSelection fit(int roomLeft) {
+    /**
+     * Where upstream 1.20's {@code TinkerStationScreen#init} puts the stand's feet (issue #1043): it
+     * calls {@code setupArmorStandPreview(-55, 195, 35)} against a 184px panel, so 55px left of the
+     * panel and 11px below its bottom edge. The 11 is measured from this panel's own 174px bottom.
+     */
+    static final int STAND_X = -55;
+    static final int STAND_Y = 174 + 11;
+    private static final int STAND_GAP = 2;
+    /** Three buttons without gaps: enough for a heavy chestplate at full size. */
+    private static final int STAND_MIN_WIDTH = 3 * BUTTON_SIZE;
+    /** What is left under seven rows without gaps in a 240px window, which is 1920x1200 at automatic scale. */
+    private static final int STAND_MIN_SCALE = 26;
+
+    /** The stand's feet, its size, and how wide its grab box may be. */
+    record Stand(int x, int y, int scale, int width) {
+        Rect2i box() {
+            return StandPreview.box(x, y, scale, width);
+        }
+    }
+
+    /**
+     * The grid for {@code count} buttons: the most columns, and then the widest gaps, that put them
+     * all on one page. If nothing does, the most that fit beside the panel, in pages.
+     *
+     * @param roomLeft the pixels beside the panel
+     * @param roomDown the pixels from the panel's top to the bottom of the window
+     * @param sidePanel whether a neighbour's inventory takes the place under the grid, and the stand's
+     */
+    static ToolStationSelection fit(int count, int roomLeft, int roomDown, boolean sidePanel) {
         for (int columns = COLUMNS; columns > 1; columns--) {
             for (int spacing = SPACING; spacing >= 0; spacing--) {
-                ToolStationSelection grid = new ToolStationSelection(columns, spacing);
-                if (BEAM_END_W + grid.width() + PANEL_GAP <= roomLeft) {
+                ToolStationSelection grid = new ToolStationSelection(columns, spacing,
+                        Math.max(1, (count + columns - 1) / columns));
+                int floor = sidePanel ? SIDE_PANEL_TOP : roomDown - PatternButtonGrid.VIEWER_BUTTONS;
+                if (grid.fitsBeside(roomLeft) && grid.bottom(0, count) <= floor
+                        && (sidePanel || grid.stand(count, roomLeft, roomDown) != null)) {
                     return grid;
                 }
             }
         }
-        return new ToolStationSelection(1, SPACING);
+        for (int columns = COLUMNS; columns > 1; columns--) {
+            for (int spacing = SPACING; spacing >= 0; spacing--) {
+                ToolStationSelection grid = new ToolStationSelection(columns, spacing, PAGED_ROWS);
+                if (grid.fitsBeside(roomLeft)) {
+                    return grid;
+                }
+            }
+        }
+        return new ToolStationSelection(1, SPACING, PAGED_ROWS);
+    }
+
+    private boolean fitsBeside(int roomLeft) {
+        return BEAM_END_W + width() + PANEL_GAP <= roomLeft;
+    }
+
+    /**
+     * Where the armor stand goes: upstream's spot if the grid ends above it, else the empty places
+     * after the last button, else under the grid beside the panel, away from the recipe viewer's
+     * buttons in the window's corner.
+     *
+     * @return {@code null} if no place holds it without covering a button
+     */
+    @Nullable
+    Stand stand(int count, int roomLeft, int roomDown) {
+        int fullHeight = StandPreview.box(0, 0, StandPreview.SCALE).getHeight();
+        int fullWidth = StandPreview.box(0, 0, StandPreview.SCALE).getWidth();
+        int upstreamBottom = STAND_Y + StandPreview.GRAB_DROP;
+        int x = Math.max(STAND_X, fullWidth / 2 - roomLeft);
+        int under = bottom(0, count) + STAND_GAP;
+        if (under + fullHeight <= upstreamBottom) {
+            return new Stand(x, STAND_Y, StandPreview.SCALE, fullWidth);
+        }
+        if (!paged(count)) {
+            int free = columns * rows - count;
+            int room = free * (BUTTON_SIZE + spacing) - spacing;
+            int scale = Math.min(StandPreview.SCALE, (upstreamBottom - y(count - 1)) / 2);
+            if (room >= STAND_MIN_WIDTH && scale >= STAND_MIN_SCALE) {
+                return new Stand(-PANEL_GAP - room / 2, STAND_Y, scale, Math.min(fullWidth, room));
+            }
+        }
+        int bottom = Math.min(under + fullHeight, Math.max(upstreamBottom, roomDown - PatternButtonGrid.VIEWER_BUTTONS));
+        int scale = Math.min(StandPreview.SCALE, (bottom - under) / 2);
+        int width = StandPreview.box(0, 0, scale).getWidth();
+        return scale < STAND_MIN_SCALE ? null
+                : new Stand(-PANEL_GAP - (width + 1) / 2, bottom - StandPreview.GRAB_DROP, scale, width);
     }
 
     int pageSize() {
-        return columns * MAX_ROWS;
+        return columns * rows;
     }
 
     int pageCount(int count) {
@@ -91,7 +177,7 @@ record ToolStationSelection(int columns, int spacing) {
 
     /** The arrow row, under the last row a page can have. */
     int arrowsY() {
-        return BUTTONS_Y + MAX_ROWS * (BUTTON_SIZE + spacing);
+        return BUTTONS_Y + rows * (BUTTON_SIZE + spacing);
     }
 
     /** Where the grid ends on {@code page}, the arrow row included when there is one. */
