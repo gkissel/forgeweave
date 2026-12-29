@@ -68,7 +68,9 @@ public final class ForgeweaveGameTestRegistrar {
 
     private static void onRegisterGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> environment =
-                event.registerEnvironment(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "default"));
+                event.registerEnvironment(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "default"),
+                        // The suite outlasts the game's first dry spell, and rain fails the tests that need sun.
+                        new TestEnvironmentDefinition.Weather(TestEnvironmentDefinition.Weather.Type.CLEAR));
         for (Entry entry : entries) {
             GameTest spec = entry.spec();
             TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(
