@@ -78,6 +78,10 @@ Players and mobs move in our fluids as in water, on every version and both loade
 
 `TierSpread` hears of a new block state through `IBlockExtension.onBlockStateChange`. On Fabric the method is called `forgeweave$onBlockStateChange`, and `calls.txt` renames it. `AddedMethods` leaves it out of `Block`: a method in the class would win over the one in `TierSpread.Wearer`, and nothing would play.
 
+### The brick animation
+
+The mortar of a smeltery's blocks moves through the shared `IdleBricks` and `IdleModel`. The Fabric side is a `DelegateBlockStateModel` whose parts depend on the block's place, a `MutableQuad` that moves a quad to another sprite, and two hooks. `ModelManagerMixin` posts `ModelEvent.ModifyBakingResult` once every block model is made, after what other mods change through Fabric API. `TextureAtlasMixin` posts `TextureAtlasStitchedEvent` once an atlas is on the graphics card. The shared `mixin.TextureAtlasMixin` does the rest on both loaders.
+
 ## Building and testing
 
 Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` picks Java 25 for the daemon whatever `java` is on the path.
@@ -104,11 +108,14 @@ On 2026-12-28, for Minecraft 26.2, with the content of Forgeweave 1.3.3.
 | Build for both loaders | Works, with the unit tests |
 | GameTests | 1,994 pass on Fabric, 1,997 on NeoForge |
 | Dedicated server | The built jars of both loaders load the same content on real servers. `scripts/compat/loaders/differences.txt` explains every difference |
-| A real client | Two players with the built jar on a dedicated server. One played from an empty inventory to a smeltery, an iron pickaxe, boots and haste. Leaving, dying, other dimensions, an hour of game time and a server restart lost nothing |
+| A real client | Two players with the built jar on a dedicated server. One played from an empty inventory to a smeltery, an iron pickaxe, boots, haste and a first tool level. Leaving, dying, other dimensions, an hour of game time and a server restart lost nothing |
 | The tier change, swimming, crossbows | The tier change looks as on NeoForge. Walking, sprinting, swimming and diving in blood and molten iron cover the same distances as there. A crossbow that is let go at once loads |
 | Other mods | Every screen opens next to Sodium, Iris, Lithium, JEI and Jade |
+| Shader pack | With Iris and the BSL pack, the smeltery and its molten metal, the tier change, a held sword and worn armor look right (`play.py shaders`) |
+| CC: Tweaked | A computer and a turtle pass the 54 checks of the compat matrix's rig on a Fabric server (`play.py computer`) |
+| Moving bricks | `play.py bricks` films all moving blocks in the four tiers on both loaders, and on Fabric beside Sodium, Sodium Extra and Continuity, and beside Iris with the BSL shader pack. They look as on NeoForge. Nothing runs with the option off, out of view or after the blocks are gone |
 
-Not tried here: a shader pack, the long mod pack in `scripts/compat/packs/fabric-popular.txt`, CC: Tweaked on a server, and the screenshot harness.
+Not tried here: the long mod pack in `scripts/compat/packs/fabric-popular.txt`, and the screenshot harness.
 
 ## Decisions players would notice
 
