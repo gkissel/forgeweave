@@ -76,7 +76,7 @@ PLATE_FAMILY = ["plate", "double_plate", "rod", "gear", "wire"]
 ALL_FORMS = DUSTS + PLATE_FAMILY
 
 # Issue #994's three Mekanism ore-chain intermediates. Mirrors MaterialForm.ORE_CHAIN, and goes to
-# the Track B ores alone -- an ore block is the only thing those chains start from.
+# the metals with an ore block, the only thing those chains start from: the Track B ores, cobalt and ardite.
 ORE_CHAIN = ["clump", "dirty_dust", "shard"]
 
 # Every form with a checked-in template under TEMPLATE_DIR.
@@ -126,7 +126,7 @@ def materials() -> list[tuple[str, int, list[str]]]:
     for mat_id, color in ALLOYS:
         rows.append((mat_id, color, ALL_FORMS))
     for mat_id, color in OWN_ITEM_METALS:
-        rows.append((mat_id, color, ALL_FORMS))
+        rows.append((mat_id, color, ALL_FORMS + ORE_CHAIN if mat_id in ("cobalt", "ardite") else ALL_FORMS))
     for mat_id, color in GEM_MATERIALS:
         # #994: fulmenite is a Track B ore as well as a gem-type material, so it gets the ore chain
         # on top of its three dusts; brimspar has no ore block on the Track B roster.

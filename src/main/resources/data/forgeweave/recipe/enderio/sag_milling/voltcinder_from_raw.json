@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enderio"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "enderIoRecipes"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:voltcinder_dust"
+    }
+  ],
+  "type": "enderio:sag_milling",
+  "input": {
+    "tag": "c:raw_materials/voltcinder"
+  },
+  "outputs": [
+    {
+      "item": {
+        "id": "forgeweave:voltcinder_dust",
+        "count": 1
+      }
+    }
+  ],
+  "energy": 2400,
+  "bonus": "none"
+}

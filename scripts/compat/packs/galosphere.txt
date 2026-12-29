@@ -8,4 +8,4 @@ no-material forgeweave:elementarium_vanadium
 material-off forgeweave:elementarium_palladium
 recipes 2485
 recipes-off 2485
-materials 85
+materials 86

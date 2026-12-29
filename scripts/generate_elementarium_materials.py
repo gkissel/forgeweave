@@ -63,9 +63,10 @@ palladium is one material with two providers, like silver or tin. SHARED_PROVIDE
 mod's ingot, and the condition becomes a neoforge:or: Elementarium with its toggle on, or that ingot.
 The toggle only covers what Elementarium brings, so a pack with Galosphere keeps palladium when it is off.
 
-No plating/maille block: Elementarium provides no armor-flavored progression data to interpolate
-from, so these presets are tool-only, the same scope the graphite.json precedent (a real material
-with no plausible armor use) already established for a metal with nothing to say about armor.
+Armor. Every material with a tool head makes plating (docs/SCOPE.md, "Every tool material makes armor"),
+so the plating is on the same iron-to-tungsten curve as the rest, and each trait has the armor trait its
+own family is paired with elsewhere (docs/research/trait-pairing.md). Palladium has none of its own
+because Ecological works on both sides.
 
 Usage: python3 scripts/generate_elementarium_materials.py
 """
@@ -75,18 +76,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MATERIAL_DIR = ROOT / "src/main/resources/data/forgeweave/forgeweave/material"
 
-# (element_id, atomic_number, hex_color, trait_id) -- the curated roster. See this script's module
+# (element_id, atomic_number, hex_color, trait_id, armor_trait_id) -- the curated roster. See this script's module
 # docstring for why these six and not the full 118-element table. The traits were first picked one
 # per material under issue #876's no-shared-trait rule; #1111 merged overlapping traits into shared
 # families and withdrew that rule, which moved molybdenum and tantalum to dominant and palladium to
 # ecological.
 ELEMENTS = [
-    ("vanadium", 23, "#8A8F94", "emberwake"),
-    ("chromium", 24, "#B8C4C8", "fertilizing"),
-    ("molybdenum", 42, "#8C9296", "dominant"),
-    ("palladium", 46, "#CED0CE", "ecological"),
-    ("hafnium", 72, "#4F5D63", "surging2"),
-    ("tantalum", 73, "#3B4750", "dominant"),
+    ("vanadium", 23, "#8A8F94", "emberwake", "swiftward"),
+    ("chromium", 24, "#B8C4C8", "fertilizing", "mendward"),
+    ("molybdenum", 42, "#8C9296", "dominant", "vigorward"),
+    ("palladium", 46, "#CED0CE", "ecological", None),
+    ("hafnium", 72, "#4F5D63", "surging2", "surgeward"),
+    ("tantalum", 73, "#3B4750", "dominant", "vigorward"),
 ]
 
 # Other mods' ingots of these elements, by item id (see the docstring).
@@ -104,12 +105,15 @@ IRON_ANCHOR = {
     "handle_durability_modifier": 0.85, "handle_durability": 60, "extra_durability": 50,
     "bow_drawspeed": 0.5, "bow_range": 1.5, "bow_bonus_damage": 7.0,
     "enchantability": 14,
+    # helmet, chestplate, leggings, boots: durability, armor, toughness, knockback resistance
+    "plating": ((165, 2.0, 0.0, 0.0), (240, 6.0, 0.0, 0.0), (225, 5.0, 0.0, 0.0), (195, 2.0, 0.0, 0.0)),
 }
 TUNGSTEN_ANCHOR = {
     "durability": 620, "mining_speed": 5.4, "attack_damage": 6.0,
     "handle_durability_modifier": 1.15, "handle_durability": 30, "extra_durability": 30,
     "bow_drawspeed": 0.35, "bow_range": 1.4, "bow_bonus_damage": 6.0,
     "enchantability": 10,
+    "plating": ((429, 3.0, 2.0, 0.1), (624, 8.0, 2.0, 0.1), (585, 6.0, 2.0, 0.1), (507, 3.0, 2.0, 0.1)),
 }
 
 
@@ -135,7 +139,17 @@ def bow_stat(bow_key: str, head_key: str, atomic_number: int, fraction: float) -
     return round2(curve2(bow_key, base) * curve2(head_key, fraction) / curve2(head_key, base))
 
 
-def material_json(element_id: str, atomic_number: int, color: str, trait: str) -> dict:
+def plating(fraction: float) -> dict:
+    pieces = {}
+    for piece, low, high in zip(("helmet", "chestplate", "leggings", "boots"), IRON_ANCHOR["plating"],
+                                TUNGSTEN_ANCHOR["plating"]):
+        durability, armor, toughness, knockback = (lerp(a, b, fraction) for a, b in zip(low, high))
+        pieces[piece] = {"durability": round(durability), "armor": round2(armor), "toughness": round2(toughness),
+                         "knockback_resistance": round2(knockback)}
+    return pieces
+
+
+def material_json(element_id: str, atomic_number: int, color: str, trait: str, armor_trait: str | None) -> dict:
     fraction = fraction_in(atomic_number, ATOMIC_NUMBER_MIN, ATOMIC_NUMBER_MAX)
 
     tier_tag = "minecraft:incorrect_for_diamond_tool" if fraction >= 0.5 else "minecraft:incorrect_for_iron_tool"
@@ -159,8 +173,11 @@ def material_json(element_id: str, atomic_number: int, color: str, trait: str) -
             "range": round2(lerp(IRON_ANCHOR["bow_range"], TUNGSTEN_ANCHOR["bow_range"], fraction)),
             "bonus_damage": bow_stat("bow_bonus_damage", "attack_damage", atomic_number, fraction),
         },
+        "plating": plating(fraction),
+        "maille": True,
         "incorrect_for_tool": tier_tag,
-        "traits": {"general": [f"forgeweave:{trait}"]},
+        "traits": {"general": [f"forgeweave:{trait}"]}
+        | ({"armor": [f"forgeweave:{armor_trait}"]} if armor_trait else {}),
         "crafting_items": [
             {"ingredient": {"tag": f"c:ingots/{element_id}"}, "value": 144},
             {"ingredient": {"tag": f"c:nuggets/{element_id}"}, "value": 16},
@@ -190,9 +207,10 @@ def conditions(element_id: str) -> list[dict]:
 
 def main() -> None:
     MATERIAL_DIR.mkdir(parents=True, exist_ok=True)
-    for element_id, atomic_number, color, trait in ELEMENTS:
+    for element_id, atomic_number, color, trait, armor_trait in ELEMENTS:
         path = MATERIAL_DIR / f"elementarium_{element_id}.json"
-        path.write_text(json.dumps(material_json(element_id, atomic_number, color, trait), indent=2) + "\n")
+        path.write_text(json.dumps(material_json(element_id, atomic_number, color, trait, armor_trait),
+                                   indent=2) + "\n")
         print(f"wrote {path.relative_to(ROOT)}")
 
 
