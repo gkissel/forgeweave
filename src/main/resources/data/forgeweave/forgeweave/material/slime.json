@@ -14,8 +14,16 @@
     "range": 1.3,
     "bonus_damage": 0.0
   },
+  "plating": {
+    "helmet": { "durability": 110, "armor": 1.0 },
+    "chestplate": { "durability": 160, "armor": 3.0 },
+    "leggings": { "durability": 150, "armor": 2.0 },
+    "boots": { "durability": 130, "armor": 1.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
   "traits": {
+    "armor": ["forgeweave:ecological"],
     "general": [
       "forgeweave:slimey_green",
       "forgeweave:ecological"

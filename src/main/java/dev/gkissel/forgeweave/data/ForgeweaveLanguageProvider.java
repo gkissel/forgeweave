@@ -3704,7 +3704,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "finished part's stats before you commit.\n\n"
                         + "Costs are quoted in ingots' worth, and one ingot's worth is 144 units. A "
                         + "head costs two ingots' worth, a handle or a binding one, a sign plate or a "
-                        + "pan or a tough rod three, and a large head eight.\n\n"
+                        + "pan or a tough rod three, and a large head eight. Armor is carved here too: "
+                        + "a helmet plating costs three, a chestplate six, leggings five, boots two and a "
+                        + "maille two.\n\n"
                         + "Non-metals are priced the same way. A plank and a cobblestone are each "
                         + "worth one ingot, a stick half of one, and a log four. So a head, a handle "
                         + "and a binding come to four ingots' worth: one log, or four cobblestone.\n\n"
@@ -3873,9 +3875,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1105: the armor way in, previously a clause inside the casting page.
         add("book.forgeweave.armor.first_set.title", "Your First Set");
         add("book.forgeweave.armor.first_set.text",
-                "You do not need a smeltery to wear this armor. Seared stone carves in the Part "
-                        + "Builder, plating and maille both, and a seared stone set is built at the "
-                        + "Tool Station like any other.\n\n"
+                "You do not need a smeltery to wear this armor. Whatever the Part Builder carves "
+                        + "into a tool head it carves into plating too, and into maille, all but paper. "
+                        + "A set of wood takes 24 planks and protects less than leather. Stone, flint and "
+                        + "bone protect a little more.\n\n"
+                        + "Seared stone is the first set worth keeping, built at the Tool Station like any "
+                        + "other.\n\n"
                         + "One seared brick is one ingot's worth, so a helmet plating is three bricks, "
                         + "a chestplate six, leggings five, boots two, and each maille two. A full set "
                         + "with maille under every piece is twenty-four seared bricks, which is twelve "
@@ -3885,12 +3890,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "piece worn, which is the one thing a set this cheap is genuinely good at.\n\n"
                         + "Those same carved parts are what the metal era is built on: set one on a "
                         + "Casting Table, pour gold over it, and the cast you keep will take any metal "
-                        + "afterwards. Obsidian, amethyst, emerald and nahuatl carve into plating too, "
-                        + "once you have them.");
+                        + "afterwards. Obsidian, amethyst, emerald and nahuatl make stronger sets, once "
+                        + "you have them.");
         add("book.forgeweave.armor.first_set_no_modern.title", "Your First Set");
         add("book.forgeweave.armor.first_set_no_modern.text",
-                "You do not need a smeltery to wear this armor. Obsidian carves into plating in the Part "
-                        + "Builder, and softer materials such as vine, bone and cactus weave into maille.\n\n"
+                "You do not need a smeltery to wear this armor. Whatever the Part Builder carves "
+                        + "into a tool head it carves into plating too, and into maille, all but paper. "
+                        + "A set of wood takes 24 planks and protects less than leather. Stone, flint and "
+                        + "bone protect a little more, and obsidian comes close to diamond.\n\n"
                         + "Carved parts are also what the metal era is built on: set one on a Casting "
                         + "Table, pour gold over it, and the cast you keep will take any metal afterwards.");
         add("book.forgeweave.armor.traits.title", "Armor Traits");

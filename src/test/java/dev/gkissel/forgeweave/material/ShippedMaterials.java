@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
@@ -23,7 +25,11 @@ import net.minecraft.resources.ResourceLocation;
 /** Every material JSON the mod ships, in a registry the assembly code can look them up in. */
 public final class ShippedMaterials {
 
-    public static HolderLookup.Provider registries() throws IOException {
+    /**
+     * The shipped registry, with the materials in {@code toolOnly} as an addon could write them: a tool
+     * head and nothing for armor. No material of ours is like that since every tool head makes plating.
+     */
+    public static HolderLookup.Provider registries(String... toolOnly) throws IOException {
         Path root = Path.of("").toAbsolutePath();
         while (!Files.exists(root.resolve("settings.gradle"))) {
             root = root.getParent();
@@ -35,13 +41,23 @@ public final class ShippedMaterials {
             for (Path file : files.sorted().toList()) {
                 ResourceLocation id = ResourceLocation.fromNamespaceAndPath("forgeweave",
                         file.getFileName().toString().replace(".json", ""));
+                JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 materials.register(ResourceKey.create(Material.REGISTRY, id),
-                        Material.CODEC.parse(ops, JsonParser.parseString(Files.readString(file))).getOrThrow(),
+                        Material.CODEC.parse(ops, Set.of(toolOnly).contains(id.getPath()) ? withoutArmor(json) : json).getOrThrow(),
                         RegistrationInfo.BUILT_IN);
             }
         }
         materials.freeze();
         return new RegistryAccess.ImmutableRegistryAccess(List.of(materials)).freeze();
+    }
+
+    /** {@code material} without its plating, its maille and its traits for armor. */
+    public static JsonObject withoutArmor(JsonObject material) {
+        JsonObject json = material.deepCopy();
+        json.remove("plating");
+        json.remove("maille");
+        json.getAsJsonObject("traits").remove("armor");
+        return json;
     }
 
     private ShippedMaterials() {}
