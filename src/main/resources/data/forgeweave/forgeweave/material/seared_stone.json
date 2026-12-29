@@ -9,6 +9,11 @@
     "durability": 0
   },
   "extra_durability": 23,
+  "bow": {
+    "drawspeed": 0.2,
+    "range": 0.4,
+    "bonus_damage": -1.0
+  },
   "plating": {
     "helmet": { "durability": 154, "armor": 2.0, "knockback_resistance": 0.1 },
     "chestplate": { "durability": 224, "armor": 5.0, "knockback_resistance": 0.1 },

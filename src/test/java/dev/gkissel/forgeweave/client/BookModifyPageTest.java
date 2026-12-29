@@ -106,7 +106,7 @@ class BookModifyPageTest {
         assertEquals(id("string"), ModifyPageContent.demoMaterial(PartItem.Kind.BOWSTRING, 2));
         // The arrow page's fletching slot is slot 2, where ardite would land; no metal makes fletching.
         assertEquals(id("feather"), ModifyPageContent.demoMaterial(PartItem.Kind.FLETCHING, 2));
-        // #682: the armor pages' plating slot (slot 0) must not draw wood, which has no plating stats.
+        // #682: the armor pages' plating slot draws cobalt, not slot 0's wood: metal reads as armor.
         assertEquals(id("cobalt"), ModifyPageContent.demoMaterial(PartItem.Kind.PLATING, 0));
         assertEquals(id("cobalt"), ModifyPageContent.demoMaterial(PartItem.Kind.MAILLE, 1));
     }

@@ -14,8 +14,16 @@
     "range": 1.3,
     "bonus_damage": 2.0
   },
+  "plating": {
+    "helmet": { "durability": 170, "armor": 2.0 },
+    "chestplate": { "durability": 245, "armor": 6.0 },
+    "leggings": { "durability": 230, "armor": 5.0 },
+    "boots": { "durability": 200, "armor": 2.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
   "traits": {
+    "armor": ["forgeweave:temperward"],
     "general": [
       "forgeweave:keen_edge"
     ]
