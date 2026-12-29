@@ -90,6 +90,7 @@ Each of these builds both halves and carried only tool-side traits. The `Armor s
 | `ardite` | tools and armor | `stonebound`, `petramor` | `depth_protection` | what it does underground, it also survives underground | existing | own |
 | `black_quartz` | tools and armor | `unyielding` | `warded` | it hits hardest while the tool is whole; worn, a point comes off every blow while the wearer is whole | existing, #1097 | own |
 | `certus_quartz` | tools and armor | `armor_breaker` | `melee_protection` | an edge made to beat armor, and plate made to blunt the blow that tries the same (kept by #1097) | existing | own |
+| `diamond` | tools and armor | `armor_breaker` | `melee_protection` | the hardest gem cuts through armor; worn, it blunts the blow that tries the same | existing, #1710 | own |
 | `cinderforge` | tools and armor | `magmaforge` | `fire_protection` | it works heat into stone, so heat does not work into the wearer | existing | 1.20 |
 | `conductive_alloy` | tools and armor | `arcing` | `stormward` | it carries the lightning, so the lightning passes the wearer by | new | own |
 | `cosmic_neutronium` | tools and armor | `colossal` | `deadweight` | the mass that shoves the target steadies the wearer | new | own |
