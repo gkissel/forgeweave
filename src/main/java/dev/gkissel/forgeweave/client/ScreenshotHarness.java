@@ -615,7 +615,7 @@ public final class ScreenshotHarness {
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
         OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION,
-        DECORATIVE_SEARED, SEARED_LOOKS, DONE
+        DECORATIVE_SEARED, SEARED_LOOKS, WORN_FINISH, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -655,6 +655,8 @@ public final class ScreenshotHarness {
     private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
     /** Opt-in, {@code -PharnessNightVisionOnly}: capture the Night Vision helmet in a dark room and exit. */
     private static final String NIGHT_VISION_ONLY_PROPERTY = "forgeweave.screenshot_harness_night_vision_only";
+    /** Opt-in, {@code -PharnessWornFinishOnly}: capture worn armor in its materials' finishes and exit. */
+    private static final String WORN_FINISH_ONLY_PROPERTY = "forgeweave.screenshot_harness_worn_finish_only";
     /** The {@link #SCREENS} entries a planner-only run still captures: {@code tool_station} up to {@code tool_station_launcher}. */
     private static final int PLANNER_STATIONS_FROM = 2;
     private static final int PLANNER_STATIONS_TO = 7;
@@ -886,6 +888,12 @@ public final class ScreenshotHarness {
             }
             case NIGHT_VISION -> {
                 if (NightVisionHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
+            case WORN_FINISH -> {
+                if (WornFinishHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
                     advance(Stage.DONE);
                 }
@@ -1122,6 +1130,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(BROWNSTONE_ONLY_PROPERTY)) {
             mc.setScreen(null);
             advance(Stage.BROWNSTONE);
+            return;
+        }
+        if (Boolean.getBoolean(WORN_FINISH_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.WORN_FINISH);
             return;
         }
         if (Boolean.getBoolean(DECORATIVE_SEARED_ONLY_PROPERTY)) {
