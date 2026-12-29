@@ -7,6 +7,7 @@ dev/gkissel/forgeweave/**
 !dev/gkissel/forgeweave/jei/JeiFluids.java
 !dev/gkissel/forgeweave/emi/EmiFluids.java
 !dev/gkissel/forgeweave/recipe/GatedSmeltingRecipe.java
+!dev/gkissel/forgeweave/mixin/ItemStackExtensionMixin.java
 
 # Datagen runs on NeoForge only. Its output is committed and shared.
 !dev/gkissel/forgeweave/data/**

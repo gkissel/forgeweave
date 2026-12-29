@@ -2,7 +2,6 @@ package dev.gkissel.forgeweave.fabric.mixin;
 
 import java.util.function.Consumer;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -66,20 +65,14 @@ abstract class ItemStackMixin implements ItemStackExtension {
         }
     }
 
-    // ---------------------------------------------------------------- attributes
-
-    @ModifyExpressionValue(method = {
-            "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
-            "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"},
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"))
-    private Object forgeweave$modifiers(Object own) {
-        return ItemHooks.attributes((ItemStack) (Object) this, (ItemAttributeModifiers) own);
-    }
+    // ---------------------------------------------------------------- attributes. mixin.ItemStackExtensionMixin gives the game the same ones.
 
     @Override
     public ItemAttributeModifiers getAttributeModifiers() {
         ItemStack self = (ItemStack) (Object) this;
-        return ItemHooks.attributes(self, self.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY));
+        // Past the answer a mod gets that reads the component itself: StoredAttributes.
+        ItemAttributeModifiers stored = self.getComponents().get(DataComponents.ATTRIBUTE_MODIFIERS);
+        return ItemHooks.attributes(self, stored == null ? ItemAttributeModifiers.EMPTY : stored);
     }
 
     // ---------------------------------------------------------------- questions passed on to the item
