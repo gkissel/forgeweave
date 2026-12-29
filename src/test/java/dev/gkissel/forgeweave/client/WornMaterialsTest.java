@@ -204,9 +204,10 @@ class WornMaterialsTest {
     @Test
     void aMaterialFromElsewhereKeepsTheFlatTint() throws IOException {
         try (MultiPackResourceManager manager = manager()) {
-            assertNull(finish(manager, PLATING, ResourceLocation.fromNamespaceAndPath("somepack", "wood")));
-            assertNull(finish(manager, PLATING, id("not_a_material")));
-            assertNull(WornMaterials.finish(manager, index(), PLATING, id("wood"), material -> 0));
+            ResourceLocation elsewhere = ResourceLocation.fromNamespaceAndPath("somepack", "wood");
+            assertNull(WornMaterials.finish(manager, index(), new WornMaterials.Key(PLATING, elsewhere, -1, -1)));
+            assertNull(WornMaterials.finish(manager, index(), new WornMaterials.Key(PLATING, id("not_a_material"), -1, -1)));
+            assertNull(WornMaterials.key(index(), PLATING, id("wood"), material -> 0));
         }
     }
 
@@ -214,7 +215,44 @@ class WornMaterialsTest {
     @Test
     void legacyArtKeepsTheFlatTint() throws IOException {
         try (MultiPackResourceManager manager = manager()) {
-            assertNull(WornMaterials.finish(manager, WornMaterials.Index.EMPTY, PLATING, id("wood"), WornMaterialsTest::color));
+            assertNull(WornMaterials.finish(manager, WornMaterials.Index.EMPTY,
+                    WornMaterials.key(WornMaterials.Index.EMPTY, PLATING, id("wood"), WornMaterialsTest::color)));
+        }
+    }
+
+    /** A server's datapack may recolor a material, or only one of an alloy's metals: each needs a texture of its own. */
+    @Test
+    void anotherColorIsAnotherTexture() throws IOException {
+        WornMaterials.Index index = index();
+        ResourceLocation alloy = id("vibranium_allthemodium_alloy");
+        for (ResourceLocation recolored : List.of(id("vibranium"), id("allthemodium"))) {
+            assertNotEquals(WornMaterials.key(index, PLATING, alloy, WornMaterialsTest::color),
+                    WornMaterials.key(index, PLATING, alloy, material -> material.equals(recolored) ? 0xFF123456 : color(material)));
+        }
+        assertNotEquals(WornMaterials.key(index, PLATING, id("wood"), WornMaterialsTest::color),
+                WornMaterials.key(index, PLATING, id("wood"), material -> 0xFF123456));
+        assertEquals(WornMaterials.key(index, PLATING, alloy, WornMaterialsTest::color),
+                WornMaterials.key(index, PLATING, alloy, WornMaterialsTest::color));
+    }
+
+    @Test
+    void aBrokenListLeavesTheFlatTint() throws IOException {
+        List<String> broken = List.of("", "[]", "{", "{}", "{\"families\": {}, \"materials\": {\"wood\": null}}",
+                "{\"families\": {\"wood\": 1}, \"materials\": {}}",
+                "{\"families\": {}, \"materials\": {}, \"alloys\": {\"a\": []}}",
+                "{\"families\": {}, \"materials\": {}, \"alloys\": {\"a\": [\"b\"]}}",
+                "{\"families\": {}, \"materials\": {}, \"alloys\": {\"a\": [\"Not An Id!\", \"b\"]}}");
+        for (int i = 0; i < broken.size(); i++) {
+            Path pack = packs.resolve("broken" + i);
+            Path list = pack.resolve("assets/forgeweave/" + WornMaterials.INDEX.getPath());
+            Files.createDirectories(list.getParent());
+            Files.writeString(list, broken.get(i));
+            try (MultiPackResourceManager manager = manager(pack)) {
+                assertEquals(WornMaterials.Index.EMPTY, WornMaterials.Index.read(manager), broken.get(i));
+            }
+        }
+        try (MultiPackResourceManager manager = manager()) {
+            assertEquals(index(), WornMaterials.Index.read(manager));
         }
     }
 
@@ -250,7 +288,7 @@ class WornMaterialsTest {
 
     private static NativeImage finish(MultiPackResourceManager manager, ResourceLocation sheet, ResourceLocation material)
             throws IOException {
-        return WornMaterials.finish(manager, index(), sheet, material, WornMaterialsTest::color);
+        return WornMaterials.finish(manager, index(), WornMaterials.key(index(), sheet, material, WornMaterialsTest::color));
     }
 
     /** A finish's tool strengths as a pattern stores them; the neutral gray for a metal, both ends for an alloy. */

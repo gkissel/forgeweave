@@ -68,7 +68,8 @@ public final class WornMaterials {
     /** A metal shines where the sheet's gray is lighter than 80%, which is 204 of 255. */
     private static final float SHINY = 204.5F / 255.0F;
 
-    private record Key(ResourceLocation sheet, ResourceLocation material, int color) {}
+    /** The colors are part of it because a server's datapack may give a material another one. */
+    record Key(ResourceLocation sheet, ResourceLocation material, int first, int second) {}
 
     /** Only the render thread touches these. An empty value is a pass that keeps its flat tint. */
     private static final Map<Key, Optional<ResourceLocation>> TEXTURES = new HashMap<>();
@@ -89,11 +90,17 @@ public final class WornMaterials {
     @Nullable
     public static ResourceLocation texture(ItemStack stack, ArmorMaterial.Layer layer, int layerIdx, boolean inner) {
         ResourceLocation material = ArmorPieceItem.layerMaterial(stack, layerIdx);
-        int color = color(material);
-        if (color == 0) {
+        if (material == null) {
             return null;
         }
-        Key key = new Key(layer.texture(inner), material, color);
+        if (index == null) {
+            index = ModifierOverlayModels.legacySelected() ? Index.EMPTY
+                    : Index.read(Minecraft.getInstance().getResourceManager());
+        }
+        Key key = key(index, layer.texture(inner), material, WornMaterials::color);
+        if (key == null) {
+            return null;
+        }
         Optional<ResourceLocation> known = TEXTURES.get(key);
         if (known == null) {
             known = Optional.ofNullable(create(key));
@@ -102,21 +109,26 @@ public final class WornMaterials {
         return known.orElse(null);
     }
 
+    /** What {@code material} looks like on {@code sheet} right now, or {@code null} without a color for it. */
+    @Nullable
+    static Key key(Index index, ResourceLocation sheet, ResourceLocation material, ToIntFunction<ResourceLocation> colors) {
+        List<ResourceLocation> metals = index.metals(material);
+        int first = colors.applyAsInt(metals == null ? material : metals.getFirst());
+        int second = metals == null ? first : colors.applyAsInt(metals.getLast());
+        return first == 0 || second == 0 ? null : new Key(sheet, material, first, second);
+    }
+
     /** The material's opaque color, or 0 for one this level does not have. White is a color here: paper has it. */
-    private static int color(@Nullable ResourceLocation material) {
+    private static int color(ResourceLocation material) {
         ClientLevel level = Minecraft.getInstance().level;
-        Material known = material == null || level == null ? null
+        Material known = level == null ? null
                 : level.registryAccess().registryOrThrow(Material.REGISTRY).get(material);
         return known == null ? 0 : ForgeweaveItemColors.opaqueColor(known.color().getValue());
     }
 
     @Nullable
     private static ResourceLocation create(Key key) {
-        ResourceManager manager = Minecraft.getInstance().getResourceManager();
-        if (index == null) {
-            index = ModifierOverlayModels.legacySelected() ? Index.EMPTY : Index.read(manager);
-        }
-        NativeImage image = finish(manager, index, key.sheet(), key.material(), WornMaterials::color);
+        NativeImage image = finish(Minecraft.getInstance().getResourceManager(), index, key);
         if (image == null) {
             return null;
         }
@@ -127,21 +139,19 @@ public final class WornMaterials {
         return target;
     }
 
-    /** {@code sheet} in {@code material}'s finish, or {@code null} if it has to stay as it is. */
+    /** The key's sheet in its material's finish, or {@code null} if it has to stay as it is. */
     @Nullable
-    static NativeImage finish(ResourceManager manager, Index index, ResourceLocation sheet, ResourceLocation material,
-            ToIntFunction<ResourceLocation> colors) {
+    static NativeImage finish(ResourceManager manager, Index index, Key key) {
+        ResourceLocation sheet = key.sheet();
+        ResourceLocation material = key.material();
         String name = material.getNamespace().equals(Forgeweave.MODID) ? index.materials().get(material.getPath()) : null;
         Family family = name == null ? null : index.families().get(name);
         if (family == null) {
             return null;
         }
-        List<ResourceLocation> tints = index.alloys().getOrDefault(material.getPath(), List.of(material));
-        int first = colors.applyAsInt(tints.getFirst());
-        int second = colors.applyAsInt(tints.getLast());
         List<Resource> sheets = manager.getResourceStack(sheet);
         Resource pattern = family.shine() > 0 ? null : manager.getResource(pattern(name, sheet)).orElse(null);
-        if (sheets.isEmpty() || first == 0 || second == 0 || (pattern == null && family.shine() <= 0)) {
+        if (sheets.isEmpty() || (pattern == null && family.shine() <= 0)) {
             return null;
         }
         Resource top = sheets.getLast();
@@ -149,7 +159,7 @@ public final class WornMaterials {
             return null; // A resource pack drew this sheet for the flat tint.
         }
         try (NativeImage base = read(top); NativeImage marks = pattern == null ? null : read(pattern)) {
-            return paint(base, marks, family, first, second, tints.size() > 1);
+            return paint(base, marks, family, key.first(), key.second(), index.metals(material) != null);
         } catch (IOException exception) {
             LOGGER.warn("Could not put the finish of {} on {}", material, sheet, exception);
             return null;
@@ -224,6 +234,13 @@ public final class WornMaterials {
     record Index(Map<String, Family> families, Map<String, String> materials, Map<String, List<ResourceLocation>> alloys) {
         static final Index EMPTY = new Index(Map.of(), Map.of(), Map.of());
 
+        /** The two metals of an alloy, or {@code null} for any other material. */
+        @Nullable
+        List<ResourceLocation> metals(ResourceLocation material) {
+            return material.getNamespace().equals(Forgeweave.MODID) ? alloys.get(material.getPath()) : null;
+        }
+
+        /** A list that a resource pack broke, in whatever way, leaves every material its flat tint. */
         static Index read(ResourceManager manager) {
             Optional<Resource> resource = manager.getResource(INDEX);
             if (resource.isEmpty()) {
@@ -231,8 +248,9 @@ public final class WornMaterials {
             }
             try (Reader reader = resource.get().openAsReader()) {
                 return parse(GsonHelper.parse(reader));
-            } catch (IOException | JsonParseException | IllegalStateException exception) {
-                LOGGER.warn("Could not read {}", INDEX, exception);
+            } catch (IOException | RuntimeException exception) {
+                LOGGER.warn("Worn armor keeps its flat colors: could not read {} from {}: {}", INDEX,
+                        resource.get().sourcePackId(), exception.toString());
                 return EMPTY;
             }
         }
@@ -252,6 +270,9 @@ public final class WornMaterials {
         }
 
         private static List<ResourceLocation> metals(JsonArray metals) {
+            if (metals.size() != 2) {
+                throw new JsonParseException("an alloy has two metals, not " + metals);
+            }
             return metals.asList().stream().map(JsonElement::getAsString).map(WornMaterials::id).toList();
         }
     }

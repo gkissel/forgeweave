@@ -143,13 +143,14 @@ public class ArmorPieceItem extends ArmorItem {
      * The material a worn pass tints with: {@link #plateMaterial}'s layer 0 is the maille (part
      * slot 1), layer 1 the plating (part slot 0, {@code ToolConstants#armor}), and {@link
      * #heavyMaterial}'s layer 2 the large plate (part slot 2). {@code null} for a stack without
-     * materials (creative-tab dummy, corrupted save), which keeps the gray base.
+     * materials (creative-tab dummy, corrupted save) and for -1, a layer that is not this piece's own;
+     * both keep the gray base.
      */
     @Nullable
     public static ResourceLocation layerMaterial(ItemStack stack, int layerIdx) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
         int slot = layerIdx == 0 ? 1 : layerIdx == 1 ? 0 : layerIdx;
-        if (materials == null || slot >= materials.parts().size()) {
+        if (materials == null || slot < 0 || slot >= materials.parts().size()) {
             return null;
         }
         return materials.parts().get(slot);
