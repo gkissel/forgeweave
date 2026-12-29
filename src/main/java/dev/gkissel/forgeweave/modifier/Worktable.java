@@ -233,21 +233,15 @@ public final class Worktable {
                 || tool.has(ForgeweaveDataComponents.FUSION_LEVELS.get())) {
             return Result.rejected(Component.translatable("gui.forgeweave.worktable.granted_slots"));
         }
-        if (indexOf(ForgeweaveModifiers.of(tool), entry) < 0) {
-            return Result.rejected(null);
-        }
-        ItemStack output = oneLevelOff(tool, entry);
-        return Result.of(output, spend(inputs, recipe), recipe.leftovers());
-    }
-
-    /** A copy of {@code tool} with one level's worth of units off {@code entry}, which it has to carry. */
-    public static ItemStack oneLevelOff(ItemStack tool, ModifierEntry entry) {
         Modifier modifier = ForgeweaveModifiers.get(entry.id());
         int perLevel = modifier == null ? 1 : Math.max(1, modifier.unitsPerLevel());
         int newLevel = entry.level() - perLevel;
 
         List<ModifierEntry> entries = new ArrayList<>(ForgeweaveModifiers.of(tool));
         int index = indexOf(entries, entry);
+        if (index < 0) {
+            return Result.rejected(null);
+        }
         if (newLevel > 0) {
             entries.set(index, entry.withLevel(newLevel));
         } else {
@@ -257,7 +251,7 @@ public final class Worktable {
         ItemStack output = tool.copy();
         output.set(ForgeweaveDataComponents.MODIFIERS.get(), List.copyOf(entries));
         ModifierApplication.rebake(output);
-        return output;
+        return Result.of(output, spend(inputs, recipe), recipe.leftovers());
     }
 
     /**

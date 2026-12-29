@@ -1,7 +1,6 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
-import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -11,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,8 +34,8 @@ import dev.gkissel.forgeweave.tool.ToolLevel;
 
 /**
  * Issue #1713: a Tool Station arrow earns the damage it dealt, on the kill, like the sword and the
- * shuriken (docs/SCOPE.md D-M7-4). The XP goes to the arrows it was shot from, and no arrow picked up
- * afterwards brings a second copy of their level or of the slots it gave.
+ * shuriken (docs/SCOPE.md D-M7-4). The XP goes to the arrows it was shot from, and an arrow or shuriken on
+ * the ground only ever goes back to such a stack, so there is never a second one with the same level.
  */
 @GameTestHolder(Forgeweave.MODID)
 @PrefixGameTestTemplate(false)
@@ -209,79 +209,223 @@ public class ArrowLevelingGameTests {
         return tool;
     }
 
-    /**
-     * An arrow that goes back to its stack leaves the level alone. One that cannot, because the stack is in
-     * a chest or full, is a stack of its own with no level, no id, and no modifier it has no slot for. The
-     * same for a shuriken.
-     */
-    @GameTest(template = "empty")
-    public static void pickingUpAnArrowCopiesNoLevelAndNoSlot(GameTestHelper helper) {
-        ServerPlayer player = shooter(helper);
-        ItemStack bow = player.getMainHandItem();
+    /** The arrow and the shuriken, each with a level and a fourth modifier in the slot it gave. */
+    private static List<ItemStack> leveled(GameTestHelper helper, ServerPlayer player) {
         ItemStack shuriken = ToolAssembly.assembleAtForge(helper, player, STATION,
                 ToolAssembly.entryFor(ForgeweaveItems.TOOL_SHURIKEN.get()), List.of("wood", "wood", "wood", "wood"));
-        ToolLevel level = new ToolLevel(1, 40, 1);
-        for (ItemStack made : List.of(arrows(helper, player), shuriken)) {
+        return List.of(arrows(helper, player), shuriken).stream().map(made -> {
             ItemStack stack = filled(helper, player, made);
-            stack.set(ForgeweaveDataComponents.TOOL_LEVEL.get(), level);
-            stack = ModifierGameTests.applyReagent(helper, player, STATION, stack, new ItemStack(Items.TURTLE_SCUTE));
-            stack.set(ForgeweaveDataComponents.TOOL_ID.get(), UUID.randomUUID());
-            boolean thrown = stack.is(ForgeweaveItems.TOOL_SHURIKEN.get());
-            player.getInventory().clearContent();
-            player.setItemInHand(InteractionHand.MAIN_HAND, thrown ? stack : bow);
-            if (!thrown) {
-                player.getInventory().setItem(PACK_SLOT, stack);
-            }
+            stack.set(ForgeweaveDataComponents.TOOL_LEVEL.get(), new ToolLevel(1, 40, 1));
+            return ModifierGameTests.applyReagent(helper, player, STATION, stack, new ItemStack(Items.TURTLE_SCUTE));
+        }).toList();
+    }
 
-            pickUp(helper, player, loose(helper, player, 12));
-            helper.assertTrue(stack.getDamageValue() == 0 && ToolLevel.of(stack).equals(level) && count(player, stack) == 1,
-                    stack + " must take its own back and keep " + level + ", got " + ToolLevel.of(stack));
-
-            AbstractArrow projectile = loose(helper, player, 12);
-            player.getInventory().clearContent();
-            pickUp(helper, player, projectile);
-            assertLoose(helper, player, stack);
-
-            player.setItemInHand(InteractionHand.MAIN_HAND, thrown ? stack : bow);
-            projectile = loose(helper, player, 12, stack);
-            player.getInventory().clearContent();
-            stack.setDamageValue(0);
+    /** One shot or throw from {@code stack}, which is then put away: the player carries nothing at all. */
+    private static AbstractArrow looseAndStow(GameTestHelper helper, ServerPlayer player, ItemStack bow, ItemStack stack) {
+        player.getInventory().clearContent();
+        if (stack.is(ForgeweaveItems.TOOL_SHURIKEN.get())) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        } else {
+            player.setItemInHand(InteractionHand.MAIN_HAND, bow);
             player.getInventory().setItem(PACK_SLOT, stack);
-            pickUp(helper, player, projectile);
-            player.getInventory().setItem(PACK_SLOT, ItemStack.EMPTY);
-            assertLoose(helper, player, stack);
-            helper.assertTrue(ToolLevel.of(stack).equals(level) && ForgeweaveModifiers.of(stack).size() == 4,
-                    "the stack itself keeps everything, got " + ToolLevel.of(stack));
+        }
+        AbstractArrow projectile = loose(helper, player, 12);
+        player.getInventory().clearContent();
+        projectile.setNoPhysics(true); // as good as stuck in a block for a pickup
+        return projectile;
+    }
+
+    private static void expectStays(GameTestHelper helper, ServerPlayer player, AbstractArrow projectile, ItemStack carried,
+            String what) {
+        ItemStack before = carried.copy();
+        player.getInventory().clearContent();
+        player.getInventory().setItem(PACK_SLOT, carried);
+        projectile.playerTouch(player);
+        helper.assertFalse(projectile.isRemoved(), what + ": the projectile must stay");
+        helper.assertTrue(ItemStack.matches(carried, before), what + ": the carried stack must not change, got " + carried);
+        player.getInventory().setItem(PACK_SLOT, ItemStack.EMPTY);
+        helper.assertTrue(player.getInventory().isEmpty(), what + ": the player must get no item");
+    }
+
+    private static void expectTopsUp(GameTestHelper helper, ServerPlayer player, AbstractArrow projectile, ItemStack carried,
+            int ammo, String what) {
+        player.getInventory().clearContent();
+        player.getInventory().setItem(PACK_SLOT, carried);
+        projectile.playerTouch(player);
+        helper.assertTrue(projectile.isRemoved(), what + ": the projectile must be picked up");
+        helper.assertTrue(AmmoToolItem.currentAmmo(carried) == ammo,
+                what + ": expected " + ammo + " ammo, got " + AmmoToolItem.currentAmmo(carried));
+        player.getInventory().setItem(PACK_SLOT, ItemStack.EMPTY);
+        helper.assertTrue(player.getInventory().isEmpty(), what + ": the player must get no second item");
+    }
+
+    /** With its stack put away, or only a stack of other materials in reach, an arrow stays on the ground. */
+    @GameTest(template = "empty")
+    public static void anArrowStaysWhenItsStackIsPutAway(GameTestHelper helper) {
+        staysWhenPutAway(helper, 0);
+    }
+
+    @GameTest(template = "empty")
+    public static void aShurikenStaysWhenItsStackIsPutAway(GameTestHelper helper) {
+        staysWhenPutAway(helper, 1);
+    }
+
+    private static void staysWhenPutAway(GameTestHelper helper, int kind) {
+        ServerPlayer player = shooter(helper);
+        ItemStack bow = player.getMainHandItem();
+        ItemStack stack = leveled(helper, player).get(kind);
+        ItemStack other = ToolAssembly.assemble(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_ARROW.get()), List.of("wood", "iron", "feather"));
+        other.setDamageValue(20);
+        AbstractArrow projectile = looseAndStow(helper, player, bow, stack);
+        expectStays(helper, player, projectile, ItemStack.EMPTY, stack + " put away");
+        expectStays(helper, player, projectile, other, stack + " and other materials");
+        helper.succeed();
+    }
+
+    /** With its stack repaired full it stays too, and goes back once there is room. */
+    @GameTest(template = "empty")
+    public static void anArrowStaysWhenItsStackIsFull(GameTestHelper helper) {
+        staysWhenFull(helper, 0);
+    }
+
+    @GameTest(template = "empty")
+    public static void aShurikenStaysWhenItsStackIsFull(GameTestHelper helper) {
+        staysWhenFull(helper, 1);
+    }
+
+    private static void staysWhenFull(GameTestHelper helper, int kind) {
+        ServerPlayer player = shooter(helper);
+        ItemStack bow = player.getMainHandItem();
+        ItemStack stack = leveled(helper, player).get(kind);
+        AbstractArrow projectile = looseAndStow(helper, player, bow, stack);
+        int worn = stack.getDamageValue();
+        stack.setDamageValue(0);
+        expectStays(helper, player, projectile, stack, stack + " repaired full");
+        stack.setDamageValue(worn);
+        expectTopsUp(helper, player, projectile, stack, AmmoToolItem.maxAmmo(stack), stack + " with room");
+        helper.assertTrue(ToolLevel.of(stack).equals(new ToolLevel(1, 40, 1)) && ForgeweaveModifiers.of(stack).size() == 4,
+                "and it keeps its level and modifiers, got " + stack.getComponentsPatch());
+        helper.succeed();
+    }
+
+    /** An Empty stack is still a match, and so is another player's stack of the same materials. */
+    @GameTest(template = "empty")
+    public static void anEmptyOrAnotherPlayersStackTakesTheProjectile(GameTestHelper helper) {
+        ServerPlayer player = shooter(helper);
+        ItemStack bow = player.getMainHandItem();
+        ServerPlayer finder = shooter(helper);
+        for (ItemStack stack : leveled(helper, player)) {
+            stack.setDamageValue(stack.getMaxDamage() - AmmoToolItem.DURABILITY_PER_AMMO);
+            AbstractArrow last = looseAndStow(helper, player, bow, stack);
+            helper.assertTrue(ToolItem.isBroken(stack), "that was the last shot of " + stack);
+            expectTopsUp(helper, player, last, stack, 1, stack + " Empty");
+            helper.assertFalse(ToolItem.isBroken(stack), "one shot makes the stack usable again");
+
+            AbstractArrow projectile = looseAndStow(helper, player, bow, stack);
+            ItemStack theirs = stack.copy();
+            theirs.remove(ForgeweaveDataComponents.BROKEN.get());
+            theirs.remove(ForgeweaveDataComponents.TOOL_LEVEL.get());
+            theirs.setDamageValue(theirs.getMaxDamage() - AmmoToolItem.DURABILITY_PER_AMMO);
+            expectTopsUp(helper, finder, projectile, theirs, 2, stack + " found by another player");
+            helper.assertFalse(theirs.has(ForgeweaveDataComponents.TOOL_LEVEL.get()), "which brings no level along");
         }
         helper.succeed();
     }
 
-    private static AbstractArrow loose(GameTestHelper helper, ServerPlayer player, int ticks, ItemStack ammo) {
-        if (ammo != player.getMainHandItem()) {
-            player.getInventory().setItem(PACK_SLOT, ammo);
+    /** A projectile that comes to rest against something it cannot hurt falls on, and drops no item. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void anArrowThatBouncesDropsNoItem(GameTestHelper helper) {
+        bouncesWithoutDrop(helper, 0);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aShurikenThatBouncesDropsNoItem(GameTestHelper helper) {
+        bouncesWithoutDrop(helper, 1);
+    }
+
+    private static void bouncesWithoutDrop(GameTestHelper helper, int kind) {
+        ServerPlayer player = shooter(helper);
+        ItemStack bow = player.getMainHandItem();
+        ItemStack stack = leveled(helper, player).get(kind);
+        Pig pig = pig(helper);
+        pig.setInvulnerable(true);
+        helper.startSequence()
+                .thenWaitUntil(() -> SpawnCapture.assertIndexServes(helper, pig))
+                .thenExecute(() -> {
+                    AbstractArrow projectile = looseAndStow(helper, player, bow, stack);
+                    projectile.setNoPhysics(false);
+                    projectile.setNoGravity(true);
+                    // A projectile hits a mob 0.3 blocks outside its box.
+                    projectile.setPos(pig.getX(), pig.getY() + 0.4, pig.getBoundingBox().minZ - 0.301);
+                    projectile.setDeltaMovement(0.0, 0.0, 0.002);
+                    List<ItemEntity> dropped = SpawnCapture.spawnedDuring(helper, ItemEntity.class,
+                            pig.getBoundingBox().inflate(3.0), projectile::tick);
+                    helper.assertTrue(projectile.getDeltaMovement().z < 0.0, stack + " must have bounced off the pig");
+                    helper.assertTrue(dropped.isEmpty(), stack + " must drop no item, got " + dropped);
+                    helper.assertFalse(projectile.isRemoved(), stack + " must still be there");
+                    projectile.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** A shot that costs nothing gives nothing back, not even after a bounce makes it one to pick up. */
+    @GameTest(template = "empty")
+    public static void aShotThatSpentNothingGivesNothingBack(GameTestHelper helper) {
+        ServerPlayer player = shooter(helper);
+        ItemStack bow = player.getMainHandItem();
+        ItemStack wool = ToolAssembly.assemble(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_ARROW.get()), List.of("wood", "wood", "wool"));
+        ItemStack shuriken = leveled(helper, player).getLast();
+        int saved = 0;
+        for (int shot = 0; shot < 80; shot++) { // no save in 80 shots at one in four: 1 in 10 billion
+            wool.setDamageValue(AmmoToolItem.DURABILITY_PER_AMMO);
+            bow.setDamageValue(0);
+            AbstractArrow arrow = looseAndStow(helper, player, bow, wool);
+            boolean free = wool.getDamageValue() == AmmoToolItem.DURABILITY_PER_AMMO;
+            helper.assertTrue(AmmoToolItem.currentAmmo(arrow.getPickupItemStackOrigin()) == (free ? 0 : 1),
+                    "a " + (free ? "free" : "paid") + " arrow carries " + arrow.getPickupItemStackOrigin());
+            if (free) {
+                saved++;
+                expectNothing(helper, player, arrow, wool);
+            }
+            arrow.discard();
         }
-        return loose(helper, player, ticks);
+        helper.assertTrue(saved > 0, "a wool fletching must save an arrow in 80 shots");
+        player.setGameMode(GameType.CREATIVE);
+        for (ItemStack stack : List.of(wool, shuriken)) {
+            stack.setDamageValue(AmmoToolItem.DURABILITY_PER_AMMO);
+            AbstractArrow projectile = looseAndStow(helper, player, bow, stack);
+            helper.assertTrue(AmmoToolItem.currentAmmo(projectile.getPickupItemStackOrigin()) == 0,
+                    "a creative shot costs nothing and carries nothing");
+            projectile.discard();
+        }
+        helper.succeed();
     }
 
-    private static void pickUp(GameTestHelper helper, ServerPlayer player, AbstractArrow arrow) {
-        arrow.setNoPhysics(true); // as good as stuck in a block for a pickup
-        arrow.playerTouch(player);
-        helper.assertTrue(arrow.isRemoved(), "the player must be able to pick up " + arrow);
+    private static void expectNothing(GameTestHelper helper, ServerPlayer player, AbstractArrow arrow, ItemStack stack) {
+        expectStays(helper, player, arrow, stack, "a free arrow");
+        arrow.setOwner(player); // what a bounce does
+        helper.assertTrue(arrow.pickup == AbstractArrow.Pickup.ALLOWED, "a bounce makes it one to pick up");
+        expectTopsUp(helper, player, arrow, stack, AmmoToolItem.currentAmmo(stack), "a free arrow after a bounce");
     }
 
-    private static int count(ServerPlayer player, ItemStack like) {
-        return player.getInventory().items.stream().mapToInt(stack -> stack.is(like.getItem()) ? stack.getCount() : 0).sum();
-    }
-
-    private static void assertLoose(GameTestHelper helper, ServerPlayer player, ItemStack source) {
-        ItemStack found = player.getInventory().items.stream().filter(stack -> stack.is(source.getItem())).findFirst()
-                .orElse(ItemStack.EMPTY);
-        helper.assertTrue(found != source && AmmoToolItem.currentAmmo(found) == 1, "one loose shot, got " + found);
-        helper.assertTrue(!found.has(ForgeweaveDataComponents.TOOL_LEVEL.get()) && !found.has(ForgeweaveDataComponents.TOOL_ID.get()),
-                "it must have no level and no id, got " + found.getComponentsPatch());
-        helper.assertTrue(ForgeweaveModifiers.of(found).equals(ForgeweaveModifiers.of(source).subList(0, 3))
-                        && ForgeweaveModifiers.freeSlots(found) == 0,
-                "it must keep the three modifiers it has slots for, got " + ForgeweaveModifiers.of(found));
+    /** A punch is a melee hit, also with a stack that was never shot or thrown. */
+    @GameTest(template = "empty")
+    public static void aPunchWithTheStackEarnsXp(GameTestHelper helper) {
+        ServerPlayer player = shooter(helper);
+        ItemStack shuriken = ToolAssembly.assembleAtForge(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_SHURIKEN.get()), List.of("wood", "wood", "wood", "wood"));
+        for (ItemStack stack : List.of(arrows(helper, player), shuriken)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            Pig pig = pig(helper);
+            pig.hurt(helper.getLevel().damageSources().playerAttack(player), 4.0F);
+            expectXp(helper, stack, 0, "nothing while the pig lives");
+            pig.invulnerableTime = 0;
+            pig.hurt(helper.getLevel().damageSources().playerAttack(player), 12.0F);
+            expectXp(helper, stack, 16, "both punches with " + stack);
+        }
+        helper.succeed();
     }
 
     /** With leveling off, or the classic preset on, a kill writes nothing. An earned slot stays. */

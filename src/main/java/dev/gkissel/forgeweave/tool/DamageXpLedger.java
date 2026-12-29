@@ -111,8 +111,7 @@ public final class DamageXpLedger {
      * upstream runs this same {@code afterHit} on a projectile's stack.
      *
      * <p>The arrow that hits is a copy, so its XP goes to the arrows it was shot from, which the shooter
-     * has to be carrying. Upstream pays the arrow in the air when it finds no others. Here that would copy
-     * the level, since the arrows it came from still exist.
+     * has to be carrying. A punch with a stack of arrows is a melee hit like any other.
      */
     public static void afterMeleeHit(CombatHit hit, float damage) {
         boolean ammo = hit.weapon().getItem() instanceof AmmoToolItem;
@@ -123,7 +122,7 @@ public final class DamageXpLedger {
         if (!(hit.attacker() instanceof Player player)) {
             return; // upstream's `player instanceof EntityPlayer`: a mob's swing earns nothing
         }
-        if (hit.weapon().getItem() instanceof MaterialArrowItem) {
+        if (hit.isProjectile() && hit.weapon().getItem() instanceof MaterialArrowItem) {
             // Not hit.weapon(): that can be other arrows of the same materials in the shooter's hand.
             ItemStack shot = hit.source().getWeaponItem();
             UUID id = shot == null ? null : shot.get(ForgeweaveDataComponents.TOOL_ID.get());

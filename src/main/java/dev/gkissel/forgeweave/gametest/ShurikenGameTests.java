@@ -223,7 +223,7 @@ public class ShurikenGameTests {
     /**
      * {@code TinkerProjectileHandler#pickup}: a picked-up shuriken projectile tops up a matching
      * shuriken in the inventory by one ammo (un-breaking an empty one) instead of occupying a slot;
-     * with no match it falls through to vanilla's add-the-item branch.
+     * with no match it is not picked up.
      */
     @GameTest(template = "empty")
     public static void pickupTopsUpAMatchingShurikenByOneAmmo(GameTestHelper helper) {
@@ -243,7 +243,7 @@ public class ShurikenGameTests {
 
         shuriken.setDamageValue(0);
         helper.assertTrue(!ShurikenItem.restoreAmmo(player, projectile),
-                "a full shuriken absorbs nothing; vanilla's own pickup branch takes over");
+                "a full shuriken absorbs nothing");
         helper.succeed();
     }
 
