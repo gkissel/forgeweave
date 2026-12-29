@@ -618,6 +618,69 @@ def computer(options):
     return passed
 
 
+BRICKS = [
+    ['seared_bricks'] * 5,
+    ['seared_small_bricks', 'seared_square_bricks', 'seared_tile', 'seared_paver', 'seared_stone'],
+    ['seared_cobblestone', 'seared_cracked_bricks', 'seared_fancy_bricks', 'seared_long_bricks', 'seared_pillar'],
+    ['seared_tank', 'seared_window', 'seared_gauge', 'energized_tank', 'seared_glass'],
+    ['seared_drain[facing=south]', 'seared_duct[facing=south]', 'seared_chute', 'seared_caster[facing=south]', 'alloy_caster[facing=south]'],
+    ['caster_hub[facing=south]', 'faucet[facing=north]', 'seared_channel', 'seared_stairs_bricks[facing=north]', 'seared_slab_bricks'],
+    ['seared_stairs_tile[facing=south]', 'seared_slab_paver', 'seared_herringbone', 'seared_bricks', 'seared_bricks'],
+]
+UNKEPT = ('energized_tank', 'seared_caster', 'alloy_caster', 'caster_hub', 'faucet', 'seared_channel')
+
+
+def bricks(options):
+    """The moving mortar in the four tiers under each loader given. --mods, --config and --shaders go to the first loader. The pictures are to lay side by side."""
+    folder = OUT / 'bricks'
+    shutil.rmtree(folder, ignore_errors=True)
+    lines = ['gamerule advance_time false', 'gamerule advance_weather false', 'gamerule send_command_feedback false', 'time set noon', 'weather clear',
+             'forceload add -16 -16 31 15', 'fill -10 -61 -10 30 -61 20 smooth_stone']
+    for tier, look in enumerate(('standard', 'kept_nether', 'kept_end', 'kept_deep')):
+        for y, row in enumerate(BRICKS):
+            for x, block in enumerate(row):
+                name, _, more = block.partition('[')
+                # Not every block can keep a look for good, and these stand in no smeltery that would take it away.
+                tier_now = look.removeprefix('kept_') if name in UNKEPT else look
+                state = ','.join(part for part in (f'tier={tier_now}', more.rstrip(']')) if part)
+                lines.append(f'setblock {tier * 5 + x} {y - 60} 0 forgeweave:{name}[{state}]')
+        core = ('standard', 'nether', 'end', 'deep')[tier]
+        lines.append(f'setblock {tier * 5} -53 0 forgeweave:{core}_core[facing=south]')
+    passed = True
+    for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
+        if jar is None:
+            continue
+        first = loader == 'fabric' or not options.fabric_jar
+        base = [jar] + ([fabric_api()] if loader == 'fabric' else [])
+        mods = base + (options.mods if first else [])
+        server = Server(folder / f'server-{loader}', loader, base,
+                        {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}).start()
+        try:
+            for line in lines:
+                said = server.command(line, 0.05)
+                if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not', said):
+                    print(f'{line[:160]}\n{said[-300:]}')
+            client = folder / f'client-{loader}'
+            if options.config and first:
+                shutil.copytree(options.config, client / 'config')
+            if options.shaders and first:
+                (client / 'shaderpacks').mkdir(parents=True)
+                shutil.copy(options.shaders, client / 'shaderpacks')
+                (client / 'config').mkdir(exist_ok=True)
+                (client / 'config/iris.properties').write_text(f'enableShaders=true\nshaderPack={options.shaders.name}\n')
+            player = Client('Host', client, loader, [*mods, driver(loader, jar)], 'bricks', folder, options={'renderDistance': '6'}.items(),
+                            properties={'play.still': str(bool(options.config and first)).lower()}.items())
+            try:
+                passed &= player.wait(900)
+            finally:
+                player.close()
+            report(f'{loader} client', (client / 'console.out').read_text(errors='replace'))
+        finally:
+            server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
 def recast(options):
     """What only a client shows of 1.3.3, on both loaders: the tier change, a crossbow's release and a walk through a fluid."""
     folder, passed = OUT / 'recast', True
@@ -791,7 +854,7 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'deaths', 'shaders', 'modpack'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'bricks', 'deaths', 'shaders', 'modpack'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
@@ -803,6 +866,7 @@ def main():
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
     parser.add_argument('--trace', action='store_true', help='for recast, only the swim, tick by tick')
+    parser.add_argument('--config', type=Path, help="for bricks, a folder with settings of --mods that switch animations off")
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:
