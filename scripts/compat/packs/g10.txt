@@ -21,4 +21,4 @@ no-material-off forgeweave:elementarium_palladium forgeweave:elementarium_tantal
 recipes 3299
 recipes-off 3299
 materials 97
-materials-off 90
+materials-off 91

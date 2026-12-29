@@ -14,4 +14,4 @@ material forgeweave:uraninite forgeweave:quartz_enriched_iron forgeweave:silicon
 recipes 14360
 recipes-off 14360
 materials 110
-materials-off 109
+materials-off 110
