@@ -64,6 +64,10 @@ NeoForge 26.4.1 lets players, mobs and dropped items move in our fluids as in wa
 
 `TierSpread` hears of a new block state through `IBlockExtension.onBlockStateChange`. On Fabric the method is called `forgeweave$onBlockStateChange`, and `calls.txt` renames it. `AddedMethods` leaves it out of `Block`: a method in the class would win over the one in `TierSpread.Wearer`, and nothing would play.
 
+### The moving bricks
+
+`IdleBricks` and `IdleModel` are shared. On Fabric, `ModelManagerMixin` stands in for `ModelEvent.ModifyBakingResult` and `TextureAtlasMixin` for `TextureAtlasStitchedEvent`. `DelegateBlockStateModel` wraps a block's model and hears where the block is, from which the strip is picked. `play.py bricks` films the same wall on both loaders. Fabric runs fewer strips, 124 against 139, because its renderer never asks for faces nobody can see. The same pixels move.
+
 ### Packages and who owns them
 
 | Package | Contents | Branch |

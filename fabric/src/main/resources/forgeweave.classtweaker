@@ -66,6 +66,7 @@ inject-interface	net/minecraft/client/Minecraft	dev/gkissel/forgeweave/fabric/cl
 inject-interface	net/minecraft/client/resources/language/LanguageManager	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Languages
 inject-interface	net/minecraft/client/renderer/block/BlockModelRenderState	dev/gkissel/forgeweave/fabric/client/ClientExtensions$BlockModel
 inject-interface	net/minecraft/client/renderer/block/dispatch/BlockStateModel	dev/gkissel/forgeweave/fabric/client/ClientExtensions$StateModel
+inject-interface	net/minecraft/client/renderer/block/dispatch/BlockStateModelPart	dev/gkissel/forgeweave/fabric/client/ClientExtensions$StateModelPart
 inject-interface	net/minecraft/client/renderer/blockentity/BlockEntityRenderer	dev/gkissel/forgeweave/fabric/client/ClientExtensions$BlockEntityBounds<TT;>
 inject-interface	net/minecraft/server/network/ServerGamePacketListenerImpl	dev/gkissel/forgeweave/fabric/network/PlayChannels
 inject-interface	net/minecraft/world/item/crafting/ShapelessRecipe	dev/gkissel/forgeweave/fabric/recipe/ShapelessRecipeExtension

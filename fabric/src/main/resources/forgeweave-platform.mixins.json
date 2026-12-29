@@ -25,7 +25,9 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.ItemTooltipMixin",
-    "client.LocalPlayerMixin"
+    "client.LocalPlayerMixin",
+    "client.ModelManagerMixin",
+    "client.TextureAtlasMixin"
   ],
   "injectors": {
     "defaultRequire": 1
