@@ -92,7 +92,7 @@ Counted on 2026-12-28.
 | Build for both loaders | Works, in CI too |
 | Shared code | 675 of the root's 746 Java files outside the GameTests, from one copy. The other 71 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
 | Only for Fabric | 283 Java files, 14,400 lines, 73 of them mixins |
-| GameTests | 2,008 pass on Fabric, 2,011 on NeoForge. Fabric leaves out 14 that ask NeoForge for its biome modifiers, its crafting event or Ponder, and has 7 of its own that NeoForge leaves out |
+| GameTests | 2,010 pass on Fabric, 2,013 on NeoForge. Fabric leaves out 14 that ask NeoForge for its biome modifiers, its crafting event or Ponder, and has 7 of its own that NeoForge leaves out |
 | Dedicated server | The built jar starts on a real Fabric server and logs no problem. It loads the same 84 materials, 919 recipes, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
 | Saves | A world with a melting smeltery and the 85 items of the save fixtures went from a NeoForge server to a Fabric one and back, with nothing changed |
 | CC: Tweaked | A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
