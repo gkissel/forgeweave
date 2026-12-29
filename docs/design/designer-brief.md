@@ -138,15 +138,11 @@ Enquanto estiver nessa pasta, uma nota sobre as cinco camadas do rapier e do scy
 
 Uma parede de fundição que queima Forge Energy em vez de lava, adicionada na PR #1014. Não existe equivalente na Tinkers', então tudo aqui é do Forgeweave.
 
-### Texturas de bloco, 3 arquivos
+### Texturas de bloco, feitas
 
-`textures/block/energized_tank_side.png`, `energized_tank_side_overdrive.png`, `energized_tank_top.png`, `energized_tank_top_overdrive.png`. Todos 16x16. Uma bateria com moldura de ferro encaixada no tijolo do tier, com as células em vermelho, ou em azul no overdrive. O desenho da bateria está em `scripts/generate_seared_tier_textures.py`, que gera os 16 arquivos (padrão, `_nether`, `_end` e `_deep`), então o tijolo pode mudar sem redesenhar nada.
+O desenho é do designer: `scripts/templates/energized_tank_side.png`, 16x16, com a bobina vermelha cheia. `scripts/generate_energized_tank_textures.py` faz dele os quatro níveis e todos os estados, então trocar o desenho é trocar esse arquivo e rodar o script de novo. A pedra fica em `textures/block/energized_tank_{side,top}*.png` e a bobina, que é uma camada por cima, em `textures/block/energized_coil/`.
 
-Ele mostra dois estados, não três: o blockstate tem um único booleano, `overdrive`, e a textura `top` de cada estado serve tanto de topo quanto de base. A tela mostra calor e carga como números, mas o bloco em si não muda com o nível de carga nem mostra o fluido da amostra: o mantenedor avaliou e decidiu que não.
-
-- [energized_tank_side.png](https://github.com/gkissel/forgeweave/blob/ef1ca1afc03b2ffae6a4937164112171e25039b7/src/main/resources/assets/forgeweave/textures/block/energized_tank_side.png)
-- [energized_tank_side_overdrive.png](https://github.com/gkissel/forgeweave/blob/ef1ca1afc03b2ffae6a4937164112171e25039b7/src/main/resources/assets/forgeweave/textures/block/energized_tank_side_overdrive.png)
-- [energized_tank_top.png](https://github.com/gkissel/forgeweave/blob/ef1ca1afc03b2ffae6a4937164112171e25039b7/src/main/resources/assets/forgeweave/textures/block/energized_tank_top.png)
+A bobina tem cinco voltas, que acendem de baixo para cima conforme a carga. Um brilho sobe por ela enquanto o tanque aquece, e no overdrive ela fica quase branca. O bloco não mostra o fluido da amostra.
 
 Prioridade: às vezes.
 
