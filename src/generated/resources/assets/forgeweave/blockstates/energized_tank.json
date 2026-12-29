@@ -1,28 +1,292 @@
 {
   "variants": {
-    "overdrive=false,tier=deep": {
-      "model": "forgeweave:block/energized_tank_deep"
+    "charge=0,heating=false,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_off"
     },
-    "overdrive=false,tier=end": {
-      "model": "forgeweave:block/energized_tank_end"
+    "charge=0,heating=false,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_off"
     },
-    "overdrive=false,tier=nether": {
-      "model": "forgeweave:block/energized_tank_nether"
+    "charge=0,heating=false,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_off"
     },
-    "overdrive=false,tier=standard": {
-      "model": "forgeweave:block/energized_tank"
+    "charge=0,heating=false,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_off"
     },
-    "overdrive=true,tier=deep": {
-      "model": "forgeweave:block/energized_tank_overdrive_deep"
+    "charge=0,heating=false,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_off"
     },
-    "overdrive=true,tier=end": {
-      "model": "forgeweave:block/energized_tank_overdrive_end"
+    "charge=0,heating=false,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_off"
     },
-    "overdrive=true,tier=nether": {
-      "model": "forgeweave:block/energized_tank_overdrive_nether"
+    "charge=0,heating=false,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_off"
     },
-    "overdrive=true,tier=standard": {
-      "model": "forgeweave:block/energized_tank_overdrive"
+    "charge=0,heating=false,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_off"
+    },
+    "charge=0,heating=true,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_off"
+    },
+    "charge=0,heating=true,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_off"
+    },
+    "charge=0,heating=true,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_off"
+    },
+    "charge=0,heating=true,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_off"
+    },
+    "charge=0,heating=true,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_off"
+    },
+    "charge=0,heating=true,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_off"
+    },
+    "charge=0,heating=true,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_off"
+    },
+    "charge=0,heating=true,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_off"
+    },
+    "charge=1,heating=false,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_lit_1"
+    },
+    "charge=1,heating=false,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_lit_1"
+    },
+    "charge=1,heating=false,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_lit_1"
+    },
+    "charge=1,heating=false,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_lit_1"
+    },
+    "charge=1,heating=false,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_1"
+    },
+    "charge=1,heating=false,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_1"
+    },
+    "charge=1,heating=false,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_1"
+    },
+    "charge=1,heating=false,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_1"
+    },
+    "charge=1,heating=true,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_heating_1"
+    },
+    "charge=1,heating=true,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_heating_1"
+    },
+    "charge=1,heating=true,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_heating_1"
+    },
+    "charge=1,heating=true,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_heating_1"
+    },
+    "charge=1,heating=true,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_1"
+    },
+    "charge=1,heating=true,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_1"
+    },
+    "charge=1,heating=true,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_1"
+    },
+    "charge=1,heating=true,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_1"
+    },
+    "charge=2,heating=false,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_lit_2"
+    },
+    "charge=2,heating=false,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_lit_2"
+    },
+    "charge=2,heating=false,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_lit_2"
+    },
+    "charge=2,heating=false,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_lit_2"
+    },
+    "charge=2,heating=false,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_2"
+    },
+    "charge=2,heating=false,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_2"
+    },
+    "charge=2,heating=false,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_2"
+    },
+    "charge=2,heating=false,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_2"
+    },
+    "charge=2,heating=true,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_heating_2"
+    },
+    "charge=2,heating=true,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_heating_2"
+    },
+    "charge=2,heating=true,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_heating_2"
+    },
+    "charge=2,heating=true,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_heating_2"
+    },
+    "charge=2,heating=true,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_2"
+    },
+    "charge=2,heating=true,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_2"
+    },
+    "charge=2,heating=true,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_2"
+    },
+    "charge=2,heating=true,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_2"
+    },
+    "charge=3,heating=false,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_lit_3"
+    },
+    "charge=3,heating=false,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_lit_3"
+    },
+    "charge=3,heating=false,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_lit_3"
+    },
+    "charge=3,heating=false,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_lit_3"
+    },
+    "charge=3,heating=false,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_3"
+    },
+    "charge=3,heating=false,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_3"
+    },
+    "charge=3,heating=false,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_3"
+    },
+    "charge=3,heating=false,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_3"
+    },
+    "charge=3,heating=true,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_heating_3"
+    },
+    "charge=3,heating=true,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_heating_3"
+    },
+    "charge=3,heating=true,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_heating_3"
+    },
+    "charge=3,heating=true,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_heating_3"
+    },
+    "charge=3,heating=true,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_3"
+    },
+    "charge=3,heating=true,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_3"
+    },
+    "charge=3,heating=true,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_3"
+    },
+    "charge=3,heating=true,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_3"
+    },
+    "charge=4,heating=false,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_lit_4"
+    },
+    "charge=4,heating=false,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_lit_4"
+    },
+    "charge=4,heating=false,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_lit_4"
+    },
+    "charge=4,heating=false,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_lit_4"
+    },
+    "charge=4,heating=false,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_4"
+    },
+    "charge=4,heating=false,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_4"
+    },
+    "charge=4,heating=false,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_4"
+    },
+    "charge=4,heating=false,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_4"
+    },
+    "charge=4,heating=true,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_heating_4"
+    },
+    "charge=4,heating=true,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_heating_4"
+    },
+    "charge=4,heating=true,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_heating_4"
+    },
+    "charge=4,heating=true,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_heating_4"
+    },
+    "charge=4,heating=true,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_4"
+    },
+    "charge=4,heating=true,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_4"
+    },
+    "charge=4,heating=true,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_4"
+    },
+    "charge=4,heating=true,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_4"
+    },
+    "charge=5,heating=false,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_lit_5"
+    },
+    "charge=5,heating=false,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_lit_5"
+    },
+    "charge=5,heating=false,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_lit_5"
+    },
+    "charge=5,heating=false,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_lit_5"
+    },
+    "charge=5,heating=false,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_5"
+    },
+    "charge=5,heating=false,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_5"
+    },
+    "charge=5,heating=false,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_5"
+    },
+    "charge=5,heating=false,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_5"
+    },
+    "charge=5,heating=true,overdrive=false,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_heating_5"
+    },
+    "charge=5,heating=true,overdrive=false,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_heating_5"
+    },
+    "charge=5,heating=true,overdrive=false,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_heating_5"
+    },
+    "charge=5,heating=true,overdrive=false,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_heating_5"
+    },
+    "charge=5,heating=true,overdrive=true,tier=deep": {
+      "model": "forgeweave:block/energized_tank/deep_overdrive_5"
+    },
+    "charge=5,heating=true,overdrive=true,tier=end": {
+      "model": "forgeweave:block/energized_tank/end_overdrive_5"
+    },
+    "charge=5,heating=true,overdrive=true,tier=nether": {
+      "model": "forgeweave:block/energized_tank/nether_overdrive_5"
+    },
+    "charge=5,heating=true,overdrive=true,tier=standard": {
+      "model": "forgeweave:block/energized_tank/standard_overdrive_5"
     }
   }
 }
