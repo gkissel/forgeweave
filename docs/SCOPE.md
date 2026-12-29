@@ -825,7 +825,7 @@ Every effect is replicated in Forgeweave's own hooks rather than by running Meka
 
 #### The processing mods
 
-**D-M8-16 — Create, Immersive Engineering and EnderIO get recipe JSON, not code.** Create 6.0.x: the heated mixer for D-M8-12's basic alloys, crushing wheels turning Track B ores into dust, pressing turning our ingots into plates and rods, and a deployer accepting a Forgeweave tool as a checklist line. **No Create part factory**: Forgeweave parts are made at Forgeweave stations. Immersive Engineering: the arc furnace for the basic alloys (tag-driven, so it picks the ingots up by `c:ingots/`), crusher recipes to dust, and metal press plate recipes by tag. EnderIO (`com.enderio:enderio:8.2.11-beta`, maven.rover656.dev): the alloy smelter for the basic alloys and the SAG mill for ores.
+**D-M8-16 — Create, Immersive Engineering and EnderIO get recipe JSON, not code.** Create 6.0.x: the heated mixer for D-M8-12's basic alloys, crushing wheels turning every Forgeweave ore and metal into dust (D-M8-30; Track B ores only until then), pressing turning our ingots into plates and rods, and a deployer accepting a Forgeweave tool as a checklist line. **No Create part factory**: Forgeweave parts are made at Forgeweave stations. Immersive Engineering: the arc furnace for the basic alloys (tag-driven, so it picks the ingots up by `c:ingots/`), crusher recipes to dust, and metal press plate recipes by tag. EnderIO (`com.enderio:enderio:8.2.11-beta`, maven.rover656.dev): the alloy smelter for the basic alloys and the SAG mill for ores.
 
 All of it is `mod_loaded`-gated JSON generated from the same material tables the smeltery recipes come from. None of it is a Java seam, which is why it is one issue and not four.
 
@@ -1001,6 +1001,20 @@ The bonus comes at the last step before plain dust, so nobody gets it by skippin
 In a Deep Core, one iron ore through Mekanism's 5x chain comes to 10 ingots if it is melted as dirty dust, and to 5 as anything else. Occultism's Marid spirit makes 6 dirty dusts from a clump, so the two mods together give 60. `MeltingForms` prices the metals without a row of their own, and there a dirty dust grows with the core only if `c:ores/<metal>` has an item in it.
 
 `MaterialFamily` holds both lists. `ClassicPresetTest` fails when a new unconditional material is in neither list and not among upstream's 36. Some names are shared with things that stay on: seared stone blocks and molten seared stone (knightslime needs it), molten emerald, the necrotic bone item, and every vanilla item.
+
+**D-M8-30: every dust can be made in every supported grinding machine (issue [#1728](https://github.com/gkissel/forgeweave/issues/1728)).** Maintainer decision, 2026-12-29. Until then only the 11 Track B ore blocks ground into dust, and 32 of the 48 dusts had no recipe anywhere. Dusts one input gives:
+
+| Input | Create | Immersive Engineering | Ender IO | Mekanism | Occultism |
+| --- | --- | --- | --- | --- | --- |
+| Ore block | 2 | 2 | 2 | 2 | 2 x spirit (Track B ores: 2 ingots x spirit) |
+| Raw ore | 1 | 1, and 33% for another | 1 | 3 give 4 | 1 (Track B: 1 ingot; cobalt: Occultism's own row, 2 x spirit) |
+| Raw block | 9 | 12 | none | 12 | none (cobalt: Occultism's own row) |
+| Brimspar or fulmenite crystal | 1 | 1 | 1 | 1 | 1 (fulmenite: 1 ingot) |
+| Ingot | 1 | 1 | 1 | 1 | 1 |
+
+Ore multiplication stays with the smeltery. A raw ore gives at least 1.5 ingots in any core, so grinding it first never pays, and an ingot ground up and melted is the same ingot. A dust of ours never turns back into a raw ore, a crystal or an ore, no grinding ball multiplies our Ender IO rows, and a spirit multiplies only an ore block. `DustRecipeTest` checks all of that, and fails when a dust we register has no recipe in one of the five machines.
+
+Where the other mod already has a recipe for the same input, Forgeweave adds none: Immersive Engineering grinds cobalt, ardite, manyullyn, rose gold and steel, Occultism cobalt and steel, and Mekanism steel. There is no way to make a dust without another mod, because a dust does nothing its ingot does not.
 
 ### Create materials (maintainer decision, 2026-10-01)
 
