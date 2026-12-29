@@ -44,6 +44,10 @@ import net.minecraft.client.renderer.item.properties.conditional.ConditionalItem
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.texture.SpriteLoader;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.Identifier;
@@ -202,6 +206,52 @@ public final class ClientRegistrationEvents {
     public static final class RegisterBlockStateModels extends Event {
         public void registerModel(Identifier id, MapCodec<? extends CustomUnbakedBlockStateModel> codec) {
             CustomUnbakedBlockStateModel.register(id, codec);
+        }
+    }
+
+    /** What happens to the models. */
+    public static final class ModelEvent {
+        /** Every model is made, and a block's can still be traded for another. */
+        public static final class ModifyBakingResult extends Event {
+            private final ModelBakery.BakingResult models;
+            private final SpriteLoader.Preparations blocks;
+
+            public ModifyBakingResult(ModelBakery.BakingResult models, SpriteLoader.Preparations blocks) {
+                this.models = models;
+                this.blocks = blocks;
+            }
+
+            public ModelBakery.BakingResult getBakingResult() {
+                return models;
+            }
+
+            /** The atlas that goes with these models, which is not on the graphics card yet. */
+            public SpriteLoader.Preparations getBlockAtlasPreparations() {
+                return blocks;
+            }
+
+            /** Finds a texture in that atlas, or gives the missing one. */
+            public Function<Identifier, TextureAtlasSprite> getTextureGetter() {
+                return name -> {
+                    TextureAtlasSprite sprite = blocks.getSprite(name);
+                    return sprite == null ? blocks.missing() : sprite;
+                };
+            }
+        }
+
+        private ModelEvent() {}
+    }
+
+    /** An atlas was put together again and is on the graphics card. */
+    public static final class TextureAtlasStitchedEvent extends Event {
+        private final TextureAtlas atlas;
+
+        public TextureAtlasStitchedEvent(TextureAtlas atlas) {
+            this.atlas = atlas;
+        }
+
+        public TextureAtlas getAtlas() {
+            return atlas;
         }
     }
 
