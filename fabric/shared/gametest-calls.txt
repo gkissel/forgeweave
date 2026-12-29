@@ -15,9 +15,6 @@ reloadedDrop.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.game
 + reloadedDrop.lifespan) => + reloadedDrop.getAge())
 item.lifespan = 10; => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.expireIn(item, 10);
 
-# NeoForge adds a list to the call that reads registries from packs.
-Runnable::run, List.of()).join() => Runnable::run).join()
-
 # NeoForge tells the loader of advancements what its conditions may ask.
 manager.injectContext(ICondition.IContext.EMPTY, helper.getLevel().registryAccess()); => assert ICondition.IContext.EMPTY != null;
 # The converted file has the item of a components ingredient in another field and form.
