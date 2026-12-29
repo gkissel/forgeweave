@@ -48,8 +48,7 @@ record Joints(boolean[] cells, int count, short[] nearest, boolean whole, byte[]
 
     /** The joints of the texture on a face. One that has no mask of its own gets the plain brick's. */
     static Joints of(BlockFace face) {
-        String path = face.texture().getPath();
-        String name = path.substring(path.lastIndexOf('/') + 1);
+        String name = IdleBricks.stillName(face.texture().getPath());
         if (!name.contains("_core")) {
             for (SmelteryCore tier : SmelteryCore.values()) {
                 String end = "_" + tier.getSerializedName();
