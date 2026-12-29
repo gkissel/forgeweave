@@ -18,6 +18,7 @@
       "dev.gkissel.forgeweave.fabric.gametest.BootGameTests",
       "dev.gkissel.forgeweave.fabric.gametest.BorderGameTests",
       "dev.gkissel.forgeweave.fabric.gametest.AddedMethodsGameTests",
+      "dev.gkissel.forgeweave.gametest.FabricAttributeGameTests",
       "dev.gkissel.forgeweave.fabric.gametest.GraveGameTests"
     ],
     "fabric-client-gametest": [
