@@ -90,6 +90,9 @@ final class Survival {
         boolean on = from.isEmpty();
         for (Map.Entry<String, Runnable> step : steps.entrySet()) {
             on |= step.getKey().equals(from);
+            if (step.getKey().equals(System.getProperty("play.until"))) {
+                break;
+            }
             if (on) {
                 bot.log("== " + step.getKey());
                 step.getValue().run();
@@ -101,6 +104,7 @@ final class Survival {
     void guest() throws IOException {
         bot.join(System.getProperty("play.server"));
         bot.command("gamemode survival");
+        bot.travel(bot.feet().getX() + 200, bot.feet().getZ() - 200); // or both settle on one spot and hit each other
         settle();
         stations();
         firstPickaxe();

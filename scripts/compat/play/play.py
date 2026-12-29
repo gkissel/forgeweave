@@ -304,6 +304,8 @@ class Client:
         """Waits for the script to end, printing its log. Returns whether it got through."""
         shown, began = 0, time.time()
         while self.process.poll() is None and time.time() - began < limit:
+            if not self.log() and time.time() - began > 400:
+                break  # such as the loader's window about mods that do not go together
             text = self.log()
             if len(text) > shown:
                 print(''.join(f'  {self.name}: {line}\n' for line in text[shown:].splitlines()), end='', flush=True)
@@ -409,7 +411,7 @@ def survival(options):
     try:
         first = heap(server.java())
         client_mods = [*server_mods, bot]
-        host = Client('Host', folder / 'host', 'fabric', client_mods, 'loop', shared, properties={'play.from': options.step}.items())
+        host = Client('Host', folder / 'host', 'fabric', client_mods, 'loop', shared, properties={'play.from': options.step, 'play.until': options.until}.items())
         clients.append(host)
         guest = None
         if options.guest:
@@ -785,6 +787,7 @@ def main():
     parser.add_argument('--minutes', type=int, default=0, help='how long the second player goes on at least')
     parser.add_argument('--seed', default='forgeweave')
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
+    parser.add_argument('--until', default='', help='the step of the loop to stop before')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
