@@ -519,7 +519,7 @@ class TraitReachabilityTest {
     }
 
     /** The Java roster plus every shipped {@code trait_definition}, keyed by id. */
-    private static Map<Identifier, Trait> allTraits() throws IOException {
+    static Map<Identifier, Trait> allTraits() throws IOException {
         Map<Identifier, Trait> all = new LinkedHashMap<>(javaTraits());
         all.putAll(datapackTraits());
         return all;

@@ -188,8 +188,9 @@ class GeneratedProcessingRecipeTest {
                 checked++;
             }
         }
-        assertTrue(checked == 201, "expected 201 generated recipe files (4 alloys x 3 mods + 11 ores x 3 "
-                + "mods + 45 plate materials x 2 mods + 11 ores x 6 Mekanism chain steps), found " + checked);
+        assertTrue(checked == 481, "expected 481 generated recipe files (4 alloys x 3 mods, 45 plate materials x 2 mods, "
+                + "11 ores x 6 Mekanism chain steps, and dust rows: 87 for Create, 76 for Immersive Engineering, 75 for "
+                + "EnderIO, 75 for Mekanism beside its chains), found " + checked);
         if (!failures.isEmpty()) {
             fail(String.join("\n", failures));
         }

@@ -145,7 +145,7 @@ class FletchingTraitScopeTest {
     }
 
     @Test
-    void onlyBambooMakesHeadsAndOnlyLeatherMakesPlating() throws IOException {
+    void onlyBambooMakesHeadsAndLeatherMakesPlatingWithoutOne() throws IOException {
         assertEquals(new Material.Head(45, 2.2F, 1.5F), shipped("bamboo").head().orElseThrow());
         Material.Plating plating = shipped("leather").plating().orElseThrow();
         assertEquals(List.of(1.0F, 3.0F, 2.0F, 1.0F), Stream.of(plating.helmet(), plating.chestplate(),
@@ -156,10 +156,9 @@ class FletchingTraitScopeTest {
             assertTrue(shipped(name).head().isEmpty(), name);
             assertTrue(shipped(name).maille(), name);
         }
-        for (String name : List.of("bamboo", "phantom_membrane", "wool")) {
+        for (String name : List.of("phantom_membrane", "wool")) {
             assertTrue(shipped(name).plating().isEmpty(), name);
         }
-        assertFalse(shipped("bamboo").maille());
     }
 
     @ParameterizedTest

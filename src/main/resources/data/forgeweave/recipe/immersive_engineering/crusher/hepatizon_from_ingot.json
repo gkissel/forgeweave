@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "immersiveEngineeringRecipes"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modernMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hepatizon_dust"
+    }
+  ],
+  "type": "immersiveengineering:crusher",
+  "input": {
+    "tag": "c:ingots/hepatizon"
+  },
+  "result": {
+    "id": "forgeweave:hepatizon_dust",
+    "count": 1
+  },
+  "energy": 3000
+}

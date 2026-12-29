@@ -97,7 +97,7 @@ class ClassicPresetTest {
             "stone", "string", "vine", "wood");
 
     private static final Set<String> MODERN = Set.of(
-            "amethyst", "amethyst_bronze", "ancient", "bamboo", "basalt", "chorus", "emerald", "hepatizon",
+            "amethyst", "amethyst_bronze", "ancient", "bamboo", "basalt", "chorus", "diamond", "emerald", "hepatizon",
             "leather", "nahuatl", "necrotic_bone", "netherite", "phantom_membrane", "queens_slime", "rose_gold",
             "seared_stone", "slimewood", "wool");
 

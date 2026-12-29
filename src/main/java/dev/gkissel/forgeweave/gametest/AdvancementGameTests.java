@@ -313,6 +313,21 @@ public class AdvancementGameTests {
         helper.succeed();
     }
 
+    /** A damaged tool uses up its old head, and the swap counts all the same. */
+    @GameTest(template = "empty")
+    public static void exchangingAPartOfADamagedToolGrantsPartExchangeAdvancement(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, pos, "stone", "wood", "wood");
+        pickaxe.setDamageValue(1);
+
+        take(helper, player, pos, pickaxe, ToolAssembly.part(ForgeweaveItems.PART_PICKAXE_HEAD.get(), "iron"));
+
+        helper.assertTrue(isGranted(helper, player, "tools/part_exchange"),
+                "expected swapping a damaged tool's head to grant the advancement");
+        helper.succeed();
+    }
+
     /**
      * #1106's "every slot spent": enough redstone to push haste into the tool's last slot. Haste
      * charges a slot every {@code unitsPerLevel} units, so the units that occupy exactly the tool's
