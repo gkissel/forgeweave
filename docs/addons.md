@@ -482,6 +482,7 @@ static boolean prepareCaster(ServerLevel level, BlockPos caster, Identifier part
 | Modifier Worktable | a tool, then the two reagent slots | `REWORK_MODIFIERS` |
 
 - The stacks are yours. The call shrinks them by what the job costs, and never touches items a player left in the station. Store `output` and `returned` yourself: `returned` holds the shards left over at a Part Builder, the parts a swap took off and the dry sponge of a Modifier Worktable.
+- A part swap on a damaged tool uses up an old part that pays for repairs, such as a head or a plating, and leaves it out of `returned`. Repair the tool first if your worker should keep that part.
 - With `simulate` set to `true` nothing is shrunk and you get the same answer.
 - A refusal spends nothing. `refusal` is the message a player would read at that station, ready to show. Where a player only sees an empty result slot, it says that these items don't make anything.
 - Never shrink a stack that belongs to someone's item handler. Pass copies instead, then take the counts in `used` out of the handler.
