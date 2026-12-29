@@ -1,0 +1,34 @@
+{
+  "type": "mekanism:injecting",
+  "chemical_input": {
+    "amount": 1,
+    "ingredient": "mekanism:hydrogen_chloride"
+  },
+  "item_input": {
+    "count": 3,
+    "ingredient": "#c:raw_materials/starfall_stone"
+  },
+  "output": {
+    "count": 8,
+    "id": "forgeweave:starfall_stone_shard"
+  },
+  "per_tick_usage": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:starfall_stone_shard"
+    }
+  ]
+}

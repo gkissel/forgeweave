@@ -46,6 +46,7 @@ import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.MaterialArrowItem;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.item.ToolItem;
@@ -637,6 +638,9 @@ public final class CombatSeams {
      * component set, because the snapshot and the live stack differ in exactly the state this exists to
      * write (charge, durability, glint).
      *
+     * <p>A Tool Station arrow goes by its hands too, though it has an id: that one is for its XP
+     * ({@link DamageXpLedger#afterMeleeHit}, issue #1713), and what its traits do is the same as before it.
+     *
      * <p>ponytail: a launcher its shooter no longer carries is not found, and the hit runs on the
      * snapshot: what it has saved up still works and is not spent. Dropping the bow after every shot is
      * the one way to use that, and it costs more than it gives.
@@ -645,7 +649,8 @@ public final class CombatSeams {
         if (shooter == null) {
             return snapshot;
         }
-        UUID id = snapshot.get(ForgeweaveDataComponents.TOOL_ID.get());
+        UUID id = snapshot.getItem() instanceof MaterialArrowItem ? null
+                : snapshot.get(ForgeweaveDataComponents.TOOL_ID.get());
         if (id != null && shooter instanceof Player player) {
             for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
                 ItemStack carried = player.getInventory().getItem(slot);
