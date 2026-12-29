@@ -95,7 +95,7 @@ class ArmorMaterialTest {
             // plating + maille like every other metal, and the two new vanilla-gem materials get a
             // lighter gem-tier plating block (certus_quartz/fluorite precedent above already does the
             // same for a non-metal gem).
-            Stream.of("alumite", "osgloglas", "osmiridium", "emerald", "amethyst"),
+            Stream.of("alumite", "osgloglas", "osmiridium", "diamond", "emerald", "amethyst"),
             // #946 M8: the Draconic Evolution fusion metals ship full plating + maille, same shape
             // as every other metal. #965 added duskweld under the three.
             Stream.of("duskweld", "emberweld", "starweld", "voidweld"),
@@ -292,6 +292,8 @@ class ArmorMaterialTest {
             "obsidian,121,3.0,1.0,0.15,176,7.0,1.0,0.15,165,6.0,1.0,0.15,143,2.0,1.0,0.15",
             "ardite,363,3.0,2.0,0.05,528,8.0,2.0,0.05,495,6.0,2.0,0.05,429,3.0,2.0,0.05",
             "netherite,407,3.0,3.0,0.1,592,8.0,3.0,0.1,555,6.0,3.0,0.1,481,3.0,3.0,0.1",
+            "diamond,363,3.0,2.0,0.0,528,8.0,2.0,0.0,495,6.0,2.0,0.0,429,3.0,2.0,0.0",
+            "mana_diamond,396,3.0,2.0,0.0,576,8.0,2.0,0.0,540,6.0,2.0,0.0,468,3.0,2.0,0.0",
             "nahuatl,151,3.0,1.0,0.1,220,7.0,1.0,0.1,206,6.0,1.0,0.1,179,2.0,1.0,0.1",
             // Checklist line 86: truesteel's chestplate keeps its head's proportion, 1107 (it was 646).
             "truesteel,761,3.0,4.5,0.1,1107,10.0,4.5,0.1,1039,7.0,4.5,0.1,900,3.0,4.5,0.1",

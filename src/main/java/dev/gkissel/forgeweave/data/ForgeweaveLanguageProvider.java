@@ -1888,6 +1888,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
 
         // #873 -- the two unconditional vanilla-gem materials (PlusTiC/Moar pickup batch, maintainer
         // decision recorded on issue #873's comments).
+        // #1710 -- carved like emerald, and never melted.
+        add("material.forgeweave.diamond", "Diamond");
         add("material.forgeweave.emerald", "Emerald");
         add("material.forgeweave.amethyst", "Amethyst");
 

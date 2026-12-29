@@ -5,4 +5,4 @@ mod modrinth re-avaritia 1.4.6.r3 99ea83090b309abb245cd2adb74b37618fbeafc0268ff7
 
 material forgeweave:cosmic_neutronium forgeweave:crystal_matrix forgeweave:infinity
 recipes 2355
-materials 87
+materials 88
