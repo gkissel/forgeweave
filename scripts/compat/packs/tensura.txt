@@ -12,4 +12,4 @@ material forgeweave:silver
 rig tensura
 recipes 4754
 recipes-off 4754
-materials 85
+materials 86
