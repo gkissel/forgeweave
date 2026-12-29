@@ -2,8 +2,8 @@
 
 Original Forgeweave art: no pixel comes from upstream, so NOTICE.md has no row for these files. The
 colours are the ones of each tier's brick (`seared_bricks.png` and `seared_bricks_<tier>.png`), and the
-mortar is read off those bricks. The End's colours come from `generate_seared_tier_textures.py`, which draws
-its brick, so run that one first. The four runes are the letters M, A, G and E of the enchanting table's
+mortar is read off those bricks. The End's come sorted from dark to light by
+`generate_seared_tier_textures.py`. The four runes are the letters M, A, G and E of the enchanting table's
 alphabet, drawn here and not copied from the game's font.
 
 The maintainer approved these pixels, so this script has to go on producing them exactly. There are three
@@ -24,7 +24,7 @@ from zlib import crc32
 
 from PIL import Image
 
-from generate_seared_tier_textures import END_BODY, END_MORTAR
+from generate_seared_tier_textures import END_BODY, END_MORTAR, END_STONE, end_grain
 
 TEXTURES = Path(__file__).resolve().parent.parent / "src/main/resources/assets/forgeweave/textures"
 BRICKS = TEXTURES / "derived/block"
@@ -48,10 +48,10 @@ RAMP = {
     "_deep": [(56, 55, 55), (65, 65, 65), (75, 76, 79), (88, 88, 88), (110, 110, 110)],
 }
 # The brick's other body colours. Whatever is in neither list is its mortar.
-OTHER_BODY = {"": greys(60, 65, 77, 98, 117), "_end": END_BODY[:1]}
+OTHER_BODY = {"": greys(60, 65, 77, 98, 117), "_end": END_STONE}
 OTHER_BODY_ABOVE_STANDARD = [(38, 18, 23), (46, 23, 27), (50, 28, 36), (59, 27, 32)]
 # A joint that stays dark. In the Nether only the mortar and the runes glow.
-GROOVE = {"": (38, 38, 38), "_nether": (28, 26, 27), "_end": END_MORTAR[3], "_deep": (17, 27, 33)}
+GROOVE = {"": (38, 38, 38), "_nether": (28, 26, 27), "_end": END_MORTAR[2], "_deep": (17, 27, 33)}
 # The Deep brick's few lit joints.
 SPECK = (41, 223, 235)
 
@@ -510,6 +510,8 @@ def main() -> None:
         images |= {f"seared_runes_{letter}": paint_rune(letter, tier) for letter in RUNES}
         images["seared_scales"] = scales(tier)
         for name, image in images.items():
+            if tier == "_end":
+                end_grain(image, name)
             image.save(OUTPUT / f"{name}{tier}.png")
             print(f"wrote {name}{tier}.png")
 
