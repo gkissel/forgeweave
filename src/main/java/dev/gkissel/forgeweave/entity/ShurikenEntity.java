@@ -45,8 +45,8 @@ import dev.gkissel.forgeweave.item.ShurikenItem;
  *       ({@code EntityShuriken#getSlowdown} = 0.05): {@code AbstractArrow#tick} offers no hook for
  *       it, and re-implementing the whole move step for 4% drag is not worth the fork. Flat damage
  *       makes the difference cosmetic (range, not damage).</li>
- *   <li>A hit that deals no damage deflects the shuriken, which falls and can be picked up, rather than upstream's immediate {@code setDead} ({@code bounceOnNoDamage = false});
- *       the shuriken is recoverable either way.</li>
+ *   <li>A hit that deals no damage deflects the shuriken, which falls and can be picked up, rather than
+ *       upstream's immediate {@code setDead} ({@code bounceOnNoDamage = false}).</li>
  *   <li>A successful entity hit plays vanilla's arrow-hit ping where upstream's
  *       {@code EntityShuriken#playHitEntitySound} is empty: {@code AbstractArrow} plays its one
  *       {@code soundEvent} on entity and block hits alike, so silencing only the entity branch would
