@@ -1193,6 +1193,8 @@ public final class ForgeweaveItems {
     // metal but iron/copper/gold/netherite for lack of a block to cast (docs/SCOPE.md M2 metals).
     public static final DeferredItem<BlockItem> COBALT_BLOCK = ITEMS.registerSimpleBlockItem("cobalt_block", ForgeweaveBlocks.COBALT_BLOCK);
     public static final DeferredItem<BlockItem> ARDITE_BLOCK = ITEMS.registerSimpleBlockItem("ardite_block", ForgeweaveBlocks.ARDITE_BLOCK);
+    public static final DeferredItem<BlockItem> RAW_COBALT_BLOCK = ITEMS.registerSimpleBlockItem("raw_cobalt_block", ForgeweaveBlocks.RAW_COBALT_BLOCK); // #1709
+    public static final DeferredItem<BlockItem> RAW_ARDITE_BLOCK = ITEMS.registerSimpleBlockItem("raw_ardite_block", ForgeweaveBlocks.RAW_ARDITE_BLOCK); // #1709
     public static final DeferredItem<BlockItem> MANYULLYN_BLOCK = ITEMS.registerSimpleBlockItem("manyullyn_block", ForgeweaveBlocks.MANYULLYN_BLOCK);
     public static final DeferredItem<BlockItem> ROSE_GOLD_BLOCK = ITEMS.registerSimpleBlockItem("rose_gold_block", ForgeweaveBlocks.ROSE_GOLD_BLOCK);
     public static final DeferredItem<BlockItem> STEEL_BLOCK = ITEMS.registerSimpleBlockItem("steel_block", ForgeweaveBlocks.STEEL_BLOCK);
