@@ -84,7 +84,7 @@ class MaterialFormFamilyTest {
     @Test
     void everyFormItemBelongsToExactlyOneFamilyAndIsRegisteredByDefault() {
         Map<String, List<MaterialFormFamily>> claims = claims();
-        assertEquals(407, claims.size());
+        assertEquals(413, claims.size());
         assertEquals(List.of(), claims.entrySet().stream().filter(claim -> claim.getValue().size() != 1).toList());
         assertEquals(List.of(), claims.keySet().stream()
                 .filter(id -> !BuiltInRegistries.ITEM.containsKey(Identifier.parse(id))).toList());
@@ -149,7 +149,7 @@ class MaterialFormFamilyTest {
                 }
             }
         }
-        assertTrue(optional == 407 && gated > 1000, "non-vacuity: saw " + optional + " tag entries and " + gated + " gated names");
+        assertTrue(optional == 413 && gated > 1000, "non-vacuity: saw " + optional + " tag entries and " + gated + " gated names");
         assertEquals(List.of(), problems);
     }
 
