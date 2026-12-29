@@ -94,8 +94,8 @@ public class ArmorPartGameTests {
                 craft(helper, player, ForgeweaveItems.PATTERN_PLATING_HELMET.get(), new ItemStack(Items.IRON_INGOT, 3)).isEmpty(),
                 "iron is cast_only, so the part builder must stamp nothing");
         helper.assertTrue(
-                craft(helper, player, ForgeweaveItems.PATTERN_PLATING_HELMET.get(), new ItemStack(Items.OAK_PLANKS, 3)).isEmpty(),
-                "wood has no plating stats, so the part builder must stamp nothing");
+                craft(helper, player, ForgeweaveItems.PATTERN_PLATING_HELMET.get(), new ItemStack(Items.VINE, 3)).isEmpty(),
+                "vine makes no tool head and no plating, so the part builder must stamp nothing");
         helper.succeed();
     }
 
@@ -109,8 +109,8 @@ public class ArmorPartGameTests {
         helper.assertTrue(materialId("vine").equals(output.get(ForgeweaveDataComponents.MATERIAL.get())),
                 "expected forgeweave:vine, got " + output.get(ForgeweaveDataComponents.MATERIAL.get()));
         helper.assertTrue(
-                craft(helper, player, ForgeweaveItems.PATTERN_MAILLE.get(), new ItemStack(Items.OAK_PLANKS, 2)).isEmpty(),
-                "wood has no maille marker, so the part builder must stamp nothing");
+                craft(helper, player, ForgeweaveItems.PATTERN_MAILLE.get(), new ItemStack(Items.PAPER, 8)).isEmpty(),
+                "paper makes no maille, so the part builder must stamp nothing");
         helper.succeed();
     }
 

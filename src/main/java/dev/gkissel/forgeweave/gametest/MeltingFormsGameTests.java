@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -8,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -15,14 +17,18 @@ import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
@@ -38,6 +44,7 @@ import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.recipe.MeltingForms;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
+import dev.gkissel.forgeweave.trackb.TrackBOre;
 
 /**
  * {@link MeltingForms} against the shipped rows and live tags. Bronze stands in for a metal only an
@@ -147,6 +154,48 @@ public class MeltingFormsGameTests {
         assertMelts(helper, new ItemStack(ForgeweaveItems.materialForm("brimspar", MaterialForm.SMALL_DUST).get()),
                 ForgeweaveFluids.BRIMSPAR.still().get(), 48, false);
         helper.succeed();
+    }
+
+    /**
+     * Issue #1709: every ore of ours that drops a raw item packs nine of them into one block and back,
+     * the block drops itself, and both melt into the same metal in every core, ore bonus included.
+     */
+    @GameTest(template = "empty")
+    public static void nineRawItemsAndTheirBlockAreWorthTheSame(GameTestHelper helper) {
+        Map<Item, BlockItem> blocks = new LinkedHashMap<>();
+        blocks.put(ForgeweaveItems.RAW_COBALT.get(), ForgeweaveItems.RAW_COBALT_BLOCK.get());
+        blocks.put(ForgeweaveItems.RAW_ARDITE.get(), ForgeweaveItems.RAW_ARDITE_BLOCK.get());
+        for (TrackBOre ore : TrackBOre.ALL) {
+            if (!ore.dropsCrystal()) {
+                blocks.put(ForgeweaveItems.trackBRawItem(ore.id()).get(), ForgeweaveItems.trackBRawBlockItem(ore.id()).get());
+            }
+        }
+        blocks.forEach((raw, block) -> {
+            helper.assertTrue(ItemStack.matches(craft(helper, 3, Collections.nCopies(9, new ItemStack(raw))), new ItemStack(block)),
+                    "nine " + raw + " must craft one " + block);
+            helper.assertTrue(ItemStack.matches(craft(helper, 1, List.of(new ItemStack(block))), new ItemStack(raw, 9)),
+                    "one " + block + " must craft nine " + raw);
+
+            BlockState state = block.getBlock().defaultBlockState();
+            List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(BlockPos.ZERO), null, null, ItemStack.EMPTY);
+            helper.assertTrue(drops.size() == 1 && ItemStack.matches(drops.getFirst(), new ItemStack(block)),
+                    block + " must drop itself, dropped " + drops);
+
+            MeltingRecipe one = find(helper, new ItemStack(raw)).orElseThrow();
+            assertMelts(helper, new ItemStack(block), one.fluid(), 9 * MeltingRecipe.VALUE_INGOT, true);
+            MeltingRecipe nine = find(helper, new ItemStack(block)).orElseThrow();
+            for (SmelteryCore core : SmelteryCore.values()) {
+                helper.assertValueEqual(SmelteryControllerBlockEntity.meltAmount(nine, core.yieldMultiplier()),
+                        9 * SmelteryControllerBlockEntity.meltAmount(one, core.yieldMultiplier()), block + " in a " + core.id());
+            }
+        });
+        helper.succeed();
+    }
+
+    private static ItemStack craft(GameTestHelper helper, int size, List<ItemStack> grid) {
+        CraftingInput input = CraftingInput.of(size, size, grid);
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
     }
 
     /**

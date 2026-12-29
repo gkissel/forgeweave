@@ -1,0 +1,30 @@
+{
+  "type": "mekanism:purifying",
+  "chemical_input": {
+    "amount": 1,
+    "ingredient": "mekanism:oxygen"
+  },
+  "item_input": {
+    "count": 1,
+    "ingredient": "#c:raw_materials/cobalt"
+  },
+  "output": {
+    "count": 2,
+    "id": "forgeweave:cobalt_clump"
+  },
+  "per_tick_usage": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:cobalt_clump"
+    }
+  ]
+}

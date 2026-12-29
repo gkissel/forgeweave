@@ -90,6 +90,7 @@ Each of these builds both halves and carried only tool-side traits. The `Armor s
 | `ardite` | tools and armor | `stonebound`, `petramor` | `depth_protection` | what it does underground, it also survives underground | existing | own |
 | `black_quartz` | tools and armor | `unyielding` | `warded` | it hits hardest while the tool is whole; worn, a point comes off every blow while the wearer is whole | existing, #1097 | own |
 | `certus_quartz` | tools and armor | `armor_breaker` | `melee_protection` | an edge made to beat armor, and plate made to blunt the blow that tries the same (kept by #1097) | existing | own |
+| `diamond` | tools and armor | `armor_breaker` | `melee_protection` | the hardest gem cuts through armor; worn, it blunts the blow that tries the same | existing, #1710 | own |
 | `cinderforge` | tools and armor | `magmaforge` | `fire_protection` | it works heat into stone, so heat does not work into the wearer | existing | 1.20 |
 | `conductive_alloy` | tools and armor | `arcing` | `stormward` | it carries the lightning, so the lightning passes the wearer by | new | own |
 | `cosmic_neutronium` | tools and armor | `colossal` | `deadweight` | the mass that shoves the target steadies the wearer | new | own |
@@ -425,3 +426,28 @@ is issue #1113's own number. Each of the seven sits on a material that also carr
 The scan needed two corrections to read the tree honestly, both recorded in the PR: a worn trait is
 judged by what a full set totals rather than by what one piece pays, and the hand-read table of Java
 magnitudes was stale for the eight ids issues #1103 and #1114 moved.
+
+## Every tool material makes armor (2026-12-29)
+
+Materials with a tool head make plating too (docs/SCOPE.md), so the ones that had none needed an armor
+side. Each trait below shipped before. Materials that aren't listed keep a general trait that already
+works worn: wood, bamboo and palladium mend themselves, stone repairs well, paper gives a modifier slot,
+and slimewood regrows its overslime.
+
+| Material | Tool side | Armor side | What ties them |
+| --- | --- | --- | --- |
+| `flint` | `crude` | `piercing_guard` | the shards that cut bare skin chip the attacker's armor |
+| `basalt` | `earthmend` | `heft` | heavy ground underfoot, hard to shove |
+| `netherrack` | `hellish` | `fire_protection` | it burns what isn't used to fire; worn, you are |
+| `firewood` | `autosmelt` | `fire_protection` | the heat stays in the wood |
+| `magmaslime` | `flammable` | `fire_protection` | same. A shield keeps `flammable` beside it, through `traits.shield`, because it only works in the hand |
+| `prismarine` | `aquadynamic` | `tideward` | quick in the water, and safe in it |
+| `endstone` | `enderference` | `enderclearance` | it stops the target teleporting; worn, it teleports the attacker away |
+| `slime`, `blueslime` | `slimey_green`, `slimey_blue` | `ecological` | the half of their pair that works worn |
+| `sponge` | `squeaky` | `bracingplate` | it hurts nobody; worn, it is padding |
+| `graphite` | `grievous` | `blightward` | it stops wounds closing; worn, it weakens whoever opens one |
+| `star_shard` | `keen_edge` | `temperward` | a flat amount onto every blow, a flat amount off every blow |
+| `elementarium_vanadium` | `emberwake` | `swiftward` | speed on a hit, speed when worn |
+| `elementarium_chromium` | `fertilizing` | `mendward` | it makes crops grow and wounds close |
+| `elementarium_molybdenum`, `elementarium_tantalum` | `dominant` | `vigorward` | as resonite |
+| `elementarium_hafnium` | `surging2` | `surgeward` | as draconium |

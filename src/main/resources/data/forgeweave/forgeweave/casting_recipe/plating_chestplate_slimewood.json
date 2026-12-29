@@ -1,0 +1,12 @@
+{
+  "station": "table",
+  "cast": "forgeweave:cast_plating_chestplate",
+  "fluid": "forgeweave:molten_slime",
+  "amount": 864,
+  "result": {
+    "id": "forgeweave:plating_chestplate",
+    "components": {
+      "forgeweave:material": "forgeweave:slimewood"
+    }
+  }
+}

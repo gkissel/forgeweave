@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:duskspar_dust"
+    }
+  ],
+  "type": "mekanism:enriching",
+  "input": {
+    "count": 3,
+    "ingredient": "#c:raw_materials/duskspar"
+  },
+  "output": {
+    "count": 4,
+    "id": "forgeweave:duskspar_dust"
+  }
+}
