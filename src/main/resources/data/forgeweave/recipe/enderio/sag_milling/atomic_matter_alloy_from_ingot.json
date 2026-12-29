@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enderio"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "enderIoRecipes"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:atomic_matter_alloy_dust"
+    }
+  ],
+  "type": "enderio:sag_milling",
+  "input": {
+    "tag": "c:ingots/atomic_matter_alloy"
+  },
+  "outputs": [
+    {
+      "item": {
+        "id": "forgeweave:atomic_matter_alloy_dust",
+        "count": 1
+      }
+    }
+  ],
+  "energy": 2400,
+  "bonus": "none"
+}
