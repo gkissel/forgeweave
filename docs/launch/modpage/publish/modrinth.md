@@ -2,11 +2,19 @@
 
 # Forgeweave
 
-Forgeweave brings modular tool building, material traits, modifiers, melting, alloying and casting to Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1 on NeoForge. You cut patterns, shape parts from the material you choose, and assemble them into a tool whose stats come from what it is made of. A tool that reaches 0 durability breaks but is never destroyed: you repair it at the Tool Station and keep going.
+Forgeweave brings modular tools and armor, material traits, modifiers, melting, alloying and casting to Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1. It runs on NeoForge, and there is a beta for Fabric. You cut patterns, shape parts from the material you choose, and assemble them into a tool whose stats come from what it is made of. A tool that reaches 0 durability breaks but is never destroyed: you repair it at the Tool Station and keep going.
 
-The mod ships 28 tool shapes, 8 armor pieces, 262 materials, 202 traits, 65 modifiers and a multiblock smeltery. It is MIT licensed and open source.
+The mod ships 28 tool shapes, 8 armor pieces, 263 materials, 202 traits, 65 modifiers and a multiblock smeltery. It is MIT licensed and open source.
 
-The numbers on this page are for Minecraft 1.21.1. The other versions have fewer materials, because some of the mods they belong to are not out for them yet.
+The numbers on this page are for NeoForge on Minecraft 1.21.1. The other versions have fewer materials, because some of the mods they belong to are not out for them.
+
+### Fabric beta
+
+- Out for the same 5 Minecraft versions. [Get the Fabric files here](https://modrinth.com/mod/forgeweave/versions?l=fabric).
+- Needs Fabric Loader and Fabric API.
+- Back up your world first, and report what breaks on [GitHub](https://github.com/gkissel/forgeweave/issues).
+- It has the content of Forgeweave 1.3.3 for now, so diamond tools, wood and stone armor and leveling arrows are not in it.
+- It has no Ponder scenes, and nothing for mods that have no Fabric version.
 
 ## ![Features](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/section-features.png)
 
@@ -20,19 +28,21 @@ There are 28 tool shapes and 2 kinds of ammo, and every one is assembled from in
 - 1 offhand shield.
 - Ammo: material arrows and shuriken.
 
-The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which also takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
+The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which has every tool and armor button on one page and takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
 
 ![Modular tools](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/modular-tools.jpg)
 
-### ![262 materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-materials.png)
+### ![263 materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-materials.png)
 
 Each material has its own stats and its own traits, and a material can grant different traits through a head than through a handle or an armor plate. The roster has 3 groups:
 
-- 55 base materials that are always available, such as wood, bamboo, stone, flint, bone, leather, wool, phantom membrane, iron, copper, cobalt, ardite, manyullyn, obsidian, prismarine, slime and netherite.
+- 56 base materials that are always available, such as wood, stone, flint, bone, leather, slime, iron, copper, cobalt, ardite, manyullyn, obsidian, diamond and netherite.
 - 29 original Forgeweave materials from the mod's own ores and alloys.
 - 178 materials that load only when the mod that owns them is installed.
 
-About 48 metals come in a full set of forms: ingot, nugget, plate, double plate, rod, gear, wire and 3 sizes of dust.
+You carve wood, stone, bone, diamond and the like at the Part Builder. Metals are melted and cast. Diamond is only ever carved, and 1 diamond is worth 1 ingot.
+
+About 48 metals come in a full set of forms: ingot, nugget, plate, double plate, rod, gear, wire and 3 sizes of dust. Create, Immersive Engineering, EnderIO, Mekanism and Occultism can each make the dusts.
 
 ![Materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/materials.jpg)
 
@@ -58,20 +68,15 @@ Modifiers are applied to a finished tool at the Tool Station and spend its modif
 
 - Veinmine: "Hold the Vein Mine key to take a whole run of ore, logs or soil in one swing: 4 blocks a level, up to 20 at level 5."
 - Reinforced: "A 20% chance per level to negate durability damage outright, so level 5 never wears at all."
-- Silky: "Grants Silk Touch, at the cost of 3 mining speed and 3 damage."
-- Soulbound: "The tool or armor piece stays with you even after you die."
 - Elytra Flight: "Spends a real elytra to teach the chestplate to glide exactly as a worn elytra does."
 - Night Vision: "You see in the dark for as long as you wear the helmet. Works once all 8 golden carrots are in."
 - Double Jump: "Press jump again in the air to rise 1.25 blocks, 1 time each time you leave the ground. It does not make a fall hurt less."
-- Water Walking: "You walk and run on water as on land. Sneak to sink. A fall of more than 3 blocks goes through the surface."
 
-Chestplates also take Deft, Hushed and Slow Glide. Deft breaks blocks 10% faster per level, up to 2 levels. With Hushed, mobs only notice you from half the distance while you sneak. With Slow Glide, you hold jump to fall at 3 blocks per second for up to 3 seconds. It does not reduce fall damage.
-
-A stronger flight modifier takes the place of a weaker one. You get the slots back, but not the ingredients. Elytra Flight replaces Double Jump and Slow Glide, and Creative Flight replaces Elytra Flight.
+Armor also takes Water Walking, Slow Glide, Hushed for quiet sneaking and Deft for faster mining. Elytra Flight replaces Double Jump and Slow Glide, and Creative Flight replaces Elytra Flight. You get the slots back, but not the ingredients.
 
 Embossing spends a spare part to give a finished tool that part material's traits without changing its stats. It costs no modifier slot, and a tool takes 1 embossment.
 
-The Modifier Worktable works on modifiers a tool already has. A wet sponge takes 1 level off a modifier and returns the slots that level held, a compass moves a modifier up or down the list, and you can hide or show modifier visuals.
+The Modifier Worktable works on modifiers a tool already has. A wet sponge takes 1 level off and returns its slots, a compass moves a modifier up or down the list, and you can hide or show modifier visuals.
 
 By default a Forgeweave tool cannot be enchanted at the enchanting table or with a book at the anvil. A server option turns that on.
 
@@ -79,18 +84,17 @@ By default a Forgeweave tool cannot be enchanted at the enchanting table or with
 
 ### ![Tools and armor level up with use](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-leveling.png)
 
-Every tool and armor piece earns experience by doing its job: breaking blocks, killing mobs, landing shots, or keeping damage off you. Each level grants 1 modifier slot and nothing else.
+Every tool and armor piece earns experience by doing its job: breaking blocks, killing mobs, landing shots, or keeping damage off you. Arrows and shuriken level up too, from the damage they deal, paid when the target dies. Each level grants 1 modifier slot and nothing else.
 
-The first level costs 500 experience and so does the second. After that each level costs twice the one before: 1000, 2000, 4000. There is no level cap by default. The 5 area tools (hammer, excavator, lumberaxe, scythe and vein hammer) cost 9 times as much, so their first level is 4500.
+The first level costs 500 experience and so does the second. After that each level costs twice the one before: 1000, 2000, 4000. There is no level cap by default. The 5 area tools (hammer, excavator, lumberaxe, scythe and vein hammer) cost 9 times as much.
 
-A level-up plays a chime, prints a line in chat, and gives the tool a named rank on its tooltip. The ranks for levels 0 to 11 run from "Like new" through Clumsy, Comfortable, Accustomed, Adept, Expert, Master, Grandmaster, Heroic, Legendary and Godlike to "Awesome".
-
+A level-up plays a chime, prints a line in chat, and gives the tool a named rank on its tooltip, from "Like new" at level 0 to "Awesome" at level 11.
 
 ### ![A multiblock smeltery](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-smeltery.png)
 
 ![The 4 smeltery tiers](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/smeltery-tiers.png)
 
-![The 4 tiers in the game](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/smeltery-tiers.jpg)
+![10 ore in each tier give 15, 20, 25 and 30 ingots](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/smeltery-tiers.jpg)
 
 Build the smeltery from grout and seared bricks, then melt, alloy and cast. Casting tables, casting basins, faucets and channels move the metal, and casts come as reusable gold casts or single-use clay casts. The mod ships 43 alloy recipes, 5 fuels and 195 fluids. 11 of the alloys need another mod's metals.
 
@@ -103,11 +107,13 @@ The core in the wall decides how much metal an ore gives. There are 4 cores, and
 | End | 2.5 | 1 bucket of molten dragon breath over a Nether Core |
 | Deep | 3 | 2 buckets of deep blood over an End Core |
 
+When you place a better core, molten metal runs through the walls and recasts them in the new tier's look. After that the mortar keeps moving slowly, in each tier's own way. Client options turn both animations off.
+
 Mobs that walk into a smeltery melt. 7 recipes cover them, and deep blood comes from a warden.
 
-The Seared Furnace and the Seared Reservoir are separate multiblocks with their own controllers. The Energized Tank heats a smeltery with Forge Energy instead of burning fuel, and its overdrive button doubles both the melting speed and the energy cost.
+The Seared Furnace and the Seared Reservoir are separate multiblocks with their own controllers. The Energized Tank heats a smeltery with Forge Energy instead of burning fuel, and its overdrive button doubles both the melting speed and the energy cost. The coil on its face shows how full it is and lights up in overdrive.
 
-Seared blocks come in 25 patterns for walls and floors, including bricks, tiles, herringbone, honeycomb, runes and a pillar. 12 of them also have stairs and a slab. A stonecutter cuts any pattern into any other, except seared cobblestone, and cracked bricks can't be cut back.
+Seared blocks come in 25 patterns for walls and floors, and 12 of them also have stairs and a slab. To keep a tier's look anywhere, craft the blocks with grout (Standard), a nether brick (Nether), end stone (End) or sculk (Deep).
 
 Clear glass comes as blocks and panes, plain or in 16 colors.
 
@@ -117,7 +123,7 @@ Clear glass comes as blocks and panes, plain or in 16 colors.
 
 A Seared Caster goes in the wall of a smeltery, a Seared Furnace or a Seared Reservoir. Items go in by hand, hopper or pipe, and it melts and casts them with every cast built in. An Alloy Caster takes up to 3 metals, mixes them and casts the alloy. A Caster Hub in the same wall is one door for all of them: put your items in there and it finds a Caster that can cast them.
 
-Applied Energistics 2 can order from the Casters, and on Minecraft 1.21.1 and 26.1.2 so can Refined Storage and Super Cool Calculator. See Integrations below.
+Applied Energistics 2, Refined Storage and Super Cool Calculator can order from the Casters. See Integrations below.
 
 ### ![Modular armor](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-armor.png)
 
@@ -129,15 +135,17 @@ Armor is built the way tools are, from parts. There are 8 pieces: a light helmet
 | Maille | Toughness and knockback resistance |
 | Large plate, heavy pieces only | The extra 40% of armor |
 
+Every solid material that makes a tool head makes armor too. A set of wood has 5 armor, stone, flint and bone have 8, iron 15, obsidian 18 and diamond 20. Worn armor shows the finish of its material, such as wood grain, stone chips or slime bubbles.
+
 A light piece is plating and maille, built at the Tool Station. A heavy piece adds a large plate and is built only at the Tool Forge. Made of one material, it has 1.4 times the armor of the light piece. Heavy armor slows you by 3% to 8% per piece (19% for the set).
 
-You can mix materials. A maille or large plate that is better than the plating counts in full, and a worse one takes away only 25% of the difference. For example, a light set of all iron has 15 armor and no toughness. Swap the maille for cobalt and it has 15 armor and 8 toughness.
+You can mix materials. A maille or large plate better than the plating counts in full, and a worse one takes away only 25% of the difference. A light iron set has 15 armor and no toughness. With cobalt maille it has 15 armor and 8 toughness.
 
 Every part also gives its material's traits. The same trait on two parts counts once. Each piece has its own modifier slots.
 
 Each worn piece levels on its own, from the damage it kept off you.
 
-![Armor](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/armor.jpg)
+![Light and heavy armor of wood, stone, bone and slime](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/armor.jpg)
 
 ### ![Forgeweave's own ores and alloys](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-trackb-ores.png)
 
@@ -149,27 +157,27 @@ Forgeweave adds 11 ores and 18 alloys that need no other mod. The ores generate 
 
 3 of them name mining levels above what a netherite tool reaches: hardcinder, then warspar, then resonite. Fulmenite ore is unstable and can explode.
 
-The Nether also has cobalt and ardite, plus brimspar, which is a smeltery fuel. Slime islands generate too, with magma slime islands in the Nether.
+The Nether also has cobalt and ardite, plus brimspar, which is a smeltery fuel. Raw metal packs into blocks of 9, and a block melts with the same ore bonus. Slime islands generate too, with magma slime islands in the Nether.
 
 ![Forgeweave ores](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/trackb-ores.jpg)
 
 ### ![Materials for more than 35 mods](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-mod-materials.png)
 
-178 materials appear when the mod that owns them is installed, with no setup. If the mod is missing, its materials do not load. The roster covers Allthemodium, Mekanism, Draconic Evolution, Mystical Agriculture, Twilight Forest, Ice and Fire, L_Ender's Cataclysm, EnderIO, AE2, Avaritia, ProjectE and more. The full list is under Integrations below.
+178 materials appear when the mod that owns them is installed, with no setup. If the mod is missing, its materials do not load. The full list is under Integrations below.
 
 ![Mod materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/mod-materials.jpg)
 
 ### ![Deep compat with 5 mods](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-deep-compat.png)
 
-With Mekanism, Draconic Evolution, Apotheosis, Create or Occultism installed, Forgeweave gear takes part in that mod's own systems: Mekanism modules, Draconic fusion crafting and modules, Apotheosis gem sockets and affixes, Create goggles, and Occultism rituals. Each one has its own section under Integrations.
+Forgeweave gear takes part in the systems of 5 mods: Mekanism modules, Draconic fusion crafting and modules, Apotheosis gem sockets and affixes, Create goggles, and Occultism rituals.
 
 ![Deep compat](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/deep-compat.jpg)
 
 ### ![Tool Planner](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-tool-planner.png)
 
-The Tool Planner shows any tool, weapon or armor piece in any mix of materials before you spend a single ingot, with its stats, its traits and what it looks like. It plans modifiers too. Each one shows the slots its next level takes, and the preview and the stats include what you add. You can save a build, export it as a code and import someone else's.
+The Tool Planner shows any tool, weapon or armor piece in any mix of materials and modifiers before you spend a single ingot, with its stats, its traits and what it looks like. You can save a build, export it as a code and import someone else's.
 
-"Make blueprint" puts a plan on 1 paper. Hold the blueprint when you open a Tool Station, and one click loads the parts from your inventory. Once the tool is built, the station lists the modifiers still missing and what they cost. The blueprint is not used up, so you can keep it in a chest or hand it to another player.
+"Make blueprint" puts a plan on 1 paper. Hold the blueprint when you open a Tool Station, and one click loads the parts from your inventory. Then the station lists the modifiers still to add. The blueprint is not used up.
 
 ### ![Drying Rack and gadgets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-gadgets.png)
 
@@ -179,11 +187,9 @@ Slime Channels carry items, mobs and players along floors, walls and ceilings. T
 
 ### ![Guide book and Ponder scenes](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-guide-book.png)
 
-New players get the guide book "Materials and You" the first time they join. It has 10 sections: intro, tools, materials, casting, smeltery, alloys, modifiers, armor, leveling and gadgets.
+New players get the guide book "Materials and You" the first time they join. It has 10 sections and an index of all traits. Each trait page says whether the trait works on tools, armor or both, and which materials give it. Each material page lists the numbers of every part you can make from it.
 
-The index has a button for the list of traits. Each trait page says whether the trait works on tools, armor or both, and which materials give it. A material's page lists its numbers for each kind of part, including the durability and armor of all 4 platings.
-
-Forgeweave also ships 11 Ponder scenes: the smeltery, smeltery sizes, casting with faucet and channel, armor assembly, the Seared Furnace, the Seared Reservoir, the 4 core tiers, the Energized Tank, the Seared Caster, the Alloy Caster and the Caster Hub.
+On NeoForge for Minecraft 1.21.1 and 26.1.2, 11 Ponder scenes show how to build the smeltery, cast, assemble armor and use the Casters, the Energized Tank and the other multiblocks.
 
 ![Guide book](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/guide-book.jpg)
 
@@ -197,16 +203,14 @@ The default look is Forged, new original 16x16 art. The pack "Forgeweave Legacy 
 
 Server settings live in 4 files under `config/forgeweave/`: general, content, compat and worldgen.
 
-- 24 compat toggles switch integrations on or off. Turning one off never deletes anything: gear keeps what it carries and it works again when the toggle comes back.
+- 24 compat toggles switch integrations on or off. Turning one off never deletes anything.
 - Content toggles switch off whole families, such as melee weapons, ranged weapons, armor, the smeltery, modifiers or tool leveling.
 - Worldgen options set whether cobalt, ardite, Forgeweave's ores and slime islands generate, and how often.
-
-Players get client options too, including extra tooltips, the held bow pose and whether trait feedback shows.
 
 
 ### ![Addon API, datapacks and KubeJS](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-addon-api.png)
 
-Materials are datapack JSON, so adding one needs no code and no art. Forgeweave reads 12 datapack registries, and a datapack can define new traits by naming one of the mod's built-in behaviors and supplying its numbers. KubeJS startup scripts can register traits through the `ForgeweaveEvents.traits` event. Other mods can build against the public API in `dev.gkissel.forgeweave.api` to add tools, parts, traits and modifiers.
+Materials are datapack JSON, so adding one needs no code and no art. Forgeweave reads 12 datapack registries, and a datapack can define new traits by naming one of the mod's built-in behaviors and supplying its numbers. Other mods can build against the public API in `dev.gkissel.forgeweave.api` to add tools, parts, traits and modifiers.
 
 Through the same API another mod can run the smeltery, the Casters and the stations without a player, so a villager or a machine can melt, cast, build, repair and add modifiers. The guide is in [docs/addons.md](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md).
 
@@ -217,7 +221,7 @@ Every integration is optional. Forgeweave runs with none of them installed.
 
 ### ![JEI](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-jei.png)
 
-17 recipe categories: part crafting, tool assembly, large tool assembly, tool repair, modifier application, the Modifier Worktable, embossing, melting, entity melting, alloying, casting table, casting basin, Seared Caster, Alloy Caster, smeltery fuel, core transform and drying.
+17 recipe categories cover parts, assembly, repair, modifiers, embossing, melting, alloying, casting, the Casters, fuel, cores and drying.
 
 ![JEI](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/jei.jpg)
 
@@ -227,7 +231,7 @@ Forgeweave has its own EMI plugin. Every recipe category and the station fill bu
 
 ### ![Ponder](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-ponder.png)
 
-Ponder and Flywheel are bundled in the Forgeweave jar, so the 11 scenes work without a separate download.
+Ponder and Flywheel are bundled in the NeoForge jar for Minecraft 1.21.1 and 26.1.2, so the 11 scenes work without a separate download. The other versions and the Fabric beta have no scenes.
 
 ### ![Jade and WTHIT](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-jade-wthit.png)
 
@@ -250,13 +254,13 @@ Forgeweave tells Dark Mode Everywhere not to recolor the smeltery fluid display 
 
 ### ![Create](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-create.png)
 
-The Goggles modifier mounts Create's goggles on a helmet at no modifier slot cost. Forgeweave also adds 60 mixing, crushing and pressing recipes, and 4 materials: zinc, brass, andesite alloy and rose quartz.
+The Goggles modifier mounts Create's goggles on a helmet at no modifier slot cost. Forgeweave also adds 136 mixing, crushing and pressing recipes, and 4 materials: zinc, brass, andesite alloy and rose quartz.
 
 ![Create](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/create.jpg)
 
 ### ![Mekanism](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-mekanism.png)
 
-Gear with an atomic matter alloy part is a Mekanism module container: the Modification Station installs MekaTool and MekaSuit modules into it. Atomic matter alloy is made in the Antiprotonic Nucleosynthesizer. The Rayward armor modifier blocks 25% of radiation per level, so 4 levels stop it. Forgeweave adds 66 Mekanism ore processing recipes and 12 Mekanism materials.
+Gear with an atomic matter alloy part is a Mekanism module container: the Modification Station installs MekaTool and MekaSuit modules into it. Atomic matter alloy is made in the Antiprotonic Nucleosynthesizer. The Rayward armor modifier blocks 25% of radiation per level, so 4 levels stop it. All of Forgeweave's metal ores, cobalt and ardite included, go through the 2x, 3x and 4x ore steps, with 201 Mekanism recipes in total. There are 12 Mekanism materials.
 
 ![Mekanism](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/mekanism.jpg)
 
@@ -266,19 +270,19 @@ Fusion crafting upgrades a tool made of a Draconic core material, through the dr
 
 ### ![Occultism](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-occultism.png)
 
-A ritual binds a spirit into a finished tool and grants a modifier without spending reagents. 4 spirits answer: foliot, djinni, afrit and marid. The modifier still costs its modifier slots. Occultism's crusher spirits also grind Forgeweave ores. 3 materials: iesnium, spirit attuned gem and dragonyst.
+A ritual binds a spirit into a finished tool and grants a modifier without spending reagents. 4 spirits answer: foliot, djinni, afrit and marid. The modifier still costs its modifier slots. Occultism's crusher spirits also grind Forgeweave's ores, raw ores and ingots. 3 materials: iesnium, spirit attuned gem and dragonyst.
 
 ![Occultism](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/occultism.jpg)
 
 ### ![Mystical Agriculture](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-mystical-agriculture.png)
 
-12 resource crops for Forgeweave's ores and brimspar, and 9 essence materials. Gear with an essence metal part takes Mystical Agriculture augments at that mod's own table. Augment slots are separate from modifier slots. Essence gear has 1 augment slot, or 2 from awakened supremium upward.
+12 resource crops for Forgeweave's ores and brimspar, and 9 essence materials. Gear with an essence metal part takes Mystical Agriculture augments at that mod's own table. Essence gear has 1 augment slot, or 2 from awakened supremium upward.
 
 ![Mystical Agriculture](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/mystical-agriculture.jpg)
 
 ### ![Immersive Engineering and EnderIO](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-immersive-engineering-enderio.png)
 
-Processing recipes for Forgeweave metals: 60 for Immersive Engineering's arc furnace, crusher and press, and 15 for EnderIO's alloy smelter and SAG mill. EnderIO also gets 8 alloy materials.
+Processing recipes for Forgeweave metals: 125 for Immersive Engineering's arc furnace, crusher and press, and 79 for EnderIO's alloy smelter and SAG mill. EnderIO also gets 8 alloy materials.
 
 ![Immersive Engineering](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/immersive-engineering.jpg)
 ![EnderIO](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/enderio.jpg)
@@ -299,7 +303,7 @@ Forgeweave's ores generate in Allthemodium's mining dimension. Forgeweave tools 
 
 ### ![Better Combat and Epic Fight](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-better-combat-epic-fight.png)
 
-Forgeweave weapons come with movesets for both mods, in 27 weapon attribute files and 36 capability files.
+Forgeweave weapons come with movesets for both mods.
 
 ### ![Applied Energistics 2](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-ae2.png)
 
@@ -311,13 +315,13 @@ A Pattern Provider can order from a Seared Caster or an Alloy Caster, or from al
 
 Minecraft 1.21.1 and 26.1.2.
 
-An Autocrafter can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub. The Caster finds the cast and the alloy in the Autocrafter's patterns. The setup is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). Refined Storage's materials are here too.
+An Autocrafter orders from the Casters the same way. The setup is in [docs/autocrafting.md](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md). Refined Storage's materials are here too.
 
 ### ![Super Cool Calculator](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-super-cool-calculator.png)
 
 Minecraft 1.21.1 and 26.1.2.
 
-A Processing Calculator can order from a Seared Caster or an Alloy Caster, or from all of them through a Caster Hub. The setup is in [docs/super-cool-calculator.md](https://github.com/gkissel/forgeweave/blob/master/docs/super-cool-calculator.md). Its Stellar Steel, Neutronium, Dark Matter and Star Shards make tool parts.
+A Processing Calculator orders from the Casters the same way. The setup is in [docs/super-cool-calculator.md](https://github.com/gkissel/forgeweave/blob/master/docs/super-cool-calculator.md). Its Stellar Steel, Neutronium, Dark Matter and Star Shards make tool parts.
 
 ### ![CC:Tweaked](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-cc-tweaked.png)
 
@@ -327,27 +331,21 @@ With CC:Tweaked installed, computers and turtles can move items and fluids throu
 
 These 22 mods get materials and nothing else: Excessive Utilities, Extra Utilities: Reutilized, Twilight Forest, Ice and Fire, Neo Vitae, Thaumaturge, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, Psi, The Aether, L_Ender's Cataclysm, Born in Chaos, Caverns & Chasms, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Modern Industrialization and Eternal Ores.
 
-These materials are on Minecraft 1.21.1 only, because their mods are not out for the other versions:
+Excessive Utilities, Extra Utilities: Reutilized, L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms are out for Minecraft 1.21.1 only, so their materials are too.
 
-- Excessive Utilities (7): enchanted metal, demon metal, evil infused iron, unstable, bedrockium, magical wood and moon stone.
-- Extra Utilities: Reutilized (4): enchanted metal, demon metal, evil infused iron and experience.
-- L_Ender's Cataclysm (7): ancient metal, black steel, witherite, lacrima, koboleton bone, ignitium and cursium.
-- Born in Chaos (3): dark metal, monster skin and spiny shell.
-- Caverns & Chasms (2): necromium and sanguine.
-
+Also on 1.21.1, the silver of Tensura: Reincarnated melts in the smeltery and makes the same parts as any other silver.
 
 ## ![What you need](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/section-requirements.png)
 
-| | |
-|---|---|
-| Minecraft 1.21.1 | NeoForge 21.1.248 or newer, Java 21 |
-| Minecraft 26.1.2 | NeoForge 26.1.2.124 or newer, Java 25 |
-| Minecraft 26.2 | NeoForge 26.2.0.93 or newer, Java 25 |
-| Minecraft 26.3 | NeoForge 26.3.0.99 or newer, Java 25 |
-| Minecraft 26.4.1 | NeoForge 26.4.1.5-beta or newer, Java 25 |
-| Required mods | None |
-| Bundled | Ponder and Flywheel |
-| Optional | Every mod under Integrations |
-| Install on | Client and server |
-| License | MIT |
-| Source | https://github.com/gkissel/forgeweave |
+| Minecraft | NeoForge | Fabric beta | Java |
+|---|---|---|---|
+| 1.21.1 | 21.1.248 or newer | Fabric API 0.116.19 or newer | 21 |
+| 26.1.2 | 26.1.2.124 or newer | Fabric API 0.155.5 or newer | 25 |
+| 26.2 | 26.2.0.93 or newer | Fabric API 0.161.2 or newer | 25 |
+| 26.3 | 26.3.0.99 or newer | Fabric API 0.170.0 or newer | 25 |
+| 26.4.1 | 26.4.1.5-beta or newer | Fabric API 0.170.1 or newer | 25 |
+
+- NeoForge needs no other mod. Fabric needs Fabric API and Fabric Loader 0.20.1 or newer.
+- Mod Menu opens the config screen on Fabric. It is optional, like every mod under Integrations.
+- Install it on the client and the server.
+- MIT license. Source: https://github.com/gkissel/forgeweave
