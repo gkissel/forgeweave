@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(targets = {
         "net.minecraft.client.renderer.block.BlockAndTintGetter",
         "net.minecraft.client.renderer.block.dispatch.BlockStateModel",
+        "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart",
         "net.minecraft.client.renderer.blockentity.BlockEntityRenderer"
 })
 interface AddedInterfaceMethodsMixin {}
