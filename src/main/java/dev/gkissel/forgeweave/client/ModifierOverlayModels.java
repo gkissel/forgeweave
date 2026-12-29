@@ -316,7 +316,8 @@ public final class ModifierOverlayModels {
                 key -> finishedModel(key.base(), key.tool(), key.materials(), key.stage()));
     }
 
-    private static boolean legacySelected() {
+    /** Whether the Legacy art set is on. It keeps the flat tint of the art it brings back. */
+    static boolean legacySelected() {
         return Minecraft.getInstance().getResourcePackRepository().getSelectedIds().stream()
                 .anyMatch(id -> id.contains("forgeweave") && id.contains("legacy"));
     }
