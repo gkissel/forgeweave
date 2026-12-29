@@ -604,7 +604,7 @@ No new JEI categories; the guide book's leveling page opens.
 
 A Tool Station arrow is a weapon too, beside its launcher ([#1713](https://github.com/gkissel/forgeweave/issues/1713)). As in 1.12, one hit pays both: the launcher for its draw, and the arrows the damage they dealt, through the D-M7-4 ledger. The XP goes to the stack the arrow was shot from, which the arrow finds by its `tool_id` in any slot of the shooter's inventory, Empty or not. If the shooter does not carry it when the XP is due, nobody gets the XP.
 
-An arrow or shuriken on the ground only ever tops up a matching stack that has room or is Empty, as in 1.12 (`EntityProjectileBase#onCollideWithPlayer`). Without one it stays where it is and despawns after 60 seconds, like any arrow. It never becomes a stack of its own, because it carries a copy of everything on the stack it came from. A shot that spent no ammo carries none, so picking it up adds nothing.
+An arrow or shuriken on the ground only ever tops up a matching stack that has room or is Empty, as in 1.12 (`EntityProjectileBase#onCollideWithPlayer`). Without one it stays in the ground and despawns after 60 seconds, like any arrow. A shot that spent no ammo gives none back.
 
 Two things differ from 1.12:
 
