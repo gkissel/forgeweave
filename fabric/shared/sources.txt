@@ -7,6 +7,9 @@ dev/gkissel/forgeweave/**
 !dev/gkissel/forgeweave/client/model/ForgeweaveQuads.java
 !dev/gkissel/forgeweave/jei/JeiFluids.java
 
+# NeoForge keeps ItemStack.getAttributeModifiers in an interface of its own. ItemHooks.attributes does the same here.
+!dev/gkissel/forgeweave/mixin/ItemStackExtensionMixin.java
+
 # Datagen runs on NeoForge only. Its output is committed and shared.
 !dev/gkissel/forgeweave/data/**
 

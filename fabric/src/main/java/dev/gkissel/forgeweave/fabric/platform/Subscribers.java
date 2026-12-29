@@ -38,6 +38,7 @@ public final class Subscribers {
             "client.TwoHandedPose",
             "client.VeinmineKeyMapping",
             "client.WaterSteps",
+            "client.WornMaterials",
             "client.WornModifierMarks",
             "client.book.StructureRenderer",
             "client.particle.ForgeweaveParticleProviders",
