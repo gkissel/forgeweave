@@ -104,6 +104,7 @@ final class Survival {
     void guest() throws IOException {
         bot.join(System.getProperty("play.server"));
         bot.command("gamemode survival");
+        bot.command("effect give @s resistance infinite 4 true"); // a teleport in mid-fall killed it once
         bot.travel(bot.feet().getX() + 200, bot.feet().getZ() - 200); // or both settle on one spot and hit each other
         settle();
         stations();
@@ -607,7 +608,7 @@ final class Survival {
             bot.use(lavaTank(), null);
         }
         bot.waitFor("2000 mB of lava", () -> bot.mc().level.getBlockEntity(lavaTank()) instanceof SearedTankBlockEntity tank
-                && tank.tank().getAmountAsInt(0) == 2000, 60);
+                && tank.tank().getFluidAmount() == 2000, 60);
         check("both buckets must come back", bot.count("bucket") == 2);
         bot.log("lava is in the tank");
     }

@@ -304,8 +304,9 @@ class Client:
         """Waits for the script to end, printing its log. Returns whether it got through."""
         shown, began = 0, time.time()
         while self.process.poll() is None and time.time() - began < limit:
-            if not self.log() and time.time() - began > 400:
-                break  # such as the loader's window about mods that do not go together
+            if self.stuck():
+                print(f'  {self.name}: stopped, {self.stuck()}', flush=True)
+                break
             text = self.log()
             if len(text) > shown:
                 print(''.join(f'  {self.name}: {line}\n' for line in text[shown:].splitlines()), end='', flush=True)
@@ -313,6 +314,16 @@ class Client:
             time.sleep(2)
         print(''.join(f'  {self.name}: {line}\n' for line in self.log()[shown:].splitlines()), end='', flush=True)
         return self.log().rstrip().endswith('DONE')
+
+    def stuck(self):
+        """Why there is no point in waiting on. The bot gives a sign of life every half a minute."""
+        console = self.folder / 'console.out'
+        if time.time() - console.stat().st_mtime > 120:
+            return 'silent for two minutes'
+        with open(console, 'rb') as file:
+            file.seek(max(0, console.stat().st_size - 20000))
+            found = re.search(rb'Incompatible mods found|Mod loading has failed|LoadingFailedException|Could not execute entrypoint', file.read())
+        return found and found.group().decode()
 
     def close(self):
         if self.process.poll() is None:
@@ -628,7 +639,8 @@ def recast(options):
                 said = server.command(line, 0.1)
                 if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                     raise SystemExit(f'{line[:160]}\n{said[-300:]}')
-            player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], 'recast', folder)
+            player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], 'recast', folder,
+                            properties={'play.trace': str(options.trace).lower()}.items())
             try:
                 passed &= player.wait(600)
             finally:
@@ -790,6 +802,7 @@ def main():
     parser.add_argument('--until', default='', help='the step of the loop to stop before')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
+    parser.add_argument('--trace', action='store_true', help='for recast, only the swim, tick by tick')
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:
