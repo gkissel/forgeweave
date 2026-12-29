@@ -407,6 +407,8 @@ Overslime takes 0.5 off each slimewood piece, as it does on queen's slime. Only 
 
 **Wood stays at the bottom.** The materials at 3 and 5 protect less than vanilla leather and less than every metal that has to be cast, mods' included. `ArmorProgressionTest` names them in `BEFORE_LEATHER` and holds that. Necrotic bone and endstone are named there too, because they sit below vanilla's set for their mining level.
 
+**Shields** give the traits a material gives worn armor, so a new armor list also changes new shields. Magma slime's Flammable only works in the hand that blocks: worn it would do nothing, and a shield would lose it. `traits.shield` is an optional list for that, and magma slime is the only one that has it. `ShieldTraitScopeTest` compares the shields of these materials before and after.
+
 **Heavy armor players already own** only gains. Its large plate counted as 0 armor when the material made no plating, and now counts for its own number. A trait that worked there stays: that is why slime's armor list repeats Ecological and why paper has no armor list. `ToolMaterialArmorGameTests` checks each of these materials.
 
 #### Trait follow-ups (#1097, maintainer decisions, 2026-09-20)

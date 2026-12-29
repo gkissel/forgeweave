@@ -455,7 +455,7 @@ and magical wood give a modifier slot, and slimewood regrows its overslime.
 | `livingrock` | `stonebound` | `heft` | same |
 | `netherrack` | `hellish` | `fire_protection` | it burns what isn't used to fire; worn, you are |
 | `firewood` | `autosmelt` | `fire_protection` | the heat stays in the wood |
-| `magmaslime` | `flammable` | `fire_protection` | same |
+| `magmaslime` | `flammable` | `fire_protection` | same. A shield keeps `flammable` beside it, through `traits.shield`, because it only works in the hand |
 | `prismarine` | `aquadynamic` | `tideward` | quick in the water, and safe in it |
 | `endstone` | `enderference` | `enderclearance` | it stops the target teleporting; worn, it teleports the attacker away |
 | `slime`, `blueslime` | `slimey_green`, `slimey_blue` | `ecological` | the half of their pair that works worn |

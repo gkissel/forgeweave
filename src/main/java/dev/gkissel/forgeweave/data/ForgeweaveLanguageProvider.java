@@ -3849,10 +3849,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.armor.parts.title", "What Each Part Gives");
         add("book.forgeweave.armor.parts.text",
                 "A light piece is two parts, a heavy one three.\n\nThe plating gives armor and "
-                        + "durability. Each of the four pieces has its own plating shape, and only sturdy "
-                        + "materials make one.\n\nThe maille is the chain worn underneath. It gives toughness "
-                        + "and knockback resistance. Softer materials such as vine, bone and cactus can be "
-                        + "woven into it, and those have neither.\n\nThe large plate is the third part of a "
+                        + "durability. Each of the four pieces has its own plating shape, and every "
+                        + "material that makes a tool head makes all four.\n\nThe maille is the chain worn "
+                        + "underneath. It gives toughness and knockback resistance. Nearly all of those "
+                        + "materials make it too. So do vine and blue slime vine, which are too soft for "
+                        + "plating and give neither.\n\nThe large plate is the third part of a "
                         + "heavy piece. It adds 40% more armor, counted from its own material.\n\nMix them "
                         + "freely. A maille or large plate better than the plating counts in full. A worse "
                         + "one takes away only 25% of the difference.\n\nEvery part gives its material's "

@@ -24,6 +24,7 @@
   "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
   "traits": {
     "armor": ["forgeweave:fire_protection"],
+    "shield": ["forgeweave:flammable", "forgeweave:fire_protection"],
     "general": [
       "forgeweave:flammable"
     ],

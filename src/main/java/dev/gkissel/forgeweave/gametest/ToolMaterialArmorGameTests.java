@@ -164,6 +164,21 @@ public class ToolMaterialArmorGameTests {
         helper.succeed();
     }
 
+    /** A magma slime shield still sets whoever hits it on fire, and worn magma slime shows only what works worn. */
+    @GameTest(template = "empty")
+    public static void aMagmaSlimeShieldKeepsFlammableAndArmorDoesNotShowIt(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        List<ResourceLocation> shield = ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_STATION.get(),
+                ToolAssembly.entryOf(ToolConstants.SHIELD), List.of("magmaslime", "magmaslime", "magmaslime"))
+                .getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        helper.assertTrue(shield.equals(List.of(id("flammable"), id("fire_protection"))), "the shield has " + shield);
+        List<ResourceLocation> worn = ToolAssembly.assembleAt(helper, player, STATION, ForgeweaveBlocks.TOOL_FORGE.get(),
+                ToolAssembly.entryOf(ToolConstants.HEAVY_CHESTPLATE), List.of("magmaslime", "magmaslime", "magmaslime"))
+                .getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        helper.assertTrue(worn.equals(List.of(id("fire_protection"))), "the chestplate has " + worn);
+        helper.succeed();
+    }
+
     /** Bone, cactus, chorus and necrotic bone had an armor list already. The others gave what is general. */
     private static List<ResourceLocation> plateTraitsBefore(GameTestHelper helper, String plate) {
         Material.Traits traits = material(helper, plate).traits();
