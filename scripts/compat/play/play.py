@@ -757,7 +757,10 @@ def modpack(options):
     shutil.rmtree(folder, ignore_errors=True)
     mods = [fabric_api(), options.fabric_jar, *options.mods]
     server = Server(folder / 'server', 'fabric', [mod for mod in mods if runs_on(mod, 'server')],
-                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}, memory='3G').start()
+                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}, memory='3G')
+    if options.config:
+        shutil.copytree(options.config, folder / 'server/config')
+    server.start()
     passed = False
     try:
         bound = saved_item('m7_tool_level').replace('"forgeweave:modifiers":[', '"forgeweave:modifiers":[{id:"forgeweave:soulbound",level:1},', 1)
@@ -812,6 +815,7 @@ def main():
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
     parser.add_argument('--trace', action='store_true', help='for recast, only the swim, tick by tick')
+    parser.add_argument('--config', type=lambda text: Path(text).resolve(), help='for modpack, the config folder the server starts with')
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:

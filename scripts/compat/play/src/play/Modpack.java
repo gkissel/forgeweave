@@ -125,6 +125,12 @@ final class Modpack {
             bot.standAt(near);
             bot.ticks(20);
         }
+        for (int look = 0; look < 6; look++) { // what a grave that is a chest scattered
+            for (BlockPos drop : bot.items(12)) {
+                bot.standAt(drop);
+                bot.ticks(8);
+            }
+        }
         check("a death with a grave must keep every piece once, had\n" + all + "\nhas\n" + gear(), all.equals(gear()));
         bot.log("the grave gave everything back once");
     }
