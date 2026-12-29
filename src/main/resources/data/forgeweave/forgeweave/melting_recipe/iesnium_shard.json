@@ -1,5 +1,11 @@
 {
-  "input": "#c:shards/iesnium",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:shards/iesnium",
+      "#mekanism:shards/iesnium"
+    ]
+  },
   "fluid": "forgeweave:molten_iesnium",
   "amount": 144,
   "temperature": 1600,

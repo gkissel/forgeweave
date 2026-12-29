@@ -1,5 +1,11 @@
 {
-  "input": "#c:crystals/copper",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:crystals/copper",
+      "#mekanism:crystals/copper"
+    ]
+  },
   "fluid": "forgeweave:molten_copper",
   "amount": 144
 }

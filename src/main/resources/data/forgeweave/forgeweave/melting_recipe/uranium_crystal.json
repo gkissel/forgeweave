@@ -1,5 +1,11 @@
 {
-  "input": "#c:crystals/uranium",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:crystals/uranium",
+      "#mekanism:crystals/uranium"
+    ]
+  },
   "fluid": "forgeweave:molten_uranium",
   "amount": 144,
   "temperature": 1400,

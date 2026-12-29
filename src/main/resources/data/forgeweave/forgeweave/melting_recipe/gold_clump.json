@@ -1,5 +1,11 @@
 {
-  "input": "#c:clumps/gold",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:clumps/gold",
+      "#mekanism:clumps/gold"
+    ]
+  },
   "fluid": "forgeweave:molten_gold",
   "amount": 144
 }

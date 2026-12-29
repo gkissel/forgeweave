@@ -1,5 +1,12 @@
 {
-  "input": "#c:dirty_dusts/copper",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:dirty_dusts/copper",
+      "#mekanism:dirty_dusts/copper"
+    ]
+  },
   "fluid": "forgeweave:molten_copper",
-  "amount": 144
+  "amount": 144,
+  "processed_ore": true
 }

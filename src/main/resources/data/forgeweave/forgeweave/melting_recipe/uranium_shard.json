@@ -1,5 +1,11 @@
 {
-  "input": "#c:shards/uranium",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:shards/uranium",
+      "#mekanism:shards/uranium"
+    ]
+  },
   "fluid": "forgeweave:molten_uranium",
   "amount": 144,
   "temperature": 1400,

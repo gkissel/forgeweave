@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -61,6 +62,32 @@ class CompatMeltingCoverageTest {
                 assertEquals("forgeweave:molten_" + metal, recipe.get("fluid").getAsString(), tag);
             }
         }
+    }
+
+    /**
+     * Mekanism 10.8 took its clumps, shards, crystals and dirty dusts out of the common tags and into its
+     * own. One row takes both, so a recipe viewer lists the form once, whoever makes it.
+     */
+    @Test
+    void oreChainRowsTakeMekanismsOwnTagNextToTheCommonOne() throws IOException {
+        int rows = 0;
+        try (var files = Files.list(DATA.resolve("melting_recipe"))) {
+            for (Path path : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                JsonObject recipe = read("melting_recipe/" + path.getFileName());
+                List<String> common = inputs(recipe).stream()
+                        .filter(input -> input.matches("#c:(clumps|shards|crystals|dirty_dusts)/.*")).toList();
+                if (common.isEmpty()) {
+                    continue;
+                }
+                List<String> both = new ArrayList<>(common);
+                common.forEach(input -> both.add(input.replace("#c:", "#mekanism:")));
+                assertEquals(both, inputs(recipe), path.toString());
+                assertEquals(144, recipe.get("amount").getAsInt(), path.toString());
+                assertFalse(recipe.has("ore"), path.toString()); // ProcessedOreTest covers processed_ore.
+                rows++;
+            }
+        }
+        assertEquals(4 * 16, rows, "four forms of sixteen metals");
     }
 
     @Test
@@ -346,7 +373,8 @@ class CompatMeltingCoverageTest {
                     continue; // One Create item, not a tag.
                 }
                 Set<String> tags = new HashSet<>();
-                input.getAsJsonObject().getAsJsonArray("children").forEach(tag -> tags.add(tag.getAsString()));
+                input.getAsJsonObject().getAsJsonArray("children")
+                        .forEach(tag -> tags.add(tag.getAsString().replace("#mekanism:", "#c:")));
                 assertEquals(2, tags.size(), path.toString());
                 assertEquals(1, tags.stream().map(tag -> tag.replace("aluminium", "aluminum")).distinct().count(), path.toString());
                 rows++;
@@ -384,17 +412,6 @@ class CompatMeltingCoverageTest {
         }
     }
 
-    /** Dusts, clumps, shards, crystals and every other row keep one yield in every core. */
-    @Test
-    void onlyCreateCrushedOresAreProcessedOres() throws IOException {
-        try (var files = Files.list(DATA.resolve("melting_recipe"))) {
-            for (Path path : files.filter(p -> p.toString().endsWith(".json")).toList()) {
-                assertEquals(path.getFileName().toString().endsWith("_crushed.json"),
-                        read("melting_recipe/" + path.getFileName()).has("processed_ore"), path.toString());
-            }
-        }
-    }
-
     /** Issue #1335: Create Nuclear makes a thorium ingot from 8 dusts and a dust from one raw thorium. */
     @Test
     void createNuclearThoriumIsNoCheaperThanInItsOwnMod() throws IOException {
@@ -415,9 +432,8 @@ class CompatMeltingCoverageTest {
         Map<String, String> owners = new HashMap<>();
         try (var files = Files.list(DATA.resolve("melting_recipe"))) {
             for (Path path : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
-                JsonElement input = read("melting_recipe/" + path.getFileName()).get("input");
-                for (JsonElement value : input.isJsonArray() ? input.getAsJsonArray().asList() : List.of(input)) {
-                    String other = owners.put(value.toString(), path.getFileName().toString());
+                for (String value : inputs(read("melting_recipe/" + path.getFileName()))) {
+                    String other = owners.put(value, path.getFileName().toString());
                     assertTrue(other == null || neverBothLoad(other, path.getFileName().toString()), value + " is named by both " + other + " and " + path.getFileName());
                 }
             }
@@ -442,12 +458,22 @@ class CompatMeltingCoverageTest {
         try (var files = Files.list(DATA.resolve("melting_recipe"))) {
             for (Path path : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
                 JsonObject recipe = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-                if (recipe.get("input").isJsonPrimitive() && recipe.get("input").getAsString().equals("#" + tag)) {
+                if (inputs(recipe).contains("#" + tag)) {
                     return recipe;
                 }
             }
         }
         throw new AssertionError("Missing melting recipe for " + tag);
+    }
+
+    /** Every tag and item a row's input names, in a list or in a compound ingredient too. */
+    private static List<String> inputs(JsonObject recipe) {
+        JsonElement input = recipe.get("input");
+        if (input.isJsonPrimitive()) {
+            return List.of(input.getAsString());
+        }
+        JsonArray values = input.isJsonArray() ? input.getAsJsonArray() : input.getAsJsonObject().getAsJsonArray("children");
+        return values.asList().stream().map(JsonElement::getAsString).toList();
     }
 
     private static JsonObject read(String relative) throws IOException {

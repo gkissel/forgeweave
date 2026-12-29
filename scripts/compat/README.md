@@ -55,6 +55,8 @@ The `without` pass checks only the log hygiene, since removing a mod changes eve
 
 `packs/g<N>.txt` is checklist group N, up to g13. `g14.txt` is CC:Tweaked, which is in no checklist group but
 runs with the rest. `base.txt` is the `run/mods` base pack, included by g8 and g9.
+`g8`'s `rig` pass melts every processed form of Mekanism's metals and runs Forgeweave's ore chain through its
+machines, because Mekanism 10.8 moved those forms to tags of its own.
 `create-ores.txt` and `create-gunsmithing.txt` belong to no group and only run when you name them: Create with
 one, then two, lead providers that no Forgeweave gate lists (issue #1250). `open-forms.txt` runs the same
 way: several mods that each add their own plates, gears, rods, wires and dusts of the same metals.
