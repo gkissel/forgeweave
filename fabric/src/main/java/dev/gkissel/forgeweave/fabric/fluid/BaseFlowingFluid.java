@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.fabric.fluid;
 
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -10,8 +11,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -21,8 +25,13 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
 
-/** A fluid that flows like water, seven blocks far, and never makes new source blocks. */
+/**
+ * A fluid that flows like water, seven blocks far, and never makes new source blocks. It moves what is in it
+ * like water too, as NeoForge does with every mod's fluid. The game takes it for lava, and Fabric API asks
+ * the {@code canEntity...} questions here instead.
+ */
 public class BaseFlowingFluid extends FlowingFluid {
     private final FluidTraits traits;
     private final Supplier<? extends LiquidBlock> block;
@@ -44,6 +53,29 @@ public class BaseFlowingFluid extends FlowingFluid {
     @Override
     public boolean canEntityDrownInFluid(LivingEntity entity) {
         return traits.canDrown;
+    }
+
+    @Override
+    public boolean handleEntityTravelInFluid(LivingEntity entity, Vec3 input, double gravity, boolean falling, double startY) {
+        entity.travelInWater(input, gravity, falling, startY);
+        return true;
+    }
+
+    @Override
+    public boolean canEntitySprintInFluid(LivingEntity entity) {
+        return true;
+    }
+
+    /** Sneaking dives only where swimming works. */
+    @Override
+    public boolean canEntityMoveDown(Entity entity) {
+        return builtInRegistryHolder().is(FluidTags.SWIMMABLE);
+    }
+
+    /** Water's own number. */
+    @Override
+    public OptionalDouble getItemEntityMovementMultiplier(ItemEntity item) {
+        return OptionalDouble.of(0.99F);
     }
 
     @Override

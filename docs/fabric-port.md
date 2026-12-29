@@ -58,7 +58,7 @@ Fabric API has no energy storage. Mods there share Team Reborn's Energy API (MIT
 
 ### Moving in a fluid
 
-NeoForge 26.4.1 lets players, mobs and dropped items move in our fluids as in water. The game alone moves players and mobs in any fluid but water as in lava, and lets items sink in it. On Fabric `LivingFluidMovementMixin` and `ItemFluidMovementMixin` make our fluids count as water there. `FluidMovementGameTests` compares every step with water, on both loaders.
+NeoForge 26.4.1 lets players, mobs and dropped items move in our fluids as in water. The game alone moves players and mobs in any fluid but water as in lava, and lets items sink in it. Fabric API asks each fluid about that, and forbids sprinting in it unless the fluid says otherwise. `BaseFlowingFluid` answers as NeoForge does. `FluidMovementGameTests` compares every step with water on both loaders, and `play.py recast` measures sprinting and diving with a client's keys.
 
 ### The tier change
 

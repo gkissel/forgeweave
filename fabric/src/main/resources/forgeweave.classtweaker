@@ -18,8 +18,7 @@ accessible	field	net/minecraft/world/entity/Entity	fluidInteraction	Lnet/minecra
 accessible	method	net/minecraft/world/entity/EntityFluidInteraction	getOrCreateTrackerFor	(Lnet/minecraft/core/Holder;)Lnet/minecraft/world/entity/EntityFluidInteraction$Tracker;
 accessible	class	net/minecraft/world/entity/EntityFluidInteraction$Tracker
 accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	height	D
-accessible	field	net/minecraft/world/entity/EntityFluidInteraction$Tracker	fluidType	Lnet/minecraft/core/Holder;
-accessible	field	net/minecraft/world/entity/EntityFluidInteraction	fluidTrackers	Ljava/util/List;
+accessible	method	net/minecraft/world/entity/LivingEntity	travelInWater	(Lnet/minecraft/world/phys/Vec3;DZD)V
 
 # Private things NeoForge opens for every mod.
 accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
