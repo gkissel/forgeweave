@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "occultism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "occultismRituals"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/brimspar"
+      }
+    }
+  ],
+  "type": "occultism:crushing",
+  "crushing_time": 400,
+  "ignore_crushing_multiplier": false,
+  "ingredient": "#c:ores/brimspar",
+  "result": {
+    "type": "occultism:tag",
+    "count": 2,
+    "tag": "c:dusts/brimspar"
+  }
+}

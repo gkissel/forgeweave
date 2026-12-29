@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:alumite_dust"
+    }
+  ],
+  "type": "mekanism:crushing",
+  "input": {
+    "count": 1,
+    "ingredient": "#c:ingots/alumite"
+  },
+  "output": {
+    "count": 1,
+    "id": "forgeweave:alumite_dust"
+  }
+}

@@ -278,6 +278,10 @@ neoForge {
             if (project.hasProperty('harnessNightVisionOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_night_vision_only', 'true'
             }
+            // -PharnessWornFinishOnly: capture worn armor in its materials' finishes and exit.
+            if (project.hasProperty('harnessWornFinishOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_worn_finish_only', 'true'
+            }
             // -PharnessTwoHandedOnly: capture how players hold the broadsword and exit.
             if (project.hasProperty('harnessTwoHandedOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_two_handed_only', 'true'

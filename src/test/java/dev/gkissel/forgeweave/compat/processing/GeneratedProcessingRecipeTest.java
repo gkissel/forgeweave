@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.compat.processing;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -193,63 +194,63 @@ class GeneratedProcessingRecipeTest {
                 checked++;
             }
         }
-        assertTrue(checked == 201, "expected 201 generated recipe files (4 alloys x 3 mods + 11 ores x 3 "
-                + "mods + 45 plate materials x 2 mods + 11 ores x 6 Mekanism chain steps), found " + checked);
+        assertTrue(checked == 541, "expected 541 generated recipe files (4 alloys x 3 mods, 45 plate materials x 2 mods, "
+                + "Mekanism chains: 13 ores x 6 steps, 12 raw ores x 4 and 2 for the fulmenite crystal, and dust rows: "
+                + "87 for Create, 76 for Immersive Engineering, 75 for EnderIO, 73 for Mekanism beside its chains), found " + checked);
         if (!failures.isEmpty()) {
             fail(String.join("\n", failures));
         }
     }
 
     /**
-     * Issue #994's own gate: the chain is total over the eleven Track B ores, every step is one of the
-     * four Mekanism recipe types the issue names, and every form a step outputs is a real Forgeweave
-     * item backed by its own {@code c:} tag. A step naming a form nobody registered fails here rather
-     * than shipping a recipe whose output does not exist.
-     *
-     * <p>The rows this pins, per ore: {@code ore -> 2 dust} (enriching), {@code ore -> 3 clump}
-     * (purifying), {@code ore -> 4 shard} (injecting), then {@code shard -> clump} (purifying),
-     * {@code clump -> dirty dust} (crushing) and {@code dirty dust -> dust} (enriching) back down.
-     * There is no 5x chain: it would need a slurry, a chemical form of a Forgeweave metal, which
-     * D-M8-6 rules out.
+     * D-M8-31: the 13 ores that are metal go through Mekanism the same way, at the rates Mekanism gives
+     * lead, and every form a step makes is a real item with its own {@code c:} tag. Brimspar stops at the
+     * dust, and there is no 5x step: it needs a slurry, which D-M8-6 rules out for our metals.
      */
     @Test
-    void theMekanismOreChainIsTotalOverTheTrackBOresAndNamesOnlyRegisteredForms() throws IOException {
-        record Step(String file, String type, int count, String form) {}
-        List<Step> expected = List.of(
-                new Step("dust_from_ore", "mekanism:enriching", 2, "dust"),
-                new Step("clump_from_ore", "mekanism:purifying", 3, "clump"),
-                new Step("shard_from_ore", "mekanism:injecting", 4, "shard"),
-                new Step("clump_from_shard", "mekanism:purifying", 1, "clump"),
-                new Step("dirty_dust_from_clump", "mekanism:crushing", 1, "dirty_dust"),
-                new Step("dust_from_dirty_dust", "mekanism:enriching", 1, "dust"));
+    void everyMetalOreTakesEveryMekanismStep() throws IOException {
+        record Step(String file, String type, int taken, String input, int given, String form) {}
+        List<Step> steps = List.of(
+                new Step("dust_from_ore", "enriching", 1, "ores/%s", 2, "dust"),
+                new Step("clump_from_ore", "purifying", 1, "ores/%s", 3, "clump"),
+                new Step("shard_from_ore", "injecting", 1, "ores/%s", 4, "shard"),
+                new Step("clump_from_shard", "purifying", 1, "shards/%s", 1, "clump"),
+                new Step("dirty_dust_from_clump", "crushing", 1, "clumps/%s", 1, "dirty_dust"),
+                new Step("dust_from_dirty_dust", "enriching", 1, "dirty_dusts/%s", 1, "dust"));
+        List<Step> raw = List.of(
+                new Step("dust_from_raw", "enriching", 3, "raw_materials/%s", 4, "dust"),
+                new Step("clump_from_raw", "purifying", 1, "raw_materials/%s", 2, "clump"),
+                new Step("shard_from_raw", "injecting", 3, "raw_materials/%s", 8, "shard"),
+                new Step("dust_from_raw_block", "enriching", 1, "storage_blocks/raw_%s", 12, "dust"),
+                new Step("clump_from_raw_block", "purifying", 1, "storage_blocks/raw_%s", 18, "clump"),
+                new Step("shard_from_raw_block", "injecting", 1, "storage_blocks/raw_%s", 24, "shard"));
+        // Fulmenite's ore drops a crystal, which has no block.
+        List<Step> crystal = List.of(
+                new Step("clump_from_crystal", "purifying", 1, "gems/%s", 2, "clump"),
+                new Step("shard_from_crystal", "injecting", 3, "gems/%s", 8, "shard"));
 
         JsonObject lang = parse(LANG);
-        for (TrackBOre ore : TrackBOre.ALL) {
-            for (Step step : expected) {
-                Path file = RECIPE_DIR.resolve("mekanism/" + ore.id() + "/" + step.file() + ".json");
+        List<String> ores = Stream.concat(TrackBOre.ALL.stream().map(TrackBOre::id), Stream.of("cobalt", "ardite")).toList();
+        for (String ore : ores) {
+            for (Step step : Stream.concat(steps.stream(), (ore.equals("fulmenite") ? crystal : raw).stream()).toList()) {
+                Path file = RECIPE_DIR.resolve("mekanism/" + ore + "/" + step.file() + ".json");
                 assertTrue(Files.isRegularFile(file), "missing chain step " + file);
                 JsonObject root = parse(file);
-                assertTrue(step.type().equals(root.get("type").getAsString()),
-                        file + ": expected " + step.type() + ", found " + root.get("type").getAsString());
-
-                // Mekanism 10.8's input shape. A 26.4 server refuses to start on a recipe it cannot read.
-                JsonObject input = root.getAsJsonObject(root.has("input") ? "input" : "item_input");
-                assertTrue(input.keySet().equals(Set.of("count", "ingredient")),
-                        file + ": expected count and ingredient, found " + input.keySet());
+                assertEquals("mekanism:" + step.type(), root.get("type").getAsString(), file.toString());
+                JsonObject input = root.getAsJsonObject(root.has("item_input") ? "item_input" : "input");
+                // Mekanism 10.8's own shape: the amount beside a plain ingredient, for the item and the chemical.
+                assertEquals(Set.of("count", "ingredient"), input.keySet(), file.toString());
                 if (root.has("chemical_input")) {
-                    assertTrue(root.getAsJsonObject("chemical_input").keySet().equals(Set.of("amount", "ingredient")),
-                            file + ": expected amount and ingredient, found " + root.getAsJsonObject("chemical_input").keySet());
+                    assertEquals(Set.of("amount", "ingredient"), root.getAsJsonObject("chemical_input").keySet(), file.toString());
                 }
-
+                assertEquals("#c:" + step.input().formatted(ore), input.get("ingredient").getAsString(), file.toString());
+                assertEquals(step.taken(), input.get("count").getAsInt(), file.toString());
                 JsonObject output = root.getAsJsonObject("output");
-                String itemId = "forgeweave:" + ore.id() + "_" + step.form();
-                assertTrue(itemId.equals(output.get("id").getAsString()),
-                        file + ": expected output " + itemId + ", found " + output.get("id").getAsString());
-                assertTrue(output.get("count").getAsInt() == step.count(),
-                        file + ": expected " + step.count() + " of " + itemId);
+                String itemId = "forgeweave:" + ore + "_" + step.form();
+                assertEquals(itemId, output.get("id").getAsString(), file.toString());
+                assertEquals(step.given(), output.get("count").getAsInt(), file.toString());
                 assertLangKeyExists(file, lang, itemId);
-                // The output form's own c: tag, which is what the next step in the chain consumes.
-                assertIngredientTagBacked(file, "c:" + step.form() + "s/" + ore.id());
+                assertIngredientTagBacked(file, "c:" + step.form() + "s/" + ore);
             }
         }
     }

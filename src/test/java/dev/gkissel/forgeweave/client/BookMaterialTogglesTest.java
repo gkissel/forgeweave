@@ -61,7 +61,7 @@ class BookMaterialTogglesTest {
      * Names in {@link MaterialFamily#MODERN} that a text may still use, because they are also a vanilla
      * item, a modifier or a 1.12 thing: the Emerald and Netherite modifiers, seared stone the block.
      */
-    private static final Set<String> SHARED_WORDS = Set.of("emerald", "netherite", "seared_stone", "ancient", "necrotic_bone",
+    private static final Set<String> SHARED_WORDS = Set.of("diamond", "emerald", "netherite", "seared_stone", "ancient", "necrotic_bone",
             "leather", "bamboo", "phantom_membrane", "wool");
 
     private static List<Map.Entry<Identifier, Material>> materials;
@@ -185,7 +185,7 @@ class BookMaterialTogglesTest {
         }
         long expected = materials.stream().filter(entry -> MaterialFamily.materialEnabled(entry.getKey())).count();
         assertEquals(expected, pages.size(), "one page for each enabled material and no other");
-        assertEquals(materials.size() - (MaterialFamily.MODERN.enabled() ? 0 : 18) - (MaterialFamily.TRACK_B.enabled() ? 0 : 30),
+        assertEquals(materials.size() - (MaterialFamily.MODERN.enabled() ? 0 : 19) - (MaterialFamily.TRACK_B.enabled() ? 0 : 30),
                 pages.size());
         assertChaptersNameTheNextOne(book);
     }

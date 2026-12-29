@@ -1,0 +1,34 @@
+{
+  "type": "mekanism:purifying",
+  "chemical_input": {
+    "amount": 2,
+    "ingredient": "mekanism:oxygen"
+  },
+  "item_input": {
+    "count": 1,
+    "ingredient": "#c:storage_blocks/raw_murkiron"
+  },
+  "output": {
+    "count": 18,
+    "id": "forgeweave:murkiron_clump"
+  },
+  "per_tick_usage": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:murkiron_clump"
+    }
+  ]
+}

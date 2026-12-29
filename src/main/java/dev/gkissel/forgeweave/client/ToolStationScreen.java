@@ -38,6 +38,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
+import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.BlueprintItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -232,16 +233,16 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
     private static final int BUTTON_SIZE = ToolStationSelection.BUTTON_SIZE;
     /**
-     * Issue #733: the sidebar is upstream 1.20's paged selection grid ({@code SideButtonsWidgetPaged},
-     * NOTICE.md) -- {@link ToolStationSelection#MAX_ROWS} rows a page and, once the roster overflows
-     * a page, a previous/next arrow pair. Upstream draws the arrows as plain vanilla buttons above the
-     * grid; here the beam owns that strip, so they sit in the row under the last grid row, previous
-     * under the first column and next under the last, which is where upstream's own
-     * {@code setButtonPositions} puts them horizontally.
+     * The sidebar's buttons, all on one page wherever the window has room ({@link
+     * ToolStationSelection#fit}). A roster that overflows it gets upstream 1.20's pages (issue #733,
+     * {@code SideButtonsWidgetPaged}, NOTICE.md) with a previous/next arrow pair. Upstream draws the
+     * arrows as plain vanilla buttons above the grid; here the beam owns that strip, so they sit in
+     * the row under the last grid row, previous under the first column and next under the last, which
+     * is where upstream's own {@code setButtonPositions} puts them horizontally.
      *
      * <p>Refitted to the window in {@link #init}.
      */
-    private ToolStationSelection grid = ToolStationSelection.fit(Integer.MAX_VALUE);
+    private ToolStationSelection grid = ToolStationSelection.fit(1, Integer.MAX_VALUE, Integer.MAX_VALUE, false);
 
     /**
      * Upstream {@code GuiToolStation#initGui}: {@code buttons.xOffset = -2}, {@code toolInfo.xOffset
@@ -272,16 +273,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     private static final int NAME_FIELD_W = 92;
     private static final int NAME_FIELD_H = 12;
     private static final int NAME_MAX_LENGTH = 40;
-
-    /**
-     * Where the {@link StandPreview}'s feet go, in panel pixels (issue #1043). Upstream 1.20's
-     * {@code TinkerStationScreen#init} calls {@code setupArmorStandPreview(-55, 195, 35)} against a
-     * 184px panel, so the stand stands 55px left of the panel and 11px below its bottom edge, tucked
-     * under the selection grid. Both numbers carry over; the 11 is measured from this panel's own
-     * 174px bottom rather than pinned at 195, which is the only thing the shorter 1.12 panel changes.
-     */
-    private static final int PREVIEW_X = -55;
-    private static final int PREVIEW_Y = BASE_HEIGHT + 11;
 
     private static final float GHOST_ALPHA = 0.4F;
     private static final float COVER_ALPHA = 0.82F;
@@ -317,7 +308,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     private Button nextPage;
     private final SideInventoryPanel sidePanel =
             new SideInventoryPanel(ToolStationMenu.SIDE_PANEL_X, ToolStationMenu.SIDE_PANEL_Y);
-    /** Issue #1043's armor stand preview; empty-handed and entity-free until {@link #init} opens it. */
+    /** Issue #1043's armor stand preview, open only while there is armor to show ({@link #updatePreview}). */
     private final StandPreview preview = new StandPreview();
     /**
      * The planner's pinned blueprint (issue #1240), re-read on every {@link #init} -- which is also
@@ -354,7 +345,8 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         nameField.setValue(menu.getToolName());
         nameField.setResponder(this::onNameChanged);
         addRenderableWidget(nameField);
-        grid = ToolStationSelection.fit(leftPos);
+        grid = ToolStationSelection.fit(menu.visibleTabs().size(), leftPos, height - topPos, !menu.sideSlots.isEmpty());
+        preview.close(); // updateInfo below opens it again where this window has it
         // #733: open on the page that holds the station's current selection.
         lastSelectedTab = menu.visibleTabs().indexOf(menu.getSelectedTab());
         page = grid.pageOf(lastSelectedTab);
@@ -381,7 +373,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 Component.translatable("gui.forgeweave.planner.assemble"), this::assemblePinned));
         assembleButton.place(new ScreenRectangle(
                 buttonsX + PLANNER_BUTTON_W + PLANNER_BUTTON_GAP, buttonsY, PLANNER_BUTTON_W, PLANNER_BUTTON_H));
-        openPreview();
         updateInfo();
     }
 
@@ -425,22 +416,33 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     }
 
     /**
-     * Opens the armor stand preview, unless a neighbour's side inventory is standing where it goes
-     * (issue #1043).
+     * Shows the armor stand while there is armor to put on it: an armor tab is selected, or the piece
+     * in the station is armor, which is how the repair tab shows what a modifier does to its look.
+     * Every other tool leaves it out, so the buttons get its room. {@link ToolStationSelection} keeps
+     * its place free, and nothing moves when it appears.
      *
-     * <p>Upstream 1.20 has the same conflict and settles it the same way: its selection grid is
-     * unpaged, so a long roster pushes the stand down a row and a longer one switches it off outright
-     * ({@code OFFSET_ARMOR_STAND_AFTER}/{@code DISABLE_ARMOR_STAND_AFTER}). Here the grid is paged
-     * (issue #733) and so can never reach the stand, but the side inventory panel can: it starts at
-     * {@code SIDE_PANEL_Y} on the same left edge and runs to the panel's bottom, straight through the
-     * stand's upper half. A station with a chest beside it keeps the chest and loses the preview.
+     * <p>A neighbour's side inventory starts right under the buttons and runs through that place
+     * (issue #1043), so a station with a chest beside it keeps the chest and never shows the stand.
+     *
+     * @param subject the tool the info panels describe, or empty
+     * @param shown what the stand wears, or empty for a bare one
      */
-    private void openPreview() {
-        preview.close();
-        if (menu.sideSlots.isEmpty()) {
-            preview.open(minecraft == null ? null : minecraft.level,
-                    leftPos + PREVIEW_X, topPos + PREVIEW_Y, StandPreview.SCALE);
+    private void updatePreview(Tab tab, ItemStack subject, ItemStack shown) {
+        boolean armor = subject.isEmpty()
+                ? !tab.isRepair() && tab.tool() instanceof ArmorPieceItem
+                : subject.getItem() instanceof ArmorPieceItem;
+        ToolStationSelection.Stand place = armor && menu.sideSlots.isEmpty()
+                ? grid.stand(menu.visibleTabs().size(), leftPos, height - topPos)
+                : null;
+        if (place == null) {
+            preview.close();
+            return;
         }
+        if (!preview.isOpen()) {
+            preview.open(minecraft == null ? null : minecraft.level,
+                    leftPos + place.x(), topPos + place.y(), place.scale(), place.width());
+        }
+        preview.setItem(shown);
     }
 
     @Override
@@ -523,17 +525,17 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         // plating: with a chest plating in and the maille still missing there is no result yet, so
         // the stand wears a bare chestplate to show which piece the loaded plating is heading for.
         // Untinted grey, as any materialless piece renders (ArmorPieceItem#layerMaterial).
-        preview.setItem(!subject.isEmpty() || !isFamily(tab) || head.isEmpty()
+        updatePreview(tab, subject, !subject.isEmpty() || !isFamily(tab) || head.isEmpty()
                 ? subject
                 : new ItemStack(tab.resolve(head).tool().get()));
 
         if (!subject.isEmpty()) {
             describeTool(subject);
             if (subject == output) {
-                // First in the panel, so it is read without scrolling before the result is taken: an old
-                // armor piece loses its kept bonus to the first swap (#1481), a stronger modifier takes
-                // the place of a weaker one (#1498).
-                List<Component> lines = new ArrayList<>();
+                // First in the panel, so it is read without scrolling before the result is taken: a
+                // damaged tool uses up its old head, an old armor piece loses its kept bonus to the
+                // first swap (#1481), a stronger modifier takes the place of a weaker one (#1498).
+                List<Component> lines = new ArrayList<>(StationText.usedUpPartWarnings(head, output));
                 StationText.swapWarning(registries(), head, output).ifPresent(lines::add);
                 lines.addAll(StationText.replacedModifiers(head, output));
                 if (!lines.isEmpty()) {

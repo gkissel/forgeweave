@@ -1,5 +1,11 @@
 {
-  "input": "#c:clumps/iron",
+  "input": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "#c:clumps/iron",
+      "#mekanism:clumps/iron"
+    ]
+  },
   "fluid": "forgeweave:molten_iron",
   "amount": 144
 }

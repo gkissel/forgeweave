@@ -13,7 +13,7 @@ mod modrinth cloth-config 26.3.159+neoforge 941dd8aab50d658cfa6da071dacd05802c70
 # mod modrinth playeranimator 2.0.4+1.21.1-forge fc00450fb6c95ec1779021bdc726122dacb5915c6baddaacc981cd221b01b8db35f2a0dfde5d6fa6766d877266dc82f58854f571ea53cc5c4d468b80e1548a5f player-animation-lib-forge-2.0.4+1.21.1.jar
 # mod modrinth cloth-config 15.0.140+neoforge aaf9b010955b8cd294e5a92f069985b18729fd5e2cf22d351f1dff9680f15488688803ec41e77e941cbde130ceb535014ca4c868047d80ab69c2d508e216654d cloth-config-15.0.140-neoforge.jar
 recipes 2882
-materials 84
+materials 85
 
 # 26.1.2:
 # mod modrinth jei 29.47.0.110 487461d71820e3b31086d8b334b38b6ad6895c49d85e554b4083b60e0c2b185ed09a345b9aa9a96c0dd240be8cb6d890e08724a954ac9e6a69875a928ecbe27c jei-26.1.2-neoforge-29.47.0.110.jar

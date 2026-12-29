@@ -29,16 +29,40 @@ ORE_FORMS = {
     "dirty_dust": ("dirty_dusts", 144, False),
 }
 
+# Mekanism 10.8 tags its own items mekanism:clumps/<metal> and so on, and no longer c:clumps/<metal>.
+# Rows for these families take both tags. Its dusts are still in c:dusts.
+MEKANISM_FAMILIES = ("clumps", "shards", "crystals", "dirty_dusts")
+
 # Create's crushed ores (issue #1250), by the metal's name in Create's own ids. They share one tag
 # for every metal (create:crushed_raw_materials), so each row names its item. Crushing has already
 # multiplied the ore, so they start at one ingot in a Standard Core and grow with the core tier from
-# there (`processed_ore`), unlike the dusts and clumps, which stay at one ingot in every core. Create
+# there (`processed_ore`), as dirty dust does. Create
 # also has crushed_raw_quicksilver, which is left out because no Forgeweave fluid matches it.
 CREATE_CRUSHED = {
     "aluminium": "aluminum", "copper": "copper", "gold": "gold", "iron": "iron", "lead": "lead",
     "nickel": "nickel", "osmium": "osmium", "platinum": "platinum", "silver": "silver", "tin": "tin",
     "uranium": "uranium", "zinc": "zinc",
 }
+
+def mekanism_tag_rows():
+    """Put Mekanism's own tag next to the common one, in rows that already exist too. One row with both
+    lists the form once in a recipe viewer, where a second row would list it twice."""
+    count = 0
+    for path in sorted((DATA / "melting_recipe").glob("*.json")):
+        recipe = json.loads(path.read_text())
+        value = recipe["input"]
+        tags = value["children"] if isinstance(value, dict) else [value]
+        common = [tag for tag in tags if isinstance(tag, str)
+                  and tag.startswith(tuple(f"#c:{family}/" for family in MEKANISM_FAMILIES))]
+        if not common:
+            continue
+        recipe["input"] = {
+            "neoforge:ingredient_type": "neoforge:compound",
+            "children": common + [tag.replace("#c:", "#mekanism:") for tag in common],
+        }
+        path.write_text(json.dumps(recipe, indent=2) + "\n")
+        count += 1
+    print(f"wrote {count} rows with Mekanism's own tag")
 
 def crushed_rows():
     count = 0
@@ -53,6 +77,26 @@ def crushed_rows():
         (DATA / "melting_recipe" / f"{name}_crushed.json").write_text(json.dumps(recipe, indent=2) + "\n")
         count += 1
     print(f"wrote {count} Create crushed ore rows")
+
+# Dirty dust scales like a crushed ore: it is the last step of an ore chain before plain dust, so nobody
+# gets the bonus by skipping machines, and nothing makes it from an ingot. Clumps, shards, crystals and
+# plain dusts give one ingot in every core. MeltingForms.PROCESSED_ORES is the same list for forms
+# without a row.
+PROCESSED_ORE_FORMS = ("dirty_dust",)
+
+def processed_ore_flags():
+    """Flag the rows that already exist too."""
+    count = 0
+    for form in PROCESSED_ORE_FORMS:
+        for path in sorted((DATA / "melting_recipe").glob(f"*_{form}.json")):
+            recipe = {}
+            for key, value in json.loads(path.read_text()).items():
+                recipe[key] = value
+                if key == "amount":
+                    recipe["processed_ore"] = True
+            path.write_text(json.dumps(recipe, indent=2) + "\n")
+            count += 1
+    print(f"flagged {count} processed ore rows")
 
 def uranium_powder_row():
     """Create Nuclear crushes one raw uranium into nine powders and tags them c:dusts/uranium, where every
@@ -108,8 +152,10 @@ def main():
             existing.add(key)
             count += 1
     print(f"wrote {count} missing melting forms")
+    mekanism_tag_rows()
     crushed_rows()
     uranium_powder_row()
+    processed_ore_flags()
 
 
 if __name__ == "__main__":

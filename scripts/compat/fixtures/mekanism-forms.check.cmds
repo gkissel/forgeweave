@@ -1,0 +1,14 @@
+# Every line must print its PASS label. 720 mB is five forms at 144. 288 means only the dust and the shard melted.
+execute if data block 67 -59 1 {tank:{fluids:[{amount:720,id:"forgeweave:molten_iron"}]}} run say PASS iron: dust, dirty dust, clump, shard and crystal melt at 144 mB each
+execute if data block 67 -59 1 {tank:{fluids:[{amount:720,id:"forgeweave:molten_gold"}]}} run say PASS gold: dust, dirty dust, clump, shard and crystal melt at 144 mB each
+execute if data block 67 -59 1 {tank:{fluids:[{amount:720,id:"forgeweave:molten_copper"}]}} run say PASS copper: dust, dirty dust, clump, shard and crystal melt at 144 mB each
+execute if data block 67 -59 1 {tank:{fluids:[{amount:720,id:"forgeweave:molten_tin"}]}} run say PASS tin: dust, dirty dust, clump, shard and crystal melt at 144 mB each
+execute if data block 67 -59 1 {tank:{fluids:[{amount:720,id:"forgeweave:molten_lead"}]}} run say PASS lead: dust, dirty dust, clump, shard and crystal melt at 144 mB each
+execute if data block 67 -59 1 {tank:{fluids:[{amount:720,id:"forgeweave:molten_osmium"}]}} run say PASS osmium: dust, dirty dust, clump, shard and crystal melt at 144 mB each
+execute if data block 67 -59 1 {tank:{fluids:[{amount:720,id:"forgeweave:molten_uranium"}]}} run say PASS uranium: dust, dirty dust, clump, shard and crystal melt at 144 mB each
+execute if data block 90 -60 3 {items:[{container:1b,stored:{amount:2L,type:{id:"forgeweave:warspar_dust"}}}]} run say PASS an ore enriches into 2 dusts
+execute if data block 92 -60 3 {items:[{container:2b,stored:{amount:3L,type:{id:"forgeweave:warspar_clump"}}}]} run say PASS an ore purifies into 3 clumps
+execute if data block 94 -60 3 {items:[{container:2b,stored:{amount:4L,type:{id:"forgeweave:warspar_shard"}}}]} run say PASS an ore injects into 4 shards
+execute if data block 96 -60 3 {items:[{container:2b,stored:{amount:1L,type:{id:"forgeweave:warspar_clump"}}}]} run say PASS a shard purifies into a clump
+execute if data block 98 -60 3 {items:[{container:1b,stored:{amount:1L,type:{id:"forgeweave:warspar_dirty_dust"}}}]} run say PASS a clump crushes into a dirty dust
+execute if data block 100 -60 3 {items:[{container:1b,stored:{amount:1L,type:{id:"forgeweave:warspar_dust"}}}]} run say PASS a dirty dust enriches into a dust

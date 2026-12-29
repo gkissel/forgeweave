@@ -113,6 +113,16 @@ class MaterialFormsTest {
         }
     }
 
+    /** D-M8-31: every ore that is metal goes through Mekanism the same way, cobalt and ardite included. */
+    @Test
+    void everyMetalOreHasTheOreChainAndNothingElseDoes() {
+        Set<String> expected = TrackBOre.ALL.stream().map(TrackBOre::id).collect(Collectors.toSet());
+        expected.addAll(List.of("cobalt", "ardite"));
+        assertEquals(expected, MaterialForms.ALL.stream()
+                .filter(material -> material.forms().containsAll(MaterialForm.ORE_CHAIN))
+                .map(MaterialForms.FormedMaterial::id).collect(Collectors.toSet()));
+    }
+
     @Test
     void fulmenitesShippedIngotNuggetAndStorageBlockIdsAreUntouched() {
         assertEquals("forgeweave:fulmenite_ingot", ForgeweaveItems.trackBIngot("fulmenite").getId().toString());
@@ -169,8 +179,8 @@ class MaterialFormsTest {
             }
         }
 
-        assertEquals(407, forms, "46 materials with an ingot x 8 forms, plus two gem materials x 3 dusts, "
-                + "plus #994's 11 Track B ores x 3 ore-chain forms");
+        assertEquals(413, forms, "46 materials with an ingot x 8 forms, plus two gem materials x 3 dusts, "
+                + "plus 13 ores x 3 ore-chain forms");
         assertTrue(problems.isEmpty(), "material forms missing their wiring:\n" + String.join("\n", problems));
     }
 

@@ -14,6 +14,12 @@
     "range": 0.4,
     "bonus_damage": -2.0
   },
+  "plating": {
+    "helmet": { "durability": 11, "armor": 1.0 },
+    "chestplate": { "durability": 16, "armor": 1.0 },
+    "leggings": { "durability": 15, "armor": 1.0 },
+    "boots": { "durability": 13, "armor": 0.0 }
+  },
   "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
   "traits": {
     "general": ["forgeweave:writable"],

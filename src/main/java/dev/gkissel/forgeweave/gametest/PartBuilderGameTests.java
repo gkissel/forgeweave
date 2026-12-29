@@ -22,6 +22,7 @@ import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.PartBuilderBlockEntity;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderRecipes;
 import dev.gkissel.forgeweave.menu.StationMenu;
@@ -333,6 +334,43 @@ public class PartBuilderGameTests {
                 "a stone pickaxe head is exactly what this station is for");
 
         helper.succeed();
+    }
+
+    /** A material that can never become the part says so, whatever the amount; one that can says nothing. */
+    @GameTest(template = "empty")
+    public static void thePartBuilderSaysWhyAMaterialMakesNoPart(GameTestHelper helper) {
+        ItemStack string = new ItemStack(ForgeweaveItems.PATTERN_BOW_STRING.get());
+        ItemStack head = new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get());
+        ItemStack plank = new ItemStack(Items.OAK_PLANKS);
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+
+        assertWarns(helper, "wrong_material", "wood", string, plank, ItemStack.EMPTY);
+        assertWarns(helper, "wrong_material", "wood", string, ItemStack.EMPTY, plank);
+        assertWarns(helper, "wrong_material", "iron", string, iron, ItemStack.EMPTY);
+        assertWarns(helper, "cast_material", "iron", head, iron, ItemStack.EMPTY);
+        assertWarns(helper, "cast_material", "iron", head, ItemStack.EMPTY, iron);
+
+        assertSilent(helper, "one plank is only too few for a head", head, plank, ItemStack.EMPTY);
+        assertSilent(helper, "the plank is what counts beside an ingot", head, plank, iron);
+        assertSilent(helper, "dirt is no material at all", head, new ItemStack(Items.DIRT), ItemStack.EMPTY);
+        assertSilent(helper, "there is no pattern to compare with", ItemStack.EMPTY, plank, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    private static void assertWarns(GameTestHelper helper, String key, String material, ItemStack pattern,
+            ItemStack first, ItemStack second) {
+        StationMenu.Rejection said = PartBuilderRecipes.rejection(helper.getLevel().registryAccess(), pattern, first,
+                second, ItemStack.EMPTY).orElse(null);
+        helper.assertTrue(said != null && said.warning() && said.message().getContents() instanceof TranslatableContents t
+                        && t.getKey().equals("gui.forgeweave.part_builder." + key)
+                        && t.getArgs()[0].equals(MaterialDisplay.plainName(materialId(material))),
+                "expected " + key + " about " + material + ", got " + said);
+    }
+
+    private static void assertSilent(GameTestHelper helper, String why, ItemStack pattern, ItemStack first,
+            ItemStack second) {
+        helper.assertTrue(PartBuilderRecipes.rejection(helper.getLevel().registryAccess(), pattern, first, second,
+                ItemStack.EMPTY).isEmpty(), why);
     }
 
     /**

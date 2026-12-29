@@ -19,7 +19,7 @@ mod modrinth geckolib 5.5.7 24a607529f57841a12d90d653a7823acf9a13284cb4631c9ee4c
 material forgeweave:allthemodium forgeweave:vibranium forgeweave:unobtainium forgeweave:vibranium_allthemodium_alloy
 material forgeweave:unobtainium_allthemodium_alloy forgeweave:unobtainium_vibranium_alloy
 recipes 2729
-materials 90
+materials 91
 
 # 26.1.2:
 # mod modrinth jei 29.47.0.110 487461d71820e3b31086d8b334b38b6ad6895c49d85e554b4083b60e0c2b185ed09a345b9aa9a96c0dd240be8cb6d890e08724a954ac9e6a69875a928ecbe27c jei-26.1.2-neoforge-29.47.0.110.jar

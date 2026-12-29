@@ -134,14 +134,16 @@ public class PartBuilderScreen extends StationScreen<PartBuilderMenu> implements
         patternPart.ifPresent(part -> {
             body.add(new ItemStack(part).getHoverName().copy().withStyle(ChatFormatting.UNDERLINE));
             PartBuilderRecipes.patternCost(pattern)
-                    .ifPresent(cost -> body.add(Component.translatable("gui.forgeweave.part_builder.cost", cost)));
+                    .ifPresent(cost -> body.add(Component.translatable("gui.forgeweave.part_builder.cost",
+                            // In ingots, like the pattern's tooltip and the material value under the slots.
+                            StationText.formatNumber(cost / (float) PartBuilderRecipes.INGOT_VALUE))));
             body.add(null);
         });
 
         Optional<Material> loaded = materialInSlots();
         if (loaded.isPresent()) {
             caption = MaterialDisplay.name(registries(), materialId().orElseThrow());
-            body.addAll(StationText.materialStats(loaded.get()));
+            body.addAll(StationText.materialStats(loaded.get(), patternPart.orElse(null)));
             body.add(null);
             // Scoped to the part the loaded pattern makes, as upstream's GuiPartBuilder is (it renders
             // the part's own tooltip trait info); with no pattern in, the material's general traits.

@@ -246,8 +246,7 @@ public class M615MaterialGameTests {
     /** Necrotic bone -&gt; restore: a 15% chance on taking damage to heal 25% of it back, spending 1 durability. */
     @GameTest(template = "empty")
     public static void restoreHealsAPortionOfDamageTaken(GameTestHelper helper) {
-        // necrotic_bone has no plating stats (upstream's SHIELD_CORE, not PLATING -- audit table),
-        // same as bone: iron plating, necrotic_bone maille (ArmorTraitGameTests' bone precedent).
+        // Iron plating keeps the armor the test was written for (ArmorTraitGameTests' bone precedent).
         Player player = wearing(helper, "iron", "necrotic_bone");
         ItemStack piece = worn(player);
         piece.setDamageValue(0);

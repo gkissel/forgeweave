@@ -1,0 +1,36 @@
+{
+  "head": {
+    "durability": 700,
+    "mining_speed": 7.5,
+    "attack_damage": 4.0
+  },
+  "handle": {
+    "durability_modifier": 0.9,
+    "durability": 60
+  },
+  "extra_durability": 60,
+  "bow": {
+    "drawspeed": 0.7,
+    "range": 1.2,
+    "bonus_damage": 2.5
+  },
+  "plating": {
+    "helmet": { "durability": 363, "armor": 3.0, "toughness": 2.0 },
+    "chestplate": { "durability": 528, "armor": 8.0, "toughness": 2.0 },
+    "leggings": { "durability": 495, "armor": 6.0, "toughness": 2.0 },
+    "boots": { "durability": 429, "armor": 3.0, "toughness": 2.0 }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
+  "traits": {
+    "general": ["forgeweave:armor_breaker"],
+    "armor": ["forgeweave:melee_protection"]
+  },
+  "crafting_items": [
+    { "ingredient": "minecraft:diamond", "value": 144 },
+    { "ingredient": "minecraft:diamond_block", "value": 1296 }
+  ],
+  "repair_item": "minecraft:diamond",
+  "enchantability": 10,
+  "color": "#4FE0DC"
+}

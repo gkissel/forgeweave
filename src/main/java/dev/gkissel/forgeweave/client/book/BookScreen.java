@@ -1208,6 +1208,10 @@ public class BookScreen extends Screen {
         madeFromBlocks(blocks, page);
 
         for (StatGroup group : MaterialPageContent.statGroups(material)) {
+            int gap = MaterialPageContent.gapAbove(group);
+            if (gap > 0) {
+                blocks.add(new Block(gap, (graphics, x, y) -> {}));
+            }
             statGroupBlocks(blocks, page, group);
         }
 

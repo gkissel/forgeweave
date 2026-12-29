@@ -22,7 +22,7 @@ import java.util.Optional;
  * it, through {@link dev.gkissel.forgeweave.recipe.MeltingForms} rather than melting rows.
  *
  * <p>Issue #994 (M8-10) adds three more, {@link #ORE_CHAIN}: the clump, dirty dust and shard a
- * Mekanism ore chain passes an ore through. They go to the Track B ores alone.
+ * Mekanism ore chain passes an ore through. They go to the 13 ores that are metal.
  */
 public enum MaterialForm {
     DUST("dust", "dusts", "%s Dust", 144, MaterialFormFamily.DUSTS),
@@ -50,13 +50,14 @@ public enum MaterialForm {
     /**
      * The three intermediates a Mekanism ore chain wants on top of the dust (issue #994, M8-10): a
      * clump out of the Purification Chamber, a dirty dust out of the Crusher, a shard out of the
-     * Chemical Injection Chamber. Only the Track B <em>ores</em> get them, because an ore is the only
-     * thing those three chains start from.
+     * Chemical Injection Chamber. Only the metals with an <em>ore</em> get them, because an ore is the
+     * only thing those three chains start from: the Track B ores, cobalt and ardite.
      *
      * <p>No crystal. The 5x chain's crystal comes out of the
      * Chemical Crystallizer, which is fed by a slurry -- a chemical form of the metal, and D-M8-6's
      * own non-goal ("no liquid or gas forms of Forgeweave materials"). Each of the three melts as one
-     * ingot with no ore bonus, like every other mod's.
+     * ingot in a Standard Core, like every other mod's. Only the dirty dust gives more in a better one
+     * ({@link dev.gkissel.forgeweave.recipe.MeltingForms}).
      */
     public static final List<MaterialForm> ORE_CHAIN = List.of(CLUMP, DIRTY_DUST, SHARD);
 
