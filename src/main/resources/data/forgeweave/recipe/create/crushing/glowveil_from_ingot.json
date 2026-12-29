@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "createRecipes"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:glowveil_dust"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/glowveil"
+    }
+  ],
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "forgeweave:glowveil_dust",
+      "count": 1
+    }
+  ]
+}
