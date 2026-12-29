@@ -25,6 +25,7 @@ def prop(name):
 
 
 MC, LOADER, FABRIC_API, NEO = prop('minecraft_version'), prop('fabric_loader_version'), prop('fabric_api_version'), prop('neo_version')
+NEO = os.environ.get('FW_NEO', NEO)  # some mods want a newer one than we build with
 
 
 def fetch(url, to, sha1=None):
@@ -711,7 +712,7 @@ UNKEPT = ('energized_tank', 'seared_caster', 'alloy_caster', 'caster_hub', 'fauc
 
 
 def bricks(options):
-    """The moving mortar in the four tiers under each loader given, with --mods and --shaders on Fabric. The pictures are to lay side by side."""
+    """The moving mortar in the four tiers under each loader given. --mods, --config and --shaders go to the first loader. The pictures are to lay side by side."""
     folder = OUT / 'bricks'
     shutil.rmtree(folder, ignore_errors=True)
     lines = ['gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule sendCommandFeedback false', 'time set 6000', 'weather clear',
@@ -730,8 +731,10 @@ def bricks(options):
     for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
         if jar is None:
             continue
-        mods = [jar] + ([fabric_api(), *options.mods] if loader == 'fabric' else [])
-        server = Server(folder / f'server-{loader}', loader, [mod for mod in mods if loader == 'neoforge' or runs_on(mod, 'server')],
+        first = loader == 'fabric' or not options.fabric_jar
+        base = [jar] + ([fabric_api()] if loader == 'fabric' else [])
+        mods = base + (options.mods if first else [])
+        server = Server(folder / f'server-{loader}', loader, base,
                         {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}).start()
         try:
             for line in lines:
@@ -739,15 +742,15 @@ def bricks(options):
                 if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not', said):
                     print(f'{line[:160]}\n{said[-300:]}')
             client = folder / f'client-{loader}'
-            if options.config and loader == 'fabric':
+            if options.config and first:
                 shutil.copytree(options.config, client / 'config')
-            if options.shaders and loader == 'fabric':
+            if options.shaders and first:
                 (client / 'shaderpacks').mkdir(parents=True)
                 shutil.copy(options.shaders, client / 'shaderpacks')
                 (client / 'config').mkdir(exist_ok=True)
                 (client / 'config/iris.properties').write_text(f'enableShaders=true\nshaderPack={options.shaders.name}\n')
             player = Client('Host', client, loader, [*mods, driver(loader, jar)], 'bricks', folder, options={'renderDistance': '6'}.items(),
-                            properties={'play.still': str(bool(options.config and loader == 'fabric')).lower()}.items())
+                            properties={'play.still': str(bool(options.config and first)).lower()}.items())
             try:
                 passed &= player.wait(900)
             finally:
