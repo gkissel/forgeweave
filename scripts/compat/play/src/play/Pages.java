@@ -10,6 +10,7 @@ import java.util.TreeSet;
 
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -188,12 +189,11 @@ final class Pages {
         check("our config screen must open, not " + bot.screen(), bot.screen().getName().startsWith("dev.gkissel.forgeweave."));
         bot.picture("modmenu_config");
         bot.run(() -> {
-            AbstractWidget first = widgets(AbstractWidget.class).stream().filter(one -> !(one instanceof AbstractSelectionList))
-                    .findFirst().orElseThrow();
+            AbstractWidget first = widgets(Button.class).stream().filter(one -> one.active).findFirst().orElseThrow();
             click(first.getX() + first.getWidth() / 2.0, first.getY() + first.getHeight() / 2.0);
         });
         bot.ticks(20);
-        bot.log("its first button opens " + bot.screen());
+        bot.log("its first button opens " + bot.get(() -> bot.mc().screen.getTitle().getString()));
         bot.picture("modmenu_config_section");
         for (int back = 0; back < 6 && bot.get(() -> bot.mc().screen != null); back++) {
             bot.log("Escape on " + bot.screen());

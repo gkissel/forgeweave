@@ -707,6 +707,7 @@ BRICKS = [
     ['caster_hub[facing=south]', 'faucet[facing=north]', 'seared_channel', 'seared_stairs_bricks[facing=north]', 'seared_slab_bricks'],
     ['seared_stairs_tile[facing=south]', 'seared_slab_paver', 'seared_herringbone', 'seared_bricks', 'seared_bricks'],
 ]
+UNKEPT = ('energized_tank', 'seared_caster', 'alloy_caster', 'caster_hub', 'faucet', 'seared_channel')
 
 
 def bricks(options):
@@ -719,7 +720,9 @@ def bricks(options):
         for y, row in enumerate(BRICKS):
             for x, block in enumerate(row):
                 name, _, more = block.partition('[')
-                state = ','.join(part for part in (f'tier={look}', more.rstrip(']')) if part)
+                # Not every block can keep a look for good, and these stand in no smeltery that would take it away.
+                tier_now = look.removeprefix('kept_') if name in UNKEPT else look
+                state = ','.join(part for part in (f'tier={tier_now}', more.rstrip(']')) if part)
                 lines.append(f'setblock {tier * 5 + x} {y - 60} 0 forgeweave:{name}[{state}]')
         core = ('standard', 'nether', 'end', 'deep')[tier]
         lines.append(f'setblock {tier * 5} -53 0 forgeweave:{core}_core[facing=south]')
@@ -736,10 +739,12 @@ def bricks(options):
                 if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not', said):
                     print(f'{line[:160]}\n{said[-300:]}')
             client = folder / f'client-{loader}'
+            if options.config and loader == 'fabric':
+                shutil.copytree(options.config, client / 'config')
             if options.shaders and loader == 'fabric':
                 (client / 'shaderpacks').mkdir(parents=True)
                 shutil.copy(options.shaders, client / 'shaderpacks')
-                (client / 'config').mkdir()
+                (client / 'config').mkdir(exist_ok=True)
                 (client / 'config/iris.properties').write_text(f'enableShaders=true\nshaderPack={options.shaders.name}\n')
             player = Client('Host', client, loader, [*mods, driver(loader, jar)], 'bricks', folder, options={'renderDistance': '6'}.items())
             try:
@@ -867,6 +872,7 @@ def main():
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
+    parser.add_argument('--config', type=Path, help="for bricks, a folder with the settings of --mods")
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:
