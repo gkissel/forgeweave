@@ -231,6 +231,17 @@ public final class StationText {
     }
 
     /**
+     * One warning for each old part a loaded swap would use up because {@code before} is damaged
+     * ({@link ToolAssemblyRecipes#usedUpParts}).
+     */
+    public static List<Component> usedUpPartWarnings(ItemStack before, ItemStack after) {
+        return ToolAssemblyRecipes.usedUpParts(before, after).stream()
+                .<Component>map(part -> Component.translatable("gui.forgeweave.exchange.used_up", part.getHoverName())
+                        .withStyle(ChatFormatting.RED))
+                .toList();
+    }
+
+    /**
      * An assembled bow's ranged stats (M3.5 #394), upstream {@code ToolCore#getInformation}'s
      * {@code Category.LAUNCHER} block: draw speed shown as seconds to full draw
      * ({@code TooltipBuilder#addDrawSpeed}: {@code drawTime / (20 * drawSpeed)}), the range
