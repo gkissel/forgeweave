@@ -190,7 +190,11 @@ public final class Bot {
             ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address),
                     new ServerData("play", address, ServerData.Type.OTHER), false, null);
         });
-        waitFor("the server to let us in", () -> mc.player != null && mc.level != null && mc.gui.screen() == null, 20 * 120);
+        waitFor("the server to let us in", () -> mc.player != null && mc.level != null
+                && (mc.gui.screen() == null || mc.gui.screen() instanceof DeathScreen), 20 * 120);
+        if (get(() -> mc.gui.screen() instanceof DeathScreen)) {
+            respawn(); // it left dead
+        }
         ticks(60);
         log("joined " + address + " at " + get(() -> mc.player.blockPosition().toShortString()));
     }
