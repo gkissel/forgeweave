@@ -200,3 +200,51 @@ for t in mc1.21.1-vX.Y.Z mc26.1.2-vX.Y.Z mc26.2-vX.Y.Z mc26.3-vX.Y.Z mc26.4.1-vX
 Then check `gh run list --workflow release.yml` shows one run per tag.
 
 Do not move or reuse a published tag. Publish a new patch version if a release needs correction.
+
+## Discord posts
+
+Two workflows post on the Discord server through webhooks. Both run from `master` and share
+`scripts/discord/posts.py`.
+
+| Workflow | Channel | When |
+| --- | --- | --- |
+| `discord-release.yml` | releases, and a short version for the Portuguese channel | Once per release, after every Minecraft version is out |
+| `discord-progress.yml` | progress-log | Once a day at 00:37 UTC, about the day before. Nothing on a day without news |
+
+### Release post
+
+Copy `docs/releases/TEMPLATE.toml` to `docs/releases/<version>.toml`, fill it in and merge it into `master`
+before you push the tags. CI fails if Discord would refuse the post.
+
+Each time a `Release` run succeeds, the workflow checks the tags the file asks for. It posts when all of them
+have a GitHub release and a successful run, and marks the commit of the first tag with the status
+`discord/release-post`, so the post goes out once. Without a file nothing is posted. To post by hand, for
+example after adding the file late, run the workflow from the Actions tab with the version and `dry_run` off.
+
+If a run stops while it is posting, the next one refuses to post and says what to check.
+
+### Progress log
+
+It lists pull requests merged into `master` whose title starts with `feat`, `fix` or `perf`, issues opened and
+closed, and releases. Issues with the label `content` stay out. Titles are the only text it takes from
+an issue, and they can't ping anyone or carry a link.
+
+A fix is public here before players have it, so a title about an exploit is only counted, not shown. The
+script looks for words such as "dupe" and "bypass", which can miss one. Put the label `security` on the issue
+or pull request to be sure, or write the title without the details.
+
+Run the workflow from the Actions tab to see the post of any day in the log. `dry_run` is on by default there.
+
+### Setup
+
+Create a webhook in each channel: Edit channel, Integrations, Webhooks. A person has to create them, because
+Discord lets those webhooks ping the Releases role. Add each address as a repository secret:
+
+| Secret | Channel |
+| --- | --- |
+| `DISCORD_PROGRESS_WEBHOOK` | progress-log |
+| `DISCORD_RELEASES_WEBHOOK` | releases |
+| `DISCORD_RELEASES_PT_WEBHOOK` | the Portuguese chat. Optional |
+
+Without its secret a workflow posts nothing and leaves a warning. Whoever has a webhook address can post in
+the channel, so treat it like a password. If one leaks, delete the webhook in Discord.

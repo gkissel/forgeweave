@@ -27,6 +27,9 @@ jobs:
           grep -q '^          test -s build/release/changelog.md$' "${workflow}"
           grep -q '^          changelog-file: build/release/changelog.md$' "${workflow}"
 
+      - name: Self-check the Discord posts
+        run: python3 -I scripts/discord/test_posts.py
+
       - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
