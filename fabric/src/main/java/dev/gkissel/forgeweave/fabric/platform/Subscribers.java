@@ -41,6 +41,7 @@ public final class Subscribers {
             "client.WornModifierMarks",
             "client.book.StructureRenderer",
             "client.particle.ForgeweaveParticleProviders",
+            "client.tierspread.IdleBricks",
             "client.tierspread.MortarFlow",
             "recipe.DryingRecipe$ClientSync");
 
