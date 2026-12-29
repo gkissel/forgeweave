@@ -52,7 +52,10 @@ default_floating_border none
 output HEADLESS-1 resolution 1920x1080
 exec sh "$work/report.sh"
 CONFIG
-WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/config" > "$work/sway.log" 2>&1 &
+# The variables that pick the graphics card are for the game alone: a window manager that has them leaks the
+# card's memory. FW_GAME_ENV holds them, as in "__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia".
+env -u __NV_PRIME_RENDER_OFFLOAD -u __GLX_VENDOR_LIBRARY_NAME -u __EGL_VENDOR_LIBRARY_FILENAMES \
+    WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/config" > "$work/sway.log" 2>&1 &
 sway_pid=$!
 for _ in $(seq 100); do
     [ -s "$work/display" ] && break
@@ -65,4 +68,4 @@ if [ -z "$headless_display" ] || [ "$headless_display" = "$desktop_display" ]; t
     exit 1
 fi
 echo "Fabric client on headless sway, DISPLAY=$headless_display"
-DISPLAY="$headless_display" "${gradle[@]}"
+env ${FW_GAME_ENV:-} DISPLAY="$headless_display" "${gradle[@]}"
