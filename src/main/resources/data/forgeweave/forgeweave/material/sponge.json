@@ -14,8 +14,16 @@
     "range": 0.75,
     "bonus_damage": 0.0
   },
+  "plating": {
+    "helmet": { "durability": 88, "armor": 1.0 },
+    "chestplate": { "durability": 128, "armor": 2.0 },
+    "leggings": { "durability": 120, "armor": 1.0 },
+    "boots": { "durability": 104, "armor": 1.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
   "traits": {
+    "armor": ["forgeweave:bracingplate"],
     "general": ["forgeweave:squeaky"]
   },
   "crafting_items": [

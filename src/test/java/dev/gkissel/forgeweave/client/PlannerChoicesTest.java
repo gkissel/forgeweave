@@ -37,7 +37,7 @@ class PlannerChoicesTest {
     static void loadShippedMaterials() throws IOException {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        registries = ShippedMaterials.registries();
+        registries = ShippedMaterials.registries("flint");
     }
 
     @Test
