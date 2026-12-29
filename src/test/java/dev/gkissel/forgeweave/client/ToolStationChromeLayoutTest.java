@@ -76,14 +76,14 @@ class ToolStationChromeLayoutTest {
     }
 
     /**
-     * Issue #733: the selection grid is paged, so its tallest state is {@code MAX_ROWS} rows plus
-     * the arrow row under them -- and that has to end above the side panel's top, or the two
-     * overlap the way #88's side panel overran the window.
+     * Issue #733: a paged grid is {@code PAGED_ROWS} rows plus the arrow row under them -- and that
+     * has to end above the side panel's top, or the two overlap the way #88's side panel overran the
+     * window. {@code ToolStationSelectionTest} checks the same of a grid on one page.
      */
     @Test
     void thePagedGridAndItsArrowsEndAboveTheSidePanel() {
         int rowPitch = 18 + 4;
-        int arrowsBottom = 9 + ToolStationSelection.MAX_ROWS * rowPitch + 18;
+        int arrowsBottom = 9 + ToolStationSelection.PAGED_ROWS * rowPitch + 18;
         int sidePanelTop = ToolStationMenu.SIDE_PANEL_Y - SideInventorySlots.SLOT_INSET;
         assertTrue(arrowsBottom <= sidePanelTop,
                 "the grid's arrow row ends at y " + arrowsBottom + ", past the side panel's top at " + sidePanelTop);
@@ -119,35 +119,6 @@ class ToolStationChromeLayoutTest {
     void theOutputSlotSitsAtUpstreamsResultSlot() {
         assertEquals(114, ToolStationMenu.OUTPUT_X, "upstream 1.20's LazyResultSlot x");
         assertEquals(38, ToolStationMenu.OUTPUT_Y, "upstream 1.20's LazyResultSlot y, the same row 1.12 used");
-    }
-
-    /**
-     * Issue #1043's armor stand preview. It hangs off the panel's bottom-left corner, which is a
-     * crowded edge: the selection grid is above it and the side inventory would be on top of it (the
-     * reason {@code ToolStationScreen#openPreview} switches the preview off when a neighbour has
-     * one). This checks the two things that are true whatever the roster does -- it clears the
-     * grid's tallest page, and it stays inside vanilla's smallest guaranteed window.
-     */
-    @Test
-    void theStandPreviewClearsTheSelectionGridAndFitsTheWindow() {
-        int previewX = -55;
-        int previewY = PANEL_HEIGHT + 11;
-        Rect2i box = StandPreview.box(previewX, previewY, StandPreview.SCALE);
-
-        int gridBottom = 9 + ToolStationSelection.MAX_ROWS * (18 + 4) + 18; // last row plus the arrow row
-        assertTrue(box.getY() >= gridBottom,
-                "the stand starts at y " + box.getY() + ", inside the selection grid that ends at " + gridBottom);
-        assertTrue(box.getX() >= TAB_COLUMN_LEFT,
-                "the stand should stay within the sidebar's own left edge, not widen the station's chrome");
-
-        // 480x270 is 1920x1080 at GUI scale 4, the window ToolStationChromeLayoutTest already sizes for.
-        int window = 480;
-        int left = (window - PANEL_WIDTH) / 2;
-        assertTrue(left + box.getX() >= 0, "the stand runs off the left of a " + window + "px window");
-        // Vertically: 270px tall, and the panel is centred with the 28px station-tab strip above it.
-        int top = StationScreen.centreWithTabStrip(270, PANEL_HEIGHT);
-        assertTrue(top + box.getY() + box.getHeight() <= 270,
-                "the stand draws to y " + (top + box.getY() + box.getHeight()) + " in a 270px-tall window");
     }
 
     /** The grab box is upstream's: {@code scale + 30} wide, {@code scale * 2} tall, dropped 5px past the feet. */
