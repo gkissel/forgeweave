@@ -288,9 +288,9 @@ public final class ScreenshotHarness {
             // #1600: a bow whose panel says what its traits and modifiers add to every arrow.
             new HarnessScreen("tool_station_launcher", ForgeweaveBlocks.TOOL_STATION,
                     ScreenshotHarness::loadModifiedBow),
-            // #733: the selection grid's second page (the Tool Forge's roster is the one that
-            // overflows a page) and the placed-parts preview on a build tab.
-            new HarnessScreen("tool_forge_selection_page2", ForgeweaveBlocks.TOOL_FORGE,
+            // The Tool Forge's last button, heavy armor, with the empty stand beside it, and #733's
+            // placed-parts preview on a build tab.
+            new HarnessScreen("tool_forge_selection_last", ForgeweaveBlocks.TOOL_FORGE,
                     (level, pos) -> {}, ScreenshotHarness::selectLastTab),
             new HarnessScreen("tool_station_preview", ForgeweaveBlocks.TOOL_STATION,
                     ScreenshotHarness::loadPickaxeParts, ScreenshotHarness::selectPickaxeTab),
@@ -314,32 +314,27 @@ public final class ScreenshotHarness {
             // outline ghosting the slot the four platings share.
             new HarnessScreen("tool_station_armor_empty", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> {}, ScreenshotHarness::selectChestplateTab),
-            // #1043: the armor stand preview with something on it. The two frames are the two
-            // branches of StandPreview#setItem -- a pickaxe goes in the stand's off hand, a
-            // chestplate onto its body -- so a reviewer can check both against upstream 1.20's.
-            // Both loadouts are complete, which is what gives the output slot (and so the preview)
-            // a piece to show at all; the #733 frame above deliberately leaves a part missing.
-            new HarnessScreen("tool_station_stand_tool", ForgeweaveBlocks.TOOL_STATION,
+            // #1043: a finished tool, which shows no armor stand, and a finished chestplate, which the
+            // stand wears. Both loadouts are complete, which is what gives the output slot (and so the
+            // stand) a piece to show at all; the #733 frame above deliberately leaves a part missing.
+            new HarnessScreen("tool_station_whole_tool", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_PICKAXE.get()),
                     ScreenshotHarness::selectPickaxeTab),
             new HarnessScreen("tool_station_stand_armor", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get()),
                     ScreenshotHarness::selectChestplateTab),
-            // #1261: the shield's tab with a whole shield in it, so the stand wears it in the off hand.
+            // #1261: the shield's tab with a whole shield in it.
             new HarnessScreen("tool_station_shield", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_SHIELD.get()),
                     player -> selectTab(player, ForgeweaveItems.TOOL_SHIELD.get())),
-            // The same two frames under stationPreviewModel = PLAYER: the result on a copy of the
-            // player in their own skin. The third frame's prepare puts the setting back, so every
-            // capture after these is on the armor stand again.
-            new HarnessScreen("tool_station_player_tool", ForgeweaveBlocks.TOOL_STATION,
+            // The chestplate under stationPreviewModel = PLAYER: worn by a copy of the player in their
+            // own skin. The next frame's prepare puts the setting back, so every capture after this is
+            // on the armor stand again.
+            new HarnessScreen("tool_station_player_armor", ForgeweaveBlocks.TOOL_STATION,
                     (level, pos) -> {
                         ForgeweaveClientConfig.STATION_PREVIEW_MODEL.set(StationPreviewModel.PLAYER);
-                        loadWholeToolParts(level, pos, ForgeweaveItems.TOOL_PICKAXE.get());
-                    }, ScreenshotHarness::selectPickaxeTab),
-            new HarnessScreen("tool_station_player_armor", ForgeweaveBlocks.TOOL_STATION,
-                    (level, pos) -> loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get()),
-                    ScreenshotHarness::selectChestplateTab),
+                        loadWholeToolParts(level, pos, ForgeweaveItems.ARMOR_CHESTPLATE.get());
+                    }, ScreenshotHarness::selectChestplateTab),
             // #796: every item icon a Forged sprite in that issue's first batch replaced, one
             // capture -- see prepareForgedLegacyCompareScene's javadoc. Enabling the built-in Legacy
             // resource pack and re-running this one capture is the release-checklist comparison the
