@@ -93,7 +93,7 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     /** {@code TraitHovering#onMovement} compensates water back to plain air drag. */
     private static final float HOVERING_WATER_INERTIA = 0.99F;
 
-    /** A bounce keeps a tenth of the speed, and vanilla drops what is left with under 0.0003. */
+    /** See {@link #keepMoving}. */
     private static final double MIN_HIT_SPEED = 0.01;
 
     /** See the class javadoc: the launch-computed flat damage this arrow lands. */
@@ -241,9 +241,8 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     }
 
     /**
-     * Vanilla drops an arrow as an item when a hit that does no damage leaves it almost still. 1.12 has that
-     * drop commented out ({@code EntityProjectileBase#onHitEntity}): the projectile bounces and falls. This
-     * is just enough speed for that. Neither projectile's damage depends on it.
+     * Enough speed for a projectile to bounce and fall, as in 1.12 ({@code EntityProjectileBase#onHitEntity}).
+     * Neither projectile's damage depends on it.
      */
     static void keepMoving(net.minecraft.world.entity.projectile.AbstractArrow projectile) {
         Vec3 movement = projectile.getDeltaMovement();
