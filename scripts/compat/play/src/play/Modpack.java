@@ -33,6 +33,11 @@ final class Modpack {
         bot.open(CHEST);
         bot.empty(27);
         bot.close();
+        if (System.getProperty("play.from", "").equals("vein")) {
+            vein();
+            bot.leave();
+            return;
+        }
         screens();
         String all = gear();
         bot.log("carries " + all);
@@ -166,25 +171,24 @@ final class Modpack {
         bot.log("Carry On " + (lifted ? "lifted the Tool Station and set it down as " + bot.state(beside) : "leaves the Tool Station alone"));
     }
 
+    /** The same vein with a vanilla pickaxe, to see what the pack does by itself, and with ours. */
     private void vein() {
         BlockPos ore = new BlockPos(-10, -60, 20);
-        bot.standAt(ore.south(2));
-        bot.hold(item("forgeweave:pickaxe"));
-        int worn = bot.held().getDamageValue();
-        for (var key : bot.mc().options.keyMappings) {
-            if (key.getName().contains("veinminer")) {
-                bot.key(key, true);
-            }
+        bot.command("give @s iron_pickaxe");
+        for (String tool : List.of("minecraft:iron_pickaxe", "forgeweave:pickaxe")) {
+            bot.command("fill -11 -60 19 -9 -58 19 iron_ore");
+            bot.command("setblock -10 -60 20 iron_ore");
+            bot.standAt(ore.south(2));
+            bot.ticks(40); // Veinminer rests between two veins
+            bot.hold(item(tool));
+            int worn = bot.held().getDamageValue();
+            int iron = bot.count("raw_iron") + bot.count("iron_ingot");
+            boolean broke = bot.mine(ore, 400);
+            bot.ticks(40);
+            long left = bot.find(state -> state.is(Blocks.IRON_ORE), 100).stream().filter(pos -> pos.closerThan(ore, 6)).count();
+            bot.log("one blow at a vein of 10 ores with " + tool + ": broke " + broke + ", left " + left + ", wore by "
+                    + (bot.held().getDamageValue() - worn) + ", iron " + (bot.count("raw_iron") + bot.count("iron_ingot") - iron));
         }
-        bot.ticks(5);
-        check("the ore must break", bot.mine(ore, 400));
-        bot.ticks(20);
-        long left = bot.find(state -> state.is(Blocks.IRON_ORE), 100).stream().filter(pos -> pos.closerThan(ore, 6)).count();
-        for (var key : bot.mc().options.keyMappings) {
-            if (key.getName().contains("veinminer")) {
-                bot.key(key, false);
-            }
-        }
-        bot.log("one blow at a vein of 9 ores left " + left + ", the pickaxe wore by " + (bot.held().getDamageValue() - worn));
+        bot.picture("pack_vein");
     }
 }

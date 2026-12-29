@@ -575,7 +575,7 @@ def speed(options):
             try:
                 ore(server)
                 player = Client('Host', folder / f'client-{loader}', loader, [*base[loader], jars[loader], bots[loader]], 'frames', folder,
-                                options={'maxFps': '260', 'renderDistance': '10', 'guiScale': '0'}.items())
+                                options={'maxFps': '260', 'inactivityFpsLimit': '"minimized"', 'renderDistance': '10', 'guiScale': '0'}.items())
                 try:
                     if not player.wait(900):
                         raise SystemExit('the client did not finish')
@@ -776,7 +776,7 @@ def modpack(options):
             if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                 print(f'{line[:160]}\n{said[-300:]}')
         player = Client('Host', folder / 'client', 'fabric', [*mods, driver('fabric', options.fabric_jar)], 'modpack', folder, memory='3G',
-                        properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods)}.items())
+                        properties={'play.mods': ' '.join(Path(mod).name for mod in options.mods), 'play.from': options.step}.items())
         try:
             passed = player.wait(1800)
         finally:

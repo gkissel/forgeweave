@@ -95,13 +95,13 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 ## Status
 
-Counted on 2026-12-28.
+Counted on 2026-12-29.
 
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works, in CI too |
-| Shared code | 650 of the root's 745 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
-| Only for Fabric | 257 Java files, 12,000 lines, 60 of them mixins |
+| Shared code | 663 of the root's 758 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
+| Only for Fabric | 258 Java files, 12,300 lines, 61 of them mixins |
 | Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
 | GameTests | 1,997 pass on Fabric, 2,000 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
 | The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
@@ -113,15 +113,35 @@ Counted on 2026-12-28.
 | Jade | Works |
 | CC: Tweaked | Works. A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
 
+## Played with the built jar
+
+`scripts/compat/play/play.py` puts the jar into ordinary clients and an ordinary dedicated server, with no development setup, and plays through the keys, the mouse and the menus. All of this ran on 26.4.1 on 2026-12-28 and 29.
+
+| What | Result |
+| --- | --- |
+| `survival --guest` | From an empty inventory in a survival world: wood, stations, a stone pickaxe, coal, iron and clay, grout, a smeltery placed by hand, lava, clay casts, an iron pickaxe, boots, haste and a real first tool level. Then rejoining, five deaths, the Nether and the End, a chunk that unloads with iron melting in it, an hour of game time and a restart, with a second player on the server |
+| `deaths` | Every item is back after a death far from the spawn point, as on NeoForge |
+| `recast` | The tier change looks as on NeoForge, a crossbow let go at once loads 6 times out of 6, and walking, sprinting and diving in blood and molten iron give NeoForge's numbers |
+| `shaders` | Smeltery, molten metal, armor and the tier change with Sodium, Iris and the BSL shader pack |
+| `modpack` | The 49 mods of `packs/fabric-popular.txt`: the stations and the smeltery open, a grave gives every piece back once, a backpack keeps a tool as it is, VEIN |
+| `computer` | All 54 checks of a CC: Tweaked computer and a turtle at a smeltery |
+| Memory | The server held 244 MB after a collection at the start of the survival run and 250 MB at its end |
+
+Speed, three runs each with the loaders taking turns on a PC that was doing other work. `play.py speed` repeats it.
+
+| Measured | Fabric | NeoForge |
+| --- | --- | --- |
+| Server tick, large smeltery and 20 mobs in combat | 1.41 to 1.78 ms | 1.23 to 1.62 ms |
+| Server tick, large smeltery alone | 0.21 to 0.38 ms | 0.29 to 0.54 ms |
+| Server start with Forgeweave | 30 to 37 s | 37 to 57 s |
+FRAMES
 ## What is missing
 
-- Nobody has played it. The tests cover what we thought of.
-- The survival loop on a dedicated server ran with one player. Nobody has tried several at once, or a long session.
-- Sodium, Iris, Lithium, Mod Menu, JEI and Jade run next to it, and the pictures come out right. Iris ran without a shader pack. `docs/fabric-hooks.md` lists the gameplay mods tried on a server.
-- Speed has not been measured against the NeoForge build.
-- `release.yml` does not publish the Fabric jar, and the jar has not run in a client outside the development setup.
+- No person has played it yet. The bot does what we thought of.
+- Nobody has tried more than two players at once.
 - Forgeweave's config screen has been opened by a test, not from Mod Menu's own list.
-- The small differences in gameplay events are in `docs/fabric-hooks.md`.
+- With a graves mod a soulbound tool goes into the grave. Taking it out of the inventory before the mod looks would fix that.
+- The small differences in gameplay events are in `docs/fabric-hooks.md`, with the gameplay mods tried on a server.
 
 ## Decisions players would notice
 
