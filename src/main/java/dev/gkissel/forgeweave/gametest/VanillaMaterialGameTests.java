@@ -84,7 +84,11 @@ public class VanillaMaterialGameTests {
         // #676 (SCOPE.md D17): the ARMOR scope, read by both PLATING and MAILLE parts; the rest fall back.
         Map<String, List<String>> armor = Map.of(
                 "cactus", List.of("thorns"),
-                "obsidian", List.of("blast_protection"));
+                "obsidian", List.of("blast_protection"),
+                "prismarine", List.of("tideward"),
+                "endstone", List.of("enderclearance"),
+                "sponge", List.of("bracingplate"),
+                "netherrack", List.of("fire_protection"));
 
         general.forEach((name, generalTraits) -> {
             Material material = materials.getValue(Identifier.fromNamespaceAndPath(Forgeweave.MODID, name));
