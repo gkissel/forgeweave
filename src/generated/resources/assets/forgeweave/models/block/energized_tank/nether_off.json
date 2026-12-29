@@ -1,0 +1,10 @@
+{
+  "parent": "forgeweave:block/template_energized_tank_0",
+  "textures": {
+    "off_side": "forgeweave:block/energized_coil/nether_side_off",
+    "off_top": "forgeweave:block/energized_coil/nether_top_off",
+    "particle": "forgeweave:block/energized_tank_side_nether",
+    "side": "forgeweave:block/energized_tank_side_nether",
+    "top": "forgeweave:block/energized_tank_top_nether"
+  }
+}

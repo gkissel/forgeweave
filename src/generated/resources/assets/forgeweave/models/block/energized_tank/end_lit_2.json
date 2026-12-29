@@ -1,0 +1,11 @@
+{
+  "parent": "forgeweave:block/template_energized_tank_2",
+  "textures": {
+    "glow_side": "forgeweave:block/energized_coil/end_side_lit",
+    "glow_top": "forgeweave:block/energized_coil/end_top_lit",
+    "off_side": "forgeweave:block/energized_coil/end_side_off",
+    "particle": "forgeweave:block/energized_tank_side_end",
+    "side": "forgeweave:block/energized_tank_side_end",
+    "top": "forgeweave:block/energized_tank_top_end"
+  }
+}

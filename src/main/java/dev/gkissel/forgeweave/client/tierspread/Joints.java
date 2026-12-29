@@ -46,9 +46,13 @@ record Joints(boolean[] cells, int count, short[] nearest, boolean whole, byte[]
         return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath("forgeweave", path));
     }
 
+    /** The energized tank's coil lies over its stone as a layer of its own. Its mask is empty. */
+    private static final String COIL = "energized_coil";
+
     /** The joints of the texture on a face. One that has no mask of its own gets the plain brick's. */
     static Joints of(BlockFace face) {
-        String name = IdleBricks.stillName(face.texture().getPath());
+        String path = face.texture().getPath();
+        String name = path.contains("/" + COIL + "/") ? COIL : IdleBricks.stillName(path);
         if (!name.contains("_core")) {
             for (SmelteryCore tier : SmelteryCore.values()) {
                 String end = "_" + tier.getSerializedName();
