@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "tensura:silver_ore",
+      "required": false
+    },
+    {
+      "id": "tensura:deepslate_silver_ore",
+      "required": false
+    }
+  ]
+}

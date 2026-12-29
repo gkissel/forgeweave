@@ -1,0 +1,52 @@
+# For the rig pass, at x 64-119 and clear of the corpus. Four smelteries with a Standard Core, fuelled with molten
+# magma, melt two items each from near the end. Beside them three casting tables and a basin, each under a powered
+# faucet with a full tank of molten silver.
+forceload add 64 0 119 15
+fill 64 -60 1 66 -58 3 forgeweave:seared_bricks replace
+fill 65 -59 2 65 -58 2 air replace
+setblock 64 -59 2 forgeweave:seared_tank replace
+setblock 65 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 65 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 64 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 65 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:silver_ingot"},{Slot:1b,count:1,id:"tensura:silver_nugget"}]},melt_progress:[I;8000,8000]}
+fill 72 -60 1 74 -58 3 forgeweave:seared_bricks replace
+fill 73 -59 2 73 -58 2 air replace
+setblock 72 -59 2 forgeweave:seared_tank replace
+setblock 73 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 73 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 72 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 73 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:silver_block"},{Slot:1b,count:1,id:"tensura:raw_silver"}]},melt_progress:[I;8000,8000]}
+fill 80 -60 1 82 -58 3 forgeweave:seared_bricks replace
+fill 81 -59 2 81 -58 2 air replace
+setblock 80 -59 2 forgeweave:seared_tank replace
+setblock 81 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 81 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 80 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 81 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:silver_ore"},{Slot:1b,count:1,id:"tensura:deepslate_silver_ore"}]},melt_progress:[I;8000,8000]}
+fill 88 -60 1 90 -58 3 forgeweave:seared_bricks replace
+fill 89 -59 2 89 -58 2 air replace
+setblock 88 -59 2 forgeweave:seared_tank replace
+setblock 89 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 89 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 88 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 89 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:raw_silver_block"},{Slot:1b,count:1,id:"tensura:mithril_ingot"}]},melt_progress:[I;8000,8000]}
+setblock 100 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 100 -59 0 forgeweave:seared_tank replace
+data merge block 100 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 100 -59 1 forgeweave:faucet[facing=north] replace
+setblock 100 -58 1 minecraft:redstone_block replace
+setblock 104 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 104 -59 0 forgeweave:seared_tank replace
+data merge block 104 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 104 -59 1 forgeweave:faucet[facing=north] replace
+setblock 104 -58 1 minecraft:redstone_block replace
+setblock 108 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_nugget"}} replace
+setblock 108 -59 0 forgeweave:seared_tank replace
+data merge block 108 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 108 -59 1 forgeweave:faucet[facing=north] replace
+setblock 108 -58 1 minecraft:redstone_block replace
+setblock 112 -60 1 forgeweave:casting_basin replace
+setblock 112 -59 0 forgeweave:seared_tank replace
+data merge block 112 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 112 -59 1 forgeweave:faucet[facing=north] replace
+setblock 112 -58 1 minecraft:redstone_block replace
