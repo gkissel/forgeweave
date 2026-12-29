@@ -276,6 +276,9 @@ public final class PartBuilderRecipes {
      *       built from it ({@code GuiPartBuilder:152-157}, which likewise only looks at the slots).
      *       Reachable through {@link #materialValue}'s shard branch, which trusts the id a shard
      *       carries without asking the registry whether it still exists.
+     *   <li>{@code wrong_material} and {@code cast_material} (warnings) -- the loaded material makes no
+     *       part of this shape, or is only ever cast. Upstream leaves the output empty and says nothing,
+     *       which reads as a broken station. Shown whatever the amount, because no amount helps.
      * </ul>
      */
     public static Optional<StationMenu.Rejection> rejection(@Nullable HolderLookup.Provider registries,
@@ -305,13 +308,50 @@ public final class PartBuilderRecipes {
                             // for exactly that reason.
                             new ItemStack(output.getItem()).getHoverName())));
         }
-        return Optional.empty();
+        return registries == null || !output.isEmpty() ? Optional.empty()
+                : patternPart(pattern).flatMap(part -> wrongMaterial(registries, part, material1, material2));
     }
 
-    /** Whether {@code stack} would count as a material here if that material's group were on. */
+    /** Why the material in the slots can never become {@code part} here, or empty if it can. */
+    private static Optional<StationMenu.Rejection> wrongMaterial(HolderLookup.Provider registries, PartItem part,
+            ItemStack material1, ItemStack material2) {
+        Optional<ResourceLocation> carved = combinedMaterialValue(registries, material1, material2)
+                .map(CombinedMaterialMatch::id);
+        ResourceLocation id = carved.or(() -> castMaterial(registries, material1, MaterialFamily::materialEnabled))
+                .or(() -> castMaterial(registries, material2, MaterialFamily::materialEnabled)).orElse(null);
+        // A material no datapack defines is useless_tool_part's business.
+        if (id == null || lookupMaterial(registries, id).isEmpty()) {
+            return Optional.empty();
+        }
+        boolean fits = hasStatsFor(registries, id, part.kind());
+        return fits && carved.isPresent() ? Optional.empty()
+                : Optional.of(StationMenu.Rejection.warning(Component.translatable(
+                        fits ? "gui.forgeweave.part_builder.cast_material" : "gui.forgeweave.part_builder.wrong_material",
+                        MaterialDisplay.plainName(id), new ItemStack(part).getHoverName())));
+    }
+
+    /** The {@code cast_only} material {@code stack} is, among those {@code counts} keeps. This station takes none of them. */
+    private static Optional<ResourceLocation> castMaterial(HolderLookup.Provider registries, ItemStack stack,
+            Predicate<ResourceLocation> counts) {
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        return registries.lookup(Material.REGISTRY).flatMap(lookup -> lookup.listElements()
+                .filter(holder -> !craftableInPartBuilder(holder.value())
+                        && counts.test(holder.key().location())
+                        && unitValueAgainst(registries, holder.key().location(), stack) > 0)
+                .map(holder -> holder.key().location()).findFirst());
+    }
+
+    /**
+     * Whether {@code stack} is a material whose group is off, and no other. A {@code cast_only} one counts:
+     * nobody can cast it either, so "use a Casting Table" would send the player to a second dead end.
+     */
     private static boolean onlyDisabledMaterial(HolderLookup.Provider registries, ItemStack stack) {
+        Predicate<ResourceLocation> off = id -> !MaterialFamily.materialEnabled(id);
         return !stack.isEmpty() && materialValue(registries, stack).isEmpty()
-                && materialValue(registries, stack, id -> !MaterialFamily.materialEnabled(id)).isPresent();
+                && castMaterial(registries, stack, MaterialFamily::materialEnabled).isEmpty()
+                && (materialValue(registries, stack, off).isPresent() || castMaterial(registries, stack, off).isPresent());
     }
 
     /**
