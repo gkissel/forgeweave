@@ -51,6 +51,9 @@ public class ShurikenItem extends AmmoToolItem {
             boolean usedAmmo = useAmmo(stack, player, hand);
             ShurikenEntity thrown = new ShurikenEntity(ForgeweaveEntities.SHURIKEN.get(), level, player,
                     projectileStack(stack));
+            if (!usedAmmo) {
+                carryNoAmmo(thrown);
+            }
             // The bows' documented pickup rule (BowItem, M3.5): creative throws are CREATIVE_ONLY,
             // a throw that cost no ammo is DISALLOWED, everything else stays recoverable.
             if (player.hasInfiniteMaterials()) {

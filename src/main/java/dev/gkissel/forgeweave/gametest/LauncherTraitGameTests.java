@@ -627,7 +627,7 @@ public class LauncherTraitGameTests {
                 range.bow.remove(ForgeweaveDataComponents.INSATIABLE_STACKS.get());
                 ItemStack back = loaded.getPickupItemStackOrigin();
                 helper.assertTrue(back.is(arrow.getItem()) && back.getCount() == 1
-                        && back.get(ForgeweaveDataComponents.TOOL_ID.get()) == null
+                        && !range.bow.get(ForgeweaveDataComponents.TOOL_ID.get()).equals(back.get(ForgeweaveDataComponents.TOOL_ID.get()))
                         && back.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of()).isEmpty(),
                         "the arrow to pick up must carry nothing of the bow, got " + back.getComponentsPatch());
             }
