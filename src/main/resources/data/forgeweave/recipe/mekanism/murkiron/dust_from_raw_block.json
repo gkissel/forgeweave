@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "trackBMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:murkiron_dust"
+    }
+  ],
+  "type": "mekanism:enriching",
+  "input": {
+    "count": 1,
+    "tag": "c:storage_blocks/raw_murkiron"
+  },
+  "output": {
+    "count": 12,
+    "id": "forgeweave:murkiron_dust"
+  }
+}

@@ -30,8 +30,8 @@
       "textures": [
         "forgeweave:mortar_heat/alloy_caster_front", "forgeweave:mortar_heat/alloy_caster_front_active", "forgeweave:mortar_heat/alloy_caster_front_open",
         "forgeweave:mortar_heat/caster_hub_front", "forgeweave:mortar_heat/caster_hub_front_active", "forgeweave:mortar_heat/channel_in",
-        "forgeweave:mortar_heat/channel_out", "forgeweave:mortar_heat/energized_tank_side", "forgeweave:mortar_heat/energized_tank_side_overdrive",
-        "forgeweave:mortar_heat/energized_tank_top", "forgeweave:mortar_heat/energized_tank_top_overdrive", "forgeweave:mortar_heat/faucet",
+        "forgeweave:mortar_heat/channel_out", "forgeweave:mortar_heat/energized_tank_side",
+        "forgeweave:mortar_heat/energized_tank_top", "forgeweave:mortar_heat/faucet",
         "forgeweave:mortar_heat/seared_brace", "forgeweave:mortar_heat/seared_bricks", "forgeweave:mortar_heat/seared_caster_front",
         "forgeweave:mortar_heat/seared_caster_front_active", "forgeweave:mortar_heat/seared_chiseled_stone", "forgeweave:mortar_heat/seared_chute_side",
         "forgeweave:mortar_heat/seared_chute_top", "forgeweave:mortar_heat/seared_cobblestone", "forgeweave:mortar_heat/seared_cracked_bricks",

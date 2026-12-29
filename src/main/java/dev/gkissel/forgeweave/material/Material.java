@@ -19,8 +19,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -362,7 +362,8 @@ public record Material(
      * <p>Only {@code head}, {@code shaft} (issue #626: bone re-scopes {@code splitting} to its
      * arrow shafts, {@code TinkerMaterials:272}), {@code projectile} (issue #653), {@code armor}
      * (issue #676) and {@code fletching} (issue #1485: phantom membrane and wool make other parts too,
-     * and Featherglide and Leafsprung only work on an arrow) exist as scopes so far, because those are
+     * and Featherglide and Leafsprung only work on an arrow) exist as scopes so far, plus {@code shield},
+     * which is no part kind and has {@link #forShield}, because those are
      * the only ones Forgeweave's materials use; ponytail: the remaining {@link PartItem.Kind}s --
      * including issue #392's {@code BOW}/{@code BOWSTRING}, which fall back to {@code general} exactly
      * as upstream's {@code getAllTraitsForStats} does -- get a field when a material needs one, and
@@ -374,7 +375,7 @@ public record Material(
      */
     public record Traits(List<Identifier> general, List<Identifier> head,
             List<Identifier> shaft, List<Identifier> projectile, List<Identifier> armor,
-            List<Identifier> fletching) {
+            List<Identifier> fletching, List<Identifier> shield) {
 
         public static final Codec<Traits> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.listOf().optionalFieldOf("general", List.of()).forGetter(Traits::general),
@@ -383,8 +384,16 @@ public record Material(
                 Identifier.CODEC.listOf().optionalFieldOf("projectile", List.of())
                         .forGetter(Traits::projectile),
                 Identifier.CODEC.listOf().optionalFieldOf("armor", List.of()).forGetter(Traits::armor),
-                Identifier.CODEC.listOf().optionalFieldOf("fletching", List.of()).forGetter(Traits::fletching))
+                Identifier.CODEC.listOf().optionalFieldOf("fletching", List.of()).forGetter(Traits::fletching),
+                Identifier.CODEC.listOf().optionalFieldOf("shield", List.of()).forGetter(Traits::shield))
                 .apply(instance, Traits::new));
+
+        /** No shield list, which is every material but magma slime. */
+        public Traits(List<Identifier> general, List<Identifier> head,
+                List<Identifier> shaft, List<Identifier> projectile, List<Identifier> armor,
+                List<Identifier> fletching) {
+            this(general, head, shaft, projectile, armor, fletching, List.of());
+        }
 
         /** The pre-#1485 shape: no fletching-scoped list, which is every material that makes no fletching. */
         public Traits(List<Identifier> general, List<Identifier> head,
@@ -438,9 +447,18 @@ public record Material(
             return general;
         }
 
+        /**
+         * What any part of a shield grants. A shield defends, so that is what worn armor gets, unless the
+         * material names traits for a shield: some work only in the hand that blocks, and an armor list
+         * can't hold those without showing one that does nothing worn.
+         */
+        public List<Identifier> forShield() {
+            return shield.isEmpty() ? forPart(PartItem.Kind.PLATING) : shield;
+        }
+
         /** Every trait id this material can grant through any part, de-duplicated. */
         public List<Identifier> all() {
-            return Stream.of(general, head, shaft, projectile, armor, fletching).flatMap(List::stream).distinct().toList();
+            return Stream.of(general, head, shaft, projectile, armor, fletching, shield).flatMap(List::stream).distinct().toList();
         }
     }
 

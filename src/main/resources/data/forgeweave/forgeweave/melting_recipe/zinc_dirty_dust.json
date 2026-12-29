@@ -2,6 +2,7 @@
   "input": "#c:dirty_dusts/zinc",
   "fluid": "forgeweave:molten_zinc",
   "amount": 144,
+  "processed_ore": true,
   "temperature": 1200,
   "neoforge:conditions": [
     {

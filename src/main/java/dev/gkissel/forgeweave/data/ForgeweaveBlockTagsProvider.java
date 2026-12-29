@@ -194,6 +194,8 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
         // knows about).
         tag(cTag("storage_blocks/cobalt")).add(ForgeweaveBlocks.COBALT_BLOCK.get());
         tag(cTag("storage_blocks/ardite")).add(ForgeweaveBlocks.ARDITE_BLOCK.get());
+        tag(cTag("storage_blocks/raw_cobalt")).add(ForgeweaveBlocks.RAW_COBALT_BLOCK.get()); // #1709
+        tag(cTag("storage_blocks/raw_ardite")).add(ForgeweaveBlocks.RAW_ARDITE_BLOCK.get()); // #1709
         tag(cTag("storage_blocks/manyullyn")).add(ForgeweaveBlocks.MANYULLYN_BLOCK.get());
         tag(cTag("storage_blocks/rose_gold")).add(ForgeweaveBlocks.ROSE_GOLD_BLOCK.get());
         tag(cTag("storage_blocks/steel")).add(ForgeweaveBlocks.STEEL_BLOCK.get());
@@ -209,7 +211,8 @@ public class ForgeweaveBlockTagsProvider extends BlockTagsProvider {
                 .addTag(cTag("storage_blocks/manyullyn")).addTag(cTag("storage_blocks/rose_gold"))
                 .addTag(cTag("storage_blocks/steel")).addTag(cTag("storage_blocks/knightslime"))
                 .addTag(cTag("storage_blocks/pig_iron")).addTag(cTag("storage_blocks/amethyst_bronze"))
-                .addTag(cTag("storage_blocks/queens_slime")).addTag(cTag("storage_blocks/hepatizon"));
+                .addTag(cTag("storage_blocks/queens_slime")).addTag(cTag("storage_blocks/hepatizon"))
+                .addTag(cTag("storage_blocks/raw_cobalt")).addTag(cTag("storage_blocks/raw_ardite"));
 
         // #839/#877 -- Track B's ore family (M6 epic #824): tool-tier gating per material. #877 (the
         // JC10 reversal) mints three rungs above netherite, so an ore at one of those rungs is denied

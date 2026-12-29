@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enderio"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "enderIoRecipes"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "modernMaterials"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:hepatizon_dust"
+    }
+  ],
+  "type": "enderio:sag_milling",
+  "input": "#c:ingots/hepatizon",
+  "outputs": [
+    {
+      "item": {
+        "id": "forgeweave:hepatizon_dust",
+        "count": 1
+      }
+    }
+  ],
+  "energy": 2400,
+  "bonus": "none"
+}

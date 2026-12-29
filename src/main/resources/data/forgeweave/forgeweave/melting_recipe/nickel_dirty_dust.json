@@ -2,6 +2,7 @@
   "input": "#c:dirty_dusts/nickel",
   "fluid": "forgeweave:molten_nickel",
   "amount": 144,
+  "processed_ore": true,
   "temperature": 1200,
   "neoforge:conditions": [
     {

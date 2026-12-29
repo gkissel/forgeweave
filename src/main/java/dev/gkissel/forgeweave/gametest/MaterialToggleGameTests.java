@@ -155,6 +155,33 @@ public class MaterialToggleGameTests {
         helper.succeed();
     }
 
+    /** Netherite is only ever cast, and with its group off it can't be cast either: the bench says it is off. */
+    @GameTest(template = "empty")
+    public static void thePartBuilderSaysACastMaterialIsSwitchedOff(GameTestHelper helper) {
+        ItemStack pattern = new ItemStack(ForgeweaveItems.PATTERN_PICKAXE_HEAD.get());
+        ItemStack netherite = new ItemStack(Items.NETHERITE_INGOT, 2);
+        ItemStack iron = new ItemStack(Items.IRON_INGOT, 2);
+        assertSaysCast(helper, pattern, netherite, "netherite with its group on");
+        for (ModConfigSpec.BooleanValue option : List.of(ForgeweaveConfig.MODERN_MATERIALS, ForgeweaveConfig.CLASSIC)) {
+            with(option, option == ForgeweaveConfig.CLASSIC, () -> {
+                for (int slot = 0; slot < 2; slot++) {
+                    assertSaysDisabled(helper, PartBuilderRecipes.rejection(helper.getLevel().registryAccess(), pattern,
+                            slot == 0 ? netherite : ItemStack.EMPTY, slot == 1 ? netherite : ItemStack.EMPTY, ItemStack.EMPTY)
+                            .orElse(null), "the Part Builder with netherite in slot " + slot);
+                }
+                assertSaysCast(helper, pattern, iron, "iron, which is in no group");
+            });
+        }
+        helper.succeed();
+    }
+
+    private static void assertSaysCast(GameTestHelper helper, ItemStack pattern, ItemStack material, String what) {
+        StationMenu.Rejection said = PartBuilderRecipes.rejection(helper.getLevel().registryAccess(), pattern, material,
+                ItemStack.EMPTY, ItemStack.EMPTY).orElse(null);
+        helper.assertTrue(said != null && said.message().getContents() instanceof TranslatableContents t
+                && t.getKey().equals("gui.forgeweave.part_builder.cast_material"), what + " must be sent to the Casting Table, got " + said);
+    }
+
     /** Each toggle stops assembly out of its own group alone, and classic stops both. */
     @GameTest(template = "empty")
     public static void theToolStationRefusesPartsOfASwitchedOffGroupAndNoOther(GameTestHelper helper) {
