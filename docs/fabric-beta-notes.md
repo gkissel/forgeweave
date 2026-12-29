@@ -9,5 +9,4 @@ What is missing or different compared with NeoForge:
 - JEI shows Forgeweave's crafting recipes on a server only if the server has JEI too.
 - A computer from CC: Tweaked cannot move fluids in or out of our tanks. It can read and control the smeltery, the faucet and the casting tables.
 - When another mod pumps molten metal, it trades by the ingot: 144 mB in Forgeweave for a ninth of a bucket outside.
-- With a graves mod such as Universal Graves, a soulbound tool goes into the grave with your other items. It comes back whole when you open the grave.
 - Tooltips give knockback resistance the vanilla way, such as +0.13 where NeoForge says 1.25%.

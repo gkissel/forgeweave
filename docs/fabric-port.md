@@ -144,7 +144,6 @@ Speed, three runs each with the loaders taking turns on a PC that was doing othe
 - No person has played it yet. The bot does what we thought of.
 - Nobody has tried more than two players at once.
 - Forgeweave's config screen has been opened by a test, not from Mod Menu's own list.
-- With a graves mod a soulbound tool goes into the grave. Taking it out of the inventory before the mod looks would fix that.
 - The small differences in gameplay events are in `docs/fabric-hooks.md`, with the gameplay mods tried on a server.
 
 ## Decisions players would notice
