@@ -316,8 +316,8 @@ public class PlayerlessSmithingGameTests {
             ItemStack tool = wellUsed(helper, broken);
             for (boolean forge : new boolean[] {false, true}) {
                 StationResult swap = sameAsThePlayer(helper, forge, tool, part("pickaxe_head", "steel"));
-                helper.assertTrue(swap.action() == StationResult.Action.SWAP_PARTS && ForgeweaveSmithing.gear()
-                        .partMaterial(swap.returned().getFirst()).equals(Optional.of(id("stone"))), "the stone head comes back, got " + swap);
+                helper.assertTrue(swap.action() == StationResult.Action.SWAP_PARTS && swap.returned().isEmpty(),
+                        "a damaged tool uses up the stone head, got " + swap);
                 for (DataComponentType<?> kept : List.of(ForgeweaveDataComponents.TOOL_LEVEL.get(), ForgeweaveDataComponents.MODIFIERS.get(),
                         ForgeweaveDataComponents.REPAIR_COUNT.get(), DataComponents.CUSTOM_NAME, DataComponents.ENCHANTMENTS)) {
                     helper.assertTrue(Objects.equals(tool.get(kept), swap.output().get(kept)),
