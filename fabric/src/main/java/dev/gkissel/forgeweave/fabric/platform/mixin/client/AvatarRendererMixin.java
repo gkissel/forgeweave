@@ -18,7 +18,7 @@ import dev.gkissel.forgeweave.fabric.client.AvatarRenderStateModifier;
 import dev.gkissel.forgeweave.fabric.client.ClientRegistrationEvents;
 import dev.gkissel.forgeweave.fabric.client.IClientItemExtensions;
 
-/** Asks our items how a player holds them. */
+/** Asks our items how a player holds them, and tilts a swimmer in our fluids as in water. */
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRendererMixin<T extends Avatar & ClientAvatarEntity> {
     @Inject(method = "getArmPose(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/client/model/HumanoidModel$ArmPose;",
@@ -35,6 +35,7 @@ abstract class AvatarRendererMixin<T extends Avatar & ClientAvatarEntity> {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("RETURN"))
     private void forgeweave$modify(T avatar, AvatarRenderState state, float partialTick, CallbackInfo info) {
+        state.isInWater |= avatar.isInSwimmableLiquid(); // a swimmer points where they look
         AvatarRenderStateModifier.run(avatar, state);
     }
 }

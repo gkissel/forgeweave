@@ -99,10 +99,12 @@ final class Recast {
         }
         Vec3 way = bot.get(() -> bot.mc().player.position().subtract(from));
         boolean swims = bot.get(() -> bot.mc().player.isSwimming());
+        boolean tilts = bot.get(() -> bot.mc().getEntityRenderDispatcher().getRenderer(bot.mc().player)
+                .createRenderState(bot.mc().player, 1) instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState state && state.isInWater);
         for (var key : keys) {
             bot.key(key, false);
         }
-        return Math.round(way.z * 10) / 10.0 + " along and " + Math.round(way.y * 10) / 10.0 + " up" + (swims ? " swimming" : "");
+        return Math.round(way.z * 10) / 10.0 + " along and " + Math.round(way.y * 10) / 10.0 + " up" + (swims ? " swimming" : "") + (swims && tilts ? " and tilted" : "");
     }
 
     /** Everything the game asks before it lets a player sprint or swim. */
