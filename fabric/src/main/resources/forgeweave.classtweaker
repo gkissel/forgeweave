@@ -81,3 +81,4 @@ accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Chan
 inject-interface	net/minecraft/network/Connection	dev/gkissel/forgeweave/fabric/network/ConnectionExtension
 inject-interface	net/minecraft/client/KeyMapping	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Keys
 accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;
+accessible	field	net/minecraft/client/renderer/LevelRenderer	cullingFrustum	Lnet/minecraft/client/renderer/culling/Frustum;

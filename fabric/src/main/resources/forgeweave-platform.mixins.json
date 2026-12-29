@@ -37,7 +37,8 @@
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",
     "client.ModelBakeryMixin",
-    "client.PlayerRendererMixin"
+    "client.PlayerRendererMixin",
+    "client.TextureAtlasMixin"
   ],
   "injectors": {
     "defaultRequire": 1
