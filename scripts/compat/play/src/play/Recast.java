@@ -25,9 +25,13 @@ final class Recast {
     void run() {
         bot.join(System.getProperty("play.server"));
         bot.command("gamemode survival");
-        crossbow();
+        if (!Boolean.getBoolean("play.trace")) {
+            crossbow();
+        }
         swim();
-        walls();
+        if (!Boolean.getBoolean("play.trace")) {
+            walls();
+        }
         bot.leave();
     }
 
@@ -63,18 +67,66 @@ final class Recast {
 
     /** The server laid a pool of blood three deep at 30 -60 0, ten blocks to the south. */
     private void swim() {
-        for (String fluid : new String[] {"forgeweave:blood", "water"}) {
+        var keys = bot.mc().options;
+        bot.command("effect give @s fire_resistance 9999 0 true");
+        bot.command("effect give @s resistance 9999 4 true");
+        for (String fluid : new String[] {"forgeweave:blood", "forgeweave:molten_iron", "water"}) {
             bot.command("fill 30 -60 0 34 -58 14 " + fluid);
-            bot.command("tp @s 32.5 -59 1.5 0 0");
-            bot.ticks(40);
-            bot.command("tp @s 32.5 -59 1.5 0 0");
-            bot.ticks(5);
-            double from = bot.get(() -> bot.mc().player.getZ());
-            bot.key(bot.mc().options.keyUp, true);
-            bot.ticks(20);
-            bot.key(bot.mc().options.keyUp, false);
-            bot.log("walked " + Math.round((bot.get(() -> bot.mc().player.getZ()) - from) * 100) / 100.0 + " blocks in 20 ticks through " + fluid);
+            bot.log("in " + fluid + ": walks " + moved(-59, 0, 20, keys.keyUp) + ", sprints " + moved(-60, 0, 40, keys.keyUp, keys.keySprint)
+                    + ", dives " + moved(-58, 0, 12, keys.keyShift) + ", comes up " + moved(-60, 0, 20, keys.keyJump)
+                    + ", sprints down " + moved(-58, 40, 20, keys.keyUp, keys.keySprint));
         }
+        bot.command("effect clear @s");
+    }
+
+    /** How far these keys take the player in so many ticks, and whether that was a swim. */
+    private String moved(int y, int pitch, int ticks, net.minecraft.client.KeyMapping... keys) {
+        bot.command("tp @s 32.5 " + y + " 1.5 0 " + pitch);
+        bot.ticks(20);
+        bot.command("tp @s 32.5 " + y + " 1.5 0 " + pitch);
+        bot.ticks(4);
+        Vec3 from = bot.get(() -> bot.mc().player.position());
+        for (var key : keys) {
+            bot.key(key, true);
+        }
+        if (Boolean.getBoolean("play.trace")) {
+            for (int tick = 0; tick < ticks; tick++) {
+                bot.log(bot.get(this::trace));
+                bot.ticks(1);
+            }
+        } else {
+            bot.ticks(ticks);
+        }
+        Vec3 way = bot.get(() -> bot.mc().player.position().subtract(from));
+        boolean swims = bot.get(() -> bot.mc().player.isSwimming());
+        for (var key : keys) {
+            bot.key(key, false);
+        }
+        return Math.round(way.z * 10) / 10.0 + " along and " + Math.round(way.y * 10) / 10.0 + " up" + (swims ? " swimming" : "");
+    }
+
+    /** Everything the game asks before it lets a player sprint or swim. */
+    private String trace() {
+        var player = bot.mc().player;
+        StringBuilder line = new StringBuilder("  z " + Math.round(player.getZ() * 1000) / 1000.0 + " " + player.getPose());
+        for (String question : new String[] {"isSprinting", "isSwimming", "isInWater", "isUnderWater", "isInSwimmableLiquid", "isMovingSlowly",
+                "isMobilityRestricted", "hasEnoughFoodToDoExhaustiveManoeuvres", "isSlowDueToUsingItem", "canStartSprinting",
+                "shouldStopRunSprinting", "shouldStopSwimSprinting", "onGround"}) {
+            for (Class<?> type = player.getClass(); type != Object.class; type = type.getSuperclass()) {
+                try {
+                    var method = type.getDeclaredMethod(question);
+                    method.setAccessible(true);
+                    line.append((boolean) method.invoke(player) ? " +" + question : "");
+                    break;
+                } catch (NoSuchMethodException above) {
+                    // a superclass has it
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException(failure);
+                }
+            }
+        }
+        return line + (player.horizontalCollision ? " +collides" : "") + (player.input.hasForwardImpulse() ? " +forward" : "")
+                + (player.input.keyPresses.sprint() ? " +key" : "");
     }
 
     private void walls() {

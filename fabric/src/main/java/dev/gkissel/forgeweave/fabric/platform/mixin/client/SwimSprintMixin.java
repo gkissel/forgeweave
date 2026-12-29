@@ -19,4 +19,11 @@ abstract class SwimSprintMixin {
     private boolean forgeweave$startsSwimming(boolean underWater) {
         return underWater || ((LocalPlayer) (Object) this).isEyeInSwimmableFluid();
     }
+
+    /** As in water, there is no sprint while the head is out. */
+    @ModifyExpressionValue(method = "isSprintingPossible", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isInShallowWater()Z"))
+    private boolean forgeweave$isShallow(boolean shallowWater) {
+        LocalPlayer self = (LocalPlayer) (Object) this;
+        return shallowWater || self.isInSwimmableFluid() && !self.isEyeInSwimmableFluid();
+    }
 }
