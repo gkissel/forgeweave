@@ -63,7 +63,7 @@ def family_of(material: str) -> str:
     if any(word in material for word in ("stone", "basalt", "flint", "obsidian", "netherrack",
                                           "quakestone", "prismarine", "brim", "shale")):
         return "pedra"
-    if any(word in material for word in ("crystal", "quartz", "gem", "emerald", "amethyst",
+    if any(word in material for word in ("crystal", "quartz", "gem", "diamond", "emerald", "amethyst",
                                           "fluorite", "zanite", "gravitite", "fluix", "prosperity")):
         return "cristal"
     if any(word in material for word in ("bone", "fur", "leather", "chitin", "feather", "cactus",

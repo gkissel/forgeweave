@@ -997,9 +997,9 @@ The settings sync when a player joins a server (maintainer decision, 2026-12-22)
 
 When both are true, the second case comes first and the first applies after the restart. The screen needs a server and a client that both have this feature. If either is older, the player gets NeoForge's own disconnect message, which lists every missing item.
 
-**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 48 of the 84 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
+**D-M8-28: two groups of materials can be switched off (issue [#1336](https://github.com/gkissel/forgeweave/issues/1336)).** Tinkers' Construct 2 never had 49 of the 85 materials that load without another mod. They now sit behind two options in `content-server.toml`, both on by default, and `general.classic` turns both off:
 
-- `modernMaterials`: amethyst, amethyst bronze, ancient, bamboo, basalt, chorus, emerald, hepatizon, leather, nahuatl, necrotic bone, netherite, phantom membrane, queen's slime, rose gold, seared stone, slimewood and wool. Leather and wool are older than 1.12, but Tinkers' Construct 2 made no parts from them.
+- `modernMaterials`: amethyst, amethyst bronze, ancient, bamboo, basalt, chorus, diamond, emerald, hepatizon, leather, nahuatl, necrotic bone, netherite, phantom membrane, queen's slime, rose gold, seared stone, slimewood and wool. Leather and wool are older than 1.12, but Tinkers' Construct 2 made no parts from them.
 - `trackBMaterials`: the 11 Track B ores, their 18 alloys and atomic matter alloy. Off also stops the ores from generating, whatever `genTrackBOres` says.
 
 This is a second exception to D-M8-5's "materials are never toggled", and it keeps the reason for that rule. A material is never removed from the registry. With its group off, the stations, the smeltery, the crafting table and the planner refuse to make anything new of it, and the creative tabs, recipe viewers and book stop listing it. Tools, armor and parts that already exist keep their look and stats and can be repaired. No single material has an option, and a compat material is still gated by its own mod.
@@ -1074,6 +1074,25 @@ A block of bamboo is worth the nine bamboo it is crafted from. Bamboo planks, st
 Featherglide and Leafsprung do nothing except on an arrow, and until now a material could not give its fletching a trait of its own. `traits.fletching` is that list. It is optional and works like `traits.shaft`.
 
 All four are in the `modernMaterials` group (D-M8-28), so `general.classic` turns them off.
+
+### Diamond ([#1710](https://github.com/gkissel/forgeweave/issues/1710), maintainer decision, 2026-12-29)
+
+A player asked for diamond tools made in the smeltery. Tinkers' Construct 2 has diamond as a modifier only and melts none. The maintainer's decision: diamond is a material, shaped at the Part Builder and **never melted**. The modifier stays as it is.
+
+| | Diamond |
+| --- | --- |
+| Head durability / mining speed / attack damage | 700 / 7.5 / 4.0 |
+| Handle, extra, bow limb | 0.9 / 60, 60, 0.7 / 1.2 / 2.5 |
+| Plating | vanilla's diamond set: 3 / 8 / 6 / 3, toughness 2 a piece, durability 363 / 528 / 495 / 429 |
+| Mining level | Obsidian |
+| Traits | Armor Breaker on tools, Melee Protection on armor, the pair certus quartz has |
+
+- **One diamond is one ingot's worth, and a block is nine.** A full set costs 24 diamonds, as in vanilla. An emerald stays at 666, the 4.6 ingots it melts into, because that price is older than this decision.
+- The ingredient is the item `minecraft:diamond` and not `c:gems/diamond`, for the reason leather's is: other mods put gems of their own in shared tags.
+- It lasts long and mines well, and steel still hits harder.
+- A diamond on a worn diamond tool repairs it. On an undamaged one it is the modifier, which gives 500 durability, 1 attack damage and 0.5 mining speed there and no mining level, because the head has the modifier's highest level already. Emerald works the same way.
+- Emerald keeps melting because Tinkers' Construct 2 melts it. No emerald part was ever cast: molten emerald pours back into gems and blocks.
+- It is in the `modernMaterials` group (D-M8-28), so `general.classic` turns it off. The modifier is upstream's and stays on.
 
 ### The spear ([#1261](https://github.com/gkissel/forgeweave/issues/1261))
 
