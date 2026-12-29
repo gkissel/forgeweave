@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enderio"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "enderIoRecipes"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "forgeweave:pig_iron_dust"
+    }
+  ],
+  "type": "enderio:sag_milling",
+  "input": "#c:ingots/pig_iron",
+  "outputs": [
+    {
+      "item": {
+        "id": "forgeweave:pig_iron_dust",
+        "count": 1
+      }
+    }
+  ],
+  "energy": 2400,
+  "bonus": "none"
+}

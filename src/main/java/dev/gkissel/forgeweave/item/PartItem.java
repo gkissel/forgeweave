@@ -253,11 +253,11 @@ public class PartItem extends Item {
     }
 
     /**
-     * The stat block this part draws from its material. Package-private since issue #380:
-     * {@code ToolTooltip}'s per-part Shift sections show the same block for the part in each slot,
-     * so the two views of "what this part contributes" stay one method.
+     * The stat block this part draws from its material. {@code ToolTooltip}'s per-part Shift sections
+     * and the Part Builder's panel show the same block, so every view of "what this part contributes"
+     * stays one method.
      */
-    List<Component> stats(Material material) {
+    public List<Component> stats(Material material) {
         return switch (kind) {
             case HEAD -> headStats(material);
             case HANDLE -> StationText.handleStats(material);
