@@ -761,6 +761,9 @@ def modpack(options):
     passed = False
     try:
         bound = saved_item('m7_tool_level').replace('"forgeweave:modifiers":[', '"forgeweave:modifiers":[{id:"forgeweave:soulbound",level:1},', 1)
+        # The fixtures lack the component that makes a tool mine, because their unit test cannot read it.
+        bound = bound.replace('components:{', 'components:{"minecraft:tool":{rules:[{blocks:"#minecraft:incorrect_for_iron_tool",correct_for_drops:0b},'
+                              '{blocks:"#minecraft:mineable/pickaxe",correct_for_drops:1b,speed:6.0f}]},', 1)
         gear = [bound, saved_item('m4_3_armor_boots'), saved_item('m4_3_armor_chestplate'), saved_item('m3_5_tool_broadsword_smite_necrotic'),
                 saved_item('m3_5_tool_longbow'), saved_item('m735_heavy_helmet')]
         lines = ['gamerule spawn_mobs false', 'gamerule advance_time false', 'forceload add -32 -32 48 48',

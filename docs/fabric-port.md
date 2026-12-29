@@ -123,7 +123,7 @@ Counted on 2026-12-29.
 | `deaths` | Every item is back after a death far from the spawn point, as on NeoForge |
 | `recast` | The tier change looks as on NeoForge, a crossbow let go at once loads 6 times out of 6, and walking, sprinting and diving in blood and molten iron give NeoForge's numbers |
 | `shaders` | Smeltery, molten metal, armor and the tier change with Sodium, Iris and the BSL shader pack |
-| `modpack` | The 49 mods of `packs/fabric-popular.txt`: the stations and the smeltery open, a grave gives every piece back once, a backpack keeps a tool as it is, VEIN |
+| `modpack` | The 49 mods of `packs/fabric-popular.txt`: the stations and the smeltery open, a grave gives every piece back once, a backpack keeps a tool as it is, and Veinminer takes a vein of 10 ores with our pickaxe as with a vanilla one |
 | `computer` | All 54 checks of a CC: Tweaked computer and a turtle at a smeltery |
 | Memory | The server held 244 MB after a collection at the start of the survival run and 250 MB at its end |
 
@@ -134,7 +134,11 @@ Speed, three runs each with the loaders taking turns on a PC that was doing othe
 | Server tick, large smeltery and 20 mobs in combat | 1.41 to 1.78 ms | 1.23 to 1.62 ms |
 | Server tick, large smeltery alone | 0.21 to 0.38 ms | 0.29 to 0.54 ms |
 | Server start with Forgeweave | 30 to 37 s | 37 to 57 s |
-FRAMES
+| Client start | 29 to 33 s | 27 to 43 s |
+| Frame beside the large smeltery | 1.8 to 3.0 ms | 2.1 to 2.2 ms |
+| Frame beside the 20 mobs in combat | 1.9 to 2.3 ms | 1.3 to 2.5 ms |
+| Frame looking at open ground | 1.24 ms | 1.24 ms |
+
 ## What is missing
 
 - No person has played it yet. The bot does what we thought of.
