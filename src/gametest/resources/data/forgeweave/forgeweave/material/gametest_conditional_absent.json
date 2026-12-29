@@ -14,9 +14,9 @@
     "general": ["forgeweave:ecological"]
   },
   "crafting_items": [
-    { "ingredient": "minecraft:diamond", "value": 144 }
+    { "ingredient": "minecraft:disc_fragment_5", "value": 144 }
   ],
-  "repair_item": "minecraft:diamond",
+  "repair_item": "minecraft:disc_fragment_5",
   "color": "#8E661B",
   "neoforge:conditions": [
     { "type": "neoforge:mod_loaded", "modid": "forgeweave_gametest_nonexistent_mod" }

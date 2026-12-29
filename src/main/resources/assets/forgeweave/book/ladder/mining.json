@@ -43,7 +43,7 @@
     {
       "tier": "diamond",
       "needs": ["modern", "track_b"],
-      "heads": ["forgeweave:amethyst", "forgeweave:emerald", "forgeweave:fulmenite"],
+      "heads": ["forgeweave:amethyst", "forgeweave:emerald", "forgeweave:diamond", "forgeweave:fulmenite"],
       "mines": [
         {"item": "minecraft:obsidian"},
         {"item": "minecraft:ancient_debris", "where": "nether"}
@@ -53,7 +53,7 @@
       "tier": "diamond",
       "unless": ["modern", "track_b"],
       "note": "diamond_short",
-      "heads": ["forgeweave:steel", "forgeweave:amethyst", "forgeweave:emerald", "forgeweave:fulmenite"],
+      "heads": ["forgeweave:steel", "forgeweave:amethyst", "forgeweave:emerald", "forgeweave:diamond", "forgeweave:fulmenite"],
       "mines": [
         {"item": "minecraft:obsidian"},
         {"item": "minecraft:ancient_debris", "where": "nether"}

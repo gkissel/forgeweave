@@ -1452,6 +1452,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.part_builder.useless_tool_part",
                 "This part cannot be used to craft any tool! Either the material %s is missing some "
                         + "information, or no tool uses a %s in its crafting.");
+        // The material's name, then the part's. Upstream leaves the output empty and says nothing.
+        add("gui.forgeweave.part_builder.wrong_material",
+                "%s can't be made into this part: %s. Try another material.");
+        add("gui.forgeweave.part_builder.cast_material",
+                "%s isn't carved here. Use a Casting Table to make this part: %s.");
 
         // The Modifier Worktable (issue #1057).
         add("gui.forgeweave.worktable.info",
@@ -1877,6 +1882,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
 
         // #873 -- the two unconditional vanilla-gem materials (PlusTiC/Moar pickup batch, maintainer
         // decision recorded on issue #873's comments).
+        // #1710 -- carved like emerald, and never melted.
+        add("material.forgeweave.diamond", "Diamond");
         add("material.forgeweave.emerald", "Emerald");
         add("material.forgeweave.amethyst", "Amethyst");
 
@@ -2968,6 +2975,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // upstream row; "Block of Rose Gold" follows the same vanilla "Block of <Metal>" convention.
         addBlock(ForgeweaveBlocks.COBALT_BLOCK, "Block of Cobalt");
         addBlock(ForgeweaveBlocks.ARDITE_BLOCK, "Block of Ardite");
+        addBlock(ForgeweaveBlocks.RAW_COBALT_BLOCK, "Block of Raw Cobalt"); // #1709
+        addBlock(ForgeweaveBlocks.RAW_ARDITE_BLOCK, "Block of Raw Ardite"); // #1709
         addBlock(ForgeweaveBlocks.MANYULLYN_BLOCK, "Block of Manyullyn");
         addBlock(ForgeweaveBlocks.ROSE_GOLD_BLOCK, "Block of Rose Gold");
         addBlock(ForgeweaveBlocks.STEEL_BLOCK, "Block of Steel");
@@ -3659,9 +3668,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Built from a blank pattern over a log. Lay a stamped pattern and a non-metal material "
                         + "on it and it carves the material into that part, showing the cost and the "
                         + "finished part's stats before you commit.\n\n"
-                        + "Costs are quoted in ingots' worth, and one ingot's worth is 144 units. A "
+                        + "Costs are quoted in ingots' worth. A "
                         + "head costs two ingots' worth, a handle or a binding one, a sign plate or a "
-                        + "pan or a tough rod three, and a large head eight.\n\n"
+                        + "pan or a tough rod three, and a large head eight. Armor is carved here too: "
+                        + "a helmet plating costs three, a chestplate six, leggings five, boots two and a "
+                        + "maille two.\n\n"
                         + "Non-metals are priced the same way. A plank and a cobblestone are each "
                         + "worth one ingot, a stick half of one, and a log four. So a head, a handle "
                         + "and a binding come to four ingots' worth: one log, or four cobblestone.\n\n"
@@ -3804,10 +3815,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("book.forgeweave.armor.parts.title", "What Each Part Gives");
         add("book.forgeweave.armor.parts.text",
                 "A light piece is two parts, a heavy one three.\n\nThe plating gives armor and "
-                        + "durability. Each of the four pieces has its own plating shape, and only sturdy "
-                        + "materials make one.\n\nThe maille is the chain worn underneath. It gives toughness "
-                        + "and knockback resistance. Softer materials such as vine, bone and cactus can be "
-                        + "woven into it, and those have neither.\n\nThe large plate is the third part of a "
+                        + "durability. Each of the four pieces has its own plating shape, and every "
+                        + "material that makes a tool head makes all four.\n\nThe maille is the chain worn "
+                        + "underneath. It gives toughness and knockback resistance. Nearly all of those "
+                        + "materials make it too. So do vine and blue slime vine, which are too soft for "
+                        + "plating and give neither.\n\nThe large plate is the third part of a "
                         + "heavy piece. It adds 40% more armor, counted from its own material.\n\nMix them "
                         + "freely. A maille or large plate better than the plating counts in full. A worse "
                         + "one takes away only 25% of the difference.\n\nEvery part gives its material's "
@@ -3830,9 +3842,12 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #1105: the armor way in, previously a clause inside the casting page.
         add("book.forgeweave.armor.first_set.title", "Your First Set");
         add("book.forgeweave.armor.first_set.text",
-                "You do not need a smeltery to wear this armor. Seared stone carves in the Part "
-                        + "Builder, plating and maille both, and a seared stone set is built at the "
-                        + "Tool Station like any other.\n\n"
+                "You do not need a smeltery to wear this armor. Whatever the Part Builder carves "
+                        + "into a tool head it carves into plating too, and into maille, all but paper. "
+                        + "A set of wood takes 24 planks and protects less than leather. Stone, flint and "
+                        + "bone protect a little more.\n\n"
+                        + "Seared stone is the first set worth keeping, built at the Tool Station like any "
+                        + "other.\n\n"
                         + "One seared brick is one ingot's worth, so a helmet plating is three bricks, "
                         + "a chestplate six, leggings five, boots two, and each maille two. A full set "
                         + "with maille under every piece is twenty-four seared bricks, which is twelve "
@@ -3842,12 +3857,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "piece worn, which is the one thing a set this cheap is genuinely good at.\n\n"
                         + "Those same carved parts are what the metal era is built on: set one on a "
                         + "Casting Table, pour gold over it, and the cast you keep will take any metal "
-                        + "afterwards. Obsidian, amethyst, emerald and nahuatl carve into plating too, "
-                        + "once you have them.");
+                        + "afterwards. Obsidian, amethyst, emerald and nahuatl make stronger sets, once "
+                        + "you have them.");
         add("book.forgeweave.armor.first_set_no_modern.title", "Your First Set");
         add("book.forgeweave.armor.first_set_no_modern.text",
-                "You do not need a smeltery to wear this armor. Obsidian carves into plating in the Part "
-                        + "Builder, and softer materials such as vine, bone and cactus weave into maille.\n\n"
+                "You do not need a smeltery to wear this armor. Whatever the Part Builder carves "
+                        + "into a tool head it carves into plating too, and into maille, all but paper. "
+                        + "A set of wood takes 24 planks and protects less than leather. Stone, flint and "
+                        + "bone protect a little more, and obsidian comes close to diamond.\n\n"
                         + "Carved parts are also what the metal era is built on: set one on a Casting "
                         + "Table, pour gold over it, and the cast you keep will take any metal afterwards.");
         add("book.forgeweave.armor.traits.title", "Armor Traits");

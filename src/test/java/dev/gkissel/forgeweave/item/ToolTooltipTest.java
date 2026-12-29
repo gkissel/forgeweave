@@ -533,7 +533,7 @@ class ToolTooltipTest {
     /** A trait on two parts is explained once and marked on the second; one that needs a tool says so. */
     @Test
     void anArmorTooltipSaysWhichTraitsAddNothing() throws IOException {
-        HolderLookup.Provider registries = ShippedMaterials.registries();
+        HolderLookup.Provider registries = ShippedMaterials.registries("flint");
         ToolAssemblyRecipes.Entry entry = ToolAssemblyRecipes.ENTRIES.stream()
                 .filter(row -> row.constants() == ToolConstants.HEAVY_CHESTPLATE).findFirst().orElseThrow();
         for (String[] expected : new String[][] {{"cobalt", "repeated"}, {"flint", "idle_on_armor"}}) {
