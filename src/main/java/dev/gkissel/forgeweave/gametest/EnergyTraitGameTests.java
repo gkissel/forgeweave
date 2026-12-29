@@ -1,8 +1,10 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -10,6 +12,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -147,29 +150,44 @@ public class EnergyTraitGameTests {
         ItemStack pickaxe = pickaxe(List.of(traitId("energized"), traitId("solar_recharge")), 1000);
 
         level.setDayTime(6000); // noon
-        helper.runAfterDelay(5, () -> {
-            pickaxe.getItem().inventoryTick(pickaxe, level, player, 0, false);
-            int afterDaylight = EnergyBuffer.stored(pickaxe);
-            helper.assertTrue(afterDaylight == 2,
-                    "expected 2 FE gained on one daylight tick under open sky, got " + afterDaylight);
+        level.updateSkyBrightness();
+        finishLightUpdates(level, pos);
+        pickaxe.getItem().inventoryTick(pickaxe, level, player, 0, false);
+        int afterDaylight = EnergyBuffer.stored(pickaxe);
+        helper.assertTrue(afterDaylight == 2,
+                "expected 2 FE gained on one daylight tick under open sky, got " + afterDaylight);
 
-            helper.setBlock(new BlockPos(2, 6, 2), Blocks.STONE);
-            helper.runAfterDelay(5, () -> {
-                pickaxe.getItem().inventoryTick(pickaxe, level, player, 0, false);
-                int underRoof = EnergyBuffer.stored(pickaxe);
-                helper.assertTrue(underRoof == afterDaylight,
-                        "must not recharge without open sky even at noon, got " + underRoof);
+        helper.setBlock(new BlockPos(2, 6, 2), Blocks.STONE);
+        finishLightUpdates(level, pos);
+        pickaxe.getItem().inventoryTick(pickaxe, level, player, 0, false);
+        int underRoof = EnergyBuffer.stored(pickaxe);
+        helper.assertTrue(underRoof == afterDaylight,
+                "must not recharge without open sky even at noon, got " + underRoof);
 
-                helper.setBlock(new BlockPos(2, 6, 2), Blocks.AIR);
-                level.setDayTime(18000); // midnight
-                helper.runAfterDelay(5, () -> {
-                    pickaxe.getItem().inventoryTick(pickaxe, level, player, 0, false);
-                    int atNight = EnergyBuffer.stored(pickaxe);
-                    level.setDayTime(6000); // the clock is shared with every other test
-                    helper.assertTrue(atNight == afterDaylight, "must not recharge at night, got " + atNight);
-                    helper.succeed();
-                });
-            });
+        helper.setBlock(new BlockPos(2, 6, 2), Blocks.AIR);
+        finishLightUpdates(level, pos);
+        level.setDayTime(18000); // midnight
+        level.updateSkyBrightness();
+        pickaxe.getItem().inventoryTick(pickaxe, level, player, 0, false);
+        int atNight = EnergyBuffer.stored(pickaxe);
+        level.setDayTime(6000); // the clock is shared with every other test
+        level.updateSkyBrightness();
+        helper.assertTrue(atNight == afterDaylight, "must not recharge at night, got " + atNight);
+        helper.succeed();
+    }
+
+    /**
+     * Blocks until the light engine has worked through every block change made so far in {@code pos}'s
+     * chunk. It runs on its own thread, and the GameTest server never sleeps between ticks, so a wait
+     * counted in ticks can end first.
+     */
+    private static void finishLightUpdates(ServerLevel level, BlockPos pos) {
+        ThreadedLevelLightEngine light = level.getChunkSource().getLightEngine();
+        CompletableFuture<?> done = light.waitForPendingTasks(
+                SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        level.getServer().managedBlock(() -> {
+            light.tryScheduleUpdate(); // a server that is behind does not start it by itself
+            return done.isDone();
         });
     }
 
