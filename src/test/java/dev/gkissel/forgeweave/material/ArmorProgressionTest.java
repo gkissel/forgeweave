@@ -47,14 +47,23 @@ class ArmorProgressionTest {
     private static final float ARMOR_CAP = 30.0F;
 
     /**
+     * What a player has before the first cow: planks, bamboo, paper, and a sponge that soaks up more than it
+     * stops. They stay under vanilla leather, and so under every metal that has to be cast.
+     */
+    private static final Set<String> BEFORE_LEATHER =
+            Set.of("wood", "bamboo", "paper", "sponge");
+    /**
      * Own materials on the diamond or netherite rung that a player reaches before diamonds: a gem off
      * the Part Builder, obsidian, or a smeltery load of copper and amethyst. They have to beat iron and
-     * stay behind diamond.
+     * stay behind diamond. Endstone comes later, but it is dug up by the stack and costs nothing.
      */
     private static final Set<String> BEFORE_DIAMOND =
-            Set.of("amethyst", "emerald", "nahuatl", "amethyst_bronze", "obsidian");
-    /** Iron rung, but made of the brick the first smeltery is built from, so it comes before iron. */
-    private static final Set<String> BEFORE_IRON = Set.of("seared_stone");
+            Set.of("amethyst", "emerald", "nahuatl", "amethyst_bronze", "obsidian", "endstone");
+    /**
+     * Iron rung, but behind iron: the brick the first smeltery is built from, and a bone that wither
+     * skeletons drop.
+     */
+    private static final Set<String> BEFORE_IRON = Set.of("seared_stone", "necrotic_bone");
 
     /** The two deepest alloys, and the atomic alloy, which has to keep up with Mekanism's own late armor. */
     private static final Set<String> PAST_THE_CAP = Set.of("hollowsteel", "truesteel", "atomic_matter_alloy");
@@ -132,8 +141,14 @@ class ArmorProgressionTest {
         return ForgeweaveModifiers.tierIndexOf(material.incorrectForTool());
     }
 
-    /** The vanilla set a material has to match. Rungs: wooden, stone, iron, diamond, netherite, then Forgeweave's three. */
+    /**
+     * The vanilla set a material has to match, or null for one below them all. Rungs: wooden, stone, iron,
+     * diamond, netherite, then Forgeweave's three.
+     */
     private static ArmorMaterial floor(String name, Material material, boolean shipsAlone) {
+        if (BEFORE_LEATHER.contains(name)) {
+            return null;
+        }
         if (BEFORE_IRON.contains(name)) {
             return ArmorMaterials.CHAINMAIL;
         }
@@ -160,13 +175,16 @@ class ArmorProgressionTest {
     }
 
     private static void check(List<String> weak, String name, Material material, ArmorMaterial floor) {
-        if (light(material).taken() > vanilla(floor).taken() + EPSILON) {
+        if (floor != null && light(material).taken() > vanilla(floor).taken() + EPSILON) {
             weak.add(name + " lets " + light(material).taken() + " through, vanilla's set " + vanilla(floor).taken());
         }
     }
 
     /** Vanilla's set of the stage after {@code name}'s, or null past netherite. */
     private static ArmorMaterial nextStage(String name, Material material) {
+        if (BEFORE_LEATHER.contains(name)) {
+            return ArmorMaterials.LEATHER;
+        }
         if (BEFORE_IRON.contains(name)) {
             return ArmorMaterials.IRON;
         }
@@ -191,6 +209,26 @@ class ArmorProgressionTest {
             }
         });
         assertEquals(List.of(), skips);
+    }
+
+    /** Wood is for whoever has nothing else: leather and every cast metal, mods' included, protect more. */
+    @Test
+    void whatComesBeforeLeatherStaysUnderLeatherAndEveryCastMetal() {
+        Map<String, Material> all = new TreeMap<>(own);
+        all.putAll(compat);
+        List<String> tooGood = new ArrayList<>();
+        for (String name : BEFORE_LEATHER) {
+            float taken = light(all.get(name)).taken();
+            if (taken <= vanilla(ArmorMaterials.LEATHER).taken() + EPSILON) {
+                tooGood.add(name + " and vanilla leather");
+            }
+            all.forEach((metal, material) -> {
+                if (material.castOnly() && taken <= light(material).taken() + EPSILON) {
+                    tooGood.add(name + " and " + metal);
+                }
+            });
+        }
+        assertEquals(List.of(), tooGood);
     }
 
     /** Issue #1481 gave the maille and the large plate numbers of their own, and mixing must not skip a stage either. */

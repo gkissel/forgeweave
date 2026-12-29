@@ -14,10 +14,40 @@
     "range": 1.49,
     "bonus_damage": 7.51
   },
+  "plating": {
+    "helmet": {
+      "durability": 203,
+      "armor": 2.14,
+      "toughness": 0.29,
+      "knockback_resistance": 0.01
+    },
+    "chestplate": {
+      "durability": 295,
+      "armor": 6.29,
+      "toughness": 0.29,
+      "knockback_resistance": 0.01
+    },
+    "leggings": {
+      "durability": 276,
+      "armor": 5.14,
+      "toughness": 0.29,
+      "knockback_resistance": 0.01
+    },
+    "boots": {
+      "durability": 240,
+      "armor": 2.14,
+      "toughness": 0.29,
+      "knockback_resistance": 0.01
+    }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_iron_tool",
   "traits": {
     "general": [
       "forgeweave:emberwake"
+    ],
+    "armor": [
+      "forgeweave:swiftward"
     ]
   },
   "crafting_items": [

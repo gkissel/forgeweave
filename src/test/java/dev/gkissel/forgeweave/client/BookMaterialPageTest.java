@@ -73,11 +73,20 @@ class BookMaterialPageTest {
     }
 
     private static Material shipped(String name) {
+        return parse(name, false);
+    }
+
+    /** {@code name} as an addon could write it, with a tool head and nothing for armor. */
+    private static Material toolOnly(String name) {
+        return parse(name, true);
+    }
+
+    private static Material parse(String name, boolean toolOnly) {
         String path = "/data/forgeweave/forgeweave/material/" + name + ".json";
         try (InputStream in = BookMaterialPageTest.class.getResourceAsStream(path)) {
             assertNotNull(in, "missing shipped material JSON: " + path);
             JsonElement json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            return Material.CODEC.parse(ops, json).getOrThrow();
+            return Material.CODEC.parse(ops, toolOnly ? ShippedMaterials.withoutArmor(json.getAsJsonObject()) : json).getOrThrow();
         } catch (Exception e) {
             throw new AssertionError("could not read " + path, e);
         }
@@ -106,7 +115,7 @@ class BookMaterialPageTest {
                         + "Forgeweave folds them into the material page (#626 adds wood's SHAFT)");
         assertEquals(List.of("tooltip.forgeweave.stat_type.head", "tooltip.forgeweave.stat_type.handle",
                         "tooltip.forgeweave.stat_type.extra", "tooltip.forgeweave.stat_type.bow",
-                        "tooltip.forgeweave.stat_type.shaft", MaterialPageContent.LARGE_PLATE),
+                        "tooltip.forgeweave.stat_type.shaft", MaterialPageContent.ARMOR_TRAITS),
                 wood.stream().map(StatGroup::nameKey).toList(),
                 "the block heading is the stat type's own name, the key the part tooltips already use");
 
@@ -139,11 +148,14 @@ class BookMaterialPageTest {
         assertEquals(List.of("gui.forgeweave.stat.toughness", "gui.forgeweave.stat.knockback_resistance",
                 "gui.forgeweave.stat.extra_armor"), cobalt.stats().stream().map(BookMaterialPageTest::key).toList());
 
-        StatGroup bone = MaterialPageContent.statGroups(shipped("bone")).getLast();
-        assertEquals(PartItem.Kind.MAILLE, bone.kind(), "bone makes maille and no plating");
-        assertEquals(List.of("gui.forgeweave.stat.toughness", "gui.forgeweave.stat.knockback_resistance",
-                "gui.forgeweave.stat.extra_armor"), bone.stats().stream().map(BookMaterialPageTest::key).toList());
-        assertTrue(MaterialPageContent.statGroups(shipped("stone")).stream()
+        StatGroup vine = MaterialPageContent.statGroups(shipped("vine")).getLast();
+        assertEquals(PartItem.Kind.MAILLE, vine.kind(), "vine makes maille and no plating");
+        assertEquals(List.of("gui.forgeweave.stat.toughness", "gui.forgeweave.stat.knockback_resistance"),
+                vine.stats().stream().map(BookMaterialPageTest::key).toList());
+        StatGroup paper = MaterialPageContent.statGroups(shipped("paper")).getLast();
+        assertEquals(PartItem.Kind.PLATING, paper.kind(), "paper makes plating and no maille");
+        assertEquals(List.of("gui.forgeweave.stat.extra_armor"), paper.stats().stream().map(BookMaterialPageTest::key).toList());
+        assertTrue(MaterialPageContent.statGroups(toolOnly("stone")).stream()
                 .noneMatch(group -> group.nameKey().equals(MaterialPageContent.ARMOR_TRAITS)), "stone makes no armor");
     }
 
@@ -161,24 +173,23 @@ class BookMaterialPageTest {
             assertEquals(List.of("gui.forgeweave.stat.durability", "gui.forgeweave.stat.armor"),
                     pieces.get(i).stats().stream().limit(2).map(BookMaterialPageTest::key).toList());
         }
-        for (String material : List.of("bone", "stone")) {
-            assertEquals(List.of(), MaterialPageContent.statGroups(shipped(material)).getLast().plating(),
-                    material + " makes no plating");
+        for (Material material : List.of(shipped("vine"), toolOnly("stone"))) {
+            assertEquals(List.of(), MaterialPageContent.statGroups(material).getLast().plating(), "makes no plating");
         }
     }
 
     /**
-     * Issue #1481: a material with no plating and no maille still makes heavy armor's large plate. Its
+     * Issue #1481: an addon's material with no plating and no maille still makes heavy armor's large plate. Its
      * block shows the fixed bonus, the traits that work there and a note for each that does not.
      */
     @Test
     void aToolMaterialShowsWhatItsLargePlateGivesHeavyArmor() {
         for (String material : List.of("wood", "stone", "flint", "slime")) {
-            StatGroup plate = MaterialPageContent.statGroups(shipped(material)).getLast();
+            StatGroup plate = MaterialPageContent.statGroups(toolOnly(material)).getLast();
             assertEquals(MaterialPageContent.LARGE_PLATE, plate.nameKey(), material);
             assertEquals("gui.forgeweave.armor_part.large_plate", key(plate.stats().getFirst()), material);
             assertEquals("gui.forgeweave.stat.extra_armor", key(plate.stats().get(1)), material);
-            List<Identifier> granted = shipped(material).traits().forPart(PartItem.Kind.PLATING);
+            List<Identifier> granted = toolOnly(material).traits().forPart(PartItem.Kind.PLATING);
             assertEquals(granted.stream().filter(id -> !TraitSides.idleOnArmor(id)).toList(),
                     plate.traits().stream().map(MaterialPageContent.TraitLine::id).toList(), material);
             assertEquals(granted.stream().filter(TraitSides::idleOnArmor).count(),

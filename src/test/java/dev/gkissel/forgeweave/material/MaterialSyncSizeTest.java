@@ -178,8 +178,12 @@ class MaterialSyncSizeTest {
      * <p>The ore tags of #1260 and the armor values of #1265 touch 90 materials and take the 224-material
      * roster to 175,006 bytes, 926 bytes over the 170 KB line. Raised to the 176 KB (180,224 bytes) the 26.1.2
      * branch already allows, ~5.1 KB (3%) of headroom above the new measurement.
+     *
+     * <p>2026-12-29: every material with a tool head makes plating, which gives 27 of the 232 materials a
+     * plating block and 17 of them an armor trait. The roster measures 186,792 bytes. Raised to 191 KB
+     * (195,584 bytes), ~8.6 KB (4.7%) of headroom.
      */
-    private static final int SYNC_BUDGET_BYTES = 176 * 1024;
+    private static final int SYNC_BUDGET_BYTES = 191 * 1024;
 
     /** The {@code trait_definition} registry's own line, first drawn by issue #1103. */
     private static final int DEFINITION_SYNC_BUDGET_BYTES = 12 * 1024;
