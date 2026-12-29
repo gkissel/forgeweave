@@ -1265,8 +1265,8 @@ public final class ToolAssemblyRecipes {
     private static ToolStats.Stats statsOf(Entry entry, List<Material> materials, List<Material> heads) {
         ToolStats.Stats base = ToolConstants.compute(entry.constants(), materials);
         List<ResourceLocation> headTraits = heads.stream()
-                .flatMap(head -> head.traits().forPart(
-                        entry.constants() == ToolConstants.SHIELD ? DEFENSIVE_TRAITS : PartItem.Kind.HEAD).stream())
+                .flatMap(head -> (entry.constants() == ToolConstants.SHIELD
+                        ? head.traits().forShield() : head.traits().forPart(PartItem.Kind.HEAD)).stream())
                 .distinct()
                 .toList();
         int durability = ForgeweaveTraits.headDurability(headTraits, base.durability());
@@ -1274,10 +1274,10 @@ public final class ToolAssemblyRecipes {
     }
 
     /**
-     * The trait scope every part of a shield (issue #1261) or an armor piece grants. A shield and a
-     * heavy piece's large plate (issue #1349) are tool parts, but what they do is defend, so a
-     * material gives them the traits it gives worn armor and falls back to its general ones where it
-     * has none.
+     * The trait scope every part of an armor piece grants. A heavy piece's large plate (issue #1349) is a
+     * tool part, but what it does is defend, so a material gives it the traits it gives worn armor and
+     * falls back to its general ones where it has none. A shield (issue #1261) does the same through
+     * {@link Material.Traits#forShield}.
      */
     private static final PartItem.Kind DEFENSIVE_TRAITS = PartItem.Kind.PLATING;
 
@@ -1307,9 +1307,10 @@ public final class ToolAssemblyRecipes {
      * and part of heavy armor (issue #1349).
      */
     public static List<ResourceLocation> slotTraits(Entry entry, int slot, Material material) {
-        boolean defends = entry.constants() == ToolConstants.SHIELD
-                || entry.constants().category() == ToolConstants.Category.ARMOR;
-        List<PartItem.Kind> scopes = defends
+        if (entry.constants() == ToolConstants.SHIELD) {
+            return material.traits().forShield().stream().distinct().toList();
+        }
+        List<PartItem.Kind> scopes = entry.constants().category() == ToolConstants.Category.ARMOR
                 ? List.of(DEFENSIVE_TRAITS) : kindsOf(entry.constants().parts().get(slot).role());
         return scopes.stream().flatMap(kind -> material.traits().forPart(kind).stream()).distinct().toList();
     }

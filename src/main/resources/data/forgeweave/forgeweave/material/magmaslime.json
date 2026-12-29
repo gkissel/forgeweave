@@ -14,8 +14,17 @@
     "range": 1.05,
     "bonus_damage": 1.0
   },
+  "plating": {
+    "helmet": { "durability": 110, "armor": 1.0 },
+    "chestplate": { "durability": 160, "armor": 3.0 },
+    "leggings": { "durability": 150, "armor": 2.0 },
+    "boots": { "durability": 130, "armor": 1.0 }
+  },
+  "maille": true,
   "incorrect_for_tool": "minecraft:incorrect_for_wooden_tool",
   "traits": {
+    "armor": ["forgeweave:fire_protection"],
+    "shield": ["forgeweave:flammable", "forgeweave:fire_protection"],
     "general": [
       "forgeweave:flammable"
     ],

@@ -61,7 +61,7 @@ A material is JSON in your own namespace, at `data/<your namespace>/forgeweave/m
 
 `head`, `handle`, `extra_durability`, `bow`, `bowstring`, `shaft`, `fletching`, `plating` and `maille` are all optional stat blocks; a material supplies the ones its parts need. `plating` and `maille` are the armor stats, so armor materials are datapack-definable even though armor piece kinds are not.
 
-`traits` is one list of trait ids per part. `general` covers every part. `head`, `shaft`, `projectile`, `armor` and `fletching` are optional, and each one replaces `general` on its own part instead of adding to it: tool heads, arrow shafts, arrow heads and shuriken blades (on top of their `head` list), armor plating and maille, and fletching. Leave a list out and that part gives the `general` traits, so a file written before `fletching` existed loads and works as it did. Use `fletching` when a material also makes other parts and its fletching needs an arrow trait. Phantom membrane does this:
+`traits` is one list of trait ids per part. `general` covers every part. `head`, `shaft`, `projectile`, `armor` and `fletching` are optional, and each one replaces `general` on its own part instead of adding to it: tool heads, arrow shafts, arrow heads and shuriken blades (on top of their `head` list), armor plating and maille, and fletching. `shield` is optional too and is what every part of a shield gives; without it a shield gives the `armor` traits. Leave another list out and that part gives the `general` traits, so a file written before `fletching` existed loads and works as it did. Use `fletching` when a material also makes other parts and its fletching needs an arrow trait. Phantom membrane does this:
 
 ```json
 "traits": {
@@ -419,7 +419,7 @@ Removing an addon that defined traits or modifiers is safe and reversible. Remov
 
 Every one of the twelve registries passes its codec as its network codec, so all of it is sent to every client on login. Your content rides that path with no extra work, and a client with only Forgeweave installed still receives an addon server's definitions, because the payload is data rather than classes.
 
-Materials are the bulk of it. Forgeweave's own roster is budgeted by a test at 205 KB, but that test walks Forgeweave's own data folder and cannot see yours. What actually goes out is logged at server start:
+Materials are the bulk of it. Forgeweave's own roster is budgeted by a test at 216 KB, but that test walks Forgeweave's own data folder and cannot see yours. What actually goes out is logged at server start:
 
 ```
 Material registry sync payload: 85 of 85 materials encode to 60880 bytes
