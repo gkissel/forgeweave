@@ -13,6 +13,6 @@ material forgeweave:ancient_metal forgeweave:black_steel forgeweave:witherite fo
 material forgeweave:dark_metal forgeweave:monster_skin forgeweave:spiny_shell forgeweave:necromium forgeweave:sanguine
 material forgeweave:ignitium forgeweave:cursium forgeweave:silver forgeweave:tin
 rig modpack-materials
-recipes 3870
-recipes-off 3870
+recipes 3874
+recipes-off 3874
 materials 99
