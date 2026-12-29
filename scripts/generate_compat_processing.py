@@ -71,6 +71,9 @@ PLATE_MATERIALS = TRACK_B_ORES_WITH_PLATE + TRACK_B_ALLOYS + OWN_ITEM_METALS
 ORES = TRACK_B_ORES + ["cobalt", "ardite", "brimspar"]
 RAW_METALS = TRACK_B_ORES_WITH_PLATE + ["cobalt", "ardite"]
 CRYSTALS = ["fulmenite", "brimspar"]
+# The ores that are metal, which Mekanism takes through all its ore steps (D-M8-31). Brimspar is a fuel
+# crystal with no ingot, so it stops at the dust, as diamond and emerald do in Mekanism's own recipes.
+CHAIN_ORES = [ore for ore in ORES if ore != "brimspar"]
 INGOTS = PLATE_MATERIALS + ["fulmenite", "atomic_matter_alloy"]
 
 # What Immersive Engineering and Mekanism already grind into dust by themselves. A row of ours for the
@@ -268,7 +271,8 @@ def enderio_sag_milling_recipes() -> int:
     return count
 
 
-# Issue #994 (M8-10, D-M8-15): Mekanism's own ore chains for the eleven Track B ores. The chemicals
+# Issue #994 (M8-10, D-M8-15): Mekanism's own ore chains, for the eleven Track B ores
+# at first and for cobalt and ardite since issue #1728. The chemicals
 # are Mekanism's own, read off its shipped rows (data/mekanism/recipe/processing/lead/*) rather than
 # retyped from the wiki, and so are the multipliers: 2x enriching, 3x purifying, 4x injecting, then
 # the shard -> clump -> dirty dust -> dust walk back down at 1:1.
@@ -278,7 +282,7 @@ def enderio_sag_milling_recipes() -> int:
 # names as a non-goal ("no liquid or gas forms of Forgeweave materials"). So the chains stop at the
 # four the issue names, and no crystal form is registered. See MaterialForm.ORE_CHAIN.
 def mekanism_dust_recipes() -> int:
-    """Everything but the Track B ore blocks, whose rows are the 2x head of mekanism_ore_chain_recipes. The
+    """Everything but the ore blocks of CHAIN_ORES, whose rows are the 2x head of mekanism_ore_chain_recipes. The
     rates are Mekanism's own for lead, and like its own rows an ore is enriched and an ingot is crushed."""
     steps = {
         "ore": ("dust_from_ore", 1, 2),
@@ -289,7 +293,7 @@ def mekanism_dust_recipes() -> int:
     }
     count = 0
     for material, _suffix, kind, tag in dust_sources(own_ingots=MEKANISM_OWN_INGOTS):
-        if kind == "ore" and material in TRACK_B_ORES:
+        if kind == "ore" and material in CHAIN_ORES:
             continue
         name, taken, given = steps[kind]
         machine = crushing if kind in ("crystal", "ingot") else enriching
@@ -305,14 +309,15 @@ MEKANISM_HYDROGEN_CHLORIDE = "mekanism:hydrogen_chloride"
 
 
 def mekanism_ore_chain_recipes() -> int:
-    """Six rows per ore: the three chain heads, and the three steps back down to a dust."""
+    """Per ore the three chain heads, the three steps back down to a dust, and the 3x and 4x heads for the
+    raw ore and its block at the rates Mekanism gives lead."""
     count = 0
-    for ore_id in TRACK_B_ORES:
-        for name, recipe in mekanism_chain_rows(ore_id):
+    for ore_id in CHAIN_ORES:
+        for name, recipe in mekanism_chain_rows(ore_id) + mekanism_raw_rows(ore_id):
             gate = conditions("mekanism", "mekanismModules", ore_id,
                               recipe["output"]["id"].removeprefix("forgeweave:"))
             source = (recipe.get("input") or recipe["item_input"])["tag"]
-            if not source.startswith("c:ores/"):
+            if source.startswith(("c:shards/", "c:clumps/", "c:dirty_dusts/")):
                 gate.append({"type": "neoforge:not", "value": {"type": "neoforge:tag_empty", "tag": source}})
             recipe["neoforge:conditions"] = gate
             write_json(RECIPE_DIR / "mekanism" / ore_id / f"{name}.json", recipe)
@@ -335,6 +340,25 @@ def mekanism_chain_rows(ore_id: str) -> list:
     ]
 
 
+def mekanism_raw_rows(ore_id: str) -> list:
+    """A fulmenite crystal is what its ore drops, so it counts as the raw ore. It has no block."""
+    if ore_id in CRYSTALS:
+        raw, suffix = f"c:gems/{ore_id}", "crystal"
+    else:
+        raw, suffix = f"c:raw_materials/{ore_id}", "raw"
+    rows = [
+        (f"clump_from_{suffix}", purifying({"count": 1, "tag": raw}, MEKANISM_OXYGEN, form_output(ore_id, "clump", 2))),
+        (f"shard_from_{suffix}", injecting({"count": 3, "tag": raw}, MEKANISM_HYDROGEN_CHLORIDE,
+                                           form_output(ore_id, "shard", 8))),
+    ]
+    if ore_id in RAW_METALS:
+        block = {"count": 1, "tag": f"c:storage_blocks/raw_{ore_id}"}
+        rows += [
+            ("clump_from_raw_block", purifying(block, MEKANISM_OXYGEN, form_output(ore_id, "clump", 18), 2)),
+            ("shard_from_raw_block", injecting(block, MEKANISM_HYDROGEN_CHLORIDE, form_output(ore_id, "shard", 24), 2)),
+        ]
+    return rows
+
 def form_output(ore_id: str, form: str, count: int) -> dict:
     return {"count": count, "id": f"forgeweave:{ore_id}_{form}"}
 
@@ -347,18 +371,18 @@ def crushing(item_input: dict, output: dict) -> dict:
     return {"type": "mekanism:crushing", "input": item_input, "output": output}
 
 
-def purifying(item_input: dict, chemical: str, output: dict) -> dict:
-    return chemical_recipe("mekanism:purifying", item_input, chemical, output)
+def purifying(item_input: dict, chemical: str, output: dict, amount: int = 1) -> dict:
+    return chemical_recipe("mekanism:purifying", item_input, chemical, output, amount)
 
 
-def injecting(item_input: dict, chemical: str, output: dict) -> dict:
-    return chemical_recipe("mekanism:injecting", item_input, chemical, output)
+def injecting(item_input: dict, chemical: str, output: dict, amount: int = 1) -> dict:
+    return chemical_recipe("mekanism:injecting", item_input, chemical, output, amount)
 
 
-def chemical_recipe(recipe_type: str, item_input: dict, chemical: str, output: dict) -> dict:
+def chemical_recipe(recipe_type: str, item_input: dict, chemical: str, output: dict, amount: int) -> dict:
     return {
         "type": recipe_type,
-        "chemical_input": {"amount": 1, "chemical": chemical},
+        "chemical_input": {"amount": amount, "chemical": chemical},
         "item_input": item_input,
         "output": output,
         "per_tick_usage": True,

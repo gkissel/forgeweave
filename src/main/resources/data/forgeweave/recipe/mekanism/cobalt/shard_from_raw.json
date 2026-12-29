@@ -1,0 +1,30 @@
+{
+  "type": "mekanism:injecting",
+  "chemical_input": {
+    "amount": 1,
+    "chemical": "mekanism:hydrogen_chloride"
+  },
+  "item_input": {
+    "count": 3,
+    "tag": "c:raw_materials/cobalt"
+  },
+  "output": {
+    "count": 8,
+    "id": "forgeweave:cobalt_shard"
+  },
+  "per_tick_usage": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    },
+    {
+      "type": "forgeweave:compat_toggle",
+      "toggle": "mekanismModules"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "forgeweave:cobalt_shard"
+    }
+  ]
+}
