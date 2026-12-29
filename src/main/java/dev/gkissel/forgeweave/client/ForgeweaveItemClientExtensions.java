@@ -105,7 +105,8 @@ public final class ForgeweaveItemClientExtensions {
      * getArmorLayerTintColor} once per {@link EquipmentClientInfo.Layer} pass, and each pass gets its own
      * part's {@code Material.color} over the shared gray base ({@link ArmorPieceItem#layerMaterial}),
      * the same colour {@link ForgeweaveItemColors} puts on the item sprite. A stack without
-     * materials returns white, vanilla's untinted answer. The marks pass is never tinted, and is skipped
+     * materials returns white, vanilla's untinted answer, and so does a pass that draws its material's
+     * finish ({@link WornMaterials}), since that texture is colored already. The marks pass is never tinted, and is skipped
      * on a piece that has none ({@link WornModifierMarks}). A heavy piece also swaps in
      * {@link HeavyArmorModel}, which takes its pose from the model it replaces.
      */
@@ -126,6 +127,10 @@ public final class ForgeweaveItemClientExtensions {
                 if (layer.textureId().equals(ArmorPieceItem.MARKS_LAYER)) {
                     return WornModifierMarks.of(stack).isEmpty() ? 0 : -1; // 0 skips the pass.
                 }
+                if (stack.getItem() instanceof ArmorPieceItem piece
+                        && WornMaterials.texture(stack, layer, layerType(piece)) != null) {
+                    return -1; // The finished texture has the material's color in it.
+                }
                 return ForgeweaveItemColors.opaqueMaterialColor(ArmorPieceItem.layerMaterial(stack, layer.textureId()));
             }
 
@@ -133,7 +138,8 @@ public final class ForgeweaveItemClientExtensions {
             @Override
             public Identifier getArmorTexture(ItemStack stack, EquipmentClientInfo.LayerType type,
                     EquipmentClientInfo.Layer layer, Identifier fallback) {
-                return layer.textureId().equals(ArmorPieceItem.MARKS_LAYER) ? WornModifierMarks.texture(stack) : null;
+                return layer.textureId().equals(ArmorPieceItem.MARKS_LAYER) ? WornModifierMarks.texture(stack)
+                        : WornMaterials.texture(stack, layer, type);
             }
         };
         IClientItemExtensions crossbow = new IClientItemExtensions() {
@@ -186,6 +192,12 @@ public final class ForgeweaveItemClientExtensions {
                 event.registerItem(armor, entry.tool().get());
             }
         }
+    }
+
+    /** The sheets a piece is drawn from when it is worn. */
+    static EquipmentClientInfo.LayerType layerType(ArmorPieceItem piece) {
+        return piece.getEquipmentSlot() == EquipmentSlot.LEGS ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS
+                : EquipmentClientInfo.LayerType.HUMANOID;
     }
 
     private ForgeweaveItemClientExtensions() {}
