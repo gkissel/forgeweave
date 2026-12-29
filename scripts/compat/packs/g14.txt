@@ -9,4 +9,4 @@ mod modrinth cc-tweaked 1.120.2 16f79b9f2d23f15246de427fb92774a33439d9def763b643
 computer cc-tweaked
 recipes 2568
 recipes-off 2568
-materials 84
+materials 85
