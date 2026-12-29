@@ -815,7 +815,7 @@ def main():
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
     parser.add_argument('--trace', action='store_true', help='for recast, only the swim, tick by tick')
-    parser.add_argument('--config', type=lambda text: Path(text).resolve(), help='for modpack, the config folder the server starts with')
+    parser.add_argument('--config', type=Path, help="for bricks, a folder with settings of --mods that switch animations off")
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
     options = parser.parse_args()
     if options.pack:
