@@ -164,6 +164,14 @@ public final class MaterialPageContent {
         }
     }
 
+    /** Half a text line, the room {@link #gapAbove} leaves. */
+    public static final int BOW_GAP = 5;
+
+    /** Empty pixels above a stat block: the bow block stands apart from the head, handle and binding (issue #1599). */
+    public static int gapAbove(StatGroup group) {
+        return group.kind() == PartItem.Kind.BOW ? BOW_GAP : 0;
+    }
+
     /** The table's rows, durability and armor: the first two stat lines, which differ per piece. */
     public static final int PLATING_ROWS = 2;
 
