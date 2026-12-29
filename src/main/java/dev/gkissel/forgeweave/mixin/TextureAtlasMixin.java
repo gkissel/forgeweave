@@ -16,9 +16,10 @@ import dev.gkissel.forgeweave.client.tierspread.IdleBricks;
  * view. NeoForge has no event that tells whose a ticker is.
  *
  * <p>Every other sprite keeps what it got. Mods that switch animations off, such as Sodium Extra, wrap the same
- * call and answer null, for our strips as well: those then stay still.
+ * call and answer null, for our strips as well: those then stay still. The priority puts this around theirs, so
+ * that it sees their answer. The other way round it would take the animation before they are asked.
  */
-@Mixin(TextureAtlas.class)
+@Mixin(value = TextureAtlas.class, priority = 2000)
 abstract class TextureAtlasMixin {
     @WrapOperation(method = "upload", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;createTicker()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite$Ticker;"))
