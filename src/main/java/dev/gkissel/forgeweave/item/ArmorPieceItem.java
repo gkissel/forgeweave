@@ -35,6 +35,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.client.WornMaterials;
 import dev.gkissel.forgeweave.client.WornModifierMarks;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisAffixes; // #970
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
@@ -76,8 +77,9 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * base straight off the layer id. The colour is applied at render time: {@code
  * ForgeweaveItemClientExtensions} answers {@code getArmorLayerTintColor} with the {@link
  * #layerMaterial part's} {@code Material.color} -- the flat tint every tool layer gets (ADR-0002) --
- * so a datapack material needs no PNG of its own. No data-driven texture manager, no generated
- * per-material files. The heavy set adds a third pass and extra geometry ({@link #heavyMaterial}), and
+ * so a datapack material needs no PNG of its own. The mod's own materials show their tools' finish
+ * instead of that flat tint: {@code client.WornMaterials} puts the same bases together with it while
+ * the game runs, so there are no generated per-material files. The heavy set adds a third pass and extra geometry ({@link #heavyMaterial}), and
  * a piece with modifiers one more pass for their marks ({@link #MARKS_LAYER}). The material's stats
  * are dead weight: defense, toughness, enchantability and repair are all overridden below.
  */
@@ -158,7 +160,8 @@ public class ArmorPieceItem extends ArmorItem {
     @Override
     public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer,
             boolean innerModel) {
-        return layer == MARKS_LAYER ? WornModifierMarks.texture(stack) : null;
+        return layer == MARKS_LAYER ? WornModifierMarks.texture(stack)
+                : WornMaterials.texture(stack, layer, getMaterial().value().layers().indexOf(layer), innerModel);
     }
 
     /** The plating material prefixes the name, as a tool's head does ({@link ToolItem#getName}). */

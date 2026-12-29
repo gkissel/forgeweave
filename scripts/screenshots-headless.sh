@@ -7,6 +7,7 @@
 #   scripts/screenshots-headless.sh --software    Xvfb (llvmpipe), for boxes without sway
 #   scripts/screenshots-headless.sh -PharnessPlannerOnly    just the tool planner, about two minutes
 #   scripts/screenshots-headless.sh -PharnessTwoHandedOnly    just how the broadsword is held
+#   scripts/screenshots-headless.sh -PharnessWornFinishOnly    just worn armor in its materials' finishes
 #   scripts/screenshots-headless.sh -PharnessDryingRackOnly    just the Drying Rack and its foods
 #   scripts/screenshots-headless.sh -PharnessNightVisionOnly    just the Night Vision helmet
 #   scripts/screenshots-headless.sh -PharnessDecorativeSearedOnly    just the decorative seared blocks
