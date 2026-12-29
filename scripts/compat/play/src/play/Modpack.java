@@ -33,12 +33,24 @@ final class Modpack {
         bot.open(CHEST);
         bot.empty(27);
         bot.close();
-        screens();
+        if (System.getProperty("play.from", "").equals("vein")) {
+            vein();
+            bot.leave();
+            return;
+        }
+        boolean onlyGrave = System.getProperty("play.from", "").equals("grave");
+        if (!onlyGrave) {
+            screens();
+        }
         String all = gear();
         bot.log("carries " + all);
 
-        if (System.getProperty("play.mods", "").contains("graves")) { // without one, drops scatter
+        if (onlyGrave || System.getProperty("play.mods", "").contains("graves")) { // without one, drops scatter
             grave(all);
+        }
+        if (onlyGrave) {
+            bot.leave();
+            return;
         }
         backpack(all);
         carry();
@@ -53,7 +65,7 @@ final class Modpack {
         bot.leave();
     }
 
-    /** What the player has of ours, wherever it is, with its components. */
+    /** What the player has of ours, wherever it is, with its components but for wear: Ecological repairs a tool meanwhile. */
     private String gear() {
         return bot.get(() -> {
             TreeMap<String, Integer> all = new TreeMap<>();
@@ -61,7 +73,8 @@ final class Modpack {
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
                 if (Bot.id(stack.getItem()).startsWith("forgeweave:") && !Bot.id(stack.getItem()).endsWith("book")) {
-                    all.merge(Bot.id(stack.getItem()) + " " + Integer.toHexString(stack.getComponentsPatch().hashCode()), stack.getCount(), Integer::sum);
+                    all.merge(Bot.id(stack.getItem()) + " " + Integer.toHexString(stack.getComponentsPatch()
+                            .forget(type -> type == net.minecraft.core.component.DataComponents.DAMAGE || type.toString().endsWith("_stacks")).hashCode()), stack.getCount(), Integer::sum);
                 }
             }
             return all.toString();
@@ -93,11 +106,12 @@ final class Modpack {
         bot.respawn();
         String kept = gear();
         bot.log("after a death the player has " + kept);
+        check("the soulbound pickaxe must stay with the player, and only that", kept.startsWith("{forgeweave:pickaxe ") && !kept.contains(","));
         BlockPos at = new BlockPos(0, -60, 30);
         bot.standAt(at.south(2));
         bot.ticks(20);
         bot.picture("pack_grave");
-        List<BlockPos> graves = bot.find(state -> !state.isAir() && !state.is(Blocks.CHEST), 200000).stream()
+        List<BlockPos> graves = bot.find(state -> !state.isAir(), 200000).stream()
                 .filter(pos -> pos.getY() == -60 && pos.closerThan(at, 4)).toList();
         bot.log("where the player died stands " + graves.stream().map(pos -> bot.state(pos).toString()).toList());
         for (BlockPos grave : graves) {
@@ -110,6 +124,12 @@ final class Modpack {
         for (BlockPos near : List.of(at, at.east(), at.west(), at.north(), at.south(), at)) {
             bot.standAt(near);
             bot.ticks(20);
+        }
+        for (int look = 0; look < 6; look++) { // what a grave that is a chest scattered
+            for (BlockPos drop : bot.items(12)) {
+                bot.standAt(drop);
+                bot.ticks(8);
+            }
         }
         check("a death with a grave must keep every piece once, had\n" + all + "\nhas\n" + gear(), all.equals(gear()));
         bot.log("the grave gave everything back once");
@@ -159,28 +179,30 @@ final class Modpack {
             bot.waitFor("the station to be set down", () -> !bot.mc().level.getBlockState(beside).isAir(), 40);
         }
         bot.key(bot.mc().options.keyShift, false);
+        if (bot.screen() != null) {
+            bot.close(); // it opened the station instead
+        }
         bot.log("Carry On " + (lifted ? "lifted the Tool Station and set it down as " + bot.state(beside) : "leaves the Tool Station alone"));
     }
 
+    /** The same vein with a vanilla pickaxe, to see what the pack does by itself, and with ours. */
     private void vein() {
         BlockPos ore = new BlockPos(-10, -60, 20);
-        bot.standAt(ore.south(2));
-        bot.hold(item("forgeweave:pickaxe"));
-        int worn = bot.held().getDamageValue();
-        for (var key : bot.mc().options.keyMappings) {
-            if (key.getName().contains("veinminer")) {
-                bot.key(key, true);
-            }
+        bot.command("give @s iron_pickaxe");
+        for (String tool : List.of("minecraft:iron_pickaxe", "forgeweave:pickaxe")) {
+            bot.command("fill -11 -60 19 -9 -58 19 iron_ore");
+            bot.command("setblock -10 -60 20 iron_ore");
+            bot.standAt(ore.south(2));
+            bot.ticks(40); // Veinminer rests between two veins
+            bot.hold(item(tool));
+            int worn = bot.held().getDamageValue();
+            int iron = bot.count("raw_iron") + bot.count("iron_ingot");
+            boolean broke = bot.mine(ore, 400);
+            bot.ticks(40);
+            long left = bot.find(state -> state.is(Blocks.IRON_ORE), 100).stream().filter(pos -> pos.closerThan(ore, 6)).count();
+            bot.log("one blow at a vein of 10 ores with " + tool + ": broke " + broke + ", left " + left + ", wore by "
+                    + (bot.held().getDamageValue() - worn) + ", iron " + (bot.count("raw_iron") + bot.count("iron_ingot") - iron));
         }
-        bot.ticks(5);
-        bot.mine(ore, 400);
-        bot.ticks(20);
-        long left = bot.find(state -> state.is(Blocks.IRON_ORE), 100).stream().filter(pos -> pos.closerThan(ore, 6)).count();
-        for (var key : bot.mc().options.keyMappings) {
-            if (key.getName().contains("veinminer")) {
-                bot.key(key, false);
-            }
-        }
-        bot.log("one blow at a vein of 9 ores left " + left + ", the pickaxe wore by " + (bot.held().getDamageValue() - worn));
+        bot.picture("pack_vein");
     }
 }
