@@ -1,0 +1,9 @@
+{
+  "parent": "forgeweave:block/template_energized_tank_5",
+  "textures": {
+    "glow_side": "forgeweave:block/energized_coil/standard_side_overdrive",
+    "glow_top": "forgeweave:block/energized_coil/standard_top_overdrive",
+    "side": "forgeweave:block/energized_tank_side",
+    "top": "forgeweave:block/energized_tank_top"
+  }
+}

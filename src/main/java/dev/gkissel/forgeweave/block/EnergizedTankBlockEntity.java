@@ -74,6 +74,12 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
      */
     private static final int HEATING_WINDOW_TICKS = SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS * 2;
 
+    /**
+     * How long after a payment the coil still shows heat: long enough that a smeltery which waits for its next
+     * item now and then does not switch it on and off. The numbers on the screens keep to {@link #heating()}.
+     */
+    private static final int HEAT_SHOWN_TICKS = 40;
+
     private static final String TAG_SAMPLE = "sample";
     private static final String TAG_ENERGY = "energy";
     private static final String TAG_OVERDRIVE = "overdrive";
@@ -254,10 +260,35 @@ public class EnergizedTankBlockEntity extends BlockEntity implements StationMenu
         if (level == null || level.isClientSide) {
             return;
         }
+        showLook();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         if (corePos != null && level.getBlockEntity(corePos) instanceof TankOwner core) {
             core.fuelArrived();
         }
+    }
+
+    /**
+     * Brings the block's look in step with the buffer and the payments. Server-side. The state is set only when
+     * it differs, and without a word to the neighbours: this is a look, and nothing may react to it.
+     */
+    void showLook() {
+        if (level == null || level.isClientSide || !(getBlockState().getBlock() instanceof EnergizedTankBlock)) {
+            return;
+        }
+        BlockState state = getBlockState();
+        boolean heats = !overdrive && !payments.isEmpty() && level.getGameTime() - payments.getLast() <= HEAT_SHOWN_TICKS;
+        BlockState shown = state.setValue(EnergizedTankBlock.HEATING, heats).setValue(EnergizedTankBlock.CHARGE,
+                EnergizedTankBlock.turnsLit(state.getValue(EnergizedTankBlock.CHARGE), energy, ForgeweaveConfig.energizedTankBuffer()));
+        if (shown != state) {
+            level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    /** A tank from a world older than its charge states loads as an empty one, until it is looked at here. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        showLook();
     }
 
     // ------------------------------------------------------------------ menu

@@ -1,8 +1,12 @@
 package dev.gkissel.forgeweave.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -10,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
@@ -19,9 +25,12 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.EnergizedTankBlock;
 import dev.gkissel.forgeweave.block.EnergizedTankBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.SearedTier;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlockEntity;
+import dev.gkissel.forgeweave.block.SmelteryCore;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.menu.EnergizedTankMenu;
@@ -439,6 +448,89 @@ public class EnergizedTankGameTests {
         }
         helper.succeed();
     }
+
+    // ------------------------------------------------------------------ the look of the block
+
+    private static void assertLook(GameTestHelper helper, int charge, boolean heating, boolean overdrive, String when) {
+        BlockState state = helper.getBlockState(TANK_A);
+        helper.assertValueEqual(state.getValue(EnergizedTankBlock.CHARGE), charge, "charged turns " + when);
+        helper.assertValueEqual(state.getValue(EnergizedTankBlock.HEATING), heating, "a coil that shows heat " + when);
+        helper.assertValueEqual(state.getValue(EnergizedTankBlock.OVERDRIVE), overdrive, "a coil in overdrive " + when);
+    }
+
+    @GameTest(template = "smeltery", timeoutTicks = 200)
+    public static void theCoilShowsTheChargeAndTheHeat(GameTestHelper helper) {
+        placeTank(helper, TANK_A, Fluids.LAVA, 0);
+        assertLook(helper, 0, false, false, "in an empty tank");
+        EnergizedTankBlockEntity tank = tank(helper, TANK_A);
+        tank.buffer().receiveEnergy(FULL * 2 / 5, false);
+        assertLook(helper, 2, false, false, "at 40 %");
+        tank.payMeltTick();
+        assertLook(helper, 2, true, false, "after a payment");
+        tank.toggleOverdrive();
+        assertLook(helper, 2, false, true, "once overdrive is on");
+        tank.toggleOverdrive();
+        assertLook(helper, 2, true, false, "once overdrive is off again, right after a payment");
+        tank.buffer().receiveEnergy(FULL, false);
+        assertLook(helper, 5, true, false, "in a full tank");
+        helper.runAfterDelay(20, () -> assertLook(helper, 5, true, false, "a second after the payment"));
+        helper.runAfterDelay(60, () -> {
+            assertLook(helper, 5, false, false, "three seconds after the payment");
+            helper.succeed();
+        });
+    }
+
+    /** The look is no signal: a cable that fills the tank must not start to set off the observers beside it. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void noObserverSeesTheCoilChange(GameTestHelper helper) {
+        placeTank(helper, TANK_A, Fluids.LAVA, 0);
+        BlockPos watcher = TANK_A.above();
+        helper.setBlock(watcher, Blocks.OBSERVER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN));
+        BlockPos at = helper.absolutePos(watcher);
+        helper.runAfterDelay(5, () -> {
+            EnergizedTankBlockEntity tank = tank(helper, TANK_A);
+            tank.buffer().receiveEnergy(FULL, false);
+            tank.payMeltTick();
+            assertLook(helper, 5, true, false, "after it was filled and paid");
+            helper.assertFalse(helper.getLevel().getBlockTicks().hasScheduledTick(at, Blocks.OBSERVER), "an observer saw the coil change");
+            tank.toggleOverdrive();
+            helper.assertTrue(helper.getLevel().getBlockTicks().hasScheduledTick(at, Blocks.OBSERVER),
+                    "an observer sees the overdrive switch, as it always did, or this test proves nothing");
+            helper.succeed();
+        });
+    }
+
+    /** A tank saved before the coil had states: its block has no charge, and everything else is where it was. */
+    @GameTest(template = "smeltery", timeoutTicks = 100)
+    public static void aTankFromAnOlderWorldKeepsItsContentsAndShowsThem(GameTestHelper helper) {
+        placeTank(helper, TANK_A, Fluids.LAVA, FULL * 3 / 5);
+        tank(helper, TANK_A).toggleOverdrive();
+        CompoundTag saved = tank(helper, TANK_A).saveWithFullMetadata(helper.getLevel().registryAccess());
+
+        CompoundTag properties = new CompoundTag();
+        properties.putString("overdrive", "true");
+        properties.putString("tier", "nether");
+        CompoundTag block = new CompoundTag();
+        block.putString("Name", "forgeweave:energized_tank");
+        block.put("Properties", properties);
+        BlockState old = NbtUtils.readBlockState(helper.getLevel().holderLookup(Registries.BLOCK), block);
+        helper.assertTrue(old.is(ForgeweaveBlocks.ENERGIZED_TANK.get()), "the old state must still be a tank, got " + old);
+        helper.assertValueEqual(SearedTier.tierOf(old), SmelteryCore.NETHER, "the tier of the old state");
+
+        helper.setBlock(TANK_A, Blocks.AIR);
+        helper.setBlock(TANK_A, old);
+        assertLook(helper, 0, false, true, "in the old block state");
+        EnergizedTankBlockEntity tank = tank(helper, TANK_A);
+        tank.loadWithComponents(saved, helper.getLevel().registryAccess());
+        tank.onLoad();
+        assertLook(helper, 3, false, true, "once the old tank is loaded");
+        helper.assertValueEqual(SearedTier.tierOf(helper.getBlockState(TANK_A)), SmelteryCore.NETHER, "the tier of the loaded tank");
+        helper.assertValueEqual(tank.buffer().getEnergyStored(), FULL * 3 / 5, "the energy of the loaded tank");
+        helper.assertValueEqual(tank.sample().getFluidAmount(), EnergizedTankBlockEntity.SAMPLE_CAPACITY, "the sample of the loaded tank");
+        helper.assertTrue(tank.overdrive(), "the overdrive switch of the loaded tank");
+        helper.succeed();
+    }
+
 
     // ------------------------------------------------------------------ rig
 
