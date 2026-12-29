@@ -53,7 +53,7 @@ final class Modpack {
         bot.leave();
     }
 
-    /** What the player has of ours, wherever it is, with its components. */
+    /** What the player has of ours, wherever it is, with its components but for wear: Ecological repairs a tool meanwhile. */
     private String gear() {
         return bot.get(() -> {
             TreeMap<String, Integer> all = new TreeMap<>();
@@ -61,7 +61,8 @@ final class Modpack {
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
                 if (Bot.id(stack.getItem()).startsWith("forgeweave:") && !Bot.id(stack.getItem()).endsWith("book")) {
-                    all.merge(Bot.id(stack.getItem()) + " " + Integer.toHexString(stack.getComponentsPatch().hashCode()), stack.getCount(), Integer::sum);
+                    all.merge(Bot.id(stack.getItem()) + " " + Integer.toHexString(stack.getComponentsPatch()
+                            .forget(type -> type == net.minecraft.core.component.DataComponents.DAMAGE || type.toString().endsWith("_stacks")).hashCode()), stack.getCount(), Integer::sum);
                 }
             }
             return all.toString();

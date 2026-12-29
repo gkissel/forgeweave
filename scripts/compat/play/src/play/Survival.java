@@ -111,7 +111,13 @@ final class Survival {
                 visit(read("base.txt"));
             }
             bot.standAt(surface(base.offset(3, 0, 12)));
-            exercise(10);
+            // Hours of mining wear a stone pickaxe out, and then the second player only looks on.
+            if (bot.get(() -> bot.mc().player.getInventory().getNonEquipmentItems().stream()
+                    .anyMatch(stack -> item("forgeweave:pickaxe").test(stack) && stack.getMaxDamage() - stack.getDamageValue() > 30))) {
+                exercise(10);
+            } else {
+                bot.ticks(200);
+            }
         }
         bot.leave();
     }
