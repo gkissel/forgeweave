@@ -70,8 +70,6 @@ PLATE_MATERIALS = TRACK_B_ORES_WITH_PLATE + TRACK_B_ALLOYS + OWN_ITEM_METALS
 # roster and fails when one is missing.
 ORES = TRACK_B_ORES + ["cobalt", "ardite", "brimspar"]
 RAW_METALS = TRACK_B_ORES_WITH_PLATE + ["cobalt", "ardite"]
-# The blocks of raw cobalt and raw ardite (#1712) are on 1.21.1 only so far. Use RAW_METALS once they are here.
-RAW_BLOCKS = TRACK_B_ORES_WITH_PLATE
 CRYSTALS = ["fulmenite", "brimspar"]
 INGOTS = PLATE_MATERIALS + ["fulmenite", "atomic_matter_alloy"]
 
@@ -135,7 +133,7 @@ def dust_sources(own_ores: set = frozenset(), own_ingots: set = frozenset()) -> 
     return ([(ore, "", "ore", f"c:ores/{ore}") for ore in ORES if ore not in own_ores]
             + [(metal, "_from_raw", "raw", f"c:raw_materials/{metal}") for metal in RAW_METALS if metal not in own_ores]
             + [(metal, "_from_raw_block", "raw_block", f"c:storage_blocks/raw_{metal}")
-               for metal in RAW_BLOCKS if metal not in own_ores]
+               for metal in RAW_METALS if metal not in own_ores]
             + [(gem, "_from_crystal", "crystal", f"c:gems/{gem}") for gem in CRYSTALS]
             + [(metal, "_from_ingot", "ingot", f"c:ingots/{metal}") for metal in INGOTS if metal not in own_ingots])
 
