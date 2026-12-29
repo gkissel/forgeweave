@@ -81,8 +81,9 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
  * base straight off the layer id. The colour is applied at render time: {@code
  * ForgeweaveItemClientExtensions} answers {@code getArmorLayerTintColor} with the {@link
  * #layerMaterial part's} {@code Material.color} -- the flat tint every tool layer gets (ADR-0002) --
- * so a datapack material needs no PNG of its own. No data-driven texture manager, no generated
- * per-material files. The heavy set adds a third pass and extra geometry ({@link #HEAVY_LAYERS}), and
+ * so a datapack material needs no PNG of its own. The mod's own materials show their tools' finish
+ * instead of that flat tint: {@code client.WornMaterials} puts the same bases together with it while
+ * the game runs, so there are no generated per-material files. The heavy set adds a third pass and extra geometry ({@link #HEAVY_LAYERS}), and
  * a piece with modifiers one more pass for their marks ({@link #MARKS_LAYER}). The material's stats
  * are dead weight: defense, toughness, enchantability and repair are all overridden below.
  */
@@ -149,13 +150,14 @@ public class ArmorPieceItem extends Item {
      * The material a worn pass tints with: {@link #PLATE_LAYERS}' entry 0 is the maille (part
      * slot 1), entry 1 the plating (part slot 0, {@code ToolConstants#armor}), and {@link
      * #HEAVY_LAYERS}' entry 2 the large plate (part slot 2). {@code null} for a stack without
-     * materials (creative-tab dummy, corrupted save), which keeps the gray base.
+     * materials (creative-tab dummy, corrupted save) and for -1, a layer that is not this piece's own;
+     * both keep the gray base.
      */
     @Nullable
     public static Identifier layerMaterial(ItemStack stack, int layerIdx) {
         ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
         int slot = layerIdx == 0 ? 1 : layerIdx == 1 ? 0 : layerIdx;
-        if (materials == null || slot >= materials.parts().size()) {
+        if (materials == null || slot < 0 || slot >= materials.parts().size()) {
             return null;
         }
         return materials.parts().get(slot);
