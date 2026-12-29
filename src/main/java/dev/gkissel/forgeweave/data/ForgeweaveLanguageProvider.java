@@ -1432,6 +1432,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.part_builder.useless_tool_part",
                 "This part cannot be used to craft any tool! Either the material %s is missing some "
                         + "information, or no tool uses a %s in its crafting.");
+        // The material's name, then the part's. Upstream leaves the output empty and says nothing.
+        add("gui.forgeweave.part_builder.wrong_material",
+                "%s can't be made into this part: %s. Try another material.");
+        add("gui.forgeweave.part_builder.cast_material",
+                "%s isn't carved here. Use a Casting Table to make this part: %s.");
 
         // The Modifier Worktable (issue #1057).
         add("gui.forgeweave.worktable.info",
