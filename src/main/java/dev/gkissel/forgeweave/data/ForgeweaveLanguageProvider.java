@@ -3011,6 +3011,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // upstream row; "Block of Rose Gold" follows the same vanilla "Block of <Metal>" convention.
         addBlock(ForgeweaveBlocks.COBALT_BLOCK, "Block of Cobalt");
         addBlock(ForgeweaveBlocks.ARDITE_BLOCK, "Block of Ardite");
+        addBlock(ForgeweaveBlocks.RAW_COBALT_BLOCK, "Block of Raw Cobalt"); // #1709
+        addBlock(ForgeweaveBlocks.RAW_ARDITE_BLOCK, "Block of Raw Ardite"); // #1709
         addBlock(ForgeweaveBlocks.MANYULLYN_BLOCK, "Block of Manyullyn");
         addBlock(ForgeweaveBlocks.ROSE_GOLD_BLOCK, "Block of Rose Gold");
         addBlock(ForgeweaveBlocks.STEEL_BLOCK, "Block of Steel");

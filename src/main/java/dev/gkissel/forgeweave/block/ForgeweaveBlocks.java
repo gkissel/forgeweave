@@ -509,6 +509,10 @@ public final class ForgeweaveBlocks {
     // same maintainer recolor-of-manyullyn precedent as its ingot/nugget (issue #103, NOTICE.md).
     public static final DeferredBlock<Block> COBALT_BLOCK = metalBlock("cobalt_block");
     public static final DeferredBlock<Block> ARDITE_BLOCK = metalBlock("ardite_block");
+    // #1709 -- raw storage blocks for the two ores that drop a raw item and had none, built like
+    // Track B's (TRACK_B_RAW_BLOCKS below).
+    public static final DeferredBlock<Block> RAW_COBALT_BLOCK = metalBlock("raw_cobalt_block");
+    public static final DeferredBlock<Block> RAW_ARDITE_BLOCK = metalBlock("raw_ardite_block");
     public static final DeferredBlock<Block> MANYULLYN_BLOCK = metalBlock("manyullyn_block");
     public static final DeferredBlock<Block> ROSE_GOLD_BLOCK = metalBlock("rose_gold_block");
     // #234 -- steel's storage block (M3.2), same upstream BlockMetal-derived properties as the four above.

@@ -377,6 +377,9 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         // the ore blocks above, one derived texture per metal (NOTICE.md).
         cubeAllBlock("cobalt_block", ForgeweaveBlocks.COBALT_BLOCK.get());
         cubeAllBlock("ardite_block", ForgeweaveBlocks.ARDITE_BLOCK.get());
+        // #1709 -- not derived art: scripts/generate_raw_metal_blocks.py draws both.
+        cubeAllBlockOriginal("raw_cobalt_block", ForgeweaveBlocks.RAW_COBALT_BLOCK.get());
+        cubeAllBlockOriginal("raw_ardite_block", ForgeweaveBlocks.RAW_ARDITE_BLOCK.get());
         cubeAllBlock("manyullyn_block", ForgeweaveBlocks.MANYULLYN_BLOCK.get());
         cubeAllBlock("rose_gold_block", ForgeweaveBlocks.ROSE_GOLD_BLOCK.get());
         cubeAllBlock("steel_block", ForgeweaveBlocks.STEEL_BLOCK.get());
