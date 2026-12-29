@@ -115,6 +115,17 @@ class BookMaterialPageTest {
                 "a bowstring-only material gets exactly one block -- upstream returns early on a null stat");
     }
 
+    /** Issue #1599: readers missed the bow block, so it alone stands apart from the block above it. */
+    @Test
+    void onlyTheBowBlockHasAGapAboveIt() {
+        for (String material : List.of("wood", "iron", "bone", "string")) {
+            for (StatGroup group : MaterialPageContent.statGroups(shipped(material))) {
+                assertEquals(group.kind() == PartItem.Kind.BOW ? MaterialPageContent.BOW_GAP : 0,
+                        MaterialPageContent.gapAbove(group), material + " " + group.nameKey());
+            }
+        }
+    }
+
     /**
      * Armor closes the page with its traits, under what the material gives as maille and as a large plate
      * (issue #1481), and with what each plating piece gives (issue #1597).
