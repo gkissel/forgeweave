@@ -8,11 +8,10 @@ this.lifespan = NEVER; => setUnlimitedLifetime();
 new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess()
 player.connection.getConnectionType()); => );
 RecipeType.simple( => dev.gkissel.forgeweave.fabric.recipe.RecipeTypes.simple(
-.hasMaterialFlag(event.getLevel(), pos, state, BakedQuad.FLAG_TRANSLUCENT) => .hasMaterialFlag(event.getLevel(), pos, state, net.minecraft.util.RandomSource.create(42L), BakedQuad.FLAG_TRANSLUCENT)
 protected void renderSlotContents( => public void renderSlotContents(
 new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityTypes.of(
 EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())
-new ParticleRenderType("FORGEWEAVE_SLASHES", => new ParticleRenderType("forgeweave:slashes",
+new ParticleRenderType("FORGEWEAVE_SLASHES") => new ParticleRenderType("forgeweave:slashes")
 
 # See IBlockExtension: the name is ours on Fabric.
 void onBlockStateChange( => void forgeweave$onBlockStateChange(
