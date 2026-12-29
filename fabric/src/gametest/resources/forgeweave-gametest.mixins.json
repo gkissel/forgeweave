@@ -3,6 +3,8 @@
   "package": "dev.gkissel.forgeweave.fabric.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "EarlyGraveMixin",
+    "GraveMixin",
     "ServerExplosionMixin",
     "ServerLevelMixin"
   ],

@@ -820,7 +820,10 @@ def modpack(options):
     shutil.rmtree(folder, ignore_errors=True)
     mods = [fabric_api(), options.fabric_jar, *options.mods]
     server = Server(folder / 'server', 'fabric', [mod for mod in mods if runs_on(mod, 'server')],
-                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}, memory='3G').start()
+                    {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}, memory='3G')
+    if options.config:
+        shutil.copytree(options.config, folder / 'server/config')
+    server.start()
     passed = False
     try:
         bound = saved_item('m7_tool_level').replace('"forgeweave:modifiers":[', '"forgeweave:modifiers":[{id:"forgeweave:soulbound",level:1},', 1)

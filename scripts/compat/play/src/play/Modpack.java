@@ -38,12 +38,19 @@ final class Modpack {
             bot.leave();
             return;
         }
-        screens();
+        boolean onlyGrave = System.getProperty("play.from", "").equals("grave");
+        if (!onlyGrave) {
+            screens();
+        }
         String all = gear();
         bot.log("carries " + all);
 
-        if (System.getProperty("play.mods", "").contains("graves")) { // without one, drops scatter
+        if (onlyGrave || System.getProperty("play.mods", "").contains("graves")) { // without one, drops scatter
             grave(all);
+        }
+        if (onlyGrave) {
+            bot.leave();
+            return;
         }
         backpack(all);
         carry();
@@ -99,11 +106,12 @@ final class Modpack {
         bot.respawn();
         String kept = gear();
         bot.log("after a death the player has " + kept);
+        check("the soulbound pickaxe must stay with the player, and only that", kept.startsWith("{forgeweave:pickaxe ") && !kept.contains(","));
         BlockPos at = new BlockPos(0, -60, 30);
         bot.standAt(at.south(2));
         bot.ticks(20);
         bot.picture("pack_grave");
-        List<BlockPos> graves = bot.find(state -> !state.isAir() && !state.is(Blocks.CHEST), 200000).stream()
+        List<BlockPos> graves = bot.find(state -> !state.isAir(), 200000).stream()
                 .filter(pos -> pos.getY() == -60 && pos.closerThan(at, 4)).toList();
         bot.log("where the player died stands " + graves.stream().map(pos -> bot.state(pos).toString()).toList());
         for (BlockPos grave : graves) {
@@ -116,6 +124,12 @@ final class Modpack {
         for (BlockPos near : List.of(at, at.east(), at.west(), at.north(), at.south(), at)) {
             bot.standAt(near);
             bot.ticks(20);
+        }
+        for (int look = 0; look < 6; look++) { // what a grave that is a chest scattered
+            for (BlockPos drop : bot.items(12)) {
+                bot.standAt(drop);
+                bot.ticks(8);
+            }
         }
         check("a death with a grave must keep every piece once, had\n" + all + "\nhas\n" + gear(), all.equals(gear()));
         bot.log("the grave gave everything back once");

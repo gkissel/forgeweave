@@ -38,6 +38,7 @@
     "ShulkerBulletMixin",
     "ShulkerMixin",
     "SlimeJumpMixin",
+    "SoulboundMixin",
     "SpreadPlayersCommandMixin",
     "TeleportCommandMixin",
     "TeleportRandomlyConsumeEffectMixin",
