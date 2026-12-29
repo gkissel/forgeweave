@@ -474,8 +474,8 @@ public final class ForgeweaveDataComponents {
      * {@code ToolCore#isEqualTinkersItem}; a 1.21.1 stack's components move on every hit, so the
      * ledger needs something on the tool that does not -- see that class's javadoc.
      *
-     * <p>Absent on every tool that has never landed a survivable melee blow, which is all of them
-     * until one does.
+     * <p>A launcher and the arrows it shoots get theirs with the shot (issues #1600, #1713). Absent on every
+     * tool that has done neither.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> TOOL_ID =
             DATA_COMPONENTS.registerComponentType("tool_id",
