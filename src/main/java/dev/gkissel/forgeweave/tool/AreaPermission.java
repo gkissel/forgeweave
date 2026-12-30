@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -12,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -123,22 +125,26 @@ public final class AreaPermission {
     }
 
     /**
-     * Marks that {@code player}'s tool starts to work on an area. False if it is at it already: a listener that
-     * hears of one block of the area may use the tool on it, and that must not start the area over. After a yes,
-     * end it with {@link #leaveArea}. A client asks nobody, so there it is always a yes.
+     * Runs {@code use}, a right click of {@code player}'s tool that asks for the blocks or entities it reaches. A
+     * listener that hears of one may use the tool on it, and that must not start the use over, so a use from
+     * within another fails before it asks anything. The outer one goes on with what is left. A client asks nobody.
      */
-    static boolean enterArea(Player player) {
-        return !(player instanceof ServerPlayer) || IN_AREA.add(player);
-    }
-
-    static void leaveArea(Player player) {
-        if (player instanceof ServerPlayer) {
-            IN_AREA.remove(player);
+    static InteractionResult withoutRepeat(@Nullable Player player, Supplier<InteractionResult> use) {
+        if (!(player instanceof ServerPlayer)) {
+            return use.get();
+        }
+        if (!USING.add(player)) {
+            return InteractionResult.FAIL;
+        }
+        try {
+            return use.get();
+        } finally {
+            USING.remove(player);
         }
     }
 
-    /** Whose tool is working on an area right now. Server thread only. */
-    private static final Set<Player> IN_AREA = new HashSet<>();
+    /** Whose tool is asking right now. Server thread only. */
+    private static final Set<Player> USING = new HashSet<>();
 
     /** Whether {@code player} may use the item in {@code hand} on {@code entity}. */
     public static boolean mayUseItemOn(Player player, InteractionHand hand, Entity entity) {

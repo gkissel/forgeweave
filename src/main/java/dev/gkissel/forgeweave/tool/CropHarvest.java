@@ -54,26 +54,26 @@ public final class CropHarvest {
      * mutates the world server side (upstream's {@code harvestCrop}/{@code doHarvestCrop} split).
      */
     public static InteractionResult harvestAround(UseOnContext context) {
+        return AreaPermission.withoutRepeat(context.getPlayer(), () -> harvestArea(context));
+    }
+
+    private static InteractionResult harvestArea(UseOnContext context) {
         Player player = context.getPlayer();
         Level level = context.getLevel();
         ItemStack tool = context.getItemInHand();
-        if (player == null || !AreaPermission.enterArea(player)) {
+        if (player == null) {
             return InteractionResult.PASS;
         }
         BlockPos origin = context.getClickedPos();
         boolean harvested = false;
-        try {
-            for (int x = -1; x <= 1; x++) {
-                for (int y = -1; y <= 1; y++) {
-                    for (int z = -1; z <= 1; z++) {
-                        if (!ToolItem.isBroken(tool)) {
-                            harvested |= harvest(tool, level, player, origin.offset(x, y, z));
-                        }
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (!ToolItem.isBroken(tool)) {
+                        harvested |= harvest(tool, level, player, origin.offset(x, y, z));
                     }
                 }
             }
-        } finally {
-            AreaPermission.leaveArea(player);
         }
         if (!harvested) {
             return InteractionResult.PASS;
@@ -90,6 +90,10 @@ public final class CropHarvest {
      * per crop taken.
      */
     public static InteractionResult harvestAt(UseOnContext context) {
+        return AreaPermission.withoutRepeat(context.getPlayer(), () -> harvestOne(context));
+    }
+
+    private static InteractionResult harvestOne(UseOnContext context) {
         Player player = context.getPlayer();
         Level level = context.getLevel();
         if (player == null || !harvest(context.getItemInHand(), level, player, context.getClickedPos())) {

@@ -16,6 +16,7 @@
     "ItemStackMixin",
     "LightningBoltMixin",
     "LivingEntityMixin",
+    "PiglinMixin",
     "PlayerMixin",
     "ServerPlayerGameModeMixin",
     "ServerPlayerMixin",

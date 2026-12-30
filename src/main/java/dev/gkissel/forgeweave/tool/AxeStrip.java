@@ -2,6 +2,8 @@ package dev.gkissel.forgeweave.tool;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -77,30 +79,30 @@ public final class AxeStrip {
      * mid-area stops the area, matching {@link ShovelPath#flattenAt}.
      */
     public static InteractionResult transformAt(UseOnContext context, AoeHarvest.Shape aoeShape) {
-        Level level = context.getLevel();
-        BlockPos origin = context.getClickedPos();
         Player player = context.getPlayer();
         if (wantsToRaiseAShield(context, player)) {
             return InteractionResult.PASS;
         }
+        return AreaPermission.withoutRepeat(player, () -> transformArea(context, player, aoeShape));
+    }
+
+    private static InteractionResult transformArea(UseOnContext context, @Nullable Player player, AoeHarvest.Shape aoeShape) {
+        Level level = context.getLevel();
+        BlockPos origin = context.getClickedPos();
         InteractionResult result = transformOne(context, false);
-        if (player == null || result == InteractionResult.FAIL || !AreaPermission.enterArea(player)) {
+        if (player == null || result == InteractionResult.FAIL) {
             return result;
         }
         ItemStack stack = context.getItemInHand();
         BlockState originState = level.getBlockState(origin);
-        try {
-            for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, originState, aoeShape)) {
-                if (ToolItem.isBroken(stack)) {
-                    break;
-                }
-                InteractionResult extra = transformOne(contextAt(context, pos), true);
-                if (!result.consumesAction() && extra != InteractionResult.FAIL) {
-                    result = extra;
-                }
+        for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, originState, aoeShape)) {
+            if (ToolItem.isBroken(stack)) {
+                break;
             }
-        } finally {
-            AreaPermission.leaveArea(player);
+            InteractionResult extra = transformOne(contextAt(context, pos), true);
+            if (!result.consumesAction() && extra != InteractionResult.FAIL) {
+                result = extra;
+            }
         }
         return result;
     }

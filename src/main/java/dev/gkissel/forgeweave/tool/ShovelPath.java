@@ -64,6 +64,10 @@ public final class ShovelPath {
      * The caller has already refused a Broken tool; a tool that breaks mid-area stops the area.
      */
     public static InteractionResult flattenAt(UseOnContext context, AoeHarvest.Shape shape) {
+        return AreaPermission.withoutRepeat(context.getPlayer(), () -> flattenArea(context, shape));
+    }
+
+    private static InteractionResult flattenArea(UseOnContext context, AoeHarvest.Shape shape) {
         Level level = context.getLevel();
         BlockPos origin = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
@@ -72,21 +76,17 @@ public final class ShovelPath {
         Block flattened = level.getBlockState(origin).getBlock();
         Player player = context.getPlayer();
         if (player == null || (flattened != Blocks.GRASS_BLOCK && flattened != Blocks.DIRT_PATH)
-                || result == InteractionResult.FAIL || !AreaPermission.enterArea(player)) {
+                || result == InteractionResult.FAIL) {
             return result;
         }
-        try {
-            for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, level.getBlockState(origin), shape)) {
-                if (ToolItem.isBroken(stack)) {
-                    break;
-                }
-                InteractionResult extra = flattenOne(contextAt(context, pos), true);
-                if (!result.consumesAction() && extra != InteractionResult.FAIL) {
-                    result = extra;
-                }
+        for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, level.getBlockState(origin), shape)) {
+            if (ToolItem.isBroken(stack)) {
+                break;
             }
-        } finally {
-            AreaPermission.leaveArea(player);
+            InteractionResult extra = flattenOne(contextAt(context, pos), true);
+            if (!result.consumesAction() && extra != InteractionResult.FAIL) {
+                result = extra;
+            }
         }
         return result;
     }

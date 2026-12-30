@@ -23,11 +23,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -445,6 +448,10 @@ public class AreaPermissionGameTests {
             helper.assertTrue(around(CENTER).stream().noneMatch(pos -> helper.getBlockState(pos) == before), tool + " must still change all 9");
             helper.assertTrue(player.getMainHandItem().getDamageValue() == 9, "and pay once for each, paid " + player.getMainHandItem().getDamageValue());
         }
+        for (ToolItem tool : List.of(ForgeweaveItems.TOOL_EXCAVATOR.get(), ForgeweaveItems.TOOL_LUMBERAXE.get(),
+                ForgeweaveItems.TOOL_SCYTHE.get(), ForgeweaveItems.TOOL_KAMA.get())) {
+            assertNoRepeat(helper, tool);
+        }
         ServerPlayer shearer = holding(helper, ForgeweaveItems.TOOL_SCYTHE.get());
         Sheep clicked = helper.spawnWithNoFreeWill(EntityType.SHEEP, CENTER.above(2));
         Sheep near = helper.spawnWithNoFreeWill(EntityType.SHEEP, CENTER.above(2).west());
@@ -460,6 +467,39 @@ public class AreaPermissionGameTests {
         helper.assertTrue(heard[0] == 1 && clicked.isSheared() && near.isSheared() && shearer.getMainHandItem().getDamageValue() == 2,
                 "2 sheep, 1 question and 2 durability, got " + heard[0] + " and " + shearer.getMainHandItem().getDamageValue());
         helper.succeed();
+    }
+
+    /** The same for a listener of the other two questions, which the clicked block is asked first. */
+    private static void assertNoRepeat(GameTestHelper helper, ToolItem tool) {
+        ServerPlayer player = holding(helper, tool);
+        layOut(helper, tool);
+        lookDownAt(helper, player);
+        BlockState before = helper.getBlockState(CENTER);
+        int[] heard = {0};
+        Consumer<BlockPos> useAgain = pos -> {
+            if (heard[0]++ < 200) {
+                player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(pos)));
+            }
+        };
+        try (Guard guard = new Guard().refuse(BlockEvent.EntityPlaceEvent.class, event -> {
+            if (event.getEntity() == player) {
+                useAgain.accept(event.getPos());
+            }
+            return false;
+        }).refuse(BlockEvent.BreakEvent.class, event -> {
+            if (event.getPlayer() == player) {
+                useAgain.accept(event.getPos());
+            }
+            return false;
+        })) {
+            click(player, helper.absolutePos(CENTER));
+        }
+        boolean crops = tool == ForgeweaveItems.TOOL_SCYTHE.get() || tool == ForgeweaveItems.TOOL_KAMA.get();
+        int blocks = tool == ForgeweaveItems.TOOL_KAMA.get() ? 1 : 9;
+        helper.assertTrue(heard[0] == blocks * (crops ? 2 : 1), tool + ": " + blocks + " blocks, heard " + heard[0] + " questions");
+        long changed = around(CENTER).stream().filter(pos -> helper.getBlockState(pos) != before).count();
+        helper.assertTrue(changed == blocks && player.getMainHandItem().getDamageValue() == blocks,
+                tool + " must change and pay for " + blocks + ", changed " + changed + " for " + player.getMainHandItem().getDamageValue());
     }
 
     /** A listener may take the crop itself while it is asked. What is there then is not the crop to harvest. */
@@ -544,7 +584,7 @@ public class AreaPermissionGameTests {
 
     /** What the area of {@code tool} works on, in a 3x3 around {@link #CENTER}. */
     private static void layOut(GameTestHelper helper, ToolItem tool) {
-        if (tool == ForgeweaveItems.TOOL_SCYTHE.get()) {
+        if (tool == ForgeweaveItems.TOOL_SCYTHE.get() || tool == ForgeweaveItems.TOOL_KAMA.get()) {
             field(helper);
             return;
         }
@@ -631,10 +671,9 @@ public class AreaPermissionGameTests {
         Zombie refused = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.east(2));
         Wolf pet = helper.spawnWithNoFreeWill(EntityType.WOLF, CENTER.south(2));
         pet.tame(wearer);
-        List<LivingEntity> calm = List.of(pet, helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, CENTER.offset(-2, 0, 2)),
-                helper.spawnWithNoFreeWill(EntityType.VILLAGER, CENTER.offset(-1, 0, 2)),
-                helper.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN, CENTER.offset(-2, 0, -2)));
-        calm.forEach(one -> one.setDeltaMovement(Vec3.ZERO));
+        List<Mob> calm = calmCrowd(helper);
+        List<Mob> angry = angryCrowd(helper, wearer);
+        pet.setDeltaMovement(Vec3.ZERO);
         Player bystander = helper.makeMockPlayer(GameType.SURVIVAL);
         bystander.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(CENTER.north(2))));
         helper.getLevel().addFreshEntity(bystander);
@@ -652,12 +691,54 @@ public class AreaPermissionGameTests {
                 "the burst must reach the allowed zombie, health " + near.getHealth());
         helper.assertTrue(near.getKillCredit() == wearer, "and name the wearer");
         assertUntouched(helper, refused);
-        calm.forEach(one -> {
-            assertUntouched(helper, one);
-            helper.assertTrue(one.getLastHurtByMob() == null, one + " must not turn on the wearer");
-        });
+        assertUntouched(helper, pet);
+        calm.forEach(one -> assertCalm(helper, one, wearer));
+        angry.forEach(one -> helper.assertTrue(one.getHealth() < one.getMaxHealth(), one + " fights the wearer and must be hit"));
         helper.assertTrue(bystander.getDeltaMovement().equals(Vec3.ZERO), "without PvP it must not shove a player");
         bystander.discard();
+        helper.succeed();
+    }
+
+    /** Unstable Core reaches the same enemies as Backlash, and spares the same crowd. */
+    @GameTest(template = "empty")
+    public static void unstableCoreSparesWhoeverIsCalm(GameTestHelper helper) {
+        ServerPlayer holder = holding(helper, ForgeweaveItems.TOOL_BROADSWORD.get());
+        holder.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(CENTER)));
+        ItemStack tool = holder.getMainHandItem();
+        holder.startUsingItem(InteractionHand.MAIN_HAND);
+        helper.assertTrue(holder.getUseItem() == tool, "the tool must be in use, got " + holder.getUseItem());
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.west());
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, CENTER.south());
+        List<Mob> calm = calmCrowd(helper);
+        List<Mob> angry = angryCrowd(helper, holder);
+        List.of(calm, angry).forEach(crowd -> crowd.forEach(one -> one.moveTo(holder.position().add(1.0, 0.0, 0.5))));
+        cow.setDeltaMovement(Vec3.ZERO);
+        for (int i = 0; i < 20000 && zombie.getHealth() == zombie.getMaxHealth(); i++) {
+            ForgeweaveTraits.UNSTABLE_CORE.inventoryTick(tool, helper.getLevel(), holder);
+        }
+        helper.assertTrue(zombie.getHealth() == zombie.getMaxHealth() - 1.0F, "a burst must hurt the zombie by 1, health " + zombie.getHealth());
+        angry.forEach(one -> helper.assertTrue(one.getHealth() < one.getMaxHealth(), one + " fights the holder and must be hit"));
+        assertUntouched(helper, cow);
+        calm.forEach(one -> assertCalm(helper, one, holder));
+        helper.succeed();
+    }
+
+    /** Lightning strikes a calm piglin beside its target as any lightning does, and the piglin blames nobody. */
+    @GameTest(template = "empty")
+    public static void calledLightningProvokesNoPiglin(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, ForgeweaveItems.TOOL_HATCHET.get());
+        Cow target = helper.spawnWithNoFreeWill(EntityType.COW, CENTER);
+        Piglin piglin = helper.spawnWithNoFreeWill(EntityType.PIGLIN, CENTER.west(2));
+        new LightningOnHit().onHit(hit(helper, player, target), 5.0F);
+        LightningBolt bolt = helper.getLevel().getEntitiesOfClass(LightningBolt.class, target.getBoundingBox().inflate(1.0)).getFirst();
+        for (int tick = 0; tick < 200 && bolt.isAlive(); tick++) {
+            bolt.tick();
+        }
+        helper.assertTrue(piglin.getHealth() < piglin.getMaxHealth(), "the bolt must strike the piglin");
+        helper.assertFalse(piglin.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT), "and it must stay calm");
+        piglin.invulnerableTime = 0;
+        piglin.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
+        helper.assertTrue(piglin.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT), "a blow of the player's own must still provoke it");
         helper.succeed();
     }
 
@@ -824,6 +905,35 @@ public class AreaPermissionGameTests {
     private static void assertUntouched(GameTestHelper helper, LivingEntity entity) {
         helper.assertTrue(entity.getHealth() == entity.getMaxHealth() && !entity.isOnFire() && entity.getDeltaMovement().horizontalDistance() < 1.0E-6,
                 "a refused target must be left alone: health " + entity.getHealth() + ", on fire " + entity.isOnFire() + ", motion " + entity.getDeltaMovement());
+    }
+
+    /** Mobs that only fight back, none of them in a fight, 2 blocks from {@link #CENTER} on its free side. */
+    private static List<Mob> calmCrowd(GameTestHelper helper) {
+        List<Mob> crowd = List.of(helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, CENTER.offset(-2, 0, 2)),
+                helper.spawnWithNoFreeWill(EntityType.VILLAGER, CENTER.offset(-1, 0, 2)),
+                helper.spawnWithNoFreeWill(EntityType.WOLF, CENTER.offset(0, 0, 2)),
+                helper.spawnWithNoFreeWill(EntityType.ENDERMAN, CENTER.offset(-2, 0, 1)),
+                helper.spawnWithNoFreeWill(EntityType.PIGLIN, CENTER.offset(-2, 0, -1)),
+                helper.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN, CENTER.offset(-2, 0, -2)));
+        crowd.forEach(one -> one.setDeltaMovement(Vec3.ZERO));
+        return crowd;
+    }
+
+    /** Three of the same kinds that are after {@code player}, and a brute, which never is calm. */
+    private static List<Mob> angryCrowd(GameTestHelper helper, Player player) {
+        Mob wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, CENTER.offset(-1, 0, -2));
+        wolf.setTarget(player);
+        Mob zombified = helper.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN, CENTER.offset(-1, 0, -1));
+        zombified.setTarget(player);
+        Piglin piglin = helper.spawnWithNoFreeWill(EntityType.PIGLIN, CENTER.offset(-1, 0, 1));
+        piglin.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, player);
+        return List.of(wolf, zombified, piglin, helper.spawnWithNoFreeWill(EntityType.PIGLIN_BRUTE, CENTER.offset(-2, 0, 0)));
+    }
+
+    private static void assertCalm(GameTestHelper helper, Mob mob, Player player) {
+        assertUntouched(helper, mob);
+        helper.assertTrue(mob.getLastHurtByMob() == null && mob.getTarget() == null
+                && !mob.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT), mob + " must not turn on " + player.getScoreboardName());
     }
 
     private static ServerPlayer holding(GameTestHelper helper, ToolItem tool, String... traits) {

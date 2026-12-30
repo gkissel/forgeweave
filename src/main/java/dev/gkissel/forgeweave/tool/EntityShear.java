@@ -53,6 +53,10 @@ public final class EntityShear {
 
     /** Shears every {@link IShearable} entity within the 3x3x3 around {@code target}. */
     public static InteractionResult shearAround(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+        return AreaPermission.withoutRepeat(player, () -> shearArea(stack, player, target, hand));
+    }
+
+    private static InteractionResult shearArea(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (ToolItem.isBroken(stack)) {
             return InteractionResult.PASS;
         }
@@ -61,16 +65,9 @@ public final class EntityShear {
         List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, area,
                 entity -> entity instanceof IShearable);
 
-        if (!AreaPermission.enterArea(player)) {
-            return shearAt(stack, player, target, hand);
-        }
         boolean shorn = false;
-        try {
-            for (LivingEntity entity : candidates) {
-                shorn |= shear(stack, player, entity, (IShearable) entity, hand, entity != target);
-            }
-        } finally {
-            AreaPermission.leaveArea(player);
+        for (LivingEntity entity : candidates) {
+            shorn |= shear(stack, player, entity, (IShearable) entity, hand, entity != target);
         }
         if (!shorn) {
             return InteractionResult.PASS;

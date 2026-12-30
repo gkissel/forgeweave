@@ -44,20 +44,34 @@ public final class SecondaryDamage {
 
     /**
      * {@code source} as {@code author}'s doing. Nothing carried it, so it pushes nobody away from the author and
-     * runs none of the traits of what the author holds. It is a side effect, so it turns nobody against the
-     * author who was not already. The death message stays the one {@code source} has.
+     * runs none of the traits of what the author holds. It is a side effect, so it turns no calm mob against
+     * the author ({@code PiglinMixin} sees to the one that would). The death message stays the one {@code source} has.
      */
     public static DamageSource creditedTo(@Nullable LivingEntity author, DamageSource source) {
-        return new DamageSource(source.typeHolder(), null, author) {
-            @Override
-            public Component getLocalizedDeathMessage(LivingEntity dead) {
-                return source.getLocalizedDeathMessage(dead);
-            }
+        return new Credited(source, author);
+    }
 
-            @Override
-            public boolean is(TagKey<DamageType> tag) {
-                return tag == DamageTypeTags.NO_ANGER || super.is(tag);
-            }
-        };
+    /** Whether {@code source} is a side effect from {@link #creditedTo}, for a mob that looks at the author by itself. */
+    public static boolean isSideEffect(DamageSource source) {
+        return source instanceof Credited;
+    }
+
+    private static final class Credited extends DamageSource {
+        private final DamageSource source;
+
+        Credited(DamageSource source, @Nullable LivingEntity author) {
+            super(source.typeHolder(), null, author);
+            this.source = source;
+        }
+
+        @Override
+        public Component getLocalizedDeathMessage(LivingEntity dead) {
+            return source.getLocalizedDeathMessage(dead);
+        }
+
+        @Override
+        public boolean is(TagKey<DamageType> tag) {
+            return tag == DamageTypeTags.NO_ANGER || super.is(tag);
+        }
     }
 }
