@@ -1,6 +1,8 @@
 package dev.gkissel.forgeweave.client.throwing;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 
@@ -55,7 +57,7 @@ final class ThrowHands {
     /** Seconds without being drawn after which a hand is out of view, and goes on by the tick. */
     private static final double UNSEEN = 0.1;
     /** Seconds the server may take to answer a throw. */
-    private static final double ANSWER = 1.0;
+    static final double ANSWER = 0.6;
     /** The part of the cooldown that is left right after a throw, less a tick of leeway. */
     private static final float JUST_THROWN = 0.7F;
     /** Blocks from the thrower's eyes, and blocks per tick, of a projectile that has just left them. */
@@ -75,9 +77,8 @@ final class ThrowHands {
         double drawn = Double.NEGATIVE_INFINITY;
         /** The frame it was last drawn in. */
         int frame = -1;
-        /** Throws of this client's own that the server has yet to answer with a projectile, and when the last one was. */
-        private int unanswered;
-        private double lastThrown = Double.NEGATIVE_INFINITY;
+        /** When this client threw what the server has yet to answer with a projectile. */
+        private final Deque<Double> unanswered = new ArrayDeque<>();
         private int slot = -1;
         private double usingSince = Double.NaN;
 
@@ -120,8 +121,7 @@ final class ThrowHands {
 
         /** This client's own throw, without waiting for the server. */
         void throwNow(View view, double now) {
-            unanswered = now - lastThrown < ANSWER ? unanswered + 1 : 1;
-            lastThrown = now;
+            unanswered.add(now);
             playback.thrown(view, now);
         }
 
@@ -130,9 +130,8 @@ final class ThrowHands {
          * down when the server throws the next one, and then this is the first it hears of it.
          */
         void thrownByServer(View view, double now) {
-            if (unanswered > 0 && now - lastThrown < ANSWER) {
-                unanswered--;
-            } else {
+            unanswered.removeIf(thrown -> now - thrown > ANSWER); // The server refused those.
+            if (unanswered.poll() == null) {
                 playback.thrown(view, now);
             }
         }
@@ -273,28 +272,45 @@ final class ThrowHands {
                 || thrown.getDeltaMovement().lengthSqr() < FLYING * FLYING) {
             return;
         }
+        Side[] sides = BODIES.get(player);
+        ThrowAnimation weapon = ThrowAnimations.of(thrown instanceof ThrownToolEntity tool ? tool.tool() : ((ThrownAmmoEntity) thrown).ammo());
+        InteractionHand hand = sides == null || weapon == null ? null
+                : thrower(weapon, sides[0].animation, sides[1].animation, player.swingingArm, player.getUsedItemHand());
+        if (hand == null) {
+            return;
+        }
         double now = now(player, 0.0F);
-        for (InteractionHand hand : InteractionHand.values()) {
-            Side side = body(player, hand);
-            if (side == null || side.animation == null) {
-                continue;
-            }
-            View view = side.view(false);
-            boolean swung = hand == (player.swingingArm == null ? InteractionHand.MAIN_HAND : player.swingingArm);
-            if (player instanceof LocalPlayer own) {
-                if (view.has(ThrowMove.THROW) && swung) {
-                    side.thrownByServer(view, now);
-                    Side seen = view(own, hand);
-                    if (seen.animation == side.animation) {
-                        seen.thrownByServer(seen.view(true), now);
-                    }
-                }
-            } else if (view.has(ThrowMove.THROW) && swung) {
-                side.playback.thrown(view, now);
-            } else if (view.has(ThrowMove.RELEASE) && hand == player.getUsedItemHand()) {
+        Side side = sides[hand.ordinal()];
+        View view = side.view(false);
+        if (!view.has(ThrowMove.THROW)) {
+            if (!(player instanceof LocalPlayer)) {
                 side.playback.released(view, now);
             }
+        } else if (player instanceof LocalPlayer own) {
+            side.thrownByServer(view, now);
+            Side seen = view(own, hand);
+            if (seen.animation == weapon) {
+                seen.thrownByServer(seen.view(true), now);
+            }
+        } else {
+            side.playback.thrown(view, now);
         }
+    }
+
+    /**
+     * The hand a weapon was thrown from: one that has it. If both do, the one that swung for a weapon thrown at once,
+     * and the one that was wound up for any other.
+     *
+     * @param swung {@code null} if neither has yet
+     */
+    @Nullable
+    static InteractionHand thrower(ThrowAnimation weapon, @Nullable ThrowAnimation main, @Nullable ThrowAnimation off,
+            @Nullable InteractionHand swung, InteractionHand used) {
+        if (main == weapon && off == weapon) {
+            InteractionHand busy = weapon.thirdPerson().has(ThrowMove.THROW) ? swung : used;
+            return busy == null ? InteractionHand.MAIN_HAND : busy;
+        }
+        return main == weapon ? InteractionHand.MAIN_HAND : off == weapon ? InteractionHand.OFF_HAND : null;
     }
 
     // ------------------------------------------------------------------ what both views draw with

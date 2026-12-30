@@ -4,7 +4,7 @@
   "package": "dev.gkissel.forgeweave.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["DataComponentHolderMixin", "ItemStackExtensionMixin", "ItemStackMixin", "StonecutterMenuMixin"],
-  "client": ["BackLayerMixin", "HumanoidModelMixin", "ItemInHandLayerMixin", "PlayerRendererMixin", "TextureAtlasMixin"],
+  "client": ["CapeLayerMixin", "ElytraLayerMixin", "HumanoidModelMixin", "ItemInHandLayerMixin", "PlayerRendererMixin", "TextureAtlasMixin"],
   "injectors": {
     "defaultRequire": 1
   }

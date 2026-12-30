@@ -24,12 +24,20 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+
+import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.client.throwing.ThrowPose.Bone;
 
 /**
  * What everybody else sees: the whole body throws. The pose goes on top of the one vanilla has just made, so a
  * player still walks, sneaks, rides and looks around.
  */
+@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public final class ThirdPersonThrow {
 
     /** Where the torso turns, in the model's own space. */
@@ -45,6 +53,9 @@ public final class ThirdPersonThrow {
     private static final Map<HumanoidModel<?>, Matrix4f> MOVED = new WeakHashMap<>();
 
     private static boolean bareArm;
+    /** The model the game itself is drawing. A mod that draws a body in its place cancels the event before it. */
+    @Nullable
+    private static EntityModel<?> drawing;
 
     /** {@code PlayerRenderer#renderHand} poses the whole model for the one arm it draws in first person, which has no part in this. */
     public static void withoutPose(Runnable pose) {
@@ -213,9 +224,22 @@ public final class ThirdPersonThrow {
         return true;
     }
 
-    /** Takes what hangs on the back along with the torso. Vanilla hangs a cape and an elytra on nothing. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void startDrawing(RenderLivingEvent.Pre<?, ?> event) {
+        drawing = event.getRenderer().getModel();
+    }
+
+    @SubscribeEvent
+    static void stopDrawing(RenderLivingEvent.Post<?, ?> event) {
+        drawing = null;
+    }
+
+    /**
+     * Takes what hangs on the back along with the torso. Vanilla hangs a cape and an elytra on nothing. Not when
+     * another mod draws a body of its own and only borrows these from vanilla, as Epic Fight does in battle mode.
+     */
     public static void hangOnBack(EntityModel<?> model, PoseStack poseStack) {
-        Matrix4f lean = model instanceof HumanoidModel<?> body ? MOVED.get(body) : null;
+        Matrix4f lean = model == drawing && model instanceof HumanoidModel<?> body ? MOVED.get(body) : null;
         if (lean != null) {
             poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
             poseStack.mulPose(lean);
