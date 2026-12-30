@@ -23,7 +23,14 @@
     "StonecutterMenuMixin",
     "ToolReadingBlocksMixin"
   ],
-  "client": ["TextureAtlasMixin"],
+  "client": [
+    "CapeLayerMixin",
+    "ElytraLayerMixin",
+    "HumanoidModelMixin",
+    "ItemInHandLayerMixin",
+    "PlayerRendererMixin",
+    "TextureAtlasMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

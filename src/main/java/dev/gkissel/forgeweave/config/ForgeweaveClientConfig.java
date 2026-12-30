@@ -97,6 +97,12 @@ public final class ForgeweaveClientConfig {
      */
     public static final ModConfigSpec.BooleanValue BRICK_ANIMATION;
 
+    /**
+     * Forgeweave's own (no upstream counterpart): whether the weapons that are thrown are drawn with an arm and
+     * moves of their own ({@code client.throwing}). Read every frame. Off, they are held the way vanilla would.
+     */
+    public static final ModConfigSpec.BooleanValue THROW_ANIMATIONS;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -136,6 +142,10 @@ public final class ForgeweaveClientConfig {
                 .comment("If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way.",
                         "Set to false for still blocks.")
                 .define("brickAnimation", true);
+        THROW_ANIMATIONS = builder
+                .comment("If true, the trident, kunai, francisca and shuriken have animations of their own, and first person",
+                        "shows the arm that holds them. Set to false to hold them the way vanilla would.")
+                .define("throwAnimations", true);
 
         SPEC = builder.build();
     }

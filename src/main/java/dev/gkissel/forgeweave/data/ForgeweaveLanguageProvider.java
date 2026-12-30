@@ -245,6 +245,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.brickAnimation", "Animated Smeltery Bricks");
         add("forgeweave.configuration.brickAnimation.tooltip",
                 "If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way. Set to false for still blocks.");
+        add("forgeweave.configuration.throwAnimations", "Throwing Animations");
+        add("forgeweave.configuration.throwAnimations.tooltip",
+                "If true, the trident, kunai, francisca and shuriken have animations of their own, and first person shows the arm that holds them. Set to false to hold them the way vanilla would.");
         add("itemGroup.forgeweave.general", "Forgeweave General Items");
         // #719 -- the veinmine hold-key in vanilla's Controls menu (client/VeinmineKeyMapping).
         add("key.categories.forgeweave", "Forgeweave");

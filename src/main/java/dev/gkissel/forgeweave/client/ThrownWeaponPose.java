@@ -17,10 +17,10 @@ import dev.gkissel.forgeweave.combat.HeldThrow;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
 
 /**
- * How a weapon that is thrown moves in the hand (issue #1326), the one place its animations go. For now it
- * leaves everything to vanilla: the swing for a jab, and the trident's raised arm for winding up, which
- * vanilla picks by the item's use animation. Only a weapon that stays in the hand and throws one of many, the
- * kunai (issue #1499), has a move of its own: vanilla's first-person one is made for a trident held by its shaft.
+ * How a weapon that is thrown is held with its animations off (issue #1326). {@code client/throwing} moves it
+ * otherwise. This leaves everything to vanilla: the swing for a jab, and the trident's raised arm for winding up,
+ * which vanilla picks by the item's use animation. Only a weapon that stays in the hand and throws one of many, such
+ * as the kunai (issue #1499), has a move of its own: vanilla's first-person one is made for a trident held by its shaft.
  */
 final class ThrownWeaponPose implements IClientItemExtensions {
 

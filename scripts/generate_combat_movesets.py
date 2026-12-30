@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BC_DIR = ROOT / "src/main/resources/data/forgeweave/weapon_attributes"
 EF_WEAPON_DIR = ROOT / "src/main/resources/data/forgeweave/capabilities/weapons"
 EF_ARMOR_DIR = ROOT / "src/main/resources/data/forgeweave/capabilities/armors"
+EF_SKIN_DIR = ROOT / "src/main/resources/assets/forgeweave/item_skins"
 
 # The 33 confirmed Better Combat presets (data/bettercombat/weapon_attributes/*.json, commit
 # 616829c5509712024b14ebd8f26db6f0ba0e5138) -- for this script's own sanity check, not shipped.
@@ -161,6 +162,18 @@ BC_ATTACKS = {
 }
 
 
+# How Epic Fight draws an item, one file per item in assets/<namespace>/item_skins. In its battle mode it draws
+# first person itself unless a held item says otherwise (yesman.epicfight.client.events.engine.RenderEngine,
+# 21.18.0; its own file for the filled map does). These four have a first person of their own, in client/throwing.
+# In third person Epic Fight's trident renderer levels the shaft while it is aimed.
+EF_SKINS = {
+    "trident": {"renderer": "minecraft:trident", "force_vanilla_first_person": True},
+    "kunai": {"force_vanilla_first_person": True},
+    "francisca": {"force_vanilla_first_person": True},
+    "shuriken": {"force_vanilla_first_person": True},
+}
+
+
 def write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n")
@@ -203,10 +216,16 @@ def armor_files() -> int:
     return count
 
 
+def skin_files() -> int:
+    for item_id, skin in EF_SKINS.items():
+        write_json(EF_SKIN_DIR / f"{item_id}.json", skin)
+    return len(EF_SKINS)
+
+
 def main() -> None:
-    written = weapon_files() + armor_files()
+    written = weapon_files() + armor_files() + skin_files()
     print(f"wrote {written} files "
-          f"({len(WEAPON_MOVESETS)} weapons + {len(ARMOR_PIECES)} armor pieces x 2 sets)")
+          f"({len(WEAPON_MOVESETS)} weapons + {len(ARMOR_PIECES)} armor pieces x 2 sets + {len(EF_SKINS)} skins)")
 
 
 if __name__ == "__main__":
