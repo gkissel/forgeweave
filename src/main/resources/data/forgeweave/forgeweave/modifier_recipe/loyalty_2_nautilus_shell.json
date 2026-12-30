@@ -1,0 +1,6 @@
+{
+  "modifier": "forgeweave:loyalty",
+  "reagent": "minecraft:nautilus_shell",
+  "cost": 4,
+  "max_level": 2
+}

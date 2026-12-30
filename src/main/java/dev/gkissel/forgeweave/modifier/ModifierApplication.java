@@ -42,6 +42,7 @@ import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -483,6 +484,9 @@ public final class ModifierApplication {
             return false;
         }
         if (modifier.bootsOnly() && !isPiece(tool, ArmorType.BOOTS)) {
+            return false;
+        }
+        if (modifier.tridentOnly() && !(tool.getItem() instanceof TridentItem)) { // #1326
             return false;
         }
         // The level passed here only decides whether a grant exists at all (every shipped grant is
