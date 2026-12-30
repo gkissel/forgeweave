@@ -40,7 +40,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import dev.gkissel.forgeweave.item.BlueprintItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
-import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.FillBlueprintPayload;
@@ -100,13 +99,6 @@ import dev.gkissel.forgeweave.tool.ToolMaterials;
  * own (issue #43); that override now lives in {@link StationScreen}, shared by every station
  * screen, because copying it per screen let the same defect reappear in three later ones (issue
  * #75). The {@code renderTooltip} override below adds the sidebar buttons, which aren't slots.
- *
- * <p>When a neighboring block exposes an item handler ({@code ToolStationBlockEntity#findSideInventory},
- * issue #40's follow-up), its slots render via {@link SideInventoryPanel} on the station's
- * <em>left</em> edge, below the tool-tab column -- the same edge {@link CraftingStationScreen} and
- * {@link PartBuilderScreen} use, stacked under the tabs rather than beside them because that edge is
- * shared here. Issue #79 had put it right of the info panels instead; issue #88 is the playtest
- * report of what that cost, and {@link ToolStationMenu#SIDE_PANEL_X} carries the measurements.
  *
  * <p>This is also the Tool Forge's GUI (issue #152). Upstream's {@code GuiToolForge} is a
  * three-line {@code GuiToolStation} subclass whose whole content is a {@code metal()} call plus a
@@ -308,8 +300,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     private Button previousPage;
     @Nullable
     private Button nextPage;
-    private final SideInventoryPanel sidePanel =
-            new SideInventoryPanel(ToolStationMenu.SIDE_PANEL_X, ToolStationMenu.SIDE_PANEL_Y);
     /** Issue #1043's armor stand preview, open only while there is armor to show ({@link #updatePreview}). */
     private final StandPreview preview = new StandPreview();
     /**
@@ -350,7 +340,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         nameField.setResponder(this::onNameChanged);
         addRenderableWidget(nameField);
         List<Integer> tabs = menu.visibleTabs();
-        grid = ToolStationSelection.fit(tabs.size(), leftPos, height - topPos, !menu.sideSlots.isEmpty(),
+        grid = ToolStationSelection.fit(tabs.size(), leftPos, height - topPos,
                 slot -> ToolStationTabs.onOnePage(ToolStationTabs.get(tabs.get(slot - 1)), ToolStationTabs.get(tabs.get(slot))));
         preview.close(); // updateInfo below opens it again where this window has it
         // #733: open on the page that holds the station's current selection. Repair is what a station
@@ -429,9 +419,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
      * Every other tool leaves it out, so the buttons get its room. {@link ToolStationSelection} keeps
      * its place free, and nothing moves when it appears. A page that is full in a small window has none.
      *
-     * <p>A neighbour's side inventory starts right under the buttons and runs through that place
-     * (issue #1043), so a station with a chest beside it keeps the chest and never shows the stand.
-     *
      * @param subject the tool the info panels describe, or empty
      * @param shown what the stand wears, or empty for a bare one
      */
@@ -439,7 +426,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         boolean armor = subject.isEmpty()
                 ? !tab.isRepair() && tab.tool() instanceof ArmorItem
                 : subject.getItem() instanceof ArmorItem;
-        ToolStationSelection.Stand place = armor && menu.sideSlots.isEmpty()
+        ToolStationSelection.Stand place = armor
                 ? grid.stand(page, leftPos, height - topPos)
                 : null;
         if (place == null) {
@@ -720,7 +707,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         renderSlots(graphics);
         renderSidebar(graphics, mouseX, mouseY);
         renderInfoPanels(graphics);
-        sidePanel.render(graphics, menu, leftPos, topPos, imageHeight, menu.sideSlots, menu.sideInventorySlotCount);
         if (nameField != null && nameField.isFocused()) {
             graphics.blit(TEXTURE, leftPos + NAME_FIELD_X - 2, topPos + NAME_FIELD_Y - 1,
                     TEXT_FIELD_U, TEXT_FIELD_V, TEXT_FIELD_W, TEXT_FIELD_H, SHEET, SHEET);
@@ -935,7 +921,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     // ------------------------------------------------------------------ sidebar input
 
     /**
-     * Issue #68 fix 4: the tab sidebar, both info panels and the side panel all hang outside {@code
+     * Issue #68 fix 4: the tab sidebar and both info panels all hang outside {@code
      * imageWidth}. Issue #79: each of the first two is also topped by a {@link #beam}, which starts
      * {@link #BEAM_END_W} left of the module and ends the same distance past its right edge -- so
      * both rectangles are 2px wider on each side than the module they cover, or JEI draws its item
@@ -948,9 +934,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 grid.bottom(page)));
         areas.add(new Rect2i(leftPos + BASE_WIDTH + PANEL_GAP - BEAM_END_W, topPos,
                 InfoPanel.WIDTH + BEAM_END_W * 2, PANEL_TOP + InfoPanel.HEIGHT * 2 + PANEL_SPACING));
-        if (!menu.sideSlots.isEmpty()) {
-            areas.add(sidePanel.bounds());
-        }
         // Issue #1043: the stand hangs off the panel's bottom-left like the sidebar hangs off its
         // left, so JEI is told about it the same way. Only while it is actually open.
         if (preview.isOpen()) {
@@ -1008,7 +991,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
     }
 
     /**
-     * Issue #376: both info panels and the side inventory now carry a draggable slider. {@code -1}
+     * Issue #376: both info panels carry a draggable slider. {@code -1}
      * is "nothing grabbed"; the two panels are told apart by index because they share every
      * dimension but their y.
      */
@@ -1018,9 +1001,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
     @Override
     protected boolean sliderClicked(double mouseX, double mouseY) {
-        if (sidePanel.sliderClicked(mouseX, mouseY)) {
-            return true;
-        }
         if (InfoPanel.overSlider(font, panelX(), panelY(), InfoPanel.WIDTH, InfoPanel.HEIGHT,
                 toolCaption != null, toolLines, mouseX, mouseY)) {
             draggingPanel = TOOL_PANEL;
@@ -1035,9 +1015,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
     @Override
     protected boolean sliderDragged(double mouseX, double mouseY) {
-        if (sidePanel.sliderDragged(mouseY)) {
-            return true;
-        }
         if (draggingPanel == TOOL_PANEL) {
             toolScroll = InfoPanel.sliderScroll(font, panelY(), InfoPanel.WIDTH, InfoPanel.HEIGHT,
                     toolCaption != null, toolLines, mouseY);
@@ -1052,7 +1029,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
     @Override
     protected void sliderReleased() {
-        sidePanel.sliderReleased();
         draggingPanel = NO_PANEL;
     }
 
@@ -1092,9 +1068,6 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (sidePanel.mouseScrolled(mouseX, mouseY, scrollY, imageHeight, menu.sideInventorySlotCount)) {
-            return true;
-        }
         int panelX = BASE_WIDTH + PANEL_GAP;
         if (isHovering(panelX, PANEL_TOP, InfoPanel.WIDTH, InfoPanel.HEIGHT, mouseX, mouseY)) {
             toolScroll = clampScroll(toolScroll - (int) Math.signum(scrollY), true, toolLines);

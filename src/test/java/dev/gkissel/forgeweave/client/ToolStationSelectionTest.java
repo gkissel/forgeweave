@@ -80,14 +80,12 @@ class ToolStationSelectionTest {
             IntPredicate together = staysTogether(tabs);
             for (int[] window : PatternButtonGridTest.WINDOWS) {
                 for (int top : tops(window[1])) {
-                    for (boolean sidePanel : new boolean[] {false, true}) {
-                        ToolStationSelection grid = ToolStationSelection.fit(tabs.size(),
-                                (window[0] - PANEL_WIDTH) / 2, window[1] - top, sidePanel, together);
-                        for (int slot = 1; slot < tabs.size(); slot++) {
-                            if (together.test(slot)) {
-                                assertEquals(grid.pageOf(slot - 1), grid.pageOf(slot),
-                                        ToolStationTabs.get(tabs.get(slot)) + " in " + window[0] + "x" + window[1]);
-                            }
+                    ToolStationSelection grid = ToolStationSelection.fit(tabs.size(),
+                            (window[0] - PANEL_WIDTH) / 2, window[1] - top, together);
+                    for (int slot = 1; slot < tabs.size(); slot++) {
+                        if (together.test(slot)) {
+                            assertEquals(grid.pageOf(slot - 1), grid.pageOf(slot),
+                                    ToolStationTabs.get(tabs.get(slot)) + " in " + window[0] + "x" + window[1]);
                         }
                     }
                 }
@@ -114,7 +112,7 @@ class ToolStationSelectionTest {
             for (int[] window : PatternButtonGridTest.WINDOWS) {
                 int left = (window[0] - PANEL_WIDTH) / 2;
                 for (int top : tops(window[1])) {
-                    ToolStationSelection grid = ToolStationSelection.fit(count, left, window[1] - top, false, slot -> false);
+                    ToolStationSelection grid = ToolStationSelection.fit(count, left, window[1] - top, slot -> false);
                     for (int page = 0; page < grid.pageCount(); page++) {
                         ToolStationSelection.Stand stand = grid.stand(page, left, window[1] - top);
                         String where = "page " + page + " of " + count + " tools in a " + window[0] + "x" + window[1]
@@ -150,46 +148,42 @@ class ToolStationSelectionTest {
     /** A window with room for every button keeps upstream's stand, right of the last row or in its own spot. */
     @Test
     void theStandFillsTheEmptyEndOfTheLastRow() {
-        ToolStationSelection forge = ToolStationSelection.fit(33, 152, 208, false, slot -> false);
+        ToolStationSelection forge = ToolStationSelection.fit(33, 152, 208, slot -> false);
         ToolStationSelection.Stand stand = forge.stand(0, 152, 208);
         assertEquals(StandPreview.SCALE, stand.scale());
         assertEquals(ToolStationSelection.STAND_Y, stand.y());
         assertTrue(stand.box().getX() > forge.x(32) + ToolStationSelection.BUTTON_SIZE, stand.toString());
         // The Tool Station's four rows leave upstream's own spot free.
-        ToolStationSelection station = ToolStationSelection.fit(20, 152, 208, false, slot -> false);
+        ToolStationSelection station = ToolStationSelection.fit(20, 152, 208, slot -> false);
         assertEquals(new ToolStationSelection.Stand(ToolStationSelection.STAND_X, ToolStationSelection.STAND_Y,
                 StandPreview.SCALE, 65), station.stand(0, 152, 208));
     }
 
     /**
      * Going through the pages one by one shows every tool once, at 320x240 and up. Every button, arrow
-     * and beam end is inside the window, above a neighbour's inventory and clear of the recipe viewer's
-     * corner buttons, and no two buttons are closer than the usual gap.
+     * and beam end is inside the window and clear of the recipe viewer's corner buttons, and no two buttons are closer than the usual gap.
      */
     @Test
     void everyToolHasAButtonOnScreen() {
         for (int count = 1; count <= ToolStationTabs.TABS.size() + ADDON_TOOLS; count++) {
             for (int[] window : PatternButtonGridTest.WINDOWS) {
                 for (int top : tops(window[1])) {
-                    for (boolean sidePanel : new boolean[] {false, true}) {
-                        assertEveryButtonOnScreen(count, window, top, sidePanel);
-                    }
+                    assertEveryButtonOnScreen(count, window, top);
                 }
             }
         }
     }
 
-    private static void assertEveryButtonOnScreen(int count, int[] window, int top, boolean sidePanel) {
+    private static void assertEveryButtonOnScreen(int count, int[] window, int top) {
         int left = (window[0] - PANEL_WIDTH) / 2;
         int pitch = ToolStationSelection.BUTTON_SIZE + ToolStationSelection.SPACING;
-        ToolStationSelection grid = ToolStationSelection.fit(count, left, window[1] - top, sidePanel, slot -> false);
+        ToolStationSelection grid = ToolStationSelection.fit(count, left, window[1] - top, slot -> false);
         String where = count + " tools in a " + window[0] + "x" + window[1] + " window: " + grid;
         assertTrue(left + grid.x(0) - ToolStationSelection.BEAM_END_W >= 0, where);
         assertEquals(-ToolStationSelection.PANEL_GAP, grid.x(0) + grid.width(), where);
         int seen = 0;
         for (int page = 0; page < grid.pageCount(); page++) {
             assertTrue(top + grid.bottom(page) <= window[1] - PatternButtonGrid.VIEWER_BUTTONS, where);
-            assertTrue(!sidePanel || grid.bottom(page) <= ToolStationSelection.SIDE_PANEL_TOP, where);
             Set<List<Integer>> places = new HashSet<>();
             for (int i = grid.firstIndex(page); i < grid.endIndex(page); i++) {
                 assertEquals(seen++, i, where);
@@ -206,17 +200,14 @@ class ToolStationSelectionTest {
 
     @Test
     void pagesOnlyWhereTheWindowIsTooSmall() {
-        assertGrid(33, 152, 208, false, 6, 6, 1, "1920x1080");
-        assertGrid(33, 152, 208, true, 6, 6, 1, "1920x1080 beside a chest");
-        assertGrid(33, 104, 193, false, 4, 5, 2, "1920x1200");
-        assertGrid(33, 104, 193, true, 4, 5, 2, "1920x1200 beside a chest");
-        assertGrid(33, 125, 193, false, 5, 5, 2, "1280x720");
-        assertGrid(42, 232, 253, false, 6, 7, 1, "GUI scale 3 with 9 tools more");
-        assertGrid(20, 104, 193, true, 4, 5, 1, "20 tools at 1920x1200");
+        assertGrid(33, 152, 208, 6, 6, 1, "1920x1080");
+        assertGrid(33, 104, 193, 4, 5, 2, "1920x1200");
+        assertGrid(33, 125, 193, 5, 5, 2, "1280x720");
+        assertGrid(42, 232, 253, 6, 7, 1, "GUI scale 3 with 9 tools more");
     }
 
-    private static void assertGrid(int count, int left, int down, boolean sidePanel, int columns, int rows, int pages, String where) {
-        ToolStationSelection grid = ToolStationSelection.fit(count, left, down, sidePanel, slot -> false);
+    private static void assertGrid(int count, int left, int down, int columns, int rows, int pages, String where) {
+        ToolStationSelection grid = ToolStationSelection.fit(count, left, down, slot -> false);
         assertEquals(List.of(columns, rows, pages), List.of(grid.columns(), grid.rows(), grid.pageCount()), where);
     }
 }

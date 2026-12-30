@@ -3729,9 +3729,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Metal is not carved; molten metal is cast into parts at the Smeltery.");
         add("book.forgeweave.intro.part_chest.title", "Part Chest");
         add("book.forgeweave.intro.part_chest.text",
-                "Holds spare tool parts, and nothing else. Like the workshop's other chests it shows "
-                        + "its contents in a neighbouring station's side panel, so a part carved yesterday "
-                        + "is at hand when today's tool wants it.");
+                "Holds spare tool parts, and nothing else. Beside a Part Builder it shows its contents "
+                        + "in that station's side panel, so a part you have just carved can go straight "
+                        + "into the chest.");
         add("book.forgeweave.intro.tool_station.title", "Tool Station");
         add("book.forgeweave.intro.tool_station.text",
                 "A blank pattern over a crafting table makes the Tool Station, the heart of the "
