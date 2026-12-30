@@ -66,7 +66,11 @@ public record ModifierCost(List<ModifierRecipe> recipes, int from, int to) {
      */
     public static List<ModifierCost> steps(HolderLookup.Provider registries, Identifier modifier, int from,
             int to) {
-        List<ModifierRecipe> recipes = recipesOf(registries, modifier);
+        return steps(recipesOf(registries, modifier), modifier, from, to);
+    }
+
+    /** {@link #steps(HolderLookup.Provider, Identifier, int, int)} over {@code recipes}, all of them {@code modifier}'s. */
+    static List<ModifierCost> steps(List<ModifierRecipe> recipes, Identifier modifier, int from, int to) {
         Modifier behavior = ForgeweaveModifiers.get(modifier);
         List<ModifierCost> steps = new ArrayList<>();
         int at = from;

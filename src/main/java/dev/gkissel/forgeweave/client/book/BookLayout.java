@@ -129,6 +129,17 @@ public final class BookLayout {
         return List.copyOf(slots);
     }
 
+    /** The pages that {@link #paginate} gave more than one leaf. */
+    public static Set<Integer> longPages(List<Slot> slots) {
+        Set<Integer> pages = new HashSet<>();
+        for (Slot slot : slots) {
+            if (slot.firstBlock() > 0) {
+                pages.add(slot.page());
+            }
+        }
+        return pages;
+    }
+
     /** An empty filler leaf {@link #padToLeftLeaves} inserts; it renders no source page at all. */
     public static final Slot FILLER = new Slot(-1, 0, 0);
 
@@ -141,7 +152,8 @@ public final class BookLayout {
      * same guarantee has to be enforced after pagination instead.
      *
      * @param slots             {@link #paginate}'s output
-     * @param sectionFirstPages the page index each section starts at; the lowest one is the
+     * @param sectionFirstPages the page index each section starts at, and any other page that has to
+     *                          start on a left leaf; the lowest one is the
      *                          book's first page and is never padded (upstream's index leaf also
      *                          opens on the right leaf of the first spread)
      */

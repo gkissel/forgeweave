@@ -255,7 +255,8 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
         registration.addRecipes(CastingBasinCategory.TYPE, content.castingBasin());
         registration.addRecipes(CasterCategory.SEARED, content.caster());
         registration.addRecipes(CasterCategory.ALLOY, content.alloyCaster());
-        registration.addRecipes(ModifierApplicationCategory.TYPE, content.modifierApplication());
+        registration.addRecipes(ModifierApplicationCategory.TYPE, ModifierApplicationRecipes.pages(
+                level == null ? null : level.registryAccess(), content.modifierApplication()));
         registration.addRecipes(EmbossingCategory.TYPE, content.embossing());
         registration.addRecipes(SmelteryFuelCategory.TYPE, content.smelteryFuel());
         registration.addRecipes(CoreTransformCategory.TYPE, content.coreTransform());
