@@ -12,7 +12,7 @@ import { Aside } from '@astrojs/starlight/components';
 disableReplacedGear = true
 ```
 
-保存文件后立即对服务器上的所有人生效。需要高于 1.3.4 的 Forgeweave 版本。
+保存文件后立即对服务器上的所有人生效。需要高于 1.3.5 的 Forgeweave 版本。
 
 ## 哪些功能会失效
 
@@ -31,6 +31,8 @@ disableReplacedGear = true
 生物照常使用它们的装备。其他模组中以玩家身份工作的机器（例如 Create 的 Deployer）也不受影响。设置 `replacedGearFakePlayers = true` 可以把它们包括在内。
 
 如果你关闭了 Forgeweave 的某一组内容，对应的原版装备就会恢复正常。设置 `armor = false` 或开启 `classic` 预设后，玩家可以穿戴原版护甲。
+
+以下原版进度要求使用原版物品，因此开启此选项后无法达成：“扣下悬刀”、“劲弩手”、“一箭双雕”、“现在谁才是掠夺者？”、“天赐良击”、“脱蜡”、“铜光焕发”、“轻功雪上飘”。
 
 ## 哪些物品算在内
 
@@ -55,7 +57,7 @@ disableReplacedGear = true
 // kubejs/server_scripts/replaced_gear.js
 ServerEvents.tags('item', event => {
   // 其他模组的工具也可以遵循同样的规则。
-  event.add('forgeweave:replaced_gear/harvest_tools', 'draconicevolution:wyvern_pickaxe')
+  event.add('forgeweave:replaced_gear/harvest_tools', 'ae2:certus_quartz_pickaxe')
   // 可以给玩家留下一种。
   event.remove('forgeweave:replaced_gear/melee_weapons', 'minecraft:mace')
 })
@@ -75,5 +77,5 @@ ServerEvents.recipes(event => {
 - 第一把金属镐。金铸模需要金，而金矿石需要铁镐才能开采。请保持 `enableClayCasts` 开启，让玩家用黏土铸模铸造第一个铁制工具头。
 
 <Aside type="note" title="与其他模组一起使用">
-手持原版剑时，Better Combat 仍会播放它的挥砍动作，并可能打到多个生物，对每个造成空手的伤害。在方块被破坏或生物掉落战利品时触发的 Apotheosis 词缀仍可能通过原版物品生效，Draconic Evolution 的 Reaper 魔咒也是如此。在这样的整合包中，请不要让它们出现在原版装备上。
+手持原版剑时，Better Combat 仍会播放它的挥砍动作，并可能打到多个生物，对每个造成空手的伤害。在方块被破坏或生物掉落战利品时触发的 Apotheosis 词缀仍可能通过原版物品生效，Draconic Evolution 的 Reaper 魔咒也是如此。在这样的整合包中，请不要让它们出现在原版装备上。自带能量或范围效果的工具（例如 Draconic Evolution 的工具）加入标签后仍会保留部分功能，请改为移除它们的配方。
 </Aside>

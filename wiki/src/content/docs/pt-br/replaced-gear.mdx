@@ -12,7 +12,7 @@ import { Aside } from '@astrojs/starlight/components';
 disableReplacedGear = true
 ```
 
-Vale assim que o arquivo é salvo, para todos no servidor. Precisa de uma versão do Forgeweave mais nova que a 1.3.4.
+Vale assim que o arquivo é salvo, para todos no servidor. Precisa de uma versão do Forgeweave mais nova que a 1.3.5.
 
 ## O que para de funcionar
 
@@ -31,6 +31,8 @@ Continuam como são: tridente, élitros, casco de tartaruga, tesoura, isqueiro, 
 Os mobs usam o equipamento deles como sempre. As máquinas de outros mods que agem como um jogador, como o Deployer do Create, também. Use `replacedGearFakePlayers = true` para incluir essas máquinas.
 
 Se você desligar um grupo de conteúdo do Forgeweave, o equipamento vanilla dele volta a funcionar. Com `armor = false`, ou com a predefinição `classic`, os jogadores podem vestir a armadura vanilla.
+
+Estas conquistas vanilla pedem o item vanilla em uso, então ninguém consegue completá-las com a opção ligada: "Primeiro disparo", "Tiro certeiro", "Dois coelhos com uma flechada só", "Ladrão que rouba ladrão", "Golpe baixo", "Tira cera", "O iluminado" e "Leve como a lebre".
 
 ## Quais itens contam
 
@@ -55,7 +57,7 @@ Este script de KubeJS tira as receitas. Nós o testamos com o KubeJS 2101.7.2 no
 // kubejs/server_scripts/replaced_gear.js
 ServerEvents.tags('item', event => {
   // Ferramentas de outro mod podem seguir a mesma regra.
-  event.add('forgeweave:replaced_gear/harvest_tools', 'draconicevolution:wyvern_pickaxe')
+  event.add('forgeweave:replaced_gear/harvest_tools', 'ae2:certus_quartz_pickaxe')
   // Os jogadores podem ficar com um tipo.
   event.remove('forgeweave:replaced_gear/melee_weapons', 'minecraft:mace')
 })
@@ -75,5 +77,5 @@ Confira também:
 - A primeira picareta de metal. Um molde de ouro precisa de ouro, e o minério de ouro precisa de uma picareta de ferro. Deixe `enableClayCasts` ligado, para que os jogadores moldem a primeira cabeça de ferro em um molde de argila.
 
 <Aside type="note" title="Com outros mods">
-O Better Combat ainda faz o golpe dele com uma espada vanilla e pode alcançar vários mobs, com o dano de uma mão em cada um. Os afixos do Apotheosis que agem quando um bloco quebra ou um mob larga itens ainda podem agir a partir de um item vanilla, e o encantamento Reaper do Draconic Evolution também. Em um pack assim, não deixe que eles apareçam no equipamento vanilla.
+O Better Combat ainda faz o golpe dele com uma espada vanilla e pode alcançar vários mobs, com o dano de uma mão em cada um. Os afixos do Apotheosis que agem quando um bloco quebra ou um mob larga itens ainda podem agir a partir de um item vanilla, e o encantamento Reaper do Draconic Evolution também. Em um pack assim, não deixe que eles apareçam no equipamento vanilla. Ferramentas com energia ou área próprias, como as do Draconic Evolution, mantêm parte do que fazem quando entram na tag. Nesse caso, tire as receitas delas.
 </Aside>

@@ -90,10 +90,12 @@ public final class ReplacedGear {
 
     private static final List<EquipmentSlot> WORN =
             List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
-    private static final List<EquipmentSlot> HELD = List.of(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND);
 
     /** What the server last said, see {@link Payload}. 0 while not connected. */
     private static volatile int onThisServer;
+
+    /** Server thread only: what {@link #active} was when the players' equipment was last put right. */
+    private static int applied;
 
     public static void register(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener(ReplacedGear::onConfigChanged);
@@ -212,7 +214,8 @@ public final class ReplacedGear {
     /**
      * Into a free slot, else on the ground for this player only and without the 5 minute limit. False when the
      * piece found no place and has to stay where it is for now: another mod refused the item entity, or the player
-     * is in creative, where picking an item up with a full inventory deletes it.
+     * is in creative, where picking an item up with a full inventory deletes it. An item with an entity of its own
+     * is refused as well, but by then NeoForge has removed the plain one and queued the other.
      */
     private static boolean giveBack(Player player, ItemStack stack) {
         Inventory inventory = player.getInventory();
@@ -228,7 +231,7 @@ public final class ReplacedGear {
         dropped.setNoPickUpDelay();
         dropped.setTarget(player.getUUID());
         dropped.setUnlimitedLifetime();
-        return player.level().addFreshEntity(dropped);
+        return player.level().addFreshEntity(dropped) || dropped.isRemoved();
     }
 
     private static void onTooltip(ItemTooltipEvent event) {
@@ -255,30 +258,38 @@ public final class ReplacedGear {
     private static void onConfigChanged(ModConfigEvent.Reloading event) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null && event.getConfig().getType() == ModConfig.Type.SERVER) {
-            server.execute(() -> server.getPlayerList().getPlayers().forEach(ReplacedGear::refresh));
+            server.execute(() -> refresh(server));
         }
     }
 
     /** A joining player only needs the payload: nothing they hold has been applied yet. */
     private static void onDatapackSync(OnDatapackSyncEvent event) {
         if (event.getPlayer() != null) {
+            applied |= active(false);
             Payload.send(event.getPlayer());
         } else {
-            event.getPlayerList().getPlayers().forEach(ReplacedGear::refresh);
+            refresh(event.getPlayerList().getServer());
         }
     }
 
-    private static void refresh(ServerPlayer player) {
-        reapplyHeld(player);
-        Payload.send(player);
+    /** After a change to the configuration or the tags. Touches nobody while the option was off and stays off. */
+    public static void refresh(MinecraftServer server) {
+        int before = applied;
+        applied = active(false);
+        if ((before | applied) != 0) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                reapplyEquipment(player);
+                Payload.send(player);
+            }
+        }
     }
 
     /**
-     * The game applies a held item's modifiers when the item changes, which it does not when the option or the tag
-     * does. This puts what the player is holding right, and lowers a shield or a bow that no longer works.
+     * The game applies an item's modifiers when the item changes, which it does not when the option or the tag
+     * does. This puts what the player holds and wears right, and lowers a shield or a bow that no longer works.
      */
-    public static void reapplyHeld(Player player) {
-        for (EquipmentSlot slot : HELD) {
+    public static void reapplyEquipment(Player player) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = player.getItemBySlot(slot);
             boolean blocked = blocks(player, stack);
             stack.forEachModifier(slot, (attribute, modifier) -> {

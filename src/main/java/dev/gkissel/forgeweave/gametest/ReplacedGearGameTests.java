@@ -23,12 +23,14 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -62,6 +64,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -388,7 +391,7 @@ public class ReplacedGearGameTests {
         player.startUsingItem(InteractionHand.OFF_HAND);
         helper.assertTrue(player.isUsingItem(), "the shield has to be up for the next check");
         withOption(() -> {
-            ReplacedGear.reapplyHeld(player);
+            ReplacedGear.reapplyEquipment(player);
             helper.assertFalse(player.isUsingItem(), "a shield that was up when the option came on must go down");
         });
         player.discard();
@@ -503,14 +506,52 @@ public class ReplacedGearGameTests {
         hold(player, enchanted(helper, Items.DIAMOND_SWORD, Enchantments.SWEEPING_EDGE, 3));
         helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) == 7.0, "the sword starts out working");
         withOption(() -> {
-            ReplacedGear.reapplyHeld(player);
+            ReplacedGear.reapplyEquipment(player);
             helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) == 1.0
                     && player.getAttributeValue(Attributes.ATTACK_SPEED) == 4.0
                     && player.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) == 0.0, "its modifiers must come off");
         });
-        ReplacedGear.reapplyHeld(player);
+        ReplacedGear.reapplyEquipment(player);
         helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) == 7.0
                 && player.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) > 0.0, "and go back on");
+        player.discard();
+        helper.succeed();
+    }
+
+    /** A reload or a saved config leaves everybody alone while the option is off, so other mods' changes stay. */
+    @GameTest(template = "empty")
+    public static void refreshingWithTheOptionOffTouchesNobody(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        MinecraftServer server = helper.getLevel().getServer();
+        AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+        hold(player, new ItemStack(Items.DIAMOND_SWORD));
+        ReplacedGear.refresh(server); // settles whatever another test left
+        damage.removeModifiers();
+        ReplacedGear.refresh(server);
+        helper.assertTrue(damage.getValue() == 1.0, "a refresh with the option off must not put modifiers back");
+        withOption(() -> ReplacedGear.refresh(server));
+        ReplacedGear.refresh(server);
+        helper.assertTrue(damage.getValue() == 7.0, "the refresh after switching it off must");
+        player.discard();
+        helper.succeed();
+    }
+
+    /** Our hatchet waits for a shield in the other hand, as an axe does, but not for one that will not go up. */
+    @GameTest(template = "empty")
+    public static void ourHatchetStripsBesideADisabledShield(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        ItemStack hatchet = ToolAssembly.assemble(helper, player, new BlockPos(1, 1, 1),
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_HATCHET.get()), List.of("iron", "wood", "wood"));
+        player.setItemInHand(InteractionHand.MAIN_HAND, hatchet);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        helper.setBlock(TARGET, Blocks.OAK_LOG);
+        BlockPos pos = helper.absolutePos(TARGET);
+        UseOnContext click = new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        hatchet.useOn(click);
+        helper.assertBlockPresent(Blocks.OAK_LOG, TARGET);
+        withOption(() -> hatchet.useOn(click));
+        helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, TARGET);
         player.discard();
         helper.succeed();
     }
@@ -638,6 +679,56 @@ public class ReplacedGearGameTests {
                         && carried(player, piece.getItem()) == 1, piece + " must move to the inventory once there is room");
             }
         });
+        player.discard();
+        helper.succeed();
+    }
+
+    /** The same for armor that was on, and counted, before the option was. */
+    @GameTest(template = "empty")
+    public static void aCreativePlayersWornArmorStopsCounting(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        player.setGameMode(GameType.CREATIVE);
+        fillInventory(player);
+        wear(player, protectiveSet(helper));
+        tick(player);
+        helper.assertTrue(player.getArmorValue() == 20, "the set has to count first, got " + player.getArmorValue());
+        withOption(() -> {
+            ReplacedGear.reapplyEquipment(player);
+            tick(player);
+            helper.assertTrue(player.getArmorValue() == 0 && carried(player, Items.DIAMOND_HELMET) == 1,
+                    "it must stop counting and stay on, got " + player.getArmorValue());
+        });
+        ReplacedGear.reapplyEquipment(player);
+        helper.assertTrue(player.getArmorValue() == 20, "and count again with the option off");
+        player.discard();
+        helper.succeed();
+    }
+
+    /** NeoForge answers no for an item with an entity of its own, after it has queued that entity. */
+    @GameTest(template = "empty")
+    public static void armorWithAnEntityOfItsOwnLeavesTheBodyOnce(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        fillInventory(player);
+        List<ItemStack> queued = new ArrayList<>();
+        Consumer<EntityJoinLevelEvent> swap = event -> {
+            if (event.getEntity() instanceof ItemEntity item && item.getItem().is(Items.CHAINMAIL_HELMET)) {
+                queued.add(item.getItem());
+                item.discard();
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, swap);
+        try {
+            withOption(() -> {
+                player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CHAINMAIL_HELMET));
+                tick(player);
+                tick(player);
+                helper.assertTrue(queued.size() == 1 && carried(player, Items.CHAINMAIL_HELMET) == 0,
+                        "the helmet must leave the body once, queued " + queued.size() + ", carried " + carried(player, Items.CHAINMAIL_HELMET));
+            });
+        } finally {
+            NeoForge.EVENT_BUS.unregister(swap);
+        }
         player.discard();
         helper.succeed();
     }

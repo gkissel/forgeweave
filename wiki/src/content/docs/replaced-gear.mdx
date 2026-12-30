@@ -12,7 +12,7 @@ import { Aside } from '@astrojs/starlight/components';
 disableReplacedGear = true
 ```
 
-It takes effect as soon as the file is saved, for everyone on the server. It needs a Forgeweave version newer than 1.3.4.
+It takes effect as soon as the file is saved, for everyone on the server. It needs a Forgeweave version newer than 1.3.5.
 
 ## What stops working
 
@@ -31,6 +31,8 @@ These stay as they are: trident, elytra, turtle shell, shears, flint and steel, 
 Mobs use their gear as always. Machines of other mods that act as a player, such as Create's Deployer, do too. Set `replacedGearFakePlayers = true` to include them.
 
 If you turn a group of Forgeweave content off, its vanilla gear works again. With `armor = false`, or with the `classic` preset, players can wear vanilla armor.
+
+These vanilla advancements ask for the vanilla item in use, so nobody can earn them while the option is on: "Ol' Betsy", "Arbalistic", "Two Birds, One Arrow", "Who's the Pillager Now?", "Over-Overkill", "Wax Off", "Lighten Up" and "Light as a Rabbit".
 
 ## Which items count
 
@@ -55,7 +57,7 @@ This KubeJS script takes the recipes out. We tested it with KubeJS 2101.7.2 on M
 // kubejs/server_scripts/replaced_gear.js
 ServerEvents.tags('item', event => {
   // Another mod's tools can follow the same rule.
-  event.add('forgeweave:replaced_gear/harvest_tools', 'draconicevolution:wyvern_pickaxe')
+  event.add('forgeweave:replaced_gear/harvest_tools', 'ae2:certus_quartz_pickaxe')
   // Players may keep one kind.
   event.remove('forgeweave:replaced_gear/melee_weapons', 'minecraft:mace')
 })
@@ -75,5 +77,5 @@ Check these too:
 - The first metal pickaxe. A gold cast needs gold, and gold ore needs an iron pickaxe. Leave `enableClayCasts` on, so that players can cast their first iron head in a clay cast.
 
 <Aside type="note" title="With other mods">
-Better Combat still plays its swing with a vanilla sword and can reach several mobs, with the damage of a hand each. Apotheosis affixes that act when a block breaks or a mob drops its loot can still act from a vanilla item, and so can Draconic Evolution's Reaper enchantment. Keep them off vanilla gear in such a pack.
+Better Combat still plays its swing with a vanilla sword and can reach several mobs, with the damage of a hand each. Apotheosis affixes that act when a block breaks or a mob drops its loot can still act from a vanilla item, and so can Draconic Evolution's Reaper enchantment. Keep them off vanilla gear in such a pack. Tools that carry their own power or area, such as Draconic Evolution's, keep part of what they do when you add them to the tag. Take out their recipes instead.
 </Aside>
