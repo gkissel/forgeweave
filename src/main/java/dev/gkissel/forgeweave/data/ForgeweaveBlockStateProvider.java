@@ -662,7 +662,7 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
             byActive.put(true, orientable(hot ? "nether_core_v2_active" : "nether_core_active", side, modLoc("derived/block/" + active)));
             models.put(hot, byActive);
         }
-        forAllStates(ForgeweaveBlocks.NETHER_CORE.get(), state -> variant(
+        forAllStatesExcept(ForgeweaveBlocks.NETHER_CORE.get(), SmelteryControllerBlock.HEATING, state -> variant(
                 models.get(state.getValue(SmelteryControllerBlock.HOT)).get(state.getValue(SmelteryControllerBlock.ACTIVE)),
                 0, horizontalRotation(state)));
         simpleBlockItem(ForgeweaveBlocks.NETHER_CORE.get(), models.get(false).get(false));
@@ -672,7 +672,8 @@ public class ForgeweaveBlockStateProvider extends ModelProvider {
         Identifier side = modLoc("derived/block/" + sideTexture);
         Identifier inactive = orientable(name, side, modLoc("derived/block/" + name + "_front_inactive"));
         Identifier active = orientable(name + "_active", side, modLoc("derived/block/" + name + "_front_active"));
-        forAllStates(block, state -> variant(state.getValue(SmelteryControllerBlock.ACTIVE) ? active : inactive,
+        // How the fire of a formed core looks is up to client.tierspread.CoreMouths: no model or resource pack knows of it.
+        forAllStatesExcept(block, SmelteryControllerBlock.HEATING, state -> variant(state.getValue(SmelteryControllerBlock.ACTIVE) ? active : inactive,
                 0, horizontalRotation(state)));
         simpleBlockItem(block, inactive);
     }
