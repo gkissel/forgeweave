@@ -1,16 +1,12 @@
 package dev.gkissel.forgeweave.item;
 
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -45,16 +41,11 @@ public class TridentItem extends MeleeWeaponItem implements ThrownWeapon {
     /** Attacks per second a holder in water or rain gets on top. */
     public static final double WET_ATTACK_SPEED = 0.2;
 
-    private static final int MIN_SWING_TICKS = 6;
-
     private static final AttributeModifier REACH =
             new AttributeModifier(id("trident_reach"), REACH_BONUS, AttributeModifier.Operation.ADD_VALUE);
     private static final AttributeModifier WET_SPEED =
             new AttributeModifier(id("trident_wet"), WET_ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE);
     private static final ResourceLocation SHARPNESS = id("sharpness");
-
-    /** When each entity last jabbed, in its own ticks. Client side only, for {@code client.SpearPose}. */
-    public static final Map<LivingEntity, Integer> SWINGS = new WeakHashMap<>();
 
     public TridentItem(Properties properties) {
         super(properties, ToolConstants.TRIDENT, List.of(), true, ForgeweaveInnates.TIDAL);
@@ -125,14 +116,5 @@ public class TridentItem extends MeleeWeaponItem implements ThrownWeapon {
             tooltip.add(Component.translatable("tooltip.forgeweave.trident.throw", SpearItem.number(throwDamage(stack)))
                     .withStyle(ChatFormatting.GRAY));
         }
-    }
-
-    @Override
-    public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
-        if (entity.level().isClientSide && hand == InteractionHand.MAIN_HAND) {
-            // Holding the button on a block swings every tick, and the jab has to get somewhere before the next.
-            SWINGS.merge(entity, entity.tickCount, (last, now) -> now - last >= 0 && now - last < MIN_SWING_TICKS ? last : now);
-        }
-        return super.onEntitySwing(stack, entity, hand);
     }
 }

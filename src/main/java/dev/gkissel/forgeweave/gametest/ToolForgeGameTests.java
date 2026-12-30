@@ -131,7 +131,7 @@ public class ToolForgeGameTests {
      * against the real, datapack-bound tag rather than a plain unit test.
      */
     @GameTest(template = "empty")
-    public static void exactlyFifteenEntriesAreForgeOnly(GameTestHelper helper) {
+    public static void onlyTheForgeTierIsForgeOnly(GameTestHelper helper) {
         // #1066: the built-in half, because this is a count of what Forgeweave itself ships. A tool
         // another mod registers is that mod's roster to keep, and the GameTest addon registers one.
         long large = ToolAssemblyRecipes.BUILT_IN.stream().filter(ToolAssemblyRecipes::isLargeTool).count();
@@ -139,19 +139,19 @@ public class ToolForgeGameTests {
         helper.assertTrue(large == FORGE_ONLY_ENTRIES,
                 "#forgeweave:large_tools tags exactly the Tool Forge tier's " + FORGE_ONLY_ENTRIES
                         + " entries, counted " + large);
-        helper.assertTrue(ToolAssemblyRecipes.BUILT_IN.size() - large == 22,
-                "the Tool Station's own tab row is the other twenty-two (M3.5 #394 added the shortbow, "
-                        + "#678 the four light armor pieces, #653 the arrow and #1261 the glaive, the spear and the shield; #395's "
+        helper.assertTrue(ToolAssemblyRecipes.BUILT_IN.size() - large == 23,
+                "the Tool Station's own tab row is the other twenty-three (M3.5 #394 added the shortbow, "
+                        + "#678 the four light armor pieces, #653 the arrow, #1261 the glaive, the spear and the shield and #1499 the kunai; #395's "
                         + "longbow and crossbow, #448's shuriken and #735's four heavy pieces are forge-only)");
         helper.succeed();
     }
 
     /**
      * How many {@link ToolAssemblyRecipes#ENTRIES} rows the Tool Forge alone can assemble: issue
-     * #152's eleven large tools, #1261's halberd, plus issue #1006's four heavy armor pieces, which joined {@code
+     * #152's eleven large tools, #1261's halberd, #1326's trident, plus issue #1006's four heavy armor pieces, which joined {@code
      * #forgeweave:large_tools} when the Armor Station was retired.
      */
-    private static final int FORGE_ONLY_ENTRIES = 16;
+    private static final int FORGE_ONLY_ENTRIES = 17;
 
     /**
      * How many sidebar <em>tabs</em> those entries amount to. Fewer than the entries since issue

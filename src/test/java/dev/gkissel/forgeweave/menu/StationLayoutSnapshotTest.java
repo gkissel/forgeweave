@@ -100,6 +100,7 @@ class StationLayoutSnapshotTest {
         expected.put("katana", at(-21, 20, 15, -16, -3, 2));
         expected.put("glaive", at(-18, 18, 20, -20, 0, 0)); // #1261, new since the snapshot
         expected.put("spear", at(-18, 18, 20, -20, 0, 0));
+        expected.put("trident", at(-18, 18, 16, -18, -8, -18, 18, 8)); // #1326
         expected.put("cleaver", at(-24, 22, -8, -6, 14, -12, 0, 16));
         expected.put("hammer", at(-12, 10, 11, -13, 24, 6, -8, -26));
         expected.put("excavator", at(-8, 4, 12, -16, -8, -16, -26, 20));

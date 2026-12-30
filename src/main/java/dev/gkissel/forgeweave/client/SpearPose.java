@@ -15,7 +15,6 @@ import net.neoforged.fml.common.asm.enumextension.EnumProxy;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
 
 import dev.gkissel.forgeweave.item.SpearItem;
-import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.tool.SpearTier;
 
 /**
@@ -34,22 +33,15 @@ import dev.gkissel.forgeweave.tool.SpearTier;
  * @param thrust how far forward the spear is driven, negative while it is drawn back
  * @param droop 0 to 1, the tired point sinking
  * @param shake -1 to 1
- * @param raise 0 to 1, lifted over the shoulder for a throw ({@link ThrownWeaponPose})
  */
-public record SpearPose(float level, float thrust, float droop, float shake, float raise) {
+public record SpearPose(float level, float thrust, float droop, float shake) {
 
     static final SpearPose REST = new SpearPose(0.0F, 0.0F, 0.0F, 0.0F);
-
-    private SpearPose(float level, float thrust, float droop, float shake) {
-        this(level, thrust, droop, shake, 0.0F);
-    }
 
     /** Named by {@code META-INF/enumextensions.json}, which FML reads to add the constant. See {@link CrossbowChargeArmPose}. */
     public static final EnumProxy<HumanoidModel.ArmPose> PROXY =
             new EnumProxy<>(HumanoidModel.ArmPose.class, false, (IArmPoseTransformer) SpearPose::poseArm);
 
-    /** Degrees that turn the resting point forward again when the arm goes up. */
-    private static final float RAISED = 154.0F;
     /** Ticks over which each stage of the charge fades into the next. */
     private static final float STAGE_FADE = 20.0F;
 
@@ -57,13 +49,10 @@ public record SpearPose(float level, float thrust, float droop, float shake, flo
     static SpearPose of(LivingEntity holder, HumanoidArm arm) {
         InteractionHand hand = arm == holder.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         ItemStack stack = holder.getItemInHand(hand);
-        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
-        if (stack.getItem() instanceof TridentItem) {
-            return ThrownWeaponPose.of(holder, hand, partial);
-        }
         if (!(stack.getItem() instanceof SpearItem)) {
             return REST;
         }
+        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         SpearTier tier = SpearTier.of(stack);
         if (holder.isUsingItem() && holder.getUsedItemHand() == hand) {
             return charge(tier, holder.getTicksUsingItem() + partial);
@@ -126,10 +115,6 @@ public record SpearPose(float level, float thrust, float droop, float shake, flo
 
     /** Third person, in the hand's own space: forward along the spear is -z, and the point tips down about x. */
     void moveInHand(PoseStack poseStack) {
-        if (raise > 0.0F) { // Vanilla's throwing pose has the arm straight up from its first tick.
-            poseStack.rotateAround(Axis.XP.rotationDegrees(RAISED), 0.0F, 0.0F, 0.125F);
-            return;
-        }
         poseStack.translate(0.0F, 0.0F, -0.38F * thrust);
         poseStack.rotateAround(Axis.XP.rotationDegrees(-62.0F * level), 0.0F, 0.0F, 0.125F);
     }
@@ -147,7 +132,6 @@ public record SpearPose(float level, float thrust, float droop, float shake, flo
         poseStack.translate(side * 0.56F, -0.52F - 0.6F * lowered, -0.72F);
         poseStack.translate(side * (0.1F * pose.level + 0.006F * pose.shake), -0.06F * pose.level - 0.04F * pose.droop,
                 -0.5F * pose.thrust);
-        poseStack.translate(side * 0.12F * pose.raise, 0.28F * pose.raise, 0.1F * pose.raise);
         poseStack.rotateAround(Axis.XP.rotationDegrees(-66.0F * pose.level - 12.0F * pose.droop + pose.shake),
                 0.0F, 0.1F, 0.0F);
     }
