@@ -723,6 +723,96 @@ def recast(options):
     return passed
 
 
+def upgrade(options):
+    """A world made by --old-jar, a published release, opened by the new jar: every item, block and save fixture
+    of ours, a working smeltery and an armor stand in a set. Nothing may be gone, and no value may differ."""
+    import zipfile
+    sys.path[:0] = [str(HERE.parent), str(HERE)]
+    from fixtures_to_cmds import compact, value_after
+    from saved import world
+    folder = OUT / 'upgrade'
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    places, lines, entities = {}, ['gamerule random_tick_speed 0', 'gamerule spawn_mobs false', 'forceload add -16 -16 143 79'], []
+
+    def chests(items, z, what):
+        for n in range(0, len(items), 27):
+            x = n // 27 * 2
+            places[f'{x} -60 {z}'] = what
+            lines.append(f'setblock {x} -60 {z} chest{{Items:[' + ','.join(f'{{Slot:{slot}b,{item}}}' for slot, item in enumerate(items[n:n + 27])) + ']}')
+
+    with zipfile.ZipFile(options.old_jar) as jar:
+        names = jar.namelist()
+    ids = {kind: sorted(Path(name).stem for name in names if re.fullmatch(rf'assets/forgeweave/{kind}/[^/]+\.json', name)) for kind in ('items', 'blockstates')}
+    chests([f'id:"forgeweave:{name}",count:1' for name in ids['items']], 0, 'items')
+    fixtures = [(file.name, file.read_text()) for file in sorted((REPO / 'src/test/resources/fixtures/save_compat').glob('*.snbt'))]
+    kinds = {name: value_after(text, 'decoder').strip('"') for name, text in fixtures}
+    chests([compact(value_after(text, 'nbt'))[1:-1] for name, text in fixtures if kinds[name] == 'item_stack'], 4, 'item fixtures')
+    for n, (name, text) in enumerate([pair for pair in fixtures if kinds[pair[0]] == 'block_entity']):
+        places[f'{n * 2} -60 8'] = name
+        lines.append(f"setblock {n * 2} -60 8 {value_after(text, 'block').strip(chr(34))}{compact(value_after(text, 'nbt'))}")
+    blocks = [name for name in ids['blockstates'] if not name.startswith('molten_')]
+    for n, name in enumerate(blocks):
+        lines.append(f'setblock {n % 70 * 2} -60 {12 + n // 70 * 2} forgeweave:{name}')
+    south = lambda at: f'{at[1]} {at[2]} {int(at[3]) + 40}'
+    lines += [re.sub(r'(?<![\w.:-])(-?\d+) (-\d+) (-?\d+)', south, line) for line in scene() if re.match(r'(fill (0|1|10)|setblock 5|data merge block 0) ', line)]
+    lines += [f'summon item {1.5 + i} -55 42.5 {{Item:{{id:"minecraft:raw_iron",count:1}}}}' for i in range(6)]
+    places['5 -59 40'] = 'smeltery'
+    armor = {slot: saved_item(f'm4_3_armor_{piece}') for slot, piece in (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots'))}
+    lines.append('summon armor_stand -8 -60 0 {Tags:["kept"],NoGravity:1b,equipment:{' + ','.join(f'{slot}:{{{item}}}' for slot, item in armor.items()) + '}}')
+    flat = {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'gamemode': 'creative', 'difficulty': 'peaceful'}
+
+    server = Server(folder / 'server', 'fabric', [fabric_api(), options.old_jar], flat).start()
+    try:
+        for line in lines:
+            said = server.command(line, 0.05)
+            if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not', said):
+                print(f'{line[:160]}\n{said[-300:]}')
+        time.sleep(8)  # the smeltery forms
+        server.command('tick freeze', 1)
+        server.command('save-all flush', 5)
+    finally:
+        server.stop()
+    before = world(folder / 'server/world', 'forgeweave')
+    ours = [key for key in before if key.startswith('block ')]
+    print(f"the old jar's world: {len(ids['items'])} items, {len(blocks)} kinds of blocks, {len(fixtures)} fixtures; {len(ours)} blocks of ours, "
+          f"{sum(key.startswith('block entity') for key in before)} block entities and {sum(key.startswith('entity') for key in before)} entities saved")
+
+    server = Server(folder / 'server', 'fabric', [fabric_api(), options.fabric_jar, *options.mods], flat).start()
+    try:
+        server.command('tick freeze', 1)
+        for x in range(-1, 9):
+            for z in range(-1, 5):
+                server.command(f'setblock {x * 16} 100 {z * 16} stone', 0)  # or a chunk that did not change is not saved again
+        time.sleep(2)
+        server.command('save-all flush', 5)
+        report('server log', server.text())
+    finally:
+        server.stop()
+
+    def differ(old, new, path):
+        if isinstance(old, dict) and isinstance(new, dict):
+            for key in {**old, **new}:
+                yield from differ(old.get(key), new.get(key), f'{path}.{key}')
+        elif isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+            for n, (one, other) in enumerate(zip(old, new)):
+                yield from differ(one, other, f'{path}[{n}]')
+        elif old != new:
+            yield path, old, new
+
+    after, found = world(folder / 'server/world', 'forgeweave'), 0
+    for place in {**before, **after}:
+        for path, was, now in differ(before.get(place), after.get(place), f'{places.get(place.removeprefix("block entity "), "")} {place}'.strip()):
+            if place.startswith('block ') and was and now and now.startswith(was + '['):
+                print(f'new states: {path}: {now[:200]}')  # a block that had none
+                continue
+            found += 1
+            print(f'DIFFERS {path}: {str(was)[:200]} -> {str(now)[:200]}')
+    print(f'{found} differences in {len(before)} blocks, block entities and entities')
+    print('PASS' if not found else 'FAIL')
+    return not found
+
+
 def deaths(options):
     """A player dies far from the spawn point and comes back: Fabric without Forgeweave, Fabric with it, NeoForge with it."""
     folder, passed = OUT / 'deaths', True
@@ -867,9 +957,10 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'recast', 'bricks', 'deaths', 'shaders', 'modpack'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'upgrade', 'recast', 'bricks', 'deaths', 'shaders', 'modpack'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
+    parser.add_argument('--old-jar', type=lambda text: Path(text).resolve(), help='for upgrade, the published jar that makes the world')
     parser.add_argument('--mods', nargs='*', default=[], type=lambda text: Path(text).resolve())
     parser.add_argument('--guest', action='store_true', help='a second player at the same time')
     parser.add_argument('--minutes', type=int, default=0, help='how long the second player goes on at least')
