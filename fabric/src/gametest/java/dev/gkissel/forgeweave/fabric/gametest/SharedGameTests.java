@@ -27,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import dev.gkissel.forgeweave.gametest.GameTest;
 import dev.gkissel.forgeweave.gametest.GameTestHolder;
@@ -119,6 +120,7 @@ public final class SharedGameTests implements ModInitializer {
     }
 
     private static void run(MethodHandle body, GameTestHelper helper) {
+        helper.getLevel().getGameRules().set(GameRules.MAX_ENTITY_CRAMMING, 0, helper.getLevel().getServer()); // as in ForgeweaveGameTestRegistrar
         try {
             body.invoke(helper);
         } catch (RuntimeException | Error failure) {
