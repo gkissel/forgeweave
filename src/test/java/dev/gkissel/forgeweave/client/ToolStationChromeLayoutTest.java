@@ -75,19 +75,15 @@ class ToolStationChromeLayoutTest {
                 "station chrome runs off the right of a " + window + "px window");
     }
 
-    /**
-     * Issue #733: a paged grid is {@code PAGED_ROWS} rows plus the arrow row under them -- and that
-     * has to end above the side panel's top, or the two overlap the way #88's side panel overran the
-     * window. {@code ToolStationSelectionTest} checks the same of a grid on one page.
-     */
+    /** Issue #733: with a neighbour's inventory under it, a paged grid and its arrow row end above that. */
     @Test
     void thePagedGridAndItsArrowsEndAboveTheSidePanel() {
-        int rowPitch = 18 + 4;
-        int arrowsBottom = 9 + ToolStationSelection.PAGED_ROWS * rowPitch + 18;
+        ToolStationSelection grid = ToolStationSelection.fit(100, 152, 208, true, slot -> false);
         int sidePanelTop = ToolStationMenu.SIDE_PANEL_Y - SideInventorySlots.SLOT_INSET;
-        assertTrue(arrowsBottom <= sidePanelTop,
-                "the grid's arrow row ends at y " + arrowsBottom + ", past the side panel's top at " + sidePanelTop);
-        assertTrue(arrowsBottom <= PANEL_HEIGHT, "the arrow row runs past the " + PANEL_HEIGHT + "px GUI");
+        assertTrue(grid.paged());
+        assertTrue(grid.bottom(0) <= sidePanelTop,
+                "the grid's arrow row ends at y " + grid.bottom(0) + ", past the side panel's top at " + sidePanelTop);
+        assertTrue(grid.bottom(0) <= PANEL_HEIGHT, "the arrow row runs past the " + PANEL_HEIGHT + "px GUI");
         assertEquals(6, ToolStationSelection.COLUMNS, "TAB_COLUMN_LEFT above assumes six columns");
     }
 
