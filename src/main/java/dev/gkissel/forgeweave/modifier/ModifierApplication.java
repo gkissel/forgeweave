@@ -821,6 +821,17 @@ public final class ModifierApplication {
     }
 
     /**
+     * {@code tool} with {@code units} of the recipe's modifier on it, for a picture of the result. It asks
+     * for no reagents, slots or fitting tool: whoever draws it picks a tool that takes the modifier.
+     */
+    public static ItemStack withModifier(HolderLookup.Provider registries, ItemStack tool, ModifierRecipe recipe, int units) {
+        ItemStack result = modified(tool, recipe.modifier(), units);
+        applyEnchantmentGrants(registries, recipe, result);
+        GrantedEnchantments.grantFromModifiers(registries, result);
+        return result;
+    }
+
+    /**
      * The tool with {@code id} set to {@code level}, appended if it is new so the component keeps
      * application order. The vanilla {@code tool} component is rebuilt from the untouched base stats
      * plus the new modifier list, so vanilla's own block-breaking sees the modified mining speed and

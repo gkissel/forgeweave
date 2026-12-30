@@ -3,6 +3,8 @@ package dev.gkissel.forgeweave.jei;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
@@ -12,11 +14,12 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.client.book.ModifyPageContent;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
 
 /**
- * Every {@link ModifierRecipe} the Tool Station's modify tab accepts, one JEI recipe each
- * (docs/SCOPE.md M2 issues #105-#108, JEI category per issue #109). No dedup or cycling is needed:
+ * Every {@link ModifierRecipe} the Tool Station's modify tab accepts (docs/SCOPE.md M2 issues
+ * #105-#108, JEI category per issue #109), and the pages a viewer shows of them ({@link #pages}). No dedup or cycling is needed:
  * each recipe's reagent {@code Ingredient} is its own display input, and two recipes are free to
  * target the same modifier id with different reagents (extra_slot's crafted item and netherite
  * ingot) -- both simply show up as their own row, which is the desired "show both" behavior rather
@@ -41,6 +44,30 @@ public final class ModifierApplicationRecipes {
 
     static List<ModifierRecipe> build(Map<Identifier, ModifierRecipe> recipes) {
         return new ArrayList<>(recipes.values());
+    }
+
+    /**
+     * What a viewer shows of {@code recipes}: a page for every run of levels that cost the same (see
+     * {@link ModifierLevelCost}).
+     *
+     * @param registries the session's registries, or {@code null} before a world is joined
+     */
+    public static List<ModifierLevelCost> pages(HolderLookup.Provider registries, List<ModifierRecipe> recipes) {
+        return registries == null ? List.of() : ModifierLevelCost.ofAll(registries, recipes);
+    }
+
+    /**
+     * {@code columns}, cycled through row by row, without the rows that have something hidden in them. A
+     * viewer hides an item slot by slot, which would leave slots of different lengths that no longer show
+     * the same row: 50 redstone beside the 5 that go with a hidden redstone block. When nothing is left the
+     * rows all stay, as a viewer does with a slot whose items are all hidden.
+     */
+    static List<List<ItemStack>> visibleRows(List<List<ItemStack>> columns, Predicate<ItemStack> visible) {
+        int rows = columns.stream().mapToInt(List::size).min().orElse(0);
+        List<Integer> kept = IntStream.range(0, rows).boxed().filter(row -> columns.stream()
+                .map(column -> column.get(row)).allMatch(stack -> stack.isEmpty() || visible.test(stack))).toList();
+        return kept.isEmpty() || kept.size() == rows ? columns
+                : columns.stream().map(column -> kept.stream().map(column::get).toList()).toList();
     }
 
     /**
