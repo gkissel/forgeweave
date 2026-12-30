@@ -59,7 +59,7 @@ class TranslationTest {
             // Vanilla says these in Portuguese too.
             "Netherrack", "Slime",
             // Weapons, and words both languages share.
-            "Glaive", "Kama", "Katana", "Shuriken", "Bronze", "Colossal", "Hacker", "Industrial", "Petramor", "Vintage",
+            "Glaive", "Kama", "Katana", "Kunai", "Shuriken", "Bronze", "Colossal", "Hacker", "Industrial", "Petramor", "Vintage",
             "Vital", "XP", "1 slot", "%s slots", "%sd %sh", "%sh %sm", "%sm %ss", "%s s");
 
     @ParameterizedTest

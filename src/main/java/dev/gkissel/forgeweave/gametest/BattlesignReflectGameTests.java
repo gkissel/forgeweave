@@ -34,6 +34,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
+import dev.gkissel.forgeweave.entity.KunaiEntity;
 import dev.gkissel.forgeweave.entity.ShurikenEntity;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.tool.ToolLevel;
@@ -105,7 +106,16 @@ public class BattlesignReflectGameTests {
         ItemStack ammo = CombatTraitGameTests.tool(ForgeweaveItems.TOOL_SHURIKEN.get(), List.of(), 4.0F);
         int damage = (int) Math.ceil(ForgeweaveItems.TOOL_SHURIKEN.get().attackDamage(ammo));
         assertSentBack(helper, scene,
-                new ShurikenEntity(ForgeweaveEntities.SHURIKEN.get(), helper.getLevel(), scene.shooter(), ammo),
+                new ShurikenEntity(helper.getLevel(), scene.shooter(), ammo),
+                () -> assertCost(helper, scene, damage));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void battlesignSendsAKunaiBack(GameTestHelper helper) {
+        Scene scene = scene(helper, skeleton(helper));
+        ItemStack ammo = CombatTraitGameTests.tool(ForgeweaveItems.TOOL_KUNAI.get(), List.of(), 4.0F);
+        int damage = (int) Math.ceil(ForgeweaveItems.TOOL_KUNAI.get().attackDamage(ammo));
+        assertSentBack(helper, scene, new KunaiEntity(helper.getLevel(), scene.shooter(), ammo),
                 () -> assertCost(helper, scene, damage));
     }
 

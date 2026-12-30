@@ -139,9 +139,9 @@ public class ToolForgeGameTests {
         helper.assertTrue(large == FORGE_ONLY_ENTRIES,
                 "#forgeweave:large_tools tags exactly the Tool Forge tier's " + FORGE_ONLY_ENTRIES
                         + " entries, counted " + large);
-        helper.assertTrue(ToolAssemblyRecipes.BUILT_IN.size() - large == 22,
-                "the Tool Station's own tab row is the other twenty-two (M3.5 #394 added the shortbow, "
-                        + "#678 the four light armor pieces, #653 the arrow and #1261 the glaive, the spear and the shield; #395's "
+        helper.assertTrue(ToolAssemblyRecipes.BUILT_IN.size() - large == 23,
+                "the Tool Station's own tab row is the other twenty-three (M3.5 #394 added the shortbow, "
+                        + "#678 the four light armor pieces, #653 the arrow, #1261 the glaive, the spear and the shield and #1499 the kunai; #395's "
                         + "longbow and crossbow, #448's shuriken and #735's four heavy pieces are forge-only)");
         helper.succeed();
     }

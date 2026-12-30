@@ -17,11 +17,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +56,9 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.combat.BleedEffect;
 import dev.gkissel.forgeweave.combat.Bystanders;
 import dev.gkissel.forgeweave.combat.DamageDebt;
+import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
+import dev.gkissel.forgeweave.combat.HeldThrow;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -207,6 +212,36 @@ public class HeldAndWornPairGameTests {
             ticks += ShurikenItem.throwCooldown(shuriken, player);
         }
         helper.assertTrue(Math.abs(ticks / 20000.0F - 4.0F / 1.24F) < 0.03F, "ticks between shurikens, on average " + ticks / 20000.0F);
+        helper.succeed();
+    }
+
+    /** Aiming a throw takes as long as the hotbar says, to the tick, and the pose asks the same number. */
+    @GameTest(template = "empty")
+    public static void unladenAimsAThrowFaster(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().selected = 0;
+        player.moveTo(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)), 0.0F, 0.0F);
+        for (ToolItem thrown : List.of(ForgeweaveItems.TOOL_TRIDENT.get(), ForgeweaveItems.TOOL_KUNAI.get())) {
+            HeldThrow aim = (HeldThrow) ForgeweaveInnates.of(new ItemStack(thrown)).use();
+            for (int empty : new int[] {0, 8}) {
+                player.getInventory().clearContent();
+                for (int slot = 1; slot <= 8 - empty; slot++) {
+                    player.getInventory().setItem(slot, new ItemStack(Items.DIRT));
+                }
+                ItemStack stack = tool(thrown, "unladen");
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                int ticks = aim.ticksToAim(stack, player);
+                String what = thrown + " with " + empty + " empty slots";
+                helper.assertValueEqual(ticks, Mth.ceil(aim.windUpTicks() / (1.0F + 0.03F * empty)), "ticks to aim a " + what);
+                helper.assertTrue(SpawnCapture.spawnedDuring(helper, Projectile.class,
+                        () -> aim.onRelease(stack, helper.getLevel(), player, ticks - 1)).isEmpty(), what + ": a tick too soon");
+                var flying = SpawnCapture.spawnedDuring(helper, Projectile.class,
+                        () -> aim.onRelease(stack, helper.getLevel(), player, ticks));
+                helper.assertValueEqual(flying.size(), 1, "thrown after " + ticks + " ticks, " + what);
+                flying.forEach(Entity::discard);
+            }
+        }
         helper.succeed();
     }
 

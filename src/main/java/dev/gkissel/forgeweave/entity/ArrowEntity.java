@@ -89,7 +89,7 @@ public class ArrowEntity extends net.minecraft.world.entity.projectile.AbstractA
     /** {@code TraitBreakable#BREAKCHANCE}. */
     private static final float BREAK_CHANCE = 0.5F;
     /** {@code ModFins#onMovement}: water drag eased to {@code 1 - getSlowdown() * 0.8}. */
-    private static final float FINS_WATER_INERTIA = 1.0F - 0.01F * 0.8F;
+    static final float FINS_WATER_INERTIA = 1.0F - 0.01F * 0.8F;
     /** {@code TraitHovering#onMovement} compensates water back to plain air drag. */
     private static final float HOVERING_WATER_INERTIA = 0.99F;
 

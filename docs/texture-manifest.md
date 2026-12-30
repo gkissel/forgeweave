@@ -71,6 +71,7 @@ The table below was checked directly against `ToolArt.layerSlots`/`ToolArt.layer
 | `longbow` | limb=bow_limb, limb=bow_limb, extra=large_plate, bowstring=bow_string | limb -> limb2 -> binding -> string | longbow_limb.png, longbow_limb2.png, longbow_binding.png, longbow_string.png (all original; edit the pixel lists in `scripts/generate_longbow_art.py` and rerun it) |
 | `crossbow` | crossbow_body=tough_tool_rod, limb=bow_limb, extra=tough_binding, bowstring=bow_string | body -> limb -> binding -> string | crossbow_body.png, crossbow_limb.png, crossbow_binding.png, crossbow_string.png |
 | `shuriken` | 4x shuriken_blade=knife_blade | head -> head2 -> head3 -> head4 | shuriken_head.png, shuriken_head2.png, shuriken_head3.png, shuriken_head4.png |
+| `kunai` | arrow_head=knife_blade, extra=tool_binding | head -> binding | kunai_head.png, kunai_binding.png (all original, `scripts/generate_kunai_art.py`) |
 | `arrow` | shaft=arrow_shaft, arrow_head=arrow_head, fletching=fletching | shaft -> head -> fletching | arrow_shaft.png, arrow_head.png, arrow_fletching.png |
 | `helmet`, `chestplate`, `leggings`, `boots` | plating=plating_\<piece\>, maille=maille | maille -> plating | \<piece\>_maille.png, \<piece\>_plating.png |
 

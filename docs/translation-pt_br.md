@@ -100,7 +100,7 @@ carregada").
 | Broadsword, Longsword, Cleaver, Rapier | Espada Larga, Espada Longa, Cutelo, Florete |
 | Battlesign, Warmace, Halberd, Spear, Trident | Placa de Guerra, Maça de Guerra, Alabarda, Lança, Tridente |
 | Jab, throw, dash (Trident) | Estocada, arremesso, avanço |
-| Glaive, Kama, Katana, Shuriken | unchanged |
+| Glaive, Kama, Katana, Kunai, Shuriken | unchanged |
 
 ## Rules of the game
 

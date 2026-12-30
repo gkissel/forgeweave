@@ -306,7 +306,7 @@ public class TridentGameTests {
 
         ItemStack shuriken = new ItemStack(ForgeweaveItems.TOOL_SHURIKEN.get());
         shuriken.set(ForgeweaveDataComponents.TOOL_STATS.get(), held.get(ForgeweaveDataComponents.TOOL_STATS.get()));
-        ShurikenEntity flying = new ShurikenEntity(ForgeweaveEntities.SHURIKEN.get(), helper.getLevel(), player, shuriken);
+        ShurikenEntity flying = new ShurikenEntity(helper.getLevel(), player, shuriken);
         LivingEntity other = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
         other.hurt(other.damageSources().arrow(flying, player), 100.0F);
         helper.assertTrue(other.isDeadOrDying(), "the shuriken must kill the other pig");
