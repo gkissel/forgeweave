@@ -49,6 +49,7 @@ import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * Every tool's own built-in combat behavior (docs/SCOPE.md M3, maintainer directive 2026-08-12:
@@ -831,7 +832,7 @@ public final class ForgeweaveInnates {
             user.setSprinting(true);
             user.hurtMarked = true; // a player's own client is authoritative; push the new motion down.
             if (user instanceof Player player) {
-                player.causeFoodExhaustion(LEAP_EXHAUSTION);
+                player.causeFoodExhaustion(ForgeweaveTraits.exhaustion(player, LEAP_EXHAUSTION));
                 player.getCooldowns().addCooldown(stack, LEAP_COOLDOWN_TICKS);
             }
         }
@@ -879,7 +880,7 @@ public final class ForgeweaveInnates {
                         player.getDeltaMovement().y + LUNGE_RISE,
                         -look.z * LUNGE_SPEED);
                 player.hurtMarked = true; // a player's own client is authoritative; push the motion down.
-                player.causeFoodExhaustion(LUNGE_EXHAUSTION);
+                player.causeFoodExhaustion(ForgeweaveTraits.exhaustion(player, LUNGE_EXHAUSTION));
                 player.getCooldowns().addCooldown(stack, LUNGE_COOLDOWN_TICKS);
             }
             // The lunge has already happened either way; the offhand only decides the answer. A

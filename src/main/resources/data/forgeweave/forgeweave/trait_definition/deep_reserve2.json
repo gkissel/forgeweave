@@ -1,0 +1,14 @@
+{
+  "behavior": "forgeweave:reserve_charge",
+  "capacity": 2,
+  "recharge": 80,
+  "damage": 6.0,
+  "family": "deep_reserve",
+  "level": 2,
+  "max_level": 3,
+  "description_args": [
+    "4",
+    "2",
+    "6"
+  ]
+}
