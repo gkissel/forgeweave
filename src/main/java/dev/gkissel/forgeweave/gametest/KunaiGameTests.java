@@ -404,7 +404,12 @@ public class KunaiGameTests {
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         thrown.writeSpawnData(buffer);
         KunaiEntity client = ForgeweaveEntities.KUNAI.get().create(helper.getLevel());
+        client.setYRot(90.0F); // as the spawn packet does, with last tick's still at 0
         client.readSpawnData(buffer);
+        near(helper, 90.0, client.yRotO, "last tick's rotation on the client");
+        helper.assertFalse(client.shouldRender(client.getX(), client.getY(), client.getZ()), "it must not show in its thrower's head");
+        client.tickCount = 2;
+        helper.assertTrue(client.shouldRender(client.getX(), client.getY(), client.getZ()), "and show right after");
         helper.assertTrue(client.ammo().is(ForgeweaveItems.TOOL_KUNAI.get()), "the client must know the kunai, got " + client.ammo());
         helper.succeed();
     }
