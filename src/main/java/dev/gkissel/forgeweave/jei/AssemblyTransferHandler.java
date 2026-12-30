@@ -31,7 +31,7 @@ import dev.gkissel.forgeweave.menu.ToolStationTabs;
  * authoritative, same as a real click -- before the ordinary slot-filling can succeed.
  *
  * <p>Implements both {@link IRecipeTransferInfo} (recipe/inventory slot ranges, same "recipe slots =
- * the station's own slots, inventory slots = everything after them including the side inventory"
+ * the station's own slots, inventory slots = everything after them"
  * shape {@link CraftingStationTransferInfo} uses) and {@link IRecipeTransferHandler} (the tab
  * selection) in one class: {@link #delegate} is JEI's own basic stack-matching/click-simulation
  * algorithm, built from {@code this} as the {@link IRecipeTransferInfo}, so this class only has to

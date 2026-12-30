@@ -79,12 +79,14 @@ public final class ForgeweaveAlloyCasterScenes {
                 .withItem(new ItemStack(ForgeweaveItems.INGOT_ARDITE.get()));
         scene.idle(10);
         scene.world().modifyBlock(CASTER, state -> state.setValue(AlloyCasterBlock.WORKING, true), false);
+        scene.world().modifyBlock(CORE, state -> state.setValue(SmelteryControllerBlock.HEATING, true), false);
         for (int step = 1; step <= MELT_STEPS; step++) {
             show(scene, util, CASTER, step, ForgeweaveFluids.MANYULLYN.still().get());
             scene.idle(10);
         }
         show(scene, util, CASTER, 0, Fluids.EMPTY);
         scene.world().modifyBlock(CASTER, state -> state.setValue(AlloyCasterBlock.WORKING, false), false);
+        scene.world().modifyBlock(CORE, state -> state.setValue(SmelteryControllerBlock.HEATING, false), false);
         scene.overlay().showControls(util.vector().blockSurface(CASTER, Direction.NORTH), Pointing.RIGHT, 40)
                 .withItem(new ItemStack(ForgeweaveItems.INGOT_MANYULLYN.get()));
         scene.idle(60);
