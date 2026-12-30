@@ -536,7 +536,7 @@ public class PlayerlessSmithingGameTests {
         helper.setBlock(OTHER, forge ? ForgeweaveBlocks.TOOL_FORGE.get() : ForgeweaveBlocks.TOOL_STATION.get());
         ToolStationBlockEntity station = helper.getBlockEntity(OTHER);
         ToolStationMenu menu = new ToolStationMenu(0, player.getInventory(), station.container(),
-                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(OTHER)), station.findSideInventory(), forge);
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(OTHER)), forge);
         fill(station.container(), inputs);
         menu.broadcastChanges();
         StationMenu.Rejection rejection = menu.rejection();

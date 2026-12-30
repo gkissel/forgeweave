@@ -8,8 +8,6 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.renderer.Rect2i;
 
-import dev.gkissel.forgeweave.menu.SideInventorySlots;
-import dev.gkissel.forgeweave.menu.ToolStationMenu;
 
 /**
  * The Tool Station's tool-selection grid (issue #733): where each button goes, in GUI pixels from the
@@ -36,9 +34,6 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
     static final int PANEL_GAP = 2;
     /** How far the beam above the grid reaches past it on each side. */
     static final int BEAM_END_W = 2;
-    /** Where a neighbour's inventory starts, on the same edge as the grid. */
-    static final int SIDE_PANEL_TOP = ToolStationMenu.SIDE_PANEL_Y - SideInventorySlots.SLOT_INSET;
-
     /**
      * Where upstream 1.20's {@code TinkerStationScreen#init} puts the stand's feet (issue #1043): it
      * calls {@code setupArmorStandPreview(-55, 195, 35)} against a 184px panel, so 55px left of the
@@ -66,23 +61,19 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
      *
      * @param roomLeft the pixels beside the panel
      * @param roomDown the pixels from the panel's top to the bottom of the window
-     * @param sidePanel whether a neighbour's inventory takes the place under the grid, and the stand's
      * @param staysWithPrevious whether the button at a roster position belongs on the page of the one before it
      */
-    static ToolStationSelection fit(int count, int roomLeft, int roomDown, boolean sidePanel, IntPredicate staysWithPrevious) {
-        int floor = sidePanel ? SIDE_PANEL_TOP : roomDown - PatternButtonGrid.VIEWER_BUTTONS;
+    static ToolStationSelection fit(int count, int roomLeft, int roomDown, IntPredicate staysWithPrevious) {
+        int floor = roomDown - PatternButtonGrid.VIEWER_BUTTONS;
         int widest = Math.clamp((roomLeft - BEAM_END_W - PANEL_GAP + SPACING) / PITCH, 1, COLUMNS);
         for (int columns = widest; columns > 0; columns--) {
             ToolStationSelection grid = paged(count, columns, Math.max(1, Math.ceilDiv(count, columns)), staysWithPrevious);
-            if (grid.bottom(0) <= floor && (sidePanel || grid.stand(0, roomLeft, roomDown) != null)) {
+            if (grid.bottom(0) <= floor && grid.stand(0, roomLeft, roomDown) != null) {
                 return grid;
             }
         }
         int most = Math.max(1, (floor - BUTTONS_Y - BUTTON_SIZE) / PITCH);
         ToolStationSelection fullest = paged(count, widest, most, staysWithPrevious);
-        if (sidePanel) {
-            return fullest;
-        }
         ToolStationSelection standOnLast = null;
         for (int rows = most; rows > 0; rows--) {
             ToolStationSelection grid = paged(count, widest, rows, staysWithPrevious);
