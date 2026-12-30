@@ -3549,6 +3549,7 @@
   "tooltip.forgeweave.durability": "Durability",
   "tooltip.forgeweave.dusk_cage": "Holds a snared %s -- right-click a block to let it out",
   "tooltip.forgeweave.dusk_cage.empty": "Empty; only a dusksnare hit can fill it",
+  "tooltip.forgeweave.dusk_cage.named": "Holds a snared %s named %s. Right-click a block to let it out",
   "tooltip.forgeweave.energy": "Stored Energy",
   "tooltip.forgeweave.guide_book": "The book every smith needs",
   "tooltip.forgeweave.hard_spaghetti.1": "Completely inedible like that.",
