@@ -1,0 +1,70 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ListTools from '../../../components/ListTools.astro';
+import MaterialIcon from '../../../components/MaterialIcon.astro';
+import { localePaths, site } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { language, list, materials, meta, stageById, t, url } = site(Astro);
+
+const byStage = [...materials].sort((a, b) =>
+	meta.stages.findIndex((s) => s.id === a.stage) - meta.stages.findIndex((s) => s.id === b.stage) || Number(a.group === 'mod') - Number(b.group === 'mod') || a.name.localeCompare(b.name, language.lang));
+const mods = [...new Set(materials.flatMap((m) => m.mods))].sort((a, b) => a.localeCompare(b));
+const filters = [
+	{ key: 'group', label: t('Comes from'), options: [
+		{ value: 'none', label: t('No other mod needed') }, { value: 'base', label: t('Vanilla and classics') },
+		{ value: 'own', label: t("Forgeweave's ores and alloys") }, { value: 'mod', label: t('Another mod') }] },
+	{ key: 'mod', label: t('Mod'), options: mods.map((m) => ({ value: m, label: m })) },
+	{ key: 'stage', label: t('Stage'), options: meta.stages.map((s) => ({ value: s.id, label: s.name })) },
+	{ key: 'level', label: t('Mining level'), options: meta.tiers.map((x) => ({ value: x.id, label: x.name })) },
+	{ key: 'made', label: t('Made by'), options: [{ value: 'carved', label: t('Carving at the Part Builder') }, { value: 'cast', label: t('Casting') }] },
+	{ key: 'kinds', label: t('Makes'), options: [
+		{ value: 'head', label: t('Tool heads') }, { value: 'plating', label: t('Armor') }, { value: 'bow', label: t('Bow limbs') },
+		{ value: 'bowstring', label: t('Bowstrings') }, { value: 'shaft', label: t('Arrow shafts') }, { value: 'fletching', label: t('Fletchings') }] },
+];
+const sorts = [
+	{ key: '', label: t('Stage') }, { key: 'name', label: t('Name') }, { key: 'durability', label: t('Durability') }, { key: 'speed', label: t('Mining speed') },
+	{ key: 'damage', label: t('Attack damage') }, { key: 'armor', label: t('Armor, full set') }, { key: 'rank', label: t('Mining level') }];
+const c = meta.counts;
+---
+<StarlightPage frontmatter={{ title: t('Materials'), description: t('All {n} Forgeweave materials in one table: stats, mining level, traits and the mod each one needs.', { n: c.materials }), tableOfContents: false }} isFallback={materials.every((m) => m.fallback)}>
+	<p>{t("{all} materials: {base} from vanilla and the classics, {own} from Forgeweave's own ores and alloys, and {mod} that load only when the mod that owns them is installed. Pick your Minecraft version to leave out what it does not have.", { all: c.materials, base: c.base, own: c.own, mod: c.mod })}</p>
+	<ListTools target="materials" noun="materials" filters={filters} sorts={sorts} placeholder={t('Name, trait or mod')} />
+	<div class="table-wrap stack" id="materials">
+		<table class="data">
+			<thead><tr>
+				<th data-sort="name"><button>{t('Material')}</button></th>
+				<th data-sort="rank" data-down><button>{t('Mining level')}</button></th>
+				<th class="num" data-sort="durability" data-down><button>{t('Durability')}</button></th>
+				<th class="num" data-sort="speed" data-down><button>{t('Speed')}</button></th>
+				<th class="num" data-sort="damage" data-down><button>{t('Damage')}</button></th>
+				<th class="num" data-sort="armor" data-down><button title={t('Armor points of a full light set')}>{t('Armor set')}</button></th>
+				<th>{t('Traits')}</th>
+			</tr></thead>
+			<tbody>
+				{byStage.map((m) => (
+					<tr
+						data-name={m.name} data-rank={m.head ? m.tier : ''} data-durability={m.head?.durability} data-speed={m.head?.speed} data-damage={m.head?.damage} data-armor={m.armorTotal}
+						data-group={m.group === 'mod' ? 'mod' : `none|${m.group}`} data-mod={m.mods.join('|')} data-stage={m.stage} data-level={m.head ? meta.tiers[m.tier]!.id : ''}
+						data-made={m.castOnly ? 'cast' : m.cast ? 'carved|cast' : 'carved'} data-kinds={m.kinds.join('|')} data-versions={m.versions.join(' ')}
+						data-search={[m.name, ...m.mods, ...m.traits.map((x) => x.name), stageById.get(m.stage)!.name].join(' ').toLowerCase()}
+					>
+						<td class="name-col"><span class="name-cell"><MaterialIcon id={m.id} /><span><a href={url(`/materials/${m.id}/`)}>{m.name}</a><small>{m.mods.length ? (m.mods.length > 2 ? t('{n} mods', { n: m.mods.length }) : list(m.mods)) : stageById.get(m.stage)!.name}</small></span></span></td>
+						<td data-label={t('Mining level')}>{m.head ? meta.tiers[m.tier]!.name : ''}</td>
+						<td class="num" data-label={t('Durability')}>{m.head?.durability}</td>
+						<td class="num" data-label={t('Speed')}>{m.head?.speed}</td>
+						<td class="num" data-label={t('Damage')}>{m.head?.damage}</td>
+						<td class="num" data-label={t('Armor set')}>{m.armorTotal}</td>
+						<td class="full traits">{m.traits.map((x) => x.name).join(t(', '))}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<p>{t('Durability, speed and damage are those of a tool head. The armor column adds up the four light pieces. Rows start in the order a player reaches them, the same stages the guide book uses.')}</p>
+</StarlightPage>
+<style>
+	small { display: block; font-weight: 400; color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+	.traits { color: var(--sl-color-gray-2); font-size: var(--sl-text-xs) !important; }
+</style>

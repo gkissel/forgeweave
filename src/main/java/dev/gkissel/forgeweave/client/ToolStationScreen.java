@@ -268,7 +268,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         return menu.isForge() ? BUTTON_METAL_V : BUTTON_V;
     }
 
-    private static final int NAME_FIELD_X = 70;
+    static final int NAME_FIELD_X = 70;
     private static final int NAME_FIELD_Y = 7;
     private static final int NAME_FIELD_W = 92;
     private static final int NAME_FIELD_H = 12;

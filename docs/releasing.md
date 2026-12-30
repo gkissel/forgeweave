@@ -54,6 +54,10 @@ The built-in `GITHUB_TOKEN` creates the matching GitHub Release. Protecting the 
 
 Until the table above is configured, `release.yml` publishes to GitHub Releases alone: the workflow detects that Modrinth and CurseForge are unset and skips them rather than failing. A tag pushed with only some of the four values set still fails the workflow, since a half-configured platform is treated as a mistake, not an intentional skip.
 
+## Wiki
+
+The player wiki (`wiki/`, https://gkissel.github.io/forgeweave/) rebuilds itself after the `Release` and `Release for Fabric` workflows and once a day, through `.github/workflows/wiki.yml`. It reads its numbers from the newest tag of every Minecraft version, and the Fabric beta's version from the newest Fabric tags. What the beta lacks is written by hand in `wiki/src/content/docs/fabric.mdx` and its two translations, so check it against `docs/fabric-beta-notes.md` when a beta comes out. If that build fails, its message says what is missing, usually a name in `wiki/src/data/names.json` for a new item, tag or mod. Fix it on `master` and the wiki builds again.
+
 ## Release-checklist: screenshot review
 
 Before tagging a release, run `scripts/screenshots-headless.sh`. It starts a private headless sway
@@ -187,7 +191,7 @@ README's Gaps section says why each one isn't automated:
 The Fabric jar goes out as a beta, from a `fabric/<minecraft-version>` branch, through `.github/workflows/release-fabric.yml`. Tags look like this:
 
 ```text
-mc1.21.1-fabric-v1.3.3-beta.1
+mc1.21.1-fabric-v1.3.5-beta.1
 ```
 
 - The version is the NeoForge version the branch has the content of, or the next one if it is ahead of the last release, and then `-beta.<n>`. Start again at `beta.1` for each version.
@@ -217,3 +221,56 @@ for t in mc1.21.1-vX.Y.Z mc26.1.2-vX.Y.Z mc26.2-vX.Y.Z mc26.3-vX.Y.Z mc26.4.1-vX
 Then check `gh run list --workflow release.yml` shows one run per tag.
 
 Do not move or reuse a published tag. Publish a new patch version if a release needs correction.
+
+## Discord posts
+
+Two workflows post on the Discord server through webhooks. Both run from `master` and share
+`scripts/discord/posts.py`.
+
+| Workflow | Channel | When |
+| --- | --- | --- |
+| `discord-release.yml` | releases, one post in English and Portuguese | Once per release, after every Minecraft version is out |
+| `discord-progress.yml` | progress-log | Once a day at 00:37 UTC, about the day before. Nothing on a day without news |
+
+### Release post
+
+Copy `docs/releases/TEMPLATE.toml` to `docs/releases/<version>.toml`, fill it in and merge it into `master`
+before you push the tags. The file has every group in both languages. CI fails if the Portuguese part is missing
+or Discord would refuse the post.
+
+Each time a `Release` run succeeds, the workflow checks the tags the file asks for. It posts when all of them
+have a GitHub release and a successful run, and marks the commit of the first tag with the status
+`discord/release-post`, so the post goes out once. Without a file nothing is posted. To post by hand, for
+example after adding the file late, run the workflow from the Actions tab with the version and `dry_run` off.
+
+If a run stops while it is posting, the next one refuses to post and says what to check.
+
+### Progress log
+
+It lists pull requests merged into `master` whose title starts with `feat`, `fix` or `perf`, issues opened and
+closed, and releases. Issues with the label `content` stay out. Titles are the only text it takes from
+an issue, and they can't ping anyone or carry a link.
+
+A fix is public here before players have it, so a title about an exploit is only counted, not shown. The
+script looks for words such as "dupe" and "bypass", which can miss one. Put the label `security` on the issue
+or pull request to be sure, or write the title without the details.
+
+GitHub can start a scheduled run hours late. The post is still about the UTC day before the run started, so a
+delay only matters if it is longer than 23 hours. If a run never starts, run the workflow by hand with that date.
+
+The headings are in both languages. Titles stay in the language they were written in.
+
+Run the workflow from the Actions tab to see the post of any day in the log. `dry_run` is on by default there.
+
+### Setup
+
+Create a webhook in each channel: Edit channel, Integrations, Webhooks. A person has to create them, because
+Discord lets those webhooks ping the Releases role. Add each address as a repository secret:
+
+| Secret | Channel |
+| --- | --- |
+| `DISCORD_PROGRESS_WEBHOOK` | progress-log |
+| `DISCORD_RELEASES_WEBHOOK` | releases |
+
+Without its secret a workflow posts nothing and leaves a warning. Whoever has a webhook address can post in
+the channel, so treat it like a password. If one leaks, delete the webhook in Discord.

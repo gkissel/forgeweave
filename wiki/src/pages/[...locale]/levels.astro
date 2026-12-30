@@ -1,0 +1,19 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../components/BookText.astro';
+import Table from '../../components/Table.astro';
+import { localePaths, site } from '../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { bookFallback, levels, list, md, number: n, t } = site(Astro);
+---
+<StarlightPage frontmatter={{ title: t('Levels'), description: t('How Forgeweave tools and armor earn experience, what each level costs and what it gives.') }} isFallback={bookFallback(['leveling.intro', 'leveling.earning', 'leveling.curve'])} headings={[{ depth: 2, slug: 'earning', text: t('Earning experience') }, { depth: 2, slug: 'cost', text: t('What a level costs') }]}>
+	<BookText id="leveling.intro" />
+	<h2 id="earning">{t('Earning experience')}</h2>
+	<BookText id="leveling.earning" />
+	<h2 id="cost">{t('What a level costs')}</h2>
+	<BookText id="leveling.curve" />
+	<Table stack={false} head={[{ label: t('Level'), num: true }, t('Rank'), { label: t('Cost'), num: true }, { label: t('Total'), num: true }, { label: t('Total, area tools'), num: true }]} rows={levels.names.map((l) => [l.level, l.name, n(l.cost), n(l.total), n(l.total * levels.area)])} />
+	<p set:html={md('Area tools are {list}. Levels go on past the last row, and the cost keeps growing {n}x. The cost, the growth, a level cap and an off switch are in the [content config](/config/#content).', { list: list(levels.areaTools), n: levels.factor })} />
+</StarlightPage>

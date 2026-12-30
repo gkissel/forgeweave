@@ -1,10 +1,15 @@
 name: CI
 
+# A change that touches only wiki/ has its own workflow, wiki.yml, and skips this one.
 on:
   pull_request:
+    paths-ignore:
+      - "wiki/**"
   push:
     branches:
       - master
+    paths-ignore:
+      - "wiki/**"
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -26,6 +31,9 @@ jobs:
           grep -q '^      - name: Generate shared changelog$' "${workflow}"
           grep -q '^          test -s build/release/changelog.md$' "${workflow}"
           grep -q '^          changelog-file: build/release/changelog.md$' "${workflow}"
+
+      - name: Self-check the Discord posts
+        run: python3 -I scripts/discord/test_posts.py
 
       - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0

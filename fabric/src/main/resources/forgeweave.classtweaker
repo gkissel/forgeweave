@@ -36,6 +36,7 @@ accessible	field	net/minecraft/world/item/ShovelItem	FLATTENABLES	Ljava/util/Map
 accessible	field	net/minecraft/world/item/HoeItem	TILLABLES	Ljava/util/Map;
 accessible	method	net/minecraft/world/entity/LivingEntity	jumpInLiquid	(Lnet/minecraft/tags/TagKey;)V
 accessible	method	net/minecraft/core/particles/SimpleParticleType	<init>	(Z)V
+accessible	field	net/minecraft/world/entity/item/ItemEntity	target	Ljava/util/UUID;
 accessible	method	net/minecraft/client/particle/CritParticle	<init>	(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V
 accessible	class	net/minecraft/client/particle/ParticleEngine$SpriteParticleRegistration
 accessible	method	net/minecraft/client/renderer/block/model/ItemOverrides	<init>	()V
@@ -46,6 +47,7 @@ inject-interface	net/minecraft/network/protocol/configuration/ServerConfiguratio
 inject-interface	net/minecraft/world/level/Level	dev/gkissel/forgeweave/fabric/world/LevelExtension
 inject-interface	net/minecraft/world/level/block/entity/BlockEntity	dev/gkissel/forgeweave/fabric/world/BlockEntityExtension
 inject-interface	net/minecraft/world/entity/player/Player	dev/gkissel/forgeweave/fabric/world/PlayerExtension
+inject-interface	net/minecraft/world/entity/item/ItemEntity	dev/gkissel/forgeweave/fabric/world/ItemEntityExtension
 inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric/attachment/EntityDataAccess
 inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric/fluid/FluidMovement$Depth
 inject-interface	net/minecraft/world/entity/LivingEntity	dev/gkissel/forgeweave/fabric/fluid/FluidMovement$Jump
@@ -75,7 +77,6 @@ inject-interface	net/minecraft/world/entity/Shearable	dev/gkissel/forgeweave/fab
 
 # Only the GameTests reach these.
 accessible	field	net/minecraft/world/item/BucketItem	content	Lnet/minecraft/world/level/material/Fluid;
-accessible	field	net/minecraft/world/entity/item/ItemEntity	age	I
 accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;
 accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Channel;
 inject-interface	net/minecraft/network/Connection	dev/gkissel/forgeweave/fabric/network/ConnectionExtension

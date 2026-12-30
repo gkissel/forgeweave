@@ -13,6 +13,7 @@
 #   scripts/screenshots-headless.sh -PharnessDecorativeSearedOnly    just the decorative seared blocks
 #   scripts/screenshots-headless.sh -PharnessSearedLooksOnly    just the looks a seared block can keep
 #   scripts/screenshots-headless.sh -PharnessBookOnly    just the guide book pages
+#   scripts/screenshots-headless.sh -PharnessWikiPictures=<list>    just the wiki's item pictures, see wiki/scripts/pictures.mjs
 #   scripts/screenshots-headless.sh -PharnessNoJei    any other argument goes to Gradle
 #
 # The client never sees the caller's display: DISPLAY, WAYLAND_DISPLAY and the compositor sockets

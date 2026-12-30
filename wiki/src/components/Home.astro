@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import wordmark from '../assets/wordmark.png';
+import Icon from './Icon.astro';
+import Tiers from './Tiers.astro';
+import languages from '../i18n/languages.json';
+import { site } from '../lib/site';
+const { asset, home, language, list, md, meta, smeltery, t, url } = site(Astro);
+const c = meta.counts;
+const start = [
+	{ href: '/getting-started/', icon: '/icons/home/pickaxe.png', title: t('Getting started'), text: t('First pickaxe, first smeltery, first armor') },
+	{ href: '/smeltery/', icon: '/items/forgeweave_nether_core.png', title: t('Smeltery'), text: t('Four cores, fuels, casting and alloys') },
+	{ href: '/materials/', icon: '/items/forgeweave_manyullyn_ingot.png', title: t('{n} materials', { n: c.materials }), text: t('Sort by stats, filter by mod and level') },
+	{ href: '/tools/', icon: '/icons/home/hammer.png', title: t('{n} tools and weapons', { n: c.tools }), text: t('Parts, station and what each one does') },
+	{ href: '/armor/', icon: '/icons/armor/chestplate.png', title: t('Armor'), text: t('Light and heavy, from any head material') },
+	{ href: '/modifiers/', icon: '/icons/modifiers/haste.png', title: t('{n} modifiers', { n: c.modifiers }), text: t('Items, levels, slots and conflicts') },
+	{ href: '/traits/', icon: '/icons/modifiers/necrotic.png', title: t('{n} traits', { n: c.traits }), text: t('What they do and who has them') },
+	{ href: '/compatible-mods/', icon: '/items/forgeweave_caster_hub.png', title: t('Compatible mods'), text: t('Materials from {n} mods, and more', { n: c.mods }) },
+	{ href: '/addons/', icon: '/items/forgeweave_modifier_worktable.png', title: t('For modpacks'), text: t('Datapacks, KubeJS, options and the API') },
+];
+---
+<div class="home not-content">
+	<section class="hero-band">
+		<Image src={wordmark} alt="Forgeweave" class="px wordmark" loading="eager" />
+		<p>{t('Build tools and armor part by part, from any material you like. Melt ore in a smeltery that pays back up to {n} ingots for one.', { n: Math.max(...smeltery.cores.map((x) => x.ingots)) })}</p>
+		<div class="actions">
+			<a class="go" href={url('/getting-started/')}>{t('Start playing')}</a>
+			<a href={url('/download/')}>{t('Download')}</a>
+		</div>
+		<p class="versions-line" set:html={md('Minecraft {list}. NeoForge, with a [Fabric beta](/fabric/).', { list: list(meta.versions.map((v) => v.mc)) })} />
+		<nav class="tongues" aria-label="Language">{languages.map((l) => <a href={asset(`/${l.path}${l.path && '/'}`)} lang={l.lang} aria-current={l.locale === language.locale ? 'page' : undefined}>{l.label}</a>)}</nav>
+		<ul class="parade" aria-label={t('Some of the tools')}>
+			{home.map((t) => <li><a href={url(`/tools/${t.tool}/`)} title={t.name} style={`--tone:${t.color}`}><Icon src={t.icon} size={64} alt={t.name} /></a></li>)}
+		</ul>
+	</section>
+
+	<nav class="cards" aria-label={t('Main pages')}>
+		{start.map((s) => <a class="plate" href={url(s.href)}><Icon src={s.icon} size={48} /><span><b>{s.title}</b><small>{s.text}</small></span></a>)}
+	</nav>
+
+	<section>
+		<h2 class="pixel">{t('One ore, more metal')}</h2>
+		<p>{t('The core in the wall decides how much an ore gives. Upgrade it by pouring a new fluid over it, and the whole smeltery changes with it. In each picture, 10 ore went in.')}</p>
+		<Tiers />
+	</section>
+</div>
+<style is:global>
+	/* The wordmark is the title here; the text one stays for screen readers. */
+	.content-panel:has(+ .content-panel .home) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+	.content-panel:has(.home) { border: 0 !important; }
+</style>
+<style>
+	.home { margin-top: -1rem; }
+	.hero-band { text-align: center; padding: clamp(1.5rem, 5vw, 3.5rem) 1rem 1.5rem; margin-bottom: 1.5rem; background: radial-gradient(60% 75% at 50% 20%, #6b2a12 0%, #3a1c11 38%, transparent 78%); }
+	.wordmark { width: min(100%, 750px); height: auto; margin: 0 auto 1.25rem; display: block; filter: drop-shadow(4px 5px 0 #0d0c0b) drop-shadow(0 0 22px #e0522f88); }
+	.hero-band > p { max-width: 36rem; margin: 0 auto 1.25rem; font-size: clamp(1.05rem, 2.5vw, 1.25rem); color: var(--sl-color-gray-1); text-wrap: balance; }
+	.hero-band > .versions-line { font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); margin-bottom: 1.5rem; }
+	.actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
+	.actions a { font-family: var(--fw-pixel); font-weight: 400; font-size: 1.5rem; line-height: 1.2; padding: 0.55rem 1.4rem; text-decoration: none; color: var(--sl-color-white); border: 2px solid var(--sl-color-gray-4); background: #171514; }
+	.actions a:hover { border-color: var(--fw-molten); }
+	.actions .go { background: var(--fw-molten); border-color: var(--fw-molten); color: #1d0f05; box-shadow: 0 4px 0 #a3421a; }
+	.actions .go:hover { background: var(--fw-glow); }
+	.tongues { display: flex; justify-content: center; gap: 1.1rem; margin-bottom: 1.5rem; font-size: var(--sl-text-sm); }
+	.tongues a[aria-current] { color: var(--sl-color-white); text-decoration: none; }
+	.parade { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 0.9rem; margin: 0 auto; padding: 0; max-width: 46rem; }
+	.parade a { display: block; padding: 4px; transition: transform 0.12s steps(3); }
+	.parade a:hover { transform: translateY(-6px); filter: drop-shadow(0 0 10px var(--tone)); }
+	.parade :global(img) { filter: drop-shadow(3px 3px 0 #0d0c0b); }
+	h2 { font-size: 2.4rem; margin: 2.5rem 0 0.5rem; color: var(--fw-molten); }
+	h2 + p { color: var(--sl-color-gray-2); max-width: 44rem; }
+	@media (max-width: 40rem) { .parade { gap: 0.25rem; max-width: 15.5rem; } .parade :global(img) { width: 48px; height: 48px; } .parade li:nth-child(n + 9) { display: none; } }
+	@media (prefers-reduced-motion: reduce) { .parade a { transition: none; } }
+</style>

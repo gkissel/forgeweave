@@ -47,6 +47,7 @@ When NeoForge changes an answer in a later version, the NeoForge run fails first
 | `ProjectileImpactEvent` | Cancel (battlesign) | Before the hit is handled. A refused hit ends an arrow's flight for that tick | Mixin, in 7 classes |
 | `EntityTeleportEvent` | Cancel (enderference), fall reset | Before vanilla looks for a safe spot, with the target it wants | Mixin, in 7 classes |
 | `ItemExpireEvent` | Extra life (slime channels) | When a dropped item's time is up | Mixin |
+| `EntityJoinLevelEvent` | Copies what was set on a dropped tool or part, or cancels an empty one (`IndestructibleItemEntity`) | Before the entity that takes a dropped item's place enters the level, and only for that one | Posted in `FabricCallbacks` |
 | `RightClickBlock`, `RightClickItem`, `EntityInteract`, `EntityInteractSpecific` | Cancel, leave out the block or the item | Before the block, the item or the entity hears of the click | Mixin, client and server |
 | `PlayerTickEvent.Pre`, `Post` | | Start and end of `Player.tick` | Mixin |
 | `EntityTickEvent.Pre` | Reflected tridents | Before both halves of an entity's tick | Mixin |
@@ -101,7 +102,8 @@ A fall ends softly in all of them, as in lava. `movingInMoltenMetal` and `moving
 - `EntityTickEvent` skips entities that ride another one.
 - `BlockEvent.BreakEvent` fires on the server only, and not for a break vanilla refuses. NeoForge fires it already canceled then, and our handler ignores those.
 - A listener cannot move the target of an ender pearl.
-- An item that wants its own entity gets it at the end of the tick it was dropped in.
+- An item that wants its own entity gets it at the end of the tick it was dropped in. Owner, thrower, pickup delay, position and stack are read then, as on NeoForge.
+- `ItemEntity.lifespan` is a field on NeoForge. Here `ItemLifespan` holds the number, and `calls.txt` rewrites the lines that name the field. `DroppedItemLifeGameTests` compares the two.
 - A blow of infinite damage kills on Fabric, as in vanilla. On NeoForge 21.1.248 it does nothing to a target without armor.
 - Vanilla's own hoe does not till a block from below. On NeoForge it does.
 

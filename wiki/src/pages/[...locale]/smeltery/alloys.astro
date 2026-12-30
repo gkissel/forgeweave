@@ -1,0 +1,38 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../../components/BookText.astro';
+import ListTools from '../../../components/ListTools.astro';
+import { localePaths, site } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { bookFallback, ingots, language, list, materialById, metal, smeltery, t, url } = site(Astro);
+const alloys = [...smeltery.alloys].sort((a, b) => a.mods.length - b.mods.length || a.depth - b.depth || metal(a.result).localeCompare(metal(b.result), language.lang));
+const headings = [['all', 'All alloys'], ['first', 'The first three'], ['classics', 'The classics'], ['catalysts', 'Catalysts'], ['chains', 'The long chains']].map(([slug, text]) => ({ depth: 2, slug: slug!, text: t(text!) }));
+---
+<StarlightPage frontmatter={{ title: t('Alloys'), description: t('All {n} alloy recipes of the Forgeweave smeltery and what goes into each one.', { n: alloys.length }) }} isFallback={bookFallback(['alloys.intro', 'alloys.first_alloys', 'alloys.classic_alloys', 'alloys.chains'])} headings={headings}>
+	<BookText id="alloys.intro" />
+	<h2 id="all">{t('All alloys')}</h2>
+	<ListTools target="alloys" noun="alloy recipes" placeholder={t('Alloy or ingredient')} filters={[{ key: 'mod', label: t('Needs'), options: [{ value: 'no', label: t('No other mod') }, { value: 'yes', label: t('Metal of another mod') }] }, { key: 'depth', label: t('Mixing steps'), options: [1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })) }]} />
+	<div class="table-wrap stack" id="alloys"><table class="data">
+		<thead><tr><th data-sort="name"><button>{t('Alloy')}</button></th><th>{t('Mix')}</th><th class="num">{t('Makes')}</th><th class="num" data-sort="depth"><button>{t('Steps')}</button></th></tr></thead>
+		<tbody>{alloys.map((a) => (
+			<tr data-name={metal(a.result)} data-depth={a.depth} data-mod={a.mods.length ? 'yes' : 'no'} data-versions={a.result.material ? materialById.get(a.result.material)!.versions.join(' ') : undefined}>
+				<td class="name-col"><b>{a.result.material ? <a href={url(`/materials/${a.result.material}/`)}>{metal(a.result)}</a> : metal(a.result)}</b>{a.mods.length > 0 && <small>{list(a.mods)}</small>}</td>
+				<td class="full">{a.inputs.map((i, n) => <>{n > 0 && ' + '}{i.amount} {i.material ? <a href={url(`/materials/${i.material}/`)}>{metal(i)}</a> : metal(i)}</>)}</td>
+				<td class="num" data-label={t('Makes')} title={ingots(a.result.amount)}>{a.result.amount}</td>
+				<td class="num" data-label={t('Steps')}>{a.depth}</td>
+			</tr>
+		))}</tbody>
+	</table></div>
+	<p>{t('The numbers are the ratio in the smeltery\'s own units: 144 is one ingot. "Steps" counts how many mixes deep the alloy is.')}</p>
+	<h2 id="first">{t('The first three')}</h2>
+	<BookText id="alloys.first_alloys" />
+	<h2 id="classics">{t('The classics')}</h2>
+	<BookText id="alloys.classic_alloys" />
+	<h2 id="catalysts">{t('Catalysts')}</h2>
+	<BookText id="alloys.catalysts" />
+	<h2 id="chains">{t('The long chains')}</h2>
+	<BookText id="alloys.chains" />
+</StarlightPage>
+<style>small { display: block; color: var(--sl-color-gray-3); font-weight: 400; }</style>

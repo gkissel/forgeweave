@@ -126,7 +126,7 @@ Each of these builds both halves and carried only tool-side traits. The `Armor s
 | `ironbrand` | tools and armor | `gamedrop` | `bloodward` | the hunt feeds you: a kill drops meat, and a blow taken starts you mending | new | own |
 | `knightmetal` | tools and armor | `knightmetal_breach` | `melee_protection` | an edge made to beat armor, and plate made to blunt the blow that tries the same (kept by #1097) | existing | own |
 | `mendalloy` | tools and armor | `merciful` | `mendward` | a mercy that heals what it strikes heals the wearer harder too | new | own |
-| `murkiron` | tools and armor | `harrying`, `blighted` | `blightward` | it withers what it hits; worn, it withers whoever hits you | new | own |
+| `murkiron` | tools and armor | `harrying`, `blighted`, `duskgrasp`, `dusksnare` | `blightward` | it withers what it hits; worn, it withers whoever hits you | new | own |
 | `nahuatl` | tools and armor | `lacerating` | `venomward` | it opens a wound that keeps bleeding; worn, it poisons whoever opens one on you | existing, #1097 | own |
 | `nickel` | tools and armor | `coilcharge` | `stormward` | it carries the lightning, so the lightning passes the wearer by | new | own |
 | `nightshale` | tools and armor | `nocturnal_edge` | `duskward` | it strikes better after dark; worn, the dark hides you | new | own |

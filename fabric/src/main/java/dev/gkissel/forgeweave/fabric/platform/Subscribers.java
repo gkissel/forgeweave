@@ -13,6 +13,7 @@ public final class Subscribers {
     static final List<String> COMMON = List.of(
             "block.SlimeChannelMovement",
             "entity.ForgeweaveEntities",
+            "entity.IndestructibleItemEntity",
             "item.TwoHandedClicks");
     static final List<String> CLIENT = List.of(
             "client.AirControls",

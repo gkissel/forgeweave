@@ -1,0 +1,34 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import MaterialChip from '../../../components/MaterialChip.astro';
+import MaterialIcon from '../../../components/MaterialIcon.astro';
+import Versions from '../../../components/Versions.astro';
+import { localePaths, site, type Trait } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths((data) => data.traits.map((trait) => ({ params: { id: trait.id }, props: { trait } })));
+}
+const { trait } = Astro.props as { trait: Trait };
+const { list, materialById, t, url } = site(Astro);
+const first = trait.levels[0]!.materials[0]!.id;
+const on = trait.on.length === 2 ? t('Materials give it to tools and armor.') : trait.on[0] === 'armor' ? t('Materials give it to armor.') : t('Materials give it to tools and weapons.');
+const several = trait.levels.length > 1 || trait.max > 1;
+const only = (parts: string[]) => (parts.length > 2 ? undefined : list(parts.map((p) => t(p).toLowerCase())));
+---
+<StarlightPage frontmatter={{ title: trait.name, description: t('{name}, a Forgeweave trait: {text}', { name: trait.name, text: trait.levels[0]!.text }) }} isFallback={trait.fallback} headings={trait.levels.map((l) => ({ depth: 2, slug: `level-${l.level}`, text: l.name }))}>
+	<div class="item-head" style={`--tone:${materialById.get(first)!.color}`}>
+		<MaterialIcon id={first} size={64} />
+		<div>
+			<p class="crumb"><a href={url('/traits/')}>{t('Traits')}</a></p>
+			<p>{on}{several && ` ${t('It has {n} levels.', { n: trait.max })}`}</p>
+			<Versions versions={trait.versions} />
+		</div>
+	</div>
+	{trait.levels.map((l) => (
+		<section>
+			<h2 id={`level-${l.level}`}>{several ? l.name : t('What it does')}</h2>
+			<p>{l.text}</p>
+			<h3>{t('Materials with {name}', { name: l.name })}</h3>
+			<div class="not-content">{l.materials.map((m) => <MaterialChip id={m.id} note={only(m.parts)} />)}</div>
+		</section>
+	))}
+</StarlightPage>

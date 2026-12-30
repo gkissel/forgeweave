@@ -1,0 +1,7 @@
+---
+// One of the mod's pictures at a pixel-perfect size. Items without a picture show nothing.
+import { asset } from '../lib/site';
+interface Props { src: string | null | undefined; size?: number; alt?: string; block?: boolean }
+const { src, size = 32, alt = '' } = Astro.props;
+---
+{src && <img class:list={[{ px: !src.startsWith('/items/') }]} src={asset(src)} width={size} height={size} alt={alt} loading="lazy" decoding="async" />}

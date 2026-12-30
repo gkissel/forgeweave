@@ -1,0 +1,34 @@
+---
+title: Fabric beta
+description: What the Fabric beta of Forgeweave needs, which Minecraft versions it is out for and what it does not have yet.
+---
+
+import FabricContent from '../../components/FabricContent.astro';
+import Table from '../../components/Table.astro';
+import { forLocale } from '../../lib/site';
+
+export const { meta } = forLocale('en');
+
+Forgeweave is made for NeoForge. The Fabric version is a beta: back up your world before you add it, and report what breaks on [GitHub](https://github.com/gkissel/forgeweave/issues).
+
+## What you need
+
+Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api). Without Fabric API the game does not start with the mod. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the config screen.
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric Loader', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, v.mod, `${v.loader} or newer`, `${v.api.split('+')[0]} or newer`])} />
+
+[Get the Fabric files on Modrinth](https://modrinth.com/mod/forgeweave/versions?l=fabric).
+
+## What is different
+
+- <FabricContent />
+- Materials and features of mods that have no Fabric version are not there, such as those of Mekanism or Applied Energistics 2. The materials that need no other mod all are.
+- The config screen opens from Mod Menu. Without it, edit the config files, which are the same as on NeoForge.
+- There are no Ponder scenes.
+- On Minecraft 1.21.1, 26.1.2 and 26.2 a datapack cannot change where our ores generate.
+- On Minecraft 26.1.2 and newer, JEI shows our crafting recipes on a server only if the server has JEI too.
+- Computers from CC:Tweaked can read and control the smeltery, the faucet and the casting tables, but cannot move fluids in or out of our tanks.
+- When another mod pumps molten metal, it trades by the ingot: 144 mB in Forgeweave for a ninth of a bucket outside.
+- Tooltips give knockback resistance the vanilla way, such as +0.13 where NeoForge says 1.25%.
+
+Items and saved data have the same ids as on NeoForge, and a world from an earlier beta opens as it was.

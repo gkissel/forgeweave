@@ -118,6 +118,9 @@ public final class SlimeChannelMovement {
         if (!(item.level().getBlockState(item.blockPosition()).getBlock() instanceof SlimeChannelBlock)) {
             return;
         }
+        if (item.hasPickUpDelay()) {
+            return; // a drop nobody can pick up
+        }
         if (item.getAge() > MAX_ITEM_AGE) {
             item.setExtendedLifetime();
         }

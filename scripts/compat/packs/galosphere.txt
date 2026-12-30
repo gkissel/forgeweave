@@ -6,6 +6,6 @@ mod modrinth galosphere 1.21.1-1.5.5 2ac38a71cae2adbad3f9891c2ec038b626c384e750f
 material forgeweave:elementarium_palladium
 no-material forgeweave:elementarium_vanadium
 material-off forgeweave:elementarium_palladium
-recipes 2485
-recipes-off 2485
+recipes 2489
+recipes-off 2489
 materials 86

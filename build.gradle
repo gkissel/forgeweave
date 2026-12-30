@@ -244,6 +244,10 @@ neoForge {
             if (project.hasProperty('harnessDryingRackOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_drying_rack_only', 'true'
             }
+            // -PharnessWikiPictures=<list>: draw the items of wiki/scripts/pictures.mjs's list and exit.
+            if (project.hasProperty('harnessWikiPictures')) {
+                systemProperty 'forgeweave.screenshot_harness_wiki_pictures', project.property('harnessWikiPictures')
+            }
             // -PharnessSmallGadgetsOnly: capture the small gadgets placed in the world and exit.
             if (project.hasProperty('harnessSmallGadgetsOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_small_gadgets_only', 'true'

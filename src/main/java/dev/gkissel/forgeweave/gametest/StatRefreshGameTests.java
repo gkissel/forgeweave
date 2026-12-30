@@ -106,6 +106,38 @@ public class StatRefreshGameTests {
         helper.succeed();
     }
 
+    /** The handle list was not read before, so an older murkiron handle has only its general trait. */
+    @GameTest(template = "empty")
+    public static void anOldMurkironHandleTakesItsHandleTraits(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, new BlockPos(1, 1, 1), "iron", "iron", "murkiron");
+        List<ResourceLocation> old = List.of(id("magnetic2"), id("magnetic"), id("blighted"), id("sharp"));
+        List<ModifierEntry> modifiers = List.of(new ModifierEntry(id("haste"), 1));
+        pickaxe.set(ForgeweaveDataComponents.TRAITS.get(), old);
+        pickaxe.set(ForgeweaveDataComponents.MODIFIERS.get(), modifiers);
+        pickaxe.set(DataComponents.DAMAGE, 7);
+
+        tick(helper, player, pickaxe);
+
+        List<ResourceLocation> traits = pickaxe.get(ForgeweaveDataComponents.TRAITS.get());
+        helper.assertTrue(traits.containsAll(old), "the tool must keep every trait it had, got " + traits);
+        helper.assertTrue(traits.containsAll(List.of(id("duskgrasp"), id("dusksnare"))) && traits.size() == old.size() + 2,
+                "the tool must gain duskgrasp and dusksnare and nothing else, got " + traits);
+        helper.assertTrue(modifiers.equals(ForgeweaveModifiers.of(pickaxe)), "the modifiers must stay");
+        helper.assertValueEqual(pickaxe.getDamageValue(), 7, "damage after the refresh");
+
+        tick(helper, player, pickaxe);
+        helper.assertTrue(traits.equals(pickaxe.get(ForgeweaveDataComponents.TRAITS.get())), "a second tick changes nothing");
+
+        ItemStack other = ToolAssembly.pickaxe(helper, player, new BlockPos(1, 1, 1), "murkiron", "murkiron", "iron");
+        List<ResourceLocation> stored = List.of(id("harrying"));
+        other.set(ForgeweaveDataComponents.TRAITS.get(), stored);
+        tick(helper, player, other);
+        helper.assertTrue(stored.equals(other.get(ForgeweaveDataComponents.TRAITS.get())),
+                "a tool without a murkiron handle must be left alone, got " + other.get(ForgeweaveDataComponents.TRAITS.get()));
+        helper.succeed();
+    }
+
     /** A pool that shrinks below the wear must not leave the tool past the point it breaks at. */
     @GameTest(template = "empty")
     public static void wearAboveTheNewPoolStopsOneHitFromBreaking(GameTestHelper helper) {

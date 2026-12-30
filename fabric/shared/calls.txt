@@ -14,7 +14,8 @@ quad.isShade(), quad.hasAmbientOcclusion() => quad.isShade()
 protected void renderSlotContents( => public void renderSlotContents(
 
 # Vanilla's five minutes on the ground are a constant, and its own word for "never" is a method.
-this.lifespan = NEVER; => setUnlimitedLifetime();
+this.lifespan = NEVER; => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(this, NEVER);
+this.lifespan = item.lifespan - item.getAge(); => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(this, dev.gkissel.forgeweave.fabric.item.ItemLifespan.of(item) - item.getAge());
 # NeoForge's buffers know who they are for.
 new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess()
 player.connection.getConnectionType()); => );

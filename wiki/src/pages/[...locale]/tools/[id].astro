@@ -1,0 +1,48 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Icon from '../../../components/Icon.astro';
+import { localePaths, site, type Tool } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths((data) => data.tools.map((x) => ({ params: { id: x.id }, props: { x } })));
+}
+const { x } = Astro.props as { x: Tool };
+const { levels, number, t, url } = site(Astro);
+const total = x.parts.reduce((sum, p) => sum + p.cost, 0);
+const bow = ['shortbow', 'longbow', 'crossbow'].includes(x.id);
+const numbers = [
+	x.id !== 'shuriken' && x.id !== 'arrow' && [t('Attack speed'), x.attackSpeed],
+	!bow && x.damage > 0 && [t('Head damage'), `${x.damage}x`],
+	!bow && x.flat !== 0 && [t('Flat damage'), `${x.flat > 0 ? '+' : ''}${x.flat}`],
+	[t('Durability'), `${x.durability}x`],
+	x.category === 'harvest' && [t('Mining speed'), `${x.mining}x`],
+	x.xp > 1 && [t('Cost of a level'), `${x.xp}x`],
+].filter(Boolean) as [string, string | number][];
+const castOnly = x.parts.find((p) => p.castOnly);
+---
+<StarlightPage frontmatter={{ title: x.name, description: t('{name} in Forgeweave: {text}', { name: x.name, text: x.description }), tableOfContents: false }} isFallback={x.fallback}>
+	<div class="item-head">
+		<Icon src={x.icon} size={96} />
+		<div>
+			<p class="crumb"><a href={url('/tools/')}>{t('Tools and weapons')}</a></p>
+			<p>{x.description}</p>
+			<span class="chip">{x.station === 'tool_forge' ? t('Built at the Tool Forge') : t('Built at the Tool Station')}</span>
+		</div>
+	</div>
+	<h2>{t('Parts')}</h2>
+	<div class="table-wrap"><table class="data">
+		<thead><tr><th>{t('Part')}</th><th>{t('Gives')}</th><th class="num">{t('Ingots')}</th></tr></thead>
+		<tbody>
+			{x.parts.map((p) => <tr><td><span class="name-cell"><Icon src={p.icon} size={32} />{p.name}</span></td><td>{t(`${p.role} stats`)}</td><td class="num">{p.cost}</td></tr>)}
+			<tr><td colspan="2"><b>{t('All parts')}</b></td><td class="num"><b>{total}</b></td></tr>
+		</tbody>
+	</table></div>
+	{castOnly && <p>{t('{part} is never carved, only cast.', { part: castOnly.name })} {castOnly.castFrom && t('For its cast, set 1 {item} on a Casting Table and pour gold over it.', { item: castOnly.castFrom })}</p>}
+	<h2>{t('What it does')}</h2>
+	{x.innate && <p><strong>{x.innate.name}.</strong> {x.innate.text}</p>}
+	<ul>{x.properties.map((p) => <li>{p}</li>)}</ul>
+	<h2>{t('What the shape changes')}</h2>
+	<p>{t('The materials set the base numbers. The shape then changes them like this.')}</p>
+	<dl class="facts not-content">{numbers.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+	{x.sumHeads && <p>{t('The damage of both heads is added up. Most tools take the average.')}</p>}
+	{x.xp > 1 && <p>{t('The first level costs {n} experience.', { n: number(levels.baseXp * x.xp) })}</p>}
+</StarlightPage>

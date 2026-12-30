@@ -1,0 +1,49 @@
+name: Discord progress log
+
+# One short post a day in the progress log channel: what was merged on master, which issues were opened
+# and closed, and what was released on the UTC day before. A day without news posts nothing.
+# docs/releasing.md, "Discord posts", has the setup.
+
+on:
+  schedule:
+    - cron: "37 0 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: UTC day to sum up, as YYYY-MM-DD. Empty means yesterday.
+        required: false
+        default: ""
+      dry_run:
+        description: Only show the post in the log
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: discord-progress
+  cancel-in-progress: false
+
+jobs:
+  post:
+    name: Post the summary
+    if: github.repository == 'gkissel/forgeweave'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Post
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_PROGRESS_WEBHOOK: ${{ secrets.DISCORD_PROGRESS_WEBHOOK }}
+          DAY: ${{ inputs.date }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 -I scripts/discord/posts.py progress --date="${DAY}" ${DRY_RUN}
