@@ -51,7 +51,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 
 /**
  * The slow life in a smeltery's mortar: lava light in the Nether tier, a shimmer in the End's, a beat in the
- * Deep's sculk and a rare ember in the Standard one.
+ * Deep's sculk and a rare ember in the Standard one. In the front of a core that heats the fire moves as well.
  *
  * <p>A texture that moves has several strips in {@code textures/block/idle}, drawn by
  * {@code scripts/generate_idle_bricks.py}. {@link IdleModel} gives each block one of them by its position, so
@@ -64,6 +64,8 @@ import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
 @EventBusSubscriber(modid = "forgeweave", value = Dist.CLIENT)
 public final class IdleBricks {
     static final String FOLDER = "block/idle/";
+    /** Ends the name of a strip that a core shows instead of its idle one while it heats. */
+    private static final String HEATING = "_heating";
     /** The plain Standard brick: half of those have no ember. */
     private static final String QUIET = "seared_bricks";
 
@@ -110,6 +112,8 @@ public final class IdleBricks {
 
     /** The strips of each still texture; null among them stands for a block that stays still. */
     private static volatile Map<TextureAtlasSprite, Strip[]> strips = Map.of();
+    /** The same for a core that heats. */
+    private static volatile Map<TextureAtlasSprite, Strip[]> heating = Map.of();
     /** The same strips by the sprite they are drawn with. */
     private static volatile Map<TextureAtlasSprite, Strip> bySprite = Map.of();
     private static final Map<Long, Section> SECTIONS = new ConcurrentHashMap<>();
@@ -123,7 +127,12 @@ public final class IdleBricks {
     /** The texture a strip belongs to, by the last part of its name. Any other texture keeps its own. */
     static String stillName(String path) {
         String name = path.substring(path.lastIndexOf('/') + 1);
-        return path.startsWith(FOLDER) ? name.substring(0, name.lastIndexOf('_')) : name;
+        return path.startsWith(FOLDER) ? group(path).replace(HEATING, "") : name;
+    }
+
+    /** The strips that are shown in turn have this name and a number. */
+    private static String group(String path) {
+        return path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('_'));
     }
 
     public static boolean isStrip(ResourceLocation sprite) {
@@ -149,10 +158,12 @@ public final class IdleBricks {
         for (ResourceLocation file : resources.listResources("textures/" + FOLDER.substring(0, FOLDER.length() - 1),
                 file -> file.getNamespace().equals("forgeweave") && file.getPath().endsWith(".png")).keySet()) {
             ResourceLocation sprite = file.withPath(path -> path.substring("textures/".length(), path.length() - ".png".length()));
-            names.computeIfAbsent(stillName(sprite.getPath()), key -> new ArrayList<>()).add(sprite);
+            names.computeIfAbsent(group(sprite.getPath()), key -> new ArrayList<>()).add(sprite);
         }
         Map<TextureAtlasSprite, Strip[]> found = new IdentityHashMap<>();
-        names.forEach((name, sprites) -> {
+        Map<TextureAtlasSprite, Strip[]> foundHeating = new IdentityHashMap<>();
+        names.forEach((group, sprites) -> {
+            String name = stillName(sprites.getFirst().getPath());
             for (String folder : List.of("derived/block/", "block/")) {
                 ResourceLocation still = ResourceLocation.fromNamespaceAndPath("forgeweave", folder + name);
                 if (resources.getResource(still.withPath(path -> "textures/" + path + ".png")).isEmpty()) {
@@ -163,15 +174,18 @@ public final class IdleBricks {
                         .map(sprite -> new Strip(base, event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS, sprite)))).toList();
                 // All or none: a pixel that one strip moves may rest in another, and only there shows that the brick is another one.
                 if (all.stream().allMatch(strip -> fits(strip.still, strip.moving))) {
-                    found.put(base, all.toArray(new Strip[name.equals(QUIET) ? all.size() * 2 : all.size()]));
+                    (group.equals(name) ? found : foundHeating).put(base, all.toArray(new Strip[name.equals(QUIET) ? all.size() * 2 : all.size()]));
                 }
                 return;
             }
         });
         Map<TextureAtlasSprite, Strip> sprites = new IdentityHashMap<>();
-        found.values().forEach(all -> Arrays.stream(all).filter(Objects::nonNull).forEach(strip -> sprites.put(strip.moving, strip)));
+        for (Map<TextureAtlasSprite, Strip[]> each : List.of(found, foundHeating)) {
+            each.values().forEach(all -> Arrays.stream(all).filter(Objects::nonNull).forEach(strip -> sprites.put(strip.moving, strip)));
+        }
         bySprite = sprites;
         strips = found;
+        heating = foundHeating;
         Map<BakedModel, BakedModel> done = new HashMap<>();
         event.getModels().replaceAll((id, model) -> id.id().getNamespace().equals("forgeweave") && !id.variant().equals(ModelResourceLocation.INVENTORY_VARIANT)
                 ? done.computeIfAbsent(model, IdleBricks::wrap) : model);
@@ -249,13 +263,13 @@ public final class IdleBricks {
     }
 
     /** The strip a quad with this texture gets at a position, or null if it stays still. */
-    static Strip pick(TextureAtlasSprite still, long random, Direction side) {
-        Strip[] all = strips.get(still);
+    static Strip pick(TextureAtlasSprite still, long random, Direction side, boolean heats) {
+        Strip[] all = heats ? heating.getOrDefault(still, strips.get(still)) : strips.get(still);
         return all == null ? null : all[(int) Math.floorMod(random + side.ordinal() * 3L, (long) all.length)];
     }
 
     static boolean moves(TextureAtlasSprite still) {
-        return strips.containsKey(still);
+        return strips.containsKey(still) || heating.containsKey(still);
     }
 
     /** A chunk is being built with a block that has these textures. */

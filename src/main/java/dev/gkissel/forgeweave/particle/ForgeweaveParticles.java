@@ -111,6 +111,15 @@ public final class ForgeweaveParticles {
     public static final List<Slash> SLASHES = List.of(SLASH_CLEAVER, SLASH_LONGSWORD, SLASH_RAPIER,
             SLASH_FRYING_PAN, SLASH_HAMMER, SLASH_HATCHET, SLASH_LUMBERAXE);
 
+    // ------------------------------------------------------------------ the smeltery's fire (#1702)
+
+    /** An ember of the Standard and Nether Core's fire. The others are the same in their fire's color. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER = simple("ember");
+    /** The Nether Core's blue fire. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SOUL_EMBER = simple("soul_ember");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> END_EMBER = simple("end_ember");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SCULK_EMBER = simple("sculk_ember");
+
     private ForgeweaveParticles() {}
 
     private static Slash slash(String name, float size, float height, int lifetime) {
@@ -119,6 +128,10 @@ public final class ForgeweaveParticles {
     }
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> heart(String name) {
+        return simple(name);
+    }
+
+    private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         // false: not "always show" -- upstream's particles obey the client's particle setting too.
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(false));
     }

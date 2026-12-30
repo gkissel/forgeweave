@@ -58,6 +58,14 @@ public class SearedDrainBlock extends HorizontalDirectionalBlock implements Enti
         builder.add(FACING, SearedTier.LOOK);
     }
 
+    /** The drain of a smeltery that heats throws embers in the color of its core's fire. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof SearedDrainBlockEntity drain && drain.core() != null) {
+            CoreFire.fromDrain(level, pos, state.getValue(FACING), level.getBlockState(drain.core()), random);
+        }
+    }
+
     /** The tier wave's own tick -- see {@link SearedTier#flip}. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

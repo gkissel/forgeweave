@@ -3,6 +3,12 @@ package dev.gkissel.forgeweave.block;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -33,6 +39,26 @@ public class SearedDrainBlockEntity extends SmelteryIoBlockEntity {
     @Nullable
     public IFluidHandler fluidHandler() {
         return formedTank();
+    }
+
+    /** The client has to know the core as well, for the embers of {@link CoreFire}. */
+    @Override
+    public void setCore(BlockPos corePos) {
+        boolean claimed = !corePos.equals(core());
+        super.setCore(corePos);
+        if (claimed && level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     /** Wires the fluid-handler capability; called from {@code Forgeweave}'s constructor. */

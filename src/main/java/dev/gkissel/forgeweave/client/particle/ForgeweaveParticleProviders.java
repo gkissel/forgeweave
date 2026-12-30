@@ -29,6 +29,10 @@ public final class ForgeweaveParticleProviders {
         for (DeferredHolder<ParticleType<?>, SimpleParticleType> heart : ForgeweaveParticles.HEARTS) {
             event.registerSpriteSet(heart.get(), HeartEffectParticle.Provider::new);
         }
+        event.registerSpriteSet(ForgeweaveParticles.EMBER.get(), sprites -> new EmberParticle.Provider(sprites, 0xFFE08A, 0xF07818, 0x8A2412));
+        event.registerSpriteSet(ForgeweaveParticles.SOUL_EMBER.get(), sprites -> new EmberParticle.Provider(sprites, 0xB4FFF8, 0x12BEBE, 0x0B4F5A));
+        event.registerSpriteSet(ForgeweaveParticles.END_EMBER.get(), sprites -> new EmberParticle.Provider(sprites, 0xF8E6FF, 0xB765F8, 0x4A2290));
+        event.registerSpriteSet(ForgeweaveParticles.SCULK_EMBER.get(), sprites -> new EmberParticle.Provider(sprites, 0x9DF6FB, 0x29DFEB, 0x034150));
         for (ForgeweaveParticles.Slash slash : ForgeweaveParticles.SLASHES) {
             event.registerSpriteSet(slash.type().get(), sprites -> new SlashParticle.Provider(sprites, slash));
         }

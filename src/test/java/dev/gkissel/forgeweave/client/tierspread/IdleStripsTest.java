@@ -137,7 +137,27 @@ class IdleStripsTest {
     void aStripGoesByTheNameOfItsTexture() {
         assertEquals("seared_bricks_nether", IdleBricks.stillName("block/idle/seared_bricks_nether_3"));
         assertEquals("seared_bricks", IdleBricks.stillName("block/idle/seared_bricks_10"));
+        assertEquals("nether_core_front_active", IdleBricks.stillName("block/idle/nether_core_front_active_heating_1"));
         assertEquals("seared_pillar_top", IdleBricks.stillName("block/seared_pillar_top"));
+    }
+
+    /** Only a core that heats has fire that moves: the strips of an idle one leave its mouth alone. */
+    @Test
+    void theFireInACoresMouthOnlyMovesWhileItHeats() throws IOException {
+        for (String front : List.of("standard_core_front", "nether_core_front", "nether_core_v2_front", "end_core_front", "deep_core_front")) {
+            BufferedImage lit = still(front + "_active_1");
+            BufferedImage dark = still(front.replace("_v2", "") + "_inactive_1");
+            int[] heating = pixels(ImageIO.read(TEXTURES.resolve("block/idle/" + front + "_active_heating_1.png").toFile()));
+            Path idle = TEXTURES.resolve("block/idle/" + front + "_active_1.png");
+            int moves = 0;
+            for (int i = 0; i < SIZE * SIZE; i++) {
+                if (lit.getRGB(i % SIZE, i / SIZE) != dark.getRGB(i % SIZE, i / SIZE)) {
+                    moves += rests(heating, i) ? 0 : 1;
+                    assertTrue(!Files.exists(idle) || rests(pixels(ImageIO.read(idle.toFile())), i), front + " burns while idle");
+                }
+            }
+            assertTrue(moves >= 16, front + " moves " + moves + " pixels of its fire");
+        }
     }
 
     private static int[] pixels(BufferedImage image) {
