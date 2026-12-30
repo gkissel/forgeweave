@@ -115,6 +115,10 @@ public final class FirstPersonThrow {
         MultiBufferSource buffers = event.getMultiBufferSource();
         int light = event.getPackedLight();
         poseStack.pushPose();
+        if (hand == InteractionHand.OFF_HAND && stack.isEmpty() && !leaving) {
+            // Vanilla shows an empty hand on the other side only, so nothing takes over from this one.
+            poseStack.translate(0.0F, -PUT_AWAY / 16.0F * (1.0F - side.playback.weight(now)), 0.0F);
+        }
         if (leaving) {
             poseStack.translate(0.0F, -PUT_AWAY / 16.0F * event.getEquipProgress(), 0.0F);
         } else if (event.getSwingProgress() > 0.0F && side.playback.move() != null && !side.playback.move().throwing()

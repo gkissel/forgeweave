@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.client.throwing;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -75,6 +76,8 @@ final class ThrowHands {
         /** When it was last asked for and last drawn, in first person. */
         double asked = Double.NEGATIVE_INFINITY;
         double drawn = Double.NEGATIVE_INFINITY;
+        /** The weapon it threw whole. */
+        private WeakReference<ThrownToolEntity> flying = new WeakReference<>(null);
         /** The frame it was last drawn in. */
         int frame = -1;
         /** When this client threw what the server has yet to answer with a projectile. */
@@ -134,6 +137,13 @@ final class ThrowHands {
             if (unanswered.poll() == null) {
                 playback.thrown(view, now);
             }
+        }
+
+        /** Whether the weapon it threw is close to {@code player}, on its way back. */
+        private boolean coming(Player player) {
+            ThrownToolEntity thrown = flying.get();
+            return thrown != null && !thrown.isRemoved() && thrown.isNoPhysics() && thrown.getOwner() == player
+                    && thrown.distanceToSqr(player.getBoundingBox().getCenter()) < REACH * REACH;
         }
 
         View view(boolean firstPerson) {
@@ -226,14 +236,9 @@ final class ThrowHands {
                 side.throwNow(side.view(firstPerson), now);
             }
         }
-        if (side.playback.away() && stack.isEmpty() && returning(player)) {
+        if (side.playback.away() && stack.isEmpty() && side.coming(player)) {
             side.playback.reach(side.view(firstPerson), now);
         }
-    }
-
-    private static boolean returning(Player player) {
-        return !player.level().getEntitiesOfClass(ThrownToolEntity.class, player.getBoundingBox().inflate(REACH),
-                thrown -> thrown.isNoPhysics() && thrown.getOwner() == player).isEmpty();
     }
 
     private static void refuse(LocalPlayer player) {
@@ -282,6 +287,12 @@ final class ThrowHands {
         double now = now(player, 0.0F);
         Side side = sides[hand.ordinal()];
         View view = side.view(false);
+        if (thrown instanceof ThrownToolEntity tool) {
+            side.flying = new WeakReference<>(tool);
+            if (player instanceof LocalPlayer own) {
+                view(own, hand).flying = side.flying;
+            }
+        }
         if (!view.has(ThrowMove.THROW)) {
             if (!(player instanceof LocalPlayer)) {
                 side.playback.released(view, now);

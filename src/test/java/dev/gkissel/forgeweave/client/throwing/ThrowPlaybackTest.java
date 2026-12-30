@@ -59,6 +59,14 @@ class ThrowPlaybackTest {
         usedSince = now;
     }
 
+    /** The weapon is on its way back for {@code seconds}, which every tick tells. */
+    private void comesBack(double seconds) {
+        for (double end = now + seconds - 1.0E-6; now < end;) {
+            playback.reach(view, now);
+            run(0.05);
+        }
+    }
+
     private void letGo() {
         usedSince = Double.NaN;
     }
@@ -205,8 +213,7 @@ class ThrowPlaybackTest {
         run(1.0);
         assertFalse(playback.active(now), "then the hand is vanilla's");
         assertTrue(playback.away());
-        playback.reach(view, now);
-        run(0.2);
+        comesBack(0.2);
         assertEquals(ThrowMove.REACH, playback.move());
         held = true;
         vacant = false;
@@ -248,8 +255,7 @@ class ThrowPlaybackTest {
         run(0.2);
         assertEquals(ThrowMove.RELEASE, playback.move());
         run(1.0);
-        playback.reach(view, now);
-        run(0.2);
+        comesBack(0.2);
         held = true;
         vacant = false;
         run(FRAME);
@@ -319,9 +325,11 @@ class ThrowPlaybackTest {
         held = false;
         vacant = true;
         run(1.0);
-        playback.reach(view, now);
-        run(1.5);
-        assertFalse(playback.active(now));
+        comesBack(2.0);
+        assertEquals(ThrowMove.REACH, playback.move(), "out for as long as it is coming");
+        run(0.5);
+        assertFalse(playback.active(now), "it went into another slot");
+        assertFalse(playback.away(), "and the hand does not wait for the next one");
     }
 
     @Test

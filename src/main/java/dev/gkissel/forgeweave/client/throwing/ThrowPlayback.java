@@ -37,8 +37,8 @@ public final class ThrowPlayback {
     private static final float IN_A_ROW = 0.35F;
     /** Seconds into a throw at which the weapon is gone and an empty hand shows. */
     private static final float GONE_AT = 0.09F;
-    /** Seconds a hand stays out for a weapon that does not come. */
-    private static final float WAIT = 1.0F;
+    /** Seconds a hand stays out once nothing is on its way to it: the weapon went into another slot, or is about to show. */
+    private static final float WAIT = 0.15F;
     /** Seconds in which the whole pose comes and goes, for a body that has one of its own. */
     private static final float FADE = 0.15F;
     /** Seconds a clock may go back by without being another one. */
@@ -61,6 +61,7 @@ public final class ThrowPlayback {
     @Nullable
     private ThrowMove lastThrow;
     private double lastThrown;
+    private double lastComing;
 
     @Nullable
     public ThrowMove move() {
@@ -142,9 +143,9 @@ public final class ThrowPlayback {
         boolean live = move != null && Double.isNaN(stopped);
         double time = now - started;
         if (!hand.held()) {
-            away &= hand.vacant();
+            away &= hand.vacant() && !(move == ThrowMove.REACH && now - lastComing >= WAIT);
             boolean busy = live && away && (move == ThrowMove.RELEASE && time < view.clip(move).length()
-                    || move == ThrowMove.REACH && time < WAIT);
+                    || move == ThrowMove.REACH);
             if (live && !busy) {
                 stop(now);
             }
@@ -250,8 +251,9 @@ public final class ThrowPlayback {
         }
     }
 
-    /** The weapon that left this hand is close, on its way back. */
+    /** The weapon that left this hand is close, on its way back. Call for as long as it is. */
     void reach(View view, double now) {
+        lastComing = now;
         if (away && view.has(ThrowMove.REACH) && (move != ThrowMove.REACH || !Double.isNaN(stopped))) {
             play(view, ThrowMove.REACH, now, 0.08F);
         }
