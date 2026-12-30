@@ -176,20 +176,24 @@ final class TridentHeldModel {
     /** How the model is held, in a hand and in flight. {@code null} anywhere else, where the icon is drawn. */
     @Nullable
     static ItemTransform placing(ItemDisplayContext context, ItemStack stack, @Nullable LivingEntity holder) {
-        boolean throwing = holder != null && holder.isUsingItem() && holder.getUseItem() == stack;
+        return placing(context, holder != null && holder.isUsingItem() && holder.getUseItem() == stack);
+    }
+
+    @Nullable
+    static ItemTransform placing(ItemDisplayContext context, boolean throwing) {
         return switch (context) {
             case NONE -> ItemTransform.NO_TRANSFORM; // In flight: ThrownToolRenderer has placed it.
             case FIRST_PERSON_RIGHT_HAND -> place(-3, 17, 1, 0, -90, 25);
-            case FIRST_PERSON_LEFT_HAND -> place(-13, 17, 1, 0, -90, 25);
+            case FIRST_PERSON_LEFT_HAND -> place(13, 17, 1, 0, 90, -25);
             case THIRD_PERSON_RIGHT_HAND -> throwing ? place(8, -17, 9, 0, 90, 180) : place(11, 17, -2, 0, 60, 0);
-            case THIRD_PERSON_LEFT_HAND -> throwing ? place(-8, -17, -7, 0, -90, -180) : place(-3, 17, 12, 0, -60, 0);
+            case THIRD_PERSON_LEFT_HAND -> throwing ? place(8, -17, -7, 0, 90, 180) : place(3, 17, 12, 0, 60, 0);
             default -> null;
         };
     }
 
     /**
-     * Vanilla's own places for its trident, in the pixels and degrees an item model's {@code display} uses. A
-     * left hand's x, yaw and roll are turned around when they are applied, so they are given that way here.
+     * Vanilla's own places for its trident, in the pixels and degrees an item model's {@code display} uses. As
+     * with those, the game mirrors them for the left hand.
      */
     private static ItemTransform place(float x, float y, float z, float pitch, float yaw, float roll) {
         return new ItemTransform(new Vector3f(pitch, yaw, roll), new Vector3f(x, y, z).div(SPRITE),
