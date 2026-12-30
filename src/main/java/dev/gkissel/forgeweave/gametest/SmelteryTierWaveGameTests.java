@@ -59,12 +59,13 @@ public class SmelteryTierWaveGameTests {
      * tick never fires, and the replacement has to get one of its own rather than keep the old look
      * for good.
      */
-    @GameTest(template = "smeltery", timeoutTicks = 400)
+    @GameTest(template = "smeltery", timeoutTicks = 800)
     public static void aWallBlockReplacedMidWaveStillTakesTheTier(GameTestHelper helper) {
         buildMixedWalls(helper);
-        SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.NETHER_CORE.get());
 
         helper.startSequence()
+                .thenWaitUntil(() -> SmelteryGameTests.assertBlocksTick(helper, new BlockPos(WIDTH + 1, 0, DEPTH + 1)))
+                .thenExecute(() -> SmelteryGameTests.placeCore(helper, ForgeweaveBlocks.NETHER_CORE.get()))
                 .thenIdle(10)
                 .thenExecute(() -> {
                     assertTier(helper, FARTHEST_BLOCK, SmelteryCore.STANDARD);
