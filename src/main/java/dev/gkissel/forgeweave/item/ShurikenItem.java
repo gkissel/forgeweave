@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.item;
 
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -12,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.entity.ShurikenEntity;
 import dev.gkissel.forgeweave.tool.ToolConstants;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * The shuriken (issue #448, parity audit T17): upstream 1.12's {@code tools/ranged/item/Shuriken}
@@ -39,6 +41,16 @@ public class ShurikenItem extends AmmoToolItem {
         super(properties, constants);
     }
 
+    /**
+     * The ticks until the next throw, shorter by {@code Trait#wielderSpeedBonus}. A part of a tick is a
+     * chance of a whole one, so it comes out right over many throws. The server's roll is the one that
+     * counts and reaches the client with the cooldown.
+     */
+    public static int throwCooldown(ItemStack stack, Player player) {
+        float ticks = THROW_COOLDOWN_TICKS / (1.0F + ForgeweaveTraits.wielderSpeedBonus(stack, player));
+        return Mth.floor(ticks + (Mth.frac(ticks) == 0.0F ? 0.0F : player.getRandom().nextFloat()));
+    }
+
     /** {@code Shuriken#onItemRightClick}, structure and constants. */
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
@@ -46,7 +58,7 @@ public class ShurikenItem extends AmmoToolItem {
         if (isBroken(stack)) {
             return InteractionResult.FAIL;
         }
-        player.getCooldowns().addCooldown(stack, THROW_COOLDOWN_TICKS);
+        player.getCooldowns().addCooldown(stack, throwCooldown(stack, player));
         if (!level.isClientSide()) {
             boolean usedAmmo = useAmmo(stack, player, hand);
             ShurikenEntity thrown = new ShurikenEntity(ForgeweaveEntities.SHURIKEN.get(), level, player,
