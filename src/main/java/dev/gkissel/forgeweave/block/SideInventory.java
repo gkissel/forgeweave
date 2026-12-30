@@ -18,7 +18,7 @@ import dev.gkissel.forgeweave.menu.StationGroup;
 
 /**
  * The horizontal-neighbor item-handler scan every station's side-inventory GUI panel is built from
- * (docs/SCOPE.md issue #40, extended to the Part Builder and Tool Station in the same issue's
+ * (docs/SCOPE.md issue #40, extended to the Part Builder in the same issue's
  * follow-up) -- the first of the four horizontal neighbors exposing an item-handler capability wins.
  *
  * <p>Upstream 1.12 has two different neighbor-finding rules, not one, and this class keeps them as
@@ -31,10 +31,7 @@ import dev.gkissel.forgeweave.menu.StationGroup;
  *       neighbor gets its own workshop tab instead -- upstream's {@code tinkerStationBlocks}
  *       exclusion, parity audit T74/issue #505) and anything named by {@link
  *       ForgeweaveConfig#CRAFTING_STATION_BLACKLIST} (upstream's {@code craftingStationBlacklist},
- *       "mainly for compatibility"). {@link CraftingStationBlockEntity} and {@link
- *       ToolStationBlockEntity} both want this -- upstream has no Tool Station side panel at all, but
- *       Forgeweave's is the same "connect an external chest" feature as the Crafting Station's own
- *       (both classes' javadoc cross-reference each other), so it gets the same fix.
+ *       "mainly for compatibility"). {@link CraftingStationBlockEntity} wants this.
  *   <li>{@link #find}: upstream {@code ContainerPartBuilder}/{@code ContainerStencilTable}'s {@code
  *       detectTE(TilePatternChest.class)} -- the <em>opposite</em> rule, deliberately requiring the
  *       Pattern Chest to be a workshop member, so this keeps the old, non-excluding scan. {@link

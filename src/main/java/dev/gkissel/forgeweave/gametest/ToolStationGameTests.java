@@ -11,11 +11,13 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
@@ -73,7 +75,7 @@ public class ToolStationGameTests {
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ToolStationMenu menu = new ToolStationMenu(0, player.getInventory(), blockEntity.container(),
-                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)), blockEntity.findSideInventory(), blockEntity.isForge());
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)), blockEntity.isForge());
         menu.broadcastChanges();
 
         ItemStack output = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem();
@@ -425,40 +427,40 @@ public class ToolStationGameTests {
     }
 
     /**
-     * Issue #40's follow-up: the side-inventory panel extended from the Crafting Station to the Tool
-     * Station (and the Part Builder, {@code PartBuilderGameTests}'s own coverage isn't duplicated
-     * here). Same shape as {@code CraftingStationGameTests#adjacentChestInventoryIsExposedThroughTheMenu}.
+     * As in upstream 1.12, a chest beside a Tool Station or Tool Forge is not part of it: the menu holds the
+     * station's slots and the player's, and shift-clicking goes between those two.
      */
     @GameTest(template = "empty")
-    public static void adjacentChestInventoryIsExposedThroughTheMenu(GameTestHelper helper) {
+    public static void aChestBesideTheStationStaysOutOfIt(GameTestHelper helper) {
         BlockPos stationPos = new BlockPos(1, 1, 1);
         BlockPos chestPos = stationPos.east();
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, new BlockPos(1, 1, 4), "stone", "wood", "wood");
+        for (Block block : List.of(ForgeweaveBlocks.TOOL_STATION.get(), ForgeweaveBlocks.TOOL_FORGE.get())) {
+            helper.setBlock(chestPos, Blocks.CHEST);
+            helper.setBlock(stationPos, block);
+            ChestBlockEntity chest = helper.getBlockEntity(chestPos, ChestBlockEntity.class);
+            chest.setItem(0, new ItemStack(Items.DIAMOND));
+            player.getInventory().clearContent();
+            player.getInventory().setItem(0, pickaxe.copy());
 
-        helper.setBlock(chestPos, Blocks.CHEST);
-        helper.setBlock(stationPos, ForgeweaveBlocks.TOOL_STATION.get());
+            ToolStationBlockEntity blockEntity = helper.getBlockEntity(stationPos, ToolStationBlockEntity.class);
+            AbstractContainerMenu menu = blockEntity.createMenu(0, player.getInventory(), player);
+            helper.assertValueEqual(menu.slots.size(), ToolStationMenu.CONTAINER_SLOTS + 36, "slots at " + block);
+            helper.assertTrue(menu.slots.stream().noneMatch(slot -> slot.getItem().is(Items.DIAMOND)), "the chest must not show");
 
-        if (!(helper.getBlockEntity(chestPos, ChestBlockEntity.class) instanceof ChestBlockEntity chest)) {
-            helper.fail("expected a chest block entity next to the station");
-            return;
+            int hotbar = ToolStationMenu.CONTAINER_SLOTS + 27;
+            menu.clicked(hotbar, 0, ContainerInput.QUICK_MOVE, player);
+            helper.assertTrue(menu.getSlot(ToolStationMenu.HEAD_SLOT).getItem().is(ForgeweaveItems.TOOL_PICKAXE.get()),
+                    "a shift-click must put the pickaxe into the station, got " + menu.getSlot(ToolStationMenu.HEAD_SLOT).getItem());
+            menu.clicked(ToolStationMenu.HEAD_SLOT, 0, ContainerInput.QUICK_MOVE, player);
+            helper.assertTrue(player.getInventory().contains(pickaxe) && chest.countItem(ForgeweaveItems.TOOL_PICKAXE.get()) == 0,
+                    "and back to the player, not to the chest");
+            player.getInventory().add(new ItemStack(Items.DIRT, 64));
+            menu.clicked(ToolStationMenu.CONTAINER_SLOTS + 28, 0, ContainerInput.QUICK_MOVE, player);
+            helper.assertValueEqual(player.getInventory().countItem(Items.DIRT), 64, "dirt has nowhere to go");
+            helper.assertValueEqual(chest.countItem(Items.DIAMOND), 1, "diamonds still in the chest");
         }
-        chest.setItem(0, new ItemStack(Items.DIAMOND));
-
-        ToolStationBlockEntity blockEntity = helper.getBlockEntity(stationPos, ToolStationBlockEntity.class);
-        ToolStationMenu menu = new ToolStationMenu(0, player.getInventory(), blockEntity.container(),
-                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(stationPos)), blockEntity.findSideInventory(), blockEntity.isForge());
-
-        helper.assertTrue(menu.sideInventorySlotCount > 0, "expected the adjacent chest to be detected as a side inventory");
-
-        boolean foundDiamond = false;
-        for (int i = ToolStationMenu.CONTAINER_SLOTS; i < ToolStationMenu.CONTAINER_SLOTS + menu.sideInventorySlotCount; i++) {
-            if (menu.getSlot(i).getItem().is(Items.DIAMOND)) {
-                foundDiamond = true;
-                break;
-            }
-        }
-        helper.assertTrue(foundDiamond, "expected the chest's diamond to be visible through a side-inventory slot");
-
         helper.succeed();
     }
 
@@ -583,47 +585,6 @@ public class ToolStationGameTests {
                 "a menu opened later must seed its name from the station, got '" + thirdMenu.getToolName() + "'");
         helper.assertTrue(thirdMenu.getSelectedTab() == shovelTab,
                 "a menu opened later must seed its tab from the station, got " + thirdMenu.getSelectedTab());
-        helper.succeed();
-    }
-
-    /**
-     * Issue #722: shift-clicking an item in the side chest feeds the station's own input slots
-     * first. Upstream 1.12 ({@code ContainerMultiModule#transferStackInSlot}, Mantle) moves a
-     * sub-container (side chest) stack into the tile inventory before the player inventory.
-     */
-    @GameTest(template = "empty")
-    public static void shiftClickingTheSideChestFeedsTheStationInputSlots(GameTestHelper helper) {
-        BlockPos stationPos = new BlockPos(1, 1, 1);
-        BlockPos chestPos = stationPos.east();
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, new BlockPos(1, 1, 4), "stone", "wood", "wood");
-
-        helper.setBlock(chestPos, Blocks.CHEST);
-        helper.setBlock(stationPos, ForgeweaveBlocks.TOOL_STATION.get());
-        ChestBlockEntity chest = helper.getBlockEntity(chestPos, ChestBlockEntity.class);
-        chest.setItem(0, pickaxe.copy());
-
-        ToolStationBlockEntity blockEntity = helper.getBlockEntity(stationPos, ToolStationBlockEntity.class);
-        ToolStationMenu menu = new ToolStationMenu(0, player.getInventory(), blockEntity.container(),
-                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(stationPos)), blockEntity.findSideInventory(), blockEntity.isForge());
-        helper.assertTrue(menu.sideInventorySlotCount > 0, "expected the adjacent chest to be detected as a side inventory");
-
-        int chestSlot = -1;
-        for (int i = ToolStationMenu.CONTAINER_SLOTS; i < ToolStationMenu.CONTAINER_SLOTS + menu.sideInventorySlotCount; i++) {
-            if (!menu.getSlot(i).getItem().isEmpty()) {
-                chestSlot = i;
-                break;
-            }
-        }
-        helper.assertTrue(chestSlot >= 0, "expected the chest's pickaxe to be visible through a side-inventory slot");
-
-        menu.clicked(chestSlot, 0, ContainerInput.QUICK_MOVE, player);
-
-        helper.assertTrue(menu.getSlot(ToolStationMenu.HEAD_SLOT).getItem().is(ForgeweaveItems.TOOL_PICKAXE.get()),
-                "expected the pickaxe in the repair tab's tool slot, got " + menu.getSlot(ToolStationMenu.HEAD_SLOT).getItem());
-        helper.assertTrue(!player.getInventory().contains(pickaxe),
-                "expected the pickaxe to skip the player inventory");
-
         helper.succeed();
     }
 }

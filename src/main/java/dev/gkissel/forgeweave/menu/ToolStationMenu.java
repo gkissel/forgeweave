@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -34,7 +33,6 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
@@ -45,7 +43,6 @@ import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
-import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialFamily;
 import dev.gkissel.forgeweave.modifier.Embossing;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -92,12 +89,12 @@ import dev.gkissel.forgeweave.menu.ToolStationTabs.Tab;
  * button press is how a menu loses a player's stack, and {@link ToolAssemblyRecipes} already refuses
  * to build anything from a mismatched set.
  *
- * <h2>Side inventory (issue #40's follow-up)</h2>
+ * <h2>No side inventory</h2>
  *
- * <p>When the station has a qualifying neighbor ({@code ToolStationBlockEntity#findSideInventory}),
- * its {@link IItemHandler} is exposed as extra slots after the output slot via {@link
- * SideInventorySlots#create} -- same shape as {@link CraftingStationMenu}'s own side panel; see that
- * class's javadoc for the client/server slot-count handshake.
+ * <p>A chest beside the station does not show in its screen, as in upstream 1.12: {@code
+ * ContainerToolStation} has no side inventory either. Issue #40's follow-up had given it one, and the
+ * maintainer took it out again (#1861). The Crafting Station, Part Builder, Stencil Table and
+ * Modifier Worktable keep theirs.
  */
 public class ToolStationMenu extends StationMenu {
     public static final int CONTAINER_SLOTS = 7;
@@ -169,62 +166,6 @@ public class ToolStationMenu extends StationMenu {
     private static final float FORGE_CRAFT_PITCH_BASE = 0.95F;
     private static final float FORGE_CRAFT_PITCH_SPREAD = 0.2F;
 
-    /**
-     * The tool-tab column's own geometry, mirrored from {@code client.ToolStationScreen} rather than
-     * referenced: the menu package cannot depend on the client package, the same trade the info
-     * panel width below already makes. Upstream's {@code GuiSideButtons} grid -- 18px buttons, 4px
-     * spacing, {@code buttons.yOffset = beamC.h + buttonDecorationTop.h} = 9.
-     */
-    private static final int TAB_BUTTON_SIZE = 18;
-    private static final int TAB_BUTTON_SPACING = 4;
-    // Six since #678: the four armor tabs take the roster to 31, which five columns fold into
-    // seven rows -- past the side panel's room below the column (ToolStationChromeLayoutTest).
-    private static final int TAB_BUTTON_COLUMNS = 6;
-    private static final int TAB_BUTTONS_Y = 9;
-
-    /** Where the tool-tab column ends, so the side panel can start below it. */
-    private static final int TAB_COLUMN_BOTTOM = TAB_BUTTONS_Y
-            + tabRows() * TAB_BUTTON_SIZE + (tabRows() - 1) * TAB_BUTTON_SPACING;
-
-    /**
-     * ponytail: counted over the whole tab roster, so the side panel below sits at one fixed y at
-     * both blocks even though a Tool Station's sidebar is two rows shorter since issue #336. Slot
-     * coordinates are part of the menu's client/server contract; deriving them from an item tag to
-     * close a cosmetic gap under a shorter column would put datapack state in that contract. Make it
-     * per-block only if the gap actually reads as a bug in playtest.
-     */
-    private static int tabRows() {
-        return (ToolStationTabs.TABS.size() + TAB_BUTTON_COLUMNS - 1) / TAB_BUTTON_COLUMNS;
-    }
-
-    /**
-     * Side-panel layout (issue #40's follow-up, re-placed by issue #88).
-     *
-     * <p>This side inventory is a Forgeweave addition -- upstream's {@code GuiToolStation} has no
-     * {@code GuiSideInventory} at all, so there is no upstream placement to copy. Issue #79 put it
-     * on the right, past both info panels, because the station's left edge is taken by its tool-tab
-     * column. That was sound in isolation and wrong in practice: it pushed the station's total
-     * chrome to 536px against a window that vanilla only guarantees to be 320 wide, so the panel
-     * was still 124px off the right edge at a 427px window and 18px off at 640.
-     *
-     * <p>It now goes where the Crafting Station's and Part Builder's do -- upstream's left-hand
-     * {@code rightSide = false} placement -- but <em>below</em> the tab column rather than beside
-     * it, which is what the collision actually required. That column is one row of buttons ending
-     * at y {@value #TAB_COLUMN_BOTTOM}; the panel starts a {@link #SIDE_PANEL_GAP}px gap under it,
-     * stacked on the same edge the way upstream's own modules stack via {@code yOffset}.
-     *
-     * <p>The move costs nothing horizontally, which is what makes it the right answer rather than a
-     * trade: the tab column already reaches x -110, and the panel only needs -122, so total chrome
-     * goes 536 -> 428px -- within 12px of the 416px the station occupies with no side panel at all.
-     * It fits a 480px window outright, where the old placement needed 640 and still overflowed.
-     *
-     * <p>Vertically the panel now has less room than a full-height one, so tall neighbours shed rows
-     * ({@code client.SideInventoryPanel#visibleRows}) instead of drawing out through the bottom.
-     */
-    private static final int SIDE_PANEL_GAP = 4;
-    public static final int SIDE_PANEL_X = SideInventorySlots.LEFT_SLOT_X;
-    public static final int SIDE_PANEL_Y = TAB_COLUMN_BOTTOM + SIDE_PANEL_GAP + SideInventorySlots.SLOT_INSET;
-
     private final Container container;
     private final ContainerLevelAccess access;
     private final HolderLookup.Provider registries;
@@ -235,9 +176,6 @@ public class ToolStationMenu extends StationMenu {
      * open-menu payload rather than a {@link DataSlot}.
      */
     private final boolean forge;
-    public final int sideInventorySlotCount;
-    /** The side panel's own slots, kept so the client-side panel can lay them out and scroll them (issue #68). */
-    public final List<SideInventorySlots.SideSlot> sideSlots;
     /**
      * Whose menu this is, so {@link #pushToolName} can send the rename field's text down to the
      * players standing at the same station -- upstream {@code ContainerToolStation} keeps the same
@@ -249,31 +187,28 @@ public class ToolStationMenu extends StationMenu {
     private String pushedToolName = "";
 
     /**
-     * Client-side: constructed from the open-menu packet, which carries the side-inventory slot
-     * count, the tab row and the Tool Station/Tool Forge flag (issue #152).
+     * Client-side: constructed from the open-menu packet, which carries the tab row and the Tool
+     * Station/Tool Forge flag (issue #152).
      */
     public ToolStationMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, playerInventory, new SimpleContainer(CONTAINER_SLOTS), ContainerLevelAccess.NULL, null,
-                buf.readVarInt(), StationGroup.STREAM_CODEC.decode(buf), buf.readBoolean());
+        this(containerId, playerInventory, new SimpleContainer(CONTAINER_SLOTS), ContainerLevelAccess.NULL,
+                StationGroup.STREAM_CODEC.decode(buf), buf.readBoolean());
     }
 
-    /** Server-side: constructed by {@code ToolStationBlockEntity} with the block's real inventory and detected neighbor. */
+    /** Server-side: constructed by {@code ToolStationBlockEntity} with the block's real inventory. */
     public ToolStationMenu(int containerId, Inventory playerInventory, Container container, ContainerLevelAccess access,
-            @Nullable IItemHandler sideInventory, boolean forge) {
-        this(containerId, playerInventory, container, access, sideInventory,
-                sideInventory == null ? 0 : sideInventory.getSlots(), groupAt(access), forge);
+            boolean forge) {
+        this(containerId, playerInventory, container, access, groupAt(access), forge);
     }
 
     private ToolStationMenu(int containerId, Inventory playerInventory, Container container, ContainerLevelAccess access,
-            @Nullable IItemHandler sideInventory, int sideInventorySlotCount, StationGroup stationGroup,
-            boolean forge) {
+            StationGroup stationGroup, boolean forge) {
         super(ForgeweaveMenus.TOOL_STATION.get(), containerId, stationGroup);
         checkContainerSize(container, CONTAINER_SLOTS);
         this.container = container;
         this.access = access;
         this.forge = forge;
         this.registries = playerInventory.player.level().registryAccess();
-        this.sideInventorySlotCount = sideInventorySlotCount;
         this.owner = playerInventory.player;
         container.startOpen(playerInventory.player);
 
@@ -293,8 +228,6 @@ public class ToolStationMenu extends StationMenu {
         }
         addSlot(new OutputSlot(container, OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y));
 
-        this.sideSlots = SideInventorySlots.create(sideInventory, sideInventorySlotCount, SIDE_PANEL_X, SIDE_PANEL_Y);
-        this.sideSlots.forEach(this::addSlot);
         layoutPlayerInventorySlots(playerInventory);
     }
 
@@ -813,26 +746,11 @@ public class ToolStationMenu extends StationMenu {
         }
         ItemStack stackInSlot = slot.getItem();
         ItemStack result = stackInSlot.copy();
-        int sideEnd = CONTAINER_SLOTS + sideInventorySlotCount;
-        int playerInvEnd = sideEnd + 36;
-
-        // Destination order is upstream 1.12's ContainerMultiModule#transferStackInSlot (issue #722);
-        // each leg runs even after a partial move, and only a fully untouched stack is a no-op. The
-        // per-slot filters live in mayPlace, which moveItemStackTo already consults, so the selected
-        // tab decides where (and whether) a stack lands in the input slots.
-        // Maintainer deviation (#722): upstream first tops up stacks the side chest already holds;
-        // here the player inventory always comes before the chest, even for a matching stack.
-        boolean moved;
-        if (index < CONTAINER_SLOTS) { // inputs/output -> player inventory, then side chest
-            moved = moveItemStackTo(stackInSlot, sideEnd, playerInvEnd, true)
-                    | moveItemStackTo(stackInSlot, CONTAINER_SLOTS, sideEnd, false);
-        } else if (index < sideEnd) { // side inventory -> input slots, then player inventory
-            moved = moveItemStackTo(stackInSlot, HEAD_SLOT, INPUT_SLOTS, false)
-                    | moveItemStackTo(stackInSlot, sideEnd, playerInvEnd, false);
-        } else { // player inventory -> input slots, then side inventory
-            moved = moveItemStackTo(stackInSlot, HEAD_SLOT, INPUT_SLOTS, false)
-                    | moveItemStackTo(stackInSlot, CONTAINER_SLOTS, sideEnd, false);
-        }
+        // The per-slot filters live in mayPlace, which moveItemStackTo already consults, so the selected
+        // tab decides where (and whether) a stack lands in the input slots (issue #722).
+        boolean moved = index < CONTAINER_SLOTS
+                ? moveItemStackTo(stackInSlot, CONTAINER_SLOTS, slots.size(), true)
+                : moveItemStackTo(stackInSlot, HEAD_SLOT, INPUT_SLOTS, false);
         if (!moved) {
             return ItemStack.EMPTY;
         }

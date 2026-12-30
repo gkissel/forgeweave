@@ -119,8 +119,7 @@ public class ModifierWorktableScreen extends StationScreen<ModifierWorktableMenu
         super.init();
         preview.close();
         if (menu.sideSlots.isEmpty()) {
-            // Same conflict the Tool Station settles the same way (#1043): a chest beside the station
-            // stands where the preview goes, and the chest wins.
+            // A chest beside the station shows where the preview goes, and the chest wins (#1043).
             preview.open(minecraft == null ? null : minecraft.level,
                     leftPos + PREVIEW_X, topPos + PREVIEW_Y, PREVIEW_SCALE);
         }
