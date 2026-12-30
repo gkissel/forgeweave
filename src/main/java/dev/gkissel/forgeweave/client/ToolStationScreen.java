@@ -417,7 +417,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
      * Shows the armor stand while there is armor to put on it: an armor tab is selected, or the piece
      * in the station is armor, which is how the repair tab shows what a modifier does to its look.
      * Every other tool leaves it out, so the buttons get its room. {@link ToolStationSelection} keeps
-     * its place free, and nothing moves when it appears. A page that is full in a small window has none.
+     * its place free, and nothing moves when it appears. A small window with full pages has none.
      *
      * @param subject the tool the info panels describe, or empty
      * @param shown what the stand wears, or empty for a bare one
@@ -427,7 +427,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
                 ? !tab.isRepair() && tab.tool() instanceof ArmorItem
                 : subject.getItem() instanceof ArmorItem;
         ToolStationSelection.Stand place = armor
-                ? grid.stand(page, leftPos, height - topPos)
+                ? grid.stand(leftPos, height - topPos)
                 : null;
         if (place == null) {
             preview.close();
@@ -448,13 +448,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
 
     private void turnPage(int delta) {
         showPage(grid.clampPage(page + delta));
-        updateInfo();
     }
 
     private void showPage(int shown) {
         page = shown;
         lastPage = shown;
-        preview.close(); // each page has its own place for it, and updateInfo opens it there
         updatePageArrows();
     }
 
@@ -893,7 +891,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             }
         }
         beam(graphics, panelStyle(), leftPos + grid.x(0) - BEAM_END_W, topPos, grid.width());
-        if (grid.paged() && !preview.isOpen()) { // the stand can take the place between the arrows
+        if (grid.paged()) {
             String pages = page + 1 + "/" + grid.pageCount();
             if (font.width(pages) <= grid.width() - 2 * BUTTON_SIZE) {
                 graphics.drawCenteredString(font, pages, leftPos + grid.x(0) + grid.width() / 2,
