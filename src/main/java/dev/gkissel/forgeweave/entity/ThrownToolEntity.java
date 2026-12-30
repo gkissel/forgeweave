@@ -322,7 +322,8 @@ public class ThrownToolEntity extends ThrownTrident {
      * With no ground there either, thrown in mid-air above the void, the item stays up.
      *
      * <p>It tries once. If a mod turns the item away, the thrown tool goes to that place itself and waits to
-     * be picked up. A mod that took the item for itself has removed it, and then the thrown tool is done.
+     * be picked up. A mod that took the item for itself has removed or emptied it, and then the thrown tool is
+     * done.
      */
     private void dropAsItem() {
         if (isRemoved()) {
@@ -342,7 +343,7 @@ public class ThrownToolEntity extends ThrownTrident {
         item.setNoGravity(floats);
         item.setDefaultPickUpDelay();
         level().getChunkAt(item.blockPosition());
-        if (level().addFreshEntity(item) || item.isRemoved()) {
+        if (level().addFreshEntity(item) || item.isRemoved() || item.getItem().isEmpty()) {
             discard();
         } else {
             waitAt(place);
