@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import net.minecraft.core.BlockPos;
@@ -11,6 +12,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -46,9 +48,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
+import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.entity.IndestructibleItemEntity;
+import dev.gkissel.forgeweave.entity.ShurikenEntity;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -60,6 +65,7 @@ import dev.gkissel.forgeweave.modifier.GrantedEnchantments;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
 import dev.gkissel.forgeweave.tool.ToolLevel;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * Issue #1326's trident: what it assembles into, the jab, the throw, and above all that a thrown one is
@@ -153,6 +159,20 @@ public class TridentGameTests {
         helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "picking it up must give back exactly 1");
         thrown.playerTouch(player);
         helper.assertTrue(tridents(player) == 1, "touching it again must give nothing");
+        helper.succeed();
+    }
+
+    /** For its first two ticks the thrower's own camera does not draw it. Somebody 10 blocks away sees it at once. */
+    @GameTest(template = "empty")
+    public static void aFreshThrowIsNotInTheThrowersFace(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        Vec3 eye = player.getEyePosition();
+        helper.assertFalse(thrown.shouldRender(eye.x, eye.y, eye.z), "it must not be drawn at the thrower's eyes");
+        helper.assertTrue(thrown.shouldRender(eye.x + 10.0, eye.y, eye.z), "others must see it");
+        thrown.tickCount = 2;
+        helper.assertTrue(thrown.shouldRender(eye.x, eye.y, eye.z), "from the third tick on everybody must");
+        thrown.discard();
         helper.succeed();
     }
 
@@ -266,6 +286,52 @@ public class TridentGameTests {
                     helper.assertValueEqual(ToolLevel.of(thrown.tool()).xp(), 8, "XP banked by the throw");
                 })
                 .thenSucceed();
+    }
+
+    /** What a kill's own experience is worth is up to the weapon that flew, not to what the thrower holds by then. */
+    @GameTest(template = "empty")
+    public static void theWeaponThatFlewCountsForTheKill(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        player.getMainHandItem().set(ForgeweaveDataComponents.TRAITS.get(), List.of(id("established")));
+        ThrownToolEntity thrown = throwIt(helper, player);
+        ItemStack held = trident(helper, helper.makeMockPlayer(GameType.SURVIVAL));
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
+        pig.setHealth(1.0F);
+        hit(thrown, pig);
+        helper.assertTrue(pig.isDeadOrDying(), "the throw must kill the pig");
+        List<ItemStack> weapons = CombatSeams.killWeapons(pig, player);
+        helper.assertTrue(weapons.size() == 1 && ForgeweaveTraits.has(weapons.getFirst(), ForgeweaveTraits.ESTABLISHED),
+                "the thrown trident must count, got " + weapons);
+
+        ItemStack shuriken = new ItemStack(ForgeweaveItems.TOOL_SHURIKEN.get());
+        shuriken.set(ForgeweaveDataComponents.TOOL_STATS.get(), held.get(ForgeweaveDataComponents.TOOL_STATS.get()));
+        ShurikenEntity flying = new ShurikenEntity(ForgeweaveEntities.SHURIKEN.get(), helper.getLevel(), player, shuriken);
+        LivingEntity other = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
+        other.hurt(other.damageSources().arrow(flying, player), 100.0F);
+        helper.assertTrue(other.isDeadOrDying(), "the shuriken must kill the other pig");
+        weapons = CombatSeams.killWeapons(other, player);
+        helper.assertTrue(weapons.size() == 1 && weapons.getFirst().is(ForgeweaveItems.TOOL_SHURIKEN.get()),
+                "the shuriken must count, got " + weapons);
+        helper.succeed();
+    }
+
+    /** The index that finds a trident for its XP follows it: from the throw, into a save and back, and out of the world. */
+    @GameTest(template = "empty")
+    public static void theIndexKnowsWhatIsOut(GameTestHelper helper) {
+        ThrownToolEntity thrown = throwIt(helper, holder(helper));
+        MinecraftServer server = helper.getLevel().getServer();
+        UUID id = DamageXpLedger.toolId(thrown.tool());
+        helper.assertTrue(ThrownToolEntity.find(server, id) == thrown, "a thrown trident must be known at once");
+        CompoundTag tag = new CompoundTag();
+        thrown.save(tag);
+        thrown.discard();
+        helper.assertTrue(ThrownToolEntity.find(server, id) == null, "and forgotten when it is gone");
+        ThrownToolEntity loaded = (ThrownToolEntity) EntityType.create(tag, helper.getLevel()).orElseThrow();
+        helper.getLevel().addFreshEntity(loaded);
+        helper.assertTrue(ThrownToolEntity.find(server, id) == loaded, "and known again when it is loaded");
+        loaded.discard();
+        helper.succeed();
     }
 
     // ------------------------------------------------------------------------------- never lost, never twice
@@ -457,6 +523,98 @@ public class TridentGameTests {
         hit(thrown, pig);
         helper.assertTrue(pig.isDeadOrDying(), "it must still hurt");
         helper.assertValueEqual(ToolLevel.of(thrown.tool()).xp(), 0, "XP for a reflected throw");
+        helper.succeed();
+    }
+
+    /** Sent back by a battlesign and lost over the edge, it is still its thrower's, and goes home to them. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aReflectedOneComesHomeFromTheVoid(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ServerPlayer blocker = helper.makeMockServerPlayerInLevel();
+        blocker.setGameMode(GameType.SURVIVAL);
+        blocker.moveTo(player.position().add(0.0, 0.0, 4.0));
+        loyal(helper, player.getMainHandItem(), 3);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        thrown.getPersistentData().putUUID("forgeweave_reflected_thrower", player.getUUID());
+        thrown.setOwner(blocker);
+        sink(helper, thrown, player);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(thrown.isNoPhysics() && thrown.distanceTo(player) < 2.5F,
+                        "it must fly to its thrower, now " + thrown.position() + " and owned by " + thrown.getOwner()))
+                .thenExecute(() -> {
+                    thrown.playerTouch(blocker);
+                    helper.assertTrue(tridents(blocker) == 0, "whoever blocked it must not catch it");
+                    thrown.playerTouch(player);
+                    helper.assertTrue(tridents(player) == 1, "its thrower must");
+                })
+                .thenSucceed();
+    }
+
+    /** Past a portal it starts from where it came out: the void gives it back there, and Impaling measures from there. */
+    @GameTest(template = "empty")
+    public static void aPortalMovesWhereItWasThrownFrom(GameTestHelper helper) {
+        ThrownToolEntity thrown = throwIt(helper, holder(helper));
+        Vec3 exit = new Vec3(0.5, 100.0, 0.5);
+        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        ThrownToolEntity there = (ThrownToolEntity) thrown.changeDimension(new DimensionTransition(nether, exit, Vec3.ZERO,
+                0.0F, 0.0F, DimensionTransition.DO_NOTHING));
+        helper.assertTrue(there.origin().equals(exit), "it must start from the portal's exit, got " + there.origin());
+        there.setPos(exit.add(5.0, 0.0, 0.0));
+        helper.assertTrue(there.origin().equals(exit), "and keep that while it flies on, got " + there.origin());
+        there.discard();
+        helper.succeed();
+    }
+
+    /** A mod that turns the dropped item away is asked once, and the trident itself waits to be picked up. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aRefusedDropIsTriedOnce(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        Vec3 stood = player.position();
+        ThrownToolEntity thrown = throwIt(helper, player);
+        int[] asked = new int[1];
+        Consumer<EntityJoinLevelEvent> refuse = event -> {
+            if (event.getEntity() instanceof IndestructibleItemEntity item && item.position().distanceTo(stood) < 1.0) {
+                asked[0]++;
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, refuse);
+        try {
+            for (int tick = 0; tick < 5; tick++) {
+                sink(helper, thrown, player);
+                thrown.tick();
+            }
+        } finally {
+            NeoForge.EVENT_BUS.unregister(refuse);
+        }
+        helper.assertValueEqual(asked[0], 1, "times the item was offered");
+        helper.assertTrue(!thrown.isRemoved() && thrown.position().distanceTo(stood) < 1.0,
+                "the trident must wait where it was thrown from, got " + thrown.position());
+        thrown.playerTouch(player);
+        helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "and be there to pick up, once");
+        helper.succeed();
+    }
+
+    /** A mod that cancels the drop because it has the item already leaves no second trident behind. */
+    @GameTest(template = "empty")
+    public static void aDropAnotherModTookLeavesNoSecondTrident(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        Vec3 stood = player.position();
+        ThrownToolEntity thrown = throwIt(helper, player);
+        Consumer<EntityJoinLevelEvent> take = event -> {
+            if (event.getEntity() instanceof IndestructibleItemEntity item && item.position().distanceTo(stood) < 1.0) {
+                item.discard();
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, take);
+        try {
+            sink(helper, thrown, player);
+            thrown.tick();
+        } finally {
+            NeoForge.EVENT_BUS.unregister(take);
+        }
+        helper.assertTrue(thrown.isRemoved(), "the thrown trident must be gone with its item");
         helper.succeed();
     }
 

@@ -493,11 +493,11 @@ public final class CombatSeams {
         // its XP whether the kill came from another player, a fall, or fire. See DamageXpLedger.
         DamageXpLedger.payOut(event.getEntity());
         List<Blow> blows = blowsOf(event.getSource(), event.getEntity());
-        if (blows.stream().anyMatch(blow -> blow.hit().weapon().getItem() instanceof BowItem)) {
-            LAUNCHER_KILLS.put(event.getEntity(),
+        if (blows.stream().anyMatch(blow -> blow.hit().isProjectile() || !blow.bringsTraits())) {
+            FLOWN_KILLS.put(event.getEntity(),
                     blows.stream().filter(Blow::bringsTraits).map(Blow::resolved).toList());
         } else {
-            LAUNCHER_KILLS.remove(event.getEntity()); // it lived through a shot that should have killed it
+            FLOWN_KILLS.remove(event.getEntity()); // it lived through a shot that should have killed it
         }
         for (Blow blow : blows) {
             for (CombatSeam seam : blow.seams()) {
@@ -507,17 +507,18 @@ public final class CombatSeams {
     }
 
     /**
-     * What killed each entity a launcher killed, for the experience it drops: the launcher and its
-     * arrow after a shot, nothing after a melee hit. By the time the experience drops, the shooter can
-     * be holding something else. Weak, so an entity takes its entry with it.
+     * What killed each entity that a shot or a throw killed, for the experience it drops: the launcher and
+     * its arrow, or the thrown weapon. Nothing after a melee hit with a launcher. By the time the experience
+     * drops, the killer can be holding something else, and after a throw always is. Weak, so an entity takes
+     * its entry with it.
      */
-    private static final Map<LivingEntity, List<ItemStack>> LAUNCHER_KILLS = new MapMaker().weakKeys().makeMap();
+    private static final Map<LivingEntity, List<ItemStack>> FLOWN_KILLS = new MapMaker().weakKeys().makeMap();
 
     /** The tools whose traits and modifiers change the experience {@code dead} drops for {@code killer}. */
     public static List<ItemStack> killWeapons(LivingEntity dead, Player killer) {
-        List<ItemStack> shot = LAUNCHER_KILLS.get(dead);
-        if (shot != null) {
-            return shot;
+        List<ItemStack> flown = FLOWN_KILLS.get(dead);
+        if (flown != null) {
+            return flown;
         }
         ItemStack held = killer.getMainHandItem();
         return held.getItem() instanceof ToolItem && !ToolItem.isBroken(held) ? List.of(held) : List.of();
