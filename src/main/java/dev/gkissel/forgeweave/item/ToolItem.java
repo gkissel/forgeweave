@@ -879,6 +879,9 @@ public class ToolItem extends Item {
         if (amount <= 0) {
             return amount; // healing; nothing to cap.
         }
+        if (entity != null && entity.hasInfiniteMaterials()) {
+            return 0; // ItemStack#hurtAndBreak asks first and only then leaves a creative player's tool alone.
+        }
         // Reinforced (issue #107): a per-level chance to negate the hit outright, upstream
         // ModReinforced#onToolDamage -- level 5's 100% chance always succeeds, which is what reads as
         // unbreakable rather than a separate flag (ForgeweaveModifiers#REINFORCED's javadoc).

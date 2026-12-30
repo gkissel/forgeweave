@@ -87,6 +87,9 @@ public abstract class AmmoToolItem extends ToolItem {
         EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
         stack.hurtAndBreak(DURABILITY_PER_AMMO, player, slot);
         int paid = before - points(stack);
+        if (paid <= 0) {
+            stack.remove(ForgeweaveDataComponents.BROKEN.get()); // an enchantment took the cost back after the tool had given out
+        }
         if (paid > 0 && currentAmmo(stack) <= 0 && !isBroken(stack)) {
             breakTool(stack, player);
         }
@@ -114,40 +117,43 @@ public abstract class AmmoToolItem extends ToolItem {
     }
 
     /**
-     * Upstream {@code TinkerProjectileHandler#pickup} via {@code AmmoHelper}: a picked-up projectile
-     * first tops up a matching tool -- same item, same materials -- anywhere in the inventory by
-     * the points it carries. Healing across the Broken line is upstream's own {@code ToolHelper#healTool}, which
-     * un-breaks a tool the moment it has durability again; {@code ToolAssemblyRecipes} clears the
-     * flag the same way on repair.
+     * Upstream {@code TinkerProjectileHandler#pickup} via {@code AmmoHelper}: a picked-up projectile tops up
+     * the matching tools in the inventory -- same item, same materials -- with the points it carries. Healing
+     * across the Broken line is upstream's own {@code ToolHelper#healTool}, which un-breaks a tool the moment it
+     * has durability again; {@code ToolAssemblyRecipes} clears the flag the same way on repair.
      *
-     * <p>A projectile with no ammo of its own ({@link #carry}) finds its stack the same way and adds
-     * nothing to it.
+     * <p>Each tool takes what it has room for, in the inventory's order, and {@code projectile} keeps the rest.
+     * One with no ammo of its own ({@link #carry}) finds a tool with room the same way and adds nothing to it.
      *
-     * @return false when no matching stack has room. The projectile then stays where it is
+     * @return whether nothing is left of the projectile. Otherwise it stays where it is
      */
     public static boolean restoreAmmo(Player player, ItemStack projectile) {
         if (!(projectile.getItem() instanceof AmmoToolItem)) {
             return false;
         }
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+        int left = points(projectile);
+        boolean spent = false;
+        for (int i = 0; i < player.getInventory().getContainerSize() && !spent; i++) {
             ItemStack candidate = player.getInventory().getItem(i);
             if (candidate.getItem() != projectile.getItem()
                     || !Objects.equals(candidate.get(ForgeweaveDataComponents.TOOL_MATERIALS.get()),
                             projectile.get(ForgeweaveDataComponents.TOOL_MATERIALS.get()))) {
                 continue;
             }
-            if (candidate.getDamageValue() <= 0 && !isBroken(candidate)) {
-                continue; // already full
+            int room = candidate.getMaxDamage() - points(candidate);
+            if (room <= 0) {
+                continue;
             }
-            int carried = points(projectile);
-            if (carried <= 0) {
-                return true;
+            int given = Math.min(room, left);
+            if (given > 0) {
+                candidate.setDamageValue(room - given);
+                candidate.remove(ForgeweaveDataComponents.BROKEN.get());
             }
-            candidate.setDamageValue(Math.max(0, candidate.getMaxDamage() - points(candidate) - carried));
-            candidate.remove(ForgeweaveDataComponents.BROKEN.get());
-            return true;
+            left -= given;
+            spent = left <= 0;
         }
-        return false;
+        carry(projectile, left);
+        return spent;
     }
 
     /** Nothing to aim without a full shot left. */

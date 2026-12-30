@@ -40,6 +40,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.smithing.StationResult;
 import dev.gkissel.forgeweave.api.trait.Trait;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -873,13 +874,14 @@ public final class ToolAssemblyRecipes {
                         type == ForgeweaveDataComponents.ARMOR_STATS.get() ? armor : fresh.stack().get(type)))) {
             return;
         }
+        int left = Math.max(1, stack.getMaxDamage() - stack.getDamageValue());
         rebuildFrom(registries, stack, fresh.stack(), fresh.stack());
         stack.set(ForgeweaveDataComponents.ARMOR_STATS.get(), armor);
-        // Same limit as ToolItem#applyDamageKeepingItem: Broken sits at max - 1, and nothing else may
-        // pass it, whichever way the durability pool just moved.
+        // Same limit as ToolItem#applyDamageKeepingItem: nothing may pass max - 1, whichever way the
+        // durability pool just moved. Broken sits there, or at what an ammo tool had left.
         int brokenAt = stack.getMaxDamage() - 1;
         stack.set(DataComponents.DAMAGE,
-                ToolItem.isBroken(stack) ? brokenAt : Math.min(stack.getOrDefault(DataComponents.DAMAGE, 0), brokenAt));
+                ToolItem.isBroken(stack) ? Math.max(0, stack.getMaxDamage() - left) : Math.min(stack.getOrDefault(DataComponents.DAMAGE, 0), brokenAt));
     }
 
     /** What {@code stack}'s armor block should be now: the fresh one, plus the bonus this piece keeps. */
@@ -1510,7 +1512,9 @@ public final class ToolAssemblyRecipes {
     // repair?" for the repair advancement, which is the same question resolve() answers first below.
     static Optional<Result> resolveRepair(HolderLookup.Provider registries, ItemStack toolStack,
             List<ItemStack> freeSlots, boolean forge) {
-        int damage = toolStack.getDamageValue();
+        // The one point an empty ammo tool shows is none it had.
+        int damage = toolStack.getItem() instanceof AmmoToolItem
+                ? toolStack.getMaxDamage() - AmmoToolItem.points(toolStack) : toolStack.getDamageValue();
         if (damage <= 0) {
             return Optional.empty(); // undamaged and unbroken: nothing to repair (upstream 1.12 does the same)
         }
