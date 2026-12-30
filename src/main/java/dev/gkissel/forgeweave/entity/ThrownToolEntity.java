@@ -168,12 +168,12 @@ public class ThrownToolEntity extends ThrownTrident {
         return origin;
     }
 
-    /** Coordinates mean nothing on the other side of a portal, so its flight starts again where it comes out. */
+    /** Its flight starts again where a portal puts it, in another dimension or, as the End's gateways do, in the same one. */
     @Nullable
     @Override
     public Entity teleport(TeleportTransition transition) {
         Entity there = super.teleport(transition);
-        if (there instanceof ThrownToolEntity thrown && thrown != this) {
+        if (there instanceof ThrownToolEntity thrown) {
             thrown.arrived = true;
         }
         return there;
