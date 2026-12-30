@@ -1,0 +1,22 @@
+{
+  "head": {
+    "durability": 320,
+    "mining_speed": 5.5,
+    "attack_damage": 4.0
+  },
+  "handle": {
+    "durability_modifier": 1.1,
+    "durability": 30
+  },
+  "extra_durability": 25,
+  "incorrect_for_tool": "gametest_addon:incorrect_for_foreign_tool",
+  "traits": {},
+  "crafting_items": [
+    {
+      "ingredient": "minecraft:recovery_compass",
+      "value": 144
+    }
+  ],
+  "repair_item": "minecraft:recovery_compass",
+  "color": "#4FA3C8"
+}

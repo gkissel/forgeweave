@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,11 +20,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
- * What {@link ReplacedGear} takes from a held item in code that players share with mobs, and the way in for
+ * What {@link ReplacedGear} takes from a held item in code that players share with mobs, what leather plating keeps away, and the way in for
  * {@code Trait#harmfulEffectCut}: NeoForge's effect events cannot replace the effect. That one changes the
  * argument at the head of the method and takes no instruction from another mod.
  */
@@ -58,6 +60,19 @@ abstract class LivingEntityMixin {
     @ModifyReturnValue(method = "canEquipWithDispenser", at = @At("RETURN"))
     private boolean forgeweave$notDressedByDispensers(boolean canEquip, ItemStack stack) {
         return canEquip && !ReplacedGear.blocks((LivingEntity) (Object) this, stack);
+    }
+
+    /** Vanilla asks an item tag, and our leather plating is not an item ({@link ArmorPieceItem#isLeatherPlated}). */
+    @ModifyReturnValue(method = "canFreeze", at = @At("RETURN"))
+    private boolean forgeweave$leatherPlatingKeepsWarm(boolean freezes) {
+        if (freezes) {
+            for (EquipmentSlot slot : EquipmentSlotGroup.ARMOR) {
+                if (ArmorPieceItem.isLeatherPlated(((LivingEntity) (Object) this).getItemBySlot(slot))) {
+                    return false;
+                }
+            }
+        }
+        return freezes;
     }
 
     @ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z",

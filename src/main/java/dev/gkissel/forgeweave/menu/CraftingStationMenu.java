@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
@@ -20,6 +21,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -58,7 +60,7 @@ public class CraftingStationMenu extends StationMenu {
     public static final int GRID_HEIGHT = 3;
     public static final int GRID_SLOTS = GRID_WIDTH * GRID_HEIGHT;
     public static final int CONTAINER_SLOTS = GRID_SLOTS + 1;
-    private static final int OUTPUT_SLOT = GRID_SLOTS;
+    public static final int OUTPUT_SLOT = GRID_SLOTS;
 
     /**
      * Side-panel layout (issue #40). Upstream's {@code GuiCraftingStation} builds its {@code
@@ -73,6 +75,8 @@ public class CraftingStationMenu extends StationMenu {
 
     private final Container container;
     private final ContainerLevelAccess access;
+    @Nullable
+    private ResourceKey<Recipe<?>> lastRecipe;
     public final int sideInventorySlotCount;
     /** The side panel's own slots, kept so the client-side panel can lay them out and scroll them (issue #68). */
     public final List<SideInventorySlots.SideSlot> sideSlots;
@@ -137,13 +141,17 @@ public class CraftingStationMenu extends StationMenu {
                 .orElse(ItemStack.EMPTY)));
     }
 
+    /** Asks the recipe that matched last first, as vanilla's table does: this runs every tick. */
     private Optional<RecipeHolder<CraftingRecipe>> resolve(Level level) {
         return resolve(level, craftingInput());
     }
 
     /** Server-only since 26.1: only {@link ServerLevel} still carries the recipe manager. */
-    private static Optional<RecipeHolder<CraftingRecipe>> resolve(Level level, CraftingInput input) {
-        return ((ServerLevel) level).recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level);
+    private Optional<RecipeHolder<CraftingRecipe>> resolve(Level level, CraftingInput input) {
+        Optional<RecipeHolder<CraftingRecipe>> found = ((ServerLevel) level).recipeAccess()
+                .getRecipeFor(RecipeType.CRAFTING, input, level, lastRecipe);
+        lastRecipe = found.map(RecipeHolder::id).orElse(null);
+        return found;
     }
 
     private CraftingInput craftingInput() {
