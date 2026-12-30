@@ -712,14 +712,17 @@ public final class Bot {
         });
     }
 
+    private static final String IN_A_TAG = "Reference\\{ResourceKey\\[[^]]*]=[^{}]*\\{[^{}]*}}(, )?";
+
     /** Whether two lists of belongings hold the same. A trait may have repaired a few points in between, and its timers are left out. */
     static boolean same(String before, String after) {
         return same(before, after, 12);
     }
 
     static boolean same(String before, String after, int repairs) {
-        List<String> had = before.lines().toList();
-        List<String> has = after.lines().toList();
+        // A tool names the blocks it mines by their tag, and a newer version may have put more into that tag.
+        List<String> had = before.replaceAll(IN_A_TAG, "").lines().toList();
+        List<String> has = after.replaceAll(IN_A_TAG, "").lines().toList();
         if (had.size() != has.size()) {
             return false;
         }
