@@ -55,7 +55,7 @@ public class SharedSmelteryWallGameTests {
     private static final Site EAST = new Site(4, 0, new BlockPos(8, 2, 1), Direction.EAST, new BlockPos(7, 2, 0));
     private static final Site SOUTH = new Site(0, 4, new BlockPos(0, 2, 6), Direction.WEST, new BlockPos(1, 2, 8));
 
-    @GameTest(template = "smeltery", timeoutTicks = 400)
+    @GameTest(template = "smeltery", timeoutTicks = 800)
     public static void aSharedWallKeepsTheTierOfTheSmelteryFormedFirst(GameTestHelper helper) {
         build(helper, WEST, EAST);
         BlockPos kept = new BlockPos(4, 2, 2);
@@ -71,12 +71,12 @@ public class SharedSmelteryWallGameTests {
     }
 
     /** The same pair the other way round, so the order decides and not where the cores stand. */
-    @GameTest(template = "smeltery", timeoutTicks = 400)
+    @GameTest(template = "smeltery", timeoutTicks = 800)
     public static void theOrderDecidesAndNotThePosition(GameTestHelper helper) {
         build(helper, WEST, EAST);
         form(helper, EAST, ForgeweaveBlocks.END_CORE.get());
 
-        helper.startSequence()
+        onceItTicks(helper)
                 .thenIdle(SPREAD)
                 .thenExecute(() -> form(helper, WEST, ForgeweaveBlocks.STANDARD_CORE.get()))
                 .thenIdle(SPREAD / 2)
@@ -94,7 +94,7 @@ public class SharedSmelteryWallGameTests {
     }
 
     /** Three tiers around one corner column: each wall goes to the older of its two, the column to the oldest. */
-    @GameTest(template = "smeltery", timeoutTicks = 400)
+    @GameTest(template = "smeltery", timeoutTicks = 800)
     public static void threeSmelteriesAroundOneCornerSettle(GameTestHelper helper) {
         build(helper, WEST, EAST, SOUTH);
         form(helper, SOUTH, ForgeweaveBlocks.DEEP_CORE.get());
@@ -113,7 +113,7 @@ public class SharedSmelteryWallGameTests {
         }).thenSucceed();
     }
 
-    @GameTest(template = "smeltery", timeoutTicks = 800)
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
     public static void theOtherSmelteryTakesTheWallWhenTheFirstBreaks(GameTestHelper helper) {
         BlockPos hole = new BlockPos(2, 3, 0);
         build(helper, WEST, EAST);
@@ -144,7 +144,7 @@ public class SharedSmelteryWallGameTests {
     }
 
     /** Gone without the block's own events, the way another mod or a command may take it. */
-    @GameTest(template = "smeltery", timeoutTicks = 600)
+    @GameTest(template = "smeltery", timeoutTicks = 1000)
     public static void theOtherSmelteryTakesTheWallWhenTheFirstCoreIsGone(GameTestHelper helper) {
         build(helper, WEST, EAST);
         form(helper, WEST, ForgeweaveBlocks.NETHER_CORE.get());
@@ -158,7 +158,7 @@ public class SharedSmelteryWallGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = "smeltery", timeoutTicks = 600)
+    @GameTest(template = "smeltery", timeoutTicks = 1000)
     public static void theOtherSmelteryTakesTheWallWhenTheFirstChangesTier(GameTestHelper helper) {
         build(helper, WEST, EAST);
         form(helper, WEST, ForgeweaveBlocks.NETHER_CORE.get());
@@ -179,12 +179,12 @@ public class SharedSmelteryWallGameTests {
     }
 
     /** Both cores are read from their saved data again, the younger one first, then the older one first. */
-    @GameTest(template = "smeltery", timeoutTicks = 800)
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
     public static void aSharedWallStaysAfterAReloadInAnyOrder(GameTestHelper helper) {
         build(helper, WEST, EAST);
         form(helper, EAST, ForgeweaveBlocks.END_CORE.get());
 
-        helper.startSequence()
+        onceItTicks(helper)
                 .thenIdle(5)
                 .thenExecute(() -> form(helper, WEST, ForgeweaveBlocks.NETHER_CORE.get()))
                 .thenIdle(SPREAD)
@@ -204,12 +204,12 @@ public class SharedSmelteryWallGameTests {
     }
 
     /** Two smelteries saved before cores remembered when they formed: they settle too, whichever loads first. */
-    @GameTest(template = "smeltery", timeoutTicks = 800)
+    @GameTest(template = "smeltery", timeoutTicks = 1200)
     public static void smelteriesFromAnOlderWorldSettle(GameTestHelper helper) {
         build(helper, WEST, EAST);
         form(helper, EAST, ForgeweaveBlocks.END_CORE.get());
 
-        helper.startSequence()
+        onceItTicks(helper)
                 .thenIdle(5)
                 .thenExecute(() -> form(helper, WEST, ForgeweaveBlocks.NETHER_CORE.get()))
                 .thenIdle(SPREAD)
@@ -367,9 +367,14 @@ public class SharedSmelteryWallGameTests {
         }
     }
 
+    /** A sequence that starts once the walls can change their tier. */
+    private static GameTestSequence onceItTicks(GameTestHelper helper) {
+        return helper.startSequence().thenWaitUntil(() -> SmelteryGameTests.assertBlocksTick(helper, new BlockPos(8, 0, 8)));
+    }
+
     /** Lets the tiers spread, checks them, and then lets nothing change for {@link #WATCHED} ticks. */
     private static GameTestSequence settlesAndStays(GameTestHelper helper, Runnable check) {
-        return helper.startSequence()
+        return onceItTicks(helper)
                 .thenIdle(SPREAD)
                 .thenExecute(check)
                 .thenExecute(() -> watch(helper))

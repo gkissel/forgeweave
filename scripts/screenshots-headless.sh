@@ -12,6 +12,7 @@
 #   scripts/screenshots-headless.sh -PharnessNightVisionOnly    just the Night Vision helmet
 #   scripts/screenshots-headless.sh -PharnessDecorativeSearedOnly    just the decorative seared blocks
 #   scripts/screenshots-headless.sh -PharnessSearedLooksOnly    just the looks a seared block can keep
+#   scripts/screenshots-headless.sh -PharnessGearConversionOnly    just plain gear converting in a crafting table
 #   scripts/screenshots-headless.sh -PharnessBookOnly    just the guide book pages
 #   scripts/screenshots-headless.sh -PharnessWikiPictures=<list>    just the wiki's item pictures, see wiki/scripts/pictures.mjs
 #   scripts/screenshots-headless.sh -PharnessNoJei    any other argument goes to Gradle

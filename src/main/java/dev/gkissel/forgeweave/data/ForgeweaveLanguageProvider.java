@@ -169,6 +169,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.searedLooks", "Seared Block Looks");
+        add("forgeweave.configuration.gearConversion", "Gear Conversion");
         add("forgeweave.configuration.disableReplacedGear", "Disable Replaced Vanilla Gear");
         add("forgeweave.configuration.replacedGearFakePlayers", "Disable It in Machines Too");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
@@ -1380,6 +1381,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "This is too large to work on here. Exchange its parts at a Tool Forge.");
         add("gui.forgeweave.exchange.used_up",
                 "This is damaged, so the swap uses up the old %s. Repair it first to get the part back.");
+        add("gui.forgeweave.exchange.converted", "The old %s came from converted gear, so the swap uses it up.");
+        // On the result slot of a crafting grid, before a converted item is taken (GearConversionTooltip).
+        add("tooltip.forgeweave.gear_conversion.lost", "Will be lost: %s");
+        add("tooltip.forgeweave.gear_conversion.durability", "Durability falls from %s to %s");
+        add("tooltip.forgeweave.gear_conversion.hoe", "Slower than a hoe on leaves and sculk");
+        add("tooltip.forgeweave.gear_conversion.dye", "Dye");
+        add("tooltip.forgeweave.gear_conversion.warmth", "Protection from freezing");
+        add("tooltip.forgeweave.gear_conversion.banner", "Banner Pattern");
+        add("tooltip.forgeweave.gear_conversion.parts", "Its parts do not come back when you swap them.");
 
         add("gui.forgeweave.stat.durability", "Durability: %s");
         add("gui.forgeweave.stat.mining_speed", "Mining Speed: %s");
@@ -1621,6 +1631,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         // Red, under the name of vanilla gear that disableReplacedGear switches off.
         add("tooltip.forgeweave.replaced_gear", "Doesn't work here. Make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.convert",
+                "Doesn't work here. Convert it in a crafting grid or make one at the Tool Station.");
         add("tooltip.forgeweave.replaced_gear.tool_forge", "Doesn't work here. Make one at the Tool Forge.");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Deals 20% more damage to a blocking target.");
@@ -2493,6 +2505,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.loyalty.name", "Loyalty");
         add("modifier.forgeweave.loyalty.description", "A thrown trident flies back to you. From 20 blocks away "
                 + "that takes 1.9 seconds at level 1, 1.2 at level 2 and 0.9 at level 3.");
+        add("modifier.forgeweave.impaling.name", "Impaling");
+        add("modifier.forgeweave.impaling.description", "A thrown trident deals more damage the farther it flew, "
+                + "up to 3 more per level from 64 blocks away.");
+        add("modifier.forgeweave.channeling.name", "Channeling");
+        add("modifier.forgeweave.channeling.description", "Hits can call lightning on the target for 5 damage. "
+                + "A throw has a 10% chance per level, and a jab has 5%.");
+        add("modifier.forgeweave.riptide.name", "Riptide");
+        add("modifier.forgeweave.riptide.description", "Hold right-click for 0.5 seconds in water or rain and let go "
+                + "to dash where you look. On dry ground it carries about 50% as far. "
+                + "The first one you run into takes a throw's damage, 8 with an all-iron trident.");
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
 
@@ -3236,7 +3258,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.heavy_set.title", "Walking Fortress");
         add("advancements.forgeweave.heavy_set.description", "Assemble all four heavy armor pieces at the Tool Forge");
         add("advancements.forgeweave.polearm.title", "Arm's Length");
-        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd or a glaive");
+        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd, a glaive or a trident");
         add("advancements.forgeweave.seared_furnace.title", "Batch Cooking");
         add("advancements.forgeweave.seared_furnace.description", "Build a Seared Furnace and open its controller");
         add("advancements.forgeweave.seared_reservoir.title", "Deep Storage");
@@ -3852,6 +3874,17 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "A part in the material the slot already holds is refused, since there would "
                         + "be nothing to change. Armor works the same way, plating and maille both, "
                         + "and large tools and the heavy set exchange only at the Tool Forge.");
+        add("book.forgeweave.intro.gear_conversion.title", "Converting Plain Gear");
+        add("book.forgeweave.intro.gear_conversion.text",
+                "A plain tool, sword, shield or armor piece can become one of these. Put it alone in a "
+                        + "crafting grid. The head or plating is of the old material and the rest is wood. "
+                        + "A hoe becomes a mattock, which tills but is slow on leaves and sculk. Plain gear from "
+                        + "other mods converts too when its material is in this book.\n\n"
+                        + "Wear, name and armor trim come along. Enchantments do too if the server lets these "
+                        + "tools be enchanted. Point at the result before you take it: it lists in red what "
+                        + "will be lost. A Crafter leaves an item alone if something would be.\n\n"
+                        + "The parts work like any others, and you can swap them for better ones. But a part "
+                        + "that came from converted gear is used up in the swap.");
         add("book.forgeweave.intro.growing.title", "It Is Already Growing");
         add("book.forgeweave.intro.growing.text",
                 "The pickaxe you just built is already earning experience, and it started on its "
@@ -4776,7 +4809,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_TRIDENT,
                 "Requires a Tool Forge", "Jabs 1 target up to 4.5 blocks away",
                 "Hold right-click for 0.5 seconds to throw it", "20% more damage in water or rain",
-                "Never despawns after a throw");
+                "Never despawns after a throw", "Prismarine shards repair 25 durability, crystals 50");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",
@@ -4938,6 +4971,22 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Comes back from the void too", "Drops as an item if you die before it is back",
                 "Level 1: 1 heart of the sea and 8 prismarine crystals", "Level 2: 4 nautilus shells",
                 "Level 3: 4 eyes of ender", "Only fits the Trident", "Up to 3 levels", "Costs 1 modifier slot in all");
+        modifierEffects("impaling",
+                "The bonus grows evenly with the distance", "A target in water counts as at least 32 blocks away",
+                "Does nothing for a jab", "Each level costs 16 pointed dripstone",
+                "Only fits the Trident", "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("channeling",
+                "Rain on the target doubles the chance", "A throw in a thunderstorm always calls lightning",
+                "Jabs call it once every 2 seconds at most", "The lightning starts no fire and hits only the target",
+                "In a thunderstorm, a throw under the open sky charges a creeper",
+                "Each level costs 4 lightning rods", "Only fits the Trident", "Up to 3 levels",
+                "Costs 1 modifier slot per level");
+        modifierEffects("riptide",
+                "Each level dashes farther", "The trident can't be thrown any more",
+                "On dry ground: costs 1 hunger and rests for 3 seconds, and only works standing on the ground",
+                "The first 14 blocks you fall after a dash don't hurt", "Depth Strider doesn't slow the dash",
+                "Doesn't go with Loyalty, Impaling or Channeling", "Each level costs 2 breeze rods",
+                "Only fits the Trident", "Up to 3 levels", "Costs 1 modifier slot per level");
         // #969 (M8, D-M8-1) -- the guide book's Socketed page, built like every other modifier page
         // from these bullets plus the name and description above. Covers what a socket is, how a gem
         // gets in and what a seated gem grants; the unmapped effects are recorded in
