@@ -111,14 +111,14 @@ On 2026-12-29, for Minecraft 26.3, with the content of Forgeweave 1.3.4. A row t
 | --- | --- |
 | Build for both loaders | Works, with the unit tests |
 | GameTests | 2,044 pass on Fabric, 2,043 on NeoForge |
-| Dedicated server | The built jars of both loaders load the same content on real servers. `scripts/compat/loaders/differences.txt` explains every difference |
+| Dedicated server, 2026-12-29 | The built jars of both loaders load the same content on real servers. `scripts/compat/loaders/differences.txt` explains every difference |
 | A real client | Two players with the built jar on a dedicated server. One played from an empty inventory to a smeltery, an iron pickaxe, boots, haste and a first tool level. Leaving, dying, other dimensions, an hour of game time and a server restart lost nothing |
 | The tier change, swimming, crossbows | The tier change looks as on NeoForge. Walking, sprinting, swimming and diving in blood and molten iron cover the same distances as there. A crossbow that is let go at once loads. Another player sees a swimmer in blood lie flat and tilt with their view, as on NeoForge |
 | Other mods | Every screen opens next to Sodium, Iris, Lithium, JEI and Jade |
 | Shader pack | With Iris and the BSL pack, the smeltery and its molten metal, the tier change, a held sword and worn armor look right (`play.py shaders`) |
 | CC: Tweaked | A computer and a turtle pass the 54 checks of the compat matrix's rig on a Fabric server (`play.py computer`) |
 | Moving bricks | `play.py bricks` films all moving blocks in the four tiers on both loaders, and on Fabric beside Sodium, Sodium Extra and Continuity, and beside Iris with the BSL shader pack. They look as on NeoForge. Nothing runs with the option off, out of view or after the blocks are gone |
-| What 1.3.4 adds, 2026-12-29 | `play.py news` in a client: a diamond and a wooden set carved and worn, the Tool Forge page, worn finishes on light and heavy sets, the energized tank's coil, and arrows that learn from a kill |
+| What 1.3.4 adds, 2026-12-29 | `play.py news` in a client: a diamond and a wooden set carved and worn, the Tool Forge page, worn finishes on light and heavy sets, the energized tank's coil, and arrows that learn from a kill and refill the stack when picked up |
 | A world of the first beta, 2026-12-29 | `play.py upgrade` makes one with the public jar and opens it with this one: 1,252 items, 316 kinds of blocks and 88 save fixtures, with nothing lost |
 
 Not tried here: the long mod pack in `scripts/compat/packs/fabric-popular.txt`, and the screenshot harness.
