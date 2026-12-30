@@ -1,0 +1,44 @@
+---
+title: Convertendo itens comuns
+description: O que uma ferramenta, espada, escudo ou armadura comum vira em uma grade de fabricação, o que vai junto e como um modpack inclui ou recusa itens.
+---
+
+Ponha uma ferramenta, espada, escudo ou armadura comum sozinha em uma grade de fabricação. Ela vira a do Forgeweave: a cabeça ou o revestimento sai do material do próprio item e o resto é de madeira. A Estação de Fabricação e a grade do inventário também servem. Precisa de uma versão do Forgeweave mais nova que a 1.3.5.
+
+| Item comum | Resultado |
+|---|---|
+| Picareta, pá, machado | Picareta, Pá, Machadinha |
+| Enxada | Enxadão. Ele ara, mas é mais lento que uma enxada em folhas e sculk |
+| Espada | Espada Larga |
+| Escudo | Escudo, todo de madeira |
+| Armadura de couro, ferro, diamante ou netherita | A peça leve, com malha de madeira |
+| Item comum de outro mod | O mesmo, quando o material dele é um dos nossos |
+
+Ouro, cota de malha, casco de tartaruga, arcos, bestas, maças e tridentes continuam como são.
+
+## O que vai junto
+
+- A parte da durabilidade que resta, o nome, o custo na bigorna, o adorno de armadura e as maldições.
+- A resistência ao fogo da netherita. O couro ainda evita o congelamento, e a bota dele ainda anda na neve fofa.
+- Os encantamentos, se `allowVanillaEnchanting` está ligado.
+
+Aponte para o resultado antes de pegar. Em vermelho ele diz o que vai se perder e quanto a durabilidade cai: uma picareta de diamante vai de 1561 para 740. Uma Bancada Automática não tem a quem avisar, então só converte o que não perde nada.
+
+Você pode trocar as peças em uma Estação de Ferramentas como quaisquer outras. Uma peça que veio de um item convertido é gasta na troca.
+
+## Para modpacks
+
+`gearConversion` em `config/forgeweave/content-server.toml` desliga a conversão. O preset `classic` também.
+
+- **Recusar um item:** inclua-o na tag de item `forgeweave:not_convertible`.
+- **Incluir um item** que não converte sozinho, com um arquivo em `data/<pack>/forgeweave/gear_conversion/`. Deixe `gear` ou `material` de fora para o Forgeweave descobrir.
+
+```json
+{
+  "item": "othermod:steel_paxel",
+  "gear": "forgeweave:pickaxe",
+  "material": "forgeweave:steel"
+}
+```
+
+O item de outro mod só converte sozinho se é tão simples quanto um vanilla. Um item com habilidade, encaixes, carga ou dados próprios nunca converte. Se outra receita usa o mesmo item sozinho, ela ganha.

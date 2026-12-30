@@ -20,6 +20,7 @@ import dev.gkissel.forgeweave.modifier.WorktableRecipe;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe;
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversionRule;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
@@ -107,6 +108,7 @@ public final class ForgeweaveKubeJSPlugin implements KubeJSPlugin {
         registry.register(ModifierRecipe.REGISTRY, ModifierRecipe.CODEC, ModifierRecipe.class);
         registry.register(EmbossingRecipe.REGISTRY, EmbossingRecipe.CODEC, EmbossingRecipe.class);
         registry.register(WorktableRecipe.REGISTRY, WorktableRecipe.CODEC, WorktableRecipe.class);
+        registry.register(GearConversionRule.REGISTRY, GearConversionRule.CODEC, GearConversionRule.class);
     }
 
     @Override

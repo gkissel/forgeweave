@@ -1376,6 +1376,18 @@ A seared block can keep the look of a smeltery tier, so a player can build with 
 
 A new look costs 1,075 block states and one recipe file.
 
+### Gear conversion ([#1873](https://github.com/gkissel/forgeweave/pull/1873), 2026-12-30)
+
+A plain tool, sword, shield or armor piece alone in a crafting grid becomes the Forgeweave one. 1.12 has nothing like it. The maintainer asked for it and approved the rules below on 2026-12-30.
+
+- **What it becomes.** Pickaxe, Shovel, Hatchet, Mattock for a hoe, Broadsword, Shield and the light armor pieces. The head or plating is of the item's material and everything else is Wood. Iron, diamond and netherite convert without the smeltery.
+- **No list of items.** The kind is the vanilla class. The material is the one whose repair item the item is repaired with. `forgeweave/gear_conversion` files add exceptions and the item tag `forgeweave:not_convertible` refuses.
+- **What does not convert.** Anything without a material here (gold, turtle scute), without an equal, or that needs the Tool Forge (crossbow, mace, trident). A bow, because a wooden Shortbow lasts 35 uses and a vanilla bow 384. Another mod's item with a method, component, attribute, mining rule or storage of its own, or with a tier that is not on our ladder. Any item with data on it that the result cannot carry.
+- **What comes along.** The share of durability left, the name, the anvil cost, armor trim and netherite's fire resistance. Leather plating keeps its wearer from freezing and lets boots walk on powder snow, on any piece that has it. Enchantments follow `allowVanillaEnchanting`, except a curse, which always stays.
+- **What is lost is said first.** The result slot names it in red, a lower durability and a hoe's speed on leaves and sculk included. Without a player at the grid, as in a Crafter, such an item does not convert.
+- **Its parts stay with it.** `forgeweave:converted_parts` marks them. A part exchange uses a marked part up instead of returning it.
+- **Option.** `content.gearConversion`, on by default and off in the classic preset.
+
 ### Switching off replaced vanilla gear ([#1855](https://github.com/gkissel/forgeweave/issues/1855), 2026-12-30)
 
 `content.disableReplacedGear`, off by default, makes vanilla gear that Forgeweave replaces do nothing for players. 1.12 has nothing like it. The maintainer approved the option and its list of items on 2026-12-30.
