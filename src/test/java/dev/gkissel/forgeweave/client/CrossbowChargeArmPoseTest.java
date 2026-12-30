@@ -10,7 +10,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -96,6 +99,18 @@ class CrossbowChargeArmPoseTest {
 
         CrossbowChargeArmPose.animate(right, left, HumanoidArm.RIGHT, 0.5F);
         assertEquals(Mth.lerp(0.5F, 0.4F, 0.85F), left.yRot, 1.0E-5F, "and it lerps in between");
+    }
+
+    /** Unladen hurries the crank, and only the player knows by how much: the arms follow what they left (#1735). */
+    @Test
+    void theArmsFollowTheHoldersOwnPace() {
+        HumanoidModel<AvatarRenderState> model = new HumanoidModel<>(
+                HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F).getRoot().bake(64, 64));
+        AvatarRenderState state = new AvatarRenderState();
+        state.isUsingItem = true;
+        state.setRenderData(CrossbowChargeArmPose.CRANK, 0.62F);
+        CrossbowChargeArmPose.apply(model, state, HumanoidArm.RIGHT);
+        assertEquals(Mth.lerp(0.62F, 0.4F, 0.85F), model.leftArm.yRot, 1.0E-5F);
     }
 
     /** Left-handed is the same crank mirrored, exactly as vanilla mirrors it. */

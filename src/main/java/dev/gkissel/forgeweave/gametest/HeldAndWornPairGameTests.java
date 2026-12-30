@@ -10,7 +10,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -208,6 +210,28 @@ public class HeldAndWornPairGameTests {
             ticks += ShurikenItem.throwCooldown(shuriken, player);
         }
         helper.assertTrue(Math.abs(ticks / 20000.0F - 4.0F / 1.24F) < 0.03F, "ticks between shurikens, on average " + ticks / 20000.0F);
+        helper.succeed();
+    }
+
+    /** The tooltip gives the reader's own hotbar, and says nothing with nobody to read it. */
+    @GameTest(template = "empty")
+    public static void unladenTellsTheReaderTheirHotbar(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack held = tool("unladen");
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        player.getInventory().setItem(5, new ItemStack(Items.STICK));
+        List<Component> lines = new ArrayList<>();
+        try {
+            ForgeweaveTraits.setTooltipReader(() -> player);
+            ForgeweaveTraits.lookup(id("unladen")).stateLines(held, lines::add);
+        } finally {
+            ForgeweaveTraits.setTooltipReader(() -> null);
+        }
+        helper.assertTrue(lines.size() == 1 && lines.getFirst().getContents() instanceof TranslatableContents line
+                && line.getKey().equals("tooltip.forgeweave.trait.empty_slot_speed")
+                && line.getArgs()[0].equals("21") && line.getArgs()[1].equals(7), "7 empty slots are 21%, got " + lines);
+        ForgeweaveTraits.lookup(id("unladen")).stateLines(held, lines::add);
+        helper.assertValueEqual(lines.size(), 1, "lines after one more look with no reader");
         helper.succeed();
     }
 
@@ -505,6 +529,9 @@ public class HeldAndWornPairGameTests {
         helper.assertValueEqual(player.getEffect(MobEffects.SPEED).getDuration(), 200, "a good effect");
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, MobEffectInstance.INFINITE_DURATION));
         helper.assertTrue(player.getEffect(MobEffects.WEAKNESS).isInfiniteDuration(), "an effect with no end");
+        // src/gametest/resources puts this one in #forgeweave:incurable.
+        player.addEffect(new MobEffectInstance(MobEffects.UNLUCK, 200));
+        helper.assertValueEqual(player.getEffect(MobEffects.UNLUCK).getDuration(), 200, "an effect in #forgeweave:incurable");
         helper.succeed();
     }
 
@@ -836,6 +863,56 @@ public class HeldAndWornPairGameTests {
             discard(attacker, edge, far, villager, boss);
         }
         helper.succeed();
+    }
+
+    /** Not a blow that a totem or anything else had to answer, nor one that absorption took whole. */
+    @GameTest(template = "empty")
+    public static void flashpointNeedsABlowThatWasSurvivedAndHurt(GameTestHelper helper) {
+        Mob attacker = dummy(helper, EntityType.HUSK, 3);
+        DamageSource source = helper.getLevel().damageSources().mobAttack(attacker);
+        Consumer<LivingDeathEvent> charm = event -> {
+            if (event.getEntity() instanceof Player player && player.getOffhandItem().is(Items.STICK)) {
+                event.setCanceled(true);
+                player.setHealth(1.0F);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(LivingDeathEvent.class, charm);
+        for (Item rescue : List.of(Items.TOTEM_OF_UNDYING, Items.STICK)) {
+            Player player = flashpointAt(helper, attacker);
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(rescue));
+            player.hurt(source, 40.0F);
+            near(helper, player.getHealth(), 1.0F, rescue + ": health after the rescue");
+            unspent(helper, player, attacker, rescue + " answers a deadly blow");
+            player.removeAllEffects();
+            player.setAbsorptionAmount(0.0F);
+            player.setHealth(6.0F);
+            player.invulnerableTime = 0;
+            player.hurt(source, 1.0F);
+            helper.assertTrue(attacker.getRemainingFireTicks() > 0, rescue + ": the next blow finds it ready");
+            attacker.clearFire();
+        }
+        NeoForge.EVENT_BUS.unregister(charm);
+
+        Player shielded = flashpointAt(helper, attacker);
+        shielded.setHealth(6.0F);
+        shielded.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(4.0);
+        shielded.setAbsorptionAmount(4.0F);
+        shielded.hurt(source, 4.0F);
+        near(helper, shielded.getHealth(), 6.0F, "health behind 4 absorption");
+        unspent(helper, shielded, attacker, "absorption took the whole blow");
+        discard(attacker);
+        helper.succeed();
+    }
+
+    private static Player flashpointAt(GameTestHelper helper, Mob attacker) {
+        Player player = wearing(helper, 1, "flashpoint");
+        player.setPos(attacker.position().add(1, 0, 0));
+        return player;
+    }
+
+    private static void unspent(GameTestHelper helper, Player player, Mob attacker, String when) {
+        helper.assertTrue(attacker.getRemainingFireTicks() <= 0, when + ", so nothing may burn");
+        helper.assertValueEqual(player.getData(ForgeweaveAttachments.BURST_READY_AT.get()), 0L, when + ": the cooldown");
     }
 
     // -------------------------------------------------------------------------------- the materials
