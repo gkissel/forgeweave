@@ -3220,7 +3220,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.heavy_set.title", "Walking Fortress");
         add("advancements.forgeweave.heavy_set.description", "Assemble all four heavy armor pieces at the Tool Forge");
         add("advancements.forgeweave.polearm.title", "Arm's Length");
-        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd or a glaive");
+        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd, a glaive or a trident");
         add("advancements.forgeweave.seared_furnace.title", "Batch Cooking");
         add("advancements.forgeweave.seared_furnace.description", "Build a Seared Furnace and open its controller");
         add("advancements.forgeweave.seared_reservoir.title", "Deep Storage");
