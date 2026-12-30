@@ -127,7 +127,7 @@ Counted on 2026-12-29, with the content of 1.3.4.
 
 | What | Result |
 | --- | --- |
-| `survival --guest` | From an empty inventory in a survival world: wood, stations, a stone pickaxe, coal, iron and clay, grout, a smeltery placed by hand, lava, clay casts, an iron pickaxe, boots, haste and a real first tool level. Then rejoining, five deaths, the Nether and the End, a chunk that unloads with iron melting in it, an hour of game time and a restart, with a second player on the server |
+| `survival --guest` | From an empty inventory in a survival world: wood, stations, a stone pickaxe, coal, iron and clay, grout, a smeltery placed by hand, lava, clay casts, an iron pickaxe, boots, haste and a real first tool level. Then rejoining, five deaths, the Nether and the End, a chunk that unloads with iron melting in it, an hour of game time and a restart, with a second player on the server. After the restart the first player's 34 stacks were compared; the second player had lost theirs before |
 | `deaths` | Every item is back after a death far from the spawn point, as on NeoForge |
 | `recast` | The tier change looks as on NeoForge, a crossbow let go at once loads 6 times out of 6, and walking, sprinting and diving in blood and molten iron give NeoForge's numbers |
 | `shaders` | Smeltery, molten metal, armor and the tier change with Sodium, Iris and the BSL shader pack |

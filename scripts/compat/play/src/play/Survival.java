@@ -130,6 +130,12 @@ final class Survival {
                 bot.ticks(200);
             }
         }
+        if (bot.belongings().isEmpty()) { // it may have drowned, and nothing says nothing about a restart
+            for (String given : List.of("forgeweave:guide_book", "forgeweave:raw_cobalt 7", "iron_pickaxe[damage=12]")) {
+                bot.command("give @s " + given);
+            }
+            bot.ticks(20);
+        }
         Files.writeString(shared.resolve("guest-belongings.txt"), bot.belongings());
         bot.leave();
     }
@@ -137,6 +143,9 @@ final class Survival {
     void guestAfterRestart() throws IOException {
         bot.join(System.getProperty("play.server"));
         String before = Files.readString(shared.resolve("guest-belongings.txt"));
+        if (before.isEmpty()) {
+            bot.log("restart: the guest had NOTHING to compare");
+        }
         String after = bot.belongings();
         check("the guest's belongings changed over the restart, before:\n" + before + "after:\n" + after, Bot.same(before, after));
         bot.log("restart: the guest's belongings are as they were");
