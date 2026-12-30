@@ -564,6 +564,20 @@ class JeiRecipesTest {
         assertEquals(5, uniform.levelsReached(uniform.maxLevel()));
     }
 
+    /** JEI hides item by item. The slots of a page have to lose the same rows, or they fall out of step. */
+    @Test
+    void aHiddenReagentTakesItsWholeWayToPayOffThePage() {
+        ItemStack dust = new ItemStack(Items.REDSTONE, 50);
+        ItemStack block = new ItemStack(Items.REDSTONE_BLOCK, 5);
+        ItemStack rest = new ItemStack(Items.REDSTONE, 5);
+        List<List<ItemStack>> slots = List.of(List.of(dust, block), List.of(ItemStack.EMPTY, rest));
+
+        assertEquals(slots, ModifierApplicationRecipes.visibleRows(slots, stack -> true));
+        assertEquals(List.of(List.of(dust), List.of(ItemStack.EMPTY)),
+                ModifierApplicationRecipes.visibleRows(slots, stack -> !stack.is(Items.REDSTONE_BLOCK)));
+        assertEquals(slots, ModifierApplicationRecipes.visibleRows(slots, stack -> false), "all hidden shows all, as JEI does");
+    }
+
     // ------------------------------------------------------------------ #165: embossing, large-tool split
 
     /**
