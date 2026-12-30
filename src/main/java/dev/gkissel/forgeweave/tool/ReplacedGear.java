@@ -46,6 +46,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.recipe.GearConversion;
 
 /**
  * The {@code disableReplacedGear} option: gear Forgeweave has its own version of does nothing in a player's
@@ -88,6 +89,9 @@ public final class ReplacedGear {
 
     /** Set in {@link #active} whenever the option is on, so that it is not 0 with every family off. */
     private static final int ON = 1 << Family.values().length;
+
+    /** Set in {@link #active} next to {@link #ON} while plain gear converts, which the tooltip mentions. */
+    private static final int CONVERTS = ON << 1;
 
     private static final List<EquipmentSlot> WORN =
             List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
@@ -155,6 +159,9 @@ public final class ReplacedGear {
             if (ForgeweaveConfig.enabled(family.toggle)) {
                 active |= family.bit();
             }
+        }
+        if (GearConversion.enabled()) {
+            active |= CONVERTS;
         }
         return active;
     }
@@ -241,7 +248,10 @@ public final class ReplacedGear {
         if (blocks(event.getEntity(), stack)) {
             event.getToolTip().add(Math.min(1, event.getToolTip().size()),
                     Component.translatable(builtAtTheForge(stack.getItem()) ? "tooltip.forgeweave.replaced_gear.tool_forge"
-                            : "tooltip.forgeweave.replaced_gear").withStyle(ChatFormatting.RED));
+                            : (active(event.getEntity().level().isClientSide()) & CONVERTS) != 0
+                                    && GearConversion.convert(event.getEntity().registryAccess(), stack).isPresent()
+                                    ? "tooltip.forgeweave.replaced_gear.convert"
+                                    : "tooltip.forgeweave.replaced_gear").withStyle(ChatFormatting.RED));
         }
     }
 

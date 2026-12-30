@@ -128,6 +128,9 @@ import dev.gkissel.forgeweave.recipe.CoreTransformRecipe; // #845
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe; // #270
 import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.ForgeweaveRecipeSerializers;
+import dev.gkissel.forgeweave.recipe.GearConversion;
+import dev.gkissel.forgeweave.recipe.GearConversionRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversionRule;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.sound.ForgeweaveSounds; // #453
@@ -369,6 +372,9 @@ public class Forgeweave {
         // #1328 -- and so do the steps automation can order from one. The configuration changes them too.
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> CasterSteps.forget());
         modEventBus.addListener((ModConfigEvent event) -> CasterSteps.forget());
+        // What each plain item converts into, and whether it has another recipe, follow both as well.
+        NeoForge.EVENT_BUS.addListener(GearConversion::onTagsUpdated);
+        modEventBus.addListener((ModConfigEvent event) -> GearConversionRecipe.forget());
         // #108 batch: Searing/Magnetic Pull/Resonant key off what a mined block drops, which has no
         // Item hook either (see ForgeweaveModifiers#onBlockDrops).
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onBlockDrops);
@@ -573,6 +579,9 @@ public class Forgeweave {
         // more: the client needs them so a held tool's modifier hooks answer the same on both sides,
         // and so neoforge:conditions existence-gates a definition exactly as it gates a material.
         event.dataPackRegistry(ModifierDefinition.REGISTRY, ModifierDefinition.CODEC, ModifierDefinition.CODEC);
+        // The exceptions to how a plain item converts. The client needs them for the recipe viewers and for
+        // the preview's warning.
+        event.dataPackRegistry(GearConversionRule.REGISTRY, GearConversionRule.CODEC, GearConversionRule.CODEC);
     }
 
     /**

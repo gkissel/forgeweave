@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -652,6 +653,7 @@ public final class ToolAssemblyRecipes {
      *       a choice: {@link ForgeweaveConfig#RETURN_EXCHANGED_PARTS} defaults to today's behaviour and,
      *       set to {@code false}, restores upstream's -- the part is simply lost. An upgrade a
      *       registered {@link UpgradeHosts} host reclaims is never subject to that option; see below.
+     *   <li><b>A part that came with a converted item is used up too</b> ({@code recipe.GearConversion}).
      *   <li><b>A damaged tool uses up a part that pays for its repairs.</b> There the deviation above
      *       stops and upstream's rule applies again: see {@link #usesUpOldPart}. The station says so
      *       while the swap is loaded.
@@ -741,7 +743,15 @@ public final class ToolAssemblyRecipes {
         // Upstream's output = toolStack.copy(): everything not explicitly rebuilt below -- modifiers,
         // enchantments, rename, repair count, Broken, damage, alien's growth component -- rides along.
         ItemStack result = toolStack.copy();
+        // A converted item's fire resistance is its head's or plating's and goes with it. A modifier's is baked anew.
+        if (assigned.values().stream().anyMatch(slot -> isConverted(toolStack, slot)
+                && entry.constants().repairSlots().stream().anyMatch(repair -> repair.slot() == slot))) {
+            result.remove(DataComponents.DAMAGE_RESISTANT);
+        }
         rebuildFrom(registries, result, fresh, oldBase.get());
+        List<Integer> converted = toolStack.getOrDefault(ForgeweaveDataComponents.CONVERTED_PARTS.get(), List.<Integer>of())
+                .stream().filter(slot -> !assigned.containsValue(slot)).toList();
+        result.set(ForgeweaveDataComponents.CONVERTED_PARTS.get(), converted.isEmpty() ? null : converted);
 
         // #293, upstream rebuildTool's own last gate (its `freeModifiers -= getBaseModifiersUsed`,
         // then `if (freeModifiers < 0) throw gui.error.not_enough_modifiers`): the slot budget is
@@ -776,7 +786,7 @@ public final class ToolAssemblyRecipes {
         // this option.
         List<ItemStack> displacedParts = ForgeweaveConfig.read(ForgeweaveConfig.RETURN_EXCHANGED_PARTS)
                 ? assigned.values().stream()
-                        .filter(slot -> !usesUpOldPart(toolStack, entry, slot))
+                        .filter(slot -> !usesUpOldPart(toolStack, entry, slot) && !isConverted(toolStack, slot))
                         .map(slot -> partOf(entry, slot, ids.get(slot)))
                         .toList()
                 : List.of();
@@ -812,12 +822,28 @@ public final class ToolAssemblyRecipes {
         return part;
     }
 
+    /** Whether slot {@code slot} of {@code tool} still holds the part a conversion put there. */
+    private static boolean isConverted(ItemStack tool, int slot) {
+        return tool.getOrDefault(ForgeweaveDataComponents.CONVERTED_PARTS.get(), List.of()).contains(slot);
+    }
+
     /**
-     * The old parts that the swap from {@code before} to {@code after} uses up, for the station's
-     * warning. Empty for anything but a swap, and while {@code returnExchangedParts} is off, because
-     * then no swap gives a part back and repairing first would not change that.
+     * The old parts that the swap from {@code before} to {@code after} uses up because of the damage, for the
+     * station's warning. Empty for anything but a swap, and while {@code returnExchangedParts} is off, because
+     * then no swap gives a part back and repairing first would not change that. A converted part is not among
+     * them, for the same reason: see {@link #usedUpConvertedParts}.
      */
     public static List<ItemStack> usedUpParts(ItemStack before, ItemStack after) {
+        return swappedParts(before, after,
+                (entry, slot) -> usesUpOldPart(before, entry, slot) && !isConverted(before, slot));
+    }
+
+    /** As {@link #usedUpParts}, for the parts that came with a converted item. */
+    public static List<ItemStack> usedUpConvertedParts(ItemStack before, ItemStack after) {
+        return swappedParts(before, after, (entry, slot) -> isConverted(before, slot));
+    }
+
+    private static List<ItemStack> swappedParts(ItemStack before, ItemStack after, BiPredicate<Entry, Integer> which) {
         Optional<Entry> entry = entryFor(before);
         ToolMaterials old = before.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
         ToolMaterials now = after.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
@@ -827,8 +853,7 @@ public final class ToolAssemblyRecipes {
             return List.of();
         }
         return IntStream.range(0, old.parts().size())
-                .filter(slot -> !old.parts().get(slot).equals(now.parts().get(slot))
-                        && usesUpOldPart(before, entry.get(), slot))
+                .filter(slot -> !old.parts().get(slot).equals(now.parts().get(slot)) && which.test(entry.get(), slot))
                 .mapToObj(slot -> partOf(entry.get(), slot, old.parts().get(slot)))
                 .toList();
     }
