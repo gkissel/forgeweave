@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 
 import dev.gkissel.forgeweave.config.ForgeweaveClientConfig;
@@ -34,11 +35,13 @@ public class FranciscaRenderer extends EntityRenderer<FranciscaEntity> {
         this.itemRenderer = context.getItemRenderer();
     }
 
-    /** Not while the renderer of the body it is in draws it ({@link StuckWeaponLayer}), nor in the player's own face. */
+    /** Not while the renderer of the body it is in draws it ({@link StuckWeaponLayer}), nor in the player's own face,
+     * nor in a body that is not seen itself. */
     @Override
     public boolean shouldRender(FranciscaEntity entity, Frustum frustum, double x, double y, double z) {
+        LivingEntity body = entity.stuckIn();
         if (entity.isStuck() && (!ForgeweaveClientConfig.STUCK_WEAPONS.get() || StuckWeapons.isDrawnInBody(entity)
-                || entity.stuckIn() == Minecraft.getInstance().getCameraEntity()
+                || body != null && body.isInvisible() || body == Minecraft.getInstance().getCameraEntity()
                         && Minecraft.getInstance().options.getCameraType().isFirstPerson())) {
             return false;
         }

@@ -1,9 +1,15 @@
 package dev.gkissel.forgeweave.entity;
 
+import java.util.Objects;
+import java.util.UUID;
+
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,8 +24,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.item.AmmoToolItem;
@@ -36,6 +44,8 @@ import dev.gkissel.forgeweave.item.AmmoToolItem;
 public class FranciscaEntity extends ThrownAmmoEntity {
 
     private static final String SPENT = "forgeweave:spent";
+    private static final String THROWER = "forgeweave:thrower";
+    private static final String SAFE_PLACE = "forgeweave:safe_place";
     private static final double GRAVITY = 0.08;
     /** Vanilla counts a minute on the ground, and this makes it count every fifth tick for one that can be picked up. */
     private static final int DESPAWN_SLOWDOWN = 5;
@@ -58,6 +68,12 @@ public class FranciscaEntity extends ThrownAmmoEntity {
     @Nullable
     private LivingEntity body;
     private int stuckTicks;
+    /** Who threw it first. No initial value: the constructor above this one sets it already. */
+    @Nullable
+    private UUID thrower;
+    /** The last place it could lie: where its thrower stood, then where its target stood on the ground. */
+    @Nullable
+    private Vec3 safePlace;
 
     /** Whether it has struck something, and hurts nobody any more. */
     private boolean spent;
@@ -176,13 +192,44 @@ public class FranciscaEntity extends ThrownAmmoEntity {
         return !isStuck() && super.canUsePortal(allowPassengers);
     }
 
-    /** One that a body took below the world goes back into its thrower's tool, if they are there to take it. */
+    /** The first one is its thrower. A battlesign makes it somebody else's after that. */
+    @Override
+    public void setOwner(@Nullable Entity owner) {
+        super.setOwner(owner);
+        if (thrower == null && owner != null) {
+            thrower = owner.getUUID();
+        }
+    }
+
+    /**
+     * One that took part in a fight does not end below the world, wherever its target or a battlesign sent it.
+     * It goes back into its thrower's tool, and what has no room there, or all of it while they are away, lies
+     * at the last safe place. A miss is gone, as every arrow is.
+     */
     @Override
     protected void onBelowWorld() {
-        if (!level().isClientSide && spent && pickup == Pickup.ALLOWED && getOwner() instanceof Player thrower) {
-            AmmoToolItem.restoreAmmo(thrower, ammo());
+        if (!(level() instanceof ServerLevel level) || pickup != Pickup.ALLOWED
+                || !spent && Objects.equals(ownerUUID, thrower)) {
+            super.onBelowWorld();
+            return;
         }
-        super.onBelowWorld();
+        Player player = thrower == null ? null : level.getServer().getPlayerList().getPlayer(thrower);
+        if (player != null && player.isAlive() && AmmoToolItem.restoreAmmo(player, ammo())) {
+            discard();
+            return;
+        }
+        spent = true;
+        letGo();
+        Vec3 place = safePlace == null ? position() : safePlace;
+        level.getChunkAt(BlockPos.containing(place));
+        setPos(place);
+        setNoPhysics(!hasGround(place)); // with nothing to lie on it stays in the air, where it can be picked up
+    }
+
+    private boolean hasGround(Vec3 place) {
+        int bottom = level().getMinBuildHeight();
+        return place.y >= bottom && level().clip(new ClipContext(place, new Vec3(place.x, bottom - 1.0, place.z),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
     }
 
     @Override
@@ -199,6 +246,9 @@ public class FranciscaEntity extends ThrownAmmoEntity {
 
     @Override
     public void tick() {
+        if (!level().isClientSide && safePlace == null) {
+            safePlace = getOwner() == null ? position() : getOwner().position();
+        }
         if (!level().isClientSide && isStuck() && (bodyIsGone() || ++stuckTicks > STUCK_TICKS)) {
             letGo();
         }
@@ -206,6 +256,9 @@ public class FranciscaEntity extends ThrownAmmoEntity {
             LivingEntity host = stuckIn();
             if (host != null) {
                 follow(host);
+                if (host.onGround()) {
+                    safePlace = host.position();
+                }
             }
             baseTick();
             return;
@@ -214,6 +267,9 @@ public class FranciscaEntity extends ThrownAmmoEntity {
             spinTicks++;
         }
         super.tick();
+        if (!level().isClientSide && isNoPhysics() && !isRemoved()) {
+            tickDespawn(); // vanilla only counts for one that is in a block
+        }
     }
 
     /** How far it has turned, edge first, in degrees. In the ground it stands on its edge. */
@@ -225,12 +281,21 @@ public class FranciscaEntity extends ThrownAmmoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean(SPENT, spent);
+        if (thrower != null) {
+            tag.putUUID(THROWER, thrower);
+        }
+        if (safePlace != null) {
+            tag.put(SAFE_PLACE, newDoubleList(safePlace.x, safePlace.y, safePlace.z));
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         spent = tag.getBoolean(SPENT);
+        thrower = tag.hasUUID(THROWER) ? tag.getUUID(THROWER) : ownerUUID;
+        ListTag place = tag.getList(SAFE_PLACE, Tag.TAG_DOUBLE);
+        safePlace = place.size() == 3 ? new Vec3(place.getDouble(0), place.getDouble(1), place.getDouble(2)) : null;
         if (isStuck()) {
             letGo();
         }

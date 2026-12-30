@@ -90,6 +90,7 @@ import dev.gkissel.forgeweave.config.MaterialFormsPayload; // #1370
 import dev.gkissel.forgeweave.data.ForgeweaveDataGenerators;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.entity.StuckWeaponPayload;
+import dev.gkissel.forgeweave.entity.StuckWeapons;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.CreativeFlightHandler;
 import dev.gkissel.forgeweave.item.CrossbowLoadedPayload;
@@ -270,6 +271,7 @@ public class Forgeweave {
         // would bounce it afterwards. See ProjectileReflect.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProjectileReflect::onProjectileImpact);
         NeoForge.EVENT_BUS.addListener(ProjectileReflect::onTridentTick);
+        NeoForge.EVENT_BUS.addListener(StuckWeapons::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(TridentItem::onPlayerTick); // #1326
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDeath);

@@ -80,7 +80,7 @@ final class StuckWeaponLayer<T extends LivingEntity, M extends EntityModel<T>> e
     public void render(PoseStack poseStack, MultiBufferSource buffer, int light, T mob, float limbSwing, float limbSwingAmount,
             float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         var stuck = StuckWeapons.in(mob);
-        if (stuck.isEmpty() || !ForgeweaveClientConfig.STUCK_WEAPONS.get()) {
+        if (stuck.isEmpty() || mob.isInvisible() || !ForgeweaveClientConfig.STUCK_WEAPONS.get()) {
             return;
         }
         double distanceSqr = Minecraft.getInstance().getEntityRenderDispatcher().distanceToSqr(mob);

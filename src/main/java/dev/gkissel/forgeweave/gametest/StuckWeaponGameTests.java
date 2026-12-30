@@ -20,6 +20,7 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -235,13 +236,91 @@ public class StuckWeaponGameTests {
         ItemStack held = player.getMainHandItem();
         IronGolem golem = golem(helper);
         FranciscaEntity axe = stick(helper, player, golem);
-        golem.setPos(golem.getX(), helper.getLevel().getMinBuildHeight() - 100.0, golem.getZ());
+        intoTheVoid(helper, golem);
         ticks(axe, 1);
         helper.assertTrue(axe.isRemoved(), "it must not go on falling");
         helper.assertValueEqual(held.getDamageValue(), 0, "damage on the tool");
         ticks(axe, 1);
         helper.assertValueEqual(held.getDamageValue(), 0, "damage on the tool a tick later");
         golem.discard();
+        helper.succeed();
+    }
+
+    /** With its thrower away or their tool put away, it lies where its target last stood. */
+    @GameTest(template = "empty")
+    public static void anAxeNobodyCanTakeWaitsAtASafePlace(GameTestHelper helper) {
+        helper.setBlock(BlockPos.containing(TARGET).below(), Blocks.STONE);
+        for (boolean online : new boolean[] {true, false}) {
+            ServerPlayer player = thrower(helper);
+            ItemStack held = player.getMainHandItem();
+            IronGolem golem = golem(helper);
+            FranciscaEntity axe = stick(helper, player, golem);
+            golem.setOnGround(true);
+            ticks(axe, 1);
+            Vec3 last = golem.position();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            if (!online) {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+            golem.setOnGround(false);
+            intoTheVoid(helper, golem);
+            axe.tick();
+            near(helper, last, axe.position(), "the axe, with its thrower " + (online ? "there" : "away"));
+            golem.discard();
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
+            dropped(helper, player, axe);
+        }
+        helper.succeed();
+    }
+
+    /** What does not fit in the tool stays in the axe. */
+    @GameTest(template = "empty")
+    public static void anAxeKeepsWhatTheToolHasNoRoomFor(GameTestHelper helper) {
+        ServerPlayer player = thrower(helper);
+        ItemStack held = player.getMainHandItem();
+        IronGolem golem = golem(helper);
+        FranciscaEntity axe = stick(helper, player, golem);
+        held.setDamageValue(30); // repaired in the meantime
+        intoTheVoid(helper, golem);
+        ticks(axe, 1);
+        helper.assertValueEqual(held.getDamageValue(), 0, "damage on the tool");
+        helper.assertTrue(!axe.isRemoved() && AmmoToolItem.points(axe.ammo()) == IRON_THROW - 30, "the rest must stay in the axe");
+        helper.assertTrue(axe.getY() > helper.getLevel().getMinBuildHeight(), "and the axe in the world");
+        axe.discard();
+        golem.discard();
+        helper.succeed();
+    }
+
+    /** One that a battlesign sent below the world is its thrower's. A plain miss is gone. */
+    @GameTest(template = "empty")
+    public static void anAxeThatWasSentBackIsItsThrowers(GameTestHelper helper) {
+        ServerPlayer player = thrower(helper);
+        ItemStack held = player.getMainHandItem();
+        FranciscaEntity axe = thrown(helper, player);
+        axe.setOwner(golem(helper));
+        axe.setPos(axe.getX(), helper.getLevel().getMinBuildHeight() - 100.0, axe.getZ());
+        ticks(axe, 1);
+        helper.assertTrue(axe.isRemoved() && held.getDamageValue() == 0, "it must go back to the player who threw it");
+        axe = thrown(helper, player);
+        axe.setPos(axe.getX(), helper.getLevel().getMinBuildHeight() - 100.0, axe.getZ());
+        ticks(axe, 1);
+        helper.assertTrue(axe.isRemoved() && held.getDamageValue() == IRON_THROW, "one that hit nothing must be gone");
+        helper.succeed();
+    }
+
+    private static void intoTheVoid(GameTestHelper helper, LivingEntity target) {
+        target.setPos(target.getX(), helper.getLevel().getMinBuildHeight() - 100.0, target.getZ());
+    }
+
+    /** A client that leaves a level remembers none of its bodies. */
+    @GameTest(template = "empty")
+    public static void aLevelThatIsLeftIsForgotten(GameTestHelper helper) {
+        IronGolem golem = golem(helper);
+        StuckWeapons.add(golem, new ItemStack(ForgeweaveItems.TOOL_KUNAI.get()), new HitPlace(new Vector3f(), new Vector3f(1.0F, 0.0F, 0.0F)));
+        StuckWeapons.forget(helper.getLevel().getServer().getLevel(Level.NETHER));
+        helper.assertValueEqual(StuckWeapons.in(golem).size(), 1, "weapons after leaving another level");
+        StuckWeapons.forget(helper.getLevel());
+        helper.assertTrue(StuckWeapons.in(golem).isEmpty(), "and none after leaving this one");
         helper.succeed();
     }
 

@@ -1330,7 +1330,7 @@ Forgeweave design, no Tinkers' Construct 2 counterpart, with the look and the nu
 - **Throw**: hold right-click for 1.5 seconds with either hand and let go, then 0.7 seconds before the next can be aimed. It leaves at 32 blocks per second and falls faster than an arrow: 1.4 blocks at 10 blocks, 3.4 at 15.
 - **Damage**: head attack x 2 + 6 at any distance, rounded up, and 50% more to a target at full health.
 - **Ammo**: 1 per 75 durability, from 2 to 5, and each throw costs an even share of the durability.
-- **A hit does not use it up.** It stays in what it struck for 5 seconds, or until that dies, then drops, hurts nobody else, and lies there for 5 minutes. While it is stuck it is still the same entity, following its target, so a target that leaves (another dimension, an unloaded chunk, a despawn, a logout, a server that closes) leaves the axe where it was last. One that its target takes below the world goes back into its thrower's tool.
+- **A hit does not use it up.** It stays in what it struck for 5 seconds, or until that dies, then drops, hurts nobody else, and lies there for 5 minutes. While it is stuck it is still the same entity, following its target, so a target that leaves (another dimension, an unloaded chunk, a despawn, a logout, a server that closes) leaves the axe where it was last. One that its target takes below the world goes back into its thrower's tool. What has no room there, or all of it while they are away, lies at the last safe place.
 - **In the hand** it has no attack, and it cuts no wood.
 - **Option**: `content.throwingWeapons`, with the kunai.
 
