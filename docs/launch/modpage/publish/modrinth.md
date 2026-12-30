@@ -28,7 +28,7 @@ There are 28 tool shapes and 2 kinds of ammo, and every one is assembled from in
 - 1 offhand shield.
 - Ammo: material arrows and shuriken.
 
-The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which has every tool and armor button on one page and takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
+The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which has a button for every tool and armor set and takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
 
 ![Modular tools](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/modular-tools.jpg)
 

@@ -569,7 +569,9 @@ public class Forgeweave {
      * particle/sound cue and the server's material forms ride custom payloads.
      */
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
-        RenameStationItemPayload.register(event.registrar("1"));
+        // 2: the packet that opens a Tool Station lost a field (#1861). It is vanilla's and has no version, and
+        // this one is only for that screen, so its version keeps two that would misread each other apart.
+        RenameStationItemPayload.register(event.registrar("2"));
         FillBlueprintPayload.register(event.registrar("1"));
         MakeBlueprintPayload.register(event.registrar("1"));
         SavedBookPagePayload.register(event.registrar("1"));
