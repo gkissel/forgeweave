@@ -509,13 +509,13 @@ public class TridentGameTests {
 
     // ------------------------------------------------------------------------------- helpers
 
-    private static ItemStack trident(GameTestHelper helper, Player player) {
+    static ItemStack trident(GameTestHelper helper, Player player) {
         return ToolAssembly.assembleAtForge(helper, player, STATION,
                 ToolAssembly.entryFor(ForgeweaveItems.TOOL_TRIDENT.get()), IRON);
     }
 
     /** A survival player with an iron trident with no traits in the main hand, looking along +z. */
-    private static ServerPlayer holder(GameTestHelper helper) {
+    static ServerPlayer holder(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.moveTo(helper.absoluteVec(new Vec3(3.5, 2.0, 2.5)), 0.0F, 0.0F);
@@ -533,7 +533,7 @@ public class TridentGameTests {
         GrantedEnchantments.upgrade(trident, enchantment(helper, Enchantments.LOYALTY), level);
     }
 
-    private static void release(GameTestHelper helper, ServerPlayer player) {
+    static void release(GameTestHelper helper, ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         player.startUsingItem(InteractionHand.MAIN_HAND);
         held.releaseUsing(helper.getLevel(), player,
@@ -541,14 +541,14 @@ public class TridentGameTests {
         player.stopUsingItem();
     }
 
-    private static ThrownToolEntity throwIt(GameTestHelper helper, ServerPlayer player) {
+    static ThrownToolEntity throwIt(GameTestHelper helper, ServerPlayer player) {
         List<ThrownToolEntity> thrown =
                 SpawnCapture.spawnedDuring(helper, ThrownToolEntity.class, () -> release(helper, player));
         helper.assertValueEqual(thrown.size(), 1, "tridents thrown");
         return thrown.getFirst();
     }
 
-    private static void hit(ThrownToolEntity thrown, Entity target) {
+    static void hit(ThrownToolEntity thrown, Entity target) {
         target.invulnerableTime = 0;
         thrown.onHitEntity(new EntityHitResult(target));
     }
@@ -584,17 +584,17 @@ public class TridentGameTests {
         return player.getInventory().countItem(ForgeweaveItems.TOOL_TRIDENT.get());
     }
 
-    private static IronGolem golem(GameTestHelper helper) {
+    static IronGolem golem(GameTestHelper helper) {
         return helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, TARGET);
     }
 
     /** The eye {@code distance} blocks from the target's hitbox. */
-    private static void stand(Player player, Entity target, double distance) {
+    static void stand(Player player, Entity target, double distance) {
         player.moveTo(target.position().add(0.0, 0.0, -(distance + target.getBbWidth() / 2.0)));
     }
 
     /** One jab, and the health it took. Nobody ticks the mock player's cooldown, so it gets one too short to matter. */
-    private static float jab(ServerPlayer player, LivingEntity target) {
+    static float jab(ServerPlayer player, LivingEntity target) {
         target.setHealth(target.getMaxHealth());
         target.invulnerableTime = 0;
         player.getAttribute(Attributes.ATTACK_SPEED).addOrUpdateTransientModifier(new AttributeModifier(
@@ -603,7 +603,7 @@ public class TridentGameTests {
         return lost(target);
     }
 
-    private static float lost(LivingEntity target) {
+    static float lost(LivingEntity target) {
         return target.getMaxHealth() - target.getHealth();
     }
 
@@ -617,7 +617,7 @@ public class TridentGameTests {
         return total[0];
     }
 
-    private static ItemStack forge(GameTestHelper helper, Player player, ItemStack tool, ItemStack... reagents) {
+    static ItemStack forge(GameTestHelper helper, Player player, ItemStack tool, ItemStack... reagents) {
         ToolStationBlockEntity blockEntity = helper.getBlockEntity(STATION);
         blockEntity.container().clearContent();
         blockEntity.container().setItem(ToolStationMenu.HEAD_SLOT, tool.copy());
@@ -636,15 +636,15 @@ public class TridentGameTests {
                 "the enchantment's level");
     }
 
-    private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
+    static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
         return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
     }
 
-    private static void near(GameTestHelper helper, double expected, double actual, String what) {
+    static void near(GameTestHelper helper, double expected, double actual, String what) {
         helper.assertTrue(Math.abs(expected - actual) < TOLERANCE, what + " should be " + expected + ", got " + actual);
     }
 
-    private static ResourceLocation id(String path) {
+    static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);
     }
 
