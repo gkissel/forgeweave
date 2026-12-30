@@ -50,7 +50,7 @@ final class Survival {
     private final Bot bot;
     private final Path shared = Path.of(System.getProperty("play.shared", "."));
     private final Set<BlockPos> hopeless = new HashSet<>();
-    private BlockPos base;
+    BlockPos base;
 
     Survival(Bot bot) {
         this.bot = bot;
@@ -453,7 +453,7 @@ final class Survival {
     }
 
     /** Makes a part at the Part Builder and keeps the pattern. */
-    private void part(String part, Predicate<ItemStack> material, int amount) {
+    void part(String part, Predicate<ItemStack> material, int amount) {
         if (bot.count("forgeweave:pattern_" + part) == 0) {
             pattern(part);
         }
@@ -468,7 +468,7 @@ final class Survival {
         bot.log("made a " + part);
     }
 
-    private void build(String tool, String picture, String... parts) {
+    void build(String tool, String picture, String... parts) {
         int before = bot.count("forgeweave:" + tool);
         bot.open(toolStation());
         bot.button(ToolStationTabs.indexOfTool(BuiltInRegistries.ITEM.getValue(Identifier.parse("forgeweave:" + tool))));
