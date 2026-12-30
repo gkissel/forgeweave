@@ -1268,7 +1268,7 @@ Forgeweave design, no Tinkers' Construct 2 counterpart, with the look and the nu
 - **Throw**: hold right-click for 1.5 seconds with either hand and let go, then 0.7 seconds before the next can be aimed. It leaves at 32 blocks per second and falls faster than an arrow: 1.4 blocks at 10 blocks, 3.4 at 15.
 - **Damage**: head attack x 2 + 6 at any distance, rounded up, and 50% more to a target at full health.
 - **Ammo**: 1 per 75 durability, from 2 to 5, and each throw costs an even share of the durability.
-- **A hit does not use it up.** It drops where it struck, hurts nobody else, and lies there for 5 minutes.
+- **A hit does not use it up.** It stays in what it struck for 5 seconds, or until that dies, then drops, hurts nobody else, and lies there for 5 minutes. While it is stuck it is still the same entity, following its target, so a target that leaves (another dimension, an unloaded chunk, a despawn, a logout, a server that closes) leaves the axe where it was last. One that its target takes below the world goes back into its thrower's tool.
 - **In the hand** it has no attack, and it cuts no wood.
 - **Option**: `content.throwingWeapons`, with the kunai.
 
@@ -1277,6 +1277,15 @@ Forgeweave design, no Tinkers' Construct 2 counterpart, with the look and the nu
 | Iron | 14, 21 | 6.4 | 3 | 30.5 | 12.7 |
 | Manyullyn | 24, 36 | 10.9 | 5 | 21.5 | 11.6 |
 | Netherite | 20, 30 | 9.1 | 5 | 40.5 | 11.8 |
+
+### Weapons that stay in what they hit ([#1499](https://github.com/gkissel/forgeweave/issues/1499))
+
+Maintainer decision, 2026-12-30. A shuriken, kunai or throwing axe that hits is drawn in its target, on the part it struck, and moves with that part.
+
+- A shuriken or kunai is used up, so what is drawn is only a picture: each for 30 seconds, 6 to a body at most, none once the target is dead. Nothing is saved, and somebody who meets the target later does not see it. A throwing axe is really there (above).
+- Any mob a `LivingEntityRenderer` draws shows them, other mods' too. A model that does not tell its parts gets them just inside the body. A mob drawn in another way shows none. This is so with GeckoLib mobs and with every mob and player whose model Epic Fight replaces, and there a throwing axe is drawn at the edge of the hitbox instead. In the ender dragon nothing sticks.
+- Vanilla's arrows in players stay as they are. A shuriken or kunai no longer adds one of those.
+- **Option**: `stuckWeapons`, on the client.
 
 ### Datapack modifier definitions (#973, ADR-0004 item 3 closed 2026-09-18)
 
