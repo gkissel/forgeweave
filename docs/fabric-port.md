@@ -82,6 +82,10 @@ Players and mobs move in our fluids as in water, on every version and both loade
 
 The mortar of a smeltery's blocks moves through the shared `IdleBricks` and `IdleModel`. The Fabric side is a `DelegateBlockStateModel` whose parts depend on the block's place, a `MutableQuad` that moves a quad to another sprite, and two hooks. `ModelManagerMixin` posts `ModelEvent.ModifyBakingResult` once every block model is made, after what other mods change through Fabric API. `TextureAtlasMixin` posts `TextureAtlasStitchedEvent` once an atlas is on the graphics card. The shared `mixin.TextureAtlasMixin` does the rest on both loaders.
 
+### Attributes other mods read
+
+`StoredAttributes` answers a read of a stack's attribute component with the numbers of our gear, but without its reach on entities. On NeoForge the game takes another way to the same numbers, which `ItemStackExtensionMixin` keeps as it was. On Fabric the game's own `ItemStack.forEachModifier` reads the component, so `ItemHooks.attributes` looks at what is really stored. `EquippedAttributesGameTests` equips a sword and a set on both loaders and finds each number once.
+
 ## Building and testing
 
 Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` picks Java 25 for the daemon whatever `java` is on the path.
@@ -101,7 +105,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 ## Status
 
-On 2026-12-28, for Minecraft 26.2, with the content of Forgeweave 1.3.3.
+On 2026-12-29, for Minecraft 26.2, with the content of Forgeweave 1.3.4. A row that names no date ran for the first beta.
 
 | Piece | State |
 | --- | --- |
@@ -114,6 +118,8 @@ On 2026-12-28, for Minecraft 26.2, with the content of Forgeweave 1.3.3.
 | Shader pack | With Iris and the BSL pack, the smeltery and its molten metal, the tier change, a held sword and worn armor look right (`play.py shaders`) |
 | CC: Tweaked | A computer and a turtle pass the 54 checks of the compat matrix's rig on a Fabric server (`play.py computer`) |
 | Moving bricks | `play.py bricks` films all moving blocks in the four tiers on both loaders, and on Fabric beside Sodium, Sodium Extra and Continuity, and beside Iris with the BSL shader pack. They look as on NeoForge. Nothing runs with the option off, out of view or after the blocks are gone |
+| What 1.3.4 adds, 2026-12-29 | `play.py news` in a client: a diamond and a wooden set carved and worn, the Tool Forge page, worn finishes on light and heavy sets, the energized tank's coil, and arrows that learn from a kill |
+| A world of the first beta, 2026-12-29 | `play.py upgrade` makes one with the public jar and opens it with this one: 1,252 items, 316 kinds of blocks and 88 save fixtures, with nothing lost |
 
 Not tried here: the long mod pack in `scripts/compat/packs/fabric-popular.txt`, and the screenshot harness.
 
