@@ -115,7 +115,7 @@ public final class AxeStrip {
     /** Vanilla {@code AxeItem#playerHasShieldUseIntent}, with the null player a GameTest can hand us. */
     private static boolean wantsToRaiseAShield(UseOnContext context, Player player) {
         return player != null && context.getHand() == InteractionHand.MAIN_HAND
-                && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && !player.isSecondaryUseActive();
+                && ReplacedGear.usable(player, player.getOffhandItem()).has(DataComponents.BLOCKS_ATTACKS) && !player.isSecondaryUseActive();
     }
 
     /** The same click, moved to another block of the area: same hand, same stack, same face. */
