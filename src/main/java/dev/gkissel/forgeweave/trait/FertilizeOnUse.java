@@ -53,7 +53,8 @@ public record FertilizeOnUse(int durabilityCost, float chance) implements Trait 
                 || serverLevel.getRandom().nextFloat() >= chance) {
             return InteractionResult.PASS;
         }
-        BonemealEvent event = EventHooks.fireBonemealEvent(player, level, pos, state, stack);
+        // A copy: a listener that does the growing itself takes one from the stack, as from bone meal.
+        BonemealEvent event = EventHooks.fireBonemealEvent(player, level, pos, state, stack.copy());
         if (event.isCanceled()) {
             return event.isSuccessful() ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }

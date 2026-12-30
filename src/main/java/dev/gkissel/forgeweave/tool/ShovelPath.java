@@ -71,17 +71,22 @@ public final class ShovelPath {
 
         Block flattened = level.getBlockState(origin).getBlock();
         Player player = context.getPlayer();
-        if (player == null || (flattened != Blocks.GRASS_BLOCK && flattened != Blocks.DIRT_PATH)) {
+        if (player == null || (flattened != Blocks.GRASS_BLOCK && flattened != Blocks.DIRT_PATH)
+                || result == InteractionResult.FAIL || !AreaPermission.enterArea(player)) {
             return result;
         }
-        for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, level.getBlockState(origin), shape)) {
-            if (ToolItem.isBroken(stack)) {
-                break;
+        try {
+            for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, level.getBlockState(origin), shape)) {
+                if (ToolItem.isBroken(stack)) {
+                    break;
+                }
+                InteractionResult extra = flattenOne(contextAt(context, pos), true);
+                if (!result.consumesAction() && extra != InteractionResult.FAIL) {
+                    result = extra;
+                }
             }
-            InteractionResult extra = flattenOne(contextAt(context, pos), true);
-            if (!result.consumesAction()) {
-                result = extra;
-            }
+        } finally {
+            AreaPermission.leaveArea(player);
         }
         return result;
     }
@@ -89,7 +94,7 @@ public final class ShovelPath {
     /**
      * Vanilla {@code ShovelItem#useOn}, verbatim but for the tool it damages: flatten if the block
      * above is clear, else douse a campfire, else pass -- and never through the block's own bottom
-     * face.
+     * face. {@link InteractionResult#FAIL} if it is refused ({@link AreaPermission}).
      */
     private static InteractionResult flattenOne(UseOnContext context, boolean extra) {
         Level level = context.getLevel();
@@ -102,16 +107,19 @@ public final class ShovelPath {
         BlockState flattened = state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false);
         boolean flattens = flattened != null && level.getBlockState(pos.above()).isAir();
         BlockState result = flattens ? flattened : state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false);
-        if (result == null || extra && !allowed(context, result)) {
+        if (result == null) {
             return InteractionResult.PASS;
+        }
+        if (level instanceof ServerLevel server && !AreaPermission.mayTransform(server, context, state, result, extra)) {
+            return InteractionResult.FAIL;
         }
         if (flattens) {
             level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
         } else if (!level.isClientSide()) {
             level.levelEvent(null, 1009, pos, 0);
         }
-        if (!level.isClientSide) {
-            level.setBlock(pos, result, 11);
+        if (level instanceof ServerLevel server) {
+            AreaPermission.place(server, () -> level.setBlock(pos, result, 11));
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, result));
             if (player != null) {
                 ItemStack stack = context.getItemInHand();
@@ -124,16 +132,6 @@ public final class ShovelPath {
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    /**
-     * Whether the click may also change {@code context}'s block, which is not the one the player clicked. NeoForge
-     * asks for the whole area at once when the click is over, but that question names the clicked block alone.
-     */
-    private static boolean allowed(UseOnContext context, BlockState result) {
-        return !(context.getLevel() instanceof ServerLevel level) || context.getPlayer() == null
-                || AreaPermission.mayUseItemOn(context.getPlayer(), context.getHand(), context.getClickedPos(), context.getClickedFace())
-                        && AreaPermission.mayPlace(level, context.getClickedPos(), result, context.getPlayer());
     }
 
     /** The same click, moved to another block of the area: same hand, same stack, same face. */

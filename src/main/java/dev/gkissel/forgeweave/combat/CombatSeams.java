@@ -123,6 +123,9 @@ public final class CombatSeams {
      * damage the attacker's tool actually intends to land.
      */
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Refusal.asking()) {
+            return; // nobody was struck
+        }
         pendingOverflow = null;
         pendingArmorBlow = null;
         if (event.getSource().is(DamageDebt.DELAYED)) {

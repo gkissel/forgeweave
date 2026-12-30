@@ -10,9 +10,9 @@ import net.minecraft.world.entity.LightningBolt;
 import dev.gkissel.forgeweave.tool.AreaPermission;
 
 /**
- * Lightning that a player called with a weapon. It is vanilla's bolt in all it does, but vanilla's leaves the
- * player out of it: the damage names nobody, and the fire and the scraped copper are nobody's doing. Here each
- * of them is the player's, so PvP rules and whoever protects a place are asked about that player.
+ * Lightning that a player called with a weapon. It is vanilla's bolt in all it does, and what it does is that
+ * player's: the damage names them ({@code EntityMixin}), and each fire it sets, rod it powers and block of
+ * copper it scrapes is asked for in their name ({@code LightningBoltMixin}).
  *
  * <p>Clients see an ordinary bolt, and a bolt is never saved.
  */
@@ -22,12 +22,12 @@ public final class CalledBolt extends LightningBolt {
         super(EntityType.LIGHTNING_BOLT, level);
     }
 
-    @Override
-    public void tick() {
-        if (level() instanceof ServerLevel level && getCause() != null) {
-            AreaPermission.askForEachBlock(level, getCause(), super::tick);
+    /** Runs {@code change}, a step of {@code bolt}'s that places blocks, and asks for them if it is one of ours. */
+    public static void placing(LightningBolt bolt, Runnable change) {
+        if (bolt instanceof CalledBolt called && called.getCause() != null && called.level() instanceof ServerLevel level) {
+            AreaPermission.askForEachBlock(level, called.getCause(), change);
         } else {
-            super.tick();
+            change.run();
         }
     }
 

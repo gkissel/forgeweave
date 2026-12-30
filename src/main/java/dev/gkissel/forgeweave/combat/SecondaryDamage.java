@@ -3,7 +3,10 @@ package dev.gkissel.forgeweave.combat;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -40,15 +43,20 @@ public final class SecondaryDamage {
     }
 
     /**
-     * {@code source} as {@code author}'s doing. Without a name on it, damage passes PvP rules and every mod that
-     * asks who dealt it. Nothing carried it, so it pushes nobody away from the author and runs none of the traits
-     * of what the author holds. The death message stays the one {@code source} has.
+     * {@code source} as {@code author}'s doing. Nothing carried it, so it pushes nobody away from the author and
+     * runs none of the traits of what the author holds. It is a side effect, so it turns nobody against the
+     * author who was not already. The death message stays the one {@code source} has.
      */
     public static DamageSource creditedTo(@Nullable LivingEntity author, DamageSource source) {
         return new DamageSource(source.typeHolder(), null, author) {
             @Override
             public Component getLocalizedDeathMessage(LivingEntity dead) {
                 return source.getLocalizedDeathMessage(dead);
+            }
+
+            @Override
+            public boolean is(TagKey<DamageType> tag) {
+                return tag == DamageTypeTags.NO_ANGER || super.is(tag);
             }
         };
     }

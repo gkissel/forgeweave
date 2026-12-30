@@ -92,6 +92,7 @@ import dev.gkissel.forgeweave.combat.BleedEffect;
 import dev.gkissel.forgeweave.combat.BlockingDamageReduction;
 import dev.gkissel.forgeweave.combat.BonusDamageFraction;
 import dev.gkissel.forgeweave.combat.BonusDamageVsSeam;
+import dev.gkissel.forgeweave.combat.Bystanders;
 import dev.gkissel.forgeweave.combat.ChainArc;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatDefense;
@@ -2443,7 +2444,7 @@ public final class ForgeweaveTraits {
                 double y = Mth.clamp(attacker.getY() + (random.nextInt(ENDERCLEARANCE_DIAMETER) - ENDERCLEARANCE_DIAMETER / 2),
                         defense.level().getMinBuildHeight(), defense.level().getMaxBuildHeight() - 1);
                 double z = attacker.getZ() + (random.nextDouble() - 0.5) * ENDERCLEARANCE_DIAMETER;
-                if (askedTeleport(attacker, x, y, z, true)) {
+                if (teleportedOrRefused(attacker, x, y, z, true)) {
                     return;
                 }
             }
@@ -3004,7 +3005,7 @@ public final class ForgeweaveTraits {
 
     /**
      * Fulmenite. #841 gap 2: while the tool is actively in use, a small per-tick chance of an
-     * unstable burst that hurts the wielder and anything standing close, past invulnerability
+     * unstable burst that hurts the wielder and any enemy standing close, past invulnerability
      * ({@link SecondaryDamage}) rather than a real explosion -- no block damage, no launched entities.
      */
     public static final Trait UNSTABLE_CORE = new Trait() {
@@ -3016,7 +3017,7 @@ public final class ForgeweaveTraits {
             SecondaryDamage.deal(holder, level.damageSources().magic(), UNSTABLE_CORE_SELF_DAMAGE);
             for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class,
                     holder.getBoundingBox().inflate(UNSTABLE_CORE_RADIUS))) {
-                if (nearby != holder) {
+                if (Bystanders.isAgainst(holder, nearby)) {
                     SecondaryDamage.deal(nearby, SecondaryDamage.creditedTo(holder, level.damageSources().magic()),
                             UNSTABLE_CORE_SPLASH_DAMAGE);
                 }
@@ -3508,17 +3509,20 @@ public final class ForgeweaveTraits {
             double x = entity.getX() + (random.nextDouble() - 0.5) * 2 * RIFTSTEP_RANGE;
             double y = entity.getY() + (random.nextDouble() - 0.5) * 2 * RIFTSTEP_RANGE;
             double z = entity.getZ() + (random.nextDouble() - 0.5) * 2 * RIFTSTEP_RANGE;
-            if (askedTeleport(entity, x, y, z, false)) {
+            if (teleportedOrRefused(entity, x, y, z, false)) {
                 return;
             }
         }
     }
 
-    /** {@code LivingEntity#randomTeleport}, asked for first with the event of vanilla's own, the chorus fruit. */
-    private static boolean askedTeleport(LivingEntity entity, double x, double y, double z, boolean effects) {
+    /**
+     * {@code LivingEntity#randomTeleport}, asked for first with the event of vanilla's own, the chorus fruit. True
+     * when there is nothing left to try: it worked, or it was refused.
+     */
+    private static boolean teleportedOrRefused(LivingEntity entity, double x, double y, double z, boolean effects) {
         EntityTeleportEvent.ChorusFruit event = EventHooks.onChorusFruitTeleport(entity, x, y, z);
-        return !event.isCanceled()
-                && entity.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), effects);
+        return event.isCanceled()
+                || entity.randomTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ(), effects);
     }
 
     private static final int DREADGRIP_TICKS = 60;

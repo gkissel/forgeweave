@@ -1,6 +1,9 @@
 package dev.gkissel.forgeweave.tool;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -12,6 +15,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -60,26 +65,80 @@ public final class AreaPermission {
 
     /** Whether {@code player} may use the item in {@code hand} on the block at {@code pos}. */
     public static boolean mayUseItemOn(Player player, InteractionHand hand, BlockPos pos, Direction face) {
-        PlayerInteractEvent.RightClickBlock click = click(player, hand, pos, face);
-        return click != null && !click.getUseItem().isFalse();
-    }
-
-    /** Whether {@code player} may open the block at {@code pos}. */
-    public static boolean mayOpen(Player player, BlockPos pos, Direction face) {
-        PlayerInteractEvent.RightClickBlock click = click(player, InteractionHand.MAIN_HAND, pos, face);
-        return click != null && !click.getUseBlock().isFalse();
-    }
-
-    /** Null if the click is refused as a whole. */
-    @Nullable
-    private static PlayerInteractEvent.RightClickBlock click(Player player, InteractionHand hand, BlockPos pos, Direction face) {
         if (!player.mayInteract(player.level(), pos)) {
-            return null;
+            return false;
         }
-        PlayerInteractEvent.RightClickBlock click = CommonHooks.onRightClickBlock(player, hand, pos,
-                new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false));
-        return click.isCanceled() ? null : click;
+        PlayerInteractEvent.RightClickBlock click = CommonHooks.onRightClickBlock(player, hand, pos, clickOn(pos, face));
+        return !click.isCanceled() && !click.getUseItem().isFalse();
     }
+
+    /**
+     * Whether {@code player} may open the block at {@code pos}. The click has no item in it: the player holds
+     * whatever they hold, but nobody is using that on the block.
+     */
+    public static boolean mayOpen(Player player, BlockPos pos, Direction face) {
+        if (!player.mayInteract(player.level(), pos)) {
+            return false;
+        }
+        PlayerInteractEvent.RightClickBlock click = new PlayerInteractEvent.RightClickBlock(player,
+                InteractionHand.MAIN_HAND, pos, clickOn(pos, face)) {
+            @Override
+            public ItemStack getItemStack() {
+                return ItemStack.EMPTY;
+            }
+        };
+        NeoForge.EVENT_BUS.post(click);
+        return !click.isCanceled() && !click.getUseBlock().isFalse();
+    }
+
+    private static BlockHitResult clickOn(BlockPos pos, Direction face) {
+        return new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
+    }
+
+    /**
+     * Whether a tool used in {@code context} may turn its block from {@code before} into {@code after}. Follow a
+     * yes with {@link #place}. No also if a listener changed the block meanwhile.
+     *
+     * @param extra whether it is not the block the player clicked, whose click the game has asked for
+     */
+    static boolean mayTransform(ServerLevel level, UseOnContext context, BlockState before, BlockState after, boolean extra) {
+        Player player = context.getPlayer();
+        BlockPos pos = context.getClickedPos();
+        return (!extra || player == null || mayUseItemOn(player, context.getHand(), pos, context.getClickedFace()))
+                && mayPlace(level, pos, after, player) && level.getBlockState(pos) == before;
+    }
+
+    /**
+     * Runs {@code change}, whose blocks have all been asked for. NeoForge would ask again when the item's use is
+     * over, for all of them at once, so it does not get to see them.
+     */
+    static void place(ServerLevel level, Runnable change) {
+        boolean captured = level.captureBlockSnapshots;
+        level.captureBlockSnapshots = false;
+        try {
+            change.run();
+        } finally {
+            level.captureBlockSnapshots = captured;
+        }
+    }
+
+    /**
+     * Marks that {@code player}'s tool starts to work on an area. False if it is at it already: a listener that
+     * hears of one block of the area may use the tool on it, and that must not start the area over. After a yes,
+     * end it with {@link #leaveArea}. A client asks nobody, so there it is always a yes.
+     */
+    static boolean enterArea(Player player) {
+        return !(player instanceof ServerPlayer) || IN_AREA.add(player);
+    }
+
+    static void leaveArea(Player player) {
+        if (player instanceof ServerPlayer) {
+            IN_AREA.remove(player);
+        }
+    }
+
+    /** Whose tool is working on an area right now. Server thread only. */
+    private static final Set<Player> IN_AREA = new HashSet<>();
 
     /** Whether {@code player} may use the item in {@code hand} on {@code entity}. */
     public static boolean mayUseItemOn(Player player, InteractionHand hand, Entity entity) {
@@ -105,18 +164,23 @@ public final class AreaPermission {
             placed = List.copyOf(level.capturedBlockSnapshots);
             level.capturedBlockSnapshots.clear();
         }
+        List<BlockSnapshot> refused = new ArrayList<>();
+        List<BlockSnapshot> allowed = new ArrayList<>();
         for (BlockSnapshot before : placed) {
+            boolean isRefused = placer instanceof Player player && !player.mayInteract(level, before.getPos())
+                    || EventHooks.onBlockPlace(placer, before, Direction.UP);
+            (isRefused ? refused : allowed).add(before);
+        }
+        for (BlockSnapshot before : refused.reversed()) { // the last first, for a block that changed twice
+            level.restoringBlockSnapshots = true;
+            before.restore(before.getFlags() | Block.UPDATE_CLIENTS);
+            level.restoringBlockSnapshots = false;
+        }
+        for (BlockSnapshot before : allowed) {
             BlockPos pos = before.getPos();
-            if (placer instanceof Player player && !player.mayInteract(level, pos)
-                    || EventHooks.onBlockPlace(placer, before, Direction.UP)) {
-                level.restoringBlockSnapshots = true;
-                before.restore(before.getFlags() | Block.UPDATE_CLIENTS);
-                level.restoringBlockSnapshots = false;
-            } else {
-                BlockState now = level.getBlockState(pos);
-                now.onPlace(level, pos, before.getState(), false);
-                level.markAndNotifyBlock(pos, level.getChunkAt(pos), before.getState(), now, before.getFlags(), 512);
-            }
+            BlockState now = level.getBlockState(pos);
+            now.onPlace(level, pos, before.getState(), false);
+            level.markAndNotifyBlock(pos, level.getChunkAt(pos), before.getState(), now, before.getFlags(), 512);
         }
     }
 

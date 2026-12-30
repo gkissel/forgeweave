@@ -360,10 +360,7 @@ public final class AoeHarvest {
         return broken;
     }
 
-    /**
-     * {@code ServerPlayerGameMode#destroyBlock} asks {@link BlockEvent.BreakEvent}. Spawn protection and the
-     * world border are vanilla's to check, but only for the block the player clicked.
-     */
+    /** Breaks one block with the same leave the player needs for it by hand. */
     private static boolean breakOne(ServerPlayer player, BlockPos pos) {
         return player.mayInteract(player.level(), pos) && player.gameMode.destroyBlock(pos);
     }

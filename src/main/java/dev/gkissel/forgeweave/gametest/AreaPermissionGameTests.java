@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.gametest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -24,10 +25,12 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -41,8 +44,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
@@ -59,6 +64,7 @@ import dev.gkissel.forgeweave.block.CraftingStationBlockEntity;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SideInventory;
 import dev.gkissel.forgeweave.combat.BroadswordSweep;
+import dev.gkissel.forgeweave.combat.Channeling;
 import dev.gkissel.forgeweave.combat.LightningOnHit;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -320,11 +326,22 @@ public class AreaPermissionGameTests {
         FertilizeOnUse always = new FertilizeOnUse(1, 1.0F);
         helper.setBlock(CENTER.below(), Blocks.FARMLAND);
         helper.setBlock(CENTER, Blocks.WHEAT);
-        var context = new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, hit(helper.absolutePos(CENTER)));
+        var context = new UseOnContext(player, InteractionHand.MAIN_HAND, hit(helper.absolutePos(CENTER)));
         try (Guard guard = new Guard().refuse(BonemealEvent.class, event -> event.getPlayer() == player)) {
             always.useOnBlock(player.getMainHandItem(), context);
         }
         helper.assertTrue(age(helper, CENTER) == 0 && player.getMainHandItem().getDamageValue() == 0, "refused: no growth, no cost");
+        try (Guard guard = new Guard().refuse(BonemealEvent.class, event -> {
+            if (event.getPlayer() == player) {
+                event.getStack().shrink(1); // what a mod with a growth of its own does to the bone meal
+                event.setSuccessful(true);
+            }
+            return false;
+        })) {
+            always.useOnBlock(player.getMainHandItem(), context);
+        }
+        helper.assertTrue(player.getMainHandItem().getCount() == 1 && player.getMainHandItem().getDamageValue() == 0,
+                "a listener that uses up the bone meal must not use up the tool, left with " + player.getMainHandItem());
         always.useOnBlock(player.getMainHandItem(), context);
         helper.assertTrue(age(helper, CENTER) > 0 && player.getMainHandItem().getDamageValue() == 1, "allowed: it grows for 1 durability");
         helper.succeed();
@@ -346,12 +363,195 @@ public class AreaPermissionGameTests {
         Runnable look = () -> slots[0] = station.findSideInventory() == null ? 0 : station.findSideInventory().getSlots();
         SideInventory.openedBy(player, look);
         helper.assertTrue(slots[0] == 27 && tabs.open(player, chest), "both must open for a player who may open them");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Blocks.DIRT));
+        List<ItemStack> clickedWith = new ArrayList<>();
+        try (Guard guard = new Guard().refuse(PlayerInteractEvent.RightClickBlock.class, event -> {
+            if (event.getEntity() == player) {
+                clickedWith.add(event.getItemStack());
+            }
+            return false;
+        })) {
+            SideInventory.openedBy(player, look);
+        }
+        helper.assertTrue(clickedWith.size() == 1 && clickedWith.get(0).isEmpty() && player.getMainHandItem().is(Blocks.DIRT.asItem()),
+                "the question must not use what the player holds, clicked with " + clickedWith);
         try (Guard guard = Guard.against(player, helper.absolutePos(CENTER)::equals).and(player, pos -> !pos.equals(helper.absolutePos(CENTER)))) {
             SideInventory.openedBy(player, look);
             helper.assertTrue(slots[0] == 0, "the station must not show a chest the player may not open");
             helper.assertFalse(tabs.open(player, chest), "nor open such a tab");
         }
         helper.succeed();
+    }
+
+    /** Each block of an area is asked for once, the clicked one too, and never again when the click is over. */
+    @GameTest(template = "empty")
+    public static void everyBlockIsAskedForOnce(GameTestHelper helper) {
+        for (ToolItem tool : List.of(ForgeweaveItems.TOOL_EXCAVATOR.get(), ForgeweaveItems.TOOL_LUMBERAXE.get(), ForgeweaveItems.TOOL_SCYTHE.get())) {
+            ServerPlayer player = holding(helper, tool);
+            layOut(helper, tool);
+            lookDownAt(helper, player);
+            List<BlockPos> asked = new ArrayList<>();
+            try (Guard guard = new Guard().refuse(BlockEvent.EntityPlaceEvent.class, event -> {
+                if (event.getEntity() == player) {
+                    asked.addAll(event instanceof BlockEvent.EntityMultiPlaceEvent many
+                            ? many.getReplacedBlockSnapshots().stream().map(BlockSnapshot::getPos).toList() : List.of(event.getPos()));
+                }
+                return false;
+            })) {
+                click(player, helper.absolutePos(CENTER));
+            }
+            helper.assertTrue(asked.size() == 9 && new HashSet<>(asked).size() == 9, tool + " must ask for 9 blocks once each, asked for " + asked);
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 9, tool + " must pay for 9 blocks, paid " + player.getMainHandItem().getDamageValue());
+        }
+        helper.succeed();
+    }
+
+    /** The clicked block refused: the area does not go without it. */
+    @GameTest(template = "empty")
+    public static void aRefusedClickChangesNoArea(GameTestHelper helper) {
+        for (ToolItem tool : List.of(ForgeweaveItems.TOOL_EXCAVATOR.get(), ForgeweaveItems.TOOL_LUMBERAXE.get())) {
+            ServerPlayer player = holding(helper, tool);
+            layOut(helper, tool);
+            lookDownAt(helper, player);
+            BlockState before = helper.getBlockState(CENTER);
+            BlockPos clicked = helper.absolutePos(CENTER);
+            try (Guard guard = new Guard().refuse(BlockEvent.EntityPlaceEvent.class, event -> event.getEntity() == player && event.getPos().equals(clicked))) {
+                click(player, clicked);
+            }
+            helper.assertTrue(around(CENTER).stream().allMatch(pos -> helper.getBlockState(pos) == before) && player.getMainHandItem().getDamageValue() == 0,
+                    tool + " must change nothing and cost nothing");
+        }
+        helper.succeed();
+    }
+
+    /** Another mod's area feature hears of each block and uses the same tool on it. Our area must not start over there. */
+    @GameTest(template = "empty")
+    public static void aListenerThatUsesTheToolStartsNoSecondArea(GameTestHelper helper) {
+        for (ToolItem tool : List.of(ForgeweaveItems.TOOL_EXCAVATOR.get(), ForgeweaveItems.TOOL_LUMBERAXE.get())) {
+            ServerPlayer player = holding(helper, tool);
+            layOut(helper, tool);
+            lookDownAt(helper, player);
+            BlockState before = helper.getBlockState(CENTER);
+            int[] heard = {0};
+            try (Guard guard = new Guard().refuse(PlayerInteractEvent.RightClickBlock.class, event -> {
+                if (event.getEntity() == player && heard[0]++ < 200) {
+                    player.getMainHandItem().useOn(new UseOnContext(player, event.getHand(), event.getHitVec()));
+                }
+                return false;
+            })) {
+                click(player, helper.absolutePos(CENTER));
+            }
+            helper.assertTrue(heard[0] == 9, tool + ": the click and its 8 other blocks are 9 questions, heard " + heard[0]);
+            helper.assertTrue(around(CENTER).stream().noneMatch(pos -> helper.getBlockState(pos) == before), tool + " must still change all 9");
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 9, "and pay once for each, paid " + player.getMainHandItem().getDamageValue());
+        }
+        ServerPlayer shearer = holding(helper, ForgeweaveItems.TOOL_SCYTHE.get());
+        Sheep clicked = helper.spawnWithNoFreeWill(EntityType.SHEEP, CENTER.above(2));
+        Sheep near = helper.spawnWithNoFreeWill(EntityType.SHEEP, CENTER.above(2).west());
+        int[] heard = {0};
+        try (Guard guard = new Guard().refuse(PlayerInteractEvent.EntityInteract.class, event -> {
+            if (event.getEntity() == shearer && heard[0]++ < 200) {
+                shearer.getMainHandItem().interactLivingEntity(shearer, (LivingEntity) event.getTarget(), event.getHand());
+            }
+            return false;
+        })) {
+            shearer.getMainHandItem().interactLivingEntity(shearer, clicked, InteractionHand.MAIN_HAND);
+        }
+        helper.assertTrue(heard[0] == 1 && clicked.isSheared() && near.isSheared() && shearer.getMainHandItem().getDamageValue() == 2,
+                "2 sheep, 1 question and 2 durability, got " + heard[0] + " and " + shearer.getMainHandItem().getDamageValue());
+        helper.succeed();
+    }
+
+    /** A listener may take the crop itself while it is asked. What is there then is not the crop to harvest. */
+    @GameTest(template = "empty")
+    public static void aCropThatIsGoneAfterTheQuestionIsNotHarvested(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, ForgeweaveItems.TOOL_SCYTHE.get());
+        field(helper);
+        try (Guard guard = new Guard().refuse(BlockEvent.BreakEvent.class, event -> {
+            if (event.getPlayer() == player) {
+                helper.getLevel().setBlockAndUpdate(event.getPos(), Blocks.TORCH.defaultBlockState());
+            }
+            return false;
+        })) {
+            click(player, helper.absolutePos(CENTER));
+        }
+        helper.assertTrue(around(CENTER).stream().allMatch(pos -> helper.getBlockState(pos).is(Blocks.TORCH)), "the listener's blocks must stay");
+        helper.assertTrue(drops(helper).isEmpty() && player.getMainHandItem().getDamageValue() == 0, "nothing was harvested: " + drops(helper));
+        helper.succeed();
+    }
+
+    /** Sugar cane that replants to the state it already had: nothing breaks, so nobody is asked, charged or paid. */
+    @GameTest(template = "empty")
+    public static void caneThatDoesNotChangeIsNoHarvest(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, ForgeweaveItems.TOOL_KAMA.get());
+        helper.setBlock(CENTER.below(), Blocks.SUGAR_CANE);
+        helper.setBlock(CENTER, Blocks.SUGAR_CANE);
+        ItemStack kama = player.getMainHandItem();
+        ItemStack before = kama.copy();
+        int[] asked = {0};
+        try (Guard guard = new Guard().refuse(BlockEvent.BreakEvent.class, event -> asked[0]++ < 0)
+                .refuse(BlockEvent.EntityPlaceEvent.class, event -> asked[0]++ < 0)) {
+            for (int i = 0; i < 5; i++) {
+                click(player, helper.absolutePos(CENTER));
+            }
+        }
+        helper.assertTrue(asked[0] == 0, "nothing changes, so there is nothing to ask, asked " + asked[0] + " times");
+        helper.assertTrue(ItemStack.matches(kama, before), "neither durability nor experience may move, " + kama.getComponentsPatch() + " from " + before.getComponentsPatch());
+        helper.succeed();
+    }
+
+    /** The bolt asks for what it burns, not for what the death of its victim leaves behind. */
+    @GameTest(template = "empty")
+    public static void aBoltDoesNotAskForWhatADeathPlaces(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, ForgeweaveItems.TOOL_HATCHET.get());
+        player.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 12))));
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, CENTER);
+        cow.setHealth(1.0F);
+        BlockPos grave = helper.absolutePos(CENTER.above(3));
+        try (Guard guard = new Guard().refuse(BlockEvent.EntityPlaceEvent.class, event -> event.getEntity() == player)
+                .refuse(LivingDeathEvent.class, event -> {
+                    if (event.getEntity() == cow) {
+                        helper.getLevel().setBlockAndUpdate(grave, Blocks.CHEST.defaultBlockState());
+                    }
+                    return false;
+                })) {
+            new LightningOnHit().onHit(hit(helper, player, cow), 5.0F);
+            LightningBolt bolt = helper.getLevel().getEntitiesOfClass(LightningBolt.class, cow.getBoundingBox().inflate(1.0)).getFirst();
+            for (int tick = 0; tick < 200 && bolt.isAlive(); tick++) {
+                bolt.tick();
+            }
+        }
+        helper.assertTrue(cow.isDeadOrDying(), "the bolt must kill the cow");
+        helper.assertBlockPresent(Blocks.CHEST, CENTER.above(3));
+        helper.succeed();
+    }
+
+    /** A block that changes twice in one step goes back to what it was first, whichever way the answers come. */
+    @GameTest(template = "empty")
+    public static void refusedChangesAreUndoneFromTheLast(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, ForgeweaveItems.TOOL_PICKAXE.get());
+        BlockPos pos = helper.absolutePos(CENTER);
+        helper.setBlock(CENTER, Blocks.EXPOSED_COPPER);
+        try (Guard guard = Guard.against(player, pos::equals)) {
+            AreaPermission.askForEachBlock(helper.getLevel(), player, () -> {
+                helper.getLevel().setBlockAndUpdate(pos, Blocks.COPPER_BLOCK.defaultBlockState());
+                helper.getLevel().setBlockAndUpdate(pos, Blocks.GOLD_BLOCK.defaultBlockState());
+            });
+        }
+        helper.assertBlockPresent(Blocks.EXPOSED_COPPER, CENTER);
+        helper.succeed();
+    }
+
+    /** What the area of {@code tool} works on, in a 3x3 around {@link #CENTER}. */
+    private static void layOut(GameTestHelper helper, ToolItem tool) {
+        if (tool == ForgeweaveItems.TOOL_SCYTHE.get()) {
+            field(helper);
+            return;
+        }
+        around(CENTER).forEach(pos -> {
+            helper.setBlock(pos, tool == ForgeweaveItems.TOOL_EXCAVATOR.get() ? Blocks.GRASS_BLOCK : Blocks.OAK_LOG);
+            helper.setBlock(pos.above(), Blocks.AIR);
+        });
     }
 
     // ------------------------------------------------------------------ entities
@@ -419,15 +619,22 @@ public class AreaPermissionGameTests {
     }
 
     /**
-     * Damage around the wearer or the wielder names them, which is what PvP rules and protected places go by.
-     * The refused cow keeps its health and its place, and so does a player on a server without PvP their place.
+     * Damage around the wearer names them, which is what PvP rules and protected places go by. The refused
+     * zombie keeps its health and its place, and so does a player on a server without PvP their place. Nobody
+     * aims a burst, so it spares everybody who is not against the wearer.
      */
     @GameTest(template = "empty")
     public static void burstsAreTheWearersDoing(GameTestHelper helper) {
         ServerPlayer wearer = holding(helper, ForgeweaveItems.TOOL_PICKAXE.get());
         wearer.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(CENTER)));
-        Cow near = helper.spawnWithNoFreeWill(EntityType.COW, CENTER.west(2));
-        Cow refused = helper.spawnWithNoFreeWill(EntityType.COW, CENTER.east(2));
+        Zombie near = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.west(2));
+        Zombie refused = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.east(2));
+        Wolf pet = helper.spawnWithNoFreeWill(EntityType.WOLF, CENTER.south(2));
+        pet.tame(wearer);
+        List<LivingEntity> calm = List.of(pet, helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, CENTER.offset(-2, 0, 2)),
+                helper.spawnWithNoFreeWill(EntityType.VILLAGER, CENTER.offset(-1, 0, 2)),
+                helper.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN, CENTER.offset(-2, 0, -2)));
+        calm.forEach(one -> one.setDeltaMovement(Vec3.ZERO));
         Player bystander = helper.makeMockPlayer(GameType.SURVIVAL);
         bystander.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(CENTER.north(2))));
         helper.getLevel().addFreshEntity(bystander);
@@ -442,9 +649,13 @@ public class AreaPermissionGameTests {
             wearer.server.setPvpAllowed(pvp);
         }
         helper.assertTrue(near.getHealth() == near.getMaxHealth() - 5.0F && near.getDeltaMovement().length() > 0.1,
-                "the burst must reach the allowed cow, health " + near.getHealth());
-        helper.assertTrue(near.getLastHurtByMob() == wearer, "and name the wearer");
+                "the burst must reach the allowed zombie, health " + near.getHealth());
+        helper.assertTrue(near.getKillCredit() == wearer, "and name the wearer");
         assertUntouched(helper, refused);
+        calm.forEach(one -> {
+            assertUntouched(helper, one);
+            helper.assertTrue(one.getLastHurtByMob() == null, one + " must not turn on the wearer");
+        });
         helper.assertTrue(bystander.getDeltaMovement().equals(Vec3.ZERO), "without PvP it must not shove a player");
         bystander.discard();
         helper.succeed();
@@ -464,7 +675,7 @@ public class AreaPermissionGameTests {
             burst.afterHurt(ItemStack.EMPTY, helper.getLevel(), wearer, source);
         }
         assertUntouched(helper, near);
-        try (Guard guard = Guard.only(AttackEntityEvent.class, wearer, east(helper))) {
+        try (Guard guard = Guard.only(LivingIncomingDamageEvent.class, wearer, east(helper))) {
             burst.afterHurt(ItemStack.EMPTY, helper.getLevel(), wearer, source); // a burst refused for everybody stays ready
         }
         helper.assertTrue(near.isOnFire() && near.getDeltaMovement().length() > 0.1, "the burst must reach the allowed zombie");
@@ -516,6 +727,22 @@ public class AreaPermissionGameTests {
         helper.succeed();
     }
 
+    /** The Channeling modifier's lightning, asked for by its damage alone, as a mod with PvP rules does. */
+    @GameTest(template = "empty")
+    public static void channelingIsTheAttackersDoing(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, ForgeweaveItems.TOOL_PICKAXE.get());
+        Cow near = helper.spawnWithNoFreeWill(EntityType.COW, CENTER.west(2));
+        Cow refused = helper.spawnWithNoFreeWill(EntityType.COW, CENTER.east(2));
+        try (Guard guard = Guard.only(LivingIncomingDamageEvent.class, player, east(helper))) {
+            Channeling.strike(helper.getLevel(), near, player, false);
+            Channeling.strike(helper.getLevel(), refused, player, false);
+        }
+        helper.assertTrue(near.getHealth() == near.getMaxHealth() - Channeling.DAMAGE && near.getKillCredit() == player,
+                "the lightning must hurt the allowed cow and name the player, health " + near.getHealth() + ", by " + near.getKillCredit());
+        assertUntouched(helper, refused);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void traitsTeleportNobodyWhereTheyMayNot(GameTestHelper helper) {
         ServerPlayer player = holding(helper, ForgeweaveItems.TOOL_PICKAXE.get());
@@ -523,7 +750,16 @@ public class AreaPermissionGameTests {
         Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, CENTER.east());
         Vec3 cowAt = cow.position();
         Vec3 playerAt = player.position();
-        try (Guard guard = new Guard().refuse(EntityTeleportEvent.ChorusFruit.class, event -> event.getEntity() == cow || event.getEntity() == player)) {
+        int[] asked = {0};
+        try (Guard guard = new Guard().refuse(EntityTeleportEvent.ChorusFruit.class, event -> {
+            boolean ours = event.getEntity() == cow || event.getEntity() == player;
+            asked[0] += ours ? 1 : 0;
+            return ours;
+        })) {
+            while (asked[0] == 0) {
+                ForgeweaveTraits.RIFTSTEP.afterHit(player.getMainHandItem(), helper.getLevel(), player, cow);
+            }
+            helper.assertTrue(asked[0] == 1, "1 refusal must end the attempts of that hit, asked " + asked[0] + " times");
             for (int i = 0; i < 300; i++) {
                 ForgeweaveTraits.RIFTSTEP.afterHit(player.getMainHandItem(), helper.getLevel(), player, cow);
                 ForgeweaveTraits.ENDERCLEARANCE.onDefend(new CombatDefense(helper.getLevel(), player.getMainHandItem(), player, cow,

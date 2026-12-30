@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.trait;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import dev.gkissel.forgeweave.api.combat.CombatDefense;
 import dev.gkissel.forgeweave.api.combat.DefendedBlow;
 import dev.gkissel.forgeweave.api.trait.Trait;
+import dev.gkissel.forgeweave.combat.Bystanders;
 import dev.gkissel.forgeweave.combat.Protection;
 import dev.gkissel.forgeweave.combat.Refusal;
 import dev.gkissel.forgeweave.combat.SecondaryDamage;
@@ -31,7 +34,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
  * @param storedFraction how much of each blow goes into the store
  * @param threshold the store the eruption waits for, in damage
  * @param radius how far the eruption reaches
- * @param releaseFraction how much of the store each entity in range takes
+ * @param releaseFraction how much of the store each enemy in range takes
  */
 public record StoredRetaliation(float storedFraction, int threshold, double radius, float releaseFraction)
         implements Trait {
@@ -60,14 +63,14 @@ public record StoredRetaliation(float storedFraction, int threshold, double radi
             return;
         }
         piece.remove(ForgeweaveDataComponents.STORED_BLOW.get());
-        erupt(defense.level(), defense.defender(), stored * releaseFraction);
+        erupt(defense.level(), defense.defender(), defense.attacker(), stored * releaseFraction);
     }
 
-    private void erupt(ServerLevel level, LivingEntity wearer, float damage) {
+    private void erupt(ServerLevel level, LivingEntity wearer, @Nullable LivingEntity attacker, float damage) {
         DamageSource magic = SecondaryDamage.creditedTo(wearer, level.damageSources().magic());
         for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class,
                 wearer.getBoundingBox().inflate(radius))) {
-            if (nearby == wearer) {
+            if (!Bystanders.isAgainst(wearer, nearby) && !(nearby == attacker && Bystanders.canBeHurt(wearer, nearby))) {
                 continue;
             }
             try (Refusal refusal = Refusal.watch(wearer, nearby, magic)) {

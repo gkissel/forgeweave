@@ -61,9 +61,16 @@ public final class EntityShear {
         List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, area,
                 entity -> entity instanceof IShearable);
 
+        if (!AreaPermission.enterArea(player)) {
+            return shearAt(stack, player, target, hand);
+        }
         boolean shorn = false;
-        for (LivingEntity entity : candidates) {
-            shorn |= shear(stack, player, entity, (IShearable) entity, hand, entity != target);
+        try {
+            for (LivingEntity entity : candidates) {
+                shorn |= shear(stack, player, entity, (IShearable) entity, hand, entity != target);
+            }
+        } finally {
+            AreaPermission.leaveArea(player);
         }
         if (!shorn) {
             return InteractionResult.PASS;
@@ -86,7 +93,8 @@ public final class EntityShear {
             return false;
         }
         boolean isClient = level.isClientSide();
-        if (extra && !isClient && !AreaPermission.mayUseItemOn(player, hand, entity)) {
+        if (extra && !isClient && !(AreaPermission.mayUseItemOn(player, hand, entity)
+                && shearable.isShearable(player, stack, level, pos))) { // a listener may have shorn it itself
             return false;
         }
         List<ItemStack> drops = shearable.onSheared(player, stack, level, pos);

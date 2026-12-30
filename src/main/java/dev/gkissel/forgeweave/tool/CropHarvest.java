@@ -57,19 +57,23 @@ public final class CropHarvest {
         Player player = context.getPlayer();
         Level level = context.getLevel();
         ItemStack tool = context.getItemInHand();
-        if (player == null) {
+        if (player == null || !AreaPermission.enterArea(player)) {
             return InteractionResult.PASS;
         }
         BlockPos origin = context.getClickedPos();
         boolean harvested = false;
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (!ToolItem.isBroken(tool)) {
-                        harvested |= harvest(tool, level, player, origin.offset(x, y, z));
+        try {
+            for (int x = -1; x <= 1; x++) {
+                for (int y = -1; y <= 1; y++) {
+                    for (int z = -1; z <= 1; z++) {
+                        if (!ToolItem.isBroken(tool)) {
+                            harvested |= harvest(tool, level, player, origin.offset(x, y, z));
+                        }
                     }
                 }
             }
+        } finally {
+            AreaPermission.leaveArea(player);
         }
         if (!harvested) {
             return InteractionResult.PASS;
@@ -103,36 +107,32 @@ public final class CropHarvest {
             return false;
         }
         if (level instanceof ServerLevel serverLevel) {
-            if (!AreaPermission.mayBreak(serverLevel, pos, player)) {
-                return false;
-            }
             List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, null, player, tool);
             BlockState young = state.getBlock().defaultBlockState();
             boolean replanted = takeSeed(serverLevel, pos, state, drops);
-            if (replanted && !AreaPermission.mayPlace(serverLevel, pos, young, player)) {
+            // Upstream's `crop != state` guard: a mid-stalk sugar cane segment replants to the exact
+            // state it already had (its AGE growth-timer resets to the same 0 it started at), so
+            // nothing changes. There is nothing to ask, to charge or to earn, and the swing is free.
+            // A replanted wheat/nether wart always moves to a different age.
+            if (replanted && state.equals(young)) {
+                return true;
+            }
+            if (!AreaPermission.mayBreak(serverLevel, pos, player)
+                    || replanted && !AreaPermission.mayPlace(serverLevel, pos, young, player)
+                    || level.getBlockState(pos) != state) { // a listener took it, or put something else there
                 return false;
             }
-            boolean captured = serverLevel.captureBlockSnapshots;
-            serverLevel.captureBlockSnapshots = false; // both questions are answered, see the class javadoc
-            try {
+            AreaPermission.place(serverLevel, () -> {
                 if (replanted) {
                     serverLevel.setBlockAndUpdate(pos, young);
                 } else {
                     serverLevel.destroyBlock(pos, false);
                 }
-            } finally {
-                serverLevel.captureBlockSnapshots = captured;
-            }
+            });
             for (ItemStack drop : drops) {
                 Block.popResource(serverLevel, pos, drop);
             }
-            // Upstream's `crop != state` guard: a mid-stalk sugar cane segment replants to the exact
-            // state it already had (its AGE growth-timer resets to the same 0 it started at), so
-            // nothing actually changed and the swing is free. A replanted wheat/nether wart always
-            // moves to a different age, so this never skips their charge.
-            if (!replanted || !state.equals(young)) {
-                tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-            }
+            tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
             // M7-3 (issue #920, docs/SCOPE.md D-M7-10): upstream's onScythe grant, ModToolLeveling
             // (Tinkers' Tool Leveling, MIT, NOTICE.md) -- per harvested block, so both the kama's
             // single-block harvest and the scythe's 3x3x3 loop grant once each, same as upstream's

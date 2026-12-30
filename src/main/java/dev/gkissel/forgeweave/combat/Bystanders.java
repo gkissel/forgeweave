@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.combat;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
@@ -23,6 +24,14 @@ public final class Bystanders {
                 || other instanceof Mob mob && mob.getTarget() == self
                 || other instanceof Player && (self.getLastHurtByMob() == other || self.getLastHurtMob() == other
                         && self.tickCount - self.getLastHurtMobTimestamp() <= GRUDGE_TICKS));
+    }
+
+    /**
+     * {@link #isFoe}, for harm that {@code self} does not aim: it spares a monster that is calm until provoked,
+     * an enderman or a zombified piglin for example, unless it is after {@code self}.
+     */
+    public static boolean isAgainst(LivingEntity self, LivingEntity other) {
+        return isFoe(self, other) && !(other instanceof NeutralMob && other instanceof Mob mob && mob.getTarget() != self);
     }
 
     /** Whether {@code self} would be allowed to hurt {@code other}, and would not regret it. */

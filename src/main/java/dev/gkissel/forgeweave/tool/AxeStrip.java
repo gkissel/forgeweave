@@ -84,26 +84,31 @@ public final class AxeStrip {
             return InteractionResult.PASS;
         }
         InteractionResult result = transformOne(context, false);
-        if (player == null) {
+        if (player == null || result == InteractionResult.FAIL || !AreaPermission.enterArea(player)) {
             return result;
         }
         ItemStack stack = context.getItemInHand();
         BlockState originState = level.getBlockState(origin);
-        for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, originState, aoeShape)) {
-            if (ToolItem.isBroken(stack)) {
-                break;
+        try {
+            for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, originState, aoeShape)) {
+                if (ToolItem.isBroken(stack)) {
+                    break;
+                }
+                InteractionResult extra = transformOne(contextAt(context, pos), true);
+                if (!result.consumesAction() && extra != InteractionResult.FAIL) {
+                    result = extra;
+                }
             }
-            InteractionResult extra = transformOne(contextAt(context, pos), true);
-            if (!result.consumesAction()) {
-                result = extra;
-            }
+        } finally {
+            AreaPermission.leaveArea(player);
         }
         return result;
     }
 
     /**
      * Strips, scrapes or wipes one block -- the first of the three transforms that applies -- for one
-     * durability, or {@link InteractionResult#PASS} if none does. Issue #575's original body, now
+     * durability, {@link InteractionResult#PASS} if none does, or {@link InteractionResult#FAIL} if it is
+     * refused ({@link AreaPermission}). Issue #575's original body, now
      * {@link #transformAt}'s per-block step.
      */
     private static InteractionResult transformOne(UseOnContext context, boolean extra) {
@@ -116,15 +121,15 @@ public final class AxeStrip {
             if (transformed == null) {
                 continue;
             }
-            if (extra && !allowed(context, transformed)) {
-                return InteractionResult.PASS;
+            if (level instanceof ServerLevel server && !AreaPermission.mayTransform(server, context, state, transformed, extra)) {
+                return InteractionResult.FAIL;
             }
             level.playSound(player, pos, transform.sound(), SoundSource.BLOCKS, 1.0F, 1.0F);
             if (transform.particles() != NO_PARTICLES) {
                 level.levelEvent(player, transform.particles(), pos, 0);
             }
-            if (!level.isClientSide) {
-                level.setBlock(pos, transformed, 11);
+            if (level instanceof ServerLevel server) {
+                AreaPermission.place(server, () -> level.setBlock(pos, transformed, 11));
                 level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, transformed));
                 if (player != null) {
                     context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
@@ -139,16 +144,6 @@ public final class AxeStrip {
     private static boolean wantsToRaiseAShield(UseOnContext context, Player player) {
         return player != null && context.getHand() == InteractionHand.MAIN_HAND
                 && ReplacedGear.usable(player, player.getOffhandItem()).canPerformAction(ItemAbilities.SHIELD_BLOCK) && !player.isSecondaryUseActive();
-    }
-
-    /**
-     * Whether the click may also change {@code context}'s block, which is not the one the player clicked. NeoForge
-     * asks for the whole area at once when the click is over, but that question names the clicked block alone.
-     */
-    private static boolean allowed(UseOnContext context, BlockState result) {
-        return !(context.getLevel() instanceof ServerLevel level) || context.getPlayer() == null
-                || AreaPermission.mayUseItemOn(context.getPlayer(), context.getHand(), context.getClickedPos(), context.getClickedFace())
-                        && AreaPermission.mayPlace(level, context.getClickedPos(), result, context.getPlayer());
     }
 
     /** The same click, moved to another block of the area: same hand, same stack, same face. */

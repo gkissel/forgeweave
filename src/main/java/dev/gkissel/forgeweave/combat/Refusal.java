@@ -9,7 +9,9 @@ import net.minecraft.world.entity.player.Player;
 
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
@@ -66,18 +68,22 @@ public final class Refusal implements AutoCloseable {
 
     /**
      * Whether {@code author} may do something to {@code victim} that deals no damage, a fire or a shove alone.
-     * There is no {@code hurt} to ask then, so this asks what a swing at the victim would. Only a player is
-     * asked about.
+     * There is no {@code hurt} to ask then, so this asks what a swing at the victim would, the swing and its
+     * damage both, with 0 damage. Only a player is asked about.
      */
     public static boolean mayAffect(LivingEntity author, LivingEntity victim) {
         if (!(author instanceof Player player)) {
             return true;
         }
-        try (Refusal refusal = watch(player, victim, player.damageSources().playerAttack(player))) {
+        DamageSource swing = player.damageSources().playerAttack(player);
+        try (Refusal refusal = watch(player, victim, swing)) {
             if (!refusal.refused) {
                 asking = true;
                 try {
                     NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, victim));
+                    if (!refusal.refused) {
+                        CommonHooks.onEntityIncomingDamage(victim, new DamageContainer(swing, 0.0F));
+                    }
                 } finally {
                     asking = false;
                 }
@@ -86,7 +92,7 @@ public final class Refusal implements AutoCloseable {
         }
     }
 
-    /** Whether the {@link AttackEntityEvent} going round is only {@link #mayAffect}'s question. */
+    /** Whether the event going round is only {@link #mayAffect}'s question. */
     static boolean asking() {
         return asking;
     }
