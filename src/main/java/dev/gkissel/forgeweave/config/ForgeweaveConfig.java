@@ -1322,8 +1322,9 @@ public final class ForgeweaveConfig {
         GEAR_CONVERSION = builder
                 .comment("If true, a plain tool, weapon or armor piece on its own in a crafting grid becomes the",
                         "Forgeweave one: a head or plating of its material, the rest of wood. Its enchantments come",
-                        "along only while allowVanillaEnchanting is on. The item tag forgeweave:not_convertible",
-                        "refuses an item, and files under data/<pack>/forgeweave/gear_conversion add one.")
+                        "along only while allowVanillaEnchanting is on, but curses always do. The item tag",
+                        "forgeweave:not_convertible refuses an item, and files under",
+                        "data/<pack>/forgeweave/gear_conversion add one.")
                 .define("gearConversion", true);
         DISABLE_REPLACED_GEAR = builder
                 .comment("If true, vanilla gear that Forgeweave has its own version of stops working for players:",

@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.recipe;
 
 import java.lang.ref.WeakReference;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.HolderLookup;
@@ -40,9 +41,13 @@ public class GearConversionRecipe extends CustomRecipe {
     @Override
     public boolean matches(CraftingInput input, Level level) {
         ItemStack source = single(input);
-        return GearConversion.of(level.registryAccess(), source)
-                .filter(conversion -> conversion.warnings().isEmpty() || GearConversion.isWatched(level, source)).isPresent()
-                && !hasRecipeOfItsOwn(input, source, level);
+        return convert(level.registryAccess(), source).isPresent() && !hasRecipeOfItsOwn(input, source, level);
+    }
+
+    /** Asked again for the craft itself: a Crafter remembers which recipe an item had and does not ask {@link #matches} twice. */
+    private static Optional<GearConversion.Conversion> convert(HolderLookup.Provider registries, ItemStack source) {
+        return GearConversion.of(registries, source)
+                .filter(conversion -> conversion.warnings().isEmpty() || GearConversion.isWatched(source));
     }
 
     /** Whether any other recipe takes {@code source} alone. Asking them all takes as long as a craft that matches nothing. */
@@ -64,7 +69,7 @@ public class GearConversionRecipe extends CustomRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        return GearConversion.of(registries, single(input)).map(GearConversion.Conversion::output).orElse(ItemStack.EMPTY);
+        return convert(registries, single(input)).map(GearConversion.Conversion::output).orElse(ItemStack.EMPTY);
     }
 
     /** The only item in the grid, or none. */

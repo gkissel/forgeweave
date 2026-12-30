@@ -26,6 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.ItemTags;
@@ -51,11 +52,11 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
@@ -72,6 +73,7 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
+import dev.gkissel.forgeweave.tool.ToolMaterials;
 
 /**
  * What a plain tool, weapon or armor piece becomes when it is alone in a crafting grid: the Forgeweave one
@@ -127,7 +129,15 @@ public final class GearConversion {
     private static final Map<HolderLookup.Provider, Map<Item, Optional<Plan>>> PLANS = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** The gear an item becomes and the material of its head or plating. */
-    private record Plan(ToolAssemblyRecipes.Entry gear, ResourceLocation material) {}
+    private record Plan(ToolAssemblyRecipes.Entry gear, ResourceLocation material) {
+        List<ResourceLocation> parts() {
+            return gear.constants().parts().stream().map(slot -> switch (slot.role()) {
+                case HEAD, LIMB, PLATING, SHURIKEN_BLADE, ARROW_HEAD -> material;
+                case BOWSTRING -> STRING;
+                default -> WOOD;
+            }).toList();
+        }
+    }
 
     /**
      * @param output the converted item
@@ -149,21 +159,21 @@ public final class GearConversion {
 
     /** What {@code source} converts into, or empty if it does not. Never changes {@code source}. */
     public static Optional<Conversion> of(HolderLookup.Provider registries, ItemStack source) {
-        if (!enabled() || source.getMaxDamage() <= 0 || source.is(NOT_CONVERTIBLE) || ToolAssemblyRecipes.isAssembled(source)
+        return enabled() ? convert(registries, source) : Optional.empty();
+    }
+
+    /** {@link #of} without the option, for a client: it hears of a changed option only when it joins again. */
+    public static Optional<Conversion> convert(HolderLookup.Provider registries, ItemStack source) {
+        if (source.getMaxDamage() <= 0 || source.is(NOT_CONVERTIBLE) || ToolAssemblyRecipes.isAssembled(source)
                 || source.getComponentsPatch().entrySet().stream().anyMatch(entry -> !CARRIED.contains(entry.getKey()))) {
             return Optional.empty();
         }
-        Plan plan = PLANS.computeIfAbsent(registries, ignored -> new ConcurrentHashMap<>())
-                .computeIfAbsent(source.getItem(), item -> plan(registries, item)).orElse(null);
+        Plan plan = planFor(registries, source);
         if (plan == null || !ContentFamilies.toolEnabled(plan.gear()) || !MaterialFamily.materialEnabled(plan.material())) {
             return Optional.empty();
         }
         ToolAssemblyRecipes.Entry gear = plan.gear();
-        List<ResourceLocation> parts = gear.constants().parts().stream().map(slot -> switch (slot.role()) {
-            case HEAD, LIMB, PLATING, SHURIKEN_BLADE, ARROW_HEAD -> plan.material();
-            case BOWSTRING -> STRING;
-            default -> WOOD;
-        }).toList();
+        List<ResourceLocation> parts = plan.parts();
         // A pack can take a material away, or the stats a part reads. The assembly throws over the second.
         if (IntStream.range(0, parts.size()).anyMatch(slot -> MaterialDisplay.lookup(registries, parts.get(slot))
                 .filter(found -> found.hasStatsFor(gear.part(slot).kind())).isEmpty())) {
@@ -191,6 +201,12 @@ public final class GearConversion {
         return material == null ? Optional.empty() : Optional.of(new Plan(gear, material));
     }
 
+    @Nullable
+    private static Plan planFor(HolderLookup.Provider registries, ItemStack source) {
+        return PLANS.computeIfAbsent(registries, ignored -> new ConcurrentHashMap<>())
+                .computeIfAbsent(source.getItem(), item -> plan(registries, item)).orElse(null);
+    }
+
     /** What repairs an item is mostly tags, and those can change with a reload. */
     public static void onTagsUpdated(TagsUpdatedEvent event) {
         PLANS.clear();
@@ -200,27 +216,38 @@ public final class GearConversion {
     /**
      * Whether a player has {@code source}, this very stack, in an open crafting grid, and so sees in the result
      * slot what will be lost. A Crafter has no player to warn even while its screen is open, and no other
-     * machine is known to have one.
+     * machine is known to have one. What a player carries is on every screen and in no grid.
      */
-    static boolean isWatched(Level level, ItemStack source) {
-        return level.players().stream().map(player -> player.containerMenu)
+    static boolean isWatched(ItemStack source) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        return server != null && server.getPlayerList().getPlayers().stream().map(player -> player.containerMenu)
                 .filter(menu -> menu instanceof CraftingStationMenu || menu.slots.stream().anyMatch(ResultSlot.class::isInstance))
-                .anyMatch(menu -> menu.slots.stream().anyMatch(slot -> slot.getItem() == source));
+                .anyMatch(menu -> menu.slots.stream()
+                        .anyMatch(slot -> slot.getItem() == source && !(slot.container instanceof Inventory)));
     }
 
     /**
-     * The conversion that {@code hovered} shows the result of. Any slot that takes no items counts as a result
-     * slot, so other mods' crafting grids need no support of their own: what tells is that another slot of the
-     * same screen holds an item that converts into exactly this.
+     * What {@code hovered} should warn about, or empty if it shows no conversion. Any slot that takes no items
+     * counts as a result slot, so other mods' crafting grids need no support of their own: what tells is that
+     * another slot of the same screen holds the item this one is made from.
+     *
+     * <p>It compares the item with the result the server sent and asks no option, because a client does not
+     * hear when one changes.
      */
-    public static Optional<Conversion> preview(HolderLookup.Provider registries, AbstractContainerMenu menu, Slot hovered) {
+    public static Optional<List<Component>> preview(HolderLookup.Provider registries, AbstractContainerMenu menu, Slot hovered) {
         ItemStack result = hovered.getItem();
-        if (hovered.mayPlace(result)) {
+        if (hovered.mayPlace(result) || !result.has(ForgeweaveDataComponents.CONVERTED_PARTS.get())) {
             return Optional.empty();
         }
         return menu.slots.stream().filter(slot -> slot != hovered && slot.hasItem() && !(slot.container instanceof Inventory))
-                .flatMap(slot -> of(registries, slot.getItem()).stream())
-                .filter(conversion -> ItemStack.matches(conversion.output(), result)).findFirst();
+                .map(Slot::getItem).filter(source -> isMadeFrom(registries, result, source))
+                .findFirst().map(source -> warnings(source, result));
+    }
+
+    private static boolean isMadeFrom(HolderLookup.Provider registries, ItemStack result, ItemStack source) {
+        Plan plan = planFor(registries, source);
+        ToolMaterials materials = result.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        return plan != null && materials != null && result.is(plan.gear().tool().get()) && plan.parts().equals(materials.parts());
     }
 
     /** Every item that converts, one of each, in registry order. */
@@ -370,12 +397,13 @@ public final class GearConversion {
     /**
      * Whether {@code material} mines no deeper and protects no better than the item did. What an item
      * is mended with is not always what it is made of: chainmail takes iron ingots and is no iron plate.
-     * A tier that is not on our ladder cannot be compared, so it does not count as deep enough.
+     * A tier that is not on our ladder, the item's or the material's, cannot be compared, so nothing converts.
      */
     private static boolean isNoBetter(Item item, ToolConstants.Entry gear, Material material) {
         if (item instanceof TieredItem tiered) {
             int tier = ForgeweaveModifiers.tierIndexOf(tiered.getTier().getIncorrectBlocksForDrops());
-            return ForgeweaveModifiers.tierIndexOf(material.incorrectForTool()) <= tier;
+            int made = ForgeweaveModifiers.tierIndexOf(material.incorrectForTool());
+            return made >= 0 && made <= tier;
         }
         if (item instanceof ArmorItem armor) {
             return gear.category() == ToolConstants.Category.ARMOR && ArmorStats.piece(gear, material)
@@ -388,25 +416,50 @@ public final class GearConversion {
     // ------------------------------------------------------------------- what comes along
 
     private static Conversion finish(ItemStack source, ItemStack output, int parts) {
-        List<Component> warnings = new ArrayList<>();
         output.set(ForgeweaveDataComponents.CONVERTED_PARTS.get(), IntStream.range(0, parts).boxed().toList());
         // The same share of the durability, rounded against the player. Never the last point, which is Broken.
         int max = output.getMaxDamage();
         int damage = (int) Math.ceil((double) source.getDamageValue() * max / source.getMaxDamage());
         output.set(DataComponents.DAMAGE, Math.max(0, Math.min(damage, max - 2)));
-        if (max < source.getMaxDamage() * DURABILITY_WORTH_A_WARNING) {
-            warnings.add(Component.translatable("tooltip.forgeweave.gear_conversion.durability", source.getMaxDamage(), max));
-        }
-        if (source.getItem() instanceof HoeItem && output.is(ForgeweaveItems.TOOL_MATTOCK.get())) {
-            warnings.add(Component.translatable("tooltip.forgeweave.gear_conversion.hoe"));
-        }
         carry(DataComponents.CUSTOM_NAME, source, output);
         carry(DataComponents.REPAIR_COST, source, output);
         carry(DataComponents.FIRE_RESISTANT, source, output); // Netherite's: fire does not wear it down.
         if (output.getItem() instanceof ArmorPieceItem) {
             carry(DataComponents.TRIM, source, output);
         }
-        carryEnchantments(source, output, warnings);
+        carryEnchantments(source, output);
+        return new Conversion(output, warnings(source, output));
+    }
+
+    /**
+     * An enchantment comes along if the output takes it, which {@code allowVanillaEnchanting} off refuses for
+     * all of them. A curse always does.
+     */
+    private static void carryEnchantments(ItemStack source, ItemStack output) {
+        ItemEnchantments enchantments = source.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        ItemEnchantments.Mutable carried = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+            if (enchantment.is(EnchantmentTags.CURSE) || output.supportsEnchantment(enchantment)) {
+                carried.set(enchantment, enchantments.getLevel(enchantment));
+            }
+        }
+        output.set(DataComponents.ENCHANTMENTS, carried.toImmutable());
+    }
+
+    /** What {@code output} does worse than {@code source} or no longer has, read off the two items alone. */
+    private static List<Component> warnings(ItemStack source, ItemStack output) {
+        List<Component> warnings = new ArrayList<>();
+        int max = output.getMaxDamage();
+        if (max < source.getMaxDamage() * DURABILITY_WORTH_A_WARNING) {
+            warnings.add(Component.translatable("tooltip.forgeweave.gear_conversion.durability", source.getMaxDamage(), max));
+        }
+        if (source.getItem() instanceof HoeItem && output.is(ForgeweaveItems.TOOL_MATTOCK.get())) {
+            warnings.add(Component.translatable("tooltip.forgeweave.gear_conversion.hoe"));
+        }
+        ItemEnchantments carried = output.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        source.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet().stream()
+                .filter(entry -> carried.getLevel(entry.getKey()) < entry.getIntValue())
+                .forEach(entry -> warnings.add(lost(Enchantment.getFullname(entry.getKey(), entry.getIntValue()))));
         if (source.has(DataComponents.DYED_COLOR)) {
             warnings.add(lost(Component.translatable("tooltip.forgeweave.gear_conversion.dye")));
         }
@@ -417,29 +470,11 @@ public final class GearConversion {
         if (source.is(ItemTags.FREEZE_IMMUNE_WEARABLES) && !ArmorPieceItem.isLeatherPlated(output)) {
             warnings.add(lost(Component.translatable("tooltip.forgeweave.gear_conversion.warmth")));
         }
-        return new Conversion(output, List.copyOf(warnings));
+        return List.copyOf(warnings);
     }
 
     private static Component lost(Component what) {
         return Component.translatable("tooltip.forgeweave.gear_conversion.lost", what);
-    }
-
-    /**
-     * An enchantment comes along if the output takes it, which {@code allowVanillaEnchanting} off refuses for
-     * all of them. A curse always does.
-     */
-    private static void carryEnchantments(ItemStack source, ItemStack output, List<Component> warnings) {
-        ItemEnchantments enchantments = source.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        ItemEnchantments.Mutable carried = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
-            int level = enchantments.getLevel(enchantment);
-            if (enchantment.is(EnchantmentTags.CURSE) || output.supportsEnchantment(enchantment)) {
-                carried.set(enchantment, level);
-            } else {
-                warnings.add(lost(Enchantment.getFullname(enchantment, level)));
-            }
-        }
-        output.set(DataComponents.ENCHANTMENTS, carried.toImmutable());
     }
 
     private static <T> void carry(DataComponentType<T> type, ItemStack from, ItemStack to) {

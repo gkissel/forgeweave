@@ -35,12 +35,12 @@ public final class GearConversionTooltip {
             return;
         }
         GearConversion.preview(minecraft.level.registryAccess(), screen.getMenu(), screen.getSlotUnderMouse())
-                .ifPresent(conversion -> event.getToolTip().addAll(lines(conversion)));
+                .ifPresent(warnings -> event.getToolTip().addAll(lines(warnings)));
     }
 
     /** What the player reads: each warning in red, and what becomes of the parts. */
-    public static List<Component> lines(GearConversion.Conversion conversion) {
-        return Stream.concat(conversion.warnings().stream().map(warning -> warning.copy().withStyle(ChatFormatting.RED)),
+    public static List<Component> lines(List<Component> warnings) {
+        return Stream.concat(warnings.stream().map(warning -> warning.copy().withStyle(ChatFormatting.RED)),
                 Stream.of(Component.translatable("tooltip.forgeweave.gear_conversion.parts").withStyle(ChatFormatting.GRAY)))
                 .<Component>map(line -> line).toList();
     }

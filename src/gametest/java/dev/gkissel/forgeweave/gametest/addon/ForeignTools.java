@@ -25,6 +25,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
@@ -111,6 +112,11 @@ public final class ForeignTools {
     public static final DeferredItem<Item> STRANGE_PICKAXE = ITEMS.registerItem("strange_pickaxe", properties ->
             new PickaxeItem(new SimpleTier(TagKey.create(Registries.BLOCK,
                     ResourceLocation.fromNamespaceAndPath(GameTestAddon.NAMESPACE, "incorrect_for_foreign_tool")), 800, 7.0F, 3.0F, 12, () -> STEEL), properties));
+
+    /** Made of the addon's own material, whose tier is not on Forgeweave's ladder. */
+    public static final DeferredItem<Item> ALLOY_PICKAXE = ITEMS.registerItem("alloy_pickaxe", properties ->
+            new PickaxeItem(new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 800, 7.0F, 3.0F, 12,
+                    () -> Ingredient.of(Items.RECOVERY_COMPASS)), properties));
 
     /** Warm for the wearer, by vanilla's tag. The plate it becomes is not. */
     public static final DeferredItem<Item> LINED_CHESTPLATE = ITEMS.registerItem("lined_chestplate", properties -> armor(8, properties));

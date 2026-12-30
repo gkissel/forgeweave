@@ -257,13 +257,56 @@ public class GearConversionGameTests {
         helper.succeed();
     }
 
+    /**
+     * A client hears of a changed option only when it joins again, so what the preview says comes from the two
+     * items and not from the client's options.
+     */
+    @GameTest(template = "empty")
+    public static void thePreviewAsksNoOption(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        CraftingMenu menu = table(helper, player);
+        menu.getSlot(5).set(enchantedSword(helper)); // Made with allowVanillaEnchanting off.
+        with(ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING, true, () -> with(ForgeweaveConfig.GEAR_CONVERSION, false, () ->
+                helper.assertValueEqual(GearConversion.preview(registries(helper), menu, menu.getSlot(0))
+                                .map(lines -> lines.stream().map(Component::getString).toList()),
+                        Optional.of(List.of("Will be lost: Sharpness III")), "warnings with other options than the server had")));
+        with(ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING, true, () -> menu.getSlot(5).set(enchantedSword(helper)));
+        helper.assertValueEqual(GearConversion.preview(registries(helper), menu, menu.getSlot(0)), Optional.of(List.of()),
+                "warnings for a sword that kept its enchantment");
+        helper.succeed();
+    }
+
+    /** What a player carries is on the screen of a crafting table too, but nobody is about to craft with it. */
+    @GameTest(template = "empty")
+    public static void theInventoryIsNoGrid(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack carried = enchantedSword(helper);
+        player.getInventory().setItem(3, carried);
+        table(helper, player);
+        helper.assertTrue(craftUnseen(helper, player.getInventory().getItem(3)).isEmpty(), "a carried sword must not convert elsewhere");
+        helper.succeed();
+    }
+
+    /** A Crafter remembers that an item had this recipe. It still may not lose anything once an option changes. */
+    @GameTest(template = "empty")
+    public static void aCrafterThatRemembersLosesNothing(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, Blocks.CRAFTER);
+        CrafterBlockEntity crafter = helper.getBlockEntity(pos);
+        with(ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING, true, () -> helper.assertTrue(
+                crafted(helper, crafter, enchantedSword(helper)).isEnchanted(), "with nothing to lose it converts"));
+        ItemStack made = crafted(helper, crafter, enchantedSword(helper));
+        helper.assertTrue(made.isEmpty(), "now it must not, got " + made);
+        helper.succeed();
+    }
+
     /** The preview finds the item behind a result slot in the vanilla table, and nothing behind a chest slot. */
     @GameTest(template = "empty")
     public static void thePreviewKnowsAResultSlot(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         CraftingMenu menu = table(helper, player);
         menu.getSlot(5).set(enchantedSword(helper));
-        helper.assertValueEqual(GearConversion.preview(registries(helper), menu, menu.getSlot(0)).map(made -> made.warnings().size()),
+        helper.assertValueEqual(GearConversion.preview(registries(helper), menu, menu.getSlot(0)).map(List::size),
                 Optional.of(1), "warnings at the result slot");
         ItemStack made = menu.getSlot(0).getItem().copy();
         SimpleContainer container = new SimpleContainer(27);
@@ -518,7 +561,7 @@ public class GearConversionGameTests {
     @GameTest(template = "empty")
     public static void anotherModsSpecialGearStaysWhatItIs(GameTestHelper helper) {
         for (String item : List.of("blink_pickaxe", "steel_dagger", "steel_pike", "powered_pickaxe", "studded_coat",
-                "eternal_pickaxe", "tasty_pickaxe", "storied_pickaxe", "steel_paxel", "strange_pickaxe")) {
+                "eternal_pickaxe", "tasty_pickaxe", "storied_pickaxe", "steel_paxel", "strange_pickaxe", "alloy_pickaxe")) {
             assertStays(helper, new ItemStack(foreign(item)), item);
         }
         helper.succeed();
