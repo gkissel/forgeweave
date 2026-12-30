@@ -49,8 +49,8 @@ final class PlannerChoices {
                 case DURABILITY -> built.getOrDefault(DataComponents.MAX_DAMAGE, 0);
                 case MINING_SPEED -> tool == null ? 0.0F : tool.miningSpeed();
                 case ATTACK -> tool == null ? 0.0F : tool.attackDamage();
-                case ARMOR -> armor == null ? 0.0F : armor.armor();
-                case TOUGHNESS -> armor == null ? 0.0F : armor.toughness();
+                case ARMOR -> armor == null ? 0.0F : StationText.worn(armor.armor());
+                case TOUGHNESS -> armor == null ? 0.0F : StationText.worn(armor.toughness());
             };
         }
     }
