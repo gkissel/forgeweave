@@ -1,21 +1,16 @@
 **This is a beta for Fabric.** Back up your world before you add it, and report what breaks on [GitHub](https://github.com/gkissel/forgeweave/issues).
 
-It has the content of Forgeweave 1.3.4. You need Fabric Loader and Fabric API. Ids and saved data are the same as in the NeoForge version, and worlds from the first beta open as they are.
+It has the content of Forgeweave 1.3.5. You need Fabric Loader and Fabric API. Ids and saved data are the same as in the NeoForge version, and worlds from the earlier betas open as they are.
 
-New since the first beta:
+New since the second beta:
 
-- Every solid material that makes a tool head makes light and heavy armor too: wood, stone, flint, bone, slime, prismarine and more.
-- Diamond is a tool and armor material. You carve it at the Part Builder and it never melts.
-- The Part Builder says why a material can't make a part, and shows armor stats.
-- Worn armor shows the finish of its material: grain on wood, chips on stone, a shine on metal.
-- The mortar of a smeltery's blocks moves slowly, in a different way for each tier. The Animated Smeltery Bricks option turns it off.
-- The coil of the energized tank shows its charge, whether it heats and whether it is in overdrive.
-- Arrows from the Tool Station earn experience and levels. An arrow or shuriken you pick up refills a stack made of the same materials.
-- All Tool Forge buttons fit on 1 page. Small windows still have pages.
-- Swapping the part that pays for repairs on a damaged tool or armor piece uses it up. The station warns you in red before you swap.
-- Raw cobalt and raw ardite have storage blocks.
-- Other mods see the real attack damage and armor of Forgeweave gear.
-- A soulbound tool stays with you when a graves mod buries your other items.
+- Forgeweave is in Brazilian Portuguese: items, screens, tooltips and the whole guide book. Simplified Chinese has every text again. Most config descriptions are still in English.
+- A filled Dusk Cage shows the mob's own name when it has one, such as "Dusk Cage (Fred)". The tooltip still says what kind of mob it is.
+- Tool handles made of Murkiron give 2 traits they were missing. Duskgrasp puts 5 seconds of Darkness on what you hit. Dusksnare catches a mob that is not a boss in a Dusk Cage when a sneaking hit leaves it at 15% health or less. Tools you already have get both.
+- A full set of heavy armor gives all the armor its pieces add up to. Many sets gain 1 armor: iron goes from 20 to 21 and diamond from 27 to 28. No set loses any.
+- When 2 smelteries of different tiers share a wall, the shared blocks keep the look of the smeltery that formed first. They used to change back and forth.
+- Dropped tools and parts keep their owner, pickup delay and position.
+- The text of the `oreToIngotRatio` option says what the number does. Yields are the same.
 
 What is missing or different compared with NeoForge:
 

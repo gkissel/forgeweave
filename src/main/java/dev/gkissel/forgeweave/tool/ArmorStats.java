@@ -134,6 +134,20 @@ public record ArmorStats(float armor, float toughness, float knockbackResistance
                 Math.max(0.0F, plating.knockbackResistance() - now.knockbackResistance()));
     }
 
+    /**
+     * {@code value} as an attribute amount that adds up right over a set. Vanilla cuts the armor total down
+     * to a whole number, and most decimals have no exact float: a heavy iron set's 2.8, 8.4, 7 and 2.8 make
+     * 20.9999995 as floats, which counts as 20.
+     *
+     * <p>This takes the decimal the float stands for (five places) and rounds it up to a multiple of 2^-20.
+     * Such multiples add up without error in any order, and each is less than a millionth over its decimal.
+     * The plain decimal as a double is not enough: 4 + 9.2 + 7.6 + 4.2 still ends up just under 25.
+     */
+    public static double attributeAmount(float value) {
+        double decimal = Math.round(value * 100_000.0) / 100_000.0;
+        return Math.ceil(decimal * 0x1p20) / 0x1p20;
+    }
+
     /** What a number of the maille or the large plate is worth beside the plating's own. */
     static float weigh(float plating, float other) {
         return other >= plating ? other : plating - (plating - other) * WORSE_PART_SHARE;

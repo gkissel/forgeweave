@@ -6,6 +6,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -24,6 +25,9 @@ import net.minecraft.resources.Identifier;
  * matching {@code ForgeweaveLanguageProvider}'s explicit entries.
  */
 public final class MaterialDisplay {
+
+    /** "&lt;material&gt; &lt;item&gt;", in the order the player's language puts them. */
+    private static final String PART_NAME = "tooltip.forgeweave.part_name";
 
     public static Optional<Material> lookup(@Nullable HolderLookup.Provider registries, Identifier materialId) {
         if (registries == null) {
@@ -72,6 +76,10 @@ public final class MaterialDisplay {
      * made here by {@code translatableWithFallback} instead, which means the prefix entry gets both
      * arguments -- {@code %1$s} the material name, {@code %2$s} the item name -- and a material
      * with no entry falls back to the {@code "%s %s"} upstream builds by hand.
+     *
+     * <p>That fallback is fixed text, so it cannot follow a language that names the item first
+     * ("Picareta de Cobalto"). Where the language says the prefix entry is absent, {@link #PART_NAME}
+     * carries the order instead.
      */
     public static MutableComponent prefixed(List<Identifier> materialIds, Component itemName) {
         List<Identifier> distinct = materialIds.stream().distinct().toList();
@@ -80,9 +88,12 @@ public final class MaterialDisplay {
         }
         if (distinct.size() == 1) {
             Identifier materialId = distinct.get(0);
-            return Component.translatableWithFallback(
-                    "material." + materialId.getNamespace() + "." + materialId.getPath() + ".prefix",
-                    "%s %s", plainName(materialId), itemName);
+            String prefix = "material." + materialId.getNamespace() + "." + materialId.getPath() + ".prefix";
+            Language language = Language.getInstance();
+            if (!language.has(prefix) && language.has(PART_NAME)) {
+                return Component.translatable(PART_NAME, plainName(materialId), itemName);
+            }
+            return Component.translatableWithFallback(prefix, "%s %s", plainName(materialId), itemName);
         }
         MutableComponent names = plainName(distinct.get(0));
         for (Identifier materialId : distinct.subList(1, distinct.size())) {
@@ -90,7 +101,7 @@ public final class MaterialDisplay {
         }
         // Same "<material> <item>" join the fallback above spells out, and the one the per-part
         // tooltip lines already use -- one key so a language reorders both at once.
-        return Component.translatableWithFallback("tooltip.forgeweave.part_name", "%s %s", names, itemName);
+        return Component.translatableWithFallback(PART_NAME, "%s %s", names, itemName);
     }
 
     private MaterialDisplay() {}
