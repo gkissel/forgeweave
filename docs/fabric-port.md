@@ -64,6 +64,10 @@ NeoForge 26.4.1 lets players, mobs and dropped items move in our fluids as in wa
 
 `TierSpread` hears of a new block state through `IBlockExtension.onBlockStateChange`. On Fabric the method is called `forgeweave$onBlockStateChange`, and `calls.txt` renames it. `AddedMethods` leaves it out of `Block`: a method in the class would win over the one in `TierSpread.Wearer`, and nothing would play.
 
+### Attributes other mods read
+
+`StoredAttributes` answers a read of a stack's attribute component with the numbers of our gear, but without its reach on entities. On NeoForge the game takes another way to the same numbers, which `ItemStackExtensionMixin` keeps as it was. On Fabric the game's own `ItemStack.forEachModifier` reads the component, so `ItemHooks.attributes` looks at what is really stored. `EquippedAttributesGameTests` equips a sword and a set on both loaders and finds each number once.
+
 ### The moving bricks
 
 `IdleBricks` and `IdleModel` are shared. On Fabric, `ModelManagerMixin` stands in for `ModelEvent.ModifyBakingResult` and `TextureAtlasMixin` for `TextureAtlasStitchedEvent`. `DelegateBlockStateModel` wraps a block's model and hears where the block is, from which the strip is picked. `play.py bricks` films the same wall on both loaders. Fabric runs fewer strips, 124 against 139, because its renderer never asks for faces nobody can see. The same pixels move.
@@ -89,7 +93,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Build | `./gradlew :build` | `./gradlew :fabric:build` |
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
-| GameTests | 1,997 pass on Fabric, 2,000 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| GameTests | 2,046 pass on each loader. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 9 of its own |
 | Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
 | Client tests | | `scripts/fabric-client-headless.sh` |
 
@@ -99,15 +103,15 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 ## Status
 
-Counted on 2026-12-29.
+Counted on 2026-12-29, with the content of 1.3.4.
 
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works, in CI too |
-| Shared code | 663 of the root's 758 Java files outside the GameTests, from one copy. The other 95 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
-| Only for Fabric | 258 Java files, 12,300 lines, 61 of them mixins |
-| Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same 3,026 recipes, 84 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | 1,997 pass on Fabric, 2,000 on NeoForge. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 6 of its own |
+| Shared code | 670 of the root's 767 Java files outside the GameTests, from one copy. The other 97 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
+| Only for Fabric | 263 Java files, 12,500 lines, 64 of them mixins |
+| Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same recipes, 85 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
+| GameTests | 2,046 pass on each loader. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 9 of its own |
 | The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
 | Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
 | Stations, planner, guide book | Work, same as above |
@@ -119,7 +123,7 @@ Counted on 2026-12-29.
 
 ## Played with the built jar
 
-`scripts/compat/play/play.py` puts the jar into ordinary clients and an ordinary dedicated server, with no development setup, and plays through the keys, the mouse and the menus. All of this ran on 26.4.1 on 2026-12-28 and 29.
+`scripts/compat/play/play.py` puts the jar into ordinary clients and an ordinary dedicated server, with no development setup, and plays through the keys, the mouse and the menus. The rows without a date ran for the first beta, on 26.4.1 on 2026-12-28 and 29.
 
 | What | Result |
 | --- | --- |
@@ -129,6 +133,7 @@ Counted on 2026-12-29.
 | `shaders` | Smeltery, molten metal, armor and the tier change with Sodium, Iris and the BSL shader pack |
 | `modpack` | The 49 mods of `packs/fabric-popular.txt`: the stations and the smeltery open, a grave gives every piece back once, a backpack keeps a tool as it is, and Veinminer takes a vein of 10 ores with our pickaxe as with a vanilla one |
 | `computer` | All 54 checks of a CC: Tweaked computer and a turtle at a smeltery |
+| `upgrade`, 2026-12-29, for the second beta | A world made by the public jar of the first beta opens in this one: 1,252 items, 316 kinds of blocks, 88 save fixtures, a working smeltery and an armor stand in a set. Every block state, block entity and entity in the region files is the same, but for the energized tank's new look |
 | Memory | The server held 244 MB after a collection at the start of the survival run and 250 MB at its end |
 
 Speed, three runs each with the loaders taking turns on a PC that was doing other work. `play.py speed` repeats it.
