@@ -29,7 +29,7 @@ All part, assembly, and repair recipes are visible in JEI.
 | Parts (5) | pickaxe head, shovel head, axe head, tool binding, tool handle |
 | Blocks (6) | Part Builder, Tool Station, Crafting Station, Stencil Table, Pattern Chest, Part Chest |
 | Items | blank pattern + 5 part patterns + per-material shards |
-| UI (4) | Part Builder GUI, Tool Station GUI, Crafting Station GUI (each with an attached-chest side panel), Stencil Table GUI (pattern selection) |
+| UI (4) | Part Builder GUI and Crafting Station GUI (each with an attached-chest side panel), Tool Station GUI (no side panel, as in 1.12: maintainer decision, 2026-12-30), Stencil Table GUI (pattern selection) |
 | Config | `allowVanillaEnchanting` (default `false`) |
 | Recipes | vanilla-table recipes for blocks/patterns; part, assembly, and repair recipes in-station |
 
