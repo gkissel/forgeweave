@@ -37,6 +37,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -4657,7 +4658,8 @@ public final class ForgeweaveTraits {
 
     /**
      * {@code ticks} of winding up a throw, shortened by {@link Trait#wielderSpeedBonus}. For a weapon that
-     * is held and let go: ask with the same {@code ticks} for the throw itself and for the pose.
+     * is held and let go: ask with the same {@code ticks} for the throw itself and for the pose. Nothing
+     * asks yet. The kunai, the francisca and the trident will (issues #1499 and #1326).
      */
     public static int windUpTicks(ItemStack stack, LivingEntity wielder, int ticks) {
         return wielder instanceof Player player ? Mth.ceil(ticks / (1.0F + wielderSpeedBonus(stack, player))) : ticks;
@@ -4758,9 +4760,13 @@ public final class ForgeweaveTraits {
     /**
      * Whether somebody or something struck: an attacker, a projectile or an explosion. Poison, Wither,
      * hunger, fire, a fall and drowning are none, and must not be held back: poison and hunger look at the
-     * health that is left to know when to stop, and a part still to come would kill after they did.
+     * health that is left to know when to stop, and a part still to come would kill after they did. Magic
+     * that names somebody and nothing that carried it is an effect at work, as our bleeding is.
      */
     private static boolean isBlow(DamageSource source) {
+        if (source.is(DamageTypes.INDIRECT_MAGIC) && source.getDirectEntity() == null) {
+            return false;
+        }
         return source.getEntity() != null || source.getDirectEntity() != null
                 || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION);
     }

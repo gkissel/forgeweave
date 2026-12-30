@@ -1,10 +1,12 @@
 package dev.gkissel.forgeweave.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import net.minecraft.server.level.ServerPlayer;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
@@ -12,9 +14,9 @@ import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
 
-    @ModifyArg(method = "checkMovementStatistics",
+    @WrapOperation(method = "checkMovementStatistics", require = 0,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;causeFoodExhaustion(F)V"))
-    private float forgeweave$saveExhaustion(float exhaustion) {
-        return ForgeweaveTraits.exhaustion((ServerPlayer) (Object) this, exhaustion);
+    private void forgeweave$saveExhaustion(ServerPlayer player, float exhaustion, Operation<Void> original) {
+        original.call(player, ForgeweaveTraits.exhaustion(player, exhaustion));
     }
 }

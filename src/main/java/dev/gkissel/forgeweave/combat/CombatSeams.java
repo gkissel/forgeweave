@@ -517,6 +517,9 @@ public final class CombatSeams {
 
     /** Registered on the game event bus in {@code Forgeweave}. See the class javadoc's table. */
     public static void onDamageDealt(LivingDamageEvent.Post event) {
+        if (event.getEntity().isDeadOrDying()) {
+            DamageDebt.forgive(event.getEntity());
+        }
         weaponLanded(event);
         if (event.getEntity().level() instanceof ServerLevel level && !event.getEntity().isDeadOrDying()
                 && event.getNewDamage() > 0.0F && !event.getSource().is(DamageDebt.DELAYED)) {

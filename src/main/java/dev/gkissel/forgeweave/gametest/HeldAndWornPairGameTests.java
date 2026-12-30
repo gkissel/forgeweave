@@ -44,13 +44,16 @@ import net.minecraft.world.scores.Scoreboard;
 
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.combat.BleedEffect;
 import dev.gkissel.forgeweave.combat.Bystanders;
 import dev.gkissel.forgeweave.combat.DamageDebt;
+import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -644,6 +647,10 @@ public class HeldAndWornPairGameTests {
             near(helper, taken(wearer, slow, BLOW), BLOW, slow.getMsgId() + " arrives whole");
             near(helper, debt(wearer), 0.0F, slow.getMsgId() + " leaves nothing for later");
         }
+        heal(wearer);
+        wearer.setLastHurtByMob(attacker);
+        ForgeweaveMobEffects.BLEED.value().applyEffectTick(wearer, 0);
+        near(helper, lost(wearer), BleedEffect.DAMAGE_PER_TICK, "our own bleeding arrives whole");
         AbstractArrow arrow = ((ArrowItem) Items.ARROW).createArrow(helper.getLevel(), new ItemStack(Items.ARROW), attacker, null);
         for (DamageSource blow : List.of(sources.mobAttack(attacker), sources.arrow(arrow, null), sources.arrow(arrow, attacker),
                 sources.explosion(null, null), sources.explosion(attacker, attacker), sources.indirectMagic(attacker, attacker))) {
@@ -678,6 +685,39 @@ public class HeldAndWornPairGameTests {
         }).thenExecuteAfter(25, () -> {
             helper.assertTrue(later.isAlive() && later.getMainHandItem().isEmpty(), "the totem answers the late part");
             near(helper, debt(later), 0.0F, "what was still to come");
+            discard(attacker, atOnce, later);
+        }).thenSucceed();
+    }
+
+    /** Any other way back from 0 health forgives it as the totem does, for a blow and for a late part. */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void anyWayBackFromDeathForgivesTheDebt(GameTestHelper helper) {
+        Mob attacker = dummy(helper, EntityType.HUSK, 1);
+        DamageSource source = helper.getLevel().damageSources().mobAttack(attacker);
+        Mob atOnce = dressed(helper, 3);
+        Mob later = dressed(helper, 5);
+        Consumer<LivingDeathEvent> charm = event -> {
+            if (event.getEntity() == atOnce || event.getEntity() == later) {
+                event.setCanceled(true);
+                event.getEntity().setHealth(1.0F);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(LivingDeathEvent.class, charm);
+        for (Mob mortal : List.of(atOnce, later)) {
+            mortal.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20.0);
+        }
+        helper.startSequence().thenExecute(() -> {
+            heal(atOnce);
+            atOnce.hurt(source, 40.0F);
+            near(helper, atOnce.getHealth(), 1.0F, "health after the charm");
+            near(helper, debt(atOnce), 0.0F, "what the blow still owed");
+            heal(later);
+            later.hurt(source, 29.0F);
+            near(helper, debt(later), 9.28F, "the late part of a blow of 29");
+        }).thenExecuteAfter(25, () -> {
+            near(helper, later.getHealth(), 1.0F, "health after the charm answers the late part");
+            near(helper, debt(later), 0.0F, "what was still to come");
+            NeoForge.EVENT_BUS.unregister(charm);
             discard(attacker, atOnce, later);
         }).thenSucceed();
     }

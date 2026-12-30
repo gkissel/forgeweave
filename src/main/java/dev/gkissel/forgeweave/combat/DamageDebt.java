@@ -21,7 +21,6 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -32,8 +31,8 @@ import dev.gkissel.forgeweave.trait.DelayDamage;
  * The part of past blows that {@link DelayDamage} held back and that still has to arrive.
  *
  * <p>It is on the wearer and not on the armor, and it is saved with them: taking the piece off, changing
- * dimension or leaving the game does not make it go away. Dying does, and so does a totem: all of the debt
- * goes with it, or it would only buy the seconds until the next payment. A payment is damage of its own type,
+ * dimension or leaving the game does not make it go away. Running out of health does, and
+ * so a totem or another way back starts free: it would only buy the seconds until the next payment. A payment is damage of its own type,
  * which has been through armor once already and skips it, and {@code CombatSeams} keeps every trait out
  * of it. Absorption takes it first, as with any damage.
  *
@@ -107,9 +106,9 @@ public final class DamageDebt {
         }
     }
 
-    /** Registered at the lowest priority in {@code Forgeweave}, for a totem that nobody stopped. */
-    public static void onUseTotem(LivingUseTotemEvent event) {
-        event.getEntity().getExistingData(ForgeweaveAttachments.DAMAGE_DEBT.get()).ifPresent(debt -> debt.parts.clear());
+    /** Drops everything {@code wearer} still owes. Called once their health has reached 0, whatever saves them after. */
+    static void forgive(LivingEntity wearer) {
+        wearer.getExistingData(ForgeweaveAttachments.DAMAGE_DEBT.get()).ifPresent(debt -> debt.parts.clear());
     }
 
     private void tick(LivingEntity wearer, ServerLevel level) {

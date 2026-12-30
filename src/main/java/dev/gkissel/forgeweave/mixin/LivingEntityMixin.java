@@ -10,7 +10,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
-/** The way in for {@code Trait#harmfulEffectCut}: NeoForge's effect events cannot replace the effect. */
+/**
+ * The way in for {@code Trait#harmfulEffectCut}: NeoForge's effect events cannot replace the effect. It changes
+ * the argument at the head of the method and takes no instruction from another mod.
+ */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 
