@@ -87,6 +87,32 @@ public final class JeiScreenshotHarness {
         return true;
     }
 
+    /** Opens only how the Tool Forge or Tool Station puts {@code tool} together. False with no such recipe. */
+    public static boolean openAssembly(ItemStack tool) {
+        return openOnly(AssemblyCategory.LARGE_TYPE, RecipeIngredientRole.OUTPUT, tool)
+                || openOnly(AssemblyCategory.TYPE, RecipeIngredientRole.OUTPUT, tool);
+    }
+
+    /** Opens only the modifiers that take {@code reagent}. False if there is none. */
+    public static boolean openModifiers(ItemStack reagent) {
+        return openOnly(ModifierApplicationCategory.TYPE, RecipeIngredientRole.INPUT, reagent);
+    }
+
+    private static <T> boolean openOnly(RecipeType<T> type, RecipeIngredientRole role, ItemStack stack) {
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
+        if (runtime == null) {
+            return false;
+        }
+        List<IFocus<?>> focus = List.of(runtime.getJeiHelpers().getFocusFactory()
+                .createFocus(role, VanillaTypes.ITEM_STACK, stack));
+        List<T> recipes = runtime.getRecipeManager().createRecipeLookup(type).limitFocus(focus).get().toList();
+        if (recipes.isEmpty()) {
+            return false;
+        }
+        runtime.getRecipesGui().showRecipes(runtime.getRecipeManager().getRecipeCategory(type), recipes, focus);
+        return true;
+    }
+
     /** Types {@code text} into JEI's search box, so its list shows what a player finds with it. */
     public static boolean search(String text) {
         IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();

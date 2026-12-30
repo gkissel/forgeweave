@@ -319,7 +319,7 @@ public final class ForgeweaveAdvancementProvider implements DataProvider {
         bow.task("melee/polearm", "polearm", tool(ForgeweaveItems.TOOL_SPEAR, "wood", "iron", "iron"))
                 .needs(MELEE).whenOff(RANGED, firstTool)
                 .criterion("has_item", owns(anyOf(ForgeweaveItems.TOOL_SPEAR,
-                        ForgeweaveItems.TOOL_HALBERD, ForgeweaveItems.TOOL_GLAIVE)));
+                        ForgeweaveItems.TOOL_HALBERD, ForgeweaveItems.TOOL_GLAIVE, ForgeweaveItems.TOOL_TRIDENT)));
     }
 
     /** From the seared brick to the first cast part, which it returns, and the branches that grow on the way. */

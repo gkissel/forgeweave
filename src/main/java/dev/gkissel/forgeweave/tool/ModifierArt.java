@@ -75,7 +75,9 @@ public final class ModifierArt {
         }
         // #1261: the spear's overlays are drawn for it (scripts/generate_spear_art.py). It has no donor
         // tool, so there is nothing derived about them and they sit with its layers.
-        String directory = tool.equals(ToolConstants.SPEAR.id()) ? MARKS : "derived/tools/mods/";
+        // The trident's (#1326) come from scripts/generate_trident_art.py.
+        boolean ownArt = tool.equals(ToolConstants.SPEAR.id()) || tool.equals(ToolConstants.TRIDENT.id());
+        String directory = ownArt ? MARKS : "derived/tools/mods/";
         return directory + tool + "_" + family.getPath();
     }
 
@@ -118,6 +120,7 @@ public final class ModifierArt {
             "warmace_fins", "spear_fins",
             // #1261: a melee weapon, so blasting, fins and fortification never reach it.
             "halberd_blasting", "halberd_fins", "halberd_fortification",
+            "trident_blasting", "trident_fins", "trident_fortification",
             "shortbow_fins", "longbow_fins", "crossbow_fins",
             // #448: items/shuriken/ ships every other applicable overlay but no mod_haste.png at the
             // pinned commit -- an upstream art absence, mirrored not patched. Blasting/fortification
@@ -184,7 +187,7 @@ public final class ModifierArt {
             "crossbow_haste_draw1", "crossbow_haste_draw2", "crossbow_haste_draw3",
             "crossbow_sharpness_draw2", "crossbow_sharpness_draw3");
 
-    /** Where original overlays live: every mark, and all of the spear's art. */
+    /** Where original overlays live: every mark, and all of the spear's and the trident's art. */
     private static final String MARKS = "tools/mods/";
     /** The armor pieces, light and heavy, by their item id. */
     private static final Set<String> WORN_PIECES = Set.of("helmet", "chestplate", "leggings", "boots",
@@ -208,6 +211,7 @@ public final class ModifierArt {
             Map.entry("leggings", ids("swift", "springy")),
             Map.entry("boots", ids("high_step", "soft_landing", "tidewalker", "water_walking")),
             Map.entry("warmace", ids("wind_burst")),
+            Map.entry("trident", ids("loyalty", "impaling", "channeling", "riptide")),
             Map.entry("arrow", ids("haste")),
             Map.entry("shuriken", ids("haste")),
             Map.entry("vein_hammer", ids("veinmine")),

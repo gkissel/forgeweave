@@ -133,8 +133,10 @@ public final class ForgeweaveQuads {
      * Appends the one layer a Forgeweave item model draws: {@code CuboidItemModelWrapper#update}
      * verbatim, with {@code quads} and {@code tints} picked per stack by the caller and {@code
      * identity} standing in for them in the GUI render cache's key.
+     *
+     * @return the layer, for a caller that places it somewhere else than {@code properties} says
      */
-    public static void fillLayer(ItemStackRenderState output, ItemStack stack, ItemDisplayContext displayContext,
+    public static ItemStackRenderState.LayerRenderState fillLayer(ItemStackRenderState output, ItemStack stack, ItemDisplayContext displayContext,
             Object identity, List<BakedQuad> quads, int[] tints, ModelRenderProperties properties,
             Matrix4fc transformation, Supplier<Vector3fc[]> extents) {
         output.appendModelIdentityElement(identity);
@@ -158,5 +160,6 @@ public final class ForgeweaveQuads {
                 break;
             }
         }
+        return layer;
     }
 }
