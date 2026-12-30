@@ -1,0 +1,46 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../../components/BookText.astro';
+import Recipe from '../../../components/Recipe.astro';
+import Table from '../../../components/Table.astro';
+import Tiers from '../../../components/Tiers.astro';
+import { localePaths, site } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { bookFallback, buckets, config, md, number, smeltery, t } = site(Astro);
+const option = (key: string) => config.flatMap((f) => f.options).find((o) => o.key === key)!.fallback;
+const headings = [['cores', 'The four cores'], ['bricks', 'Grout and seared bricks'], ['structure', 'Building it'], ['working', 'Using it'], ['fuel', 'Fuel and heat'], ['energized', 'Energized Tank'], ['mobs', 'Melting mobs'], ['furnace', 'Seared Furnace'], ['reservoir', 'Seared Reservoir']].map(([slug, text]) => ({ depth: 2, slug: slug!, text: t(text!) }));
+---
+<StarlightPage frontmatter={{ title: t('Smeltery'), description: t('How to build the Forgeweave smeltery, what each core multiplies, the fuels and the Energized Tank.') }} isFallback={bookFallback(['smeltery.intro', 'smeltery.grout', 'smeltery.structure', 'smeltery.working', 'smeltery.fuel'])} headings={headings}>
+	<BookText id="smeltery.intro" />
+	<h2 id="cores">{t('The four cores')}</h2>
+	<p>{t('The core sets how much metal an ore gives and how fast everything melts. When you upgrade it, the walls take on its look.')}</p>
+	<Tiers />
+	<p>{t('In each picture 10 ore went in, and the ingots on the floor are what came out.')}</p>
+	<Table head={[t('Core'), { label: t('Ingots per ore'), num: true }, { label: t('Melting speed'), num: true }, t('How to get it')]} rows={smeltery.cores.map((c) => [c.name, c.ingots, `${c.speed}x`, c.from ? t('Pour {amount} of {fluid} over this block with a Faucet: {block}', { amount: buckets(c.from.amount), fluid: c.from.fluid, block: c.from.block }) : t('Craft it from 8 seared bricks')])} />
+	<p>{t('Only ore and raw ore get the bonus. An ingot or a block melts back into exactly what it was.')}</p>
+	<h2 id="bricks">{t('Grout and seared bricks')}</h2>
+	<BookText id="smeltery.grout" />
+	<div class="recipes"><Recipe id="grout" /><Recipe id="seared_bricks" /><Recipe id="standard_core" /><Recipe id="seared_tank" /><Recipe id="seared_drain" /><Recipe id="faucet" /><Recipe id="casting_table" /><Recipe id="casting_basin" /></div>
+	<h2 id="structure">{t('Building it')}</h2>
+	<BookText id="smeltery.structure" />
+	<h2 id="working">{t('Using it')}</h2>
+	<BookText id="smeltery.working" />
+	<h2 id="fuel">{t('Fuel and heat')}</h2>
+	<Table head={[t('Fuel'), { label: t('Heat'), num: true }, { label: t('Used per step'), num: true }, { label: t('Work per bucket'), num: true }]} rows={smeltery.fuels.map((f) => [f.name, f.temperature, `${f.amount} mB`, `${f.work}x`])} />
+	<BookText id="smeltery.fuel" />
+	<h2 id="energized">{t('Energized Tank')}</h2>
+	<BookText id="smeltery.energized" />
+	<div class="recipes"><Recipe id="energized_tank" /></div>
+	<p set:html={md('By default the tank holds {buffer} FE and spends {cost} FE per melt step for every {heat} degrees. Overdrive melts {fast}x as fast for {price}x the energy. A server can change all of it in the [config](/config/#compat).', { buffer: number(Number(option('energizedTankBuffer'))), cost: option('energizedTankRfPerMeltTickBase'), heat: option('energizedTankTemperatureDivisor'), fast: option('energizedTankOverdriveProgress'), price: option('energizedTankOverdriveCost') })} />
+	<h2 id="mobs">{t('Melting mobs')}</h2>
+	<BookText id="smeltery.entity_melting" />
+	<Table head={[t('Mob'), t('Gives'), { label: t('mB per heart'), num: true }]} rows={[...smeltery.mobs.map((m) => [m.mobs.join(t(', ')), m.fluid, m.amount]), [t('Most other living things'), t('Blood'), 20]]} />
+	<h2 id="furnace">{t('Seared Furnace')}</h2>
+	<BookText id="smeltery.furnace" skip={1} />
+	<BookText id="smeltery.furnace_structure" />
+	<h2 id="reservoir">{t('Seared Reservoir')}</h2>
+	<BookText id="smeltery.reservoir" />
+	<BookText id="smeltery.reservoir_structure" />
+</StarlightPage>

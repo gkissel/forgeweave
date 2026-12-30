@@ -17,10 +17,12 @@ on:
       - master
     paths:
       - "wiki/**"
+      - "src/main/resources/assets/forgeweave/lang/*.json"
       - ".github/workflows/wiki.yml"
   pull_request:
     paths:
       - "wiki/**"
+      - "src/main/resources/assets/forgeweave/lang/*.json"
       - ".github/workflows/wiki.yml"
   workflow_dispatch:
 

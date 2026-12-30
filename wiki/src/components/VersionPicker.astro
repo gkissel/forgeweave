@@ -1,11 +1,12 @@
 ---
-import { allVersions } from '../lib/data';
+import { site } from '../lib/site';
+const { allVersions, t } = site(Astro);
 ---
-<forgeweave-version>
+<forgeweave-version data-yes={t('In Forgeweave for Minecraft {version}')} data-no={t('Not in Forgeweave for Minecraft {version}')}>
 	<label>
 		<span>Minecraft</span>
 		<select autocomplete="off">
-			<option value="">All versions</option>
+			<option value="">{t('All versions')}</option>
 			{allVersions.map((v) => <option value={v}>{v}</option>)}
 		</select>
 	</label>
@@ -21,11 +22,12 @@ import { allVersions } from '../lib/data';
 			const has = !version || el.dataset.versions!.split(' ').includes(version);
 			el.classList.toggle('not-here', !has);
 		}
+		const words = document.querySelector<HTMLElement>('forgeweave-version')!.dataset;
 		for (const el of document.querySelectorAll<HTMLElement>('[data-version-note]')) {
 			const has = !version || el.dataset.versionNote!.split(' ').includes(version);
 			el.hidden = !version;
 			el.dataset.state = has ? 'yes' : 'no';
-			el.textContent = has ? `In Forgeweave for Minecraft ${version}` : `Not in Forgeweave for Minecraft ${version}`;
+			el.textContent = (has ? words.yes! : words.no!).replace('{version}', version);
 		}
 		document.dispatchEvent(new CustomEvent('forgeweave:version', { detail: version }));
 	}

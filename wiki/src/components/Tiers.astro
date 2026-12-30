@@ -1,19 +1,20 @@
 ---
 // The four smeltery tiers, photographed in the game with what 10 ore gave in each.
 import { Image } from 'astro:assets';
-import { smeltery } from '../lib/data';
+import { site } from '../lib/site';
 import standard from '../assets/screens/tier-standard.jpg';
 import nether from '../assets/screens/tier-nether.jpg';
 import end from '../assets/screens/tier-end.jpg';
 import deep from '../assets/screens/tier-deep.jpg';
+const { smeltery, t } = site(Astro);
 const photos: Record<string, ImageMetadata> = { standard, nether, end, deep };
 const ORES = 10;
 ---
 <div class="tiers not-content">
 	{smeltery.cores.map((c) => (
 		<figure>
-			<Image src={photos[c.id]!} alt={`A smeltery with the ${c.name}. ${ORES} ore gave ${ORES * c.ingots} ingots.`} widths={[240, 474]} sizes="(max-width: 48rem) 45vw, 230px" />
-			<figcaption><b>{c.name.replace(' Core', '')}</b><strong>{c.ingots} ingots per ore</strong>{c.speed === 1 ? 'Normal melting speed' : `Melts ${c.speed}x as fast`}</figcaption>
+			<Image src={photos[c.id]!} alt={t('{core}: {ores} ore gave {n} ingots', { core: c.name, ores: ORES, n: ORES * c.ingots })} widths={[240, 474]} sizes="(max-width: 48rem) 45vw, 230px" />
+			<figcaption><b>{c.name}</b><strong>{t('{n} ingots per ore', { n: c.ingots })}</strong>{c.speed === 1 ? t('Normal melting speed') : t('Melts {n}x as fast', { n: c.speed })}</figcaption>
 		</figure>
 	))}
 </div>

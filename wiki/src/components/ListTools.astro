@@ -1,27 +1,29 @@
 ---
+import { site } from '../lib/site';
 import VersionPicker from './VersionPicker.astro';
+const { t } = site(Astro);
 // Search box, filters and sorting for a table or card list. Rows are plain HTML and stay readable
 // without JavaScript; the script only hides and reorders them.
 interface Filter { key: string; label: string; options: { value: string; label: string }[] }
 interface Props { target: string; noun: string; filters?: Filter[]; sorts?: { key: string; label: string }[]; placeholder?: string }
-const { target, noun, filters = [], sorts = [], placeholder = 'Filter by name' } = Astro.props;
+const { target, noun, filters = [], sorts = [], placeholder = t('Name') } = Astro.props;
 ---
 <div class="phone-version not-content" data-pagefind-ignore><VersionPicker /></div>
-<form class="list-tools not-content" data-target={target} data-noun={noun} role="search" aria-label={`Filter ${noun}`} data-pagefind-ignore>
-	<label class="wide"><span>Find</span><input type="search" name="q" placeholder={placeholder} autocomplete="off" /></label>
+<form class="list-tools not-content" data-target={target} data-count={t(`{shown} of {total} ${noun}`)} data-on={t(' on Minecraft {version}')} data-more={t('More filters')} data-fewer={t('Fewer filters')} role="search" aria-label={t('Filters')} data-pagefind-ignore>
+	<label class="wide"><span>{t('Find')}</span><input type="search" name="q" placeholder={placeholder} autocomplete="off" /></label>
 	{filters.map((f, i) => (
 		<label class:list={[{ more: i > 0 }]}><span>{f.label}</span>
-			<select name={f.key} data-filter autocomplete="off"><option value="">Any</option>{f.options.map((o) => <option value={o.value}>{o.label}</option>)}</select>
+			<select name={f.key} data-filter autocomplete="off"><option value="">{t('Any')}</option>{f.options.map((o) => <option value={o.value}>{o.label}</option>)}</select>
 		</label>
 	))}
 	{sorts.length > 0 && (
-		<label class="sort"><span>Sort by</span>
+		<label class="sort"><span>{t('Sort by')}</span>
 			<select name="sort" autocomplete="off">{sorts.map((s) => <option value={s.key}>{s.label}</option>)}</select>
 		</label>
 	)}
-	{filters.length > 1 && <button type="button" class="toggle" aria-expanded="false">More filters</button>}
+	{filters.length > 1 && <button type="button" class="toggle" aria-expanded="false">{t('More filters')}</button>}
 	<output aria-live="polite"></output>
-	<button type="reset">Clear</button>
+	<button type="reset">{t('Clear')}</button>
 </form>
 <script>
 	for (const form of document.querySelectorAll<HTMLFormElement>('.list-tools')) {
@@ -47,7 +49,7 @@ const { target, noun, filters = [], sorts = [], placeholder = 'Filter by name' }
 				row.hidden = !ok;
 				if (ok) shown++;
 			}
-			output.textContent = `${shown} of ${rows.length} ${form.dataset.noun}${version ? ` on Minecraft ${version}` : ''}`;
+			output.textContent = form.dataset.count!.replace('{shown}', String(shown)).replace('{total}', String(rows.length)) + (version ? form.dataset.on!.replace('{version}', version) : '');
 		};
 		const reorder = (key: string, down: boolean) => {
 			order = { key, down };
@@ -56,7 +58,7 @@ const { target, noun, filters = [], sorts = [], placeholder = 'Filter by name' }
 				? [...rows].sort((a, b) => {
 						const [x, y] = [value(a), value(b)];
 						if (x === '' || y === '') return x === y ? 0 : x === '' ? 1 : -1;
-						const d = Number.isNaN(Number(x)) ? x.localeCompare(y) : Number(x) - Number(y);
+						const d = Number.isNaN(Number(x)) ? x.localeCompare(y, document.documentElement.lang) : Number(x) - Number(y);
 						return down ? -d : d;
 					})
 				: rows;
@@ -75,7 +77,7 @@ const { target, noun, filters = [], sorts = [], placeholder = 'Filter by name' }
 		toggle?.addEventListener('click', () => {
 			const open = form.classList.toggle('open');
 			toggle.setAttribute('aria-expanded', String(open));
-			toggle.textContent = open ? 'Fewer filters' : 'More filters';
+			toggle.textContent = (open ? form.dataset.fewer : form.dataset.more)!;
 		});
 		form.addEventListener('input', update);
 		form.addEventListener('submit', (e) => e.preventDefault());

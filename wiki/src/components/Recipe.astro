@@ -1,8 +1,9 @@
 ---
-import { recipes } from '../lib/data';
+import { site } from '../lib/site';
 import Slot from './Slot.astro';
 type Cell = { name: string; icon: string | null; options: { name: string; icon: string | null }[] | null } | null;
 interface Props { id: string }
+const { recipes, t } = site(Astro);
 const recipe = (recipes as unknown as Record<string, { grid: Cell[]; shapeless: boolean; result: { name: string; icon: string | null; count: number } }>)[Astro.props.id];
 if (!recipe) throw new Error(`settings.json does not list the recipe ${Astro.props.id}`);
 ---
@@ -13,5 +14,5 @@ if (!recipe) throw new Error(`settings.json does not list the recipe ${Astro.pro
 		<svg class="arrow" viewBox="0 0 22 15" width="33" height="23" aria-hidden="true"><path d="M0 6h14V0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1V9H0z" /></svg>
 		<Slot item={recipe.result} />
 	</div>
-	{recipe.shapeless && <p>Any arrangement works.</p>}
+	{recipe.shapeless && <p>{t('Any arrangement works.')}</p>}
 </figure>

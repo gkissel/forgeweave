@@ -9,7 +9,8 @@ import { json, local } from './lib.mjs';
 const cache = new Map();
 
 export class Icons {
-	constructor(assetRoots, out, taken) {
+	constructor(assetRoots, out, taken, dry = false) {
+		this.dry = dry; // the other languages use the pictures the English run drew
 		this.taken = taken;
 		this.missing = new Set();
 		this.tags = new Set();
@@ -44,6 +45,7 @@ export class Icons {
 		return cache.get(file);
 	}
 	async save(image, relative) {
+		if (this.dry) return `/icons/${relative}`;
 		const file = path.join(this.out, relative);
 		mkdirSync(path.dirname(file), { recursive: true });
 		await sharp(image.data, { raw: { width: image.w, height: image.h, channels: 4 } })

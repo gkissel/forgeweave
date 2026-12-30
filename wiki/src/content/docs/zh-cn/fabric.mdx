@@ -1,0 +1,29 @@
+---
+title: Fabric 测试版
+description: Forgeweave Fabric 测试版需要什么、支持哪些 Minecraft 版本，以及目前还缺少什么。
+---
+
+import Table from '../../../components/Table.astro';
+import { forLocale } from '../../../lib/site';
+
+export const { meta } = forLocale('zh-cn');
+
+Forgeweave 是为 NeoForge 制作的，Fabric 版本仍是测试版。安装前请先备份世界，遇到问题请在 [GitHub](https://github.com/gkissel/forgeweave/issues) 上反馈。
+
+## 需要什么
+
+Fabric Loader 和 [Fabric API](https://modrinth.com/mod/fabric-api)。没有 Fabric API，装了本模组的游戏无法启动。[Mod Menu](https://modrinth.com/mod/modmenu) 是可选的，用来打开配置界面。
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric Loader', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, v.mod, `${v.loader} 或更新`, `${v.api.split('+')[0]} 或更新`])} />
+
+[在 Modrinth 下载 Fabric 文件](https://modrinth.com/mod/forgeweave/versions?l=fabric)。
+
+## 有何不同
+
+- 内容与 Forgeweave {meta.fabric[0].mod.split('-')[0]} 相同。本维基介绍的是 {meta.versions[0].mod}，因此钻石工具、木制与石制护甲以及箭的升级在这里有介绍，但测试版中还没有。
+- 没有 Fabric 版本的模组，其材料和功能也不存在，例如 Mekanism、Create 或 Applied Energistics 2。
+- 没有 Ponder 演示。
+- 数据包不能改变我们矿石的生成位置。
+- CC:Tweaked 的计算机可以控制冶炼炉，但不能把流体移入或移出我们的储罐。
+
+物品和存档数据使用与 NeoForge 相同的 ID。

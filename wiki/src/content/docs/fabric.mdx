@@ -4,7 +4,9 @@ description: What the Fabric beta of Forgeweave needs, which Minecraft versions 
 ---
 
 import Table from '../../components/Table.astro';
-import { meta } from '../../lib/data';
+import { forLocale } from '../../lib/site';
+
+export const { meta } = forLocale('en');
 
 Forgeweave is made for NeoForge. The Fabric version is a beta: back up your world before you add it, and report what breaks on [GitHub](https://github.com/gkissel/forgeweave/issues).
 

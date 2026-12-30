@@ -1,0 +1,51 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../components/BookText.astro';
+import { Image } from 'astro:assets';
+import photo from '../../assets/screens/armor.jpg';
+import Icon from '../../components/Icon.astro';
+import { localePaths, site } from '../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { armor, bookFallback, materialById, md, t, url } = site(Astro);
+const light = armor.pieces.filter((p) => !p.heavy);
+const heavy = armor.pieces.filter((p) => p.heavy);
+const sets = ['wood', 'stone', 'seared_stone', 'iron', 'obsidian', 'cobalt', 'diamond', 'manyullyn'].map((id) => materialById.get(id)!);
+const headings = [['parts', 'What each part gives'], ['light', 'Light armor'], ['heavy', 'Heavy armor'], ['sets', 'Some sets compared'], ['first', 'Your first set'], ['casting', 'Casting plating'], ['traits', 'Armor traits'], ['modifiers', 'Armor modifiers'], ['overslime', 'Overslime']].map(([slug, text]) => ({ depth: 2, slug: slug!, text: t(text!) }));
+---
+<StarlightPage frontmatter={{ title: t('Armor'), description: t('Light and heavy Forgeweave armor: parts, costs, armor per material, traits and modifiers.') }} isFallback={bookFallback(['armor.intro', 'armor.parts', 'armor.first_set'])} headings={headings}>
+	<BookText id="armor.intro" />
+	<Image class="shot" src={photo} alt={t('Light and heavy armor of wood, stone, bone and slime on 8 players')} widths={[480, 960, 1920]} sizes="(max-width: 72rem) 100vw, 56rem" />
+	<h2 id="parts">{t('What each part gives')}</h2>
+	<BookText id="armor.parts" />
+	{[{ id: 'light', name: t('Light armor'), pieces: light, text: t('Plating and maille, built at the Tool Station or the Tool Forge.') }, { id: 'heavy', name: t('Heavy armor'), pieces: heavy, text: t('Plating, maille and a large plate, built only at the Tool Forge. Made of one material it has {n} times the armor of the light piece, and each piece slows you down.', { n: armor.heavyFactor }) }].map((g) => <>
+		<h2 id={g.id}>{g.name}</h2>
+		<p>{g.text}</p>
+		<div class="table-wrap"><table class="data">
+			<thead><tr><th>{t('Piece')}</th><th>{t('Parts, in ingots')}</th><th class="num">{t('Total')}</th>{g.id === 'heavy' && <th class="num">{t('Speed')}</th>}</tr></thead>
+			<tbody>{g.pieces.map((p) => <tr>
+				<td><span class="name-cell"><Icon src={p.icon} size={40} />{p.name}</span></td>
+				<td>{p.parts.map((x) => `${x.id.startsWith('plating_') ? t('Plating') : x.name} ${x.cost}`).join(', ')}</td>
+				<td class="num">{p.parts.reduce((s, x) => s + x.cost, 0)}</td>
+				{g.id === 'heavy' && <td class="num">{p.speed}%</td>}
+			</tr>)}</tbody>
+		</table></div>
+	</>)}
+	<h2 id="sets">{t('Some sets compared')}</h2>
+	<p set:html={md('Full sets of one material. The [materials table](/materials/?kinds=plating) has all of them.')} />
+	<div class="table-wrap"><table class="data">
+		<thead><tr><th>{t('Material')}</th><th class="num">{t('Light')}</th><th class="num">{t('Heavy')}</th><th class="num">{t('Toughness')}</th></tr></thead>
+		<tbody>{sets.map((m) => <tr><td><a href={url(`/materials/${m.id}/`)}>{m.name}</a></td><td class="num">{m.armorTotal}</td><td class="num">{Math.round(m.armorTotal! * armor.heavyFactor * 10) / 10}</td><td class="num">{m.toughness}</td></tr>)}</tbody>
+	</table></div>
+	<h2 id="first">{t('Your first set')}</h2>
+	<BookText id="armor.first_set" />
+	<h2 id="casting">{t('Casting plating')}</h2>
+	<BookText id="armor.casting" />
+	<h2 id="traits">{t('Armor traits')}</h2>
+	<BookText id="armor.traits" />
+	<h2 id="modifiers">{t('Armor modifiers')}</h2>
+	<BookText id="armor.modifiers" />
+	<h2 id="overslime">{t('Overslime')}</h2>
+	<BookText id="armor.overslime" />
+</StarlightPage>
