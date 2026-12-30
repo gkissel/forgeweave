@@ -776,7 +776,7 @@ public class ToolItem extends Item {
     }
 
     /** This tool type's attacks per second before anything adds to it. The spear's depends on its head. */
-    protected float baseAttackSpeed(ItemStack stack) {
+    public float baseAttackSpeed(ItemStack stack) {
         return attackSpeed;
     }
 

@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ArmorSlotMixin",
+    "BlockMixin",
     "DataComponentHolderMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMixin",
@@ -15,6 +16,7 @@
     "LivingEntityMixin",
     "PlayerMixin",
     "ServerPlayerGameModeMixin",
+    "ServerPlayerMixin",
     "StonecutterMenuMixin",
     "ToolReadingBlocksMixin"
   ],

@@ -87,12 +87,13 @@ public class CrossbowItem extends BowItem {
             waiting = false;
         }
 
-        private boolean isOver(ServerLevel level) {
+        private boolean isOver(ServerLevel level, Player player) {
             TickRateManager rate = level.tickRateManager();
             // How long a client tick is: Minecraft#getTickTargetMillis.
             float millis = rate.runsNormally() ? Math.max(MILLIS_PER_TICK, rate.millisecondsPerTick()) : MILLIS_PER_TICK;
             int byClock = (int) ((Util.getMillis() - started) / millis);
-            return ((CrossbowItem) released.getItem()).drawbackProgress(released, Math.max(ticks, byClock) + LATE_TICKS) >= 1.0F;
+            return ((CrossbowItem) released.getItem())
+                    .drawbackProgress(released, Math.max(ticks, byClock) + LATE_TICKS, player) >= 1.0F;
         }
     }
 
@@ -167,7 +168,7 @@ public class CrossbowItem extends BowItem {
 
     /** How far a crank let go with {@code timeLeft} ticks of use to spare had come, 0 to 1. */
     public float releaseProgress(ItemStack stack, LivingEntity user, int timeLeft) {
-        return drawbackProgress(stack, getUseDuration(stack, user) - timeLeft);
+        return drawbackProgress(stack, getUseDuration(stack, user) - timeLeft, user);
     }
 
     private static void load(ItemStack stack, Level level, LivingEntity user) {
@@ -193,7 +194,7 @@ public class CrossbowItem extends BowItem {
         }
         Crank crank = crank(player);
         if (!stack.isEmpty() && crank.released == stack && !isBroken(stack) && player.level() instanceof ServerLevel level) {
-            if (crank.isOver(level)) {
+            if (crank.isOver(level, player)) {
                 crank.end();
                 load(stack, level, player);
                 return;
@@ -217,7 +218,7 @@ public class CrossbowItem extends BowItem {
         }
         if (isBroken(stack) || player.getMainHandItem() != stack && player.getOffhandItem() != stack) {
             crank.end();
-        } else if (crank.isOver(server)) {
+        } else if (crank.isOver(server, player)) {
             crank.end();
             load(stack, level, player);
         }

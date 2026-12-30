@@ -72,7 +72,7 @@ time (issue #1328). `scc.txt` is Super Cool Calculator, whose jar is on CurseFor
 #1485).
 `excessive-utilities.txt` and `euru.txt` are the two successors of Extra Utilities on their own, and
 `extra-utilities.txt` has both at once (issue #1482).
-`tensura.txt` is Tensura: Reincarnated on its own: its silver melts and casts, and its other metals do not.
+`tensura.txt` is Tensura: Reincarnated on its own: every metal it has melts and casts (issue #1735).
 One directive per line; `#` starts a comment.
 
 | Directive | Meaning |

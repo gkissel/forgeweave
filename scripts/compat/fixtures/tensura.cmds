@@ -1,7 +1,8 @@
-# For the rig pass, at x 64-119 and clear of the corpus. Four smelteries with a Standard Core, fuelled with molten
-# magma, melt two items each from near the end. Beside them three casting tables and a basin, each under a powered
-# faucet with a full tank of molten silver.
-forceload add 64 0 119 15
+# For the rig pass, at x 64-159 and clear of the corpus. Smelteries with a Standard Core, fuelled with molten magma,
+# melt two items each from near the end. Beside them casting tables and basins under a powered faucet, each with a
+# full tank.
+forceload add 64 0 175 15
+forceload add 64 16 175 31
 fill 64 -60 1 66 -58 3 forgeweave:seared_bricks replace
 fill 65 -59 2 65 -58 2 air replace
 setblock 64 -59 2 forgeweave:seared_tank replace
@@ -29,24 +30,144 @@ setblock 88 -59 2 forgeweave:seared_tank replace
 setblock 89 -59 1 forgeweave:standard_core[facing=north,active=false] replace
 setblock 89 -58 1 forgeweave:seared_drain[facing=north] replace
 data merge block 88 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
-data merge block 89 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:raw_silver_block"},{Slot:1b,count:1,id:"tensura:mithril_ingot"}]},melt_progress:[I;8000,8000]}
-setblock 100 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
-setblock 100 -59 0 forgeweave:seared_tank replace
-data merge block 100 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
-setblock 100 -59 1 forgeweave:faucet[facing=north] replace
-setblock 100 -58 1 minecraft:redstone_block replace
-setblock 104 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
-setblock 104 -59 0 forgeweave:seared_tank replace
-data merge block 104 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
-setblock 104 -59 1 forgeweave:faucet[facing=north] replace
-setblock 104 -58 1 minecraft:redstone_block replace
-setblock 108 -60 1 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_nugget"}} replace
-setblock 108 -59 0 forgeweave:seared_tank replace
-data merge block 108 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
-setblock 108 -59 1 forgeweave:faucet[facing=north] replace
-setblock 108 -58 1 minecraft:redstone_block replace
-setblock 112 -60 1 forgeweave:casting_basin replace
-setblock 112 -59 0 forgeweave:seared_tank replace
-data merge block 112 -59 0 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
-setblock 112 -59 1 forgeweave:faucet[facing=north] replace
-setblock 112 -58 1 minecraft:redstone_block replace
+data merge block 89 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:low_magisteel_ingot"},{Slot:1b,count:1,id:"tensura:high_magisteel_ingot"}]},melt_progress:[I;8000,8000]}
+fill 96 -60 1 98 -58 3 forgeweave:seared_bricks replace
+fill 97 -59 2 97 -58 2 air replace
+setblock 96 -59 2 forgeweave:seared_tank replace
+setblock 97 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 97 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 96 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 97 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:pure_magisteel_ingot"},{Slot:1b,count:1,id:"tensura:mithril_ingot"}]},melt_progress:[I;8000,8000]}
+fill 104 -60 1 106 -58 3 forgeweave:seared_bricks replace
+fill 105 -59 2 105 -58 2 air replace
+setblock 104 -59 2 forgeweave:seared_tank replace
+setblock 105 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 105 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 104 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 105 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:orichalcum_ingot"},{Slot:1b,count:1,id:"tensura:adamantite_ingot"}]},melt_progress:[I;8000,8000]}
+fill 112 -60 1 114 -58 3 forgeweave:seared_bricks replace
+fill 113 -59 2 113 -58 2 air replace
+setblock 112 -59 2 forgeweave:seared_tank replace
+setblock 113 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 113 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 112 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 113 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:hihiirokane_nugget"},{Slot:1b,count:1,id:"tensura:hihiirokane_ingot"}]},melt_progress:[I;8000,8000]}
+fill 120 -60 1 122 -58 3 forgeweave:seared_bricks replace
+fill 121 -59 2 121 -58 2 air replace
+setblock 120 -59 2 forgeweave:seared_tank replace
+setblock 121 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 121 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 120 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 121 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:magic_ore_shard"},{Slot:1b,count:1,id:"tensura:magic_ore_block"}]},melt_progress:[I;8000,8000]}
+fill 128 -60 1 130 -58 3 forgeweave:seared_bricks replace
+fill 129 -59 2 129 -58 2 air replace
+setblock 128 -59 2 forgeweave:seared_tank replace
+setblock 129 -59 1 forgeweave:standard_core[facing=north,active=false] replace
+setblock 129 -58 1 forgeweave:seared_drain[facing=north] replace
+data merge block 128 -59 2 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_magma"}}}
+data merge block 129 -59 1 {melting:{Items:[{Slot:0b,count:1,id:"tensura:magic_ore"},{Slot:1b,count:1,id:"tensura:deepslate_magic_ore"}]},melt_progress:[I;8000,8000]}
+setblock 64 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 64 -59 16 forgeweave:seared_tank replace
+data merge block 64 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 64 -59 17 forgeweave:faucet[facing=north] replace
+setblock 64 -58 17 minecraft:redstone_block replace
+setblock 68 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 68 -59 16 forgeweave:seared_tank replace
+data merge block 68 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 68 -59 17 forgeweave:faucet[facing=north] replace
+setblock 68 -58 17 minecraft:redstone_block replace
+setblock 72 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_nugget"}} replace
+setblock 72 -59 16 forgeweave:seared_tank replace
+data merge block 72 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 72 -59 17 forgeweave:faucet[facing=north] replace
+setblock 72 -58 17 minecraft:redstone_block replace
+setblock 76 -60 17 forgeweave:casting_basin replace
+setblock 76 -59 16 forgeweave:seared_tank replace
+data merge block 76 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_silver"}}}
+setblock 76 -59 17 forgeweave:faucet[facing=north] replace
+setblock 76 -58 17 minecraft:redstone_block replace
+setblock 80 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 80 -59 16 forgeweave:seared_tank replace
+data merge block 80 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_low_magisteel"}}}
+setblock 80 -59 17 forgeweave:faucet[facing=north] replace
+setblock 80 -58 17 minecraft:redstone_block replace
+setblock 84 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 84 -59 16 forgeweave:seared_tank replace
+data merge block 84 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_low_magisteel"}}}
+setblock 84 -59 17 forgeweave:faucet[facing=north] replace
+setblock 84 -58 17 minecraft:redstone_block replace
+setblock 88 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 88 -59 16 forgeweave:seared_tank replace
+data merge block 88 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_high_magisteel"}}}
+setblock 88 -59 17 forgeweave:faucet[facing=north] replace
+setblock 88 -58 17 minecraft:redstone_block replace
+setblock 92 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 92 -59 16 forgeweave:seared_tank replace
+data merge block 92 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_high_magisteel"}}}
+setblock 92 -59 17 forgeweave:faucet[facing=north] replace
+setblock 92 -58 17 minecraft:redstone_block replace
+setblock 96 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 96 -59 16 forgeweave:seared_tank replace
+data merge block 96 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_pure_magisteel"}}}
+setblock 96 -59 17 forgeweave:faucet[facing=north] replace
+setblock 96 -58 17 minecraft:redstone_block replace
+setblock 100 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 100 -59 16 forgeweave:seared_tank replace
+data merge block 100 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_pure_magisteel"}}}
+setblock 100 -59 17 forgeweave:faucet[facing=north] replace
+setblock 100 -58 17 minecraft:redstone_block replace
+setblock 104 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 104 -59 16 forgeweave:seared_tank replace
+data merge block 104 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_mithril"}}}
+setblock 104 -59 17 forgeweave:faucet[facing=north] replace
+setblock 104 -58 17 minecraft:redstone_block replace
+setblock 108 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 108 -59 16 forgeweave:seared_tank replace
+data merge block 108 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_mithril"}}}
+setblock 108 -59 17 forgeweave:faucet[facing=north] replace
+setblock 108 -58 17 minecraft:redstone_block replace
+setblock 112 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 112 -59 16 forgeweave:seared_tank replace
+data merge block 112 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_orichalcum"}}}
+setblock 112 -59 17 forgeweave:faucet[facing=north] replace
+setblock 112 -58 17 minecraft:redstone_block replace
+setblock 116 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 116 -59 16 forgeweave:seared_tank replace
+data merge block 116 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_orichalcum"}}}
+setblock 116 -59 17 forgeweave:faucet[facing=north] replace
+setblock 116 -58 17 minecraft:redstone_block replace
+setblock 120 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_broad_axe_head"}} replace
+setblock 120 -59 16 forgeweave:seared_tank replace
+data merge block 120 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_adamantite"}}}
+setblock 120 -59 17 forgeweave:faucet[facing=north] replace
+setblock 120 -58 17 minecraft:redstone_block replace
+setblock 124 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 124 -59 16 forgeweave:seared_tank replace
+data merge block 124 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_adamantite"}}}
+setblock 124 -59 17 forgeweave:faucet[facing=north] replace
+setblock 124 -58 17 minecraft:redstone_block replace
+setblock 128 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_pickaxe_head"}} replace
+setblock 128 -59 16 forgeweave:seared_tank replace
+data merge block 128 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_hihiirokane"}}}
+setblock 128 -59 17 forgeweave:faucet[facing=north] replace
+setblock 128 -58 17 minecraft:redstone_block replace
+setblock 132 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_ingot"}} replace
+setblock 132 -59 16 forgeweave:seared_tank replace
+data merge block 132 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_hihiirokane"}}}
+setblock 132 -59 17 forgeweave:faucet[facing=north] replace
+setblock 132 -58 17 minecraft:redstone_block replace
+setblock 136 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_nugget"}} replace
+setblock 136 -59 16 forgeweave:seared_tank replace
+data merge block 136 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_mithril"}}}
+setblock 136 -59 17 forgeweave:faucet[facing=north] replace
+setblock 136 -58 17 minecraft:redstone_block replace
+setblock 140 -60 17 forgeweave:casting_basin replace
+setblock 140 -59 16 forgeweave:seared_tank replace
+data merge block 140 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_hihiirokane"}}}
+setblock 140 -59 17 forgeweave:faucet[facing=north] replace
+setblock 140 -58 17 minecraft:redstone_block replace
+setblock 144 -60 17 forgeweave:casting_table{input:{count:1,id:"forgeweave:cast_plating_chestplate"}} replace
+setblock 144 -59 16 forgeweave:seared_tank replace
+data merge block 144 -59 16 {tank:{Fluid:{amount:4000,id:"forgeweave:molten_orichalcum"}}}
+setblock 144 -59 17 forgeweave:faucet[facing=north] replace
+setblock 144 -58 17 minecraft:redstone_block replace

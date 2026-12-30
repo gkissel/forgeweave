@@ -55,6 +55,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.tool.SpearTier;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * The spear's two attacks (issue #1261), made to play like the spear vanilla added in 1.21.11. Vanilla's
@@ -364,7 +365,7 @@ public final class SpearAttack implements ToolUseAction {
             return false;
         }
         player.setLastHurtMob(target);
-        player.causeFoodExhaustion(0.1F);
+        player.causeFoodExhaustion(ForgeweaveTraits.exhaustion(player, 0.1F));
         if (!hurt) {
             stack.hurtAndBreak(1, player, slotOf(player, stack));
             return true;
