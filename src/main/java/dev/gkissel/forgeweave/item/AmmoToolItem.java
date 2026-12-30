@@ -96,7 +96,7 @@ public abstract class AmmoToolItem extends ToolItem {
         EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
         stack.hurtAndBreak(cost(stack), player, slot);
         int paid = before - points(stack);
-        if (stack.getMaxDamage() - stack.getDamageValue() >= DURABILITY_PER_AMMO) {
+        if (stack.getMaxDamage() - stack.getDamageValue() >= cost(stack)) {
             stack.remove(ForgeweaveDataComponents.BROKEN.get()); // an enchantment lowered the cost after the tool had given out
         } else if (!isBroken(stack)) {
             breakTool(stack, player);

@@ -5,6 +5,7 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
@@ -231,6 +233,25 @@ public class FranciscaGameTests {
         helper.assertTrue(SpawnCapture.spawnedDuring(helper, FranciscaEntity.class, helper.getBounds().inflate(20.0),
                 () -> ForgeweaveInnates.FRANCISCA_THROW.onRelease(held, helper.getLevel(), player, 100)).isEmpty(), "nor fly");
         helper.assertValueEqual(AmmoToolItem.points(held), IRON_THROW - 1, "points left");
+        helper.succeed();
+    }
+
+    /** With Unbreaking, an axe is empty when it has less than its share left, and only then. */
+    @GameTest(template = "empty")
+    public static void anUnbreakingAxeIsEmptyWhenItIs(GameTestHelper helper) {
+        ServerPlayer player = holder(helper, "iron");
+        ItemStack held = player.getMainHandItem();
+        held.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.UNBREAKING), 3);
+        for (int points = IRON_THROW; points < 2 * IRON_THROW; points++) {
+            held.remove(ForgeweaveDataComponents.BROKEN.get());
+            held.setDamageValue(IRON_DURABILITY - points);
+            player.getCooldowns().removeCooldown(held.getItem());
+            FranciscaEntity thrown = throwIt(helper, player);
+            helper.assertValueEqual(AmmoToolItem.points(held) + AmmoToolItem.points(thrown.ammo()), points, "points in all");
+            helper.assertValueEqual(ToolItem.isBroken(held), AmmoToolItem.points(held) < IRON_THROW, "empty with " + AmmoToolItem.points(held));
+            thrown.discard();
+        }
         helper.succeed();
     }
 
