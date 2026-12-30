@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -197,5 +198,18 @@ class BookPaginationTest {
         assertEquals(0, first.firstBlock());
         assertTrue(first.blockCount() >= 2,
                 "the title and the diagram must share the first leaf, got " + slots);
+    }
+
+    /** A page of two leaves that would start on the right one is moved, so both can be seen at once. */
+    @Test
+    void aLongPageCanBeKeptOnOneSpread() {
+        List<Slot> laid = BookLayout.paginate(List.of(List.of(10), List.of(10), List.of(60, 60)), 100);
+        assertEquals(Set.of(2), BookLayout.longPages(laid));
+
+        List<Slot> padded = BookLayout.padToLeftLeaves(laid, BookLayout.longPages(laid));
+
+        int first = BookLayout.firstSlotOf(padded, 2);
+        assertEquals(1, first % 2, "odd slots are left leaves");
+        assertEquals(2, padded.get(first + 1).page(), "the second leaf faces the first");
     }
 }
