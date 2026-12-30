@@ -191,6 +191,15 @@ public final class ForgeweaveDataComponents {
             DATA_COMPONENTS.registerComponentType("crossbow_loaded",
                     builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /**
+     * The part slots that still hold what a conversion gave them ({@code recipe.GearConversion}). A swap
+     * uses such a part up instead of handing it back. Fixture {@code tool_pickaxe_converted.snbt} pins the shape.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<Integer>>> CONVERTED_PARTS =
+            DATA_COMPONENTS.registerComponentType("converted_parts",
+                    builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT.listOf())
+                            .networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list())));
+
     /** How many times a tool has been repaired; feeds the diminishing returns in {@code ToolRepair}. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> REPAIR_COUNT =
             DATA_COMPONENTS.registerComponentType("repair_count",

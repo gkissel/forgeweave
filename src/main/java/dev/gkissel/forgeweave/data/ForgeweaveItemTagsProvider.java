@@ -35,6 +35,7 @@ import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.SearedLookItem;
+import dev.gkissel.forgeweave.recipe.GearConversion;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.item.PatternItem;
 import dev.gkissel.forgeweave.item.ToolItem;
@@ -72,6 +73,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // 1.21.1 wrote the legacy `c:slimeballs`, which NeoForge then folded into `c:slime_balls`;
         // 26.1 dropped that alias, so the five go straight into the tag the recipes read.
         ForgeweaveItems.slimeBalls().forEach(ball -> tag("slime_balls").add(ball.item().get()));
+
+        // Chainmail has no plate in it, and iron, which repairs it, would make its helmet and boots a set
+        // apart from its other half. The rest that must not convert never gets that far.
+        tag(GearConversion.NOT_CONVERTIBLE).add(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE,
+                Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
 
         // Upstream's listAllmeatcooked (TinkerOredict.COOKED_MEAT): the cooked meats Mom's
         // Spaghetti takes for its meat topping.
