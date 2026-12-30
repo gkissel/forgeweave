@@ -878,7 +878,7 @@ public class BookScreen extends Screen {
     private void modifierBlocks(List<Block> blocks, ResourceLocation id) {
         String base = "modifier." + id.getNamespace() + "." + id.getPath();
         titleBlock(blocks, Component.translatable(base + ".name")
-                .withStyle(Style.EMPTY.withColor(ForgeweaveModifiers.color(id))));
+                .withStyle(Style.EMPTY.withColor(BookGeometry.titleColor(ForgeweaveModifiers.color(id).getValue()))));
         bodyBlocks(blocks, Component.translatable(base + ".description"));
         bulletBlocks(blocks, ModifyPageContent.MODIFIER_EFFECTS_TITLE,
                 i -> ModifyPageContent.modifierEffectKey(id, i));

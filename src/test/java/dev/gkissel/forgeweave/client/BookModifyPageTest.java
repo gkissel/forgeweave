@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Color;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -15,6 +16,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
+import dev.gkissel.forgeweave.client.book.BookGeometry;
 import dev.gkissel.forgeweave.client.book.BookLayout;
 import dev.gkissel.forgeweave.client.book.ModifyPageContent;
 import dev.gkissel.forgeweave.client.book.ModifyPageContent.Sprite;
@@ -101,6 +103,21 @@ class BookModifyPageTest {
         assertTrue(ModifyPageContent.MODIFIER_REAGENTS_Y >= ModifyPageContent.MODIFIER_TABLE_Y + ModifyPageContent.TABLE.h());
         assertTrue(ModifyPageContent.MODIFIER_REAGENTS_Y + ModifyPageContent.reagentPlate(5).height() + 4 + 2 * 9
                 <= BookLayout.PAGE_TEXT_H);
+    }
+
+    /** Glowing's pale yellow is lost on the paper. A title gets darker until it reads, and keeps its hue. */
+    @Test
+    void aPaleModifierTitleReadsOnThePaper() {
+        assertEquals(0x910000, BookGeometry.titleColor(ForgeweaveModifiers.color(id("haste")).getValue()), "reads already");
+        for (String pale : new String[] {"glowing", "soulbound", "silky", "harvest_width"}) {
+            int color = ForgeweaveModifiers.color(id(pale)).getValue();
+            int title = BookGeometry.titleColor(color);
+            assertTrue(BookGeometry.contrast(color, BookGeometry.PAPER_COLOR) < BookGeometry.TITLE_CONTRAST, pale + " is pale");
+            assertTrue(BookGeometry.contrast(title, BookGeometry.PAPER_COLOR) >= BookGeometry.TITLE_CONTRAST, pale);
+            float[] before = Color.RGBtoHSB(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, null);
+            float[] after = Color.RGBtoHSB(title >> 16 & 0xFF, title >> 8 & 0xFF, title & 0xFF, null);
+            assertEquals(before[0], after[0], 0.02F, pale + " keeps its hue");
+        }
     }
 
     @Test
