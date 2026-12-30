@@ -33,6 +33,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.HeldThrow;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
@@ -193,6 +194,23 @@ public class KunaiGameTests {
         helper.assertTrue(pig.isDeadOrDying(), "the throw must kill the pig");
         helper.assertValueEqual(ToolLevel.of(held).xp(), (int) IRON_HIT, "XP on the kunai that was thrown");
         helper.assertValueEqual(ToolLevel.of(twin).xp(), 0, "XP on the one in the hand");
+        helper.succeed();
+    }
+
+    /** What changes the experience a mob drops is read off the kunai that killed it, not off what is in the hand. */
+    @GameTest(template = "empty")
+    public static void itsKillIsItsOwn(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        KunaiEntity thrown = throwIt(helper, player, InteractionHand.MAIN_HAND);
+        player.getInventory().setItem(PACK_SLOT, held);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
+        pig.setHealth(1.0F);
+        hit(thrown, pig);
+        List<ItemStack> weapons = CombatSeams.killWeapons(pig, player);
+        helper.assertTrue(pig.isDeadOrDying() && weapons.size() == 1 && weapons.getFirst() == held,
+                "the kunai must be the weapon that killed it, got " + weapons);
         helper.succeed();
     }
 
