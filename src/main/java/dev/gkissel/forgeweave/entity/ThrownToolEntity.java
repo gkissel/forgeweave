@@ -1,6 +1,9 @@
 package dev.gkissel.forgeweave.entity;
 
+import java.util.Map;
 import java.util.UUID;
+
+import com.google.common.collect.MapMaker;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -9,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -37,6 +41,7 @@ import dev.gkissel.forgeweave.combat.ProjectileReflect;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ThrownWeapon;
+import dev.gkissel.forgeweave.tool.DamageXpLedger;
 
 /**
  * A thrown tool (issue #1326): the entity holds the very stack that left the hand, so its traits,
@@ -68,11 +73,20 @@ public class ThrownToolEntity extends ThrownTrident {
 
     private static final String ORIGIN = "forgeweave:origin";
     private static final String WORN = "forgeweave:worn";
+    private static final String DROP_TRIED = "forgeweave:drop_tried";
     /** Durability one throw costs, whatever it hits. */
     private static final int WEAR = 1;
+    private static final double HIDDEN_WITHIN_SQR = 12.25;
 
-    /** Where the thrower stood. */
+    /** Every loaded thrown tool on the server by its {@code tool_id}, for {@link #find}. */
+    private static final Map<UUID, ThrownToolEntity> LOADED = new MapMaker().weakValues().makeMap();
+
+    /** Where the thrower stood, or where it came out of the last portal. */
     private Vec3 origin = Vec3.ZERO;
+    /** Whether it has just been through a portal, and {@link #origin} is from the other side. */
+    private boolean arrived;
+    /** Whether it has tried to become an item. A level or a mod that refused it once is not asked again. */
+    private boolean dropTried;
     /** Whether this throw has cost its durability yet. */
     private boolean worn;
 
@@ -93,6 +107,7 @@ public class ThrownToolEntity extends ThrownTrident {
         if (thrown == null || held.isEmpty()) {
             return null;
         }
+        DamageXpLedger.toolId(held); // What find knows it by.
         boolean infinite = player.hasInfiniteMaterials();
         thrown.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
         thrown.setOwner(player);
@@ -118,13 +133,26 @@ public class ThrownToolEntity extends ThrownTrident {
     /** The loaded thrown tool with this {@code tool_id}, wherever it is, for XP it earned while out of the hand. */
     @Nullable
     public static ThrownToolEntity find(MinecraftServer server, UUID toolId) {
-        for (ServerLevel level : server.getAllLevels()) {
-            for (ThrownToolEntity thrown : level.getEntities(EntityTypeTest.forClass(ThrownToolEntity.class),
-                    entity -> toolId.equals(entity.tool().get(ForgeweaveDataComponents.TOOL_ID.get())))) {
-                return thrown;
-            }
+        ThrownToolEntity thrown = LOADED.get(toolId);
+        return thrown != null && !thrown.isRemoved() && thrown.level().getServer() == server ? thrown : null;
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        UUID id = tool().get(ForgeweaveDataComponents.TOOL_ID.get());
+        if (!level().isClientSide && id != null) {
+            LOADED.put(id, this);
         }
-        return null;
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+        UUID id = tool().get(ForgeweaveDataComponents.TOOL_ID.get());
+        if (!level().isClientSide && id != null) {
+            LOADED.remove(id, this);
+        }
     }
 
     /** The tool itself. On the server a write to it stays with the tool. */
@@ -132,9 +160,31 @@ public class ThrownToolEntity extends ThrownTrident {
         return level().isClientSide ? entityData.get(TOOL) : getPickupItemStackOrigin();
     }
 
-    /** Where it was thrown from. */
+    /** Where it was thrown from, or where it came out if it has been through a portal since. */
     public Vec3 origin() {
+        if (arrived) {
+            arrived = false;
+            origin = position();
+        }
         return origin;
+    }
+
+    /** Coordinates mean nothing on the other side of a portal, so its flight starts again where it comes out. */
+    @Nullable
+    @Override
+    public Entity changeDimension(DimensionTransition transition) {
+        Entity there = super.changeDimension(transition);
+        if (there instanceof ThrownToolEntity thrown) {
+            thrown.arrived = true;
+        }
+        return there;
+    }
+
+    /** What every way into another dimension copies an entity with. It is placed there afterwards. */
+    @Override
+    public void restoreFrom(Entity other) {
+        super.restoreFrom(other);
+        arrived = true;
     }
 
     /** Whether it has hit something, or is on its way home, and hurts nobody any more. */
@@ -235,11 +285,12 @@ public class ThrownToolEntity extends ThrownTrident {
 
     @Override
     public void tick() {
+        origin();
         if (!level().isClientSide && loyalty() > 0 && isSpent() && pickup == Pickup.ALLOWED) {
             Entity owner = getOwner();
             if (owner != null && (!owner.isAlive() || owner.isSpectator())) {
                 dropAsItem();
-                return;
+                return; // Vanilla's own tick would drop a second one.
             }
         }
         if (isNoPhysics() && getOwner() == null) {
@@ -253,6 +304,7 @@ public class ThrownToolEntity extends ThrownTrident {
         if (level().isClientSide) {
             return; // The server decides.
         }
+        ProjectileReflect.returnToThrower(this); // One that was sent back and hit nothing is still its thrower's.
         if (loyalty() > 0) {
             wear();
             dealtDamage = true;
@@ -268,21 +320,38 @@ public class ThrownToolEntity extends ThrownTrident {
     /**
      * Turns into an item where it is, or where it was thrown from if there is nothing under it to land on.
      * With no ground there either, thrown in mid-air above the void, the item stays up.
+     *
+     * <p>It tries once. If a mod turns the item away, the thrown tool goes to that place itself and waits to
+     * be picked up. A mod that took the item for itself has removed it, and then the thrown tool is done.
      */
     private void dropAsItem() {
         if (isRemoved()) {
             return;
         }
-        Vec3 place = hasGround(position()) ? position() : origin;
+        Vec3 place = hasGround(position()) ? position() : origin();
         boolean floats = !hasGround(place);
+        if (dropTried) {
+            waitAt(place);
+            return;
+        }
+        dropTried = true;
         IndestructibleItemEntity item =
                 new IndestructibleItemEntity(level(), place.x, place.y, place.z, getPickupItem());
         item.setNoGravity(floats);
         item.setDefaultPickUpDelay();
         level().getChunkAt(item.blockPosition());
-        if (level().addFreshEntity(item)) {
+        if (level().addFreshEntity(item) || item.isRemoved()) {
             discard();
+        } else {
+            waitAt(place);
         }
+    }
+
+    private void waitAt(Vec3 place) {
+        dealtDamage = true;
+        setNoPhysics(true); // Anyone who may have it can pick it up out of the air.
+        setDeltaMovement(Vec3.ZERO);
+        setPos(place);
     }
 
     private boolean hasGround(Vec3 place) {
@@ -329,17 +398,39 @@ public class ThrownToolEntity extends ThrownTrident {
         }
     }
 
+    // ------------------------------------------------------------------ the client
+
+    /**
+     * Not in its thrower's face: it starts at their eyes, and its first two ticks would fill the view. The
+     * same distance vanilla hides a snowball within.
+     */
+    @Override
+    public boolean shouldRender(double cameraX, double cameraY, double cameraZ) {
+        return (tickCount >= 2 || distanceToSqr(cameraX, cameraY, cameraZ) >= HIDDEN_WITHIN_SQR)
+                && super.shouldRender(cameraX, cameraY, cameraZ);
+    }
+
+    /** It appears pointing where it flies, and does not turn there from north over its first tick. */
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        yRotO = getYRot();
+        xRotO = getXRot();
+    }
+
     // ------------------------------------------------------------------ saving
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         ListTag place = new ListTag();
-        place.add(DoubleTag.valueOf(origin.x));
-        place.add(DoubleTag.valueOf(origin.y));
-        place.add(DoubleTag.valueOf(origin.z));
+        Vec3 from = origin();
+        place.add(DoubleTag.valueOf(from.x));
+        place.add(DoubleTag.valueOf(from.y));
+        place.add(DoubleTag.valueOf(from.z));
         tag.put(ORIGIN, place);
         tag.putBoolean(WORN, worn);
+        tag.putBoolean(DROP_TRIED, dropTried);
     }
 
     @Override
@@ -348,5 +439,6 @@ public class ThrownToolEntity extends ThrownTrident {
         ListTag place = tag.getList(ORIGIN, Tag.TAG_DOUBLE);
         origin = place.size() == 3 ? new Vec3(place.getDouble(0), place.getDouble(1), place.getDouble(2)) : position();
         worn = tag.getBoolean(WORN);
+        dropTried = tag.getBoolean(DROP_TRIED);
     }
 }
