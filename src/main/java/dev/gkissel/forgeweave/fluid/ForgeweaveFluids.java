@@ -459,6 +459,15 @@ public final class ForgeweaveFluids {
     public static final MoltenMetal EVIL_INFUSED_IRON = register("evil_infused_iron", 0x0F2414, 1400);
     public static final MoltenMetal BEDROCKIUM = register("bedrockium", 0x453C30, 1412);
 
+    // Issue #1735: Tensura: Reincarnated, from the same script. Every hex here is our own pick.
+    public static final MoltenMetal LOW_MAGISTEEL = register("low_magisteel", 0x857A93, 1334);
+    public static final MoltenMetal HIGH_MAGISTEEL = register("high_magisteel", 0xC27BAC, 1460);
+    public static final MoltenMetal MITHRIL = register("mithril", 0xA3B1F7, 1472);
+    public static final MoltenMetal ORICHALCUM = register("orichalcum", 0xBCD422, 1484);
+    public static final MoltenMetal PURE_MAGISTEEL = register("pure_magisteel", 0x7A92FF, 1496);
+    public static final MoltenMetal ADAMANTITE = register("adamantite", 0x158F46, 1508);
+    public static final MoltenMetal HIHIIROKANE = register("hihiirokane", 0xFF5472, 1520);
+
     public static final MoltenMetal ZINC = register("zinc", 0xA9C7C2, 1200);
     public static final MoltenMetal BRASS = register("brass", 0xCCB66A, 1200);
 
@@ -496,6 +505,10 @@ public final class ForgeweaveFluids {
             Map.entry("enchanted_metal", ENCHANTED_METAL), Map.entry("demon_metal", DEMON_METAL),
             Map.entry("unstable", UNSTABLE), Map.entry("evil_infused_iron", EVIL_INFUSED_IRON),
             Map.entry("bedrockium", BEDROCKIUM),
+            Map.entry("low_magisteel", LOW_MAGISTEEL), Map.entry("high_magisteel", HIGH_MAGISTEEL),
+            Map.entry("mithril", MITHRIL), Map.entry("orichalcum", ORICHALCUM),
+            Map.entry("pure_magisteel", PURE_MAGISTEEL), Map.entry("adamantite", ADAMANTITE),
+            Map.entry("hihiirokane", HIHIIROKANE),
             Map.entry("zinc", ZINC), Map.entry("brass", BRASS),
             Map.entry("manasteel", MANASTEEL), Map.entry("elementium", ELEMENTIUM),
             Map.entry("terrasteel", TERRASTEEL),

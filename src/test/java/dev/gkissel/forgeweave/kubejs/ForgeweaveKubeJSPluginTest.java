@@ -35,6 +35,7 @@ import dev.gkissel.forgeweave.modifier.WorktableRecipe;
 import dev.gkissel.forgeweave.recipe.AlloyRecipe;
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe;
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversionRule;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
@@ -109,6 +110,7 @@ class ForgeweaveKubeJSPluginTest {
         expected.put(ModifierRecipe.REGISTRY, ModifierRecipe.CODEC);
         expected.put(EmbossingRecipe.REGISTRY, EmbossingRecipe.CODEC);
         expected.put(WorktableRecipe.REGISTRY, WorktableRecipe.CODEC);
+        expected.put(GearConversionRule.REGISTRY, GearConversionRule.CODEC);
 
         assertEquals(expected, registered);
     }

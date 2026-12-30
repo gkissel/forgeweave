@@ -53,8 +53,8 @@ class TranslationTest {
             "Stormalloy", "Sunsteel", "Tideiron", "Truesteel", "Voidglass", "Voidweld", "Voltcinder", "Warspar",
             // Other mods' materials.
             "Allthemodium", "Ambrosium", "Bedrockium", "Blazegold", "Celestigem", "Constantan", "Deorum", "Draconium",
-            "Dragonyst", "Dreamwood", "Elementium", "Ferricore", "Fluix", "Gravitite", "Imperium", "Inferium", "Insanium",
-            "Invar", "Livingrock", "Livingwood", "Ludicrite", "Manasteel", "Necromium", "Prudentium", "Psigem", "Psimetal",
+            "Dragonyst", "Dreamwood", "Elementium", "Ferricore", "Fluix", "Gravitite", "Hihiirokane", "Imperium", "Inferium",
+            "Insanium", "Invar", "Livingrock", "Livingwood", "Ludicrite", "Manasteel", "Mithril", "Necromium", "Prudentium", "Psigem", "Psimetal",
             "Soulium", "Supremium", "Terrasteel", "Tertium", "Thaumium", "Unobtainium", "Vibranium", "Wyvern", "Zanite",
             // Vanilla says these in Portuguese too.
             "Netherrack", "Slime",

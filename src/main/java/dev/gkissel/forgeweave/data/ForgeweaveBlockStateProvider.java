@@ -615,10 +615,10 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
             byActive.put(true, models().orientable(hot ? "nether_core_v2_active" : "nether_core_active", side, modLoc("derived/block/" + active), side));
             models.put(hot, byActive);
         }
-        getVariantBuilder(ForgeweaveBlocks.NETHER_CORE.get()).forAllStates(state -> ConfiguredModel.builder()
+        getVariantBuilder(ForgeweaveBlocks.NETHER_CORE.get()).forAllStatesExcept(state -> ConfiguredModel.builder()
                 .modelFile(models.get(state.getValue(SmelteryControllerBlock.HOT)).get(state.getValue(SmelteryControllerBlock.ACTIVE)))
                 .rotationY(((int) state.getValue(HorizontalDirectionalBlock.FACING).toYRot() + 180) % 360)
-                .build());
+                .build(), SmelteryControllerBlock.HEATING);
         simpleBlockItem(ForgeweaveBlocks.NETHER_CORE.get(), models.get(false).get(false));
     }
 
@@ -626,7 +626,11 @@ public class ForgeweaveBlockStateProvider extends BlockStateProvider {
         ResourceLocation side = modLoc("derived/block/" + sideTexture);
         ModelFile inactive = models().orientable(name, side, modLoc("derived/block/" + name + "_front_inactive"), side);
         ModelFile active = models().orientable(name + "_active", side, modLoc("derived/block/" + name + "_front_active"), side);
-        horizontalBlock(block, state -> state.getValue(SmelteryControllerBlock.ACTIVE) ? active : inactive);
+        // How the fire of a formed core looks is up to client.tierspread.CoreMouths: no model or resource pack knows of it.
+        getVariantBuilder(block).forAllStatesExcept(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(SmelteryControllerBlock.ACTIVE) ? active : inactive)
+                .rotationY(((int) state.getValue(HorizontalDirectionalBlock.FACING).toYRot() + 180) % 360)
+                .build(), SmelteryControllerBlock.HEATING);
         simpleBlockItem(block, inactive);
     }
 

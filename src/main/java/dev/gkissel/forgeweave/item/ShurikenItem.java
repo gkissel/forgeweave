@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.item;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.Level;
 import dev.gkissel.forgeweave.entity.ShurikenEntity;
 import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.tool.ToolConstants;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * The shuriken (issue #448, parity audit T17): upstream 1.12's {@code tools/ranged/item/Shuriken}
@@ -38,6 +40,16 @@ public class ShurikenItem extends AmmoToolItem {
         super(properties, constants);
     }
 
+    /**
+     * The ticks until the next throw, shorter by {@code Trait#wielderSpeedBonus}. A part of a tick is a
+     * chance of a whole one, so it comes out right over many throws. The server's roll is the one that
+     * counts and reaches the client with the cooldown.
+     */
+    public static int throwCooldown(ItemStack stack, Player player) {
+        float ticks = THROW_COOLDOWN_TICKS / (1.0F + ForgeweaveTraits.wielderSpeedBonus(stack, player));
+        return Mth.floor(ticks + (Mth.frac(ticks) == 0.0F ? 0.0F : player.getRandom().nextFloat()));
+    }
+
     /** {@code Shuriken#onItemRightClick}, structure and constants. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -45,7 +57,7 @@ public class ShurikenItem extends AmmoToolItem {
         if (currentAmmo(stack) <= 0) {
             return InteractionResultHolder.fail(stack);
         }
-        player.getCooldowns().addCooldown(this, THROW_COOLDOWN_TICKS);
+        player.getCooldowns().addCooldown(this, throwCooldown(stack, player));
         if (level instanceof ServerLevel server) {
             ThrownAmmoEntity.launch(ShurikenEntity::new, server, player, hand, THROW_SPEED);
         }

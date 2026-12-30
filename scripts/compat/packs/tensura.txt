@@ -1,5 +1,6 @@
-# Tensura: Reincarnated alone. The mod tags its metals as c:ingots only, so Forgeweave tags its silver. The rig melts
-# every form of it and casts a part, an ingot, a nugget and a block. Its other metals have no material and must not melt.
+# Tensura: Reincarnated alone (issue #1735). The mod tags its metals as c:ingots only, so Forgeweave tags them per metal.
+# The rig melts and casts its silver, the three grades of magisteel, mithril, orichalcum, adamantite and hihiirokane,
+# and melts its magic ore.
 
 mod modrinth architectury-api 13.0.12+neoforge 286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f architectury-13.0.12-neoforge.jar
 mod modrinth geckolib 4.9.6 71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33 geckolib-neoforge-1.21.1-4.9.6.jar
@@ -8,8 +9,9 @@ mod modrinth terrablender 4.1.0.8 9d4b2a1be5139c0fb2fad92ed21805b17d9e83b6ea48e6
 mod modrinth manascore 4.0.0.2 2e9ae47175df3f4c28132cc04269405e65fc131aa405f8160cce4082e41797d47c3d8080f96d86a83b7cddb4ea390b8c688184961307b7499ba30062e7d5e7a7 manascore-neoforge-4.0.0.2.jar
 mod modrinth tensura-reincarnated 2.0.1.5 8ba94ad41b4bb7ae69e386037ebed801c7e55c1c719e253b93b82c7f4259e2a948c32fdac29c94c082772b155229d0a3614d692ebbe093d1477260a20d266b6a tensura-neoforge-2.0.1.5.jar
 
-material forgeweave:silver
+material forgeweave:silver forgeweave:low_magisteel forgeweave:high_magisteel forgeweave:pure_magisteel
+material forgeweave:mithril forgeweave:orichalcum forgeweave:adamantite forgeweave:hihiirokane
 rig tensura
 recipes 4754
 recipes-off 4754
-materials 86
+materials 93

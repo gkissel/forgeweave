@@ -50,9 +50,8 @@ class ModifierMarksTest {
      */
     private static final Set<String> EXEMPT = Set.of();
 
-    /** Their enchantments only go on maces and tridents, which {@code acceptsToolShape} cannot tell without a world. */
+    /** Its enchantment only goes on maces, which {@code acceptsToolShape} cannot tell without a world. */
     private static final ResourceLocation WIND_BURST = id("wind_burst");
-    private static final ResourceLocation LOYALTY = id("loyalty");
     private static final ResourceLocation KNOWLEDGE = id("knowledge_of_the_ages");
 
     @BeforeAll
@@ -102,7 +101,6 @@ class ModifierMarksTest {
         return ForgeweaveModifiers.ids().stream()
                 .filter(modifier -> ModifierApplication.acceptsToolShape(null, ForgeweaveModifiers.get(modifier), stack))
                 .filter(modifier -> !modifier.equals(WIND_BURST) || entry.constants() == ToolConstants.WARMACE)
-                .filter(modifier -> !modifier.equals(LOYALTY) || entry.constants() == ToolConstants.TRIDENT)
                 .filter(modifier -> !EXEMPT.contains(modifier.getPath()))
                 .sorted().toList();
     }

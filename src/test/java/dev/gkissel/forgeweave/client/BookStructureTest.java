@@ -136,12 +136,12 @@ class BookStructureTest {
 
         assertEquals(List.of("welcome", "progression", "workshop", "blank_pattern", "stencil_table",
                 "part_builder", "tool_station", "first_pickaxe", "repairing", "part_exchange",
-                "growing", "crafting_station", "pattern_chest", "part_chest", "tool_forge"),
+                "gear_conversion", "growing", "crafting_station", "pattern_chest", "part_chest", "tool_forge"),
                 pages.stream().map(PageDef::name).toList(),
                 "#1105 orders the chapter as the first hour actually runs: the welcome pair (now "
                         + "welcome plus the progression ladder), the four stations a first tool needs "
-                        + "in the order it needs them, the worked example, then repair, part exchange "
-                        + "and the leveling teaser, then the convenience blocks and the forge."
+                        + "in the order it needs them, the worked example, then repair, part exchange, "
+                        + "converting plain gear and the leveling teaser, then the convenience blocks and the forge."
                         + " Issue #782's Armor Station page went with the block in #1006");
         for (PageDef def : pages) {
             assertEquals("text", def.type(), "intro page " + def.name() + " is a plain text page");

@@ -240,6 +240,10 @@ neoForge {
             if (project.hasProperty('harnessSearedLooksOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_seared_looks_only', 'true'
             }
+            // -PharnessGearConversionOnly: capture plain gear converting in a crafting table and exit.
+            if (project.hasProperty('harnessGearConversionOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_gear_conversion_only', 'true'
+            }
             // -PharnessBookOnly: capture just the guide-book pages and exit.
             if (project.hasProperty('harnessBookOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_book_only', 'true'

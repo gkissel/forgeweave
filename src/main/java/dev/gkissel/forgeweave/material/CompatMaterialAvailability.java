@@ -184,7 +184,15 @@ public final class CompatMaterialAvailability {
             entry("demon_metal", "excessive_utilities:demon_ingot", "euru:demon_metal_ingot"),
             entry("unstable", "excessive_utilities:unstable_ingot"),
             entry("evil_infused_iron", "excessive_utilities:evil_infused_iron_ingot", "euru:evil_infused_ingot"),
-            entry("bedrockium", "excessive_utilities:bedrockium_ingot"));
+            entry("bedrockium", "excessive_utilities:bedrockium_ingot"),
+            // Issue #1735: Tensura: Reincarnated. Any other mod's ingot opens them too, see COMMON_TAGS.
+            entry("low_magisteel", "tensura:low_magisteel_ingot"),
+            entry("high_magisteel", "tensura:high_magisteel_ingot"),
+            entry("mithril", "tensura:mithril_ingot"),
+            entry("orichalcum", "tensura:orichalcum_ingot"),
+            entry("pure_magisteel", "tensura:pure_magisteel_ingot"),
+            entry("adamantite", "tensura:adamantite_ingot"),
+            entry("hihiirokane", "tensura:hihiirokane_ingot"));
 
     /**
      * The {@code forgeweave:common_tag_filled} branch of each shared metal's gate (issue #1250): any
@@ -212,6 +220,14 @@ public final class CompatMaterialAvailability {
             // casts every tool part.
             entry("uranium", "c:ingots/uranium", "c:raw_materials/uranium"),
             entry("zinc", "c:ingots/zinc"),
+            // Issue #1735.
+            entry("low_magisteel", "c:ingots/low_magisteel"),
+            entry("high_magisteel", "c:ingots/high_magisteel"),
+            entry("mithril", "c:ingots/mithril"),
+            entry("orichalcum", "c:ingots/orichalcum"),
+            entry("pure_magisteel", "c:ingots/pure_magisteel"),
+            entry("adamantite", "c:ingots/adamantite"),
+            entry("hihiirokane", "c:ingots/hihiirokane"),
             // Issue #1277: melted and cast, but no tool material, so nothing in ANY_OF either.
             entry("lumium", "c:ingots/lumium"),
             entry("signalum", "c:ingots/signalum"),

@@ -65,6 +65,7 @@ import dev.gkissel.forgeweave.combat.AttackSlash;
 import dev.gkissel.forgeweave.combat.Beheading;
 import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
+import dev.gkissel.forgeweave.combat.DamageDebt;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.combat.PlayerMotion;
@@ -124,6 +125,7 @@ import dev.gkissel.forgeweave.modifier.WorktableRecipe; // #1057
 import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.movement.DoubleJump;
 import dev.gkissel.forgeweave.movement.SlowGlide;
+import dev.gkissel.forgeweave.movement.TridentDash;
 import dev.gkissel.forgeweave.movement.WaterWalking;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles; // #482
 import dev.gkissel.forgeweave.ponder.ForgeweavePonderPlugin;
@@ -131,11 +133,15 @@ import dev.gkissel.forgeweave.recipe.AlloyRecipe; // #98
 import dev.gkissel.forgeweave.recipe.CoreTransformRecipe; // #845
 import dev.gkissel.forgeweave.recipe.EntityMeltingRecipe; // #270
 import dev.gkissel.forgeweave.recipe.ForgeweaveRecipeSerializers;
+import dev.gkissel.forgeweave.recipe.GearConversion;
+import dev.gkissel.forgeweave.recipe.GearConversionRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversionRule;
 import dev.gkissel.forgeweave.recipe.MeltingRecipe;
 import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.sound.ForgeweaveSounds; // #453
 import dev.gkissel.forgeweave.tool.AoeHarvest;
 import dev.gkissel.forgeweave.tool.MiningLevel;
+import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.tool.VeinmineKey;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitDefinition; // #832
@@ -273,6 +279,11 @@ public class Forgeweave {
         // #680 -- the worn-armor half of the defensive pass settles its protection after vanilla's
         // armor math, where the 1.20 clone settles it; see CombatSeams#onDamagePre.
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamagePre);
+        // #1735: before and after everything else has its say in the same event, see the methods.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, CombatSeams::onDamageSettled);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatSeams::onDamageWorn);
+        NeoForge.EVENT_BUS.addListener(DamageDebt::onEntityTickPost);
+        NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onPlayerTickPost);
         // #680 -- crystalstrike's knockback-angle snap on the wearer (ModifierEvents#onKnockback).
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onArmorKnockback);
         // Providers register here, not in their own static initializers, so the order the pipeline
@@ -358,6 +369,9 @@ public class Forgeweave {
         // #1328 -- and so do the steps automation can order from one. The configuration changes them too.
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> CasterSteps.forget());
         modEventBus.addListener((ModConfigEvent event) -> CasterSteps.forget());
+        // What each plain item converts into, and whether it has another recipe, follow both as well.
+        NeoForge.EVENT_BUS.addListener(GearConversion::onTagsUpdated);
+        modEventBus.addListener((ModConfigEvent event) -> GearConversionRecipe.forget());
         // #108 batch: Searing/Magnetic Pull/Resonant key off what a mined block drops, which has no
         // Item hook either (see ForgeweaveModifiers#onBlockDrops).
         NeoForge.EVENT_BUS.addListener(ForgeweaveModifiers::onBlockDrops);
@@ -401,8 +415,10 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(WornModifiers::onClone);
         DoubleJump.register(NeoForge.EVENT_BUS); // #1498
         SlowGlide.register(NeoForge.EVENT_BUS);
+        TridentDash.register(NeoForge.EVENT_BUS); // #1326
         WaterWalking.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
+        ReplacedGear.register(modEventBus, NeoForge.EVENT_BUS);
         // #110/#664 -- Ponder is jar-in-jar embedded now (issue #664), but its API is still only
         // touched behind this ModList guard, so a repackaged install that strips the embedded jars
         // degrades to the ForgeweavePonderHint fallback instead of crashing. See
@@ -562,6 +578,9 @@ public class Forgeweave {
         // more: the client needs them so a held tool's modifier hooks answer the same on both sides,
         // and so neoforge:conditions existence-gates a definition exactly as it gates a material.
         event.dataPackRegistry(ModifierDefinition.REGISTRY, ModifierDefinition.CODEC, ModifierDefinition.CODEC);
+        // The exceptions to how a plain item converts. The client needs them for the recipe viewers and for
+        // the preview's warning.
+        event.dataPackRegistry(GearConversionRule.REGISTRY, GearConversionRule.CODEC, GearConversionRule.CODEC);
     }
 
     /**
@@ -589,6 +608,7 @@ public class Forgeweave {
         CasterCastsPayload.register(event.registrar("1"));
         SelectCastPayload.register(event.registrar("1"));
         CasterHubViewPayload.register(event.registrar("1"));
+        ReplacedGear.Payload.register(event.registrar("1"));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
