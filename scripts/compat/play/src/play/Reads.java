@@ -47,7 +47,7 @@ final class Reads {
         bot.open(new BlockPos(4, -60, 0));
         bot.empty(27);
         bot.close();
-        for (String sword : List.of("minecraft:iron_sword", "forgeweave:broadsword", "forgeweave:katana")) {
+        for (String sword : List.of("minecraft:iron_sword", "forgeweave:broadsword", "forgeweave:katana", "forgeweave:dagger")) {
             bot.hold(item(sword));
             double read = bot.get(() -> read(bot.mc().player.getMainHandItem()));
             List<Double> blows = blows(3, bot.mc().options.keyAttack);
@@ -56,7 +56,7 @@ final class Reads {
             bot.picture("reads_" + sword.substring(sword.indexOf(':') + 1));
         }
         if (mods.contains("bettercombat")) {
-            for (String[] hands : new String[][] {{"minecraft:iron_sword", "forgeweave:katana"}, {"forgeweave:katana", "minecraft:iron_sword"}}) {
+            for (String[] hands : new String[][] {{"minecraft:iron_sword", "forgeweave:dagger"}, {"forgeweave:dagger", "minecraft:iron_sword"}}) {
                 bot.command("item replace entity @s weapon.offhand with air");
                 hands(item(hands[0]), item(hands[1]));
                 bot.log(hands[0] + " and " + hands[1] + " in the other hand, blows " + combo(bot.mc().options.keyAttack));

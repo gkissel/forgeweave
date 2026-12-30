@@ -681,8 +681,12 @@ def reads(options):
     passed = False
     try:
         katana = saved_item('m3_tool_katana_ramp')
+        # Better Combat takes the broadsword and the katana in both hands, and gives the other hand a blow with this one.
+        dagger = ('id:"forgeweave:dagger",count:1,components:{"forgeweave:tool_materials":{head:"forgeweave:iron",binding:"forgeweave:iron",handle:"forgeweave:iron",'
+                  'parts:["forgeweave:iron","forgeweave:iron","forgeweave:iron"]},"forgeweave:tool_stats":{attack_damage:11.0f,durability:200,mining_speed:6.0f},'
+                  '"minecraft:max_damage":200,"minecraft:damage":0}')
         for line in ('gamerule doMobSpawning false', 'gamerule doDaylightCycle false', 'time set 6000', 'forceload add -16 -16 15 31',
-                     f'setblock 4 -60 0 minecraft:chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_broadsword_smite_necrotic")}}},{{Slot:1b,{katana}}}]}}'):
+                     f'setblock 4 -60 0 minecraft:chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_broadsword_smite_necrotic")}}},{{Slot:1b,{katana}}},{{Slot:2b,{dagger}}}]}}'):
             said = server.command(line, 0.1)
             if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                 print(f'{line[:160]}\n{said[-300:]}')
