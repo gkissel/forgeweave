@@ -3,6 +3,8 @@ package dev.gkissel.forgeweave.api.combat;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.api.trait.Trait;
 
+import net.minecraft.world.entity.LivingEntity;
+
 /**
  * One combat behavior attached to a blow struck with a Forgeweave tool. ADR-0005 decision 3: this is
  * the <b>only</b> attachment point for combat innates (the rapier's %-health strike, the katana's
@@ -26,6 +28,15 @@ public interface CombatSeam {
 
     /** Fraction of the target's armor points ignored by this hit; toughness stays intact. */
     default float armorPenetration() {
+        return 0.0F;
+    }
+
+    /**
+     * The share of this blow, 0 to 1, that {@code target}'s armor, enchantments, effects and Forgeweave
+     * gear always leave through (issue #1735). The largest share on the weapon counts. It says nothing
+     * about an immunity, a shield, or a limit another mod puts on the damage.
+     */
+    default float leastShare(LivingEntity target) {
         return 0.0F;
     }
 

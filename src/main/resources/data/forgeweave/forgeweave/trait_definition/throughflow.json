@@ -1,0 +1,10 @@
+{
+  "behavior": "forgeweave:mend_other_gear",
+  "amount": 1,
+  "cooldown": 60,
+  "family": "throughflow",
+  "description_args": [
+    "1",
+    "3"
+  ]
+}
