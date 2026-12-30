@@ -179,10 +179,10 @@ public final class StationText {
         }
         List<Component> lines = new ArrayList<>(List.of(
                 durabilityStat(piece.getMaxDamage() - piece.getDamageValue(), piece.getMaxDamage()),
-                stat("armor", stats.armor() + ForgeweaveModifiers.armorBonus(piece), ARMOR_COLOR),
-                stat("toughness", stats.toughness() + ForgeweaveModifiers.armorToughnessBonus(piece), ARMOR_COLOR),
+                stat("armor", worn(stats.armor() + ForgeweaveModifiers.armorBonus(piece)), ARMOR_COLOR),
+                stat("toughness", worn(stats.toughness() + ForgeweaveModifiers.armorToughnessBonus(piece)), ARMOR_COLOR),
                 stat("knockback_resistance",
-                        (stats.knockbackResistance() + ForgeweaveModifiers.knockbackResistanceBonus(piece)) * 10, ARMOR_COLOR)));
+                        worn(stats.knockbackResistance() + ForgeweaveModifiers.knockbackResistanceBonus(piece)) * 10, ARMOR_COLOR)));
         // #728: the clone shows the pool in the modifier's name ("Overslime 12 / 50"); here it is one
         // more stat row, in the bar's own light blue, only on a piece that has the trait.
         int capacity = ForgeweaveTraits.overslimeCapacity(piece);
@@ -198,6 +198,11 @@ public final class StationText {
                 Component.translatable("gui.forgeweave.armor_part.kept", values).withStyle(ChatFormatting.GOLD),
                 Component.translatable("gui.forgeweave.armor_part.kept.desc"))));
         return lines;
+    }
+
+    /** The number the worn piece really gives, so 3.425 does not read 3.42 here and 3.43 in vanilla's lines. */
+    static float worn(float value) {
+        return (float) ArmorStats.attributeAmount(value);
     }
 
     /** "+0.75 toughness, +0.25 knockback resistance", or empty when there is nothing to show. */
