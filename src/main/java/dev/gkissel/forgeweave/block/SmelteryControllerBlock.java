@@ -50,9 +50,18 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
     /**
      * Maintainer request, 2026-09-06: the Nether Core has a second look, "v2", that it wears while
      * the smeltery's fuel is hotter than {@link #HOT_TEMPERATURE}. Only {@link NetherCoreBlock}
-     * carries this property; {@link SmelteryControllerBlockEntity#syncHot()} keeps it current.
+     * carries this property; {@link SmelteryControllerBlockEntity#syncLook()} keeps it current. Soul sand or
+     * soul soil under the core gives the same look with any fuel (issue #1702).
      */
     public static final BooleanProperty HOT = BooleanProperty.create("hot");
+
+    /**
+     * Whether the core has just spent fuel or energy on heat, for its own items or for a Caster in its walls:
+     * the energized tank's {@link EnergizedTankBlock#HEATING}, for the core. While it is set the fire in the core's
+     * mouth moves ({@code client.tierspread.IdleBricks}) and the core and its drains throw embers ({@link CoreFire}).
+     * It is a look: {@link SmelteryControllerBlockEntity#syncLook()} keeps it current and nothing may react to it.
+     */
+    public static final BooleanProperty HEATING = EnergizedTankBlock.HEATING;
 
     /** Fuel strictly hotter than this (magma, brimspar, pyrealloy on the fuel ladder) lights the v2 look. */
     public static final int HOT_TEMPERATURE = 1600;
@@ -64,7 +73,7 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
         super(properties);
         this.core = core;
         this.codec = simpleCodec(p -> new SmelteryControllerBlock(p, core));
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(HEATING, false));
     }
 
     public SmelteryCore core() {
@@ -78,7 +87,7 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE);
+        builder.add(FACING, ACTIVE, HEATING);
     }
 
     @Override
@@ -174,7 +183,7 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
         }
         boolean melting = core.meltTick();
         core.sweepInterior();
-        core.syncHot();
+        core.syncLook();
         if (melting) {
             level.scheduleTick(pos, this, SmelteryControllerBlockEntity.MELT_INTERVAL_TICKS);
         } else {
@@ -207,8 +216,17 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
         switch (core) {
             case END -> spawnFrontParticle(level, ParticleTypes.DRAGON_BREATH, state.getValue(FACING), x, y, z, 0.52, side);
             case DEEP -> spawnFrontParticle(level, ParticleTypes.SCULK_SOUL, state.getValue(FACING), x, y, z, 0.52, side);
-            default -> spawnFireParticles(level, state.getValue(FACING), x, y, z, 0.52, side);
+            default -> spawnFireParticles(level, state.getValue(FACING), x, y, z, 0.52, side,
+                    burnsBlue(state) ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME);
         }
+        if (state.getValue(HEATING)) {
+            CoreFire.fromCore(level, pos, state, random);
+        }
+    }
+
+    /** Whether this is a Nether Core with the blue fire. */
+    static boolean burnsBlue(BlockState core) {
+        return core.hasProperty(HOT) && core.getValue(HOT);
     }
 
     /** One {@code particle} at the same spot {@link #spawnFireParticles} puts its pair. */
@@ -224,10 +242,15 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
      * other subclass of upstream's abstract controller.
      */
     static void spawnFireParticles(Level level, Direction facing, double x, double y, double z, double front, double side) {
+        spawnFireParticles(level, facing, x, y, z, front, side, ParticleTypes.FLAME);
+    }
+
+    private static void spawnFireParticles(Level level, Direction facing, double x, double y, double z, double front, double side,
+            ParticleOptions flame) {
         double px = x + offsetAlong(facing, front, side);
         double pz = z + offsetAcross(facing, front, side);
         level.addParticle(ParticleTypes.SMOKE, px, y, pz, 0.0, 0.0, 0.0);
-        level.addParticle(ParticleTypes.FLAME, px, y, pz, 0.0, 0.0, 0.0);
+        level.addParticle(flame, px, y, pz, 0.0, 0.0, 0.0);
     }
 
     /** The X offset of upstream's per-facing switch: {@code front} for WEST/EAST, {@code side} for NORTH/SOUTH. */

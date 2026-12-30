@@ -10,6 +10,9 @@ still texture, so any strip fits beside any other, beside a still pattern and be
 is found by the masks of `generate_mortar_masks.py` and by its colour. Reads our own still textures: change one
 and run this again, or its blocks stay still in the game.
 
+The lit front of a core has one strip more, `<texture>_heating_1.png`: the client shows it while the smeltery
+heats, and there the fire in the mouth moves too. The mouth is where the lit front differs from the dark one.
+
     python3 scripts/generate_idle_bricks.py    (needs Pillow and numpy)
 """
 import heapq
@@ -54,6 +57,17 @@ def lists():
         for name, strips in (PARTS | PATTERNS).items():
             yield tier, f"{name}_{tier}", name, strips
     yield "nether", "nether_core_v2_front_active", None, 1
+
+
+# The fire in the mouth of each core: the dark front beside the lit one, the colours from cold to hot, and how
+# many dark pixels over the fire the tips of the flames may reach.
+FIRES = {
+    "standard_core_front_active": ("standard", "standard_core_front_inactive", ("1a0f0c", "8a2412", "d3330f", "d95524", "dd8020", "e3a208", "f0c54a"), 1),
+    "nether_core_front_active": ("nether", "nether_core_front_inactive", ("3a1206", "8f2c06", "c53f08", "ce540f", "cc8306", "f1cb5c", "f8dc82"), 0),
+    "nether_core_v2_front_active": ("nether", "nether_core_front_inactive", ("04211f", "064d4a", "0b6a69", "0f8686", "199e9e", "12bebe", "7ce6e2"), 0),
+    "end_core_front_active": ("end", "end_core_front_inactive", ("1c0f2a", "3f1b78", "6a2bc0", "a64ff5", "d698ff", "f8e6ff"), 1),
+    "deep_core_front_active": ("deep", "deep_core_front_inactive", ("111b21", "052a32", "034150", "009295", "29dfeb", "9df6fb"), 0),
+}
 
 
 def load(path):
@@ -257,6 +271,58 @@ def standard(image, mortar, rng, rest):
     return out, [{"index": 0, "time": first}] + list(range(1, 12)) + [{"index": 0, "time": rest - first}]
 
 
+def mouth_of(name):
+    """The pixels that are lit in the mouth of a core."""
+    return (load(sheet(name)) != load(sheet(FIRES[name][1]))).any(-1)
+
+
+def fire(name, image, frames, rng):
+    """Draws the fire over the frames of a lit front: slow tongues that rise, or in the Deep a pulse that does."""
+    tier, dark, stops, reach = FIRES[name]
+    lit = mouth_of(name)
+    dark = load(sheet(dark))
+    stops = colours(*stops)
+    # A few pixels only differ in the stone around the mouth: those are none of the fire's colours, and stay.
+    lit &= np.abs(ramp(stops, level(stops, image)) - image[..., :3]).max(-1) < 24
+    burns = lit.copy()
+    for _ in range(reach):
+        over = np.roll(burns, -1, 0) & ~burns & (dark[..., :3].max(-1) < 50)
+        over[-1] = False
+        burns |= over
+    base = np.where(lit, level(stops, image), 0)
+    # 0 at the foot of a flame and 1 at its tip, so that the embers below stay and the tips lick.
+    high = np.zeros((N, N))
+    for x in range(N):
+        rows = [y for y in range(N) if burns[y, x]]
+        for run in np.split(rows, np.where(np.diff(rows) > 1)[0] + 1) if rows else []:
+            for y in run:
+                high[y, x] = (run[-1] - y) / max(1, len(run) - 1) if len(run) > 1 else 0.4
+    loop = len(frames) * TIME
+    y_, x_ = np.mgrid[0:N, 0:N]
+    waves = [(rng.uniform(0.09, 0.24) * rng.choice((-1, 1)), rng.uniform(0.09, 0.19), max(1, round(loop / rng.uniform(26, 48))), rng.random())
+             for _ in range(5)]
+    beats = max(1, round(loop / 44))
+    out = []
+    for i, frame in enumerate(frames):
+        tick = i * TIME
+        if tier == "deep":
+            # The mortar's double beat, from the foot of the crack to its top in half a second.
+            late = (N - 1 - y_) * 0.9
+            pulse = np.vectorize(lambda t: swell(t, 9, 13) + 0.45 * swell(t - 15, 8, 19))((tick - late) % (loop / beats))
+            value = base * (0.66 + 0.46 * pulse) + 0.04 * pulse
+        else:
+            # A crest is at a height y where b * y - turns * t stands still, so it climbs.
+            wave = sum(np.cos(TAU * (a * x_ - b * y_ - turns * tick / loop + phase)) for a, b, turns, phase in waves) / 2.2
+            value = base + (0.07 + 0.25 * high) * wave - np.where(lit, 0, 0.12)
+        frame = frame.copy()
+        frame[..., :3][burns] = ramp(stops, value)[burns]
+        # Over the fire the dark opening shows until a tongue gets there.
+        gone = (burns & ~lit)[..., None] * np.clip(1 - value / 0.12, 0, 1)[..., None]
+        frame[..., :3] = frame[..., :3] * (1 - gone) + image[..., :3] * gone
+        out.append(frame)
+    return out
+
+
 DRAW = {"standard": standard, "nether": nether, "end": end, "deep": deep}
 
 
@@ -279,6 +345,8 @@ def main():
     for tier, name, mask, strips in lists():
         image = load(sheet(name))
         mask = load(TEXTURES / f"mortar/{mask}.png")[:, :, 3] > 127 if mask else np.ones((N, N), bool)
+        if name in FIRES:
+            mask &= ~mouth_of(name)  # the fire is as bright as the mortar, but it only moves while the smeltery heats
         mortar = Mortar(mortar_of(tier, image, mask))
         lengths = RESTS if tier == "standard" else FRAMES
         shift = sum(map(ord, name)) if strips < 8 else 0
@@ -286,6 +354,16 @@ def main():
             frames, order = DRAW[tier](image, mortar, random.Random(f"{tier}/{name}/a/{i}"), lengths[(i + shift) % len(lengths)])
             write(OUT / f"{name}_{i + 1}.png", image, frames, order)
             count += 1
+    for name, (tier, *_) in FIRES.items():
+        image = load(sheet(name))
+        rng = random.Random(f"{name}/fire")
+        length = FRAMES[(sum(map(ord, name)) + 3) % len(FRAMES)]  # not the loop of the idle strip
+        frames = [image] * length
+        if tier != "standard":
+            mask = load(TEXTURES / f"mortar/{name}.png")[:, :, 3] > 127 if tier == "end" else np.ones((N, N), bool)
+            frames, _ = DRAW[tier](image, Mortar(mortar_of(tier, image, mask & ~mouth_of(name))), rng, length)
+        write(OUT / f"{name}_heating_1.png", image, fire(name, image, frames, rng), None)
+        count += 1
     print(f"{count} strips")
 
 

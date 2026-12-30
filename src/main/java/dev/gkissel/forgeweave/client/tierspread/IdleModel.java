@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
+import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
+
 /**
  * A block model whose textures come from {@link IdleBricks}: the same quads, each with the strip its position
  * picks. It picks when a chunk is built and by the seed vanilla gives random models, so it adds nothing to a
@@ -49,10 +51,11 @@ final class IdleModel extends BakedModelWrapper<BakedModel> {
         if (state == null || still.isEmpty()) {
             return still; // an item, or nothing
         }
+        boolean heats = state.getBlock() instanceof SmelteryControllerBlock && state.getValue(SmelteryControllerBlock.HEATING);
         long pick = Math.abs((int) random.nextLong());
         List<BakedQuad> quads = new ArrayList<>(still.size());
         for (BakedQuad quad : still) {
-            IdleBricks.Strip strip = IdleBricks.pick(quad.getSprite(), pick, quad.getDirection());
+            IdleBricks.Strip strip = IdleBricks.pick(quad.getSprite(), pick, quad.getDirection(), heats);
             if (strip == null) {
                 quads.add(quad);
             } else {

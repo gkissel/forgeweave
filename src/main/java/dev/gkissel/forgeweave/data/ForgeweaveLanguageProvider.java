@@ -240,7 +240,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + " Off changes each block at once.");
         add("forgeweave.configuration.brickAnimation", "Animated Smeltery Bricks");
         add("forgeweave.configuration.brickAnimation.tooltip",
-                "If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way. Set to false for still blocks.");
+                "If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way, and the fire in its core moves and throws embers while it heats."
+                        + " Set to false for still blocks.");
         add("itemGroup.forgeweave.general", "Forgeweave General Items");
         // #719 -- the veinmine hold-key in vanilla's Controls menu (client/VeinmineKeyMapping).
         add("key.categories.forgeweave", "Forgeweave");
@@ -4251,7 +4252,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "melts. There are four, and only the first is crafted.\n\n"
                         + "Standard Core, eight seared bricks: one and a half ingots' worth per ore.\n\n"
                         + "Nether Core: two ingots' worth, melted 1.25 times as fast. Made by setting a Faucet over a Standard "
-                        + "Core and pouring half a bucket of blazing blood onto it.\n\n"
+                        + "Core and pouring half a bucket of blazing blood onto it. Its fire is blue on fuel hotter than 1600, "
+                        + "or on any fuel with soul sand or soul soil under the core.\n\n"
                         + "End Core: two and a half, 1.5 times as fast. A full bucket of molten dragon breath, poured the "
                         + "same way over a Nether Core. Dragon breath melts at 250 per bottle, so a "
                         + "bucket is four bottles.\n\n"

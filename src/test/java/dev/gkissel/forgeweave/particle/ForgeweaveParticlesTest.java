@@ -101,6 +101,18 @@ class ForgeweaveParticlesTest {
         }
     }
 
+    /** The embers of a smeltery that heats (issue #1702). Their one sprite is a plain white square that the client colors. */
+    @Test
+    void everyFireParticleHasADefinitionAndSprite() throws IOException {
+        for (var type : List.of(ForgeweaveParticles.EMBER, ForgeweaveParticles.SOUL_EMBER, ForgeweaveParticles.END_EMBER,
+                ForgeweaveParticles.SCULK_EMBER)) {
+            for (String sprite : sprites(projectRoot().resolve(PARTICLE_DEFINITIONS).resolve(type.getId().getPath() + ".json"))) {
+                Path png = projectRoot().resolve(PARTICLE_TEXTURES).resolve(sprite.substring("forgeweave:".length()) + ".png");
+                assertTrue(Files.isRegularFile(png), () -> "missing particle sprite: " + png);
+            }
+        }
+    }
+
     @Test
     void everyUpstreamSlashWeaponIsRegistered() {
         assertEquals(UPSTREAM_SLASHES.keySet().stream().sorted().toList(),
