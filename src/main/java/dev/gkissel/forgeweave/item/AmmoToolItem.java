@@ -6,11 +6,12 @@ import java.util.Objects;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.Level;
 
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -25,10 +26,9 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * ({@code ProjectileCore#useAmmo}). Everything Forgeweave already does to durability therefore
  * works on ammo unchanged: the reinforced negation roll and duritos/dense repricing ride
  * {@link ToolItem#damageItem}, station repair is the reload, the durability bar shows the ammo
- * fraction because it <em>is</em> the ammo fraction, and the Broken state is "Empty". A worn tool
- * that cannot pay a full shot any more (durability left but ammo 0 -- possible because
- * {@link ToolItem#damageItem} floors at {@code maxDamage - 1}) is broken outright, upstream's own
- * {@code useAmmo} endgame.
+ * fraction because it <em>is</em> the ammo fraction, and the Broken state is "Empty". A tool
+ * that cannot pay a full shot any more is Broken, upstream's own {@code useAmmo} endgame, but keeps the
+ * points it has left ({@link #payForShot}).
  *
  * <p>No melee: upstream adds {@code Category.NO_MELEE} and returns no melee attributes
  * ({@code ProjectileCore#getAttributeModifiers}); {@link #getDefaultAttributeModifiers} is
@@ -65,27 +65,37 @@ public abstract class AmmoToolItem extends ToolItem {
     }
 
     /**
-     * {@code ProjectileCore#useAmmo}: one shot costs {@link #DURABILITY_PER_AMMO} durability, and a
-     * tool that cannot pay another full shot breaks outright. Returns whether ammo was actually
-     * spent -- creative mode never pays ({@code ItemStack#hurtAndBreak} skips players with infinite
-     * materials), and the reinforced roll can negate the cost ({@link ToolItem#damageItem}).
+     * The durability shots are paid from. A Broken tool has what it could not pay another shot with. Only the
+     * one point {@link ToolItem#damageItem} never takes does not count.
      */
-    public static boolean useAmmo(ItemStack stack, Player player, InteractionHand hand) {
-        int before = stack.getDamageValue();
+    public static int points(ItemStack stack) {
+        int left = stack.getMaxDamage() - stack.getDamageValue();
+        return isBroken(stack) && left <= 1 ? 0 : left;
+    }
+
+    /**
+     * {@code ProjectileCore#useAmmo}: one shot costs {@link #DURABILITY_PER_AMMO} durability, and a
+     * tool that cannot pay another full shot is Broken. It keeps the points it has left for when it is
+     * repaired or gets a shot back. Creative mode never pays ({@code ItemStack#hurtAndBreak} skips players
+     * with infinite materials), the reinforced roll can negate the cost and a trait can change it ({@link
+     * ToolItem#damageItem}).
+     *
+     * @return the points the shot has cost, which is what its projectile carries ({@link #carry})
+     */
+    public static int payForShot(ItemStack stack, Player player, InteractionHand hand) {
+        int before = points(stack);
         EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
         stack.hurtAndBreak(DURABILITY_PER_AMMO, player, slot);
-        boolean used = stack.getDamageValue() > before;
-        if (used && currentAmmo(stack) <= 0 && !isBroken(stack)) {
-            // Not enough durability left for another shot: upstream's useAmmo breakTool endgame.
-            stack.hurtAndBreak(stack.getMaxDamage(), player, slot);
+        int paid = before - points(stack);
+        if (paid > 0 && currentAmmo(stack) <= 0 && !isBroken(stack)) {
+            breakTool(stack, player);
         }
-        return used;
+        return paid;
     }
 
     /**
      * {@code ProjectileCore#getProjectileStack}: the entity carries a copy holding exactly one ammo
-     * and never Broken, so what sticks in the wall (and what a pickup hands back) is one shot's
-     * worth of this tool.
+     * and never Broken. {@link #carry} sets what the shot really cost.
      */
     public static ItemStack projectileStack(ItemStack stack) {
         ItemStack projectile = stack.copy();
@@ -95,26 +105,22 @@ public abstract class AmmoToolItem extends ToolItem {
     }
 
     /**
-     * The other half of {@code ProjectileCore#getProjectileStack}: a shot that spent nothing carries no
-     * ammo. Only the stack to pick up changes, not the weapon the hit is worked out from.
+     * The other half of {@code ProjectileCore#getProjectileStack}: a shot carries the points it cost, and one
+     * that cost nothing carries none. Only the stack to pick up changes, not the weapon the hit is worked out
+     * from.
      */
-    public static void carryNoAmmo(AbstractArrow projectile) {
-        carryNoAmmo(projectile.getPickupItemStackOrigin());
-    }
-
-    /** As above, given the stack a projectile carries. */
-    public static void carryNoAmmo(ItemStack carried) {
-        carried.setDamageValue(carried.getMaxDamage());
+    public static void carry(ItemStack carried, int points) {
+        carried.setDamageValue(Math.max(0, carried.getMaxDamage() - points));
     }
 
     /**
      * Upstream {@code TinkerProjectileHandler#pickup} via {@code AmmoHelper}: a picked-up projectile
      * first tops up a matching tool -- same item, same materials -- anywhere in the inventory by
-     * the one ammo it carries. Healing across the Broken line is upstream's own {@code ToolHelper#healTool}, which
+     * the points it carries. Healing across the Broken line is upstream's own {@code ToolHelper#healTool}, which
      * un-breaks a tool the moment it has durability again; {@code ToolAssemblyRecipes} clears the
      * flag the same way on repair.
      *
-     * <p>A projectile with no ammo of its own ({@link #carryNoAmmo}) finds its stack the same way and adds
+     * <p>A projectile with no ammo of its own ({@link #carry}) finds its stack the same way and adds
      * nothing to it.
      *
      * @return false when no matching stack has room. The projectile then stays where it is
@@ -133,19 +139,22 @@ public abstract class AmmoToolItem extends ToolItem {
             if (candidate.getDamageValue() <= 0 && !isBroken(candidate)) {
                 continue; // already full
             }
-            int carried = projectile.getMaxDamage() - projectile.getDamageValue();
+            int carried = points(projectile);
             if (carried <= 0) {
                 return true;
             }
-            // A Broken tool holds whatever ToolItem#damageItem's maxDamage - 1 floor left behind,
-            // not a shot's worth (#697): un-breaking it is "exactly one ammo", upstream setAmmo(1).
-            candidate.setDamageValue(isBroken(candidate)
-                    ? Math.max(0, candidate.getMaxDamage() - carried)
-                    : Math.max(0, candidate.getDamageValue() - carried));
+            candidate.setDamageValue(Math.max(0, candidate.getMaxDamage() - points(candidate) - carried));
             candidate.remove(ForgeweaveDataComponents.BROKEN.get());
             return true;
         }
         return false;
+    }
+
+    /** Nothing to aim without a full shot left. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        return currentAmmo(stack) > 0 ? super.use(level, player, hand) : InteractionResultHolder.pass(stack);
     }
 
     /**

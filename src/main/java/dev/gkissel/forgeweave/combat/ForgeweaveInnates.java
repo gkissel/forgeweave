@@ -30,6 +30,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -630,10 +632,10 @@ public final class ForgeweaveInnates {
 
         /** Package-visible and pure, so the gradient is testable without staging a blow. */
         public float bonusFraction(@Nullable LivingEntity attacker, LivingEntity target) {
-            if (attacker == null) {
+            Vec3 facing = front(target);
+            if (attacker == null || facing == null) {
                 return 0.0F;
             }
-            Vec3 facing = Vec3.directionFromRotation(0.0F, target.getYRot());
             Vec3 approach = target.position().subtract(attacker.position());
             approach = new Vec3(approach.x, 0.0, approach.z);
             if (approach.lengthSqr() < 1.0E-6) {
@@ -650,6 +652,16 @@ public final class ForgeweaveInnates {
             }
             float progress = (degrees - fullDegrees) / (coneDegrees - fullDegrees);
             return Mth.lerp(progress, maxBonus, minBonus);
+        }
+
+        /** Where the target looks, or {@code null} for a shulker, which looks everywhere. The ender dragon flies backwards. */
+        @Nullable
+        private static Vec3 front(LivingEntity target) {
+            return switch (target) {
+                case Shulker shulker -> null;
+                case EnderDragon dragon -> Vec3.directionFromRotation(0.0F, dragon.getYRot() + 180.0F);
+                default -> Vec3.directionFromRotation(0.0F, target.getYRot());
+            };
         }
     }
 
