@@ -2,7 +2,10 @@ package dev.gkissel.forgeweave.tool;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -76,14 +79,18 @@ public final class AxeStrip {
      * mid-area stops the area, matching {@link ShovelPath#flattenAt}.
      */
     public static InteractionResult transformAt(UseOnContext context, AoeHarvest.Shape aoeShape) {
-        Level level = context.getLevel();
-        BlockPos origin = context.getClickedPos();
         Player player = context.getPlayer();
         if (wantsToRaiseAShield(context, player)) {
             return InteractionResult.PASS;
         }
-        InteractionResult result = transformOne(context);
-        if (player == null) {
+        return AreaPermission.withoutRepeat(player, () -> transformArea(context, player, aoeShape));
+    }
+
+    private static InteractionResult transformArea(UseOnContext context, @Nullable Player player, AoeHarvest.Shape aoeShape) {
+        Level level = context.getLevel();
+        BlockPos origin = context.getClickedPos();
+        InteractionResult result = transformOne(context, false);
+        if (player == null || result == InteractionResult.FAIL) {
             return result;
         }
         ItemStack stack = context.getItemInHand();
@@ -92,8 +99,8 @@ public final class AxeStrip {
             if (ToolItem.isBroken(stack)) {
                 break;
             }
-            InteractionResult extra = transformOne(contextAt(context, pos));
-            if (!result.consumesAction()) {
+            InteractionResult extra = transformOne(contextAt(context, pos), true);
+            if (!result.consumesAction() && extra != InteractionResult.FAIL) {
                 result = extra;
             }
         }
@@ -102,10 +109,11 @@ public final class AxeStrip {
 
     /**
      * Strips, scrapes or wipes one block -- the first of the three transforms that applies -- for one
-     * durability, or {@link InteractionResult#PASS} if none does. Issue #575's original body, now
+     * durability, {@link InteractionResult#PASS} if none does, or {@link InteractionResult#FAIL} if it is
+     * refused ({@link AreaPermission}). Issue #575's original body, now
      * {@link #transformAt}'s per-block step.
      */
-    private static InteractionResult transformOne(UseOnContext context) {
+    private static InteractionResult transformOne(UseOnContext context, boolean extra) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Player player = context.getPlayer();
@@ -115,12 +123,15 @@ public final class AxeStrip {
             if (transformed == null) {
                 continue;
             }
+            if (level instanceof ServerLevel server && !AreaPermission.mayTransform(server, context, state, transformed, extra)) {
+                return InteractionResult.FAIL;
+            }
             level.playSound(player, pos, transform.sound(), SoundSource.BLOCKS, 1.0F, 1.0F);
             if (transform.particles() != NO_PARTICLES) {
                 level.levelEvent(player, transform.particles(), pos, 0);
             }
-            if (!level.isClientSide) {
-                level.setBlock(pos, transformed, 11);
+            if (level instanceof ServerLevel server) {
+                AreaPermission.place(server, () -> level.setBlock(pos, transformed, 11));
                 level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, transformed));
                 if (player != null) {
                     context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));

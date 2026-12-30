@@ -49,6 +49,6 @@ public interface StationMenuHost extends MenuProvider {
                 && !NetworkRegistry.hasChannel(serverPlayer.connection, AdvancedOpenScreenPayload.TYPE.id())) {
             return;
         }
-        player.openMenu(this, this::writeMenuData);
+        SideInventory.openedBy(player, () -> player.openMenu(this, this::writeMenuData));
     }
 }

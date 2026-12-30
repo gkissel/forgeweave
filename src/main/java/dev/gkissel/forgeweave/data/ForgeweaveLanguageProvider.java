@@ -5228,7 +5228,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.blastvent.description", "Explosions throw you clear instead of tearing into you.");
         add("trait.forgeweave.unstable_core.name", "Unstable Core");
         add("trait.forgeweave.unstable_core.description", "While you draw, block or charge with the tool, it "
-                + "bursts about once every 20 seconds, dealing 2 damage to the wielder and 1 to everything "
+                + "bursts about once every 20 seconds, dealing 2 damage to the wielder and 1 to every enemy "
                 + "within 2 blocks.");
         add("trait.forgeweave.overburdened.name", "Overburdened");
         add("trait.forgeweave.overburdened.description", "Mining has a 15% chance to saddle the wielder with 3 seconds of "
@@ -5377,7 +5377,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.backlash.name", "Backlash");
         add("trait.forgeweave.backlash.description", "Each piece worn stores %s%% of every blow it takes, %s%% across a full set. At %s damage "
                 + "stored "
-                + "the piece erupts, dealing the whole store to everything within %s blocks and shoving it back.");
+                + "the piece erupts, dealing the whole store to every enemy within %s blocks and shoving it back.");
         add("trait.forgeweave.sunforged.name", "Sunforged");
         add("trait.forgeweave.sunforged.description", "Mines %s%% faster under open daylight, and %s%% slower out of the sun.");
         add("trait.forgeweave.stormfed.name", "Stormfed");

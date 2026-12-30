@@ -60,7 +60,12 @@ public record ChainArc(double range, float damageFraction, int maxTargets) imple
                 if (struck >= maxTargets) {
                     break;
                 }
-                victim.hurt(hit.source(), splash);
+                try (Refusal refusal = Refusal.watch(attacker, victim, hit.source())) {
+                    victim.hurt(hit.source(), splash);
+                    if (refusal.refused()) {
+                        continue;
+                    }
+                }
                 TraitFeedback.fire(this, TraitFeedback.Kind.SHOCK, hit.level(), victim);
                 struck++;
             }

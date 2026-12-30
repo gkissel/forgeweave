@@ -1,6 +1,8 @@
 package dev.gkissel.forgeweave.block;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -8,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -16,6 +19,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.menu.StationGroup;
+import dev.gkissel.forgeweave.tool.AreaPermission;
 
 /**
  * The horizontal-neighbor item-handler scan every station's side-inventory GUI panel is built from
@@ -43,6 +47,40 @@ import dev.gkissel.forgeweave.menu.StationGroup;
  */
 public final class SideInventory {
     private SideInventory() {}
+
+    /**
+     * Who is opening a station right now, and whether they may open each neighbour asked about so far. A
+     * station's menu and the data sent with it look for the neighbour more than once. Server thread only.
+     */
+    @Nullable
+    private static Player opener;
+    private static final Map<BlockPos, Boolean> OPENS = new HashMap<>();
+
+    /**
+     * Runs {@code open}, in which {@link #find} and {@link #findExternal} pass over a neighbour that
+     * {@code player} may not open by hand, as if it were not there.
+     */
+    public static void openedBy(Player player, Runnable open) {
+        opener = player;
+        try {
+            open.run();
+        } finally {
+            opener = null;
+            OPENS.clear();
+        }
+    }
+
+    private static boolean mayOpen(BlockPos pos, Direction face) {
+        if (opener == null) {
+            return true;
+        }
+        Boolean opens = OPENS.get(pos);
+        if (opens == null) {
+            opens = AreaPermission.mayOpen(opener, pos, face);
+            OPENS.put(pos, opens);
+        }
+        return opens;
+    }
 
     /** The adjacent block's item handler to expose in a station GUI's side panel, or {@code null} if none qualifies. */
     @Nullable
@@ -82,7 +120,7 @@ public final class SideInventory {
             if (external && (ownGroup.contains(neighborPos) || blacklisted(level, neighborPos))) {
                 continue;
             }
-            if (handlerAt(blockEntity, direction) != null) {
+            if (handlerAt(blockEntity, direction) != null && mayOpen(neighborPos, direction.getOpposite())) {
                 return direction;
             }
         }

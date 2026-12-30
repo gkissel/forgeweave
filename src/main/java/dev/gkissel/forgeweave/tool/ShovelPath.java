@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.tool;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -63,22 +64,27 @@ public final class ShovelPath {
      * The caller has already refused a Broken tool; a tool that breaks mid-area stops the area.
      */
     public static InteractionResult flattenAt(UseOnContext context, AoeHarvest.Shape shape) {
+        return AreaPermission.withoutRepeat(context.getPlayer(), () -> flattenArea(context, shape));
+    }
+
+    private static InteractionResult flattenArea(UseOnContext context, AoeHarvest.Shape shape) {
         Level level = context.getLevel();
         BlockPos origin = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
-        InteractionResult result = flattenOne(context);
+        InteractionResult result = flattenOne(context, false);
 
         Block flattened = level.getBlockState(origin).getBlock();
         Player player = context.getPlayer();
-        if (player == null || (flattened != Blocks.GRASS_BLOCK && flattened != Blocks.DIRT_PATH)) {
+        if (player == null || (flattened != Blocks.GRASS_BLOCK && flattened != Blocks.DIRT_PATH)
+                || result == InteractionResult.FAIL) {
             return result;
         }
         for (BlockPos pos : AoeHarvest.extraTransformBlocks(stack, level, player, origin, level.getBlockState(origin), shape)) {
             if (ToolItem.isBroken(stack)) {
                 break;
             }
-            InteractionResult extra = flattenOne(contextAt(context, pos));
-            if (!result.consumesAction()) {
+            InteractionResult extra = flattenOne(contextAt(context, pos), true);
+            if (!result.consumesAction() && extra != InteractionResult.FAIL) {
                 result = extra;
             }
         }
@@ -88,9 +94,9 @@ public final class ShovelPath {
     /**
      * Vanilla {@code ShovelItem#useOn}, verbatim but for the tool it damages: flatten if the block
      * above is clear, else douse a campfire, else pass -- and never through the block's own bottom
-     * face.
+     * face. {@link InteractionResult#FAIL} if it is refused ({@link AreaPermission}).
      */
-    private static InteractionResult flattenOne(UseOnContext context) {
+    private static InteractionResult flattenOne(UseOnContext context, boolean extra) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
@@ -99,20 +105,21 @@ public final class ShovelPath {
         }
         Player player = context.getPlayer();
         BlockState flattened = state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false);
-        BlockState result = null;
-        if (flattened != null && level.getBlockState(pos.above()).isAir()) {
-            level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-            result = flattened;
-        } else if ((result = state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false)) != null) {
-            if (!level.isClientSide()) {
-                level.levelEvent(null, 1009, pos, 0);
-            }
-        }
+        boolean flattens = flattened != null && level.getBlockState(pos.above()).isAir();
+        BlockState result = flattens ? flattened : state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false);
         if (result == null) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide) {
-            level.setBlock(pos, result, 11);
+        if (level instanceof ServerLevel server && !AreaPermission.mayTransform(server, context, state, result, extra)) {
+            return InteractionResult.FAIL;
+        }
+        if (flattens) {
+            level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+        } else if (!level.isClientSide()) {
+            level.levelEvent(null, 1009, pos, 0);
+        }
+        if (level instanceof ServerLevel server) {
+            AreaPermission.place(server, () -> level.setBlock(pos, result, 11));
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, result));
             if (player != null) {
                 ItemStack stack = context.getItemInHand();

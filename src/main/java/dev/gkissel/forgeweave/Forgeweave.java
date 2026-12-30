@@ -60,6 +60,7 @@ import dev.gkissel.forgeweave.caster.CasterSteps;
 import dev.gkissel.forgeweave.casting.CastingRecipe;
 import dev.gkissel.forgeweave.client.ForgeweaveDarkModeCompat;
 import dev.gkissel.forgeweave.client.ForgeweaveResourcePacks;
+import dev.gkissel.forgeweave.combat.Refusal;
 import dev.gkissel.forgeweave.compat.CompatDataPacks;
 import dev.gkissel.forgeweave.combat.AttackSlash;
 import dev.gkissel.forgeweave.combat.Beheading;
@@ -265,6 +266,7 @@ public class Forgeweave {
         // for every blow struck with a Forgeweave tool, and the only place combat innates and combat
         // modifiers attach. See CombatSeams for which NeoForge event drives which hook.
         NeoForge.EVENT_BUS.addListener(CombatSeams::onIncomingDamage);
+        Refusal.register(NeoForge.EVENT_BUS);
         // #1316 -- the battlesign's reflect takes the arrow's hit over, because the arrow's own code
         // would bounce it afterwards. See ProjectileReflect.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProjectileReflect::onProjectileImpact);
@@ -322,7 +324,8 @@ public class Forgeweave {
         // #157 -- area mining (hammer/excavator 3x3, lumber axe tree fell, scythe 3x3x3, vein hammer
         // vein). NeoForge 1.21 dropped the per-item onBlockStartBreak hook upstream 1.12 uses, so
         // this is the one break event every player break goes through -- see AoeHarvest.
-        NeoForge.EVENT_BUS.addListener(AoeHarvest::onBlockBreak);
+        // Last, so that a break somebody refuses takes no area with it.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, AoeHarvest::onBlockBreak);
         // #299 -- the lumber axe's tree fell spreads over ticks rather than felling the whole trunk
         // synchronously; this drains each in-flight chop's budget every level tick. See AoeHarvest.
         NeoForge.EVENT_BUS.addListener(AoeHarvest::onLevelTick);

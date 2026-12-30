@@ -123,6 +123,9 @@ public final class CombatSeams {
      * damage the attacker's tool actually intends to land.
      */
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Refusal.asking()) {
+            return; // nobody was struck
+        }
         pendingOverflow = null;
         pendingArmorBlow = null;
         if (event.getSource().is(DamageDebt.DELAYED)) {
@@ -132,6 +135,9 @@ public final class CombatSeams {
         float sent = event.getAmount();
         defensePass(event);
         LEAST_BLOWS.computeIfPresent(event.getContainer(), (container, least) -> least.taken(sent, event.getAmount()));
+        if (event.isCanceled()) {
+            Refusal.parried(event);
+        }
         armorPoints(event, penetration);
     }
 
@@ -773,6 +779,9 @@ public final class CombatSeams {
 
     /** Registered on the game event bus in {@code Forgeweave}. See {@link #attackStrengthScale}. */
     public static void onPlayerAttack(AttackEntityEvent event) {
+        if (Refusal.asking()) {
+            return; // nobody swung
+        }
         lastAttacker = event.getEntity();
         lastAttackStrengthScale = event.getEntity().getAttackStrengthScale(0.5F);
         // A new swing: whatever crit the previous one rolled is not this one's.
