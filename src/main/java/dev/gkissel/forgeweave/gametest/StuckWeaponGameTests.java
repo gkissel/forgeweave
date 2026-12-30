@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.joml.Vector3f;
 
@@ -14,6 +15,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -50,6 +52,8 @@ public class StuckWeaponGameTests {
     private static final Vec3 TARGET = new Vec3(3.5, 2.0, 6.5);
     private static final double TOLERANCE = 0.01;
     private static final int IRON_THROW = 77;
+    /** {@code ServerPlayer#spawnInvulnerableTime}'s initial value, private there. Only its own tick() counts it down. */
+    private static final int SPAWN_INVULNERABLE_TICKS = 60;
 
     // ------------------------------------------------------------------------------- shuriken and kunai
 
@@ -87,7 +91,7 @@ public class StuckWeaponGameTests {
     public static void usedUpWeaponsGoAfterAWhile(GameTestHelper helper) {
         IronGolem golem = golem(helper);
         HitPlace place = new HitPlace(new Vector3f(), new Vector3f(1.0F, 0.0F, 0.0F));
-        List<ItemStack> all = java.util.stream.IntStream.range(0, 8)
+        List<ItemStack> all = IntStream.range(0, 8)
                 .mapToObj(i -> new ItemStack(ForgeweaveItems.TOOL_KUNAI.get())).toList();
         all.forEach(stack -> StuckWeapons.add(golem, stack, place));
         List<StuckWeapons.Stuck> drawn = StuckWeapons.in(golem);
@@ -188,15 +192,15 @@ public class StuckWeaponGameTests {
         helper.succeed();
     }
 
-    /** A player who logs out, or becomes a spectator, leaves it behind. */
+    /** A player who dies or logs out leaves it behind. */
     @GameTest(template = "empty")
     public static void anAxeDropsWhenAPlayerLeaves(GameTestHelper helper) {
         ServerPlayer player = thrower(helper);
-        ServerPlayer spectator = target(helper);
-        FranciscaEntity axe = stick(helper, player, spectator);
-        axe.playerTouch(spectator);
+        ServerPlayer victim = target(helper);
+        FranciscaEntity axe = stick(helper, player, victim);
+        axe.playerTouch(victim);
         helper.assertFalse(axe.isRemoved(), "the player it is in cannot take it out");
-        spectator.setGameMode(GameType.SPECTATOR);
+        victim.setHealth(0.0F);
         ticks(axe, 1);
         dropped(helper, player, axe);
         ServerPlayer leaver = target(helper);
@@ -250,8 +254,11 @@ public class StuckWeaponGameTests {
     private static ServerPlayer target(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
-        player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200.0);
         player.setHealth(200.0F);
+        for (int tick = 0; tick < SPAWN_INVULNERABLE_TICKS; tick++) {
+            player.tick();
+        }
         player.moveTo(helper.absoluteVec(TARGET), 0.0F, 0.0F);
         return player;
     }
@@ -282,7 +289,10 @@ public class StuckWeaponGameTests {
     private static void hit(FranciscaEntity axe, LivingEntity target) {
         aim(axe, target);
         target.invulnerableTime = 0;
+        boolean pvp = target.getServer().isPvpAllowed();
+        target.getServer().setPvpAllowed(true); // The test server starts with it off.
         axe.onHitEntity(new EntityHitResult(target));
+        target.getServer().setPvpAllowed(pvp);
     }
 
     private static FranciscaEntity stick(GameTestHelper helper, ServerPlayer player, LivingEntity target) {
