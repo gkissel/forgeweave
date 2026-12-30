@@ -1,0 +1,63 @@
+{
+    decoder: "item_stack",
+    expect: {
+        components: {
+            "forgeweave:base_tool_tier": 1,
+            "forgeweave:converted_parts": [I; 1, 2],
+            "forgeweave:enchantability": 12,
+            "forgeweave:tool_materials": {
+                binding: "forgeweave:wood",
+                handle: "forgeweave:wood",
+                head: "forgeweave:stone",
+                parts: [
+                    "forgeweave:stone",
+                    "forgeweave:wood",
+                    "forgeweave:wood"
+                ]
+            },
+            "forgeweave:tool_stats": {
+                attack_damage: 3.0f,
+                durability: 128,
+                mining_speed: 4.0f
+            },
+            "forgeweave:traits": [
+                "forgeweave:cheapskate",
+                "forgeweave:ecological"
+            ],
+            "minecraft:damage": 40,
+            "minecraft:max_damage": 128
+        },
+        id: "forgeweave:pickaxe"
+    },
+    nbt: {
+        components: {
+            "forgeweave:base_tool_tier": 1,
+            "forgeweave:converted_parts": [I; 1, 2],
+            "forgeweave:enchantability": 12,
+            "forgeweave:tool_materials": {
+                binding: "forgeweave:wood",
+                handle: "forgeweave:wood",
+                head: "forgeweave:stone",
+                parts: [
+                    "forgeweave:stone",
+                    "forgeweave:wood",
+                    "forgeweave:wood"
+                ]
+            },
+            "forgeweave:tool_stats": {
+                attack_damage: 3.0f,
+                durability: 128,
+                mining_speed: 4.0f
+            },
+            "forgeweave:traits": [
+                "forgeweave:cheapskate",
+                "forgeweave:ecological"
+            ],
+            "minecraft:damage": 40,
+            "minecraft:max_damage": 128
+        },
+        count: 1,
+        id: "forgeweave:pickaxe"
+    },
+    what: "Gear conversion: a stone pickaxe that came out of a crafting grid and has had its head swapped since. forgeweave:converted_parts holds the slots, here the binding and the handle, that a further swap uses up instead of handing back."
+}

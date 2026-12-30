@@ -169,6 +169,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.searedLooks", "Seared Block Looks");
+        add("forgeweave.configuration.gearConversion", "Gear Conversion");
         add("forgeweave.configuration.disableReplacedGear", "Disable Replaced Vanilla Gear");
         add("forgeweave.configuration.replacedGearFakePlayers", "Disable It in Machines Too");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
@@ -1380,6 +1381,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "This is too large to work on here. Exchange its parts at a Tool Forge.");
         add("gui.forgeweave.exchange.used_up",
                 "This is damaged, so the swap uses up the old %s. Repair it first to get the part back.");
+        add("gui.forgeweave.exchange.converted", "The old %s came from converted gear, so the swap uses it up.");
+        // On the result slot of a crafting grid, before a converted item is taken (GearConversionTooltip).
+        add("tooltip.forgeweave.gear_conversion.lost", "Will be lost: %s");
+        add("tooltip.forgeweave.gear_conversion.durability", "Durability falls from %s to %s");
+        add("tooltip.forgeweave.gear_conversion.hoe", "Slower than a hoe on leaves and sculk");
+        add("tooltip.forgeweave.gear_conversion.dye", "Dye");
+        add("tooltip.forgeweave.gear_conversion.warmth", "Protection from freezing");
+        add("tooltip.forgeweave.gear_conversion.banner", "Banner Pattern");
+        add("tooltip.forgeweave.gear_conversion.parts", "Its parts do not come back when you swap them.");
 
         add("gui.forgeweave.stat.durability", "Durability: %s");
         add("gui.forgeweave.stat.mining_speed", "Mining Speed: %s");
@@ -1621,6 +1631,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
         // Red, under the name of vanilla gear that disableReplacedGear switches off.
         add("tooltip.forgeweave.replaced_gear", "Doesn't work here. Make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.convert",
+                "Doesn't work here. Convert it in a crafting grid or make one at the Tool Station.");
         add("tooltip.forgeweave.replaced_gear.tool_forge", "Doesn't work here. Make one at the Tool Forge.");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Deals 20% more damage to a blocking target.");
@@ -3799,6 +3811,17 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "A part in the material the slot already holds is refused, since there would "
                         + "be nothing to change. Armor works the same way, plating and maille both, "
                         + "and large tools and the heavy set exchange only at the Tool Forge.");
+        add("book.forgeweave.intro.gear_conversion.title", "Converting Plain Gear");
+        add("book.forgeweave.intro.gear_conversion.text",
+                "A plain tool, sword, spear, shield or armor piece can become one of these. Put it alone in a "
+                        + "crafting grid. The head or plating is of the old material and the rest is wood. "
+                        + "A hoe becomes a mattock, which tills but is slow on leaves and sculk. Plain gear from "
+                        + "other mods converts too when its material is in this book.\n\n"
+                        + "Wear, name and armor trim come along. Enchantments do too if the server lets these "
+                        + "tools be enchanted. Point at the result before you take it: it lists in red what "
+                        + "will be lost. A Crafter leaves an item alone if something would be.\n\n"
+                        + "The parts work like any others, and you can swap them for better ones. But a part "
+                        + "that came from converted gear is used up in the swap.");
         add("book.forgeweave.intro.growing.title", "It Is Already Growing");
         add("book.forgeweave.intro.growing.text",
                 "The pickaxe you just built is already earning experience, and it started on its "
