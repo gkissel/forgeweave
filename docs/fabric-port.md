@@ -119,7 +119,7 @@ On 2026-12-29, for Minecraft 26.1.2, with the content of Forgeweave 1.3.4. A row
 | CC: Tweaked | A computer and a turtle pass the 54 checks of the compat matrix's rig on a Fabric server (`play.py computer`) |
 | Moving bricks | `play.py bricks` films all moving blocks in the four tiers on both loaders, and on Fabric beside Sodium, Sodium Extra and Continuity, and beside Iris with the BSL shader pack. They look as on NeoForge. Nothing runs with the option off, out of view or after the blocks are gone |
 | What 1.3.4 adds, 2026-12-29 | `play.py news` in a client: a diamond and a wooden set carved and worn, the Tool Forge page, worn finishes on light and heavy sets, the energized tank's coil, and arrows that learn from a kill |
-| A world of the first beta, 2026-12-29 | `play.py upgrade` makes one with the public jar and opens it with this one: 1,252 items, 316 kinds of blocks and 88 save fixtures, with nothing lost |
+| A world of the first beta, 2026-12-29 | `play.py upgrade` makes one with the public jar and opens it with this one: 1,252 items, 316 kinds of blocks and 85 save fixtures, with nothing lost |
 
 Not tried here: the long mod pack in `scripts/compat/packs/fabric-popular.txt`, and the screenshot harness.
 
