@@ -2609,6 +2609,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("jei.category.forgeweave.seared_caster.built_in_basin", "Built-in basin");
         add("jei.category.forgeweave.modifier_application", "Modifier Application");
         add("jei.category.forgeweave.modifier_application.level_cap", "Level cap: %s");
+        add("jei.category.forgeweave.modifier_application.per_level", "per level");
+        add("jei.category.forgeweave.modifier_application.one_level", "for level %s");
+        add("jei.category.forgeweave.modifier_application.levels", "levels %s-%s");
+        add("jei.category.forgeweave.modifier_application.restores", "Restores %s");
+        add("jei.category.forgeweave.modifier_application.exact_count", "Amount: %s");
+        add("jei.category.forgeweave.modifier_application.inventory_full", "No room in your inventory for what is in the station");
+        add("jei.category.forgeweave.modifier_application.no_counts", "The server needs a newer version of JEI to move these amounts");
         // #165: embossing category (issue #154's mechanic).
         add("jei.category.forgeweave.embossing", "Embossing");
         // Issue #804: shortened from "One embossment per tool". It is drawn centred in the same

@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.emi;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -64,6 +65,7 @@ class ForgeweaveEmiPluginTest {
         final List<EmiRecipe> recipes = new ArrayList<>();
         int handlers;
         int comparisons;
+        int recipesBeforeComparisons;
 
         EmiRegistry registry() {
             return (EmiRegistry) Proxy.newProxyInstance(EmiRegistry.class.getClassLoader(), new Class<?>[] {EmiRegistry.class},
@@ -73,7 +75,10 @@ class ForgeweaveEmiPluginTest {
                             case "addWorkstation" -> workstationCategories.add((EmiRecipeCategory) args[0]);
                             case "addRecipe" -> recipes.add((EmiRecipe) args[0]);
                             case "addRecipeHandler" -> handlers++;
-                            case "setDefaultComparison" -> comparisons++;
+                            case "setDefaultComparison" -> {
+                                comparisons++;
+                                recipesBeforeComparisons = recipes.size();
+                            }
                             // An empty one: the retextured-station recipes are read off it.
                             case "getRecipeManager" -> {
                                 return new RecipeManager(RegistryAccess.EMPTY);
@@ -127,6 +132,29 @@ class ForgeweaveEmiPluginTest {
         assertEquals(List.of("/melting/0", "/alloying/0", "/core_transform/0"),
                 rows.stream().map(recipe -> recipe.getId().getPath()).toList());
         assertEquals(2, rows.get(1).getInputs().size(), "both alloy inputs are inputs");
+    }
+
+    /** Building a recipe folds equal items into one, so EMI has to know what makes two kits differ by then. */
+    @Test
+    void comparisonsAreInBeforeTheFirstRecipe() {
+        Recorder recorder = new Recorder();
+        ForgeweaveEmiPlugin.register(recorder.registry(), sampleContent(), false);
+
+        assertFalse(recorder.recipes.isEmpty());
+        assertEquals(0, recorder.recipesBeforeComparisons);
+    }
+
+    /** What an earlier recipe left in a slot this one does not use would go on the tool as well. */
+    @Test
+    void aFillGoesOverEveryFreeSlotAndLeavesTheTool() {
+        assertArrayEquals(new int[] {1, 2, 3, 4, 5},
+                ToolStationRecipeHandler.slotOrder(false, ForgeweaveEmiCategories.MODIFIER_APPLICATION));
+        assertArrayEquals(new int[] {1, 2, 3, 4, 5},
+                ToolStationRecipeHandler.slotOrder(false, ForgeweaveEmiCategories.EMBOSSING));
+        assertArrayEquals(new int[] {0, 1, 2, 3, 4, 5},
+                ToolStationRecipeHandler.slotOrder(false, ForgeweaveEmiCategories.TOOL_REPAIR));
+        assertArrayEquals(new int[] {0, 1, 2, 3, 4, 5},
+                ToolStationRecipeHandler.slotOrder(true, ForgeweaveEmiCategories.TOOL_ASSEMBLY));
     }
 
     /**
