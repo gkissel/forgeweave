@@ -907,7 +907,7 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             }
         }
         beam(graphics, panelStyle(), leftPos + grid.x(0) - BEAM_END_W, topPos, grid.width());
-        if (grid.paged()) {
+        if (grid.paged() && !preview.isOpen()) { // the stand can take the place between the arrows
             String pages = page + 1 + "/" + grid.pageCount();
             if (font.width(pages) <= grid.width() - 2 * BUTTON_SIZE) {
                 graphics.drawCenteredString(font, pages, leftPos + grid.x(0) + grid.width() / 2,
