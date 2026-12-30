@@ -701,9 +701,9 @@ def reads(options):
 
 def upgrade(options):
     """A world made with --old-jar, the published build: every saved fixture, a smeltery at work, tanks and a player in our gear.
-    --fabric-jar opens it, and everything has to be as it was."""
+    --fabric-jar opens it, and everything has to be as it was. --keep takes the last run's old world."""
     folder = OUT / 'upgrade'
-    shutil.rmtree(folder, ignore_errors=True)
+    shutil.rmtree(folder / 'new' if options.keep else folder, ignore_errors=True)
     flat = {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'peaceful'}
     subprocess.run([sys.executable, '-I', HERE.parent / 'fixtures_to_cmds.py', REPO / 'src/test/resources/fixtures/save_compat',
                     folder.parent / 'upgrade.cmds', folder.parent / 'upgrade.idx'], check=True)
@@ -723,12 +723,16 @@ def upgrade(options):
 
     def dump(server):
         found = {}
+        asked = len(server.text())
         for x, y, z in places:
-            said = server.command(f'data get block {x} {y} {z}', 0.15)
-            if 'block data: ' in said:
-                found[f'block {x} {y} {z}'] = said.split('block data: ', 1)[1].splitlines()[0]
+            server.command(f'data get block {x} {y} {z}', 0.05)
+        server.command('list', 0)
+        while 'players online' not in server.text()[asked:]:  # the answers come when the server gets to them
+            time.sleep(0.5)
+        for x, y, z, data in re.findall(r'(-?\d+), (-?\d+), (-?\d+) has the following block data: (.*)', server.text()[asked:]):
+            found[f'block {x} {y} {z}'] = data
         for i in range(3):
-            said = server.command(f'data get entity @e[tag=stand{i},limit=1] ArmorItems', 0.3)
+            said = server.command(f'data get entity @e[tag=stand{i},limit=1] ArmorItems', 3)
             found[f'stand {i}'] = said.split('entity data: ', 1)[1].splitlines()[0]
         return found
 
@@ -743,13 +747,13 @@ def upgrade(options):
 
     old = Server(folder / 'old', 'fabric', [fabric_api(), options.old_jar], flat).start()
     try:
-        for line in lines:
+        for line in [] if options.keep else lines:
             said = old.command(line, 0.05)
             if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|does not', said):
                 print(f'{line[:140]}\n{said[-300:]}')
-        for i in range(12):
+        for i in range(0 if options.keep else 12):
             old.command(f'summon item {41.5 + i % 8} -55 {2.5 + i // 8 * 2} {{Item:{{id:"minecraft:raw_iron",count:3}}}}', 0.02)
-        passed = client('before', options.old_jar)
+        passed = options.keep or client('before', options.old_jar)
         time.sleep(20)
         old.command('tick freeze', 2)
         before = dump(old)

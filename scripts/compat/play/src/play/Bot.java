@@ -54,6 +54,8 @@ public final class Bot {
     private static volatile long tick;
 
     private final Minecraft mc = Minecraft.getInstance();
+    /** What to do with a screen another mod greets a player with. */
+    java.util.function.Consumer<Screen> greeting = screen -> {};
     private final Path log = mc.gameDirectory.toPath().resolve("play.log");
 
     /** Called by the loader's side once a client tick. The first one starts the script. */
@@ -183,7 +185,12 @@ public final class Bot {
             ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address),
                     new ServerData("play", address, ServerData.Type.OTHER), false, null);
         });
-        waitFor("the server to let us in", () -> mc.player != null && mc.level != null && mc.screen == null, 20 * 120);
+        waitFor("the server to let us in", () -> {
+            if (mc.player != null && mc.screen != null) {
+                greeting.accept(mc.screen);
+            }
+            return mc.player != null && mc.level != null && mc.screen == null;
+        }, 20 * 120);
         ticks(60);
         log("joined " + address + " at " + get(() -> mc.player.blockPosition().toShortString()));
     }

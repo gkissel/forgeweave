@@ -32,6 +32,13 @@ final class Reads {
 
     void run() {
         String mods = System.getProperty("play.mods", "").toLowerCase(java.util.Locale.ROOT);
+        // Tensura asks for a race first. The button is a picture, so this goes by its place.
+        bot.greeting = screen -> {
+            if (screen.getClass().getName().contains("tensura")) {
+                screen.mouseClicked(screen.width * 0.394, screen.height * 0.757, 0);
+                screen.mouseReleased(screen.width * 0.394, screen.height * 0.757, 0);
+            }
+        };
         bot.join(System.getProperty("play.server"));
         bot.command("gamemode survival");
         bot.command("clear @s");
