@@ -5,15 +5,17 @@ description: From an empty inventory to a first pickaxe, a first smeltery, a fir
 
 import BookText from '../../components/BookText.astro';
 import Recipe from '../../components/Recipe.astro';
-import { smeltery, url as link } from '../../lib/data';
+import { Image } from 'astro:assets';
+import smelteryPhoto from '../../assets/screens/first-smeltery.jpg';
 
 Forgeweave comes with a guide book, "Materials and You". You get one the first time you join a world, and a blank pattern with a book makes another. This page follows the same path. You need only wood to begin.
 
 ## First pickaxe
 
-Build the 3 stations first. Each one is a blank pattern on top of a block.
+Make some blank patterns, then the 3 stations. Each station is a blank pattern on top of a block.
 
 <div class="recipes">
+<Recipe id="pattern_blank" />
 <Recipe id="stencil_table" />
 <Recipe id="part_builder" />
 <Recipe id="tool_station" />
@@ -35,11 +37,17 @@ Metal is melted and cast, not carved, so the next step is a smeltery.
 
 <div class="recipes">
 <Recipe id="grout" />
+<Recipe id="seared_bricks" />
 <Recipe id="standard_core" />
+<Recipe id="seared_tank" />
+<Recipe id="seared_drain" />
+<Recipe id="faucet" />
 <Recipe id="casting_table" />
 </div>
 
-<figure class="shot"><img src={link(smeltery.cores[0].picture)} width="400" height="344" alt="A small smeltery: seared floor, 2 courses of wall, and in front a tank, the core and a drain" /><figcaption>A 3x3 interior with 2 courses of wall. In front, from left to right: tank, core and drain.</figcaption></figure>
+<Image class="shot" src={smelteryPhoto} alt="A small smeltery with 3 by 3 blocks of room inside. In front: a tank of lava, the lit core, and a drain with a faucet over a Casting Table." widths={[480, 960, 1440]} sizes="(max-width: 72rem) 100vw, 56rem" />
+
+A smeltery with 3x3 blocks of room inside. In front, from left to right: the tank with lava, the core, and a drain with a faucet over a Casting Table.
 
 <BookText id="smeltery.structure" />
 

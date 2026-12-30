@@ -1,6 +1,8 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BookText from '../components/BookText.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/screens/armor.jpg';
 import Icon from '../components/Icon.astro';
 import { armor, materials, url } from '../lib/data';
 const light = armor.pieces.filter((p) => !p.heavy);
@@ -10,6 +12,7 @@ const headings = [['parts', 'What each part gives'], ['light', 'Light armor'], [
 ---
 <StarlightPage frontmatter={{ title: 'Armor', description: 'Light and heavy Forgeweave armor: parts, costs, armor per material, traits and modifiers.' }} headings={headings}>
 	<BookText id="armor.intro" />
+	<Image class="shot" src={photo} alt="Light and heavy armor of wood, stone, bone and slime on 8 players" widths={[480, 960, 1920]} sizes="(max-width: 72rem) 100vw, 56rem" />
 	<h2 id="parts">What each part gives</h2>
 	<BookText id="armor.parts" />
 	{[{ id: 'light', name: 'Light armor', pieces: light, text: 'Plating and maille, built at the Tool Station or the Tool Forge.' }, { id: 'heavy', name: 'Heavy armor', pieces: heavy, text: `Plating, maille and a large plate, built only at the Tool Forge. Made of one material it has ${armor.heavyFactor} times the armor of the light piece, and each piece slows you down.` }].map((g) => <>

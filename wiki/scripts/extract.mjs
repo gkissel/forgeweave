@@ -7,7 +7,7 @@ import {
 	args, checkout, constants, format, git, java, json, jsonDir, local, need, number, problem, problems,
 	releaseTags, ROMAN, round, strings, title,
 } from './lib.mjs';
-import { blank, compose, Icons, paste, scene, tint } from './icons.mjs';
+import { blank, compose, Icons, paste, tint } from './icons.mjs';
 
 const wiki = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repo = path.resolve(wiki, process.env.WIKI_MOD_REPO ?? '..');
@@ -98,11 +98,17 @@ function fluidName(id) {
 }
 
 rmSync(path.join(wiki, 'public/icons'), { recursive: true, force: true });
-const icons = new Icons([at(reference, MAIN, 'assets/forgeweave'), at(reference, GEN, 'assets/forgeweave')], path.join(wiki, 'public/icons'));
+const pictures = json(path.join(wiki, 'src/data/pictures.json'));
+const icons = new Icons([at(reference, MAIN, 'assets/forgeweave'), at(reference, GEN, 'assets/forgeweave')], path.join(wiki, 'public/icons'), path.join(wiki, 'public/items'));
+/** An ingredient's name and picture, and for "any planks" the pictures of a few that fit. */
 async function ingredient(raw) {
-	const thing = plain(raw);
-	const first = Array.isArray(thing) ? plain(thing[0]) : thing;
-	return { name: ingredientName(raw), icon: first.item ? await icons.item(first.item) : null };
+	const options = [];
+	for (const one of [plain(raw)].flat().map(plain)) {
+		const ids = one.tag ? (icons.wantTag(one.tag), settings.tagExamples[one.tag] ?? pictures.tags[one.tag] ?? []) : [one.item ?? one.items ?? one.id];
+		for (const id of ids) options.push({ name: itemName(id), icon: await icons.item(id) });
+	}
+	const shown = options.filter((o) => o.icon);
+	return { name: ingredientName(raw), icon: shown[0]?.icon ?? null, options: shown.length > 1 ? shown : null };
 }
 
 // ---------------------------------------------------------------- traits
@@ -687,21 +693,6 @@ const mobs = Object.values(jsonDir(at(reference, DATA, 'entity_melting_recipe'))
 	.map((r) => ({ mobs: r.entities.map((e) => title(local(e))), fluid: fluidName(r.fluid), amount: r.amount }))
 	.sort((a, b) => a.fluid.localeCompare(b.fluid) || b.amount - a.amount);
 if (!book['smeltery.entity_melting'].text.includes('worth 20 of blood')) problem('the default blood per heart in the guide book changed');
-const structure = json(at(reference, MAIN, 'assets/forgeweave/book/structure/smeltery.json'));
-const molten = tint(await icons.texture('forgeweave:derived/block/molten_metal'), '#FFA040');
-for (const core of cores) {
-	const suffix = core.id === 'standard' ? '' : `_${core.id}`;
-	const faces = async (block) => {
-		const name = block === 'standard_core' ? `${core.block}_active` : `${block}${suffix}`;
-		const t = icons.blockModel(name)?.textures;
-		if (!t) return undefined;
-		const tex = (key) => icons.texture(t[key]);
-		const side = await tex(t.side ? 'side' : t.all ? 'all' : 'east');
-		return { side, top: await tex(t.top ? 'top' : t.all ? 'all' : 'up'), front: await tex(t.front ? 'front' : t.south ? 'north' : t.side ? 'side' : 'all') };
-	};
-	core.picture = await icons.save(await scene(icons, structure, faces, molten), `smeltery/${core.id}.png`);
-	core.icon = await icons.item(`forgeweave:${core.block}`);
-}
 
 // ---------------------------------------------------------------- crafting recipes that pages show
 async function recipe(name) {
@@ -721,6 +712,7 @@ async function recipe(name) {
 }
 const recipes = {};
 for (const name of settings.recipes) recipes[name] = await recipe(name);
+for (const id of settings.morePictures) await icons.item(id); // on the home page
 
 // ---------------------------------------------------------------- armor, levels, home pictures
 const speeds = Object.fromEntries([...toolSource.slice(toolSource.indexOf('heavyArmorSpeed')).matchAll(/case ([A-Z, ]+) -> (-?[\d.]+)f/g)].flatMap((m) => m[1].split(', ').map((k) => [k.toLowerCase(), Number(m[2])])));
@@ -792,6 +784,10 @@ write('levels', { names: levelNames, baseXp, factor, area: toolScope.AOE_BASE_XP
 write('recipes', recipes);
 write('home', parade);
 write('book', book);
+
+// For scripts/pictures.mjs: what the pages would like to have a picture of.
+writeFileSync(path.join(cache, 'pictures-wanted.txt'), `${icons.wanted().join('\n')}\n`);
+for (const id of icons.missing) unread.push(`no picture of ${id}: run "pnpm pictures" and commit wiki/public/items`);
 
 if (problems.length) {
 	console.error(`\nThe wiki data has ${problems.length} problem(s):`);

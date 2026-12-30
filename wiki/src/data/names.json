@@ -14,7 +14,7 @@
   },
   "tags": {
     "botania:dreamwood_logs": "Any dreamwood log (Botania)", "botania:livingwood_logs": "Any livingwood log (Botania)", "c:silicon": "Any silicon",
-    "c:stones": "Any stone", "forgeweave:tool_forge_blocks": "Block of iron, gold, copper or another metal", "minecraft:bamboo_blocks": "Any block of bamboo",
+    "c:stones": "Any stone", "c:glass_blocks": "Any glass block", "forgeweave:tool_forge_blocks": "Block of iron, gold, copper or another metal", "minecraft:bamboo_blocks": "Any block of bamboo",
     "minecraft:fishes": "Any raw or cooked fish", "minecraft:leaves": "Any leaves", "minecraft:logs": "Any log", "minecraft:planks": "Any planks",
     "minecraft:stone_tool_materials": "Cobblestone, blackstone or cobbled deepslate", "minecraft:wool": "Any wool"
   },

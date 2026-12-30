@@ -1,14 +1,18 @@
-// Draws every picture of the site from the mod's own textures. A model that asks for a texture of
-// another namespace gets no picture, so a Mojang texture can never reach the site.
+// The pictures of the site. Items are pictures taken in the running game, public/items (see
+// scripts/pictures.mjs). Tools, armor and materials are put together here from the mod's own textures,
+// the way the game stacks them. An item without a picture yet is drawn from our texture if it has one.
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { json, local, problem } from './lib.mjs';
+import { json, local } from './lib.mjs';
 
 const cache = new Map();
 
 export class Icons {
-	constructor(assetRoots, out) {
+	constructor(assetRoots, out, taken) {
+		this.taken = taken;
+		this.missing = new Set();
+		this.tags = new Set();
 		this.roots = assetRoots;
 		this.out = out;
 		this.items = new Map();
@@ -96,9 +100,22 @@ export class Icons {
 	}
 	/** Site path of an item's picture, or null when it has none of ours. */
 	async item(id) {
-		if (!id.startsWith('forgeweave:')) return null;
-		if (!this.items.has(id)) this.items.set(id, await this.drawItem(local(id)));
+		if (!/^(forgeweave|minecraft):/.test(id)) return null;
+		if (!this.items.has(id)) {
+			const name = `${id.replace(':', '_')}.png`;
+			if (existsSync(path.join(this.taken, name))) this.items.set(id, `/items/${name}`);
+			else {
+				this.missing.add(id);
+				this.items.set(id, id.startsWith('forgeweave:') ? await this.drawItem(local(id)) : null);
+			}
+		}
 		return this.items.get(id);
+	}
+	wantTag(tag) {
+		this.tags.add(tag);
+	}
+	wanted() {
+		return [...[...this.tags].sort().map((tag) => `#${tag} 4`), ...[...this.items.keys()].sort()];
 	}
 	async drawItem(name) {
 		// Leaves, vines and grass are grey in the texture and get their colour from the game.
@@ -186,43 +203,5 @@ export function drawCube(target, faces, cx, y0, a, h, lift = 0) {
 export function cube(faces) {
 	const out = blank(128, 144);
 	drawCube(out, faces, 64, 0, 64, 80);
-	return out;
-}
-
-/** Draws a book structure (blocks with x, y, z) as one picture. */
-export async function scene(icons, structure, textures, fluid) {
-	const [sx, sy, sz] = structure.size;
-	const a = 40;
-	const b = a / 2;
-	const h = 48;
-	const out = blank((sx + sz) * a, (sx + sz) * b + sy * h);
-	const blocks = [];
-	for (const part of structure.structure) {
-		const [x0, y0, z0] = part.pos;
-		const [x1, y1, z1] = part.endPos ?? part.pos;
-		for (let x = x0; x <= x1; x++)
-			for (let y = y0; y <= y1; y++)
-				for (let z = z0; z <= z1; z++) blocks.push({ x, y, z, block: local(part.block), facing: part.state?.facing });
-	}
-	const solid = new Set(blocks.map((p) => `${p.x},${p.y},${p.z}`));
-	if (fluid)
-		for (let x = 1; x < sx - 1; x++)
-			for (let z = 1; z < sz - 1; z++)
-				if (!solid.has(`${x},1,${z}`)) blocks.push({ x, y: 1, z, fluid: true });
-	blocks.sort((p, q) => p.x + p.z + p.y - (q.x + q.z + q.y) || p.y - q.y);
-	for (const p of blocks) {
-		const cx = (sz + p.x - p.z) * a;
-		const top = (p.x + p.z) * b + (sy - 1 - p.y) * h;
-		if (p.fluid) {
-			drawCube(out, { top: fluid }, cx, top + h * 0.55, a, h);
-			continue;
-		}
-		const faces = await textures(p.block);
-		if (!faces) {
-			problem(`no texture for ${p.block} in the smeltery picture`);
-			continue;
-		}
-		drawCube(out, { top: faces.top, left: p.facing === 'south' ? faces.front : faces.side, right: faces.side }, cx, top, a, h);
-	}
 	return out;
 }

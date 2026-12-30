@@ -11,7 +11,8 @@
     "extract": "node scripts/extract.mjs",
     "dev": "node scripts/extract.mjs && astro dev",
     "build": "node scripts/extract.mjs && astro build && node scripts/check.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "pictures": "node scripts/pictures.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",

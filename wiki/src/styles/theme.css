@@ -96,20 +96,35 @@ th[aria-sort='descending'] button::after { content: ' ▼'; font-size: 0.7em; }
 .list-tools output { flex: 1 1 100%; order: 9; color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
 .list-tools :is(.sort, .toggle), .phone-version { display: none; }
 
-/* Recipes */
-.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: 0.85rem; margin: 1.25rem 0; }
-.recipe { margin: 0; padding: 0.8rem 0.9rem; background: var(--fw-panel); border: 2px solid var(--fw-line); }
+/* Recipes: slots in the grey of the game's own crafting screen, so dark items stay readable. */
+.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20.5rem), 1fr)); gap: 0.85rem; margin: 1.25rem 0; }
+.recipe { container-type: inline-size; margin: 0; padding: 0.7rem 0.6rem 0.75rem; background: var(--fw-panel); border: 2px solid var(--fw-line); }
 .recipe figcaption { font-size: 1.35rem; line-height: 1.1; font-family: var(--fw-pixel); font-weight: 400; color: var(--fw-glow); margin-bottom: 0.6rem; }
 .recipe p { margin: 0.5rem 0 0; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
-.bench { display: flex; align-items: center; gap: 0.7rem; }
-.grid { display: grid; grid-template-columns: repeat(3, 3.1rem); gap: 3px; }
-.cell { width: 3.1rem; height: 3.1rem; display: grid; place-items: center; background: #171514; box-shadow: inset 2px 2px 0 #0b0a09, inset -2px -2px 0 #2f2a26; overflow: hidden; }
-.cell small { font-size: 0.6rem; line-height: 1.05; text-align: center; color: var(--sl-color-gray-1); padding: 0 2px; overflow-wrap: anywhere; }
-.cell.out { width: 4rem; height: 4rem; }
-.arrow { width: 0; border-left: 12px solid var(--fw-ember); border-block: 9px solid transparent; }
+.bench { --slot: min(4.375rem, (100cqw - 3.1rem) / 4); display: flex; align-items: center; gap: 0.5rem; }
+.grid { display: grid; grid-template-columns: repeat(3, var(--slot)); gap: 2px; }
+.cell { position: relative; width: var(--slot); height: var(--slot); display: grid; place-items: center; background: #8b8b8b; box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff; }
+.cell img { grid-area: 1 / 1; width: calc(100% - 6px); height: calc(100% - 6px); max-width: 64px; max-height: 64px; margin: 0; }
+.cell small { font-size: 0.65rem; line-height: 1.05; text-align: center; color: #1b1b1b; padding: 0 3px; overflow-wrap: anywhere; }
+.cell i { position: absolute; left: 3px; bottom: 2px; font: 400 0.95rem/1 var(--fw-pixel); color: #fff; text-shadow: 1px 1px 0 #373737, 0 0 3px #000; }
+.cell b { position: absolute; right: 5px; bottom: 3px; font: 400 1.5rem/1 var(--fw-pixel); color: #fff; text-shadow: 2px 2px 0 #373737; }
+.arrow { fill: #8b8b8b; flex: none; width: 1.75rem; height: auto; }
+.cell[data-turns] img { opacity: 0; animation: turn2 calc(var(--turns, 2) * 1.6s) calc(var(--turn) * 1.6s) infinite steps(1, end); }
+.cell[data-turns='3'] img { --turns: 3; animation-name: turn3; }
+.cell[data-turns='4'] img { --turns: 4; animation-name: turn4; }
+.cell[data-turns]:hover img { animation-play-state: paused; }
+@keyframes turn2 { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes turn3 { 0% { opacity: 1; } 33.34%, 100% { opacity: 0; } }
+@keyframes turn4 { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cell[data-turns] img { animation: none; } .cell[data-turns] img:first-child { opacity: 1; } }
 .steps { padding-inline-start: 0; counter-reset: step; list-style: none; }
 .sl-markdown-content .steps > li { position: relative; padding-inline-start: 2.6rem; min-height: 2rem; margin-top: 0.85rem; }
 .steps > li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0; width: 1.8rem; height: 1.8rem; display: grid; place-items: center; font-family: var(--fw-pixel); background: var(--fw-ember); color: #fff; }
+
+/* Pictures stand on the grey of an inventory slot too, or the dark ones get lost on the page. */
+:is(.plate, .item-head, .name-cell, .part, .lost) img, :is(.item-head, .name-cell, .stat-card) .sprite { box-sizing: content-box; border: 3px solid #8b8b8b; background-color: #8b8b8b !important; box-shadow: 0 0 0 1px #373737; }
+.name-cell :is(img, .sprite) { border-width: 2px; flex: none; }
+.item-head :is(img, .sprite) { border-width: 8px; }
 
 /* Stat blocks */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: 0.7rem; margin: 1rem 0 1.5rem; }
@@ -122,7 +137,7 @@ th[aria-sort='descending'] button::after { content: ' ▼'; font-size: 0.7em; }
 
 /* Head of a generated page */
 .item-head { display: flex; gap: 1.1rem; align-items: center; margin: 0 0 1.25rem; padding: 1rem; background: var(--fw-panel); border-inline-start: 6px solid var(--tone, var(--fw-ember)); }
-.item-head > .sprite, .item-head > img { filter: drop-shadow(3px 3px 0 #0d0c0b); flex: none; }
+.item-head > :is(img, .sprite) { flex: none; }
 .item-head p { margin: 0 0 0.45rem; }
 .item-head div > :last-child { margin-bottom: 0; }
 .crumb { font-size: var(--sl-text-sm); margin: 0 0 1rem; }
@@ -135,11 +150,12 @@ th[aria-sort='descending'] button::after { content: ' ▼'; font-size: 0.7em; }
 .traits-list p { margin: 0.25rem 0 0; }
 .traits-list .chip { margin-inline-start: 0.3rem; }
 .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr)); gap: 0.7rem; margin: 1.5rem 0; }
-.tiers figure { margin: 0 !important; text-align: center; background: var(--fw-panel); border: 2px solid var(--fw-line); padding: 1rem 0.75rem; }
-.tiers img { width: 100%; max-width: 200px; height: auto; margin: 0 auto 0.5rem; display: block; }
-.tiers figcaption { font-size: var(--sl-text-sm); }
+.tiers figure { margin: 0 !important; text-align: center; background: var(--fw-panel); border: 2px solid var(--fw-line); padding-bottom: 0.75rem; }
+.tiers img { width: 100%; height: auto; display: block; margin-bottom: 0.6rem; }
+.tiers figcaption { font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
 .tiers b { display: block; font-family: var(--fw-pixel); font-weight: 400; font-size: 1.6rem; color: var(--fw-glow); line-height: 1.1; }
 .tiers strong { display: block; font-size: 1rem; color: var(--sl-color-white); }
+.shot { width: 100%; height: auto; border: 2px solid var(--fw-line); margin: 1.5rem 0 0.75rem; }
 
 /* Phones: list tables turn into cards, so nothing has to be scrolled sideways. */
 @media (max-width: 47.99rem) {

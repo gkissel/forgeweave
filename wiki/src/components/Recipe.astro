@@ -1,7 +1,7 @@
 ---
 import { recipes } from '../lib/data';
-import Icon from './Icon.astro';
-type Cell = { name: string; icon: string | null } | null;
+import Slot from './Slot.astro';
+type Cell = { name: string; icon: string | null; options: { name: string; icon: string | null }[] | null } | null;
 interface Props { id: string }
 const recipe = (recipes as unknown as Record<string, { grid: Cell[]; shapeless: boolean; result: { name: string; icon: string | null; count: number } }>)[Astro.props.id];
 if (!recipe) throw new Error(`settings.json does not list the recipe ${Astro.props.id}`);
@@ -9,15 +9,9 @@ if (!recipe) throw new Error(`settings.json does not list the recipe ${Astro.pro
 <figure class="recipe not-content">
 	<figcaption>{recipe.result.count > 1 && `${recipe.result.count} `}{recipe.result.name}</figcaption>
 	<div class="bench">
-		<div class="grid">
-			{recipe.grid.map((c) => (
-				<span class="cell" title={c?.name}>
-					{c && (c.icon ? <Icon src={c.icon} size={32} alt={c.name} /> : <small>{c.name}</small>)}
-				</span>
-			))}
-		</div>
-		<span class="arrow" aria-hidden="true"></span>
-		<span class="cell out">{recipe.result.icon ? <Icon src={recipe.result.icon} size={48} alt={recipe.result.name} /> : <small>{recipe.result.name}</small>}</span>
+		<div class="grid">{recipe.grid.map((c) => <Slot item={c} />)}</div>
+		<svg class="arrow" viewBox="0 0 22 15" width="33" height="23" aria-hidden="true"><path d="M0 6h14V0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1V9H0z" /></svg>
+		<Slot item={recipe.result} />
 	</div>
 	{recipe.shapeless && <p>Any arrangement works.</p>}
 </figure>
