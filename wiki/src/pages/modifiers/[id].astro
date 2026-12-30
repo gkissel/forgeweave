@@ -1,0 +1,53 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../components/BookText.astro';
+import Icon from '../../components/Icon.astro';
+import Versions from '../../components/Versions.astro';
+import { modifiers, url } from '../../lib/data';
+import { ROMAN } from '../../lib/traits';
+export function getStaticPaths() {
+	return modifiers.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: (typeof modifiers)[number] };
+const hows = { conflict: 'Does not go together with', replaces: 'Takes the place of', replaced: 'Gives way to' } as Record<string, string>;
+const mods = [...new Set(m.recipes.flatMap((r) => r.mods))];
+const ladder = m.recipes.length > 2;
+---
+<StarlightPage frontmatter={{ title: m.name, description: `${m.name}, a Forgeweave modifier: ${m.description}`, tableOfContents: false }}>
+	<div class="item-head">
+		<Icon src={m.icon} size={80} />
+		<div>
+			<p class="crumb"><a href={url('/modifiers/')}>Modifiers</a></p>
+			<p>{m.description}</p>
+			<Versions versions={m.versions} />
+		</div>
+	</div>
+	<dl class="facts not-content">
+		{!m.action && <div><dt>Levels</dt><dd>{m.levels}</dd></div>}
+		<div><dt>Modifier slots</dt><dd>{m.slots}</dd></div>
+		<div><dt>Fits</dt><dd>{m.fits}</dd></div>
+		{mods.length > 0 && <div><dt>Needs the mod</dt><dd>{mods.join(', ')}</dd></div>}
+	</dl>
+	{m.id === 'embossment' ? <BookText id="modifiers.embossing" /> : m.id === 'fortification' ? <BookText id="materials.raising_tier" skip={3} take={1} /> : <>
+		<h2>Items for {m.levels > 1 ? 'one level' : 'it'}</h2>
+		{m.recipes.map((r, i) => (
+			<ul class="reagents">
+				{ladder && <li class="step">Level {ROMAN[i + 1]}</li>}
+				{r.options.map((o, n) => <li>{n > 0 && <em>{r.all ? 'and' : 'or'}</em>}<Icon src={o.icon} size={32} />{o.count} × {o.name}{o.units > 1 && (m.id === 'overslime' ? <small> refills {o.units}</small> : <small> each counts as {o.units}</small>)}</li>)}
+			</ul>
+		))}
+		{!ladder && m.recipes.length > 1 && <p>Either of the two works.</p>}
+	</>}
+	{m.effects.length > 0 && <><h2>Details</h2><ul>{m.effects.map((e) => <li>{e}</li>)}</ul></>}
+	{m.conflicts.length > 0 && <>
+		<h2>Does not go with</h2>
+		<ul>{m.conflicts.map((c) => <li>{hows[c.how]} <a href={url(c.trait ? `/traits/${c.id}/` : `/modifiers/${c.id}/`)}>{c.name}</a>{c.trait && ' (a trait)'}.</li>)}</ul>
+	</>}
+</StarlightPage>
+<style>
+	.reagents { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+	.reagents li { margin: 0; display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.7rem; background: var(--fw-panel); border: 2px solid var(--fw-line); }
+	.reagents .step { background: var(--fw-ember); color: #fff; border-color: var(--fw-ember); }
+	.reagents :is(em, small, img) { margin: 0; }
+	em, small { color: var(--sl-color-gray-3); font-style: normal; }
+</style>

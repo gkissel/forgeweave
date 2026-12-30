@@ -54,6 +54,10 @@ The built-in `GITHUB_TOKEN` creates the matching GitHub Release. Protecting the 
 
 Until the table above is configured, `release.yml` publishes to GitHub Releases alone: the workflow detects that Modrinth and CurseForge are unset and skips them rather than failing. A tag pushed with only some of the four values set still fails the workflow, since a half-configured platform is treated as a mistake, not an intentional skip.
 
+## Wiki
+
+The player wiki (`wiki/`, https://gkissel.github.io/forgeweave/) rebuilds itself after the `Release` workflow through `.github/workflows/wiki.yml`. It reads its numbers from the newest tag of every Minecraft version. If that build fails, its message says what is missing, usually a name in `wiki/src/data/names.json` for a new item, tag or mod. Fix it on `master` and the wiki builds again.
+
 ## Release-checklist: screenshot review
 
 Before tagging a release, run `scripts/screenshots-headless.sh`. It starts a private headless sway

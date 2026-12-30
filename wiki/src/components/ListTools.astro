@@ -1,0 +1,90 @@
+---
+import VersionPicker from './VersionPicker.astro';
+// Search box, filters and sorting for a table or card list. Rows are plain HTML and stay readable
+// without JavaScript; the script only hides and reorders them.
+interface Filter { key: string; label: string; options: { value: string; label: string }[] }
+interface Props { target: string; noun: string; filters?: Filter[]; sorts?: { key: string; label: string }[]; placeholder?: string }
+const { target, noun, filters = [], sorts = [], placeholder = 'Filter by name' } = Astro.props;
+---
+<div class="phone-version not-content" data-pagefind-ignore><VersionPicker /></div>
+<form class="list-tools not-content" data-target={target} data-noun={noun} role="search" aria-label={`Filter ${noun}`} data-pagefind-ignore>
+	<label class="wide"><span>Find</span><input type="search" name="q" placeholder={placeholder} autocomplete="off" /></label>
+	{filters.map((f, i) => (
+		<label class:list={[{ more: i > 0 }]}><span>{f.label}</span>
+			<select name={f.key} data-filter autocomplete="off"><option value="">Any</option>{f.options.map((o) => <option value={o.value}>{o.label}</option>)}</select>
+		</label>
+	))}
+	{sorts.length > 0 && (
+		<label class="sort"><span>Sort by</span>
+			<select name="sort" autocomplete="off">{sorts.map((s) => <option value={s.key}>{s.label}</option>)}</select>
+		</label>
+	)}
+	{filters.length > 1 && <button type="button" class="toggle" aria-expanded="false">More filters</button>}
+	<output aria-live="polite"></output>
+	<button type="reset">Clear</button>
+</form>
+<script>
+	for (const form of document.querySelectorAll<HTMLFormElement>('.list-tools')) {
+		const target = document.getElementById(form.dataset.target!)!;
+		const body = target.querySelector('tbody') ?? target;
+		const rows = [...body.children] as HTMLElement[];
+		const output = form.querySelector('output')!;
+		const sort = form.elements.namedItem('sort') as HTMLSelectElement | null;
+		const heads = [...target.querySelectorAll<HTMLElement>('th[data-sort]')];
+		let version = document.documentElement.dataset.mc ?? '';
+		let order = { key: '', down: false };
+
+		const update = () => {
+			const words = (form.elements.namedItem('q') as HTMLInputElement).value.toLowerCase().split(/\s+/).filter(Boolean);
+			const filters = [...form.querySelectorAll<HTMLSelectElement>('[data-filter]')].filter((s) => s.value);
+			let shown = 0;
+			for (const row of rows) {
+				const text = row.dataset.search ?? row.textContent!.toLowerCase();
+				const ok =
+					words.every((w) => text.includes(w)) &&
+					filters.every((f) => (row.dataset[f.name] ?? '').split('|').includes(f.value)) &&
+					(!version || !row.dataset.versions || row.dataset.versions.split(' ').includes(version));
+				row.hidden = !ok;
+				if (ok) shown++;
+			}
+			output.textContent = `${shown} of ${rows.length} ${form.dataset.noun}${version ? ` on Minecraft ${version}` : ''}`;
+		};
+		const reorder = (key: string, down: boolean) => {
+			order = { key, down };
+			const value = (row: HTMLElement) => row.dataset[key] ?? '';
+			const sorted = key
+				? [...rows].sort((a, b) => {
+						const [x, y] = [value(a), value(b)];
+						if (x === '' || y === '') return x === y ? 0 : x === '' ? 1 : -1;
+						const d = Number.isNaN(Number(x)) ? x.localeCompare(y) : Number(x) - Number(y);
+						return down ? -d : d;
+					})
+				: rows;
+			body.append(...sorted);
+			for (const head of heads) head.setAttribute('aria-sort', head.dataset.sort === key ? (down ? 'descending' : 'ascending') : 'none');
+			if (sort && [...sort.options].some((o) => o.value === key)) sort.value = key;
+		};
+		for (const head of heads) {
+			head.querySelector('button')!.addEventListener('click', () => {
+				const key = head.dataset.sort!;
+				reorder(key, order.key === key ? !order.down : head.dataset.down !== undefined);
+			});
+		}
+		sort?.addEventListener('change', () => reorder(sort.value, heads.find((h) => h.dataset.sort === sort.value)?.dataset.down !== undefined));
+		const toggle = form.querySelector<HTMLButtonElement>('.toggle');
+		toggle?.addEventListener('click', () => {
+			const open = form.classList.toggle('open');
+			toggle.setAttribute('aria-expanded', String(open));
+			toggle.textContent = open ? 'Fewer filters' : 'More filters';
+		});
+		form.addEventListener('input', update);
+		form.addEventListener('submit', (e) => e.preventDefault());
+		form.addEventListener('reset', () => setTimeout(() => { reorder('', false); update(); }));
+		document.addEventListener('forgeweave:version', (e) => { version = (e as CustomEvent<string>).detail; update(); });
+		for (const [key, value] of new URLSearchParams(location.search)) {
+			const field = form.elements.namedItem(key);
+			if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value;
+		}
+		update();
+	}
+</script>

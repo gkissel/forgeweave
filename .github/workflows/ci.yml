@@ -1,10 +1,15 @@
 name: CI
 
+# A change that touches only wiki/ has its own workflow, wiki.yml, and skips this one.
 on:
   pull_request:
+    paths-ignore:
+      - "wiki/**"
   push:
     branches:
       - master
+    paths-ignore:
+      - "wiki/**"
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}

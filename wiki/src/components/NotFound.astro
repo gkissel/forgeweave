@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/data';
+const links = [['/materials/', 'Materials'], ['/smeltery/', 'Smeltery'], ['/tools/', 'Tools and weapons'], ['/modifiers/', 'Modifiers'], ['/', 'Home']];
+---
+<div class="lost not-content">
+	<Icon src="/icons/broken.png" size={128} />
+	<p>This page broke, or it never existed. Try the search at the top, or one of these:</p>
+	<nav>{links.map(([href, label]) => <a class="material-chip" href={url(href!)}>{label}</a>)}</nav>
+</div>
+<style>
+	.lost { text-align: center; padding: 1rem 0 3rem; }
+	.lost :global(img) { margin: 0 auto 1rem; filter: drop-shadow(4px 4px 0 #0d0c0b); }
+	p { max-width: 32rem; margin: 0 auto 1.25rem; color: var(--sl-color-gray-2); }
+</style>

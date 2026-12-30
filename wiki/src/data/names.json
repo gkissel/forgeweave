@@ -1,0 +1,32 @@
+{
+  "vanilla": {
+    "comparator": "Redstone Comparator", "copper_block": "Block of Copper", "diamond_block": "Block of Diamond", "emerald_block": "Block of Emerald",
+    "ender_eye": "Eye of Ender", "experience_bottle": "Bottle o' Enchanting", "gold_block": "Block of Gold", "iron_block": "Block of Iron",
+    "lapis_block": "Block of Lapis Lazuli", "netherite_block": "Block of Netherite", "netherite_upgrade_smithing_template": "Netherite Upgrade (smithing template)",
+    "quartz": "Nether Quartz", "quartz_block": "Block of Quartz", "rabbit_foot": "Rabbit's Foot", "redstone": "Redstone Dust",
+    "redstone_block": "Block of Redstone", "slime_ball": "Slimeball", "tnt": "TNT", "vine": "Vines"
+  },
+  "items": {
+    "euru:ingot_o_experience": "Ingot o' Experience", "euru:nuggeto_experience": "Nugget o' Experience", "iceandfire:dragonbone": "Dragon Bone",
+    "mekanism:alloy_infused": "Infused Alloy", "mekanism:alloy_reinforced": "Reinforced Alloy", "mekanism:alloy_atomic": "Atomic Alloy",
+    "powah:crystal_blazing": "Blazing Crystal", "powah:crystal_niotic": "Niotic Crystal", "powah:crystal_spirited": "Spirited Crystal",
+    "powah:crystal_nitro": "Nitro Crystal", "powah:steel_energized": "Energized Steel"
+  },
+  "tags": {
+    "botania:dreamwood_logs": "Any dreamwood log (Botania)", "botania:livingwood_logs": "Any livingwood log (Botania)", "c:silicon": "Any silicon",
+    "c:stones": "Any stone", "forgeweave:tool_forge_blocks": "Block of iron, gold, copper or another metal", "minecraft:bamboo_blocks": "Any block of bamboo",
+    "minecraft:fishes": "Any raw or cooked fish", "minecraft:leaves": "Any leaves", "minecraft:logs": "Any log", "minecraft:planks": "Any planks",
+    "minecraft:stone_tool_materials": "Cobblestone, blackstone or cobbled deepslate", "minecraft:wool": "Any wool"
+  },
+  "mods": {
+    "actuallyadditions": "Actually Additions", "ae2": "Applied Energistics 2", "aether": "The Aether", "allthemodium": "Allthemodium", "apotheosis": "Apotheosis",
+    "avaritia": "Avaritia", "bigreactors": "Extreme Reactors", "born_in_chaos_v1": "Born in Chaos", "botania": "Botania", "cataclysm": "L_Ender's Cataclysm",
+    "caverns_and_chasms": "Caverns & Chasms", "create": "Create", "draconicevolution": "Draconic Evolution", "elementarium": "Elementarium", "enderio": "EnderIO",
+    "eternalores": "Eternal Ores", "euru": "Extra Utilities: Reutilized", "excessive_utilities": "Excessive Utilities", "forbidden_arcanus": "Forbidden and Arcanus",
+    "galosphere": "Galosphere", "iceandfire": "Ice and Fire", "immersiveengineering": "Immersive Engineering", "industrialforegoing": "Industrial Foregoing",
+    "justdirethings": "Just Dire Things", "mekanism": "Mekanism", "modern_industrialization": "Modern Industrialization", "mysticalagradditions": "Mystical Agradditions",
+    "mysticalagriculture": "Mystical Agriculture", "neovitae": "Neo Vitae", "occultism": "Occultism", "pneumaticcraft": "PneumaticCraft", "powah": "Powah",
+    "projecte": "ProjectE", "psi": "Psi", "refinedstorage": "Refined Storage", "scc": "Super Cool Calculator", "silentgear": "Silent Gear",
+    "thaumaturge": "Thaumaturge", "twilightforest": "Twilight Forest"
+  }
+}

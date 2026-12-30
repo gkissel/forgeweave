@@ -1,0 +1,94 @@
+# The player wiki in wiki/, published at https://gkissel.github.io/forgeweave/ (Settings > Pages,
+# source "GitHub Actions"). It shares nothing with the mod's own CI and release jobs.
+#
+# GitHub starts no workflow for a release made with GITHUB_TOKEN, so this wakes up after Release. The
+# five release tags of one version end in one or two builds, because a newer run replaces a waiting
+# one. A failed build publishes nothing and the site stays as it was.
+name: Wiki
+
+on:
+  workflow_run:
+    workflows:
+      - Release
+    types:
+      - completed
+  push:
+    branches:
+      - master
+    paths:
+      - "wiki/**"
+      - ".github/workflows/wiki.yml"
+  pull_request:
+    paths:
+      - "wiki/**"
+      - ".github/workflows/wiki.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build wiki
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+
+    steps:
+      # After a release this is master, the workflow_run default. The numbers come from the tags.
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # Corepack comes with Node and checks pnpm against the hash in wiki/package.json, so no
+      # third-party action is needed.
+      - name: Set up pnpm
+        run: corepack enable pnpm
+
+      - name: Install the locked dependencies
+        working-directory: wiki
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch the release tags
+        working-directory: wiki
+        run: pnpm tags
+
+      - name: Build and check
+        working-directory: wiki
+        run: pnpm build
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: wiki/dist
+
+  deploy:
+    name: Publish wiki
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

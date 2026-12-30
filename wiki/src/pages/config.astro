@@ -1,0 +1,33 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ListTools from '../components/ListTools.astro';
+import { config } from '../lib/data';
+const files = { general: 'General', content: 'Content', compat: 'Mod compatibility', worldgen: 'World generation', client: 'Client' } as Record<string, string>;
+const all = config.flatMap((f) => f.options.map((o) => ({ ...o, file: f.name })));
+const notes: Record<string, string> = { oreToIngotRatio: 'At the default 2 an ore gives what the Smeltery page lists: 2 ingots with a Nether Core, and more or less with the other cores in proportion.' };
+---
+<StarlightPage frontmatter={{ title: 'Config options', description: `All ${all.length} Forgeweave options with their defaults, for players, servers and modpacks.`, tableOfContents: false }}>
+	<p>
+		The server options live in four files in <code>config/forgeweave/</code>: <code>general-server.toml</code>, <code>content-server.toml</code>, <code>compat-server.toml</code> and <code>worldgen-server.toml</code>.
+		The server's values apply to everyone on it. The client options are yours alone. You can also open the config screen from the mod list (on Fabric through Mod Menu).
+	</p>
+	<p>"Track B" in an option means Forgeweave's own ores and alloys above netherite, from fulmenite and ironbrand up. The text below is the one in the files.</p>
+	<ListTools target="options" noun="options" placeholder="Name or text" filters={[{ key: 'file', label: 'File', options: config.map((f) => ({ value: f.name, label: files[f.name]! })) }]} />
+	<div class="table-wrap stack" id="options"><table class="data">
+		<thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+		<tbody>{all.map((o, i) => (
+			<tr data-file={o.file} id={i === 0 || all[i - 1]!.file !== o.file ? o.file : undefined}>
+				<td class="name-col"><b>{o.name}</b><small><code>{o.key}</code> {files[o.file]}</small></td>
+				<td data-label="Default" class="full default"><code>{o.fallback}</code>{o.range && <small>{o.range[0]} to {o.range[1]}</small>}</td>
+				<td class="full">{o.comment}{notes[o.key] && <em>{notes[o.key]}</em>}</td>
+			</tr>
+		))}</tbody>
+	</table></div>
+</StarlightPage>
+<style>
+	small { display: block; color: var(--sl-color-gray-3); font-weight: 400; }
+	td { vertical-align: top !important; }
+	.default code { overflow-wrap: anywhere; }
+	.name-col { min-width: 13rem; }
+	em { display: block; margin-top: 0.4rem; color: var(--fw-glow); font-style: normal; }
+</style>
