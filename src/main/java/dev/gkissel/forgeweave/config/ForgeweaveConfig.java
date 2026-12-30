@@ -139,8 +139,8 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue SPAWN_WITH_BOOK;
 
     /**
-     * Upstream {@code oreToIngotRatio}: how many ingots one ore melts into. Upstream bakes this into
-     * each ore melting recipe's amount; Forgeweave's recipes hold a base (raw-drop equivalent) amount
+     * Upstream {@code oreToIngotRatio}: how many ingots one ore melts into, here under a Nether Core.
+     * Upstream bakes this into each ore melting recipe's amount; Forgeweave's recipes hold a base (raw-drop equivalent) amount
      * and {@link dev.gkissel.forgeweave.block.SmelteryCore#yieldMultiplier()} scales it at melt time
      * (docs/SCOPE.md M2, issues #96/#99), so this is applied there as a global scalar relative to
      * {@link #ORE_TO_INGOT_BASELINE} -- keeping "core tier is the ONLY yield axis" true while still
@@ -1119,8 +1119,9 @@ public final class ForgeweaveConfig {
                 .comment("Players who enter the world for the first time get the guide book.")
                 .define("spawnWithBook", true);
         ORE_TO_INGOT_RATIO = builder
-                .comment("How many ingots one ore melts into at the top smeltery core tier. Lower tiers scale",
-                        "down from this by their own yield multiplier. Cannot go below 1.")
+                .comment("How many ingots one ore melts into in a smeltery with a Nether Core. The other cores scale",
+                        "with it: a Standard Core gives 0.75 times this, an End Core 1.25 times and a Deep Core",
+                        "1.5 times. At 2, that is 1.5, 2, 2.5 and 3 ingots from Standard to Deep. Cannot go below 1.")
                 .defineInRange("oreToIngotRatio", ORE_TO_INGOT_BASELINE, 1.0D, 64.0D);
         OBSIDIAN_ALLOY = builder
                 .comment("Allows the creation of molten obsidian in the smeltery from lava and water.")

@@ -25,7 +25,7 @@
   "traits": {
     "general": ["forgeweave:blighted"],
     "head": ["forgeweave:harrying"],
-    "handle": ["forgeweave:duskgrasp", "forgeweave:dusksnare"],
+    "handle": ["forgeweave:blighted", "forgeweave:duskgrasp", "forgeweave:dusksnare"],
     "armor": ["forgeweave:blightward"]
   },
   "crafting_items": [
