@@ -618,13 +618,16 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
     }
 
     /**
-     * Tensura: Reincarnated's silver. The mod lists its metals in {@code c:ingots} and the like, but in no tag of
-     * one metal, and those are what our silver looks for. Optional, because the mod may be missing.
+     * Tensura: Reincarnated's metals. The mod lists them in {@code c:ingots} and the like, but in no tag of one
+     * metal, and those are what our rows look for. Optional, because the mod may be missing.
      */
     private void addTensuraTags() {
-        optional(cTag("ingots/silver"), "tensura:silver_ingot");
-        optional(cTag("nuggets/silver"), "tensura:silver_nugget");
-        optional(cTag("storage_blocks/silver"), "tensura:silver_block");
+        for (String metal : List.of("silver", "low_magisteel", "high_magisteel", "pure_magisteel", "mithril", "orichalcum",
+                "adamantite", "hihiirokane")) {
+            optional(cTag("ingots/" + metal), "tensura:" + metal + "_ingot");
+            optional(cTag("nuggets/" + metal), "tensura:" + metal + "_nugget");
+            optional(cTag("storage_blocks/" + metal), "tensura:" + metal + "_block");
+        }
         optional(cTag("raw_materials/silver"), "tensura:raw_silver");
         optional(cTag("storage_blocks/raw_silver"), "tensura:raw_silver_block");
         optional(cTag("ores/silver"), "tensura:silver_ore", "tensura:deepslate_silver_ore");

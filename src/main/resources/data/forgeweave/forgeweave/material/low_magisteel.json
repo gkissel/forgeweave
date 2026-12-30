@@ -1,0 +1,92 @@
+{
+  "head": {
+    "durability": 710,
+    "mining_speed": 8.4,
+    "attack_damage": 6.8
+  },
+  "handle": {
+    "durability_modifier": 0.95,
+    "durability": 90
+  },
+  "extra_durability": 70,
+  "bow": {
+    "drawspeed": 0.44,
+    "range": 1.75,
+    "bonus_damage": 6.3
+  },
+  "plating": {
+    "helmet": {
+      "durability": 385,
+      "armor": 3.0,
+      "toughness": 2.0
+    },
+    "chestplate": {
+      "durability": 560,
+      "armor": 8.0,
+      "toughness": 2.0
+    },
+    "leggings": {
+      "durability": 525,
+      "armor": 6.0,
+      "toughness": 2.0
+    },
+    "boots": {
+      "durability": 455,
+      "armor": 3.0,
+      "toughness": 2.0
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
+  "traits": {
+    "general": [
+      "forgeweave:surging"
+    ],
+    "armor": [
+      "forgeweave:magic_protection"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/low_magisteel"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "tag": "c:nuggets/low_magisteel"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "tag": "c:storage_blocks/low_magisteel"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "tag": "c:ingots/low_magisteel"
+  },
+  "cast_only": true,
+  "enchantability": 18,
+  "color": "#857A93",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:low_magisteel_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/low_magisteel"
+          ]
+        }
+      ]
+    }
+  ]
+}

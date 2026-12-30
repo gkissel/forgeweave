@@ -1979,6 +1979,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.unstable", "Unstable");
         add("material.forgeweave.evil_infused_iron", "Evil Infused Iron");
         add("material.forgeweave.bedrockium", "Bedrockium");
+        add("material.forgeweave.low_magisteel", "Low Magisteel");
+        add("material.forgeweave.high_magisteel", "High Magisteel");
+        add("material.forgeweave.mithril", "Mithril");
+        add("material.forgeweave.orichalcum", "Orichalcum");
+        add("material.forgeweave.pure_magisteel", "Pure Magisteel");
+        add("material.forgeweave.adamantite", "Adamantite");
+        add("material.forgeweave.hihiirokane", "Hihiirokane");
         add("material.forgeweave.magical_wood", "Magical Wood");
         add("material.forgeweave.moon_stone", "Moon Stone");
         add("material.forgeweave.experience", "Experience");
@@ -2728,6 +2735,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.UNSTABLE, "Molten Unstable Metal");
         addFluid(ForgeweaveFluids.EVIL_INFUSED_IRON, "Molten Evil Infused Iron");
         addFluid(ForgeweaveFluids.BEDROCKIUM, "Molten Bedrockium");
+        addFluid(ForgeweaveFluids.LOW_MAGISTEEL, "Molten Low Magisteel");
+        addFluid(ForgeweaveFluids.HIGH_MAGISTEEL, "Molten High Magisteel");
+        addFluid(ForgeweaveFluids.MITHRIL, "Molten Mithril");
+        addFluid(ForgeweaveFluids.ORICHALCUM, "Molten Orichalcum");
+        addFluid(ForgeweaveFluids.PURE_MAGISTEEL, "Molten Pure Magisteel");
+        addFluid(ForgeweaveFluids.ADAMANTITE, "Molten Adamantite");
+        addFluid(ForgeweaveFluids.HIHIIROKANE, "Molten Hihiirokane");
         addFluid(ForgeweaveFluids.THAUMIUM, "Molten Thaumium");
         addFluid(ForgeweaveFluids.VOID_METAL, "Molten Void Metal");
         addFluid(ForgeweaveFluids.TITANIUM, "Molten Titanium");

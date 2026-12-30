@@ -1,4 +1,5 @@
 material_id	color	origin	check
+adamantite	#158F46	tensura	source item reviewed
 allthemodium	#E98219	allthemodium	source item reviewed
 alpha_yeti_fur	#C9D6DC	twilightforest	source item reviewed
 aluminium	#C6C7C8	c	project palette reviewed
@@ -110,6 +111,8 @@ gravitite	#A52F9A	aether	source item reviewed
 hardcinder	#C72C20	forgeweave	Track B palette sync
 hdpe	#EDE7D9	mekanism	source item reviewed
 hepatizon	#60496B	forgeweave	project palette reviewed
+high_magisteel	#C27BAC	tensura	chosen by name
+hihiirokane	#FF5472	tensura	chosen by name
 hollowsteel	#83A3C3	forgeweave	Track B palette sync
 hollowstone	#F8EEB3	forgeweave	Track B palette sync
 ice	#97D7E0	minecraft	1.12 upstream exact
@@ -132,12 +135,14 @@ lacrima	#2A84C4	cataclysm	chosen by name
 lead	#4D4968	c	1.12 upstream exact
 leaf	#1D730C	minecraft	1.12 upstream exact
 leather	#A0522D	minecraft	chosen by name
+low_magisteel	#857A93	tensura	chosen by name
 ludicrite	#AC48E0	bigreactors	source item reviewed
 magical_wood	#C08A3E	excessive_utilities	source item reviewed
 magmaslime	#FF960D	forgeweave	1.12 upstream exact
 manyullyn	#A15CF8	forgeweave	1.12 upstream exact
 mendalloy	#87D780	forgeweave	Track B palette sync
 mendstone	#E2B288	forgeweave	Track B palette sync
+mithril	#A3B1F7	tensura	source item reviewed
 monster_skin	#66364B	born_in_chaos_v1	chosen by name
 moon_stone	#A79BC4	excessive_utilities	source item reviewed
 murkiron	#206553	forgeweave	Track B palette sync
@@ -152,6 +157,7 @@ nightshale	#394393	forgeweave	Track B palette sync
 niotic_crystal	#00A4BD	powah	source item reviewed
 nitro_crystal	#E63946	powah	source item reviewed
 obsidian	#601CC4	minecraft	1.12 upstream exact
+orichalcum	#BCD422	tensura	source item reviewed
 osgloglas	#638D76	mekanism	Track B palette sync
 osmiridium	#C0A4D5	mekanism	Track B palette sync
 osmium	#5764DB	c	project palette reviewed
@@ -167,6 +173,7 @@ prudentium	#00AD1A	mysticalagriculture	source item reviewed
 psigem	#9574D5	psi	source item reviewed
 psimetal	#9EACEB	psi	source item reviewed
 pulsating_alloy	#43CBB0	enderio	source item reviewed
+pure_magisteel	#7A92FF	tensura	chosen by name
 quakestone	#7A9B44	forgeweave	Track B palette sync
 quartz_enriched_iron	#CDCCCA	refinedstorage	source item reviewed
 queens_slime	#68C593	forgeweave	project palette reviewed

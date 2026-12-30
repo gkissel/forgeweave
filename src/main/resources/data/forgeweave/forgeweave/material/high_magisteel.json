@@ -1,0 +1,96 @@
+{
+  "head": {
+    "durability": 1280,
+    "mining_speed": 9.8,
+    "attack_damage": 8.8
+  },
+  "handle": {
+    "durability_modifier": 1.0,
+    "durability": 130
+  },
+  "extra_durability": 180,
+  "bow": {
+    "drawspeed": 0.42,
+    "range": 1.85,
+    "bonus_damage": 7.2
+  },
+  "plating": {
+    "helmet": {
+      "durability": 560,
+      "armor": 3.4,
+      "toughness": 3.2,
+      "knockback_resistance": 0.1
+    },
+    "chestplate": {
+      "durability": 815,
+      "armor": 9.2,
+      "toughness": 3.2,
+      "knockback_resistance": 0.1
+    },
+    "leggings": {
+      "durability": 764,
+      "armor": 6.9,
+      "toughness": 3.2,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 662,
+      "armor": 3.4,
+      "toughness": 3.2,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:surging2"
+    ],
+    "armor": [
+      "forgeweave:magic_protection2"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/high_magisteel"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "tag": "c:nuggets/high_magisteel"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "tag": "c:storage_blocks/high_magisteel"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "tag": "c:ingots/high_magisteel"
+  },
+  "cast_only": true,
+  "enchantability": 20,
+  "color": "#C27BAC",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:high_magisteel_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/high_magisteel"
+          ]
+        }
+      ]
+    }
+  ]
+}

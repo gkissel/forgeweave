@@ -1,0 +1,17 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_adamantite",
+  "amount": 144,
+  "result": {
+    "id": "tensura:adamantite_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "tensura:adamantite_ingot"
+    }
+  ]
+}

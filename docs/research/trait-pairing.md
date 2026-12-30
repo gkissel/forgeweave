@@ -286,6 +286,18 @@ compares the ones that give up with `TraitSides.HELD_ONLY`.
 | `necromium` | tools and armor | `shackling` | `blightward` | it takes the speed out of what it strikes; worn, the strength out of whoever strikes you | existing | own |
 | `sanguine` | tools and armor | `necrotic` | `bloodward` | it drinks blood; worn, it closes the wearer's wounds | existing | own |
 
+### Tensura: Reincarnated (issue #1735)
+
+| Material | Builds | Tool side | Armor side | What ties them | New or existing | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| `low_magisteel` | tools and armor | `surging` | `magic_protection` | the metal holds magic: a full swing lets it out; worn, it soaks magic up | existing | own |
+| `high_magisteel` | tools and armor | `surging2` | `magic_protection2` | the same, a grade up | existing | own |
+| `pure_magisteel` | tools and armor | `surging3` | `magic_protection3` | the same, undiluted | existing | own |
+| `mithril` | tools and armor | `lightweight` | `swiftward` | it weighs next to nothing in the hand or on the body | existing | own |
+| `orichalcum` | tools and armor | `arcing2` | `stormward` | it conducts: a blow jumps to the next target; worn, lightning runs through it | existing | own |
+| `adamantite` | tools and armor | `armor_breaker2` | `temperward` | nothing is harder: it goes through armor; worn, it blunts every blow | existing | own |
+| `hihiirokane` | tools and armor | `escalating` | `emberdrink` | the scarlet metal gains heat with each blow; worn, it feeds on fire | existing | own |
+
 ## One-sided materials
 
 Twenty-five materials build tools and no armor at all, so the rule asks nothing of them on the armor

@@ -1,0 +1,96 @@
+{
+  "head": {
+    "durability": 3600,
+    "mining_speed": 14.2,
+    "attack_damage": 14.4
+  },
+  "handle": {
+    "durability_modifier": 1.1,
+    "durability": 190
+  },
+  "extra_durability": 460,
+  "bow": {
+    "drawspeed": 0.4,
+    "range": 2.2,
+    "bonus_damage": 11.5
+  },
+  "plating": {
+    "helmet": {
+      "durability": 740,
+      "armor": 5.0,
+      "toughness": 4.6,
+      "knockback_resistance": 0.1
+    },
+    "chestplate": {
+      "durability": 1076,
+      "armor": 10.8,
+      "toughness": 4.6,
+      "knockback_resistance": 0.1
+    },
+    "leggings": {
+      "durability": 1009,
+      "armor": 8.8,
+      "toughness": 4.6,
+      "knockback_resistance": 0.1
+    },
+    "boots": {
+      "durability": 875,
+      "armor": 5.0,
+      "toughness": 4.6,
+      "knockback_resistance": 0.1
+    }
+  },
+  "maille": true,
+  "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
+  "traits": {
+    "general": [
+      "forgeweave:escalating"
+    ],
+    "armor": [
+      "forgeweave:emberdrink"
+    ]
+  },
+  "crafting_items": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/hihiirokane"
+      },
+      "value": 144
+    },
+    {
+      "ingredient": {
+        "tag": "c:nuggets/hihiirokane"
+      },
+      "value": 16
+    },
+    {
+      "ingredient": {
+        "tag": "c:storage_blocks/hihiirokane"
+      },
+      "value": 1296
+    }
+  ],
+  "repair_item": {
+    "tag": "c:ingots/hihiirokane"
+  },
+  "cast_only": true,
+  "enchantability": 24,
+  "color": "#FF5472",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:hihiirokane_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/hihiirokane"
+          ]
+        }
+      ]
+    }
+  ]
+}
