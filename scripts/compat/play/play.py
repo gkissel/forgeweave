@@ -627,7 +627,8 @@ def worn(material, other, heavy=False, more=''):
 
 
 def news(options):
-    """What 1.3.4 brought that a player sees, on each loader given: worn armor, tanks, raw blocks and the stations' messages."""
+    """What 1.3.4 and 1.3.5 brought that a player sees, on each loader given: worn armor, tanks, raw blocks, the stations' messages,
+    a part that is given and one that is dropped, a named mob in a Dusk Cage, two smelteries with one wall."""
     folder, passed = OUT / 'news', True
     shutil.rmtree(folder, ignore_errors=True)
     lines = ['gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule sendCommandFeedback false', 'time set 6000',
@@ -644,6 +645,10 @@ def news(options):
                   f'setblock {30 + charge} -58 0 forgeweave:energized_tank[overdrive=true,tier={("standard", "nether", "end", "deep")[charge % 4]}]{{energy:{charge * 20000},overdrive:1b}}']
     lines += ['setblock 41 -60 0 forgeweave:raw_cobalt_block', 'setblock 43 -60 0 forgeweave:raw_ardite_block',
               'setblock 50 -60 0 forgeweave:tool_forge', 'setblock 54 -60 0 forgeweave:part_builder']
+    # Two smelteries of different tiers share the wall at x = 26. The Standard Core's forms first.
+    lines += ['fill 22 -60 14 30 -57 18 forgeweave:seared_bricks', 'fill 23 -59 15 25 -57 17 air', 'fill 27 -59 15 29 -57 17 air',
+              'setblock 22 -59 16 forgeweave:seared_tank', 'setblock 30 -59 16 forgeweave:seared_tank',
+              'setblock 24 -59 18 forgeweave:standard_core[facing=south]']
     for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
         if jar is None:
             continue
@@ -658,7 +663,7 @@ def news(options):
             for charge in range(6):
                 print(loader, server.command(f'data get block {30 + charge} -60 0 energy', 0.5).strip()[-60:],
                       'PASS look' if 'Test passed' in server.command(f'execute if block {30 + charge} -60 0 forgeweave:energized_tank[charge={charge}]', 0.5) else 'another look')
-            player = Client('Host', folder / f'client-{loader}', loader, [*base, driver(loader, jar)], 'news', folder)
+            player = Client('Host', folder / f'client-{loader}', loader, [*base, driver(loader, jar)], 'news', folder, options={'lang': options.lang}.items())
             try:
                 passed &= player.wait(900)
             finally:
@@ -723,6 +728,8 @@ def upgrade(options):
     lines += [f'setblock {30 + i} -60 0 forgeweave:energized_tank{{energy:{energy}}}' for i, energy in enumerate((0, 1000, 30000, 60000, 100000))]
     lines += [f'summon armor_stand {24 + 2 * i}.5 -60 6.5 {{NoGravity:1b,Tags:["stand{i}"],ArmorItems:[{items}]}}'
               for i, items in enumerate((worn('iron', 'iron'), worn('cobalt', 'cobalt', True), worn('manyullyn', 'bone')))]
+    lines += [f'summon item {x} -60 16 {{Item:{{{held}}}}}' for x, held in (
+        (58, 'id:"forgeweave:pickaxe_head",count:1'), (61, 'id:"forgeweave:tool_handle",count:3'), (64, saved_item('m3_5_tool_longbow')))]
     places = sorted({tuple(map(int, line.split()[1:4])) for line in lines if line.startswith('setblock')} | {(40, -59, z) for z in (1, 2, 3)})
 
     def dump(server):
@@ -738,6 +745,9 @@ def upgrade(options):
         for i in range(3):
             said = server.command(f'data get entity @e[tag=stand{i},limit=1] ArmorItems', 3)
             found[f'stand {i}'] = said.split('entity data: ', 1)[1].splitlines()[0]
+        for x in (58, 61, 64):  # dropped parts and tools
+            said = server.command(f'data get entity @e[type=forgeweave:indestructible_item,x={x},y=-60,z=16,distance=..2,limit=1] Item', 3)
+            found[f'drop {x}'] = said.split('entity data: ', 1)[1].splitlines()[0] if 'entity data: ' in said else 'none: ' + said
         return found
 
     def client(kind, jar):
@@ -769,12 +779,14 @@ def upgrade(options):
         new.command('tick freeze', 1)
         after = dump(new)
         new.command('tick unfreeze', 1)
+        for place, data in after.items():  # 1.3.5 saves when a smeltery formed, and one from before counts as the oldest
+            after[place] = data if 'formed_at' in before.get(place, '') else re.sub(r'formed_at: 0L, |, formed_at: 0L', '', data)
         gone = [place for place in before if place not in after]
         changed = [place for place in before if place in after and before[place] != after[place]]
-        print(f'{len(before)} blocks and stands: {len(before) - len(gone) - len(changed)} the same, {len(changed)} changed, {len(gone)} gone')
+        print(f'{len(before)} blocks, stands and drops: {len(before) - len(gone) - len(changed)} the same, {len(changed)} changed, {len(gone)} gone')
         for place in changed:
             print(f'  {place}\n    old {before[place][:1500]}\n    new {after[place][:1500]}')
-        passed &= not gone and client('after', options.fabric_jar)
+        passed &= not gone and not changed and client('after', options.fabric_jar)
         report('new server', new.text())
     finally:
         new.stop()
@@ -1072,6 +1084,7 @@ def main():
     parser.add_argument('--seed', default='forgeweave')
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
+    parser.add_argument('--lang', default='en_us', help="for news, the client's language")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
     parser.add_argument('--config', type=Path, help="for bricks, a folder with settings of --mods that switch animations off")
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
