@@ -3,6 +3,7 @@ package dev.gkissel.forgeweave.particle;
 import java.util.List;
 
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -110,6 +111,26 @@ public final class ForgeweaveParticles {
     /** Every slash, for the client's provider registration and its coverage test. */
     public static final List<Slash> SLASHES = List.of(SLASH_CLEAVER, SLASH_LONGSWORD, SLASH_RAPIER,
             SLASH_FRYING_PAN, SLASH_HAMMER, SLASH_HATCHET, SLASH_LUMBERAXE);
+
+    /**
+     * The ring of heat that {@code trait.HitWave} and {@code trait.LowHealthBurst} send out (issue #1735),
+     * original Forgeweave art by {@code scripts/generate_heat_ring.py}. It lies flat and grows to the
+     * radius it is spawned with.
+     */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HEAT_RING =
+            PARTICLE_TYPES.register("heat_ring", () -> new SimpleParticleType(true));
+
+    /** One {@link #HEAT_RING} on the ground at {@code center}, {@code radius} blocks wide at the end, and embers along it. */
+    public static void spawnHeatRing(ServerLevel level, Vec3 center, double radius) {
+        // Count 0 hands dx over as it is, which is how the ring learns its radius.
+        level.sendParticles(HEAT_RING.get(), center.x, center.y + 0.1, center.z, 0, radius, 0.0, 0.0, 1.0);
+        for (int i = 0; i < 24; i++) {
+            double angle = Math.PI * 2.0 * i / 24.0;
+            level.sendParticles(ParticleTypes.FLAME, center.x + Math.cos(angle) * 0.4, center.y + 0.2,
+                    center.z + Math.sin(angle) * 0.4, 0, Math.cos(angle) * radius * 0.055, 0.03,
+                    Math.sin(angle) * radius * 0.055, 1.0);
+        }
+    }
 
     private ForgeweaveParticles() {}
 

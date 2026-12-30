@@ -1,0 +1,30 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_ingot"
+  },
+  "fluid": "forgeweave:molten_adamantite",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/adamantite"
+    ]
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/adamantite"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "tensura:adamantite_ingot"
+      }
+    }
+  ],
+  "priority": -1
+}

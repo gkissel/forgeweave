@@ -87,7 +87,8 @@ public final class CrossbowChargeArmPose {
 
     /** {@code IArmPoseTransformer#applyTransform}: read the crank's progress, then pose the arms. */
     private static void apply(HumanoidModel<?> model, LivingEntity holder, HumanoidArm arm) {
-        animate(model.rightArm, model.leftArm, arm, chargeProgress(holder.getUseItem(), holder.getTicksUsingItem()));
+        animate(model.rightArm, model.leftArm, arm, holder.getUseItem().getItem() instanceof BowItem bow
+                ? bow.drawbackProgress(holder.getUseItem(), holder) : 0.0F);
     }
 
     /**

@@ -34,6 +34,7 @@ import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -215,6 +216,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         tag(ToolAssemblyRecipes.LARGE_TOOLS)
                 .add(ForgeweaveItems.TOOL_WARMACE.get())
                 .add(ForgeweaveItems.TOOL_HALBERD.get()) // #1261
+                .add(ForgeweaveItems.TOOL_TRIDENT.get()) // #1326
                 .add(ForgeweaveItems.TOOL_CLEAVER.get())
                 .add(ForgeweaveItems.TOOL_BATTLEAXE.get())
                 .add(ForgeweaveItems.TOOL_HAMMER.get())
@@ -271,6 +273,10 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // join the tag the same way vanilla's own mace is already a member of it.
         tag(ItemTags.MACE_ENCHANTABLE).add(ForgeweaveItems.TOOL_WARMACE.get());
 
+        // #1326 -- Loyalty's gate, read the same way. TridentItem#supportsEnchantment keeps the tag's other
+        // three, which only work on vanilla's own trident, off the table and the anvil.
+        tag(ItemTags.TRIDENT_ENCHANTABLE).add(ForgeweaveItems.TOOL_TRIDENT.get());
+
         // T54 (#485) -- what `allowVanillaEnchanting` actually turns on. A vanilla enchantment names
         // one of the `minecraft:enchantable/*` item tags as its supported_items, so a tool that is in
         // none of them can be accepted by the table and still be offered nothing. These rows mirror
@@ -297,7 +303,9 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 ForgeweaveItems.TOOL_CLEAVER.get(),
                 // #1261: not a sword, and so not in #minecraft:swords below, but 1.21.1 keeps Looting,
                 // Knockback and Fire Aspect behind the sword tag and a spear wants all three.
-                ForgeweaveItems.TOOL_SPEAR.get());
+                ForgeweaveItems.TOOL_SPEAR.get(),
+                // #1326: the jab takes what a sword takes.
+                ForgeweaveItems.TOOL_TRIDENT.get());
         // The axe shapes -- vanilla's #minecraft:axes, sharp but not swords. The battleaxe is here and
         // in no other family: it is a Tool Forge weapon that mines nothing (ToolConstants#BATTLEAXE).
         // The halberd (#1261) takes an axe's weapon enchantments too, but stays out of #minecraft:axes
@@ -400,7 +408,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         ForgeweaveItems.TOOL_CLEAVER.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                         ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_FRYING_PAN.get(),
                         ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_SPEAR.get())
-                .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
+                .add(ForgeweaveItems.TOOL_HALBERD.get()) // #1261
+                .add(ForgeweaveItems.TOOL_TRIDENT.get()); // #1326
         tag("tools/mining_tool")
                 .add(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
                         ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_MATTOCK.get(),
@@ -413,14 +422,15 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // The warmace rides vanilla's mace mechanics outright (WarmaceItem), so it belongs in the tag
         // vanilla's own mace is in, exactly as it already joins #minecraft:enchantable/mace above.
         tag("tools/mace").add(ForgeweaveItems.TOOL_WARMACE.get());
-        tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get());
+        // NeoForge has vanilla's trident in here and among the ranged weapons too (#1326).
+        tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get(), ForgeweaveItems.TOOL_TRIDENT.get());
         tag("tools/bow").add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get());
         tag("tools/crossbow").add(ForgeweaveItems.TOOL_CROSSBOW.get());
         // #1261: the shield, and not the battlesign, whose block is a weapon's own.
         tag("tools/shield").add(ForgeweaveItems.TOOL_SHIELD.get());
         tag("tools/ranged_weapon")
                 .add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get(),
-                        ForgeweaveItems.TOOL_CROSSBOW.get());
+                        ForgeweaveItems.TOOL_CROSSBOW.get(), ForgeweaveItems.TOOL_TRIDENT.get());
 
         // #152 -- what a Tool Forge can be crafted from. Upstream 1.12 keeps this as an ore-dict list
         // on BlockToolForge#baseBlocks, filled from TinkerIntegration's `.toolforge()` calls: iron,
@@ -455,6 +465,28 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         var takesLook = tag(TAKES_SEARED_LOOK);
         ForgeweaveItems.ITEMS.getEntries().stream().<Item>map(DeferredHolder::get)
                 .filter(SearedLookItem.class::isInstance).forEach(takesLook::add);
+
+        // What disableReplacedGear switches off. Item by item, because #minecraft:pickaxes and the rest hold our own
+        // tools and other mods'.
+        for (ReplacedGear.Family family : ReplacedGear.Family.values()) {
+            tag(ReplacedGear.ALL).addTag(family.tag());
+        }
+        tag(ReplacedGear.Family.HARVEST_TOOLS.tag())
+                .add(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.GOLDEN_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE)
+                .add(Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.GOLDEN_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE)
+                .add(Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, Items.GOLDEN_SHOVEL, Items.DIAMOND_SHOVEL, Items.NETHERITE_SHOVEL)
+                .add(Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.GOLDEN_HOE, Items.DIAMOND_HOE, Items.NETHERITE_HOE);
+        tag(ReplacedGear.Family.MELEE_WEAPONS.tag())
+                .add(Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD)
+                .add(Items.MACE, Items.SHIELD);
+        tag(ReplacedGear.Family.RANGED_WEAPONS.tag()).add(Items.BOW, Items.CROSSBOW);
+        tag(ReplacedGear.Family.ARMOR.tag())
+                .add(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS)
+                .add(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS)
+                .add(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS)
+                .add(Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS)
+                .add(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS)
+                .add(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS);
 
         // #277 -- what a seared duct takes as a fluid filter; see SearedDuctBlockEntity#DUCT_CONTAINERS.
         tag(SearedDuctBlockEntity.DUCT_CONTAINERS).add(Items.BUCKET);
@@ -618,13 +650,16 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
     }
 
     /**
-     * Tensura: Reincarnated's silver. The mod lists its metals in {@code c:ingots} and the like, but in no tag of
-     * one metal, and those are what our silver looks for. Optional, because the mod may be missing.
+     * Tensura: Reincarnated's metals. The mod lists them in {@code c:ingots} and the like, but in no tag of one
+     * metal, and those are what our rows look for. Optional, because the mod may be missing.
      */
     private void addTensuraTags() {
-        optional(cTag("ingots/silver"), "tensura:silver_ingot");
-        optional(cTag("nuggets/silver"), "tensura:silver_nugget");
-        optional(cTag("storage_blocks/silver"), "tensura:silver_block");
+        for (String metal : List.of("silver", "low_magisteel", "high_magisteel", "pure_magisteel", "mithril", "orichalcum",
+                "adamantite", "hihiirokane")) {
+            optional(cTag("ingots/" + metal), "tensura:" + metal + "_ingot");
+            optional(cTag("nuggets/" + metal), "tensura:" + metal + "_nugget");
+            optional(cTag("storage_blocks/" + metal), "tensura:" + metal + "_block");
+        }
         optional(cTag("raw_materials/silver"), "tensura:raw_silver");
         optional(cTag("storage_blocks/raw_silver"), "tensura:raw_silver_block");
         optional(cTag("ores/silver"), "tensura:silver_ore", "tensura:deepslate_silver_ore");

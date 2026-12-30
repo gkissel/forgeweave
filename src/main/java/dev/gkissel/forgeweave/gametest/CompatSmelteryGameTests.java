@@ -84,6 +84,7 @@ public class CompatSmelteryGameTests {
             "hellforged",
             "thaumium", "void_metal",
             "enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium",
+            "low_magisteel", "high_magisteel", "mithril", "orichalcum", "pure_magisteel", "adamantite", "hihiirokane",
             // Issue #1277. Antimony is left out: a fixture supplies it, see aTaggedIngotMeltsAndCastsWithoutAMaterial.
             "lumium", "signalum", "enderium", "cast_iron", "stainless_steel", "plutonium",
             // Issue #1335. Lithium is left out: a fixture supplies it, see lithiumUsesOurFluidWithoutCreateMetallurgy.

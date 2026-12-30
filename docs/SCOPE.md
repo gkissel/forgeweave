@@ -29,7 +29,7 @@ All part, assembly, and repair recipes are visible in JEI.
 | Parts (5) | pickaxe head, shovel head, axe head, tool binding, tool handle |
 | Blocks (6) | Part Builder, Tool Station, Crafting Station, Stencil Table, Pattern Chest, Part Chest |
 | Items | blank pattern + 5 part patterns + per-material shards |
-| UI (4) | Part Builder GUI, Tool Station GUI, Crafting Station GUI (each with an attached-chest side panel), Stencil Table GUI (pattern selection) |
+| UI (4) | Part Builder GUI and Crafting Station GUI (each with an attached-chest side panel), Tool Station GUI (no side panel, as in 1.12: maintainer decision, 2026-12-30), Stencil Table GUI (pattern selection) |
 | Config | `allowVanillaEnchanting` (default `false`) |
 | Recipes | vanilla-table recipes for blocks/patterns; part, assembly, and repair recipes in-station |
 
@@ -1125,6 +1125,43 @@ Undertow is new: 3 more damage to a target in water or rain, `bonus_damage_vs` w
 
 Cataclysm and Born in Chaos give their metals no `c:` tags, so the nugget and block rows name the items. Witherite has no nugget. A `born_in_chaos_v1:pieceofdarkmetal` melts into 16 mB and a pile of nine into 144 mB, what the mod's own blast furnace recipes give, with no ore bonus. No gear of the three mods melts. Caverns & Chasms turns one glass block into two float or frosted glass and makes ornate glass from any glass, and tags amethyst blocks as ore. With it installed those three glasses melt for half a block, and an amethyst block keeps its 400 mB (`glass_caverns_and_chasms.json`, `glass_pane_caverns_and_chasms.json`, `amethyst_block_caverns_and_chasms.json`). Silver and tin from Caverns & Chasms already load through `c:ingots/silver` and `c:ingots/tin`.
 
+### Tensura: Reincarnated materials ([#1735](https://github.com/gkissel/forgeweave/issues/1735), 2026-12-30)
+
+[Tensura: Reincarnated](https://modrinth.com/mod/tensura-reincarnated) (`tensura`, checked in 2.0.1.5) is all rights reserved and exists for 1.21.1 only. Forgeweave reads its item ids, its tags and which item turns into which, and derives nothing from it. No number in this table comes from the mod: they are read off our own rungs and the materials beside them. Mithril, orichalcum and adamantite take the hue of the mod's ingot. Its hihiirokane and magisteel ingots are iridescent with no single hue, so those four colors were picked by name. `mod_gear_floors.tsv` has no rows for these metals, because that file would hold the mod's numbers, so nothing checks that they match the mod's own gear.
+
+| Material | Head durability / mining speed / attack damage | Tool tier | Melts at | Tool trait | Armor trait |
+| --- | --- | --- | --- | --- | --- |
+| Low magisteel | 710 / 8.4 / 6.8 | Diamond | 1400 | Deep Reserve | Waning |
+| High magisteel | 1280 / 9.8 / 8.8 | Netherite | 1600 | Deep Reserve II | Waning II |
+| Mithril | 1340 / 13 / 9.2 | Netherite | 1600 | Unladen | Long Road |
+| Orichalcum | 1420 / 10.8 / 10.4 | Netherite | 1600 | Throughflow | Slow Current |
+| Pure magisteel | 1720 / 12 / 11.4 | Netherite | 1600 | Deep Reserve III | Waning III |
+| Adamantite | 2700 / 11.4 / 12.6 | Netherite | 1600 | Undeniable | Unbowed |
+| Hihiirokane | 3600 / 14.2 / 14.4 | Netherite | 1600 | Fifth Heat | Flashpoint |
+
+**The ten traits are new**, approved by the maintainer on 2026-12-30, and are our own designs. They are `trait_definition` files over ten new behaviors, so any material can name one and any datapack can make its own rung. Only the material files tie them to these metals.
+
+| Trait | What it does | Limit |
+| --- | --- | --- |
+| Deep Reserve I, II, III | 1, 2 or 3 charges, one back every 4 seconds in the main hand. A full swing, a full draw or a thrown weapon spends one for 6 more damage | The charges are the wielder's, not the weapon's. One a swing and one a shot |
+| Unladen | 3% more mining, attack and draw speed for each empty hotbar slot | 24% with 8 empty |
+| Throughflow | A hit or a mined block repairs 1 durability on the most worn other Forgeweave gear worn, held or in the hotbar | Once every 3 seconds. Not a Broken item |
+| Undeniable | At least 50% of a blow gets past armor and effects, and at least 50% of the mining speed is left under water, in the air or with Mining Fatigue | 25% against players. No say against an immunity, a shield or a limit another mod sets |
+| Fifth Heat | Every 5th full blow deals 15 damage to up to 6 enemies within 3 blocks | Once every 3 seconds. Cold 6 seconds after the last blow. No bonus raises it and it runs no trait |
+| Waning I, II, III | Harmful effects run out 5, 8 or 12% sooner per piece | Not an effect with no cure or no end |
+| Long Road | What you do costs 15% less food per piece | Sprinting, jumping, swimming, mining and attacking. Hunger, a blow taken and natural healing cost the same |
+| Slow Current | 8% of a blow per piece comes over the next 4 seconds | Only what an attacker, a projectile or an explosion deals, not poison, hunger, fire or a fall. It is all paid: with the armor off, after a relog and in another dimension. Only reaching 0 health clears it, whether a totem or anything else saves the wearer then |
+| Unbowed | The part of a blow above half the max health is cut by 25% per piece | Not the void, `/kill` or `/damage` |
+| Flashpoint | A blow that leaves less than 40% health throws the enemies within 5 blocks back and burns them for 5 seconds | Ready again after 120 seconds, 30 sooner per further piece. Bosses are not thrown |
+
+Fifth Heat and Flashpoint reach monsters and whatever is after the player. They pass over allies, tamed animals, villagers and a player who has not just traded blows with the wielder. Fifth Heat also reaches others of the same kind as its target.
+
+**Magisteel is three materials.** The mod has an ingot, a nugget, a block and gear for each grade, and makes low and high magisteel by thinning the pure metal with iron. With one fluid, a low ingot would melt and come out of the cast as a pure one.
+
+No other mod we support has these metals. Oritech's adamant is a different alloy with its own tag. The materials still open on `c:ingots/<metal>` as well as on the mod's ingot, like silver and tin, so another mod's mithril is the same material. Tensura lists its metals in no tag of one metal, so Forgeweave adds its items to those tags as optional entries.
+
+Magic ore is an ore of pure magisteel. The mod refines a shard into a nugget and the block of nine shards into an ingot, so an ore or a shard melts for 16 mB and the block for 144 mB, with the core's ore bonus. The metals have no raw form and no dust of their own. A dust, plate or gear another mod tags for one of them melts at the usual price. The mod's gear does not melt: a price would have to copy its recipe amounts, and gear carries energy and engravings that melting would destroy. The smeltery has no alloy recipe for the grades, mithril or orichalcum, so the mod's kiln stays the way to make them.
+
 ### Super Cool Calculator materials ([#1331](https://github.com/gkissel/forgeweave/issues/1331), 2026-12-25)
 
 [Super Cool Calculator](https://www.curseforge.com/minecraft/mc-mods/scc-super-cool-calculator) (CurseForge 1696954, mod id `scc`) is closed source and all rights reserved. Forgeweave names its item ids and derives nothing from it. Four existence-gated materials, by maintainer decision of 2026-12-21: every SCC material comes in, and they may be strong.
@@ -1313,6 +1350,18 @@ A seared block can keep the look of a smeltery tier, so a player can build with 
 - **One vanilla mixin.** `StonecutterMenuMixin` makes the stonecutter start over when a block is swapped for the same one in another look. Vanilla only compares items there, and NeoForge has no event for it.
 
 A new look costs 1,075 block states and one recipe file.
+
+### Switching off replaced vanilla gear ([#1855](https://github.com/gkissel/forgeweave/issues/1855), 2026-12-30)
+
+`content.disableReplacedGear`, off by default, makes vanilla gear that Forgeweave replaces do nothing for players. 1.12 has nothing like it. The maintainer approved the option and its list of items on 2026-12-30.
+
+- **The holder decides, not the item.** Nothing is written to a stack and no item changes, so mobs keep their gear and an item is as it was once the option is off. The code hands the game an empty hand at the places where it reads a player's tool (`tool.ReplacedGear`).
+- **What counts is a tag**, `forgeweave:replaced_gear`, with one subgroup for each of the four content families. It lists 58 vanilla items one by one, because `#minecraft:pickaxes` and the like also hold our tools.
+- **A family that is off gives its vanilla gear back.** The classic preset has no armor, so vanilla armor works under it. The preset leaves the option itself alone: it is off unless a pack asks for it.
+- **Fake players are left alone** unless `content.replacedGearFakePlayers` is on, so machines keep working.
+- **Armor is never lost.** A worn piece goes to a free slot, else on the ground for its owner alone and without the 5 minute limit. For a player in creative with a full inventory it waits in its slot, without its armor points and enchantments, because creative deletes what it cannot pick up. That holds for armor worn before the option came on as well.
+- **The server tells its clients**, on joining and after each change. NeoForge sends a changed config only to players who join later, and their mining would show another speed than the server's.
+- **Recipes and loot are the pack's.** The wiki has the page.
 
 ### Non-goals for M8
 

@@ -141,7 +141,7 @@ public class RegisteredToolGameTests {
 
         ToolStationMenu menu = new ToolStationMenu(0, player.getInventory(), blockEntity.container(),
                 ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(POS)),
-                blockEntity.findSideInventory(), blockEntity.isForge());
+                blockEntity.isForge());
         menu.broadcastChanges();
         ItemStack tool = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().copy();
         menu.getSlot(ToolStationMenu.OUTPUT_SLOT).onTake(player, tool);

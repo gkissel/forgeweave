@@ -46,9 +46,11 @@ import dev.gkissel.forgeweave.api.combat.CombatDefense;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatProviders;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
+import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * Every tool's own built-in combat behavior (docs/SCOPE.md M3, maintainer directive 2026-08-12:
@@ -371,6 +373,12 @@ public final class ForgeweaveInnates {
     /** The spear (issue #1261): 40% less within 2 blocks, and the held charge on right click. */
     public static final SpearThrust SPEAR_THRUST_SEAM = new SpearThrust(2.0, 0.4F);
     public static final Innate SPEAR_THRUST = new Innate("spear_thrust", SPEAR_THRUST_SEAM, SpearAttack.INSTANCE);
+
+    /** The trident (issue #1326): 20% more when wet, 20% less for a jab within 1 block, and the throw. */
+    public static final Tidal TIDAL_SEAM = new Tidal(new SpearThrust(1.0, 0.2F), 0.2F);
+    /** Vanilla's own half second and 50 blocks per second. */
+    public static final HeldThrow TRIDENT_THROW = new HeldThrow(ForgeweaveEntities.TRIDENT, 10, 2.5F);
+    public static final Innate TIDAL = new Innate("tidal", TIDAL_SEAM, TRIDENT_THROW);
 
     /**
      * Glaive -- wide sweep (issue #1261). A name for the tooltip and nothing else: the sweep is
@@ -831,7 +839,7 @@ public final class ForgeweaveInnates {
             user.setSprinting(true);
             user.hurtMarked = true; // a player's own client is authoritative; push the new motion down.
             if (user instanceof Player player) {
-                player.causeFoodExhaustion(LEAP_EXHAUSTION);
+                player.causeFoodExhaustion(ForgeweaveTraits.exhaustion(player, LEAP_EXHAUSTION));
                 player.getCooldowns().addCooldown(stack.getItem(), LEAP_COOLDOWN_TICKS);
             }
         }
@@ -879,7 +887,7 @@ public final class ForgeweaveInnates {
                         player.getDeltaMovement().y + LUNGE_RISE,
                         -look.z * LUNGE_SPEED);
                 player.hurtMarked = true; // a player's own client is authoritative; push the motion down.
-                player.causeFoodExhaustion(LUNGE_EXHAUSTION);
+                player.causeFoodExhaustion(ForgeweaveTraits.exhaustion(player, LUNGE_EXHAUSTION));
                 player.getCooldowns().addCooldown(stack.getItem(), LUNGE_COOLDOWN_TICKS);
             }
             // The lunge has already happened either way; the offhand only decides the answer. A

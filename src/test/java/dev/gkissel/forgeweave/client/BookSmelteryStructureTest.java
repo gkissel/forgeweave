@@ -88,6 +88,7 @@ class BookSmelteryStructureTest {
                 "upstream's state map sets facing: south");
         assertTrue(core.getValue(SmelteryControllerBlock.ACTIVE),
                 "upstream's state map sets active: true, so the book shows the lit face");
+        assertTrue(core.getValue(SmelteryControllerBlock.HEATING), "a formed core only burns while it heats");
 
         BlockState drain = info.stateAt(3, 1, 4);
         assertNotNull(drain);

@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_hihiirokane",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/hihiirokane"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/hihiirokane"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "tensura:hihiirokane_ingot"
+      }
+    }
+  ],
+  "priority": -1
+}

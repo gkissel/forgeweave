@@ -1,0 +1,36 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_hihiirokane",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/hihiirokane"
+    ],
+    "prefer": [
+      "tensura"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:hihiirokane_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/hihiirokane"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/hihiirokane"
+      ]
+    }
+  ]
+}

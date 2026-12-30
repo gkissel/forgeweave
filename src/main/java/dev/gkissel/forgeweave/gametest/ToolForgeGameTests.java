@@ -131,7 +131,7 @@ public class ToolForgeGameTests {
      * against the real, datapack-bound tag rather than a plain unit test.
      */
     @GameTest(template = "empty")
-    public static void exactlyFifteenEntriesAreForgeOnly(GameTestHelper helper) {
+    public static void onlyTheForgeTierIsForgeOnly(GameTestHelper helper) {
         // #1066: the built-in half, because this is a count of what Forgeweave itself ships. A tool
         // another mod registers is that mod's roster to keep, and the GameTest addon registers one.
         long large = ToolAssemblyRecipes.BUILT_IN.stream().filter(ToolAssemblyRecipes::isLargeTool).count();
@@ -148,10 +148,10 @@ public class ToolForgeGameTests {
 
     /**
      * How many {@link ToolAssemblyRecipes#ENTRIES} rows the Tool Forge alone can assemble: issue
-     * #152's eleven large tools, #1261's halberd, plus issue #1006's four heavy armor pieces, which joined {@code
+     * #152's eleven large tools, #1261's halberd, #1326's trident, plus issue #1006's four heavy armor pieces, which joined {@code
      * #forgeweave:large_tools} when the Armor Station was retired.
      */
-    private static final int FORGE_ONLY_ENTRIES = 16;
+    private static final int FORGE_ONLY_ENTRIES = 17;
 
     /**
      * How many sidebar <em>tabs</em> those entries amount to. Fewer than the entries since issue

@@ -1,0 +1,36 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_low_magisteel",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/low_magisteel"
+    ],
+    "prefer": [
+      "tensura"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:low_magisteel_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/low_magisteel"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/low_magisteel"
+      ]
+    }
+  ]
+}

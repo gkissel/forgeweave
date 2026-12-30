@@ -168,6 +168,14 @@ class ToolConstantsTest {
     }
 
     @Test
+    void trident() {
+        // heads (100+100+60)/3 = 86 durability, (6+6+2)/3 = 4.67 attack less 0.5, speed (4+4+2)/3 = 3.33
+        // handle H1: 86 * 1.0 + 20 = 106, * 1.7 -> 180
+        assertStats(ToolConstants.TRIDENT, List.of(H1, H1, H1, H2), 180, 10 / 3.0f, 14 / 3.0f - 0.5f);
+        assertConstants(ToolConstants.TRIDENT, 1.3f, 1.0f, 1.0f);
+    }
+
+    @Test
     void halberd() {
         // heads H1 x0.75 + H2 x0.25: durability 75+15=90, attack 4.5+0.5=5 (+4 flat = 9), speed 3+0.5=3.5
         // extra H2 +30 = 120, handle H1 x1.0 +20 = 140

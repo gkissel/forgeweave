@@ -1,0 +1,19 @@
+{
+  "modifier": "forgeweave:loyalty",
+  "reagents": [
+    {
+      "ingredient": {
+        "item": "minecraft:heart_of_the_sea"
+      }
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:prismarine_crystals"
+      },
+      "units": 8
+    }
+  ],
+  "require_all_reagents": true,
+  "cost": 1,
+  "max_level": 1
+}

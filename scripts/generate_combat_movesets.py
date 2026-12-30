@@ -77,6 +77,8 @@ WEAPON_MOVESETS = [
      "Better Combat names the preset glaive outright. Epic Fight has no glaive or halberd type; spear is its only two-handed polearm moveset"),
     ("spear", "spear", "spear",
      "exact name and shape match on both mods. Better Combat's spear preset adds 1 block of its own on top of the reach attribute; the spear already carries its reach as that attribute, so its file cancels the preset's (BC_RANGE_BONUS below)"),
+    ("trident", "trident", "trident",
+     "exact name and shape match on both mods. Better Combat's trident preset has a reach of its own, which the attribute on the stack already gives (BC_RANGE_BONUS below)"),
     ("cleaver", "claymore", "greatsword",
      "a big blade with an extra plate riveted on and a tough handle reads as a heavy two-handed sword on both mods"),
     ("warmace", "vanilla_mace", "axe",
@@ -127,7 +129,7 @@ EF_ATTRIBUTES = {
     "warmace": {"armor_negation": 50.0, "impact": 3.5},
 }
 
-# Better Combat reach a weapon file replaces its preset's with. The glaive, halberd and spear carry their
+# Better Combat reach a weapon file replaces its preset's with. The glaive, halberd, spear and trident carry their
 # reach as a vanilla attribute on the stack, and Better Combat would add the preset's on top of it. The
 # broadsword has ordinary sword reach, which the claymore preset would lengthen by a quarter block.
 # Zero would mean "inherit" there (WeaponAttributesHelper#override), hence the thousandth.
@@ -136,6 +138,7 @@ BC_RANGE_BONUS = {
     "glaive": 0.001,
     "halberd": 0.001,
     "spear": 0.001,
+    "trident": 0.001,
 }
 
 # The four light and four heavy armor pieces (Epic Fight only -- Better Combat has no armor schema at
