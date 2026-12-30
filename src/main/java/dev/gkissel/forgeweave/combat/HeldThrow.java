@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * Right click that throws (issue #1326): held for a moment, the weapon flies when the button is let go. What
@@ -36,6 +37,11 @@ public record HeldThrow(Launch launch, int windUpTicks, float speed) implements 
     /** Held, not charged to a limit: vanilla's own "forever", an hour. */
     private static final int HOLD_TICKS = 72000;
 
+    /** {@link #windUpTicks} for this wielder, whom a trait can make faster. The throw and its pose both ask here. */
+    public int ticksToAim(ItemStack stack, LivingEntity user) {
+        return ForgeweaveTraits.windUpTicks(stack, user, windUpTicks);
+    }
+
     @Override
     public UseAnim animation() {
         return UseAnim.SPEAR;
@@ -48,7 +54,7 @@ public record HeldThrow(Launch launch, int windUpTicks, float speed) implements 
 
     @Override
     public void onRelease(ItemStack stack, ServerLevel level, LivingEntity user, int heldTicks) {
-        if (heldTicks < windUpTicks || ToolItem.isBroken(stack) || !(user instanceof Player player)
+        if (heldTicks < ticksToAim(stack, user) || ToolItem.isBroken(stack) || !(user instanceof Player player)
                 || player.getItemInHand(player.getUsedItemHand()) != stack) {
             return;
         }

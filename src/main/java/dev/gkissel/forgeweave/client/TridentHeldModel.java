@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -186,21 +186,11 @@ final class TridentHeldModel {
         return new BakedModelWrapper<>(icon) {
             @Override
             public BakedModel applyTransform(ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
-                switch (context) {
-                    case NONE -> { } // In flight: ThrownToolRenderer has placed it.
-                    case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND ->
-                            place(poseStack, leftHand ? 13 : -3, 17, 1, 0, leftHand ? 90 : -90, leftHand ? -25 : 25);
-                    case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> {
-                        if (throwing) {
-                            place(poseStack, 8, -17, leftHand ? -7 : 9, 0, 90, 180);
-                        } else {
-                            place(poseStack, leftHand ? 3 : 11, 17, leftHand ? 12 : -2, 0, 60, 0);
-                        }
-                    }
-                    default -> {
-                        return icon.applyTransform(context, poseStack, leftHand);
-                    }
+                ItemTransform place = placing(context, throwing);
+                if (place == null) {
+                    return icon.applyTransform(context, poseStack, leftHand);
                 }
+                place.apply(leftHand, poseStack);
                 return held;
             }
 
@@ -211,12 +201,26 @@ final class TridentHeldModel {
         };
     }
 
-    /** Vanilla's own places for its trident, in the pixels and degrees an item model's {@code display} uses. */
-    private static void place(PoseStack poseStack, float x, float y, float z, float pitch, float yaw, float roll) {
-        poseStack.translate(x / SPRITE, y / SPRITE, z / SPRITE);
-        poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
-        poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+    /** How the model is held, in a hand and in flight. {@code null} anywhere else, where the icon is drawn. */
+    @Nullable
+    static ItemTransform placing(ItemDisplayContext context, boolean throwing) {
+        return switch (context) {
+            case NONE -> ItemTransform.NO_TRANSFORM; // In flight: ThrownToolRenderer has placed it.
+            case FIRST_PERSON_RIGHT_HAND -> place(-3, 17, 1, 0, -90, 25);
+            case FIRST_PERSON_LEFT_HAND -> place(13, 17, 1, 0, 90, -25);
+            case THIRD_PERSON_RIGHT_HAND -> throwing ? place(8, -17, 9, 0, 90, 180) : place(11, 17, -2, 0, 60, 0);
+            case THIRD_PERSON_LEFT_HAND -> throwing ? place(8, -17, -7, 0, 90, 180) : place(3, 17, 12, 0, 60, 0);
+            default -> null;
+        };
+    }
+
+    /**
+     * Vanilla's own places for its trident, in the pixels and degrees an item model's {@code display} uses. As
+     * with those, the game mirrors them for the left hand.
+     */
+    private static ItemTransform place(float x, float y, float z, float pitch, float yaw, float roll) {
+        return new ItemTransform(new Vector3f(pitch, yaw, roll), new Vector3f(x, y, z).div(SPRITE),
+                new Vector3f(1.0F, 1.0F, 1.0F));
     }
 
     /** The model in the colors of {@code icon}, with whatever layers that has. */

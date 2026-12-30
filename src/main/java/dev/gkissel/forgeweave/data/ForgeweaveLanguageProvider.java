@@ -170,6 +170,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.searedLooks", "Seared Block Looks");
+        add("forgeweave.configuration.gearConversion", "Gear Conversion");
+        add("forgeweave.configuration.disableReplacedGear", "Disable Replaced Vanilla Gear");
+        add("forgeweave.configuration.replacedGearFakePlayers", "Disable It in Machines Too");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -1397,6 +1400,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "This is too large to work on here. Exchange its parts at a Tool Forge.");
         add("gui.forgeweave.exchange.used_up",
                 "This is damaged, so the swap uses up the old %s. Repair it first to get the part back.");
+        add("gui.forgeweave.exchange.converted", "The old %s came from converted gear, so the swap uses it up.");
+        // On the result slot of a crafting grid, before a converted item is taken (GearConversionTooltip).
+        add("tooltip.forgeweave.gear_conversion.lost", "Will be lost: %s");
+        add("tooltip.forgeweave.gear_conversion.durability", "Durability falls from %s to %s");
+        add("tooltip.forgeweave.gear_conversion.hoe", "Slower than a hoe on leaves and sculk");
+        add("tooltip.forgeweave.gear_conversion.dye", "Dye");
+        add("tooltip.forgeweave.gear_conversion.warmth", "Protection from freezing");
+        add("tooltip.forgeweave.gear_conversion.banner", "Banner Pattern");
+        add("tooltip.forgeweave.gear_conversion.parts", "Its parts do not come back when you swap them.");
 
         add("gui.forgeweave.stat.durability", "Durability: %s");
         add("gui.forgeweave.stat.mining_speed", "Mining Speed: %s");
@@ -1636,6 +1648,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
         add("tooltip.forgeweave.two_handed", "Two-handed: the offhand can't be used."); // ToolItem#TWO_HANDED
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
+        // Red, under the name of vanilla gear that disableReplacedGear switches off.
+        add("tooltip.forgeweave.replaced_gear", "Doesn't work here. Make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.convert",
+                "Doesn't work here. Convert it in a crafting grid or make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.tool_forge", "Doesn't work here. Make one at the Tool Forge.");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
@@ -2017,6 +2034,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("material.forgeweave.unstable", "Unstable");
         add("material.forgeweave.evil_infused_iron", "Evil Infused Iron");
         add("material.forgeweave.bedrockium", "Bedrockium");
+        add("material.forgeweave.low_magisteel", "Low Magisteel");
+        add("material.forgeweave.high_magisteel", "High Magisteel");
+        add("material.forgeweave.mithril", "Mithril");
+        add("material.forgeweave.orichalcum", "Orichalcum");
+        add("material.forgeweave.pure_magisteel", "Pure Magisteel");
+        add("material.forgeweave.adamantite", "Adamantite");
+        add("material.forgeweave.hihiirokane", "Hihiirokane");
         add("material.forgeweave.magical_wood", "Magical Wood");
         add("material.forgeweave.moon_stone", "Moon Stone");
         add("material.forgeweave.experience", "Experience");
@@ -2500,6 +2524,16 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.loyalty.name", "Loyalty");
         add("modifier.forgeweave.loyalty.description", "A thrown trident flies back to you. From 20 blocks away "
                 + "that takes 1.9 seconds at level 1, 1.2 at level 2 and 0.9 at level 3.");
+        add("modifier.forgeweave.impaling.name", "Impaling");
+        add("modifier.forgeweave.impaling.description", "A thrown trident deals more damage the farther it flew, "
+                + "up to 3 more per level from 64 blocks away.");
+        add("modifier.forgeweave.channeling.name", "Channeling");
+        add("modifier.forgeweave.channeling.description", "Hits can call lightning on the target for 5 damage. "
+                + "A throw has a 10% chance per level, and a jab has 5%.");
+        add("modifier.forgeweave.riptide.name", "Riptide");
+        add("modifier.forgeweave.riptide.description", "Hold right-click for 0.5 seconds in water or rain and let go "
+                + "to dash where you look. On dry ground it carries about 50% as far. "
+                + "The first one you run into takes a throw's damage, 8 with an all-iron trident.");
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
 
@@ -2770,6 +2804,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addFluid(ForgeweaveFluids.UNSTABLE, "Molten Unstable Metal");
         addFluid(ForgeweaveFluids.EVIL_INFUSED_IRON, "Molten Evil Infused Iron");
         addFluid(ForgeweaveFluids.BEDROCKIUM, "Molten Bedrockium");
+        addFluid(ForgeweaveFluids.LOW_MAGISTEEL, "Molten Low Magisteel");
+        addFluid(ForgeweaveFluids.HIGH_MAGISTEEL, "Molten High Magisteel");
+        addFluid(ForgeweaveFluids.MITHRIL, "Molten Mithril");
+        addFluid(ForgeweaveFluids.ORICHALCUM, "Molten Orichalcum");
+        addFluid(ForgeweaveFluids.PURE_MAGISTEEL, "Molten Pure Magisteel");
+        addFluid(ForgeweaveFluids.ADAMANTITE, "Molten Adamantite");
+        addFluid(ForgeweaveFluids.HIHIIROKANE, "Molten Hihiirokane");
         addFluid(ForgeweaveFluids.THAUMIUM, "Molten Thaumium");
         addFluid(ForgeweaveFluids.VOID_METAL, "Molten Void Metal");
         addFluid(ForgeweaveFluids.TITANIUM, "Molten Titanium");
@@ -3230,7 +3271,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("advancements.forgeweave.heavy_set.title", "Walking Fortress");
         add("advancements.forgeweave.heavy_set.description", "Assemble all four heavy armor pieces at the Tool Forge");
         add("advancements.forgeweave.polearm.title", "Arm's Length");
-        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd or a glaive");
+        add("advancements.forgeweave.polearm.description", "Assemble a spear, a halberd, a glaive or a trident");
         add("advancements.forgeweave.seared_furnace.title", "Batch Cooking");
         add("advancements.forgeweave.seared_furnace.description", "Build a Seared Furnace and open its controller");
         add("advancements.forgeweave.seared_reservoir.title", "Deep Storage");
@@ -3846,6 +3887,17 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "A part in the material the slot already holds is refused, since there would "
                         + "be nothing to change. Armor works the same way, plating and maille both, "
                         + "and large tools and the heavy set exchange only at the Tool Forge.");
+        add("book.forgeweave.intro.gear_conversion.title", "Converting Plain Gear");
+        add("book.forgeweave.intro.gear_conversion.text",
+                "A plain tool, sword, shield or armor piece can become one of these. Put it alone in a "
+                        + "crafting grid. The head or plating is of the old material and the rest is wood. "
+                        + "A hoe becomes a mattock, which tills but is slow on leaves and sculk. Plain gear from "
+                        + "other mods converts too when its material is in this book.\n\n"
+                        + "Wear, name and armor trim come along. Enchantments do too if the server lets these "
+                        + "tools be enchanted. Point at the result before you take it: it lists in red what "
+                        + "will be lost. A Crafter leaves an item alone if something would be.\n\n"
+                        + "The parts work like any others, and you can swap them for better ones. But a part "
+                        + "that came from converted gear is used up in the swap.");
         add("book.forgeweave.intro.growing.title", "It Is Already Growing");
         add("book.forgeweave.intro.growing.text",
                 "The pickaxe you just built is already earning experience, and it started on its "
@@ -4778,7 +4830,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_TRIDENT,
                 "Requires a Tool Forge", "Jabs 1 target up to 4.5 blocks away",
                 "Hold right-click for 0.5 seconds to throw it", "20% more damage in water or rain",
-                "Never despawns after a throw");
+                "Never despawns after a throw", "Prismarine shards repair 25 durability, crystals 50");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",
@@ -4940,6 +4992,22 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Comes back from the void too", "Drops as an item if you die before it is back",
                 "Level 1: 1 heart of the sea and 8 prismarine crystals", "Level 2: 4 nautilus shells",
                 "Level 3: 4 eyes of ender", "Only fits the Trident", "Up to 3 levels", "Costs 1 modifier slot in all");
+        modifierEffects("impaling",
+                "The bonus grows evenly with the distance", "A target in water counts as at least 32 blocks away",
+                "Does nothing for a jab", "Each level costs 16 pointed dripstone",
+                "Only fits the Trident", "Up to 3 levels", "Costs 1 modifier slot per level");
+        modifierEffects("channeling",
+                "Rain on the target doubles the chance", "A throw in a thunderstorm always calls lightning",
+                "Jabs call it once every 2 seconds at most", "The lightning starts no fire and hits only the target",
+                "In a thunderstorm, a throw under the open sky charges a creeper",
+                "Each level costs 4 lightning rods", "Only fits the Trident", "Up to 3 levels",
+                "Costs 1 modifier slot per level");
+        modifierEffects("riptide",
+                "Each level dashes farther", "The trident can't be thrown any more",
+                "On dry ground: costs 1 hunger and rests for 3 seconds, and only works standing on the ground",
+                "The first 14 blocks you fall after a dash don't hurt", "Depth Strider doesn't slow the dash",
+                "Doesn't go with Loyalty, Impaling or Channeling", "Each level costs 2 breeze rods",
+                "Only fits the Trident", "Up to 3 levels", "Costs 1 modifier slot per level");
         // #969 (M8, D-M8-1) -- the guide book's Socketed page, built like every other modifier page
         // from these bullets plus the name and description above. Covers what a socket is, how a gem
         // gets in and what a seated gem grants; the unmapped effects are recorded in
@@ -5271,6 +5339,31 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.warcharge.description", "Every kill banks a charge, up to %s. Your next blow that "
                 + "does not kill spends the whole bank for %s damage a charge, so a full bank is worth %s. Lapses "
                 + "after 20 seconds.");
+        // Issue #1735: original designs of the maintainer's, no upstream source.
+        add("trait.forgeweave.deep_reserve.name", "Deep Reserve");
+        add("trait.forgeweave.deep_reserve.description", "In your main hand it gains a charge every %s seconds, up to %s. A fully charged swing, an arrow from a full draw or a shuriken hit spends 1 to deal %s more damage.");
+        add("trait.forgeweave.waning.name", "Waning");
+        add("trait.forgeweave.waning.description", "Harmful effects run out %s%% sooner per piece worn, %s%% with a full set. An effect that nothing can cure keeps its time.");
+        add("trait.forgeweave.unladen.name", "Unladen");
+        add("trait.forgeweave.unladen.description", "%s%% more mining, attack and draw speed for each empty slot in your hotbar, up to %s%% with %s empty.");
+        add("trait.forgeweave.throughflow.name", "Throughflow");
+        add("trait.forgeweave.throughflow.description", "A hit or a mined block repairs %s durability on the most worn other Forgeweave gear you wear, hold or have in your hotbar, at most once every %s seconds. It does not fix a broken one.");
+        add("trait.forgeweave.undeniable.name", "Undeniable");
+        add("trait.forgeweave.undeniable.description", "At least %s%% of every blow gets past armor and effects, %s%% against players. Water, Mining Fatigue and having no ground under you always leave at least %s%% of your mining speed.");
+        add("trait.forgeweave.fifth_heat.name", "Fifth Heat");
+        add("trait.forgeweave.fifth_heat.description", "Every 5th fully charged hit lets out a wave of heat: %s damage to up to %s enemies within %s blocks. Arrows and shurikens count. The heat fades %s seconds after your last hit, and a wave comes at most every %s seconds.");
+        add("trait.forgeweave.long_road.name", "Long Road");
+        add("trait.forgeweave.long_road.description", "Sprinting, jumping, swimming, mining and fighting cost %s%% less food per piece worn, %s%% with a full set. Healing costs the same.");
+        add("trait.forgeweave.slow_current.name", "Slow Current");
+        add("trait.forgeweave.slow_current.description", "Holds back %s%% of every blow per piece worn, %s%% with a full set, and lets it through over the next %s seconds. Taking the armor off does not stop it. Poison, hunger, fire and falls arrive whole.");
+        add("trait.forgeweave.unbowed.name", "Unbowed");
+        add("trait.forgeweave.unbowed.description", "The part of a blow above %s%% of your max health is cut by %s%% per piece worn. With a full set no blow takes more than %s%%.");
+        add("trait.forgeweave.flashpoint.name", "Flashpoint");
+        add("trait.forgeweave.flashpoint.description", "A blow that leaves you below %s%% health throws enemies within %s blocks back and burns them for %s seconds. It is ready again after %s seconds, %s sooner for each further piece worn, so %s with a full set.");
+        add("tooltip.forgeweave.trait.empty_slot_speed", "Your hotbar: %s%% faster, %s empty slots");
+        add("death.attack.forgeweave.delayed", "%1$s gave in to an earlier blow");
+        add("death.attack.forgeweave.delayed.player", "%1$s gave in to an earlier blow from %2$s");
+
         add("trait.forgeweave.backlash.name", "Backlash");
         add("trait.forgeweave.backlash.description", "Each piece worn stores %s%% of every blow it takes, %s%% across a full set. At %s damage "
                 + "stored "

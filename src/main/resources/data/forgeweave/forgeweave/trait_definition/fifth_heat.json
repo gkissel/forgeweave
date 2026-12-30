@@ -1,0 +1,17 @@
+{
+  "behavior": "forgeweave:hit_wave",
+  "hits": 5,
+  "window": 120,
+  "cooldown": 60,
+  "damage": 15.0,
+  "radius": 3.0,
+  "max_targets": 6,
+  "family": "fifth_heat",
+  "description_args": [
+    "15",
+    "6",
+    "3",
+    "6",
+    "3"
+  ]
+}

@@ -10,11 +10,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -475,6 +477,18 @@ public class SmelteryGameTests {
         return new SmelteryMenu(1, helper.makeMockPlayer(GameType.SURVIVAL).getInventory(),
                 ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(core)), helper.absolutePos(core),
                 blockEntity.meltingContainer());
+    }
+
+    /**
+     * Fails until every chunk from the template's corner to {@code to} runs its scheduled block ticks. A chunk
+     * the game has just made does so only once its entities are loaded, which on a busy server can take longer
+     * than a test waits for a wall to change its tier.
+     */
+    static void assertBlocksTick(GameTestHelper helper, BlockPos to) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos.rangeClosed(new ChunkPos(helper.absolutePos(BlockPos.ZERO)), new ChunkPos(helper.absolutePos(to)))
+                .forEach(chunk -> helper.assertTrue(level.areEntitiesLoaded(chunk.toLong())
+                        && level.getChunkSource().isPositionTicking(chunk.toLong()), "waiting for chunk " + chunk + " to tick"));
     }
 
     /**

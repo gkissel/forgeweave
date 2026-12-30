@@ -1,9 +1,34 @@
 # Every line must print its PASS label.
-execute if data block 65 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:160,id:"forgeweave:molten_silver"}]}} run say PASS melted 160 mB from an ingot and a nugget
-execute if data block 73 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:1512,id:"forgeweave:molten_silver"}]}} run say PASS melted 1512 mB from a block and raw silver
-execute if data block 81 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:432,id:"forgeweave:molten_silver"}]}} run say PASS melted 432 mB from both ores
-execute if data block 89 -59 1 {melting:{Items:[{id:"tensura:mithril_ingot"}]},tank:{fluids:[{amount:1944,id:"forgeweave:molten_silver"}]}} run say PASS melted 1944 mB from raw silver blocks and left the mithril
-execute if data block 100 -60 1 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:silver"}}} run say PASS cast a silver pickaxe head
-execute if data block 104 -60 1 {output:{count:1,id:"tensura:silver_ingot"}} run say PASS cast a silver ingot
-execute if data block 108 -60 1 {output:{count:1,id:"tensura:silver_nugget"}} run say PASS cast a silver nugget
-execute if data block 112 -60 1 {output:{count:1,id:"tensura:silver_block"}} run say PASS cast a silver block
+execute if data block 65 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:160,id:"forgeweave:molten_silver"}]}} run say PASS melted 160 mB of silver from silver_ingot and silver_nugget
+execute if data block 73 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:1512,id:"forgeweave:molten_silver"}]}} run say PASS melted 1512 mB of silver from silver_block and raw_silver
+execute if data block 81 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:432,id:"forgeweave:molten_silver"}]}} run say PASS melted 432 mB of silver from silver_ore and deepslate_silver_ore
+execute if data block 89 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:144,id:"forgeweave:molten_low_magisteel"}]}} run say PASS melted 144 mB of low_magisteel from low_magisteel_ingot and high_magisteel_ingot
+execute if data block 89 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:144,id:"forgeweave:molten_high_magisteel"}]}} run say PASS melted 144 mB of high_magisteel from low_magisteel_ingot and high_magisteel_ingot
+execute if data block 97 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:144,id:"forgeweave:molten_pure_magisteel"}]}} run say PASS melted 144 mB of pure_magisteel from pure_magisteel_ingot and mithril_ingot
+execute if data block 97 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:144,id:"forgeweave:molten_mithril"}]}} run say PASS melted 144 mB of mithril from pure_magisteel_ingot and mithril_ingot
+execute if data block 105 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:144,id:"forgeweave:molten_orichalcum"}]}} run say PASS melted 144 mB of orichalcum from orichalcum_ingot and adamantite_ingot
+execute if data block 105 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:144,id:"forgeweave:molten_adamantite"}]}} run say PASS melted 144 mB of adamantite from orichalcum_ingot and adamantite_ingot
+execute if data block 113 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:160,id:"forgeweave:molten_hihiirokane"}]}} run say PASS melted 160 mB of hihiirokane from hihiirokane_nugget and hihiirokane_ingot
+execute if data block 121 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:240,id:"forgeweave:molten_pure_magisteel"}]}} run say PASS melted 240 mB of pure_magisteel from magic_ore_shard and magic_ore_block
+execute if data block 129 -59 1 {melting:{Items:[]},tank:{fluids:[{amount:48,id:"forgeweave:molten_pure_magisteel"}]}} run say PASS melted 48 mB of pure_magisteel from magic_ore and deepslate_magic_ore
+execute if data block 64 -60 17 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:silver"}}} run say PASS cast a silver pickaxe head
+execute if data block 68 -60 17 {output:{count:1,id:"tensura:silver_ingot"}} run say PASS cast a silver ingot
+execute if data block 72 -60 17 {output:{count:1,id:"tensura:silver_nugget"}} run say PASS cast a silver nugget
+execute if data block 76 -60 17 {output:{count:1,id:"tensura:silver_block"}} run say PASS cast a silver block
+execute if data block 80 -60 17 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:low_magisteel"}}} run say PASS cast a low_magisteel head
+execute if data block 84 -60 17 {output:{count:1,id:"tensura:low_magisteel_ingot"}} run say PASS cast a low_magisteel ingot
+execute if data block 88 -60 17 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:high_magisteel"}}} run say PASS cast a high_magisteel head
+execute if data block 92 -60 17 {output:{count:1,id:"tensura:high_magisteel_ingot"}} run say PASS cast a high_magisteel ingot
+execute if data block 96 -60 17 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:pure_magisteel"}}} run say PASS cast a pure_magisteel head
+execute if data block 100 -60 17 {output:{count:1,id:"tensura:pure_magisteel_ingot"}} run say PASS cast a pure_magisteel ingot
+execute if data block 104 -60 17 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:mithril"}}} run say PASS cast a mithril head
+execute if data block 108 -60 17 {output:{count:1,id:"tensura:mithril_ingot"}} run say PASS cast a mithril ingot
+execute if data block 112 -60 17 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:orichalcum"}}} run say PASS cast a orichalcum head
+execute if data block 116 -60 17 {output:{count:1,id:"tensura:orichalcum_ingot"}} run say PASS cast a orichalcum ingot
+execute if data block 120 -60 17 {output:{count:1,id:"forgeweave:broad_axe_head",components:{"forgeweave:material":"forgeweave:adamantite"}}} run say PASS cast a adamantite head
+execute if data block 124 -60 17 {output:{count:1,id:"tensura:adamantite_ingot"}} run say PASS cast a adamantite ingot
+execute if data block 128 -60 17 {output:{count:1,id:"forgeweave:pickaxe_head",components:{"forgeweave:material":"forgeweave:hihiirokane"}}} run say PASS cast a hihiirokane head
+execute if data block 132 -60 17 {output:{count:1,id:"tensura:hihiirokane_ingot"}} run say PASS cast a hihiirokane ingot
+execute if data block 136 -60 17 {output:{count:1,id:"tensura:mithril_nugget"}} run say PASS cast a mithril nugget
+execute if data block 140 -60 17 {output:{count:1,id:"tensura:hihiirokane_block"}} run say PASS cast a hihiirokane block
+execute if data block 144 -60 17 {output:{count:1,id:"forgeweave:plating_chestplate",components:{"forgeweave:material":"forgeweave:orichalcum"}}} run say PASS cast a orichalcum chestplate plating

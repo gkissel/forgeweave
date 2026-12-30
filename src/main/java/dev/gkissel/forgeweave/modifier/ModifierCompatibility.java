@@ -40,6 +40,7 @@ public final class ModifierCompatibility {
     private static final ResourceLocation SQUEAKY = id("squeaky");
     private static final ResourceLocation AUTOSMELT = id("autosmelt");
     private static final ResourceLocation BLASTING = id("blasting");
+    private static final ResourceLocation RIPTIDE = id("riptide");
 
     /**
      * Symmetric, because upstream always checks both directions ({@code canApplyTogether(other) &&
@@ -59,10 +60,15 @@ public final class ModifierCompatibility {
             List.of(BLASTING, LUCK),
             List.of(BLASTING, SILKY),
             List.of(BLASTING, SQUEAKY),
-            List.of(BLASTING, AUTOSMELT)));
+            List.of(BLASTING, AUTOSMELT),
+            // Issue #1326, as in vanilla: a trident that dashes is never thrown, and these three need a throw.
+            List.of(RIPTIDE, id("loyalty")),
+            List.of(RIPTIDE, id("impaling")),
+            List.of(RIPTIDE, id("channeling"))));
 
     /** Each overrider's {@code canApplyTogether(Enchantment)}. */
     private static final Map<ResourceLocation, Set<ResourceKey<Enchantment>>> EXCLUDED_ENCHANTMENTS = Map.of(
+            RIPTIDE, Set.of(Enchantments.LOYALTY),
             SILKY, Set.of(Enchantments.LOOTING, Enchantments.FORTUNE),
             LUCK, Set.of(Enchantments.SILK_TOUCH),
             SQUEAKY, Set.of(Enchantments.LOOTING, Enchantments.FORTUNE),

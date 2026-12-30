@@ -268,9 +268,14 @@ public class BowItem extends ToolItem {
      * the raw stat.
      */
     public float drawSpeed(ItemStack stack) {
+        return drawSpeed(stack, 0.0F);
+    }
+
+    private float drawSpeed(ItemStack stack, float wielderBonus) {
         LauncherStats stats = launcherStats(stack);
         float base = stats == null ? 1.0F : stats.drawSpeed();
-        return base * ForgeweaveModifiers.drawSpeedMultiplier(stack) * (1.0F + ForgeweaveTraits.drawSpeedBonus(stack));
+        return base * ForgeweaveModifiers.drawSpeedMultiplier(stack)
+                * (1.0F + ForgeweaveTraits.drawSpeedBonus(stack) + wielderBonus);
     }
 
     /**
@@ -278,7 +283,22 @@ public class BowItem extends ToolItem {
      * drawTime)}. Pure, so a unit test can pin the formula against upstream's numbers.
      */
     public float drawbackProgress(ItemStack stack, int ticksDrawn) {
-        return Math.min(1.0F, drawSpeed(stack) * ticksDrawn / (float) drawTime);
+        return drawbackProgress(stack, ticksDrawn, drawSpeed(stack));
+    }
+
+    private float drawbackProgress(ItemStack stack, int ticksDrawn, float drawSpeed) {
+        return Math.min(1.0F, drawSpeed * ticksDrawn / (float) drawTime);
+    }
+
+    /** {@link #drawSpeed(ItemStack)} in the hands of {@code holder}, whom some traits depend on (issue #1735). */
+    public float drawSpeed(ItemStack stack, LivingEntity holder) {
+        return holder instanceof Player player
+                ? drawSpeed(stack, ForgeweaveTraits.wielderSpeedBonus(stack, player)) : drawSpeed(stack);
+    }
+
+    /** The progress {@code ticksDrawn} of drawing makes for {@code holder}. */
+    public float drawbackProgress(ItemStack stack, int ticksDrawn, LivingEntity holder) {
+        return drawbackProgress(stack, ticksDrawn, drawSpeed(stack, holder));
     }
 
     /**
@@ -288,7 +308,7 @@ public class BowItem extends ToolItem {
      */
     public float drawbackProgress(ItemStack stack, LivingEntity holder) {
         return holder.isUsingItem() && holder.getUseItem() == stack
-                ? drawbackProgress(stack, holder.getTicksUsingItem())
+                ? drawbackProgress(stack, holder.getTicksUsingItem(), holder)
                 : 0.0F;
     }
 
@@ -365,7 +385,7 @@ public class BowItem extends ToolItem {
      * not porting the flag at all.
      */
     protected void shoot(ItemStack ammo, ItemStack bow, Level level, Player player, int useTime) {
-        float progress = drawbackProgress(bow, useTime);
+        float progress = drawbackProgress(bow, useTime, player);
         LauncherStats stats = launcherStats(bow);
         float range = stats == null ? 1.0F : stats.range();
         // ItemBow.getArrowVelocity((int)(progress * 20f)) * progress * baseProjectileSpeed() * range

@@ -3,6 +3,8 @@ package dev.gkissel.forgeweave.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.BiConsumer;
 
 import net.minecraft.client.CameraType;
@@ -18,6 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -25,21 +28,25 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import net.neoforged.fml.ModList;
+
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.jei.JeiScreenshotHarness;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
  * {@link ScreenshotHarness}'s pictures of the trident beside vanilla's (issue #1326), {@code
  * trident_<scene>_<weapon>.png}: in the inventory, in the hand, wound up, in flight and stuck in the ground.
+ * After those, JEI's recipes for it and for its modifiers, {@code trident_jei_<what>.png}.
  */
 final class TridentHarnessCaptures {
 
-    private enum Scene { FIRST, FIRST_THROW, THIRD, THIRD_THROW, INVENTORY, FLIGHT, STUCK }
+    private enum Scene { FIRST, FIRST_THROW, THIRD, THIRD_THROW, INVENTORY, FLIGHT, STUCK, JEI }
 
-    /** @param material {@code null} for vanilla's own trident, or for a scene with all of them */
+    /** @param material {@code null} for vanilla's own trident, or for a scene with all of them. In JEI, the item to look up */
     private record Shot(Scene scene, String material, boolean all) {
         boolean throwing() {
             return scene == Scene.FIRST_THROW || scene == Scene.THIRD_THROW;
@@ -56,6 +63,10 @@ final class TridentHarnessCaptures {
     }
 
     private static final List<String> MATERIALS = List.of("prismarine", "iron", "netherite", "manyullyn");
+    /** What JEI is asked for: how a trident is made, and what each modifier's reagent does. */
+    private static final Map<String, Item> LOOKUPS = new TreeMap<>(Map.of("made", Items.AIR,
+            "loyalty", Items.HEART_OF_THE_SEA, "impaling", Items.POINTED_DRIPSTONE,
+            "channeling", Items.LIGHTNING_ROD, "riptide", Items.BREEZE_ROD));
     private static final double CAMERA_DISTANCE = 2.6;
     private static final int SETTLE_TICKS = 24;
     private static final int ACTION_TICKS = 16;
@@ -72,6 +83,9 @@ final class TridentHarnessCaptures {
         }
         for (Scene scene : List.of(Scene.INVENTORY, Scene.FLIGHT, Scene.STUCK)) {
             shots.add(new Shot(scene, null, true));
+        }
+        if (ModList.get().isLoaded("jei")) {
+            LOOKUPS.keySet().forEach(what -> shots.add(new Shot(Scene.JEI, what, false)));
         }
         return List.copyOf(shots);
     }
@@ -107,6 +121,8 @@ final class TridentHarnessCaptures {
                 mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
             } else if (shot.scene() == Scene.INVENTORY) {
                 mc.setScreen(new InventoryScreen(player));
+            } else if (shot.scene() == Scene.JEI && !lookUp(shot.material())) {
+                failCheck.accept("trident scene check FAILED: JEI has nothing for {}", new Object[] {shot.fileName()});
             }
         }
         if (ticks < SETTLE_TICKS + ACTION_TICKS) {
@@ -123,6 +139,12 @@ final class TridentHarnessCaptures {
         return index >= SHOTS.size();
     }
 
+    private static boolean lookUp(String what) {
+        return what.equals("made")
+                ? JeiScreenshotHarness.openAssembly(new ItemStack(ForgeweaveItems.TOOL_TRIDENT.get()))
+                : JeiScreenshotHarness.openModifiers(new ItemStack(LOOKUPS.get(what)));
+    }
+
     private static void stage(ServerPlayer player, BlockPos origin, Shot shot) {
         ServerLevel level = player.serverLevel();
         player.setGameMode(shot.scene() == Scene.INVENTORY ? GameType.SURVIVAL : GameType.CREATIVE);
@@ -135,6 +157,9 @@ final class TridentHarnessCaptures {
         }
         player.teleportTo(level, origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5, 180.0F,
                 shot.scene() == Scene.STUCK ? 20.0F : 0.0F);
+        if (shot.scene() == Scene.JEI) {
+            return;
+        }
         if (!shot.all()) {
             player.setItemInHand(InteractionHand.MAIN_HAND, trident(player, shot.material()));
             return;

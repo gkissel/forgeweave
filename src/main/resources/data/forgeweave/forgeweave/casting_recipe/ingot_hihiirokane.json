@@ -1,0 +1,17 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_hihiirokane",
+  "amount": 144,
+  "result": {
+    "id": "tensura:hihiirokane_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "tensura:hihiirokane_ingot"
+    }
+  ]
+}

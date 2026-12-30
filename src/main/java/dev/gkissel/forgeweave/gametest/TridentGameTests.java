@@ -252,7 +252,7 @@ public class TridentGameTests {
 
     // ------------------------------------------------------------------------------- XP
 
-    /** With two tridents just alike, the one that flew gets the XP and the one in the hand gets none. */
+    /** With another trident just like it in the hand, the one that flew gets the XP. */
     @GameTest(template = "empty")
     public static void theThrownTwinEarnsTheXp(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
@@ -334,7 +334,7 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    // ------------------------------------------------------------------------------- never lost, never twice
+    // ------------------------------------------------------------------------------- where it goes
 
     /** Loyalty flies it back from where it landed. A full inventory keeps it out until there is room. */
     @GameTest(template = "empty", timeoutTicks = 200)
@@ -498,9 +498,9 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    /** Thrown in creative it never left the hand, so the one in the world can never become a second item. */
+    /** Thrown in creative it never left the hand, so the one in the world only goes away. */
     @GameTest(template = "empty")
-    public static void aCreativeThrowMakesNoSecondTrident(GameTestHelper helper) {
+    public static void aCreativeThrowIsSettledAtATouch(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
         loyal(helper, player.getMainHandItem(), 1);
         player.setGameMode(GameType.CREATIVE);
@@ -509,7 +509,7 @@ public class TridentGameTests {
         player.setGameMode(GameType.SURVIVAL);
         thrown.setNoPhysics(true);
         thrown.playerTouch(player);
-        helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "the copy must vanish at the thrower's touch");
+        helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "the thrown one must go at the thrower's touch");
         helper.succeed();
     }
 
@@ -526,7 +526,7 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    /** Sent back by a battlesign and lost over the edge, it is still its thrower's, and goes home to them. */
+    /** Sent back by a battlesign and over the edge, it is still its thrower's, and goes home to them. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void aReflectedOneComesHomeFromTheVoid(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
@@ -565,6 +565,19 @@ public class TridentGameTests {
         helper.succeed();
     }
 
+    /** The same for a portal that leads to another place in the same dimension, where it stays the same entity. */
+    @GameTest(template = "empty")
+    public static void aPortalWithinADimensionMovesItToo(GameTestHelper helper) {
+        ThrownToolEntity thrown = throwIt(helper, holder(helper));
+        Vec3 exit = helper.absoluteVec(new Vec3(3.5, 4.0, 6.5));
+        ThrownToolEntity there = (ThrownToolEntity) thrown.changeDimension(new DimensionTransition(helper.getLevel(), exit,
+                Vec3.ZERO, 0.0F, 0.0F, DimensionTransition.DO_NOTHING));
+        helper.assertTrue(there == thrown && there.origin().equals(exit),
+                "it must start from the portal's exit, got " + there.origin());
+        there.discard();
+        helper.succeed();
+    }
+
     /** A mod that turns the dropped item away is asked once, and the trident itself waits to be picked up. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void aRefusedDropIsTriedOnce(GameTestHelper helper) {
@@ -595,16 +608,16 @@ public class TridentGameTests {
         helper.succeed();
     }
 
-    /** A mod that cancels the drop because it has the item already leaves no second trident behind. */
+    /** A mod that cancels the drop because it took the item itself ends the flight. */
     @GameTest(template = "empty")
-    public static void aDropAnotherModTookLeavesNoSecondTrident(GameTestHelper helper) {
+    public static void aDropAnotherModTookIsSettled(GameTestHelper helper) {
         assertDoneOnceTaken(helper, Entity::discard);
         helper.succeed();
     }
 
     /** The same for a mod that only takes the stack out and lets the empty item be. */
     @GameTest(template = "empty")
-    public static void aDropAnotherModEmptiedLeavesNoSecondTrident(GameTestHelper helper) {
+    public static void aDropAnotherModEmptiedIsSettled(GameTestHelper helper) {
         assertDoneOnceTaken(helper, item -> item.setItem(ItemStack.EMPTY));
         helper.succeed();
     }
@@ -626,7 +639,7 @@ public class TridentGameTests {
         } finally {
             NeoForge.EVENT_BUS.unregister(take);
         }
-        helper.assertTrue(thrown.isRemoved(), "the thrown trident must be gone with its item");
+        helper.assertTrue(thrown.isRemoved(), "the flight must be over once the item is taken");
     }
 
     // ------------------------------------------------------------------------------- Loyalty and the station
@@ -678,13 +691,13 @@ public class TridentGameTests {
 
     // ------------------------------------------------------------------------------- helpers
 
-    private static ItemStack trident(GameTestHelper helper, Player player) {
+    static ItemStack trident(GameTestHelper helper, Player player) {
         return ToolAssembly.assembleAtForge(helper, player, STATION,
                 ToolAssembly.entryFor(ForgeweaveItems.TOOL_TRIDENT.get()), IRON);
     }
 
     /** A survival player with an iron trident with no traits in the main hand, looking along +z. */
-    private static ServerPlayer holder(GameTestHelper helper) {
+    static ServerPlayer holder(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.moveTo(helper.absoluteVec(new Vec3(3.5, 2.0, 2.5)), 0.0F, 0.0F);
@@ -702,7 +715,7 @@ public class TridentGameTests {
         GrantedEnchantments.upgrade(trident, enchantment(helper, Enchantments.LOYALTY), level);
     }
 
-    private static void release(GameTestHelper helper, ServerPlayer player) {
+    static void release(GameTestHelper helper, ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         player.startUsingItem(InteractionHand.MAIN_HAND);
         held.releaseUsing(helper.getLevel(), player,
@@ -710,14 +723,14 @@ public class TridentGameTests {
         player.stopUsingItem();
     }
 
-    private static ThrownToolEntity throwIt(GameTestHelper helper, ServerPlayer player) {
+    static ThrownToolEntity throwIt(GameTestHelper helper, ServerPlayer player) {
         List<ThrownToolEntity> thrown =
                 SpawnCapture.spawnedDuring(helper, ThrownToolEntity.class, () -> release(helper, player));
         helper.assertValueEqual(thrown.size(), 1, "tridents thrown");
         return thrown.getFirst();
     }
 
-    private static void hit(ThrownToolEntity thrown, Entity target) {
+    static void hit(ThrownToolEntity thrown, Entity target) {
         target.invulnerableTime = 0;
         thrown.onHitEntity(new EntityHitResult(target));
     }
@@ -753,17 +766,17 @@ public class TridentGameTests {
         return player.getInventory().countItem(ForgeweaveItems.TOOL_TRIDENT.get());
     }
 
-    private static IronGolem golem(GameTestHelper helper) {
+    static IronGolem golem(GameTestHelper helper) {
         return helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, TARGET);
     }
 
     /** The eye {@code distance} blocks from the target's hitbox. */
-    private static void stand(Player player, Entity target, double distance) {
+    static void stand(Player player, Entity target, double distance) {
         player.moveTo(target.position().add(0.0, 0.0, -(distance + target.getBbWidth() / 2.0)));
     }
 
     /** One jab, and the health it took. Nobody ticks the mock player's cooldown, so it gets one too short to matter. */
-    private static float jab(ServerPlayer player, LivingEntity target) {
+    static float jab(ServerPlayer player, LivingEntity target) {
         target.setHealth(target.getMaxHealth());
         target.invulnerableTime = 0;
         player.getAttribute(Attributes.ATTACK_SPEED).addOrUpdateTransientModifier(new AttributeModifier(
@@ -772,7 +785,7 @@ public class TridentGameTests {
         return lost(target);
     }
 
-    private static float lost(LivingEntity target) {
+    static float lost(LivingEntity target) {
         return target.getMaxHealth() - target.getHealth();
     }
 
@@ -786,7 +799,7 @@ public class TridentGameTests {
         return total[0];
     }
 
-    private static ItemStack forge(GameTestHelper helper, Player player, ItemStack tool, ItemStack... reagents) {
+    static ItemStack forge(GameTestHelper helper, Player player, ItemStack tool, ItemStack... reagents) {
         ToolStationBlockEntity blockEntity = helper.getBlockEntity(STATION);
         blockEntity.container().clearContent();
         blockEntity.container().setItem(ToolStationMenu.HEAD_SLOT, tool.copy());
@@ -805,15 +818,15 @@ public class TridentGameTests {
                 "the enchantment's level");
     }
 
-    private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
+    static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
         return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
     }
 
-    private static void near(GameTestHelper helper, double expected, double actual, String what) {
+    static void near(GameTestHelper helper, double expected, double actual, String what) {
         helper.assertTrue(Math.abs(expected - actual) < TOLERANCE, what + " should be " + expected + ", got " + actual);
     }
 
-    private static ResourceLocation id(String path) {
+    static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);
     }
 

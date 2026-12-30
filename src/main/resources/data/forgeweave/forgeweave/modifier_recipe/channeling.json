@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:channeling",
+  "reagent": {
+    "item": "minecraft:lightning_rod"
+  },
+  "cost": 4,
+  "max_level": 3
+}

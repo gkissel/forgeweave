@@ -216,7 +216,7 @@ public final class ModifierArt {
             Map.entry("leggings", ids("swift", "springy")),
             Map.entry("boots", ids("high_step", "soft_landing", "tidewalker", "water_walking")),
             Map.entry("warmace", ids("wind_burst")),
-            Map.entry("trident", ids("loyalty")),
+            Map.entry("trident", ids("loyalty", "impaling", "channeling", "riptide")),
             Map.entry("arrow", ids("haste")),
             Map.entry("shuriken", ids("haste")),
             Map.entry("kunai", ids("haste")),

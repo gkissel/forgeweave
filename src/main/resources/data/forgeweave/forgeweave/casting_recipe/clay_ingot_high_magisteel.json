@@ -1,0 +1,18 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:clay_cast_ingot"
+  },
+  "fluid": "forgeweave:molten_high_magisteel",
+  "amount": 144,
+  "result": {
+    "id": "tensura:high_magisteel_ingot"
+  },
+  "consumes_cast": true,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "tensura:high_magisteel_ingot"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "input": {
+    "tag": "c:nuggets/mithril"
+  },
+  "fluid": "forgeweave:molten_mithril",
+  "amount": 16,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:mithril_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/mithril"
+          ]
+        }
+      ]
+    }
+  ]
+}
