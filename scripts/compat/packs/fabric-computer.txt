@@ -1,0 +1,2 @@
+# CC: Tweaked's Fabric build, for `play/play.py computer`.
+mod modrinth cc-tweaked 1.122.0 62be73a828c5f9fc6d155a7add22137ed67c66c7b585f70ae2cb29eea493356bd70fb6c397ee0d1db1071b058290b8e8edb2c07a544d47d75797fdd785fea531 cc-tweaked-26.3-fabric-1.122.0.jar

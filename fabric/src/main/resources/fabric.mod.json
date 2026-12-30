@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "forgeweave",
+  "version": "${mod_version}",
+  "name": "Forgeweave",
+  "description": "Forgeweave brings modular tool building, material traits, modifiers, melting, alloying, and casting to modern Minecraft.",
+  "authors": ["Gustavo Kissel"],
+  "contact": {
+    "homepage": "https://github.com/gkissel/forgeweave",
+    "sources": "https://github.com/gkissel/forgeweave",
+    "issues": "https://github.com/gkissel/forgeweave/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/forgeweave/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.gkissel.forgeweave.fabric.ForgeweaveFabric"],
+    "client": ["dev.gkissel.forgeweave.fabric.client.ForgeweaveFabricClient"],
+    "modmenu": ["dev.gkissel.forgeweave.fabric.client.ModMenuEntry"],
+    "jei_mod_plugin": ["dev.gkissel.forgeweave.jei.ForgeweaveJeiPlugin"],
+    "jade": ["dev.gkissel.forgeweave.jade.ForgeweaveJadePlugin"]
+  },
+  "accessWidener": "forgeweave.classtweaker",
+  "mixins": [
+    "forgeweave.vanilla.mixins.json",
+    "forgeweave-platform.mixins.json",
+    "forgeweave.mixins.json",
+    "forgeweave-data.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=25"
+  }
+}
