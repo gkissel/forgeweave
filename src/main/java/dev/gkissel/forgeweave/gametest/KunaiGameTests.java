@@ -196,6 +196,24 @@ public class KunaiGameTests {
         helper.succeed();
     }
 
+    /** One that another player sent back is theirs while it flies, and its kill earns no kunai any XP. */
+    @GameTest(template = "empty")
+    public static void oneSentBackEarnsNobodyXp(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        ServerPlayer other = holder(helper);
+        ItemStack theirs = other.getMainHandItem();
+        KunaiEntity thrown = throwIt(helper, player, InteractionHand.MAIN_HAND);
+        thrown.setOwner(other);
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
+        pig.setHealth(1.0F);
+        hit(thrown, pig);
+        helper.assertTrue(pig.isDeadOrDying(), "it must still kill the pig");
+        helper.assertValueEqual(ToolLevel.of(held).xp(), 0, "XP on the thrower's kunai");
+        helper.assertValueEqual(ToolLevel.of(theirs).xp(), 0, "XP on the other player's");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------------------- back into the tool
 
     /** Picking it up gives the tool one throw, once. */
@@ -265,6 +283,34 @@ public class KunaiGameTests {
         thrown.playerTouch(player);
         helper.assertValueEqual(theirs.getDamageValue(), 50 - THROW, "damage on the kunai that took it");
         helper.assertValueEqual(held.getDamageValue(), THROW, "damage on the thrower's");
+        helper.succeed();
+    }
+
+    /** With its thrower gone it hits as before, and somebody else can pick it up. */
+    @GameTest(template = "empty")
+    public static void aThrowOutlivesItsThrower(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        KunaiEntity hits = throwIt(helper, player, InteractionHand.MAIN_HAND);
+        KunaiEntity lands = land(throwIt(helper, player, InteractionHand.MAIN_HAND));
+        player.discard();
+        near(helper, IRON_HIT, hit(hits, helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, TARGET)), "with no thrower");
+        ServerPlayer other = holder(helper);
+        ItemStack theirs = other.getMainHandItem();
+        theirs.setDamageValue(50);
+        lands.playerTouch(other);
+        helper.assertValueEqual(theirs.getDamageValue(), 50 - THROW, "damage on the kunai that took it");
+        helper.succeed();
+    }
+
+    /** The void takes the one that fell into it and nothing else. */
+    @GameTest(template = "empty")
+    public static void theVoidTakesOnlyWhatFellIn(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        KunaiEntity thrown = throwIt(helper, player, InteractionHand.MAIN_HAND);
+        thrown.moveTo(player.getX(), helper.getLevel().getMinBuildHeight() - 65.0, player.getZ());
+        thrown.checkBelowWorld();
+        helper.assertTrue(thrown.isRemoved() && AmmoToolItem.currentAmmo(held) == 14, "it is gone, and only it");
         helper.succeed();
     }
 
