@@ -24,9 +24,13 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
+import net.neoforged.fml.ModList;
+
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.StationMenuHost;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.emi.EmiScreenshotHarness;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.jei.JeiScreenshotHarness;
@@ -39,11 +43,16 @@ import dev.gkissel.forgeweave.recipe.GearConversion;
  */
 final class GearConversionHarnessCaptures {
     private static final int SETTLE_TICKS = 25;
+    /** The cursor in the corner: the station's panel has the warning, and a tooltip would cover it. */
+    private static final int ELSEWHERE = -1;
+    private static final int VIEWER = -2;
+    /** Small enough for the tooltip to fit beside the grid instead of over it. */
+    private static final int GUI_SCALE = 2;
 
     /**
      * @param enchanting what {@code allowVanillaEnchanting} is meanwhile
      * @param items what goes into the grid's middle or the station's first slots, given the registries
-     * @param hover the menu slot under the cursor, or -1 for the viewer's page of the first item
+     * @param hover the menu slot under the cursor, {@link #ELSEWHERE}, or {@link #VIEWER} for the viewer's page of an iron pickaxe
      */
     private record Scene(String name, boolean enchanting, Block station, Function<HolderLookup.Provider, List<ItemStack>> items,
             int firstSlot, int hover) {
@@ -68,8 +77,8 @@ final class GearConversionHarnessCaptures {
                 ItemStack head = new ItemStack(ForgeweaveItems.PART_SHOVEL_HEAD.get());
                 head.set(ForgeweaveDataComponents.MATERIAL.get(), ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "cobalt"));
                 return List.of(GearConversion.of(registries, new ItemStack(Items.IRON_SHOVEL)).orElseThrow().output(), head);
-            }, ToolStationMenu.HEAD_SLOT, ToolStationMenu.OUTPUT_SLOT),
-            new Scene("conversion_viewer", false, Blocks.CRAFTING_TABLE, registries -> List.of(new ItemStack(Items.IRON_PICKAXE)), 5, -1));
+            }, ToolStationMenu.HEAD_SLOT, ELSEWHERE),
+            new Scene("conversion_viewer", false, Blocks.CRAFTING_TABLE, registries -> List.of(new ItemStack(Items.IRON_PICKAXE)), 5, VIEWER));
 
     private static int index;
     private static int ticks;
@@ -79,23 +88,32 @@ final class GearConversionHarnessCaptures {
         Scene scene = SCENES.get(index);
         if (ticks++ == 0) {
             mc.setScreen(null);
+            mc.options.guiScale().set(GUI_SCALE);
+            mc.resizeDisplay();
             stage(mc, origin, scene);
         }
         if (ticks == SETTLE_TICKS) {
-            if (scene.hover() < 0) {
-                if (!JeiScreenshotHarness.openUses(new ItemStack(Items.IRON_PICKAXE))) {
+            if (scene.hover() == VIEWER) {
+                if (!ModList.get().isLoaded("jei") && ModList.get().isLoaded("emi")) {
+                    EmiScreenshotHarness.openUses(new ItemStack(Items.IRON_PICKAXE));
+                } else if (!JeiScreenshotHarness.openUses(new ItemStack(Items.IRON_PICKAXE))) {
                     failCheck.accept("{} FAILED: no viewer", new Object[] {scene.name()});
                 }
             } else if (mc.screen instanceof AbstractContainerScreen<?> screen) {
-                Slot slot = screen.getMenu().getSlot(scene.hover());
+                Slot slot = screen.getMenu().getSlot(scene.hover() == ELSEWHERE ? ToolStationMenu.OUTPUT_SLOT : scene.hover());
                 if (!slot.hasItem()) {
                     failCheck.accept("{} FAILED: no result", new Object[] {scene.name()});
                 }
-                PlannerHarnessCaptures.point(mc, screen.getGuiLeft() + slot.x + 8, screen.getGuiTop() + slot.y + 8,
+                boolean elsewhere = scene.hover() == ELSEWHERE;
+                PlannerHarnessCaptures.point(mc, elsewhere ? 0 : screen.getGuiLeft() + slot.x + 8,
+                        elsewhere ? 0 : screen.getGuiTop() + slot.y + 8,
                         message -> failCheck.accept(message, new Object[0]));
             } else {
                 failCheck.accept("{} FAILED: no screen", new Object[] {scene.name()});
             }
+        }
+        if (ticks == 2 * SETTLE_TICKS - 5) {
+            mc.getToasts().clear(); // The items being handed out make advancements. The capture has the frame before it.
         }
         if (ticks < 2 * SETTLE_TICKS) {
             return false;
@@ -112,8 +130,11 @@ final class GearConversionHarnessCaptures {
             ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING.set(scene.enchanting());
             player.closeContainer();
             player.serverLevel().setBlockAndUpdate(origin, scene.station().defaultBlockState());
-            player.openMenu(player.serverLevel().getBlockState(origin).getMenuProvider(player.serverLevel(), origin),
-                    buf -> { });
+            if (player.serverLevel().getBlockEntity(origin) instanceof StationMenuHost station) {
+                station.open(player);
+            } else {
+                player.openMenu(player.serverLevel().getBlockState(origin).getMenuProvider(player.serverLevel(), origin));
+            }
             List<ItemStack> items = scene.items().apply(player.registryAccess());
             for (int slot = 0; slot < items.size(); slot++) {
                 player.containerMenu.getSlot(scene.firstSlot() + slot).set(items.get(slot));

@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.jei;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -20,6 +22,8 @@ import dev.gkissel.forgeweave.recipe.GearConversionRecipe;
  * to what it becomes. Looking an item up stops the page on it.
  */
 final class GearConversionCraftingExtension implements ICraftingCategoryExtension<GearConversionRecipe> {
+    private static final int GRID = 3;
+    private static final int MIDDLE = GRID * GRID / 2;
 
     @Override
     public void setRecipe(RecipeHolder<GearConversionRecipe> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper helper,
@@ -27,18 +31,21 @@ final class GearConversionCraftingExtension implements ICraftingCategoryExtensio
         List<GearConversion.Example> examples = Minecraft.getInstance().level == null ? List.of()
                 : GearConversion.examples(Minecraft.getInstance().level.registryAccess());
         List<ItemStack> inputs = examples.stream().map(GearConversion.Example::input).toList();
-        List<IRecipeSlotBuilder> grid = helper.createAndSetInputs(builder, List.of(inputs), 1, 1);
+        // The whole grid and not a 1x1 recipe: JEI makes nine slots of either, and only here is it known which has the item.
+        List<List<ItemStack>> slots = new ArrayList<>(Collections.nCopies(GRID * GRID, List.of()));
+        slots.set(MIDDLE, inputs);
+        List<IRecipeSlotBuilder> grid = helper.createAndSetInputs(builder, slots, GRID, GRID);
         IRecipeSlotBuilder output = helper.createAndSetOutputs(builder, examples.stream().map(GearConversion.Example::output).toList());
-        builder.createFocusLink(grid.getFirst(), output);
+        builder.createFocusLink(grid.get(MIDDLE), output);
     }
 
     @Override
     public int getWidth(RecipeHolder<GearConversionRecipe> holder) {
-        return 1;
+        return GRID;
     }
 
     @Override
     public int getHeight(RecipeHolder<GearConversionRecipe> holder) {
-        return 1;
+        return GRID;
     }
 }
