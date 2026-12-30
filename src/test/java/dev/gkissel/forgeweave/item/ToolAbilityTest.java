@@ -142,7 +142,7 @@ class ToolAbilityTest {
     void bludgeonsHaveNoToolClass() {
         for (Item bludgeon : new Item[] {ForgeweaveItems.TOOL_FRYING_PAN.get(), ForgeweaveItems.TOOL_BATTLESIGN.get(),
                 ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_HALBERD.get(),
-                ForgeweaveItems.TOOL_SPEAR.get()}) {
+                ForgeweaveItems.TOOL_SPEAR.get(), ForgeweaveItems.TOOL_TRIDENT.get()}) {
             assertFalse(can(bludgeon, SWORD_DIG), bludgeon + " must not dig as a sword");
             assertFalse(can(bludgeon, AXE_DIG), bludgeon + " must not dig as an axe");
             assertFalse(can(bludgeon, ItemAbilities.SHOVEL_FLATTEN), bludgeon + " must not make paths");
