@@ -15,16 +15,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.gkissel.forgeweave.tool.ReplacedGear;
 
-/** Enchantments on held gear that {@link ReplacedGear} blocks do nothing for the player who holds it. */
+/** Enchantments on gear that {@link ReplacedGear} blocks do nothing for the player who holds or wears it. */
 @Mixin(EnchantmentHelper.class)
 abstract class EnchantmentHelperMixin {
 
-    /** Hands only. Worn armor is taken off, and then has to come through here for its effects to stop. */
+    /**
+     * The effects that stop also come this way. {@link ReplacedGear#reapplyEquipment} ends them when an item gets
+     * blocked, so none is left running here.
+     */
     @Inject(method = "runIterationOnItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentInSlotVisitor;)V",
             at = @At("HEAD"), cancellable = true)
     private static void forgeweave$skipReplacedGear(ItemStack stack, EquipmentSlot slot, LivingEntity holder,
             EnchantmentHelper.EnchantmentInSlotVisitor visitor, CallbackInfo callback) {
-        if (slot.getType() == EquipmentSlot.Type.HAND && ReplacedGear.blocks(holder, stack)) {
+        if (ReplacedGear.blocks(holder, stack)) {
             callback.cancel();
         }
     }
