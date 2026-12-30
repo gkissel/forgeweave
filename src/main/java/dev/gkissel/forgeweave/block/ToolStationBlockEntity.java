@@ -142,7 +142,7 @@ public class ToolStationBlockEntity extends BlockEntity implements StationMenuHo
 
     @Override
     public Component getDisplayName() {
-        return getBlockState().getBlock().getName();
+        return Component.translatable("gui.forgeweave." + (isForge() ? "tool_forge" : "tool_station") + ".title");
     }
 
     @Nullable
