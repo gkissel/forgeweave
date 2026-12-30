@@ -242,6 +242,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "What you see and hear while a smeltery's walls change to a new tier. Full runs molten metal through the joints and recasts the bricks."
                         + " Reduced fades each block to its new look, with no glow, sparks or sound."
                         + " Off changes each block at once.");
+        add("forgeweave.configuration.stuckWeapons", "Weapons Stuck in Targets");
+        add("forgeweave.configuration.stuckWeapons.tooltip",
+                "If true, a shuriken or kunai that hits stays visible in its target for 30 seconds, and a throwing axe for up to 5 seconds, until it drops. Set to false to draw no weapons in mobs and players.");
         add("forgeweave.configuration.brickAnimation", "Animated Smeltery Bricks");
         add("forgeweave.configuration.brickAnimation.tooltip",
                 "If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way. Set to false for still blocks.");
@@ -4790,7 +4793,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_FRANCISCA,
                 "Requires a Tool Forge", "Broad axe head and tool handle",
                 "Hold right-click for 1.5 seconds to throw it", "50% more damage to a target at full health",
-                "Holds 2 to 5, 1 per 75 durability", "Can be picked back up for 5 minutes, even after a hit");
+                "Holds 2 to 5, 1 per 75 durability", "Stays in its target for up to 5 seconds, then drops",
+                "Can be picked back up for 5 minutes, even after a hit");
         // M4-7 (#682): the four plate pieces, from the 1.20 clone's encyclopedia
         // armor/tconstruct_plate_*.json bullets, minus the slot kinds Forgeweave lacks (D15: one
         // shared slot pool, no defense slots) and the chestplate's unarmed-attack line (no such

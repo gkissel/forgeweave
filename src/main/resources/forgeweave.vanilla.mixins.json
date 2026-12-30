@@ -20,7 +20,7 @@
     "StonecutterMenuMixin",
     "ToolReadingBlocksMixin"
   ],
-  "client": ["TextureAtlasMixin"],
+  "client": ["AgeableListModelAccessor", "LivingEntityRendererAccessor", "TextureAtlasMixin"],
   "injectors": {
     "defaultRequire": 1
   }

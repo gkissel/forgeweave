@@ -97,6 +97,12 @@ public final class ForgeweaveClientConfig {
      */
     public static final ModConfigSpec.BooleanValue BRICK_ANIMATION;
 
+    /**
+     * Issue #1499, Forgeweave's own (no upstream counterpart): whether thrown weapons are drawn in the mobs and
+     * players they hit. Read by {@code client.StuckWeaponLayer} every frame, so it applies at once.
+     */
+    public static final ModConfigSpec.BooleanValue STUCK_WEAPONS;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -136,6 +142,10 @@ public final class ForgeweaveClientConfig {
                 .comment("If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way.",
                         "Set to false for still blocks.")
                 .define("brickAnimation", true);
+        STUCK_WEAPONS = builder
+                .comment("If true, a shuriken or kunai that hits stays visible in its target for 30 seconds, and a throwing axe",
+                        "until it drops. Set to false to draw no weapons in mobs and players.")
+                .define("stuckWeapons", true);
 
         SPEC = builder.build();
     }
