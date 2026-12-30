@@ -907,6 +907,8 @@
   "forgeweave.configuration.armorOverflow": "Armadura Além do Limite",
   "forgeweave.configuration.armorReductionCeiling": "Teto da Redução de Dano",
   "forgeweave.configuration.borderlessGlass": "Vidro sem Bordas",
+  "forgeweave.configuration.stuckWeapons": "Armas Cravadas nos Alvos",
+  "forgeweave.configuration.stuckWeapons.tooltip": "Se ativado, a shuriken ou kunai que acerta fica visível no alvo por 30 segundos, e o machado de arremesso por até 5 segundos, até cair. Desative para não desenhar armas em criaturas e jogadores.",
   "forgeweave.configuration.brickAnimation": "Tijolos da Fundição Animados",
   "forgeweave.configuration.brickAnimation.tooltip": "Se ativado, a argamassa dos blocos de uma fundição brilha e cintila devagar, de um jeito em cada nível. Desative para blocos parados.",
   "forgeweave.configuration.chestsKeepInventory": "Baús Mantêm o Conteúdo",

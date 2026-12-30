@@ -239,6 +239,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "What you see and hear while a smeltery's walls change to a new tier. Full runs molten metal through the joints and recasts the bricks."
                         + " Reduced fades each block to its new look, with no glow, sparks or sound."
                         + " Off changes each block at once.");
+        add("forgeweave.configuration.stuckWeapons", "Weapons Stuck in Targets");
+        add("forgeweave.configuration.stuckWeapons.tooltip",
+                "If true, a shuriken or kunai that hits stays visible in its target for 30 seconds, and a throwing axe for up to 5 seconds, until it drops. Set to false to draw no weapons in mobs and players.");
         add("forgeweave.configuration.brickAnimation", "Animated Smeltery Bricks");
         add("forgeweave.configuration.brickAnimation.tooltip",
                 "If true, the mortar of a smeltery's blocks glows and shimmers slowly, each tier in its own way. Set to false for still blocks.");

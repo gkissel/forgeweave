@@ -41,13 +41,18 @@ public class KunaiRenderer extends EntityRenderer<KunaiEntity> {
         if (shake > 0.0F) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(-Mth.sin(shake * 3.0F) * shake));
         }
-        poseStack.translate(-POINT, 0.0F, 0.0F);
-        poseStack.scale(SCALE, SCALE, SCALE);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-45.0F)); // The icon's diagonal, grip to point, onto +x.
+        pointFirst(poseStack);
         itemRenderer.renderStatic(entity.ammo(), ItemDisplayContext.NONE, packedLight, OverlayTexture.NO_OVERLAY,
                 poseStack, buffer, entity.level(), entity.getId());
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+    /** From +x, the way it flies, to its icon, with the point just inside of what it struck. */
+    static void pointFirst(PoseStack poseStack) {
+        poseStack.translate(-POINT, 0.0F, 0.0F);
+        poseStack.scale(SCALE, SCALE, SCALE);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-45.0F)); // The icon's diagonal, grip to point, onto +x.
     }
 
     @Override

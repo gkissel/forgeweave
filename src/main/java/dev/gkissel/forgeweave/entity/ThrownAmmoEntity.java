@@ -150,6 +150,26 @@ public abstract class ThrownAmmoEntity extends AbstractArrow implements IEntityW
         super.onHitEntity(result);
     }
 
+    /** Vanilla calls this once a hit has done damage, while the projectile is still there and still has its speed. */
+    @Override
+    protected void doPostHurtEffects(LivingEntity target) {
+        super.doPostHurtEffects(target);
+        if (level() instanceof ServerLevel level) {
+            stickIn(level, target);
+        }
+    }
+
+    /**
+     * Leaves the weapon in the body of {@code target}. This one is used up, so it is only drawn there
+     * ({@link StuckWeapons}), instead of the arrow that vanilla has just stuck in a player.
+     */
+    protected void stickIn(ServerLevel level, LivingEntity target) {
+        target.setArrowCount(Math.max(0, target.getArrowCount() - 1));
+        if (target.isAlive()) {
+            StuckWeaponPayload.send(level, this, target, HitPlace.of(this, target));
+        }
+    }
+
     /** What a hit deals before seams and armor: the tool's attack, rounded up as vanilla does with every arrow's. */
     protected final int flatDamage() {
         return ammo().getItem() instanceof AmmoToolItem tool

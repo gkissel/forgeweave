@@ -88,6 +88,7 @@ import dev.gkissel.forgeweave.config.ForgeweaveStartupConfig; // #1370
 import dev.gkissel.forgeweave.config.MaterialFormsPayload; // #1370
 import dev.gkissel.forgeweave.data.ForgeweaveDataGenerators;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
+import dev.gkissel.forgeweave.entity.StuckWeaponPayload;
 import dev.gkissel.forgeweave.fluid.ForgeweaveFluids;
 import dev.gkissel.forgeweave.item.CreativeFlightHandler;
 import dev.gkissel.forgeweave.item.CrossbowLoadedPayload;
@@ -580,6 +581,7 @@ public class Forgeweave {
         SlowGlide.Payload.register(event.registrar("1"));
         WaterWalking.Payload.register(event.registrar("1"));
         TraitFeedbackPayload.register(event.registrar("1"));
+        StuckWeaponPayload.register(event.registrar("1"));
         MaterialFormsPayload.register(event.registrar("1"));
         CasterViewPayload.register(event.registrar("1"));
         CasterCastsPayload.register(event.registrar("1"));

@@ -27,6 +27,11 @@ import dev.gkissel.forgeweave.entity.ShurikenEntity;
  */
 public class ShurikenRenderer extends EntityRenderer<ShurikenEntity> {
 
+    /** In a body: a little larger than in flight, or there would be nothing to see of it. */
+    private static final float STUCK_SCALE = 0.45F;
+    /** Blocks its middle stands out of the body. */
+    private static final float STUCK_OUT = 0.1F;
+
     private final ItemRenderer itemRenderer;
 
     public ShurikenRenderer(EntityRendererProvider.Context context) {
@@ -49,6 +54,13 @@ public class ShurikenRenderer extends EntityRenderer<ShurikenEntity> {
         itemRenderer.renderStatic(entity.ammo(), ItemDisplayContext.GROUND,
                 packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
         poseStack.popPose();
+    }
+
+    /** From +x, the way it flies, to its icon lying flat, with one blade in what it struck. */
+    static void halfIn(PoseStack poseStack) {
+        poseStack.translate(-STUCK_OUT, 0.0F, 0.0F);
+        poseStack.scale(STUCK_SCALE, STUCK_SCALE, STUCK_SCALE);
+        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
     }
 
     @Override

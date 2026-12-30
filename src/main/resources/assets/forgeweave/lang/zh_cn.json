@@ -907,6 +907,8 @@
   "forgeweave.configuration.armorOverflow": "突破原版上限的盔甲",
   "forgeweave.configuration.armorReductionCeiling": "盔甲减伤上限",
   "forgeweave.configuration.borderlessGlass": "无边框透明玻璃",
+  "forgeweave.configuration.stuckWeapons": "目标身上的武器",
+  "forgeweave.configuration.stuckWeapons.tooltip": "若为 true，命中的手里剑或苦无会在目标身上显示 30 秒，投掷斧最多显示 5 秒，然后掉落。设为 false 则不在生物和玩家身上绘制武器。",
   "forgeweave.configuration.brickAnimation": "冶炼炉砖块动画",
   "forgeweave.configuration.brickAnimation.tooltip": "若为 true，冶炼炉方块的砖缝会缓慢地发光和闪烁，每个等级各不相同。设为 false 则方块保持静止。",
   "forgeweave.configuration.chestsKeepInventory": "箱子保留物品",
