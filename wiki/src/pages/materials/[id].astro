@@ -1,0 +1,98 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Icon from '../../components/Icon.astro';
+import MaterialChip from '../../components/MaterialChip.astro';
+import MaterialIcon from '../../components/MaterialIcon.astro';
+import Versions from '../../components/Versions.astro';
+import { list, materials, meta, smeltery, stageById, url, type Material } from '../../lib/data';
+
+export function getStaticPaths() {
+	return materials.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Material };
+const stage = stageById.get(m.stage)!;
+const tier = meta.tiers[m.tier]!;
+const mixes = smeltery.alloys.filter((a) => m.alloys.includes(a.id));
+const usedIn = smeltery.alloys.filter((a) => m.usedIn.includes(a.id));
+const made = m.castOnly ? 'Cast at the smeltery' : m.cast ? 'Part Builder or casting' : 'Part Builder';
+const needs = m.group !== 'mod' ? 'No other mod' : `${list(m.mods, 'or')}${m.anyMod ? ', or any mod with the same metal' : ''}`;
+const parts = (t: Material['traits'][number]) => (t.parts.length === new Set(m.traits.flatMap((x) => x.parts)).size && t.parts.length > 1 ? 'Every part' : list(t.parts));
+const headings = [
+	{ depth: 2, slug: 'how-to-get-it', text: 'How to get it' },
+	{ depth: 2, slug: 'stats', text: 'Stats per part' },
+	...(m.armor ? [{ depth: 2, slug: 'armor', text: 'Armor' }] : []),
+	{ depth: 2, slug: 'traits', text: 'Traits' },
+	...(usedIn.length ? [{ depth: 2, slug: 'used-in', text: 'Used in alloys' }] : []),
+];
+const summary = m.head ? `${m.head.durability} durability, ${m.head.speed} mining speed, ${m.head.damage} attack damage.` : 'A material for bows and arrows.';
+---
+<StarlightPage frontmatter={{ title: m.name, description: `${m.name} in Forgeweave: ${summary} Traits: ${m.traits.map((t) => t.name).join(', ')}.` }} headings={headings}>
+	<div class="item-head" style={`--tone:${m.color}`}>
+		<MaterialIcon id={m.id} size={80} />
+		<div>
+			<p class="crumb"><a href={url('/materials/')}>Materials</a> / {stage.name}</p>
+			<p>{m.group === 'mod' ? <>Loads with {needs}.</> : m.group === 'own' ? <>One of Forgeweave's own {m.depth ? 'alloys' : 'ores'}. No other mod needed.</> : <>Always available. No other mod needed.</>}{m.madeWith && ` ${m.madeWith}`}</p>
+			<Versions versions={m.versions} />
+		</div>
+	</div>
+
+	<dl class="facts not-content">
+		{m.head && <div><dt>Mining level</dt><dd>{tier.name}</dd></div>}
+		<div><dt>Stage</dt><dd>{stage.name}</dd></div>
+		<div><dt>Parts are made by</dt><dd>{made}</dd></div>
+		<div><dt>Repair with</dt><dd>{m.repair}</dd></div>
+		{m.head && <div><dt>Enchantability</dt><dd>{m.enchantability}</dd></div>}
+	</dl>
+
+	<h2 id="how-to-get-it">How to get it</h2>
+	<ul>
+		{m.ore && <li>{m.ore.name} generates in {m.ore.where}, from y {m.ore.low} to {m.ore.high}.</li>}
+		{mixes.map((alloy, n) => <li>
+			{n ? 'Or mix' : 'Mix it in the smeltery:'} {list(alloy.inputs.map((i) => `${i.amount} ${i.name}`))} make {alloy.result.amount} {alloy.result.name}. 144 is one ingot.
+			{alloy.inputs.some((i) => i.material) && <div class="chips">{alloy.inputs.filter((i) => i.material).map((i) => <MaterialChip id={i.material!} />)}</div>}
+		</li>)}
+		{m.melt?.ore && <li>The ore melts at {m.melt.ore.temperature} degrees. {m.melt.ore.fuel} is hot enough.</li>}
+		{m.melt?.ingot && <li>{m.castOnly ? 'The ingot' : 'It'} melts at {m.melt.ingot.temperature} degrees. {m.melt.ingot.fuel} is hot enough.</li>}
+		<li>{m.castOnly ? <>Metal is not carved: pour it into a cast. See <a href={url('/smeltery/casting/')}>Casting</a>.</> : <>Carve it at the Part Builder with a pattern.</>}</li>
+	</ul>
+	{!m.castOnly && <div class="table-wrap"><table class="data">
+		<thead><tr><th>Item</th><th class="num">Worth in ingots</th></tr></thead>
+		<tbody>{m.items.map((i) => <tr><td><span class="name-cell"><Icon src={i.icon} size={24} />{i.name}</span></td><td class="num">{i.value}</td></tr>)}</tbody>
+	</table></div>}
+
+	<h2 id="stats">Stats per part</h2>
+	<div class="stat-grid">
+		{m.groups.map((g) => (
+			<section class="stat-card">
+				<h3><MaterialIcon id={m.id} cell={g.cell} size={32} />{g.name}</h3>
+				<dl>{g.stats.map((s) => <><dt title={s.help}>{s.label}</dt><dd>{s.value}</dd></>)}</dl>
+			</section>
+		))}
+	</div>
+
+	{m.armor && <>
+		<h2 id="armor">Armor</h2>
+		<p>A light set gives {m.armorTotal} armor{m.toughness ? ` and ${m.toughness} toughness` : ' and no toughness'}. The last column is what a large plate adds to a heavy piece.{!m.maille && ' This material makes no maille.'}</p>
+		<div class="table-wrap"><table class="data">
+			<thead><tr><th>Piece</th><th class="num">Armor</th><th class="num">Tough&shy;ness</th><th class="num">Durability</th><th class="num" title="Knockback resistance">Knock&shy;back</th><th class="num">Large plate</th></tr></thead>
+			<tbody>{m.armor.map((a) => <tr>
+				<td><span class="name-cell"><MaterialIcon id={m.id} cell={a.cell} size={24} />{a.name}</span></td>
+				<td class="num">{a.armor}</td><td class="num">{a.toughness}</td><td class="num">{a.durability}</td><td class="num">{a.knockback}</td><td class="num">+{a.extra}</td>
+			</tr>)}</tbody>
+		</table></div>
+	</>}
+
+	<h2 id="traits">Traits</h2>
+	<ul class="traits-list">
+		{m.traits.map((t) => <li><a href={url(`/traits/${t.family}/`)}><strong>{t.name}</strong></a> <span class="chip">{parts(t)}</span><p>{t.text}</p></li>)}
+	</ul>
+
+	{usedIn.length > 0 && <>
+		<h2 id="used-in">Used in alloys</h2>
+		<ul>{usedIn.map((a) => <li>{a.result.material ? <a href={url(`/materials/${a.result.material}/`)}>{a.result.name.replace(/^Molten /, '')}</a> : a.result.name}: {list(a.inputs.map((i) => `${i.amount} ${i.name}`))} make {a.result.amount}.</li>)}</ul>
+	</>}
+</StarlightPage>
+<style>
+	.chips { margin-top: 0.5rem; }
+	@media (max-width: 30rem) { .data :is(th, td) { padding: 0.45rem 0.4rem !important; font-size: var(--sl-text-xs); } }
+</style>

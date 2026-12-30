@@ -1,0 +1,11 @@
+---
+import { allVersions, everywhere } from '../lib/data';
+interface Props { versions: string[] }
+const { versions } = Astro.props;
+---
+<span class="versions not-content">
+	{everywhere(versions) ? <span class="chip">All {allVersions.length} Minecraft versions</span> : allVersions.map((v) => (
+		<span class:list={['chip', versions.includes(v) ? 'has' : 'lacks']}>{v}<span class="sr-only">{versions.includes(v) ? ': yes' : ': no'}</span></span>
+	))}
+	<span class="chip note" data-version-note={versions.join(' ')} hidden></span>
+</span>

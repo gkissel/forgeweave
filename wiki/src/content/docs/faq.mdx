@@ -1,0 +1,68 @@
+---
+title: FAQ
+description: Short answers to common questions about Forgeweave, from smelteries that do not form to enchanting and lost guide books.
+---
+
+## Why does my smeltery not form?
+
+Open the core. It names the problem and the block. Most of the time it is one of these:
+
+- The floor is not complete. Every block under the inside has to be a seared block, not glass or a tank.
+- There is no Seared Tank in the wall.
+- Something is inside. The interior has to be empty.
+- The interior is larger than 9x9.
+- A block belongs to another smeltery already. Each one needs its own walls.
+
+Corners and a roof are not needed. See [Building it](/smeltery/#structure).
+
+## Why does nothing melt?
+
+The core says which of the two is wrong. "No valid fuel in smeltery" means the tank is empty or holds something that does not burn. "Not enough heat to melt this item" means you need a hotter [fuel](/smeltery/#fuel). Lava is enough for every ore. Alloys made from other alloys need more.
+
+## Why can I not make a metal part at the Part Builder?
+
+Metal is cast, not carved. Make a [cast](/smeltery/casting/#cast) and pour the metal in. A server can allow carving with the `craftCastableMaterials` option.
+
+## How do I stop metals from mixing?
+
+There is a switch for alloying on the smeltery screen. With it off the metals stay apart.
+
+## Why does a block drop nothing?
+
+Your tool's mining level is too low. It is named after something it mines, so an iron pickaxe has the Diamond level. See [Mining levels](/tools/#mining-level).
+
+## My tool broke. Is it gone?
+
+No. A broken tool only stops working. Repair it at a Tool Station with the material of its head. See [Repairing](/tools/#repair).
+
+## Can I change a part and keep the modifiers?
+
+Yes. Put the tool in the station with a spare part of the same shape. Modifiers, name, levels and damage stay. If the tool is damaged, repair it first, or the old head is used up. See [Changing a part](/tools/#changing).
+
+## Can I enchant my tools?
+
+Not by default. [Modifiers](/modifiers/) take that place. A server can turn enchanting on with `allowVanillaEnchanting`.
+
+## A material on this wiki is not in my game
+
+It belongs to a mod you do not have, or it is not in Forgeweave for your Minecraft version. The page of each material says both. Pick your version at the top of the page, or in the menu on a phone, and the lists leave out the rest.
+
+## I lost the guide book
+
+Craft a new one from a blank pattern and a book.
+
+## Do I need the mod on the server too?
+
+Yes, on the server and on every client. NeoForge needs no other mod. Fabric needs [Fabric API](/fabric/).
+
+## Can I get the classic look back?
+
+The resource pack screen has a built-in pack called "Forgeweave Legacy Art". It is off by default. For the classic rules there is the `classic` [option](/config/), which turns off everything Tinkers' Construct 2 did not have.
+
+## Is this Tinkers' Construct?
+
+No. Forgeweave is an independent mod inspired by the 1.12.2 version of Tinkers' Construct. Please do not ask the Tinkers' Construct team for help with it. See [Credits](/credits/).
+
+## Where do I report a bug?
+
+On [GitHub](https://github.com/gkissel/forgeweave/issues). Say which Minecraft and Forgeweave versions you use, and add the log or the crash report.

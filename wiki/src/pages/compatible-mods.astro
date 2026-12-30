@@ -1,0 +1,54 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ListTools from '../components/ListTools.astro';
+import MaterialChip from '../components/MaterialChip.astro';
+import { allVersions, materials, meta, url } from '../lib/data';
+const mods = [...new Set(materials.flatMap((m) => m.mods))].sort((a, b) => a.localeCompare(b)).map((name) => {
+	const own = materials.filter((m) => m.mods.includes(name));
+	return { name, own, versions: allVersions.filter((v) => own.some((m) => m.versions.includes(v))) };
+});
+const docs = 'https://github.com/gkissel/forgeweave/blob/master/docs';
+const deep: [string, string][] = [
+	['JEI and EMI', 'Every Forgeweave recipe, and buttons that fill the stations.'],
+	['Jade and WTHIT', 'Cooling time of a cast, what is in a smeltery and the mining level of a block.'],
+	['Ponder', 'Animated scenes for the smeltery, casting and armor. Built into the NeoForge files for 1.21.1 and 26.1.2.'],
+	['Applied Energistics 2, Refined Storage, Super Cool Calculator', `Order casts and alloys from the network. See <a href="${url('/smeltery/casters/')}">Casters</a>.`],
+	['CC:Tweaked', `Computers read and run the smeltery, faucets and tanks. <a href="${docs}/computercraft.md">Methods and an example</a>.`],
+	['Create', 'Goggles on a helmet, and recipes for mixing, crushing and pressing our metals.'],
+	['Mekanism', 'Gear with an Atomic Matter Alloy part takes MekaTool and MekaSuit modules. Our ores go through its ore steps.'],
+	['Draconic Evolution', 'Fusion crafting upgrades tools of its materials, and gear made of one of the four welds holds its modules.'],
+	['Apotheosis', 'Gem sockets, and affixes on Forgeweave gear found as loot.'],
+	['Occultism', 'Rituals bind a spirit into a tool and give it a modifier.'],
+	['Mystical Agriculture', 'Crops for our ores, and augments on gear made of essence metals.'],
+	['Powah', 'The Surgebound modifier, and our molten fluids as heat for its thermo generator.'],
+	['Immersive Engineering and EnderIO', 'Their machines process our metals and ores.'],
+	['Allthemodium', 'Our ores generate in its mining dimension, and each mod\'s tools mine the other\'s ores.'],
+	['Better Combat and Epic Fight', 'Movesets for every weapon.'],
+	['KubeJS', `Traits, materials and recipes from scripts. See <a href="${url('/addons/')}">Addons and datapacks</a>.`],
+];
+---
+<StarlightPage frontmatter={{ title: 'Compatible mods', description: `Mods that work with Forgeweave: features with each one and the materials of ${mods.length} mods.` }} headings={[{ depth: 2, slug: 'features', text: 'More than materials' }, { depth: 2, slug: 'materials', text: 'Materials per mod' }]}>
+	<p>Every one of these is optional. If a mod is missing, its materials do not load and nothing else changes. Most of these features have a switch in the <a href={url('/config/#compat')}>compat config</a>.</p>
+	<h2 id="features">More than materials</h2>
+	<dl class="deep not-content">{deep.map(([name, text]) => <div><dt>{name}</dt><dd set:html={text} /></div>)}</dl>
+	<h2 id="materials">Materials per mod</h2>
+	<p>{meta.counts.mod} materials belong to these {mods.length} mods. A material with several mods next to it loads with any of them. The versions are those Forgeweave has the materials for; the other mod must be out for that version too.</p>
+	<ListTools target="mods" noun="mods" placeholder="Mod or material" />
+	<div id="mods" class="mods not-content">{mods.map((m) => (
+		<section data-versions={m.versions.join(' ')}>
+			<h3 class="pixel">{m.name}</h3>
+			{m.versions.length < allVersions.length && <p>Minecraft {m.versions.join(', ')} only</p>}
+			<div>{m.own.map((x) => <MaterialChip id={x.id} />)}</div>
+		</section>
+	))}</div>
+</StarlightPage>
+<style>
+	.deep { display: grid; gap: 2px; background: var(--fw-line); border: 2px solid var(--fw-line); }
+	.deep div { background: var(--fw-panel); padding: 0.6rem 0.9rem; display: grid; grid-template-columns: minmax(9rem, 1fr) 2.2fr; gap: 0.25rem 1rem; }
+	.deep dt { font-weight: 600; color: var(--sl-color-white); }
+	.deep dd { margin: 0; color: var(--sl-color-gray-2); }
+	@media (max-width: 40rem) { .deep div { grid-template-columns: 1fr; } }
+	.mods section { border-top: 1px solid var(--fw-line); padding: 0.9rem 0 0.5rem; }
+	.mods h3 { margin: 0 0 0.5rem; font-size: 1.6rem; line-height: 1.1; color: var(--fw-glow); }
+	.mods p { margin: -0.3rem 0 0.5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+</style>

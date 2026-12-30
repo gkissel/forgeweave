@@ -1,0 +1,9 @@
+---
+// The pictures are drawn for a dark page, so the site has one theme.
+---
+<script is:inline>
+	document.documentElement.dataset.theme = 'dark';
+	try {
+		document.documentElement.dataset.mc = localStorage.getItem('forgeweave-mc') || '';
+	} catch {}
+</script>

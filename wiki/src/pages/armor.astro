@@ -1,0 +1,44 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../components/BookText.astro';
+import Icon from '../components/Icon.astro';
+import { armor, materials, url } from '../lib/data';
+const light = armor.pieces.filter((p) => !p.heavy);
+const heavy = armor.pieces.filter((p) => p.heavy);
+const sets = ['wood', 'stone', 'seared_stone', 'iron', 'obsidian', 'cobalt', 'diamond', 'manyullyn'].map((id) => materials.find((m) => m.id === id)!);
+const headings = [['parts', 'What each part gives'], ['light', 'Light armor'], ['heavy', 'Heavy armor'], ['sets', 'Some sets compared'], ['first', 'Your first set'], ['casting', 'Casting plating'], ['traits', 'Armor traits'], ['modifiers', 'Armor modifiers'], ['overslime', 'Overslime']].map(([slug, text]) => ({ depth: 2, slug: slug!, text: text! }));
+---
+<StarlightPage frontmatter={{ title: 'Armor', description: 'Light and heavy Forgeweave armor: parts, costs, armor per material, traits and modifiers.' }} headings={headings}>
+	<BookText id="armor.intro" />
+	<h2 id="parts">What each part gives</h2>
+	<BookText id="armor.parts" />
+	{[{ id: 'light', name: 'Light armor', pieces: light, text: 'Plating and maille, built at the Tool Station or the Tool Forge.' }, { id: 'heavy', name: 'Heavy armor', pieces: heavy, text: `Plating, maille and a large plate, built only at the Tool Forge. Made of one material it has ${armor.heavyFactor} times the armor of the light piece, and each piece slows you down.` }].map((g) => <>
+		<h2 id={g.id}>{g.name}</h2>
+		<p>{g.text}</p>
+		<div class="table-wrap"><table class="data">
+			<thead><tr><th>Piece</th><th>Parts, in ingots</th><th class="num">Total</th>{g.id === 'heavy' && <th class="num">Speed</th>}</tr></thead>
+			<tbody>{g.pieces.map((p) => <tr>
+				<td><span class="name-cell"><Icon src={p.icon} size={40} />{p.name}</span></td>
+				<td>{p.parts.map((x) => `${x.name.replace(/^.* Plating$/, 'Plating')} ${x.cost}`).join(', ')}</td>
+				<td class="num">{p.parts.reduce((s, x) => s + x.cost, 0)}</td>
+				{g.id === 'heavy' && <td class="num">{p.speed}%</td>}
+			</tr>)}</tbody>
+		</table></div>
+	</>)}
+	<h2 id="sets">Some sets compared</h2>
+	<p>Full sets of one material. The <a href={url('/materials/?kinds=plating')}>materials table</a> has all of them.</p>
+	<div class="table-wrap"><table class="data">
+		<thead><tr><th>Material</th><th class="num">Light</th><th class="num">Heavy</th><th class="num">Tough&shy;ness</th></tr></thead>
+		<tbody>{sets.map((m) => <tr><td><a href={url(`/materials/${m.id}/`)}>{m.name}</a></td><td class="num">{m.armorTotal}</td><td class="num">{Math.round(m.armorTotal! * armor.heavyFactor * 10) / 10}</td><td class="num">{m.toughness}</td></tr>)}</tbody>
+	</table></div>
+	<h2 id="first">Your first set</h2>
+	<BookText id="armor.first_set" />
+	<h2 id="casting">Casting plating</h2>
+	<BookText id="armor.casting" />
+	<h2 id="traits">Armor traits</h2>
+	<BookText id="armor.traits" />
+	<h2 id="modifiers">Armor modifiers</h2>
+	<BookText id="armor.modifiers" />
+	<h2 id="overslime">Overslime</h2>
+	<BookText id="armor.overslime" />
+</StarlightPage>

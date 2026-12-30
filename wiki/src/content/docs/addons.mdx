@@ -1,0 +1,39 @@
+---
+title: Addons and datapacks
+description: How modpack makers and mod authors add materials, traits, modifiers, recipes and tools to Forgeweave.
+---
+
+The full guide is in the repository, and the mod's own tests check its examples. This page helps you find the right part of it.
+
+## Without code
+
+A datapack or a KubeJS script can add and change most things:
+
+| You want to | Read |
+|---|---|
+| Add a material, or change the stats of one | [Materials](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#materials) |
+| Make a trait from a built-in behavior and your own numbers | [Traits](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#over-a-library-behavior) |
+| Write a trait in a script | [From a KubeJS script](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#from-a-kubejs-script) |
+| Add a modifier and the items it takes | [Modifiers](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#modifiers) |
+| Add melting, alloy, casting or fuel recipes | [Recipes](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#recipes) |
+| Let another block be part of a smeltery | [Smeltery blocks](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#smeltery-blocks) |
+
+A new material needs no picture. The mod colors its parts from the color in the file.
+
+## With Java
+
+The public API is the package `dev.gkissel.forgeweave.api`.
+
+| You want to | Read |
+|---|---|
+| Add a tool or a part | [Tools and tool parts](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#tools-and-tool-parts) |
+| Write a new kind of trait or modifier | [Your own behavior type](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#your-own-behavior-type) |
+| Let a mob or a machine run the smeltery and the stations | [Running the stations without a player](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#running-the-stations-without-a-player) |
+| Know what may change later | [Stability](https://github.com/gkissel/forgeweave/blob/master/docs/addons.md#stability) |
+
+## Tuning a pack
+
+- [Config options](/config/) has every switch: whole groups of content, single mods, ore generation and leveling.
+- Turning a group off never deletes anything. Items already in a world stay.
+- Materials of other mods have no switch of their own. They load with the mod.
+- Setup guides: [storage networks](https://github.com/gkissel/forgeweave/blob/master/docs/autocrafting.md), [Super Cool Calculator](https://github.com/gkissel/forgeweave/blob/master/docs/super-cool-calculator.md), [CC:Tweaked](https://github.com/gkissel/forgeweave/blob/master/docs/computercraft.md).
