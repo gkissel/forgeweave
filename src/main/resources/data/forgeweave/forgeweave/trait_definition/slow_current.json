@@ -1,0 +1,11 @@
+{
+  "behavior": "forgeweave:delay_damage",
+  "share": 0.08,
+  "duration": 80,
+  "family": "slow_current",
+  "description_args": [
+    "8",
+    "32",
+    "4"
+  ]
+}

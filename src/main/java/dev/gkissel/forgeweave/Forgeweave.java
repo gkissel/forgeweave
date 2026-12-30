@@ -65,6 +65,7 @@ import dev.gkissel.forgeweave.combat.AttackSlash;
 import dev.gkissel.forgeweave.combat.Beheading;
 import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
+import dev.gkissel.forgeweave.combat.DamageDebt;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.combat.PlayerMotion;
@@ -273,6 +274,11 @@ public class Forgeweave {
         // #680 -- the worn-armor half of the defensive pass settles its protection after vanilla's
         // armor math, where the 1.20 clone settles it; see CombatSeams#onDamagePre.
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamagePre);
+        // #1735: before and after everything else has its say in the same event, see the methods.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, CombatSeams::onDamageSettled);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatSeams::onDamageWorn);
+        NeoForge.EVENT_BUS.addListener(DamageDebt::onEntityTickPost);
+        NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onPlayerTickPost);
         // #680 -- crystalstrike's knockback-angle snap on the wearer (ModifierEvents#onKnockback).
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onArmorKnockback);
         // Providers register here, not in their own static initializers, so the order the pipeline

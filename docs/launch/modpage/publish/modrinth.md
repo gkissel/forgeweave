@@ -329,9 +329,9 @@ With CC:Tweaked installed, computers and turtles can move items and fluids throu
 
 ### ![Material presets](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/integration-material-presets.png)
 
-These 22 mods get materials and nothing else: Excessive Utilities, Extra Utilities: Reutilized, Twilight Forest, Ice and Fire, Neo Vitae, Thaumaturge, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, Psi, The Aether, L_Ender's Cataclysm, Born in Chaos, Caverns & Chasms, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Modern Industrialization and Eternal Ores.
+These 23 mods get materials and nothing else: Tensura: Reincarnated, Excessive Utilities, Extra Utilities: Reutilized, Twilight Forest, Ice and Fire, Neo Vitae, Thaumaturge, Silent Gear, Just Dire Things, Actually Additions, Extreme Reactors, Avaritia, ProjectE, Psi, The Aether, L_Ender's Cataclysm, Born in Chaos, Caverns & Chasms, PneumaticCraft, Forbidden and Arcanus, Industrial Foregoing, Modern Industrialization and Eternal Ores.
 
-Excessive Utilities, Extra Utilities: Reutilized, L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms are out for Minecraft 1.21.1 only, so their materials are too.
+Tensura: Reincarnated, Excessive Utilities, Extra Utilities: Reutilized, L_Ender's Cataclysm, Born in Chaos and Caverns & Chasms are out for Minecraft 1.21.1 only, so their materials are too.
 
 Also on 1.21.1, the silver of Tensura: Reincarnated melts in the smeltery and makes the same parts as any other silver.
 

@@ -32,5 +32,6 @@ public final class ForgeweaveParticleProviders {
         for (ForgeweaveParticles.Slash slash : ForgeweaveParticles.SLASHES) {
             event.registerSpriteSet(slash.type().get(), sprites -> new SlashParticle.Provider(sprites, slash));
         }
+        event.registerSpriteSet(ForgeweaveParticles.HEAT_RING.get(), HeatRingParticle.Provider::new);
     }
 }

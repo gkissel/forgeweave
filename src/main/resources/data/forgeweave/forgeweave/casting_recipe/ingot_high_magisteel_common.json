@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_high_magisteel",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/high_magisteel"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/high_magisteel"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "tensura:high_magisteel_ingot"
+      }
+    }
+  ],
+  "priority": -1
+}
