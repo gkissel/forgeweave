@@ -1,0 +1,49 @@
+{
+    decoder: "item_stack",
+    expect: {
+        components: {
+            "forgeweave:tool_materials": {
+                head: "forgeweave:wood",
+                parts: [
+                    "forgeweave:wood",
+                    "forgeweave:wood"
+                ]
+            },
+            "forgeweave:tool_stats": {
+                attack_damage: 4.0f,
+                durability: 30,
+                mining_speed: 2.0f
+            },
+            "forgeweave:traits": [
+                "forgeweave:ecological"
+            ],
+            "minecraft:damage": 10,
+            "minecraft:max_damage": 30
+        },
+        id: "forgeweave:kunai"
+    },
+    nbt: {
+        components: {
+            "forgeweave:tool_materials": {
+                head: "forgeweave:wood",
+                parts: [
+                    "forgeweave:wood",
+                    "forgeweave:wood"
+                ]
+            },
+            "forgeweave:tool_stats": {
+                attack_damage: 4.0f,
+                durability: 30,
+                mining_speed: 2.0f
+            },
+            "forgeweave:traits": [
+                "forgeweave:ecological"
+            ],
+            "minecraft:damage": 10,
+            "minecraft:max_damage": 30
+        },
+        count: 1,
+        id: "forgeweave:kunai"
+    },
+    what: "#1499: a Tool Station kunai, a wood knife blade and a wood binding, after one throw. No new serialized format: like the shuriken's, its throws are durability, `minecraft:damage` 10 being one of its three. Durability (35 + 15) x 0.6, attack 2 + 2. KunaiGameTests#anIronKunaisNumbers assembles one at a real Tool Station."
+}

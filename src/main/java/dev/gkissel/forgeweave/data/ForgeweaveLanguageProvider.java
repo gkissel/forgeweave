@@ -165,6 +165,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
+        add("forgeweave.configuration.throwingWeapons", "Kunai and Throwing Axe");
         add("forgeweave.configuration.lumberAxeSneak", "Sneak to Break One Block with the Lumber Axe");
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
@@ -264,6 +265,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #653: the fired material arrow entity.
         add("entity.forgeweave.arrow", "Arrow");
         add("entity.forgeweave.trident", "Trident"); // #1326
+        add("entity.forgeweave.kunai", "Kunai"); // #1499
+        add("entity.forgeweave.francisca", "Throwing Axe"); // #1499
         // #451 (parity audit T20): the island's blue slime, named from upstream 1.12's
         // entity.tconstruct.blueslime.name (NOTICE.md), plus its spawn egg.
         add("entity.forgeweave.blue_slime", "Blue Slime");
@@ -965,6 +968,22 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.shuriken.description",
                 "The Shuriken is a fast, short ranged throwing weapon. It has high quantities but low "
                         + "damage. Can be thrown from the off-hand.");
+        // #1499
+        addItem(ForgeweaveItems.TOOL_KUNAI, "Kunai");
+        add("item.forgeweave.kunai.description",
+                "A heavy blade to throw at one target. Each hit is stronger than a shuriken's, and stronger still "
+                        + "from behind.");
+        addItem(ForgeweaveItems.TOOL_FRANCISCA, "Throwing Axe");
+        add("item.forgeweave.francisca.description",
+                "A heavy axe to open a fight with. It is slow to throw and falls fast, and it does not cut wood.");
+        add("tooltip.forgeweave.innate.opening_blow.name", "Opening Blow");
+        add("tooltip.forgeweave.innate.opening_blow.description",
+                "Hold right-click for 1.5 seconds and let go to throw one. It deals 50% more damage to a target at "
+                        + "full health.");
+        add("tooltip.forgeweave.innate.from_behind.name", "From Behind");
+        add("tooltip.forgeweave.innate.from_behind.description",
+                "Hold right-click for 0.75 seconds and let go to throw one. It deals 50% more damage from straight "
+                        + "behind the target, and less of that bonus further to the side.");
         // #653 (parity audit T17): upstream item.tconstruct.arrow.name / .desc, minus the
         // avoided-terminology brand word (CONTEXT.md).
         // M4 armor (issue #678); the part names are #677's.
@@ -2658,6 +2677,13 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("jei.category.forgeweave.seared_caster.built_in_basin", "Built-in basin");
         add("jei.category.forgeweave.modifier_application", "Modifier Application");
         add("jei.category.forgeweave.modifier_application.level_cap", "Level cap: %s");
+        add("jei.category.forgeweave.modifier_application.per_level", "per level");
+        add("jei.category.forgeweave.modifier_application.one_level", "for level %s");
+        add("jei.category.forgeweave.modifier_application.levels", "levels %s-%s");
+        add("jei.category.forgeweave.modifier_application.restores", "Restores %s");
+        add("jei.category.forgeweave.modifier_application.exact_count", "Amount: %s");
+        add("jei.category.forgeweave.modifier_application.inventory_full", "No room in your inventory for what is in the station");
+        add("jei.category.forgeweave.modifier_application.no_counts", "The server needs a newer version of JEI to move these amounts");
         // #165: embossing category (issue #154's mechanic).
         add("jei.category.forgeweave.embossing", "Embossing");
         // Issue #804: shortened from "One embossment per tool". It is drawn centred in the same
@@ -4757,6 +4783,14 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_SHURIKEN,
                 "Requires a Tool Forge", "Four knife blades", "Thrown instantly, 5 per second",
                 "Flies dead straight", "Can be thrown from the off-hand");
+        // #1499
+        toolProperties(ForgeweaveItems.TOOL_KUNAI,
+                "Knife blade and tool binding", "Hold right-click for 0.75 seconds to throw it",
+                "Up to 50% more damage from behind", "10 durability per throw", "One that misses can be picked back up");
+        toolProperties(ForgeweaveItems.TOOL_FRANCISCA,
+                "Requires a Tool Forge", "Broad axe head and tool handle",
+                "Hold right-click for 1.5 seconds to throw it", "50% more damage to a target at full health",
+                "Holds 2 to 5, 1 per 75 durability", "Can be picked back up for 5 minutes, even after a hit");
         // M4-7 (#682): the four plate pieces, from the 1.20 clone's encyclopedia
         // armor/tconstruct_plate_*.json bullets, minus the slot kinds Forgeweave lacks (D15: one
         // shared slot pool, no defense slots) and the chestplate's unarmed-attack line (no such

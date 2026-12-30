@@ -174,6 +174,8 @@ public class ClassicPresetGameTests {
             helper.assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.CLEAR_GLASS.get())
                             && ContentFamilies.itemEnabled(ForgeweaveItems.DRYING_RACK.get()),
                     "classic must keep clear glass and the Drying Rack");
+            helper.assertTrue(ContentFamilies.itemEnabled(ForgeweaveItems.TOOL_KUNAI.get())
+                    && ContentFamilies.itemEnabled(ForgeweaveItems.TOOL_FRANCISCA.get()), "classic must keep the kunai and the throwing axe");
             RecipeViewerContent content = RecipeViewerContent.build(registries);
             helper.assertTrue(content.worktable().isEmpty(), "classic must list no worktable recipe");
             helper.assertFalse(content.embossing().isEmpty(), "classic must keep embossing");

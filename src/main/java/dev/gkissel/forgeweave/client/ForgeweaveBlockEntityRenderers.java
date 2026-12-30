@@ -70,6 +70,10 @@ public final class ForgeweaveBlockEntityRenderers {
         event.registerEntityRenderer(ForgeweaveEntities.INDESTRUCTIBLE_ITEM.get(), ItemEntityRenderer::new);
         // #448 -- the thrown shuriken, drawn as its own item model spinning flat (ShurikenRenderer).
         event.registerEntityRenderer(ForgeweaveEntities.SHURIKEN.get(), ShurikenRenderer::new);
+        // #1499 -- the thrown kunai, point first (KunaiRenderer).
+        event.registerEntityRenderer(ForgeweaveEntities.KUNAI.get(), KunaiRenderer::new);
+        // #1499 -- the thrown throwing axe, end over end (FranciscaRenderer).
+        event.registerEntityRenderer(ForgeweaveEntities.FRANCISCA.get(), FranciscaRenderer::new);
         // #1326 -- the thrown trident, drawn as long as it is in a hand (ThrownToolRenderer).
         event.registerEntityRenderer(ForgeweaveEntities.TRIDENT.get(), ThrownToolRenderer::new);
         // #653 -- the fired material arrow, its item model heading the way it flies (ArrowRenderer).

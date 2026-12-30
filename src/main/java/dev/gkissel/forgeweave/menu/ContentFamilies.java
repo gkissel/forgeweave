@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.menu;
 
+import java.util.Set;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +27,7 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
  * family is currently on -- the one place the content-family toggles ticket's
  * "unobtainable, never unregistered" rule is decided.
  *
- * <p>Nothing here is a list. A tool's family is
+ * <p>Nothing here is a list, but for the few tools with a toggle of their own inside a family. A tool's family is
  * {@link ToolConstants.Entry#category()}; everything else is derived by walking
  * {@link ToolAssemblyRecipes#ENTRIES}, which is already the table the station itself assembles
  * from. A tool issue that adds a row therefore inherits the whole gate -- assembly, tabs, its
@@ -58,6 +60,9 @@ public final class ContentFamilies {
     /** Ends the id of all 17 clear glass panes, and of nothing else. */
     private static final String GLASS_PANE_SUFFIX = "clear_glass_pane";
 
+    /** The tools {@code throwingWeapons} gates on top of their family (issue #1499). */
+    private static final Set<String> THROWING_WEAPONS = Set.of(ToolConstants.KUNAI.id(), ToolConstants.FRANCISCA.id());
+
     /** Whether {@code category}'s family is currently on. */
     public static boolean enabled(ToolConstants.Category category) {
         return ForgeweaveConfig.enabled(switch (category) {
@@ -70,7 +75,8 @@ public final class ContentFamilies {
 
     /** Whether the family that builds {@code entry} is on, i.e. whether it can be assembled at all. */
     public static boolean toolEnabled(ToolAssemblyRecipes.Entry entry) {
-        return enabled(entry.constants().category());
+        return enabled(entry.constants().category()) && (!THROWING_WEAPONS.contains(entry.constants().id())
+                || ForgeweaveConfig.enabled(ForgeweaveConfig.THROWING_WEAPONS));
     }
 
     /**

@@ -4678,8 +4678,7 @@ public final class ForgeweaveTraits {
 
     /**
      * {@code ticks} of winding up a throw, shortened by {@link Trait#wielderSpeedBonus}. For a weapon that
-     * is held and let go: ask with the same {@code ticks} for the throw itself and for the pose. Nothing
-     * asks yet. The kunai, the francisca and the trident will (issues #1499 and #1326).
+     * is held and let go, through {@code combat.HeldThrow#ticksToAim} (issues #1499 and #1326).
      */
     public static int windUpTicks(ItemStack stack, LivingEntity wielder, int ticks) {
         return wielder instanceof Player player ? Mth.ceil(ticks / (1.0F + wielderSpeedBonus(stack, player))) : ticks;

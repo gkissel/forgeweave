@@ -56,7 +56,7 @@ EF_TYPES = {
 # (item_id, better_combat_preset, epic_fight_type, one-line reasoning for the PR/SCOPE.md table).
 # A preset of None writes no Better Combat file.
 #
-# shuriken and arrow are deliberately absent: both are ToolConstants.SHURIKEN/ARROW's own thrown/fired
+# shuriken, kunai, francisca and arrow are deliberately absent: they are ToolConstants' own thrown/fired
 # ammo, and ShurikenItem carries no melee attack attributes at all (ToolConstants#SHURIKEN's javadoc:
 # "inert here because ShurikenItem carries no melee attributes at all") -- there is no swing for either
 # mod's weapon system to animate.

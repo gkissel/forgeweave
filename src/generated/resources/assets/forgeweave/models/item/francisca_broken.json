@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "forgeweave:tools/francisca_handle",
+    "layer1": "forgeweave:tools/francisca_head_broken"
+  }
+}

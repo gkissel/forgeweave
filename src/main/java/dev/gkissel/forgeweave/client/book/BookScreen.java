@@ -8,6 +8,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
@@ -23,6 +25,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
@@ -57,6 +60,7 @@ import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
 import dev.gkissel.forgeweave.modifier.ModifierRecipe;
 
 /**
@@ -154,10 +158,15 @@ public class BookScreen extends Screen {
      * identity, so a drawer can ask "am I the hovered one?" without two identical rows shadowing
      * each other. The tooltip is a supplier so a cycling item slot ({@code ElementItem}'s reagent
      * cycle, issue #651) can name the stack currently shown; a fixed tooltip supplies a constant.
-     * A tooltip is a list of lines, though most are one.
+     * A tooltip is a list of lines, though most are one. {@code shown} is for a region that is only there
+     * while its picture is, as the slots of a cycling plate are.
      */
     private record Region(int dx, int dy, int w, int h, int targetPage,
-            @Nullable Supplier<List<Component>> tooltip) {
+            @Nullable Supplier<List<Component>> tooltip, BooleanSupplier shown) {
+
+        Region(int dx, int dy, int w, int h, int targetPage, @Nullable Supplier<List<Component>> tooltip) {
+            this(dx, dy, w, h, targetPage, tooltip, () -> true);
+        }
 
         static Region of(int dx, int dy, int w, int h, int targetPage, @Nullable Component tooltip) {
             return lines(dx, dy, w, h, targetPage, tooltip == null ? null : List.of(tooltip));
@@ -288,11 +297,14 @@ public class BookScreen extends Screen {
 
         // The padding transformer (issue #651): filler leaves so every section after the index
         // starts on a left leaf.
-        List<BookLayout.Slot> laid = BookLayout.padToLeftLeaves(
-                BookLayout.paginate(
-                        blocks.stream().map(page -> page.stream().map(Block::height).toList()).toList(),
-                        PAGE_TEXT_H),
-                Arrays.stream(sectionStartPage).boxed().toList());
+        List<BookLayout.Slot> leaves = BookLayout.paginate(
+                blocks.stream().map(page -> page.stream().map(Block::height).toList()).toList(), PAGE_TEXT_H);
+        // A modifier whose picture does not fit under its text starts there too, so that the two face each other.
+        List<BookPage> pages = this.sections.stream().flatMap(section -> section.pages().stream()).toList();
+        Set<Integer> onLeftLeaves = BookLayout.longPages(leaves);
+        onLeftLeaves.removeIf(page -> !(pages.get(page) instanceof BookPage.ModifierPage));
+        Arrays.stream(sectionStartPage).forEach(onLeftLeaves::add);
+        List<BookLayout.Slot> laid = BookLayout.padToLeftLeaves(leaves, onLeftLeaves);
 
         this.slots.clear();
         this.slotPage = new int[laid.size()];
@@ -449,7 +461,7 @@ public class BookScreen extends Screen {
                 int rx = x + region.dx();
                 int ry = cursor + region.dy();
                 if (mouseX >= rx && mouseX < rx + region.w() && mouseY >= ry && mouseY < ry + region.h()
-                        && ry >= top && ry + region.h() <= top + PAGE_TEXT_H) {
+                        && ry >= top && ry + region.h() <= top + PAGE_TEXT_H && region.shown().getAsBoolean()) {
                     return region;
                 }
             }
@@ -926,47 +938,77 @@ public class BookScreen extends Screen {
     }
 
     /**
-     * {@code ContentModifier#build}'s diagram, one indivisible block. Upstream stacks, top to
-     * bottom: the single-slot plate under the demo tool at {@code imgY - 27}, the tabletop at
-     * {@code imgY - 24}, the tinted slot plate at {@code imgY} sized to how many reagent slots this
-     * recipe needs ({@link ModifyPageContent#modifierSlotSprite}), each slot's items inside at
-     * upstream's per-slot offset ({@link ModifyPageContent#MODIFIER_SLOT_X}). Issue #781: an AND
-     * recipe ({@code ModifierRecipe#requireAllReagents}) gets one slot per declared reagent, each
-     * naming itself on hover; the legacy OR reading still draws a single slot whose accepted items
-     * cycle together, exactly as before {@link ModifierRecipe#reagentSlotCount} existed.
+     * {@code ContentModifier#build}'s diagram, one indivisible block, everything on one centre line: the
+     * demo tool in its plate, the table it stands on, then the reagents ({@link
+     * ModifyPageContent#MODIFIER_REAGENTS_Y}). What is in the slots is what the recipe viewers show ({@link
+     * ModifierLevelCost}), amounts included, one way to pay after another, each in a plate with exactly
+     * as many slots as it needs. Under the plate it says whether that is per level or for which level.
      */
     private void modifierDiagramBlock(List<Block> blocks, ResourceLocation id) {
-        List<List<ItemStack>> reagentSlots = modifierReagentSlots(id);
-        Sprite slot = ModifyPageContent.modifierSlotSprite(reagentSlots.size());
-        int sx = (PAGE_TEXT_W - slot.w()) / 2;
-        int slotDy = 27; // the untinted plate over the demo tool sits 27 above the reagent plate
+        List<ReagentView> views = modifierReagents(id);
         ItemStack demo = modifierDemoTool(id);
         List<Region> regions = new ArrayList<>();
-        for (int i = 0; i < reagentSlots.size(); i++) {
-            List<ItemStack> stacks = reagentSlots.get(i);
-            if (!stacks.isEmpty()) {
-                regions.add(new Region(sx + ModifyPageContent.MODIFIER_SLOT_X[i], slotDy + ModifyPageContent.MODIFIER_SLOT_Y[i],
-                        ITEM_SIZE, ITEM_SIZE, NO_TARGET, () -> List.of(cycled(stacks).getHoverName())));
+        for (int count : views.stream().map(view -> view.stacks().size()).distinct().toList()) {
+            ModifyPageContent.ReagentPlate plate = ModifyPageContent.reagentPlate(count);
+            for (int i = 0; i < Math.min(count, plate.slots().size()); i++) {
+                int index = i;
+                regions.add(new Region(centred(plate.width()) + plate.slots().get(i)[0],
+                        ModifyPageContent.MODIFIER_REAGENTS_Y + plate.slots().get(i)[1], ITEM_SIZE, ITEM_SIZE, NO_TARGET,
+                        () -> reagentTooltip(cycled(views).stacks().get(index)),
+                        () -> cycled(views).stacks().size() == count));
             }
         }
-        blocks.add(new Block(slotDy + slot.h() + 4, (graphics, x, y) -> {
-            spriteBlit(graphics, ModifyPageContent.TABLE, x + sx + (slot.w() - ModifyPageContent.TABLE.w()) / 2,
-                    y + 3, 0xFFFFFF);
-            spriteBlit(graphics, slot, x + sx, y + slotDy, ModifyPageContent.SLOT_COLOR);
-            graphics.renderItem(demo, x + sx + (slot.w() - ITEM_SIZE) / 2, y + 3);
-            spriteBlit(graphics, ModifyPageContent.SLOT_1, x + sx, y, 0xFFFFFF);
-            for (int i = 0; i < reagentSlots.size(); i++) {
-                List<ItemStack> stacks = reagentSlots.get(i);
-                if (!stacks.isEmpty()) {
-                    graphics.renderItem(cycled(stacks), x + sx + ModifyPageContent.MODIFIER_SLOT_X[i],
-                            y + slotDy + ModifyPageContent.MODIFIER_SLOT_Y[i]);
-                }
-            }
+        int height = views.stream().mapToInt(view -> ModifyPageContent.reagentPlate(view.stacks().size()).height()
+                + view.lines().size() * this.font.lineHeight).max().orElse(ModifyPageContent.SLOT_1.h());
+        blocks.add(new Block(ModifyPageContent.MODIFIER_REAGENTS_Y + height + 4, (graphics, x, y) -> {
+            spriteBlit(graphics, ModifyPageContent.TABLE, x + centred(ModifyPageContent.TABLE.w()),
+                    y + ModifyPageContent.MODIFIER_TABLE_Y, 0xFFFFFF);
+            int toolX = x + centred(ModifyPageContent.SLOT_1.w());
+            spriteBlit(graphics, ModifyPageContent.SLOT_1, toolX, y, 0xFFFFFF);
+            graphics.renderItem(demo, toolX + ModifyPageContent.SLOT_INSET, y + ModifyPageContent.SLOT_INSET);
+            drawReagents(graphics, views.isEmpty() ? new ReagentView(List.of(), List.of()) : cycled(views), x,
+                    y + ModifyPageContent.MODIFIER_REAGENTS_Y);
         }, regions));
     }
 
+    private void drawReagents(GuiGraphics graphics, ReagentView view, int x, int y) {
+        ModifyPageContent.ReagentPlate plate = ModifyPageContent.reagentPlate(view.stacks().size());
+        int plateX = x + centred(plate.width());
+        for (int row = 0; row < plate.rows(); row++) {
+            spriteBlit(graphics, plate.sprite(), plateX, y + plate.rowY(row), ModifyPageContent.SLOT_COLOR);
+        }
+        for (int i = 0; i < Math.min(view.stacks().size(), plate.slots().size()); i++) {
+            ItemStack stack = view.stacks().get(i);
+            int itemX = plateX + plate.slots().get(i)[0];
+            int itemY = y + plate.slots().get(i)[1];
+            graphics.renderItem(stack, itemX, itemY);
+            graphics.renderItemDecorations(this.font, stack, itemX, itemY,
+                    ModifierLevelCost.isShortened(stack) ? ModifierLevelCost.shortCount(stack.getCount()) : null);
+        }
+        int lineY = y + plate.height() + 2;
+        for (Component line : view.lines()) {
+            graphics.drawString(this.font, line, x + centred(this.font.width(line)), lineY, TITLE_COLOR, false);
+            lineY += this.font.lineHeight;
+        }
+    }
+
+    /** Where something {@code width} wide starts to sit in the middle of the page. */
+    private static int centred(int width) {
+        return (PAGE_TEXT_W - width) / 2;
+    }
+
+    /** The name of a reagent, and its exact amount when the slot shows a short one. */
+    private static List<Component> reagentTooltip(ItemStack stack) {
+        List<Component> lines = new ArrayList<>(ModifierLevelCost.exactLine(stack));
+        lines.addFirst(stack.getHoverName());
+        return lines;
+    }
+
+    /** One way to pay for a level: a stack per slot, and what it says under them. */
+    private record ReagentView(List<ItemStack> stacks, List<Component> lines) {}
+
     /** {@code ElementItem}'s cycle: the stack the current frame shows, advancing every 90 draws. */
-    private ItemStack cycled(List<ItemStack> stacks) {
+    private <T> T cycled(List<T> stacks) {
         return stacks.get((this.frame / MaterialPageContent.ITEM_SWITCH_TICKS) % stacks.size());
     }
 
@@ -1010,41 +1052,28 @@ public class BookScreen extends Screen {
     }
 
     /**
-     * The items each of the modifier's slots cycles through, one inner list per slot -- upstream
-     * {@code IModifierDisplay#getItems}. Empty outside a loaded world, which leaves every slot empty
-     * exactly as upstream leaves a modifier with no display items.
+     * What the modifier's slots cycle through -- upstream {@code IModifierDisplay#getItems}, with every
+     * recipe of the modifier and every level that costs something else. Empty outside a loaded world,
+     * which leaves the slot empty exactly as upstream leaves a modifier with no display items.
      */
-    private List<List<ItemStack>> modifierReagentSlots(ResourceLocation id) {
-        if (this.minecraft == null || this.minecraft.level == null) {
+    private List<ReagentView> modifierReagents(ResourceLocation id) {
+        HolderLookup.Provider registries = registries();
+        if (registries == null) {
             return List.of();
         }
-        return this.minecraft.level.registryAccess().registryOrThrow(ModifierRecipe.REGISTRY).stream()
-                .filter(recipe -> recipe.modifier().equals(id))
-                .findFirst()
-                .map(BookScreen::reagentSlotsOf)
-                .orElse(List.of());
-    }
-
-    /**
-     * One inner list per displayed slot (issue #781): an AND recipe keeps each declared
-     * {@link ModifierRecipe.Reagent} in its own slot instead of flattening them together, since none
-     * substitutes for another; the legacy OR reading still pools every reagent's items into the one
-     * slot they've always cycled in together. {@link ModifierRecipe#reagentSlotCount} is the same
-     * count this list's size always matches.
-     */
-    private static List<List<ItemStack>> reagentSlotsOf(ModifierRecipe recipe) {
-        if (recipe.requireAllReagents()) {
-            List<List<ItemStack>> slots = new ArrayList<>();
-            for (ModifierRecipe.Reagent reagent : recipe.reagents()) {
-                slots.add(List.of(reagent.ingredient().getItems()));
+        List<ModifierRecipe> recipes = this.minecraft.level.registryAccess().registryOrThrow(ModifierRecipe.REGISTRY)
+                .stream().filter(recipe -> recipe.modifier().equals(id)).toList();
+        List<ReagentView> views = new ArrayList<>();
+        for (ModifierLevelCost cost : ModifierLevelCost.ofAll(registries, recipes)) {
+            for (int way = 0; way < cost.ways(); way++) {
+                List<ItemStack> stacks = cost.way(way).stream().filter(stack -> !stack.isEmpty()).toList();
+                if (stacks.isEmpty()) {
+                    continue;
+                }
+                views.add(new ReagentView(stacks, cost.levelCap() == 0 ? cost.capLine(stacks.getFirst()) : cost.levelLines()));
             }
-            return slots;
         }
-        List<ItemStack> cycling = new ArrayList<>();
-        for (ModifierRecipe.Reagent reagent : recipe.reagents()) {
-            Collections.addAll(cycling, reagent.ingredient().getItems());
-        }
-        return List.of(cycling);
+        return views;
     }
 
     /** A tinted region blit from the modify sheet -- {@code ElementImage} with a colour. */
@@ -1206,7 +1235,7 @@ public class BookScreen extends Screen {
         Material material = page.material();
         titleBlock(blocks, Component
                 .translatable("material." + page.id().getNamespace() + "." + page.id().getPath())
-                .withStyle(Style.EMPTY.withColor(BookGeometry.titleColor(material.color().getValue()))));
+                .withStyle(Style.EMPTY.withColor(material.color())));
 
         blocks.add(hoverLineBlock(MaterialPageContent.stageLine(page.stage()), TEXT_COLOR));
         displayBarBlock(blocks, page);
@@ -1465,13 +1494,16 @@ public class BookScreen extends Screen {
 
     /**
      * A whole centred title is one block: it wraps, but it never splits across leaves. An empty one is
-     * upstream's way to say that a page goes on from the one before, and takes no room.
+     * upstream's way to say that a page goes on from the one before, and takes no room. A color too
+     * pale for the paper is darkened ({@link BookGeometry#titleColor}).
      */
     private void titleBlock(List<Block> blocks, Component title) {
         if (title.getString().isEmpty()) {
             return;
         }
-        List<FormattedCharSequence> lines = this.font.split(title, PAGE_TEXT_W);
+        TextColor color = title.getStyle().getColor();
+        List<FormattedCharSequence> lines = this.font.split(color == null ? title : title.copy()
+                .withStyle(style -> style.withColor(BookGeometry.titleColor(color.getValue()))), PAGE_TEXT_W);
         blocks.add(new Block(lines.size() * this.font.lineHeight + 5, (graphics, x, y) -> {
             int cursor = y;
             for (FormattedCharSequence line : lines) {

@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.jei;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -8,21 +9,24 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-import mezz.jei.api.gui.builder.IIngredientAcceptor;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.runtime.IJeiRuntime;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
-import dev.gkissel.forgeweave.modifier.ModifierRecipe;
+import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
 
 /**
  * Tool Station modifier application: a reagent applied to any assembled tool with a free slot adds
@@ -33,22 +37,24 @@ import dev.gkissel.forgeweave.modifier.ModifierRecipe;
  *
  * <p>The tool slot has no recipe-specific input -- any assembled tool with a free modifier slot
  * qualifies ({@code modifier.ModifierApplication#resolve}) -- so it is a {@link
- * RecipeIngredientRole#RENDER_ONLY} slot cycling the representative tool stacks this recipe's
- * modifier actually accepts, shown purely for context; {@link ModifierApplicationTransferHandler}
+ * RecipeIngredientRole#RENDER_ONLY} slot cycling through the tools this recipe's modifier
+ * accepts, shown for context, and the result slot has the same tools with the modifier on ({@link
+ * ModifierPreview}); {@link ModifierApplicationTransferHandler}
  * never targets it, and being {@code RENDER_ONLY} rather than an input keeps the recipe's real
  * inputs (the reagents) the only slots transfer has to account for.
  *
  * <p>The resulting modifier has no item form for an output slot, so its name ({@link
  * ModifierApplication#name}, the same trait-style {@code modifier.<namespace>.<path>.name} key
- * {@code ToolTooltip} and {@code InfoPanel} already use) and level cap ({@link
- * ModifierRecipe#levelsReached}, the same datapack-driven per-level schedule the Tool Station itself
- * resolves against -- ADR-0004 decision 1) are drawn as text instead -- in exactly the two places
- * upstream draws a modifier's name and level line. See {@link ModifierPanel} for the layout and for
+ * {@code ToolTooltip} and {@code InfoPanel} already use) and level cap are drawn
+ * as text instead -- in exactly the two places upstream draws a modifier's name and level line. See {@link ModifierPanel} for the layout and for
  * why #785's "no upstream counterpart" reading of {@code ModifierRecipeCategory} was wrong.
+ *
+ * <p>Every reagent shows how many of it one level takes, and a line under the arrow says that the
+ * amounts are per level, or which level they are for ({@link ModifierLevelCost}).
  */
-final class ModifierApplicationCategory implements IRecipeCategory<ModifierRecipe> {
-    static final RecipeType<ModifierRecipe> TYPE =
-            RecipeType.create(Forgeweave.MODID, "modifier_application", ModifierRecipe.class);
+final class ModifierApplicationCategory implements IRecipeCategory<ModifierLevelCost> {
+    static final RecipeType<ModifierLevelCost> TYPE =
+            RecipeType.create(Forgeweave.MODID, "modifier_application", ModifierLevelCost.class);
 
     /**
      * Issue #781: an AND recipe ({@code require_all_reagents}) needs one slot per declared reagent,
@@ -72,7 +78,7 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierRecip
     }
 
     @Override
-    public RecipeType<ModifierRecipe> getRecipeType() {
+    public RecipeType<ModifierLevelCost> getRecipeType() {
         return TYPE;
     }
 
@@ -97,50 +103,84 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierRecip
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, ModifierRecipe recipe, IFocusGroup focuses) {
-        List<ItemStack> tools = catalystTools(recipe);
-        builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y)
-                .addItemStacks(tools);
-        if (recipe.requireAllReagents()) {
-            // Issue #781: an AND recipe needs every reagent visible at once, so each gets its own
-            // slot -- unlike the OR reading below, no cycling within a slot. recipe.reagentSlotCount()
-            // (also used by the guide book's ModifyPageContent) agrees this is reagents().size() slots.
-            List<ModifierRecipe.Reagent> reagents = recipe.reagents();
-            int shown = Math.min(recipe.reagentSlotCount(), MAX_REAGENT_SLOTS);
-            for (int i = 0; i < shown; i++) {
-                builder.addInputSlot(ModifierPanel.INPUT_SLOTS[i][0], ModifierPanel.INPUT_SLOTS[i][1])
-                        .addIngredients(reagents.get(i).ingredient());
-            }
+    public void setRecipe(IRecipeLayoutBuilder builder, ModifierLevelCost cost, IFocusGroup focuses) {
+        Minecraft minecraft = Minecraft.getInstance();
+        ModifierPreview preview = ModifierPreview.of(cost, minecraft.level == null ? null : minecraft.level.registryAccess());
+        // What changes together is hidden together (ModifierApplicationRecipes#visibleRows).
+        List<List<ItemStack>> slots = new ArrayList<>(cost.together()
+                ? ModifierApplicationRecipes.visibleRows(cost.slots(), ModifierApplicationCategory::isVisible) : cost.slots());
+        List<List<ItemStack>> tools;
+        boolean kits = preview.followsFirstSlot(cost);
+        if (kits) {
+            tools = ModifierApplicationRecipes.visibleRows(
+                    List.of(slots.getFirst(), preview.before(), preview.after()), ModifierApplicationCategory::isVisible);
+            slots.set(0, tools.getFirst());
+            tools = tools.subList(1, 3);
         } else {
-            // Every accepted reagent cycles through the one input slot (issue #259: haste shows
-            // redstone dust and the 9-unit redstone block as alternatives, the way a tag ingredient cycles).
-            IIngredientAcceptor<?> reagentSlot =
-                    builder.addInputSlot(ModifierPanel.INPUT_SLOTS[0][0], ModifierPanel.INPUT_SLOTS[0][1]);
-            for (ModifierRecipe.Reagent reagent : recipe.reagents()) {
-                reagentSlot.addIngredients(reagent.ingredient());
-            }
+            tools = ModifierApplicationRecipes.visibleRows(
+                    List.of(preview.before(), preview.after()), ModifierApplicationCategory::isVisible);
         }
-        // Upstream's own second tool slot: the same tool, now carrying the modifier. Forgeweave has no
-        // "tool with modifier" stack to build, so this shows the same catalog -- RENDER_ONLY like the
-        // input side, so an item lookup never claims modifier application produces a bare tool (#794).
-        builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y)
-                .addItemStacks(tools);
+        IRecipeSlotBuilder tool = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y)
+                .addItemStacks(tools.getFirst());
+        // Issue #781: an AND recipe shows every reagent at once, one slot each. Otherwise the slots are
+        // one way to pay for the level, and they change together (issue #259: 50 redstone, then 5 redstone
+        // blocks and 5 redstone), with a slot left empty where a way needs fewer of them.
+        List<IRecipeSlotBuilder> inputs = new ArrayList<>();
+        for (List<ItemStack> stacks : slots.subList(0, Math.min(slots.size(), MAX_REAGENT_SLOTS))) {
+            int[] position = ModifierPanel.INPUT_SLOTS[inputs.size()];
+            List<ItemStack> alternatives = new ArrayList<>(stacks);
+            alternatives.replaceAll(stack -> stack.isEmpty() ? null : stack); // JEI's own blank
+            IRecipeSlotBuilder slot = builder.addInputSlot(position[0], position[1])
+                    .addIngredients(VanillaTypes.ITEM_STACK, alternatives);
+            if (stacks.stream().anyMatch(ModifierLevelCost::isShortened)) {
+                slot.setCustomRenderer(VanillaTypes.ITEM_STACK, LargeCountRenderer.INSTANCE);
+            }
+            inputs.add(slot);
+        }
+        if (cost.together() && inputs.size() > 1) {
+            builder.createFocusLink(inputs.toArray(IRecipeSlotBuilder[]::new));
+        }
+        // Upstream's own second tool slot: the same tool, now carrying the modifier. RENDER_ONLY like the
+        // input side, so an item lookup never claims modifier application is how a tool is made (#794).
+        IRecipeSlotBuilder result = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y)
+                .addItemStacks(tools.getLast());
+        // The two change together, so they always show one tool.
+        if (kits) {
+            builder.createFocusLink(inputs.getFirst(), tool, result);
+        } else {
+            builder.createFocusLink(tool, result);
+        }
+    }
+
+    /** Whether JEI shows {@code stack}. While JEI starts and only indexes the pages, everything counts as shown. */
+    private static boolean isVisible(ItemStack stack) {
+        IJeiRuntime runtime = ForgeweaveJeiPlugin.runtime();
+        return runtime == null
+                || runtime.getJeiHelpers().getIngredientVisibility().isIngredientVisible(VanillaTypes.ITEM_STACK, stack);
     }
 
     @Override
-    public void draw(ModifierRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(ModifierLevelCost cost, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         background.draw(guiGraphics, 0, 0);
 
         Font font = Minecraft.getInstance().font;
-        Component name = ModifierApplication.name(recipe.modifier());
-        Component levelCap = Component.translatable(
-                "jei.category.forgeweave.modifier_application.level_cap", recipe.levelsReached(recipe.maxLevel()));
         JeiCategoryGeometry.drawCentered(guiGraphics, font,
-                JeiCategoryGeometry.trimToWidth(font, name, ModifierPanel.NAME_WIDTH),
+                JeiCategoryGeometry.trimToWidth(font, ModifierApplication.name(cost.recipe().modifier()), ModifierPanel.NAME_WIDTH),
                 ModifierPanel.NAME_CENTER_X, ModifierPanel.NAME_Y, ModifierPanel.NAME_COLOR, true);
-        JeiCategoryGeometry.drawCentered(guiGraphics, font,
-                JeiCategoryGeometry.trimToWidth(font, levelCap, ModifierPanel.LEVEL_WIDTH),
-                ModifierPanel.LEVEL_CENTER_X, ModifierPanel.LEVEL_Y, ModifierPanel.TEXT_COLOR, false);
+        ItemStack shown = recipeSlotsView.getSlotViews(RecipeIngredientRole.INPUT).stream().findFirst()
+                .flatMap(IRecipeSlotView::getDisplayedItemStack).orElse(ItemStack.EMPTY);
+        for (Component levelCap : cost.capLine(shown)) {
+            JeiCategoryGeometry.drawCentered(guiGraphics, font,
+                    JeiCategoryGeometry.trimToWidth(font, levelCap, ModifierPanel.LEVEL_WIDTH),
+                    ModifierPanel.LEVEL_CENTER_X, ModifierPanel.LEVEL_Y, ModifierPanel.TEXT_COLOR, false);
+        }
+        int y = ModifierPanel.COST_Y;
+        for (Component line : cost.levelLines()) {
+            JeiCategoryGeometry.drawCentered(guiGraphics, font,
+                    JeiCategoryGeometry.trimToWidth(font, line, ModifierPanel.COST_WIDTH),
+                    ModifierPanel.COST_CENTER_X, y, ModifierPanel.TEXT_COLOR, false);
+            y += ModifierPanel.COST_LINE_HEIGHT;
+        }
     }
 
     /**
@@ -152,16 +192,10 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierRecip
      * the guide book to find.
      */
     @Override
-    public void getTooltip(ITooltipBuilder tooltip, ModifierRecipe recipe, IRecipeSlotsView recipeSlotsView,
+    public void getTooltip(ITooltipBuilder tooltip, ModifierLevelCost cost, IRecipeSlotsView recipeSlotsView,
             double mouseX, double mouseY) {
         if (mouseY >= ModifierPanel.NAME_Y && mouseY < ModifierPanel.LEVEL_Y + 9) {
-            tooltip.add(ModifierApplication.description(recipe.modifier()));
+            tooltip.add(ModifierApplication.description(cost.recipe().modifier()));
         }
-    }
-
-    /** See {@link ModifierApplicationRecipes#tools}. */
-    private static List<ItemStack> catalystTools(ModifierRecipe recipe) {
-        return ModifierApplicationRecipes.tools(recipe,
-                Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.registryAccess());
     }
 }

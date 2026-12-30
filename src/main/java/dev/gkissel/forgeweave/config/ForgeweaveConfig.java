@@ -244,6 +244,15 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue RANGED_WEAPONS;
 
     /**
+     * The thrown weapons Tinkers' Construct 2 never had (issue #1499): the kunai and the throwing axe. They
+     * are ranged weapons, so {@link #RANGED_WEAPONS} gates them too. The classic preset leaves them on, like
+     * every weapon shape of Forgeweave's own.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue THROWING_WEAPONS;
+
+    /**
      * The armor family: the plate and heavy helmet, chestplate, leggings and boots, and the parts that
      * serve only them, gated the same way as {@link #HARVEST_TOOLS}.
      *
@@ -1196,8 +1205,8 @@ public final class ForgeweaveConfig {
                         "trident) can be assembled and obtained.")
                 .define("meleeWeapons", true);
         RANGED_WEAPONS = builder
-                .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, arrows) can be assembled",
-                        "and obtained.")
+                .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, kunai, throwing axe, arrows) can be",
+                        "assembled and obtained.")
                 .define("rangedWeapons", true);
         ARMOR = builder
                 .comment("If true, armor (helmet, chestplate, leggings and boots, plate and heavy) can be assembled",
@@ -1300,6 +1309,10 @@ public final class ForgeweaveConfig {
                 .comment("The most items a Seared Caster or an Alloy Caster melts or casts in one cycle. Below this",
                         "the size of the smeltery, furnace or reservoir decides.")
                 .defineInRange("searedCasterMaxBatch", SEARED_CASTER_MAX_BATCH_DEFAULT, 1, SEARED_CASTER_MAX_BATCH_DEFAULT);
+        THROWING_WEAPONS = builder
+                .comment("If true, the kunai and the throwing axe can be assembled and obtained. They are ranged",
+                        "weapons as well, so rangedWeapons turns them off too. The shuriken is not part of this.")
+                .define("throwingWeapons", true);
         LUMBER_AXE_SNEAK = builder
                 .comment("If true, sneaking with the lumber axe breaks only the block it is aimed at, at full speed",
                         "and for the durability of one block. With this off it fells the tree either way.")

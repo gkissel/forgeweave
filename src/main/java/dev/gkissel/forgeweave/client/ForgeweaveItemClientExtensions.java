@@ -21,6 +21,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
 import dev.gkissel.forgeweave.item.MeleeWeaponItem;
@@ -174,7 +175,7 @@ public final class ForgeweaveItemClientExtensions {
                 event.registerItem(crossbow, entry.tool().get());
             } else if (entry.tool().get() instanceof SpearItem) {
                 event.registerItem(spear, entry.tool().get());
-            } else if (entry.tool().get() instanceof ThrownWeapon) {
+            } else if (entry.tool().get() instanceof ThrownWeapon || entry.tool().get() instanceof AmmoToolItem) {
                 event.registerItem(ThrownWeaponPose.INSTANCE, entry.tool().get());
             } else if (entry.tool().get() instanceof MeleeWeaponItem) {
                 event.registerItem(melee, entry.tool().get());

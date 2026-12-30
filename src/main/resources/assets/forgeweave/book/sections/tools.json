@@ -161,5 +161,15 @@
     "name": "shuriken",
     "type": "tool",
     "item": "forgeweave:shuriken"
+  },
+  {
+    "name": "kunai",
+    "type": "tool",
+    "item": "forgeweave:kunai"
+  },
+  {
+    "name": "francisca",
+    "type": "tool",
+    "item": "forgeweave:francisca"
   }
 ]
