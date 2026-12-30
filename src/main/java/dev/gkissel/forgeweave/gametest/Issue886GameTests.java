@@ -8,12 +8,15 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -136,6 +139,53 @@ public class Issue886GameTests {
         helper.assertTrue(health == capturedHealth,
                 "the released zombie must keep the health it was captured at (" + capturedHealth + "), got " + health);
         helper.assertTrue(cage.isEmpty(), "releasing must consume the cage, " + cage.getCount() + " left");
+        helper.succeed();
+    }
+
+    /**
+     * The whole path as a player runs it: a pickaxe built with a murkiron handle, a sneaking hit on a
+     * beaten zombie with a name tag, and a right click with the cage. The zombie has a large health pool
+     * because it has to survive the hit.
+     */
+    @GameTest(template = "empty")
+    public static void aBuiltToolSnaresANamedMobAndTheCageGivesItBack(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, new BlockPos(1, 1, 1), "iron", "iron", "murkiron");
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        player.setShiftKeyDown(true);
+        Zombie target = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        target.setHealth(140.0F);
+        target.setCustomName(Component.literal("Fred"));
+
+        player.attack(target);
+
+        helper.assertTrue(target.isRemoved(), "the hit must take the zombie out of the world");
+        float health = target.getHealth();
+        helper.assertTrue(health > 0.0F && health < 140.0F, "the hit must land and leave it alive, got " + health);
+        int slot = findCageSlot(player);
+        helper.assertTrue(slot >= 0, "the player must have a filled Dusk Cage");
+
+        ItemStack cage = player.getInventory().getItem(slot);
+        helper.assertTrue(cage.getHoverName().getContents() instanceof TranslatableContents contents
+                        && contents.getArgs()[0] instanceof Component shown && shown.getString().equals("Fred"),
+                "the cage must show the zombie's name, got " + cage.getHoverName());
+        player.setItemInHand(InteractionHand.MAIN_HAND, cage);
+        BlockPos floor = new BlockPos(4, 1, 4);
+        helper.setBlock(floor, Blocks.STONE);
+        BlockPos clicked = helper.absolutePos(floor);
+        cage.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
+
+        List<Zombie> released = helper.getLevel().getEntitiesOfClass(Zombie.class, new AABB(clicked).inflate(3.0));
+        helper.assertTrue(released.size() == 1, "expected exactly one released zombie, got " + released.size());
+        Zombie back = released.get(0);
+        helper.assertTrue(back.getHealth() == health, "it must keep its health " + health + ", got " + back.getHealth());
+        helper.assertTrue(back.getMaxHealth() == 1000.0F, "it must keep its full health, got " + back.getMaxHealth());
+        helper.assertTrue(back.hasCustomName() && back.getCustomName().getString().equals("Fred"),
+                "it must keep its name, got " + back.getCustomName());
+        helper.assertTrue(cage.isEmpty(), "releasing must use up the cage");
         helper.succeed();
     }
 

@@ -46,6 +46,7 @@ When NeoForge changes an answer in a later version, the NeoForge run fails first
 | `EntityTeleportEvent` | Cancel (enderference), fall reset | After vanilla has found a safe spot | Mixin, in 7 classes |
 | `EnderManAngerEvent` | Cancel (guarded gaze) | After the check for a pumpkin | Mixin |
 | `ItemExpireEvent` | Extra life (slime channels) | When a dropped item's time is up | Mixin |
+| `EntityJoinLevelEvent` | Copies what was set on a dropped tool or part, or cancels an empty one (`IndestructibleItemEntity`) | Before the entity that takes a dropped item's place enters the level, and only for that one | Posted in `FabricCallbacks` |
 | `EnchantmentLevelSetEvent` | Closes the enchanting table | For each of the 3 rows | Mixin |
 | `RightClickBlock`, `RightClickItem`, `EntityInteract` | Cancel, leave out the block or the item | Before the block, the item or the entity hears of the click | Mixin, client and server |
 | `PlayerTickEvent.Pre`, `Post` | | Start and end of `Player.tick` | Mixin |
@@ -84,7 +85,8 @@ Stripping, paths and tilling come from the lists vanilla's own tools use (`ToolT
 - `EntityTickEvent` skips entities that ride another one.
 - `BreakBlockEvent` fires on the server only, and not for a break vanilla refuses. NeoForge fires it already canceled then, and our handler ignores those.
 - A listener cannot move the target of an ender pearl.
-- An item that wants its own entity gets it at the end of the tick it was dropped in.
+- An item that wants its own entity gets it at the end of the tick it was dropped in. Owner, thrower, pickup delay, position and stack are read then, as on NeoForge.
+- `ItemEntity.lifespan` is a field on NeoForge. Here `ItemLifespan` holds the number, and `calls.txt` rewrites the lines that name the field. `DroppedItemLifeGameTests` compares the two.
 
 `LivingHealEvent` fires for every kind of healing on 26.1.2, food and time included. 26.4 splits the last two off, and the 26.4.1 branch has a mixin for them that this one does not need.
 
