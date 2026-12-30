@@ -228,7 +228,23 @@ public final class CombatSeams {
         // Here and not after the blow: since 26.1 the event after it comes when a totem has already worked.
         if (event.getNewDamage() >= wearer.getHealth() + wearer.getAbsorptionAmount()) {
             DamageDebt.forgive(wearer);
+            deadlyFor = wearer;
+            deadlyBlow = event.getSource();
+        } else if (wasDeadly(wearer, event.getSource())) {
+            deadlyFor = null;
+            deadlyBlow = null;
         }
+    }
+
+    /** The last blow to take somebody to 0 health, until its {@link LivingDamageEvent.Post}. */
+    @Nullable
+    private static LivingEntity deadlyFor;
+    @Nullable
+    private static DamageSource deadlyBlow;
+
+    /** Whether {@code source} took {@code target} to 0 health, even if something has brought them back since. */
+    private static boolean wasDeadly(LivingEntity target, DamageSource source) {
+        return deadlyFor == target && deadlyBlow == source;
     }
 
     private static void settleWornBlow(LivingDamageEvent.Pre event) {
@@ -537,9 +553,15 @@ public final class CombatSeams {
      * this event, which keeps the 1.21.1 order: on-hit, then the push it scales, then post-kill.
      */
     public static void onDamageDealt(LivingDamageEvent.Post event) {
+        boolean deadly = wasDeadly(event.getEntity(), event.getSource());
+        if (deadly) {
+            deadlyFor = null;
+            deadlyBlow = null;
+        }
         flushOnHit(event.getEntity(), false);
-        if (event.getEntity().level() instanceof ServerLevel level && !event.getEntity().isDeadOrDying()
-                && event.getInflictedDamage() > 0.0F && !event.getSource().is(DamageDebt.DELAYED)) {
+        // Who a totem has just saved is alive here, and on 1.21.1 was not yet. What absorption took is not health.
+        if (event.getEntity().level() instanceof ServerLevel level && !deadly && !event.getEntity().isDeadOrDying()
+                && event.getHealthDamage() > 0.0F && !event.getSource().is(DamageDebt.DELAYED)) {
             ForgeweaveTraits.afterHurt(level, event.getEntity(), event.getSource());
         }
     }
