@@ -264,12 +264,36 @@ public class StuckWeaponGameTests {
             }
             golem.setOnGround(false);
             intoTheVoid(helper, golem);
+            axe.hasImpulse = false;
             axe.tick();
+            helper.assertTrue(axe.hasImpulse, "clients must hear of the new place at once");
             near(helper, last, axe.position(), "the axe, with its thrower " + (online ? "there" : "away"));
             golem.discard();
             player.setItemInHand(InteractionHand.MAIN_HAND, held);
             dropped(helper, player, axe);
         }
+        helper.succeed();
+    }
+
+    /** In another dimension the safe place is where it came out, not the old coordinates. */
+    @GameTest(template = "empty")
+    public static void aSafePlaceIsOfItsDimension(GameTestHelper helper) {
+        ServerPlayer player = thrower(helper);
+        IronGolem golem = golem(helper);
+        FranciscaEntity axe = stick(helper, player, golem);
+        golem.discard();
+        ticks(axe, 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        Vec3 exit = new Vec3(0.5, 100.0, 0.5);
+        FranciscaEntity there = (FranciscaEntity) axe.changeDimension(new DimensionTransition(nether, exit, Vec3.ZERO,
+                0.0F, 0.0F, DimensionTransition.DO_NOTHING));
+        helper.assertTrue(there != null, "it must go through");
+        ticks(there, 1);
+        there.setPos(0.5, nether.getMinBuildHeight() - 100.0, 0.5);
+        ticks(there, 1);
+        helper.assertTrue(!there.isRemoved() && there.position().distanceTo(exit) < 1.0, "it must lie at " + exit + ", got " + there.position());
+        there.discard();
         helper.succeed();
     }
 

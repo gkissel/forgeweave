@@ -95,6 +95,7 @@ public final class StuckWeapons {
 
     /** A weapon that its hit used up. */
     public static void add(LivingEntity body, ItemStack stack, HitPlace place) {
+        IN_BODIES.keySet().removeIf(LivingEntity::isRemoved); // nobody looks at those again
         List<Stuck> all = IN_BODIES.computeIfAbsent(body, key -> new ArrayList<>());
         all.add(new Stuck(stack, place, body.tickCount + LIFETIME, null));
         if (all.stream().filter(Stuck::usedUp).count() > LIMIT) {

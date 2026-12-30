@@ -208,6 +208,9 @@ public class FranciscaEntity extends ThrownAmmoEntity {
      */
     @Override
     protected void onBelowWorld() {
+        if (level().isClientSide) {
+            return; // the server decides, and may put it somewhere else
+        }
         if (!(level() instanceof ServerLevel level) || pickup != Pickup.ALLOWED
                 || !spent && Objects.equals(ownerUUID, thrower)) {
             super.onBelowWorld();
@@ -223,7 +226,15 @@ public class FranciscaEntity extends ThrownAmmoEntity {
         Vec3 place = safePlace == null ? position() : safePlace;
         level.getChunkAt(BlockPos.containing(place));
         setPos(place);
+        hasImpulse = true; // for clients to hear of the new place at once
         setNoPhysics(!hasGround(place)); // with nothing to lie on it stays in the air, where it can be picked up
+    }
+
+    /** What every way into another dimension copies an entity with. The old place means nothing there. */
+    @Override
+    public void restoreFrom(Entity other) {
+        super.restoreFrom(other);
+        safePlace = null;
     }
 
     private boolean hasGround(Vec3 place) {
@@ -247,7 +258,8 @@ public class FranciscaEntity extends ThrownAmmoEntity {
     @Override
     public void tick() {
         if (!level().isClientSide && safePlace == null) {
-            safePlace = getOwner() == null ? position() : getOwner().position();
+            Entity owner = getOwner();
+            safePlace = owner == null || owner.level() != level() ? position() : owner.position();
         }
         if (!level().isClientSide && isStuck() && (bodyIsGone() || ++stuckTicks > STUCK_TICKS)) {
             letGo();
