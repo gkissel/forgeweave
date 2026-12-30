@@ -153,15 +153,16 @@ final class News {
         }
         bot.command("tp @s 6.5 -59.4 66.5");
         bot.ticks(20);
-        bot.command("tick freeze"); // or a tank without energy puts its look right
-        for (int charge = 0; charge < 6; charge++) {
-            bot.command("setblock " + 2 * charge + " -60 60 forgeweave:energized_tank[charge=" + charge + "]");
-            bot.command("setblock " + 2 * charge + " -58 60 forgeweave:energized_tank[charge=" + charge + ",heating=true]");
-        }
-        bot.command("setblock 12 -60 60 forgeweave:energized_tank[charge=5,overdrive=true]");
         bot.look(new Vec3(6.5, -59.5, 60));
         bot.ticks(60);
         bot.picture("news_tanks");
-        bot.command("tick unfreeze");
+        bot.command("tp @s 32.5 -58.6 69.5");
+        bot.look(new Vec3(32.5, -58.5, 64));
+        bot.command("summon item 32.5 -56 62.5 {Item:{id:\"minecraft:raw_iron\",count:9}}");
+        for (int shot = 0; shot < 3; shot++) {
+            bot.ticks(50);
+            bot.picture("news_tank_heats_" + shot);
+        }
+        bot.log("the tank at the smeltery is " + bot.state(new BlockPos(31, -59, 64)));
     }
 }

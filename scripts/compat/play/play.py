@@ -806,6 +806,7 @@ def upgrade(options):
     return not found
 
 
+BUFFER = 100000  # what an energized tank holds unless the config says otherwise
 WORN = ('wood', 'stone', 'flint', 'bone', 'slime', 'diamond', 'obsidian', 'iron', 'copper', 'cobalt', 'mixed', 'trimmed')
 
 
@@ -831,14 +832,21 @@ def news(options):
         server = Server(folder / 'server', loader, [mod for mod in mods if loader == 'neoforge' or runs_on(mod, 'server')],
                         {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'easy'}).start()
         try:
+            ammo = re.sub(r'(durability|"minecraft:max_damage"):35', r'\1:350', saved_item('m653_tool_arrow'))
             lines = ['gamerule advance_time false', 'gamerule advance_weather false', 'gamerule spawn_mobs false', 'time set noon', 'forceload add -32 -16 47 143',
                      'setblock 0 -60 20 crafting_table', 'setblock 2 -60 20 forgeweave:stencil_table', 'setblock 4 -60 20 forgeweave:part_builder',
                      'setblock 6 -60 20 forgeweave:tool_forge',
-                     f'setblock -20 -60 0 chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_longbow")}}},{{Slot:1b,{saved_item("m653_tool_arrow")}}}]}}',
+                     f'setblock -20 -60 0 chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_longbow")}}},{{Slot:1b,{ammo}}}]}}',
                      *(f'summon pig {x} -60 8.5 {{NoAI:1b,PersistenceRequired:1b,Health:2f}}' for x in (-21.5, -19.5, -17.5))]
             for i, material in enumerate(WORN):
                 x = i // 3 * 6 + i % 3 * 2 + 1
                 lines += [dressed(material, heavy, 0, x, z) for heavy, z in ((False, 100), (True, 120))]
+            for n in range(6):  # a fifth of the buffer more in each, then the last one in overdrive
+                more = ',overdrive:1b' if n == 5 else ''
+                for y, state in ((-60, ''), (-58, '[tier=nether]')):
+                    lines.append(f'setblock {n * 2} {y} 60 forgeweave:energized_tank{state}{{energy:{n * BUFFER // 5}{more if y == -60 else ""}}}')
+            lines += ['fill 30 -60 60 34 -57 64 forgeweave:seared_bricks', 'fill 31 -59 61 33 -57 63 air', 'setblock 32 -59 64 forgeweave:standard_core[facing=south]',
+                      f'setblock 31 -59 64 forgeweave:energized_tank{{energy:{BUFFER},sample:{{Fluid:{{amount:1000,id:"minecraft:lava"}}}}}}']
             for line in lines:
                 said = server.command(line, 0.1)
                 if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not|Malformed|does not', said):
