@@ -186,7 +186,7 @@ loom {
             property 'forgeweave.screenshot_output_dir', layout.buildDirectory.dir('screenshots').get().asFile.absolutePath
             property 'forgeweave.harness_log_allowlist', rootProject.file('scripts/harness-log-allowlist.txt').absolutePath
             ['JeiOnly', 'SmelteryOnly', 'InnerRenderOnly', 'PlannerOnly', 'AoeOnly', 'NightVisionOnly', 'TwoHandedOnly', 'BrownstoneOnly',
-             'DecorativeSearedOnly', 'SearedLooksOnly', 'BookOnly', 'DryingRackOnly', 'SmallGadgetsOnly', 'WorldOnly'].each { only ->
+             'DecorativeSearedOnly', 'SearedLooksOnly', 'BookOnly', 'DryingRackOnly', 'SmallGadgetsOnly', 'WorldOnly', 'WornFinishOnly'].each { only ->
                 if (project.hasProperty('harness' + only)) {
                     property 'forgeweave.screenshot_harness' + only.replaceAll(/[A-Z]/) { '_' + it.toLowerCase() }, 'true'
                 }

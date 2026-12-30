@@ -19,3 +19,6 @@ item.lifespan = 10; => dev.gkissel.forgeweave.fabric.gametest.support.TestSuppor
 
 # NeoForge adds a list to the call that reads registries from packs.
 Runnable::run, List.of()).join() => Runnable::run).join()
+
+# Fabric names a built-in pack after its id alone.
+"mod/" + Forgeweave.MODID + ":resourcepacks/legacy" => Forgeweave.MODID + ":legacy"
