@@ -134,6 +134,7 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.sound.ForgeweaveSounds; // #453
 import dev.gkissel.forgeweave.tool.AoeHarvest;
 import dev.gkissel.forgeweave.tool.MiningLevel;
+import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.tool.VeinmineKey;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitDefinition; // #832
@@ -400,6 +401,7 @@ public class Forgeweave {
         SlowGlide.register(NeoForge.EVENT_BUS);
         WaterWalking.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
+        ReplacedGear.register(modEventBus, NeoForge.EVENT_BUS);
         // #110/#664 -- Ponder is jar-in-jar embedded now (issue #664), but its API is still only
         // touched behind this ModList guard, so a repackaged install that strips the embedded jars
         // degrades to the ForgeweavePonderHint fallback instead of crashing. See
@@ -585,6 +587,7 @@ public class Forgeweave {
         CasterCastsPayload.register(event.registrar("1"));
         SelectCastPayload.register(event.registrar("1"));
         CasterHubViewPayload.register(event.registrar("1"));
+        ReplacedGear.Payload.register(event.registrar("1"));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
