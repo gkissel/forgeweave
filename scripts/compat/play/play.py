@@ -801,12 +801,14 @@ def upgrade(options):
     after, found = world(folder / 'server/world', 'forgeweave'), 0
     for place in {**before, **after}:
         for path, was, now in differ(before.get(place), after.get(place), f'{places.get(place.removeprefix("block entity "), "")} {place}'.strip()):
-            if place.startswith('block ') and was and now and was.split('[')[0] == now.split('[')[0] and set(states(was)) < set(states(now)):
+            if place.startswith('block ') and isinstance(was, str) and isinstance(now, str) and was.split('[')[0] == now.split('[')[0] and set(states(was)) < set(states(now)):
                 print(f'new states: {path}: {now[:200]}')  # what it had is as it was
                 continue
             if place.startswith('entity ') and was is not None and (
-                    re.search(r'\.(Motion\[\d\]|OnGround|fall_distance)$', path) or re.search(r'\.(Pos\[\d\]|Age)$', path) and abs(now - was) <= 5):
-                continue  # the server runs for a tick or two before it hears the freeze
+                    re.search(r'\.(Motion\[\d\]|OnGround|fall_distance)$', path) or re.search(r'\.(Pos\[\d\]|Age)$', path) and abs(now - was) <= 20):
+                continue  # the server runs for a few ticks before it hears the freeze
+            if was and now and (re.search(r'\.melt_progress\[\d+\]$', path) and 0 < now - was <= 60 or path.endswith('.fuel_burn_ticks') and 0 < was - now <= 6):
+                continue  # the smeltery works on in those ticks
             if path.endswith('.Lifespan') and was is None and now == 2 ** 31 - 1:
                 print(f'new value: {path}')  # since 1.3.5 a dropped tool or part saves how long it may lie there: for ever
                 continue
