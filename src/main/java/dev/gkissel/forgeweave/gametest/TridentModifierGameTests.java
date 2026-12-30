@@ -1,7 +1,11 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+import io.netty.channel.embedded.EmbeddedChannel;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -9,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +36,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -38,12 +44,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.combat.Channeling;
+import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.movement.TridentDash;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 import static dev.gkissel.forgeweave.gametest.TridentGameTests.forge;
 import static dev.gkissel.forgeweave.gametest.TridentGameTests.golem;
@@ -155,6 +163,70 @@ public class TridentModifierGameTests {
         near(helper, 1.0 + Channeling.DAMAGE, lost(creeper), "damage to the creeper");
         helper.assertTrue(creeper.getRemainingFireTicks() <= 0, "it must not burn");
         creeper.discard();
+        helper.succeed();
+    }
+
+    /** Only a client that has the chunk gets the bolt: another would keep it until the chunk arrives. */
+    @GameTest(template = "empty")
+    public static void theBoltGoesToWhoeverHasTheChunk(GameTestHelper helper) {
+        IronGolem golem = golem(helper);
+        ServerPlayer near = watcher(helper, golem.position());
+        near.connection.chunkSender.sendNextChunks(near);
+        ServerPlayer waiting = watcher(helper, golem.position());
+        ServerPlayer far = watcher(helper, golem.position().add(0.0, 0.0, 200.0));
+        far.connection.chunkSender.sendNextChunks(far);
+        Channeling.strike(helper.getLevel(), golem, null, false);
+        List<Long> bolts = Stream.of(near, waiting, far).map(TridentModifierGameTests::boltsSentTo).toList();
+        List.of(near, waiting, far).forEach(helper.getLevel().getServer().getPlayerList()::remove);
+        helper.assertValueEqual(bolts, List.of(1L, 0L, 0L),
+                "bolts sent to one beside it, one still waiting for the chunk and one 200 blocks away");
+        helper.succeed();
+    }
+
+    private static ServerPlayer watcher(GameTestHelper helper, Vec3 at) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(at);
+        helper.getLevel().getChunkSource().move(player);
+        return player;
+    }
+
+    private static long boltsSentTo(ServerPlayer player) {
+        return ((EmbeddedChannel) player.connection.getConnection().channel()).outboundMessages().stream()
+                .filter(packet -> packet instanceof ClientboundAddEntityPacket add
+                        && add.getType() == EntityType.LIGHTNING_BOLT)
+                .count();
+    }
+
+    /** A kill by the lightning is the kill of the trident that called it, whatever its thrower holds by then. */
+    @GameTest(template = "empty")
+    public static void theLightningKillsForItsTrident(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack trident = player.getMainHandItem();
+        trident.set(ForgeweaveDataComponents.TRAITS.get(), List.of(id("established")));
+        modify(trident, "channeling", 10); // 10% a level, so this one always calls it.
+        ThrownToolEntity thrown = throwIt(helper, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
+        pig.tickCount = 1;
+        helper.assertTrue(pig.getHealth() > IRON_THROW, "the throw alone must not kill it");
+        List<ItemStack> weapons = new ArrayList<>();
+        Player[] killer = new Player[1];
+        Consumer<LivingExperienceDropEvent> watch = event -> {
+            if (event.getEntity() == pig) {
+                killer[0] = event.getAttackingPlayer();
+                weapons.addAll(CombatSeams.killWeapons(pig, player));
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, LivingExperienceDropEvent.class, watch);
+        try {
+            hit(thrown, pig);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(watch);
+        }
+        helper.assertTrue(pig.isDeadOrDying(), "the lightning must finish the pig");
+        helper.assertTrue(killer[0] == player, "the pig's experience must be the thrower's, got " + killer[0]);
+        helper.assertTrue(weapons.size() == 1 && ForgeweaveTraits.has(weapons.getFirst(), ForgeweaveTraits.ESTABLISHED),
+                "the trident must count for it, got " + weapons);
         helper.succeed();
     }
 

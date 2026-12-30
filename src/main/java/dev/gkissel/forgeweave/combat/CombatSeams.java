@@ -438,6 +438,8 @@ public final class CombatSeams {
         // frying pan's HeavyKnockback), which fires the very LivingKnockBackEvent onKnockback listens
         // for. dispatchingOnHit marks those pushes as none of onKnockback's business while they happen.
         dispatchingOnHit = true;
+        List<Blow> outer = landing;
+        landing = blows;
         try {
             for (Blow blow : blows) {
                 for (CombatSeam seam : blow.seams()) {
@@ -445,6 +447,7 @@ public final class CombatSeams {
                 }
             }
         } finally {
+            landing = outer;
             dispatchingOnHit = false;
         }
         // #919 -- M7's melee XP, which is paid on the kill and never on the hit: a blow the target
@@ -462,6 +465,8 @@ public final class CombatSeams {
     }
 
     private static boolean dispatchingOnHit;
+    /** The hit whose seams are running, so that what they do to its target counts as that hit's work. */
+    private static List<Blow> landing = List.of();
     private static List<Blow> pendingKnockback = List.of();
 
     /**
@@ -493,9 +498,12 @@ public final class CombatSeams {
         // its XP whether the kill came from another player, a fall, or fire. See DamageXpLedger.
         DamageXpLedger.payOut(event.getEntity());
         List<Blow> blows = blowsOf(event.getSource(), event.getEntity());
-        if (blows.stream().anyMatch(blow -> blow.hit().isProjectile() || !blow.bringsTraits())) {
+        // Damage that rides on a hit, such as Channeling's lightning, kills for the weapon that landed it.
+        List<Blow> killing =
+                !landing.isEmpty() && landing.getFirst().hit().target() == event.getEntity() ? landing : blows;
+        if (killing.stream().anyMatch(blow -> blow.hit().isProjectile() || !blow.bringsTraits())) {
             FLOWN_KILLS.put(event.getEntity(),
-                    blows.stream().filter(Blow::bringsTraits).map(Blow::resolved).toList());
+                    killing.stream().filter(Blow::bringsTraits).map(Blow::resolved).toList());
         } else {
             FLOWN_KILLS.remove(event.getEntity()); // it lived through a shot that should have killed it
         }
