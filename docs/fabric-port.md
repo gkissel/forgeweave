@@ -110,7 +110,7 @@ On 2026-12-29, for Minecraft 26.1.2, with the content of Forgeweave 1.3.4. A row
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works, with the unit tests |
-| GameTests | 2,065 pass on Fabric, 2,064 on NeoForge |
+| GameTests | 2,086 pass on Fabric, 2,085 on NeoForge |
 | Dedicated server, 2026-12-29 | The built jars of both loaders load the same content on real servers. `scripts/compat/loaders/differences.txt` explains every difference |
 | A real client | Two players with the built jar on a dedicated server. One played from an empty inventory to a smeltery, an iron pickaxe, boots, haste and a first tool level. Leaving, dying, other dimensions, an hour of game time and a server restart lost nothing |
 | The tier change, swimming, crossbows | The tier change looks as on NeoForge. Walking, sprinting, swimming and diving in blood and molten iron cover the same distances as there. A crossbow that is let go at once loads |
@@ -119,6 +119,7 @@ On 2026-12-29, for Minecraft 26.1.2, with the content of Forgeweave 1.3.4. A row
 | CC: Tweaked | A computer and a turtle pass the 54 checks of the compat matrix's rig on a Fabric server (`play.py computer`) |
 | Moving bricks | `play.py bricks` films all moving blocks in the four tiers on both loaders, and on Fabric beside Sodium, Sodium Extra and Continuity, and beside Iris with the BSL shader pack. They look as on NeoForge. Nothing runs with the option off, out of view or after the blocks are gone |
 | What 1.3.4 adds, 2026-12-29 | `play.py news` in a client: a diamond and a wooden set carved and worn, the Tool Forge page, worn finishes on light and heavy sets, the energized tank's coil, and arrows that learn from a kill and refill the stack when picked up |
+| A world of the second beta, 2026-12-30 | A world made by the public jar of the second beta opens in this one: 1,256 items, 318 kinds of blocks, 86 save fixtures, a working smeltery, dropped parts and tools, and an armor stand in a set. Nothing is lost. The only new values are when the smeltery formed and how long a dropped tool may lie there |
 | A world of the first beta, 2026-12-29 | `play.py upgrade` makes one with the public jar and opens it with this one: 1,252 items, 316 kinds of blocks and 85 save fixtures, with nothing lost |
 
 Not tried here: the long mod pack in `scripts/compat/packs/fabric-popular.txt`, and the screenshot harness.
