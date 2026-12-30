@@ -174,6 +174,8 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
 
     /** Burn ticks left, upstream {@code fuel}. */
     private int fuel;
+    /** When a burn tick was last spent. Not saved, as in the smeltery core. */
+    private long lastHeatTick = -SmelteryControllerBlockEntity.HEAT_SHOWN_TICKS - 1;
     /** Burn ticks the last consumed fuel bought, upstream {@code fuelQuality}; the flame gauge is {@code fuel / fuelQuality}. */
     private int fuelQuality;
     /** The last burned fuel's own temperature (the {@link SmelteryFuel} scale, 300 = ambient); the working heat is this less 300. */
@@ -219,7 +221,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         if (level == null || level.isClientSide()) {
             return;
         }
-        BlockState state = getBlockState();
+        BlockState state = level.getBlockState(worldPosition);
         if (!(state.getBlock() instanceof SearedFurnaceControllerBlock)) {
             return;
         }
@@ -260,6 +262,7 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
         if (state.getValue(SearedFurnaceControllerBlock.ACTIVE) != (found != null)) {
             level.setBlock(worldPosition, state.setValue(SearedFurnaceControllerBlock.ACTIVE, found != null), Block.UPDATE_ALL);
         }
+        syncLook();
     }
 
     /**
@@ -401,7 +404,24 @@ public class SearedFurnaceBlockEntity extends BlockEntity implements StationMenu
 
     private void burnFuelTick() {
         fuel--;
+        lastHeatTick = level.getGameTime();
         setChanged();
+    }
+
+    /** The smeltery core's {@link SmelteryControllerBlockEntity#syncLook()}, for the furnace. */
+    void syncLook() {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        BlockState state = level.getBlockState(worldPosition); // getBlockState() may be older, see SmelteryControllerBlockEntity#placedState
+        if (!(state.getBlock() instanceof SearedFurnaceControllerBlock)) {
+            return;
+        }
+        BlockState shown = state.setValue(SearedFurnaceControllerBlock.HEATING, structure != null
+                && level.getGameTime() - lastHeatTick <= SmelteryControllerBlockEntity.HEAT_SHOWN_TICKS);
+        if (shown != state) {
+            level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
     }
 
     /** The temperature {@link #consumeFuel()} would light, or 0 with no fuel in any tank. */
