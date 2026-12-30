@@ -34,9 +34,10 @@ final class Upgrade {
             bot.ticks(5);
         }
         bot.hold(item("forgeweave:pickaxe"));
+        look("before");
+        bot.ticks(40); // the last look drops the player, which teaches the armor something
         Files.writeString(saved, bot.belongings());
         bot.log("carries\n" + bot.belongings());
-        look("before");
         bot.leave();
     }
 

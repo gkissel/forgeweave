@@ -59,7 +59,7 @@ final class Reads {
             for (String[] hands : new String[][] {{"minecraft:iron_sword", "forgeweave:katana"}, {"forgeweave:katana", "minecraft:iron_sword"}}) {
                 bot.command("item replace entity @s weapon.offhand with air");
                 hands(item(hands[0]), item(hands[1]));
-                bot.log(hands[0] + " and " + hands[1] + " in the other hand, blows " + blows(6, bot.mc().options.keyAttack));
+                bot.log(hands[0] + " and " + hands[1] + " in the other hand, blows " + combo(bot.mc().options.keyAttack));
                 hands(item(hands[1]), ItemStack::isEmpty);
             }
             bot.picture("reads_two_hands");
@@ -93,14 +93,29 @@ final class Reads {
         }
     }
 
+    /** What each blow takes while the key is held, which is how the two hands take turns. */
+    private List<Double> combo(KeyMapping key) {
+        golem();
+        bot.ticks(45);
+        List<Double> taken = new ArrayList<>();
+        double before = health();
+        bot.key(key, true);
+        for (int tick = 0; tick < 150; tick++) {
+            bot.ticks(1);
+            double now = health();
+            if (now < before) {
+                taken.add(Math.round((before - now) * 100) / 100.0);
+            }
+            before = now;
+        }
+        bot.key(key, false);
+        bot.ticks(20);
+        return taken;
+    }
+
     /** What {@code count} strokes of a key take from a fresh golem, each after a full rest. */
     private List<Double> blows(int count, KeyMapping key) {
-        bot.command("kill @e[type=iron_golem]");
-        bot.command("kill @e[type=item]");
-        bot.ticks(25);
-        bot.command("summon iron_golem 0.5 -60 10.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000d}]}");
-        bot.standAt(STAND);
-        bot.look(new Vec3(0.5, -58.8, 10.5));
+        golem();
         List<Double> taken = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             bot.ticks(45);
@@ -110,6 +125,16 @@ final class Reads {
             taken.add(Math.round((before - health()) * 100) / 100.0);
         }
         return taken;
+    }
+
+    private void golem() {
+        bot.command("kill @e[type=iron_golem]");
+        bot.command("kill @e[type=item]");
+        bot.ticks(25);
+        bot.command("summon iron_golem 0.5 -60 10.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000d}]}");
+        bot.standAt(STAND);
+        bot.look(new Vec3(0.5, -58.8, 10.5));
+        bot.ticks(5);
     }
 
     private double health() {
