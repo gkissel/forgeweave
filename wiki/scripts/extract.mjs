@@ -1,5 +1,10 @@
-// Reads the mod's data at its newest release tags and writes src/data/generated/*.json plus the
-// pictures under public/icons. Anything missing or not understood stops the build.
+// Reads the mod's data at its newest release tags and writes src/data/generated/<language>/*.json plus
+// the pictures under public/icons. Anything missing or not understood stops the build.
+//
+// Without arguments it runs once for every language in src/i18n/languages.json. Names and descriptions
+// come from the mod's own language files. A text the mod has no translation for stays in English, and
+// the record it belongs to says so with `fallback`, which puts Starlight's notice on its page.
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,9 +16,28 @@ import { blank, compose, Icons, paste, tint } from './icons.mjs';
 
 const wiki = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repo = path.resolve(wiki, process.env.WIKI_MOD_REPO ?? '..');
-const out = path.join(wiki, 'src/data/generated');
+const languages = json(path.join(wiki, 'src/i18n/languages.json'));
+if (!process.argv[2]) {
+	rmSync(path.join(wiki, 'src/data/generated'), { recursive: true, force: true });
+	for (const { locale } of languages) {
+		const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), locale], { stdio: 'inherit' });
+		if (run.status !== 0) process.exit(run.status ?? 1);
+	}
+	process.exit(0);
+}
+const language = need(languages.find((l) => l.locale === process.argv[2]), `languages.json has no ${process.argv[2]}`);
+const english = language.locale === 'en';
+const out = path.join(wiki, 'src/data/generated', language.locale);
 const settings = json(path.join(wiki, 'src/data/settings.json'));
 const names = json(path.join(wiki, 'src/data/names.json'));
+const dictionary = english ? {} : json(path.join(wiki, `src/i18n/${language.locale}.json`));
+const localNames = english ? {} : json(path.join(wiki, `src/data/names.${language.locale}.json`));
+/** One of the site's own phrases in the current language, by its English text. */
+const ui = (phrase, values = {}) => {
+	if (!english && !(phrase in dictionary)) untranslatedPhrases.add(phrase);
+	return (dictionary[phrase] ?? phrase).replace(/\{(\w+)\}/g, (_, key) => values[key]);
+};
+const untranslatedPhrases = new Set();
 
 const MAIN = 'src/main/resources';
 const GEN = 'src/generated/resources';
@@ -57,31 +81,62 @@ const fabricVersions = fabric.map((r) => {
 // ---------------------------------------------------------------- text
 const langs = new Map(releases.map((r) => [r.mc, json(at(r, GEN, 'assets/forgeweave/lang/en_us.json'))]));
 const lang = Object.assign({}, ...[...langs.values()].reverse());
-const text = (key, values) => format(need(lang[key], `lang key ${key} is missing`), values);
-const label = (key) => text(key, ['', '', '', '']).replace(/[:\s]*(x|%|s)?$/, '').trim();
+const translation = english ? {} : translations(`${MAIN}/assets/forgeweave/lang/${language.file}.json`);
+/** The mod's language file at the release, plus lines translated since for a text that did not change. */
+function translations(file) {
+	const read = (name) => (existsSync(name) ? json(name) : {});
+	const newer = read(path.join(repo, file));
+	const newerEnglish = read(path.join(repo, GEN, 'assets/forgeweave/lang/en_us.json'));
+	return { ...read(at(reference, file)), ...Object.fromEntries(Object.entries(newer).filter(([key]) => newerEnglish[key] === lang[key])) };
+}
+let untranslated = 0;
+const has = (key) => key in lang;
+const raw = (key) => {
+	const source = need(lang[key], `lang key ${key} is missing`);
+	if (!english && !(key in translation)) untranslated++;
+	return translation[key] ?? source;
+};
+const text = (key, values) => {
+	try {
+		return format(raw(key), values);
+	} catch (error) {
+		if (english || !(key in translation)) throw error;
+		console.warn(`note: ${language.file}.json, ${key}: ${error.message}`);
+		untranslated++;
+		return format(lang[key], values);
+	}
+};
+const englishText = (key, values) => format(lang[key], values);
+const label = (key) => text(key, ['', '', '', '']).replace(/[:：\s]*(x|%|s)?$/, '').trim();
+/** Runs `build` and marks the record when one of its texts had to stay in English. */
+async function marked(build) {
+	const before = untranslated;
+	const record = await build();
+	return { ...record, fallback: untranslated > before };
+}
 
 /** Names an item, tag or fluid id. Our own come from the lang file, vanilla ones are title case. */
 const plain = (thing) => (typeof thing === 'string' ? (thing.startsWith('#') ? { tag: thing.slice(1) } : { item: thing }) : thing);
 function itemName(id) {
 	const [namespace, name] = id.includes(':') ? id.split(':') : ['minecraft', id];
 	if (namespace === 'forgeweave') {
-		return lang[`item.forgeweave.${name}`] ?? need(lang[`block.forgeweave.${name}`], `no name for item ${id}`);
+		return raw(has(`item.forgeweave.${name}`) ? `item.forgeweave.${name}` : `block.forgeweave.${name}`);
 	}
-	if (namespace === 'minecraft') return names.vanilla[name] ?? title(name);
+	if (namespace === 'minecraft') return localNames.vanilla?.[name] ?? names.vanilla[name] ?? title(name);
 	const word = title(name).replace(/^(Ingot|Nugget|Block|Gem|Storage) (.+)$/, '$2 $1');
 	return `${names.items[id] ?? word} (${modName(namespace)})`;
 }
 function tagName(id) {
-	if (names.tags[id]) return names.tags[id];
+	if (names.tags[id]) return ui(names.tags[id]);
 	const match = /^(?:c|forgeweave):(ingots|nuggets|gems|dusts|ores|raw_materials|plates|rods|storage_blocks|crops|essences)\/(.+)$/.exec(id);
 	if (!match) throw new Error(`names.json has no text for the tag ${id}`);
-	const what = title(match[2]);
+	const what = has(`material.forgeweave.${match[2]}`) ? raw(`material.forgeweave.${match[2]}`) : title(match[2]);
 	const shape = { ingots: 'ingot', nuggets: 'nugget', gems: '', dusts: 'dust', ores: 'ore', raw_materials: 'raw', plates: 'plate', rods: 'rod', storage_blocks: 'block', crops: '', essences: 'essence' }[match[1]];
-	return shape === 'raw' ? `Any raw ${what}` : `Any ${what}${shape ? ` ${shape}` : ''}`;
+	return ui(shape === 'raw' ? 'Any raw {name}' : `Any {name}${shape ? ` ${shape}` : ''}`, { name: what });
 }
 function ingredientName(raw) {
 	const thing = plain(raw);
-	if (Array.isArray(thing)) return thing.map(ingredientName).join(' or ');
+	if (Array.isArray(thing)) return thing.map(ingredientName).join(ui(' or '));
 	if (thing.item) return itemName(thing.item);
 	if (thing.type === 'neoforge:components') return itemName(thing.items);
 	if (thing.tag) return tagName(thing.tag);
@@ -92,14 +147,14 @@ function modName(id) {
 	return need(names.mods[id], `names.json has no name for the mod "${id}"`);
 }
 function fluidName(id) {
-	if (id === 'minecraft:lava') return 'Lava';
-	if (id === 'minecraft:water') return 'Water';
+	if (id === 'minecraft:lava') return ui('Lava');
+	if (id === 'minecraft:water') return ui('Water');
 	return text(`fluid_type.forgeweave.${local(id)}`);
 }
 
-rmSync(path.join(wiki, 'public/icons'), { recursive: true, force: true });
+if (english) rmSync(path.join(wiki, 'public/icons'), { recursive: true, force: true });
 const pictures = json(path.join(wiki, 'src/data/pictures.json'));
-const icons = new Icons([at(reference, MAIN, 'assets/forgeweave'), at(reference, GEN, 'assets/forgeweave')], path.join(wiki, 'public/icons'), path.join(wiki, 'public/items'));
+const icons = new Icons([at(reference, MAIN, 'assets/forgeweave'), at(reference, GEN, 'assets/forgeweave')], path.join(wiki, 'public/icons'), path.join(wiki, 'public/items'), !english);
 /** An ingredient's name and picture, and for "any planks" the pictures of a few that fit. */
 async function ingredient(raw) {
 	const options = [];
@@ -271,9 +326,9 @@ const armorAll = [...armorIds, ...armorIds.map((id) => `heavy_${id}`)];
 const toolIds = [...bookTools.filter((id) => entries[id]), ...Object.keys(entries).filter((id) => !bookTools.includes(id))];
 for (const id of bookTools) if (!entries[id] && !armorAll.includes(id)) problem(`the guide book lists the tool ${id}, but no assembly was read for it`);
 
-function numbered(prefix) {
+function numbered(prefix, show = text) {
 	const list = [];
-	for (let i = 0; lang[`${prefix}.${i}`]; i++) list.push(text(`${prefix}.${i}`));
+	for (let i = 0; has(`${prefix}.${i}`); i++) list.push(show(`${prefix}.${i}`));
 	return list;
 }
 const innateSource = source('combat/ForgeweaveInnates');
@@ -320,7 +375,7 @@ const roleName = (role) => ({
 const tools = [];
 for (const id of toolIds) {
 	const e = entries[id];
-	tools.push({
+	tools.push(await marked(async () => ({
 		id, name: text(`item.forgeweave.${id}`), description: text(`item.forgeweave.${id}.description`),
 		properties: numbered(`item.forgeweave.${id}.property`), category: e.category,
 		station: large.has(id) ? 'tool_forge' : 'tool_station', innate: innateOf(id),
@@ -328,7 +383,7 @@ for (const id of toolIds) {
 		durability: round(e.durability), mining: round(e.mining), sumHeads: e.sumHeads, xp: e.xp,
 		parts: e.slots.map((s) => ({ role: roleName(s.role), ...partInfo(s.part) })),
 		icon: await icons.save(await icons.tool(id, demoMaterial), `tools/${id}.png`),
-	});
+	})));
 }
 
 // ---------------------------------------------------------------- ores of our own
@@ -469,17 +524,18 @@ for (const [index, id] of allMaterialIds.entries()) {
 	for (const entry of m.crafting_items) items.push({ ...(await ingredient(entry.ingredient)), value: round(entry.value / partScope.INGOT_VALUE, 3) });
 	const cast = castMaterials.has(id);
 	if (m.cast_only && !cast && home === reference) problem(`${id} is cast only, but no casting recipe makes a part of it`);
+	const lines = await marked(() => ({ name: text(`material.forgeweave.${id}`), traits: traitsOf(m) }));
 	materials.push({
-		id, index, name: text(`material.forgeweave.${id}`), color: m.color, main: cells.indexOf(main),
+		fallback: lines.fallback, id, index, name: lines.name, color: m.color, main: cells.indexOf(main),
 		group: conditional ? 'mod' : ownIds.has(id) ? 'own' : 'base', mods: mods.names, anyMod: mods.anyMod,
 		versions: inVersions.map((r) => r.mc), differs, madeWith: settings.madeWith[id] ?? null, tier: tier.rank, stage, depth,
 		head: m.head ? { durability: m.head.durability, speed: round(m.head.mining_speed), damage: round(m.head.attack_damage) } : null,
 		armorTotal: armor ? round(armor.reduce((sum, p) => sum + p.armor, 0)) : null,
 		toughness: armor ? round(armor.reduce((sum, p) => sum + p.toughness, 0)) : null,
 		kinds: groups.map((g) => g.kind).concat(armor ? ['plating'] : [], m.maille ? ['maille'] : []),
-		groups, armor, maille: Boolean(m.maille), traits: traitsOf(m), items, repair: ingredientName(m.repair_item),
+		groups, armor, maille: Boolean(m.maille), traits: lines.traits, items, repair: ingredientName(m.repair_item),
 		enchantability: m.enchantability ?? 14, castOnly: Boolean(m.cast_only), cast,
-		ore: oreRanges[id] ? { ...oreRanges[id], name: lang[`block.forgeweave.${id}_ore`] ?? `${text(`material.forgeweave.${id}`)} Ore`, icon: await icons.item(`forgeweave:${id}_ore`) } : null,
+		ore: oreRanges[id] ? { ...oreRanges[id], name: raw(`block.forgeweave.${id}_ore`), icon: await icons.item(`forgeweave:${id}_ore`) } : null,
 		melt: cast ? { ore: heat(ore), ingot: heat(ingot) } : null,
 		alloys: alloys.filter((a) => a.result.fluid === fluid).map((a) => a.id),
 		usedIn: alloys.filter((a) => a.inputs.some((i) => i.fluid === fluid)).map((a) => a.id),
@@ -517,12 +573,12 @@ const traits = [...families.values()]
 		const levels = [...f.levels.values()].sort((a, b) => a.level - b.level);
 		const grants = levels.flatMap((l) => l.materials);
 		return {
-			id: f.id, name: f.name, levels, max: Math.max(...levels.map((l) => rungOf(l.id).max)),
+			id: f.id, name: f.name, levels, fallback: !english && ![`trait.forgeweave.${f.id}.name`, `trait.forgeweave.${f.id}.description`].every((k) => k in translation), max: Math.max(...levels.map((l) => rungOf(l.id).max)),
 			on: [grants.some((g) => g.parts.some((p) => p !== 'Armor')) && 'tools', grants.some((g) => g.parts.includes('Armor')) && 'armor'].filter(Boolean),
 			versions: releases.map((r) => r.mc).filter((mc) => grants.some((g) => byMaterial.get(g.id).versions.includes(mc))),
 		};
 	})
-	.sort((a, b) => a.name.localeCompare(b.name));
+	.sort((a, b) => a.name.localeCompare(b.name, language.lang));
 
 // ---------------------------------------------------------------- modifiers
 const modifierSource = source('modifier/ForgeweaveModifiers');
@@ -586,13 +642,13 @@ async function markedTool(id) {
 }
 const modifiers = [];
 for (const id of modifierIds) {
-	const effects = numbered(`modifier.forgeweave.${id}.effect`);
-	const find = (pattern) => effects.map((e) => pattern.exec(e)).find(Boolean);
+	const bullets = numbered(`modifier.forgeweave.${id}.effect`, englishText);
+	const find = (pattern) => bullets.map((e) => pattern.exec(e)).find(Boolean);
 	const levels = special[id]?.levels ?? (find(/^One level only|^Maximum of 1 level per piece/) ? 1 : Number(find(/^Up to (\d+) levels/)?.[1])) ;
 	const slotText = special[id]?.slots ?? (find(/no modifier slot/) ? 'None' : find(/modifier slot in total/) ? '1 in total' : find(/1 modifier slot/) ? (levels > 1 ? '1 per level' : '1') : undefined);
 	if (!levels || !slotText) problem(`modifier ${id}: its lang bullets do not say ${levels ? 'the slot cost' : 'how many levels it has'}`);
 	const flags = registered.has(id) ? flagsOf(registered.get(id)) : new Set();
-	const bullet = FITS.find(([start]) => effects.some((e) => e.startsWith(start)));
+	const bullet = FITS.find(([start]) => bullets.some((e) => e.startsWith(start)));
 	const fits = special[id]?.fits ?? bullet?.[1] ??
 		(flags.has('alsoHeld') ? 'Armor, melee weapons and shields'
 			: flags.has('area') ? 'Tools that can break an area'
@@ -614,14 +670,14 @@ for (const id of modifierIds) {
 		}
 		recipes.push({ id: name, all: Boolean(recipe.require_all_reagents), options, mods: modsOf(recipe['neoforge:conditions']).names, costs: recipe.cost_per_level ?? null });
 	}
-	const values = special[id]?.args ?? [];
-	modifiers.push({
-		id, name: special[id]?.name ?? text(`modifier.forgeweave.${id}.name`, values), description: text(`modifier.forgeweave.${id}.description`, values), effects, levels, slots: slotText, fits, recipes,
+	const values = (special[id]?.args ?? []).map((v) => ui(v));
+	modifiers.push(await marked(async () => ({
+		id, effects: numbered(`modifier.forgeweave.${id}.effect`), name: special[id]?.name ? ui(special[id].name) : text(`modifier.forgeweave.${id}.name`, values), description: text(`modifier.forgeweave.${id}.description`, values), levels, slots: slotText, fits, recipes,
 		conflicts: (conflicts[id] ?? []).map((c) => ({ ...c, name: c.id in rungs || !modifierIds.includes(c.id) ? traitName(c.id) : text(`modifier.forgeweave.${c.id}.name`), trait: !modifierIds.includes(c.id) })),
 		action: Boolean(special[id]?.action),
 		icon: (await markedTool(id)) ?? (special[id]?.icon ? await icons.item(special[id].icon) : null) ?? recipes.flatMap((r) => r.options).find((o) => o.icon)?.icon ?? null,
 		versions: releases.filter((r) => langs.get(r.mc)[`modifier.forgeweave.${id}.name`]).map((r) => r.mc),
-	});
+	})));
 }
 for (const [id, recipe] of Object.entries(recipeSets.get(reference.mc))) if (!modifierIds.includes(local(recipe.modifier))) problem(`recipe ${id} applies the unknown modifier ${recipe.modifier}`);
 
@@ -658,7 +714,7 @@ function configFile(file, spec, name) {
 				} else fallback = number(fallback, scope)?.toString();
 				if (!fallback) problem(`config ${key}: default "${values[1]}" not understood`);
 				const range = call[1] === 'defineInRange' ? values.slice(2, 4).map((v) => number(v, scope)) : null;
-				list.push({ key, name: lang[`forgeweave.configuration.${key}`] ?? problem(`config ${key} has no name`), comment, fallback, range: range?.every((v) => v !== undefined) ? range : null });
+				list.push({ key, name: has(`forgeweave.configuration.${key}`) ? raw(`forgeweave.configuration.${key}`) : problem(`config ${key} has no name`), comment, fallback, range: range?.every((v) => v !== undefined) ? range : null });
 			}
 			cursor = close + 1;
 		}
@@ -678,7 +734,7 @@ const option = (key) => need(config.flatMap((f) => f.options).find((o) => o.key 
 // ---------------------------------------------------------------- guide book texts and smeltery
 const book = Object.fromEntries(Object.keys(lang).filter((k) => /^book\.forgeweave\.\w+\.\w+\.text$/.test(k)).map((k) => {
 	const id = k.split('.').slice(2, 4).join('.');
-	return [id, { title: lang[k.replace(/text$/, 'title')] ?? '', text: lang[k] }];
+	return [id, { text: raw(k), english: lang[k], fallback: !english && !(k in translation) }];
 }));
 const meltSpeeds = option('coreMeltSpeed').fallback.split(', ').map(Number);
 const transforms = Object.values(jsonDir(at(reference, DATA, 'core_transform_recipe')));
@@ -690,9 +746,9 @@ const cores = [...source('block/SmelteryCore').matchAll(/\b([A-Z]+)\("(\w+)", ([
 	};
 });
 const mobs = Object.values(jsonDir(at(reference, DATA, 'entity_melting_recipe')))
-	.map((r) => ({ mobs: r.entities.map((e) => title(local(e))), fluid: fluidName(r.fluid), amount: r.amount }))
+	.map((r) => ({ mobs: r.entities.map((e) => localNames.mobs?.[local(e)] ?? title(local(e))), fluid: fluidName(r.fluid), amount: r.amount }))
 	.sort((a, b) => a.fluid.localeCompare(b.fluid) || b.amount - a.amount);
-if (!book['smeltery.entity_melting'].text.includes('worth 20 of blood')) problem('the default blood per heart in the guide book changed');
+if (!book['smeltery.entity_melting'].english.includes('worth 20 of blood')) problem('the default blood per heart in the guide book changed');
 
 // ---------------------------------------------------------------- crafting recipes that pages show
 async function recipe(name) {
@@ -742,7 +798,7 @@ const parade = [];
 for (const [tool, material] of wall) {
 	const m = need(byMaterial.get(material), `home picture material ${material}`);
 	const image = await icons.tool(tool, (layer) => (/handle|shaft|body/.test(layer) ? 'wood' : layer === 'string' ? 'string' : material));
-	parade.push({ tool, name: `${m.name} ${text(`item.forgeweave.${tool}`)}`, material, color: m.color, icon: await icons.save(image, `home/${tool}.png`) });
+	parade.push({ tool, name: ui('{material} {tool}', { material: m.name, tool: text(`item.forgeweave.${tool}`) }), material, color: m.color, icon: await icons.save(image, `home/${tool}.png`) });
 }
 
 // ---------------------------------------------------------------- counts, cross-checks, output
@@ -754,8 +810,8 @@ const counts = {
 	perVersion: Object.fromEntries(versions.map((v) => [v.mc, materials.filter((m) => m.versions.includes(v.mc)).length])),
 };
 // The numbers the book states in words must match the data the tables use.
-if (!book['smeltery.fuel'].text.includes(`Lava at ${fuels[0].temperature} degrees`)) problem('lava temperature differs between the guide book and the fuel table');
-if (!book['leveling.curve'].text.includes(`costs ${baseXp} experience`)) problem('first level cost differs between the guide book and the config default');
+if (!book['smeltery.fuel'].english.includes(`Lava at ${fuels[0].temperature} degrees`)) problem('lava temperature differs between the guide book and the fuel table');
+if (!book['leveling.curve'].english.includes(`costs ${baseXp} experience`)) problem('first level cost differs between the guide book and the config default');
 // Materials show their differences per version. The shared recipes below have one table for every
 // version, so a change in one version only is worth a look.
 for (const kind of ['smeltery_fuel', 'core_transform_recipe', 'alloy_recipe', 'trait_definition', 'entity_melting_recipe']) {
@@ -794,5 +850,6 @@ if (problems.length) {
 	for (const p of problems) console.error(`  - ${p}`);
 	process.exit(1);
 }
-for (const line of unread) console.warn(process.env.GITHUB_ACTIONS ? `::warning::${line}` : `note: ${line}`);
-console.log(`wiki data: ${versions.map((v) => `${v.mc}=${v.mod}`).join(', ')}; ${JSON.stringify(counts)}`);
+for (const phrase of untranslatedPhrases) console.warn(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'note: '}src/i18n/${language.locale}.json has no "${phrase}"`);
+if (english) for (const line of unread) console.warn(process.env.GITHUB_ACTIONS ? `::warning::${line}` : `note: ${line}`);
+console.log(english ? `wiki data: ${versions.map((v) => `${v.mc}=${v.mod}`).join(', ')}; ${JSON.stringify(counts)}` : `wiki data in ${language.lang}: ${Object.keys(translation).filter(has).length} of ${Object.keys(lang).length} texts of the mod are translated`);

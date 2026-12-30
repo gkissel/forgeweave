@@ -4,7 +4,9 @@ description: Where to get Forgeweave and which NeoForge, Fabric API and Java ver
 ---
 
 import Table from '../../components/Table.astro';
-import { meta } from '../../lib/data';
+import { forLocale } from '../../lib/site';
+
+export const { meta } = forLocale('en');
 
 - [Modrinth](https://modrinth.com/mod/forgeweave)
 - [CurseForge](https://www.curseforge.com/projects/1657493)

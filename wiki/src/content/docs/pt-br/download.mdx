@@ -1,0 +1,33 @@
+---
+title: Baixar
+description: Onde baixar o Forgeweave e qual versão de NeoForge, Fabric API e Java cada versão do Minecraft precisa.
+---
+
+import Table from '../../../components/Table.astro';
+import { forLocale } from '../../../lib/site';
+
+export const { meta } = forLocale('pt-br');
+
+- [Modrinth](https://modrinth.com/mod/forgeweave)
+- [CurseForge](https://www.curseforge.com/projects/1657493)
+- [GitHub](https://github.com/gkissel/forgeweave/releases), com a lista de mudanças de cada versão, em inglês
+
+Cada versão do Minecraft tem seu próprio arquivo, então escolha o que combina com o seu jogo. Instale no cliente e no servidor.
+
+## NeoForge
+
+No NeoForge você não precisa de nenhum outro mod.
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'NeoForge', 'Java']} rows={meta.versions.map((v) => [v.mc, `<a href="https://github.com/gkissel/forgeweave/releases/tag/${v.tag}">${v.mod}</a>`, `${v.neoforge} ou mais novo`, v.java])} />
+
+## Beta para Fabric
+
+O Fabric precisa do Fabric API. Leia antes [o que muda](/fabric/).
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, `<a href="https://github.com/gkissel/forgeweave/releases/tag/${v.tag}">${v.mod}</a>`, `${v.api.split('+')[0]} ou mais novo`])} />
+
+## O que muda entre as versões do Minecraft
+
+Os números são os mesmos em todas. As outras versões têm menos materiais, porque alguns dos mods donos deles não existem para elas.
+
+<Table stack={false} head={['Minecraft', { label: 'Materiais', num: true }]} rows={meta.versions.map((v) => [v.mc, meta.counts.perVersion[v.mc]])} />

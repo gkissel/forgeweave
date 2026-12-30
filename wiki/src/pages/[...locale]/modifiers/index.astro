@@ -1,0 +1,44 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../../components/BookText.astro';
+import Icon from '../../../components/Icon.astro';
+import ListTools from '../../../components/ListTools.astro';
+import Recipe from '../../../components/Recipe.astro';
+import { localePaths, site } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { bookFallback, cost, language, meta, modifiers, t, url } = site(Astro);
+const shown = modifiers.filter((m) => !m.action);
+const fits = [...new Set(shown.map((m) => m.fits))].sort((a, b) => t(a).localeCompare(t(b), language.lang));
+const headings = [['slots', 'Slots'], ['all', 'All modifiers'], ['removing', 'Taking one off'], ['embossing', 'Embossing'], ['level', 'Raising the mining level'], ['enchanting', 'Enchanting']].map(([slug, text]) => ({ depth: 2, slug: slug!, text: t(text!) }));
+---
+<StarlightPage frontmatter={{ title: t('Modifiers'), description: t('All {n} Forgeweave modifiers: items, levels, slots and what they do not go with.', { n: meta.counts.modifiers }) }} isFallback={bookFallback(['modifiers.intro', 'modifiers.slots', 'modifiers.worktable', 'modifiers.embossing'])} headings={headings}>
+	<p>{t('You add modifiers to a finished tool or armor piece at the Tool Station or the Tool Forge. Put the item in and the ingredients beside it.')}</p>
+	<h2 id="slots">{t('Slots')}</h2>
+	<BookText id="modifiers.intro" skip={1} take={1} />
+	<BookText id="modifiers.slots" />
+	<h2 id="all">{t('All modifiers')}</h2>
+	<ListTools target="modifiers" noun="modifiers" placeholder={t('Name, effect or item')} filters={[{ key: 'fits', label: t('Fits'), options: fits.map((f) => ({ value: f, label: t(f) })) }]} />
+	<div class="table-wrap stack" id="modifiers"><table class="data">
+		<thead><tr><th data-sort="name"><button>{t('Modifier')}</button></th><th>{t('Items per level')}</th><th class="num" data-sort="levels" data-down><button>{t('Levels')}</button></th><th>{t('Slots')}</th><th data-sort="fits"><button>{t('Fits')}</button></th></tr></thead>
+		<tbody>{shown.map((m) => (
+			<tr data-name={m.name} data-levels={m.levels} data-fits={m.fits} data-versions={m.versions.join(' ')} data-search={`${m.name} ${m.description} ${m.recipes.map((r) => cost(r)).join(' ')}`.toLowerCase()}>
+				<td class="name-col"><span class="name-cell"><Icon src={m.icon} size={32} /><a href={url(`/modifiers/${m.id}/`)}>{m.name}</a></span></td>
+				<td class="full" data-label={t('Items per level')}>{m.id === 'embossment' ? t('A spare part and 4 more items') : m.id === 'fortification' ? t('A sharpening kit and 1 flint') : m.recipes.length > 2 ? t('A different crystal for each level') : m.recipes.map((r) => cost(r)).join(t(', or '))}</td>
+				<td class="num" data-label={t('Levels')}>{m.levels}</td>
+				<td data-label={t('Slots')}>{t(m.slots)}</td>
+				<td data-label={t('Fits')}>{t(m.fits)}</td>
+			</tr>
+		))}</tbody>
+	</table></div>
+	<h2 id="removing">{t('Taking one off')}</h2>
+	<BookText id="modifiers.worktable" />
+	<div class="recipes"><Recipe id="modifier_worktable" /><Recipe id="extra_modifier" /></div>
+	<h2 id="embossing">{t('Embossing')}</h2>
+	<BookText id="modifiers.embossing" />
+	<h2 id="level">{t('Raising the mining level')}</h2>
+	<BookText id="materials.raising_tier" />
+	<h2 id="enchanting">{t('Enchanting')}</h2>
+	<BookText id="modifiers.enchanting" />
+</StarlightPage>

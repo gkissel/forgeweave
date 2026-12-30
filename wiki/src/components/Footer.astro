@@ -1,19 +1,14 @@
 ---
-import { meta, url } from '../lib/data';
+import { site } from '../lib/site';
+const { list, md, meta } = site(Astro);
 const reference = meta.versions.find((v) => v.mc === meta.reference)!;
 ---
 <footer class="site-footer">
-	<p>
-		Numbers read from Forgeweave {reference.mod} for Minecraft {meta.versions.map((v) => v.mc).join(', ')}.
-		{' '}<a href="https://github.com/gkissel/forgeweave/issues">Report a mistake</a>.
-	</p>
-	<p>
-		Forgeweave is MIT licensed. Parts of its art and numbers come from Tinkers' Construct by SlimeKnights, also MIT: see{' '}
-		<a href={url('/credits/')}>Credits</a>. Not affiliated with Mojang, Microsoft, NeoForged or SlimeKnights.
-	</p>
+	<p set:html={md('Numbers read from Forgeweave {version} for Minecraft {list}. [Report a mistake](https://github.com/gkissel/forgeweave/issues).', { version: reference.mod, list: list(meta.versions.map((v) => v.mc)) })} />
+	<p set:html={md("Forgeweave is MIT licensed. Parts of its art and numbers come from Tinkers' Construct by SlimeKnights, also MIT: see [Credits](/credits/). Not affiliated with Mojang, Microsoft, NeoForged or SlimeKnights.")} />
 </footer>
 <style>
 	.site-footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
 	p { margin: 0 0 0.5rem; }
-	a { color: var(--sl-color-gray-2); }
+	.site-footer :global(a) { color: var(--sl-color-gray-2); }
 </style>

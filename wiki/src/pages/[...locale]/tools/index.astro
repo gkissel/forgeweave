@@ -1,0 +1,46 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BookText from '../../../components/BookText.astro';
+import Icon from '../../../components/Icon.astro';
+import { localePaths, site } from '../../../lib/site';
+export function getStaticPaths() {
+	return localePaths();
+}
+const { bookFallback, levels, list, md, meta, parts, t, tools, url } = site(Astro);
+const groups = [
+	{ id: 'mining', title: t('Mining and farming tools'), items: tools.filter((x) => x.category === 'harvest') },
+	{ id: 'melee', title: t('Melee weapons and the shield'), items: tools.filter((x) => x.category === 'melee') },
+	{ id: 'ranged', title: t('Bows, crossbow and ammo'), items: tools.filter((x) => x.category === 'ranged') },
+];
+const headings = [...groups.map((g) => ({ depth: 2, slug: g.id, text: g.title })), { depth: 2, slug: 'parts', text: t('What each part costs') }, { depth: 2, slug: 'mining-level', text: t('Mining levels') }, { depth: 2, slug: 'changing', text: t('Changing a part') }, { depth: 2, slug: 'repair', text: t('Repairing') }];
+---
+<StarlightPage frontmatter={{ title: t('Tools and weapons'), description: t('The {n} Forgeweave tool shapes, their parts, where each one is built and what it does.', { n: meta.counts.tools }) }} isFallback={bookFallback(['materials.mining_ladder', 'intro.part_exchange', 'intro.repairing'])} headings={headings}>
+	<p>{t('There are {n} shapes, plus arrows and shuriken. Every one is put together from parts, and you choose the material of each part. Small ones are built at the Tool Station, large ones only at the Tool Forge. A tool with no durability left is broken but never destroyed: repair it and carry on.', { n: meta.counts.tools })}</p>
+	{groups.map((g) => <>
+		<h2 id={g.id}>{g.title}</h2>
+		<div class="cards not-content">{g.items.map((x) => (
+			<a class="plate" href={url(`/tools/${x.id}/`)}><Icon src={x.icon} size={48} /><span><b>{x.name}</b><small>{x.innate?.name ?? (x.id === 'arrow' ? t('Ammo for every bow') : t('Shoots every arrow'))}{t(', ')}{x.station === 'tool_forge' ? t('Tool Forge') : t('Tool Station')}</small></span></a>
+		))}</div>
+	</>)}
+	<h2 id="parts">{t('What each part costs')}</h2>
+	<p>{t('Costs are in ingots, the same for carving and for casting. A plank, a cobblestone or a diamond is worth one ingot too.')}</p>
+	<div class="cards parts not-content">{parts.filter((p) => p.kind !== 'plating' && p.kind !== 'maille').map((p) => (
+		<div class="part"><Icon src={p.icon} size={32} /><span>{p.name}{p.castOnly && <small> {t('cast only')}</small>}</span><b>{p.cost}</b></div>
+	))}</div>
+	<h2 id="mining-level">{t('Mining levels')}</h2>
+	<BookText id="materials.mining_ladder" take={1} />
+	<div class="table-wrap stack"><table class="data"><thead><tr><th>{t('Level')}</th><th>{t('How to reach it')}</th></tr></thead>
+		<tbody>{meta.tiers.map((x) => <tr><td class="name-col"><b>{x.name}</b></td><td class="full">{x.note}</td></tr>)}</tbody></table></div>
+	<h2 id="changing">{t('Changing a part')}</h2>
+	<BookText id="intro.part_exchange" />
+	<h2 id="repair">{t('Repairing')}</h2>
+	<BookText id="intro.repairing" />
+	<p set:html={md('Every tool also earns levels as you use it. {list} cost {n} times as much per level. See [Levels](/levels/).', { list: list(levels.areaTools), n: levels.area })} />
+</StarlightPage>
+<style>
+	.parts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; }
+	.part { display: flex; align-items: center; gap: 0.6rem; background: var(--fw-panel); border: 1px solid var(--fw-line); padding: 0.35rem 0.7rem; font-size: var(--sl-text-sm); }
+	.part span { flex: 1; }
+	.part b { color: var(--fw-glow); }
+	small { color: var(--sl-color-gray-3); }
+</style>

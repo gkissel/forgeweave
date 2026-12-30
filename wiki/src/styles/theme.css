@@ -59,7 +59,7 @@ a.plate small { display: block; color: var(--sl-color-gray-2); font-size: var(--
 .plate img { flex: none; }
 
 /* Chips */
-.chip { display: inline-block; padding: 0.1rem 0.5rem; border: 1px solid var(--fw-line); background: var(--sl-color-gray-6); font-size: var(--sl-text-xs); color: var(--sl-color-gray-1); line-height: 1.6; }
+.chip { display: inline-block; padding: 0.1rem 0.5rem; border: 1px solid var(--fw-line); background: var(--sl-color-gray-6); font-size: var(--sl-text-xs); color: var(--sl-color-gray-1); line-height: 1.6; white-space: nowrap; }
 .chip[hidden] { display: none; }
 .chip.lacks { color: var(--sl-color-gray-3); text-decoration: line-through; border-style: dashed; background: none; }
 .chip.note[data-state='yes'] { border-color: #5e8f3a; color: #b9e08e; }
@@ -179,3 +179,13 @@ th[aria-sort='descending'] button::after { content: ' ▼'; font-size: 0.7em; }
 .not-content a:not([class]) { color: var(--sl-color-text-accent); }
 .not-content .name-cell a, .not-content .parade a { color: var(--sl-color-white); }
 .site-footer.not-content a { color: inherit; }
+
+/* Chinese headings use the system face, which is much larger than the pixel one at the same size. */
+:lang(zh-CN) h1#_top { font-size: clamp(2rem, 6vw, 2.6rem); font-weight: 700; }
+:lang(zh-CN) .sl-markdown-content h2 { font-size: 1.6rem; font-weight: 700; }
+:lang(zh-CN) .sl-markdown-content h3 { font-size: 1.25rem; font-weight: 700; }
+:lang(zh-CN) :is(.sidebar-content .large, .recipe figcaption, a.plate b, .tiers b) { font-size: 1.1rem; font-weight: 700; }
+:lang(zh-CN) .stat-card h3 { font-size: 1.05rem !important; }
+
+/* The default width cuts "Português" short. */
+starlight-lang-select label { --sl-select-width: 8.75em !important; }

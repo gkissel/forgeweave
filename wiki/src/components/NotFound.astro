@@ -1,12 +1,13 @@
 ---
 import Icon from './Icon.astro';
-import { url } from '../lib/data';
+import { site } from '../lib/site';
+const { t, url } = site(Astro);
 const links = [['/materials/', 'Materials'], ['/smeltery/', 'Smeltery'], ['/tools/', 'Tools and weapons'], ['/modifiers/', 'Modifiers'], ['/', 'Home']];
 ---
 <div class="lost not-content">
 	<Icon src="/icons/broken.png" size={128} />
-	<p>This page broke, or it never existed. Try the search at the top, or one of these:</p>
-	<nav>{links.map(([href, label]) => <a class="material-chip" href={url(href!)}>{label}</a>)}</nav>
+	<p>{t('This page broke, or it never existed. Try the search at the top, or one of these:')}</p>
+	<nav>{links.map(([href, label]) => <a class="material-chip" href={url(href!)}>{t(label!)}</a>)}</nav>
 </div>
 <style>
 	.lost { text-align: center; padding: 1rem 0 3rem; }

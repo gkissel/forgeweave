@@ -27,6 +27,17 @@ The build stops when a name, a tag text, a trait number, a config default, a cos
 
 When a material has other numbers on one Minecraft version, its page shows both. When a shared recipe differs, such as a fuel, the build prints a warning and shows the reference version.
 
+## Languages
+
+The wiki is in English, Brazilian Portuguese (`/pt-br/`) and Simplified Chinese (`/zh-cn/`). `src/i18n/languages.json` lists them.
+
+- Names and descriptions come from the mod's language files, `pt_br.json` and `zh_cn.json`. The build takes them from the release tag, plus newer lines from the checkout when the English text they translate has not changed. So a new translation shows up when it lands on `master`, without a release.
+- A text the mod has no translation for stays in English, and its page shows Starlight's notice.
+- The site's own phrases are in `src/i18n/<language>.json`, by their English text. The build stops when a page uses a phrase without a translation.
+- Pages written by hand have a copy in `src/content/docs/<language>/`. A missing copy falls back to English with the notice.
+- `src/data/names.<language>.json` has the game's own names of vanilla items and mobs.
+- Config option texts are English in the mod's files, so that page stays partly in English.
+
 ## Files to edit by hand
 
 - `src/data/names.json`: names of vanilla items that differ from their id, of tags and of other mods.
@@ -53,7 +64,7 @@ It starts the mod's screenshot harness, draws every item the way an inventory sl
 `.github/workflows/wiki.yml` builds and publishes the site at https://gkissel.github.io/forgeweave/:
 
 - after the `Release` workflow finishes, so new numbers appear without anyone touching the wiki;
-- when a change under `wiki/` lands on `master`;
+- when a change under `wiki/` or to a language file of the mod lands on `master`;
 - by hand from the Actions tab.
 
 A pull request that touches `wiki/` builds the site and publishes nothing. A change under `wiki/` alone skips the mod's own CI. If a build fails, the site that is online stays as it was.

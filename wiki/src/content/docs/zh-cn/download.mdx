@@ -1,0 +1,33 @@
+---
+title: 下载
+description: 在哪里下载 Forgeweave，以及每个 Minecraft 版本需要的 NeoForge、Fabric API 和 Java 版本。
+---
+
+import Table from '../../../components/Table.astro';
+import { forLocale } from '../../../lib/site';
+
+export const { meta } = forLocale('zh-cn');
+
+- [Modrinth](https://modrinth.com/mod/forgeweave)
+- [CurseForge](https://www.curseforge.com/projects/1657493)
+- [GitHub](https://github.com/gkissel/forgeweave/releases)，附有每个版本的更新日志（英文）
+
+每个 Minecraft 版本都有单独的文件，请选择与你的游戏相符的那个。客户端和服务器都要安装。
+
+## NeoForge
+
+NeoForge 版不需要其他模组。
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'NeoForge', 'Java']} rows={meta.versions.map((v) => [v.mc, `<a href="https://github.com/gkissel/forgeweave/releases/tag/${v.tag}">${v.mod}</a>`, `${v.neoforge} 或更新`, v.java])} />
+
+## Fabric 测试版
+
+Fabric 版需要 Fabric API。请先阅读[有何不同](/fabric/)。
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, `<a href="https://github.com/gkissel/forgeweave/releases/tag/${v.tag}">${v.mod}</a>`, `${v.api.split('+')[0]} 或更新`])} />
+
+## 各 Minecraft 版本的区别
+
+所有版本的数值都相同。其他版本的材料较少，因为部分材料所属的模组还没有对应版本。
+
+<Table stack={false} head={['Minecraft', { label: '材料', num: true }]} rows={meta.versions.map((v) => [v.mc, meta.counts.perVersion[v.mc]])} />

@@ -1,0 +1,29 @@
+---
+title: Beta para Fabric
+description: O que o beta do Forgeweave para Fabric precisa, para quais versões do Minecraft existe e o que ainda não tem.
+---
+
+import Table from '../../../components/Table.astro';
+import { forLocale } from '../../../lib/site';
+
+export const { meta } = forLocale('pt-br');
+
+O Forgeweave é feito para NeoForge. A versão para Fabric é um beta: faça uma cópia do seu mundo antes de instalar e avise do que quebrar no [GitHub](https://github.com/gkissel/forgeweave/issues).
+
+## O que você precisa
+
+Fabric Loader e [Fabric API](https://modrinth.com/mod/fabric-api). Sem o Fabric API o jogo não abre com o mod. O [Mod Menu](https://modrinth.com/mod/modmenu) é opcional e abre a tela de configuração.
+
+<Table stack={false} head={['Minecraft', 'Forgeweave', 'Fabric Loader', 'Fabric API']} rows={meta.fabric.map((v) => [v.mc, v.mod, `${v.loader} ou mais novo`, `${v.api.split('+')[0]} ou mais novo`])} />
+
+[Baixe os arquivos do Fabric no Modrinth](https://modrinth.com/mod/forgeweave/versions?l=fabric).
+
+## O que muda
+
+- Tem o conteúdo do Forgeweave {meta.fabric[0].mod.split('-')[0]}. Esta wiki descreve o {meta.versions[0].mod}, então ferramentas de diamante, armadura de madeira e de pedra e níveis em flechas estão aqui, mas ainda não no beta.
+- Não há materiais nem funções de mods que não existem para Fabric, como Mekanism, Create ou Applied Energistics 2.
+- Não há cenas do Ponder.
+- Um datapack não consegue mudar onde os nossos minérios aparecem.
+- Computadores do CC:Tweaked controlam a fundição, mas não movem fluidos dos nossos tanques.
+
+Itens e dados salvos têm os mesmos ids do NeoForge.

@@ -1,6 +1,6 @@
 ---
 // One slot of a crafting grid. Where several items fit, it shows them in turn.
-import { url } from '../lib/data';
+import { asset, site } from '../lib/site';
 type Option = { name: string; icon: string | null };
 interface Props { item: (Option & { options?: Option[] | null; count?: number }) | null }
 const { item } = Astro.props;
@@ -8,9 +8,9 @@ const options = item?.options ?? (item?.icon ? [item] : []);
 ---
 <span class="cell" title={item?.name} data-turns={options.length > 1 ? options.length : undefined}>
 	{options.map((o, i) => (
-		<img src={url(o.icon!)} width="64" height="64" alt={i === 0 ? item!.name : ''} loading="lazy" decoding="async" style={options.length > 1 ? `--turn:${i}` : undefined} />
+		<img src={asset(o.icon!)} width="64" height="64" alt={i === 0 ? item!.name : ''} loading="lazy" decoding="async" style={options.length > 1 ? `--turn:${i}` : undefined} />
 	))}
 	{item && options.length === 0 && <small>{item.name}</small>}
-	{options.length > 1 && <i aria-hidden="true">any</i>}
+	{options.length > 1 && <i aria-hidden="true">{site(Astro).t('any')}</i>}
 	{(item?.count ?? 1) > 1 && <b>{item!.count}</b>}
 </span>
