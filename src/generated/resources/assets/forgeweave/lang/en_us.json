@@ -1017,6 +1017,8 @@
   "forgeweave.configuration.surgeboundMiningSpeedPerLevel": "Surgebound Mining Speed per Level",
   "forgeweave.configuration.surgeboundNitroCapacityMultiplier": "Surgebound Nitro Capacity Multiplier",
   "forgeweave.configuration.surgeboundNitroMiningSpeedMultiplier": "Surgebound Nitro Mining Speed Multiplier",
+  "forgeweave.configuration.throwAnimations": "Throwing Animations",
+  "forgeweave.configuration.throwAnimations.tooltip": "If true, the trident, kunai, francisca and shuriken have animations of their own, and first person shows the arm that holds them. Set to false to hold them the way vanilla would.",
   "forgeweave.configuration.throwingWeapons": "Kunai and Throwing Axe",
   "forgeweave.configuration.tierChangeAnimation": "Tier Change Animation",
   "forgeweave.configuration.tierChangeAnimation.tooltip": "What you see and hear while a smeltery's walls change to a new tier. Full runs molten metal through the joints and recasts the bricks. Reduced fades each block to its new look, with no glow, sparks or sound. Off changes each block at once.",
