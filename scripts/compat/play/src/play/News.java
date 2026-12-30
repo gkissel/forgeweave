@@ -1,5 +1,6 @@
 package play;
 
+import static play.Bot.check;
 import static play.Bot.item;
 
 import net.minecraft.client.CameraType;
