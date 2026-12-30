@@ -279,6 +279,10 @@ neoForge {
             if (project.hasProperty('harnessAoeOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_aoe_only', 'true'
             }
+            // -PharnessTridentOnly: capture the trident beside vanilla's and exit.
+            if (project.hasProperty('harnessTridentOnly')) {
+                systemProperty 'forgeweave.screenshot_harness_trident_only', 'true'
+            }
             // -PharnessNightVisionOnly: capture the Night Vision helmet in a dark room and exit.
             if (project.hasProperty('harnessNightVisionOnly')) {
                 systemProperty 'forgeweave.screenshot_harness_night_vision_only', 'true'

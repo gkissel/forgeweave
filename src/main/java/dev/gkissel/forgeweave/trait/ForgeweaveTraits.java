@@ -117,6 +117,7 @@ import dev.gkissel.forgeweave.combat.PotionEffectOnHitSeam;
 import dev.gkissel.forgeweave.combat.Protection;
 import dev.gkissel.forgeweave.combat.ReduceTargetHealing;
 import dev.gkissel.forgeweave.combat.Shot;
+import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.combat.StackingHitBonus;
 import dev.gkissel.forgeweave.combat.SecondaryDamage;
 import dev.gkissel.forgeweave.combat.ShortenInvulnerability;
@@ -4223,7 +4224,7 @@ public final class ForgeweaveTraits {
      * insatiable's durability cost is the stack size <em>after</em> the hit that just grew it, so a hit
      * crossing a stack multiple of 3 pays its own extra cost. The damage event driving on-hit fires
      * earlier than {@code postHurtEnemy}, so moving the call would quietly change what a first hit
-     * costs. An arrow or a shuriken has no {@code postHurtEnemy}, so for those both run here, in the same
+     * costs. An arrow or a thrown weapon has no {@code postHurtEnemy}, so for those both run here, in the same
      * order, as upstream's {@code attackEntity} does for a projectile.
      *
      * @param traits the traits of the stack the seams were looked up on. {@link CombatHit#weapon} is
@@ -4266,7 +4267,7 @@ public final class ForgeweaveTraits {
                 trait.afterHit(weapon, hit.level(), attacker, hit.target());
                 durability += trait.attackDurabilityBonus(weapon);
             }
-            if (durability > 0 && weapon.getItem() instanceof BowItem) {
+            if (durability > 0 && !(weapon.getItem() instanceof AmmoToolItem)) {
                 weapon.hurtAndBreak(durability, hit.level(), attacker, broken -> {});
             }
         }
@@ -4280,10 +4281,11 @@ public final class ForgeweaveTraits {
         }
     }
 
-    /** Whether the hit is an arrow's or a shuriken's, so nothing calls {@code ToolItem#postHurtEnemy} for it. */
+    /** Whether the hit is an arrow's or a thrown weapon's, so nothing calls {@code ToolItem#postHurtEnemy} for it. */
     private static boolean isShot(CombatHit hit) {
         return hit.isProjectile()
-                && (hit.weapon().getItem() instanceof BowItem || hit.weapon().getItem() instanceof AmmoToolItem);
+                && (hit.weapon().getItem() instanceof BowItem || hit.weapon().getItem() instanceof AmmoToolItem
+                        || hit.source().getDirectEntity() instanceof ThrownToolEntity);
     }
 
     /** The {@link TraitsSeam} of {@code stack}'s own traits. Public so a GameTest can drive it alone. */
