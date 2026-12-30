@@ -47,16 +47,15 @@ jobs:
         with:
           persist-credentials: false
 
-      # The pnpm version comes from packageManager in wiki/package.json.
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          package_json_file: wiki/package.json
-
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+
+      # Corepack comes with Node and checks pnpm against the hash in wiki/package.json, so no
+      # third-party action is needed.
+      - name: Set up pnpm
+        run: corepack enable pnpm
 
       - name: Install the locked dependencies
         working-directory: wiki
