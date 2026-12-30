@@ -4027,7 +4027,7 @@
   "trait.forgeweave.slimey_blue.name": "Slimey",
   "trait.forgeweave.slimey_green.description": "Eww, gooey! A 0.33% chance per effective block break or kill to spawn a little slime.",
   "trait.forgeweave.slimey_green.name": "Slimey",
-  "trait.forgeweave.slow_current.description": "Holds back %s%% of every blow per piece worn, %s%% with a full set, and lets it through over the next %s seconds. Taking the armor off does not stop it.",
+  "trait.forgeweave.slow_current.description": "Holds back %s%% of every blow per piece worn, %s%% with a full set, and lets it through over the next %s seconds. Taking the armor off does not stop it. Poison, hunger, fire and falls arrive whole.",
   "trait.forgeweave.slow_current.name": "Slow Current",
   "trait.forgeweave.solar_recharge.description": "Refills the item's energy buffer at 40 FE a second while the holder stands in daylight. It does nothing on an item with no buffer.",
   "trait.forgeweave.solar_recharge.name": "Solar Recharge",

@@ -4027,7 +4027,7 @@
   "trait.forgeweave.slimey_blue.name": "Gosmento",
   "trait.forgeweave.slimey_green.description": "Eca, que grude! 0.33% de chance por bloco quebrado com a ferramenta certa ou por abate de surgir um pequeno slime.",
   "trait.forgeweave.slimey_green.name": "Gosmento",
-  "trait.forgeweave.slow_current.description": "Segura %s%% de cada golpe por peça vestida, %s%% com o conjunto completo, e deixa passar ao longo dos %s segundos seguintes. Tirar a armadura não impede.",
+  "trait.forgeweave.slow_current.description": "Segura %s%% de cada golpe por peça vestida, %s%% com o conjunto completo, e deixa passar ao longo dos %s segundos seguintes. Tirar a armadura não impede. Veneno, fome, fogo e queda chegam inteiros.",
   "trait.forgeweave.slow_current.name": "Corrente Lenta",
   "trait.forgeweave.solar_recharge.description": "Recarrega a reserva de energia do item a 40 FE por segundo enquanto você está sob a luz do dia. Não faz nada em um item sem reserva.",
   "trait.forgeweave.solar_recharge.name": "Recarga Solar",

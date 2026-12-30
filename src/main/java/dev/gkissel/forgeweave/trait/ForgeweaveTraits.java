@@ -4655,6 +4655,14 @@ public final class ForgeweaveTraits {
         return bonus;
     }
 
+    /**
+     * {@code ticks} of winding up a throw, shortened by {@link Trait#wielderSpeedBonus}. For a weapon that
+     * is held and let go: ask with the same {@code ticks} for the throw itself and for the pose.
+     */
+    public static int windUpTicks(ItemStack stack, LivingEntity wielder, int ticks) {
+        return wielder instanceof Player player ? Mth.ceil(ticks / (1.0F + wielderSpeedBonus(stack, player))) : ticks;
+    }
+
     private static final ResourceLocation WIELDER_ATTACK_SPEED_ID = id("wielder_attack_speed");
 
     /**
@@ -4736,10 +4744,25 @@ public final class ForgeweaveTraits {
         return shorter;
     }
 
-    /** What is left of the exhaustion after the wearer's {@link Trait#exhaustionCut}, called from {@code PlayerMixin}. */
+    /**
+     * What is left of the exhaustion of something the wearer did after their {@link Trait#exhaustionCut}.
+     * Called where a player sprints, jumps, swims, attacks or mines ({@code PlayerMixin},
+     * {@code ServerPlayerMixin}, {@code BlockMixin}) and by our own moves. Hunger, a blow taken and natural
+     * healing never ask.
+     */
     public static float exhaustion(Player wearer, float amount) {
         return amount <= 0.0F || wearer.level().isClientSide() ? amount
                 : amount * (1.0F - wornShare(wearer, (piece, trait) -> trait.exhaustionCut(piece, wearer)));
+    }
+
+    /**
+     * Whether somebody or something struck: an attacker, a projectile or an explosion. Poison, Wither,
+     * hunger, fire, a fall and drowning are none, and must not be held back: poison and hunger look at the
+     * health that is left to know when to stop, and a part still to come would kill after they did.
+     */
+    private static boolean isBlow(DamageSource source) {
+        return source.getEntity() != null || source.getDirectEntity() != null
+                || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION);
     }
 
     /** Called from {@code CombatSeams#onDamageWorn}: every {@link Trait#settledDamage}, then every {@link Trait#delayedShare}. */
@@ -4757,8 +4780,9 @@ public final class ForgeweaveTraits {
             }
         }
         damage = Math.max(0.0F, damage);
-        float delayed = damage * wornShare(wearer, (piece, trait) -> trait.delayedShare());
-        if (delayed > 0.0F && delayTicks > 0) {
+        float delayed = delayTicks > 0 && isBlow(source)
+                ? damage * wornShare(wearer, (piece, trait) -> trait.delayedShare()) : 0.0F;
+        if (delayed > 0.0F) {
             DamageDebt.owe(wearer, delayed, delayTicks, source.getEntity());
             damage -= delayed;
         }

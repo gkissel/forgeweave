@@ -123,7 +123,6 @@ public final class CombatSeams {
      */
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         pendingOverflow = null;
-        pendingLeast = null;
         pendingArmorBlow = null;
         if (event.getSource().is(DamageDebt.DELAYED)) {
             return; // the rest of a blow that has been through here once
@@ -131,9 +130,7 @@ public final class CombatSeams {
         float penetration = weaponPass(event);
         float sent = event.getAmount();
         defensePass(event);
-        if (pendingLeast != null) {
-            pendingLeast = pendingLeast.taken(sent, event.getAmount());
-        }
+        LEAST_BLOWS.computeIfPresent(event.getContainer(), (container, least) -> least.taken(sent, event.getAmount()));
         armorPoints(event, penetration);
     }
 
@@ -167,7 +164,7 @@ public final class CombatSeams {
             event.setAmount(damage);
         }
         if (least > 0.0F) {
-            pendingLeast = new LeastBlow(event.getSource(), least, 0.0F, 0.0F, 0.0F);
+            LEAST_BLOWS.put(event.getContainer(), new LeastBlow(least, 0.0F, 0.0F, 0.0F));
         }
         return Mth.clamp(penetration, 0.0F, 1.0F);
     }
@@ -179,24 +176,25 @@ public final class CombatSeams {
      * @param left the same after what the target's Forgeweave gear does before armor
      * @param settled the blow after armor, enchantments and effects, before any other mod's say in it
      */
-    private record LeastBlow(DamageSource source, float share, float sent, float left, float settled) {
+    private record LeastBlow(float share, float sent, float left, float settled) {
         LeastBlow taken(float sent, float left) {
-            return new LeastBlow(source, share, sent, left, settled);
+            return new LeastBlow(share, sent, left, settled);
         }
 
         LeastBlow settled(float settled) {
-            return new LeastBlow(source, share, sent, left, settled);
+            return new LeastBlow(share, sent, left, settled);
         }
     }
 
-    @Nullable
-    private static LeastBlow pendingLeast;
+    /**
+     * By the blow, which NeoForge gives a container of its own, and not one remembered blow: a target that
+     * strikes back does so while the blow on it is still being worked out. Weak, for a blow that is refused.
+     */
+    private static final Map<DamageContainer, LeastBlow> LEAST_BLOWS = new MapMaker().weakKeys().makeMap();
 
     /** Registered at the highest priority in {@code Forgeweave}: see {@link LeastBlow#settled}. */
     public static void onDamageSettled(LivingDamageEvent.Pre event) {
-        if (pendingLeast != null) {
-            pendingLeast = pendingLeast.source() == event.getSource() ? pendingLeast.settled(event.getNewDamage()) : null;
-        }
+        LEAST_BLOWS.computeIfPresent(event.getContainer(), (container, least) -> least.settled(event.getNewDamage()));
     }
 
     /**
@@ -204,11 +202,9 @@ public final class CombatSeams {
      * a shield and the invulnerability window took. A blow that is down to nothing was refused and stays
      * so, and one that another mod has lowered since armor is left alone: that is the target's own limit.
      */
-    private static void raiseToLeast(LivingDamageEvent.Pre event) {
-        LeastBlow least = pendingLeast;
-        pendingLeast = null;
+    private static void raiseToLeast(LivingDamageEvent.Pre event, LeastBlow least) {
         float damage = event.getNewDamage();
-        if (least == null || least.source() != event.getSource() || least.left() <= 0.0F || damage <= 0.0F) {
+        if (least.left() <= 0.0F || damage <= 0.0F) {
             return;
         }
         DamageContainer container = event.getContainer();
@@ -422,12 +418,12 @@ public final class CombatSeams {
      * by the next; the identity check is only there so it can never leak onto another entity.
      */
     public static void onDamagePre(LivingDamageEvent.Pre event) {
-        boolean limited = pendingLeast != null && event.getNewDamage() < pendingLeast.settled() - 1.0E-4F;
+        LeastBlow least = LEAST_BLOWS.remove(event.getContainer());
+        boolean limited = least != null && event.getNewDamage() < least.settled() - 1.0E-4F;
         settleArmorBlow(event);
-        if (limited) {
-            pendingLeast = null;
+        if (least != null && !limited) {
+            raiseToLeast(event, least);
         }
-        raiseToLeast(event);
     }
 
     private static void settleArmorBlow(LivingDamageEvent.Pre event) {

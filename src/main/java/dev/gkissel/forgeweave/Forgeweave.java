@@ -275,6 +275,7 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, CombatSeams::onDamageSettled);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatSeams::onDamageWorn);
         NeoForge.EVENT_BUS.addListener(DamageDebt::onEntityTickPost);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DamageDebt::onUseTotem);
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onPlayerTickPost);
         // #680 -- crystalstrike's knockback-angle snap on the wearer (ModifierEvents#onKnockback).
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onArmorKnockback);

@@ -1149,8 +1149,8 @@ Cataclysm and Born in Chaos give their metals no `c:` tags, so the nugget and bl
 | Undeniable | At least 50% of a blow gets past armor and effects, and at least 50% of the mining speed is left under water, in the air or with Mining Fatigue | 25% against players. No say against an immunity, a shield or a limit another mod sets |
 | Fifth Heat | Every 5th full blow deals 15 damage to up to 6 enemies within 3 blocks | Once every 3 seconds. Cold 6 seconds after the last blow. No bonus raises it and it runs no trait |
 | Waning I, II, III | Harmful effects run out 5, 8 or 12% sooner per piece | Not an effect with no cure or no end |
-| Long Road | What you do costs 15% less food per piece | Natural healing costs the same |
-| Slow Current | 8% of a blow per piece comes over the next 4 seconds | It is all paid: with the armor off, after a relog and in another dimension. Only death clears it |
+| Long Road | What you do costs 15% less food per piece | Sprinting, jumping, swimming, mining and attacking. Hunger, a blow taken and natural healing cost the same |
+| Slow Current | 8% of a blow per piece comes over the next 4 seconds | Only what an attacker, a projectile or an explosion deals, not poison, hunger, fire or a fall. It is all paid: with the armor off, after a relog and in another dimension. Only death and a totem clear it |
 | Unbowed | The part of a blow above half the max health is cut by 25% per piece | Not the void, `/kill` or `/damage` |
 | Flashpoint | A blow that leaves less than 40% health throws the enemies within 5 blocks back and burns them for 5 seconds | Ready again after 120 seconds, 30 sooner per further piece. Bosses are not thrown |
 

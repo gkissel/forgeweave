@@ -4027,7 +4027,7 @@
   "trait.forgeweave.slimey_blue.name": "史莱姆态",
   "trait.forgeweave.slimey_green.description": "呃，黏糊糊的！每次有效破坏方块或击杀有 0.33% 的几率生成一只小史莱姆。",
   "trait.forgeweave.slimey_green.name": "史莱姆态",
-  "trait.forgeweave.slow_current.description": "每穿戴一件，暂缓每次打击 %s%% 的伤害，全套为 %s%%，并在接下来的 %s 秒内逐步承受。脱下护甲也无法避免。",
+  "trait.forgeweave.slow_current.description": "每穿戴一件，暂缓每次打击 %s%% 的伤害，全套为 %s%%，并在接下来的 %s 秒内逐步承受。脱下护甲也无法避免。中毒、饥饿、火焰和摔落伤害不会被暂缓。",
   "trait.forgeweave.slow_current.name": "缓流",
   "trait.forgeweave.solar_recharge.description": "持有者处于日光下时，以每秒 40 FE 为物品的能量缓冲充能。对没有能量缓冲的物品无效。",
   "trait.forgeweave.solar_recharge.name": "日光充能",

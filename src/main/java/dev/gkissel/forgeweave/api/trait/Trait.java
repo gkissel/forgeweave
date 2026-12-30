@@ -478,7 +478,10 @@ public interface Trait {
         return 0.0F;
     }
 
-    /** The share this worn piece takes off the exhaustion of what the wearer does, added up across the pieces. */
+    /**
+     * The share this worn piece takes off the exhaustion of what the wearer does, added up across the
+     * pieces: sprinting, jumping, swimming, mining and attacking.
+     */
     default float exhaustionCut(ItemStack piece, Player wearer) {
         return 0.0F;
     }
@@ -494,7 +497,10 @@ public interface Trait {
         return damage;
     }
 
-    /** The share of a settled blow this worn piece holds back for {@link #delayTicks}, added up across the pieces. */
+    /**
+     * The share of a settled blow this worn piece holds back for {@link #delayTicks}, added up across the
+     * pieces. Only for damage that somebody or something struck, not for poison, hunger, fire or a fall.
+     */
     default float delayedShare() {
         return 0.0F;
     }

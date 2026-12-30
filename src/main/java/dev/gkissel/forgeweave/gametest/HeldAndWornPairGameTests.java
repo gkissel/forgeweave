@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -59,6 +60,7 @@ import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.tool.ForgeweaveAttachments;
 import dev.gkissel.forgeweave.tool.ToolStats;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
+import dev.gkissel.forgeweave.trait.ShockingCharge;
 
 /**
  * The ten traits of issue #1735, each at its shipped numbers, with the worst case the maintainer approved.
@@ -194,6 +196,8 @@ public class HeldAndWornPairGameTests {
         player.tick();
         near(helper, (float) player.getAttributeValue(Attributes.ATTACK_SPEED), (float) attack, "another tool in hand");
         ItemStack shuriken = tool(ForgeweaveItems.TOOL_SHURIKEN.get(), "unladen");
+        helper.assertValueEqual(ForgeweaveTraits.windUpTicks(shuriken, player, 15), 13, "ticks to wind up a throw of 15");
+        helper.assertValueEqual(ForgeweaveTraits.windUpTicks(tool(), player, 15), 15, "and without the trait");
         player.setItemInHand(InteractionHand.MAIN_HAND, shuriken);
         int ticks = 0;
         for (int i = 0; i < 20000; i++) {
@@ -283,6 +287,24 @@ public class HeldAndWornPairGameTests {
         Player victim = helper.makeMockPlayer(GameType.SURVIVAL);
         victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 3));
         near(helper, struck(player, victim), BLOW * 0.25F, "a player with Resistance IV");
+        discard(target);
+        helper.succeed();
+    }
+
+    /** A target that strikes back while it is being struck does not take the share away. */
+    @GameTest(template = "empty")
+    public static void undeniableHoldsAgainstATargetThatStrikesBack(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool("undeniable"));
+        Mob target = dummy(helper, EntityType.HUSK, 2);
+        ItemStack shell = piece(EquipmentSlot.CHEST, 1000, "static_shell");
+        shell.set(ForgeweaveDataComponents.SHOCKING_CHARGE.get(),
+                new ShockingCharge(ShockingCharge.FULL, target.getX(), target.getY(), target.getZ()));
+        target.setItemSlot(EquipmentSlot.CHEST, shell);
+        target.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 3));
+        player.setHealth(player.getMaxHealth());
+        near(helper, struck(player, target), BLOW * 0.5F, "Resistance IV and a charged Static Shell");
+        helper.assertTrue(player.getHealth() < player.getMaxHealth(), "the shell must have struck back, or this proves nothing");
         discard(target);
         helper.succeed();
     }
@@ -488,20 +510,43 @@ public class HeldAndWornPairGameTests {
 
     // -------------------------------------------------------------------------------- Long Road
 
-    /** 15% less exhaustion a piece, 60% with a set; what healing asks for stays the same. */
+    /** 15% less for what the wearer does, 60% with a set; hunger, blows taken and healing ask for as much as ever. */
     @GameTest(template = "empty")
     public static void longRoadSavesFood(GameTestHelper helper) {
-        for (int pieces = 0; pieces <= 4; pieces++) {
-            Player player = wearing(helper, pieces, "long_road");
-            float before = player.getFoodData().getExhaustionLevel();
-            player.causeFoodExhaustion(1.0F);
-            near(helper, player.getFoodData().getExhaustionLevel() - before, 1.0F - 0.15F * pieces, pieces + " pieces");
+        Mob attacker = dummy(helper, EntityType.HUSK, 2);
+        BlockPos block = new BlockPos(5, 2, 5);
+        for (int pieces : new int[] {0, 1, 4}) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(GameType.SURVIVAL);
+            dress(player, pieces, "long_road");
+            float share = 1.0F - 0.15F * pieces;
+            String set = " with " + pieces + " pieces";
+            player.setSprinting(true);
+            spent(helper, player, 0.2F * share, "a sprinting jump" + set, player::jumpFromGround);
+            player.setOnGround(true);
+            spent(helper, player, 10 * 0.1F * share, "10 blocks of sprinting" + set, () -> player.checkMovementStatistics(10.0, 0.0, 0.0));
+            helper.setBlock(block, Blocks.DIRT);
+            spent(helper, player, 0.005F * share, "a mined block" + set, () -> player.gameMode.destroyBlock(helper.absolutePos(block)));
+            spent(helper, player, 0.1F * share, "an attack" + set, () -> {
+                heal(attacker);
+                player.attack(attacker);
+            });
+
+            spent(helper, player, 0.005F, "a tick of Hunger" + set, () -> MobEffects.HUNGER.value().applyEffectTick(player, 0));
+            Player struck = wearing(helper, pieces, "long_road");
+            spent(helper, struck, 0.1F, "a blow taken" + set, () -> struck.hurt(helper.getLevel().damageSources().mobAttack(attacker), 1.0F));
+            spent(helper, player, 1.0F, "natural healing" + set, () -> player.getFoodData().addExhaustion(1.0F));
+            player.discard();
         }
-        Player player = wearing(helper, 4, "long_road");
-        float before = player.getFoodData().getExhaustionLevel();
-        player.getFoodData().addExhaustion(1.0F);
-        near(helper, player.getFoodData().getExhaustionLevel() - before, 1.0F, "natural healing");
+        discard(attacker);
         helper.succeed();
+    }
+
+    private static void spent(GameTestHelper helper, Player player, float expected, String what, Runnable action) {
+        player.getFoodData().setExhaustion(0.0F);
+        action.run();
+        float exhaustion = player.getFoodData().getExhaustionLevel();
+        helper.assertTrue(Math.abs(exhaustion - expected) < 1.0E-4F, what + ": expected " + expected + ", got " + exhaustion);
     }
 
     // -------------------------------------------------------------------------------- Slow Current
@@ -581,6 +626,59 @@ public class HeldAndWornPairGameTests {
         }).thenExecuteAfter(100, () -> {
             near(helper, lost(shielded), BLOW, "all of it once it can be hurt again");
             discard(attacker, absorbing, shielded, saved, doomed);
+        }).thenSucceed();
+    }
+
+    /** Only a blow is held back: poison still stops at half a heart, hunger at one, and none of it can kill later. */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void slowCurrentHoldsBackBlowsOnly(GameTestHelper helper) {
+        Mob attacker = dummy(helper, EntityType.HUSK, 1);
+        Mob poisoned = dummy(helper, EntityType.CREEPER, 4); // not undead, or poison does nothing
+        dress(poisoned, 4, "slow_current");
+        poisoned.setHealth(3.0F);
+        poisoned.addEffect(new MobEffectInstance(MobEffects.POISON, 150, 2));
+        Mob wearer = dressed(helper, 3);
+        DamageSources sources = helper.getLevel().damageSources();
+        for (DamageSource slow : List.of(sources.magic(), sources.wither(), sources.starve(), sources.drown(), sources.onFire(),
+                sources.inFire(), sources.lava(), sources.fall(), sources.freeze(), sources.cactus())) {
+            near(helper, taken(wearer, slow, BLOW), BLOW, slow.getMsgId() + " arrives whole");
+            near(helper, debt(wearer), 0.0F, slow.getMsgId() + " leaves nothing for later");
+        }
+        AbstractArrow arrow = ((ArrowItem) Items.ARROW).createArrow(helper.getLevel(), new ItemStack(Items.ARROW), attacker, null);
+        for (DamageSource blow : List.of(sources.mobAttack(attacker), sources.arrow(arrow, null), sources.arrow(arrow, attacker),
+                sources.explosion(null, null), sources.explosion(attacker, attacker), sources.indirectMagic(attacker, attacker))) {
+            near(helper, taken(wearer, blow, BLOW), 6.8F, blow.getMsgId() + " is a blow");
+        }
+        helper.startSequence().thenIdle(160).thenExecute(() -> {
+            helper.assertTrue(poisoned.isAlive(), "poison must not kill");
+            near(helper, poisoned.getHealth(), 1.0F, "health after poison");
+            discard(attacker, poisoned, wearer);
+        }).thenSucceed();
+    }
+
+    /** A totem takes all that was still to come with it, whether the blow itself or a late part of one spends it. */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void aTotemForgivesTheDebt(GameTestHelper helper) {
+        Mob attacker = dummy(helper, EntityType.HUSK, 1);
+        DamageSource source = helper.getLevel().damageSources().mobAttack(attacker);
+        Mob atOnce = dressed(helper, 3);
+        Mob later = dressed(helper, 5);
+        for (Mob mortal : List.of(atOnce, later)) {
+            mortal.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20.0);
+            mortal.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+        }
+        helper.startSequence().thenExecute(() -> {
+            heal(atOnce);
+            atOnce.hurt(source, 40.0F);
+            helper.assertTrue(atOnce.isAlive() && atOnce.getMainHandItem().isEmpty(), "the totem answers the blow");
+            near(helper, debt(atOnce), 0.0F, "what the blow still owed");
+            heal(later);
+            later.hurt(source, 29.0F);
+            helper.assertFalse(later.getMainHandItem().isEmpty(), "20 health stand a blow of 29 without the totem");
+        }).thenExecuteAfter(25, () -> {
+            helper.assertTrue(later.isAlive() && later.getMainHandItem().isEmpty(), "the totem answers the late part");
+            near(helper, debt(later), 0.0F, "what was still to come");
+            discard(attacker, atOnce, later);
         }).thenSucceed();
     }
 

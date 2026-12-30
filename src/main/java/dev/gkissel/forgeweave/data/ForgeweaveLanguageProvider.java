@@ -5242,7 +5242,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.long_road.name", "Long Road");
         add("trait.forgeweave.long_road.description", "Sprinting, jumping, swimming, mining and fighting cost %s%% less food per piece worn, %s%% with a full set. Healing costs the same.");
         add("trait.forgeweave.slow_current.name", "Slow Current");
-        add("trait.forgeweave.slow_current.description", "Holds back %s%% of every blow per piece worn, %s%% with a full set, and lets it through over the next %s seconds. Taking the armor off does not stop it.");
+        add("trait.forgeweave.slow_current.description", "Holds back %s%% of every blow per piece worn, %s%% with a full set, and lets it through over the next %s seconds. Taking the armor off does not stop it. Poison, hunger, fire and falls arrive whole.");
         add("trait.forgeweave.unbowed.name", "Unbowed");
         add("trait.forgeweave.unbowed.description", "The part of a blow above %s%% of your max health is cut by %s%% per piece worn. With a full set no blow takes more than %s%%.");
         add("trait.forgeweave.flashpoint.name", "Flashpoint");
