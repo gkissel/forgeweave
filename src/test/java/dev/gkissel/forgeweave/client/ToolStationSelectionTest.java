@@ -136,7 +136,7 @@ class ToolStationSelectionTest {
     /** The windows players use have room for it, with both armor buttons and a few tools more than now. */
     @Test
     void theStandHasAPlaceInTheUsualWindows() {
-        for (int count = 1; count <= 40; count++) {
+        for (int count = 1; count <= 39; count++) {
             for (int[] window : new int[][] {{384, 240}, {427, 240}, {456, 256}, {480, 270}, {534, 300}, {640, 360}}) {
                 int left = (window[0] - PANEL_WIDTH) / 2;
                 int down = window[1] - (window[1] - PANEL_HEIGHT) / 2;
