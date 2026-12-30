@@ -268,4 +268,16 @@ class BookTextFitTest {
                             + "px index column");
         }
     }
+
+    /** The title of the Tool Station and the Tool Forge shares its row with the name field. */
+    @ParameterizedTest
+    @MethodSource("languages")
+    void everyStationTitleEndsBeforeTheNameField(String language) throws IOException {
+        load(language);
+        int room = ToolStationScreen.NAME_FIELD_X - 2 - 8; // the field's frame, and vanilla's titleLabelX
+        for (String key : List.of("gui.forgeweave.tool_station.title", "gui.forgeweave.tool_forge.title")) {
+            String title = lang.get(key).getAsString();
+            assertTrue(width(title) <= room, "\"" + title + "\" is " + width(title) + " wide, the row has " + room);
+        }
+    }
 }

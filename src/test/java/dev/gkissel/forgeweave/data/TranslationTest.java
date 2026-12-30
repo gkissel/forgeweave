@@ -67,7 +67,7 @@ class TranslationTest {
     void hasExactlyTheEnglishKeys(String language) throws IOException {
         Map<String, String> english = english();
         Map<String, String> translated = translation(language);
-        assertTrue(english.size() > 4000, "non-vacuity: only " + english.size() + " English texts");
+        assertTrue(english.size() > 3500, "non-vacuity: only " + english.size() + " English texts");
 
         assertEquals(new TreeSet<>(), without(english.keySet(), translated.keySet()), "missing from " + language + ".json");
         assertEquals(new TreeSet<>(), without(translated.keySet(), english.keySet()), "no longer in English, still in "

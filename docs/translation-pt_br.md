@@ -65,11 +65,12 @@ and is what the Portuguese files of Tinkers' Construct have called it for years.
 | English | Portuguese |
 | --- | --- |
 | Tool Station, Tool Forge | Estação de Ferramentas, Forja de Ferramentas |
-| Part Builder | Montador de Partes |
+| Their screens' titles | Estação, Forja (the row has 60 pixels) |
+| Part Builder | Entalhador de Peças |
 | Crafting Station | Estação de Fabricação |
 | Stencil Table | Mesa de Padrões |
 | Pattern, blank pattern | Padrão, padrão em branco |
-| Pattern Chest, Part Chest | Baú de Padrões, Baú de Partes |
+| Pattern Chest, Part Chest | Baú de Padrões, Baú de Peças |
 | Modifier Worktable | Bancada de Modificadores |
 | Drying Rack | Varal de Secagem |
 | Tool Planner, blueprint | Planejador de Ferramentas, projeto |
@@ -77,8 +78,10 @@ and is what the Portuguese files of Tinkers' Construct have called it for years.
 
 ## Tools, parts and armor
 
-A tool or armor **part** is a "parte" and an armor **piece** a "peça", because the two meet in the same
-sentences.
+A tool or armor **part** is a "peça". An armor **piece** is never one: it is an "item de armadura", or an
+"item vestido" where the text counts what is worn. The two meet in the same sentences ("Um item de armadura
+leve tem duas peças"), so do not mix them. "Parte" is only a share or a portion ("Parte da fundição não está
+carregada").
 
 | English | Portuguese |
 | --- | --- |
@@ -105,11 +108,11 @@ sentences.
 | Trait | Traço | |
 | Modifier, modifier slot | Modificador, slot de modificador | |
 | Mining level | Nível de mineração | |
-| Overslime | Slimebilidade | slime + durabilidade, from Tinkers' Construct 3 |
+| Overslime | Camada de Slime | feminine; lower case inside a sentence |
 | Embossing, embossment | Gravação; the verb is "gravar" | |
 | Fortified | Fortificado | |
 | Socket | Encaixe | |
 | Armor toughness | Resistência da armadura | vanilla's word |
 | Knockback resistance | Resistência à repulsão | vanilla's word |
-| Per piece worn, full set | Por peça vestida, no conjunto completo | |
+| Per piece worn, full set | Por item vestido, no conjunto completo | |
 | `-ward` traits | `Guarda-` | Guarda-Fogo, Guarda-Raio, Guarda-Veneno |

@@ -268,13 +268,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         return menu.isForge() ? BUTTON_METAL_V : BUTTON_V;
     }
 
-    private static final int NAME_FIELD_X = 70;
+    static final int NAME_FIELD_X = 70;
     private static final int NAME_FIELD_Y = 7;
     private static final int NAME_FIELD_W = 92;
     private static final int NAME_FIELD_H = 12;
     private static final int NAME_MAX_LENGTH = 40;
-    /** Vanilla's own container label grey. */
-    private static final int LABEL_COLOR = 0x404040;
 
     private static final float GHOST_ALPHA = 0.4F;
     private static final float COVER_ALPHA = 0.82F;
@@ -945,25 +943,9 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
         return areas;
     }
 
-    /** The title ends where the name field starts, so a language with a longer name has it cut there. */
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, PlannerWidgets.fit(font, title, titleRoom()), titleLabelX, titleLabelY, LABEL_COLOR, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
-    }
-
-    private int titleRoom() {
-        return NAME_FIELD_X - 2 - titleLabelX;
-    }
-
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderTooltip(graphics, mouseX, mouseY);
-        if (font.width(title) > titleRoom()
-                && isHovering(titleLabelX, titleLabelY, titleRoom(), font.lineHeight, mouseX, mouseY)) {
-            graphics.renderTooltip(font, title, mouseX, mouseY);
-            return;
-        }
         List<Integer> tabs = menu.visibleTabs();
         for (int slot = pageFrom(); slot < pageTo(); slot++) {
             if (isHovering(grid.x(slot), grid.y(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY)) {
