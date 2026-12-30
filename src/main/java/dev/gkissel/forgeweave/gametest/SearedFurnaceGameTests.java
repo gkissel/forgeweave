@@ -413,7 +413,7 @@ public class SearedFurnaceGameTests {
         return helper.getBlockEntity(CORE_POS, SearedFurnaceBlockEntity.class);
     }
 
-    private static SearedFurnaceBlockEntity lavaFuelledFurnace(GameTestHelper helper) {
+    static SearedFurnaceBlockEntity lavaFuelledFurnace(GameTestHelper helper) {
         buildFurnace(helper, 1, 1, 1);
         SearedFurnaceBlockEntity furnace = placeController(helper);
         SearedTankBlockEntity tank = helper.getBlockEntity(TANK_POS, SearedTankBlockEntity.class);
