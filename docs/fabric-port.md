@@ -86,14 +86,14 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 ## Status
 
-Counted on 2026-12-29, for the second beta. The rows about the whole loop, the tier change, the 278 pictures, the 50 mods, CC: Tweaked and Refined Storage are from the first one.
+Counted on 2026-12-29, for the second beta. The GameTests and the rows that name the third beta are from 2026-12-30. The rows about the whole loop, the tier change, the 278 pictures, the 50 mods, CC: Tweaked and Refined Storage are from the first one.
 
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works, in CI too |
 | Shared code | 695 of the root's 766 Java files outside the GameTests, from one copy. The other 71 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
 | Only for Fabric | 291 Java files, 14,800 lines, 78 of them mixins |
-| GameTests | 2,056 pass on Fabric, 2,055 on NeoForge. Fabric leaves out 11 that ask NeoForge for its biome modifiers, its crafting event or Ponder, and has 12 of its own |
+| GameTests | 2,077 pass on Fabric, 2,076 on NeoForge. Fabric leaves out 11 that ask NeoForge for its biome modifiers, its crafting event or Ponder, and has 12 of its own |
 | Dedicated server | The built jar starts on a real Fabric server and logs no problem. It loads the same 85 materials, 928 recipes, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
 | Saves | A world with a melting smeltery and the 85 items of the save fixtures went from a NeoForge server to a Fabric one and back, with nothing changed |
 | CC: Tweaked | A computer and a turtle run the compat matrix's rig (`play.py computer`), without the methods CC: Tweaked's Fabric build does not have |
@@ -106,6 +106,8 @@ Counted on 2026-12-29, for the second beta. The rows about the whole loop, the t
 | Sodium and Iris | `play.py shaders`, with and without the BSL shader pack: smeltery glass, molten metal, the tier change, armor and held weapons come out right |
 | Moving bricks | `play.py bricks` on both loaders, and on Fabric beside Sodium, Sodium Extra, Continuity, and Iris with the BSL shader pack. The bricks move, the option stops them, and so does Sodium Extra's switch for all animations |
 | What 1.3.4 brought | `play.py news` on both loaders: 20 sets of worn armor, light, heavy and trimmed, are the same pixel for pixel, and so are the charge of the energized tanks, the raw blocks, the Tool Forge and what the Part Builder says |
+| Worlds of the second beta, for the third beta | `play.py upgrade` as below, with dropped parts and tools on the ground too: 42 of 42 blocks, stands and drops as they were, and the player has everything |
+| What 1.3.5 adds, for the third beta | `play.py news` on both loaders: a part that is given is there once, and a dropped one can be taken again. A Dusk Cage shows the name of its mob. The wall that two smelteries share keeps the look of the older one |
 | Worlds of the first beta | `play.py upgrade`: the published first beta makes a world with every save fixture, a smeltery at work, tanks, worn stands and a player in our gear, and the new jar opens it with everything as it was |
 | Better Combat, Tensura: Reincarnated | `play.py reads`: both read our weapons' damage off the item. An Aura Slash takes as much as the weapon's own number. `play.py rig --step tensura` melts and casts Tensura's silver |
 | Speed | `play.py speed`, two runs of each loader in the same world. The server spends as long on a tick with a large smeltery at work (0.07 to 0.08 ms of CPU time). A frame takes 2.1 to 2.2 ms beside that smeltery, 3.0 to 4.0 on NeoForge; 2.2 to 2.3 beside 20 fighting mobs, 2.0 to 2.1 on NeoForge; and 1.7 on open ground on both |
