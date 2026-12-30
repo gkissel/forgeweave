@@ -1,0 +1,9 @@
+---
+// Which Forgeweave the newest Fabric betas have the content of. Read from the tags, so it cannot go stale.
+import { site } from '../lib/site';
+const { list, meta, t } = site(Astro);
+const content = [...new Set(meta.fabric.map((v) => v.mod.split('-')[0]!))];
+const wiki = [...new Set(meta.versions.map((v) => v.mod))];
+const same = content.join() === wiki.join();
+---
+{same ? t('It has the content of Forgeweave {beta}, the version this wiki describes.', { beta: list(content) }) : t('It has the content of Forgeweave {beta}. This wiki describes {wiki}, so what is new in between is not in the beta yet.', { beta: list(content), wiki: list(wiki) })}

@@ -56,7 +56,7 @@ Until the table above is configured, `release.yml` publishes to GitHub Releases 
 
 ## Wiki
 
-The player wiki (`wiki/`, https://gkissel.github.io/forgeweave/) rebuilds itself after the `Release` workflow through `.github/workflows/wiki.yml`. It reads its numbers from the newest tag of every Minecraft version. If that build fails, its message says what is missing, usually a name in `wiki/src/data/names.json` for a new item, tag or mod. Fix it on `master` and the wiki builds again.
+The player wiki (`wiki/`, https://gkissel.github.io/forgeweave/) rebuilds itself after the `Release` and `Release for Fabric` workflows and once a day, through `.github/workflows/wiki.yml`. It reads its numbers from the newest tag of every Minecraft version, and the Fabric beta's version from the newest Fabric tags. What the beta lacks is written by hand in `wiki/src/content/docs/fabric.mdx` and its two translations, so check it against `docs/fabric-beta-notes.md` when a beta comes out. If that build fails, its message says what is missing, usually a name in `wiki/src/data/names.json` for a new item, tag or mod. Fix it on `master` and the wiki builds again.
 
 ## Release-checklist: screenshot review
 
