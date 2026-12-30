@@ -1,0 +1,31 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_cross_guard"
+  },
+  "fluid": "forgeweave:molten_orichalcum",
+  "amount": 144,
+  "result": {
+    "id": "forgeweave:cross_guard",
+    "components": {
+      "forgeweave:material": "forgeweave:orichalcum"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:orichalcum_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/orichalcum"
+          ]
+        }
+      ]
+    }
+  ]
+}

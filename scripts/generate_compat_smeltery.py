@@ -242,7 +242,9 @@ def casting_recipes() -> None:
                     data["neoforge:conditions"] = condition + [{"type": "neoforge:item_exists", "item": ingot}]
                 else:
                     data["result"] = {"id": provider_items[0]}
-                    data["neoforge:conditions"] = condition
+                    # A gate that also opens on the common tag does not promise this mod's ingot (issue #1735).
+                    data["neoforge:conditions"] = [{"type": "neoforge:item_exists", "item": provider_items[0]}] \
+                        if common_ingot_tags(condition) else condition
             else:
                 data["neoforge:conditions"] = condition
             write_json(CASTING_DIR / out_name, data)

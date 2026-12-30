@@ -251,7 +251,7 @@ class CompatMeltingCoverageTest {
                 }
             }
         }
-        assertEquals(19, shared, "shared metals");
+        assertEquals(26, shared, "shared metals");
     }
 
     /**
@@ -289,7 +289,7 @@ class CompatMeltingCoverageTest {
                 }
             }
         }
-        assertEquals(271, rows);
+        assertEquals(292, rows);
         assertFalse(Files.exists(DATA.resolve("casting_recipe/block_ludicrite_common.json")),
                 "a ludicrite block holds an end crystal");
         assertEquals(8 * 144, read("melting_recipe/ludicrite_block.json").get("amount").getAsInt());

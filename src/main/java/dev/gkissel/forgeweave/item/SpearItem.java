@@ -70,7 +70,7 @@ public class SpearItem extends MeleeWeaponItem {
     }
 
     @Override
-    protected float baseAttackSpeed(ItemStack stack) {
+    public float baseAttackSpeed(ItemStack stack) {
         return 1.0F / SpearTier.of(stack).cooldown();
     }
 
@@ -103,7 +103,7 @@ public class SpearItem extends MeleeWeaponItem {
                 number(tier.damageTicks() / 20.0F)).withStyle(ChatFormatting.GRAY));
     }
 
-    private static String number(float value) {
+    static String number(float value) {
         return new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
     }
 

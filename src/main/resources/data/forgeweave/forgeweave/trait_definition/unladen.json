@@ -1,0 +1,11 @@
+{
+  "behavior": "forgeweave:empty_slot_speed",
+  "per_slot": 0.03,
+  "max_slots": 8,
+  "family": "unladen",
+  "description_args": [
+    "3",
+    "24",
+    "8"
+  ]
+}

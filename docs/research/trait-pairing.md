@@ -286,6 +286,18 @@ compares the ones that give up with `TraitSides.HELD_ONLY`.
 | `necromium` | tools and armor | `shackling` | `blightward` | it takes the speed out of what it strikes; worn, the strength out of whoever strikes you | existing | own |
 | `sanguine` | tools and armor | `necrotic` | `bloodward` | it drinks blood; worn, it closes the wearer's wounds | existing | own |
 
+### Tensura: Reincarnated (issue #1735)
+
+| Material | Builds | Tool side | Armor side | What ties them | New or existing | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| `low_magisteel` | tools and armor | `deep_reserve` | `waning` | the metal drinks magic: it fills by itself and pays on a blow; worn, it drinks the bad magic off you | new | own |
+| `high_magisteel` | tools and armor | `deep_reserve2` | `waning2` | the same, a grade up | new | own |
+| `pure_magisteel` | tools and armor | `deep_reserve3` | `waning3` | the same, undiluted | new | own |
+| `mithril` | tools and armor | `unladen` | `long_road` | it weighs nothing: whoever carries little is fast; worn, the road costs less food | new | own |
+| `orichalcum` | tools and armor | `throughflow` | `slow_current` | it conducts: work flows into your other gear; worn, a blow flows in slowly | new | own |
+| `adamantite` | tools and armor | `undeniable` | `unbowed` | nothing is harder: no armor stops half of it; worn, no blow takes half of you | new | own |
+| `hihiirokane` | tools and armor | `fifth_heat` | `flashpoint` | the scarlet metal heats up and lets go: with every 5th blow; worn, when you are nearly down | new | own |
+
 ## One-sided materials
 
 Twenty-five materials build tools and no armor at all, so the rule asks nothing of them on the armor

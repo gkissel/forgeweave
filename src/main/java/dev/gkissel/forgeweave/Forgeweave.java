@@ -65,6 +65,7 @@ import dev.gkissel.forgeweave.combat.AttackSlash;
 import dev.gkissel.forgeweave.combat.Beheading;
 import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
+import dev.gkissel.forgeweave.combat.DamageDebt;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.combat.PlayerMotion;
@@ -101,6 +102,7 @@ import dev.gkissel.forgeweave.item.SavedBookPagePayload;
 import dev.gkissel.forgeweave.item.SlimeBootsItem;
 import dev.gkissel.forgeweave.item.SlimeBounceHandler;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.loot.AssembleTool; // #970
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.CasterHubViewPayload;
@@ -266,6 +268,7 @@ public class Forgeweave {
         // would bounce it afterwards. See ProjectileReflect.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProjectileReflect::onProjectileImpact);
         NeoForge.EVENT_BUS.addListener(ProjectileReflect::onTridentTick);
+        NeoForge.EVENT_BUS.addListener(TridentItem::onPlayerTick); // #1326
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDeath);
         // #465/T34 -- upstream's per-tool knockback() multiplier, riding NeoForge's own knockback
@@ -274,6 +277,11 @@ public class Forgeweave {
         // #680 -- the worn-armor half of the defensive pass settles its protection after vanilla's
         // armor math, where the 1.20 clone settles it; see CombatSeams#onDamagePre.
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamagePre);
+        // #1735: before and after everything else has its say in the same event, see the methods.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, CombatSeams::onDamageSettled);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatSeams::onDamageWorn);
+        NeoForge.EVENT_BUS.addListener(DamageDebt::onEntityTickPost);
+        NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onPlayerTickPost);
         // #680 -- crystalstrike's knockback-angle snap on the wearer (ModifierEvents#onKnockback).
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onArmorKnockback);
         // Providers register here, not in their own static initializers, so the order the pipeline

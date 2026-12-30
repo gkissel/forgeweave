@@ -1,0 +1,31 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_pickaxe_head"
+  },
+  "fluid": "forgeweave:molten_adamantite",
+  "amount": 288,
+  "result": {
+    "id": "forgeweave:pickaxe_head",
+    "components": {
+      "forgeweave:material": "forgeweave:adamantite"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:adamantite_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/adamantite"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -588,6 +588,18 @@ public final class ToolConstants {
             1.05f, 1.0f, 1.0f, -2.0f, 1.0f, 1.0f, false, false, 30.0f);
 
     /**
+     * New shape (Forgeweave design, issue #1326): three blades on a tough tool rod, built at the Tool Forge.
+     * 0.5 less than its heads' average, between the spear and the swords, because the throw
+     * ({@code TridentItem#THROW_BONUS}) and the reach come on top. The 1.7 on durability is what puts an
+     * iron one near 400. Any of the three blades' materials repairs it.
+     */
+    public static final Entry TRIDENT = new Entry("trident", Category.MELEE,
+            List.of(new PartSlot(Role.HANDLE, TOUGH_TOOL_HANDLE), new PartSlot(Role.HEAD, "knife_blade"),
+                    new PartSlot(Role.HEAD, "knife_blade"), new PartSlot(Role.HEAD, "knife_blade")),
+            1.3f, 1.0f, 1.0f, -0.5f, 1.7f, 1.0f, false, false)
+            .withRepairModifiers(0f, 1.7f, 1.7f, 1.7f);
+
+    /**
      * New shape (Forgeweave design, issue #1261): the Tool Forge polearm. The second head is the top
      * spike, so the axe head carries three quarters of the head stats. Attack speed is the cleaver's
      * 0.7, which leaves it behind the battleaxe, cleaver and warmace in damage per second on a bare

@@ -1,0 +1,11 @@
+{
+  "behavior": "forgeweave:cap_blow",
+  "health_share": 0.5,
+  "cut": 0.25,
+  "family": "unbowed",
+  "description_args": [
+    "50",
+    "25",
+    "50"
+  ]
+}

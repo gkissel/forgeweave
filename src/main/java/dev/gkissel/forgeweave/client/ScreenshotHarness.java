@@ -601,7 +601,7 @@ public final class ScreenshotHarness {
         HOLD_BOW_POSE, SETTLE_BOW_POSE, SETTLE_BOW_POSE_THIRD_PERSON,
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
-        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION,
+        OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION, TRIDENT,
         DECORATIVE_SEARED, SEARED_LOOKS, GEAR_CONVERSION, WORN_FINISH, WIKI_PICTURES, DONE
     }
 
@@ -644,6 +644,8 @@ public final class ScreenshotHarness {
     private static final String WIKI_PICTURES_PROPERTY = "forgeweave.screenshot_harness_wiki_pictures";
     /** Opt-in, {@code -PharnessSmallGadgetsOnly}: capture the small gadgets placed in the world and exit. */
     private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
+    /** Opt-in, {@code -PharnessTridentOnly}: capture the trident beside vanilla's and exit. */
+    private static final String TRIDENT_ONLY_PROPERTY = "forgeweave.screenshot_harness_trident_only";
     /** Opt-in, {@code -PharnessNightVisionOnly}: capture the Night Vision helmet in a dark room and exit. */
     private static final String NIGHT_VISION_ONLY_PROPERTY = "forgeweave.screenshot_harness_night_vision_only";
     /** Opt-in, {@code -PharnessWornFinishOnly}: capture worn armor in its materials' finishes and exit. */
@@ -869,6 +871,12 @@ public final class ScreenshotHarness {
                     advance(Stage.DONE);
                 }
             }
+            case TRIDENT -> {
+                if (TridentHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case NIGHT_VISION -> {
                 if (NightVisionHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
@@ -1079,6 +1087,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(AOE_ONLY_PROPERTY)) {
             mc.setScreen(null);
             advance(Stage.AOE_PREVIEW);
+            return;
+        }
+        if (Boolean.getBoolean(TRIDENT_ONLY_PROPERTY)) {
+            mc.setScreen(null);
+            advance(Stage.TRIDENT);
             return;
         }
         if (Boolean.getBoolean(NIGHT_VISION_ONLY_PROPERTY)) {
