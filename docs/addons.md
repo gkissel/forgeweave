@@ -17,7 +17,7 @@ The test addon is not published. It lives in the GameTest-only `gametest` source
 | Modifiers, over a library behavior | yes | yes | ship the JSON |
 | Modifiers, your own behavior type | names it | — | `ModifierRegistry.registerBehavior` |
 | Modifiers, one finished modifier | — | — | `ModifierRegistry.register` |
-| All twelve recipe registries | yes | yes | ship the JSON |
+| All thirteen recipe registries | yes | yes | ship the JSON |
 | Tools and tool parts | **no** | **no** | `ForgeweaveTools` |
 | Smeltery wall, floor, tank and I-O blocks | block tag | block tag | block tag |
 | Reclaiming an upgrade on a part swap | — | — | `UpgradeHosts.register` |
@@ -289,7 +289,7 @@ Use your own namespace and the question never comes up.
 
 ## Recipes
 
-All twelve of Forgeweave's data-driven content registries take JSON in your own namespace:
+All thirteen of Forgeweave's data-driven content registries take JSON in your own namespace:
 
 | Registry | Path under `data/<ns>/forgeweave/` |
 | --- | --- |
@@ -305,10 +305,34 @@ All twelve of Forgeweave's data-driven content registries take JSON in your own 
 | Modifier application | `modifier_recipe/` |
 | Embossing | `embossing_recipe/` |
 | Modifier Worktable | `worktable_recipe/` |
+| Gear conversion | `gear_conversion/` |
 
 Copy a shipped file from `src/main/resources/data/forgeweave/forgeweave/<folder>/` for the exact shape. Every one of them accepts a top-level `neoforge:conditions` array.
 
 Your recipes are in the same registries Forgeweave's own are, so **JEI shows them in the existing categories with no work**. A genuinely new recipe type is yours to register with JEI under your own plugin; Forgeweave's JEI categories are closed.
+
+### Gear conversion
+
+A plain tool, sword, shield or armor piece alone in a crafting grid becomes the Forgeweave one. Your mod's gear does too, with no file, when all of this holds:
+
+- Its class is vanilla's (`Item`, `AxeItem` and so on), or a subclass that adds no method and no interface.
+- It is in exactly one of the item tags `#minecraft:pickaxes`, `shovels`, `axes`, `hoes`, `swords` and `spears`, or in none and Forgeweave can tell by its class, its mining rules or its `equippable` slot.
+- It repairs with the repair item of a Forgeweave material, such as `c:ingots/steel`.
+- It has no component, attribute, mining rule, energy, fluid or item storage that the vanilla item of its kind lacks, and a sword swings at vanilla's speed.
+- Its tier uses one of the vanilla or Forgeweave `incorrect_for_*_tool` tags.
+- The material mines no deeper and its plating protects no better than your item does.
+
+A rule converts an item the list leaves out. `gear` and `material` are optional and found the usual way when left out:
+
+```json
+{
+  "item": "yourmod:steel_paxel",
+  "gear": "forgeweave:pickaxe",
+  "material": "forgeweave:steel"
+}
+```
+
+To keep an item from converting, add it to the item tag `forgeweave:not_convertible`. The tag wins over a rule. Any other crafting recipe for the same single item wins over the conversion, and an item with data the result cannot carry, such as a socket or a stored charge, never converts. An item that would lose something the preview warns about converts only in a crafting grid that a player has open, and only if that grid's menu has a vanilla `ResultSlot`.
 
 ### Ore yield by core
 
@@ -325,9 +349,9 @@ Don't put either flag on something players can make from ingots, or a good core 
 
 ### Recipes from KubeJS
 
-`event.recipes.forgeweave.melting(...)` does not exist and will not. KubeJS's recipe schema API edits the vanilla recipe manager, whose entries live under `data/<ns>/recipe/` and carry a `type` field. None of the twelve above is one of those: each is a datapack **registry** loaded by `RegistryDataLoader`, which the recipe manager never sees. A `RecipeSchema` for them would describe something KubeJS has no way to write.
+`event.recipes.forgeweave.melting(...)` does not exist and will not. KubeJS's recipe schema API edits the vanilla recipe manager, whose entries live under `data/<ns>/recipe/` and carry a `type` field. None of the thirteen above is one of those: each is a datapack **registry** loaded by `RegistryDataLoader`, which the recipe manager never sees. A `RecipeSchema` for them would describe something KubeJS has no way to write.
 
-The seam that does reach a datapack registry is `ServerEvents.registry`, and Forgeweave hands it every one of the twelve:
+The seam that does reach a datapack registry is `ServerEvents.registry`, and Forgeweave hands it every one of the thirteen:
 
 ```js
 // kubejs/server_scripts/forgeweave_recipes.js
@@ -432,7 +456,7 @@ Removing an addon that defined traits or modifiers is safe and reversible. Remov
 
 ## The sync budget
 
-Every one of the twelve registries passes its codec as its network codec, so all of it is sent to every client on login. Your content rides that path with no extra work, and a client with only Forgeweave installed still receives an addon server's definitions, because the payload is data rather than classes.
+Every one of the thirteen registries passes its codec as its network codec, so all of it is sent to every client on login. Your content rides that path with no extra work, and a client with only Forgeweave installed still receives an addon server's definitions, because the payload is data rather than classes.
 
 Materials are the bulk of it. Forgeweave's own roster is budgeted by a test at 193 KB, but that test walks Forgeweave's own data folder and cannot see yours. What actually goes out is logged at server start:
 

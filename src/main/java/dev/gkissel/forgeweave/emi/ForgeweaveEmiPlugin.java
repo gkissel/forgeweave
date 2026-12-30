@@ -54,6 +54,8 @@ import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversion;
+import dev.gkissel.forgeweave.recipe.GearConversionRecipe;
 import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 
 /**
@@ -114,6 +116,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         if (!jeiBridged) {
             registerRetexturedCrafting(registry);
             registerSearedLooks(registry);
+            registerGearConversion(registry);
         }
         hideDisabledRecipes(registry);
         // Issue #1336: EMI indexes fluids off the registry and items off the creative tabs as they were
@@ -156,6 +159,17 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         for (RecipeHolder<CraftingRecipe> holder : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             if (holder.value() instanceof SearedLookRecipe recipe) {
                 registry.addRecipe(new SearedLookEmiRecipe(holder, recipe));
+            }
+        }
+    }
+
+    /** The JEI plugin's {@code GearConversionCraftingExtension}, for EMI without JEI. */
+    private static void registerGearConversion(EmiRegistry registry) {
+        for (RecipeHolder<CraftingRecipe> holder : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            ClientLevel level = holder.value() instanceof GearConversionRecipe ? Minecraft.getInstance().level : null;
+            List<GearConversion.Example> examples = level == null ? List.of() : GearConversion.examples(level.registryAccess());
+            if (!examples.isEmpty()) {
+                registry.addRecipe(new GearConversionEmiRecipe(holder.id(), examples));
             }
         }
     }

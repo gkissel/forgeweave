@@ -55,6 +55,13 @@ Fixtures that the GameTests need and that must never reach a player's world:
 | `data/gametest_addon/forgeweave/modifier_definition/addon_pack_modifier.json` | Issue #1083: the modifier-side twin of `addon_pack_trait.json`, over the `bonus_slots` library behavior. |
 | `data/gametest_addon/forgeweave/modifier_definition/addon_java_modifier.json` | Issue #1083: the modifier-side twin of `addon_java_trait.json`, over the addon's own `ModifierRegistry.registerBehavior` type. |
 | `data/gametest_addon/forgeweave/modifier_recipe/addon_whetted.json` | Issue #1083: the application recipe for `gametest_addon:whetted`, the finished modifier the addon registers from Java with `ModifierRegistry.register`. Its reagent is `minecraft:goat_horn`, which no shipped recipe names. A registered modifier reaches a tool only through a recipe, so this is the half that makes the Java registration usable. |
+| `data/gametest_addon/forgeweave/gear_conversion/ruled_pickaxe.json` | A rule for a pickaxe of the `ForeignTools` test class that does something on right-click, so it converts only because of the rule. For `GearConversionGameTests`, like the four below. |
+| `data/gametest_addon/forgeweave/gear_conversion/hunting_bow.json` | A rule that names the kind and the material of a bow, which nothing else would tell. |
+| `data/gametest_addon/forgeweave/gear_conversion/chainmail_helmet.json` | A rule for an item in `forgeweave:not_convertible`, which must lose to the tag. |
+| `data/gametest_addon/forgeweave/gear_conversion/absent.json` | A rule that names nothing that is installed, which must load and match nothing. |
+| `data/gametest_addon/recipe/dismantle_steel_shovel.json` | Another mod's recipe for one tool on its own, which must win over the conversion. |
+| `data/minecraft/tags/item/freeze_immune_wearables.json` | Another mod's chestplate in vanilla's own tag for clothes that keep the wearer warm. Vanilla's file is in another pack, so this adds to it. For `GearConversionGameTests`. |
+| `data/gametest_addon/forgeweave/material/strange_alloy.json` | A material on `minecraft:recovery_compass` whose tier tag is `incorrect_for_foreign_tool`, which is not on Forgeweave's ladder. A pickaxe made of it must not convert. For `GearConversionGameTests`. |
 
 `build.gradle` puts this directory in its own `gametest` source set, wired into the mod's file list
 only for the `gameTestServer` run (a second `mods` entry that folds in `sourceSets.gametest`
