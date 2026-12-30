@@ -27,6 +27,7 @@ import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.resources.Identifier;
@@ -39,6 +40,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.client.ForgeweaveItemColors;
 import dev.gkissel.forgeweave.client.ModifierOverlayModels;
 import dev.gkissel.forgeweave.tool.ToolArt;
+import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * {@code forgeweave:tool}: one assembled tool's layer model, per-material tinted, with its material
@@ -53,6 +55,7 @@ import dev.gkissel.forgeweave.tool.ToolArt;
  */
 public final class ToolItemModel implements ItemModel {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(Forgeweave.MODID, "tool");
+    private static final String TRIDENT = ToolConstants.TRIDENT.id();
 
     private final String tool;
     private final List<BakedQuad> quads;
@@ -83,9 +86,10 @@ public final class ToolItemModel implements ItemModel {
             ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
         LivingEntity entity = owner == null ? null : owner.asLivingEntity();
         int stage = ModifierOverlayModels.drawStage(tool, stack, entity);
-        Key key = new Key(inHand(displayContext), ModifierOverlayModels.finishMaterials(tool, stack), stage,
+        ItemTransform tridentPlace = tool.equals(TRIDENT) ? TridentHeldModel.placing(displayContext, stack, entity) : null;
+        Key key = new Key(tridentPlace != null || inHand(displayContext), ModifierOverlayModels.finishMaterials(tool, stack), stage,
                 ModifierOverlayModels.overlaySprites(tool, stack, stage));
-        List<BakedQuad> layer = key.finish().isEmpty() && key.overlays().isEmpty() ? (key.held() ? heldQuads : quads)
+        List<BakedQuad> layer = key.finish().isEmpty() && key.overlays().isEmpty() && tridentPlace == null ? (key.held() ? heldQuads : quads)
                 : composed.computeIfAbsent(key, this::compose);
         List<BakedQuad> ammo = ModifierOverlayModels.nockedAmmo(tool, stack, entity, stage, resolver, level, owner);
         if (!ammo.isEmpty()) {
@@ -107,7 +111,11 @@ public final class ToolItemModel implements ItemModel {
         }
         Matrix4fc placed = key.held() && tool.equals("spear") ? SpearHeldModel.upright(transformation,
                 properties.transforms().getTransform(displayContext), displayContext, stack, entity) : transformation;
-        ForgeweaveQuads.fillLayer(output, stack, displayContext, key, layer, tints, properties, placed, extents);
+        ItemStackRenderState.LayerRenderState filled = ForgeweaveQuads.fillLayer(output, stack, displayContext, key, layer,
+                tints, properties, placed, extents);
+        if (tridentPlace != null) {
+            filled.setItemTransform(tridentPlace);
+        }
     }
 
     /** {@code icon}, or the overlays on it, the way a hand shows it. */
@@ -128,12 +136,13 @@ public final class ToolItemModel implements ItemModel {
 
     /** Lengthened before it is finished: a finish drops the tint index that marks the handle layer. */
     private List<BakedQuad> compose(Key key) {
-        List<BakedQuad> base = key.held() ? heldQuads : quads;
+        boolean trident = key.held() && tool.equals(TRIDENT); // Built from the finished icon, see TridentHeldModel.
+        List<BakedQuad> base = key.held() && !trident ? heldQuads : quads;
         List<BakedQuad> overlays = ModifierOverlayModels.overlayQuads(tool, quads, key.overlays(), layerCount);
         List<BakedQuad> layer = new ArrayList<>(key.finish().isEmpty() ? base
                 : ModifierOverlayModels.finish(tool, base, key.finish(), key.stage()));
-        layer.addAll(key.held() ? held(overlays) : overlays);
-        return List.copyOf(layer);
+        layer.addAll(key.held() && !trident ? held(overlays) : overlays);
+        return trident ? TridentHeldModel.of(layer) : List.copyOf(layer);
     }
 
     /** {@code {"type": "forgeweave:tool", "model": <layer model>, "tool": <tool id>}}. */

@@ -420,6 +420,18 @@
       "mekanism:teleportation_unit",
       "mekanism:excavation_escalation_unit"
     ],
+    "forgeweave:trident": [
+      "mekanism:energy_unit",
+      "mekanism:attack_amplification_unit",
+      "mekanism:silk_touch_unit",
+      "mekanism:fortune_unit",
+      "mekanism:blasting_unit",
+      "mekanism:vein_mining_unit",
+      "mekanism:farming_unit",
+      "mekanism:shearing_unit",
+      "mekanism:teleportation_unit",
+      "mekanism:excavation_escalation_unit"
+    ],
     "forgeweave:vein_hammer": [
       "mekanism:energy_unit",
       "mekanism:attack_amplification_unit",
