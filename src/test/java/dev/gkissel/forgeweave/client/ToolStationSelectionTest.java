@@ -2,13 +2,16 @@ package dev.gkissel.forgeweave.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -22,9 +25,13 @@ import dev.gkissel.forgeweave.menu.ToolStationTabs;
 /** The selection grid on one page, the armor stand's place, and issue #733's paging for what does not fit. */
 class ToolStationSelectionTest {
     /** Six columns of four rows, two pages of which the second has 7 buttons. */
-    private static final ToolStationSelection GRID = ToolStationSelection.paged(31, 6, 4, slot -> false);
+    private static final ToolStationSelection GRID = ToolStationSelection.paged(tabs(31), 6, 4, slot -> false);
     private static final int PANEL_WIDTH = 176;
     private static final int PANEL_HEIGHT = 174;
+
+    private static List<Integer> tabs(int count) {
+        return IntStream.range(0, count).boxed().toList();
+    }
 
     @BeforeAll
     static void bootstrap() {
@@ -34,10 +41,10 @@ class ToolStationSelectionTest {
 
     @Test
     void oneShortPageHidesTheArrows() {
-        ToolStationSelection full = ToolStationSelection.paged(24, 6, 4, slot -> false);
+        ToolStationSelection full = ToolStationSelection.paged(tabs(24), 6, 4, slot -> false);
         assertEquals(1, full.pageCount());
         assertFalse(full.paged());
-        ToolStationSelection empty = ToolStationSelection.paged(0, 6, 4, slot -> false);
+        ToolStationSelection empty = ToolStationSelection.paged(tabs(0), 6, 4, slot -> false);
         assertEquals(0, empty.endIndex(0));
         assertEquals(0, empty.rowsOn(0));
     }
@@ -65,11 +72,36 @@ class ToolStationSelectionTest {
         assertEquals(0, GRID.clampPage(-1));
     }
 
+    /** The page last looked at, but only for a station that has just opened and has no tool selected. */
+    @Test
+    void aStationOpensOnTheRightPage() {
+        assertEquals(1, GRID.openingPage(true, 0, 1));
+        assertEquals(1, GRID.openingPage(true, 0, 7), "a page of a smaller window");
+        assertEquals(0, GRID.openingPage(true, 5, 1), "a tool on the first page is selected");
+        assertEquals(1, GRID.openingPage(true, 30, 0), "a tool on the second page is selected");
+        assertEquals(0, GRID.openingPage(false, 0, 1), "back from a recipe that is made on the Repair button");
+    }
+
+    /** Every button of the grid has its tab, whatever has become of the roster since. */
+    @Test
+    void theGridKeepsTheTabsItWasMadeFor() {
+        List<Integer> roster = new ArrayList<>(tabs(31));
+        ToolStationSelection grid = ToolStationSelection.paged(roster, 6, 4, slot -> false);
+        roster.subList(20, 31).clear();
+        for (int page = 0; page < grid.pageCount(); page++) {
+            for (int slot = grid.firstIndex(page); slot < grid.endIndex(page); slot++) {
+                assertEquals(slot, grid.tabs().get(slot));
+            }
+        }
+        assertNotEquals(roster, grid.tabs(), "which is how the screen sees that it needs another grid");
+        assertEquals(1, ToolStationSelection.paged(roster, 6, 4, slot -> false).pageCount());
+    }
+
     @Test
     void aPageEndsBeforeButtonsThatBelongTogether() {
         IntPredicate together = slot -> slot > 20 && slot < 30;
-        assertEquals(List.of(0, 20), ToolStationSelection.paged(40, 6, 4, together).starts());
-        assertEquals(List.of(0, 24), ToolStationSelection.paged(40, 6, 4, slot -> true).starts(),
+        assertEquals(List.of(0, 20), ToolStationSelection.paged(tabs(40), 6, 4, together).starts());
+        assertEquals(List.of(0, 24), ToolStationSelection.paged(tabs(40), 6, 4, slot -> true).starts(),
                 "more of them than one page holds");
     }
 
@@ -81,7 +113,7 @@ class ToolStationSelectionTest {
             IntPredicate together = staysTogether(tabs);
             for (int[] window : PatternButtonGridTest.WINDOWS) {
                 for (int top : tops(window[1])) {
-                    ToolStationSelection grid = ToolStationSelection.fit(tabs.size(),
+                    ToolStationSelection grid = ToolStationSelection.fit(tabs,
                             (window[0] - PANEL_WIDTH) / 2, window[1] - top, together);
                     for (int slot = 1; slot < tabs.size(); slot++) {
                         if (together.test(slot)) {
@@ -113,7 +145,7 @@ class ToolStationSelectionTest {
             for (int[] window : PatternButtonGridTest.WINDOWS) {
                 int left = (window[0] - PANEL_WIDTH) / 2;
                 for (int top : tops(window[1])) {
-                    ToolStationSelection grid = ToolStationSelection.fit(count, left, window[1] - top, slot -> false);
+                    ToolStationSelection grid = ToolStationSelection.fit(tabs(count), left, window[1] - top, slot -> false);
                     ToolStationSelection.Stand stand = grid.stand(left, window[1] - top);
                     if (stand == null) {
                         continue;
@@ -133,14 +165,32 @@ class ToolStationSelectionTest {
         }
     }
 
-    /** The windows players use have room for it, with both armor buttons and a few tools more than now. */
+    /** Pages are for buttons that do not fit, and never for the stand. */
+    @Test
+    void allButtonsAreOnOnePageIfTheyFit() {
+        for (int count = 1; count <= ToolStationTabs.TABS.size() + ADDON_TOOLS; count++) {
+            for (int[] window : PatternButtonGridTest.WINDOWS) {
+                int left = (window[0] - PANEL_WIDTH) / 2;
+                for (int top : tops(window[1])) {
+                    int down = window[1] - top;
+                    ToolStationSelection grid = ToolStationSelection.fit(tabs(count), left, down, slot -> false);
+                    ToolStationSelection onePage = ToolStationSelection.paged(tabs(count), grid.columns(),
+                            Math.ceilDiv(count, grid.columns()), slot -> false);
+                    assertEquals(onePage.bottom(0) > down - PatternButtonGrid.VIEWER_BUTTONS, grid.paged(),
+                            count + " tools in a " + window[0] + "x" + window[1] + " window: " + grid);
+                }
+            }
+        }
+    }
+
+    /** The ordinary windows have room for the stand, with as many tools as there are now and a few more. */
     @Test
     void theStandHasAPlaceInTheUsualWindows() {
-        for (int count = 1; count <= 39; count++) {
-            for (int[] window : new int[][] {{384, 240}, {427, 240}, {456, 256}, {480, 270}, {534, 300}, {640, 360}}) {
-                int left = (window[0] - PANEL_WIDTH) / 2;
-                int down = window[1] - (window[1] - PANEL_HEIGHT) / 2;
-                assertNotNull(ToolStationSelection.fit(count, left, down, slot -> false).stand(left, down),
+        for (int[] window : new int[][] {{456, 256}, {480, 270}, {534, 300}, {640, 360}}) {
+            int left = (window[0] - PANEL_WIDTH) / 2;
+            int down = window[1] - (window[1] - PANEL_HEIGHT) / 2;
+            for (int count = 1; count <= 39; count++) {
+                assertNotNull(ToolStationSelection.fit(tabs(count), left, down, slot -> false).stand(left, down),
                         count + " tools in a " + window[0] + "x" + window[1] + " window");
             }
         }
@@ -155,13 +205,13 @@ class ToolStationSelectionTest {
     /** A window with room for every button keeps upstream's stand, right of the last row or in its own spot. */
     @Test
     void theStandFillsTheEmptyEndOfTheLastRow() {
-        ToolStationSelection forge = ToolStationSelection.fit(33, 152, 208, slot -> false);
+        ToolStationSelection forge = ToolStationSelection.fit(tabs(33), 152, 208, slot -> false);
         ToolStationSelection.Stand stand = forge.stand(152, 208);
         assertEquals(StandPreview.SCALE, stand.scale());
         assertEquals(ToolStationSelection.STAND_Y, stand.y());
         assertTrue(stand.box().getX() > forge.x(32) + ToolStationSelection.BUTTON_SIZE, stand.toString());
         // The Tool Station's four rows leave upstream's own spot free.
-        ToolStationSelection station = ToolStationSelection.fit(20, 152, 208, slot -> false);
+        ToolStationSelection station = ToolStationSelection.fit(tabs(20), 152, 208, slot -> false);
         assertEquals(new ToolStationSelection.Stand(ToolStationSelection.STAND_X, ToolStationSelection.STAND_Y,
                 StandPreview.SCALE, 65), station.stand(152, 208));
     }
@@ -184,7 +234,7 @@ class ToolStationSelectionTest {
     private static void assertEveryButtonOnScreen(int count, int[] window, int top) {
         int left = (window[0] - PANEL_WIDTH) / 2;
         int pitch = ToolStationSelection.BUTTON_SIZE + ToolStationSelection.SPACING;
-        ToolStationSelection grid = ToolStationSelection.fit(count, left, window[1] - top, slot -> false);
+        ToolStationSelection grid = ToolStationSelection.fit(tabs(count), left, window[1] - top, slot -> false);
         String where = count + " tools in a " + window[0] + "x" + window[1] + " window: " + grid;
         assertTrue(left + grid.x(0) - ToolStationSelection.BEAM_END_W >= 0, where);
         assertEquals(-ToolStationSelection.PANEL_GAP, grid.x(0) + grid.width(), where);
@@ -209,12 +259,13 @@ class ToolStationSelectionTest {
     void pagesOnlyWhereTheWindowIsTooSmall() {
         assertGrid(33, 152, 208, 6, 6, 1, "1920x1080");
         assertGrid(33, 104, 193, 4, 5, 2, "1920x1200");
-        assertGrid(33, 125, 193, 5, 5, 2, "1280x720");
+        assertGrid(33, 125, 193, 5, 7, 1, "1280x720, without a place for the stand");
+        assertGrid(36, 125, 193, 5, 5, 2, "1280x720 with 3 tools more");
         assertGrid(42, 232, 253, 6, 7, 1, "GUI scale 3 with 9 tools more");
     }
 
     private static void assertGrid(int count, int left, int down, int columns, int rows, int pages, String where) {
-        ToolStationSelection grid = ToolStationSelection.fit(count, left, down, slot -> false);
+        ToolStationSelection grid = ToolStationSelection.fit(tabs(count), left, down, slot -> false);
         assertEquals(List.of(columns, rows, pages), List.of(grid.columns(), grid.rows(), grid.pageCount()), where);
     }
 }

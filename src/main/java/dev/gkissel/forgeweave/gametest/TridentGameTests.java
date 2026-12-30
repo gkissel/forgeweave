@@ -598,12 +598,24 @@ public class TridentGameTests {
     /** A mod that cancels the drop because it has the item already leaves no second trident behind. */
     @GameTest(template = "empty")
     public static void aDropAnotherModTookLeavesNoSecondTrident(GameTestHelper helper) {
+        assertDoneOnceTaken(helper, Entity::discard);
+        helper.succeed();
+    }
+
+    /** The same for a mod that only takes the stack out and lets the empty item be. */
+    @GameTest(template = "empty")
+    public static void aDropAnotherModEmptiedLeavesNoSecondTrident(GameTestHelper helper) {
+        assertDoneOnceTaken(helper, item -> item.setItem(ItemStack.EMPTY));
+        helper.succeed();
+    }
+
+    private static void assertDoneOnceTaken(GameTestHelper helper, Consumer<IndestructibleItemEntity> taking) {
         ServerPlayer player = holder(helper);
         Vec3 stood = player.position();
         ThrownToolEntity thrown = throwIt(helper, player);
         Consumer<EntityJoinLevelEvent> take = event -> {
             if (event.getEntity() instanceof IndestructibleItemEntity item && item.position().distanceTo(stood) < 1.0) {
-                item.discard();
+                taking.accept(item);
                 event.setCanceled(true);
             }
         };
@@ -615,7 +627,6 @@ public class TridentGameTests {
             NeoForge.EVENT_BUS.unregister(take);
         }
         helper.assertTrue(thrown.isRemoved(), "the thrown trident must be gone with its item");
-        helper.succeed();
     }
 
     // ------------------------------------------------------------------------------- Loyalty and the station

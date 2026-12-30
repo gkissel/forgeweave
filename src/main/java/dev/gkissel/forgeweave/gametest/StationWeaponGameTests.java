@@ -17,6 +17,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -568,12 +571,30 @@ public class StationWeaponGameTests {
         helper.succeed();
     }
 
+    /** An ender dragon's head is at the other end from where its yaw points, and a shulker has no back. */
+    @GameTest(template = "empty")
+    public static void theBackIsWhereTheTargetHasOne(GameTestHelper helper) {
+        Player attacker = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (ForgeweaveInnates.Backstab seam : List.of(ForgeweaveInnates.BACKSTAB_SEAM, ForgeweaveInnates.KUNAI_SEAM)) {
+            EnderDragon dragon = EntityType.ENDER_DRAGON.create(helper.getLevel());
+            dragon.setPos(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)));
+            assertBonus(helper, seam, attacker, dragon, 0.0, 0.0F, "at the dragon's head");
+            assertBonus(helper, seam, attacker, dragon, 180.0, seam.maxBonus(), "at the dragon's tail");
+            Shulker shulker = EntityType.SHULKER.create(helper.getLevel());
+            shulker.setPos(dragon.position());
+            for (double degrees = 0.0; degrees < 360.0; degrees += 45.0) {
+                assertBonus(helper, seam, attacker, shulker, degrees, 0.0F, "at a shulker");
+            }
+        }
+        helper.succeed();
+    }
+
     /**
      * Places {@code attacker} {@code degrees} around {@code target} from dead-behind and checks the
      * bonus fraction the gradient yields there.
      */
     private static void assertBonus(GameTestHelper helper, ForgeweaveInnates.Backstab backstab, Player attacker,
-            Pig target, double degrees, float expected, String where) {
+            LivingEntity target, double degrees, float expected, String where) {
         // The pig faces +Z (yaw 0), so "dead behind" is standing at -Z of it and striking along +Z.
         target.setYRot(0.0F);
         target.setYHeadRot(0.0F);

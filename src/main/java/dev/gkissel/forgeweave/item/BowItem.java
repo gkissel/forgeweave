@@ -411,10 +411,14 @@ public class BowItem extends ToolItem {
             }
             for (int i = 0; i < projectileCount; i++) {
                 // Splitting's consumeAmmoPerProjectile = false: only the first arrow costs ammo.
+                int pointsBefore = AmmoToolItem.points(ammo);
                 boolean usedAmmo = i == 0 && consumeAmmo(ammo, player, ammoCost);
                 float shotInaccuracy = i == 0 ? inaccuracy : inaccuracy + SPLITTING_BONUS_INACCURACY;
                 AbstractArrow arrow =
                         createArrow(toShoot, bow, level, player, velocity, shotInaccuracy, usedAmmo, progress);
+                if (arrow instanceof ArrowEntity) {
+                    AmmoToolItem.carry(arrow.getPickupItemStackOrigin(), usedAmmo ? pointsBefore - AmmoToolItem.points(ammo) : 0);
+                }
                 if (projectile.damage() != 0.0F) {
                     // A Forgeweave arrow carries its launch damage as flatDamage (ArrowEntity's own
                     // field, divided by speed on impact); vanilla ammo carries it as baseDamage.
@@ -493,9 +497,6 @@ public class BowItem extends ToolItem {
             if (stats != null && velocity > 0.0F) {
                 arrow.setBaseDamage(arrow.getBaseDamage() + stats.bonusDamage() / velocity);
             }
-        }
-        if (!usedAmmo && arrow instanceof ArrowEntity) {
-            AmmoToolItem.carryNoAmmo(arrow);
         }
         if (player.hasInfiniteMaterials()) {
             arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
