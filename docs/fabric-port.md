@@ -93,7 +93,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 | Build | `./gradlew :build` | `./gradlew :fabric:build` |
 | Client | `./gradlew runClient` | `./gradlew runFabricClient` |
 | Server | `./gradlew runServer` | `./gradlew runFabricServer` |
-| GameTests | 2,046 pass on each loader. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 9 of its own |
+| GameTests | 2,067 pass on each loader. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 9 of its own |
 | Pictures from a real client | `scripts/screenshots-headless.sh` | `scripts/fabric-client-headless.sh --harness` |
 | Client tests | | `scripts/fabric-client-headless.sh` |
 
@@ -103,7 +103,7 @@ Loom 1.20 needs Gradle 9.9 on Java 25. `gradle/gradle-daemon-jvm.properties` pic
 
 ## Status
 
-Counted on 2026-12-29, with the content of 1.3.4.
+Counted on 2026-12-29, with the content of 1.3.4. The GameTests were counted on 2026-12-30, with 1.3.5.
 
 | Piece | State |
 | --- | --- |
@@ -111,7 +111,7 @@ Counted on 2026-12-29, with the content of 1.3.4.
 | Shared code | 670 of the root's 767 Java files outside the GameTests, from one copy. The other 97 are datagen, the screenshot harness (part of the test mod), and integrations with no Fabric build or with a stand-in |
 | Only for Fabric | 263 Java files, 12,500 lines, 64 of them mixins |
 | Dedicated server | The built jar boots on a real Fabric server and logs no problem. It loads the same recipes, 85 materials, loot, advancements and tags as the NeoForge jar, with every difference explained in `scripts/compat/loaders/differences.txt` |
-| GameTests | 2,046 pass on each loader. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 9 of its own |
+| GameTests | 2,067 pass on each loader. Fabric leaves out 9 that ask NeoForge for its biome modifiers and its crafting event, and has 9 of its own |
 | The whole loop | `SurvivalLoopClientGameTest` plays it in survival with mouse and keyboard, a real client on a dedicated server: patterns, parts, a stone pickaxe, iron ore, a smeltery core and its lava, a gold cast, an iron pickaxe, boots, haste and a tool level. The player starts with the raw materials, finds the smeltery's walls and the stations standing, and the tool starts 2 XP short of its level |
 | Tools, weapons, armor, traits, modifiers | Work, by the GameTests and by the pictures |
 | Stations, planner, guide book | Work, same as above |
@@ -133,6 +133,8 @@ Counted on 2026-12-29, with the content of 1.3.4.
 | `shaders` | Smeltery, molten metal, armor and the tier change with Sodium, Iris and the BSL shader pack |
 | `modpack` | The 49 mods of `packs/fabric-popular.txt`: the stations and the smeltery open, a grave gives every piece back once, a backpack keeps a tool as it is, and Veinminer takes a vein of 10 ores with our pickaxe as with a vanilla one |
 | `computer` | All 54 checks of a CC: Tweaked computer and a turtle at a smeltery |
+| `upgrade`, 2026-12-30, for the third beta | A world made by the public jar of the second beta opens in this one: 1,260 items, 318 kinds of blocks, 89 save fixtures, a working smeltery, dropped parts and tools, and an armor stand in a set. Nothing is lost. The only new values are when the smeltery formed and how long a dropped tool may lie there |
+| `news`, 2026-12-30, on both loaders | A part that is given is there once, and a dropped one can be taken again. A Dusk Cage shows the name of its mob. The wall that two smelteries share keeps the look of the older one. In Brazilian Portuguese too |
 | `upgrade`, 2026-12-29, for the second beta | A world made by the public jar of the first beta opens in this one: 1,252 items, 316 kinds of blocks, 88 save fixtures, a working smeltery and an armor stand in a set. Every block state, block entity and entity in the region files is the same, but for the energized tank's new look |
 | Memory | The server held 244 MB after a collection at the start of the survival run and 250 MB at its end |
 

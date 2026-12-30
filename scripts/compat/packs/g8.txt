@@ -45,8 +45,8 @@ material forgeweave:infused_alloy forgeweave:reinforced_alloy forgeweave:atomic_
 # material forgeweave:starweld forgeweave:voidweld
 # Mystical Agriculture's supremium, out until it reaches 26.2:
 # material forgeweave:supremium
-recipes 5868
-recipes-off 5801
+recipes 6058
+recipes-off 5807
 materials 102
 
 # 26.1.2:

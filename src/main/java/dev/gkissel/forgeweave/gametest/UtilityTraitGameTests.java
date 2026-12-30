@@ -156,10 +156,7 @@ public class UtilityTraitGameTests {
         tick(helper, player, duskmend, 8000);
         helper.assertTrue(duskmend.getDamageValue() < 500,
                 "duskmend should have healed over 8000 ticks of midnight, still at " + duskmend.getDamageValue());
-        // The world clock is shared with every other test running on this server, and
-        // EnergyTraitGameTests' solar recharge waits five ticks between setting noon and reading the
-        // buffer. Put the sky back before finishing rather than leaving a second test parked at
-        // midnight inside that window.
+        // The world clock is shared with every other test running on this server, so put it back.
         daytime(helper, NOON);
         helper.succeed();
     }

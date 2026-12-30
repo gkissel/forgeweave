@@ -47,6 +47,7 @@ When NeoForge changes an answer in a later version, the NeoForge run fails first
 | `EntityTeleportEvent` | Cancel (enderference), fall reset | After vanilla has found a safe spot | Mixin, in 7 classes |
 | `EndermanAngerEvent` | Cancel (guarded gaze) | After the check for a pumpkin | Mixin |
 | `ItemExpireEvent` | Extra life (slime channels) | When a dropped item's time is up | Mixin |
+| `EntityJoinLevelEvent` | Copies what was set on a dropped tool or part, or cancels an empty one (`IndestructibleItemEntity`) | Before the entity that takes a dropped item's place enters the level, and only for that one | Posted in `FabricCallbacks` |
 | `EnchantmentLevelSetEvent` | Closes the enchanting table | For each of the 3 rows | Mixin |
 | `RightClickBlock`, `RightClickItem`, `EntityInteract` | Cancel, leave out the block or the item | Before the block, the item or the entity hears of the click | Mixin, client and server |
 | `PlayerTickEvent.Pre`, `Post` | | Start and end of `Player.tick` | Mixin |
@@ -85,7 +86,8 @@ Whether a tool can harvest a block, and how long an axe hit disables a shield, a
 - `EntityTickEvent` skips entities that ride another one.
 - `BreakBlockEvent` fires on the server only, and not for a break vanilla refuses. NeoForge fires it already canceled then, and our handler ignores those.
 - A listener cannot move the target of an ender pearl.
-- An item that wants its own entity gets it at the end of the tick it was dropped in.
+- An item that wants its own entity gets it at the end of the tick it was dropped in. Owner, thrower, pickup delay, position and stack are read then, as on NeoForge.
+- `ItemEntity.lifespan` is a field on NeoForge. Here `ItemLifespan` holds the number, and `calls.txt` rewrites the lines that name the field. `DroppedItemLifeGameTests` compares the two.
 
 On NeoForge 26.4.1, `LivingHealEvent` does not fire for healing from food, from feeding a mob or over time. Vanilla moved that to a method of its own, `healNaturally`, and the Fabric event keeps to the same rule. Grievous Wound and Mendward reach that healing through `LivingEntityHealMixin`, which is in the root's `forgeweave.vanilla.mixins.json` and runs on both loaders. `NaturalHealingGameTests` checks the numbers on both.
 

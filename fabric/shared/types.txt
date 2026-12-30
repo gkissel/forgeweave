@@ -148,6 +148,7 @@ net.neoforged.bus.api.ICancellableEvent = dev.gkissel.forgeweave.fabric.event.IC
 net.neoforged.neoforge.common.damagesource.DamageContainer = dev.gkissel.forgeweave.fabric.event.DamageContainer
 net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent = dev.gkissel.forgeweave.fabric.event.EnchantmentLevelSetEvent
 net.neoforged.neoforge.event.entity.EntityEvent = dev.gkissel.forgeweave.fabric.event.EntityEvent
+net.neoforged.neoforge.event.entity.EntityJoinLevelEvent = dev.gkissel.forgeweave.fabric.event.EntityJoinLevelEvent
 net.neoforged.neoforge.event.entity.EntityTeleportEvent = dev.gkissel.forgeweave.fabric.event.EntityTeleportEvent
 net.neoforged.neoforge.event.entity.ProjectileImpactEvent = dev.gkissel.forgeweave.fabric.event.ProjectileImpactEvent
 net.neoforged.neoforge.event.entity.item.ItemExpireEvent = dev.gkissel.forgeweave.fabric.event.ItemExpireEvent

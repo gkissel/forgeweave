@@ -31,6 +31,7 @@ accessible	field	net/minecraft/world/level/biome/Biome	climateSettings	Lnet/mine
 extendable	method	net/minecraft/world/level/block/entity/HopperBlockEntity	setCooldown	(I)V
 accessible	method	net/minecraft/world/entity/ExperienceOrb	setValue	(I)V
 accessible	method	net/minecraft/core/particles/SimpleParticleType	<init>	(Z)V
+accessible	field	net/minecraft/world/entity/item/ItemEntity	target	Ljava/util/UUID;
 accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;
 accessible	method	net/minecraft/client/particle/CritParticle	<init>	(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
 accessible	method	net/minecraft/client/gui/GuiGraphicsExtractor	componentHoverEffect	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Style;II)V
@@ -43,7 +44,6 @@ accessible	field	net/minecraft/world/item/crafting/RecipeManager	recipes	Lnet/mi
 accessible	method	net/minecraft/server/network/ServerGamePacketListenerImpl	markClientLoaded	()V
 accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Channel;
 accessible	field	net/minecraft/gametest/framework/GameTestHelper	testInfo	Lnet/minecraft/gametest/framework/GameTestInfo;
-accessible	field	net/minecraft/world/entity/item/ItemEntity	age	I
 accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;
 
 # Methods NeoForge adds to the game's classes, for the ones shared code calls or overrides.
@@ -52,6 +52,7 @@ inject-interface	net/minecraft/network/protocol/configuration/ServerConfiguratio
 inject-interface	net/minecraft/world/level/Level	dev/gkissel/forgeweave/fabric/world/LevelExtension
 inject-interface	net/minecraft/world/level/block/entity/BlockEntity	dev/gkissel/forgeweave/fabric/world/BlockEntityExtension
 inject-interface	net/minecraft/world/entity/player/Player	dev/gkissel/forgeweave/fabric/world/PlayerExtension
+inject-interface	net/minecraft/world/entity/item/ItemEntity	dev/gkissel/forgeweave/fabric/world/ItemEntityExtension
 inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric/attachment/EntityDataAccess
 inject-interface	net/minecraft/world/level/storage/ValueOutput	dev/gkissel/forgeweave/fabric/attachment/ValueIOSerializable$Output
 inject-interface	net/minecraft/world/level/storage/ValueInput	dev/gkissel/forgeweave/fabric/attachment/ValueIOSerializable$Input

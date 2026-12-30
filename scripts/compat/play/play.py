@@ -705,6 +705,10 @@ def recast(options, script='recast'):
                    'fill 29 -61 -1 35 -58 15 minecraft:stone', 'fill 30 -60 0 34 -58 14 air',
                    f"setblock 5 -60 -11 minecraft:chest{{Items:[{{Slot:0b,{saved_item('m3_5_tool_crossbow_loaded')}}}]}}"],
         'news': [*noon, 'setblock 0 -60 0 forgeweave:part_builder', 'setblock 3 -60 0 forgeweave:tool_forge',
+                 # Two smelteries of different tiers share the wall at x = 26. The Standard Core's forms first.
+                 'fill 22 -60 0 30 -57 4 forgeweave:seared_bricks', 'fill 23 -59 1 25 -57 3 air', 'fill 27 -59 1 29 -57 3 air',
+                 'setblock 22 -59 2 forgeweave:seared_tank', 'setblock 30 -59 2 forgeweave:seared_tank',
+                 'setblock 24 -59 4 forgeweave:standard_core[facing=south]',
                  *(f'setblock {10 + n} -60 0 forgeweave:energized_tank{{energy:{energy},overdrive:{int(n == 6)}b}}'
                    for n, energy in enumerate((0, 10000, 35000, 55000, 75000, 95000, 95000)))]}
     for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
@@ -721,7 +725,7 @@ def recast(options, script='recast'):
                 if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not', said):
                     raise SystemExit(f'{line[:160]}\n{said[-300:]}')
             player = Client('Host', folder / f'client-{loader}', loader, [*mods, driver(loader, jar)], script, folder,
-                            properties={'play.trace': str(options.trace).lower()}.items())
+                            properties={'play.trace': str(options.trace).lower()}.items(), options={'lang': options.lang}.items())
             try:
                 passed &= player.wait(600)
             finally:
@@ -735,7 +739,8 @@ def recast(options, script='recast'):
 
 
 def news(options):
-    """The same for 1.3.4: Part Builder messages, diamond, the Tool Forge's page and the energized tank's coil."""
+    """The same for 1.3.4 and 1.3.5: Part Builder messages, diamond, the Tool Forge's page, the energized tank's coil,
+    a part that is given and one that is dropped, a named mob in a Dusk Cage, two smelteries with one wall."""
     return recast(options, 'news')
 
 
@@ -772,6 +777,8 @@ def upgrade(options):
         lines.append(f'setblock {n % 70 * 2} -60 {12 + n // 70 * 2} forgeweave:{name}')
     south = lambda at: f'{at[1]} {at[2]} {int(at[3]) + 40}'
     lines += [re.sub(r'(?<![\w.:-])(-?\d+) (-\d+) (-?\d+)', south, line) for line in scene() if re.match(r'(fill (0|1|10)|setblock 5|data merge block 0) ', line)]
+    lines += [f'summon item {-14.5 + 3 * n} -60 60.5 {{Item:{{{held}}}}}' for n, held in enumerate(  # dropped parts and tools
+        ['id:"forgeweave:pickaxe_head",count:1', 'id:"forgeweave:tool_handle",count:3', saved_item('m3_5_tool_crossbow_loaded')])]
     lines += [f'summon item {1.5 + i} -55 42.5 {{Item:{{id:"minecraft:raw_iron",count:1}}}}' for i in range(6)]
     places['5 -59 40'] = 'smeltery'
     armor = {slot: saved_item(f'm4_3_armor_{piece}') for slot, piece in (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots'))}
@@ -819,8 +826,19 @@ def upgrade(options):
     after, found = world(folder / 'server/world', 'forgeweave'), 0
     for place in {**before, **after}:
         for path, was, now in differ(before.get(place), after.get(place), f'{places.get(place.removeprefix("block entity "), "")} {place}'.strip()):
-            if place.startswith('block ') and was and now and now.startswith(was + '['):
+            if place.startswith('block ') and isinstance(was, str) and isinstance(now, str) and now.startswith(was + '['):
                 print(f'new states: {path}: {now[:200]}')  # a block that had none
+                continue
+            if place.startswith('entity ') and was is not None and (
+                    re.search(r'\.(Motion\[\d\]|OnGround|fall_distance)$', path) or re.search(r'\.(Pos\[\d\]|Age)$', path) and abs(now - was) <= 20):
+                continue  # the server runs for a few ticks before it hears the freeze
+            if was and now and (re.search(r'\.melt_progress\[\d+\]$', path) and 0 < now - was <= 60 or path.endswith('.fuel_burn_ticks') and 0 < was - now <= 6):
+                continue  # the smeltery works on in those ticks
+            if path.endswith('.Lifespan') and was is None and now == 2 ** 31 - 1:
+                print(f'new value: {path}')  # since 1.3.5 a dropped tool or part saves how long it may lie there: for ever
+                continue
+            if path.endswith('.formed_at') and was is None and now == 0:
+                print(f'new value: {path}')  # 1.3.5 saves when a smeltery formed, and one from before counts as the oldest
                 continue
             found += 1
             print(f'DIFFERS {path}: {str(was)[:200]} -> {str(now)[:200]}')
@@ -984,6 +1002,7 @@ def main():
     parser.add_argument('--step', default='', help='with --keep, the step to go on from')
     parser.add_argument('--keep', action='store_true', help="go on in the last run's world")
     parser.add_argument('--pack', type=Path, help='a pack file of scripts/compat/packs, for mods to add')
+    parser.add_argument('--lang', default='en_us', help="for recast and news, the client's language")
     parser.add_argument('--trace', action='store_true', help='for recast, only the swim, tick by tick')
     parser.add_argument('--config', type=Path, help="for bricks, a folder with settings of --mods that switch animations off")
     parser.add_argument('--shaders', type=lambda text: Path(text).resolve(), help="for shaders, a shader pack's zip")
