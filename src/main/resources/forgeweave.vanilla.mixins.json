@@ -3,8 +3,27 @@
   "minVersion": "0.8.5",
   "package": "dev.gkissel.forgeweave.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["DataComponentHolderMixin", "ItemStackExtensionMixin", "ItemStackMixin", "LivingEntityHealMixin", "StonecutterMenuMixin"],
-  "client": ["TextureAtlasMixin"],
+  "mixins": [
+    "ArmorSlotMixin",
+    "AxeClicksMixin",
+    "CampfireBlockMixin",
+    "DataComponentHolderMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMixin",
+    "EventHooksMixin",
+    "InventoryMenuMixin",
+    "ItemStackExtensionMixin",
+    "ItemStackMixin",
+    "LivingEntityHealMixin",
+    "LivingEntityMixin",
+    "PiercingWeaponMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerGameModeMixin",
+    "StonecutterMenuMixin",
+    "ToolReadingBlocksMixin"
+  ],
+  "client": ["MinecraftMixin", "TextureAtlasMixin"],
   "injectors": {
     "defaultRequire": 1
   }
