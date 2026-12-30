@@ -1341,8 +1341,8 @@ public final class ForgeweaveConfig {
                 .define("gearConversion", true);
         DISABLE_REPLACED_GEAR = builder
                 .comment("If true, vanilla gear that Forgeweave has its own version of stops working for players:",
-                        "pickaxes, axes, shovels, hoes, swords, maces, bows, crossbows, shields and armor. It mines and",
-                        "hits like an empty hand, its enchantments do nothing, and armor goes back to the inventory.",
+                        "pickaxes, axes, shovels, hoes, swords, maces, tridents, bows, crossbows, shields and armor. It",
+                        "mines and hits like an empty hand, its enchantments do nothing, and armor goes back to the inventory.",
                         "Mobs still use theirs. A family above that is off gives its vanilla gear back. The item tag",
                         "forgeweave:replaced_gear and its four subgroups decide what counts. Recipes and loot stay as",
                         "they are, so a mod pack changes those itself.")

@@ -486,7 +486,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 .add(Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.GOLDEN_HOE, Items.DIAMOND_HOE, Items.NETHERITE_HOE);
         tag(ReplacedGear.Family.MELEE_WEAPONS.tag())
                 .add(Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD)
-                .add(Items.MACE, Items.SHIELD);
+                .add(Items.MACE, Items.TRIDENT, Items.SHIELD);
         tag(ReplacedGear.Family.RANGED_WEAPONS.tag()).add(Items.BOW, Items.CROSSBOW);
         tag(ReplacedGear.Family.ARMOR.tag())
                 .add(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS)

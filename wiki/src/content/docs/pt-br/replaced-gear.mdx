@@ -20,19 +20,22 @@ Vale assim que o arquivo é salvo, para todos no servidor. Precisa de uma versã
 |---|---|
 | Picareta, machado, pá, enxada | A velocidade e os itens de uma mão vazia. Não descasca, não raspa, não faz caminho e não ara |
 | Espada, maça | O dano e a velocidade de uma mão vazia, sem golpe em área e sem golpe de queda |
+| Tridente | O dano e a velocidade de uma mão vazia. Não dá para arremessar, e a Correnteza não faz nada |
 | Arco, besta | Não puxam nem atiram, nem a besta que já está carregada |
 | Escudo | Não levanta |
 | Armadura | Não dá para vestir. O item vestido volta para o inventário ou, com ele cheio, cai aos pés do jogador |
 
 Os encantamentos desses itens também não fazem nada, e os itens não gastam. Uma linha vermelha na descrição avisa que o item não funciona e onde fazer outro, ou que ele [converte](/gear-conversion/), e a descrição deixa de mostrar o dano, a velocidade de ataque e a armadura que não valem.
 
-Continuam como são: tridente, élitros, casco de tartaruga, tesoura, isqueiro, vara de pesca, pincel, balde e armadura de cavalo e de lobo.
+Continuam como são: élitros, casco de tartaruga, tesoura, isqueiro, vara de pesca, pincel, balde e armadura de cavalo e de lobo.
 
-Os mobs usam o equipamento deles como sempre. As máquinas de outros mods que agem como um jogador, como o Deployer do Create, também. Use `replacedGearFakePlayers = true` para incluir essas máquinas.
+Um tridente que já estava no ar quando a opção foi ligada termina o voo.
+
+Os mobs usam o equipamento deles como sempre, então um Afogado ainda arremessa o tridente. As máquinas de outros mods que agem como um jogador, como o Deployer do Create, também. Use `replacedGearFakePlayers = true` para incluir essas máquinas.
 
 Se você desligar um grupo de conteúdo do Forgeweave, o equipamento vanilla dele volta a funcionar. Com `armor = false`, ou com a predefinição `classic`, os jogadores podem vestir a armadura vanilla.
 
-Estas conquistas vanilla pedem o item vanilla em uso, então ninguém consegue completá-las com a opção ligada: "Primeiro disparo", "Tiro certeiro", "Dois coelhos com uma flechada só", "Ladrão que rouba ladrão", "Golpe baixo", "Tira cera", "O iluminado" e "Leve como a lebre".
+Estas conquistas vanilla pedem o item vanilla em uso, então ninguém consegue completá-las com a opção ligada: "Primeiro disparo", "Tiro certeiro", "Dois coelhos com uma flechada só", "Ladrão que rouba ladrão", "Golpe baixo", "Jogada de mestre", "Tira cera", "O iluminado" e "Leve como a lebre".
 
 ## Quais itens contam
 
@@ -41,7 +44,7 @@ A tag de item `forgeweave:replaced_gear` decide. Ela é feita de quatro tags, um
 | Tag | Itens vanilla | Desliga com |
 |---|---|---|
 | `forgeweave:replaced_gear/harvest_tools` | picaretas, machados, pás, enxadas | `harvestTools` |
-| `forgeweave:replaced_gear/melee_weapons` | espadas, maça, escudo | `meleeWeapons` |
+| `forgeweave:replaced_gear/melee_weapons` | espadas, maça, tridente, escudo | `meleeWeapons` |
 | `forgeweave:replaced_gear/ranged_weapons` | arco, besta | `rangedWeapons` |
 | `forgeweave:replaced_gear/armor` | armadura de couro, malha, ferro, ouro, diamante e netherita | `armor` |
 

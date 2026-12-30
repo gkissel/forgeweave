@@ -29,6 +29,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 
 import net.neoforged.bus.api.IEventBus;
@@ -262,9 +263,9 @@ public final class ReplacedGear {
         }
     }
 
-    /** The two kinds whose Forgeweave version the Tool Station cannot build. */
+    /** The kinds whose Forgeweave version the Tool Station cannot build. */
     private static boolean builtAtTheForge(Item item) {
-        return item instanceof CrossbowItem || item instanceof MaceItem;
+        return item instanceof CrossbowItem || item instanceof MaceItem || item instanceof TridentItem;
     }
 
     private static void onConfigChanged(ModConfigEvent.Reloading event) {

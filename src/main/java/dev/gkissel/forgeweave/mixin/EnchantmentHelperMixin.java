@@ -20,14 +20,14 @@ import dev.gkissel.forgeweave.tool.ReplacedGear;
 abstract class EnchantmentHelperMixin {
 
     /**
-     * The effects that stop also come this way. {@link ReplacedGear#reapplyEquipment} ends them when an item gets
-     * blocked, so none is left running here.
+     * Only what the player holds or wears right now. A trident thrown before the option came on passes itself here
+     * with the player who threw it, and finishes its flight as it was.
      */
     @Inject(method = "runIterationOnItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentInSlotVisitor;)V",
             at = @At("HEAD"), cancellable = true)
     private static void forgeweave$skipReplacedGear(ItemStack stack, EquipmentSlot slot, LivingEntity holder,
             EnchantmentHelper.EnchantmentInSlotVisitor visitor, CallbackInfo callback) {
-        if (ReplacedGear.blocks(holder, stack)) {
+        if (holder.getItemBySlot(slot) == stack && ReplacedGear.blocks(holder, stack)) {
             callback.cancel();
         }
     }

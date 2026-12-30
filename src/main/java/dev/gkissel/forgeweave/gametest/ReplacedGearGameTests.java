@@ -38,6 +38,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
@@ -96,13 +97,13 @@ public class ReplacedGearGameTests {
     @GameTest(template = "empty")
     public static void theTagHoldsTheVanillaGearWeReplaceAndNothingElse(GameTestHelper helper) {
         helper.assertTrue(members(ReplacedGear.Family.HARVEST_TOOLS).count() == 24, "4 tools in 6 tiers");
-        helper.assertTrue(members(ReplacedGear.Family.MELEE_WEAPONS).count() == 8, "6 swords, the mace and the shield");
+        helper.assertTrue(members(ReplacedGear.Family.MELEE_WEAPONS).count() == 9, "6 swords, the mace, the trident and the shield");
         helper.assertTrue(members(ReplacedGear.Family.RANGED_WEAPONS).count() == 2, "the bow and the crossbow");
         helper.assertTrue(members(ReplacedGear.Family.ARMOR).count() == 24, "4 pieces in 6 materials");
-        helper.assertTrue(gear().size() == 58, "the parent tag must hold the four subgroups, got " + gear().size());
-        for (Item kept : List.of(Items.TRIDENT, Items.ELYTRA, Items.TURTLE_HELMET, Items.SHEARS, Items.FLINT_AND_STEEL,
+        helper.assertTrue(gear().size() == 59, "the parent tag must hold the four subgroups, got " + gear().size());
+        for (Item kept : List.of(Items.ELYTRA, Items.TURTLE_HELMET, Items.SHEARS, Items.FLINT_AND_STEEL,
                 Items.FISHING_ROD, Items.BRUSH, Items.BUCKET, Items.IRON_HORSE_ARMOR, Items.WOLF_ARMOR,
-                ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHIELD.get(), ForgeweaveItems.ARMOR_HELMET.get())) {
+                ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_TRIDENT.get(), ForgeweaveItems.TOOL_SHIELD.get(), ForgeweaveItems.ARMOR_HELMET.get())) {
             helper.assertFalse(new ItemStack(kept).is(ReplacedGear.ALL), kept + " must stay out of the tag");
         }
         helper.succeed();
@@ -128,12 +129,12 @@ public class ReplacedGearGameTests {
             for (Item item : gear()) {
                 String name = BuiltInRegistries.ITEM.getKey(item).getPath();
                 boolean stays = item == Items.BOW || name.startsWith("golden_") || name.startsWith("chainmail_");
-                String wanted = item == Items.CROSSBOW || item == Items.MACE ? "tooltip.forgeweave.replaced_gear.tool_forge"
+                String wanted = item == Items.CROSSBOW || item == Items.MACE || item == Items.TRIDENT ? "tooltip.forgeweave.replaced_gear.tool_forge"
                         : stays ? "tooltip.forgeweave.replaced_gear" : "tooltip.forgeweave.replaced_gear.convert";
                 helper.assertTrue(wanted.equals(warning(helper, player, item)),
                         item + " must say " + wanted + ", got " + warning(helper, player, item));
             }
-            helper.assertTrue(warning(helper, player, Items.TRIDENT) == null, "a trident still works, so it says nothing");
+            helper.assertTrue(warning(helper, player, Items.SHEARS) == null, "shears still work, so they say nothing");
             with(ForgeweaveConfig.GEAR_CONVERSION, false, () -> helper.assertTrue(
                     "tooltip.forgeweave.replaced_gear".equals(warning(helper, player, Items.IRON_PICKAXE)),
                     "without the conversion the station is the only way"));
@@ -155,7 +156,7 @@ public class ReplacedGearGameTests {
             });
         }
         withOption(() -> {
-            helper.assertTrue(tooltipHas(helper, player, new ItemStack(Items.TRIDENT), "item.modifiers."), "a trident keeps its numbers");
+            helper.assertTrue(tooltipHas(helper, player, new ItemStack(Items.TURTLE_HELMET), "item.modifiers."), "a turtle shell keeps its numbers");
             with(ForgeweaveConfig.ARMOR, false, () -> helper.assertTrue(
                     tooltipHas(helper, player, new ItemStack(Items.IRON_BOOTS), "item.modifiers."), "and so does armor that works again"));
         });
@@ -381,6 +382,58 @@ public class ReplacedGearGameTests {
         boolean using = player.isUsingItem();
         player.stopUsingItem();
         return using;
+    }
+
+    /** With and without Riptide, in the rain Riptide needs: no throw, no dash, and the trident stays in the hand. */
+    @GameTest(template = "empty")
+    public static void aTridentNeitherFliesNorDashes(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        helper.setBlock(STAND, Blocks.WATER);
+        tick(player); // finds the water
+        for (InteractionHand hand : InteractionHand.values()) {
+            for (ItemStack trident : List.of(new ItemStack(Items.TRIDENT), enchanted(helper, Items.TRIDENT, Enchantments.RIPTIDE, 3))) {
+                helper.assertTrue(starts(helper, player, hand, trident.copy()), "with the option off a trident winds up");
+                withOption(() -> helper.assertFalse(starts(helper, player, hand, trident),
+                        "a trident in the " + hand + " must not wind up"));
+            }
+        }
+        helper.assertTrue(starts(helper, player, InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT)), "it winds up once more");
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        withOption(() -> {
+            ReplacedGear.reapplyEquipment(player);
+            helper.assertFalse(player.isUsingItem(), "a trident wound up when the option comes on must be put down");
+        });
+        helper.setBlock(STAND, Blocks.AIR);
+        player.discard();
+        helper.succeed();
+    }
+
+    /** One thrown before the option came on lands as it was thrown, and goes back into the inventory. */
+    @GameTest(template = "empty")
+    public static void aTridentInTheAirFinishesItsFlight(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        Pig pig = pig(helper, TARGET.south(2));
+        ItemStack thrown = enchanted(helper, Items.TRIDENT, Enchantments.LOYALTY, 3);
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), player, thrown);
+        trident.shoot(0.0, -0.2, 1.0, 1.0F, 0.0F);
+        helper.getLevel().addFreshEntity(trident);
+        withOption(() -> {
+            for (int i = 0; i < 10 && lost(pig) == 0.0F; i++) {
+                trident.tick();
+            }
+            helper.assertTrue(lost(pig) == 8.0F, "it must deal vanilla's 8, dealt " + lost(pig));
+            int[] seen = {0};
+            EnchantmentHelper.runIterationOnItem(trident.getWeaponItem(), EquipmentSlot.MAINHAND, player, (enchantment, level, item) -> seen[0]++);
+            helper.assertTrue(seen[0] == 1, "its enchantments must still be asked");
+            for (int i = 0; i < 60 && trident.isAlive(); i++) {
+                trident.tick();
+                trident.playerTouch(player);
+            }
+            helper.assertTrue(carried(player, Items.TRIDENT) == 1, "and Loyalty must bring it back");
+        });
+        pig.discard();
+        player.discard();
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -840,6 +893,13 @@ public class ReplacedGearGameTests {
             skeleton.startUsingItem(InteractionHand.MAIN_HAND);
             helper.assertTrue(skeleton.isUsingItem(), "a skeleton must draw its bow");
             skeleton.discard();
+            var drowned = helper.spawn(EntityType.DROWNED, TARGET);
+            drowned.setNoAi(true);
+            drowned.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
+            drowned.performRangedAttack(zombie, 1.0F);
+            helper.assertTrue(arrows(helper).size() == 1, "a Drowned must throw its trident");
+            arrows(helper).forEach(Projectile::discard);
+            drowned.discard();
         });
         zombie.discard();
         helper.succeed();
@@ -864,12 +924,15 @@ public class ReplacedGearGameTests {
     public static void theRestKeepsWorking(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         ItemStack ours = ToolAssembly.pickaxe(helper, player, new BlockPos(1, 1, 1), "iron", "wood", "wood");
+        ItemStack ourTrident = ToolAssembly.assembleAtForge(helper, player, new BlockPos(1, 1, 1),
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_TRIDENT.get()), List.of("iron", "iron", "iron", "iron"));
         withOption(() -> {
             hold(player, ours);
             helper.assertTrue(player.hasCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()), "our iron pickaxe mines diamond");
-            hold(player, new ItemStack(Items.TRIDENT));
-            helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) == 9.0, "a trident hits for 9");
-            helper.assertTrue(starts(helper, player, InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT)), "and can be thrown");
+            hold(player, ourTrident);
+            helper.assertTrue(player.getWeaponItem() == ourTrident && player.getAttributeValue(Attributes.ATTACK_DAMAGE) > 1.0,
+                    "our trident hits");
+            helper.assertTrue(starts(helper, player, InteractionHand.MAIN_HAND, ourTrident), "and can be thrown");
             player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
             player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.TURTLE_HELMET));
             tick(player);

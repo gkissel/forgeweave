@@ -1433,8 +1433,9 @@ A plain tool, sword, shield or armor piece alone in a crafting grid becomes the 
 `content.disableReplacedGear`, off by default, makes vanilla gear that Forgeweave replaces do nothing for players. 1.12 has nothing like it. The maintainer approved the option and its list of items on 2026-12-30.
 
 - **The holder decides, not the item.** Nothing is written to a stack and no item changes, so mobs keep their gear and an item is as it was once the option is off. The code hands the game an empty hand at the places where it reads a player's tool (`tool.ReplacedGear`).
-- **What counts is a tag**, `forgeweave:replaced_gear`, with one subgroup for each of the four content families. It lists 58 vanilla items one by one, because `#minecraft:pickaxes` and the like also hold our tools.
+- **What counts is a tag**, `forgeweave:replaced_gear`, with one subgroup for each of the four content families. It lists 59 vanilla items one by one, because `#minecraft:pickaxes` and the like also hold our tools.
 - **A family that is off gives its vanilla gear back.** The classic preset has no armor, so vanilla armor works under it. The preset leaves the option itself alone: it is off unless a pack asks for it.
+- **The trident counts too** (maintainer decision, 2026-12-30), since we have one of our own. It does not throw, dash or hit harder than a hand. One already in the air when the option comes on finishes its flight, enchantments included. A Drowned throws its trident as always.
 - **Fake players are left alone** unless `content.replacedGearFakePlayers` is on, so machines keep working.
 - **Armor is never lost.** A worn piece goes to a free slot, else on the ground for its owner alone and without the 5 minute limit. For a player in creative with a full inventory it waits in its slot, without its armor points and enchantments, because creative deletes what it cannot pick up. That holds for armor worn before the option came on as well.
 - **The server tells its clients**, on joining and after each change. NeoForge sends a changed config only to players who join later, and their mining would show another speed than the server's.
