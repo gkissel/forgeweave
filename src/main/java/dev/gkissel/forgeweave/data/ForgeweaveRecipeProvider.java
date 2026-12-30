@@ -71,6 +71,7 @@ import dev.gkissel.forgeweave.recipe.EnergizedTankRecipe;
 import dev.gkissel.forgeweave.recipe.DryingRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapelessRecipe;
 import dev.gkissel.forgeweave.recipe.GravelFlintRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversionRecipe;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.recipe.MixedSlimeBlockRecipe;
 import dev.gkissel.forgeweave.recipe.GatedShapedRecipe;
@@ -108,6 +109,8 @@ public class ForgeweaveRecipeProvider extends RecipeProvider {
         // serializer, which is all this is -- see SharpeningKitRepairRecipe.
         SpecialRecipeBuilder.special(SharpeningKitRepairRecipe::new)
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "sharpening_kit_repair"));
+        SpecialRecipeBuilder.special(GearConversionRecipe::new)
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, "gear_conversion"));
 
         // Upstream's tools/pattern.json outputs 4 from two planks and two sticks, and upstream's
         // pattern item stacks (issue #64 restored both here -- see ForgeweaveItems).

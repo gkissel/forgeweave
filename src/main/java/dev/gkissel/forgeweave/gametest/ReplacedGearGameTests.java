@@ -126,12 +126,17 @@ public class ReplacedGearGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         withOption(() -> {
             for (Item item : gear()) {
-                String wanted = item == Items.CROSSBOW || item == Items.MACE
-                        ? "tooltip.forgeweave.replaced_gear.tool_forge" : "tooltip.forgeweave.replaced_gear";
+                String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+                boolean stays = item == Items.BOW || name.startsWith("golden_") || name.startsWith("chainmail_");
+                String wanted = item == Items.CROSSBOW || item == Items.MACE ? "tooltip.forgeweave.replaced_gear.tool_forge"
+                        : stays ? "tooltip.forgeweave.replaced_gear" : "tooltip.forgeweave.replaced_gear.convert";
                 helper.assertTrue(wanted.equals(warning(helper, player, item)),
                         item + " must say " + wanted + ", got " + warning(helper, player, item));
             }
             helper.assertTrue(warning(helper, player, Items.TRIDENT) == null, "a trident still works, so it says nothing");
+            with(ForgeweaveConfig.GEAR_CONVERSION, false, () -> helper.assertTrue(
+                    "tooltip.forgeweave.replaced_gear".equals(warning(helper, player, Items.IRON_PICKAXE)),
+                    "without the conversion the station is the only way"));
         });
         helper.succeed();
     }

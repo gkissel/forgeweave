@@ -89,6 +89,8 @@ public class ArmorPieceItem extends ArmorItem {
         return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);
     }
 
+    private static final ResourceLocation LEATHER = id("leather");
+
     /** {@code textures/models/armor/derived/maille_layer_{1,2}.png}, the clone's {@code maille_{armor,leggings}.png}. */
     private static final ArmorMaterial.Layer MAILLE_LAYER = new ArmorMaterial.Layer(id("derived/maille"));
     /** {@code textures/models/armor/derived/plating_layer_{1,2}.png}, the clone's {@code plating_{armor,leggings}.png}. */
@@ -340,6 +342,21 @@ public class ArmorPieceItem extends ArmorItem {
             }
         }
         return true;
+    }
+
+    /**
+     * Whether {@code stack} is one of our armor pieces with a plating of leather. That keeps what vanilla's leather
+     * armor does for its wearer: no freezing, and boots that walk on powder snow. A Broken piece does neither.
+     */
+    public static boolean isLeatherPlated(ItemStack stack) {
+        ToolMaterials materials = stack.get(ForgeweaveDataComponents.TOOL_MATERIALS.get());
+        return stack.getItem() instanceof ArmorPieceItem && materials != null && !ToolItem.isBroken(stack)
+                && materials.head().equals(LEATHER);
+    }
+
+    @Override
+    public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
+        return type == Type.BOOTS && isLeatherPlated(stack);
     }
 
     /** Gilded (issue #1352): NeoForge asks this of each worn piece, so one is enough. */

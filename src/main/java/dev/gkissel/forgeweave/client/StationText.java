@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -237,13 +238,16 @@ public final class StationText {
     }
 
     /**
-     * One warning for each old part a loaded swap would use up because {@code before} is damaged
-     * ({@link ToolAssemblyRecipes#usedUpParts}).
+     * One warning for each old part a loaded swap would use up, because {@code before} is damaged
+     * ({@link ToolAssemblyRecipes#usedUpParts}) or because the part came with a converted item.
      */
     public static List<Component> usedUpPartWarnings(ItemStack before, ItemStack after) {
-        return ToolAssemblyRecipes.usedUpParts(before, after).stream()
-                .<Component>map(part -> Component.translatable("gui.forgeweave.exchange.used_up", part.getHoverName())
-                        .withStyle(ChatFormatting.RED))
+        return Stream.concat(
+                        ToolAssemblyRecipes.usedUpParts(before, after).stream()
+                                .map(part -> Component.translatable("gui.forgeweave.exchange.used_up", part.getHoverName())),
+                        ToolAssemblyRecipes.usedUpConvertedParts(before, after).stream()
+                                .map(part -> Component.translatable("gui.forgeweave.exchange.converted", part.getHoverName())))
+                .<Component>map(warning -> warning.withStyle(ChatFormatting.RED))
                 .toList();
     }
 
