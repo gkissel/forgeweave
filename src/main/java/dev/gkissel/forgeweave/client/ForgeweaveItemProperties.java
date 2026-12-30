@@ -32,6 +32,7 @@ import dev.gkissel.forgeweave.item.MomsSpaghettiItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.planner.Blueprint;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * The {@code forgeweave:broken} item property every assembled tool's model branches on (issue #284):

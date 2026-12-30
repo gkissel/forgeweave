@@ -1,0 +1,11 @@
+{
+  "behavior": "forgeweave:shorten_harmful_effects",
+  "share": 0.08,
+  "family": "waning",
+  "level": 2,
+  "max_level": 3,
+  "description_args": [
+    "8",
+    "32"
+  ]
+}
