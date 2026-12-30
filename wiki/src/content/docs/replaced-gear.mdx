@@ -1,0 +1,83 @@
+---
+title: Packs without vanilla gear
+description: How a modpack makes vanilla tools, weapons and armor stop working, so players build theirs with Forgeweave.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`disableReplacedGear` makes vanilla gear that Forgeweave has its own version of stop working for players. It is off by default. Turn it on in `config/forgeweave/content-server.toml`, or on the config screen:
+
+```toml
+[content]
+disableReplacedGear = true
+```
+
+It takes effect as soon as the file is saved, for everyone on the server. It needs a Forgeweave version newer than 1.3.5.
+
+## What stops working
+
+| Item | What a player gets |
+|---|---|
+| Pickaxe, axe, shovel, hoe | The speed and the drops of an empty hand. No stripping, scraping, paths or farmland |
+| Sword, mace | The damage and speed of an empty hand, with no sweep and no smash |
+| Bow, crossbow | They do not draw or shoot, not even a crossbow that is already loaded |
+| Shield | It does not go up |
+| Armor | It cannot be worn. A worn piece goes back to the inventory, or to the ground at the player's feet when that is full |
+
+Enchantments on these items do nothing either, and the items do not wear out. A red line on the tooltip says that the item does not work and where to make one, and the tooltip leaves out the damage, attack speed and armor that do not count.
+
+These stay as they are: trident, elytra, turtle shell, shears, flint and steel, fishing rod, brush, bucket, and horse and wolf armor.
+
+Mobs use their gear as always. Machines of other mods that act as a player, such as Create's Deployer, do too. Set `replacedGearFakePlayers = true` to include them.
+
+If you turn a group of Forgeweave content off, its vanilla gear works again. With `armor = false`, or with the `classic` preset, players can wear vanilla armor.
+
+These vanilla advancements ask for the vanilla item in use, so nobody can earn them while the option is on: "Ol' Betsy", "Arbalistic", "Two Birds, One Arrow", "Who's the Pillager Now?", "Over-Overkill", "Wax Off", "Lighten Up" and "Light as a Rabbit".
+
+## Which items count
+
+The item tag `forgeweave:replaced_gear` decides. It is made of four tags, one for each group in the config:
+
+| Tag | Vanilla items | Off with |
+|---|---|---|
+| `forgeweave:replaced_gear/harvest_tools` | pickaxes, axes, shovels, hoes | `harvestTools` |
+| `forgeweave:replaced_gear/melee_weapons` | swords, mace, shield | `meleeWeapons` |
+| `forgeweave:replaced_gear/ranged_weapons` | bow, crossbow | `rangedWeapons` |
+| `forgeweave:replaced_gear/armor` | leather, chainmail, iron, golden, diamond and netherite armor | `armor` |
+
+On Minecraft 26.1.2 and newer, copper gear and vanilla spears count too.
+
+Add and remove items in these four, with a datapack or a script. An item you add only to `forgeweave:replaced_gear` stops working whichever groups are on.
+
+## Recipes and loot
+
+The option changes what the items do and nothing else. They can still be crafted, traded, found in chests and dropped by mobs. The pack decides what to do about that.
+
+This KubeJS script takes the recipes out. We tested it with KubeJS 2101.7.2 on Minecraft 1.21.1.
+
+```js
+// kubejs/server_scripts/replaced_gear.js
+ServerEvents.tags('item', event => {
+  // Another mod's tools can follow the same rule.
+  event.add('forgeweave:replaced_gear/harvest_tools', 'ae2:certus_quartz_pickaxe')
+  // Players may keep one kind.
+  event.remove('forgeweave:replaced_gear/melee_weapons', 'minecraft:mace')
+})
+
+ServerEvents.recipes(event => {
+  // Nobody needs to craft what does not work.
+  event.remove({ output: '#forgeweave:replaced_gear' })
+  // The dispenser takes our bow instead of vanilla's.
+  event.replaceInput({ output: 'minecraft:dispenser' }, 'minecraft:bow', 'forgeweave:shortbow')
+})
+```
+
+Check these too:
+
+- Recipes of other mods that ask for a vanilla tool or armor piece.
+- Chest loot and villager trades. The loot function `forgeweave:assemble_tool` puts a finished Forgeweave tool in a loot table.
+- The first metal pickaxe. A gold cast needs gold, and gold ore needs an iron pickaxe. Leave `enableClayCasts` on, so that players can cast their first iron head in a clay cast.
+
+<Aside type="note" title="With other mods">
+Better Combat still plays its swing with a vanilla sword and can reach several mobs, with the damage of a hand each. Apotheosis affixes that act when a block breaks or a mob drops its loot can still act from a vanilla item, and so can Draconic Evolution's Reaper enchantment. Keep them off vanilla gear in such a pack. Tools that carry their own power or area, such as Draconic Evolution's, keep part of what they do when you add them to the tag. Take out their recipes instead.
+</Aside>

@@ -45,6 +45,8 @@ class ClassicPresetTest {
             // content: families upstream had, and a behaviour option rather than a family
             "HARVEST_TOOLS", "MELEE_WEAPONS", "RANGED_WEAPONS", "GADGETS", "SMELTERY", "MODIFIERS",
             "RETURN_EXCHANGED_PARTS",
+            // content: a pack's own choice, off unless somebody switches it on
+            "DISABLE_REPLACED_GEAR", "REPLACED_GEAR_FAKE_PLAYERS",
             // compat: viewer, overlays and pack authoring
             "EMI_PLUGIN", "OVERLAYS", "KUBEJS_TRAITS", "MODIFIER_DEFINITIONS",
             // worldgen: upstream 1.12 options

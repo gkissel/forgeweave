@@ -91,6 +91,7 @@ export default defineConfig({
 				{ ...page('Packs and servers'), items: [
 					page('Compatible mods', '/compatible-mods/'),
 					page('Config options', '/config/'),
+					page('Packs without vanilla gear', '/replaced-gear/'),
 					page('Addons and datapacks', '/addons/'),
 					page('Fabric beta', '/fabric/'),
 				] },
