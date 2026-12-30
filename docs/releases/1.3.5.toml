@@ -1,0 +1,67 @@
+version = "1.3.5"
+title = "Forgeweave 1.3.5"
+summary = "Forgeweave now speaks Brazilian Portuguese, and full sets of heavy armor give all their armor."
+image = "docs/launch/modpage/publish/screens/smeltery-tiers.jpg"
+image_description = "Four smelteries side by side, one for each core: Standard in gray, Nether in dark red with orange mortar, End in beige with purple mortar, and Deep in dark gray with teal specks"
+footer = "Update the server and every player together."
+
+# The post waits until a tag mc<minecraft>-v<version> is out for each of these.
+minecraft = ["1.21.1", "26.1.2", "26.2", "26.3", "26.4.1"]
+
+[[group]]
+name = "✨ New"
+lines = [
+  "**Brazilian Portuguese:** items, screens, tooltips and the whole guide book. Simplified Chinese has every text again. Most config descriptions are still in English.",
+  "**Dusk Cage:** a filled cage shows the mob's own name when it has one, such as \"Dusk Cage (Fred)\".",
+]
+
+[[group]]
+name = "🐛 Fixed"
+lines = [
+  "**Murkiron handles** give the 2 traits they were missing. Duskgrasp puts 5 seconds of Darkness on what you hit. Dusksnare catches a mob that is not a boss in a Dusk Cage when a sneaking hit leaves it at 15% health or less. Tools you already have get both.",
+  "**Heavy armor:** a full set gives all the armor its pieces add up to. Many sets gain 1 armor: iron goes from 20 to 21 and diamond from 27 to 28.",
+  "**Smelteries that share a wall:** the shared blocks keep the look of the smeltery that formed first, and no longer change back and forth.",
+  "**Dropped tools and parts** keep their owner, pickup delay and position.",
+  "**`oreToIngotRatio`:** the text of this option now says what the number does. Yields are the same.",
+]
+
+[[group]]
+name = "📦 Minecraft and loader"
+lines = ["NeoForge: 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1, with the same changes in all 5"]
+
+[[link]]
+text = "Modrinth"
+url = "https://modrinth.com/mod/forgeweave/versions?l=neoforge"
+
+[[link]]
+text = "CurseForge"
+url = "https://www.curseforge.com/projects/1657493"
+
+[[link]]
+text = "GitHub"
+url = "https://github.com/gkissel/forgeweave/releases"
+
+[portuguese]
+summary = "O Forgeweave agora está em português do Brasil, e o conjunto completo de armadura pesada dá toda a proteção que devia."
+footer = "Atualize o servidor e todos os jogadores juntos."
+
+[[portuguese.group]]
+name = "✨ Novidades"
+lines = [
+  "**Português do Brasil:** itens, telas, dicas e o livro guia inteiro. O chinês simplificado voltou a ter todos os textos. A maioria das descrições de configuração continua em inglês.",
+  "**Jaula do Crepúsculo:** cheia, ela mostra o nome próprio da criatura, se houver um, como \"Jaula do Crepúsculo (Fred)\".",
+]
+
+[[portuguese.group]]
+name = "🐛 Correções"
+lines = [
+  "**Cabos de Murkiron** dão os 2 traços que faltavam. Garra do Crepúsculo causa 5 segundos de Escuridão em quem você acerta. Laço do Crepúsculo prende em uma Jaula do Crepúsculo a criatura que não seja chefe, quando um golpe agachado a deixa com 15% de vida ou menos. As ferramentas que você já tem ganham os dois.",
+  "**Armadura pesada:** o conjunto completo dá toda a armadura que os itens somam. Muitos conjuntos ganham 1 de armadura: ferro vai de 20 para 21 e diamante, de 27 para 28.",
+  "**Fundições que dividem uma parede:** os blocos em comum ficam com o visual da fundição que se formou primeiro e não ficam mais trocando.",
+  "**Ferramentas e peças largadas no chão** mantêm o dono, o tempo até a coleta e a posição.",
+  "**`oreToIngotRatio`:** o texto desta opção agora diz o que o número faz. O rendimento é o mesmo.",
+]
+
+[[portuguese.group]]
+name = "📦 Minecraft e loader"
+lines = ["NeoForge: 1.21.1, 26.1.2, 26.2, 26.3 e 26.4.1, com as mesmas mudanças nas 5"]

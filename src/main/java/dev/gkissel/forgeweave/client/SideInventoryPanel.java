@@ -12,9 +12,9 @@ import dev.gkissel.forgeweave.menu.SideInventorySlots;
 import dev.gkissel.forgeweave.menu.SideInventorySlots.SideSlot;
 
 /**
- * Shared side-inventory panel rendering for the three stations that show a neighboring block's items
- * in a GUI side panel (docs/SCOPE.md issue #40, extended from the Crafting Station to the Part
- * Builder and Tool Station in the same issue's follow-up). Which side it hangs off is the calling
+ * Shared side-inventory panel rendering for the stations that show a neighboring block's items
+ * in a GUI side panel (docs/SCOPE.md issue #40): the Crafting Station, Part Builder, Stencil Table and
+ * Modifier Worktable. Which side it hangs off is the calling
  * menu's {@code SIDE_PANEL_X}, negative for upstream's left-hand placement.
  *
  * <p>Issue #68 fix 3 rebuilt this as upstream 1.12's {@code GuiSideInventory} module: a nine-sliced
@@ -292,9 +292,7 @@ final class SideInventoryPanel {
      * Upstream {@code GuiSideInventory#calcCappedYSize}: shed whole rows until the panel fits.
      *
      * <p>The space a panel has is what is left of the parent <em>below its own top edge</em>, not
-     * the whole parent (issue #88). Upstream never had to say so because its side inventories always
-     * start at {@code yOffset = 0}; the Tool Station's starts below the tool-tab column, and without
-     * this a 54-slot chest next to it drew nine rows out through the bottom of the GUI.
+     * the whole parent (issue #88), for a panel that starts below other parts of its screen.
      */
     static int visibleRows(int totalRows, int parentHeight, int slotY) {
         int rows = Math.min(totalRows, MAX_ROWS);
