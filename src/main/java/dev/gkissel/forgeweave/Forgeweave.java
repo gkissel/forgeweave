@@ -65,6 +65,7 @@ import dev.gkissel.forgeweave.combat.AttackSlash;
 import dev.gkissel.forgeweave.combat.Beheading;
 import dev.gkissel.forgeweave.combat.BlockingXpSeam;
 import dev.gkissel.forgeweave.combat.CombatSeams;
+import dev.gkissel.forgeweave.combat.DamageDebt;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.ForgeweaveMobEffects;
 import dev.gkissel.forgeweave.combat.ProjectileReflect;
@@ -131,6 +132,7 @@ import dev.gkissel.forgeweave.recipe.SmelteryFuel;
 import dev.gkissel.forgeweave.sound.ForgeweaveSounds; // #453
 import dev.gkissel.forgeweave.tool.AoeHarvest;
 import dev.gkissel.forgeweave.tool.MiningLevel;
+import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.tool.VeinmineKey;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 import dev.gkissel.forgeweave.trait.TraitDefinition; // #832
@@ -276,6 +278,11 @@ public class Forgeweave {
         // #680 -- the worn-armor half of the defensive pass settles its protection after vanilla's
         // armor math, where the 1.20 clone settles it; see CombatSeams#onDamagePre.
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamagePre);
+        // #1735: before and after everything else has its say in the same event, see the methods.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, CombatSeams::onDamageSettled);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatSeams::onDamageWorn);
+        NeoForge.EVENT_BUS.addListener(DamageDebt::onEntityTickPost);
+        NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onPlayerTickPost);
         // #680 -- crystalstrike's knockback-angle snap on the wearer (ModifierEvents#onKnockback).
         NeoForge.EVENT_BUS.addListener(ForgeweaveTraits::onArmorKnockback);
         // Providers register here, not in their own static initializers, so the order the pipeline
@@ -410,6 +417,7 @@ public class Forgeweave {
         TridentDash.register(NeoForge.EVENT_BUS); // #1326
         WaterWalking.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
+        ReplacedGear.register(modEventBus, NeoForge.EVENT_BUS);
         // #110/#664 -- Ponder is jar-in-jar embedded now (issue #664), but its API is still only
         // touched behind this ModList guard, so a repackaged install that strips the embedded jars
         // degrades to the ForgeweavePonderHint fallback instead of crashing. See
@@ -589,6 +597,7 @@ public class Forgeweave {
         CasterCastsPayload.register(event.registrar("1"));
         SelectCastPayload.register(event.registrar("1"));
         CasterHubViewPayload.register(event.registrar("1"));
+        ReplacedGear.Payload.register(event.registrar("1"));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

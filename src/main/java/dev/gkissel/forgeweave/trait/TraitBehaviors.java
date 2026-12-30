@@ -354,6 +354,55 @@ public final class TraitBehaviors {
                         NON_NEGATIVE_FLOAT.optionalFieldOf("penalty", 0.0F)
                                 .forGetter(ConditionalMiningSpeed::penalty))
                         .apply(instance, ConditionalMiningSpeed::new)));
+
+        // #1735.
+        register("reserve_charge", RecordCodecBuilder.<ReserveCharge>mapCodec(instance -> instance.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("capacity").forGetter(ReserveCharge::capacity),
+                ExtraCodecs.POSITIVE_INT.fieldOf("recharge").forGetter(ReserveCharge::rechargeTicks),
+                NON_NEGATIVE_FLOAT.fieldOf("damage").forGetter(ReserveCharge::damage))
+                .apply(instance, ReserveCharge::new)));
+        register("empty_slot_speed", RecordCodecBuilder.<EmptySlotSpeed>mapCodec(instance -> instance.group(
+                NON_NEGATIVE_FLOAT.fieldOf("per_slot").forGetter(EmptySlotSpeed::perSlot),
+                Codec.intRange(1, 8).optionalFieldOf("max_slots", 8).forGetter(EmptySlotSpeed::maxSlots))
+                .apply(instance, EmptySlotSpeed::new)));
+        register("mend_other_gear", RecordCodecBuilder.<MendOtherGear>mapCodec(instance -> instance.group(
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("amount", 1).forGetter(MendOtherGear::amount),
+                ExtraCodecs.POSITIVE_INT.fieldOf("cooldown").forGetter(MendOtherGear::cooldownTicks))
+                .apply(instance, MendOtherGear::new)));
+        register("least_share", RecordCodecBuilder.<LeastShare>mapCodec(instance -> instance.group(
+                Codec.floatRange(0.0F, 1.0F).fieldOf("damage").forGetter(LeastShare::damage),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("damage_to_players").forGetter(LeastShare::damageToPlayers),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("mining", 0.0F).forGetter(LeastShare::mining))
+                .apply(instance, LeastShare::new)));
+        register("hit_wave", RecordCodecBuilder.<HitWave>mapCodec(instance -> instance.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("hits").forGetter(HitWave::hits),
+                ExtraCodecs.POSITIVE_INT.fieldOf("window").forGetter(HitWave::windowTicks),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("cooldown", 0).forGetter(HitWave::cooldownTicks),
+                NON_NEGATIVE_FLOAT.fieldOf("damage").forGetter(HitWave::damage),
+                Codec.doubleRange(0.0, 16.0).fieldOf("radius").forGetter(HitWave::radius),
+                ExtraCodecs.POSITIVE_INT.fieldOf("max_targets").forGetter(HitWave::maxTargets))
+                .apply(instance, HitWave::new)));
+        register("shorten_harmful_effects", Codec.floatRange(0.0F, 1.0F).fieldOf("share")
+                .xmap(ShortenHarmfulEffects::new, ShortenHarmfulEffects::share));
+        register("save_exhaustion", Codec.floatRange(0.0F, 1.0F).fieldOf("share")
+                .xmap(SaveExhaustion::new, SaveExhaustion::share));
+        register("delay_damage", RecordCodecBuilder.<DelayDamage>mapCodec(instance -> instance.group(
+                Codec.floatRange(0.0F, 1.0F).fieldOf("share").forGetter(DelayDamage::share),
+                ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(DelayDamage::ticks))
+                .apply(instance, DelayDamage::new)));
+        register("cap_blow", RecordCodecBuilder.<CapBlow>mapCodec(instance -> instance.group(
+                Codec.floatRange(0.0F, 1.0F).fieldOf("health_share").forGetter(CapBlow::healthShare),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("cut").forGetter(CapBlow::cut))
+                .apply(instance, CapBlow::new)));
+        register("low_health_burst", RecordCodecBuilder.<LowHealthBurst>mapCodec(instance -> instance.group(
+                Codec.floatRange(0.0F, 1.0F).fieldOf("health_share").forGetter(LowHealthBurst::healthShare),
+                Codec.doubleRange(0.0, 16.0).fieldOf("radius").forGetter(LowHealthBurst::radius),
+                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("fire_seconds").forGetter(LowHealthBurst::fireSeconds),
+                Codec.DOUBLE.fieldOf("knockback").forGetter(LowHealthBurst::knockback),
+                ExtraCodecs.POSITIVE_INT.fieldOf("cooldown").forGetter(LowHealthBurst::cooldownTicks),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("cooldown_cut_per_piece", 0)
+                        .forGetter(LowHealthBurst::cooldownCutTicks))
+                .apply(instance, LowHealthBurst::new)));
     }
 
 

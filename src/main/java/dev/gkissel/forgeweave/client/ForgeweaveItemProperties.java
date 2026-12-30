@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
@@ -17,6 +18,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 
@@ -32,6 +34,7 @@ import dev.gkissel.forgeweave.item.MomsSpaghettiItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.planner.Blueprint;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * The {@code forgeweave:broken} item property every assembled tool's model branches on (issue #284):
@@ -166,6 +169,12 @@ public final class ForgeweaveItemProperties {
     }
 
     private static final boolean BETTER_COMBAT_LOADED = ModList.get().isLoaded("bettercombat");
+
+    /** Tooltips that depend on who reads them ask this player, such as Unladen's line about the hotbar. */
+    @SubscribeEvent
+    static void setTooltipReader(FMLClientSetupEvent event) {
+        ForgeweaveTraits.setTooltipReader(() -> Minecraft.getInstance().player);
+    }
 
     @SubscribeEvent
     static void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {

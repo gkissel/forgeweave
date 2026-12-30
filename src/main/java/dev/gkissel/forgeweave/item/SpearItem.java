@@ -99,7 +99,7 @@ public class SpearItem extends MeleeWeaponItem {
     }
 
     @Override
-    protected float baseAttackSpeed(ItemStack stack) {
+    public float baseAttackSpeed(ItemStack stack) {
         return 1.0F / SpearTier.of(stack).cooldown();
     }
 
