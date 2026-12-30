@@ -10,6 +10,7 @@ import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -167,6 +168,9 @@ public class Issue886GameTests {
         helper.assertTrue(slot >= 0, "the player must have a filled Dusk Cage");
 
         ItemStack cage = player.getInventory().getItem(slot);
+        helper.assertTrue(cage.getHoverName().getContents() instanceof TranslatableContents contents
+                        && contents.getArgs()[0] instanceof Component shown && shown.getString().equals("Fred"),
+                "the cage must show the zombie's name, got " + cage.getHoverName());
         player.setItemInHand(InteractionHand.MAIN_HAND, cage);
         BlockPos floor = new BlockPos(4, 1, 4);
         helper.setBlock(floor, Blocks.STONE);
