@@ -245,7 +245,8 @@ public final class ForgeweaveConfig {
 
     /**
      * The thrown weapons Tinkers' Construct 2 never had (issue #1499): the kunai. They are ranged weapons, so
-     * {@link #RANGED_WEAPONS} gates them too. This one exists for the classic preset, which keeps that family.
+     * {@link #RANGED_WEAPONS} gates them too. The classic preset leaves them on, like every weapon shape of
+     * Forgeweave's own.
      *
      * @see #HARVEST_TOOLS
      */
@@ -1160,7 +1161,7 @@ public final class ForgeweaveConfig {
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
                         "clear glass, clear glass panes, the modern and Track B materials, Track B ore generation, the energized",
-                        "tank, the Seared Caster, the kunai, the faster melting of better cores, sneaking with the lumber",
+                        "tank, the Seared Caster, the faster melting of better cores, sneaking with the lumber",
                         "axe to break one block and the integrations with other mods. Recipe viewers, block",
                         "overlays and pack-defined traits and modifiers stay on. Set it back to false and every option",
                         "goes back to the value in its own file.")
@@ -1668,7 +1669,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, CLEAR_GLASS_PANES, SEARED_CASTER,
-                THROWING_WEAPONS, LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS,
+                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,
