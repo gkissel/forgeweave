@@ -22,3 +22,6 @@ Runnable::run, List.of()).join() => Runnable::run).join()
 
 # NeoForge hands the load conditions to the advancement manager here. Fabric API asks them by itself.
 manager.injectContext(ICondition.IContext.EMPTY, helper.getLevel().registryAccess()); => ;
+
+# Fabric names a built-in pack after its id alone.
+"mod/" + Forgeweave.MODID + ":resourcepacks/legacy" => Forgeweave.MODID + ":legacy"
