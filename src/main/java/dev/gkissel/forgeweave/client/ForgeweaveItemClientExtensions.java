@@ -25,7 +25,7 @@ import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
 import dev.gkissel.forgeweave.item.MeleeWeaponItem;
 import dev.gkissel.forgeweave.item.SpearItem;
-import dev.gkissel.forgeweave.item.TridentItem;
+import dev.gkissel.forgeweave.item.ThrownWeapon;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 
 /**
@@ -172,8 +172,10 @@ public final class ForgeweaveItemClientExtensions {
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             if (entry.tool().get() instanceof CrossbowItem) {
                 event.registerItem(crossbow, entry.tool().get());
-            } else if (entry.tool().get() instanceof SpearItem || entry.tool().get() instanceof TridentItem) {
+            } else if (entry.tool().get() instanceof SpearItem) {
                 event.registerItem(spear, entry.tool().get());
+            } else if (entry.tool().get() instanceof ThrownWeapon) {
+                event.registerItem(ThrownWeaponPose.INSTANCE, entry.tool().get());
             } else if (entry.tool().get() instanceof MeleeWeaponItem) {
                 event.registerItem(melee, entry.tool().get());
             } else if (entry.tool().get() instanceof ArmorPieceItem) {

@@ -4912,7 +4912,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         modifierEffects("loyalty",
                 "Comes back from the void too", "Drops as an item if you die before it is back",
                 "Level 1: 1 heart of the sea and 8 prismarine crystals", "Level 2: 4 nautilus shells",
-                "Level 3: 4 eyes of ender", "Only fits the Trident", "Costs 1 modifier slot in all");
+                "Level 3: 4 eyes of ender", "Only fits the Trident", "Up to 3 levels", "Costs 1 modifier slot in all");
         // #969 (M8, D-M8-1) -- the guide book's Socketed page, built like every other modifier page
         // from these bullets plus the name and description above. Covers what a socket is, how a gem
         // gets in and what a seated gem grants; the unmapped effects are recorded in

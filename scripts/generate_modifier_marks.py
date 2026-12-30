@@ -449,7 +449,7 @@ trident
   fire_protection: 780 691 792
   blast_protection: a80 b81 a71 b72
   projectile_protection: c90 b91 ca0
-  magic_protection: 590 6a1 5a2
+  magic_protection: 590 6a1 7a2
   loyalty: 530 541 642 741
 spear
   searing: e11 e20 e31 e42

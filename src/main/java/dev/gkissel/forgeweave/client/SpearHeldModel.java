@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * The spear in a hand (issue #1261), and the trident (issue #1326): the icon, with {@link #EXTRA_PIXELS} more pixels of shaft. Vanilla
+ * The spear in a hand (issue #1261): the icon, with {@link #EXTRA_PIXELS} more pixels of shaft. Vanilla
  * draws its spear twice, a 16x16 icon and a 32x32 picture for the hand. Our textures stay at 16x16, and a
  * diagonal shaft repeats itself, so the hand gets the same length from geometry instead: the butt end moves
  * out along the diagonal and the shaft's own pixels fill the gap.
@@ -56,16 +56,13 @@ final class SpearHeldModel {
     private static final int SPRITE = 16;
 
     /**
-     * What {@code ItemOverrides} hands the renderer: the icon everywhere but in a hand and in flight. Made anew each
+     * What {@code ItemOverrides} hands the renderer: the icon everywhere but in a hand. Made anew each
      * frame, because it carries whose hand. {@code held} is the cached part.
      */
     static BakedModel inHand(BakedModel icon, BakedModel held, @Nullable LivingEntity holder) {
         return new BakedModelWrapper<>(icon) {
             @Override
             public BakedModel applyTransform(ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
-                if (context == ItemDisplayContext.NONE) { // A thrown one, which its renderer has placed.
-                    return held;
-                }
                 boolean thirdPerson = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
                         || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
                 if (!thirdPerson && !context.firstPerson()) {

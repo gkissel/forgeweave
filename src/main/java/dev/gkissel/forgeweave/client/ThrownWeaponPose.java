@@ -1,34 +1,36 @@
 package dev.gkissel.forgeweave.client;
 
-import net.minecraft.util.Mth;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-
-import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
-import dev.gkissel.forgeweave.item.TridentItem;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * How a weapon that is thrown moves in the hand (issue #1326), the one place a better animation has to go.
- * {@link SpearPose} draws the answer in first and third person. For now a jab is the spear's, and winding up
- * is vanilla's own trident arm with the weapon turned to match it.
+ * How a weapon that is thrown moves in the hand (issue #1326), the one place its animations go. For now it
+ * leaves everything to vanilla: the swing for a jab, and the trident's raised arm for winding up, which
+ * vanilla picks by the item's use animation.
  */
-final class ThrownWeaponPose {
+final class ThrownWeaponPose implements IClientItemExtensions {
 
-    /** Ticks a jab takes to get back to rest, whatever the attack speed. */
-    private static final float JAB_TICKS = 14.0F;
+    static final ThrownWeaponPose INSTANCE = new ThrownWeaponPose();
 
-    /** @param partial the part of a tick that has gone by since the last one */
-    static SpearPose of(LivingEntity holder, InteractionHand hand, float partial) {
-        if (holder.isUsingItem() && holder.getUsedItemHand() == hand) {
-            return windUp(holder.getTicksUsingItem() + partial);
-        }
-        Integer jabbed = hand == InteractionHand.MAIN_HAND ? TridentItem.SWINGS.get(holder) : null;
-        return jabbed == null ? SpearPose.REST : SpearPose.stab((holder.tickCount - jabbed + partial) / JAB_TICKS);
+    /** Third person: {@code null} is vanilla's arm. Not asked while the weapon is being wound up. */
+    @Nullable
+    @Override
+    public HumanoidModel.ArmPose getArmPose(LivingEntity holder, InteractionHand hand, ItemStack stack) {
+        return null;
     }
 
-    private static SpearPose windUp(float held) {
-        float raise = Mth.clamp(held / ForgeweaveInnates.TRIDENT_THROW.windUpTicks(), 0.0F, 1.0F);
-        return new SpearPose(raise, -0.35F * raise, 0.0F, 0.0F, raise);
+    /** First person: {@code false} is vanilla's hand. */
+    @Override
+    public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm, ItemStack stack,
+            float partialTick, float equipProcess, float swingProcess) {
+        return false;
     }
 
     private ThrownWeaponPose() {}
