@@ -110,7 +110,7 @@ On 2026-12-29, for Minecraft 26.1.2, with the content of Forgeweave 1.3.4. A row
 | Piece | State |
 | --- | --- |
 | Build for both loaders | Works, with the unit tests |
-| GameTests | 2,016 pass on Fabric, 2,019 on NeoForge |
+| GameTests | 2,065 pass on Fabric, 2,064 on NeoForge |
 | Dedicated server | The built jars of both loaders load the same content on real servers. `scripts/compat/loaders/differences.txt` explains every difference |
 | A real client | Two players with the built jar on a dedicated server. One played from an empty inventory to a smeltery, an iron pickaxe, boots, haste and a first tool level. Leaving, dying, other dimensions, an hour of game time and a server restart lost nothing |
 | The tier change, swimming, crossbows | The tier change looks as on NeoForge. Walking, sprinting, swimming and diving in blood and molten iron cover the same distances as there. A crossbow that is let go at once loads |
