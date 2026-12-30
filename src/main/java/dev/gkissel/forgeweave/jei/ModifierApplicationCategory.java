@@ -26,7 +26,6 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
-import dev.gkissel.forgeweave.modifier.ModifierRecipe;
 
 /**
  * Tool Station modifier application: a reagent applied to any assembled tool with a free slot adds
@@ -37,8 +36,9 @@ import dev.gkissel.forgeweave.modifier.ModifierRecipe;
  *
  * <p>The tool slot has no recipe-specific input -- any assembled tool with a free modifier slot
  * qualifies ({@code modifier.ModifierApplication#resolve}) -- so it is a {@link
- * RecipeIngredientRole#RENDER_ONLY} slot cycling the representative tool stacks this recipe's
- * modifier actually accepts, shown purely for context; {@link ModifierApplicationTransferHandler}
+ * RecipeIngredientRole#RENDER_ONLY} slot cycling through the tools this recipe's modifier
+ * accepts, shown for context, and the result slot has the same tools with the modifier on ({@link
+ * ModifierPreview}); {@link ModifierApplicationTransferHandler}
  * never targets it, and being {@code RENDER_ONLY} rather than an input keeps the recipe's real
  * inputs (the reagents) the only slots transfer has to account for.
  *
@@ -103,9 +103,10 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierLevel
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ModifierLevelCost cost, IFocusGroup focuses) {
-        List<ItemStack> tools = catalystTools(cost.recipe());
-        builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y)
-                .addItemStacks(tools);
+        Minecraft minecraft = Minecraft.getInstance();
+        ModifierPreview preview = ModifierPreview.of(cost, minecraft.level == null ? null : minecraft.level.registryAccess());
+        IRecipeSlotBuilder tool = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y)
+                .addItemStacks(preview.before());
         // Issue #781: an AND recipe shows every reagent at once, one slot each. Otherwise the slots are
         // one way to pay for the level, and they change together (issue #259: 50 redstone, then 5 redstone
         // blocks and 5 redstone), with a slot left empty where a way needs fewer of them.
@@ -124,11 +125,16 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierLevel
         if (cost.together() && inputs.size() > 1) {
             builder.createFocusLink(inputs.toArray(IRecipeSlotBuilder[]::new));
         }
-        // Upstream's own second tool slot: the same tool, now carrying the modifier. Forgeweave has no
-        // "tool with modifier" stack to build, so this shows the same catalog -- RENDER_ONLY like the
-        // input side, so an item lookup never claims modifier application produces a bare tool (#794).
-        builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y)
-                .addItemStacks(tools);
+        // Upstream's own second tool slot: the same tool, now carrying the modifier. RENDER_ONLY like the
+        // input side, so an item lookup never claims modifier application is how a tool is made (#794).
+        IRecipeSlotBuilder result = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y)
+                .addItemStacks(preview.after());
+        // The two change together, so they always show one tool.
+        if (preview.followsFirstSlot(cost)) {
+            builder.createFocusLink(inputs.getFirst(), tool, result);
+        } else {
+            builder.createFocusLink(tool, result);
+        }
     }
 
     @Override
@@ -169,11 +175,5 @@ final class ModifierApplicationCategory implements IRecipeCategory<ModifierLevel
         if (mouseY >= ModifierPanel.NAME_Y && mouseY < ModifierPanel.LEVEL_Y + 9) {
             tooltip.add(ModifierApplication.description(cost.recipe().modifier()));
         }
-    }
-
-    /** See {@link ModifierApplicationRecipes#tools}. */
-    private static List<ItemStack> catalystTools(ModifierRecipe recipe) {
-        return ModifierApplicationRecipes.tools(recipe,
-                Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.registryAccess());
     }
 }

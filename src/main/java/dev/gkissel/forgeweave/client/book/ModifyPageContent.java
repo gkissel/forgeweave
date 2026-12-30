@@ -58,20 +58,54 @@ public final class ModifyPageContent {
     public static final int[] TOOL_SLOT_Y = {22, -4, -25, -4, 22};
 
     /**
-     * {@code ContentModifier#build}'s slot offsets inside the slot plate, index = slot number, up to the
-     * five upstream ever lays out. {@code modifier.ModifierLevelCost} decides how many a modifier needs.
+     * The modifier page's diagram from the top: the tool in its plate, the plate standing on the table, the
+     * whole table, and under it the reagents. Upstream lays the reagents over the table's lower half. The
+     * maintainer asked for a table that can be seen, so this one is laid out by itself.
      */
-    public static final int[] MODIFIER_SLOT_X = {3, 21, 39, 12, 30};
-    public static final int[] MODIFIER_SLOT_Y = {3, 3, 3, 22, 22};
+    public static final int MODIFIER_TABLE_Y = 12;
+    /** Two pixels under the table's front leg. */
+    public static final int MODIFIER_REAGENTS_Y = MODIFIER_TABLE_Y + TABLE.h() + 2;
+    /** From a slot plate's corner to the item in it, on both axes. */
+    public static final int SLOT_INSET = 3;
 
-    /** {@code ContentModifier#build}'s {@code switch(inCount)}: which plate frames that many slots. */
-    public static Sprite modifierSlotSprite(int slotCount) {
-        return switch (slotCount) {
-            case 0, 1 -> SLOT_1;
-            case 2 -> SLOT_2;
-            case 3 -> SLOT_3;
-            default -> SLOT_5;
-        };
+    /** From one row of slots to the next, so that two plates share a border as {@link #SLOT_5}'s rows do. */
+    private static final int SLOT_ROW = 19;
+
+    /**
+     * The plate {@code count} reagents go in.
+     *
+     * @param rows how many times the sprite is drawn, one under the other
+     * @param slots where each item goes, from the plate's corner. Upstream {@code ContentModifier#build}'s
+     *     {@code slotX}/{@code slotY}, except for four, which upstream puts in the plate for five.
+     */
+    public record ReagentPlate(Sprite sprite, int rows, List<int[]> slots) {
+        public int width() {
+            return sprite.w();
+        }
+
+        public int height() {
+            return sprite.h() + (rows - 1) * SLOT_ROW;
+        }
+
+        public int rowY(int row) {
+            return row * SLOT_ROW;
+        }
+    }
+
+    private static final List<ReagentPlate> REAGENT_PLATES = List.of(
+            new ReagentPlate(SLOT_1, 1, List.of(slot(3, 3))),
+            new ReagentPlate(SLOT_2, 1, List.of(slot(3, 3), slot(21, 3))),
+            new ReagentPlate(SLOT_3, 1, List.of(slot(3, 3), slot(21, 3), slot(39, 3))),
+            new ReagentPlate(SLOT_2, 2, List.of(slot(3, 3), slot(21, 3), slot(3, 22), slot(21, 22))),
+            new ReagentPlate(SLOT_5, 1, List.of(slot(3, 3), slot(21, 3), slot(39, 3), slot(12, 22), slot(30, 22))));
+
+    private static int[] slot(int x, int y) {
+        return new int[] {x, y};
+    }
+
+    /** The plate for {@code count} reagents, one slot for none and at most five. */
+    public static ReagentPlate reagentPlate(int count) {
+        return REAGENT_PLATES.get(Math.clamp(count, 1, REAGENT_PLATES.size()) - 1);
     }
 
     /** Upstream {@code tool.properties} / {@code modifier.effect}, the bullet lists' headers. */

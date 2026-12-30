@@ -18,8 +18,8 @@ import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 
 import dev.gkissel.forgeweave.jei.JeiCategoryGeometry;
-import dev.gkissel.forgeweave.jei.ModifierApplicationRecipes;
 import dev.gkissel.forgeweave.jei.ModifierPanel;
+import dev.gkissel.forgeweave.jei.ModifierPreview;
 import dev.gkissel.forgeweave.modifier.ModifierApplication;
 import dev.gkissel.forgeweave.modifier.ModifierLevelCost;
 
@@ -44,16 +44,12 @@ final class ModifierApplicationEmiRecipe extends BasicEmiRecipe {
     private static final long CYCLE_MILLIS = 1000;
 
     private final ModifierLevelCost cost;
-    private final EmiIngredient tools;
     /** The slots of every way to pay. Empty when each slot has alternatives of its own. */
     private final List<List<EmiIngredient>> ways;
 
     ModifierApplicationEmiRecipe(ResourceLocation id, ModifierLevelCost cost) {
         super(ForgeweaveEmiCategories.MODIFIER_APPLICATION, id, ModifierPanel.WIDTH, ModifierPanel.HEIGHT);
         this.cost = cost;
-        List<ItemStack> catalog = ModifierApplicationRecipes.tools(cost.recipe(),
-                Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.registryAccess());
-        tools = EmiArt.items(catalog);
         if (cost.together()) {
             ways = IntStream.range(0, cost.ways()).mapToObj(way -> cost.way(way).stream()
                     .<EmiIngredient>map(EmiStack::of).toList()).toList();
@@ -73,7 +69,6 @@ final class ModifierApplicationEmiRecipe extends BasicEmiRecipe {
     private ModifierApplicationEmiRecipe(ModifierApplicationEmiRecipe whole, List<EmiIngredient> way) {
         super(ForgeweaveEmiCategories.MODIFIER_APPLICATION, whole.id, ModifierPanel.WIDTH, ModifierPanel.HEIGHT);
         cost = whole.cost;
-        tools = whole.tools;
         ways = List.of();
         inputs = way;
         outputs = List.of();
@@ -97,11 +92,13 @@ final class ModifierApplicationEmiRecipe extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         EmiArt.panel(widgets, ModifierPanel.PANEL);
-        EmiArt.slot(widgets, tools, ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y);
+        Minecraft minecraft = Minecraft.getInstance();
+        ModifierPreview preview = ModifierPreview.of(cost, minecraft.level == null ? null : minecraft.level.registryAccess());
+        widgets.add(new ToolSlotWidget(preview.before(), ModifierPanel.TOOL_X, ModifierPanel.TOOL_Y)).drawBack(false);
         for (int i = 0; i < inputs.size(); i++) {
             widgets.add(new WaySlotWidget(i)).drawBack(false);
         }
-        EmiArt.slot(widgets, tools.copy(), ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y);
+        widgets.add(new ToolSlotWidget(preview.after(), ModifierPanel.RESULT_X, ModifierPanel.RESULT_Y)).drawBack(false);
 
         EmiArt.centeredText(widgets, ModifierApplication.name(cost.recipe().modifier()), ModifierPanel.NAME_CENTER_X,
                 ModifierPanel.NAME_Y, ModifierPanel.NAME_COLOR, true, ModifierPanel.NAME_WIDTH);
@@ -123,6 +120,24 @@ final class ModifierApplicationEmiRecipe extends BasicEmiRecipe {
         Font font = Minecraft.getInstance().font;
         JeiCategoryGeometry.drawCentered(graphics, font, JeiCategoryGeometry.trimToWidth(font, line, maxWidth),
                 centerX, y, ModifierPanel.TEXT_COLOR, false);
+    }
+
+    /**
+     * One of the two tool slots. EMI can put a list of items in an order of its own, or turn it into a
+     * tag, so this keeps the list and picks by the clock: both slots then show the same tool.
+     */
+    private static final class ToolSlotWidget extends SlotWidget {
+        private final List<EmiStack> tools;
+
+        ToolSlotWidget(List<ItemStack> tools, int x, int y) {
+            super(EmiStack.EMPTY, x - 1, y - 1);
+            this.tools = tools.stream().map(EmiStack::of).toList();
+        }
+
+        @Override
+        public EmiIngredient getStack() {
+            return tools.isEmpty() ? stack : tools.get((int) (System.currentTimeMillis() / CYCLE_MILLIS % tools.size()));
+        }
     }
 
     /**

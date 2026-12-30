@@ -15,6 +15,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
+import dev.gkissel.forgeweave.client.book.BookLayout;
 import dev.gkissel.forgeweave.client.book.ModifyPageContent;
 import dev.gkissel.forgeweave.client.book.ModifyPageContent.Sprite;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
@@ -69,28 +70,37 @@ class BookModifyPageTest {
         assertArrayEquals(new int[] {22, -4, -25, -4, 22}, ModifyPageContent.TOOL_SLOT_Y);
     }
 
+    /** {@code ContentModifier.build}'s plates and slotX/slotY for 1, 2, 3 and 5. Four is two rows of two. */
     @Test
-    void theModifierPageInputSlotsSitAtUpstreamsOffsets() {
-        // ContentModifier.build's slotX/slotY inside the slot plate. A legacy OR recipe's
-        // alternatives still cycle in index 0 alone; issue #781's AND recipes use more.
-        assertArrayEquals(new int[] {3, 21, 39, 12, 30}, ModifyPageContent.MODIFIER_SLOT_X);
-        assertArrayEquals(new int[] {3, 3, 3, 22, 22}, ModifyPageContent.MODIFIER_SLOT_Y);
+    void everyReagentPlateHasASlotForEachOfItsReagents() {
+        assertEquals(ModifyPageContent.SLOT_1, ModifyPageContent.reagentPlate(0).sprite());
+        assertEquals(ModifyPageContent.SLOT_1, ModifyPageContent.reagentPlate(1).sprite());
+        assertEquals(ModifyPageContent.SLOT_2, ModifyPageContent.reagentPlate(2).sprite());
+        assertEquals(ModifyPageContent.SLOT_3, ModifyPageContent.reagentPlate(3).sprite());
+        assertEquals(ModifyPageContent.SLOT_5, ModifyPageContent.reagentPlate(5).sprite());
+        assertEquals(ModifyPageContent.SLOT_5, ModifyPageContent.reagentPlate(9).sprite());
+        for (int count = 1; count <= 5; count++) {
+            ModifyPageContent.ReagentPlate plate = ModifyPageContent.reagentPlate(count);
+            assertEquals(count, plate.slots().size());
+            for (int[] slot : plate.slots()) {
+                assertTrue(slot[0] >= ModifyPageContent.SLOT_INSET
+                        && slot[0] + 16 + ModifyPageContent.SLOT_INSET <= plate.width(), count + " slots, x " + slot[0]);
+                assertTrue(slot[1] >= ModifyPageContent.SLOT_INSET
+                        && slot[1] + 16 + ModifyPageContent.SLOT_INSET <= plate.height(), count + " slots, y " + slot[1]);
+            }
+            // The slots are in the middle of the plate, not off to one side.
+            assertEquals(plate.width() - 16, plate.slots().stream().mapToInt(slot -> slot[0]).min().getAsInt()
+                    + plate.slots().stream().mapToInt(slot -> slot[0]).max().getAsInt(), count + " slots");
+        }
     }
 
-    /**
-     * Issue #781: {@code ContentModifier.build}'s {@code switch(inCount)} picking the plate sized
-     * for that many slots -- {@code IMG_SLOT_1/2/3/5}. 0 reagents (no shipped recipe found) still
-     * gets the smallest plate, matching {@link ModifyPageContent#SLOT_1}'s use as the untinted plate
-     * fallback everywhere else on this page.
-     */
+    /** The tool's plate stands on the table, the reagents are clear of it, and the tallest one fits a leaf. */
     @Test
-    void theModifierSlotSpriteMatchesUpstreamsSwitchOnSlotCount() {
-        assertEquals(ModifyPageContent.SLOT_1, ModifyPageContent.modifierSlotSprite(0));
-        assertEquals(ModifyPageContent.SLOT_1, ModifyPageContent.modifierSlotSprite(1));
-        assertEquals(ModifyPageContent.SLOT_2, ModifyPageContent.modifierSlotSprite(2));
-        assertEquals(ModifyPageContent.SLOT_3, ModifyPageContent.modifierSlotSprite(3));
-        assertEquals(ModifyPageContent.SLOT_5, ModifyPageContent.modifierSlotSprite(4));
-        assertEquals(ModifyPageContent.SLOT_5, ModifyPageContent.modifierSlotSprite(5));
+    void theModifierDiagramKeepsTheTableInSight() {
+        assertTrue(ModifyPageContent.MODIFIER_TABLE_Y < ModifyPageContent.SLOT_1.h());
+        assertTrue(ModifyPageContent.MODIFIER_REAGENTS_Y >= ModifyPageContent.MODIFIER_TABLE_Y + ModifyPageContent.TABLE.h());
+        assertTrue(ModifyPageContent.MODIFIER_REAGENTS_Y + ModifyPageContent.reagentPlate(5).height() + 4 + 2 * 9
+                <= BookLayout.PAGE_TEXT_H);
     }
 
     @Test

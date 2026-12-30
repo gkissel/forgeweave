@@ -181,6 +181,11 @@ public record ModifierLevelCost(ModifierRecipe recipe, int firstLevel, int lastL
         return Arrays.stream(reagent.ingredient().getItems()).map(item -> item.copyWithCount(count)).toList();
     }
 
+    /** The units of the modifier a tool has once {@link #firstLevel} is full, 0 when there are no levels. */
+    public int unitsReached() {
+        return unitsAt(recipe, firstLevel);
+    }
+
     /** How many alternatives there are to cycle through. */
     public int ways() {
         return slots.stream().mapToInt(List::size).max().orElse(0);

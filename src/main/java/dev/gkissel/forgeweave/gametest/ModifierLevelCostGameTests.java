@@ -22,6 +22,7 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.client.book.ModifyPageContent;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.jei.ModifierPreview;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.Fortification;
@@ -84,6 +85,31 @@ public class ModifierLevelCostGameTests {
         helper.succeed();
     }
 
+    /** The result slot has the tool of the input slot with the page's level on it, and nothing else differs. */
+    @GameTest(template = "empty")
+    public static void theResultIsTheSameToolWithTheModifierOn(GameTestHelper helper) {
+        RegistryAccess registries = helper.getLevel().registryAccess();
+        for (ModifierRecipe recipe : stationRecipes(registries)) {
+            for (ModifierLevelCost page : ModifierLevelCost.of(registries, recipe)) {
+                ModifierPreview preview = ModifierPreview.of(page, registries);
+                helper.assertTrue(!preview.before().isEmpty() && preview.before().size() == preview.after().size(),
+                        recipe.modifier() + " shows " + preview);
+                for (int i = 0; i < preview.before().size(); i++) {
+                    ItemStack before = preview.before().get(i);
+                    ItemStack after = preview.after().get(i);
+                    helper.assertTrue(before.is(after.getItem()), before + " turns into " + after);
+                    helper.assertTrue(ForgeweaveModifiers.of(before).isEmpty(), before + " already has a modifier");
+                    helper.assertValueEqual(ForgeweaveModifiers.of(after),
+                            List.of(new ModifierEntry(recipe.modifier(), unitsAt(recipe, page.firstLevel()))),
+                            "the modifiers on " + after);
+                    helper.assertTrue(after.has(ForgeweaveDataComponents.TOOL_STATS.get())
+                            || after.has(ForgeweaveDataComponents.ARMOR_STATS.get()), after + " is not a built tool");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
     /** The registry hands the recipes over in any order, and a player reads them level by level. */
     @GameTest(template = "empty")
     public static void theLevelsOfAModifierStandInOrder(GameTestHelper helper) {
@@ -128,10 +154,14 @@ public class ModifierLevelCostGameTests {
         ItemStack pickaxe = built(registries, ToolAssemblyRecipes.BUILT_IN.get(0));
 
         helper.assertTrue(page.ways() > 10, "a kit of every material, got " + page.ways());
+        ModifierPreview preview = ModifierPreview.of(page, registries);
+        helper.assertTrue(preview.followsFirstSlot(page), "a tool for every kit, got " + preview.before().size());
         for (int way = 0; way < page.ways(); way++) {
             List<ItemStack> stacks = page.way(way);
             Optional<Fortification.Outcome> outcome = Fortification.resolve(registries, pickaxe, stacks);
             helper.assertTrue(outcome.isPresent() && !outcome.get().output().isEmpty(), stacks + " gave " + outcome);
+            helper.assertTrue(ForgeweaveModifiers.of(preview.after().get(way))
+                    .equals(ForgeweaveModifiers.of(outcome.get().output())), "the page shows another fortification for " + stacks);
         }
         helper.succeed();
     }
