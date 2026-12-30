@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "mc*-v*"
+      # Fabric betas have a workflow of their own, release-fabric.yml.
+      - "!mc*-fabric-v*"
 
 permissions:
   contents: write

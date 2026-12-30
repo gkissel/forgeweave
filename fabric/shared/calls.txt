@@ -1,0 +1,27 @@
+# Text on one line of a shared file => what the Fabric build compiles in its place.
+# For constructors and static methods NeoForge changed, which no stand-in or added method can reach.
+CreativeModeTab.builder() => net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder()
+ShapedRecipePattern.getMaxWidth() * ShapedRecipePattern.getMaxHeight() => 9
+public void update(Entity entity, Predicate<FluidType> pushes) => public void update(Entity entity, boolean pushes)
+super(Set.of()); // the two fluids => super(Set.of(net.minecraft.tags.FluidTags.WATER, net.minecraft.tags.FluidTags.LAVA)); // the two fluids
+this.lifespan = NEVER; => setUnlimitedLifetime();
+new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess()
+player.connection.getConnectionType()); => );
+RecipeType.simple( => dev.gkissel.forgeweave.fabric.recipe.RecipeTypes.simple(
+.hasMaterialFlag(event.getLevel(), pos, state, BakedQuad.FLAG_TRANSLUCENT) => .hasMaterialFlag(event.getLevel(), pos, state, net.minecraft.util.RandomSource.create(42L), BakedQuad.FLAG_TRANSLUCENT)
+protected void renderSlotContents( => public void renderSlotContents(
+new BlockEntityType<>( => dev.gkissel.forgeweave.fabric.registry.BlockEntityTypes.of(
+EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())
+new ParticleRenderType("FORGEWEAVE_SLASHES", => new ParticleRenderType("forgeweave:slashes",
+
+# See IBlockExtension: the name is ours on Fabric.
+void onBlockStateChange( => void forgeweave$onBlockStateChange(
+# Only NeoForge has the method, and no arrow of ours answers it.
+arrow.isInfinite(ammo, bow, player) => false
+sprite.getPixelRGBA(0, => sprite.contents().originalImage.getPixel(
+
+# JEI's page for smeltery fuels asks a fluid for its bucket through NeoForge.
+recipe.fluid().getBucket(new FluidStack(recipe.fluid(), recipe.amount())) => new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(recipe.fluid().getBucket()))
+
+# The strips of the smeltery's bricks. The image is opened by the class tweaker.
+.getOriginalImage() => .originalImage

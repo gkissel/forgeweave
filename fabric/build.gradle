@@ -1,0 +1,322 @@
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
+plugins {
+    id 'java-library'
+    id 'net.fabricmc.fabric-loom'
+    id 'idea'
+}
+
+// The Fabric mod. It has no copy of the shared code: `sharedSources` below reads the root project's
+// src/main/java where it is. docs/fabric-port.md explains the layout and the files that drive it:
+//   shared/sources.txt   which of the root's files are part of the Fabric mod
+//   shared/types.txt     which class of ours stands in for each NeoForge class those files name
+//   shared/calls.txt     the few calls that need other words on Fabric
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-fabric"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.blamejared.com' } }
+        filter {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.terraformersmc.com/releases' } }
+        filter { includeGroup 'com.terraformersmc' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.squiddev.cc' } }
+        filter { includeGroup 'cc.tweaked' }
+    }
+}
+
+/** Non-blank lines of a list file, without its # comments. */
+static List<String> listFile(File file) {
+    file.readLines('UTF-8').collect { it.replaceAll(/\s*#.*$/, '').trim() }.findAll { !it.empty }
+}
+
+def sourceList = file('shared/sources.txt')
+def typeList = file('shared/types.txt')
+def callList = file('shared/calls.txt')
+
+/** An Ant pattern as a regular expression. */
+static Pattern antPattern(String pattern) {
+    String regex = pattern.replaceAll(/[.]/, '\\\\.').replace('**', '\0').replace('*', '[^/]*').replace('\0', '.*')
+    return Pattern.compile(regex)
+}
+
+/** The patterns of a list, each with whether it takes a file in or out. */
+static List<List<Object>> filePatterns(List<String> lines) {
+    lines.collect { [antPattern(it.startsWith('!') ? it.substring(1) : it), !it.startsWith('!')] }
+}
+
+// Copies the listed root sources to build/, with each NeoForge class name from types.txt replaced by its
+// Fabric stand-in. Only the name changes, so line numbers match the file under src/, and that is the file
+// to edit. A NeoForge class with no row in types.txt is left alone and fails to compile.
+def swapNames = { Sync task, File from, List<String> lines, List<File> typeLists, List<File> callLists ->
+    // The last line that matches a file decides, as in a .gitignore.
+    List<List<Object>> patterns = filePatterns(lines).reverse()
+    task.from(from) {
+        include { element ->
+            element.directory || (patterns.find { it[0].matcher(element.path).matches() }?.getAt(1) ?: false)
+        }
+    }
+    task.includeEmptyDirs = false
+    task.filteringCharset = 'UTF-8'
+    Map<String, String> types = typeLists.collectMany { listFile(it) }.collectEntries { it.split(/\s*=\s*/, 2).toList() }
+    List<List<String>> calls = callLists.collectMany { listFile(it) }.collect { it.split(/\s+=>\s+/, 2).toList() }
+    Pattern name = Pattern.compile(/net\.neoforged(?:\.\w+)+/)
+    task.filter { String line ->
+        for (List<String> call : calls) {
+            line = line.replace(call[0], call[1])
+        }
+        if (!line.contains('net.neoforged')) {
+            return line
+        }
+        Matcher match = name.matcher(line)
+        StringBuilder out = new StringBuilder()
+        while (match.find()) {
+            // A name may go on past the class, into a nested class or a member: match the longest prefix.
+            String found = match.group()
+            String key = found
+            while (key != null && !types.containsKey(key)) {
+                int dot = key.lastIndexOf('.')
+                key = dot < 0 ? null : key.substring(0, dot)
+            }
+            match.appendReplacement(out, Matcher.quoteReplacement(
+                    key == null ? found : types[key] + found.substring(key.length())))
+        }
+        match.appendTail(out)
+        return out.toString()
+    }
+}
+
+def sharedSources = tasks.register('sharedSources', Sync) {
+    description = 'Prepares the shared sources for the Fabric compiler.'
+    into layout.buildDirectory.dir('generated/sources/shared')
+    inputs.files(sourceList, typeList, callList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    swapNames(it, rootProject.file('src/main/java'), listFile(sourceList), [typeList], [callList])
+}
+
+// The same for GameTests that run on both loaders. SharedGameTests registers them on Fabric.
+def gametestLists = ['sources', 'types', 'calls'].collect { file("shared/gametest-${it}.txt") }
+def sharedGametestSources = tasks.register('sharedGametestSources', Sync) {
+    description = 'Prepares the GameTests both loaders run for the Fabric compiler.'
+    into layout.buildDirectory.dir('generated/sources/sharedGametest')
+    inputs.files(gametestLists, typeList, callList).withPropertyName('lists').withPathSensitivity(PathSensitivity.RELATIVE)
+    for (String root : ['src/main/java', 'src/gametest/java', 'src/test/java']) {
+        swapNames(it, rootProject.file(root), listFile(gametestLists[0]), [typeList, gametestLists[1]], [callList, gametestLists[2]])
+    }
+}
+
+sourceSets {
+    main.java.srcDir sharedSources
+    gametest {
+        java.srcDir sharedGametestSources
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/forgeweave.classtweaker')
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_gametest" {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        // Named so that the root's runClient, runServer and runGameTestServer keep meaning NeoForge.
+        clear()
+        fabricClient {
+            client()
+            configName = 'Fabric client'
+            runDir = 'run/client'
+        }
+        fabricServer {
+            server()
+            configName = 'Fabric server'
+            runDir = 'run/server'
+        }
+        fabricGameTest {
+            server()
+            configName = 'Fabric GameTests'
+            source sourceSets.gametest
+            runDir = 'run/gametest'
+            property 'fabric-api.gametest'
+            // The same selector as on NeoForge: `-PfwTests=forgeweave:hookparitygametests.*`
+            if (project.hasProperty('fwTests')) {
+                property 'fabric-api.gametest.filter', project.property('fwTests').toString()
+            }
+            property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
+        }
+        fabricClientGameTest {
+            client()
+            configName = 'Fabric client GameTests'
+            source sourceSets.gametest
+            runDir = 'run/clientgametest'
+            property 'fabric.client.gametest'
+        }
+        // The root's screenshot harness on Fabric, with the root's own -Pharness... switches. See its
+        // screenshotHarness run for what each one photographs.
+        fabricScreenshotHarness {
+            client()
+            configName = 'Fabric screenshot harness'
+            source sourceSets.gametest
+            runDir = 'run/harness'
+            property 'forgeweave.screenshot_harness', 'true'
+            property 'forgeweave.screenshot_output_dir', layout.buildDirectory.dir('screenshots').get().asFile.absolutePath
+            property 'forgeweave.harness_log_allowlist', rootProject.file('scripts/harness-log-allowlist.txt').absolutePath
+            ['JeiOnly', 'SmelteryOnly', 'InnerRenderOnly', 'PlannerOnly', 'AoeOnly', 'NightVisionOnly', 'TwoHandedOnly', 'BrownstoneOnly',
+             'DecorativeSearedOnly', 'SearedLooksOnly', 'BookOnly', 'DryingRackOnly', 'SmallGadgetsOnly', 'WorldOnly', 'WornFinishOnly'].each { only ->
+                if (project.hasProperty('harness' + only)) {
+                    property 'forgeweave.screenshot_harness' + only.replaceAll(/[A-Z]/) { '_' + it.toLowerCase() }, 'true'
+                }
+            }
+            def window = (project.findProperty('harnessWindow') ?: '854x480').toString().split('x')
+            programArgs '--width', window[0], '--height', window[1]
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Reads and writes the config files, which shared code also does itself. NeoForge brings this library
+    // along; Fabric does not, so the jar carries it. LGPL-3.0, embedded unchanged as jars of their own.
+    implementation include("com.electronwill.night-config:core:${night_config_version}")
+    implementation include("com.electronwill.night-config:toml:${night_config_version}")
+
+    // The energy other Fabric mods share, since Fabric API has none. MIT, and carried by the jar as most mods
+    // that use it do, so it is nothing a player has to download.
+    implementation include("teamreborn:energy:${energy_version}")
+
+    // javax.annotation.Nullable, and JetBrains' annotations, which NeoForge has on its classpath. Only the
+    // compiler needs them.
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    // The integrations whose mods have a Fabric build. As on NeoForge, none is needed to play, JEI is there in
+    // the dev runs, and Jade only for the picture of its tooltip.
+    compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    if (!project.hasProperty('harnessNoJei')) {
+        // The one jar has all of JEI, though its pom also lists the parts it was put together from.
+        runtimeOnly("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}") { transitive = false }
+        runtimeOnly("net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}") { transitive = false }
+    }
+    compileOnly "maven.modrinth:jade:${jade_version.replace('+neoforge', '+fabric')}"
+    if (project.hasProperty('harnessDryingRackOnly')) {
+        runtimeOnly "maven.modrinth:jade:${jade_version.replace('+neoforge', '+fabric')}"
+    }
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-fabric-api:${cc_tweaked_version}"
+
+    // Other mods next to ours in the dev runs: -PwithMods=sodium:mc26.4.1-1.2.3-fabric,lithium:... with the
+    // names and versions Modrinth gives them.
+    project.findProperty('withMods')?.toString()?.split(',')?.each { mod ->
+        runtimeOnly "maven.modrinth:${mod}"
+    }
+
+    // Mod Menu opens the config screen, which NeoForge does by itself.
+    compileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
+
+    // SaveCompatGameTests runs a JUnit class inside the game.
+    gametestImplementation platform('org.junit:junit-bom:6.1.3')
+    gametestImplementation 'org.junit.jupiter:junit-jupiter-api'
+    gametestImplementation 'org.junit.jupiter:junit-jupiter-params'
+
+    testImplementation "net.fabricmc:fabric-loader-junit:${fabric_loader_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The mod's data and assets: the root's own, in the form Fabric reads.
+apply from: 'data.gradle'
+
+tasks.named('processResources', ProcessResources) {
+    def modProperties = [
+            mod_version          : mod_version,
+            minecraft_version    : minecraft_version,
+            fabric_loader_version: fabric_loader_version,
+            fabric_api_version   : fabric_api_version,
+    ]
+    inputs.properties modProperties
+    filesMatching('fabric.mod.json') {
+        expand modProperties
+    }
+}
+
+// Same reason as the root's jar: the weapon finishes take it past what a plain zip holds.
+tasks.withType(Jar).configureEach {
+    zip64 = true
+}
+
+tasks.named('jar', Jar) {
+    // Other mods look for NeoForge's packages to find out which loader they are on, and a class in someone
+    // else's package would clash with theirs.
+    eachFile { file ->
+        if (file.path.endsWith('.class') && !file.path.startsWith('dev/gkissel/forgeweave/')) {
+            throw new GradleException("${file.path} is outside Forgeweave's own packages")
+        }
+    }
+    from(rootProject.file('LICENSE'))
+    // For night-config, which the jar carries.
+    from(rootProject.file('licenses')) {
+        include 'LGPL-3.0.txt', 'GPL-3.0.txt'
+        into 'META-INF/licenses'
+    }
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+    }
+}
+
+// The test server keeps its world, weather included, and the tests expect a new one.
+def gametestWorld = file('run/gametest/world')
+tasks.matching { it.name == 'runFabricGameTest' }.configureEach {
+    doFirst {
+        gametestWorld.deleteDir()
+        gametestWorld.parentFile.mkdirs()
+        new File(gametestWorld.parentFile, 'eula.txt').text = 'eula=true'
+    }
+}
+
+// One of the client tests plays on a dedicated server.
+def clientGametestRun = file('run/clientgametest')
+tasks.matching { it.name == 'runFabricClientGameTest' }.configureEach {
+    doFirst {
+        clientGametestRun.mkdirs()
+        new File(clientGametestRun, 'eula.txt').text = 'eula=true'
+    }
+}
+
+// The harness builds its scenes in a world of its own, and would find the last run's in it.
+def harnessWorlds = file('run/harness/saves')
+tasks.matching { it.name == 'runFabricScreenshotHarness' }.configureEach {
+    doFirst { harnessWorlds.deleteDir() }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
