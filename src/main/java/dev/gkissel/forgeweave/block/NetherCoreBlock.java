@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 public class NetherCoreBlock extends SmelteryControllerBlock {
     public NetherCoreBlock(Properties properties) {
         super(properties, SmelteryCore.NETHER);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(HOT, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(HEATING, false).setValue(HOT, false));
     }
 
     @Override
