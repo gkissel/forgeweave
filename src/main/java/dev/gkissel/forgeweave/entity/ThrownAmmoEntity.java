@@ -35,6 +35,7 @@ public abstract class ThrownAmmoEntity extends AbstractArrow implements IEntityW
 
     /** Taken off the damage before vanilla rounds it up, so float noise cannot turn 6 into 7. */
     private static final double ROUNDING = 1.0E-3;
+    private static final int HIDDEN_TICKS = 2;
 
     protected ThrownAmmoEntity(EntityType<? extends ThrownAmmoEntity> type, Level level) {
         super(type, level);
@@ -169,5 +170,14 @@ public abstract class ThrownAmmoEntity extends AbstractArrow implements IEntityW
     @Override
     public void readSpawnData(RegistryFriendlyByteBuf buffer) {
         setPickupItemStack(ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer));
+        // The spawn packet leaves the last tick's rotation at 0, and it would be seen turning into its flight from there.
+        yRotO = getYRot();
+        xRotO = getXRot();
+    }
+
+    /** Not for its first two ticks, which it spends coming out of its thrower's head, as vanilla does with a snowball. */
+    @Override
+    public boolean shouldRender(double x, double y, double z) {
+        return tickCount >= HIDDEN_TICKS && super.shouldRender(x, y, z);
     }
 }
