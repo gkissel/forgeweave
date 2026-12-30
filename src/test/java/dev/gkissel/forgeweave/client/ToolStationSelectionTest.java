@@ -72,14 +72,24 @@ class ToolStationSelectionTest {
         assertEquals(0, GRID.clampPage(-1));
     }
 
-    /** The page last looked at, but only for a station that has just opened and has no tool selected. */
+    /** The page last looked at, but only for a station that opens without a tool selected. */
     @Test
     void aStationOpensOnTheRightPage() {
-        assertEquals(1, GRID.openingPage(true, 0, 1));
-        assertEquals(1, GRID.openingPage(true, 0, 7), "a page of a smaller window");
-        assertEquals(0, GRID.openingPage(true, 5, 1), "a tool on the first page is selected");
-        assertEquals(1, GRID.openingPage(true, 30, 0), "a tool on the second page is selected");
-        assertEquals(0, GRID.openingPage(false, 0, 1), "back from a recipe that is made on the Repair button");
+        assertEquals(1, GRID.openingPage(0, 1));
+        assertEquals(1, GRID.openingPage(0, 7), "a page of a smaller window");
+        assertEquals(0, GRID.openingPage(5, 1), "a tool on the first page is selected");
+        assertEquals(1, GRID.openingPage(30, 0), "a tool on the second page is selected");
+    }
+
+    /** A resize keeps what the player was looking at. A recipe picked in the meantime opens its own page. */
+    @Test
+    void thePageStaysUnlessTheSelectionChanged() {
+        assertEquals(1, GRID.pageAfter(GRID, 1, 0, 0), "back from a recipe viewer without a recipe");
+        assertEquals(0, GRID.pageAfter(GRID, 1, 25, 0), "back with a recipe made on the Repair button");
+        assertEquals(1, GRID.pageAfter(GRID, 0, 0, 25), "back with a recipe on the second page");
+        ToolStationSelection small = ToolStationSelection.paged(tabs(31), 4, 3, slot -> false);
+        assertEquals(2, small.pageAfter(GRID, 1, 0, 0), "a smaller window, on the page that has the 25th button");
+        assertEquals(0, ToolStationSelection.paged(tabs(31), 6, 6, slot -> false).pageAfter(GRID, 1, 0, 0), "a larger one with one page");
     }
 
     /** Every button of the grid has its tab, whatever has become of the roster since. */

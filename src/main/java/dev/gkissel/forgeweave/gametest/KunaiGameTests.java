@@ -35,6 +35,8 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
 import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.HeldThrow;
@@ -44,6 +46,8 @@ import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ToolLevel;
 
@@ -266,10 +270,7 @@ public class KunaiGameTests {
         helper.succeed();
     }
 
-    /**
-     * What is in the air is what the tool paid: thrown until it is empty and picked up again, a kunai has the
-     * points it had, from any worn state, with Reinforced and with traits that change the price.
-     */
+    /** The points of a tool and of its thrown kunai add up, with Reinforced and with traits that change the price. */
     @GameTest(template = "empty")
     public static void aThrownKunaiCarriesWhatTheToolPaid(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
@@ -328,25 +329,101 @@ public class KunaiGameTests {
         helper.succeed();
     }
 
-    /** Between two kunai of the same materials, one of them larger, the points only change places. */
+    /** Three kunai of one kind and different sizes, in any order in the pack, with theirs picked up in any order. */
     @GameTest(template = "empty")
-    public static void twoKunaiShareWhatWasThrown(GameTestHelper helper) {
+    public static void kunaiOfOneKindShareWhatIsPickedUp(GameTestHelper helper) {
         ServerPlayer player = holder(helper);
-        ItemStack small = player.getMainHandItem();
-        ItemStack large = kunai(helper, player, "iron", "iron");
-        large.set(DataComponents.MAX_DAMAGE, 1000);
-        small.setDamageValue(60);
-        large.setDamageValue(700);
-        player.setItemInHand(InteractionHand.OFF_HAND, large);
-        int points = AmmoToolItem.points(small) + AmmoToolItem.points(large);
-        List<KunaiEntity> thrown = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            thrown.add(throwIt(helper, player, InteractionHand.MAIN_HAND));
-            thrown.add(throwIt(helper, player, InteractionHand.OFF_HAND));
+        int[] sizes = {50, 155, 1000};
+        int[] repaired = {17, 4, 0}; // while theirs were on the ground, so not every kunai has room for its own
+        for (List<Integer> pack : ORDERS) {
+            for (List<Integer> pickUp : ORDERS) {
+                List<ItemStack> tools = new ArrayList<>();
+                List<KunaiEntity> thrown = new ArrayList<>();
+                player.getInventory().clearContent();
+                for (int i = 0; i < sizes.length; i++) {
+                    ItemStack tool = kunai(helper, player, "iron", "iron");
+                    tool.set(DataComponents.MAX_DAMAGE, sizes[i]);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+                    thrown.add(throwIt(helper, player, InteractionHand.MAIN_HAND));
+                    thrown.add(throwIt(helper, player, InteractionHand.MAIN_HAND));
+                    tool.setDamageValue(Math.max(0, tool.getDamageValue() - repaired[i]));
+                    tools.add(tool);
+                }
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (int i = 0; i < pack.size(); i++) {
+                    player.getInventory().setItem(9 + i, tools.get(pack.get(i)));
+                }
+                int total = pointsIn(tools, thrown);
+                int room = tools.stream().mapToInt(ItemStack::getDamageValue).sum();
+                pickUp.forEach(of -> thrown.subList(2 * of, 2 * of + 2).forEach(one -> land(one).playerTouch(player)));
+                String what = " with the pack " + pack + ", picked up " + pickUp;
+                helper.assertValueEqual(pointsIn(tools, thrown), total, "points" + what);
+                helper.assertValueEqual(tools.stream().mapToInt(ItemStack::getDamageValue).sum(), room - Math.min(room, 6 * THROW),
+                        "room left" + what);
+                thrown.forEach(KunaiEntity::discard);
+            }
         }
-        thrown.forEach(one -> land(one).playerTouch(player));
-        helper.assertTrue(thrown.stream().allMatch(KunaiEntity::isRemoved), "all of them must be picked up");
-        helper.assertValueEqual(AmmoToolItem.points(small) + AmmoToolItem.points(large), points, "points in both");
+        helper.succeed();
+    }
+
+    private static final List<List<Integer>> ORDERS = List.of(List.of(0, 1, 2), List.of(0, 2, 1), List.of(1, 0, 2),
+            List.of(1, 2, 0), List.of(2, 0, 1), List.of(2, 1, 0));
+
+    private static int pointsIn(List<ItemStack> tools, List<KunaiEntity> thrown) {
+        return tools.stream().mapToInt(AmmoToolItem::points).sum()
+                + thrown.stream().filter(one -> !one.isRemoved()).mapToInt(one -> AmmoToolItem.points(one.ammo())).sum();
+    }
+
+    /** An empty one is repaired by what the material is worth, and keeps what it has through new material numbers. */
+    @GameTest(template = "empty")
+    public static void anEmptyKunaiIsRepairedFromWhatItHas(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack worn = player.getMainHandItem();
+        worn.setDamageValue(worn.getMaxDamage() - THROW);
+        ItemStack empty = worn.copy();
+        player.setItemInHand(InteractionHand.MAIN_HAND, empty);
+        throwIt(helper, player, InteractionHand.MAIN_HAND).discard();
+        helper.assertValueEqual(AmmoToolItem.points(empty), 0, "points in an empty one");
+        int fromWorn = AmmoToolItem.points(repaired(helper, player, worn));
+        helper.assertValueEqual(AmmoToolItem.points(repaired(helper, player, empty)), fromWorn - THROW, "points after a repair");
+
+        ItemStack odd = worn.copy();
+        odd.setDamageValue(odd.getMaxDamage() - THROW - 4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, odd);
+        throwIt(helper, player, InteractionHand.MAIN_HAND).discard();
+        odd.set(DataComponents.MAX_DAMAGE, 1000);
+        odd.setDamageValue(1000 - 4);
+        odd.remove(ForgeweaveDataComponents.TOOL_STATS.get()); // as if they had changed since
+        ToolAssemblyRecipes.refreshStats(helper.getLevel().registryAccess(), odd);
+        helper.assertTrue(odd.getMaxDamage() < 1000 && ToolItem.isBroken(odd), "it must have the material's numbers, and be empty");
+        helper.assertValueEqual(AmmoToolItem.points(odd), 4, "points left");
+        helper.succeed();
+    }
+
+    private static ItemStack repaired(GameTestHelper helper, ServerPlayer player, ItemStack kunai) {
+        helper.setBlock(STATION, ForgeweaveBlocks.TOOL_STATION.get());
+        ToolStationBlockEntity station = helper.getBlockEntity(STATION);
+        station.container().setItem(ToolStationMenu.HEAD_SLOT, kunai);
+        station.container().setItem(ToolStationMenu.BINDING_SLOT, new ItemStack(Items.IRON_NUGGET));
+        ToolStationMenu menu = ToolAssembly.menu(helper, player, STATION, station);
+        menu.broadcastChanges();
+        ItemStack repaired = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().copy();
+        helper.assertTrue(repaired.isDamaged() && !ToolItem.isBroken(repaired), "a nugget must repair a part of it, got " + repaired);
+        station.container().clearContent();
+        return repaired;
+    }
+
+    /** A creative player's last throw leaves the kunai as it is. */
+    @GameTest(template = "empty")
+    public static void aCreativeThrowLeavesTheKunaiAsItIs(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        player.setGameMode(GameType.CREATIVE);
+        ItemStack held = player.getMainHandItem();
+        held.setDamageValue(held.getMaxDamage() - THROW);
+        for (int i = 0; i < 3; i++) {
+            throwIt(helper, player, InteractionHand.MAIN_HAND).discard();
+        }
+        helper.assertTrue(!ToolItem.isBroken(held) && AmmoToolItem.points(held) == THROW, "it must not be empty");
         helper.succeed();
     }
 
@@ -445,7 +522,7 @@ public class KunaiGameTests {
         helper.succeed();
     }
 
-    /** A trait that makes a throw cheaper makes what comes back smaller by as much. */
+    /** A throw at a lower price, and the durability after it. */
     @GameTest(template = "empty")
     public static void aCheaperThrowGivesBackWhatItCost(GameTestHelper helper) {
         ServerPlayer player = holder(helper);

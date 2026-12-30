@@ -189,7 +189,7 @@ public class FranciscaGameTests {
         helper.succeed();
     }
 
-    /** What is in the air is what the tool paid, down to the last odd point, whatever Reinforced and the traits make of the price. */
+    /** The points of a tool and of its thrown axes add up, with Reinforced and with traits that change the price. */
     @GameTest(template = "empty")
     public static void aThrownAxeCarriesWhatTheToolPaid(GameTestHelper helper) {
         ServerPlayer player = holder(helper, "iron");
@@ -234,25 +234,51 @@ public class FranciscaGameTests {
         helper.succeed();
     }
 
-    /** Between two axes of the same materials, whose shares differ, the points only change places. */
+    /** Three axes of one kind whose shares differ, in any order in the pack, with theirs picked up in any order. */
     @GameTest(template = "empty")
-    public static void twoAxesShareWhatWasThrown(GameTestHelper helper) {
+    public static void axesOfOneKindShareWhatIsPickedUp(GameTestHelper helper) {
         ServerPlayer player = holder(helper, "iron");
-        ItemStack small = player.getMainHandItem();
-        ItemStack large = axe(helper, player, "iron");
-        large.set(DataComponents.MAX_DAMAGE, 1000);
-        large.setDamageValue(500);
-        int points = AmmoToolItem.points(small) + AmmoToolItem.points(large);
-        List<FranciscaEntity> thrown = new ArrayList<>(List.of(throwIt(helper, player)));
-        player.setItemInHand(InteractionHand.MAIN_HAND, large);
-        player.getInventory().setItem(20, small);
-        player.getCooldowns().removeCooldown(large.getItem());
-        thrown.add(throwIt(helper, player));
-        helper.assertTrue(thrown.stream().map(one -> AmmoToolItem.points(one.ammo())).toList().equals(List.of(IRON_THROW, 200)),
-                "each must carry its own tool's share");
-        thrown.forEach(one -> land(one).playerTouch(player));
-        helper.assertValueEqual(AmmoToolItem.points(small) + AmmoToolItem.points(large), points, "points in both");
+        int[] sizes = {IRON_DURABILITY, IRON_DURABILITY + 500, 1000};
+        int[] shares = {IRON_THROW, 146, 200};
+        List<List<Integer>> orders = List.of(List.of(0, 1, 2), List.of(0, 2, 1), List.of(1, 0, 2), List.of(1, 2, 0),
+                List.of(2, 0, 1), List.of(2, 1, 0));
+        for (int repaired : new int[] {0, 100}) { // while theirs were on the ground
+            for (List<Integer> pack : orders) {
+                for (List<Integer> pickUp : orders) {
+                    List<ItemStack> tools = new ArrayList<>();
+                    List<FranciscaEntity> thrown = new ArrayList<>();
+                    player.getInventory().clearContent();
+                    for (int i = 0; i < sizes.length; i++) {
+                        ItemStack tool = axe(helper, player, "iron");
+                        tool.set(DataComponents.MAX_DAMAGE, sizes[i]);
+                        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+                        player.getCooldowns().removeCooldown(tool.getItem());
+                        thrown.add(throwIt(helper, player));
+                        helper.assertValueEqual(AmmoToolItem.points(thrown.getLast().ammo()), shares[i], "share of " + sizes[i]);
+                        tool.setDamageValue(Math.max(0, tool.getDamageValue() - repaired));
+                        tools.add(tool);
+                    }
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    for (int i = 0; i < pack.size(); i++) {
+                        player.getInventory().setItem(9 + i, tools.get(pack.get(i)));
+                    }
+                    int total = pointsIn(tools, thrown);
+                    pickUp.forEach(of -> land(thrown.get(of)).playerTouch(player));
+                    String what = " with the pack " + pack + ", picked up " + pickUp + ", repaired " + repaired;
+                    helper.assertValueEqual(pointsIn(tools, thrown), total, "points" + what);
+                    helper.assertTrue(tools.stream().noneMatch(ItemStack::isDamaged), "every tool must be full" + what);
+                    helper.assertTrue(thrown.stream().allMatch(FranciscaEntity::isRemoved) == (repaired == 0),
+                            "what has no room must stay, and nothing else" + what);
+                    thrown.forEach(FranciscaEntity::discard);
+                }
+            }
+        }
         helper.succeed();
+    }
+
+    private static int pointsIn(List<ItemStack> tools, List<FranciscaEntity> thrown) {
+        return tools.stream().mapToInt(AmmoToolItem::points).sum()
+                + thrown.stream().filter(one -> !one.isRemoved()).mapToInt(one -> AmmoToolItem.points(one.ammo())).sum();
     }
 
     /** What a trait can read off it when it hits: the damage it deals. */
