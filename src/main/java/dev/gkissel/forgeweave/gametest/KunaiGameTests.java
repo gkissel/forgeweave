@@ -8,6 +8,7 @@ import io.netty.buffer.Unpooled;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -401,16 +403,56 @@ public class KunaiGameTests {
     }
 
     private static ItemStack repaired(GameTestHelper helper, ServerPlayer player, ItemStack kunai) {
+        ItemStack repaired = worked(helper, player, kunai, new ItemStack(Items.IRON_NUGGET));
+        helper.assertTrue(repaired.isDamaged() && !ToolItem.isBroken(repaired), "a nugget must repair a part of it, got " + repaired);
+        return repaired;
+    }
+
+    /** What the Tool Station makes of a kunai and one more item. */
+    private static ItemStack worked(GameTestHelper helper, ServerPlayer player, ItemStack kunai, ItemStack with) {
         helper.setBlock(STATION, ForgeweaveBlocks.TOOL_STATION.get());
         ToolStationBlockEntity station = helper.getBlockEntity(STATION);
         station.container().setItem(ToolStationMenu.HEAD_SLOT, kunai);
-        station.container().setItem(ToolStationMenu.BINDING_SLOT, new ItemStack(Items.IRON_NUGGET));
+        station.container().setItem(ToolStationMenu.BINDING_SLOT, with);
         ToolStationMenu menu = ToolAssembly.menu(helper, player, STATION, station);
         menu.broadcastChanges();
-        ItemStack repaired = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().copy();
-        helper.assertTrue(repaired.isDamaged() && !ToolItem.isBroken(repaired), "a nugget must repair a part of it, got " + repaired);
+        ItemStack made = menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().copy();
         station.container().clearContent();
-        return repaired;
+        return made;
+    }
+
+    /** A new part gives an empty kunai the durability it adds, and no more. */
+    @GameTest(template = "empty")
+    public static void aNewPartAddsItsOwnDurability(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        held.setDamageValue(held.getMaxDamage() - THROW);
+        throwIt(helper, player, InteractionHand.MAIN_HAND).discard();
+        ItemStack larger = worked(helper, player, held, ToolAssembly.part(ForgeweaveItems.PART_KNIFE_BLADE.get(), "manyullyn"));
+        int added = larger.getMaxDamage() - held.getMaxDamage();
+        helper.assertTrue(added > 1, "the test needs a part that adds durability, got " + added);
+        helper.assertValueEqual(AmmoToolItem.points(larger), added, "points with the new part");
+        helper.succeed();
+    }
+
+    /** With Unbreaking, a kunai is empty when it has less than a throw left, and only then. */
+    @GameTest(template = "empty")
+    public static void anUnbreakingKunaiIsEmptyWhenItIs(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        held.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.UNBREAKING), 3);
+        for (int round = 0; round < 10; round++) {
+            for (int points = THROW; points < 2 * THROW; points++) {
+                held.remove(ForgeweaveDataComponents.BROKEN.get());
+                held.setDamageValue(held.getMaxDamage() - points);
+                KunaiEntity thrown = throwIt(helper, player, InteractionHand.MAIN_HAND);
+                helper.assertValueEqual(AmmoToolItem.points(held) + AmmoToolItem.points(thrown.ammo()), points, "points in all");
+                helper.assertValueEqual(ToolItem.isBroken(held), AmmoToolItem.points(held) < THROW, "empty with " + AmmoToolItem.points(held));
+                thrown.discard();
+            }
+        }
+        helper.succeed();
     }
 
     /** A creative player's last throw leaves the kunai as it is. */

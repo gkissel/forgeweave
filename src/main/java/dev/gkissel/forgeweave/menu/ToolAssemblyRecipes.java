@@ -734,6 +734,11 @@ public final class ToolAssemblyRecipes {
             // tool more worn than the new part set can hold is refused rather than handed out broken.
             return Optional.of(Exchange.rejected("gui.forgeweave.exchange.not_enough_durability", missing));
         }
+        if (toolStack.getItem() instanceof AmmoToolItem && ToolItem.isBroken(toolStack)) {
+            // The one point an empty ammo tool shows is none it had, so a larger tool must not count it.
+            result.set(DataComponents.DAMAGE,
+                    Math.min(toolStack.getMaxDamage() - AmmoToolItem.points(toolStack), result.getMaxDamage() - 1));
+        }
 
         int[] used = new int[1 + freeSlots.size()];
         used[0] = 1;
