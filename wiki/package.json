@@ -7,6 +7,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "tags": "node scripts/fetch-tags.mjs",
     "extract": "node scripts/extract.mjs",
     "dev": "node scripts/extract.mjs && astro dev",
     "build": "node scripts/extract.mjs && astro build && node scripts/check.mjs",

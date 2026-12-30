@@ -70,6 +70,11 @@ const summary = m.head ? `${m.head.durability} durability, ${m.head.speed} minin
 		))}
 	</div>
 
+	{m.differs.map((d) => <div class="table-wrap"><table class="data">
+		<thead><tr><th>Different on Minecraft {d.mc}</th><th>{meta.reference}</th><th>{d.mc}</th></tr></thead>
+		<tbody>{d.rows.map((r) => <tr><td>{r.what}</td><td>{r.here}</td><td>{r.there}</td></tr>)}</tbody>
+	</table></div>)}
+
 	{m.armor && <>
 		<h2 id="armor">Armor</h2>
 		<p>A light set gives {m.armorTotal} armor{m.toughness ? ` and ${m.toughness} toughness` : ' and no toughness'}. The last column is what a large plate adds to a heavy piece.{!m.maille && ' This material makes no maille.'}</p>

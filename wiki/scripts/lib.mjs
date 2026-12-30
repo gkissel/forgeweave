@@ -18,11 +18,14 @@ export function git(repo, ...args) {
 
 /** The newest release tag of every Minecraft version, from the tag names alone. */
 export function releaseTags(repo, loader = '') {
+	return newestTags(git(repo, 'tag', '--list', 'mc*').split('\n'), loader);
+}
+export function newestTags(tags, loader = '') {
 	const pattern = loader
 		? new RegExp(`^mc([\\d.]+)-${loader}-v(\\d+)\\.(\\d+)\\.(\\d+)(?:-beta\\.(\\d+))?$`)
 		: /^mc([\d.]+)-v(\d+)\.(\d+)\.(\d+)$/;
 	const newest = new Map();
-	for (const tag of git(repo, 'tag', '--list', 'mc*').split('\n')) {
+	for (const tag of tags) {
 		const match = pattern.exec(tag);
 		if (!match) continue;
 		const key = match.slice(2).map((n) => Number(n ?? 9999));

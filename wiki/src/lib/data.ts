@@ -14,7 +14,7 @@ import home from '../data/generated/home.json';
 import book from '../data/generated/book.json';
 
 export { meta, materials, traits, modifiers, tools, parts, armor, smeltery, config, levels, recipes, home, book };
-export type Material = (typeof materials)[number];
+export type Material = Omit<(typeof materials)[number], 'differs'> & { differs: { mc: string; rows: { what: string; here: string; there: string }[] }[] };
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Puts the site's base in front of a path such as "/materials/". */

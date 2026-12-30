@@ -22,7 +22,7 @@ const DATA = `${MAIN}/data/forgeweave/forgeweave`;
 
 // ---------------------------------------------------------------- versions
 const releases = releaseTags(repo);
-if (releases.length === 0) throw new Error('no release tags found: fetch the tags of the mod repository');
+if (releases.length === 0) throw new Error('no release tags found: run "pnpm tags"');
 const fabric = releaseTags(repo, 'fabric');
 const reference = need(releases.find((r) => r.mc === settings.reference), `no release tag for ${settings.reference}`);
 const cache = path.join(wiki, '.cache');
@@ -42,7 +42,7 @@ const versions = releases.map((r) => {
 	return {
 		mc: r.mc, mod: r.version, tag: r.tag, commit: r.commit,
 		neoforge: need(p.neo_version, `neo_version of ${r.tag}`),
-		java: need(settings.java[r.mc], `settings.json has no Java version for Minecraft ${r.mc}`),
+		java: Number(need(/JavaLanguageVersion\.of\((\d+)\)/.exec(git(repo, 'show', `${r.tag}:build.gradle`)), `Java version in the build.gradle of ${r.tag}`)[1]),
 	};
 });
 const fabricVersions = fabric.map((r) => {
@@ -402,10 +402,29 @@ function traitsOf(m) {
 const readKeys = new Set([...source('material/Material').matchAll(/optionalFieldOf\("(\w+)", List\.of\(\)\)/g)].map((m) => m[1]));
 
 const unread = [];
-const comparable = (m) => {
-	const { 'neoforge:conditions': _c, crafting_items: _i, repair_item: _r, ...rest } = m;
-	return JSON.stringify(rest);
-};
+/** Every number and trait of a material as "Head, Durability" -> 780, to compare two versions. */
+function flat(m) {
+	const out = {};
+	for (const g of statsOf(m)) for (const s of g.stats) out[`${g.name}, ${s.label}`] = String(s.value);
+	for (const a of armorOf(m) ?? []) {
+		for (const [key, value] of [['armor', a.armor], ['toughness', a.toughness], ['durability', a.durability], ['knockback_resistance', a.knockback]]) {
+			out[`${a.name}, ${label(`gui.forgeweave.stat.${key}`)}`] = String(value);
+		}
+	}
+	const kept = { ...m, traits: Object.fromEntries(Object.entries(m.traits).filter(([key]) => readKeys.has(key))) };
+	out.Traits = traitsOf(kept).map((t) => t.name).join(', ');
+	out['Mining level'] = tierOf(m.incorrect_for_tool).name;
+	return out;
+}
+/** What other versions change, so the page of the material can say it. */
+function differences(m, others) {
+	const mine = flat(m);
+	return others.flatMap(([mc, other]) => {
+		const theirs = flat(other);
+		const rows = [...new Set([...Object.keys(mine), ...Object.keys(theirs)])].filter((k) => mine[k] !== theirs[k]).map((k) => ({ what: k, here: mine[k] ?? 'none', there: theirs[k] ?? 'none' }));
+		return rows.length ? [{ mc, rows }] : [];
+	});
+}
 const materials = [];
 const sheet = blank(16 * 17, 16 * Math.ceil(allMaterialIds.length / 17));
 for (const [index, id] of allMaterialIds.entries()) {
@@ -418,7 +437,6 @@ for (const [index, id] of allMaterialIds.entries()) {
 		else unread.push(`${id}: the game does not read "traits.${key}" (${value.map((t) => traitName(local(t))).join(', ')})`);
 	}
 	m.traits = traits;
-	const differs = inVersions.filter((r) => comparable({ ...materialSets.get(r.mc)[id], traits }) !== comparable(m)).map((r) => r.mc);
 	const mods = modsOf(m['neoforge:conditions']);
 	const conditional = Boolean(m['neoforge:conditions']);
 	const fluid = `forgeweave:molten_${id}`;
@@ -431,6 +449,7 @@ for (const [index, id] of allMaterialIds.entries()) {
 	const stage = stageOverrides[id] ?? stages[Math.min(stages.length - 1, band[Math.min(tier.rank, band.length - 1)] + (depth > 0 ? 1 : 0))].id;
 	const groups = statsOf(m);
 	const armor = armorOf(m);
+	const differs = differences(m, inVersions.filter((r) => r !== home).map((r) => [r.mc, materialSets.get(r.mc)[id]]));
 	const has = { pickaxe: m.head && m.handle && m.extra_durability !== undefined, pickaxe_head: m.head, tool_handle: m.handle, tool_binding: m.extra_durability !== undefined, bow_limb: m.bow, bow_string: m.bowstring, arrow_shaft: m.shaft, fletching: m.fletching, large_plate: m.head, maille: m.maille };
 	const main = cells.find((cell) => has[cell]) ?? 'maille';
 	const strip = blank(16 * cells.length, 16);
@@ -462,6 +481,11 @@ for (const [index, id] of allMaterialIds.entries()) {
 }
 await icons.save(sheet, 'materials.png');
 const byMaterial = new Map(materials.map((m) => [m.id, m]));
+const broken = [];
+for (const [layer, material] of [['handle', 'wood'], ['head_broken', 'cobalt'], ['binding', 'manyullyn']]) {
+	broken.push(tint(need(await icons.texture(`forgeweave:derived/tools/pickaxe_${layer}`), `texture pickaxe_${layer}`), byMaterial.get(material).color));
+}
+await icons.save(compose(broken), 'broken.png');
 for (const alloy of alloys) {
 	const link = (part) => {
 		const id = local(part.fluid).replace(/^molten_/, '');
@@ -740,7 +764,18 @@ const counts = {
 // The numbers the book states in words must match the data the tables use.
 if (!book['smeltery.fuel'].text.includes(`Lava at ${fuels[0].temperature} degrees`)) problem('lava temperature differs between the guide book and the fuel table');
 if (!book['leveling.curve'].text.includes(`costs ${baseXp} experience`)) problem('first level cost differs between the guide book and the config default');
-for (const m of materials) if (m.differs.length) problem(`${m.id} has other stats on ${m.differs.join(', ')}: the material page must show both before this can be published`);
+// Materials show their differences per version. The shared recipes below have one table for every
+// version, so a change in one version only is worth a look.
+for (const kind of ['smeltery_fuel', 'core_transform_recipe', 'alloy_recipe', 'trait_definition', 'entity_melting_recipe']) {
+	const strip = ({ 'neoforge:conditions': _c, ...recipe }) => JSON.stringify(recipe);
+	const mine = jsonDir(at(reference, DATA, kind));
+	for (const release of releases) {
+		if (release === reference) continue;
+		for (const [id, other] of Object.entries(jsonDir(at(release, DATA, kind)))) {
+			if (!mine[id] || strip(mine[id]) !== strip(other)) unread.push(`${kind}/${id} is different on Minecraft ${release.mc}, and the wiki shows ${reference.mc}`);
+		}
+	}
+}
 
 mkdirSync(out, { recursive: true });
 const write = (name, value) => writeFileSync(path.join(out, `${name}.json`), JSON.stringify(value));
@@ -763,5 +798,5 @@ if (problems.length) {
 	for (const p of problems) console.error(`  - ${p}`);
 	process.exit(1);
 }
-for (const line of unread) console.warn(`note: ${line}`);
+for (const line of unread) console.warn(process.env.GITHUB_ACTIONS ? `::warning::${line}` : `note: ${line}`);
 console.log(`wiki data: ${versions.map((v) => `${v.mc}=${v.mod}`).join(', ')}; ${JSON.stringify(counts)}`);
