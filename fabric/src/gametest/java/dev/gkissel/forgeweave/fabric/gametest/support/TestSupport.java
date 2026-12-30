@@ -13,7 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -37,16 +36,6 @@ public final class TestSupport {
 
     public static RegistryFriendlyByteBuf buffer(ByteBuf buffer, RegistryAccess registries) {
         return new RegistryFriendlyByteBuf(buffer, registries);
-    }
-
-    /** Brings an item to {@code ticks} before the five minutes after which the game removes it. */
-    public static void expireIn(ItemEntity item, int ticks) {
-        item.age = 6000 - ticks;
-    }
-
-    /** {@code setUnlimitedLifetime} leaves an item at the age that never moves. */
-    public static boolean neverExpires(ItemEntity item) {
-        return item.getAge() == Short.MIN_VALUE;
     }
 
     public static int onItemUseTick(LivingEntity user, ItemStack stack, int remaining) {

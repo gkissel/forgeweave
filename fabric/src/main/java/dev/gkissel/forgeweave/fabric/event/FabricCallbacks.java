@@ -59,12 +59,19 @@ public final class FabricCallbacks {
                 REPLACEMENTS.clear();
                 placing = true;
                 try {
-                    due.forEach(replacement -> replacement.level.addFreshEntity(replacement.entity));
+                    due.forEach(FabricCallbacks::place);
                 } finally {
                     placing = false;
                 }
             }
         });
+    }
+
+    /** The code that dropped the item is done with it by now, and a listener copies what it set. */
+    private static void place(Replacement replacement) {
+        if (!NeoForge.EVENT_BUS.post(new EntityJoinLevelEvent(replacement.entity, replacement.level)).isCanceled()) {
+            replacement.level.addFreshEntity(replacement.entity);
+        }
     }
 
     /** Swaps a plain item entity for the one its item wants to be. {@code ServerLevelMixin} asks as one enters the world. */

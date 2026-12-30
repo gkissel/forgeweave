@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
         "net.minecraft.world.level.block.entity.BlockEntity",
         "net.minecraft.world.entity.player.Player",
         "net.minecraft.world.entity.Entity",
+        "net.minecraft.world.entity.item.ItemEntity",
         "net.minecraft.world.entity.LivingEntity",
         "net.minecraft.world.level.material.Fluid",
         "net.minecraft.world.level.material.FluidState",
