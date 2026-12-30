@@ -3192,6 +3192,7 @@
   "tooltip.forgeweave.durability": "耐久",
   "tooltip.forgeweave.dusk_cage": "关着一只被缚的%s——右键点击方块将其放出",
   "tooltip.forgeweave.dusk_cage.empty": "空；只有被暮缚命中后才能装入",
+  "tooltip.forgeweave.dusk_cage.named": "关着一只名叫“%2$s”的被缚%1$s。右键点击方块将其放出",
   "tooltip.forgeweave.energy": "储存能量",
   "tooltip.forgeweave.guide_book": "每个铁匠都需要的书",
   "tooltip.forgeweave.hold_shift": "按住 Shift 查看桶数换算",
