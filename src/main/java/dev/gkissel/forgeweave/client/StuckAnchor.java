@@ -190,7 +190,7 @@ record StuckAnchor(EntityModel<?> model, @Nullable Group group, List<ModelPart> 
         Quaternionf flight = Axis.YP.rotation((float) Mth.atan2(way.x, way.z) - Mth.HALF_PI)
                 .mul(Axis.ZP.rotation((float) Mth.atan2(way.y, Math.sqrt(way.x * way.x + way.z * way.z))));
         float size = (float) Math.cbrt(Math.abs(toBody.determinant3x3()));
-        Quaternionf turn = toBody.getNormalizedRotation(new Quaternionf()).conjugate().mul(flight);
+        Quaternionf turn = toBody.getUnnormalizedRotation(new Quaternionf()).conjugate().mul(flight);
         return new StuckAnchor(model, group, path, at, turn, size < 1.0E-4F ? 1.0F : 1.0F / size);
     }
 

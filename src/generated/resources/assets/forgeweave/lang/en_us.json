@@ -1013,6 +1013,8 @@
   "forgeweave.configuration.spawnWithBook": "Spawn with the Guide Book",
   "forgeweave.configuration.stationPreviewModel": "Station Preview Model",
   "forgeweave.configuration.stationPreviewModel.tooltip": "What the Tool Station, Tool Forge and Modifier Worktable preview their result on: an armor stand, or your own character in your skin.",
+  "forgeweave.configuration.stuckWeapons": "Weapons Stuck in Targets",
+  "forgeweave.configuration.stuckWeapons.tooltip": "If true, a shuriken or kunai that hits stays visible in its target for 30 seconds, and a throwing axe for up to 5 seconds, until it drops. Set to false to draw no weapons in mobs and players.",
   "forgeweave.configuration.surgeboundCapacityPerLevel": "Surgebound Capacity per Level",
   "forgeweave.configuration.surgeboundMiningSpeedPerLevel": "Surgebound Mining Speed per Level",
   "forgeweave.configuration.surgeboundNitroCapacityMultiplier": "Surgebound Nitro Capacity Multiplier",
