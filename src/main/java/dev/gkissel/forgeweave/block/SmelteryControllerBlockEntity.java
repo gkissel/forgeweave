@@ -1697,8 +1697,11 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         if (level == null || level.isClientSide) {
             return;
         }
-        CompoundTag saved = saveWithoutMetadata(level.registryAccess());
         BlockState oldState = placedState();
+        if (isRemoved() || !(oldState.getBlock() instanceof SmelteryControllerBlock)) {
+            return; // another mod kept this core's handler after the core was gone
+        }
+        CompoundTag saved = saveWithoutMetadata(level.registryAccess());
         BlockState newState = toBlock.defaultBlockState()
                 .setValue(SmelteryControllerBlock.FACING, oldState.getValue(SmelteryControllerBlock.FACING))
                 .setValue(SmelteryControllerBlock.ACTIVE, oldState.getValue(SmelteryControllerBlock.ACTIVE))

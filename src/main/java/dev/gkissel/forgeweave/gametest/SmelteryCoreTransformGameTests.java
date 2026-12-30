@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
@@ -117,6 +118,22 @@ public class SmelteryCoreTransformGameTests {
 
         helper.assertTrue(helper.getBlockState(SmelteryGameTests.CORE_POS).is(ForgeweaveBlocks.NETHER_CORE.get()),
                 "expected the Standard Core to have become a Nether Core");
+        helper.succeed();
+    }
+
+    /** Another mod may keep a core's handler after the core is gone. Filling it then neither throws nor puts a core there. */
+    @GameTest(template = "smeltery")
+    public static void theHandlerOfARemovedCoreTransformsNothing(GameTestHelper helper) {
+        SmelteryControllerBlockEntity core = formedSmeltery(helper, ForgeweaveBlocks.STANDARD_CORE.get(), 2);
+        IFluidHandler kept = core.transformHandler();
+        helper.setBlock(SmelteryGameTests.CORE_POS, Blocks.AIR);
+
+        kept.fill(new FluidStack(ForgeweaveFluids.BLAZING_BLOOD.still().get(), 500), IFluidHandler.FluidAction.EXECUTE);
+        helper.assertBlockPresent(Blocks.AIR, SmelteryGameTests.CORE_POS);
+
+        helper.setBlock(SmelteryGameTests.CORE_POS, ForgeweaveBlocks.END_CORE.get());
+        kept.fill(new FluidStack(ForgeweaveFluids.BLAZING_BLOOD.still().get(), 500), IFluidHandler.FluidAction.EXECUTE);
+        helper.assertBlockPresent(ForgeweaveBlocks.END_CORE.get(), SmelteryGameTests.CORE_POS);
         helper.succeed();
     }
 
