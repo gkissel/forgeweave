@@ -1,5 +1,7 @@
 package dev.gkissel.forgeweave.client;
 
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import org.joml.Matrix4f;
@@ -14,6 +16,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -40,6 +43,11 @@ final class StuckWeaponLayer<T extends LivingEntity, M extends EntityModel<T>> e
 
     /** Further away than this a used-up weapon is a few pixels and is left out. */
     private static final double VISIBLE_WITHIN_SQR = 48.0 * 48.0;
+    /** And further than this its thickness is not seen, which is most of the work. */
+    private static final double SOLID_WITHIN_SQR = 10.0 * 10.0;
+
+    /** What does not change while a weapon is in a body, as long as the body has the same model. */
+    private record Drawing(StuckAnchor anchor, BakedModel solid, List<BakedModel> flat) {}
 
     private final LivingEntityRenderer<T, M> renderer;
     private final ItemRenderer items;
@@ -75,18 +83,23 @@ final class StuckWeaponLayer<T extends LivingEntity, M extends EntityModel<T>> e
         if (stuck.isEmpty() || !ForgeweaveClientConfig.STUCK_WEAPONS.get()) {
             return;
         }
-        boolean near = Minecraft.getInstance().getEntityRenderDispatcher().distanceToSqr(mob) < VISIBLE_WITHIN_SQR;
-        for (int i = 0; i < stuck.size(); i++) {
-            StuckWeapons.Stuck weapon = stuck.get(i);
-            if (weapon.usedUp() && !near) {
+        double distanceSqr = Minecraft.getInstance().getEntityRenderDispatcher().distanceToSqr(mob);
+        for (StuckWeapons.Stuck weapon : stuck) {
+            if (weapon.usedUp() && distanceSqr > VISIBLE_WITHIN_SQR) {
                 continue;
             }
-            if (!(weapon.anchor instanceof StuckAnchor known) || known.model() != getParentModel()) {
-                weapon.anchor = StuckAnchor.find(getParentModel(), modelToBody(mob, partialTick), weapon.place(), mob.getBbWidth());
+            ItemStack stack = weapon.stack();
+            Drawing drawing;
+            if (weapon.drawing instanceof Drawing known && known.anchor().model() == getParentModel()) {
+                drawing = known;
+            } else {
+                BakedModel solid = items.getModel(stack, mob.level(), null, 0);
+                drawing = new Drawing(StuckAnchor.find(getParentModel(), modelToBody(mob, partialTick), weapon.place(),
+                        mob.getBbWidth()), solid, FlatItemModel.of(solid, stack));
+                weapon.drawing = drawing;
             }
             poseStack.pushPose();
-            ((StuckAnchor) weapon.anchor).apply(poseStack);
-            ItemStack stack = weapon.stack();
+            drawing.anchor().apply(poseStack);
             if (stack.is(ForgeweaveItems.TOOL_KUNAI.get())) {
                 KunaiRenderer.pointFirst(poseStack);
             } else if (stack.is(ForgeweaveItems.TOOL_FRANCISCA.get())) {
@@ -94,8 +107,9 @@ final class StuckWeaponLayer<T extends LivingEntity, M extends EntityModel<T>> e
             } else {
                 ShurikenRenderer.halfIn(poseStack);
             }
-            items.renderStatic(stack, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, poseStack, buffer,
-                    mob.level(), mob.getId() + i);
+            for (BakedModel model : distanceSqr < SOLID_WITHIN_SQR ? List.of(drawing.solid()) : drawing.flat()) {
+                items.render(stack, ItemDisplayContext.NONE, false, poseStack, buffer, light, OverlayTexture.NO_OVERLAY, model);
+            }
             poseStack.popPose();
             StuckWeapons.drawn(mob, weapon);
         }

@@ -34,9 +34,9 @@ public final class StuckWeapons {
         private final int until;
         @Nullable
         private final FranciscaEntity axe;
-        /** Whatever the renderer has worked out about its place on the model. */
+        /** Whatever the renderer has worked out to draw it with. */
         @Nullable
-        public Object anchor;
+        public Object drawing;
         private int drawnAt = Integer.MIN_VALUE;
 
         private Stuck(ItemStack stack, HitPlace place, int until, @Nullable FranciscaEntity axe) {
