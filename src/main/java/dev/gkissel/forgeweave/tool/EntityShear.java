@@ -47,13 +47,17 @@ public final class EntityShear {
         if (ToolItem.isBroken(stack) || !(target instanceof IShearable shearable)) {
             return InteractionResult.PASS;
         }
-        return shear(stack, player, target, shearable, hand)
+        return shear(stack, player, target, shearable, hand, false)
                 ? InteractionResult.SUCCESS
                 : InteractionResult.PASS;
     }
 
     /** Shears every {@link IShearable} entity within the 3x3x3 around {@code target}. */
     public static InteractionResult shearAround(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+        return AreaPermission.withoutRepeat(player, () -> shearArea(stack, player, target, hand));
+    }
+
+    private static InteractionResult shearArea(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (ToolItem.isBroken(stack)) {
             return InteractionResult.PASS;
         }
@@ -64,7 +68,7 @@ public final class EntityShear {
 
         boolean shorn = false;
         for (LivingEntity entity : candidates) {
-            shorn |= shear(stack, player, entity, (IShearable) entity, hand);
+            shorn |= shear(stack, player, entity, (IShearable) entity, hand, entity != target);
         }
         if (!shorn) {
             return InteractionResult.PASS;
@@ -74,15 +78,23 @@ public final class EntityShear {
         return InteractionResult.SUCCESS;
     }
 
-    /** One entity's shear attempt, upstream's {@code Kama#shearEntity}; shared by both reaches above. */
+    /**
+     * One entity's shear attempt, upstream's {@code Kama#shearEntity}; shared by both reaches above.
+     *
+     * @param extra whether it is not the entity the player clicked, which still has to be asked for
+     */
     private static boolean shear(ItemStack stack, Player player, LivingEntity entity, IShearable shearable,
-            InteractionHand hand) {
+            InteractionHand hand, boolean extra) {
         Level level = entity.level();
         BlockPos pos = entity.blockPosition();
         if (!shearable.isShearable(player, stack, level, pos)) {
             return false;
         }
         boolean isClient = level.isClientSide();
+        if (extra && !isClient && !(AreaPermission.mayUseItemOn(player, hand, entity)
+                && shearable.isShearable(player, stack, level, pos))) { // a listener may have shorn it itself
+            return false;
+        }
         List<ItemStack> drops = shearable.onSheared(player, stack, level, pos);
         if (!isClient) {
             drops.forEach(drop -> shearable.spawnShearedDrop((ServerLevel) level, pos, drop));

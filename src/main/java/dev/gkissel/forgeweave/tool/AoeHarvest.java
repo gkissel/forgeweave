@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
@@ -327,29 +328,51 @@ public final class AoeHarvest {
      * otherwise have to re-derive by hand. {@code cascading_break} ({@code CascadingBreak}, issue
      * #829) is the one caller outside this class's own {@link #onBlockBreak}/{@link TreeChopTask}
      * flow, reusing this rather than writing a third breaker as that issue asks.
+     *
+     * @return how many of them broke
      */
-    public static void breakEach(ItemStack tool, ServerPlayer player, List<BlockPos> positions) {
-        breakAll(tool, player, positions);
+    public static int breakEach(ItemStack tool, ServerPlayer player, List<BlockPos> positions) {
+        return breakAll(tool, player, positions);
     }
 
     /**
      * Breaks each position in turn, exactly as the player breaking one block by hand would. Stops
      * the moment the tool goes Broken, upstream's {@code TreeChopTask}'s own {@code isBroken} check.
      */
-    private static void breakAll(ItemStack tool, ServerPlayer player, List<BlockPos> positions) {
+    private static int breakAll(ItemStack tool, ServerPlayer player, List<BlockPos> positions) {
         if (positions.isEmpty()) {
-            return;
+            return 0;
         }
+        int broken = 0;
         breaking = true;
         try {
             for (BlockPos pos : positions) {
                 if (ToolItem.isBroken(tool)) {
-                    return;
+                    break;
                 }
-                player.gameMode.destroyBlock(pos);
+                if (breakOne(player, pos)) {
+                    broken++;
+                }
             }
         } finally {
             breaking = false;
+        }
+        return broken;
+    }
+
+    /** Breaks one block with the same leave the player needs for it by hand. */
+    private static boolean breakOne(ServerPlayer player, BlockPos pos) {
+        return player.mayInteract(player.level(), pos) && player.gameMode.destroyBlock(pos);
+    }
+
+    /** Runs {@code question}, which posts {@link BlockEvent.BreakEvent}, without adding this tool's area to it. */
+    static boolean withoutArea(BooleanSupplier question) {
+        boolean before = breaking;
+        breaking = true;
+        try {
+            return question.getAsBoolean();
+        } finally {
+            breaking = before;
         }
     }
 
@@ -747,7 +770,7 @@ public final class AoeHarvest {
                 if (!level.getBlockState(pos).isAir()) {
                     breaking = true;
                     try {
-                        player.gameMode.destroyBlock(pos);
+                        breakOne(player, pos);
                     } finally {
                         breaking = false;
                     }

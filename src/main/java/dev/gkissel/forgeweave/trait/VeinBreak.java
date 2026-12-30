@@ -50,14 +50,18 @@ public record VeinBreak(int maxBlocks, int durabilityPerBlock) implements Trait 
         if (rest.isEmpty()) {
             return;
         }
+        int broken;
         veining = true;
         try {
-            AoeHarvest.breakEach(stack, player, rest);
+            broken = AoeHarvest.breakEach(stack, player, rest);
         } finally {
             veining = false;
         }
+        if (broken == 0) {
+            return;
+        }
         if (durabilityPerBlock > 0) {
-            stack.hurtAndBreak(rest.size() * durabilityPerBlock, player, EquipmentSlot.MAINHAND);
+            stack.hurtAndBreak(broken * durabilityPerBlock, player, EquipmentSlot.MAINHAND);
         }
         TraitFeedback.fire(this, TraitFeedback.Kind.HARVEST, level, player);
     }

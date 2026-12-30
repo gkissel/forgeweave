@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanOpenHashMap;
 
+import mekanism.api.event.MekanismTeleportEvent;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleContainer;
@@ -34,6 +35,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+
+import net.neoforged.neoforge.common.NeoForge;
 
 import dev.gkissel.forgeweave.compat.mekanism.ForgeweaveMekanismCompat;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -393,6 +396,10 @@ public final class MekanismModuleEffects {
             return false;
         } else {
             destination = reach;
+        }
+        if (NeoForge.EVENT_BUS.post(new MekanismTeleportEvent.MekaTool(player, destination.x, destination.y, destination.z,
+                stack, hit)).isCanceled()) {
+            return false;
         }
         EnergyBuffer.extract(stack, cost, false);
         player.teleportTo(destination.x, destination.y, destination.z);

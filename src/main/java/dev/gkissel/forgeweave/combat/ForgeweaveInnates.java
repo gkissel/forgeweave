@@ -963,8 +963,10 @@ public final class ForgeweaveInnates {
                 attack.addTransientModifier(new AttributeModifier(CHARGE_BONUS,
                         progress * LAUNCH_BONUS_DAMAGE, AttributeModifier.Operation.ADD_VALUE));
             }
-            try {
+            boolean refused;
+            try (Refusal refusal = Refusal.watch(player, target, player.damageSources().playerAttack(player))) {
                 player.attack(target);
+                refused = refusal.refused();
             } finally {
                 if (attack != null) {
                     attack.removeModifier(CHARGE_BONUS);
@@ -972,6 +974,9 @@ public final class ForgeweaveInnates {
             }
             if (flamingStrike) {
                 target.clearFire();
+            }
+            if (refused) {
+                return;
             }
 
             // Upstream's own order: the launch's boing lands between the blow and the push.

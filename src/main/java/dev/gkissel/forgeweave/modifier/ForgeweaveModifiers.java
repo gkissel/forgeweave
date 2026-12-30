@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 
 import org.slf4j.Logger;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
@@ -82,6 +83,7 @@ import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.tool.AreaPermission;
 import dev.gkissel.forgeweave.tool.ToolLevel;
 import dev.gkissel.forgeweave.tool.ToolStats;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
@@ -2926,6 +2928,11 @@ public final class ForgeweaveModifiers {
         stack.setDamageValue(Math.max(0, stack.getDamageValue() - mendingMossDurabilityPerXp(entry.level())));
     }
 
+    /** After a light was refused, how long until the next try. Every tick would ask, and may tell the player, every tick. */
+    private static final int LIGHT_RETRY_TICKS = 40;
+    /** When each holder was last refused a light, in game time. Server thread only. */
+    private static final Map<LivingEntity, Long> LIGHT_REFUSED = new MapMaker().weakKeys().makeMap();
+
     /**
      * Glowing's light-dropping (parity audit T25, issue #456), upstream {@code ModGlowing#onUpdate}
      * whole: standing anywhere darker than light {@value #GLOWING_LIGHT_THRESHOLD}, the first of the
@@ -2939,6 +2946,10 @@ public final class ForgeweaveModifiers {
         }
         BlockPos standing = holder.blockPosition();
         if (level.getMaxLocalRawBrightness(standing) >= GLOWING_LIGHT_THRESHOLD) {
+            return;
+        }
+        Long refused = LIGHT_REFUSED.get(holder);
+        if (refused != null && Math.abs(level.getGameTime() - refused) < LIGHT_RETRY_TICKS) {
             return;
         }
         // Upstream ModGlowing#onUpdate's own seven candidates, in its own order.
@@ -2955,6 +2966,10 @@ public final class ForgeweaveModifiers {
             // Upstream BlockGlow#addGlow: replaceable, and never inside a liquid.
             if (!state.canBeReplaced() || !state.getFluidState().isEmpty()) {
                 continue;
+            }
+            if (!AreaPermission.mayReplace(level, pos, Blocks.LIGHT.defaultBlockState(), holder)) {
+                LIGHT_REFUSED.put(holder, level.getGameTime());
+                return;
             }
             level.setBlockAndUpdate(pos, Blocks.LIGHT.defaultBlockState());
             stack.hurtAndBreak(1, holder, EquipmentSlot.MAINHAND);
