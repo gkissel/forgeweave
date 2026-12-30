@@ -806,6 +806,56 @@ def upgrade(options):
     return not found
 
 
+WORN = ('wood', 'stone', 'flint', 'bone', 'slime', 'diamond', 'obsidian', 'iron', 'copper', 'cobalt', 'mixed', 'trimmed')
+
+
+def dressed(material, heavy, turned, x, z):
+    """An armor stand in a full set. Only the materials count for how a piece looks."""
+    made = {'mixed': ('wood', 'copper', 'stone'), 'trimmed': ('wood',) * 3}.get(material, (material,) * 3)[:3 if heavy else 2]
+    parts = ','.join(f'"forgeweave:{one}"' for one in made)
+    more = ',"minecraft:enchantment_glint_override":1b,"minecraft:trim":{material:"minecraft:gold",pattern:"minecraft:silence"}' if material == 'trimmed' else ''
+    worn = ','.join(f'{slot}:{{id:"forgeweave:{"heavy_" if heavy else ""}{piece}",count:1,components:{{"forgeweave:tool_materials":{{head:"forgeweave:{made[0]}",parts:[{parts}]}}{more}}}}}'
+                    for slot, piece in (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots')))
+    return f'summon armor_stand {x}.5 -60 {z}.5 {{NoGravity:1b,ShowArms:1b,Rotation:[{turned}f,0f],equipment:{{{worn}}}}}'
+
+
+def news(options):
+    """What 1.3.4 added, on each loader given: the Tool Forge page, carved sets, arrows, worn finishes and the energized tank."""
+    passed = True
+    for loader, jar in (('fabric', options.fabric_jar), ('neoforge', options.neoforge_jar)):
+        if jar is None or options.step and options.step != loader:
+            continue
+        folder = OUT / f'news-{loader}'
+        shutil.rmtree(folder, ignore_errors=True)
+        mods = [jar] + ([fabric_api()] if loader == 'fabric' else []) + (options.mods if loader == 'fabric' else [])
+        server = Server(folder / 'server', loader, [mod for mod in mods if loader == 'neoforge' or runs_on(mod, 'server')],
+                        {'level-type': 'minecraft\\:flat', 'generate-structures': 'false', 'difficulty': 'easy'}).start()
+        try:
+            lines = ['gamerule advance_time false', 'gamerule advance_weather false', 'gamerule spawn_mobs false', 'time set noon', 'forceload add -32 -16 47 143',
+                     'setblock 0 -60 20 crafting_table', 'setblock 2 -60 20 forgeweave:stencil_table', 'setblock 4 -60 20 forgeweave:part_builder',
+                     'setblock 6 -60 20 forgeweave:tool_forge',
+                     f'setblock -20 -60 0 chest{{Items:[{{Slot:0b,{saved_item("m3_5_tool_longbow")}}},{{Slot:1b,{saved_item("m653_tool_arrow")}}}]}}',
+                     *(f'summon pig {x} -60 8.5 {{NoAI:1b,PersistenceRequired:1b,Health:2f}}' for x in (-21.5, -19.5, -17.5))]
+            for i, material in enumerate(WORN):
+                x = i // 3 * 6 + i % 3 * 2 + 1
+                lines += [dressed(material, heavy, 0, x, z) for heavy, z in ((False, 100), (True, 120))]
+            for line in lines:
+                said = server.command(line, 0.1)
+                if re.search(r'Unknown|Incorrect|Invalid|Expected|Unable|Could not|Malformed|does not', said):
+                    raise SystemExit(f'{line[:200]}\n{said[-300:]}')
+            player = Client('Host', folder / 'client', loader, [*mods, driver(loader, jar)], 'news', folder)
+            try:
+                passed &= player.wait(1500)
+            finally:
+                player.close()
+            report(f'{loader} client log', (player.folder / 'console.out').read_text(errors='replace'))
+            report(f'{loader} server log', server.text())
+        finally:
+            server.stop()
+    print('PASS' if passed else 'FAIL')
+    return passed
+
+
 def deaths(options):
     """A player dies far from the spawn point and comes back: Fabric without Forgeweave, Fabric with it, NeoForge with it."""
     folder, passed = OUT / 'deaths', True
@@ -947,7 +997,7 @@ def runs_on(mod, side):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'upgrade', 'recast', 'bricks', 'deaths', 'shaders', 'modpack'])
+    parser.add_argument('scenario', choices=['survival', 'speed', 'computer', 'looks', 'upgrade', 'recast', 'news', 'bricks', 'deaths', 'shaders', 'modpack'])
     parser.add_argument('--fabric-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--neoforge-jar', type=lambda text: Path(text).resolve())
     parser.add_argument('--old-jar', type=lambda text: Path(text).resolve(), help='for upgrade, the published jar that makes the world')
