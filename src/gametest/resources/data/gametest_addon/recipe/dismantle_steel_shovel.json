@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "gametest_addon:steel_shovel"
+  ],
+  "result": { "id": "forgeweave:steel_ingot" }
+}
