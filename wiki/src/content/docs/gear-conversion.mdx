@@ -1,0 +1,44 @@
+---
+title: Converting plain gear
+description: What a plain tool, sword, shield or armor piece becomes in a crafting grid, what comes along, and how a modpack adds or refuses items.
+---
+
+Put a plain tool, sword, shield or armor piece alone in a crafting grid. It becomes the Forgeweave one: the head or plating is of the item's own material and the rest is wood. The Crafting Station and the inventory grid work too. It needs a Forgeweave version newer than 1.3.5.
+
+| Plain item | Result |
+|---|---|
+| Pickaxe, shovel, axe | Pickaxe, Shovel, Hatchet |
+| Hoe | Mattock. It tills, but is slower than a hoe on leaves and sculk |
+| Sword | Broadsword |
+| Shield | Shield, all of wood |
+| Leather, iron, diamond or netherite armor | The light piece, with a wood maille |
+| Another mod's plain gear | The same, when its material is one of ours |
+
+Gold, chainmail, the turtle shell, bows, crossbows, maces and tridents stay what they are.
+
+## What comes along
+
+- The share of durability left, the name, the anvil cost, armor trim and curses.
+- The fire resistance of netherite. Leather still keeps you from freezing, and its boots still walk on powder snow.
+- Enchantments, if `allowVanillaEnchanting` is on.
+
+Point at the result before you take it. In red it says what will be lost, and how far the durability falls: a diamond pickaxe goes from 1561 to 740. A Crafter has nobody to warn, so it converts only what loses nothing.
+
+You can swap the parts at a Tool Station like any others. A part that came with a converted item is used up in the swap.
+
+## For modpacks
+
+`gearConversion` in `config/forgeweave/content-server.toml` switches it off. The `classic` preset does too.
+
+- **Refuse an item:** add it to the item tag `forgeweave:not_convertible`.
+- **Add an item** that does not convert by itself, with a file in `data/<pack>/forgeweave/gear_conversion/`. Leave out `gear` or `material` to let Forgeweave work it out.
+
+```json
+{
+  "item": "othermod:steel_paxel",
+  "gear": "forgeweave:pickaxe",
+  "material": "forgeweave:steel"
+}
+```
+
+Another mod's item converts by itself only if it is as plain as a vanilla one. An item with an ability, sockets, a charge or custom data never does. If another recipe takes the same single item, that recipe wins.

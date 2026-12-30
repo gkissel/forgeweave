@@ -46,6 +46,9 @@ PALETTES = {
     "magic_protection": "ffe98a f2c230 c9961a",
     "wind_burst": "eaf7ff bfe2f7 8fc4e8",
     "loyalty": "a9ecf5 3e9bd8 1f4f9c",
+    "impaling": "c9f2e2 5fa08c 2d5f52",
+    "channeling": "fffbd0 f7e26b",
+    "riptide": "ffffff 8fe3f0 3a8fb0",
     "haste": "ff3b30 c31212 5a0606",
     "fortification": "fbfbfb dbdbdb a0a0a0 444444",
     "plated": "e0a98c c98a6b 8f5a43",
@@ -451,6 +454,9 @@ trident
   projectile_protection: c90 b91 ca0
   magic_protection: 590 6a1 7a2
   loyalty: 530 541 642 741
+  impaling: 940 951 962 a61
+  channeling: b10 c11 b21 c20
+  riptide: d41 e40 d51 e52
 spear
   searing: e11 e20 e31 e42
   magnetic_pull: 5b1 4c1 6b3 5c3

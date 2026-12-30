@@ -93,6 +93,7 @@ public final class ForgeweaveSearedFurnaceScenes {
         scene.idle(90);
 
         scene.world().modifyBlock(CONTROLLER, state -> state.setValue(SearedFurnaceControllerBlock.ACTIVE, true), false);
+        scene.world().modifyBlock(CONTROLLER, state -> state.setValue(SearedFurnaceControllerBlock.HEATING, true), false);
         scene.effects().indicateSuccess(CONTROLLER);
         ForgeweaveCastingScenes.searedTank(scene, util, TANK, LAVA, SearedTankBlockEntity.CAPACITY);
         scene.idle(10);

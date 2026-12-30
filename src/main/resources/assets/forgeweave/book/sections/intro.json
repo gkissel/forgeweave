@@ -52,6 +52,10 @@
     "type": "text"
   },
   {
+    "name": "gear_conversion",
+    "type": "text"
+  },
+  {
     "name": "growing",
     "type": "text"
   },

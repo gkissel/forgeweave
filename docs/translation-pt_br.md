@@ -98,7 +98,8 @@ carregada").
 | Hatchet, Lumber Axe, Battleaxe | Machadinha, Machado de Lenhador, Machado de Batalha |
 | Mattock, Excavator, Vein Hammer | Enxadão, Escavadora, Martelo de Veio |
 | Broadsword, Longsword, Cleaver, Rapier | Espada Larga, Espada Longa, Cutelo, Florete |
-| Battlesign, Warmace, Halberd, Spear | Placa de Guerra, Maça de Guerra, Alabarda, Lança |
+| Battlesign, Warmace, Halberd, Spear, Trident | Placa de Guerra, Maça de Guerra, Alabarda, Lança, Tridente |
+| Jab, throw, dash (Trident) | Estocada, arremesso, avanço |
 | Glaive, Kama, Katana, Kunai, Shuriken | unchanged |
 
 ## Rules of the game

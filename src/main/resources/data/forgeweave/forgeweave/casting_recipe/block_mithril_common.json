@@ -1,0 +1,36 @@
+{
+  "station": "basin",
+  "fluid": "forgeweave:molten_mithril",
+  "amount": 1296,
+  "result": {
+    "common_tag": [
+      "c:storage_blocks/mithril"
+    ],
+    "prefer": [
+      "tensura"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "tensura:mithril_ingot"
+        },
+        {
+          "type": "forgeweave:common_tag_filled",
+          "tags": [
+            "c:ingots/mithril"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:storage_blocks/mithril"
+      ]
+    }
+  ]
+}
