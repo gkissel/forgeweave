@@ -36,7 +36,7 @@ public class ThrownToolRenderer extends EntityRenderer<ThrownToolEntity> {
             return; // Vanilla lets what is picked up fly on for a moment, and by now the hand has it.
         }
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) - 90.0F));
         poseStack.translate(0.5F, 0.5F, 0.5F); // The item renderer centers a block, and this turns around its corner.
         itemRenderer.renderStatic(entity.tool(), ItemDisplayContext.NONE, packedLight, OverlayTexture.NO_OVERLAY,
