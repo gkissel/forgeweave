@@ -25,6 +25,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.entity.FranciscaEntity;
@@ -154,9 +155,13 @@ public class FranciscaGameTests {
         ItemStack held = player.getMainHandItem();
         LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
         FranciscaEntity thrown = throwIt(helper, player);
+        player.getInventory().setItem(20, held);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         hit(thrown, pig);
         helper.assertTrue(pig.isDeadOrDying(), "the throw must kill the pig");
         helper.assertTrue(ToolLevel.of(held).xp() > 0, "XP on the axe");
+        List<ItemStack> weapons = CombatSeams.killWeapons(pig, player);
+        helper.assertTrue(weapons.size() == 1 && weapons.getFirst() == held, "the axe must be the weapon that killed it, got " + weapons);
         helper.succeed();
     }
 

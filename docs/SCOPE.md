@@ -1248,7 +1248,7 @@ Forgeweave design, no Tinkers' Construct 2 counterpart. The maintainer approved 
 - **Ammo**: durability is the ammo, 10 per throw, as with the shuriken. Durability is x0.6, which makes 15 throws in iron, 52 in manyullyn and 84 in netherite. One that hits a mob is used up, as an arrow is. One that misses can be picked up for a minute by anybody with a kunai of the same materials that has room.
 - **In the hand** it has no attack, like the shuriken. The dagger is the knife for that.
 - **What flies is a copy** of the tool with one throw in it, so `entity/ThrownAmmoEntity` is shared with the shuriken. The trident's `ThrownToolEntity` carries the tool itself, and nearly all it does is keep that one tool from getting lost. The two share the aiming (`combat/HeldThrow`).
-- **Option**: `content.throwingWeapons`, off in the classic preset. `rangedWeapons` turns it off too.
+- **Option**: `content.throwingWeapons`. `rangedWeapons` turns it off too. The classic preset leaves it on, like every weapon shape of our own.
 
 Against one target, with no armor and no modifiers:
 

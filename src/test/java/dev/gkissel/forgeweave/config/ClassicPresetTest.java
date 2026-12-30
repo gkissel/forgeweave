@@ -42,8 +42,8 @@ class ClassicPresetTest {
             "ALLOW_VANILLA_ENCHANTING", "REUSE_STENCILS", "CHESTS_KEEP_INVENTORY", "SPAWN_WITH_BOOK",
             "OBSIDIAN_ALLOY", "ADD_FLINT_RECIPE", "LEATHER_DRYING_RECIPE", "MATCH_VANILLA_SLIMEBLOCK", "ENABLE_CLAY_CASTS",
             "CRAFT_CASTABLE_MATERIALS",
-            // content: families upstream had, and a behaviour option rather than a family
-            "HARVEST_TOOLS", "MELEE_WEAPONS", "RANGED_WEAPONS", "GADGETS", "SMELTERY", "MODIFIERS",
+            // content: families upstream had, weapon shapes of our own among them, and a behaviour option rather than a family
+            "HARVEST_TOOLS", "MELEE_WEAPONS", "RANGED_WEAPONS", "THROWING_WEAPONS", "GADGETS", "SMELTERY", "MODIFIERS",
             "RETURN_EXCHANGED_PARTS",
             // compat: viewer, overlays and pack authoring
             "EMI_PLUGIN", "OVERLAYS", "KUBEJS_TRAITS", "MODIFIER_DEFINITIONS",
