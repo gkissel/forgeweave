@@ -3418,7 +3418,7 @@
   "modifier.forgeweave.resonant.effect.2": "最高 3 级",
   "modifier.forgeweave.resonant.effect.3": "每级消耗 1 个强化槽位",
   "modifier.forgeweave.resonant.name": "共鸣",
-  "modifier.forgeweave.riptide.description": "在水中或雨中按住右键 0.5 秒后松开，即可朝你看的方向冲刺。在干燥的地面上只能冲出约 50% 的距离。",
+  "modifier.forgeweave.riptide.description": "在水中或雨中按住右键 0.5 秒后松开，即可朝你看的方向冲刺。在干燥的地面上只能冲出约 50% 的距离。你撞到的第一个目标会受到一次投掷的伤害，全铁三叉戟为 8 点。",
   "modifier.forgeweave.riptide.effect.0": "每级冲得更远",
   "modifier.forgeweave.riptide.effect.1": "三叉戟不能再投掷",
   "modifier.forgeweave.riptide.effect.2": "在干燥地面上：消耗 1 点饥饿值，冷却 3 秒，且必须站在地面上",

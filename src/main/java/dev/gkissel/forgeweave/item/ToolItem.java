@@ -578,10 +578,7 @@ public class ToolItem extends Item {
     /** {@link #hasCustomEntity}'s other half -- see {@link IndestructibleItemEntity}. */
     @Override
     public Entity createEntity(Level level, Entity location, ItemStack stack) {
-        IndestructibleItemEntity entity =
-                new IndestructibleItemEntity(level, location.getX(), location.getY(), location.getZ(), stack);
-        entity.copyThrowFrom(location);
-        return entity;
+        return new IndestructibleItemEntity(level, location, stack);
     }
 
     /**

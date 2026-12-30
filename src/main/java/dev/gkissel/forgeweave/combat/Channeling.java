@@ -4,13 +4,18 @@ import java.util.Map;
 
 import com.google.common.collect.MapMaker;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
+
+import net.neoforged.neoforge.event.EventHooks;
 
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
@@ -29,6 +34,8 @@ public record Channeling(float chance) implements CombatSeam {
 
     public static final float DAMAGE = 5.0F;
     public static final int JAB_TICKS = 40;
+    /** Blocks within which players see and hear the bolt, as far as vanilla sends one. */
+    private static final double SEEN_WITHIN = 256.0;
 
     /** The last jab of each attacker that called lightning, in game time. Server thread only. */
     private static final Map<LivingEntity, Long> LAST_JAB = new MapMaker().weakKeys().makeMap();
@@ -37,23 +44,43 @@ public record Channeling(float chance) implements CombatSeam {
     public void onHit(CombatHit hit, float damageDealt) {
         ServerLevel level = hit.level();
         LivingEntity target = hit.target();
-        if (target.isDeadOrDying() || !strikes(hit)) {
-            return;
+        if (!target.isDeadOrDying() && strikes(hit)) {
+            strike(level, target, hit.attacker(), hit.isProjectile() && level.isThundering()
+                    && level.canSeeSky(BlockPos.containing(target.getEyePosition())));
         }
+    }
+
+    /**
+     * Lightning on {@code target}. The bolt never joins the level: vanilla's own would power a lightning rod
+     * and scrape the copper under it even when it is only for show. Clients get it and play it by themselves.
+     *
+     * <p>{@code EntityStruckByLightningEvent} is posted as for any strike, and a mod that cancels it, one
+     * that protects an area for example, keeps the target from all of it.
+     *
+     * @param charges whether a creeper is charged by it
+     */
+    public static void strike(ServerLevel level, LivingEntity target, @Nullable LivingEntity attacker, boolean charges) {
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt == null) {
             return;
         }
         bolt.moveTo(target.position());
         bolt.setVisualOnly(true);
-        if (hit.attacker() instanceof ServerPlayer player) {
+        if (attacker instanceof ServerPlayer player) {
             bolt.setCause(player);
         }
-        level.addFreshEntity(bolt);
-        if (target instanceof Creeper && hit.isProjectile() && level.isThundering()
-                && level.canSeeSky(BlockPos.containing(target.getEyePosition()))) {
+        level.getServer().getPlayerList().broadcast(null, bolt.getX(), bolt.getY(), bolt.getZ(), SEEN_WITHIN,
+                level.dimension(), new ClientboundAddEntityPacket(bolt, 0, bolt.blockPosition()));
+        if (EventHooks.onEntityStruckByLightning(target, bolt)) {
+            return;
+        }
+        if (charges && target instanceof Creeper) {
+            // The charge alone. Its damage would be lost in the time the throw keeps the target from being hurt again.
             int fire = target.getRemainingFireTicks();
+            boolean invulnerable = target.isInvulnerable();
+            target.setInvulnerable(true);
             target.thunderHit(level, bolt);
+            target.setInvulnerable(invulnerable);
             target.setRemainingFireTicks(fire);
         }
         SecondaryDamage.deal(target, level.damageSources().lightningBolt(), DAMAGE);

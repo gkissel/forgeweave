@@ -74,10 +74,17 @@ public final class ProjectileReflect {
         if (!(event.getEntity() instanceof ThrownTrident trident) || !trident.getPersistentData().getBoolean(LANDED)) {
             return;
         }
+        returnToThrower(trident);
+    }
+
+    /** Makes a reflected {@code trident} its thrower's again. Does nothing to one that was never reflected. */
+    public static void returnToThrower(ThrownTrident trident) {
         CompoundTag data = trident.getPersistentData();
-        // By UUID, not setOwner: an offline thrower leaves it ownerless, as in vanilla.
-        trident.ownerUUID = data.getUUID(THROWER);
-        trident.cachedOwner = null;
+        if (data.hasUUID(THROWER)) {
+            // By UUID, not setOwner: an offline thrower leaves it ownerless, as in vanilla.
+            trident.ownerUUID = data.getUUID(THROWER);
+            trident.cachedOwner = null;
+        }
         data.remove(THROWER);
         data.remove(LANDED);
     }

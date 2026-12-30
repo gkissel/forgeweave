@@ -3418,7 +3418,7 @@
   "modifier.forgeweave.resonant.effect.2": "Até 3 níveis",
   "modifier.forgeweave.resonant.effect.3": "Custa 1 slot de modificador por nível",
   "modifier.forgeweave.resonant.name": "Ressonante",
-  "modifier.forgeweave.riptide.description": "Segure o botão direito por 0.5 segundos na água ou na chuva e solte para avançar para onde você olha. No chão seco, leva a cerca de 50% da distância.",
+  "modifier.forgeweave.riptide.description": "Segure o botão direito por 0.5 segundos na água ou na chuva e solte para avançar para onde você olha. No chão seco, leva a cerca de 50% da distância. O primeiro em quem você esbarrar leva o dano de um arremesso, 8 com um tridente todo de ferro.",
   "modifier.forgeweave.riptide.effect.0": "Cada nível leva mais longe",
   "modifier.forgeweave.riptide.effect.1": "O tridente não pode mais ser arremessado",
   "modifier.forgeweave.riptide.effect.2": "No chão seco: custa 1 de fome, descansa por 3 segundos e só funciona com os pés no chão",

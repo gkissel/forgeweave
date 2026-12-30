@@ -1241,15 +1241,15 @@ The flat attack bonus is -2, 3 below a broadsword's, which is the gap between va
 
 ### The trident ([#1326](https://github.com/gkissel/forgeweave/issues/1326))
 
-Forgeweave design, no Tinkers' counterpart. The numbers below are a draft until the maintainer approves them.
+Forgeweave design, no Tinkers' counterpart. The maintainer approved the numbers, the reagents and the void rule on 2026-12-30.
 
 - **Parts**: tough tool rod and three knife blades (middle, left, right), at the Tool Forge. No new part, for the spear's reason. Any material that makes a knife blade does.
 - **Jab** (left click): an ordinary vanilla attack with 1.5 blocks more reach, on 1 target. 1.3 a second, flat attack bonus -0.5. Within 1 block of the eye it deals 20% less.
 - **Throw** (hold right-click for 0.5 seconds, then let go): the heads' attack plus 4, the same at any distance. Vanilla's speed and gravity, no spread. Sharpness doesn't count, every other attack bonus does. Costs 1 durability when it lands.
 - **Wet**: 20% more damage while either side is in water or rain. A wet holder also jabs 0.2 times a second faster.
 - **Durability**: 1.7 times the parts', 396 for all iron. The material of any blade repairs it. Prismarine repairs a fixed 25 a shard and 50 a crystal, at the station only, because by the usual rule one shard would restore most of a manyullyn trident.
-- **It comes in one piece.** `entity/ThrownToolEntity` carries the stack itself, so traits, modifiers and XP work on the thrown tool. It never despawns. Its thrower alone can take it while they are on the server. From the void it returns with Loyalty, and drops where it was thrown from without it. If the thrower dies while it flies home, it becomes an item that doesn't despawn. A full inventory leaves it out. A server crash between saves can still lose or double it, as with any item in the world.
-- **Classic preset**: it stays, like the other melee weapons that Tinkers' Construct 2 never had. `content.meleeWeapons` turns it off.
+- **It comes in one piece.** `entity/ThrownToolEntity` carries the stack itself, so traits, modifiers and XP work on the thrown tool. It never despawns. Its thrower alone can take it while they are on the server. From the void it returns with Loyalty, and drops where it was thrown from without it. If the thrower dies while it flies home, it becomes an item that doesn't despawn. A full inventory leaves it out. Reflected by a battlesign it still belongs to its thrower, and after a portal it counts from where it came out.
+- **Classic preset**: it stays on, by maintainer decision, like the other melee weapons that Tinkers' Construct 2 never had. `content.meleeWeapons` turns it off.
 - **Look**: the silhouette, length, grip and poses of vanilla's trident, by maintainer decision (2026-12-30), in art of our own. The held model takes its colors from the icon's layers, whatever their drawing.
 
 Its modifiers fit nothing else. Loyalty costs 1 slot for all three levels, the others 1 a level.
@@ -1258,8 +1258,8 @@ Its modifiers fit nothing else. Loyalty costs 1 slot for all three levels, the o
 |---|---|---|---|
 | Loyalty | 3 | 1 heart of the sea and 8 prismarine crystals, then 4 nautilus shells, then 4 eyes of ender | grants the vanilla enchantment |
 | Impaling | 3 | 16 pointed dripstone a level | up to +3 damage a level on a throw, growing evenly to 64 blocks; a target in water counts as at least 32 away |
-| Channeling | 3 | 4 lightning rods a level | 10% a level for a throw to call lightning, 5 damage to the target alone and no fire; twice that in rain, always in a thunderstorm, where a throw under the open sky also charges a creeper; a jab has half the chance, is never certain and calls one every 2 seconds at most |
-| Riptide | 3 | 2 breeze rods a level | vanilla's dash in water or rain; dry, about half as far, from the ground only, for 1 hunger and 3 seconds of rest; the first 14 blocks of the next fall are free and Depth Strider waits; refuses the other three |
+| Channeling | 3 | 4 lightning rods a level | 10% a level for a throw to call lightning, 5 damage to the target alone and no fire; twice that in rain, always in a thunderstorm, where a throw under the open sky also charges a creeper; it leaves lightning rods and copper alone, and a mod that cancels `EntityStruckByLightningEvent` cancels it; a jab has half the chance, is never certain and calls one every 2 seconds at most |
+| Riptide | 3 | 2 breeze rods a level | vanilla's dash in water or rain; dry, about half as far, from the ground only, for 1 hunger and 3 seconds of rest; the first one it runs into takes a throw's damage, 8 for all iron, as with vanilla's; the first 14 blocks of the next fall are free and Depth Strider waits; not from a mount; refuses the other three |
 
 Vanilla's Impaling, Channeling and Riptide are refused at the table and the anvil: they look for vanilla's own trident.
 
