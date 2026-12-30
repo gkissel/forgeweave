@@ -1294,6 +1294,35 @@ public final class ForgeweaveModifiers {
         }
     };
 
+    /** Vanilla {@code minecraft:loyalty}'s own cap. */
+    private static final int LOYALTY_MAX_LEVEL = 3;
+
+    /**
+     * Loyalty (issue #1326): grants the enchantment of that name, as {@link #WIND_BURST} does, so a thrown
+     * trident flies home by vanilla's own rules. One slot pays for all three levels. Each level has a
+     * reagent of its own, in order: {@code loyalty_1_heart_of_the_sea.json} and the two after it.
+     */
+    public static final Modifier LOYALTY = new Modifier() {
+        @Override
+        public Optional<EnchantmentGrant> grantedEnchantment(int level) {
+            return level > 0
+                    ? Optional.of(new EnchantmentGrant(Enchantments.LOYALTY, Math.min(level, LOYALTY_MAX_LEVEL)))
+                    : Optional.empty();
+        }
+
+        @Override
+        public int occupiedSlots(int level) {
+            return level > 0 ? 1 : 0;
+        }
+
+        @Override
+        public Optional<Component> outOfOrderRefusal(int currentLevel, int targetLevel) {
+            return targetLevel - currentLevel == 1 ? Optional.empty()
+                    : Optional.of(Component.translatable("gui.forgeweave.modifier.loyalty_out_of_order",
+                            currentLevel + 1, targetLevel));
+        }
+    };
+
     // ---------------------------------------------------------------- issue #438 (Width++ / Height++)
 
     /**
@@ -1892,6 +1921,7 @@ public final class ForgeweaveModifiers {
             Map.entry(id("necrotic"), NECROTIC),
             Map.entry(id("beheading"), BEHEADING),
             Map.entry(id("wind_burst"), WIND_BURST),
+            Map.entry(id("loyalty"), LOYALTY),
             Map.entry(id("glowing"), GLOWING),
             Map.entry(id("blasting"), BLASTING),
             Map.entry(id("veinmine"), VEINMINE),
@@ -1961,7 +1991,7 @@ public final class ForgeweaveModifiers {
      */
     private static final Set<Modifier> NOT_ON_SHIELDS = Set.of(HASTE, SEARING, MAGNETIC_PULL, AQUADYNAMIC,
             RESONANT, KNOWLEDGE_OF_THE_AGES, FAR_REACH, SILKY, LUCK, SHARPNESS, KNOCKBACK, SHULKING, WEBBED,
-            SMITE, BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, GLOWING,
+            SMITE, BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, LOYALTY, GLOWING,
             ApotheosisSockets.SOCKETED);
 
     /** Whether {@code modifier} has anything to do on a shield; see {@link #NOT_ON_SHIELDS}. */
@@ -1976,7 +2006,7 @@ public final class ForgeweaveModifiers {
      */
     private static final Set<Modifier> NOT_ON_ARMOR = Set.of(HASTE, SEARING, MAGNETIC_PULL, AQUADYNAMIC,
             RESONANT, FAR_REACH, SILKY, LUCK, SHARPNESS, KNOCKBACK, SHULKING, WEBBED, SMITE,
-            BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, GLOWING);
+            BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, LOYALTY, GLOWING);
 
     /** Whether {@code modifier} has anything to do on worn armor; see {@link #NOT_ON_ARMOR}. */
     static boolean fitsArmor(Modifier modifier) {
@@ -2410,6 +2440,7 @@ public final class ForgeweaveModifiers {
             Map.entry(KNOWLEDGE_OF_THE_AGES_ID, TextColor.fromRgb(0x7FD93B)),
             Map.entry(id("far_reach"), TextColor.fromRgb(0xB180D9)),
             Map.entry(id("wind_burst"), TextColor.fromRgb(0xC0F3F0)),
+            Map.entry(id("loyalty"), TextColor.fromRgb(0x3E9BD8)), // #1326: a heart of the sea's
             Map.entry(id("extra_slot"), TextColor.fromRgb(0xAAAAAA)),
             // M4-6 (#681): the 1.20 clone's assets/tconstruct/mantle/colors.json modifier rows.
             Map.entry(id("fire_protection"), TextColor.fromRgb(0x7F7772)),

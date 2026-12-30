@@ -101,6 +101,7 @@ import dev.gkissel.forgeweave.item.SavedBookPagePayload;
 import dev.gkissel.forgeweave.item.SlimeBootsItem;
 import dev.gkissel.forgeweave.item.SlimeBounceHandler;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.loot.AssembleTool; // #970
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.menu.CasterHubViewPayload;
@@ -262,6 +263,7 @@ public class Forgeweave {
         // would bounce it afterwards. See ProjectileReflect.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProjectileReflect::onProjectileImpact);
         NeoForge.EVENT_BUS.addListener(ProjectileReflect::onTridentTick);
+        NeoForge.EVENT_BUS.addListener(TridentItem::onPlayerTick); // #1326
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(CombatSeams::onDeath);
         // #465/T34 -- upstream's per-tool knockback() multiplier, riding NeoForge's own knockback

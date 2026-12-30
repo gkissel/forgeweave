@@ -1,0 +1,652 @@
+package dev.gkissel.forgeweave.gametest;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
+import dev.gkissel.forgeweave.block.ToolStationBlockEntity;
+import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
+import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.entity.IndestructibleItemEntity;
+import dev.gkissel.forgeweave.entity.ThrownToolEntity;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
+import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.item.TridentItem;
+import dev.gkissel.forgeweave.menu.ToolStationMenu;
+import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
+import dev.gkissel.forgeweave.modifier.GrantedEnchantments;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.tool.DamageXpLedger;
+import dev.gkissel.forgeweave.tool.ToolLevel;
+
+/**
+ * Issue #1326's trident: what it assembles into, the jab, the throw, and above all that a thrown one is
+ * always in exactly one place, whatever happens to its thrower, its chunk or its dimension.
+ *
+ * <p>Nobody ticks a mock player the way a client would, so a test calls {@code playerTouch} itself. Damage is
+ * read off an iron golem, 100 health and no armor.
+ */
+@GameTestHolder(Forgeweave.MODID)
+@PrefixGameTestTemplate(false)
+public class TridentGameTests {
+
+    private static final BlockPos STATION = new BlockPos(1, 1, 1);
+    private static final BlockPos TARGET = new BlockPos(3, 2, 6);
+    private static final List<String> IRON = List.of("iron", "iron", "iron", "iron");
+    private static final float TOLERANCE = 0.01F;
+    /** An iron throw: the heads' 4 attack plus 4. */
+    private static final float IRON_THROW = 8.0F;
+
+    // ------------------------------------------------------------------------------- the tool
+
+    /** Iron: 3.5 attack on the player's own 1, 1.3 jabs a second, 1.5 blocks more reach, and 396 durability. */
+    @GameTest(template = "empty")
+    public static void anIronTridentsNumbers(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(ToolAssembly.assemble(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_TRIDENT.get()), IRON).isEmpty(), "the Tool Station must refuse a trident");
+        ItemStack trident = trident(helper, player);
+        helper.assertTrue(trident.is(ForgeweaveItems.TOOL_TRIDENT.get()), "the Tool Forge must build a trident, got " + trident);
+        near(helper, 3.5, modifier(trident, Attributes.ATTACK_DAMAGE), "attack damage");
+        near(helper, 1.3 - 4.0, modifier(trident, Attributes.ATTACK_SPEED), "attack speed");
+        near(helper, 1.5, modifier(trident, Attributes.ENTITY_INTERACTION_RANGE), "reach");
+        near(helper, IRON_THROW, ((TridentItem) trident.getItem()).throwDamage(trident), "throw damage");
+        helper.assertValueEqual(trident.getMaxDamage(), 396, "durability");
+        helper.assertTrue(trident.is(Tags.Items.TOOLS_SPEAR) && trident.is(Tags.Items.MELEE_WEAPON_TOOLS)
+                && trident.is(Tags.Items.RANGED_WEAPON_TOOLS), "it belongs where vanilla's trident is, and with the melee weapons");
+        helper.succeed();
+    }
+
+    /** A jab deals the attack stat, 20% less within 1 block and 20% more in water, and hits only its target. */
+    @GameTest(template = "empty")
+    public static void aJabIsWeakerUpCloseAndStrongerInWater(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        IronGolem golem = golem(helper);
+        IronGolem behind = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, TARGET);
+        stand(player, golem, 3.0);
+        near(helper, 4.5, jab(player, golem), "a dry jab");
+        near(helper, 0.0, lost(behind), "what the one behind it lost");
+        stand(player, golem, 0.5);
+        near(helper, 4.5 - 0.9, jab(player, golem), "a jab within 1 block");
+        stand(player, golem, 3.0);
+        helper.setBlock(TARGET, Blocks.WATER);
+        golem.baseTick();
+        helper.assertTrue(golem.isInWaterOrRain(), "the golem must be wet by now");
+        near(helper, 5.4, jab(player, golem), "a jab at a wet target");
+        helper.succeed();
+    }
+
+    /** The faster jab comes with the holder's own feet in water, and goes with either the water or the trident. */
+    @GameTest(template = "empty")
+    public static void aWetHolderJabsFaster(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        double dry = player.getAttributeValue(Attributes.ATTACK_SPEED);
+        helper.setBlock(TARGET, Blocks.WATER);
+        player.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(TARGET)));
+        player.baseTick();
+        TridentItem.onPlayerTick(new PlayerTickEvent.Post(player));
+        near(helper, dry + 0.2, player.getAttributeValue(Attributes.ATTACK_SPEED), "attack speed in water");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        TridentItem.onPlayerTick(new PlayerTickEvent.Post(player));
+        near(helper, dry, player.getAttributeValue(Attributes.ATTACK_SPEED), "attack speed with a stick");
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------------------- the throw
+
+    /** It leaves the hand, hits for its flat damage, and has cost 1 durability when it is picked up. */
+    @GameTest(template = "empty")
+    public static void aThrowLeavesTheHandAndComesBackOnce(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        helper.assertTrue(tridents(player) == 0, "a thrown trident must be out of the inventory");
+        IronGolem golem = golem(helper);
+        hit(thrown, golem);
+        near(helper, IRON_THROW, lost(golem), "throw damage");
+        helper.assertValueEqual(thrown.tool().getDamageValue(), 1, "durability used by a throw");
+        hit(thrown, golem);
+        helper.assertValueEqual(thrown.tool().getDamageValue(), 1, "durability used, whatever else it touches");
+        land(thrown);
+        thrown.playerTouch(player);
+        helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "picking it up must give back exactly 1");
+        thrown.playerTouch(player);
+        helper.assertTrue(tridents(player) == 1, "touching it again must give nothing");
+        helper.succeed();
+    }
+
+    /** Sharpness is on the jab alone, and what else raises the attack stat is on both. */
+    @GameTest(template = "empty")
+    public static void sharpnessIsNotOnTheThrow(GameTestHelper helper) {
+        ItemStack trident = trident(helper, helper.makeMockPlayer(GameType.SURVIVAL));
+        ToolItem item = (ToolItem) trident.getItem();
+        trident.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(id("sharpness"), 72)));
+        helper.assertTrue(item.attackDamage(trident) > 3.6F, "Sharpness must raise the jab");
+        near(helper, IRON_THROW, ((TridentItem) item).throwDamage(trident), "throw damage with Sharpness");
+        trident.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(id("diamond"), 1)));
+        near(helper, IRON_THROW + 1.0, ((TridentItem) item).throwDamage(trident), "throw damage with a diamond");
+        helper.succeed();
+    }
+
+    /** Let go too soon, Broken, or refused by the level: it stays in the hand and costs nothing. */
+    @GameTest(template = "empty")
+    public static void whatCannotBeThrownStaysInTheHand(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        ForgeweaveInnates.TRIDENT_THROW.onRelease(held, helper.getLevel(), player, ForgeweaveInnates.TRIDENT_THROW.windUpTicks() - 1);
+        helper.assertTrue(player.getMainHandItem() == held, "9 ticks are not enough to throw it");
+
+        Consumer<EntityJoinLevelEvent> refuse = event -> {
+            if (event.getEntity() instanceof ThrownToolEntity thrown && thrown.ownerUUID.equals(player.getUUID())) {
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityJoinLevelEvent.class, refuse);
+        try {
+            release(helper, player);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(refuse);
+        }
+        helper.assertTrue(player.getMainHandItem() == held && held.getDamageValue() == 0,
+                "a throw another mod refuses must leave the trident in the hand as it was");
+
+        held.set(ForgeweaveDataComponents.BROKEN.get(), true);
+        helper.assertFalse(held.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction(),
+                "a Broken trident must not wind up");
+        release(helper, player);
+        helper.assertTrue(player.getMainHandItem() == held, "a Broken trident must not be thrown");
+        helper.succeed();
+    }
+
+    /** The throw that wears it out still counts, and what lands is a Broken trident rather than nothing. */
+    @GameTest(template = "empty")
+    public static void theLastThrowHitsAndLeavesABrokenTrident(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack held = player.getMainHandItem();
+        held.setDamageValue(held.getMaxDamage() - 2);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        IronGolem golem = golem(helper);
+        hit(thrown, golem);
+        near(helper, IRON_THROW, lost(golem), "the last throw");
+        helper.assertTrue(ToolItem.isBroken(thrown.tool()), "it must be Broken now");
+        land(thrown);
+        thrown.playerTouch(player);
+        helper.assertTrue(tridents(player) == 1, "and still be there to pick up");
+        helper.succeed();
+    }
+
+    /** Traits and modifiers of the thrown trident work on its hit, and what they save is saved on it. */
+    @GameTest(template = "empty")
+    public static void itsOwnModifiersRideTheThrow(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        player.getMainHandItem().set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(id("fiery"), 25)));
+        ItemStack twin = trident(helper, helper.makeMockPlayer(GameType.SURVIVAL));
+        ThrownToolEntity thrown = throwIt(helper, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, twin);
+        IronGolem golem = golem(helper);
+        hit(thrown, golem);
+        helper.assertTrue(golem.getRemainingFireTicks() > 0, "the thrown trident's Fiery must set the target on fire");
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------------------- XP
+
+    /** With two tridents just alike, the one that flew gets the XP and the one in the hand gets none. */
+    @GameTest(template = "empty")
+    public static void theThrownTwinEarnsTheXp(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ItemStack twin = player.getMainHandItem().copy();
+        ThrownToolEntity thrown = throwIt(helper, player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, twin);
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
+        pig.setHealth(1.0F);
+        hit(thrown, pig);
+        helper.assertTrue(pig.isDeadOrDying(), "the throw must kill the pig");
+        helper.assertValueEqual(ToolLevel.of(thrown.tool()).xp(), 8, "XP on the thrown trident");
+        helper.assertValueEqual(ToolLevel.of(twin).xp(), 0, "XP on the one in the hand");
+        helper.succeed();
+    }
+
+    /** What a throw did to a mob that dies later is paid to the trident even if it is still out. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void bankedXpFindsATridentStillOut(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        IronGolem golem = golem(helper);
+        hit(thrown, golem);
+        thrown.setDeltaMovement(Vec3.ZERO);
+        thrown.setNoGravity(true);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        ThrownToolEntity.find(helper.getLevel().getServer(), DamageXpLedger.toolId(thrown.tool())) == thrown,
+                        "the level must know the thrown trident"))
+                .thenExecute(() -> {
+                    golem.kill();
+                    helper.assertValueEqual(ToolLevel.of(thrown.tool()).xp(), 8, "XP banked by the throw");
+                })
+                .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------- never lost, never twice
+
+    /** Loyalty flies it back from where it landed. A full inventory keeps it out until there is room. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void loyaltyBringsItBackOnceThereIsRoom(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        loyal(helper, player.getMainHandItem(), 3);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        thrown.moveTo(helper.absoluteVec(new Vec3(3.5, 3.0, 6.5)));
+        fill(player);
+        hit(thrown, golem(helper));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(thrown.isNoPhysics() && thrown.distanceTo(player) < 2.5F,
+                        "it must fly home, now " + thrown.distanceTo(player) + " blocks away"))
+                .thenExecute(() -> {
+                    thrown.playerTouch(player);
+                    helper.assertTrue(!thrown.isRemoved() && tridents(player) == 0, "no room: it must stay in the world");
+                    player.getInventory().setItem(20, ItemStack.EMPTY);
+                    thrown.playerTouch(player);
+                    helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "with room it must be back, once");
+                })
+                .thenSucceed();
+    }
+
+    /** One nobody picks up is still there after an hour, where vanilla's is gone in a minute. */
+    @GameTest(template = "empty")
+    public static void aLandedOneNeverDespawns(GameTestHelper helper) {
+        ThrownToolEntity thrown = throwIt(helper, holder(helper));
+        land(thrown);
+        for (int tick = 0; tick < 72000; tick++) {
+            thrown.tickDespawn();
+        }
+        helper.assertFalse(thrown.isRemoved(), "a landed trident must never despawn");
+        thrown.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+        for (int tick = 0; tick < 1200; tick++) {
+            thrown.tickDespawn();
+        }
+        helper.assertTrue(thrown.isRemoved(), "the copy a creative player threw must");
+        helper.succeed();
+    }
+
+    /** Below the world, Loyalty turns it around. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void loyaltyBringsItBackFromTheVoid(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        loyal(helper, player.getMainHandItem(), 3);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        sink(helper, thrown, player);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(thrown.distanceTo(player) < 2.5F,
+                        "it must fly home from the void, now " + thrown.position()))
+                .thenExecute(() -> {
+                    thrown.playerTouch(player);
+                    helper.assertTrue(tridents(player) == 1, "and be caught");
+                    helper.assertValueEqual(player.getInventory().getItem(player.getInventory().selected).getDamageValue(), 1,
+                            "durability used by a throw into the void");
+                })
+                .thenSucceed();
+    }
+
+    /** Without Loyalty the void gives it back as an item, where the thrower stood. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void theVoidDropsItWhereItWasThrownFrom(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        Vec3 stood = player.position();
+        ThrownToolEntity thrown = throwIt(helper, player);
+        List<IndestructibleItemEntity> dropped = SpawnCapture.spawnedDuring(helper, IndestructibleItemEntity.class,
+                () -> {
+                    sink(helper, thrown, player);
+                    thrown.tick();
+                });
+        helper.assertTrue(thrown.isRemoved(), "the void must have taken the entity");
+        assertDropped(helper, dropped);
+        helper.assertTrue(dropped.getFirst().position().distanceTo(stood) < 0.5,
+                "it must lie where it was thrown from, got " + dropped.getFirst().position());
+        helper.succeed();
+    }
+
+    /** Its thrower dead, one on its way home drops as an item, once. */
+    @GameTest(template = "empty")
+    public static void itDropsWhenItsThrowerDies(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        loyal(helper, player.getMainHandItem(), 1);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        thrown.moveTo(helper.absoluteVec(new Vec3(3.5, 3.0, 6.5)));
+        hit(thrown, golem(helper));
+        player.setHealth(0.0F);
+        List<IndestructibleItemEntity> dropped = SpawnCapture.spawnedDuring(helper, IndestructibleItemEntity.class,
+                () -> {
+                    thrown.tick();
+                    thrown.tick();
+                });
+        helper.assertTrue(thrown.isRemoved(), "the entity must be gone");
+        assertDropped(helper, dropped);
+        helper.succeed();
+    }
+
+    /** Its thrower in another dimension, it waits where it is, and nobody else can take it meanwhile. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void itWaitsForAThrowerInAnotherDimension(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ServerPlayer other = helper.makeMockServerPlayerInLevel();
+        other.setGameMode(GameType.SURVIVAL);
+        loyal(helper, player.getMainHandItem(), 3);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        thrown.moveTo(helper.absoluteVec(new Vec3(3.5, 4.0, 6.5)));
+        hit(thrown, golem(helper));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(thrown.isNoPhysics(), "it must turn for home first"))
+                .thenExecute(() -> player.setServerLevel(helper.getLevel().getServer().getLevel(Level.NETHER)))
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    helper.assertTrue(thrown.getOwner() == null && thrown.getDeltaMovement().lengthSqr() < 1.0E-6,
+                            "it must wait, got " + thrown.getDeltaMovement());
+                    thrown.playerTouch(other);
+                    helper.assertTrue(!thrown.isRemoved() && tridents(other) == 0,
+                            "another player must not take it while its thrower is on the server");
+                    player.setServerLevel(helper.getLevel());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(thrown.distanceTo(player) < 2.5F, "it must go on home"))
+                .thenExecute(() -> {
+                    thrown.playerTouch(player);
+                    helper.assertTrue(tridents(player) == 1, "and be caught");
+                })
+                .thenSucceed();
+    }
+
+    /** Unloading a chunk and loading it again: the same trident, Loyalty, origin and worn throw included. */
+    @GameTest(template = "empty")
+    public static void itSurvivesBeingSaved(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        loyal(helper, player.getMainHandItem(), 2);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        hit(thrown, golem(helper));
+        CompoundTag tag = new CompoundTag();
+        helper.assertTrue(thrown.save(tag), "it must be saved with its chunk");
+        thrown.discard();
+        ThrownToolEntity loaded = (ThrownToolEntity) EntityType.create(tag, helper.getLevel()).orElseThrow();
+        helper.assertTrue(ItemStack.matches(loaded.tool(), thrown.tool()), "the tool must be the same, got " + loaded.tool());
+        helper.assertTrue(loaded.origin().equals(thrown.origin()) && loaded.isSpent(), "and so must where it came from");
+        hit(loaded, golem(helper));
+        helper.assertValueEqual(loaded.tool().getDamageValue(), 1, "durability used, saved in between");
+        CompoundTag again = new CompoundTag();
+        loaded.save(again);
+        helper.assertValueEqual(again.getInt("Loyalty") + loaded.getEntityData().get(ThrownToolEntity.ID_LOYALTY), 2, "Loyalty");
+        helper.succeed();
+    }
+
+    /** Through a portal it is a new entity with the same trident, and the old one is gone. */
+    @GameTest(template = "empty")
+    public static void itGoesThroughAPortalWhole(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        ItemStack tool = thrown.tool().copy();
+        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        Entity arrived = thrown.changeDimension(new DimensionTransition(nether,
+                new Vec3(0.5, 100.0, 0.5), Vec3.ZERO, 0.0F, 0.0F,
+                DimensionTransition.DO_NOTHING));
+        helper.assertTrue(thrown.isRemoved() && arrived instanceof ThrownToolEntity there
+                && ItemStack.matches(there.tool(), tool), "the trident must arrive as it left, got " + arrived);
+        arrived.discard();
+        helper.succeed();
+    }
+
+    /** Thrown in creative it never left the hand, so the one in the world can never become a second item. */
+    @GameTest(template = "empty")
+    public static void aCreativeThrowMakesNoSecondTrident(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        loyal(helper, player.getMainHandItem(), 1);
+        player.setGameMode(GameType.CREATIVE);
+        ThrownToolEntity thrown = throwIt(helper, player);
+        helper.assertTrue(tridents(player) == 1, "a creative player keeps the trident");
+        player.setGameMode(GameType.SURVIVAL);
+        thrown.setNoPhysics(true);
+        thrown.playerTouch(player);
+        helper.assertTrue(thrown.isRemoved() && tridents(player) == 1, "the copy must vanish at the thrower's touch");
+        helper.succeed();
+    }
+
+    /** One a battlesign sent back does what it did, for nobody's XP. */
+    @GameTest(template = "empty")
+    public static void aReflectedOnePaysNoXp(GameTestHelper helper) {
+        ThrownToolEntity thrown = throwIt(helper, holder(helper));
+        thrown.getPersistentData().putUUID("forgeweave_reflected_thrower", thrown.ownerUUID);
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityType.PIG, TARGET);
+        pig.setHealth(1.0F);
+        hit(thrown, pig);
+        helper.assertTrue(pig.isDeadOrDying(), "it must still hurt");
+        helper.assertValueEqual(ToolLevel.of(thrown.tool()).xp(), 0, "XP for a reflected throw");
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------------------- Loyalty and the station
+
+    /** Three reagents for three levels, in order, and one slot for all of them. */
+    @GameTest(template = "empty")
+    public static void loyaltyGoesOnInOrderForOneSlot(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack trident = trident(helper, player);
+        int slots = ForgeweaveModifiers.freeSlots(trident);
+        ItemStack heart = new ItemStack(Items.HEART_OF_THE_SEA);
+        ItemStack crystals = new ItemStack(Items.PRISMARINE_CRYSTALS, 8);
+        ItemStack shells = new ItemStack(Items.NAUTILUS_SHELL, 4);
+        ItemStack eyes = new ItemStack(Items.ENDER_EYE, 4);
+        helper.assertTrue(forge(helper, player, trident, shells).isEmpty(), "level 2 must not go on first");
+        helper.assertTrue(ForgeweaveModifiers.entry(forge(helper, player, trident, heart), id("loyalty")) == null,
+                "a heart alone must not do"); // The test datapack sells a socket for one.
+        ItemStack one = forge(helper, player, trident, heart, crystals);
+        assertLoyalty(helper, one, 1);
+        ItemStack two = forge(helper, player, one, shells);
+        assertLoyalty(helper, two, 2);
+        ItemStack three = forge(helper, player, two, eyes);
+        assertLoyalty(helper, three, 3);
+        helper.assertValueEqual(ForgeweaveModifiers.freeSlots(three), slots - 1, "slots left after Loyalty III");
+        ItemStack sword = ToolAssembly.assemble(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_BROADSWORD.get()), List.of("iron", "iron", "iron"));
+        helper.setBlock(STATION, ForgeweaveBlocks.TOOL_FORGE.get());
+        helper.assertTrue(forge(helper, player, sword, heart, crystals).isEmpty(), "a broadsword must refuse Loyalty");
+        helper.succeed();
+    }
+
+    /** With vanilla enchanting on, the three that would do nothing on it stay off it. */
+    @GameTest(template = "empty")
+    public static void vanillasOwnTridentEnchantmentsStayOff(GameTestHelper helper) {
+        ItemStack trident = trident(helper, helper.makeMockPlayer(GameType.SURVIVAL));
+        try {
+            ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING.set(true);
+            for (ResourceKey<Enchantment> key : List.of(Enchantments.IMPALING, Enchantments.CHANNELING, Enchantments.RIPTIDE)) {
+                helper.assertFalse(trident.supportsEnchantment(enchantment(helper, key)), key.location() + " must be refused");
+            }
+            for (ResourceKey<Enchantment> key : List.of(Enchantments.LOYALTY, Enchantments.LOOTING, Enchantments.UNBREAKING)) {
+                helper.assertTrue(trident.supportsEnchantment(enchantment(helper, key)), key.location() + " must fit");
+            }
+        } finally {
+            ForgeweaveConfig.ALLOW_VANILLA_ENCHANTING.set(false);
+        }
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------------------- helpers
+
+    private static ItemStack trident(GameTestHelper helper, Player player) {
+        return ToolAssembly.assembleAtForge(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_TRIDENT.get()), IRON);
+    }
+
+    /** A survival player with an iron trident with no traits in the main hand, looking along +z. */
+    private static ServerPlayer holder(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.moveTo(helper.absoluteVec(new Vec3(3.5, 2.0, 2.5)), 0.0F, 0.0F);
+        helper.setBlock(new BlockPos(3, 1, 2), Blocks.STONE);
+        ItemStack trident = trident(helper, player);
+        trident.set(ForgeweaveDataComponents.TRAITS.get(), List.of());
+        player.setItemInHand(InteractionHand.MAIN_HAND, trident);
+        trident.forEachModifier(EquipmentSlot.MAINHAND,
+                (attribute, modifier) -> player.getAttribute(attribute).addOrUpdateTransientModifier(modifier));
+        return player;
+    }
+
+    private static void loyal(GameTestHelper helper, ItemStack trident, int level) {
+        trident.set(ForgeweaveDataComponents.MODIFIERS.get(), List.of(new ModifierEntry(id("loyalty"), level)));
+        GrantedEnchantments.upgrade(trident, enchantment(helper, Enchantments.LOYALTY), level);
+    }
+
+    private static void release(GameTestHelper helper, ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        held.releaseUsing(helper.getLevel(), player,
+                held.getUseDuration(player) - ForgeweaveInnates.TRIDENT_THROW.windUpTicks());
+        player.stopUsingItem();
+    }
+
+    private static ThrownToolEntity throwIt(GameTestHelper helper, ServerPlayer player) {
+        List<ThrownToolEntity> thrown =
+                SpawnCapture.spawnedDuring(helper, ThrownToolEntity.class, () -> release(helper, player));
+        helper.assertValueEqual(thrown.size(), 1, "tridents thrown");
+        return thrown.getFirst();
+    }
+
+    private static void hit(ThrownToolEntity thrown, Entity target) {
+        target.invulnerableTime = 0;
+        thrown.onHitEntity(new EntityHitResult(target));
+    }
+
+    /** As if it had been stuck for a while, so that it can be picked up. */
+    private static void land(ThrownToolEntity thrown) {
+        CompoundTag tag = thrown.saveWithoutId(new CompoundTag());
+        tag.putBoolean("inGround", true);
+        tag.putByte("shake", (byte) 0);
+        thrown.load(tag);
+    }
+
+    /** Under the plot, below where the game takes things out of the world. */
+    private static void sink(GameTestHelper helper, ThrownToolEntity thrown, Player player) {
+        thrown.setDeltaMovement(0.0, -0.5, 0.0);
+        thrown.moveTo(player.getX(), helper.getLevel().getMinBuildHeight() - 65.0, player.getZ());
+    }
+
+    private static void assertDropped(GameTestHelper helper, List<IndestructibleItemEntity> dropped) {
+        helper.assertValueEqual(dropped.size(), 1, "items dropped");
+        helper.assertTrue(dropped.getFirst().getItem().is(ForgeweaveItems.TOOL_TRIDENT.get()),
+                "it must be the trident, got " + dropped.getFirst().getItem());
+        dropped.getFirst().discard();
+    }
+
+    private static void fill(Player player) {
+        for (int slot = 0; slot < player.getInventory().items.size(); slot++) {
+            player.getInventory().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        }
+    }
+
+    private static int tridents(Player player) {
+        return player.getInventory().countItem(ForgeweaveItems.TOOL_TRIDENT.get());
+    }
+
+    private static IronGolem golem(GameTestHelper helper) {
+        return helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, TARGET);
+    }
+
+    /** The eye {@code distance} blocks from the target's hitbox. */
+    private static void stand(Player player, Entity target, double distance) {
+        player.moveTo(target.position().add(0.0, 0.0, -(distance + target.getBbWidth() / 2.0)));
+    }
+
+    /** One jab, and the health it took. Nobody ticks the mock player's cooldown, so it gets one too short to matter. */
+    private static float jab(ServerPlayer player, LivingEntity target) {
+        target.setHealth(target.getMaxHealth());
+        target.invulnerableTime = 0;
+        player.getAttribute(Attributes.ATTACK_SPEED).addOrUpdateTransientModifier(new AttributeModifier(
+                id("trident_test"), 100.0, AttributeModifier.Operation.ADD_VALUE));
+        player.attack(target);
+        return lost(target);
+    }
+
+    private static float lost(LivingEntity target) {
+        return target.getMaxHealth() - target.getHealth();
+    }
+
+    private static double modifier(ItemStack stack, Holder<Attribute> attribute) {
+        double[] total = new double[1];
+        stack.forEachModifier(EquipmentSlot.MAINHAND, (found, modifier) -> {
+            if (found.equals(attribute)) {
+                total[0] += modifier.amount();
+            }
+        });
+        return total[0];
+    }
+
+    private static ItemStack forge(GameTestHelper helper, Player player, ItemStack tool, ItemStack... reagents) {
+        ToolStationBlockEntity blockEntity = helper.getBlockEntity(STATION);
+        blockEntity.container().clearContent();
+        blockEntity.container().setItem(ToolStationMenu.HEAD_SLOT, tool.copy());
+        for (int i = 0; i < reagents.length; i++) {
+            blockEntity.container().setItem(ToolStationMenu.BINDING_SLOT + i, reagents[i].copy());
+        }
+        ToolStationMenu menu = ToolAssembly.menu(helper, player, STATION, blockEntity);
+        menu.broadcastChanges();
+        return menu.getSlot(ToolStationMenu.OUTPUT_SLOT).getItem().copy();
+    }
+
+    private static void assertLoyalty(GameTestHelper helper, ItemStack trident, int level) {
+        ModifierEntry entry = ForgeweaveModifiers.entry(trident, id("loyalty"));
+        helper.assertTrue(entry != null && entry.level() == level, "Loyalty should be at level " + level + ", got " + entry);
+        helper.assertValueEqual(trident.getEnchantmentLevel(enchantment(helper, Enchantments.LOYALTY)), level,
+                "the enchantment's level");
+    }
+
+    private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
+        return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+    }
+
+    private static void near(GameTestHelper helper, double expected, double actual, String what) {
+        helper.assertTrue(Math.abs(expected - actual) < TOLERANCE, what + " should be " + expected + ", got " + actual);
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);
+    }
+
+    private TridentGameTests() {}
+}

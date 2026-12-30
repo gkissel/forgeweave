@@ -215,6 +215,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         tag(ToolAssemblyRecipes.LARGE_TOOLS)
                 .add(ForgeweaveItems.TOOL_WARMACE.get())
                 .add(ForgeweaveItems.TOOL_HALBERD.get()) // #1261
+                .add(ForgeweaveItems.TOOL_TRIDENT.get()) // #1326
                 .add(ForgeweaveItems.TOOL_CLEAVER.get())
                 .add(ForgeweaveItems.TOOL_BATTLEAXE.get())
                 .add(ForgeweaveItems.TOOL_HAMMER.get())
@@ -271,6 +272,10 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // join the tag the same way vanilla's own mace is already a member of it.
         tag(ItemTags.MACE_ENCHANTABLE).add(ForgeweaveItems.TOOL_WARMACE.get());
 
+        // #1326 -- Loyalty's gate, read the same way. TridentItem#supportsEnchantment keeps the tag's other
+        // three, which only work on vanilla's own trident, off the table and the anvil.
+        tag(ItemTags.TRIDENT_ENCHANTABLE).add(ForgeweaveItems.TOOL_TRIDENT.get());
+
         // T54 (#485) -- what `allowVanillaEnchanting` actually turns on. A vanilla enchantment names
         // one of the `minecraft:enchantable/*` item tags as its supported_items, so a tool that is in
         // none of them can be accepted by the table and still be offered nothing. These rows mirror
@@ -297,7 +302,9 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 ForgeweaveItems.TOOL_CLEAVER.get(),
                 // #1261: not a sword, and so not in #minecraft:swords below, but 1.21.1 keeps Looting,
                 // Knockback and Fire Aspect behind the sword tag and a spear wants all three.
-                ForgeweaveItems.TOOL_SPEAR.get());
+                ForgeweaveItems.TOOL_SPEAR.get(),
+                // #1326: the jab takes what a sword takes.
+                ForgeweaveItems.TOOL_TRIDENT.get());
         // The axe shapes -- vanilla's #minecraft:axes, sharp but not swords. The battleaxe is here and
         // in no other family: it is a Tool Forge weapon that mines nothing (ToolConstants#BATTLEAXE).
         // The halberd (#1261) takes an axe's weapon enchantments too, but stays out of #minecraft:axes
@@ -400,7 +407,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                         ForgeweaveItems.TOOL_CLEAVER.get(), ForgeweaveItems.TOOL_BATTLEAXE.get(),
                         ForgeweaveItems.TOOL_BATTLESIGN.get(), ForgeweaveItems.TOOL_FRYING_PAN.get(),
                         ForgeweaveItems.TOOL_WARMACE.get(), ForgeweaveItems.TOOL_SPEAR.get())
-                .add(ForgeweaveItems.TOOL_HALBERD.get()); // #1261
+                .add(ForgeweaveItems.TOOL_HALBERD.get()) // #1261
+                .add(ForgeweaveItems.TOOL_TRIDENT.get()); // #1326
         tag("tools/mining_tool")
                 .add(ForgeweaveItems.TOOL_PICKAXE.get(), ForgeweaveItems.TOOL_SHOVEL.get(),
                         ForgeweaveItems.TOOL_HATCHET.get(), ForgeweaveItems.TOOL_MATTOCK.get(),
@@ -413,14 +421,15 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // The warmace rides vanilla's mace mechanics outright (WarmaceItem), so it belongs in the tag
         // vanilla's own mace is in, exactly as it already joins #minecraft:enchantable/mace above.
         tag("tools/mace").add(ForgeweaveItems.TOOL_WARMACE.get());
-        tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get());
+        // NeoForge has vanilla's trident in here and among the ranged weapons too (#1326).
+        tag("tools/spear").add(ForgeweaveItems.TOOL_SPEAR.get(), ForgeweaveItems.TOOL_TRIDENT.get());
         tag("tools/bow").add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get());
         tag("tools/crossbow").add(ForgeweaveItems.TOOL_CROSSBOW.get());
         // #1261: the shield, and not the battlesign, whose block is a weapon's own.
         tag("tools/shield").add(ForgeweaveItems.TOOL_SHIELD.get());
         tag("tools/ranged_weapon")
                 .add(ForgeweaveItems.TOOL_SHORTBOW.get(), ForgeweaveItems.TOOL_LONGBOW.get(),
-                        ForgeweaveItems.TOOL_CROSSBOW.get());
+                        ForgeweaveItems.TOOL_CROSSBOW.get(), ForgeweaveItems.TOOL_TRIDENT.get());
 
         // #152 -- what a Tool Forge can be crafted from. Upstream 1.12 keeps this as an ore-dict list
         // on BlockToolForge#baseBlocks, filled from TinkerIntegration's `.toolforge()` calls: iron,

@@ -260,6 +260,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("entity.forgeweave.shuriken", "Shuriken");
         // #653: the fired material arrow entity.
         add("entity.forgeweave.arrow", "Arrow");
+        add("entity.forgeweave.trident", "Trident"); // #1326
         // #451 (parity audit T20): the island's blue slime, named from upstream 1.12's
         // entity.tconstruct.blueslime.name (NOTICE.md), plus its spawn egg.
         add("entity.forgeweave.blue_slime", "Blue Slime");
@@ -937,6 +938,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         addItem(ForgeweaveItems.TOOL_KATANA, "Katana");
         addItem(ForgeweaveItems.TOOL_GLAIVE, "Glaive"); // #1261
         addItem(ForgeweaveItems.TOOL_SPEAR, "Spear");
+        addItem(ForgeweaveItems.TOOL_TRIDENT, "Trident"); // #1326
         addItem(ForgeweaveItems.TOOL_CLEAVER, "Cleaver"); // #158
         // M3.5 #394, corrected by parity audit 2026-08-18 T77: upstream
         // item.tconstruct.shortbow.name / .desc, minus its closing "Uses Tinkers' Arrows." --
@@ -1045,6 +1047,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.spear.stages",
                 "Unseats riders for %s seconds from %s blocks per second, knocks back for %s, deals damage for %s");
 
+        // #1326
+        add("tooltip.forgeweave.innate.tidal.name", "Tidal");
+        add("tooltip.forgeweave.innate.tidal.description",
+                "Jabs one target up to 4.5 blocks away, for 20% less damage within 1 block. Hold right-click for "
+                        + "0.5 seconds and let go to throw it, for 3.5 more damage than a jab at any distance. Hits "
+                        + "deal 20% more while you or your target are in water or rain, and you jab 0.2 times per "
+                        + "second faster while you are.");
+        add("tooltip.forgeweave.trident.throw", "Thrown: %s damage");
+
         // Tool descriptions, shown in the Tool Station's info panel while that tool's tab is selected
         // but nothing is built yet (issue #47). Wording follows upstream 1.12's tool.<id>.desc lines.
         add("item.forgeweave.pickaxe.description", "A basic mining tool. Digs stone, ores and anything else a pickaxe is meant for.");
@@ -1084,6 +1095,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.spear.description",
                 "A blade on a long shaft. It stabs everyone in line from out of reach, and a held charge hits "
                         + "harder the faster you run or ride. It is weak up close.");
+        // #1326
+        add("item.forgeweave.trident.description",
+                "Three blades on a long shaft. It jabs 1 target from up to 4.5 blocks away and can be thrown. "
+                        + "Water and rain make it 20% stronger.");
         add("item.forgeweave.hammer.description", "Breaks a 3x3 of stone at once, slowly. Leaves what it hits reeling.");
         add("item.forgeweave.excavator.description", "Moves a 3x3 of earth at a time, and knocks anything in the way flat.");
         add("item.forgeweave.lumberaxe.description", "Fells a whole tree in one swing, and hits hardest on the first blow.");
@@ -1180,6 +1195,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.planner.title_says.apotheosis_sockets_disabled", "Gem sockets are off");
         add("gui.forgeweave.planner.title_says.unsupported_tool", "Doesn't fit this item");
         add("gui.forgeweave.planner.title_says.surgebound_out_of_order", "Wrong crystal order");
+        add("gui.forgeweave.planner.title_says.loyalty_out_of_order", "Wrong level order");
         add("gui.forgeweave.planner.title_says.unavailable", "Not in this world");
         add("gui.forgeweave.planner.title_says.not_a_code", "Not a blueprint code");
         add("gui.forgeweave.planner.title_says.unknown_tool", "Unknown tool");
@@ -1339,6 +1355,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("gui.forgeweave.modifier.incompatible_trait", "Modifier %s can not be used together with trait %s");
         add("gui.forgeweave.modifier.incompatible_modifiers", "Modifiers %s and %s cannot be applied together");
         add("gui.forgeweave.modifier.incompatible_enchantment", "Modifier %s cannot be combined with enchantment %s");
+        // Issue #1326: each level of Loyalty has a reagent of its own.
+        add("gui.forgeweave.modifier.loyalty_out_of_order",
+                "Loyalty is applied one level at a time: this trident needs level %s next, not %s.");
         // Issue #996: surgebound's crystal ladder refuses a level out of sequence.
         add("gui.forgeweave.modifier.surgebound_out_of_order",
                 "Surgebound must be applied in crystal order: this tool needs level %s next, not %s.");
@@ -2458,6 +2477,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("modifier.forgeweave.water_walking.description", "You walk and run on water as on land. Sneak to sink. A fall "
                 + "of more than 3 blocks goes through the surface.");
 
+        // #1326
+        add("modifier.forgeweave.loyalty.name", "Loyalty");
+        add("modifier.forgeweave.loyalty.description", "A thrown trident flies back to you. From 20 blocks away "
+                + "that takes 1.9 seconds at level 1, 1.2 at level 2 and 0.9 at level 3.");
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
 
@@ -4725,6 +4748,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 "Hold right-click to charge: the faster you close in, the more it hurts",
                 "A fast mount's charge unseats riders",
                 "Stronger heads hit harder, but stab slower", "40% less damage within 2 blocks");
+        toolProperties(ForgeweaveItems.TOOL_TRIDENT,
+                "Requires a Tool Forge", "Jabs 1 target up to 4.5 blocks away",
+                "Hold right-click for 0.5 seconds to throw it", "20% more damage in water or rain",
+                "Never despawns after a throw");
         toolProperties(ForgeweaveItems.TOOL_WARMACE,
                 "Requires a Tool Forge", "High damage, but slow",
                 "Falling strikes hit far harder and knock everything nearby away",
@@ -4881,6 +4908,11 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         modifierEffects("wind_burst",
                 "Grants the Wind Burst enchantment", "Each breeze rod is one level",
                 "Only fits the Warmace", "Up to 3 levels", "Costs 1 modifier slot per level");
+        // #1326
+        modifierEffects("loyalty",
+                "Comes back from the void too", "Drops as an item if you die before it is back",
+                "Level 1: 1 heart of the sea and 8 prismarine crystals", "Level 2: 4 nautilus shells",
+                "Level 3: 4 eyes of ender", "Only fits the Trident", "Costs 1 modifier slot in all");
         // #969 (M8, D-M8-1) -- the guide book's Socketed page, built like every other modifier page
         // from these bullets plus the name and description above. Covers what a socket is, how a gem
         // gets in and what a seated gem grants; the unmapped effects are recorded in

@@ -48,6 +48,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.SpearItem;
+import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -233,8 +234,8 @@ public final class ModifierOverlayModels {
                     resolved = COMPOSED.computeIfAbsent(new CacheKey(base, overlays, ammoModel, stage, ammoColor(ammo, 0)),
                             cacheKey -> compose(base, overlays, ammoModel, ammo, ammoPosition, solid));
                 }
-                // #1261: a spear is longer in the hand than on its icon.
-                return stack.getItem() instanceof SpearItem
+                // #1261: a spear is longer in the hand than on its icon. So is a trident (#1326).
+                return stack.getItem() instanceof SpearItem || stack.getItem() instanceof TridentItem
                         ? SpearHeldModel.inHand(resolved, HELD.computeIfAbsent(resolved, SpearHeldModel::lengthen), entity)
                         : resolved;
             }

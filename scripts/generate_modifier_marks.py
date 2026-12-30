@@ -45,6 +45,7 @@ PALETTES = {
     "projectile_protection": "ffffff 4d5560",
     "magic_protection": "ffe98a f2c230 c9961a",
     "wind_burst": "eaf7ff bfe2f7 8fc4e8",
+    "loyalty": "a9ecf5 3e9bd8 1f4f9c",
     "haste": "ff3b30 c31212 5a0606",
     "fortification": "fbfbfb dbdbdb a0a0a0 444444",
     "plated": "e0a98c c98a6b 8f5a43",
@@ -433,6 +434,23 @@ halberd
   blast_protection: 511 610 522 621
   projectile_protection: c20 d21 c31 d30
   magic_protection: 360 271 472 382
+trident
+  searing: e10 d21 d32 c31
+  magnetic_pull: 5b1 4c1 6b3 5c3
+  aquadynamic: 3a0 4a1 3b2 4b3
+  resonant: f60 e61 e71 f72
+  far_reach: 800 901 a02 911
+  extra_slot: 1e0 2e1 1f2 2f3
+  surgebound: 1d1 2d0 3d1
+  netherite: b40 c41 b51 a52
+  socketed: 860 771 873 972 882
+  knowledge_of_the_ages: 610 711 812 621 725 823 632 733 834
+  melee_protection: d80 d91 e82
+  fire_protection: 780 691 792
+  blast_protection: a80 b81 a71 b72
+  projectile_protection: c90 b91 ca0
+  magic_protection: 590 6a1 5a2
+  loyalty: 530 541 642 741
 spear
   searing: e11 e20 e31 e42
   magnetic_pull: 5b1 4c1 6b3 5c3

@@ -44,6 +44,7 @@ import dev.gkissel.forgeweave.api.combat.DefendedBlow;
 import dev.gkissel.forgeweave.compat.apotheosis.ApotheosisSockets;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.entity.ArrowEntity;
+import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
@@ -566,8 +567,9 @@ public final class CombatSeams {
                     attackStrengthScale(attacker), critMultiplier(attacker)), weapon));
         }
         // #416: the gate above ran on the snapshot -- the launcher as it was when it fired, which
-        // is what decides whether the shot was legal. What the seams get is the live stack.
-        ItemStack live = liveLauncher(attacker, weapon);
+        // is what decides whether the shot was legal. What the seams get is the live stack. A thrown tool
+        // (#1326) is the real one already, and its thrower may be holding another just like it.
+        ItemStack live = source.getDirectEntity() instanceof ThrownToolEntity ? weapon : liveLauncher(attacker, weapon);
         CombatHit hit = new CombatHit(level, live, attacker, target, source);
         if (!(source.getDirectEntity() instanceof ArrowEntity arrow) || !fights(arrow.launcher())) {
             return List.of(new Blow(hit, live));
