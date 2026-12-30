@@ -1,6 +1,6 @@
 name: Discord release post
 
-# Posts docs/releases/<version>.toml in the releases channel, once, when every Minecraft version in that
+# Posts docs/releases/<version>.toml in the releases channel, in English and Portuguese, once, when every Minecraft version in that
 # file is out. Each version is its own tag and its own Release run, so this wakes up after every one of
 # them and waits until the last. It does not listen to the `release` event, because GitHub starts no
 # workflow for a release that release.yml created with GITHUB_TOKEN.
@@ -50,7 +50,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
-          DISCORD_RELEASES_PT_WEBHOOK: ${{ secrets.DISCORD_RELEASES_PT_WEBHOOK }}
           TAG: ${{ github.event.workflow_run.head_branch }}
           VERSION: ${{ inputs.version }}
           BY_HAND: ${{ github.event_name == 'workflow_dispatch' && '--by-hand' || '' }}

@@ -117,7 +117,8 @@ SENSITIVE = re.compile(
     r"|crash\w* (?:the |a |any )?server|server crash|kick\w* (?:other |every )?player", re.I)
 SKIPPED_LABELS = {"content", "dependencies", "duplicate", "invalid"}
 SKIPPED_TITLES = re.compile(r"^\s*\[(?:content|research|chore|test|docs|ci)\]", re.I)
-GROUPS = {"feat": "New", "fix": "Fixed", "perf": "Faster"}
+NEW, CHANGED, FASTER, FIXED = "New · Novidades", "Changed · Mudanças", "Faster · Mais rápido", "Fixed · Correções"
+GROUPS = {"feat": NEW, "fix": FIXED, "perf": FASTER}
 
 
 def plain(title):
@@ -153,7 +154,7 @@ def section(name, items, most):
     lines = [f"• {plain(tidy(i['title']))} [#{i['number']}](<{i['html_url']}>)" for i in shown[:most]]
     rest = len(items) - len(lines)
     if rest:
-        lines.append(f"• and {rest} more" if lines else f"• {rest} not listed")
+        lines.append(f"• and {rest} more · e mais {rest}" if lines else f"• {rest} not listed · {rest} fora da lista")
     return f"**{name}**\n" + "\n".join(lines)
 
 
@@ -179,7 +180,7 @@ def progress(github, day):
     for pr in filter(wanted, merged):
         kind = re.match(r"\s*([a-z]+)(?:\([^)]*\))?!?:", pr["title"])
         # Tests, docs and chores change nothing a player sees. Older titles have no type.
-        name = GROUPS.get(kind[1]) if kind else "Changed"
+        name = GROUPS.get(kind[1]) if kind else CHANGED
         if name:
             groups[name].append(pr)
     closed = [i for i in closed if wanted(i)]
@@ -190,27 +191,27 @@ def progress(github, day):
     parts = []
     out = released(github.repo_get("/releases", per_page=100), day)
     if out:
-        parts.append("**Released**\n" + "\n".join(out))
-    parts += [section(name, groups[name], CHANGES_SHOWN) for name in ("New", "Changed", "Faster", "Fixed") if groups[name]]
+        parts.append("**Released · Lançado**\n" + "\n".join(out))
+    parts += [section(name, groups[name], CHANGES_SHOWN) for name in (NEW, CHANGED, FASTER, FIXED) if groups[name]]
     if opened:
-        parts.append(section("Reports and ideas opened", opened, ISSUES_SHOWN))
+        parts.append(section("Reports and ideas opened · Relatos e ideias abertos", opened, ISSUES_SHOWN))
     if closed:
-        parts.append(section("Reports and ideas closed", closed, ISSUES_SHOWN))
+        parts.append(section("Reports and ideas closed · Relatos e ideias fechados", closed, ISSUES_SHOWN))
     if not parts:
         return None
     text = ""
     for part in parts:  # Discord takes 4096 characters; drop whole lines, never half of one
         for line in ("\n" + part).split("\n") if text else part.split("\n"):
             if len(text) + len(line) + 1 > 4000:
-                return message(day, text.rstrip() + "\n• and more on GitHub")
+                return message(day, text.rstrip() + "\n• and more on GitHub · e mais no GitHub")
             text += line + "\n"
     return message(day, text.strip())
 
 
 def message(day, text):
     date = datetime.date.fromisoformat(day)
-    return {"embeds": [{"title": f"Progress on {date.day} {date:%B %Y}", "description": text, "color": COLOR,
-                        "footer": {"text": "A change reaches your game with the release that has it."}}],
+    return {"embeds": [{"title": f"Progress on {date.day} {date:%B %Y} · Progresso de {date:%d/%m/%Y}", "description": text, "color": COLOR,
+                        "footer": {"text": "A change reaches your game with the release that has it. · Uma mudança chega ao seu jogo com a versão que a traz."}}],
             "allowed_mentions": NO_MENTIONS}
 
 
@@ -233,8 +234,8 @@ def bullets(lines):
     return "\n".join("• " + line for line in lines)
 
 
-def release_posts(data, root=ROOT):
-    """(English message, Portuguese message or None, image). Fails on anything Discord would refuse."""
+def release_post(data, root=ROOT):
+    """(message, image), with English and Portuguese in one post. Fails on anything Discord would refuse."""
     path = os.path.realpath(os.path.join(root, data["image"]))
     if not path.startswith(os.path.realpath(root) + os.sep) or not path.endswith((".png", ".jpg")):
         raise Stop("The image has to be a .png or .jpg in this repository.")
@@ -242,35 +243,37 @@ def release_posts(data, root=ROOT):
         image = ("image" + os.path.splitext(path)[1], f.read())
     if len(image[1]) > 8_000_000:
         raise Stop("The image is over 8 MB.")
-    # Links go in the text: Discord ignores buttons from most webhooks.
-    links = " · ".join(f"[{link['text']}](<{link['url']}>)" for link in data["link"])
-    fields = [{"name": g["name"], "value": bullets(g["lines"])} for g in data["group"]] + [{"name": "Download", "value": links}]
-    english = {
+    if not data["minecraft"]:
+        raise Stop("The release file names no Minecraft version.")
+    pt = data.get("portuguese")
+    if not pt:
+        raise Stop("The release file has no [portuguese] section. The releases channel is in both languages.")
+
+    def half(title, download, part, links):
+        # Links go in the text: Discord ignores buttons from most webhooks.
+        fields = [{"name": g["name"], "value": bullets(g["lines"])} for g in part["group"]]
+        fields.append({"name": download, "value": " · ".join(f"[{link['text']}](<{link['url']}>)" for link in links)})
+        return {"title": title, "color": COLOR, "fields": fields, "footer": {"text": part["footer"]}}
+
+    post = {
         "content": f"<@&{RELEASES_ROLE}>",
         "allowed_mentions": {"parse": [], "roles": [RELEASES_ROLE]},
         "attachments": [{"id": 0, "filename": image[0], "description": data["image_description"]}],
-        # Two embeds, because an image always comes last in its own. This puts it under the title.
-        "embeds": [{"title": data["title"], "description": data["summary"], "color": COLOR, "image": {"url": "attachment://" + image[0]}},
-                   {"color": COLOR, "fields": fields, "footer": {"text": data["footer"]}}]}
-    portuguese = None
-    if "portuguese" in data:
-        pt = data["portuguese"]
-        portuguese = {"allowed_mentions": NO_MENTIONS, "embeds": [{
-            "title": data["title"], "description": f"{pt['summary']}\n\n{bullets(pt['lines'])}\n\n{links}", "color": COLOR,
-            "footer": {"text": pt["footer"]}}]}
-    for post in filter(None, (english, portuguese)):
-        size = 0
-        for e in post["embeds"]:
-            size += sum(len(e.get(k, "")) for k in ("title", "description")) + len(e.get("footer", {}).get("text", ""))
-            for f in e.get("fields", []):
-                size += len(f["name"]) + len(f["value"])
-                if len(f["value"]) > 1024:
-                    raise Stop(f"The group {f['name']} has {len(f['value'])} characters. Discord takes 1024.")
-        if size > 6000 or len(post["embeds"][0]["description"]) > 4096:
-            raise Stop(f"The post has {size} characters. Discord takes 6000.")
-    if not data["minecraft"]:
-        raise Stop("The release file names no Minecraft version.")
-    return english, portuguese, image
+        # An image always comes last in its own embed, so the title and the image get one to themselves.
+        "embeds": [{"title": data["title"], "description": f"🇺🇸 {data['summary']}\n\n🇧🇷 {pt['summary']}", "color": COLOR,
+                    "image": {"url": "attachment://" + image[0]}},
+                   half("🇺🇸 English", "Download", data, data["link"]),
+                   half("🇧🇷 Português", "Baixar", pt, pt.get("link", data["link"]))]}
+    size = 0
+    for e in post["embeds"]:
+        size += len(e["title"]) + len(e.get("description", "")) + len(e.get("footer", {}).get("text", ""))
+        for f in e.get("fields", []):
+            size += len(f["name"]) + len(f["value"])
+            if len(f["value"]) > 1024:
+                raise Stop(f"The group {f['name']} has {len(f['value'])} characters. Discord takes 1024.")
+    if size > 6000:
+        raise Stop(f"The post has {size} characters in the two languages. Discord takes 6000.")
+    return post, image
 
 
 def missing(github, data, by_hand):
@@ -293,14 +296,14 @@ def missing(github, data, by_hand):
     return late
 
 
-def release(github, version, webhook, webhook_pt, by_hand, dry_run):
+def release(github, version, webhook, by_hand, dry_run):
     data = read_release(version)
     if data is None:
         return f"There is no docs/releases/{version}.toml on master, so nothing was posted."
-    english, portuguese, image = release_posts(data)
+    post, image = release_post(data)
     late = missing(github, data, by_hand)
     if dry_run:
-        print(json.dumps([english, portuguese], ensure_ascii=False, indent=2))
+        print(json.dumps(post, ensure_ascii=False, indent=2))
         return f"Dry run, nothing was posted. Not out yet: {', '.join(late) or 'none'}."
     if late:
         return f"Waiting for {', '.join(late)}."
@@ -316,14 +319,12 @@ def release(github, version, webhook, webhook_pt, by_hand, dry_run):
     # Marked first: a run that dies in the middle then stops the next one instead of posting twice.
     github.set_status(sha, "pending", f"Posting {version}")
     try:
-        send(webhook, english, image)
+        send(webhook, post, image)
     except HttpError as e:
         if 400 <= e.status < 500:  # Discord refused it, so it is certain that nothing was posted
             github.set_status(sha, "failure", f"Discord refused {version}")
         raise
     github.set_status(sha, "success", f"Posted {version}")
-    if portuguese and webhook_pt:
-        send(webhook_pt, portuguese)
     return f"Posted {version}."
 
 
@@ -341,8 +342,7 @@ def main(argv=None):
     github = GitHub(os.environ.get("GITHUB_REPOSITORY", "gkissel/forgeweave"), os.environ.get("GITHUB_TOKEN"))
     try:
         if args.command == "release":
-            print(release(github, args.version, os.environ.get("DISCORD_RELEASES_WEBHOOK"),
-                          os.environ.get("DISCORD_RELEASES_PT_WEBHOOK"), args.by_hand, args.dry_run))
+            print(release(github, args.version, os.environ.get("DISCORD_RELEASES_WEBHOOK"), args.by_hand, args.dry_run))
             return 0
         day = args.date or str(datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1))
         datetime.date.fromisoformat(day)

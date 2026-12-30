@@ -212,13 +212,14 @@ Two workflows post on the Discord server through webhooks. Both run from `master
 
 | Workflow | Channel | When |
 | --- | --- | --- |
-| `discord-release.yml` | releases, and a short version for the Portuguese channel | Once per release, after every Minecraft version is out |
+| `discord-release.yml` | releases, one post in English and Portuguese | Once per release, after every Minecraft version is out |
 | `discord-progress.yml` | progress-log | Once a day at 00:37 UTC, about the day before. Nothing on a day without news |
 
 ### Release post
 
 Copy `docs/releases/TEMPLATE.toml` to `docs/releases/<version>.toml`, fill it in and merge it into `master`
-before you push the tags. CI fails if Discord would refuse the post.
+before you push the tags. The file has every group in both languages. CI fails if the Portuguese part is missing
+or Discord would refuse the post.
 
 Each time a `Release` run succeeds, the workflow checks the tags the file asks for. It posts when all of them
 have a GitHub release and a successful run, and marks the commit of the first tag with the status
@@ -237,6 +238,11 @@ A fix is public here before players have it, so a title about an exploit is only
 script looks for words such as "dupe" and "bypass", which can miss one. Put the label `security` on the issue
 or pull request to be sure, or write the title without the details.
 
+GitHub can start a scheduled run hours late. The post is still about the UTC day before the run started, so a
+delay only matters if it is longer than 23 hours. If a run never starts, run the workflow by hand with that date.
+
+The headings are in both languages. Titles stay in the language they were written in.
+
 Run the workflow from the Actions tab to see the post of any day in the log. `dry_run` is on by default there.
 
 ### Setup
@@ -248,7 +254,6 @@ Discord lets those webhooks ping the Releases role. Add each address as a reposi
 | --- | --- |
 | `DISCORD_PROGRESS_WEBHOOK` | progress-log |
 | `DISCORD_RELEASES_WEBHOOK` | releases |
-| `DISCORD_RELEASES_PT_WEBHOOK` | the Portuguese chat. Optional |
 
 Without its secret a workflow posts nothing and leaves a warning. Whoever has a webhook address can post in
 the channel, so treat it like a password. If one leaks, delete the webhook in Discord.
