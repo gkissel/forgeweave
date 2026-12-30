@@ -1,16 +1,21 @@
 package dev.gkissel.forgeweave.data;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.combat.DamageDebt;
 import dev.gkissel.forgeweave.combat.Protection;
+import dev.gkissel.forgeweave.trait.HitWave;
 
 /**
  * The five protection damage-type tags (issue #680, M4-5) -- the 1.20 clone's
@@ -32,6 +37,17 @@ public class ForgeweaveDamageTypeTagsProvider extends DamageTypeTagsProvider {
                 .add(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE);
         tag(Protection.FIRE_PROTECTION).addTags(DamageTypeTags.IS_FIRE, DamageTypeTags.IS_LIGHTNING);
         tag(Protection.BLAST_PROTECTION).addTag(DamageTypeTags.IS_EXPLOSION);
+        // Issue #1735. A wave of heat is the player's attack. The delayed part of a blow has met armor,
+        // enchantments and effects already, and is neither a new blow nor a new grudge. Optional, because
+        // data generation knows vanilla's damage types only.
+        tag(DamageTypeTags.IS_PLAYER_ATTACK).addOptional(HitWave.DAMAGE_TYPE);
+        tag(DamageTypeTags.NO_KNOCKBACK).addOptional(HitWave.DAMAGE_TYPE).addOptional(DamageDebt.DELAYED);
+        for (TagKey<DamageType> skipped : List.of(DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.BYPASSES_EFFECTS,
+                DamageTypeTags.BYPASSES_ENCHANTMENTS, DamageTypeTags.BYPASSES_RESISTANCE, DamageTypeTags.BYPASSES_SHIELD,
+                DamageTypeTags.BYPASSES_WOLF_ARMOR, DamageTypeTags.BYPASSES_COOLDOWN, DamageTypeTags.NO_IMPACT,
+                DamageTypeTags.NO_ANGER)) {
+            tag(skipped).addOptional(DamageDebt.DELAYED);
+        }
         tag(Protection.MAGIC_PROTECTION).addTag(DamageTypeTags.WITCH_RESISTANT_TO)
                 .add(DamageTypes.WITHER, DamageTypes.WITHER_SKULL, DamageTypes.DRAGON_BREATH);
     }
