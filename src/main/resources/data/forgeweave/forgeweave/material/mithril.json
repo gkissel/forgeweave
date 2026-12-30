@@ -44,10 +44,10 @@
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
   "traits": {
     "general": [
-      "forgeweave:lightweight"
+      "forgeweave:unladen"
     ],
     "armor": [
-      "forgeweave:swiftward"
+      "forgeweave:long_road"
     ]
   },
   "crafting_items": [

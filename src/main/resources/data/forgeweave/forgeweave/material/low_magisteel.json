@@ -40,10 +40,10 @@
   "incorrect_for_tool": "minecraft:incorrect_for_diamond_tool",
   "traits": {
     "general": [
-      "forgeweave:surging"
+      "forgeweave:deep_reserve"
     ],
     "armor": [
-      "forgeweave:magic_protection"
+      "forgeweave:waning"
     ]
   },
   "crafting_items": [

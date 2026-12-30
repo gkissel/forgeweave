@@ -44,10 +44,10 @@
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
   "traits": {
     "general": [
-      "forgeweave:armor_breaker2"
+      "forgeweave:undeniable"
     ],
     "armor": [
-      "forgeweave:temperward"
+      "forgeweave:unbowed"
     ]
   },
   "crafting_items": [

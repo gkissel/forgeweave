@@ -1131,13 +1131,30 @@ Cataclysm and Born in Chaos give their metals no `c:` tags, so the nugget and bl
 
 | Material | Head durability / mining speed / attack damage | Tool tier | Melts at | Tool trait | Armor trait |
 | --- | --- | --- | --- | --- | --- |
-| Low magisteel | 710 / 8.4 / 6.8 | Diamond | 1400 | Surging | Magic Protection |
-| High magisteel | 1280 / 9.8 / 8.8 | Netherite | 1600 | Surging II | Magic Protection II |
-| Mithril | 1340 / 13 / 9.2 | Netherite | 1600 | Lightweight | Swiftward |
-| Orichalcum | 1420 / 10.8 / 10.4 | Netherite | 1600 | Arcing II | Stormward |
-| Pure magisteel | 1720 / 12 / 11.4 | Netherite | 1600 | Surging III | Magic Protection III |
-| Adamantite | 2700 / 11.4 / 12.6 | Netherite | 1600 | Armor Breaker II | Temperward |
-| Hihiirokane | 3600 / 14.2 / 14.4 | Netherite | 1600 | Escalating | Emberdrink |
+| Low magisteel | 710 / 8.4 / 6.8 | Diamond | 1400 | Deep Reserve | Waning |
+| High magisteel | 1280 / 9.8 / 8.8 | Netherite | 1600 | Deep Reserve II | Waning II |
+| Mithril | 1340 / 13 / 9.2 | Netherite | 1600 | Unladen | Long Road |
+| Orichalcum | 1420 / 10.8 / 10.4 | Netherite | 1600 | Throughflow | Slow Current |
+| Pure magisteel | 1720 / 12 / 11.4 | Netherite | 1600 | Deep Reserve III | Waning III |
+| Adamantite | 2700 / 11.4 / 12.6 | Netherite | 1600 | Undeniable | Unbowed |
+| Hihiirokane | 3600 / 14.2 / 14.4 | Netherite | 1600 | Fifth Heat | Flashpoint |
+
+**The ten traits are new**, approved by the maintainer on 2026-12-30, and are our own designs. They are `trait_definition` files over ten new behaviors, so any material can name one and any datapack can make its own rung. Only the material files tie them to these metals.
+
+| Trait | What it does | Limit |
+| --- | --- | --- |
+| Deep Reserve I, II, III | 1, 2 or 3 charges, one back every 4 seconds in the main hand. A full swing, a full draw or a thrown weapon spends one for 6 more damage | The charges are the wielder's, not the weapon's. One a swing and one a shot |
+| Unladen | 3% more mining, attack and draw speed for each empty hotbar slot | 24% with 8 empty |
+| Throughflow | A hit or a mined block repairs 1 durability on the most worn other Forgeweave gear worn, held or in the hotbar | Once every 3 seconds. Not a Broken item |
+| Undeniable | At least 50% of a blow gets past armor and effects, and at least 50% of the mining speed is left under water, in the air or with Mining Fatigue | 25% against players. No say against an immunity, a shield or a limit another mod sets |
+| Fifth Heat | Every 5th full blow deals 15 damage to up to 6 enemies within 3 blocks | Once every 3 seconds. Cold 6 seconds after the last blow. No bonus raises it and it runs no trait |
+| Waning I, II, III | Harmful effects run out 5, 8 or 12% sooner per piece | Not an effect with no cure or no end |
+| Long Road | What you do costs 15% less food per piece | Natural healing costs the same |
+| Slow Current | 8% of a blow per piece comes over the next 4 seconds | It is all paid: with the armor off, after a relog and in another dimension. Only death clears it |
+| Unbowed | The part of a blow above half the max health is cut by 25% per piece | Not the void, `/kill` or `/damage` |
+| Flashpoint | A blow that leaves less than 40% health throws the enemies within 5 blocks back and burns them for 5 seconds | Ready again after 120 seconds, 30 sooner per further piece. Bosses are not thrown |
+
+Fifth Heat and Flashpoint reach monsters and whatever is after the player. They pass over allies, tamed animals, villagers and a player who has not just traded blows with the wielder. Fifth Heat also reaches others of the same kind as its target.
 
 **Magisteel is three materials.** The mod has an ingot, a nugget, a block and gear for each grade, and makes low and high magisteel by thinning the pure metal with iron. With one fluid, a low ingot would melt and come out of the cast as a pure one.
 

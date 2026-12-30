@@ -5226,6 +5226,31 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("trait.forgeweave.warcharge.description", "Every kill banks a charge, up to %s. Your next blow that "
                 + "does not kill spends the whole bank for %s damage a charge, so a full bank is worth %s. Lapses "
                 + "after 20 seconds.");
+        // Issue #1735: original designs of the maintainer's, no upstream source.
+        add("trait.forgeweave.deep_reserve.name", "Deep Reserve");
+        add("trait.forgeweave.deep_reserve.description", "In your main hand it gains a charge every %s seconds, up to %s. A fully charged swing, an arrow from a full draw or a shuriken hit spends 1 to deal %s more damage.");
+        add("trait.forgeweave.waning.name", "Waning");
+        add("trait.forgeweave.waning.description", "Harmful effects run out %s%% sooner per piece worn, %s%% with a full set. An effect that nothing can cure keeps its time.");
+        add("trait.forgeweave.unladen.name", "Unladen");
+        add("trait.forgeweave.unladen.description", "%s%% more mining, attack and draw speed for each empty slot in your hotbar, up to %s%% with %s empty.");
+        add("trait.forgeweave.throughflow.name", "Throughflow");
+        add("trait.forgeweave.throughflow.description", "A hit or a mined block repairs %s durability on the most worn other Forgeweave gear you wear, hold or have in your hotbar, at most once every %s seconds. It does not fix a broken one.");
+        add("trait.forgeweave.undeniable.name", "Undeniable");
+        add("trait.forgeweave.undeniable.description", "At least %s%% of every blow gets past armor and effects, %s%% against players. Water, Mining Fatigue and having no ground under you always leave at least %s%% of your mining speed.");
+        add("trait.forgeweave.fifth_heat.name", "Fifth Heat");
+        add("trait.forgeweave.fifth_heat.description", "Every 5th fully charged hit lets out a wave of heat: %s damage to up to %s enemies within %s blocks. Arrows and shurikens count. The heat fades %s seconds after your last hit, and a wave comes at most every %s seconds.");
+        add("trait.forgeweave.long_road.name", "Long Road");
+        add("trait.forgeweave.long_road.description", "Sprinting, jumping, swimming, mining and fighting cost %s%% less food per piece worn, %s%% with a full set. Healing costs the same.");
+        add("trait.forgeweave.slow_current.name", "Slow Current");
+        add("trait.forgeweave.slow_current.description", "Holds back %s%% of every blow per piece worn, %s%% with a full set, and lets it through over the next %s seconds. Taking the armor off does not stop it.");
+        add("trait.forgeweave.unbowed.name", "Unbowed");
+        add("trait.forgeweave.unbowed.description", "The part of a blow above %s%% of your max health is cut by %s%% per piece worn. With a full set no blow takes more than %s%%.");
+        add("trait.forgeweave.flashpoint.name", "Flashpoint");
+        add("trait.forgeweave.flashpoint.description", "A blow that leaves you below %s%% health throws enemies within %s blocks back and burns them for %s seconds. It is ready again after %s seconds, %s sooner for each further piece worn, so %s with a full set.");
+        add("tooltip.forgeweave.trait.empty_slot_speed", "Your hotbar: %s%% faster, %s empty slots");
+        add("death.attack.forgeweave.delayed", "%1$s gave in to an earlier blow");
+        add("death.attack.forgeweave.delayed.player", "%1$s gave in to an earlier blow from %2$s");
+
         add("trait.forgeweave.backlash.name", "Backlash");
         add("trait.forgeweave.backlash.description", "Each piece worn stores %s%% of every blow it takes, %s%% across a full set. At %s damage "
                 + "stored "

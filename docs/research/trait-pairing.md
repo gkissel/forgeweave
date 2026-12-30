@@ -290,13 +290,13 @@ compares the ones that give up with `TraitSides.HELD_ONLY`.
 
 | Material | Builds | Tool side | Armor side | What ties them | New or existing | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| `low_magisteel` | tools and armor | `surging` | `magic_protection` | the metal holds magic: a full swing lets it out; worn, it soaks magic up | existing | own |
-| `high_magisteel` | tools and armor | `surging2` | `magic_protection2` | the same, a grade up | existing | own |
-| `pure_magisteel` | tools and armor | `surging3` | `magic_protection3` | the same, undiluted | existing | own |
-| `mithril` | tools and armor | `lightweight` | `swiftward` | it weighs next to nothing in the hand or on the body | existing | own |
-| `orichalcum` | tools and armor | `arcing2` | `stormward` | it conducts: a blow jumps to the next target; worn, lightning runs through it | existing | own |
-| `adamantite` | tools and armor | `armor_breaker2` | `temperward` | nothing is harder: it goes through armor; worn, it blunts every blow | existing | own |
-| `hihiirokane` | tools and armor | `escalating` | `emberdrink` | the scarlet metal gains heat with each blow; worn, it feeds on fire | existing | own |
+| `low_magisteel` | tools and armor | `deep_reserve` | `waning` | the metal drinks magic: it fills by itself and pays on a blow; worn, it drinks the bad magic off you | new | own |
+| `high_magisteel` | tools and armor | `deep_reserve2` | `waning2` | the same, a grade up | new | own |
+| `pure_magisteel` | tools and armor | `deep_reserve3` | `waning3` | the same, undiluted | new | own |
+| `mithril` | tools and armor | `unladen` | `long_road` | it weighs nothing: whoever carries little is fast; worn, the road costs less food | new | own |
+| `orichalcum` | tools and armor | `throughflow` | `slow_current` | it conducts: work flows into your other gear; worn, a blow flows in slowly | new | own |
+| `adamantite` | tools and armor | `undeniable` | `unbowed` | nothing is harder: no armor stops half of it; worn, no blow takes half of you | new | own |
+| `hihiirokane` | tools and armor | `fifth_heat` | `flashpoint` | the scarlet metal heats up and lets go: with every 5th blow; worn, when you are nearly down | new | own |
 
 ## One-sided materials
 

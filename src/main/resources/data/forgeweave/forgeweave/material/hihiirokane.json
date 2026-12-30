@@ -44,10 +44,10 @@
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
   "traits": {
     "general": [
-      "forgeweave:escalating"
+      "forgeweave:fifth_heat"
     ],
     "armor": [
-      "forgeweave:emberdrink"
+      "forgeweave:flashpoint"
     ]
   },
   "crafting_items": [

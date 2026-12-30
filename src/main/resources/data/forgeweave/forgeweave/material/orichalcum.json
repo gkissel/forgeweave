@@ -44,10 +44,10 @@
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
   "traits": {
     "general": [
-      "forgeweave:arcing2"
+      "forgeweave:throughflow"
     ],
     "armor": [
-      "forgeweave:stormward"
+      "forgeweave:slow_current"
     ]
   },
   "crafting_items": [

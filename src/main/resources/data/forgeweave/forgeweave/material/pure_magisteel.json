@@ -44,10 +44,10 @@
   "incorrect_for_tool": "minecraft:incorrect_for_netherite_tool",
   "traits": {
     "general": [
-      "forgeweave:surging3"
+      "forgeweave:deep_reserve3"
     ],
     "armor": [
-      "forgeweave:magic_protection3"
+      "forgeweave:waning3"
     ]
   },
   "crafting_items": [
