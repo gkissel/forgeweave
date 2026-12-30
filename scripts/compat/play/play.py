@@ -749,6 +749,8 @@ def upgrade(options):
         lines.append(f'setblock {n % 70 * 2} -60 {12 + n // 70 * 2} forgeweave:{name}')
     south = lambda at: f'{at[1]} {at[2]} {int(at[3]) + 40}'
     lines += [re.sub(r'(?<![\w.:-])(-?\d+) (-\d+) (-?\d+)', south, line) for line in scene() if re.match(r'(fill (0|1|10)|setblock 5|data merge block 0) ', line)]
+    lines += [f'summon item {-14.5 + 3 * n} -60 60.5 {{Item:{{{held}}}}}' for n, held in enumerate(  # dropped parts and tools
+        ['id:"forgeweave:pickaxe_head",count:1', 'id:"forgeweave:tool_handle",count:3', saved_item('m3_5_tool_crossbow_loaded')])]
     lines += [f'summon item {1.5 + i} -55 42.5 {{Item:{{id:"minecraft:raw_iron",count:1}}}}' for i in range(6)]
     places['5 -59 40'] = 'smeltery'
     armor = {slot: saved_item(f'm4_3_armor_{piece}') for slot, piece in (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots'))}
@@ -801,6 +803,15 @@ def upgrade(options):
         for path, was, now in differ(before.get(place), after.get(place), f'{places.get(place.removeprefix("block entity "), "")} {place}'.strip()):
             if place.startswith('block ') and was and now and was.split('[')[0] == now.split('[')[0] and set(states(was)) < set(states(now)):
                 print(f'new states: {path}: {now[:200]}')  # what it had is as it was
+                continue
+            if place.startswith('entity ') and was is not None and (
+                    re.search(r'\.(Motion\[\d\]|OnGround|fall_distance)$', path) or re.search(r'\.(Pos\[\d\]|Age)$', path) and abs(now - was) <= 5):
+                continue  # the server runs for a tick or two before it hears the freeze
+            if path.endswith('.Lifespan') and was is None and now == 2 ** 31 - 1:
+                print(f'new value: {path}')  # since 1.3.5 a dropped tool or part saves how long it may lie there: for ever
+                continue
+            if path.endswith('.formed_at') and was is None and now == 0:
+                print(f'new value: {path}')  # 1.3.5 saves when a smeltery formed, and one from before counts as the oldest
                 continue
             found += 1
             print(f'DIFFERS {path}: {str(was)[:200]} -> {str(now)[:200]}')
