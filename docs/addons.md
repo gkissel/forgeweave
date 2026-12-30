@@ -316,7 +316,7 @@ Your recipes are in the same registries Forgeweave's own are, so **JEI shows the
 A plain tool, sword, shield or armor piece alone in a crafting grid becomes the Forgeweave one. Your mod's gear does too, with no file, when all of this holds:
 
 - Its class is vanilla's (`Item`, `AxeItem` and so on), or a subclass that adds no method and no interface.
-- It is in exactly one of the item tags `#minecraft:pickaxes`, `shovels`, `axes`, `hoes`, `swords` and `spears`, or it is an `AxeItem`, `ShovelItem`, `HoeItem` or `ShieldItem`, or an armor piece by its `equippable` slot.
+- It is in exactly one of the item tags `#minecraft:pickaxes`, `shovels`, `axes`, `hoes`, `swords` and `spears`, or in none and Forgeweave can tell by its class, its mining rules or its `equippable` slot.
 - It repairs with the repair item of a Forgeweave material, such as `c:ingots/steel`.
 - It has no component, attribute, mining rule, energy, fluid or item storage that the vanilla item of its kind lacks, and a sword swings at vanilla's speed.
 - Its tier uses one of the vanilla or Forgeweave `incorrect_for_*_tool` tags.

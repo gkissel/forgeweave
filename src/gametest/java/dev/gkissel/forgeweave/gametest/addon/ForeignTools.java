@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -26,10 +27,12 @@ import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -97,9 +100,10 @@ public final class ForeignTools {
     public static final DeferredItem<Item> STORIED_PICKAXE = ITEMS.registerItem("storied_pickaxe", properties ->
             new Item(pickaxe(properties).component(DataComponents.LORE, new ItemLore(List.of(Component.literal("It hums"))))));
 
-    /** A shovel and a pickaxe by its tags, and it mines dirt. */
+    /** A pickaxe that has a rule for dirt too. */
     public static final DeferredItem<Item> PAXEL = ITEMS.registerItem("steel_paxel", properties ->
-            new Item(properties.shovel(MATERIAL, 1.0F, -2.8F)));
+            new Item(pickaxe(properties).component(DataComponents.TOOL, new Tool(List.of(
+                    rule(BlockTags.MINEABLE_WITH_PICKAXE), rule(BlockTags.MINEABLE_WITH_SHOVEL)), 1.0F, 1, true))));
 
     /** Of a tier that is on nobody's ladder but its own. */
     public static final DeferredItem<Item> STRANGE_PICKAXE = ITEMS.registerItem("strange_pickaxe", properties ->
@@ -113,6 +117,10 @@ public final class ForeignTools {
 
     /** Warm for the wearer, by vanilla's tag. The plate it becomes is not. */
     public static final DeferredItem<Item> LINED_CHESTPLATE = ITEMS.registerItem("lined_chestplate", properties -> armor(8, properties));
+
+    private static Tool.Rule rule(TagKey<Block> blocks) {
+        return Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(blocks), 7.0F);
+    }
 
     private static Item.Properties pickaxe(Item.Properties properties) {
         return properties.pickaxe(MATERIAL, 1.0F, -2.8F);

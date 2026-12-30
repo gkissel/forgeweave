@@ -3,7 +3,10 @@
     expect: {
         components: {
             "forgeweave:base_tool_tier": 1,
-            "forgeweave:converted_parts": [I; 1, 2],
+            "forgeweave:converted_parts": [
+                1,
+                2
+            ],
             "forgeweave:enchantability": 12,
             "forgeweave:tool_materials": {
                 binding: "forgeweave:wood",

@@ -137,7 +137,8 @@ public final class GearConversion {
 
         /**
          * The kind of {@code stack}, or {@code null}. Pickaxes, swords and spears have no class of their own, so
-         * their tags tell. An item in two of the tool tags is several tools in one and no plain one.
+         * their tags tell, or what they do for a mod that left the tag out. An item in two of the tool tags is
+         * several tools in one and no plain one.
          */
         @Nullable
         static Kind of(ItemStack stack) {
@@ -157,8 +158,11 @@ public final class GearConversion {
                 case ShieldItem ignored -> SHIELD;
                 default -> null;
             };
+            if (byClass != null) {
+                return byClass;
+            }
             Equippable worn = stack.get(DataComponents.EQUIPPABLE);
-            return byClass != null || worn == null ? byClass : switch (worn.slot()) {
+            return worn == null ? byUse(stack) : switch (worn.slot()) {
                 case HEAD -> HELMET;
                 case CHEST -> CHESTPLATE;
                 case LEGS -> LEGGINGS;
@@ -166,7 +170,23 @@ public final class GearConversion {
                 default -> null;
             };
         }
+
+        @Nullable
+        private static Kind byUse(ItemStack stack) {
+            if (stack.has(DataComponents.KINETIC_WEAPON)) {
+                return SPEAR;
+            }
+            Tool tool = stack.get(DataComponents.TOOL);
+            return tool == null ? null : MINED_BY.entrySet().stream()
+                    .filter(kind -> tool.rules().stream().anyMatch(rule -> rule.blocks().unwrapKey().filter(kind.getValue()::equals).isPresent()))
+                    .map(Map.Entry::getKey).findFirst().orElse(null);
+        }
     }
+
+    /** The blocks that only a tool of the kind has a rule for. */
+    private static final Map<Kind, TagKey<Block>> MINED_BY = Map.of(Kind.PICKAXE, BlockTags.MINEABLE_WITH_PICKAXE,
+            Kind.SHOVEL, BlockTags.MINEABLE_WITH_SHOVEL, Kind.AXE, BlockTags.MINEABLE_WITH_AXE,
+            Kind.HOE, BlockTags.MINEABLE_WITH_HOE, Kind.SWORD, BlockTags.SWORD_EFFICIENT);
 
     private static final Map<Kind, TagKey<Item>> TOOL_TAGS = Map.of(Kind.PICKAXE, ItemTags.PICKAXES, Kind.SHOVEL, ItemTags.SHOVELS,
             Kind.AXE, ItemTags.AXES, Kind.HOE, ItemTags.HOES, Kind.SWORD, ItemTags.SWORDS, Kind.SPEAR, ItemTags.SPEARS);
