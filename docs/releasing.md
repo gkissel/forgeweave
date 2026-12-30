@@ -176,7 +176,7 @@ README's Gaps section says why each one isn't automated:
 The Fabric jar goes out as a beta, from a `fabric/<minecraft-version>` branch, through `.github/workflows/release-fabric.yml`. Tags look like this:
 
 ```text
-mc26.4.1-fabric-v1.4.0-beta.1
+mc26.4.1-fabric-v1.3.5-beta.1
 ```
 
 - The version is the NeoForge version the branch has the content of, or the next one if it is ahead of the last release, and then `-beta.<n>`. Start again at `beta.1` for each version.
