@@ -34,6 +34,7 @@ import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -99,6 +100,7 @@ public final class ReplacedGear {
         gameBus.addListener(ReplacedGear::onDatapackSync);
         gameBus.addListener(ReplacedGear::onPlayerTick);
         gameBus.addListener(ReplacedGear::onTooltip);
+        gameBus.addListener(ReplacedGear::onAttributeTooltip);
     }
 
     /** Whether {@code stack} does nothing for {@code holder}. Always false for anything but a player. */
@@ -230,16 +232,18 @@ public final class ReplacedGear {
     }
 
     private static void onTooltip(ItemTooltipEvent event) {
-        Player player = event.getEntity();
-        if (player == null) {
-            return;
-        }
-        int active = active(player.level().isClientSide);
         ItemStack stack = event.getItemStack();
-        if (active != 0 && covers(active, stack)) {
+        if (blocks(event.getEntity(), stack)) {
             event.getToolTip().add(Math.min(1, event.getToolTip().size()),
                     Component.translatable(builtAtTheForge(stack.getItem()) ? "tooltip.forgeweave.replaced_gear.tool_forge"
                             : "tooltip.forgeweave.replaced_gear").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    /** Damage, attack speed and armor that do not count are not listed. Enchantments stay, since the item keeps them. */
+    private static void onAttributeTooltip(GatherSkippedAttributeTooltipsEvent event) {
+        if (blocks(event.getContext().player(), event.getStack())) {
+            event.setSkipAll(true);
         }
     }
 

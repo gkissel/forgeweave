@@ -132,6 +132,31 @@ public class ReplacedGearGameTests {
         helper.succeed();
     }
 
+    /** Numbers that do not count are not listed: no "When in Main Hand", no "When on Body". The enchantments stay. */
+    @GameTest(template = "empty")
+    public static void theTooltipHidesTheNumbersThatDoNotCount(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (Item item : gear()) {
+            ItemStack stack = enchanted(helper, item, Enchantments.UNBREAKING, 3);
+            boolean listed = !stack.getAttributeModifiers().modifiers().isEmpty();
+            helper.assertTrue(tooltipHas(helper, player, stack, "item.modifiers.") == listed, "with the option off " + item + " keeps its numbers");
+            withOption(() -> {
+                helper.assertFalse(tooltipHas(helper, player, stack, "item.modifiers."), item + " must list no numbers");
+                helper.assertTrue(tooltipHas(helper, player, stack, "enchantment.minecraft.unbreaking"), item + " must list its enchantment");
+            });
+        }
+        withOption(() -> {
+            helper.assertTrue(tooltipHas(helper, player, new ItemStack(Items.TRIDENT), "item.modifiers."), "a trident keeps its numbers");
+            with(ForgeweaveConfig.ARMOR, false, () -> helper.assertTrue(
+                    tooltipHas(helper, player, new ItemStack(Items.IRON_BOOTS), "item.modifiers."), "and so does armor that works again"));
+        });
+        helper.succeed();
+    }
+
+    private static boolean tooltipHas(GameTestHelper helper, Player player, ItemStack stack, String key) {
+        return tooltipKeys(helper, player, stack).anyMatch(line -> line.startsWith(key));
+    }
+
     /** With a family off a player could not build the replacement, so vanilla's works again. */
     @GameTest(template = "empty")
     public static void aFamilyThatIsOffGivesItsVanillaGearBack(GameTestHelper helper) {
@@ -864,8 +889,12 @@ public class ReplacedGearGameTests {
     /** The lang key of the option's warning on {@code item}'s tooltip. */
     @Nullable
     private static String warning(GameTestHelper helper, Player player, Item item) {
-        return new ItemStack(item).getTooltipLines(Item.TooltipContext.of(helper.getLevel()), player, TooltipFlag.NORMAL).stream()
-                .map(line -> line.getContents() instanceof TranslatableContents text ? text.getKey() : "")
+        return tooltipKeys(helper, player, new ItemStack(item))
                 .filter(key -> key.startsWith("tooltip.forgeweave.replaced_gear")).findFirst().orElse(null);
+    }
+
+    private static Stream<String> tooltipKeys(GameTestHelper helper, Player player, ItemStack stack) {
+        return stack.getTooltipLines(Item.TooltipContext.of(helper.getLevel()), player, TooltipFlag.NORMAL).stream()
+                .map(line -> line.getContents() instanceof TranslatableContents text ? text.getKey() : "");
     }
 }
