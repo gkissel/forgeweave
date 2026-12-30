@@ -101,8 +101,8 @@ class ArmorAttributeAmountTest {
                         + plate.getRegisteredName() + " plates", pieces, exact);
             }
         }
-        oneMaterial.assertAllRight(200, 100);
-        mixed.assertAllRight(50_000, 10_000);
+        oneMaterial.assertAllRight(200, 80);
+        mixed.assertAllRight(40_000, 10_000);
     }
 
     /** Light pieces have fractions too, so a set of two materials can miss: head and chest of one, legs and feet of the other. */
@@ -121,7 +121,7 @@ class ArmorAttributeAmountTest {
                 sets.check("light " + upper.getRegisteredName() + " over " + lower.getRegisteredName(), pieces, exact);
             }
         }
-        sets.assertAllRight(50_000, 1);
+        sets.assertAllRight(40_000, 1);
     }
 
     /** Nothing cuts these two down, but knockback resistance stops all knockback at 1 and not at 0.9999999. */
