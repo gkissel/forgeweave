@@ -2489,7 +2489,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                 + "A throw has a 10% chance per level, and a jab has 5%.");
         add("modifier.forgeweave.riptide.name", "Riptide");
         add("modifier.forgeweave.riptide.description", "Hold right-click for 0.5 seconds in water or rain and let go "
-                + "to dash where you look. On dry ground it carries 50% as far.");
+                + "to dash where you look. On dry ground it carries about 50% as far. "
+                + "The first one you run into takes a throw's damage, 8 with an all-iron trident.");
         add("modifier.forgeweave.wind_burst.name", "Wind Burst");
         add("modifier.forgeweave.wind_burst.description", "Grants Wind Burst on the warmace, 1 level per breeze rod, up to 3.");
 

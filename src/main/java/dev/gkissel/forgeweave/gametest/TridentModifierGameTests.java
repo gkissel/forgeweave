@@ -1,6 +1,7 @@
 package dev.gkissel.forgeweave.gametest;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -10,11 +11,15 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,8 +27,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -105,19 +112,49 @@ public class TridentModifierGameTests {
 
     // ------------------------------------------------------------------------------- Channeling
 
-    /** 5 damage to the target alone, a bolt that only shows, and no fire. */
+    /** 5 damage to the target alone, no fire, and nothing for the oxidized copper it stands on. */
     @GameTest(template = "empty")
     public static void channelingStrikesOnlyItsTarget(GameTestHelper helper) {
+        helper.setBlock(TARGET.below(), Blocks.OXIDIZED_COPPER);
+
         ServerPlayer player = holder(helper);
         IronGolem golem = golem(helper);
         IronGolem beside = golem(helper);
         List<LightningBolt> bolts = SpawnCapture.spawnedDuring(helper, LightningBolt.class,
                 () -> new Channeling(2.0F).onHit(jabOf(helper, player, golem), 1.0F));
-        helper.assertValueEqual(bolts.size(), 1, "bolts");
+        helper.assertValueEqual(bolts.size(), 0, "bolts in the level, where they power rods and scrape copper");
         near(helper, Channeling.DAMAGE, lost(golem), "lightning damage");
         near(helper, 0.0, lost(beside), "damage to the one beside it");
         helper.assertTrue(golem.getRemainingFireTicks() <= 0, "nothing may burn");
-        bolts.getFirst().discard();
+        helper.runAfterDelay(10, () -> {
+            helper.assertBlockPresent(Blocks.OXIDIZED_COPPER, TARGET.below());
+            helper.succeed();
+        });
+    }
+
+    /** A strike under the open sky in a storm charges a creeper, unless a mod says it was not struck. */
+    @GameTest(template = "empty")
+    public static void aProtectedCreeperIsNotStruck(GameTestHelper helper) {
+        ServerPlayer player = holder(helper);
+        Creeper creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, TARGET);
+        Consumer<EntityStruckByLightningEvent> protect = event -> {
+            if (event.getEntity() == creeper) {
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, EntityStruckByLightningEvent.class, protect);
+        try {
+            Channeling.strike(helper.getLevel(), creeper, player, true);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(protect);
+        }
+        helper.assertTrue(!creeper.isPowered() && lost(creeper) == 0.0F, "a cancelled strike must do nothing");
+        creeper.hurt(creeper.damageSources().generic(), 1.0F); // The throw, which the lightning comes right after.
+        Channeling.strike(helper.getLevel(), creeper, player, true);
+        helper.assertTrue(creeper.isPowered(), "a strike in a storm must charge it");
+        near(helper, 1.0 + Channeling.DAMAGE, lost(creeper), "damage to the creeper");
+        helper.assertTrue(creeper.getRemainingFireTicks() <= 0, "it must not burn");
+        creeper.discard();
         helper.succeed();
     }
 
@@ -179,6 +216,37 @@ public class TridentModifierGameTests {
         near(helper, 1.5 * 0.53, player.getDeltaMovement().length(), "speed on dry ground");
         helper.assertValueEqual(player.getFoodData().getFoodLevel(), 19, "food left");
         helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()), "it must rest");
+        helper.succeed();
+    }
+
+    /** Nobody dashes off a mount: the push would be the rider's alone. */
+    @GameTest(template = "empty")
+    public static void aRiderDoesNotDash(GameTestHelper helper) {
+        ServerPlayer player = dasher(helper, 3);
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(3, 2, 2));
+        player.startRiding(pig, true);
+        player.setOnGround(true);
+        release(helper, player);
+        helper.assertTrue(!player.isAutoSpinAttack() && player.getMainHandItem().getDamageValue() == 0,
+                "a rider must stay in the saddle");
+        player.stopRiding();
+        pig.discard();
+        helper.succeed();
+    }
+
+    /** Whoever the dash runs into takes a throw's damage: 8 with an all-iron trident. */
+    @GameTest(template = "empty")
+    public static void aDashHurtsLikeAThrow(GameTestHelper helper) {
+        ServerPlayer player = dasher(helper, 1);
+        player.setOnGround(true);
+        release(helper, player);
+        player.getAttribute(Attributes.ATTACK_SPEED).addOrUpdateTransientModifier(
+                new AttributeModifier(id("trident_test"), 100.0, AttributeModifier.Operation.ADD_VALUE));
+        player.fallDistance = 0.0F;
+        IronGolem golem = golem(helper);
+        golem.moveTo(player.position());
+        player.aiStep();
+        near(helper, IRON_THROW, lost(golem), "damage of a dash");
         helper.succeed();
     }
 

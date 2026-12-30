@@ -33,7 +33,7 @@ import dev.gkissel.forgeweave.item.TridentItem;
  * ticks, so it is a leap and not a way to fly.
  *
  * <p>The player's own client moves them, as in vanilla, and the server runs the same code for the cost and
- * for everybody else. Whatever Depth Strider does to a swimmer waits until the spin is over.
+ * for everybody else. Whoever it runs into takes the damage of a throw, as with vanilla's. Whatever Depth Strider does to a swimmer waits until the spin is over.
  */
 public final class TridentDash {
 
@@ -55,14 +55,38 @@ public final class TridentDash {
             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     /**
-     * Who has not landed yet since a dash, and when it began in their own ticks. By identity: a player on
-     * the client and the same one on the server are equal to a map, and here they are two.
+     * Who has not landed yet since a dash. By identity: a player on the client and the same one on the
+     * server are equal to a map, and here they are two.
      */
-    private static final Map<Player, Integer> DASHES = new MapMaker().weakKeys().makeMap();
+    private static final Map<Player, Spin> DASHES = new MapMaker().weakKeys().makeMap();
+
+    /**
+     * How far along the spin of a dash is. Only the server knows for sure ({@code isAutoSpinAttack}). The
+     * client that moves the player hears of it a few ticks later, and until then takes the spin for granted.
+     */
+    static final class Spin {
+        private final int began;
+        private boolean confirmed;
+        private boolean over;
+
+        Spin(int began) {
+            this.began = began;
+        }
+
+        /** @param now the player's own ticks, and {@code spinning} what {@code isAutoSpinAttack} says in this one */
+        boolean isOn(int now, boolean spinning) {
+            confirmed |= spinning;
+            over |= confirmed && !spinning || now - began > SPIN_TICKS;
+            return !over;
+        }
+    }
 
     public static boolean canDash(Player player, ItemStack trident) {
         if (ToolItem.isBroken(trident)) {
             return false;
+        }
+        if (player.isPassenger()) {
+            return false; // It would push the player and leave the mount.
         }
         return player.isInWaterOrRain() || player.onGround() && !player.isFallFlying()
                 && (player.hasInfiniteMaterials() || player.getFoodData().getFoodLevel() >= HUNGER);
@@ -91,7 +115,9 @@ public final class TridentDash {
         Vec3 push = player.getLookAngle().scale(speed);
         player.push(push.x, push.y, push.z);
         player.startAutoSpinAttack(SPIN_TICKS, damage, trident);
-        DASHES.put(player, player.tickCount);
+        Spin spin = new Spin(player.tickCount);
+        spin.isOn(player.tickCount, player.isAutoSpinAttack()); // The server knows at once.
+        DASHES.put(player, spin);
         if (player.onGround()) {
             player.move(MoverType.SELF, new Vec3(0.0, LIFT, 0.0));
         }
@@ -102,9 +128,9 @@ public final class TridentDash {
 
     private static void onTick(PlayerTickEvent.Pre event) {
         Player player = event.getEntity();
-        Integer began = DASHES.get(player);
+        Spin spin = DASHES.get(player);
         AttributeInstance efficiency = player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
-        boolean spinning = began != null && player.isAutoSpinAttack();
+        boolean spinning = spin != null && spin.isOn(player.tickCount, player.isAutoSpinAttack());
         if (efficiency != null && spinning != efficiency.hasModifier(NO_DRAG.id())) {
             if (spinning) {
                 efficiency.addTransientModifier(NO_DRAG);
@@ -114,7 +140,7 @@ public final class TridentDash {
         }
         boolean down = player.onGround() || player.isInWater() || player.onClimbable() || player.isPassenger()
                 || player.isFallFlying();
-        if (began != null && !spinning && down) {
+        if (spin != null && !spinning && down) {
             DASHES.remove(player);
         }
     }
