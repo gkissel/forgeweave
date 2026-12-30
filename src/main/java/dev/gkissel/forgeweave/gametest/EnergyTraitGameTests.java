@@ -2,8 +2,10 @@ package dev.gkissel.forgeweave.gametest;
 
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import dev.gkissel.forgeweave.block.TransferBridge;
@@ -12,6 +14,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityTypes;
@@ -139,7 +142,7 @@ public class EnergyTraitGameTests {
     }
 
     /** {@code forgeweave:solar_recharge}: fills at the stated rate in daylight, not underground or at night. */
-    @GameTest(template = "empty", timeoutTicks = 1200)
+    @GameTest(template = "empty")
     public static void solarRechargeFillsInDaylightNotUndergroundOrAtNight(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -148,40 +151,41 @@ public class EnergyTraitGameTests {
         ItemStack pickaxe = pickaxe(List.of(traitId("energized"), traitId("solar_recharge")), 1000);
 
         GameTestCompat.setDayTime(level, 6000); // noon
-        helper.runAfterDelay(5, () -> {
-            pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
-            int afterDaylight = EnergyBuffer.stored(pickaxe);
-            helper.assertTrue(afterDaylight == 2,
-                    "expected 2 FE gained on one daylight tick under open sky, got " + afterDaylight);
+        finishLightUpdates(level, pos);
+        pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
+        int afterDaylight = EnergyBuffer.stored(pickaxe);
+        helper.assertTrue(afterDaylight == 2,
+                "expected 2 FE gained on one daylight tick under open sky, got " + afterDaylight);
 
-            helper.setBlock(new BlockPos(2, 6, 2), Blocks.STONE);
-            // Sky light updates off the server thread, and a busy CI runner may take any time to see the roof.
-            whenDark(helper, player.blockPosition(), () -> {
-                pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
-                int underRoof = EnergyBuffer.stored(pickaxe);
-                helper.assertTrue(underRoof == afterDaylight,
-                        "must not recharge without open sky even at noon, got " + underRoof);
+        helper.setBlock(new BlockPos(2, 6, 2), Blocks.STONE);
+        finishLightUpdates(level, pos);
+        pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
+        int underRoof = EnergyBuffer.stored(pickaxe);
+        helper.assertTrue(underRoof == afterDaylight,
+                "must not recharge without open sky even at noon, got " + underRoof);
 
-                helper.setBlock(new BlockPos(2, 6, 2), Blocks.AIR);
-                GameTestCompat.setDayTime(level, 18000); // midnight
-                helper.runAfterDelay(5, () -> {
-                    pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
-                    int atNight = EnergyBuffer.stored(pickaxe);
-                    GameTestCompat.setDayTime(level, 6000); // the clock is shared with every other test
-                    helper.assertTrue(atNight == afterDaylight, "must not recharge at night, got " + atNight);
-                    helper.succeed();
-                });
-            });
-        });
+        helper.setBlock(new BlockPos(2, 6, 2), Blocks.AIR);
+        finishLightUpdates(level, pos);
+        GameTestCompat.setDayTime(level, 18000); // midnight
+        pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
+        int atNight = EnergyBuffer.stored(pickaxe);
+        GameTestCompat.setDayTime(level, 6000); // the clock is shared with every other test
+        helper.assertTrue(atNight == afterDaylight, "must not recharge at night, got " + atNight);
+        helper.succeed();
     }
 
-    private static void whenDark(GameTestHelper helper, BlockPos pos, Runnable then) {
-        helper.runAfterDelay(5, () -> {
-            if (helper.getLevel().canSeeSky(pos)) {
-                whenDark(helper, pos, then);
-            } else {
-                then.run();
-            }
+    /**
+     * Blocks until the light engine has worked through every block change made so far in {@code pos}'s
+     * chunk. It runs on its own thread, and the GameTest server never sleeps between ticks, so a wait
+     * counted in ticks can end first.
+     */
+    private static void finishLightUpdates(ServerLevel level, BlockPos pos) {
+        ThreadedLevelLightEngine light = level.getChunkSource().getLightEngine();
+        CompletableFuture<?> done = light.waitForPendingTasks(
+                SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        level.getServer().managedBlock(() -> {
+            light.tryScheduleUpdate(); // a server that is behind does not start it by itself
+            return done.isDone();
         });
     }
 

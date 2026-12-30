@@ -9,6 +9,11 @@ import net.minecraft.core.component.DataComponents;
 import dev.gkissel.forgeweave.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -156,6 +161,24 @@ public class TrackBMaterialGameTests {
         helper.assertTrue(murkiron != null, "murkiron must be registered");
         helper.assertTrue(murkiron.traits().head().contains(traitId("harrying")),
                 "murkiron's head part must carry forgeweave:harrying, got " + murkiron.traits().head());
+        helper.succeed();
+    }
+
+    /** Issues #884 and #886: a murkiron handle gives Duskgrasp and Dusksnare, and a real hit runs them. */
+    @GameTest(template = "empty")
+    public static void aMurkironHandleBlindsWhatItHits(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack pickaxe = ToolAssembly.pickaxe(helper, player, new BlockPos(1, 1, 1), "iron", "iron", "murkiron");
+        List<Identifier> traits = pickaxe.get(ForgeweaveDataComponents.TRAITS.get());
+        helper.assertTrue(traits.containsAll(List.of(traitId("blighted"), traitId("duskgrasp"), traitId("dusksnare"))),
+                "a murkiron handle must give blighted, duskgrasp and dusksnare, got " + traits);
+
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(2, 2, 2));
+        player.attack(golem);
+        helper.assertTrue(golem.hasEffect(MobEffects.DARKNESS), "the hit must leave Darkness");
+        helper.assertTrue(golem.hasEffect(MobEffects.WITHER), "the handle must keep its Wither");
         helper.succeed();
     }
 

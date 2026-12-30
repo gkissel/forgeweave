@@ -114,11 +114,11 @@ public final class ToolAssemblyRecipes {
 
     /**
      * @param stack what the parts build now, empty when they no longer build it
-     * @param traits the traits that build carries, one id per trait
+     * @param owed the traits an older stack of these parts gets if it lacks them, see {@link #owedTraits}
      * @param idle what the same parts once gave and no longer do, see {@link #idleTraits}
      * @param kept the bonus an armor piece of these parts gets if it is older than issue #1481
      */
-    private record FreshBuild(ItemStack stack, List<Identifier> traits, Set<Identifier> idle,
+    private record FreshBuild(ItemStack stack, List<Identifier> owed, Set<Identifier> idle,
             ArmorStats.Kept kept) {}
 
     /**
@@ -842,10 +842,12 @@ public final class ToolAssemblyRecipes {
      * same part set; modifiers, enchantments, name and damage stay. A stack that already matches is
      * not written, and one whose materials no longer build is left alone.
      *
-     * <p>A tool's traits move only when a stat does. Armor and shields also take a trait their parts give
-     * now and the stack lacks (issue #1481), so a piece built before its material got a trait for armor
-     * catches up. What a stack has beyond that stays, because an embossment's traits look the same on it
-     * and nobody should lose one that works. The exception is {@link #idleTraits}. The slot budget is
+     * <p>A tool's traits move only when a stat does, or when its handle's material has a {@code handle}
+     * trait list and the tool lacks one of those traits: that list was not read when older tools were
+     * built. Armor and shields take any trait their parts give now and the stack lacks (issue #1481), so
+     * a piece built before its material got a trait for armor catches up. What a stack has beyond
+     * that stays, because an embossment's traits look the same on it and nobody should lose one that
+     * works. The exception is {@link #idleTraits}. The slot budget is
      * not re-checked: a tool keeps its modifiers.
      *
      * <p>An armor piece from before each part had its own number rises at once where that helps it, and
@@ -865,7 +867,7 @@ public final class ToolAssemblyRecipes {
         }
         ArmorStats armor = armorWithKept(stack, fresh);
         boolean traitsMoved = dropIdleTraits(registries, stack, fresh.idle());
-        if (!traitsMoved && !lacksArmorTrait(stack, fresh)
+        if (!traitsMoved && !lacksOwedTrait(stack, fresh)
                 && derivedStats().stream().allMatch(type -> Objects.equals(stack.get(type),
                         type == ForgeweaveDataComponents.ARMOR_STATS.get() ? armor : fresh.stack().get(type)))) {
             return;
@@ -904,12 +906,27 @@ public final class ToolAssemblyRecipes {
         return stats.kept().orElseGet(() -> kept(registries, entry, materials.parts()));
     }
 
-    private static boolean lacksArmorTrait(ItemStack stack, FreshBuild fresh) {
-        if (!(stack.getItem() instanceof ArmorPieceItem || stack.getItem() instanceof PlateShieldItem)) {
-            return false;
+    private static boolean lacksOwedTrait(ItemStack stack, FreshBuild fresh) {
+        return !fresh.owed().isEmpty()
+                && !ForgeweaveTraits.canonical(stack.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of()))
+                        .containsAll(fresh.owed());
+    }
+
+    /**
+     * Which of the traits {@code now} a stack built earlier gets without a rebuild: all of them for armor
+     * and shields, and for a tool only what its handle materials list under {@code handle}.
+     */
+    private static List<Identifier> owedTraits(HolderLookup.Provider registries, ItemStack stack, Entry entry,
+            List<Identifier> parts, List<Identifier> now) {
+        if (stack.getItem() instanceof ArmorPieceItem || stack.getItem() instanceof PlateShieldItem) {
+            return ForgeweaveTraits.canonical(now);
         }
-        return !ForgeweaveTraits.canonical(stack.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of()))
-                .containsAll(fresh.traits());
+        return ForgeweaveTraits.canonical(IntStream.range(0, parts.size())
+                .filter(slot -> kindsOf(entry.constants().parts().get(slot).role()).contains(PartItem.Kind.HANDLE))
+                .mapToObj(slot -> lookupMaterial(registries, parts.get(slot)))
+                .flatMap(Optional::stream)
+                .flatMap(material -> material.traits().handle().stream())
+                .toList());
     }
 
     /**
@@ -972,7 +989,7 @@ public final class ToolAssemblyRecipes {
         try {
             return assemble(registries, entry.get(), parts).map(built -> {
                 List<Identifier> traits = built.getOrDefault(ForgeweaveDataComponents.TRAITS.get(), List.of());
-                return new FreshBuild(built, ForgeweaveTraits.canonical(traits),
+                return new FreshBuild(built, owedTraits(registries, stack, entry.get(), parts, traits),
                         idleTraits(registries, entry.get(), parts, traits), kept(registries, entry.get(), parts));
             }).orElse(nothing);
         } catch (IllegalArgumentException | IllegalStateException e) {
