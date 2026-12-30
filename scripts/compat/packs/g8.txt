@@ -32,6 +32,6 @@ fixture partner-gear.cmds
 # material forgeweave:chaotic forgeweave:draconium_core forgeweave:duskweld forgeweave:emberweld
 # material forgeweave:starweld forgeweave:voidweld forgeweave:atomic_alloy
 material forgeweave:supremium
-recipes 5740
-recipes-off 5725
+recipes 5858
+recipes-off 5730
 materials 111

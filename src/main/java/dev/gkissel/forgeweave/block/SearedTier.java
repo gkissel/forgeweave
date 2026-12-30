@@ -10,10 +10,13 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
  * The walls of a smeltery wear the tier of the core they are built around (maintainer request,
@@ -31,6 +34,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * {@code tick} then calls {@link #flip}, which swaps the state. How the change looks is up to each
  * client ({@link TierSpread}). A block placed later into a formed tiered smeltery is caught by the
  * next scan the same way.
+ *
+ * <p>Two smelteries may share plain wall blocks. Those wear the tier of the one that has been formed the
+ * longest ({@link SmelteryControllerBlockEntity#formedBefore}), and the other leaves them alone. When the
+ * older one breaks or gets a new core, it loses its place, and the next scan of the other takes the wall over.
  *
  * <p>Faucets and channels hang outside the shell, so the wave never reaches them. They carry the
  * property too and copy the tier of the block that feeds them in {@code updateShape}, which the
@@ -107,13 +114,15 @@ public final class SearedTier {
 
     /**
      * Schedules every tiered block in {@code structure}'s shell (floor and walls, corners included)
-     * whose tier is not {@code tier} and which keeps no look of its own to flip, one by one
-     * on the way out from {@code corePos} ({@link TierPath}). Blocks already waiting on a tick keep their slot and only have their
+     * whose tier is not that of {@code core} to flip, one by one on the way out from the core
+     * ({@link TierPath}). It skips a block that keeps a look of its own and one that is also part of a smeltery
+     * formed before this one. Blocks already waiting on a tick keep their slot and only have their
      * target updated, so a core swapped twice inside one wave still ends on the last tier. The level's
      * own tick list says who is waiting: a block replaced mid-wave leaves its {@link #PENDING} entry
      * behind without a tick to serve it.
      */
-    public static void spreadTier(ServerLevel level, BlockPos corePos, SmelteryCore tier, SmelteryStructure structure) {
+    static void spreadTier(ServerLevel level, SmelteryControllerBlockEntity core, SmelteryStructure structure) {
+        SmelteryCore tier = core.core();
         List<BlockPos> mismatched = new ArrayList<>();
         BlockPos min = structure.interiorMin().offset(-1, -1, -1);
         BlockPos max = structure.interiorMax().offset(1, 0, 1);
@@ -129,7 +138,15 @@ public final class SearedTier {
         if (mismatched.isEmpty()) {
             return;
         }
-        ToIntFunction<BlockPos> delays = TierPath.from(corePos, structure);
+        List<SmelteryStructure> older = olderNeighbours(level, core, mismatched);
+        if (older == null) {
+            return;
+        }
+        mismatched.removeIf(pos -> older.stream().anyMatch(other -> paints(other, pos)));
+        if (mismatched.isEmpty()) {
+            return;
+        }
+        ToIntFunction<BlockPos> delays = TierPath.from(core.getBlockPos(), structure);
         for (BlockPos pos : mismatched) {
             PENDING.put(GlobalPos.of(level.dimension(), pos), tier);
             Block block = level.getBlockState(pos).getBlock();
@@ -137,6 +154,52 @@ public final class SearedTier {
                 level.scheduleTick(pos, block, delays.applyAsInt(pos));
             }
         }
+    }
+
+    /** Whether the smeltery with this {@code structure} gives {@code pos} its tier. It has no ceiling to paint. */
+    private static boolean paints(SmelteryStructure structure, BlockPos pos) {
+        return pos.getY() <= structure.interiorMax().getY() && structure.containsShell(pos);
+    }
+
+    /**
+     * The smelteries formed before {@code core}'s that are near enough to share one of {@code blocks}, or
+     * {@code null} while a chunk that could hold one is not loaded: the core then asks again on its next scan.
+     * That wait is rare. A chunk that ticks entities keeps the two chunks on each side of it loaded, and no such
+     * core is further away.
+     *
+     * <p>ponytail: goes through the block entities of at most nine chunks, but only for a smeltery with a
+     * block in the wrong tier. One that shares no wall gets here only while it changes tier. Index the cores by
+     * chunk if this ever shows up in a profile.
+     */
+    @Nullable
+    private static List<SmelteryStructure> olderNeighbours(ServerLevel level, SmelteryControllerBlockEntity core, List<BlockPos> blocks) {
+        int minX = Integer.MAX_VALUE;
+        int minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int maxZ = Integer.MIN_VALUE;
+        for (BlockPos pos : blocks) {
+            minX = Math.min(minX, pos.getX());
+            minZ = Math.min(minZ, pos.getZ());
+            maxX = Math.max(maxX, pos.getX());
+            maxZ = Math.max(maxZ, pos.getZ());
+        }
+        // A core stands in its own wall, so it is at most this far from any block of its shell.
+        int reach = SmelteryScan.MAX_SIZE + 1;
+        List<SmelteryStructure> older = new ArrayList<>();
+        for (int x = SectionPos.blockToSectionCoord(minX - reach); x <= SectionPos.blockToSectionCoord(maxX + reach); x++) {
+            for (int z = SectionPos.blockToSectionCoord(minZ - reach); z <= SectionPos.blockToSectionCoord(maxZ + reach); z++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) {
+                    return null;
+                }
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                    if (blockEntity instanceof SmelteryControllerBlockEntity other && other.formedBefore(core)) {
+                        older.add(other.lastStructure());
+                    }
+                }
+            }
+        }
+        return older;
     }
 
     /**

@@ -146,6 +146,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     private static final long NEVER_SCANNED = Long.MIN_VALUE;
 
     private static final String TAG_STRUCTURE = "structure";
+    /** Written with the structure. A smeltery saved before this existed counts as formed at 0, so before any other. */
+    private static final String TAG_FORMED_AT = "formed_at";
     private static final String TAG_TANK = "tank";
     // #845 -- how far the current pour-to-transform is towards its recipe's threshold.
     private static final String TAG_TRANSFORM_PROGRESS = "transform_progress";
@@ -169,6 +171,8 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
 
     @Nullable
     private SmelteryStructure structure;
+    /** The game time at which this core last went from unformed to formed. See {@link #formedBefore}. */
+    private long formedAt;
     private Component lastResult = Component.translatable(SmelteryScan.KEY_NOT_SCANNED);
     private long lastScanTick = NEVER_SCANNED;
 
@@ -268,6 +272,23 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         return structure() != null;
     }
 
+    /** {@link #structure()} as the last scan left it, without looking again. */
+    @Nullable
+    SmelteryStructure lastStructure() {
+        return structure;
+    }
+
+    /**
+     * Whether this smeltery is formed and has been for longer than {@code other}'s, which gives it the look of
+     * the wall blocks they share ({@link SearedTier}). Two that formed in the same tick go by position. Both
+     * are saved, so the answer is the same whichever chunk loads first. It never rescans: a formed core does
+     * that on its own once a second, and one still waiting for its first scan counts as it was saved.
+     */
+    boolean formedBefore(SmelteryControllerBlockEntity other) {
+        return structure != null && this != other
+                && (formedAt != other.formedAt ? formedAt < other.formedAt : worldPosition.compareTo(other.worldPosition) < 0);
+    }
+
     /** Rescans now, regardless of how fresh the cached answer is. Server-side only. */
     public void updateStructure() {
         if (level == null || level.isClientSide()) {
@@ -296,6 +317,9 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
 
         SmelteryStructure found = result.structure();
         if (!Objects.equals(found, structure)) {
+            if (structure == null) {
+                formedAt = level.getGameTime();
+            }
             structure = found;
             resizeTank();
             setChanged();
@@ -312,7 +336,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
             assignIoBlocks(result.io());
             assignTanks(result.tanks());
             // The walls follow the core's tier; a scan is the one moment the core knows its shell.
-            SearedTier.spreadTier((ServerLevel) level, worldPosition, core, found);
+            SearedTier.spreadTier((ServerLevel) level, this, found);
             // #96: a scan is the one moment the core is guaranteed to hear about the world changing
             // around it, so it is also where melting that stopped for want of heat picks back up.
             armMeltTick();
@@ -1227,6 +1251,9 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.storeNullable(TAG_STRUCTURE, SmelteryStructure.CODEC, structure);
+        if (structure != null) {
+            output.putLong(TAG_FORMED_AT, formedAt);
+        }
         tank.serialize(output.child(TAG_TANK));
         // #96: what is melting and how far along it is (SCOPE.md M2 save-compat fixture list).
         ContainerHelper.saveAllItems(output.child(TAG_MELTING), meltingItems, true);
@@ -1256,6 +1283,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         structure = input.read(TAG_STRUCTURE, SmelteryStructure.CODEC).orElse(null);
+        formedAt = input.getLongOr(TAG_FORMED_AT, 0L);
         tank.deserialize(input.childOrEmpty(TAG_TANK));
         // #96: resizeTank sizes the melting inventory to the interior it just read, so the saved
         // items and their progress go in afterwards. A saved list leaves out empty slots and the load
@@ -1734,6 +1762,7 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         if (level.getBlockEntity(worldPosition) instanceof SmelteryControllerBlockEntity newCore) {
             newCore.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
             newCore.transformProgress = 0; // irreversible (#845): the new tier starts owing nothing.
+            newCore.formedAt = level.getGameTime(); // a new tier waits behind the smelteries it shares a wall with
             newCore.setChanged();
             newCore.level.sendBlockUpdated(worldPosition, newState, newState, Block.UPDATE_CLIENTS);
         }
