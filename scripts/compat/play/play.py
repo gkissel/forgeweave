@@ -829,6 +829,9 @@ def upgrade(options):
             if place.startswith('block ') and was and now and now.startswith(was + '['):
                 print(f'new states: {path}: {now[:200]}')  # a block that had none
                 continue
+            if place.startswith('entity ') and was is not None and (
+                    re.search(r'\.(Motion\[\d\]|OnGround|fall_distance)$', path) or re.search(r'\.(Pos\[\d\]|Age)$', path) and abs(now - was) <= 5):
+                continue  # the server runs for a tick or two before it hears the freeze
             if path.endswith('.Lifespan') and was is None and now == 2 ** 31 - 1:
                 print(f'new value: {path}')  # since 1.3.5 a dropped tool or part saves how long it may lie there: for ever
                 continue
