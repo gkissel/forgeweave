@@ -25,6 +25,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.modifier.WornModifiers;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * The Double Jump modifier (issue #1498): one more jump in the air, 1.25 blocks high, each time off the
@@ -110,7 +111,7 @@ public final class DoubleJump {
         player.setDeltaMovement(player.getDeltaMovement().x, SPEED, player.getDeltaMovement().z);
         // A server without flight kicks after 4 seconds with nothing around, and this makes the way down longer.
         player.connection.resetFlyingTicks();
-        player.causeFoodExhaustion(EXHAUSTION);
+        player.causeFoodExhaustion(ForgeweaveTraits.exhaustion(player, EXHAUSTION));
         player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP,
                 SoundSource.PLAYERS, 0.4F, 1.4F);
         for (ServerPlayer other : player.level().players()) {

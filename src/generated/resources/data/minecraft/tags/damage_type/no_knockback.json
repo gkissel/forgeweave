@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "forgeweave:heat_wave",
+      "required": false
+    },
+    {
+      "id": "forgeweave:delayed",
+      "required": false
+    }
+  ]
+}

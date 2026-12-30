@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -123,8 +124,14 @@ public final class CombatSeams {
      */
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         pendingOverflow = null;
+        pendingArmorBlow = null;
+        if (event.getSource().is(DamageDebt.DELAYED)) {
+            return; // the rest of a blow that has been through here once
+        }
         float penetration = weaponPass(event);
+        float sent = event.getAmount();
         defensePass(event);
+        LEAST_BLOWS.computeIfPresent(event.getContainer(), (container, least) -> least.taken(sent, event.getAmount()));
         armorPoints(event, penetration);
     }
 
@@ -142,6 +149,7 @@ public final class CombatSeams {
         float original = event.getOriginalAmount() / (cooldown * crit);
         float damage = event.getAmount() / (cooldown * crit);
         float penetration = 0.0F;
+        float least = 0.0F;
         float drawPower = Shot.drawPower(event.getSource().getDirectEntity());
         for (Blow blow : blows) {
             // Class javadoc, "Launchers". A weapon whose hits deal nothing (squeaky) stays at 0.
@@ -149,13 +157,109 @@ public final class CombatSeams {
             for (CombatSeam seam : blow.seams()) {
                 damage += (seam.preHit(blow.hit(), original / power, damage) - damage) * power;
                 penetration += seam.armorPenetration();
+                least = Math.max(least, seam.leastShare(hit.target()));
             }
         }
         damage = ((ToolItem) hit.weapon().getItem()).cutoffDamage(damage * crit) * cooldown;
         if (damage != event.getAmount()) {
             event.setAmount(damage);
         }
+        if (least > 0.0F) {
+            LEAST_BLOWS.put(event.getContainer(), new LeastBlow(least, 0.0F, 0.0F, 0.0F));
+        }
         return Math.clamp(penetration, 0.0F, 1.0F);
+    }
+
+    /**
+     * A blow with a {@link CombatSeam#leastShare}, until {@link #raiseToLeast} settles it.
+     *
+     * @param sent the blow as the weapon sent it
+     * @param left the same after what the target's Forgeweave gear does before armor
+     * @param settled the blow after armor, enchantments and effects, before any other mod's say in it
+     */
+    private record LeastBlow(float share, float sent, float left, float settled) {
+        LeastBlow taken(float sent, float left) {
+            return new LeastBlow(share, sent, left, settled);
+        }
+
+        LeastBlow settled(float settled) {
+            return new LeastBlow(share, sent, left, settled);
+        }
+    }
+
+    /**
+     * By the blow, which NeoForge gives a container of its own, and not one remembered blow: a target that
+     * strikes back does so while the blow on it is still being worked out. Weak, for a blow that is refused.
+     */
+    private static final Map<DamageContainer, LeastBlow> LEAST_BLOWS = new MapMaker().weakKeys().makeMap();
+
+    /** Registered at the highest priority in {@code Forgeweave}: see {@link LeastBlow#settled}. */
+    public static void onDamageSettled(LivingDamageEvent.Pre event) {
+        LEAST_BLOWS.computeIfPresent(event.getContainer(), (container, least) -> least.settled(event.getNewDamage()));
+    }
+
+    /**
+     * Raises the blow to its {@link CombatSeam#leastShare}. The share is of what the weapon sent, less what
+     * a shield and the invulnerability window took. A blow that is down to nothing was refused and stays
+     * so, and one that another mod has lowered since armor is left alone: that is the target's own limit.
+     */
+    private static void raiseToLeast(LivingDamageEvent.Pre event, LeastBlow least) {
+        float damage = event.getNewDamage();
+        if (least.left() <= 0.0F || damage <= 0.0F) {
+            return;
+        }
+        DamageContainer container = event.getContainer();
+        float arrived = least.settled() + container.getReduction(DamageContainer.Reduction.ARMOR)
+                + container.getReduction(DamageContainer.Reduction.ENCHANTMENTS)
+                + container.getReduction(DamageContainer.Reduction.MOB_EFFECTS);
+        float floor = least.share() * least.sent() * Math.min(1.0F, arrived / least.left());
+        if (damage < floor) {
+            event.setNewDamage(floor);
+        }
+    }
+
+    /**
+     * Registered at the lowest priority in {@code Forgeweave}, so what the worn pieces do here
+     * ({@code Trait#settledDamage}, {@code Trait#delayedShare}) is about the blow that really arrives.
+     */
+    public static void onDamageWorn(LivingDamageEvent.Pre event) {
+        settleWornBlow(event);
+        LivingEntity wearer = event.getEntity();
+        // Here and not after the blow: since 26.1 the event after it comes when a totem has already worked.
+        if (event.getNewDamage() >= wearer.getHealth() + wearer.getAbsorptionAmount()) {
+            DamageDebt.forgive(wearer);
+            deadlyFor = wearer;
+            deadlyBlow = event.getSource();
+        } else if (wasDeadly(wearer, event.getSource())) {
+            deadlyFor = null;
+            deadlyBlow = null;
+        }
+    }
+
+    /** The last blow to take somebody to 0 health, until its {@link LivingDamageEvent.Post}. */
+    @Nullable
+    private static LivingEntity deadlyFor;
+    @Nullable
+    private static DamageSource deadlyBlow;
+
+    /** Whether {@code source} took {@code target} to 0 health, even if something has brought them back since. */
+    private static boolean wasDeadly(LivingEntity target, DamageSource source) {
+        return deadlyFor == target && deadlyBlow == source;
+    }
+
+    private static void settleWornBlow(LivingDamageEvent.Pre event) {
+        float damage = event.getNewDamage();
+        DamageSource source = event.getSource();
+        // /damage without a type is generic and names nobody.
+        if (damage <= 0.0F || damage >= Float.MAX_VALUE || !(event.getEntity().level() instanceof ServerLevel)
+                || source.is(DamageDebt.DELAYED) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || source.is(DamageTypes.GENERIC) && source.getEntity() == null) {
+            return;
+        }
+        float settled = ForgeweaveTraits.settleWorn(event.getEntity(), source, damage);
+        if (settled != damage) {
+            event.setNewDamage(settled);
+        }
     }
 
     /**
@@ -342,6 +446,15 @@ public final class CombatSeams {
     public static void onDamagePre(LivingDamageEvent.Pre event) {
         pendingOnHitTarget = event.getEntity();
         pendingOnHitContainer = event.getContainer();
+        LeastBlow least = LEAST_BLOWS.remove(event.getContainer());
+        boolean limited = least != null && event.getNewDamage() < least.settled() - 1.0E-4F;
+        settleArmorBlow(event);
+        if (least != null && !limited) {
+            raiseToLeast(event, least);
+        }
+    }
+
+    private static void settleArmorBlow(LivingDamageEvent.Pre event) {
         SettledOverflow overflow = pendingOverflow;
         pendingOverflow = null;
         DefendedBlow blow = pendingArmorBlow;
@@ -440,7 +553,17 @@ public final class CombatSeams {
      * this event, which keeps the 1.21.1 order: on-hit, then the push it scales, then post-kill.
      */
     public static void onDamageDealt(LivingDamageEvent.Post event) {
+        boolean deadly = wasDeadly(event.getEntity(), event.getSource());
+        if (deadly) {
+            deadlyFor = null;
+            deadlyBlow = null;
+        }
         flushOnHit(event.getEntity(), false);
+        // Who a totem has just saved is alive here, and on 1.21.1 was not yet. What absorption took is not health.
+        if (event.getEntity().level() instanceof ServerLevel level && !deadly && !event.getEntity().isDeadOrDying()
+                && event.getHealthDamage() > 0.0F && !event.getSource().is(DamageDebt.DELAYED)) {
+            ForgeweaveTraits.afterHurt(level, event.getEntity(), event.getSource());
+        }
     }
 
     /** The blow {@link #onDamagePre} saw land on {@code target}, if its on-hit has not run yet. */
