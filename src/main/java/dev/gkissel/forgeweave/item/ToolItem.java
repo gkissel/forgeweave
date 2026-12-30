@@ -879,6 +879,9 @@ public class ToolItem extends Item {
         if (amount <= 0) {
             return amount; // healing; nothing to cap.
         }
+        if (entity != null && entity.hasInfiniteMaterials()) {
+            return 0; // ItemStack#hurtAndBreak asks first and only then leaves a creative player's tool alone.
+        }
         // Reinforced (issue #107): a per-level chance to negate the hit outright, upstream
         // ModReinforced#onToolDamage -- level 5's 100% chance always succeeds, which is what reads as
         // unbreakable rather than a separate flag (ForgeweaveModifiers#REINFORCED's javadoc).
@@ -906,16 +909,21 @@ public class ToolItem extends Item {
         int brokenAt = stack.getMaxDamage() - 1;
         int applied = Math.max(0, Math.min(amount, brokenAt - stack.getDamageValue()));
         if (stack.getDamageValue() + applied >= brokenAt && !isBroken(stack)) {
-            stack.set(ForgeweaveDataComponents.BROKEN.get(), true);
-            if (entity != null) {
-                // The only feedback the player gets, since there is no break animation to play.
-                // Sound and pitch jitter match upstream 1.12's ToolHelper#breakTool.
-                Level level = entity.level();
-                level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_BREAK,
-                        entity.getSoundSource(), 0.8F, 0.8F + level.getRandom().nextFloat() * 0.4F);
-            }
+            breakTool(stack, entity);
         }
         return applied;
+    }
+
+    /** Marks {@code stack} as Broken, with whatever durability it has left. */
+    static void breakTool(ItemStack stack, @Nullable LivingEntity entity) {
+        stack.set(ForgeweaveDataComponents.BROKEN.get(), true);
+        if (entity != null) {
+            // The only feedback the player gets, since there is no break animation to play.
+            // Sound and pitch jitter match upstream 1.12's ToolHelper#breakTool.
+            Level level = entity.level();
+            level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_BREAK,
+                    entity.getSoundSource(), 0.8F, 0.8F + level.getRandom().nextFloat() * 0.4F);
+        }
     }
 
     /** See {@link #damageItem}'s reinforced check. Package-private and pure-ish so it's easy to unit test. */

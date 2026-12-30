@@ -22,9 +22,10 @@ import net.minecraft.client.renderer.Rect2i;
  * @param columns up to {@link #COLUMNS}, fewer in a narrow window
  * @param rows the most rows a page has
  * @param starts the first roster position of each page
- * @param count how many buttons there are
+ * @param tabs what the buttons are for. A config can change the roster while the screen is open, so whoever
+ *     draws or clicks these buttons reads it from here
  */
-record ToolStationSelection(int columns, int rows, List<Integer> starts, int count) {
+record ToolStationSelection(int columns, int rows, List<Integer> starts, List<Integer> tabs) {
     static final int COLUMNS = 6;
     static final int BUTTON_SIZE = 18;
     static final int SPACING = 4;
@@ -45,7 +46,8 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
     private static final int STAND_GAP = 2;
     /** Three buttons without gaps: enough for a heavy chestplate at full size. */
     private static final int STAND_MIN_WIDTH = 3 * BUTTON_SIZE;
-    private static final int STAND_MIN_SCALE = 26;
+    /** What is left beside a seventh row. Under five rows and the arrows it is 25. */
+    private static final int STAND_MIN_SCALE = 24;
 
     /** The stand's feet, its size, and how wide its grab box may be. */
     record Stand(int x, int y, int scale, int width) {
@@ -55,43 +57,48 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
     }
 
     /**
-     * The grid for {@code count} buttons: one page if they all fit, else pages with as many columns
-     * and rows as fit. Between two row counts that make equally many pages, the one that leaves the
-     * stand a place on the first page and the last wins.
+     * The grid for {@code tabs}: one page if all the buttons fit, else pages with as many columns and rows
+     * as fit. The stand only decides between two grids with equally many pages.
      *
      * @param roomLeft the pixels beside the panel
      * @param roomDown the pixels from the panel's top to the bottom of the window
      * @param staysWithPrevious whether the button at a roster position belongs on the page of the one before it
      */
-    static ToolStationSelection fit(int count, int roomLeft, int roomDown, IntPredicate staysWithPrevious) {
+    static ToolStationSelection fit(List<Integer> tabs, int roomLeft, int roomDown, IntPredicate staysWithPrevious) {
         int floor = roomDown - PatternButtonGrid.VIEWER_BUTTONS;
         int widest = Math.clamp((roomLeft - BEAM_END_W - PANEL_GAP + SPACING) / PITCH, 1, COLUMNS);
+        ToolStationSelection onePage = null;
         for (int columns = widest; columns > 0; columns--) {
-            ToolStationSelection grid = paged(count, columns, Math.max(1, Math.ceilDiv(count, columns)), staysWithPrevious);
-            if (grid.bottom(0) <= floor && grid.stand(0, roomLeft, roomDown) != null) {
+            ToolStationSelection grid = paged(tabs, columns, Math.max(1, Math.ceilDiv(tabs.size(), columns)), staysWithPrevious);
+            if (grid.bottom(0) > floor) {
+                break;
+            }
+            if (grid.stand(roomLeft, roomDown) != null) {
                 return grid;
             }
+            onePage = onePage == null ? grid : onePage;
+        }
+        if (onePage != null) {
+            return onePage;
         }
         int most = Math.max(1, (floor - BUTTONS_Y - BUTTON_SIZE) / PITCH);
-        ToolStationSelection fullest = paged(count, widest, most, staysWithPrevious);
-        ToolStationSelection standOnLast = null;
+        ToolStationSelection fullest = paged(tabs, widest, most, staysWithPrevious);
         for (int rows = most; rows > 0; rows--) {
-            ToolStationSelection grid = paged(count, widest, rows, staysWithPrevious);
-            if (grid.stand(grid.pageCount() - 1, roomLeft, roomDown) == null) {
-                continue;
+            ToolStationSelection grid = paged(tabs, widest, rows, staysWithPrevious);
+            if (grid.pageCount() > fullest.pageCount()) {
+                break;
             }
-            if (grid.pageCount() == fullest.pageCount() && grid.stand(0, roomLeft, roomDown) != null) {
+            if (grid.stand(roomLeft, roomDown) != null) {
                 return grid;
             }
-            standOnLast = standOnLast == null ? grid : standOnLast;
         }
-        return standOnLast == null ? fullest : standOnLast;
+        return fullest;
     }
 
     /** A page ends early rather than between two buttons that belong together, unless a whole page would not hold them. */
-    static ToolStationSelection paged(int count, int columns, int rows, IntPredicate staysWithPrevious) {
+    static ToolStationSelection paged(List<Integer> tabs, int columns, int rows, IntPredicate staysWithPrevious) {
         List<Integer> starts = new ArrayList<>(List.of(0));
-        while (count - starts.getLast() > columns * rows) {
+        while (tabs.size() - starts.getLast() > columns * rows) {
             int full = starts.getLast() + columns * rows;
             int start = full;
             while (start > starts.getLast() && staysWithPrevious.test(start)) {
@@ -99,37 +106,31 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
             }
             starts.add(start > starts.getLast() ? start : full);
         }
-        return new ToolStationSelection(columns, rows, List.copyOf(starts), count);
+        return new ToolStationSelection(columns, rows, List.copyOf(starts), List.copyOf(tabs));
     }
 
     /**
-     * Where the armor stand goes while {@code page} is open: upstream's spot if the grid ends above
-     * it, else the largest place left free beside, over or under the last buttons and the arrows,
-     * away from the recipe viewer's buttons in the window's corner.
+     * Where the armor stand goes: upstream's spot if the grid ends above it, else the empty places
+     * after the last button of the only page, else under the grid beside the panel, away from the
+     * recipe viewer's buttons in the window's corner. The arrow row is never its place.
      *
-     * @return {@code null} if no place holds it without covering a button
+     * @return {@code null} if no place holds it without covering a button or an arrow
      */
     @Nullable
-    Stand stand(int page, int roomLeft, int roomDown) {
+    Stand stand(int roomLeft, int roomDown) {
         Rect2i full = StandPreview.box(0, 0, StandPreview.SCALE);
-        int under = bottom(page) + STAND_GAP;
+        int under = bottom(0) + STAND_GAP;
         if (under + full.getHeight() <= STAND_BOTTOM) {
             return new Stand(Math.max(STAND_X, full.getWidth() / 2 - roomLeft), STAND_Y, StandPreview.SCALE, full.getWidth());
         }
-        int lowest = Math.max(STAND_BOTTOM, roomDown - PatternButtonGrid.VIEWER_BUTTONS);
-        Stand best = standIn(-roomLeft, -PANEL_GAP, under, lowest);
-        int buttonsEnd = y(endIndex(page) - 1) + BUTTON_SIZE + STAND_GAP;
-        if (paged()) {
-            int left = page > 0 ? x(firstIndex(page)) + BUTTON_SIZE + STAND_GAP
-                    : Math.max(x(0), PatternButtonGrid.VIEWER_BUTTONS - roomLeft);
-            int right = page < pageCount() - 1 ? -PANEL_GAP - BUTTON_SIZE - STAND_GAP : -PANEL_GAP;
-            best = larger(best, standIn(left, right, buttonsEnd, lowest));
-            best = larger(best, standIn(-width() - PANEL_GAP, -PANEL_GAP, buttonsEnd, arrowsY() - STAND_GAP));
-        } else {
-            int top = Math.max(y(count - 1), STAND_BOTTOM - full.getHeight());
-            best = larger(best, standIn(x(count - 1) + BUTTON_SIZE + STAND_GAP, -PANEL_GAP, top, STAND_BOTTOM));
+        if (!paged()) {
+            int top = Math.max(y(count() - 1), STAND_BOTTOM - full.getHeight());
+            Stand beside = standIn(x(count() - 1) + BUTTON_SIZE + STAND_GAP, -PANEL_GAP, top, STAND_BOTTOM);
+            if (beside != null) {
+                return beside;
+            }
         }
-        return best;
+        return standIn(-roomLeft, -PANEL_GAP, under, Math.max(STAND_BOTTOM, roomDown - PatternButtonGrid.VIEWER_BUTTONS));
     }
 
     /** The largest stand in a place, against its right and upper edge, or {@code null} if it is too small. */
@@ -143,9 +144,8 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
         return new Stand(right - (width + 1) / 2, top + 2 * scale - StandPreview.GRAB_DROP, scale, width);
     }
 
-    @Nullable
-    private static Stand larger(@Nullable Stand one, @Nullable Stand other) {
-        return one == null || other != null && other.scale() > one.scale() ? other : one;
+    int count() {
+        return tabs.size();
     }
 
     int pageCount() {
@@ -166,6 +166,22 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
         return page;
     }
 
+    /**
+     * The page a station opens on. It opens with its first button selected, Repair, which says nothing about the
+     * page the player wants, so then it is the one last looked at. Otherwise it is the selected button's.
+     */
+    int openingPage(int selected, int lastPage) {
+        return selected == 0 ? clampPage(lastPage) : pageOf(selected);
+    }
+
+    /**
+     * The page to go on with after a resize or on the way back from another screen: the selected button's if that
+     * has changed since {@code before}, else the one that has the first button of {@code page} there.
+     */
+    int pageAfter(ToolStationSelection before, int page, int selectedBefore, int selected) {
+        return pageOf(selected == selectedBefore ? before.firstIndex(page) : selected);
+    }
+
     int clampPage(int page) {
         return Math.clamp(page, 0, pageCount() - 1);
     }
@@ -177,7 +193,7 @@ record ToolStationSelection(int columns, int rows, List<Integer> starts, int cou
 
     /** One past the last roster position on {@code page}. */
     int endIndex(int page) {
-        return page + 1 < pageCount() ? starts.get(page + 1) : count;
+        return page + 1 < pageCount() ? starts.get(page + 1) : count();
     }
 
     /** Rows the grid draws on {@code page}. */

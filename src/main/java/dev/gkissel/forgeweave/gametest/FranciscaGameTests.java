@@ -1,5 +1,6 @@
 package dev.gkissel.forgeweave.gametest;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -7,12 +8,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.GameType;
@@ -30,8 +33,10 @@ import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.entity.FranciscaEntity;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
+import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.modifier.ModifierEntry;
 import dev.gkissel.forgeweave.tool.ToolLevel;
 
 /**
@@ -167,7 +172,7 @@ public class FranciscaGameTests {
 
     // ------------------------------------------------------------------------------- back into the tool
 
-    /** All of them thrown and picked up again leave it as it was, but for the odd points an empty one had left. */
+    /** All of them thrown and picked up again leave it as it was. */
     @GameTest(template = "empty")
     public static void allOfThemComeBack(GameTestHelper helper) {
         ServerPlayer player = holder(helper, "iron");
@@ -176,11 +181,113 @@ public class FranciscaGameTests {
         helper.assertTrue(ToolItem.isBroken(held), "three throws must empty it");
         thrown.forEach(one -> land(one).playerTouch(player));
         helper.assertValueEqual(AmmoToolItem.currentAmmo(held), 3, "axes after picking them all up");
-        helper.assertValueEqual(held.getDamageValue(), IRON_DURABILITY - 3 * IRON_THROW, "damage left");
+        helper.assertValueEqual(held.getDamageValue(), 0, "damage left");
         FranciscaEntity spare = throwIt(helper, player);
         held.setDamageValue(IRON_DURABILITY - 3 * IRON_THROW);
         land(spare).playerTouch(player);
         helper.assertFalse(spare.isRemoved(), "one that holds all its axes must leave a spare where it is");
+        helper.succeed();
+    }
+
+    /** The points of a tool and of its thrown axes add up, with Reinforced and with traits that change the price. */
+    @GameTest(template = "empty")
+    public static void aThrownAxeCarriesWhatTheToolPaid(GameTestHelper helper) {
+        ServerPlayer player = holder(helper, "iron");
+        ItemStack held = player.getMainHandItem();
+        for (List<ResourceLocation> traits : List.of(List.<ResourceLocation>of(), List.of(id("dense")), List.of(id("duritos")))) {
+            for (int level = 0; level <= 4; level += 4) {
+                for (int points = IRON_THROW; points <= IRON_DURABILITY; points += 4) {
+                    held.set(ForgeweaveDataComponents.TRAITS.get(), traits);
+                    held.set(ForgeweaveDataComponents.MODIFIERS.get(),
+                            level == 0 ? List.of() : List.of(new ModifierEntry(id("reinforced"), level)));
+                    held.remove(ForgeweaveDataComponents.BROKEN.get());
+                    held.setDamageValue(IRON_DURABILITY - points);
+                    String what = points + " points, reinforced " + level + ", " + traits;
+                    List<FranciscaEntity> thrown = new ArrayList<>();
+                    while (AmmoToolItem.currentAmmo(held) > 0) {
+                        int before = AmmoToolItem.points(held);
+                        FranciscaEntity one = throwIt(helper, player);
+                        player.getCooldowns().removeCooldown(held.getItem());
+                        helper.assertValueEqual(AmmoToolItem.points(one.ammo()), before - AmmoToolItem.points(held),
+                                "points one carries, from " + what);
+                        thrown.add(one);
+                    }
+                    thrown.forEach(one -> land(one).playerTouch(player));
+                    helper.assertValueEqual(AmmoToolItem.points(held), points, "points after picking them up, from " + what);
+                    thrown.forEach(FranciscaEntity::discard);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** One repaired by less than a throw has nothing to aim. */
+    @GameTest(template = "empty")
+    public static void aThrowNeedsAFullShare(GameTestHelper helper) {
+        ServerPlayer player = holder(helper, "iron");
+        ItemStack held = player.getMainHandItem();
+        held.setDamageValue(IRON_DURABILITY - IRON_THROW + 1);
+        helper.assertFalse(held.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction(), "it must not aim");
+        helper.assertTrue(SpawnCapture.spawnedDuring(helper, FranciscaEntity.class, helper.getBounds().inflate(20.0),
+                () -> ForgeweaveInnates.FRANCISCA_THROW.onRelease(held, helper.getLevel(), player, 100)).isEmpty(), "nor fly");
+        helper.assertValueEqual(AmmoToolItem.points(held), IRON_THROW - 1, "points left");
+        helper.succeed();
+    }
+
+    /** Three axes of one kind whose shares differ, in any order in the pack, with theirs picked up in any order. */
+    @GameTest(template = "empty")
+    public static void axesOfOneKindShareWhatIsPickedUp(GameTestHelper helper) {
+        ServerPlayer player = holder(helper, "iron");
+        int[] sizes = {IRON_DURABILITY, IRON_DURABILITY + 500, 1000};
+        int[] shares = {IRON_THROW, 146, 200};
+        List<List<Integer>> orders = List.of(List.of(0, 1, 2), List.of(0, 2, 1), List.of(1, 0, 2), List.of(1, 2, 0),
+                List.of(2, 0, 1), List.of(2, 1, 0));
+        for (int repaired : new int[] {0, 100}) { // while theirs were on the ground
+            for (List<Integer> pack : orders) {
+                for (List<Integer> pickUp : orders) {
+                    List<ItemStack> tools = new ArrayList<>();
+                    List<FranciscaEntity> thrown = new ArrayList<>();
+                    player.getInventory().clearContent();
+                    for (int i = 0; i < sizes.length; i++) {
+                        ItemStack tool = axe(helper, player, "iron");
+                        tool.set(DataComponents.MAX_DAMAGE, sizes[i]);
+                        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+                        player.getCooldowns().removeCooldown(tool.getItem());
+                        thrown.add(throwIt(helper, player));
+                        helper.assertValueEqual(AmmoToolItem.points(thrown.getLast().ammo()), shares[i], "share of " + sizes[i]);
+                        tool.setDamageValue(Math.max(0, tool.getDamageValue() - repaired));
+                        tools.add(tool);
+                    }
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    for (int i = 0; i < pack.size(); i++) {
+                        player.getInventory().setItem(9 + i, tools.get(pack.get(i)));
+                    }
+                    int total = pointsIn(tools, thrown);
+                    pickUp.forEach(of -> land(thrown.get(of)).playerTouch(player));
+                    String what = " with the pack " + pack + ", picked up " + pickUp + ", repaired " + repaired;
+                    helper.assertValueEqual(pointsIn(tools, thrown), total, "points" + what);
+                    helper.assertTrue(tools.stream().noneMatch(ItemStack::isDamaged), "every tool must be full" + what);
+                    helper.assertTrue(thrown.stream().allMatch(FranciscaEntity::isRemoved) == (repaired == 0),
+                            "what has no room must stay, and nothing else" + what);
+                    thrown.forEach(FranciscaEntity::discard);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static int pointsIn(List<ItemStack> tools, List<FranciscaEntity> thrown) {
+        return tools.stream().mapToInt(AmmoToolItem::points).sum()
+                + thrown.stream().filter(one -> !one.isRemoved()).mapToInt(one -> AmmoToolItem.points(one.ammo())).sum();
+    }
+
+    /** What a trait can read off it when it hits: the damage it deals. */
+    @GameTest(template = "empty")
+    public static void aHitTellsItsDamage(GameTestHelper helper) {
+        FranciscaEntity thrown = throwIt(helper, holder(helper, "iron"));
+        double speed = thrown.getDeltaMovement().length();
+        hit(thrown, helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, TARGET));
+        near(helper, IRON_HIT, thrown.getBaseDamage() * speed, "base damage at its speed");
         helper.succeed();
     }
 
@@ -207,6 +314,12 @@ public class FranciscaGameTests {
         helper.assertFalse(thrown.isRemoved(), "it must still be there just before five minutes are over");
         thrown.tickDespawn();
         helper.assertTrue(thrown.isRemoved(), "and then be gone");
+        FranciscaEntity free = land(throwIt(helper, holder(helper, "iron")));
+        free.pickup = AbstractArrow.Pickup.DISALLOWED;
+        for (int tick = 0; tick < 1200; tick++) {
+            free.tickDespawn();
+        }
+        helper.assertTrue(free.isRemoved(), "one that nobody can pick up must be gone after a minute");
         helper.succeed();
     }
 
@@ -262,6 +375,9 @@ public class FranciscaGameTests {
         helper.assertTrue(Math.abs(expected - actual) < TOLERANCE, what + " should be " + expected + ", got " + actual);
     }
 
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, path);
+    }
 
     private FranciscaGameTests() {}
 }

@@ -67,8 +67,8 @@ public class MaterialArrowItem extends AmmoToolItem {
         return arrow;
     }
 
-    /** {@link AmmoToolItem#useAmmo}, opened up for {@code BowItem}'s ammo consumption. */
+    /** Pays for one shot of {@code BowItem}'s. @return whether that cost anything */
     public boolean consumeShot(ItemStack stack, Player player) {
-        return useAmmo(stack, player, player.getUsedItemHand());
+        return payForShot(stack, player, player.getUsedItemHand()) > 0;
     }
 }

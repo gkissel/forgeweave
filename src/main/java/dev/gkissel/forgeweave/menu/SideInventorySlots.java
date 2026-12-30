@@ -18,11 +18,9 @@ import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import dev.gkissel.forgeweave.compat.excessiveutilities.CountingIngots;
 
 /**
- * Shared side-inventory slot wiring for the three stations that expose a neighboring block's item
- * handler in a GUI side panel (docs/SCOPE.md issue #40, extended from the Crafting Station to the
- * Part Builder and Tool Station in the same issue's follow-up). Originally {@code
- * CraftingStationMenu#addSideInventorySlots}; extracted here so the other two menus reuse the exact
- * same slot-building logic instead of a third copy.
+ * Shared side-inventory slot wiring for the stations that expose a neighboring block's item
+ * handler in a GUI side panel (docs/SCOPE.md issue #40): the Crafting Station, Part Builder, Stencil
+ * Table and Modifier Worktable. The Tool Station and Tool Forge have none (#1861).
  *
  * <p>Callers add the returned slots with their own {@code addSlot} (a menu's own inherited, protected
  * method -- this helper can't call it for them) right after their station's own container slots and

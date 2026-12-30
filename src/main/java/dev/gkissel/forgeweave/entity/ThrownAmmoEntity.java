@@ -19,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
 import dev.gkissel.forgeweave.item.AmmoToolItem;
-import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
 
@@ -56,17 +55,20 @@ public abstract class ThrownAmmoEntity extends AbstractArrow implements IEntityW
 
     /**
      * Throws one of what {@code player} has in {@code hand}, straight where they look. The throw is paid for
-     * once the level has taken the projectile, so one that is refused costs nothing.
+     * once the level has taken the projectile, so one that is refused costs nothing, and carries what it cost.
      *
      * <p>Pickup follows the bows: a creative throw is for creative players only, and one that cost nothing
      * gives nothing back.
      *
-     * @return the projectile, or {@code null} if the level refused it
+     * @return the projectile, or {@code null} if there is no full shot left or the level refused it
      */
     @Nullable
     public static ThrownAmmoEntity launch(Factory factory, ServerLevel level, Player player, InteractionHand hand,
             float speed) {
         ItemStack held = player.getItemInHand(hand);
+        if (AmmoToolItem.currentAmmo(held) <= 0) {
+            return null;
+        }
         DamageXpLedger.toolId(held); // before the copy is made, so the copy can be matched to the tool
         ThrownAmmoEntity thrown = factory.create(level, player, AmmoToolItem.projectileStack(held));
         Vec3 view = player.getViewVector(1.0F);
@@ -75,20 +77,14 @@ public abstract class ThrownAmmoEntity extends AbstractArrow implements IEntityW
         if (!level.addFreshEntity(thrown)) {
             return null;
         }
-        int had = held.getMaxDamage() - held.getDamageValue();
-        boolean paid = AmmoToolItem.useAmmo(held, player, hand);
-        if (!paid) {
-            AmmoToolItem.carryNoAmmo(thrown.ammo());
-        } else if (!ToolItem.isBroken(held)) { // A trait can make a throw cheaper. It gives back what it cost.
-            int cost = had - (held.getMaxDamage() - held.getDamageValue());
-            thrown.ammo().setDamageValue(Math.max(thrown.ammo().getDamageValue(), held.getMaxDamage() - cost));
-        }
+        int paid = AmmoToolItem.payForShot(held, player, hand);
+        AmmoToolItem.carry(thrown.ammo(), paid);
         thrown.pickup = player.hasInfiniteMaterials() ? Pickup.CREATIVE_ONLY
-                : paid ? Pickup.ALLOWED : Pickup.DISALLOWED;
+                : paid > 0 ? Pickup.ALLOWED : Pickup.DISALLOWED;
         return thrown;
     }
 
-    /** The copy of the tool that this throw carries, with one throw's durability left or none. */
+    /** The copy of the tool that this throw carries, with the durability this throw cost left. */
     public ItemStack ammo() {
         return super.getPickupItemStackOrigin();
     }
