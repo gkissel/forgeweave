@@ -6,16 +6,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -24,6 +29,7 @@ import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.modifier.ModifierEntry;
+import dev.gkissel.forgeweave.movement.TridentDash;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -46,6 +52,10 @@ public class TridentItem extends MeleeWeaponItem implements ThrownWeapon {
     private static final AttributeModifier WET_SPEED =
             new AttributeModifier(id("trident_wet"), WET_ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE);
     private static final ResourceLocation SHARPNESS = id("sharpness");
+    private static final ResourceLocation RIPTIDE = id("riptide");
+    /** Durability 1 prismarine shard and 1 crystal give back at the station. */
+    private static final int SHARD_REPAIR = 25;
+    private static final int CRYSTAL_REPAIR = 50;
 
     public TridentItem(Properties properties) {
         super(properties, ToolConstants.TRIDENT, List.of(), true, ForgeweaveInnates.TIDAL);
@@ -73,6 +83,37 @@ public class TridentItem extends MeleeWeaponItem implements ThrownWeapon {
         ItemAttributeModifiers base = super.getDefaultAttributeModifiers(stack);
         return base.modifiers().isEmpty() ? base
                 : base.withModifierAdded(Attributes.ENTITY_INTERACTION_RANGE, REACH, EquipmentSlotGroup.MAINHAND);
+    }
+
+    /** With Riptide it is not thrown: it takes its holder along, where {@link TridentDash#canDash} lets it. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        return riptide(stack) > 0 && !isBroken(stack) && !TridentDash.canDash(player, stack)
+                ? InteractionResultHolder.fail(stack) : super.use(level, player, hand);
+    }
+
+    /** Both sides, unlike a throw: the player's own client is what moves them. */
+    @Override
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int timeLeft) {
+        int riptide = riptide(stack);
+        if (riptide == 0) {
+            super.releaseUsing(stack, level, user, timeLeft);
+        } else if (user instanceof Player player
+                && getUseDuration(stack, user) - timeLeft >= ForgeweaveInnates.TRIDENT_THROW.windUpTicks()) {
+            TridentDash.dash(player, stack, riptide);
+        }
+    }
+
+    private static int riptide(ItemStack stack) {
+        ModifierEntry entry = ForgeweaveModifiers.entry(stack, RIPTIDE);
+        return entry == null ? 0 : entry.level();
+    }
+
+    /** Prismarine mends any trident a little, whatever its blades are made of. */
+    @Override
+    public int fixedRepair(ItemStack item) {
+        return item.is(Items.PRISMARINE_CRYSTALS) ? CRYSTAL_REPAIR : item.is(Items.PRISMARINE_SHARD) ? SHARD_REPAIR : 0;
     }
 
     /** Registered on the game event bus in {@code Forgeweave}. The faster jab, while its holder is wet. */

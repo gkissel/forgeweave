@@ -174,6 +174,11 @@ public interface Modifier {
         return false;
     }
 
+    /** Whether only a trident takes this modifier (issue #1326): each one is about throwing it, or dashing with it. */
+    default boolean tridentOnly() {
+        return false;
+    }
+
     /**
      * Whether this modifier grants elytra-style gliding to the piece carrying it (issue #737) --
      * read by {@code ArmorPieceItem#canElytraFly}, which NeoForge's {@code LivingEntity#

@@ -403,7 +403,37 @@ public final class ToolAssemblyRecipes {
     static boolean isRepairItemFor(HolderLookup.Provider registries, ItemStack headSlotStack, ItemStack stack) {
         return repairMaterialsOf(registries, headSlotStack).stream()
                 .anyMatch(repair -> repairUnitValue(registries, repair, stack) > 0
-                        || isSharpeningKitOf(stack, repair.materialId()));
+                        || isSharpeningKitOf(stack, repair.materialId()))
+                || headSlotStack.getItem() instanceof ToolItem tool && tool.fixedRepair(stack) > 0;
+    }
+
+    /**
+     * A repair by items worth a fixed amount ({@link ToolItem#fixedRepair}, issue #1326), or empty when a slot
+     * holds anything else. The Tool Forge's discount and the wear of earlier repairs do not touch it.
+     */
+    private static Optional<Result> resolveFixedRepair(ItemStack toolStack, List<ItemStack> freeSlots) {
+        if (!(toolStack.getItem() instanceof ToolItem tool)) {
+            return Optional.empty();
+        }
+        int damage = toolStack.getDamageValue();
+        List<Integer> used = new ArrayList<>(1 + freeSlots.size());
+        used.add(1);
+        for (ItemStack item : freeSlots) {
+            int worth = item.isEmpty() ? 0 : tool.fixedRepair(item);
+            if (worth == 0 && !item.isEmpty()) {
+                return Optional.empty();
+            }
+            int count = worth == 0 ? 0 : Math.min(item.getCount(), Math.ceilDiv(Math.max(0, damage), worth));
+            damage -= count * worth;
+            used.add(count);
+        }
+        if (damage == toolStack.getDamageValue()) {
+            return Optional.empty();
+        }
+        ItemStack result = toolStack.copy();
+        result.set(DataComponents.DAMAGE, Math.max(0, damage));
+        result.remove(ForgeweaveDataComponents.BROKEN.get());
+        return Optional.of(new Result(StationResult.Action.REPAIR, result, used, List.of()));
     }
 
     /**
@@ -1572,7 +1602,7 @@ public final class ToolAssemblyRecipes {
                 }
             }
             if (paysInto[i] < 0) {
-                return Optional.empty(); // upstream: an untouched input means this is no repair
+                return resolveFixedRepair(toolStack, freeSlots); // upstream: an untouched input means this is no repair
             }
             remaining[i] = stack.getCount();
             any = true;

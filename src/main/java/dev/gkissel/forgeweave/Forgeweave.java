@@ -124,6 +124,7 @@ import dev.gkissel.forgeweave.modifier.WorktableRecipe; // #1057
 import dev.gkissel.forgeweave.modifier.WornModifiers;
 import dev.gkissel.forgeweave.movement.DoubleJump;
 import dev.gkissel.forgeweave.movement.SlowGlide;
+import dev.gkissel.forgeweave.movement.TridentDash;
 import dev.gkissel.forgeweave.movement.WaterWalking;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles; // #482
 import dev.gkissel.forgeweave.ponder.ForgeweavePonderPlugin;
@@ -413,6 +414,7 @@ public class Forgeweave {
         NeoForge.EVENT_BUS.addListener(WornModifiers::onClone);
         DoubleJump.register(NeoForge.EVENT_BUS); // #1498
         SlowGlide.register(NeoForge.EVENT_BUS);
+        TridentDash.register(NeoForge.EVENT_BUS); // #1326
         WaterWalking.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(FlightSpeedHandler::onPlayerTickPost);
         ReplacedGear.register(modEventBus, NeoForge.EVENT_BUS);
