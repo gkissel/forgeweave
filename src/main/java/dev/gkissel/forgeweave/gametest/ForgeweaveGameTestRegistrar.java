@@ -20,6 +20,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -133,6 +134,8 @@ public final class ForgeweaveGameTestRegistrar {
             throw new IllegalStateException("cannot access GameTest method " + method, e);
         }
         return helper -> {
+            // The mock players of other tests all stand in one place, and past 24 of them the game crushes a new one now and then.
+            helper.getLevel().getGameRules().set(GameRules.MAX_ENTITY_CRAMMING, 0, helper.getLevel().getServer());
             try {
                 handle.invoke(helper);
             } catch (RuntimeException | Error e) {
