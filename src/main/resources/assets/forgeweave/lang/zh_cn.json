@@ -909,6 +909,8 @@
   "forgeweave.configuration.borderlessGlass": "无边框透明玻璃",
   "forgeweave.configuration.brickAnimation": "冶炼炉砖块动画",
   "forgeweave.configuration.brickAnimation.tooltip": "若为 true，冶炼炉方块的砖缝会缓慢地发光和闪烁，每个等级各不相同。设为 false 则方块保持静止。",
+  "forgeweave.configuration.throwAnimations": "投掷动画",
+  "forgeweave.configuration.throwAnimations.tooltip": "若为 true，三叉戟、苦无、法兰西斯卡飞斧和手里剑会有各自的动画，第一人称会显示握持它们的手臂。设为 false 则按原版方式握持。",
   "forgeweave.configuration.chestsKeepInventory": "箱子保留物品",
   "forgeweave.configuration.classic": "经典预设",
   "forgeweave.configuration.clearGlassPanes": "透明玻璃板",

@@ -909,6 +909,8 @@
   "forgeweave.configuration.borderlessGlass": "Vidro sem Bordas",
   "forgeweave.configuration.brickAnimation": "Tijolos da Fundição Animados",
   "forgeweave.configuration.brickAnimation.tooltip": "Se ativado, a argamassa dos blocos de uma fundição brilha e cintila devagar, de um jeito em cada nível. Desative para blocos parados.",
+  "forgeweave.configuration.throwAnimations": "Animações de Arremesso",
+  "forgeweave.configuration.throwAnimations.tooltip": "Se ativado, o tridente, a kunai, a francisca e a shuriken têm animações próprias, e a primeira pessoa mostra o braço que segura a arma. Desative para segurá-las do jeito vanilla.",
   "forgeweave.configuration.chestsKeepInventory": "Baús Mantêm o Conteúdo",
   "forgeweave.configuration.classic": "Predefinição Clássica",
   "forgeweave.configuration.clearGlassPanes": "Vidraças Transparentes",

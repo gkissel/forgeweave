@@ -1,0 +1,242 @@
+package dev.gkissel.forgeweave.client.throwing;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+
+import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.client.throwing.ThrowAnimation.View;
+import dev.gkissel.forgeweave.client.throwing.ThrowPose.Bone;
+import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
+import dev.gkissel.forgeweave.combat.HeldThrow;
+import dev.gkissel.forgeweave.entity.ShurikenEntity;
+import dev.gkissel.forgeweave.entity.ThrownToolEntity;
+import dev.gkissel.forgeweave.item.ToolItem;
+
+/**
+ * Watches the hands of every player in sight for the weapons that are thrown. All of it is read from what the
+ * client knows anyway, so nothing is sent: the item in the hand, how long it has been used, the arm's swing, and
+ * the projectiles.
+ */
+@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
+final class ThrowHands {
+
+    private static final float TICK = 0.05F;
+    /** Blocks at which a hand goes out for the weapon that comes back to it. */
+    private static final double REACH = 3.5;
+    /** The part of the cooldown that is left right after a throw, less a tick of leeway. */
+    private static final float JUST_THROWN = 0.7F;
+
+    /** One hand in one view. */
+    static final class Side {
+        final ThrowPlayback playback = new ThrowPlayback();
+        /** What it last held, which a hand that threw it whole still needs. */
+        @Nullable
+        ThrowAnimation animation;
+        private int slot = -1;
+
+        /**
+         * Brings the hand up to date.
+         *
+         * @param free whether the body is free to be posed
+         * @return whether there is anything to show
+         */
+        boolean update(Player player, InteractionHand hand, ItemStack stack, boolean firstPerson, boolean free, double now) {
+            int selected = hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : 0;
+            ThrowAnimation held = ThrowAnimations.of(stack);
+            if (held != null && animation != null && held != animation || selected != slot) {
+                playback.reset();
+            }
+            slot = selected;
+            if (held != null) {
+                animation = held;
+            }
+            if (animation == null) {
+                return false;
+            }
+            boolean using = held != null && player.isUsingItem() && player.getUsedItemHand() == hand;
+            float used = using ? (float) (player.getTicksUsingItem() * TICK + now - player.tickCount * (double) TICK) : 0.0F;
+            playback.update(view(firstPerson), new ThrowPlayback.Hand(held != null && free, stack.isEmpty() && free,
+                    held != null && ToolItem.isBroken(stack), using, used, using ? windUp(stack) : 0.0F), now);
+            if (player.isAutoSpinAttack()) {
+                playback.keep(view(firstPerson), now); // Riptide: the trident goes nowhere without its holder.
+            }
+            return playback.active(now);
+        }
+
+        View view(boolean firstPerson) {
+            return firstPerson ? animation.firstPerson() : animation.thirdPerson();
+        }
+    }
+
+    private static final Map<Player, Side[]> BODIES = new WeakHashMap<>();
+    private static final Side[] VIEW = {new Side(), new Side()};
+    private static boolean useWasDown;
+
+    /** The hand of {@code player} as others see it, or {@code null} if it has not done anything yet. */
+    @Nullable
+    static Side body(LivingEntity player, InteractionHand hand) {
+        Side[] sides = BODIES.get(player);
+        return sides == null ? null : sides[hand.ordinal()];
+    }
+
+    /** The hand of this client's own player as they see it. */
+    static Side view(InteractionHand hand) {
+        return VIEW[hand.ordinal()];
+    }
+
+    /** Seconds on the clock the moves of {@code entity} run on. */
+    static double now(LivingEntity entity, float partialTick) {
+        return (entity.tickCount + partialTick) * (double) TICK;
+    }
+
+    private static float windUp(ItemStack stack) {
+        return ForgeweaveInnates.of(stack) instanceof ForgeweaveInnates.Innate innate
+                && innate.use() instanceof HeldThrow held ? held.windUpTicks() * TICK : 0.0F;
+    }
+
+    @SubscribeEvent
+    static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || mc.isPaused()) {
+            return;
+        }
+        for (AbstractClientPlayer player : mc.level.players()) {
+            Side[] sides = BODIES.get(player);
+            if (sides == null) {
+                if (ThrowAnimations.of(player.getMainHandItem()) == null && ThrowAnimations.of(player.getOffhandItem()) == null) {
+                    continue;
+                }
+                sides = new Side[] {new Side(), new Side()};
+                BODIES.put(player, sides);
+            }
+            double now = now(player, 0.0F);
+            boolean free = !player.isSpectator() && !player.isFallFlying() && !player.isAutoSpinAttack()
+                    && !player.isVisuallySwimming() && player.getPose() != Pose.SLEEPING;
+            for (InteractionHand hand : InteractionHand.values()) {
+                Side body = sides[hand.ordinal()];
+                body.update(player, hand, player.getItemInHand(hand), false, free, now);
+                listen(player, hand, body, false, now);
+                if (player == mc.player) {
+                    listen(player, hand, view(hand), true, now);
+                }
+            }
+        }
+        if (mc.player != null) {
+            boolean down = mc.options.keyUse.isDown() && mc.screen == null;
+            if (down && !useWasDown) {
+                refuse(mc.player);
+            }
+            useWasDown = down;
+        }
+    }
+
+    /** The moves that nothing in the hand gives away. */
+    private static void listen(AbstractClientPlayer player, InteractionHand hand, Side side, boolean firstPerson, double now) {
+        if (side.animation == null) {
+            return;
+        }
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.swinging && player.swingTime == 0 && player.swingingArm == hand && !stack.isEmpty()) {
+            side.playback.jab(side.view(firstPerson), now);
+            if (player instanceof LocalPlayer
+                    && player.getCooldowns().getCooldownPercent(stack.getItem(), 0.0F) >= JUST_THROWN) {
+                side.playback.thrown(side.view(firstPerson), now);
+            }
+        }
+        if (side.playback.away() && stack.isEmpty() && returning(player)) {
+            side.playback.reach(side.view(firstPerson), now);
+        }
+    }
+
+    private static boolean returning(Player player) {
+        return !player.level().getEntitiesOfClass(ThrownToolEntity.class, player.getBoundingBox().inflate(REACH),
+                thrown -> thrown.isNoPhysics() && thrown.getOwner() == player).isEmpty();
+    }
+
+    private static void refuse(LocalPlayer player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            for (boolean firstPerson : new boolean[] {true, false}) {
+                Side side = firstPerson ? view(hand) : body(player, hand);
+                if (side != null && side.animation != null) {
+                    side.playback.refuse(side.view(firstPerson), now(player, 0.0F));
+                }
+            }
+        }
+    }
+
+    /** Somebody else's shuriken. Their swing alone could as well be a punch. */
+    @SubscribeEvent
+    static void seeThrow(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() || !(event.getEntity() instanceof ShurikenEntity shuriken)
+                || !(shuriken.getOwner() instanceof AbstractClientPlayer player) || player instanceof LocalPlayer) {
+            return;
+        }
+        InteractionHand hand = player.swingingArm == null ? InteractionHand.MAIN_HAND : player.swingingArm;
+        Side side = body(player, hand);
+        if (side != null && side.animation != null) {
+            side.playback.thrown(side.view(false), now(player, 0.0F));
+        }
+    }
+
+    // ------------------------------------------------------------------ what both views draw with
+
+    /** Files are for a right-handed holder. */
+    static Vector3f mirrored(Vector3f position, boolean left) {
+        return left ? new Vector3f(-position.x, position.y, position.z) : new Vector3f(position);
+    }
+
+    static Quaternionf mirrored(Quaternionf rotation, boolean left) {
+        return left ? new Quaternionf(rotation.x, -rotation.y, -rotation.z, rotation.w) : new Quaternionf(rotation);
+    }
+
+    /** Draws the weapon from the hand's own space: pixels with y up the arm and the front at -z. */
+    static void drawWeapon(LivingEntity holder, ItemStack stack, ThrowAnimation animation, View view, ThrowPose pose,
+            boolean left, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        for (Bone bone : new Bone[] {Bone.WEAPON, Bone.SPIN, Bone.SLIDE}) {
+            Vector3f at = mirrored(pose.position(bone), left);
+            poseStack.translate(at.x / 16.0F, at.y / 16.0F, at.z / 16.0F);
+            poseStack.mulPose(mirrored(pose.rotation(bone), left));
+        }
+        if (left) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F)); // The same picture from behind is its mirror image.
+        }
+        poseStack.mulPose(Axis.ZP.rotationDegrees(animation.turn()));
+        poseStack.scale(view.scale(), view.scale(), view.scale());
+        poseStack.translate(0.5F - animation.center().x / 16.0F, 0.5F - animation.center().y / 16.0F,
+                0.5F - animation.center().z / 16.0F); // The item renderer centers a block first.
+        Minecraft.getInstance().getItemRenderer().renderStatic(holder, stack, ItemDisplayContext.NONE, left, poseStack,
+                buffers, holder.level(), light, OverlayTexture.NO_OVERLAY, holder.getId());
+    }
+
+    static boolean isLeft(Player player, InteractionHand hand) {
+        return (player.getMainArm() == HumanoidArm.LEFT) == (hand == InteractionHand.MAIN_HAND);
+    }
+
+    private ThrowHands() {}
+}
