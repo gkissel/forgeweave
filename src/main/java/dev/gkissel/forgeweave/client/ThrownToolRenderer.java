@@ -32,7 +32,7 @@ public class ThrownToolRenderer extends EntityRenderer<ThrownToolEntity> {
     public void render(ThrownToolEntity entity, float entityYaw, float partialTicks, PoseStack poseStack,
             MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) - 90.0F));
         poseStack.translate(0.5F, 0.5F, 0.5F); // The item renderer centers a block, and this turns around its corner.
         itemRenderer.renderStatic(entity.tool(), ItemDisplayContext.NONE, packedLight, OverlayTexture.NO_OVERLAY,
