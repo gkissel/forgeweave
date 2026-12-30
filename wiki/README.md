@@ -63,7 +63,8 @@ It starts the mod's screenshot harness, draws every item the way an inventory sl
 
 `.github/workflows/wiki.yml` builds and publishes the site at https://gkissel.github.io/forgeweave/:
 
-- after the `Release` workflow finishes, so new numbers appear without anyone touching the wiki;
+- after the `Release` and `Release for Fabric` workflows finish, so new numbers appear without anyone touching the wiki;
+- once a day, in case GitHub did not report a release;
 - when a change under `wiki/` or to a language file of the mod lands on `master`;
 - by hand from the Actions tab.
 

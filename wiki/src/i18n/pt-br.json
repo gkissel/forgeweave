@@ -208,6 +208,8 @@
 	"Ingots": "Lingotes",
 	"Ingots per ore": "Lingotes por minério",
 	"It has {n} levels.": "Tem {n} níveis.",
+	"It has the content of Forgeweave {beta}, the version this wiki describes.": "Tem o conteúdo do Forgeweave {beta}, a versão que esta wiki descreve.",
+	"It has the content of Forgeweave {beta}. This wiki describes {wiki}, so what is new in between is not in the beta yet.": "Tem o conteúdo do Forgeweave {beta}. Esta wiki descreve o {wiki}, então o que é novo entre os dois ainda não está no beta.",
 	"It melts at {n} degrees. {fuel} is hot enough.": "Derrete a {n} graus. {fuel} dá conta.",
 	"Item": "Item",
 	"Items": "Itens",

@@ -1,17 +1,22 @@
 # The player wiki in wiki/, published at https://gkissel.github.io/forgeweave/ (Settings > Pages,
 # source "GitHub Actions"). It shares nothing with the mod's own CI and release jobs.
 #
-# GitHub starts no workflow for a release made with GITHUB_TOKEN, so this wakes up after Release. The
-# five release tags of one version end in one or two builds, because a newer run replaces a waiting
-# one. A failed build publishes nothing and the site stays as it was.
+# GitHub starts no workflow for a release made with GITHUB_TOKEN, so this wakes up after the release
+# workflows. "Release for Fabric" lives on the Fabric branches only, and GitHub does not promise to
+# report a workflow that is not on master, so a daily build catches what was missed. The five
+# release tags of one version end in one or two builds, because a newer run replaces a waiting one.
+# A failed build publishes nothing and the site stays as it was.
 name: Wiki
 
 on:
   workflow_run:
     workflows:
       - Release
+      - Release for Fabric
     types:
       - completed
+  schedule:
+    - cron: "17 5 * * *"
   push:
     branches:
       - master
@@ -36,7 +41,9 @@ concurrency:
 jobs:
   build:
     name: Build wiki
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

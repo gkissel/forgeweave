@@ -208,6 +208,8 @@
 	"Ingots": "锭",
 	"Ingots per ore": "每块矿石的锭数",
 	"It has {n} levels.": "共有 {n} 级。",
+	"It has the content of Forgeweave {beta}, the version this wiki describes.": "内容与 Forgeweave {beta} 相同，也就是本维基介绍的版本。",
+	"It has the content of Forgeweave {beta}. This wiki describes {wiki}, so what is new in between is not in the beta yet.": "内容与 Forgeweave {beta} 相同。本维基介绍的是 {wiki}，两者之间的新内容测试版中还没有。",
 	"It melts at {n} degrees. {fuel} is hot enough.": "熔点为 {n} 度，{fuel}的温度足够。",
 	"Item": "物品",
 	"Items": "物品",
