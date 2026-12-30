@@ -1,6 +1,8 @@
 package dev.gkissel.forgeweave.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -11,11 +13,15 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+
 import dev.gkissel.forgeweave.config.HeldBowPose;
 import dev.gkissel.forgeweave.item.CrossbowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.tool.ToolArt;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * M3.5 issue #400: the three draw-state item properties a bow's model branches on. The holder-driven
@@ -46,6 +52,19 @@ class BowItemPropertiesTest {
             assertEquals(0.0f, ForgeweaveItemProperties.pulling(stack, null), 0.0f);
             assertEquals(0.0f, ForgeweaveItemProperties.pull(stack, null), 0.0f);
         }
+    }
+
+    /** Without this the line about the reader's hotbar never shows (#1735). */
+    @Test
+    void theClientSaysWhoReadsATooltip() throws ReflectiveOperationException {
+        var setUp = ForgeweaveItemProperties.class.getDeclaredMethod("setTooltipReader", FMLClientSetupEvent.class);
+        assertTrue(setUp.isAnnotationPresent(SubscribeEvent.class), "or the client never calls it");
+        var reader = ForgeweaveTraits.class.getDeclaredField("tooltipReader");
+        reader.setAccessible(true);
+        Object nobody = reader.get(null);
+        ForgeweaveItemProperties.setTooltipReader(null);
+        assertNotSame(nobody, reader.get(null));
+        reader.set(null, nobody);
     }
 
     /**

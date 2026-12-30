@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -23,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -32,9 +34,14 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -42,6 +49,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.LivingEntity;
@@ -75,6 +83,7 @@ import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.api.trait.Trait;
@@ -95,6 +104,7 @@ import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.ThornsCounterSeam;
 import dev.gkissel.forgeweave.combat.ConditionalSeam;
 import dev.gkissel.forgeweave.combat.CritMultiplierBonus;
+import dev.gkissel.forgeweave.combat.DamageDebt;
 import dev.gkissel.forgeweave.combat.DamageRamp;
 import dev.gkissel.forgeweave.combat.DamageScalesWith;
 import dev.gkissel.forgeweave.api.combat.DefendedBlow;
@@ -4467,6 +4477,7 @@ public final class ForgeweaveTraits {
         for (Trait trait : of(stack)) {
             speed = trait.breakSpeed(stack, player, event.getState(), original, speed);
         }
+        speed += original * wielderSpeedBonus(stack, player);
         if (speed != event.getNewSpeed()) {
             event.setNewSpeed(speed);
         }
@@ -4645,8 +4656,169 @@ public final class ForgeweaveTraits {
     /** However many concealing effects are worn, a mob still notices at this much of its range. */
     public static final double LEAST_VISIBILITY = 0.10D;
 
+    /** What {@code stack}'s traits add to {@code wielder}'s speed with it ({@link Trait#wielderSpeedBonus}). */
+    public static float wielderSpeedBonus(ItemStack stack, Player wielder) {
+        float bonus = 0.0F;
+        for (Trait trait : of(stack)) {
+            bonus += trait.wielderSpeedBonus(stack, wielder);
+        }
+        return bonus;
+    }
+
+    /**
+     * {@code ticks} of winding up a throw, shortened by {@link Trait#wielderSpeedBonus}. For a weapon that
+     * is held and let go: ask with the same {@code ticks} for the throw itself and for the pose. Nothing
+     * asks yet. The kunai, the francisca and the trident will (issues #1499 and #1326).
+     */
+    public static int windUpTicks(ItemStack stack, LivingEntity wielder, int ticks) {
+        return wielder instanceof Player player ? Mth.ceil(ticks / (1.0F + wielderSpeedBonus(stack, player))) : ticks;
+    }
+
+    private static final Identifier WIELDER_ATTACK_SPEED_ID = id("wielder_attack_speed");
+
+    /**
+     * Registered on the game event bus in {@code Forgeweave}. The attack-speed half of
+     * {@link Trait#wielderSpeedBonus}: an item's own attribute modifiers cannot see who holds it, so the
+     * server keeps one on the player, worth the share of the tool's base speed that
+     * {@link #attackSpeedBonus} pays.
+     */
+    public static void onPlayerTickPost(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        AttributeInstance attackSpeed = player.getAttribute(Attributes.ATTACK_SPEED);
+        if (player.level().isClientSide() || attackSpeed == null) {
+            return;
+        }
+        ItemStack held = player.getMainHandItem();
+        float bonus = held.getItem() instanceof ToolItem tool && !(tool instanceof BowItem) && !ToolItem.isBroken(held)
+                ? tool.baseAttackSpeed(held) * wielderSpeedBonus(held, player) : 0.0F;
+        AttributeModifier current = attackSpeed.getModifier(WIELDER_ATTACK_SPEED_ID);
+        if ((current == null ? 0.0 : current.amount()) != bonus) {
+            attackSpeed.removeModifier(WIELDER_ATTACK_SPEED_ID);
+            if (bonus != 0.0F) {
+                attackSpeed.addTransientModifier(
+                        new AttributeModifier(WIELDER_ATTACK_SPEED_ID, bonus, AttributeModifier.Operation.ADD_VALUE));
+            }
+        }
+    }
+
+    /** The player whose tooltips these are, for a {@link Trait#stateLines} that depends on them. Client only. */
+    private static Supplier<Player> tooltipReader = () -> null;
+
+    public static void setTooltipReader(Supplier<Player> reader) {
+        tooltipReader = reader;
+    }
+
+    /** Null on a dedicated server and before a world is joined. */
+    @Nullable
+    static Player tooltipReader() {
+        return tooltipReader.get();
+    }
+
+    /** Asks every worn, unbroken piece for the largest answer among its traits and adds the answers up, to 1 at most. */
+    private static float wornShare(LivingEntity wearer, BiFunction<ItemStack, Trait, Float> ask) {
+        float share = 0.0F;
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack piece = wearer.getItemBySlot(slot);
+            if (piece.isEmpty() || ToolItem.isBroken(piece)) {
+                continue;
+            }
+            float largest = 0.0F;
+            for (Trait trait : of(piece)) {
+                largest = Math.max(largest, ask.apply(piece, trait));
+            }
+            share += largest;
+        }
+        return Math.min(1.0F, share);
+    }
+
+    /** Harmful effects that nothing may end early. Empty here, for packs and other mods to fill. */
+    public static final TagKey<MobEffect> INCURABLE = TagKey.create(Registries.MOB_EFFECT, id("incurable"));
+
+    /**
+     * {@code effect} with the time that the wearer's {@link Trait#harmfulEffectCut} leaves it, called from
+     * {@code LivingEntityMixin} before the effect is applied. A copy, because some callers keep the
+     * instance they hand over. Only a harmful effect that runs out by itself is shortened, and not one in
+     * {@link #INCURABLE}.
+     */
+    public static MobEffectInstance shortenHarmful(LivingEntity wearer, MobEffectInstance effect) {
+        if (effect.getEffect().value().getCategory() != MobEffectCategory.HARMFUL || effect.isInfiniteDuration()
+                || effect.getEffect().value().isInstantaneous() || effect.getEffect().is(INCURABLE)
+                || wearer.level().isClientSide()) {
+            return effect;
+        }
+        float cut = wornShare(wearer, (piece, trait) -> trait.harmfulEffectCut(piece, wearer));
+        if (cut <= 0.0F) {
+            return effect;
+        }
+        return new MobEffectInstance(effect.getEffect(),
+                Math.max(1, Math.round(effect.getDuration() * (1.0F - cut))), effect.getAmplifier(), effect.isAmbient(),
+                effect.isVisible(), effect.showIcon());
+    }
+
+    /**
+     * What is left of the exhaustion of something the wearer did after their {@link Trait#exhaustionCut}.
+     * Called where a player sprints, jumps, swims, attacks or mines ({@code PlayerMixin},
+     * {@code ServerPlayerMixin}, {@code BlockMixin}) and by our own moves. Hunger, a blow taken and natural
+     * healing never ask.
+     */
+    public static float exhaustion(Player wearer, float amount) {
+        return amount <= 0.0F || wearer.level().isClientSide() ? amount
+                : amount * (1.0F - wornShare(wearer, (piece, trait) -> trait.exhaustionCut(piece, wearer)));
+    }
+
+    /**
+     * Whether somebody or something struck: an attacker, a projectile or an explosion. Poison, Wither,
+     * hunger, fire, a fall and drowning are none, and must not be held back: poison and hunger look at the
+     * health that is left to know when to stop, and a part still to come would kill after they did. Magic
+     * that names somebody and nothing that carried it is an effect at work, as our bleeding is.
+     */
+    private static boolean isBlow(DamageSource source) {
+        if (source.is(DamageTypes.INDIRECT_MAGIC) && source.getDirectEntity() == null) {
+            return false;
+        }
+        return source.getEntity() != null || source.getDirectEntity() != null
+                || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION);
+    }
+
+    /** Called from {@code CombatSeams#onDamageWorn}: every {@link Trait#settledDamage}, then every {@link Trait#delayedShare}. */
+    public static float settleWorn(LivingEntity wearer, DamageSource source, float settled) {
+        float damage = settled;
+        int delayTicks = 0;
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack piece = wearer.getItemBySlot(slot);
+            if (piece.isEmpty() || ToolItem.isBroken(piece)) {
+                continue;
+            }
+            for (Trait trait : of(piece)) {
+                damage = trait.settledDamage(piece, wearer, source, settled, damage);
+                delayTicks = Math.max(delayTicks, trait.delayTicks());
+            }
+        }
+        damage = Math.max(0.0F, damage);
+        float delayed = delayTicks > 0 && isBlow(source)
+                ? damage * wornShare(wearer, (piece, trait) -> trait.delayedShare()) : 0.0F;
+        if (delayed > 0.0F) {
+            DamageDebt.owe(wearer, delayed, delayTicks, source.getEntity());
+            damage -= delayed;
+        }
+        return damage;
+    }
+
+    /** Called from {@code CombatSeams#onDamageDealt} once {@code wearer} has survived a blow. */
+    public static void afterHurt(ServerLevel level, LivingEntity wearer, DamageSource source) {
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack piece = wearer.getItemBySlot(slot);
+            if (piece.isEmpty() || ToolItem.isBroken(piece)) {
+                continue;
+            }
+            for (Trait trait : of(piece)) {
+                trait.afterHurt(piece, level, wearer, source);
+            }
+        }
+    }
+
     /** Head to feet, the order {@code CombatSeams#armorPass} walks a wearer's pieces in. */
-    private static final EquipmentSlot[] ARMOR_SLOTS =
+    static final EquipmentSlot[] ARMOR_SLOTS =
             {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private static Identifier id(String path) {

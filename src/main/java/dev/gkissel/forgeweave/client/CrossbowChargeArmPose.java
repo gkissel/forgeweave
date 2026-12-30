@@ -4,16 +4,28 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
+import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
+import dev.gkissel.forgeweave.Forgeweave;
 import dev.gkissel.forgeweave.item.BowItem;
 
 /**
@@ -48,6 +60,7 @@ import dev.gkissel.forgeweave.item.BowItem;
  * client class, so the enum is only ever extended where it is loaded, and {@link #PROXY} resolves
  * its value lazily.
  */
+@EventBusSubscriber(modid = Forgeweave.MODID, value = Dist.CLIENT)
 public final class CrossbowChargeArmPose {
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -86,12 +99,35 @@ public final class CrossbowChargeArmPose {
         return resolved;
     }
 
+    /** How far along a player's crank is, left on their render state because it takes the player to know. */
+    static final ContextKey<Float> CRANK =
+            new ContextKey<>(Identifier.fromNamespaceAndPath(Forgeweave.MODID, "crank"));
+
+    /** Unladen speeds the crank up by the holder's hotbar, which the pose itself cannot see. */
+    @SubscribeEvent
+    static void keepCrank(RegisterRenderStateModifiersEvent event) {
+        event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+            @Override
+            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
+                state.setRenderData(CRANK, chargeProgress(avatar));
+            }
+        });
+    }
+
     /** {@code IArmPoseTransformer#applyTransform}: read the crank's progress, then pose the arms. */
-    private static void apply(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
+    static void apply(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
         // 26.1 hands the transformer a render state, not the entity: the posed arm's own stack and
         // use ticks stand in for LivingEntity#getUseItem/#getTicksUsingItem.
         ItemStack using = state.isUsingItem ? state.getUseItemStackForArm(arm) : ItemStack.EMPTY;
-        animate(model.rightArm, model.leftArm, arm, chargeProgress(using, (int) state.ticksUsingItem(arm)));
+        Float crank = state.getRenderData(CRANK);
+        animate(model.rightArm, model.leftArm, arm,
+                crank != null ? crank : chargeProgress(using, (int) state.ticksUsingItem(arm)));
+    }
+
+    /** {@link #chargeProgress(ItemStack, int)} for what {@code holder} is using, with their own traits' speed in it. */
+    private static float chargeProgress(LivingEntity holder) {
+        ItemStack using = holder.getUseItem();
+        return using.getItem() instanceof BowItem bow ? bow.drawbackProgress(using, holder) : 0.0F;
     }
 
     /**

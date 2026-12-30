@@ -6,6 +6,7 @@
   "mixins": [
     "ArmorSlotMixin",
     "AxeClicksMixin",
+    "BlockMixin",
     "DataComponentHolderMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMixin",
@@ -19,6 +20,7 @@
     "PlayerMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerGameModeMixin",
+    "ServerPlayerMixin",
     "StonecutterMenuMixin",
     "ToolReadingBlocksMixin"
   ],

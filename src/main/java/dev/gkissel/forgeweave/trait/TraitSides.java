@@ -86,6 +86,15 @@ public final class TraitSides {
             Map.entry("dropDestroyChance", TOOL),
             Map.entry("healingMultiplier", ARMOR),
             Map.entry("visibilityMultiplier", ARMOR),
+            // #1735. ForgeweaveTraits#onBreakSpeed, #onPlayerTickPost, BowItem and ShurikenItem.
+            Map.entry("wielderSpeedBonus", TOOL),
+            // #1735's worn-piece walks in ForgeweaveTraits.
+            Map.entry("harmfulEffectCut", ARMOR),
+            Map.entry("exhaustionCut", ARMOR),
+            Map.entry("settledDamage", ARMOR),
+            Map.entry("delayedShare", ARMOR),
+            Map.entry("delayTicks", ARMOR),
+            Map.entry("afterHurt", ARMOR),
             // Only a tooltip line. It shows a state and changes nothing.
             Map.entry("stateLines", Set.of()),
             // #1114's three ranged hooks: BowItem#shoot reads the launcher's, ArrowEntity and
@@ -98,6 +107,7 @@ public final class TraitSides {
     static final Map<String, Set<Side>> SEAM_HOOKS = Map.of(
             "preHit", TOOL,
             "armorPenetration", TOOL,
+            "leastShare", TOOL,
             "onHit", TOOL,
             "postKill", TOOL,
             "knockback", TOOL,
@@ -127,7 +137,8 @@ public final class TraitSides {
      */
     static final Set<Class<?>> HELD_ONLY = Set.of(
             ForgeweaveTraits.SHOCKING.getClass(), ForgeweaveTraits.MOMENTUM.getClass(),
-            ForgeweaveTraits.INSATIABLE.getClass(), ForgeweaveTraits.UNSTABLE_CORE.getClass(), BankedStrike.class);
+            ForgeweaveTraits.INSATIABLE.getClass(), ForgeweaveTraits.UNSTABLE_CORE.getClass(), BankedStrike.class,
+            ReserveCharge.class);
 
     /**
      * {@link #byHooks} per trait instance, because tooltips and the planner's list ask for every trait
