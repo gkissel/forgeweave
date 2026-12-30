@@ -96,6 +96,7 @@ public final class ForgeweaveCasterHubScenes {
         for (BlockPos pos : blocks) {
             scene.world().modifyBlock(pos, state -> state.setValue(CasterPartBlock.WORKING, working), false);
         }
+        scene.world().modifyBlock(CORE, state -> state.setValue(SmelteryControllerBlock.HEATING, working), false);
     }
 
     private ForgeweaveCasterHubScenes() {}
