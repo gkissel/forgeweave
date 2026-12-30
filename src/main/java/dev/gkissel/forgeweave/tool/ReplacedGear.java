@@ -38,6 +38,7 @@ import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -100,6 +101,7 @@ public final class ReplacedGear {
     public static void register(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener(ReplacedGear::onConfigChanged);
         gameBus.addListener(ReplacedGear::onDatapackSync);
+        gameBus.addListener((ServerStoppedEvent event) -> applied = 0); // the next world starts over
         gameBus.addListener(ReplacedGear::onPlayerTick);
         gameBus.addListener(ReplacedGear::onTooltip);
         gameBus.addListener(ReplacedGear::onAttributeTooltip);

@@ -1322,7 +1322,7 @@ A new look costs 1,075 block states and one recipe file.
 - **What counts is a tag**, `forgeweave:replaced_gear`, with one subgroup for each of the four content families. It lists 58 vanilla items one by one, because `#minecraft:pickaxes` and the like also hold our tools.
 - **A family that is off gives its vanilla gear back.** The classic preset has no armor, so vanilla armor works under it. The preset leaves the option itself alone: it is off unless a pack asks for it.
 - **Fake players are left alone** unless `content.replacedGearFakePlayers` is on, so machines keep working.
-- **Armor is never lost.** A worn piece goes to a free slot, else on the ground for its owner alone and without the 5 minute limit. For a player in creative with a full inventory it waits in its slot, without its armor points, because creative deletes what it cannot pick up. That holds for armor worn before the option came on as well.
+- **Armor is never lost.** A worn piece goes to a free slot, else on the ground for its owner alone and without the 5 minute limit. For a player in creative with a full inventory it waits in its slot, without its armor points and enchantments, because creative deletes what it cannot pick up. That holds for armor worn before the option came on as well.
 - **The server tells its clients**, on joining and after each change. NeoForge sends a changed config only to players who join later, and their mining would show another speed than the server's.
 - **Recipes and loot are the pack's.** The wiki has the page.
 
