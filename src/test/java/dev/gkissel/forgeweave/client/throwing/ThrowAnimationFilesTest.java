@@ -55,6 +55,16 @@ class ThrowAnimationFilesTest {
         assertTrue(read("trident").firstPerson().has(ThrowMove.CATCH) && read("trident").firstPerson().has(ThrowMove.REACH));
     }
 
+    /** Without this file Epic Fight draws the hand itself in battle mode, and the animation is never seen there. */
+    @ParameterizedTest
+    @ValueSource(strings = {"francisca", "kunai", "shuriken", "trident"})
+    void epicFightLeavesTheHandToUs(String weapon) throws IOException {
+        Path file = folder().resolveSibling("item_skins").resolve(weapon + ".json");
+        try (Reader reader = Files.newBufferedReader(file)) {
+            assertTrue(JsonParser.parseReader(reader).getAsJsonObject().get("force_vanilla_first_person").getAsBoolean());
+        }
+    }
+
     /** In first person the arm is one block 12 pixels long, and the end with the shoulder must not come into view. */
     @ParameterizedTest
     @ValueSource(strings = {"francisca", "kunai", "shuriken", "trident"})
