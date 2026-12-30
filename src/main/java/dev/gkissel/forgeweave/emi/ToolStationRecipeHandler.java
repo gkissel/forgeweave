@@ -7,6 +7,8 @@ import java.util.stream.IntStream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -14,11 +16,10 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.handler.EmiCraftContext;
 import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
-import dev.emi.emi.api.stack.EmiIngredient;
-import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.Widget;
 
+import dev.gkissel.forgeweave.jei.StationFill;
 import dev.gkissel.forgeweave.menu.ToolStationMenu;
 import dev.gkissel.forgeweave.menu.ToolStationTabs;
 
@@ -116,6 +117,10 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
 
     @Override
     public boolean canCraft(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context) {
+        return hasIngredients(recipe, context) && hasRoom(recipe, context);
+    }
+
+    private boolean hasIngredients(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context) {
         if (recipe.getCategory() == ForgeweaveEmiCategories.LARGE_TOOL_ASSEMBLY && !context.getScreenHandler().isForge()) {
             // Large tools and, since issue #1006, the heavy armor set: Tool Forge only (issue #152).
             return false;
@@ -124,6 +129,25 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
             return modifier.paidWith(context.getInventory()).isPresent();
         }
         return tabFor(recipe) >= 0 && StandardRecipeHandler.super.canCraft(recipe, context);
+    }
+
+    /** Whether what the slots hold now fits in the inventory. EMI drops the rest on the ground. */
+    private boolean hasRoom(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context) {
+        EmiRecipe paid = recipe instanceof ModifierApplicationEmiRecipe modifier
+                ? modifier.paidWith(context.getInventory()).orElse(modifier) : recipe;
+        ToolStationMenu menu = context.getScreenHandler();
+        return StationFill.hasRoom(menu, getCraftingSlots(paid, menu), paid.getInputs().stream()
+                .map(input -> input.getEmiStacks().stream()
+                        .filter(stack -> context.getInventory().inventory.containsKey(stack)).findFirst()
+                        .map(stack -> stack.getItemStack().copyWithCount((int) input.getAmount())).orElse(ItemStack.EMPTY))
+                .toList());
+    }
+
+    @Override
+    public List<ClientTooltipComponent> getTooltip(EmiRecipe recipe, EmiCraftContext<ToolStationMenu> context) {
+        return hasIngredients(recipe, context) && !hasRoom(recipe, context)
+                ? List.of(EmiArt.line(Component.translatable("jei.category.forgeweave.modifier_application.inventory_full")))
+                : StandardRecipeHandler.super.getTooltip(recipe, context);
     }
 
     @Override
@@ -157,22 +181,11 @@ final class ToolStationRecipeHandler implements StandardRecipeHandler<ToolStatio
      * adds to it, and would put 100 redstone in one slot for the second level of haste.
      */
     private EmiCraftContext<ToolStationMenu> withinTheSlots(EmiRecipe paid, EmiCraftContext<ToolStationMenu> context) {
-        List<Slot> slots = getCraftingSlots(paid, context.getScreenHandler());
-        int most = Integer.MAX_VALUE;
-        int loaded = Integer.MAX_VALUE;
-        for (int i = 0; i < paid.getInputs().size(); i++) {
-            EmiIngredient input = paid.getInputs().get(i);
-            if (!input.isEmpty()) {
-                ItemStack held = slots.get(i).getItem();
-                boolean same = input.getEmiStacks().stream().anyMatch(stack -> stack.isEqual(EmiStack.of(held)));
-                int size = input.getEmiStacks().stream()
-                        .mapToInt(stack -> stack.getItemStack().getMaxStackSize()).min().orElse(1);
-                most = Math.min(most, size / (int) input.getAmount());
-                loaded = Math.min(loaded, same ? held.getCount() / (int) input.getAmount() : 0);
-            }
-        }
+        int more = StationFill.roomForMore(paid.getInputs().stream()
+                        .map(input -> input.getEmiStacks().getFirst().getItemStack().copyWithCount((int) input.getAmount())).toList(),
+                getCraftingSlots(paid, context.getScreenHandler()).stream().map(Slot::getItem).toList());
         return new EmiCraftContext<>(context.getScreen(), context.getInventory(), context.getType(),
-                context.getDestination(), Math.min(context.getAmount(), Math.max(0, most - loaded)));
+                context.getDestination(), Math.min(context.getAmount(), more));
     }
 
     /** The tab a recipe is made on: the tool's own for assembly, the repair tab for everything else. */

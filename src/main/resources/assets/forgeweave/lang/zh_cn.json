@@ -2800,6 +2800,7 @@
   "jei.category.forgeweave.melting.processed_ore_multiplier": "标准核心产出：更好的核心能从粉碎矿石和污浊的粉中榨出更多（下界 1.33 倍，末地 1.67 倍，深层 2 倍）。",
   "jei.category.forgeweave.modifier_application": "强化应用",
   "jei.category.forgeweave.modifier_application.exact_count": "数量：%s",
+  "jei.category.forgeweave.modifier_application.inventory_full": "物品栏已满，放不下工作台里的物品",
   "jei.category.forgeweave.modifier_application.level_cap": "等级上限：%s",
   "jei.category.forgeweave.modifier_application.levels": "第 %s-%s 级",
   "jei.category.forgeweave.modifier_application.no_counts": "服务器需要更新版本的 JEI 才能移动这些数量",

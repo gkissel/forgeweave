@@ -104,10 +104,15 @@ final class ModifierApplicationTransferHandler implements IRecipeTransferInfo<To
             IRecipeSlotsView recipeSlotsView, Player player, boolean maxTransfer, boolean doTransfer) {
         IRecipeSlotsView wanted = cost.together()
                 ? payable(container, cost, recipeSlotsView, player) : recipeSlotsView;
+        IRecipeTransferError problem = delegate.transferRecipe(container, cost, wanted, player, maxTransfer, false);
+        if (problem != null) {
+            return problem;
+        }
         if (needsAmounts(wanted) && !serverMovesAmounts()) {
-            IRecipeTransferError problem = delegate.transferRecipe(container, cost, wanted, player, maxTransfer, false);
-            return problem != null ? problem : helper.createUserErrorWithTooltip(
-                    Component.translatable("jei.category.forgeweave.modifier_application.no_counts"));
+            return error("no_counts");
+        }
+        if (!StationFill.hasRoom(container, getRecipeSlots(container, cost), taken(container, wanted))) {
+            return error("inventory_full");
         }
         if (doTransfer) {
             selectRepairTab(container);
@@ -130,6 +135,20 @@ final class ModifierApplicationTransferHandler implements IRecipeTransferInfo<To
             }
         }
         return ways.isEmpty() ? view : only(inputs, ways.getFirst());
+    }
+
+    private IRecipeTransferError error(String reason) {
+        return helper.createUserErrorWithTooltip(
+                Component.translatable("jei.category.forgeweave.modifier_application." + reason));
+    }
+
+    /** What JEI is going to load: of a slot with several items, the first one there is enough of. */
+    private static List<ItemStack> taken(ToolStationMenu container, IRecipeSlotsView view) {
+        return view.getSlotViews(RecipeIngredientRole.INPUT).stream().map(slot -> slot.getItemStacks()
+                .filter(stack -> container.slots.stream().map(Slot::getItem)
+                        .filter(held -> ItemStack.isSameItemSameComponents(held, stack)).mapToInt(ItemStack::getCount).sum()
+                        >= stack.getCount())
+                .findFirst().orElse(ItemStack.EMPTY)).toList();
     }
 
     private static List<ItemStack> stacks(IRecipeSlotsView view) {

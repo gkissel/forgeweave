@@ -2800,6 +2800,7 @@
   "jei.category.forgeweave.melting.processed_ore_multiplier": "Standard Core yield: a better core gives more from crushed ore and dirty dust (Nether 1.33x, End 1.67x, Deep 2x).",
   "jei.category.forgeweave.modifier_application": "Modifier Application",
   "jei.category.forgeweave.modifier_application.exact_count": "Amount: %s",
+  "jei.category.forgeweave.modifier_application.inventory_full": "No room in your inventory for what is in the station",
   "jei.category.forgeweave.modifier_application.level_cap": "Level cap: %s",
   "jei.category.forgeweave.modifier_application.levels": "levels %s-%s",
   "jei.category.forgeweave.modifier_application.no_counts": "The server needs a newer version of JEI to move these amounts",
