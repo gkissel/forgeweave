@@ -188,7 +188,8 @@ public class ArmorPieceItem extends Item {
     /**
      * Upstream {@code ModifiableArmorItem#getAttributeModifiers}: armor, toughness and knockback
      * resistance straight off the stats, each only when positive, and nothing at all while Broken
-     * -- a Broken piece stays equipped and protects nothing (D19).
+     * -- a Broken piece stays equipped and protects nothing (D19). {@link ArmorStats#attributeAmount}
+     * keeps the total of a set from landing just under a whole number.
      */
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
@@ -205,21 +206,24 @@ public class ArmorPieceItem extends Item {
         // #1352: plated's +1 armor rides this line, the way toughness and knockback resistance do below.
         float armor = stats.armor() + ForgeweaveModifiers.armorBonus(stack) + ApotheosisSockets.armorBonus(stack);
         if (armor > 0) {
-            builder.add(Attributes.ARMOR, new AttributeModifier(id, armor, AttributeModifier.Operation.ADD_VALUE), slot);
+            builder.add(Attributes.ARMOR, new AttributeModifier(id, ArmorStats.attributeAmount(armor),
+                    AttributeModifier.Operation.ADD_VALUE), slot);
         }
         // #736: netherite's +1 toughness rides the same attribute line as the plating's own.
         float toughness = stats.toughness() + ForgeweaveModifiers.armorToughnessBonus(stack)
                 + ApotheosisSockets.armorToughnessBonus(stack);
         if (toughness > 0) {
             builder.add(Attributes.ARMOR_TOUGHNESS,
-                    new AttributeModifier(id, toughness, AttributeModifier.Operation.ADD_VALUE), slot);
+                    new AttributeModifier(id, ArmorStats.attributeAmount(toughness),
+                            AttributeModifier.Operation.ADD_VALUE), slot);
         }
         // M4-6 (#681): the knockback resistance modifier's +0.1/level rides the same attribute line.
         float knockbackResistance = stats.knockbackResistance() + ForgeweaveModifiers.knockbackResistanceBonus(stack)
                 + ApotheosisSockets.knockbackResistanceBonus(stack);
         if (knockbackResistance > 0) {
             builder.add(Attributes.KNOCKBACK_RESISTANCE,
-                    new AttributeModifier(id, knockbackResistance, AttributeModifier.Operation.ADD_VALUE), slot);
+                    new AttributeModifier(id, ArmorStats.attributeAmount(knockbackResistance),
+                            AttributeModifier.Operation.ADD_VALUE), slot);
         }
         // #680: the ARMOR traits' attribute modifiers (skyfall, crystalstrike, projectile protection).
         if (heavy) {
