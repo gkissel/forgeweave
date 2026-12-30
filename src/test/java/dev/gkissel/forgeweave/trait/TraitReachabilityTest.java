@@ -641,6 +641,7 @@ class TraitReachabilityTest {
         JsonObject scopes = traits.getAsJsonObject();
         String scope = switch (kind) {
             case HEAD -> "head";
+            case HANDLE -> "handle";
             case SHAFT -> "shaft";
             case PROJECTILE -> "projectile";
             case PLATING, MAILLE -> "armor";

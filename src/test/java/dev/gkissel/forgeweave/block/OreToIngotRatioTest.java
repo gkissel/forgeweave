@@ -34,12 +34,24 @@ class OreToIngotRatioTest {
     }
 
     @Test
-    void loweringTheRatioLowersBothCoreTiersTogether() {
-        // Ratio 1 is upstream's floor: one ore, one ingot -- at the top tier.
+    void loweringTheRatioLowersTheCoreTiersTogether() {
+        // Ratio 1 is upstream's floor: one ore, one ingot -- under a Nether Core.
         assertEquals(MeltingRecipe.VALUE_INGOT,
                 SmelteryControllerBlockEntity.oreAmount(MeltingRecipe.VALUE_INGOT, NETHER, 1.0D));
         assertEquals(108, SmelteryControllerBlockEntity.oreAmount(MeltingRecipe.VALUE_INGOT, STANDARD, 1.0D),
-                "the Standard Core keeps its 3/4-of-the-top-tier share rather than being flattened");
+                "the Standard Core keeps its 3/4 of the Nether Core's share rather than being flattened");
+    }
+
+    /** The numbers in the option's own comment: the value is the Nether Core's, and the rest scale from it. */
+    @Test
+    void theRatioIsWhatANetherCoreGives() {
+        double[] share = {0.75D, 1.0D, 1.25D, 1.5D};
+        for (SmelteryCore core : SmelteryCore.values()) {
+            for (double ratio : new double[] {1.0D, 2.0D, 4.0D}) {
+                assertEquals(share[core.ordinal()] * ratio * MeltingRecipe.VALUE_INGOT, SmelteryControllerBlockEntity.oreAmount(
+                        MeltingRecipe.VALUE_INGOT, core.yieldMultiplier(), ratio), 1.0e-9, core.id() + " at " + ratio);
+            }
+        }
     }
 
     @Test
