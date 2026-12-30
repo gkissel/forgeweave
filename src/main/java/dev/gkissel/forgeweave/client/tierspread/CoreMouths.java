@@ -34,13 +34,13 @@ import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 
 /**
- * The fire in the mouth of a formed core and of the seared furnace: embers while it is idle, and a fire that
- * glows in the dark while it heats ({@link SmelteryControllerBlock#HEATING}). It lights nothing around it.
+ * The fire in the mouth of a formed core and of the seared furnace: embers that glow faintly while it is idle, and a
+ * fire at full light while it heats ({@link SmelteryControllerBlock#HEATING}). It lights nothing around it.
  *
  * <p>The mouth is where the lit front of a core is brighter than the dark one, so this needs no art of its own and
  * follows the Legacy set and resource packs. Its pixels are drawn a second time in front of the block, from the lit
- * front: over the dark front and dimmed for embers, over the lit one and at full light for a fire. The blockstates
- * and models know nothing of it.
+ * front: over the dark front and dimmed for embers, over the lit one for a fire. Both are at full light, so they look
+ * the same by day and at night. The blockstates and models know nothing of it.
  *
  * <p>This comes before {@link IdleBricks}, which then moves these pixels with the rest of the front.
  */
@@ -48,8 +48,8 @@ import dev.gkissel.forgeweave.block.SmelteryControllerBlock;
 public final class CoreMouths {
     /** How far the fire is in front of the block, in blocks. In the same plane the two flicker when seen at an angle. */
     private static final float LIFT = 0.1F / 16;
-    /** How much of the fire's color is left in embers. */
-    private static final float EMBERS = 0.42F;
+    /** How bright embers are beside a fire. */
+    private static final float EMBERS = 0.4F;
     /** By how much one of a pixel's channels has to be brighter to be fire and not the stone around it. */
     private static final int BRIGHTER = 16;
     /** How bright the brightest channel of a fire's darkest pixel is. */
@@ -103,7 +103,7 @@ public final class CoreMouths {
         }
         int[] mouth = mouth(front.getSprite().contents(), darkFront.getFirst().getSprite().contents());
         List<BakedQuad> fire = new ArrayList<>();
-        PixelRects.consume(mouth, (x0, y0, x1, y1, value) -> fire.add(part(front, x0, y0, x1, y1, heats)));
+        PixelRects.consume(mouth, (x0, y0, x1, y1, value) -> fire.add(part(front, x0, y0, x1, y1, heats ? 1 : EMBERS)));
         BakedModel under = heats ? lit : dark;
         SimpleBakedModel.Builder model = new SimpleBakedModel.Builder(under.useAmbientOcclusion(), under.usesBlockLight(), under.isGui3d(),
                 under.getTransforms(), ItemOverrides.EMPTY).particle(under.getParticleIcon());
@@ -165,7 +165,7 @@ public final class CoreMouths {
     }
 
     /** A rectangle of a full face, in pixels from its texture's top left corner, a little in front of it. */
-    private static BakedQuad part(BakedQuad face, int x0, int y0, int x1, int y1, boolean glows) {
+    private static BakedQuad part(BakedQuad face, int x0, int y0, int x1, int y1, float bright) {
         TextureAtlasSprite sprite = face.getSprite();
         int[] from = face.getVertices();
         float[][] corners = new float[4][];
@@ -175,6 +175,7 @@ public final class CoreMouths {
             corners[corner[i]] = new float[] {Float.intBitsToFloat(from[at]), Float.intBitsToFloat(from[at + 1]), Float.intBitsToFloat(from[at + 2])};
         }
         int[] to = from.clone();
+        int level = Math.round(255 * bright);
         int[] out = {face.getDirection().getStepX(), face.getDirection().getStepY(), face.getDirection().getStepZ()};
         for (int i = 0; i < 4; i++) {
             int at = i * VERTEX;
@@ -186,13 +187,9 @@ public final class CoreMouths {
             }
             to[at + UV] = Float.floatToRawIntBits(sprite.getU(u));
             to[at + UV + 1] = Float.floatToRawIntBits(sprite.getV(v));
-            if (glows) {
-                to[at + LIGHT] = LightTexture.FULL_BRIGHT;
-            } else {
-                int level = Math.round(255 * EMBERS);
-                to[at + COLOR] = 0xFF000000 | level << 16 | level << 8 | level;
-            }
+            to[at + LIGHT] = LightTexture.FULL_BRIGHT;
+            to[at + COLOR] = 0xFF000000 | level << 16 | level << 8 | level;
         }
-        return new BakedQuad(to, face.getTintIndex(), face.getDirection(), sprite, face.isShade() && !glows, face.hasAmbientOcclusion() && !glows);
+        return new BakedQuad(to, face.getTintIndex(), face.getDirection(), sprite, false, false);
     }
 }

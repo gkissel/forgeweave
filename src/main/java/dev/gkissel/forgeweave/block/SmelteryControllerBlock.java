@@ -58,7 +58,7 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
      * Whether the core has just spent fuel or energy on heat, for its own items or for a Caster in its walls:
      * the energized tank's {@link EnergizedTankBlock#HEATING}, for the core. While it is set the core puffs flames
      * and the fire in its mouth glows in the dark ({@code client.tierspread.CoreMouths}); a formed core without it
-     * only shows embers.
+     * only shows embers, which glow faintly.
      * It is a look: {@link SmelteryControllerBlockEntity#syncLook()} keeps it current and nothing may react to it.
      */
     public static final BooleanProperty HEATING = EnergizedTankBlock.HEATING;
@@ -218,8 +218,14 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
         switch (core) {
             case END -> spawnFrontParticle(level, ParticleTypes.DRAGON_BREATH, state.getValue(FACING), x, y, z, 0.52, side);
             case DEEP -> spawnFrontParticle(level, ParticleTypes.SCULK_SOUL, state.getValue(FACING), x, y, z, 0.52, side);
-            default -> spawnFireParticles(level, state.getValue(FACING), x, y, z, 0.52, side);
+            default -> spawnFireParticles(level, state.getValue(FACING), x, y, z, 0.52, side,
+                    burnsBlue(state) ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME);
         }
+    }
+
+    /** Whether this is a Nether Core with the blue fire. */
+    static boolean burnsBlue(BlockState core) {
+        return core.hasProperty(HOT) && core.getValue(HOT);
     }
 
     /** One {@code particle} at the same spot {@link #spawnFireParticles} puts its pair. */
@@ -235,10 +241,15 @@ public class SmelteryControllerBlock extends HorizontalDirectionalBlock implemen
      * other subclass of upstream's abstract controller.
      */
     static void spawnFireParticles(Level level, Direction facing, double x, double y, double z, double front, double side) {
+        spawnFireParticles(level, facing, x, y, z, front, side, ParticleTypes.FLAME);
+    }
+
+    private static void spawnFireParticles(Level level, Direction facing, double x, double y, double z, double front, double side,
+            ParticleOptions flame) {
         double px = x + offsetAlong(facing, front, side);
         double pz = z + offsetAcross(facing, front, side);
         level.addParticle(ParticleTypes.SMOKE, px, y, pz, 0.0, 0.0, 0.0);
-        level.addParticle(ParticleTypes.FLAME, px, y, pz, 0.0, 0.0, 0.0);
+        level.addParticle(flame, px, y, pz, 0.0, 0.0, 0.0);
     }
 
     /** The X offset of upstream's per-facing switch: {@code front} for WEST/EAST, {@code side} for NORTH/SOUTH. */
