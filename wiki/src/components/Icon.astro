@@ -4,4 +4,4 @@ import { url } from '../lib/data';
 interface Props { src: string | null | undefined; size?: number; alt?: string; block?: boolean }
 const { src, size = 32, alt = '' } = Astro.props;
 ---
-{src && <img class="px" src={url(src)} width={size} height={size} alt={alt} loading="lazy" decoding="async" />}
+{src && <img class:list={[{ px: !src.startsWith('/items/') }]} src={url(src)} width={size} height={size} alt={alt} loading="lazy" decoding="async" />}

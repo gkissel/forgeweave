@@ -17,7 +17,8 @@ pnpm build    # writes dist/
 ## Where the pages come from
 
 - `scripts/extract.mjs` finds the newest `mc<version>-v<version>` tag of every Minecraft version, unpacks the mod's data from those tags and writes `src/data/generated/`. It never reads the working tree, so the site shows what is released.
-- `scripts/icons.mjs` draws every picture from the mod's textures. A model that asks for a texture of another namespace gets no picture, so no Mojang texture gets in.
+- `scripts/icons.mjs` puts the pictures of tools, armor and materials together from the mod's textures.
+- `public/items/` has pictures of items and blocks taken in the running game, vanilla ones included. `src/data/pictures.json` lists where each one comes from. No Mojang texture file goes into the repository.
 - `src/pages/` has the generated pages: materials, traits, modifiers, tools, armor, smeltery, levels, config and compatible mods. Their longer texts are the guide book's, read by lang key.
 - `src/content/docs/` has the pages written by hand: home, getting started, tool planner, addons, Fabric, FAQ, download and credits.
 - `scripts/check.mjs` runs after the build and checks every link, anchor and picture.
@@ -29,9 +30,19 @@ When a material has other numbers on one Minecraft version, its page shows both.
 ## Files to edit by hand
 
 - `src/data/names.json`: names of vanilla items that differ from their id, of tags and of other mods.
-- `src/data/settings.json`: the reference version (the one with the most content), the recipes shown, and modifiers whose lang bullets do not state levels or slots.
+- `src/data/settings.json`: the reference version (the one with the most content), the recipes shown, which items stand for a tag such as `minecraft:logs`, the extra item pictures of the home page, and modifiers whose lang bullets do not state levels or slots.
 
 A new Minecraft version shows up by itself once it has a release tag.
+
+## Pictures of items
+
+When a page shows an item that has no picture yet, the build prints a warning, and the page shows our own texture or the name instead. To take the missing pictures, run this on a machine with Java and `sway` or `xvfb-run`:
+
+```sh
+pnpm pictures   # about 4 minutes, opens no window
+```
+
+It starts the mod's screenshot harness, draws every item the way an inventory slot does, and fills `public/items/` again. Commit the result.
 
 ## Address
 

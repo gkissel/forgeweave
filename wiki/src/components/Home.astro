@@ -2,18 +2,19 @@
 import { Image } from 'astro:assets';
 import wordmark from '../assets/wordmark.png';
 import Icon from './Icon.astro';
+import Tiers from './Tiers.astro';
 import { home, meta, smeltery, url } from '../lib/data';
 const c = meta.counts;
 const start = [
 	{ href: '/getting-started/', icon: '/icons/home/pickaxe.png', title: 'Getting started', text: 'First pickaxe, first smeltery, first armor' },
-	{ href: '/smeltery/', icon: '/icons/items/nether_core.png', title: 'Smeltery', text: 'Four cores, fuels, casting and alloys' },
-	{ href: '/materials/', icon: '/icons/items/manyullyn_ingot.png', title: `${c.materials} materials`, text: 'Sort by stats, filter by mod and level' },
+	{ href: '/smeltery/', icon: '/items/forgeweave_nether_core.png', title: 'Smeltery', text: 'Four cores, fuels, casting and alloys' },
+	{ href: '/materials/', icon: '/items/forgeweave_manyullyn_ingot.png', title: `${c.materials} materials`, text: 'Sort by stats, filter by mod and level' },
 	{ href: '/tools/', icon: '/icons/home/hammer.png', title: `${c.tools} tools and weapons`, text: 'Parts, station and what each one does' },
 	{ href: '/armor/', icon: '/icons/armor/chestplate.png', title: 'Armor', text: 'Light and heavy, from any head material' },
 	{ href: '/modifiers/', icon: '/icons/modifiers/haste.png', title: `${c.modifiers} modifiers`, text: 'Items, levels, slots and conflicts' },
 	{ href: '/traits/', icon: '/icons/modifiers/necrotic.png', title: `${c.traits} traits`, text: 'What they do and who has them' },
-	{ href: '/compatible-mods/', icon: '/icons/items/caster_hub.png', title: 'Compatible mods', text: `Materials from ${c.mods} mods, and more` },
-	{ href: '/addons/', icon: '/icons/items/modifier_worktable.png', title: 'For modpacks', text: 'Datapacks, KubeJS, options and the API' },
+	{ href: '/compatible-mods/', icon: '/items/forgeweave_caster_hub.png', title: 'Compatible mods', text: `Materials from ${c.mods} mods, and more` },
+	{ href: '/addons/', icon: '/items/forgeweave_modifier_worktable.png', title: 'For modpacks', text: 'Datapacks, KubeJS, options and the API' },
 ];
 ---
 <div class="home not-content">
@@ -36,12 +37,8 @@ const start = [
 
 	<section>
 		<h2 class="pixel">One ore, more metal</h2>
-		<p>The core in the wall decides how much an ore gives. Upgrade it by pouring a new fluid over it, and the whole smeltery changes with it.</p>
-		<div class="tiers">
-			{smeltery.cores.map((core) => (
-				<figure><img src={url(core.picture)} width="400" height="344" alt={`Smeltery with the ${core.name}`} loading="lazy" /><figcaption><b>{core.name.replace(' Core', '')}</b><strong>{core.ingots} ingots per ore</strong></figcaption></figure>
-			))}
-		</div>
+		<p>The core in the wall decides how much an ore gives. Upgrade it by pouring a new fluid over it, and the whole smeltery changes with it. In each picture, 10 ore went in.</p>
+		<Tiers />
 	</section>
 </div>
 <style is:global>

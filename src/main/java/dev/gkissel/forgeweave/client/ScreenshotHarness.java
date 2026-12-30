@@ -602,7 +602,7 @@ public final class ScreenshotHarness {
         FIRE_BOW_SETUP, FIRE_BOW_DRAW, FIRE_BOW_CHECK,
         OPEN_SCREEN, SETTLE_SCREEN, OPEN_PLANNER, SETTLE_PLANNER, OPEN_BOOK, SETTLE_BOOK, OPEN_PONDER, SETTLE_PONDER,
         OPEN_JEI, SETTLE_JEI, TWO_HANDED, DRYING_RACK, AOE_PREVIEW, SMALL_GADGETS, BROWNSTONE, NIGHT_VISION,
-        DECORATIVE_SEARED, SEARED_LOOKS, WORN_FINISH, DONE
+        DECORATIVE_SEARED, SEARED_LOOKS, WORN_FINISH, WIKI_PICTURES, DONE
     }
 
     /** Ceiling on waiting for a Ponder scene's finished frame; the longest scene runs about 900 ticks. */
@@ -638,6 +638,8 @@ public final class ScreenshotHarness {
     private static final String BOOK_ONLY_PROPERTY = "forgeweave.screenshot_harness_book_only";
     /** Opt-in, {@code -PharnessDryingRackOnly}: capture the Drying Rack and its foods and exit. */
     private static final String DRYING_RACK_ONLY_PROPERTY = "forgeweave.screenshot_harness_drying_rack_only";
+    /** Opt-in, {@code -PharnessWikiPictures=<list>}: draw the items the wiki shows and exit. */
+    private static final String WIKI_PICTURES_PROPERTY = "forgeweave.screenshot_harness_wiki_pictures";
     /** Opt-in, {@code -PharnessSmallGadgetsOnly}: capture the small gadgets placed in the world and exit. */
     private static final String SMALL_GADGETS_ONLY_PROPERTY = "forgeweave.screenshot_harness_small_gadgets_only";
     /** Opt-in, {@code -PharnessNightVisionOnly}: capture the Night Vision helmet in a dark room and exit. */
@@ -901,6 +903,12 @@ public final class ScreenshotHarness {
                     advance(Stage.DONE);
                 }
             }
+            case WIKI_PICTURES -> {
+                if (WikiPictureHarnessCaptures.tick(mc, origin, outputDir(mc), ScreenshotHarness::failCheck)) {
+                    finishHarness(mc);
+                    advance(Stage.DONE);
+                }
+            }
             case SMALL_GADGETS -> {
                 if (SmallGadgetHarnessCaptures.tick(mc, origin, ScreenshotHarness::failCheck)) {
                     finishHarness(mc);
@@ -1098,6 +1106,11 @@ public final class ScreenshotHarness {
         if (Boolean.getBoolean(SEARED_LOOKS_ONLY_PROPERTY)) {
             mc.setScreen(null);
             advance(Stage.SEARED_LOOKS);
+            return;
+        }
+        if (System.getProperty(WIKI_PICTURES_PROPERTY) != null) {
+            mc.setScreen(null);
+            advance(Stage.WIKI_PICTURES);
             return;
         }
         if (Boolean.getBoolean(DRYING_RACK_ONLY_PROPERTY)) {
@@ -2604,7 +2617,7 @@ public final class ScreenshotHarness {
     }
 
     /** As above with the head material chosen by the caller -- #236's wall builds one per material. */
-    private static ItemStack assembleForDisplay(ServerPlayer player, Item weapon, String headMaterial) {
+    static ItemStack assembleForDisplay(ServerPlayer player, Item weapon, String headMaterial) {
         return ToolAssemblyRecipes.entryFor(new ItemStack(weapon))
                 .flatMap(entry -> ToolAssemblyRecipes.assemble(player.registryAccess(), entry,
                         entry.constants().parts().stream()

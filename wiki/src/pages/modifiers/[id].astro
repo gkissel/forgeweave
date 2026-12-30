@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BookText from '../../components/BookText.astro';
 import Icon from '../../components/Icon.astro';
+import Slot from '../../components/Slot.astro';
 import Versions from '../../components/Versions.astro';
 import { modifiers, url } from '../../lib/data';
 import { ROMAN } from '../../lib/traits';
@@ -33,7 +34,7 @@ const ladder = m.recipes.length > 2;
 		{m.recipes.map((r, i) => (
 			<ul class="reagents">
 				{ladder && <li class="step">Level {ROMAN[i + 1]}</li>}
-				{r.options.map((o, n) => <li>{n > 0 && <em>{r.all ? 'and' : 'or'}</em>}<Icon src={o.icon} size={32} />{o.count} × {o.name}{o.units > 1 && (m.id === 'overslime' ? <small> refills {o.units}</small> : <small> each counts as {o.units}</small>)}</li>)}
+				{r.options.map((o, n) => <li>{n > 0 && <em>{r.all ? 'and' : 'or'}</em>}<Slot item={o} /><span>{o.count > 1 && `${o.count} × `}{o.name}{o.units > 1 && (m.id === 'overslime' ? <small>refills {o.units}</small> : <small>each counts as {o.units}</small>)}</span></li>)}
 			</ul>
 		))}
 		{!ladder && m.recipes.length > 1 && <p>Either of the two works.</p>}
@@ -46,8 +47,10 @@ const ladder = m.recipes.length > 2;
 </StarlightPage>
 <style>
 	.reagents { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
-	.reagents li { margin: 0; display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.7rem; background: var(--fw-panel); border: 2px solid var(--fw-line); }
+	.reagents { --slot: 4.375rem; }
+	.reagents li { margin: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.8rem 0.4rem 0.4rem; background: var(--fw-panel); border: 2px solid var(--fw-line); }
 	.reagents .step { background: var(--fw-ember); color: #fff; border-color: var(--fw-ember); }
 	.reagents :is(em, small, img) { margin: 0; }
+	small { display: block; }
 	em, small { color: var(--sl-color-gray-3); font-style: normal; }
 </style>

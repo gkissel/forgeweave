@@ -1,7 +1,12 @@
 {
   "reference": "1.21.1",
   "recipes": [
+    "pattern_blank",
+    "guide_book",
     "grout",
+    "seared_bricks",
+    "seared_tank",
+    "seared_drain",
     "stencil_table",
     "part_builder",
     "tool_station",
@@ -53,5 +58,39 @@
   },
   "madeWith": {
     "atomic_matter_alloy": "Made in Mekanism's Antiprotonic Nucleosynthesizer, so you need Mekanism to get it."
-  }
+  },
+  "tagExamples": {
+    "minecraft:logs": [
+      "minecraft:oak_log",
+      "minecraft:spruce_log",
+      "minecraft:birch_log",
+      "minecraft:cherry_log"
+    ],
+    "c:stones": [
+      "minecraft:stone",
+      "minecraft:andesite",
+      "minecraft:diorite",
+      "minecraft:granite"
+    ],
+    "c:glass_blocks": [
+      "minecraft:glass",
+      "minecraft:tinted_glass",
+      "forgeweave:clear_glass"
+    ],
+    "minecraft:leaves": [
+      "minecraft:oak_leaves",
+      "minecraft:spruce_leaves",
+      "minecraft:birch_leaves",
+      "minecraft:cherry_leaves"
+    ],
+    "minecraft:bamboo_blocks": [
+      "minecraft:bamboo_block"
+    ]
+  },
+  "morePictures": [
+    "forgeweave:nether_core",
+    "forgeweave:manyullyn_ingot",
+    "forgeweave:caster_hub",
+    "forgeweave:modifier_worktable"
+  ]
 }
