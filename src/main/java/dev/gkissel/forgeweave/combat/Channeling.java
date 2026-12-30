@@ -14,6 +14,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 
 import net.neoforged.neoforge.event.EventHooks;
 
@@ -34,8 +36,6 @@ public record Channeling(float chance) implements CombatSeam {
 
     public static final float DAMAGE = 5.0F;
     public static final int JAB_TICKS = 40;
-    /** Blocks within which players see and hear the bolt, as far as vanilla sends one. */
-    private static final double SEEN_WITHIN = 256.0;
 
     /** The last jab of each attacker that called lightning, in game time. Server thread only. */
     private static final Map<LivingEntity, Long> LAST_JAB = new MapMaker().weakKeys().makeMap();
@@ -53,6 +53,7 @@ public record Channeling(float chance) implements CombatSeam {
     /**
      * Lightning on {@code target}. The bolt never joins the level: vanilla's own would power a lightning rod
      * and scrape the copper under it even when it is only for show. Clients get it and play it by themselves.
+     * Only those that have the chunk: any other would keep the bolt, and play it when the chunk arrives.
      *
      * <p>{@code EntityStruckByLightningEvent} is posted as for any strike, and a mod that cancels it, one
      * that protects an area for example, keeps the target from all of it.
@@ -69,8 +70,9 @@ public record Channeling(float chance) implements CombatSeam {
         if (attacker instanceof ServerPlayer player) {
             bolt.setCause(player);
         }
-        level.getServer().getPlayerList().broadcast(null, bolt.getX(), bolt.getY(), bolt.getZ(), SEEN_WITHIN,
-                level.dimension(), new ClientboundAddEntityPacket(bolt, 0, bolt.blockPosition()));
+        ClientboundAddEntityPacket packet = new ClientboundAddEntityPacket(bolt, 0, bolt.blockPosition());
+        level.getChunkSource().chunkMap.getPlayers(new ChunkPos(bolt.blockPosition()), false)
+                .forEach(player -> player.connection.send(packet));
         if (EventHooks.onEntityStruckByLightning(target, bolt)) {
             return;
         }
@@ -82,6 +84,10 @@ public record Channeling(float chance) implements CombatSeam {
             target.thunderHit(level, bolt);
             target.setInvulnerable(invulnerable);
             target.setRemainingFireTicks(fire);
+        }
+        if (attacker instanceof Player player) {
+            // The hit that called this only says so once it is over, and the lightning may kill before that.
+            target.setLastHurtByPlayer(player);
         }
         SecondaryDamage.deal(target, level.damageSources().lightningBolt(), DAMAGE);
     }

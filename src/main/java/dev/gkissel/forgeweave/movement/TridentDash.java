@@ -33,7 +33,8 @@ import dev.gkissel.forgeweave.item.TridentItem;
  * ticks, so it is a leap and not a way to fly.
  *
  * <p>The player's own client moves them, as in vanilla, and the server runs the same code for the cost and
- * for everybody else. Whoever it runs into takes the damage of a throw, as with vanilla's. Whatever Depth Strider does to a swimmer waits until the spin is over.
+ * for everybody else. Whoever it runs into takes the damage of a throw, as with vanilla's. Whatever
+ * Depth Strider does to a swimmer waits until the spin is over.
  */
 public final class TridentDash {
 
@@ -63,19 +64,24 @@ public final class TridentDash {
     /**
      * How far along the spin of a dash is. Only the server knows for sure ({@code isAutoSpinAttack}). The
      * client that moves the player hears of it a few ticks later, and until then takes the spin for granted.
+     * It hears of the end late too, so a dash right after another starts with the last one's spin still on.
      */
     static final class Spin {
         private final int began;
+        private boolean last;
         private boolean confirmed;
         private boolean over;
 
-        Spin(int began) {
+        /** @param last whether what {@code isAutoSpinAttack} says is still about the dash before this one */
+        Spin(int began, boolean last) {
             this.began = began;
+            this.last = last;
         }
 
         /** @param now the player's own ticks, and {@code spinning} what {@code isAutoSpinAttack} says in this one */
         boolean isOn(int now, boolean spinning) {
-            confirmed |= spinning;
+            last &= spinning;
+            confirmed |= spinning && !last;
             over |= confirmed && !spinning || now - began > SPIN_TICKS;
             return !over;
         }
@@ -114,8 +120,9 @@ public final class TridentDash {
         }
         Vec3 push = player.getLookAngle().scale(speed);
         player.push(push.x, push.y, push.z);
+        boolean last = player.level().isClientSide && player.isAutoSpinAttack();
         player.startAutoSpinAttack(SPIN_TICKS, damage, trident);
-        Spin spin = new Spin(player.tickCount);
+        Spin spin = new Spin(player.tickCount, last);
         spin.isOn(player.tickCount, player.isAutoSpinAttack()); // The server knows at once.
         DASHES.put(player, spin);
         if (player.onGround()) {
