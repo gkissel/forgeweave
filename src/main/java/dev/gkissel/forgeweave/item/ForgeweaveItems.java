@@ -502,6 +502,9 @@ public final class ForgeweaveItems {
     // #1261: the spear. Its own class for the reach attribute alone -- see SpearItem.
     public static final DeferredItem<ToolItem> TOOL_SPEAR =
             ITEMS.registerItem("spear", SpearItem::new, new Item.Properties().stacksTo(1));
+    // #1326: the trident, a Tool Forge weapon that is thrown whole. See TridentItem.
+    public static final DeferredItem<ToolItem> TOOL_TRIDENT =
+            ITEMS.registerItem("trident", TridentItem::new, new Item.Properties().stacksTo(1));
 
     /**
      * The cleaver (docs/SCOPE.md M3 issue #158): a Tool Forge-tier weapon whose whole point is its

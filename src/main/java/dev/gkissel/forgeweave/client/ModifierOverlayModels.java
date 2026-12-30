@@ -48,6 +48,7 @@ import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.item.SpearItem;
+import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
@@ -129,7 +130,7 @@ public final class ModifierOverlayModels {
     private static final Map<CacheKey, BakedModel> COMPOSED = new ConcurrentHashMap<>();
     private static final Map<FinishKey, BakedModel> FINISHED = new ConcurrentHashMap<>();
     private static final Map<PartFinishKey, BakedModel> FINISHED_PARTS = new ConcurrentHashMap<>();
-    /** The in-hand shape of a spear's icon model ({@link SpearHeldModel}), by that model. */
+    /** The in-hand shape of a spear's or trident's icon model, by that model. */
     private static final Map<BakedModel, BakedModel> HELD = new ConcurrentHashMap<>();
     private static final Map<BakedModel, BakedModel> LONG_SHAFTS = new ConcurrentHashMap<>();
 
@@ -232,6 +233,10 @@ public final class ModifierOverlayModels {
                     boolean solid = tool.equals(ToolConstants.SHIELD.id());
                     resolved = COMPOSED.computeIfAbsent(new CacheKey(base, overlays, ammoModel, stage, ammoColor(ammo, 0)),
                             cacheKey -> compose(base, overlays, ammoModel, ammo, ammoPosition, solid));
+                }
+                if (stack.getItem() instanceof TridentItem) { // #1326
+                    return TridentHeldModel.inHand(resolved, HELD.computeIfAbsent(resolved, TridentHeldModel::of),
+                            entity, stack);
                 }
                 // #1261: a spear is longer in the hand than on its icon.
                 return stack.getItem() instanceof SpearItem
@@ -662,7 +667,7 @@ public final class ModifierOverlayModels {
         return false;
     }
 
-    private static TextureAtlasSprite blockAtlasSprite(ResourceLocation sprite) {
+    static TextureAtlasSprite blockAtlasSprite(ResourceLocation sprite) {
         return Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(sprite);
     }
 

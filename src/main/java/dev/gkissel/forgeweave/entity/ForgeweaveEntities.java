@@ -72,6 +72,16 @@ public final class ForgeweaveEntities {
                             .updateInterval(20)
                             .build("arrow"));
 
+    /** The thrown trident (issue #1326), sized and tracked like vanilla's. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownToolEntity>> TRIDENT =
+            ENTITY_TYPES.register("trident",
+                    () -> EntityType.Builder.<ThrownToolEntity>of(ThrownToolEntity::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F)
+                            .eyeHeight(0.13F)
+                            .clientTrackingRange(4)
+                            .updateInterval(20)
+                            .build("trident"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<IndestructibleItemEntity>> INDESTRUCTIBLE_ITEM =
             ENTITY_TYPES.register("indestructible_item",
                     () -> EntityType.Builder.<IndestructibleItemEntity>of(IndestructibleItemEntity::new, MobCategory.MISC)

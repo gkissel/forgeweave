@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:loyalty",
+  "reagent": {
+    "item": "minecraft:ender_eye"
+  },
+  "cost": 4,
+  "max_level": 3
+}

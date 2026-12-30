@@ -70,6 +70,8 @@ public final class ForgeweaveBlockEntityRenderers {
         event.registerEntityRenderer(ForgeweaveEntities.INDESTRUCTIBLE_ITEM.get(), ItemEntityRenderer::new);
         // #448 -- the thrown shuriken, drawn as its own item model spinning flat (ShurikenRenderer).
         event.registerEntityRenderer(ForgeweaveEntities.SHURIKEN.get(), ShurikenRenderer::new);
+        // #1326 -- the thrown trident, drawn as long as it is in a hand (ThrownToolRenderer).
+        event.registerEntityRenderer(ForgeweaveEntities.TRIDENT.get(), ThrownToolRenderer::new);
         // #653 -- the fired material arrow, its item model heading the way it flies (ArrowRenderer).
         event.registerEntityRenderer(ForgeweaveEntities.ARROW.get(), ArrowRenderer::new);
         // #451 (parity audit T20) -- the blue slime, vanilla's slime drawn over upstream's greyscale
