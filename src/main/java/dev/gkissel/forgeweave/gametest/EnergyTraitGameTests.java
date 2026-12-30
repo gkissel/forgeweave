@@ -139,7 +139,7 @@ public class EnergyTraitGameTests {
     }
 
     /** {@code forgeweave:solar_recharge}: fills at the stated rate in daylight, not underground or at night. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", timeoutTicks = 1200)
     public static void solarRechargeFillsInDaylightNotUndergroundOrAtNight(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -155,8 +155,8 @@ public class EnergyTraitGameTests {
                     "expected 2 FE gained on one daylight tick under open sky, got " + afterDaylight);
 
             helper.setBlock(new BlockPos(2, 6, 2), Blocks.STONE);
-            // Sky light updates off the server thread, so give a busy CI runner time to see the roof.
-            helper.runAfterDelay(40, () -> {
+            // Sky light updates off the server thread, and a busy CI runner may take any time to see the roof.
+            whenDark(helper, player.blockPosition(), () -> {
                 pickaxe.getItem().inventoryTick(pickaxe, level, player, null);
                 int underRoof = EnergyBuffer.stored(pickaxe);
                 helper.assertTrue(underRoof == afterDaylight,
@@ -172,6 +172,16 @@ public class EnergyTraitGameTests {
                     helper.succeed();
                 });
             });
+        });
+    }
+
+    private static void whenDark(GameTestHelper helper, BlockPos pos, Runnable then) {
+        helper.runAfterDelay(5, () -> {
+            if (helper.getLevel().canSeeSky(pos)) {
+                whenDark(helper, pos, then);
+            } else {
+                then.run();
+            }
         });
     }
 
