@@ -18,7 +18,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import dev.gkissel.forgeweave.api.combat.CombatHit;
+import dev.gkissel.forgeweave.combat.ProjectileReflect;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
+import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.MaterialArrowItem;
@@ -121,10 +123,14 @@ public final class DamageXpLedger {
      *
      * <p>The arrow that hits is a copy, so its XP goes to the arrows it was shot from, which the shooter
      * has to be carrying. A punch with a stack of arrows is a melee hit like any other.
+     *
+     * <p>A thrown tool (issue #1326) earns like a swing, and its XP goes on the tool in the air. One that a
+     * battlesign sent back earns nothing: the blow is not its thrower's.
      */
     public static void afterMeleeHit(CombatHit hit, float damage) {
-        boolean ammo = hit.weapon().getItem() instanceof AmmoToolItem;
-        if ((hit.isProjectile() && !ammo) || damage <= 0.0F
+        boolean earns = hit.weapon().getItem() instanceof AmmoToolItem
+                || hit.source().getDirectEntity() instanceof ThrownToolEntity thrown && !ProjectileReflect.isReflected(thrown);
+        if ((hit.isProjectile() && !earns) || damage <= 0.0F
                 || !ForgeweaveConfig.enabled(ForgeweaveConfig.TOOL_LEVELING)) {
             return;
         }
@@ -183,7 +189,8 @@ public final class DamageXpLedger {
      * Upstream's {@code distributeXpToPlayerForTool}, one scan instead of two -- see the class
      * javadoc on tool identity. The inventory's container view spans the main slots, the armor slots
      * and the offhand, so a tool that has been swapped anywhere the player still carries it is
-     * found; one they have dropped or stored is not, exactly as upstream.
+     * found; one they have dropped or stored is not, exactly as upstream. One they have thrown is, as long
+     * as it is loaded.
      */
     private static void pay(Player player, UUID toolId, float damage) {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
@@ -191,6 +198,12 @@ public final class DamageXpLedger {
             if (toolId.equals(stack.get(ForgeweaveDataComponents.TOOL_ID.get()))) {
                 ToolLeveling.addXp(stack, Math.round(damage), player instanceof ServerPlayer server ? server : null);
                 return;
+            }
+        }
+        if (player instanceof ServerPlayer server) {
+            ThrownToolEntity thrown = ThrownToolEntity.find(server.level().getServer(), toolId);
+            if (thrown != null) {
+                ToolLeveling.addXp(thrown.tool(), Math.round(damage), server);
             }
         }
     }

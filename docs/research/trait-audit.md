@@ -460,6 +460,7 @@ reaches armor and none is meant to.
 | `damage_ramp` | katana | +10% per landed hit to +75%, lapsing after 5s | yes | ok |
 | `beheading` | cleaver | tooltip-only: its level is summed into the beheading modifier's one roll | yes | ok |
 | `puncture` | halberd | every hit ignores 40% of the target's armor points, added to Focused (#1261) | yes | ok |
+| `tidal` | trident | +20% while either side is wet, a jab within 1 block deals 20% less, and the throw on right click (#1326) | yes | ok |
 | `smash` | warmace | tooltip-only: vanilla's own mace fall damage and safe landing | yes | ok |
 
 Disabling a raised shield is not an innate. The item tag `forgeweave:disables_shields` lists the tools that do it, and the tooltip line reads the same tag.
@@ -480,6 +481,7 @@ with their lang name, description and effect lines.
 | Both sides | `fire_protection`, `blast_protection`, `magic_protection`, `melee_protection`, `projectile_protection`, `netherite`, `reinforced`, `soulbound`, `extra_slot`, `mending_moss`, `diamond`, `emerald`, `surgebound` |
 | Harvest only | `blasting`, `veinmine` |
 | Projectile only | `fins` |
+| Trident only | `loyalty`, `impaling`, `channeling`, `riptide` |
 | Tool side | `harvest_width`, `harvest_height`, `haste`, `searing`, `magnetic_pull`, `aquadynamic`, `resonant`, `far_reach`, `silky`, `luck`, `sharpness`, `knockback`, `shulking`, `webbed`, `smite`, `bane_of_arthropods`, `fiery`, `necrotic`, `beheading`, `wind_burst`, `glowing`, `socketed` |
 
 Six carry their behaviour outside the `Modifier` interface, keyed by id: `fins` (`ArrowEntity`'s

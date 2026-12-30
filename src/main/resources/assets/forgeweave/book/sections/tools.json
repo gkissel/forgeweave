@@ -113,6 +113,11 @@
     "item": "forgeweave:spear"
   },
   {
+    "name": "trident",
+    "type": "tool",
+    "item": "forgeweave:trident"
+  },
+  {
     "name": "warmace",
     "type": "tool",
     "item": "forgeweave:warmace"

@@ -83,6 +83,7 @@ class ToolRepairPartsTest {
         assertRepairs(ToolConstants.SCIMITAR, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.KATANA, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.SPEAR, new RepairPart(1, 1f));
+        assertRepairs(ToolConstants.TRIDENT, new RepairPart(1, 1.7f), new RepairPart(2, 1.7f), new RepairPart(3, 1.7f));
         assertRepairs(ToolConstants.WARMACE, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.GLAIVE, new RepairPart(1, 1f));
         assertRepairs(ToolConstants.HALBERD, new RepairPart(1, 1f));
