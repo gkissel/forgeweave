@@ -565,6 +565,19 @@ public class TridentGameTests {
         helper.succeed();
     }
 
+    /** The same for a portal that leads to another place in the same dimension, where it stays the same entity. */
+    @GameTest(template = "empty")
+    public static void aPortalWithinADimensionMovesItToo(GameTestHelper helper) {
+        ThrownToolEntity thrown = throwIt(helper, holder(helper));
+        Vec3 exit = helper.absoluteVec(new Vec3(3.5, 4.0, 6.5));
+        ThrownToolEntity there = (ThrownToolEntity) thrown.changeDimension(new DimensionTransition(helper.getLevel(), exit,
+                Vec3.ZERO, 0.0F, 0.0F, DimensionTransition.DO_NOTHING));
+        helper.assertTrue(there == thrown && there.origin().equals(exit),
+                "it must start from the portal's exit, got " + there.origin());
+        there.discard();
+        helper.succeed();
+    }
+
     /** A mod that turns the dropped item away is asked once, and the trident itself waits to be picked up. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void aRefusedDropIsTriedOnce(GameTestHelper helper) {
