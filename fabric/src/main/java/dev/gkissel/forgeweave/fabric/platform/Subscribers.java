@@ -16,6 +16,7 @@ public final class Subscribers {
             "block.SlimeChannelMovement",
             "block.SlimeSaplingBlock",
             "entity.ForgeweaveEntities",
+            "entity.IndestructibleItemEntity",
             "item.TwoHandedClicks");
 
     static final List<String> CLIENT = List.of(
