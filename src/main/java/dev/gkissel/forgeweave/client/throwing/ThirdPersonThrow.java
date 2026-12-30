@@ -1,10 +1,10 @@
 package dev.gkissel.forgeweave.client.throwing;
 
-import java.util.Collections;
-import java.util.Set;
+import java.util.Map;
 import java.util.WeakHashMap;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -13,6 +13,7 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -40,15 +41,27 @@ public final class ThirdPersonThrow {
     /** Radians, squared, that tell another mod's arm from ours. */
     private static final float MOVED_ARM = 1.0E-4F;
     private static final Quaternionf STILL = new Quaternionf();
-    /** The models that still have the last pose in them. */
-    private static final Set<HumanoidModel<?>> MOVED = Collections.newSetFromMap(new WeakHashMap<>());
+    /** The models that still have the last pose in them, and how it moved the torso. */
+    private static final Map<HumanoidModel<?>, Matrix4f> MOVED = new WeakHashMap<>();
+
+    private static boolean bareArm;
+
+    /** {@code PlayerRenderer#renderHand} poses the whole model for the one arm it draws in first person, which has no part in this. */
+    public static void withoutPose(Runnable pose) {
+        bareArm = true;
+        try {
+            pose.run();
+        } finally {
+            bareArm = false;
+        }
+    }
 
     /** The end of {@code HumanoidModel#setupAnim}. */
     public static void pose(HumanoidModel<?> model, LivingEntity entity, float limbSwing, float limbSwingAmount) {
-        if (MOVED.remove(model)) {
+        if (MOVED.remove(model) != null) {
             putBack(model);
         }
-        if (FirstPersonThrow.straighten(model) || !(entity instanceof AbstractClientPlayer player)) {
+        if (FirstPersonThrow.straighten(model) || bareArm || !(entity instanceof AbstractClientPlayer player)) {
             return;
         }
         double now = ThrowHands.now(player, partialTick());
@@ -88,7 +101,6 @@ public final class ThirdPersonThrow {
         ModelPart off = left ? model.rightArm : model.leftArm;
         Quaternionf torso = new Quaternionf();
         if (whole) {
-            MOVED.add(model);
             // Vanilla turns the body and moves the shoulders for a swing. The pose does its own.
             model.body.yRot *= 1.0F - weight;
             for (ModelPart arm : new ModelPart[] {model.rightArm, model.leftArm}) {
@@ -98,8 +110,10 @@ public final class ThirdPersonThrow {
             STILL.slerp(toModel(pose.rotation(Bone.TORSO), left), weight, torso);
             Vector3f shift = toModel(pose.position(Bone.ROOT), left).mul(weight);
             Vector3f hip = new Vector3f(0.0F, HIP, model.rightLeg.z);
+            Matrix4f lean = new Matrix4f().translate(shift).translate(hip).rotate(torso).translate(-hip.x, -hip.y, -hip.z);
+            MOVED.put(model, lean);
             for (ModelPart part : new ModelPart[] {model.head, model.body, model.rightArm, model.leftArm}) {
-                Vector3f at = torso.transform(new Vector3f(part.x, part.y, part.z).sub(hip)).add(hip).add(shift);
+                Vector3f at = lean.transformPosition(new Vector3f(part.x, part.y, part.z));
                 part.setPos(at.x, at.y, at.z);
             }
             model.hat.copyFrom(model.head);
@@ -197,6 +211,16 @@ public final class ThirdPersonThrow {
             poseStack.popPose();
         }
         return true;
+    }
+
+    /** Takes what hangs on the back along with the torso. Vanilla hangs a cape and an elytra on nothing. */
+    public static void hangOnBack(EntityModel<?> model, PoseStack poseStack) {
+        Matrix4f lean = model instanceof HumanoidModel<?> body ? MOVED.get(body) : null;
+        if (lean != null) {
+            poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
+            poseStack.mulPose(lean);
+            poseStack.scale(16.0F, 16.0F, 16.0F);
+        }
     }
 
     private ThirdPersonThrow() {}

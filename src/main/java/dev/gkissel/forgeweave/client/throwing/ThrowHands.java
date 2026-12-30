@@ -1,12 +1,14 @@
 package dev.gkissel.forgeweave.client.throwing;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,7 +37,7 @@ import dev.gkissel.forgeweave.client.throwing.ThrowAnimation.View;
 import dev.gkissel.forgeweave.client.throwing.ThrowPose.Bone;
 import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.HeldThrow;
-import dev.gkissel.forgeweave.entity.ShurikenEntity;
+import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ToolItem;
 
@@ -49,8 +52,15 @@ final class ThrowHands {
     private static final float TICK = 0.05F;
     /** Blocks at which a hand goes out for the weapon that comes back to it. */
     private static final double REACH = 6.0;
+    /** Seconds without being drawn after which a hand is out of view, and goes on by the tick. */
+    private static final double UNSEEN = 0.1;
+    /** Seconds the server may take to answer a throw. */
+    private static final double ANSWER = 1.0;
     /** The part of the cooldown that is left right after a throw, less a tick of leeway. */
     private static final float JUST_THROWN = 0.7F;
+    /** Blocks from the thrower's eyes, and blocks per tick, of a projectile that has just left them. */
+    private static final double NEAR = 8.0;
+    private static final double FLYING = 0.5;
 
     /** One hand in one view. */
     static final class Side {
@@ -60,7 +70,16 @@ final class ThrowHands {
         ThrowAnimation animation;
         /** The angles its arm was last posed at, in third person. */
         final Vector3f arm = new Vector3f();
+        /** When it was last asked for and last drawn, in first person. */
+        double asked = Double.NEGATIVE_INFINITY;
+        double drawn = Double.NEGATIVE_INFINITY;
+        /** The frame it was last drawn in. */
+        int frame = -1;
+        /** Throws of this client's own that the server has yet to answer with a projectile, and when the last one was. */
+        private int unanswered;
+        private double lastThrown = Double.NEGATIVE_INFINITY;
         private int slot = -1;
+        private double usingSince = Double.NaN;
 
         /**
          * Brings the hand up to date.
@@ -82,13 +101,40 @@ final class ThrowHands {
                 return false;
             }
             boolean using = held != null && player.isUsingItem() && player.getUsedItemHand() == hand;
-            float used = using ? (float) (player.getTicksUsingItem() * TICK + now - player.tickCount * (double) TICK) : 0.0F;
+            if (!using) {
+                usingSince = Double.NaN;
+            } else if (Double.isNaN(usingSince)) {
+                usingSince = now;
+            }
+            // Nobody tells a client that comes across someone aiming since when they have been.
+            float used = !using ? 0.0F : (float) Math.max(now - usingSince,
+                    player.getTicksUsingItem() * TICK + now - player.tickCount * (double) TICK);
             playback.update(view(firstPerson), new ThrowPlayback.Hand(held != null && free, stack.isEmpty() && free,
-                    held != null && ToolItem.isBroken(stack), using, used, using ? windUp(stack) : 0.0F), now);
+                    held != null && ToolItem.isBroken(stack), using, used, using ? windUp(stack) : 0.0F,
+                    !(player instanceof LocalPlayer)), now);
             if (player.isAutoSpinAttack()) {
                 playback.keep(view(firstPerson), now); // Riptide: the trident goes nowhere without its holder.
             }
             return playback.active(now);
+        }
+
+        /** This client's own throw, without waiting for the server. */
+        void throwNow(View view, double now) {
+            unanswered = now - lastThrown < ANSWER ? unanswered + 1 : 1;
+            lastThrown = now;
+            playback.thrown(view, now);
+        }
+
+        /**
+         * The projectile of this client's own throw. With some lag the client believes the weapon is still cooling
+         * down when the server throws the next one, and then this is the first it hears of it.
+         */
+        void thrownByServer(View view, double now) {
+            if (unanswered > 0 && now - lastThrown < ANSWER) {
+                unanswered--;
+            } else {
+                playback.thrown(view, now);
+            }
         }
 
         View view(boolean firstPerson) {
@@ -96,8 +142,14 @@ final class ThrowHands {
         }
     }
 
-    private static final Map<Player, Side[]> BODIES = new WeakHashMap<>();
-    private static final Side[] VIEW = {new Side(), new Side()};
+    /**
+     * By the very object and not by {@code equals}, which two players with the same id pass. Dying, another dimension
+     * and coming back into sight all make a new object, whose clock starts at 0.
+     */
+    private static final Map<Player, Side[]> BODIES = new MapMaker().weakKeys().makeMap();
+    private static final Map<Player, Side[]> VIEWS = new MapMaker().weakKeys().makeMap();
+    /** Projectiles that have come into sight since the last tick. */
+    private static final List<AbstractArrow> NEW = new ArrayList<>();
     private static boolean useWasDown;
 
     /** The hand of {@code player} as others see it, or {@code null} if it has not done anything yet. */
@@ -108,8 +160,8 @@ final class ThrowHands {
     }
 
     /** The hand of this client's own player as they see it. */
-    static Side view(InteractionHand hand) {
-        return VIEW[hand.ordinal()];
+    static Side view(LocalPlayer player, InteractionHand hand) {
+        return VIEWS.computeIfAbsent(player, p -> new Side[] {new Side(), new Side()})[hand.ordinal()];
     }
 
     /** Seconds on the clock the moves of {@code entity} run on. */
@@ -145,7 +197,11 @@ final class ThrowHands {
                 body.update(player, hand, player.getItemInHand(hand), false, free, now);
                 listen(player, hand, body, false, now);
                 if (player == mc.player) {
-                    listen(player, hand, view(hand), true, now);
+                    Side view = view(mc.player, hand);
+                    if (now - view.asked > UNSEEN) {
+                        view.update(player, hand, player.getItemInHand(hand), true, true, now);
+                    }
+                    listen(player, hand, view, true, now);
                 }
             }
         }
@@ -168,7 +224,7 @@ final class ThrowHands {
             side.playback.jab(side.view(firstPerson), now);
             if (player instanceof LocalPlayer
                     && player.getCooldowns().getCooldownPercent(stack.getItem(), 0.0F) >= JUST_THROWN) {
-                side.playback.thrown(side.view(firstPerson), now);
+                side.throwNow(side.view(firstPerson), now);
             }
         }
         if (side.playback.away() && stack.isEmpty() && returning(player)) {
@@ -184,7 +240,7 @@ final class ThrowHands {
     private static void refuse(LocalPlayer player) {
         for (InteractionHand hand : InteractionHand.values()) {
             for (boolean firstPerson : new boolean[] {true, false}) {
-                Side side = firstPerson ? view(hand) : body(player, hand);
+                Side side = firstPerson ? view(player, hand) : body(player, hand);
                 if (side != null && side.animation != null) {
                     side.playback.refuse(side.view(firstPerson), now(player, 0.0F));
                 }
@@ -192,17 +248,52 @@ final class ThrowHands {
         }
     }
 
-    /** Somebody else's shuriken. Their swing alone could as well be a punch. */
     @SubscribeEvent
-    static void seeThrow(EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide() || !(event.getEntity() instanceof ShurikenEntity shuriken)
-                || !(shuriken.getOwner() instanceof AbstractClientPlayer player) || player instanceof LocalPlayer) {
+    static void appear(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof AbstractArrow arrow
+                && (arrow instanceof ThrownAmmoEntity || arrow instanceof ThrownToolEntity)) {
+            NEW.add(arrow); // How fast it flies comes right behind it, before the tick.
+        }
+    }
+
+    @SubscribeEvent
+    static void seeThrows(ClientTickEvent.Pre event) {
+        NEW.forEach(ThrowHands::seeThrow);
+        NEW.clear();
+    }
+
+    /**
+     * A throw, by its projectile. This client's own is mostly known before. Somebody else's swing alone could as well
+     * be a punch, and their letting go a change of mind. A projectile that merely comes into sight, stuck in a wall or
+     * far from them, was thrown long ago.
+     */
+    private static void seeThrow(AbstractArrow thrown) {
+        if (!(thrown.getOwner() instanceof AbstractClientPlayer player)
+                || thrown.distanceToSqr(player.getEyePosition()) > NEAR * NEAR
+                || thrown.getDeltaMovement().lengthSqr() < FLYING * FLYING) {
             return;
         }
-        InteractionHand hand = player.swingingArm == null ? InteractionHand.MAIN_HAND : player.swingingArm;
-        Side side = body(player, hand);
-        if (side != null && side.animation != null) {
-            side.playback.thrown(side.view(false), now(player, 0.0F));
+        double now = now(player, 0.0F);
+        for (InteractionHand hand : InteractionHand.values()) {
+            Side side = body(player, hand);
+            if (side == null || side.animation == null) {
+                continue;
+            }
+            View view = side.view(false);
+            boolean swung = hand == (player.swingingArm == null ? InteractionHand.MAIN_HAND : player.swingingArm);
+            if (player instanceof LocalPlayer own) {
+                if (view.has(ThrowMove.THROW) && swung) {
+                    side.thrownByServer(view, now);
+                    Side seen = view(own, hand);
+                    if (seen.animation == side.animation) {
+                        seen.thrownByServer(seen.view(true), now);
+                    }
+                }
+            } else if (view.has(ThrowMove.THROW) && swung) {
+                side.playback.thrown(view, now);
+            } else if (view.has(ThrowMove.RELEASE) && hand == player.getUsedItemHand()) {
+                side.playback.released(view, now);
+            }
         }
     }
 

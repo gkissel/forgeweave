@@ -20,8 +20,11 @@ public final class ThrowPlayback {
      * @param using whether it is being wound up
      * @param used seconds it has been
      * @param windUp seconds that takes, 0 for a weapon thrown at once
+     * @param remote whether it is somebody else's. Their hand lets go in one message and is empty in another, so only
+     *     the projectile tells a throw from a change of mind: see {@link #released}
      */
-    public record Hand(boolean held, boolean vacant, boolean empty, boolean using, float used, float windUp) {}
+    public record Hand(boolean held, boolean vacant, boolean empty, boolean using, float used, float windUp,
+            boolean remote) {}
 
     /** Seconds from one move to the next where they join. */
     private static final float JOIN = 0.1F;
@@ -38,6 +41,8 @@ public final class ThrowPlayback {
     private static final float WAIT = 1.0F;
     /** Seconds in which the whole pose comes and goes, for a body that has one of its own. */
     private static final float FADE = 0.15F;
+    /** Seconds a clock may go back by without being another one. */
+    private static final double BACKWARDS = 0.1;
 
     @Nullable
     private ThrowMove move;
@@ -50,6 +55,12 @@ public final class ThrowPlayback {
     private double shownSince;
     private double stopped = Double.NaN;
     private boolean away;
+    /** Whether the projectile is out, and only the news that the hand let go is still to come. */
+    private boolean letGo;
+    private double lastSeen = Double.NEGATIVE_INFINITY;
+    @Nullable
+    private ThrowMove lastThrow;
+    private double lastThrown;
 
     @Nullable
     public ThrowMove move() {
@@ -89,7 +100,7 @@ public final class ThrowPlayback {
         boolean showing = move != null && Double.isNaN(stopped);
         from = showing || active(now) ? pose(view, now) : null;
         if (!showing) {
-            shownSince = now;
+            shownSince = now - FADE * weight(now); // One that was on its way out comes back from where it is.
         }
         fade = from == null ? 0.0F : blend;
         fadeStarted = now;
@@ -114,10 +125,17 @@ public final class ThrowPlayback {
         from = null;
         stopped = Double.NaN;
         away = false;
+        letGo = false;
+        lastThrow = null;
     }
 
     /** The hand goes to work. Call before {@link #pose}, as often as anything can have changed. */
     void update(View view, Hand hand, double now) {
+        if (now < lastSeen - BACKWARDS) {
+            reset(); // The clock starts over with a new body, and nothing here is about that one.
+        }
+        lastSeen = now;
+        letGo &= hand.using();
         if (move != null && !Double.isNaN(stopped) && now - stopped >= FADE) {
             move = null;
         }
@@ -137,7 +155,7 @@ public final class ThrowPlayback {
             away = false;
             play(view, hand.empty() ? ThrowMove.EMPTY : back ? ThrowMove.CATCH : ThrowMove.DRAW, now, 0.04F);
         }
-        if (hand.using() && hand.windUp() > 0.0F && view.has(ThrowMove.AIM)) {
+        if (hand.using() && !letGo && hand.windUp() > 0.0F && view.has(ThrowMove.AIM)) {
             away = false;
             if (!move.aiming()) {
                 play(view, ThrowMove.AIM, now, 0.12F, hand.used(), view.clip(ThrowMove.AIM).length() / hand.windUp());
@@ -148,15 +166,27 @@ public final class ThrowPlayback {
             return;
         }
         if (move.aiming()) {
-            if (move == ThrowMove.READY) {
-                play(view, ThrowMove.RELEASE, now, 0.03F);
-                away = view.has(ThrowMove.CATCH);
+            if (move == ThrowMove.READY && !hand.remote()) {
+                release(view, now);
             } else {
                 play(view, ThrowMove.IDLE, now, Math.min(GIVE_UP, GIVE_UP_PART * view.clip(ThrowMove.AIM).length() / rate));
             }
             return;
         }
         follow(view, hand.empty(), now);
+    }
+
+    private void release(View view, double now) {
+        play(view, ThrowMove.RELEASE, now, 0.03F);
+        away = view.has(ThrowMove.CATCH);
+    }
+
+    /** What was wound up is in the air. It can be seen before the hand is seen to let go, or just after. */
+    void released(View view, double now) {
+        if (move != null && view.has(ThrowMove.RELEASE) && (move != ThrowMove.RELEASE || !Double.isNaN(stopped))) {
+            release(view, now);
+            letGo = true;
+        }
     }
 
     /** What comes after a move that is over, or that no longer fits what is left to throw. */
@@ -201,8 +231,10 @@ public final class ThrowPlayback {
     /** One was thrown without a wind-up. */
     void thrown(View view, double now) {
         if (move != null && view.has(ThrowMove.THROW)) {
-            boolean back = move == ThrowMove.THROW && now - started < IN_A_ROW;
-            play(view, back ? ThrowMove.THROW_BACK : ThrowMove.THROW, now, 0.03F);
+            boolean back = lastThrow == ThrowMove.THROW && now - lastThrown < IN_A_ROW;
+            lastThrow = back ? ThrowMove.THROW_BACK : ThrowMove.THROW;
+            lastThrown = now;
+            play(view, lastThrow, now, 0.03F);
         }
     }
 

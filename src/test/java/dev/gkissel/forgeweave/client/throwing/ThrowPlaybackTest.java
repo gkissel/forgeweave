@@ -34,6 +34,7 @@ class ThrowPlaybackTest {
     private boolean empty;
     private boolean held = true;
     private boolean vacant;
+    private boolean remote;
     private Vector3f hand;
 
     /** Runs {@code seconds} of frames and fails if the hand jumps in any of them. */
@@ -41,7 +42,7 @@ class ThrowPlaybackTest {
         for (double end = now + seconds; now < end - 1.0E-6; now += FRAME) {
             boolean using = !Double.isNaN(usedSince);
             playback.update(view, new Hand(held, vacant, empty, using, using ? (float) (now - usedSince) : 0.0F,
-                    using ? windUp : 0.0F), now);
+                    using ? windUp : 0.0F, remote), now);
             if (playback.active(now)) {
                 Vector3f next = new Vector3f(playback.pose(view, now).position(Bone.MAIN_ARM));
                 if (hand != null) {
@@ -179,7 +180,7 @@ class ThrowPlaybackTest {
         for (int i = 0; i < seen.length; i++) {
             playback.thrown(view, now);
             seen[i] = playback.move();
-            run(0.2);
+            run(0.2 + FRAME); // The move is over by the time the next one flies.
         }
         assertEquals(List.of(ThrowMove.THROW, ThrowMove.THROW_BACK, ThrowMove.THROW, ThrowMove.THROW_BACK),
                 List.of(seen));
@@ -228,6 +229,83 @@ class ThrowPlaybackTest {
         held = true;
         run(FRAME);
         assertEquals(ThrowMove.DRAW, playback.move());
+    }
+
+    /** Somebody else's trident is in the air before their hand is seen to let go, and is gone from it in the same tick. */
+    @Test
+    void someoneElsesTridentIsThrownAndCaught() {
+        remote = true;
+        weapon("trident", 0.5F);
+        run(1.0);
+        use();
+        run(0.6);
+        playback.released(view, now);
+        run(0.05);
+        assertEquals(ThrowMove.RELEASE, playback.move(), "the hand is still said to aim");
+        letGo();
+        held = false;
+        vacant = true;
+        run(0.2);
+        assertEquals(ThrowMove.RELEASE, playback.move());
+        run(1.0);
+        playback.reach(view, now);
+        run(0.2);
+        held = true;
+        vacant = false;
+        run(FRAME);
+        assertEquals(ThrowMove.CATCH, playback.move());
+        use();
+        run(0.1);
+        assertEquals(ThrowMove.AIM, playback.move(), "it can be aimed again");
+    }
+
+    @Test
+    void someoneElsesThrowIsSeenThoughTheirHandEmptiedFirst() {
+        remote = true;
+        weapon("trident", 0.5F);
+        run(1.0);
+        use();
+        run(0.6);
+        letGo();
+        held = false;
+        vacant = true;
+        run(0.05);
+        playback.released(view, now);
+        run(0.1);
+        assertEquals(ThrowMove.RELEASE, playback.move());
+        assertTrue(playback.away());
+        assertEquals(1.0F, playback.weight(now), 1.0E-3F);
+    }
+
+    @Test
+    void someoneElseWhoLowersAReadyWeaponHasNotThrownIt() {
+        remote = true;
+        run(1.0);
+        use();
+        run(0.8);
+        assertEquals(ThrowMove.READY, playback.move());
+        letGo();
+        run(0.05);
+        assertEquals(ThrowMove.IDLE, playback.move());
+        playback.released(view, now);
+        run(0.05);
+        assertEquals(ThrowMove.RELEASE, playback.move(), "unless the projectile is seen after all");
+    }
+
+    /** A player who dies or changes dimension gets a new body, whose clock starts at 0. */
+    @Test
+    void aClockThatStartsOverDoesNotHideTheHand() {
+        run(300.0);
+        now = 0.0;
+        hand = null;
+        run(FRAME);
+        assertEquals(ThrowMove.DRAW, playback.move());
+        run(1.0);
+        assertEquals(ThrowMove.IDLE, playback.move());
+        assertEquals(1.0F, playback.weight(now));
+        use();
+        run(0.8);
+        assertEquals(ThrowMove.READY, playback.move());
     }
 
     @Test

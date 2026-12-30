@@ -30,6 +30,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
@@ -56,10 +57,14 @@ public final class FirstPersonThrow {
     /** Seconds since this class drew a hand within which it still counts as the one that does. */
     private static final double STILL_OURS = 0.1;
 
-    /** When this class last drew each hand. */
-    private static final double[] DRAWN = {Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
+    private static int frame;
     private static boolean drawingArm;
     private static final ArmArmor[] ARMOR = new ArmArmor[2];
+
+    @SubscribeEvent
+    static void nextFrame(RenderFrameEvent.Pre event) {
+        frame++;
+    }
 
     /**
      * The end of a throw whose weapon has left the hand. A hand with nothing in it is nobody's in particular, so
@@ -68,24 +73,30 @@ public final class FirstPersonThrow {
     @SubscribeEvent(priority = EventPriority.HIGH)
     static void finishThrow(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.getItemInHand(event.getHand()).isEmpty()
-                && ThrowHands.view(event.getHand()).playback.away()
-                && ThrowHands.now(player, event.getPartialTick()) - DRAWN[event.getHand().ordinal()] < STILL_OURS) {
-            renderHand(event);
+        if (player != null && player.getItemInHand(event.getHand()).isEmpty()) {
+            ThrowHands.Side side = ThrowHands.view(player, event.getHand());
+            if (side.playback.away() && ThrowHands.now(player, event.getPartialTick()) - side.drawn < STILL_OURS) {
+                renderHand(event);
+            }
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     static void renderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
-            return;
+        if (player == null || player.isScoping()) {
+            return; // Vanilla shows no hands around a spyglass either.
         }
         InteractionHand hand = event.getHand();
         ItemStack stack = player.getItemInHand(hand);
         ItemStack shown = event.getItemStack(); // Runs behind while vanilla lowers what was held before.
-        ThrowHands.Side side = ThrowHands.view(hand);
+        ThrowHands.Side side = ThrowHands.view(player, hand);
+        if (side.frame == frame) {
+            event.setCanceled(true); // Shaders ask for both hands twice when something see-through is in one of them.
+            return;
+        }
         double now = ThrowHands.now(player, event.getPartialTick());
+        side.asked = now;
         boolean thrown = stack.isEmpty() && side.playback.away(); // Vanilla still lowers what has long been in the air.
         boolean leaving = !thrown && !shown.isEmpty() && shown.getItem() != stack.getItem();
         if (leaving && (ThrowAnimations.of(shown) == null || ThrowAnimations.of(shown) != side.animation)) {
@@ -95,7 +106,8 @@ public final class FirstPersonThrow {
             return;
         }
         event.setCanceled(true);
-        DRAWN[hand.ordinal()] = now;
+        side.drawn = now;
+        side.frame = frame;
         boolean left = ThrowHands.isLeft(player, hand);
         View view = side.view(true);
         ThrowPose pose = side.playback.pose(view, now);
