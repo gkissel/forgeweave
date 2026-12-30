@@ -25,6 +25,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
@@ -878,7 +879,7 @@ public class BookScreen extends Screen {
     private void modifierBlocks(List<Block> blocks, ResourceLocation id) {
         String base = "modifier." + id.getNamespace() + "." + id.getPath();
         titleBlock(blocks, Component.translatable(base + ".name")
-                .withStyle(Style.EMPTY.withColor(BookGeometry.titleColor(ForgeweaveModifiers.color(id).getValue()))));
+                .withStyle(Style.EMPTY.withColor(ForgeweaveModifiers.color(id))));
         bodyBlocks(blocks, Component.translatable(base + ".description"));
         bulletBlocks(blocks, ModifyPageContent.MODIFIER_EFFECTS_TITLE,
                 i -> ModifyPageContent.modifierEffectKey(id, i));
@@ -1234,7 +1235,7 @@ public class BookScreen extends Screen {
         Material material = page.material();
         titleBlock(blocks, Component
                 .translatable("material." + page.id().getNamespace() + "." + page.id().getPath())
-                .withStyle(Style.EMPTY.withColor(BookGeometry.titleColor(material.color().getValue()))));
+                .withStyle(Style.EMPTY.withColor(material.color())));
 
         blocks.add(hoverLineBlock(MaterialPageContent.stageLine(page.stage()), TEXT_COLOR));
         displayBarBlock(blocks, page);
@@ -1493,13 +1494,16 @@ public class BookScreen extends Screen {
 
     /**
      * A whole centred title is one block: it wraps, but it never splits across leaves. An empty one is
-     * upstream's way to say that a page goes on from the one before, and takes no room.
+     * upstream's way to say that a page goes on from the one before, and takes no room. A color too
+     * pale for the paper is darkened ({@link BookGeometry#titleColor}).
      */
     private void titleBlock(List<Block> blocks, Component title) {
         if (title.getString().isEmpty()) {
             return;
         }
-        List<FormattedCharSequence> lines = this.font.split(title, PAGE_TEXT_W);
+        TextColor color = title.getStyle().getColor();
+        List<FormattedCharSequence> lines = this.font.split(color == null ? title : title.copy()
+                .withStyle(style -> style.withColor(BookGeometry.titleColor(color.getValue()))), PAGE_TEXT_W);
         blocks.add(new Block(lines.size() * this.font.lineHeight + 5, (graphics, x, y) -> {
             int cursor = y;
             for (FormattedCharSequence line : lines) {
