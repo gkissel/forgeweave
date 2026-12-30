@@ -169,6 +169,8 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
         add("forgeweave.configuration.searedLooks", "Seared Block Looks");
+        add("forgeweave.configuration.disableReplacedGear", "Disable Replaced Vanilla Gear");
+        add("forgeweave.configuration.replacedGearFakePlayers", "Disable It in Machines Too");
         add("forgeweave.configuration.modernMaterials", "Modern Materials");
         add("forgeweave.configuration.trackBMaterials", "Track B Materials");
         add("forgeweave.configuration.draconicFusion", "Draconic Evolution Fusion Upgrades");
@@ -1598,6 +1600,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("tooltip.forgeweave.disables_shields", "Disables a raised shield."); // ToolItem#DISABLES_SHIELDS
         add("tooltip.forgeweave.two_handed", "Two-handed: the offhand can't be used."); // ToolItem#TWO_HANDED
         add("tooltip.forgeweave.innate.sunder.name", "Sunder");
+        // Red, under the name of vanilla gear that disableReplacedGear switches off.
+        add("tooltip.forgeweave.replaced_gear", "Doesn't work here. Make one at the Tool Station.");
+        add("tooltip.forgeweave.replaced_gear.tool_forge", "Doesn't work here. Make one at the Tool Forge.");
         add("tooltip.forgeweave.innate.sunder.description",
                 "Deals 20% more damage to a blocking target.");
         // The two M3 station weapons' innates (issue #159), same key family.
@@ -3729,9 +3734,9 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
                         + "Metal is not carved; molten metal is cast into parts at the Smeltery.");
         add("book.forgeweave.intro.part_chest.title", "Part Chest");
         add("book.forgeweave.intro.part_chest.text",
-                "Holds spare tool parts, and nothing else. Like the workshop's other chests it shows "
-                        + "its contents in a neighbouring station's side panel, so a part carved yesterday "
-                        + "is at hand when today's tool wants it.");
+                "Holds spare tool parts, and nothing else. Beside a Part Builder it shows its contents "
+                        + "in that station's side panel, so a part you have just carved can go straight "
+                        + "into the chest.");
         add("book.forgeweave.intro.tool_station.title", "Tool Station");
         add("book.forgeweave.intro.tool_station.text",
                 "A blank pattern over a crafting table makes the Tool Station, the heart of the "

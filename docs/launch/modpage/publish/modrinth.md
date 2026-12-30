@@ -4,7 +4,7 @@
 
 Forgeweave brings modular tools and armor, material traits, modifiers, melting, alloying and casting to Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1. It runs on NeoForge, and there is a beta for Fabric. You cut patterns, shape parts from the material you choose, and assemble them into a tool whose stats come from what it is made of. A tool that reaches 0 durability breaks but is never destroyed: you repair it at the Tool Station and keep going.
 
-The mod ships 28 tool shapes, 8 armor pieces, 263 materials, 202 traits, 65 modifiers and a multiblock smeltery. It is MIT licensed and open source.
+The mod ships 28 tool shapes, 8 armor pieces, 263 materials, 199 traits, 65 modifiers and a multiblock smeltery. It is MIT licensed and open source.
 
 The numbers on this page are for NeoForge on Minecraft 1.21.1. The other versions have fewer materials, because some of the mods they belong to are not out for them.
 
@@ -28,7 +28,7 @@ There are 28 tool shapes and 2 kinds of ammo, and every one is assembled from in
 - 1 offhand shield.
 - Ammo: material arrows and shuriken.
 
-The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which has every tool and armor button on one page and takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
+The first tool takes 3 blocks. The Stencil Table turns a blank pattern into a part pattern, the Part Builder turns a pattern and a material into a part, and the Tool Station assembles the parts. Large tools are built at the Tool Forge, which has a button for every tool and armor set and takes 5% off repair costs. The Crafting Station is a crafting table that keeps its items when you close it, and the Pattern Chest and Part Chest keep their inventory when you break them.
 
 ![Modular tools](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/modular-tools.jpg)
 
@@ -46,7 +46,7 @@ About 48 metals come in a full set of forms: ingot, nugget, plate, double plate,
 
 ![Materials](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/publish/screens/materials.jpg)
 
-### ![202 traits](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-traits.png)
+### ![199 traits](https://raw.githubusercontent.com/gkissel/forgeweave/master/docs/launch/modpage/assets/feature-traits.png)
 
 A trait is what a material does beyond its numbers. The tooltip states the real figure for each one. A few examples, quoted from the game:
 
