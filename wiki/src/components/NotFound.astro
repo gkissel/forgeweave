@@ -1,9 +1,16 @@
 ---
 import Icon from './Icon.astro';
+import languages from '../i18n/languages.json';
 import { site } from '../lib/site';
-const { t, url } = site(Astro);
+const { asset, language, t, url } = site(Astro);
+// GitHub Pages answers every missing address with the English page, so that one sends readers on to theirs.
+const homes = language.path ? [] : languages.filter((l) => l.path).map((l) => asset(`/${l.path}/`));
 const links = [['/materials/', 'Materials'], ['/smeltery/', 'Smeltery'], ['/tools/', 'Tools and weapons'], ['/modifiers/', 'Modifiers'], ['/', 'Home']];
 ---
+{homes.length > 0 && <script is:inline define:vars={{ homes }}>
+	const home = homes.find((h) => location.pathname.startsWith(h));
+	if (home) location.replace(`${home}404/`);
+</script>}
 <div class="lost not-content">
 	<Icon src="/icons/broken.png" size={128} />
 	<p>{t('This page broke, or it never existed. Try the search at the top, or one of these:')}</p>
