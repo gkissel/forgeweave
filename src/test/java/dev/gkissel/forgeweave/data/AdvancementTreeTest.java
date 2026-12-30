@@ -96,9 +96,10 @@ class AdvancementTreeTest {
     }
 
     @Test
-    void everyStepIsNamedInEnglishAndChinese() throws IOException {
+    void everyStepIsNamedInEveryLanguage() throws IOException {
+        Path translations = LocalizationAuditTest.projectRoot().resolve("src/main/resources/assets/forgeweave/lang");
         for (Path lang : List.of(GENERATED.resolve("assets/forgeweave/lang/en_us.json"),
-                LocalizationAuditTest.projectRoot().resolve("src/main/resources/assets/forgeweave/lang/zh_cn.json"))) {
+                translations.resolve("zh_cn.json"), translations.resolve("pt_br.json"))) {
             JsonObject strings = JsonParser.parseString(Files.readString(lang)).getAsJsonObject();
             BASE.forEach((id, step) -> step.langKeys().forEach(key ->
                     assertTrue(strings.has(key), lang.getFileName() + " has no " + key + " for " + id)));
