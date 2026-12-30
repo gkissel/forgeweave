@@ -1,0 +1,50 @@
+# The Discord post of one release. Copy this to docs/releases/<version>.toml, fill it in, and merge it
+# into master before you push the tags. docs/releasing.md, "Discord posts", says what happens next.
+# Write for players: short lines, no pull request numbers. Discord takes 1024 characters per group.
+version = "0.0.0"
+title = "Forgeweave 0.0.0"
+summary = "One line about what this release is about."
+image = "docs/launch/modpage/assets/banner.png"
+image_description = "What the image shows, for people who use a screen reader"
+footer = "Update the server and every player together."
+
+# The post waits until a tag mc<minecraft>-v<version> is out for each of these.
+minecraft = ["1.21.1", "26.1.2", "26.2", "26.3", "26.4.1"]
+
+[[group]]
+name = "✨ New"
+lines = ["Something new"]
+
+[[group]]
+name = "🔧 Changed"
+lines = ["Something that works in another way now"]
+
+[[group]]
+name = "🐛 Fixed"
+lines = ["Something that was broken"]
+
+[[group]]
+name = "🧩 What differs by version"
+lines = ["**1.21.1:** something only this version has"]
+
+[[group]]
+name = "📦 Minecraft and loader"
+lines = ["NeoForge: 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1"]
+
+[[link]]
+text = "Modrinth"
+url = "https://modrinth.com/mod/forgeweave/versions?l=neoforge"
+
+[[link]]
+text = "CurseForge"
+url = "https://www.curseforge.com/projects/1657493"
+
+[[link]]
+text = "GitHub"
+url = "https://github.com/gkissel/forgeweave/releases"
+
+# Optional: a shorter post for the Portuguese channel, without a ping.
+[portuguese]
+summary = "Uma linha sobre a versão."
+lines = ["Uma novidade"]
+footer = "Atualize o servidor e todos os jogadores juntos."
