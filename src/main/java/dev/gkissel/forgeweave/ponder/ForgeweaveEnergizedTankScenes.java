@@ -94,6 +94,7 @@ public final class ForgeweaveEnergizedTankScenes {
         scene.overlay().showControls(util.vector().blockSurface(CORE, Direction.NORTH), Pointing.RIGHT, 100)
                 .withItem(PonderStacks.of(Items.RAW_IRON));
         scene.world().modifyBlock(TANK, state -> state.setValue(EnergizedTankBlock.HEATING, true), false);
+        scene.world().modifyBlock(CORE, state -> state.setValue(SmelteryControllerBlock.HEATING, true), false);
         scene.overlay().showText(100)
                 .attachKeyFrame()
                 .text("The core now melts with FE and burns no lava. At lava's heat it costs %s FE every %s seconds, only while something melts",

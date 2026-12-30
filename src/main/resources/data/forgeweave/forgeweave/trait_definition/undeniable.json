@@ -1,0 +1,12 @@
+{
+  "behavior": "forgeweave:least_share",
+  "damage": 0.5,
+  "damage_to_players": 0.25,
+  "mining": 0.5,
+  "family": "undeniable",
+  "description_args": [
+    "50",
+    "25",
+    "50"
+  ]
+}

@@ -170,6 +170,21 @@ ForgeweaveEvents.traits(event => {
 
 This path is behind the `compat.kubejsTraits` config toggle.
 
+### An effect that Waning must not shorten
+
+The behavior `forgeweave:shorten_harmful_effects`, which the Waning traits use, makes harmful effects on the wearer run out sooner. It already leaves instant effects and effects with no end alone. If your mod or pack has a harmful effect that must last its full time, such as a curse, add it to the mob effect tag `forgeweave:incurable`. The file is `data/forgeweave/tags/mob_effect/incurable.json`:
+
+<!-- from src/gametest/resources/data/forgeweave/tags/mob_effect/incurable.json -->
+```json
+{
+  "values": [
+    "minecraft:unluck"
+  ]
+}
+```
+
+Forgeweave ships the tag empty. It is there because Minecraft 26 no longer lists what cures an effect.
+
 ## Modifiers
 
 The modifier side is deliberately the same shape as the trait side, one registry over.
