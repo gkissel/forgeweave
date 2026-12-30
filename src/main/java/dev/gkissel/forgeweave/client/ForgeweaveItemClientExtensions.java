@@ -21,8 +21,10 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.item.CrossbowItem;
+import dev.gkissel.forgeweave.item.KunaiItem;
 import dev.gkissel.forgeweave.item.MeleeWeaponItem;
 import dev.gkissel.forgeweave.item.SpearItem;
 import dev.gkissel.forgeweave.item.TridentItem;
@@ -169,11 +171,21 @@ public final class ForgeweaveItemClientExtensions {
                 return TwoHandedPose.armPose(holder, hand, stack);
             }
         };
+        IClientItemExtensions kunai = new IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                    ItemStack stack, float partialTick, float equipProcess, float swingProcess) {
+                return ThrownWeaponPose.moveInView(poseStack, player, arm, partialTick,
+                        ForgeweaveInnates.KUNAI_THROW.windUpTicks());
+            }
+        };
         for (ToolAssemblyRecipes.Entry entry : ToolAssemblyRecipes.ENTRIES) {
             if (entry.tool().get() instanceof CrossbowItem) {
                 event.registerItem(crossbow, entry.tool().get());
             } else if (entry.tool().get() instanceof SpearItem || entry.tool().get() instanceof TridentItem) {
                 event.registerItem(spear, entry.tool().get());
+            } else if (entry.tool().get() instanceof KunaiItem) {
+                event.registerItem(kunai, entry.tool().get());
             } else if (entry.tool().get() instanceof MeleeWeaponItem) {
                 event.registerItem(melee, entry.tool().get());
             } else if (entry.tool().get() instanceof ArmorPieceItem) {

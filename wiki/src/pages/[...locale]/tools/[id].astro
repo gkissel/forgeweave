@@ -10,7 +10,7 @@ const { levels, number, t, url } = site(Astro);
 const total = x.parts.reduce((sum, p) => sum + p.cost, 0);
 const bow = ['shortbow', 'longbow', 'crossbow'].includes(x.id);
 const numbers = [
-	x.id !== 'shuriken' && x.id !== 'arrow' && [t('Attack speed'), x.attackSpeed],
+	!['shuriken', 'kunai', 'arrow'].includes(x.id) && [t('Attack speed'), x.attackSpeed],
 	!bow && x.damage > 0 && [t('Head damage'), `${x.damage}x`],
 	!bow && x.flat !== 0 && [t('Flat damage'), `${x.flat > 0 ? '+' : ''}${x.flat}`],
 	[t('Durability'), `${x.durability}x`],

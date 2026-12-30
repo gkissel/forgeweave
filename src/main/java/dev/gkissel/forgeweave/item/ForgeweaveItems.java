@@ -506,6 +506,10 @@ public final class ForgeweaveItems {
     public static final DeferredItem<ToolItem> TOOL_TRIDENT =
             ITEMS.registerItem("trident", TridentItem::new, new Item.Properties().stacksTo(1));
 
+    // #1499: the kunai, a Tool Station weapon thrown a few times over. See KunaiItem.
+    public static final DeferredItem<KunaiItem> TOOL_KUNAI =
+            ITEMS.registerItem("kunai", KunaiItem::new, new Item.Properties().stacksTo(1));
+
     /**
      * The cleaver (docs/SCOPE.md M3 issue #158): a Tool Forge-tier weapon whose whole point is its
      * innate beheading levels ({@code combat.Beheading#CLEAVER_INNATE_LEVELS}). Numbers are

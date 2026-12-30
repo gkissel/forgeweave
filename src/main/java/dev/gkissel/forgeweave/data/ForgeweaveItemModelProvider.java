@@ -589,7 +589,7 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
                 : stage > 0 ? DRAWING_DISPLAY_OVERRIDES.get(tool)
                 : null;
         return builder -> {
-            applyDisplayOverrides(builder, TOOL_DISPLAY_OVERRIDES.get(tool));
+            applyDisplayOverrides(builder, TOOL_DISPLAY_OVERRIDES.getOrDefault(tool, THROWN_DISPLAY_OVERRIDES.get(tool)));
             applyDisplayOverrides(builder, extra);
         };
     }
@@ -824,6 +824,23 @@ public class ForgeweaveItemModelProvider extends ItemModelProvider {
             // whole spear ends up 2 blocks long, no longer than vanilla's 1.21.11 one. The hand holds it
             // below the middle. client.SpearPose moves it from here.
             "spear", ForgeweaveItemModelProvider::spearPoses);
+
+    /**
+     * The kunai (issue #1499), held by the point with the grip up: handheld's own poses turned half way round,
+     * and in first person turned further to show the flat of the blade. {@code client.ThrownWeaponPose} lifts it
+     * from here.
+     */
+    private static final Map<String, Consumer<ItemModelBuilder>> THROWN_DISPLAY_OVERRIDES = Map.of(
+            "kunai", builder -> builder.transforms()
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                    .rotation(0, -90, -125).translation(0, 4.0F, 0.5F).scale(0.85F).end()
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                    .rotation(0, 90, 125).translation(0, 4.0F, 0.5F).scale(0.85F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                    .rotation(6, -30, -143).translation(0, 5.6F, -2.0F).scale(0.68F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                    .rotation(6, -30, 127).translation(0, 5.6F, -2.0F).scale(0.68F).end()
+                    .end());
 
     /** The held poses of the spear, and of the trident. */
     private static void spearPoses(ItemModelBuilder builder) {

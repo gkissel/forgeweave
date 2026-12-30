@@ -72,6 +72,16 @@ public final class ForgeweaveEntities {
                             .updateInterval(20)
                             .build("arrow"));
 
+    /** The thrown kunai (issue #1499), sized and tracked like vanilla's arrow. */
+    public static final DeferredHolder<EntityType<?>, EntityType<KunaiEntity>> KUNAI =
+            ENTITY_TYPES.register("kunai",
+                    () -> EntityType.Builder.<KunaiEntity>of(KunaiEntity::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F)
+                            .eyeHeight(0.13F)
+                            .clientTrackingRange(4)
+                            .updateInterval(20)
+                            .build("kunai"));
+
     /** The thrown trident (issue #1326), sized and tracked like vanilla's. */
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownToolEntity>> TRIDENT =
             ENTITY_TYPES.register("trident",

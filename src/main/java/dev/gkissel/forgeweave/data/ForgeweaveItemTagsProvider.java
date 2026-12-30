@@ -344,7 +344,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // vanilla-enchant surface. The shield (#1261) joins only this line too, the one vanilla's own
         // shield is in.
         addAll(ItemTags.DURABILITY_ENCHANTABLE, swords, axes, miningTools, bluntWeapons, launchers,
-                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_ARROW.get()),
+                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_KUNAI.get(), ForgeweaveItems.TOOL_ARROW.get()),
                 List.of(ForgeweaveItems.TOOL_SHIELD.get()));
 
         // #464 (parity audit T33) -- tool-class exposure. Upstream 1.12 states a tool's class with

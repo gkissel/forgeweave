@@ -1,16 +1,15 @@
 package dev.gkissel.forgeweave.item;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
-import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.entity.ShurikenEntity;
+import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
@@ -47,25 +46,8 @@ public class ShurikenItem extends AmmoToolItem {
             return InteractionResultHolder.fail(stack);
         }
         player.getCooldowns().addCooldown(this, THROW_COOLDOWN_TICKS);
-        if (!level.isClientSide) {
-            boolean usedAmmo = useAmmo(stack, player, hand);
-            ShurikenEntity thrown = new ShurikenEntity(ForgeweaveEntities.SHURIKEN.get(), level, player,
-                    projectileStack(stack));
-            if (!usedAmmo) {
-                carryNoAmmo(thrown);
-            }
-            // The bows' documented pickup rule (BowItem, M3.5): creative throws are CREATIVE_ONLY,
-            // a throw that cost no ammo is DISALLOWED, everything else stays recoverable.
-            if (player.hasInfiniteMaterials()) {
-                thrown.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-            } else if (!usedAmmo) {
-                thrown.pickup = AbstractArrow.Pickup.DISALLOWED;
-            } else {
-                thrown.pickup = AbstractArrow.Pickup.ALLOWED;
-            }
-            Vec3 view = player.getViewVector(1.0F);
-            thrown.shoot(view.x, view.y, view.z, THROW_SPEED, 0.0F);
-            level.addFreshEntity(thrown);
+        if (level instanceof ServerLevel server) {
+            ThrownAmmoEntity.launch(ShurikenEntity::new, server, player, hand, THROW_SPEED);
         }
         player.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());

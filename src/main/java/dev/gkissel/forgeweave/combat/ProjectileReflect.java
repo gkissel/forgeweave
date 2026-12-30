@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import dev.gkissel.forgeweave.entity.ArrowEntity;
-import dev.gkissel.forgeweave.entity.ShurikenEntity;
+import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ToolItem;
 
@@ -163,8 +163,8 @@ public final class ProjectileReflect {
         }
         if (arrow instanceof ArrowEntity materialArrow) {
             materialArrow.settleBaseDamage();
-        } else if (arrow instanceof ShurikenEntity shuriken) {
-            shuriken.settleBaseDamage();
+        } else if (arrow instanceof ThrownAmmoEntity thrown) {
+            thrown.settleBaseDamage();
         }
         double base = arrow.getBaseDamage();
         if (weapon != null) {

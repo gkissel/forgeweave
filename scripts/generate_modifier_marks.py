@@ -524,6 +524,18 @@ shuriken
   socketed: 9a0 8b1 9b3 ab2 9c2
   knowledge_of_the_ages: 660 761 862 671 775 873 682 783 884
   haste: 630 540 641 551 652
+kunai
+  searing: b30 c31 c22 b42
+  magnetic_pull: a30 a41 b51 a53
+  aquadynamic: 830 741 842 943
+  resonant: d12 e10 d21 e02
+  far_reach: f10 e21 d32
+  extra_slot: 0e0 1e1 0f2 1f3
+  surgebound: 5a1 4b0 3c1
+  netherite: 550 651 561 662
+  socketed: 570 481 583 682 592
+  knowledge_of_the_ages: 760 861 962 771 875 973 782 883 984
+  haste: 4c0 5b1 4d1 3d2
 """
 
 # Marks on the armor and shield icons, in the same notation.

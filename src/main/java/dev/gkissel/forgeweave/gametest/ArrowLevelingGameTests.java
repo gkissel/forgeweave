@@ -23,6 +23,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
@@ -396,7 +397,8 @@ public class ArrowLevelingGameTests {
         for (ItemStack stack : List.of(wool, shuriken)) {
             stack.setDamageValue(AmmoToolItem.DURABILITY_PER_AMMO);
             AbstractArrow projectile = landed(helper, player, bow, stack);
-            helper.assertTrue(AmmoToolItem.currentAmmo(projectile.getPickupItemStackOrigin()) == 0,
+            helper.assertTrue(AmmoToolItem.currentAmmo(projectile instanceof ThrownAmmoEntity thrown
+                            ? thrown.ammo() : projectile.getPickupItemStackOrigin()) == 0,
                     "a creative shot costs nothing and carries nothing");
             projectile.discard();
         }

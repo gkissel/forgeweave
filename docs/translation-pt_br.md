@@ -99,7 +99,7 @@ carregada").
 | Mattock, Excavator, Vein Hammer | Enxadão, Escavadora, Martelo de Veio |
 | Broadsword, Longsword, Cleaver, Rapier | Espada Larga, Espada Longa, Cutelo, Florete |
 | Battlesign, Warmace, Halberd, Spear | Placa de Guerra, Maça de Guerra, Alabarda, Lança |
-| Glaive, Kama, Katana, Shuriken | unchanged |
+| Glaive, Kama, Katana, Kunai, Shuriken | unchanged |
 
 ## Rules of the game
 

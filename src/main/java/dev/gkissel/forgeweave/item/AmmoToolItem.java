@@ -3,6 +3,8 @@ package dev.gkissel.forgeweave.item;
 import java.util.List;
 import java.util.Objects;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -10,11 +12,12 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
+import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * A tool whose "durability" is an ammo counter -- upstream 1.12's {@code ProjectileCore} (issues
- * #448 and #653, parity audit T17), the shared layer under the shuriken and the material arrow.
+ * #448 and #653, parity audit T17), the shared layer under the shuriken, the kunai and the material arrow.
  *
  * <p>Upstream abstracts ammo on top of durability: {@code durabilityPerAmmo = 10}
  * ({@link ToolConstants#DURABILITY_PER_AMMO}), ammo = durability / 10, spending one is
@@ -38,9 +41,14 @@ public abstract class AmmoToolItem extends ToolItem {
     public static final int DURABILITY_PER_AMMO = ToolConstants.DURABILITY_PER_AMMO;
 
     protected AmmoToolItem(Properties properties, ToolConstants.Entry constants) {
-        // Mines nothing, no innate seam, weapon = false: upstream never gives a projectile
-        // Category.WEAPON.
-        super(properties, constants, List.of(), false, null);
+        this(properties, constants, null);
+    }
+
+    /** @param innate what its hits and its right click do, or {@code null} as for every upstream projectile */
+    protected AmmoToolItem(Properties properties, ToolConstants.Entry constants,
+            @Nullable ForgeweaveInnates.Innate innate) {
+        // Mines nothing, weapon = false: upstream never gives a projectile Category.WEAPON.
+        super(properties, constants, List.of(), false, innate);
     }
 
     /** Ammo left: {@code ProjectileCore#getCurrentAmmo} -- durability over the ratio, hard zero while Broken. */
@@ -62,7 +70,7 @@ public abstract class AmmoToolItem extends ToolItem {
      * spent -- creative mode never pays ({@code ItemStack#hurtAndBreak} skips players with infinite
      * materials), and the reinforced roll can negate the cost ({@link ToolItem#damageItem}).
      */
-    protected static boolean useAmmo(ItemStack stack, Player player, InteractionHand hand) {
+    public static boolean useAmmo(ItemStack stack, Player player, InteractionHand hand) {
         int before = stack.getDamageValue();
         EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
         stack.hurtAndBreak(DURABILITY_PER_AMMO, player, slot);
@@ -79,7 +87,7 @@ public abstract class AmmoToolItem extends ToolItem {
      * and never Broken, so what sticks in the wall (and what a pickup hands back) is one shot's
      * worth of this tool.
      */
-    protected static ItemStack projectileStack(ItemStack stack) {
+    public static ItemStack projectileStack(ItemStack stack) {
         ItemStack projectile = stack.copy();
         projectile.remove(ForgeweaveDataComponents.BROKEN.get());
         projectile.setDamageValue(Math.max(0, projectile.getMaxDamage() - DURABILITY_PER_AMMO));
@@ -91,7 +99,11 @@ public abstract class AmmoToolItem extends ToolItem {
      * ammo. Only the stack to pick up changes, not the weapon the hit is worked out from.
      */
     public static void carryNoAmmo(AbstractArrow projectile) {
-        ItemStack carried = projectile.getPickupItemStackOrigin();
+        carryNoAmmo(projectile.getPickupItemStackOrigin());
+    }
+
+    /** As above, given the stack a projectile carries. */
+    public static void carryNoAmmo(ItemStack carried) {
         carried.setDamageValue(carried.getMaxDamage());
     }
 

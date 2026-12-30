@@ -110,6 +110,7 @@ class StationLayoutSnapshotTest {
         expected.put("longbow", at(11, -23, -23, 11, -16, -16, 5, 5));
         expected.put("crossbow", at(5, 5, 11, -23, -19, -19, -15, 9));
         expected.put("shuriken", at(-13, -13, 11, -13, 11, 11, -13, 11));
+        expected.put("kunai", at(14, -14, -14, 14)); // #1499, new since the snapshot
         expected.put("arrow", at(-1, -1, 17, -19, -19, 17));
 
         Map<String, List<ToolStationTabs.Pos>> actual = new LinkedHashMap<>();

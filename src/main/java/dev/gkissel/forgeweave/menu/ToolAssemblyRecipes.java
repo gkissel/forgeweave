@@ -291,6 +291,8 @@ public final class ToolAssemblyRecipes {
             // order (the same PMT four times over). Tool Forge tier
             // (TinkerRegistry.registerToolForgeCrafting), so it is in LARGE_TOOLS.
             new Entry(ToolConstants.SHURIKEN, ForgeweaveItems.TOOL_SHURIKEN),
+            // #1499: blade, binding.
+            new Entry(ToolConstants.KUNAI, ForgeweaveItems.TOOL_KUNAI),
             // #653: the material arrow -- shaft, head, fletching, upstream Arrow's own
             // PartMaterialType order. A Tool Station tool (TinkerRegistry.registerToolCrafting(arrow)),
             // so not in LARGE_TOOLS.

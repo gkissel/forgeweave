@@ -244,6 +244,14 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue RANGED_WEAPONS;
 
     /**
+     * The thrown weapons Tinkers' Construct 2 never had (issue #1499): the kunai. They are ranged weapons, so
+     * {@link #RANGED_WEAPONS} gates them too. This one exists for the classic preset, which keeps that family.
+     *
+     * @see #HARVEST_TOOLS
+     */
+    public static final ModConfigSpec.BooleanValue THROWING_WEAPONS;
+
+    /**
      * The armor family: the plate and heavy helmet, chestplate, leggings and boots, and the parts that
      * serve only them, gated the same way as {@link #HARVEST_TOOLS}.
      *
@@ -1152,7 +1160,7 @@ public final class ForgeweaveConfig {
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
                         "clear glass, clear glass panes, the modern and Track B materials, Track B ore generation, the energized",
-                        "tank, the Seared Caster, the faster melting of better cores, sneaking with the lumber",
+                        "tank, the Seared Caster, the kunai, the faster melting of better cores, sneaking with the lumber",
                         "axe to break one block and the integrations with other mods. Recipe viewers, block",
                         "overlays and pack-defined traits and modifiers stay on. Set it back to false and every option",
                         "goes back to the value in its own file.")
@@ -1177,8 +1185,8 @@ public final class ForgeweaveConfig {
                         "trident) can be assembled and obtained.")
                 .define("meleeWeapons", true);
         RANGED_WEAPONS = builder
-                .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, arrows) can be assembled",
-                        "and obtained.")
+                .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, kunai, arrows) can be",
+                        "assembled and obtained.")
                 .define("rangedWeapons", true);
         ARMOR = builder
                 .comment("If true, armor (helmet, chestplate, leggings and boots, plate and heavy) can be assembled",
@@ -1281,6 +1289,10 @@ public final class ForgeweaveConfig {
                 .comment("The most items a Seared Caster or an Alloy Caster melts or casts in one cycle. Below this",
                         "the size of the smeltery, furnace or reservoir decides.")
                 .defineInRange("searedCasterMaxBatch", SEARED_CASTER_MAX_BATCH_DEFAULT, 1, SEARED_CASTER_MAX_BATCH_DEFAULT);
+        THROWING_WEAPONS = builder
+                .comment("If true, the kunai can be assembled and obtained. It is a ranged weapon as well, so",
+                        "rangedWeapons turns it off too. The shuriken is not part of this.")
+                .define("throwingWeapons", true);
         LUMBER_AXE_SNEAK = builder
                 .comment("If true, sneaking with the lumber axe breaks only the block it is aimed at, at full speed",
                         "and for the durability of one block. With this off it fells the tree either way.")
@@ -1656,7 +1668,7 @@ public final class ForgeweaveConfig {
 
         CLASSIC_OFF = Set.of(
                 ARMOR, ARMOR_OVERFLOW, TOOL_LEVELING, MODIFIER_WORKTABLE, BORDERLESS_GLASS, CLEAR_GLASS_PANES, SEARED_CASTER,
-                LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS,
+                THROWING_WEAPONS, LUMBER_AXE_SNEAK, DECORATIVE_SEARED_BLOCKS, SEARED_LOOKS,
                 MODERN_MATERIALS, TRACK_B_MATERIALS, GEN_TRACK_B_ORES,
                 ENERGIZED_TANK, DRACONIC_FUSION, DRACONIC_MODULES, CREATE_GOGGLES, CREATE_RECIPES,
                 APOTHEOSIS_SOCKETS, APOTHEOSIS_AFFIXES, APOTHEOSIS_ENCHANTING, POWAH_MODIFIERS,

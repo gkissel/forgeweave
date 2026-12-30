@@ -47,6 +47,9 @@ import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatProviders;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
+import dev.gkissel.forgeweave.entity.KunaiEntity;
+import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
+import dev.gkissel.forgeweave.entity.ThrownToolEntity;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.particle.ForgeweaveParticles;
@@ -376,8 +379,17 @@ public final class ForgeweaveInnates {
     /** The trident (issue #1326): 20% more when wet, 20% less for a jab within 1 block, and the throw. */
     public static final Tidal TIDAL_SEAM = new Tidal(new SpearThrust(1.0, 0.2F), 0.2F);
     /** Vanilla's own half second and 50 blocks per second. */
-    public static final HeldThrow TRIDENT_THROW = new HeldThrow(ForgeweaveEntities.TRIDENT, 10, 2.5F);
+    public static final HeldThrow TRIDENT_THROW = new HeldThrow((level, player, hand, speed) ->
+            ThrownToolEntity.launch(ForgeweaveEntities.TRIDENT.get(), level, player, hand, speed), 10, 2.5F);
     public static final Innate TIDAL = new Innate("tidal", TIDAL_SEAM, TRIDENT_THROW);
+
+    /** The kunai (issue #1499): the dagger's backstab at half its size, over the same cone, from wherever it is thrown. */
+    public static final Backstab KUNAI_SEAM =
+            new Backstab(BACKSTAB_FULL_DEGREES, BACKSTAB_CONE_DEGREES, BACKSTAB_MAX / 2.0F, BACKSTAB_MIN / 2.0F);
+    /** 0.75 seconds, and 40 blocks per second. */
+    public static final HeldThrow KUNAI_THROW = new HeldThrow((level, player, hand, speed) ->
+            ThrownAmmoEntity.launch(KunaiEntity::new, level, player, hand, speed), 15, 2.0F);
+    public static final Innate KUNAI = new Innate("from_behind", KUNAI_SEAM, KUNAI_THROW);
 
     /**
      * Glaive -- wide sweep (issue #1261). A name for the tooltip and nothing else: the sweep is

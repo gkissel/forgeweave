@@ -75,8 +75,9 @@ public final class ModifierArt {
         }
         // #1261: the spear's overlays are drawn for it (scripts/generate_spear_art.py). It has no donor
         // tool, so there is nothing derived about them and they sit with its layers.
-        // The trident's (#1326) come from scripts/generate_trident_art.py.
-        boolean ownArt = tool.equals(ToolConstants.SPEAR.id()) || tool.equals(ToolConstants.TRIDENT.id());
+        // The trident's (#1326) come from scripts/generate_trident_art.py, the kunai's (#1499) from generate_kunai_art.py.
+        boolean ownArt = tool.equals(ToolConstants.SPEAR.id()) || tool.equals(ToolConstants.TRIDENT.id())
+                || tool.equals(ToolConstants.KUNAI.id());
         String directory = ownArt ? MARKS : "derived/tools/mods/";
         return directory + tool + "_" + family.getPath();
     }
@@ -126,6 +127,8 @@ public final class ModifierArt {
             // pinned commit -- an upstream art absence, mirrored not patched. Blasting/fortification
             // below: the shuriken is Category.RANGED, not HARVEST, like the three bows.
             "shuriken_haste", "shuriken_blasting", "shuriken_fortification",
+            // #1499: the kunai takes what the shuriken takes.
+            "kunai_haste", "kunai_blasting", "kunai_fortification",
             "broadsword_blasting", "longsword_blasting", "rapier_blasting", "battlesign_blasting",
             "frying_pan_blasting", "battleaxe_blasting", "cleaver_blasting", "dagger_blasting",
             "scimitar_blasting", "katana_blasting", "warmace_blasting", "spear_blasting",
@@ -214,6 +217,7 @@ public final class ModifierArt {
             Map.entry("trident", ids("loyalty")),
             Map.entry("arrow", ids("haste")),
             Map.entry("shuriken", ids("haste")),
+            Map.entry("kunai", ids("haste")),
             Map.entry("vein_hammer", ids("veinmine")),
             Map.entry("mattock", ids("veinmine", "harvest_width", "harvest_height", "fortification")),
             Map.entry("pickaxe", ids("veinmine", "harvest_width", "harvest_height")),
@@ -227,7 +231,7 @@ public final class ModifierArt {
     /** The marked items that take no protection: the digging tools and the ranged ones. */
     private static final Set<String> NO_PROTECTION = Set.of("pickaxe", "shovel", "hatchet", "mattock", "kama",
             "hammer", "excavator", "lumberaxe", "scythe", "vein_hammer", "shortbow", "longbow", "crossbow",
-            "arrow", "shuriken");
+            "arrow", "shuriken", "kunai");
 
     /**
      * How many sprites a mark has where it changes with the level. Level 1 is the plain file and level
