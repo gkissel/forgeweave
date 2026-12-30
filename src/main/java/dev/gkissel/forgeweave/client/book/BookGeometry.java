@@ -82,8 +82,8 @@ public final class BookGeometry {
     }
 
     /**
-     * The color a material's title is written in: the material's own, darkened just far enough to read
-     * on the paper. Only the book uses it, the tools keep the color as it is.
+     * The color a material's or a modifier's title is written in: its own, darkened just far enough to
+     * read on the paper. Only the book uses it, the tools and tooltips keep the color as it is.
      */
     public static int titleColor(int color) {
         int title = color & 0xFFFFFF;
