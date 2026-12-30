@@ -43,8 +43,28 @@ url = "https://www.curseforge.com/projects/1657493"
 text = "GitHub"
 url = "https://github.com/gkissel/forgeweave/releases"
 
-# Optional: a shorter post for the Portuguese channel, without a ping.
+# The same release in Portuguese, in the same post. Same groups, same order. Take the names of blocks,
+# tools and parts from docs/translation-pt_br.md. Both languages together can have 6000 characters.
 [portuguese]
-summary = "Uma linha sobre a versão."
-lines = ["Uma novidade"]
+summary = "Uma linha sobre o que esta versão traz."
 footer = "Atualize o servidor e todos os jogadores juntos."
+
+[[portuguese.group]]
+name = "✨ Novidades"
+lines = ["Algo novo"]
+
+[[portuguese.group]]
+name = "🔧 Mudanças"
+lines = ["Algo que agora funciona de outro jeito"]
+
+[[portuguese.group]]
+name = "🐛 Correções"
+lines = ["Algo que estava quebrado"]
+
+[[portuguese.group]]
+name = "🧩 O que muda em cada versão"
+lines = ["**1.21.1:** algo que só esta versão tem"]
+
+[[portuguese.group]]
+name = "📦 Minecraft e loader"
+lines = ["NeoForge: 1.21.1, 26.1.2, 26.2, 26.3 e 26.4.1"]

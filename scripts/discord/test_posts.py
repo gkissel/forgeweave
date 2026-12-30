@@ -63,9 +63,9 @@ class Progress(unittest.TestCase):
         self.assertIn("• Forgeweave 1.4.0 for NeoForge: Minecraft 1.21.1, 26.1.2, 26.2, 26.3, 26.4.1\n", got)
         self.assertIn("• Forgeweave 1.4.0-beta.1 for Fabric: Minecraft 26.2\n", got)
         self.assertNotIn("1.3.9", got); self.assertNotIn("9.9.9", got)
-        self.assertIn("**New**\n• Blue slime [#1](<https://github.com/o/r/pull/1>)", got)
-        self.assertIn("**Changed**\n• Add jerky", got); self.assertIn("**Fixed**\n• A typo", got)
-        self.assertIn("opened**\n• Yoyos", got); self.assertEqual(got.count("Arrows vanish"), 1)
+        self.assertIn("**New · Novidades**\n• Blue slime [#1](<https://github.com/o/r/pull/1>)", got)
+        self.assertIn("**Changed · Mudanças**\n• Add jerky", got); self.assertIn("**Fixed · Correções**\n• A typo", got)
+        self.assertIn("abertos**\n• Yoyos", got); self.assertEqual(got.count("Arrows vanish"), 1)
         self.assertNotIn("\n\n\n", got)
 
     def test_exploits_are_counted_but_not_told(self):
@@ -73,9 +73,9 @@ class Progress(unittest.TestCase):
                   "fix: security hole in the planner code", "fix: a packet could crash the server", "fix: bypass of the config permission",
                   "fix: craft parts without paying"]
         got = text(posts.progress(FakeGitHub([item(n, t) for n, t in enumerate(secret)] + [item(50, "fix: plain words", "security"), item(51, "fix: a shadow")]), DAY))
-        self.assertEqual(got, "**Fixed**\n• A shadow [#51](<https://github.com/o/r/pull/51>)\n• and 8 more")
+        self.assertEqual(got, "**Fixed · Correções**\n• A shadow [#51](<https://github.com/o/r/pull/51>)\n• and 8 more · e mais 8")
         only = text(posts.progress(FakeGitHub(opened=[item(1, "[Bug]: dupe glitch"), item(2, "[Bug]:")]), DAY))
-        self.assertEqual(only, "**Reports and ideas opened**\n• 2 not listed")
+        self.assertEqual(only, "**Reports and ideas opened · Relatos e ideias abertos**\n• 2 not listed · 2 fora da lista")
 
     def test_a_strangers_title_is_inert(self):
         nasty = "[Bug]: @everyone <@123> <@&9> <#5>\n# big **b** `c` ||s|| [x](https://evil.test) www.evil.test discord.gg/abc \u202egnp\u200b"
@@ -92,7 +92,18 @@ class Progress(unittest.TestCase):
         payload = posts.progress(FakeGitHub(many, [item(n, "\\" * 200) for n in range(500)], [item(n + 900, "_" * 200) for n in range(500)]), DAY)
         self.assertLessEqual(len(text(payload)), 4096)
         few = text(posts.progress(FakeGitHub([item(n, f"feat: a{n}") for n in range(20)]), DAY))
-        self.assertTrue(few.endswith("• and 12 more"))
+        self.assertTrue(few.endswith("• and 12 more · e mais 12"))
+
+    def test_a_late_start_still_sums_up_the_day_before(self):
+        # GitHub started the 00:37 UTC run at 07:13 UTC once, after midnight in Brazil.
+        class Clock(posts.datetime.datetime):
+            @classmethod
+            def now(cls, tz=None): return cls(2026, 1, 3, 23, 59, tzinfo=tz)
+        asked = []
+        with mock.patch.object(posts.datetime, "datetime", Clock), mock.patch.object(posts, "progress", lambda g, day: asked.append(day)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(posts.main(["progress", "--date="]), 0)
+        self.assertEqual(asked, [DAY])
 
     def test_only_master_and_only_that_day(self):
         fake = FakeGitHub(); posts.progress(fake, DAY)
@@ -109,7 +120,7 @@ class Release(unittest.TestCase):
         with open(self.root + "/a.png", "wb") as f: f.write(b"png")
         self.sent = []
         for name, value in (("send", self.send), ("read_release", lambda v, read=posts.read_release: read(v, self.root)),
-                            ("release_posts", lambda d, make=posts.release_posts: make(d, self.root))):
+                            ("release_post", lambda d, make=posts.release_post: make(d, self.root))):
             p = mock.patch.object(posts, name, value); p.start(); self.addCleanup(p.stop)
         self.error = None
 
@@ -120,8 +131,8 @@ class Release(unittest.TestCase):
         if self.error: raise self.error
         self.sent.append((webhook, payload, image))
 
-    def run_it(self, fake, version="1.4.0", hook=HOOK, pt=None, by_hand=False, dry=False):
-        with contextlib.redirect_stdout(io.StringIO()): return posts.release(fake, version, hook, pt, by_hand, dry)
+    def run_it(self, fake, version="1.4.0", hook=HOOK, by_hand=False, dry=False):
+        with contextlib.redirect_stdout(io.StringIO()): return posts.release(fake, version, hook, by_hand, dry)
 
     def test_posts_once_after_the_last_version(self):
         fake = FakeGitHub()
@@ -154,13 +165,19 @@ class Release(unittest.TestCase):
         with self.assertRaisesRegex(posts.Stop, "Look in the releases channel"): self.run_it(fake)
         self.assertEqual(self.sent, [])
 
-    def test_portuguese_goes_to_its_own_channel_without_a_ping(self):
-        fake = FakeGitHub(out=[f"mc{g}-v1.4.0" for g in GAMES]); self.run_it(fake, pt=HOOK + "pt")
-        self.assertEqual([s[0] for s in self.sent], [HOOK, HOOK + "pt"]); self.assertEqual(self.sent[1][1]["allowed_mentions"], {"parse": []})
+    def test_both_languages_in_one_post(self):
+        fake = FakeGitHub(out=[f"mc{g}-v1.4.0" for g in GAMES]); self.run_it(fake)
+        self.assertEqual(len(self.sent), 1); embeds = self.sent[0][1]["embeds"]
+        self.assertEqual([e["title"] for e in embeds], ["Forgeweave 1.4.0", "🇺🇸 English", "🇧🇷 Português"])
+        self.assertEqual(len(embeds[1]["fields"]), len(embeds[2]["fields"]))
+        self.assertIn("Uma linha", embeds[0]["description"]); self.assertEqual(embeds[2]["fields"][-1]["name"], "Baixar")
 
     def test_a_file_discord_would_refuse(self):
         self.write(self.toml.replace('"Something new"', '"' + "x" * 1100 + '"')); self.assertRaises(posts.Stop, self.run_it, FakeGitHub())
         self.write(self.toml.replace('"a.png"', '"../a.png"')); self.assertRaises(posts.Stop, self.run_it, FakeGitHub())
+        self.write(self.toml[:self.toml.index("[portuguese]")]); self.assertRaisesRegex(posts.Stop, "both languages", self.run_it, FakeGitHub())
+        long = '"' + "x" * 900 + '"'
+        self.write(re.sub(r'"(?:Something|Algo)[^"]*"', long, self.toml)); self.assertRaisesRegex(posts.Stop, "two languages", self.run_it, FakeGitHub())
 
 
 class Files(unittest.TestCase):
@@ -168,7 +185,7 @@ class Files(unittest.TestCase):
         for path in glob.glob(os.path.join(posts.ROOT, "docs/releases/*.toml")):
             name = os.path.basename(path)[:-5]
             with self.subTest(name), open(path, "rb") as f:
-                data = posts.tomllib.load(f); posts.release_posts(data)
+                data = posts.tomllib.load(f); posts.release_post(data)
                 if name != "TEMPLATE": self.assertEqual(data["version"], name)
 
 
