@@ -25,6 +25,7 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.block.ForgeweaveBlocks;
 import dev.gkissel.forgeweave.block.StationMenuHost;
 import dev.gkissel.forgeweave.compat.excessiveutilities.CountingIngots;
+import dev.gkissel.forgeweave.tool.AreaPermission;
 
 /**
  * The connected workshop a station belongs to, and the tab row its GUI draws for it (issue #78).
@@ -188,6 +189,9 @@ public record StationGroup(List<BlockPos> members, int selected) {
         }
         if (!(player.level().getBlockEntity(members.get(index)) instanceof StationMenuHost host)) {
             return false; // the block was broken or replaced since the row was synced.
+        }
+        if (!AreaPermission.mayOpen(player, members.get(index), Direction.UP)) {
+            return false; // the player clicked one station, and this is another block.
         }
         ItemStack carried = player.containerMenu.getCarried();
         if (CountingIngots.isCounting(carried)) {

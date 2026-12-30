@@ -8,6 +8,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
@@ -82,8 +83,14 @@ public final class BroadswordSweep implements CombatSeam {
         try {
             float yawRadians = attacker.getYRot() * ((float) Math.PI / 180.0F);
             for (LivingEntity other : others) {
-                other.knockback(SWEEP_KNOCKBACK, Mth.sin(yawRadians), -Mth.cos(yawRadians));
-                other.hurt(hit.source(), SWEEP_DAMAGE);
+                Vec3 before = other.getDeltaMovement();
+                try (Refusal refusal = Refusal.watch(attacker, other, hit.source())) {
+                    other.knockback(SWEEP_KNOCKBACK, Mth.sin(yawRadians), -Mth.cos(yawRadians));
+                    other.hurt(hit.source(), SWEEP_DAMAGE);
+                    if (refusal.refused()) {
+                        other.setDeltaMovement(before);
+                    }
+                }
             }
         } finally {
             sweeping = false;

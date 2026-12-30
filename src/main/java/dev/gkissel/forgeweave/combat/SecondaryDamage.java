@@ -1,6 +1,12 @@
 package dev.gkissel.forgeweave.combat;
 
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 
 import dev.gkissel.forgeweave.api.modifier.Modifier;
@@ -34,5 +40,38 @@ public final class SecondaryDamage {
             target.lastHurt += lastHurt;
         }
         return hit;
+    }
+
+    /**
+     * {@code source} as {@code author}'s doing. Nothing carried it, so it pushes nobody away from the author and
+     * runs none of the traits of what the author holds. It is a side effect, so it turns no calm mob against
+     * the author ({@code PiglinMixin} sees to the one that would). The death message stays the one {@code source} has.
+     */
+    public static DamageSource creditedTo(@Nullable LivingEntity author, DamageSource source) {
+        return new Credited(source, author);
+    }
+
+    /** Whether {@code source} is a side effect from {@link #creditedTo}, for a mob that looks at the author by itself. */
+    public static boolean isSideEffect(DamageSource source) {
+        return source instanceof Credited;
+    }
+
+    private static final class Credited extends DamageSource {
+        private final DamageSource source;
+
+        Credited(DamageSource source, @Nullable LivingEntity author) {
+            super(source.typeHolder(), null, author);
+            this.source = source;
+        }
+
+        @Override
+        public Component getLocalizedDeathMessage(LivingEntity dead) {
+            return source.getLocalizedDeathMessage(dead);
+        }
+
+        @Override
+        public boolean is(TagKey<DamageType> tag) {
+            return tag == DamageTypeTags.NO_ANGER || super.is(tag);
+        }
     }
 }
