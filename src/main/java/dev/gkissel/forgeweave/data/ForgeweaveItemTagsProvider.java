@@ -28,12 +28,14 @@ import dev.gkissel.forgeweave.compat.draconic.ForgeweaveDraconicCompat;
 import dev.gkissel.forgeweave.compat.occultism.ForgeweaveOccultismCompat;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.SearedLookItem;
+import dev.gkissel.forgeweave.recipe.GearConversion;
 import dev.gkissel.forgeweave.recipe.MomsSpaghettiRecipe;
 import dev.gkissel.forgeweave.item.PatternItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.material.MaterialForm;
 import dev.gkissel.forgeweave.material.MaterialForms;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
+import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.trackb.TrackBAlloy;
 import dev.gkissel.forgeweave.trackb.TrackBOre;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -59,6 +61,11 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // vanilla-slime-block replacement recipe matches on. `c:slimeballs` is that entry's modern
         // spelling -- NeoForge already puts vanilla's slime ball in it, so this only adds the five.
         ForgeweaveItems.slimeBalls().forEach(ball -> tag("slimeballs").add(ball.item().get()));
+
+        // Chainmail has no plate in it, and iron, which repairs it, would make its helmet and boots a set
+        // apart from its other half. The rest that must not convert never gets that far.
+        tag(GearConversion.NOT_CONVERTIBLE).add(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE,
+                Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
 
         // Upstream's listAllmeatcooked (TinkerOredict.COOKED_MEAT): the cooked meats Mom's
         // Spaghetti takes for its meat topping.
@@ -467,6 +474,28 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         ForgeweaveItems.ITEMS.getEntries().stream().<Item>map(DeferredHolder::get)
                 .filter(SearedLookItem.class::isInstance).forEach(takesLook::add);
 
+        // What disableReplacedGear switches off. Item by item, because #minecraft:pickaxes and the rest hold our own
+        // tools and other mods'.
+        for (ReplacedGear.Family family : ReplacedGear.Family.values()) {
+            tag(ReplacedGear.ALL).addTag(family.tag());
+        }
+        tag(ReplacedGear.Family.HARVEST_TOOLS.tag())
+                .add(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.GOLDEN_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE)
+                .add(Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.GOLDEN_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE)
+                .add(Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, Items.GOLDEN_SHOVEL, Items.DIAMOND_SHOVEL, Items.NETHERITE_SHOVEL)
+                .add(Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.GOLDEN_HOE, Items.DIAMOND_HOE, Items.NETHERITE_HOE);
+        tag(ReplacedGear.Family.MELEE_WEAPONS.tag())
+                .add(Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD)
+                .add(Items.MACE, Items.SHIELD);
+        tag(ReplacedGear.Family.RANGED_WEAPONS.tag()).add(Items.BOW, Items.CROSSBOW);
+        tag(ReplacedGear.Family.ARMOR.tag())
+                .add(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS)
+                .add(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS)
+                .add(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS)
+                .add(Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS)
+                .add(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS)
+                .add(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS);
+
         // #277 -- what a seared duct takes as a fluid filter; see SearedDuctBlockEntity#DUCT_CONTAINERS.
         tag(SearedDuctBlockEntity.DUCT_CONTAINERS).add(Items.BUCKET);
 
@@ -629,13 +658,16 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
     }
 
     /**
-     * Tensura: Reincarnated's silver. The mod lists its metals in {@code c:ingots} and the like, but in no tag of
-     * one metal, and those are what our silver looks for. Optional, because the mod may be missing.
+     * Tensura: Reincarnated's metals. The mod lists them in {@code c:ingots} and the like, but in no tag of one
+     * metal, and those are what our rows look for. Optional, because the mod may be missing.
      */
     private void addTensuraTags() {
-        optional(cTag("ingots/silver"), "tensura:silver_ingot");
-        optional(cTag("nuggets/silver"), "tensura:silver_nugget");
-        optional(cTag("storage_blocks/silver"), "tensura:silver_block");
+        for (String metal : List.of("silver", "low_magisteel", "high_magisteel", "pure_magisteel", "mithril", "orichalcum",
+                "adamantite", "hihiirokane")) {
+            optional(cTag("ingots/" + metal), "tensura:" + metal + "_ingot");
+            optional(cTag("nuggets/" + metal), "tensura:" + metal + "_nugget");
+            optional(cTag("storage_blocks/" + metal), "tensura:" + metal + "_block");
+        }
         optional(cTag("raw_materials/silver"), "tensura:raw_silver");
         optional(cTag("storage_blocks/raw_silver"), "tensura:raw_silver_block");
         optional(cTag("ores/silver"), "tensura:silver_ore", "tensura:deepslate_silver_ore");

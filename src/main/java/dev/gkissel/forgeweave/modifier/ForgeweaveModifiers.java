@@ -65,9 +65,11 @@ import dev.gkissel.forgeweave.api.modifier.ModifierRegistry;
 import dev.gkissel.forgeweave.combat.BonusDamageVsSeam;
 import dev.gkissel.forgeweave.api.combat.CombatHit;
 import dev.gkissel.forgeweave.api.combat.CombatSeam;
+import dev.gkissel.forgeweave.combat.Channeling;
 import dev.gkissel.forgeweave.combat.CombatSeams;
 import dev.gkissel.forgeweave.combat.FlatBonusDamage;
 import dev.gkissel.forgeweave.combat.IgniteOnHitSeam;
+import dev.gkissel.forgeweave.combat.Impaling;
 import dev.gkissel.forgeweave.combat.KnockbackOnHitSeam;
 import dev.gkissel.forgeweave.combat.LifestealOnHitSeam;
 import dev.gkissel.forgeweave.combat.PotionEffectOnHitSeam;
@@ -1311,6 +1313,11 @@ public final class ForgeweaveModifiers {
         }
 
         @Override
+        public boolean tridentOnly() {
+            return true;
+        }
+
+        @Override
         public int occupiedSlots(int level) {
             return level > 0 ? 1 : 0;
         }
@@ -1320,6 +1327,49 @@ public final class ForgeweaveModifiers {
             return targetLevel - currentLevel == 1 ? Optional.empty()
                     : Optional.of(Component.translatable("gui.forgeweave.modifier.loyalty_out_of_order",
                             currentLevel + 1, targetLevel));
+        }
+    };
+
+    /** Damage a level of Impaling adds to a throw from 64 blocks away. */
+    private static final float IMPALING_DAMAGE_PER_LEVEL = 3.0F;
+    /** Chance a level of Channeling gives a throw to call lightning. */
+    private static final float CHANNELING_CHANCE_PER_LEVEL = 0.1F;
+
+    /** Impaling (issue #1326): a throw that flew far hits harder. See {@link Impaling}. */
+    public static final Modifier IMPALING = new Modifier() {
+        @Override
+        public boolean tridentOnly() {
+            return true;
+        }
+
+        @Override
+        public Optional<CombatSeam> combatSeam(int level) {
+            return Optional.of(new Impaling(level * IMPALING_DAMAGE_PER_LEVEL));
+        }
+    };
+
+    /** Channeling (issue #1326): a hit may call lightning. See {@link Channeling}. */
+    public static final Modifier CHANNELING = new Modifier() {
+        @Override
+        public boolean tridentOnly() {
+            return true;
+        }
+
+        @Override
+        public Optional<CombatSeam> combatSeam(int level) {
+            return Optional.of(new Channeling(level * CHANNELING_CHANCE_PER_LEVEL));
+        }
+    };
+
+    /**
+     * Riptide (issue #1326): the trident pulls its holder along in place of being thrown, so it refuses the
+     * three modifiers above, which are about a throw ({@code ModifierCompatibility}). The dash is
+     * {@code movement.TridentDash}.
+     */
+    public static final Modifier RIPTIDE = new Modifier() {
+        @Override
+        public boolean tridentOnly() {
+            return true;
         }
     };
 
@@ -1922,6 +1972,9 @@ public final class ForgeweaveModifiers {
             Map.entry(id("beheading"), BEHEADING),
             Map.entry(id("wind_burst"), WIND_BURST),
             Map.entry(id("loyalty"), LOYALTY),
+            Map.entry(id("impaling"), IMPALING),
+            Map.entry(id("channeling"), CHANNELING),
+            Map.entry(id("riptide"), RIPTIDE),
             Map.entry(id("glowing"), GLOWING),
             Map.entry(id("blasting"), BLASTING),
             Map.entry(id("veinmine"), VEINMINE),
@@ -1991,7 +2044,7 @@ public final class ForgeweaveModifiers {
      */
     private static final Set<Modifier> NOT_ON_SHIELDS = Set.of(HASTE, SEARING, MAGNETIC_PULL, AQUADYNAMIC,
             RESONANT, KNOWLEDGE_OF_THE_AGES, FAR_REACH, SILKY, LUCK, SHARPNESS, KNOCKBACK, SHULKING, WEBBED,
-            SMITE, BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, LOYALTY, GLOWING,
+            SMITE, BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, GLOWING,
             ApotheosisSockets.SOCKETED);
 
     /** Whether {@code modifier} has anything to do on a shield; see {@link #NOT_ON_SHIELDS}. */
@@ -2006,7 +2059,7 @@ public final class ForgeweaveModifiers {
      */
     private static final Set<Modifier> NOT_ON_ARMOR = Set.of(HASTE, SEARING, MAGNETIC_PULL, AQUADYNAMIC,
             RESONANT, FAR_REACH, SILKY, LUCK, SHARPNESS, KNOCKBACK, SHULKING, WEBBED, SMITE,
-            BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, LOYALTY, GLOWING);
+            BANE_OF_ARTHROPODS, FIERY, NECROTIC, BEHEADING, WIND_BURST, GLOWING);
 
     /** Whether {@code modifier} has anything to do on worn armor; see {@link #NOT_ON_ARMOR}. */
     static boolean fitsArmor(Modifier modifier) {
@@ -2440,7 +2493,11 @@ public final class ForgeweaveModifiers {
             Map.entry(KNOWLEDGE_OF_THE_AGES_ID, TextColor.fromRgb(0x7FD93B)),
             Map.entry(id("far_reach"), TextColor.fromRgb(0xB180D9)),
             Map.entry(id("wind_burst"), TextColor.fromRgb(0xC0F3F0)),
-            Map.entry(id("loyalty"), TextColor.fromRgb(0x3E9BD8)), // #1326: a heart of the sea's
+            // #1326: a heart of the sea, prismarine, lightning and foam.
+            Map.entry(id("loyalty"), TextColor.fromRgb(0x3E9BD8)),
+            Map.entry(id("impaling"), TextColor.fromRgb(0x5FA08C)),
+            Map.entry(id("channeling"), TextColor.fromRgb(0xF7E26B)),
+            Map.entry(id("riptide"), TextColor.fromRgb(0x8FE3F0)),
             Map.entry(id("extra_slot"), TextColor.fromRgb(0xAAAAAA)),
             // M4-6 (#681): the 1.20 clone's assets/tconstruct/mantle/colors.json modifier rows.
             Map.entry(id("fire_protection"), TextColor.fromRgb(0x7F7772)),

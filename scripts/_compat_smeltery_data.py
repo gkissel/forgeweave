@@ -40,6 +40,8 @@ METALS = [
     "ancient_metal", "black_steel", "witherite", "dark_metal", "necromium",
     # Issue #1482: the metals of Excessive Utilities and Extra Utilities: Reutilized.
     "enchanted_metal", "demon_metal", "unstable", "evil_infused_iron", "bedrockium",
+    # Issue #1735: Tensura: Reincarnated.
+    "low_magisteel", "high_magisteel", "mithril", "orichalcum", "pure_magisteel", "adamantite", "hihiirokane",
 ]
 
 # The ingot a casting table pours for a material whose own condition names no item. Elementarium's

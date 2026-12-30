@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -455,6 +456,62 @@ public interface Trait {
     default float ammoSaveChance() {
         return 0.0F;
     }
+
+    // #1735 -- hooks that depend on who holds or wears the item.
+
+    /**
+     * Mining, attack and draw speed this trait adds for {@code wielder} right now, as a fraction, while
+     * {@code stack} is in their main hand. For a bonus that follows the wielder, where
+     * {@link #attackSpeedBonus} is a fixed number on the item. Asked on both sides, so it may only read
+     * what the client knows too.
+     */
+    default float wielderSpeedBonus(ItemStack stack, Player wielder) {
+        return 0.0F;
+    }
+
+    /**
+     * The share this worn piece takes off the time of a harmful effect the wearer gets, added up across
+     * the pieces ({@code ForgeweaveTraits#shortenHarmful}). Of two such traits on one piece the larger
+     * counts, and the same goes for {@link #exhaustionCut} and {@link #delayedShare}.
+     */
+    default float harmfulEffectCut(ItemStack piece, LivingEntity wearer) {
+        return 0.0F;
+    }
+
+    /**
+     * The share this worn piece takes off the exhaustion of what the wearer does, added up across the
+     * pieces: sprinting, jumping, swimming, mining and attacking.
+     */
+    default float exhaustionCut(ItemStack piece, Player wearer) {
+        return 0.0F;
+    }
+
+    /**
+     * What a worn piece makes of a blow after armor, enchantments and effects, before absorption. Never
+     * asked about the void or a command.
+     *
+     * @param settled the blow before any worn piece had this say in it, fixed for the whole chain
+     * @param damage the blow as every earlier piece left it
+     */
+    default float settledDamage(ItemStack piece, LivingEntity wearer, DamageSource source, float settled, float damage) {
+        return damage;
+    }
+
+    /**
+     * The share of a settled blow this worn piece holds back for {@link #delayTicks}, added up across the
+     * pieces. Only for damage that somebody or something struck, not for poison, hunger, fire or a fall.
+     */
+    default float delayedShare() {
+        return 0.0F;
+    }
+
+    /** How long the part held back takes to arrive in full. */
+    default int delayTicks() {
+        return 0;
+    }
+
+    /** Called for each worn piece once a blow has taken health and the wearer has survived it. */
+    default void afterHurt(ItemStack piece, ServerLevel level, LivingEntity wearer, DamageSource source) {}
 
     // #955 -- live state on a kill-counting/tiered trait, shown in the tooltip.
 

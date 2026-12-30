@@ -47,7 +47,7 @@ final class ThrownWeaponPose implements IClientItemExtensions {
             return false;
         }
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        float raise = Mth.clamp((player.getTicksUsingItem() + partialTick) / held.windUpTicks(), 0.0F, 1.0F);
+        float raise = Mth.clamp((player.getTicksUsingItem() + partialTick) / held.ticksToAim(stack, player), 0.0F, 1.0F);
         raise = raise * raise * (3.0F - 2.0F * raise);
         poseStack.translate(side * (0.56F - 0.04F * raise), -0.52F + 0.2F * raise, -0.72F + 0.06F * raise);
         poseStack.mulPose(Axis.ZP.rotationDegrees(-10.0F * side * raise));

@@ -8,8 +8,11 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -43,6 +46,7 @@ import dev.gkissel.forgeweave.client.SmelteryScreen.TankHover;
 import dev.gkissel.forgeweave.client.StationExtraAreas;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
 import dev.gkissel.forgeweave.item.PartItem;
+import dev.gkissel.forgeweave.jei.ModifierApplicationRecipes;
 import dev.gkissel.forgeweave.jei.PartCraftingRecipe;
 import dev.gkissel.forgeweave.jei.RecipeViewerContent;
 import dev.gkissel.forgeweave.jei.SubtypeKeys;
@@ -54,6 +58,8 @@ import dev.gkissel.forgeweave.menu.ModifierWorktableMenu;
 import dev.gkissel.forgeweave.menu.PartBuilderMenu;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversion;
+import dev.gkissel.forgeweave.recipe.GearConversionRecipe;
 import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 
 /**
@@ -107,13 +113,16 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
     static void register(EmiRegistry registry, RecipeViewerContent content, boolean jeiBridged) {
         ForgeweaveEmiCategories.ALL.forEach(registry::addCategory);
         registerWorkstations(registry, jeiBridged);
-        registerRecipes(registry, content);
+        // Before the recipes: EMI folds a list of equal items into one while a recipe is built, and until
+        // these are in, sharpening kits of every material are equal.
         registerComparisons(registry);
+        registerRecipes(registry, content);
         registerScreens(registry);
         registerFillHandlers(registry);
         if (!jeiBridged) {
             registerRetexturedCrafting(registry);
             registerSearedLooks(registry);
+            registerGearConversion(registry);
         }
         hideDisabledRecipes(registry);
         // Issue #1336: EMI indexes fluids off the registry and items off the creative tabs as they were
@@ -156,6 +165,17 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
         for (RecipeHolder<CraftingRecipe> holder : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             if (holder.value() instanceof SearedLookRecipe recipe) {
                 registry.addRecipe(new SearedLookEmiRecipe(holder, recipe));
+            }
+        }
+    }
+
+    /** The JEI plugin's {@code GearConversionCraftingExtension}, for EMI without JEI. */
+    private static void registerGearConversion(EmiRegistry registry) {
+        for (RecipeHolder<CraftingRecipe> holder : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            ClientLevel level = holder.value() instanceof GearConversionRecipe ? Minecraft.getInstance().level : null;
+            List<GearConversion.Example> examples = level == null ? List.of() : GearConversion.examples(level.registryAccess());
+            if (!examples.isEmpty()) {
+                registry.addRecipe(new GearConversionEmiRecipe(holder.id(), examples));
             }
         }
     }
@@ -252,14 +272,21 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
                 (id, page) -> new CasterEmiRecipe(ForgeweaveEmiCategories.SEARED_CASTER, id, page));
         add(registry, ForgeweaveEmiCategories.ALLOY_CASTER, content.alloyCaster(),
                 (id, page) -> new CasterEmiRecipe(ForgeweaveEmiCategories.ALLOY_CASTER, id, page));
-        add(registry, ForgeweaveEmiCategories.MODIFIER_APPLICATION, content.modifierApplication(),
-                ModifierApplicationEmiRecipe::new);
+        add(registry, ForgeweaveEmiCategories.MODIFIER_APPLICATION, ModifierApplicationRecipes.pages(
+                sessionRegistries(), content.modifierApplication()), ModifierApplicationEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.EMBOSSING, content.embossing(), EmbossingEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.SMELTERY_FUEL, content.smelteryFuel(), SmelteryFuelEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.CORE_TRANSFORM, content.coreTransform(), CoreTransformEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.ENTITY_MELTING, content.entityMelting(), EntityMeltingEmiRecipe::new);
         add(registry, ForgeweaveEmiCategories.DRYING, RecipeViewerContent.drying(registry.getRecipeManager()),
                 DryingEmiRecipe::new);
+    }
+
+    /** The joined world's registries, or {@code null} outside one. The unit tests have no client at all. */
+    @Nullable
+    private static HolderLookup.Provider sessionRegistries() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft == null || minecraft.level == null ? null : minecraft.level.registryAccess();
     }
 
     private static <T> void add(EmiRegistry registry, EmiRecipeCategory category, List<T> rows,

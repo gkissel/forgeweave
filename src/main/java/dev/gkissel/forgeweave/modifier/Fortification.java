@@ -18,6 +18,7 @@ import dev.gkissel.forgeweave.api.modifier.Modifier;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
+import dev.gkissel.forgeweave.item.PartItem;
 import dev.gkissel.forgeweave.material.Material;
 import dev.gkissel.forgeweave.material.MaterialDisplay;
 import dev.gkissel.forgeweave.menu.ContentFamilies;
@@ -312,6 +313,21 @@ public final class Fortification {
     private static boolean isKit(ItemStack stack) {
         return stack.is(ForgeweaveItems.PART_SHARPENING_KIT.get())
                 && stack.get(ForgeweaveDataComponents.MATERIAL.get()) != null;
+    }
+
+    /** One kit of every material that can fortify here, for the recipe viewers and the guide book. */
+    static List<ItemStack> kits(HolderLookup.Provider registries) {
+        PartItem kit = (PartItem) ForgeweaveItems.PART_SHARPENING_KIT.get();
+        return registries.lookup(Material.REGISTRY).stream().flatMap(lookup -> lookup.listElements())
+                .filter(material -> material.value().hasStatsFor(kit.kind())
+                        && ForgeweaveModifiers.tierIndexOf(material.value().incorrectForTool()) >= 0)
+                .map(material -> {
+                    ItemStack stack = new ItemStack(kit);
+                    stack.set(ForgeweaveDataComponents.MATERIAL.get(), material.key().location());
+                    return stack;
+                })
+                .filter(ContentFamilies::partMaterialEnabled)
+                .toList();
     }
 
     /**

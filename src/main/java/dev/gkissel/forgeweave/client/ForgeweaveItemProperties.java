@@ -2,6 +2,7 @@ package dev.gkissel.forgeweave.client;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +31,7 @@ import dev.gkissel.forgeweave.item.SearedLookItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.planner.Blueprint;
+import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
  * The {@code forgeweave:broken} item property every assembled tool's model branches on (issue #284):
@@ -108,6 +110,7 @@ public final class ForgeweaveItemProperties {
 
     @SubscribeEvent
     static void registerItemProperties(FMLClientSetupEvent event) {
+        ForgeweaveTraits.setTooltipReader(() -> Minecraft.getInstance().player);
         // ItemProperties' map is not thread-safe; enqueueWork is the documented way onto the main thread.
         event.enqueueWork(() -> {
             ItemProperties.register(ForgeweaveItems.MOMS_SPAGHETTI.get(), TOPPINGS,

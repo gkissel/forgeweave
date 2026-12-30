@@ -85,7 +85,7 @@ class ThrowPlaybackTest {
     }
 
     @ParameterizedTest
-    @ValueSource(floats = {0.5F, 0.75F, 1.5F, 2.0F})
+    @ValueSource(floats = {0.45F, 0.5F, 0.65F, 0.75F, 1.25F, 1.5F, 2.0F}) // With and without 8 empty slots for Unladen.
     void windsUpInExactlyTheTimeTheThrowNeeds(float seconds) {
         windUp = seconds;
         run(1.0);

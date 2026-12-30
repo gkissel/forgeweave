@@ -42,6 +42,7 @@ import dev.gkissel.forgeweave.combat.ForgeweaveInnates;
 import dev.gkissel.forgeweave.combat.HeldThrow;
 import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.entity.ThrownToolEntity;
+import dev.gkissel.forgeweave.item.AmmoToolItem;
 import dev.gkissel.forgeweave.item.ToolItem;
 
 /**
@@ -60,7 +61,7 @@ final class ThrowHands {
     /** Seconds the server may take to answer a throw. */
     static final double ANSWER = 0.6;
     /** The part of the cooldown that is left right after a throw, less a tick of leeway. */
-    private static final float JUST_THROWN = 0.7F;
+    private static final float JUST_THROWN = 0.6F;
     /** Blocks from the thrower's eyes, and blocks per tick, of a projectile that has just left them. */
     private static final double NEAR = 8.0;
     private static final double FLYING = 0.5;
@@ -114,7 +115,7 @@ final class ThrowHands {
             float used = !using ? 0.0F : (float) Math.max(now - usingSince,
                     player.getTicksUsingItem() * TICK + now - player.tickCount * (double) TICK);
             playback.update(view(firstPerson), new ThrowPlayback.Hand(held != null && free, stack.isEmpty() && free,
-                    held != null && ToolItem.isBroken(stack), using, used, using ? windUp(stack) : 0.0F,
+                    held != null && nothingLeft(stack), using, used, using ? windUp(player, stack) : 0.0F,
                     !(player instanceof LocalPlayer)), now);
             if (player.isAutoSpinAttack()) {
                 playback.keep(view(firstPerson), now); // Riptide: the trident goes nowhere without its holder.
@@ -178,9 +179,18 @@ final class ThrowHands {
         return (entity.tickCount + partialTick) * (double) TICK;
     }
 
-    private static float windUp(ItemStack stack) {
+    private static boolean nothingLeft(ItemStack stack) {
+        return stack.getItem() instanceof AmmoToolItem ? AmmoToolItem.currentAmmo(stack) <= 0 : ToolItem.isBroken(stack);
+    }
+
+    /**
+     * Seconds {@code player} has to wind {@code stack} up, the number the throw itself goes by. The hotbar of anybody
+     * else looks empty from here, which a trait would count as all of its bonus, so theirs is the time without any.
+     */
+    private static float windUp(Player player, ItemStack stack) {
         return ForgeweaveInnates.of(stack) instanceof ForgeweaveInnates.Innate innate
-                && innate.use() instanceof HeldThrow held ? held.windUpTicks() * TICK : 0.0F;
+                && innate.use() instanceof HeldThrow held
+                        ? (player instanceof LocalPlayer ? held.ticksToAim(stack, player) : held.windUpTicks()) * TICK : 0.0F;
     }
 
     @SubscribeEvent

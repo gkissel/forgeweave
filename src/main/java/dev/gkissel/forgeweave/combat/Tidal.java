@@ -16,7 +16,9 @@ public record Tidal(SpearThrust close, float wetBonus) implements CombatSeam {
 
     @Override
     public float preHit(CombatHit hit, float originalDamage, float damage) {
-        float jab = close.preHit(hit, originalDamage, damage);
+        // A dash hits whatever it touches, so there is no distance to keep.
+        boolean dashing = hit.attacker() != null && hit.attacker().isAutoSpinAttack();
+        float jab = dashing ? damage : close.preHit(hit, originalDamage, damage);
         return isWet(hit.attacker()) || isWet(hit.target()) ? jab + originalDamage * wetBonus : jab;
     }
 

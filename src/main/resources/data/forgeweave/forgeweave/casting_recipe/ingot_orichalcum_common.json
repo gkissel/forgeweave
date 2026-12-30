@@ -1,0 +1,29 @@
+{
+  "station": "table",
+  "cast": {
+    "item": "forgeweave:cast_ingot"
+  },
+  "fluid": "forgeweave:molten_orichalcum",
+  "amount": 144,
+  "result": {
+    "common_tag": [
+      "c:ingots/orichalcum"
+    ]
+  },
+  "neoforge:conditions": [
+    {
+      "type": "forgeweave:common_tag_filled",
+      "tags": [
+        "c:ingots/orichalcum"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "tensura:orichalcum_ingot"
+      }
+    }
+  ],
+  "priority": -1
+}

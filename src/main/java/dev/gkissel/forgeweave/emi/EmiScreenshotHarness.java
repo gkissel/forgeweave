@@ -1,6 +1,9 @@
 package dev.gkissel.forgeweave.emi;
 
 import dev.emi.emi.api.EmiApi;
+import dev.emi.emi.api.stack.EmiStack;
+
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The EMI half of {@code client.ScreenshotHarness}'s recipe-viewer captures (issue #971): opens EMI's
@@ -33,5 +36,10 @@ public final class EmiScreenshotHarness {
     /** Opens EMI's recipe screen on the category at {@code index}, the screen a player gets from its tab. */
     public static void openCategory(int index) {
         EmiApi.displayRecipeCategory(ForgeweaveEmiCategories.ALL.get(index));
+    }
+
+    /** Opens the recipes that take {@code stack}, as pressing U on it does. */
+    public static void openUses(ItemStack stack) {
+        EmiApi.displayUses(EmiStack.of(stack));
     }
 }

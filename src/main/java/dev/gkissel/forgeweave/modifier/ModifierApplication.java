@@ -37,6 +37,7 @@ import dev.gkissel.forgeweave.item.BowItem;
 import dev.gkissel.forgeweave.item.ForgeweaveDataComponents;
 import dev.gkissel.forgeweave.item.PlateShieldItem;
 import dev.gkissel.forgeweave.item.ToolItem;
+import dev.gkissel.forgeweave.item.TridentItem;
 import dev.gkissel.forgeweave.menu.ToolAssemblyRecipes;
 import dev.gkissel.forgeweave.tool.ArmorStats;
 import dev.gkissel.forgeweave.tool.ToolConstants;
@@ -480,6 +481,9 @@ public final class ModifierApplication {
         if (modifier.bootsOnly() && !isPiece(tool, ArmorItem.Type.BOOTS)) {
             return false;
         }
+        if (modifier.tridentOnly() && !(tool.getItem() instanceof TridentItem)) { // #1326
+            return false;
+        }
         // The level passed here only decides whether a grant exists at all (every shipped grant is
         // present from level 1 on), not what level it would be -- that's resolved again, for real,
         // once the application actually lands (grantEnchantments).
@@ -809,6 +813,17 @@ public final class ModifierApplication {
         ItemStack upgraded = modified(tool, modifier, level);
         grantEnchantments(registries, modifier, upgraded);
         return Outcome.applied(upgraded, List.of());
+    }
+
+    /**
+     * {@code tool} with {@code units} of the recipe's modifier on it, for a picture of the result. It asks
+     * for no reagents, slots or fitting tool: whoever draws it picks a tool that takes the modifier.
+     */
+    public static ItemStack withModifier(HolderLookup.Provider registries, ItemStack tool, ModifierRecipe recipe, int units) {
+        ItemStack result = modified(tool, recipe.modifier(), units);
+        applyEnchantmentGrants(registries, recipe, result);
+        GrantedEnchantments.grantFromModifiers(registries, result);
+        return result;
     }
 
     /**

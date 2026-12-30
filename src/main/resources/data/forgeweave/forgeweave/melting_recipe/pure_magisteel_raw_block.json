@@ -1,0 +1,15 @@
+{
+  "input": {
+    "item": "tensura:magic_ore_block"
+  },
+  "fluid": "forgeweave:molten_pure_magisteel",
+  "amount": 144,
+  "ore": true,
+  "temperature": 1600,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "tensura:magic_ore_block"
+    }
+  ]
+}
