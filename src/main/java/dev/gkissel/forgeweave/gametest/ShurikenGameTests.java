@@ -133,7 +133,7 @@ public class ShurikenGameTests {
         helper.assertTrue(projectile.pickup == AbstractArrow.Pickup.ALLOWED,
                 "a throw that cost ammo stays recoverable, got " + projectile.pickup);
 
-        ItemStack carried = projectile.getPickupItemStackOrigin();
+        ItemStack carried = projectile.ammo();
         helper.assertTrue(carried.is(ForgeweaveItems.TOOL_SHURIKEN.get())
                         && ShurikenItem.currentAmmo(carried) == 1 && !ToolItem.isBroken(carried),
                 "the entity carries a one-ammo, never-broken snapshot, got " + carried + " at "
@@ -270,8 +270,8 @@ public class ShurikenGameTests {
         ((IEntityWithComplexSpawn) projectile).writeSpawnData(buf);
         ShurikenEntity clientSide = ForgeweaveEntities.SHURIKEN.get().create(helper.getLevel());
         ((IEntityWithComplexSpawn) clientSide).readSpawnData(buf);
-        helper.assertTrue(ItemStack.matches(clientSide.getPickupItemStackOrigin(), projectile.getPickupItemStackOrigin()),
-                "a client-constructed shuriken carries the thrown stack, got " + clientSide.getPickupItemStackOrigin());
+        helper.assertTrue(ItemStack.matches(clientSide.ammo(), projectile.ammo()),
+                "a client-constructed shuriken carries the thrown stack, got " + clientSide.ammo());
         projectile.discard();
         helper.succeed();
     }

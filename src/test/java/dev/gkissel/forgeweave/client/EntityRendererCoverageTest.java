@@ -18,7 +18,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 import dev.gkissel.forgeweave.entity.ArrowEntity;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
-import dev.gkissel.forgeweave.entity.ShurikenEntity;
+import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 
 /**
  * Regression for issue #697: the thrown shuriken and the fired material arrow were invisible
@@ -53,10 +53,10 @@ class EntityRendererCoverageTest {
         assertTrue(missing.isEmpty(), () -> "entity types without a renderer registration (they render nothing): " + missing);
     }
 
-    /** The renderers draw {@code getPickupItemStackOrigin()}, which only reaches the client through spawn data. */
+    /** The renderers draw the stack a projectile carries, which only reaches the client through spawn data. */
     @Test
     void everyStackCarryingProjectileShipsItsStackInSpawnData() {
-        for (Class<? extends AbstractArrow> entity : List.of(ShurikenEntity.class, ArrowEntity.class)) {
+        for (Class<? extends AbstractArrow> entity : List.of(ThrownAmmoEntity.class, ArrowEntity.class)) {
             assertTrue(IEntityWithComplexSpawn.class.isAssignableFrom(entity),
                     entity.getSimpleName() + " must implement IEntityWithComplexSpawn or its renderer draws air (#697)");
         }

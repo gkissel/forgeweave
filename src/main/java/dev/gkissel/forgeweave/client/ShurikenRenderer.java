@@ -46,7 +46,7 @@ public class ShurikenRenderer extends EntityRenderer<ShurikenEntity> {
         poseStack.mulPose(Axis.ZP.rotationDegrees(entity.rollAngle()));
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(entity.spin(partialTicks)));
-        itemRenderer.renderStatic(entity.getPickupItemStackOrigin(), ItemDisplayContext.GROUND,
+        itemRenderer.renderStatic(entity.ammo(), ItemDisplayContext.GROUND,
                 packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
         poseStack.popPose();
     }

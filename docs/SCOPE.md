@@ -1300,6 +1300,28 @@ Its modifiers fit nothing else. Loyalty costs 1 slot for all three levels, the o
 
 Vanilla's Impaling, Channeling and Riptide are refused at the table and the anvil: they look for vanilla's own trident.
 
+### The kunai ([#1499](https://github.com/gkissel/forgeweave/issues/1499))
+
+Forgeweave design, no Tinkers' Construct 2 counterpart. The maintainer approved the look and the numbers on 2026-12-30. The javelin the issue also asks for is dropped: the spear and the trident do its work.
+
+- **Parts**: knife blade and tool binding, at the Tool Station. No new part. The blade is an arrow head to the stat math, so it grants its material's head and projectile traits.
+- **Throw**: hold right-click for 0.75 seconds with either hand and let go. It leaves at 40 blocks per second and falls like an arrow. Letting go sooner, or changing slot, throws nothing.
+- **Damage**: (head attack + 2) x 0.9, at any distance, rounded up as every arrow's is. From behind up to 50% more, over the dagger's cone at half its size.
+- **Ammo**: durability is the ammo, 10 per throw, as with the shuriken. Durability is x0.6, which makes 15 throws in iron, 52 in manyullyn and 84 in netherite. One that hits a mob is used up, as an arrow is. One that misses can be picked up for a minute by anybody with a kunai of the same materials that has room.
+- **In the hand** it has no attack, like the shuriken. The dagger is the knife for that.
+- **What flies is a copy** of the tool with one throw in it, so `entity/ThrownAmmoEntity` is shared with the shuriken. The trident's `ThrownToolEntity` carries the tool itself, and nearly all it does is keep that one tool from getting lost. The two share the aiming (`combat/HeldThrow`).
+- **Option**: `content.throwingWeapons`. `rangedWeapons` turns it off too. The classic preset leaves it on, like every weapon shape of our own.
+
+Against one target, with no armor and no modifiers:
+
+| Head | Kunai, from behind | Throws | Per second | Shuriken | Throws | Per second |
+| --- | --- | --- | --- | --- | --- | --- |
+| Iron | 6, 9 | 15 | 7.1 | 4 | 25 | 6.7 |
+| Manyullyn | 10, 15 | 52 | 11.8 | 7 | 87 | 11.7 |
+| Netherite | 9, 13.5 | 84 | 10.6 | 6 | 140 | 10 |
+
+A mob takes no second blow of the same size for half a second, so only one in three shuriken counts against it. Each kunai does.
+
 ### Datapack modifier definitions (#973, ADR-0004 item 3 closed 2026-09-18)
 
 ADR-0004 item 3's second half, delivered for modifiers and closing the ADR. One file per modifier under `data/<namespace>/forgeweave/modifier_definition/<name>.json`, flat, shaped exactly like M6's `trait_definition` so a pack author learns one idiom: `behavior` picks a parameterized class from the library (`ModifierLibrary`), the other fields are its parameters. Optional `neoforge:conditions` existence-gates it exactly like a material. Built-in ids always win a collision. A wrong `behavior` id, a missing parameter or an unknown enum value fails the data load with the known ids listed, never a silent no-op modifier. The pack supplies the id's `modifier.<namespace>.<path>.name` / `.description` lang keys, which is all tooltips, the Tool Station panel and the guide book need.
@@ -1531,7 +1553,7 @@ No milestone-specific CI infrastructure beyond that.
 - Sand casts (single-use) if playtests find the gold-cast gate too steep.
 - ~~Electric/tiered smeltery heating (M8, alongside Create/Mekanism compat).~~ **Scoped into M8 as D-M8-3 (2026-09-04)**, and not per-mod: one seared heater wall accepting Forge Energy, acting as a fuel rung whose temperature scales with RF/t, driven identically by Mekanism, Powah or anything else exposing the capability. No Create blaze burner seam. See § Milestone 8 and [#972](https://github.com/gkissel/forgeweave/issues/972).
 - ~~Embossing reagent revert~~ **Executed in M3.2** (slime crystals ship there, ahead of the world-content milestone; maintainer decision 2026-08-13): `data/forgeweave/forgeweave/embossing_recipe/embossment.json` reverts to green/blue/magma slime crystals + gold block.
-- **Material arrows + shuriken (`ProjectileCore` item-projectile infra)** — deferred from M3.5 (2026-08-15); bows already accept both ammo kinds when it lands. Also deferred: javelin, throwing axe, PlusTiC-style energy ranged tool, Fins modifier.
+- **Material arrows + shuriken (`ProjectileCore` item-projectile infra)** — deferred from M3.5 (2026-08-15); bows already accept both ammo kinds when it lands. Also deferred: throwing axe, PlusTiC-style energy ranged tool, Fins modifier. The javelin is dropped and the kunai took its place ([#1499](https://github.com/gkissel/forgeweave/issues/1499)).
 - Embossing's per-tool donor-part gate (#154): upstream refuses a donor part the tool itself does not use (`ModExtraTrait#canApplyCustom`). Forgeweave accepts any buildable part until the tool roster's per-tool part table exists; add the gate with that table.
 - **Sceptres** (JC7, #847, maintainer decision 2026-09-02): the parity target's dual melee/ranged magic weapons that fire projectile volleys. A new tool family — item, parts, patterns, assembly, projectile entity, rendering, JEI — M3/M3.5-shaped work needing its own planning issue, not material work.
 - **Artifacts** (JC7, #847, maintainer decision 2026-09-02): the parity target's powerful loot-chest gear that cannot be modified or repaired until "unsealed". A tool state plus loot-table integration that touches repair, modifiers and the station UI everywhere; needs its own planning issue.

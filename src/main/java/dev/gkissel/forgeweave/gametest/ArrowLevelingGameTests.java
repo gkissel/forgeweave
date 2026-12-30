@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -23,6 +24,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import dev.gkissel.forgeweave.Forgeweave;
+import dev.gkissel.forgeweave.entity.ThrownAmmoEntity;
 import dev.gkissel.forgeweave.config.ForgeweaveConfig;
 import dev.gkissel.forgeweave.entity.ForgeweaveEntities;
 import dev.gkissel.forgeweave.item.AmmoToolItem;
@@ -396,9 +398,38 @@ public class ArrowLevelingGameTests {
         for (ItemStack stack : List.of(wool, shuriken)) {
             stack.setDamageValue(AmmoToolItem.DURABILITY_PER_AMMO);
             AbstractArrow projectile = landed(helper, player, bow, stack);
-            helper.assertTrue(AmmoToolItem.currentAmmo(projectile.getPickupItemStackOrigin()) == 0,
+            helper.assertTrue(AmmoToolItem.currentAmmo(projectile instanceof ThrownAmmoEntity thrown
+                            ? thrown.ammo() : projectile.getPickupItemStackOrigin()) == 0,
                     "a creative shot costs nothing and carries nothing");
             projectile.discard();
+        }
+        helper.succeed();
+    }
+
+    /** The points of a stack of arrows and of what it shot add up, with traits that change the price of a shot. */
+    @GameTest(template = "empty")
+    public static void anArrowCarriesWhatTheStackPaid(GameTestHelper helper) {
+        ServerPlayer player = shooter(helper);
+        ItemStack bow = player.getMainHandItem();
+        ItemStack arrows = ToolAssembly.assemble(helper, player, STATION,
+                ToolAssembly.entryFor(ForgeweaveItems.TOOL_ARROW.get()), List.of("wood", "wood", "feather"));
+        for (String trait : List.of("dense", "duritos")) {
+            arrows.set(ForgeweaveDataComponents.TRAITS.get(), List.of(ResourceLocation.fromNamespaceAndPath(Forgeweave.MODID, trait)));
+            for (int points = AmmoToolItem.DURABILITY_PER_AMMO; points < 3 * AmmoToolItem.DURABILITY_PER_AMMO; points++) {
+                arrows.remove(ForgeweaveDataComponents.BROKEN.get());
+                arrows.setDamageValue(arrows.getMaxDamage() - points);
+                bow.setDamageValue(0);
+                AbstractArrow arrow = landed(helper, player, bow, arrows);
+                int carried = AmmoToolItem.points(arrow.getPickupItemStackOrigin());
+                helper.assertValueEqual(carried + AmmoToolItem.points(arrows), points, "points in all, with " + trait);
+                if (carried > 0) {
+                    player.getInventory().clearContent();
+                    player.getInventory().setItem(PACK_SLOT, arrows);
+                    arrow.playerTouch(player);
+                    helper.assertValueEqual(AmmoToolItem.points(arrows), points, "points after picking it up, with " + trait);
+                }
+                arrow.discard();
+            }
         }
         helper.succeed();
     }

@@ -688,6 +688,17 @@ public final class ToolConstants {
             .withRepairModifiers(1f, 1f, 1f, 1f);
 
     /**
+     * New shape (Forgeweave design, issue #1499): a knife blade with its tang bound, at the Tool Station. No
+     * handle part, because a blade on a tool handle is the dagger. The blade reads the HEAD block and, like an
+     * arrow head, grants its PROJECTILE traits. (head + 2) x 0.9 is about half as much again as a shuriken
+     * for one throw in three times the time. The 0.6 on durability is what an iron one's 15 throws come from.
+     */
+    public static final Entry KUNAI = new Entry("kunai", Category.RANGED,
+            List.of(new PartSlot(Role.ARROW_HEAD, "knife_blade"), new PartSlot(Role.EXTRA, TOOL_BINDING)),
+            1.0f, 0.9f, 1.0f, 2.0f, 0.6f, 1.0f, false, false)
+            .withRepairModifiers(0.6f, 0f);
+
+    /**
      * Upstream {@code ProjectileCore}'s durability-per-ammo ratio, 10 for every shipped projectile
      * (neither the arrow nor the shuriken overrides it). Read by {@link #compute}'s SHAFT arm
      * ({@code ProjectileNBT#shafts} multiplies {@code bonusAmmo} by it) and by

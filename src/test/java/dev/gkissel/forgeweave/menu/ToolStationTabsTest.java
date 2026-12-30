@@ -136,7 +136,7 @@ class ToolStationTabsTest {
         assertEquals(List.of("repair", "pickaxe", "shovel", "hatchet", "broadsword", "longsword", "rapier",
                         "battlesign", "shield", "frying_pan", "dagger", "warmace", "halberd", "mattock", "kama", "battleaxe",
                         "scimitar", "katana", "glaive", "spear", "trident", "cleaver", "hammer", "excavator", "lumberaxe", "scythe",
-                        "vein_hammer", "shortbow", "longbow", "crossbow", "shuriken", "arrow"),
+                        "vein_hammer", "shortbow", "longbow", "crossbow", "shuriken", "kunai", "arrow"),
                 nonArmor, "every non-armor tab keeps its place and its order");
 
         for (ToolStationTabs.Tab tab : armor) {

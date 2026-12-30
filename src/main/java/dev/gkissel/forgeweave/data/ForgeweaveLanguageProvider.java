@@ -165,6 +165,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("forgeweave.configuration.armorReductionCeiling", "Armor Reduction Ceiling");
         add("forgeweave.configuration.modifierWorktable", "Modifier Worktable");
         add("forgeweave.configuration.borderlessGlass", "Borderless Clear Glass");
+        add("forgeweave.configuration.throwingWeapons", "Kunai");
         add("forgeweave.configuration.lumberAxeSneak", "Sneak to Break One Block with the Lumber Axe");
         add("forgeweave.configuration.clearGlassPanes", "Clear Glass Panes");
         add("forgeweave.configuration.decorativeSearedBlocks", "Decorative Seared Blocks");
@@ -264,6 +265,7 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         // #653: the fired material arrow entity.
         add("entity.forgeweave.arrow", "Arrow");
         add("entity.forgeweave.trident", "Trident"); // #1326
+        add("entity.forgeweave.kunai", "Kunai"); // #1499
         // #451 (parity audit T20): the island's blue slime, named from upstream 1.12's
         // entity.tconstruct.blueslime.name (NOTICE.md), plus its spawn egg.
         add("entity.forgeweave.blue_slime", "Blue Slime");
@@ -965,6 +967,15 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         add("item.forgeweave.shuriken.description",
                 "The Shuriken is a fast, short ranged throwing weapon. It has high quantities but low "
                         + "damage. Can be thrown from the off-hand.");
+        // #1499
+        addItem(ForgeweaveItems.TOOL_KUNAI, "Kunai");
+        add("item.forgeweave.kunai.description",
+                "A heavy blade to throw at one target. Each hit is stronger than a shuriken's, and stronger still "
+                        + "from behind.");
+        add("tooltip.forgeweave.innate.from_behind.name", "From Behind");
+        add("tooltip.forgeweave.innate.from_behind.description",
+                "Hold right-click for 0.75 seconds and let go to throw one. It deals 50% more damage from straight "
+                        + "behind the target, and less of that bonus further to the side.");
         // #653 (parity audit T17): upstream item.tconstruct.arrow.name / .desc, minus the
         // avoided-terminology brand word (CONTEXT.md).
         // M4 armor (issue #678); the part names are #677's.
@@ -4757,6 +4768,10 @@ public class ForgeweaveLanguageProvider extends LanguageProvider {
         toolProperties(ForgeweaveItems.TOOL_SHURIKEN,
                 "Requires a Tool Forge", "Four knife blades", "Thrown instantly, 5 per second",
                 "Flies dead straight", "Can be thrown from the off-hand");
+        // #1499
+        toolProperties(ForgeweaveItems.TOOL_KUNAI,
+                "Knife blade and tool binding", "Hold right-click for 0.75 seconds to throw it",
+                "Up to 50% more damage from behind", "10 durability per throw", "One that misses can be picked back up");
         // M4-7 (#682): the four plate pieces, from the 1.20 clone's encyclopedia
         // armor/tconstruct_plate_*.json bullets, minus the slot kinds Forgeweave lacks (D15: one
         // shared slot pool, no defense slots) and the chestplate's unarmed-attack line (no such

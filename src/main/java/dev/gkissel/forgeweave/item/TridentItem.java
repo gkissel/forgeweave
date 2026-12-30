@@ -100,7 +100,7 @@ public class TridentItem extends MeleeWeaponItem implements ThrownWeapon {
         if (riptide == 0) {
             super.releaseUsing(stack, level, user, timeLeft);
         } else if (user instanceof Player player
-                && getUseDuration(stack, user) - timeLeft >= ForgeweaveInnates.TRIDENT_THROW.windUpTicks()) {
+                && getUseDuration(stack, user) - timeLeft >= ForgeweaveInnates.TRIDENT_THROW.ticksToAim(stack, user)) {
             TridentDash.dash(player, stack, riptide);
         }
     }
