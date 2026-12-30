@@ -208,6 +208,11 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
     private int fuelBurnTicksRemaining;
     private int fuelTemperature;
 
+    /** How long the core shows that it heats after the last payment, as long as the energized tank does. */
+    static final int HEAT_SHOWN_TICKS = 40;
+    /** When heat was last paid for. Not saved: a smeltery that still heats pays again within its first ticks. */
+    private long lastHeatTick = -HEAT_SHOWN_TICKS - 1;
+
     /**
      * #97 follow-up (PR #126's flagged gap): a synced snapshot of what the backing wall tank
      * currently holds, so the smeltery screen's fuel gauge has an actual fluid to draw rather than
@@ -336,27 +341,33 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
         if (state.getValue(SmelteryControllerBlock.ACTIVE) != (found != null)) {
             level.setBlock(worldPosition, state.setValue(SmelteryControllerBlock.ACTIVE, found != null), Block.UPDATE_ALL);
         }
-        syncHot();
+        syncLook();
     }
 
     /**
-     * Keeps a Nether Core's {@link SmelteryControllerBlock#HOT} in step with the fuel: lit while the
-     * structure is formed and {@link #currentTemperature()} is above
-     * {@link SmelteryControllerBlock#HOT_TEMPERATURE}, which reads the burn under way or, idle, the
-     * fuel waiting in a wall tank. A no-op for any core without the property. Called from every scan
-     * and every heartbeat tick, so the look follows the fuel within a second either way.
+     * Keeps the core's look in step with its fire. {@link SmelteryControllerBlock#HEATING} is set for
+     * {@link #HEAT_SHOWN_TICKS} after heat was last paid for, so the fire does not go out between two items.
+     *
+     * <p>A Nether Core also has {@link SmelteryControllerBlock#HOT}: lit while the structure is formed and
+     * {@link #currentTemperature()} is above {@link SmelteryControllerBlock#HOT_TEMPERATURE}, which reads the burn
+     * under way or, idle, the fuel waiting in a wall tank. Called from every scan and every heartbeat tick, so the
+     * look follows within a second either way.
      */
-    void syncHot() {
+    void syncLook() {
         if (level == null || level.isClientSide) {
             return;
         }
         BlockState state = getBlockState();
-        if (!state.hasProperty(SmelteryControllerBlock.HOT)) {
-            return;
+        boolean heats = structure != null && level.getGameTime() - lastHeatTick <= HEAT_SHOWN_TICKS;
+        BlockState shown = state.setValue(SmelteryControllerBlock.HEATING, heats);
+        if (state.hasProperty(SmelteryControllerBlock.HOT)) {
+            shown = shown.setValue(SmelteryControllerBlock.HOT, structure != null
+                    && currentTemperature() > SmelteryControllerBlock.HOT_TEMPERATURE);
         }
-        boolean hot = structure != null && currentTemperature() > SmelteryControllerBlock.HOT_TEMPERATURE;
-        if (state.getValue(SmelteryControllerBlock.HOT) != hot) {
-            level.setBlock(worldPosition, state.setValue(SmelteryControllerBlock.HOT, hot), Block.UPDATE_ALL);
+        if (shown != state) {
+            // The fire going on and off is a look alone, so it does not bother the neighbours.
+            level.setBlock(worldPosition, shown, shown == state.setValue(SmelteryControllerBlock.HEATING, heats)
+                    ? Block.UPDATE_CLIENTS : Block.UPDATE_ALL);
         }
     }
 
@@ -657,7 +668,11 @@ public class SmelteryControllerBlockEntity extends BlockEntity implements Statio
                 ? ForgeweaveConfig.energizedTankOverdriveProgress() : 1.0D;
         int progress = (int) Math.round((heat / 100) * ForgeweaveConfig.read(ForgeweaveConfig.MELT_SPEED_MULTIPLIER)
                 * core.meltSpeed() * overdrive);
-        return new Step(heat, progress, energizedPays ? energized::payMeltTick : this::burnFuelTick);
+        Runnable charge = energizedPays ? energized::payMeltTick : this::burnFuelTick;
+        return new Step(heat, progress, () -> {
+            charge.run();
+            lastHeatTick = level.getGameTime();
+        });
     }
 
     /** Whether an item of {@code recipe} would melt on the heat there is now. Lights nothing. */
