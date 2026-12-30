@@ -11,11 +11,12 @@ getFluidHeight(fluid.still().get()) => getFluidHeight(fluid.still().getKey())
 restored.handleUpdateTag( => restored.loadWithComponents(
 condition.test(null) => condition.test(dev.gkissel.forgeweave.fabric.data.ICondition.IContext.EMPTY)
 NeoForge.EVENT_BUS.addListener(listener); => NeoForge.EVENT_BUS.addListener(ExplosionEvent.Start.class, listener);
-dropped.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.neverExpires(dropped)
-reloadedDrop.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.neverExpires(reloadedDrop)
-+ dropped.lifespan) => + dropped.getAge())
-+ reloadedDrop.lifespan) => + reloadedDrop.getAge())
-item.lifespan = 10; => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.expireIn(item, 10);
+dropped.lifespan => dev.gkissel.forgeweave.fabric.item.ItemLifespan.of(dropped)
+reloadedDrop.lifespan => dev.gkissel.forgeweave.fabric.item.ItemLifespan.of(reloadedDrop)
+vanilla.lifespan = 40; => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(vanilla, 40);
+vanilla.lifespan = 300; => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(vanilla, 300);
+item.lifespan = 10; => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(item, 10);
+untakeable.lifespan = 10; => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(untakeable, 10);
 
 # NeoForge adds a list to the call that reads registries from packs.
 Runnable::run, List.of()).join() => Runnable::run).join()

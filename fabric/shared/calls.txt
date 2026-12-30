@@ -3,7 +3,8 @@
 CreativeModeTab.builder() => net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder()
 ShapedRecipePattern.getMaxWidth() * ShapedRecipePattern.getMaxHeight() => 9
 public boolean update(Entity entity, Predicate<Fluid> pushes) => public boolean update(Entity entity, boolean pushes)
-this.lifespan = NEVER; => setUnlimitedLifetime();
+this.lifespan = NEVER; => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(this, NEVER);
+this.lifespan = item.lifespan - item.getAge(); => dev.gkissel.forgeweave.fabric.item.ItemLifespan.set(this, dev.gkissel.forgeweave.fabric.item.ItemLifespan.of(item) - item.getAge());
 new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess()
 player.connection.getConnectionType()); => );
 entity.getFluidHeight(fluid) => entity.getFluidHeight(fluid.builtInRegistryHolder().key())
