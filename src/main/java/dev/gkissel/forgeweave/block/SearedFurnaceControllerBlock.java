@@ -36,14 +36,17 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class SearedFurnaceControllerBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final BooleanProperty ACTIVE = SmelteryControllerBlock.ACTIVE;
+    /** The smeltery core's {@link SmelteryControllerBlock#HEATING}: whether the furnace has just burned fuel. */
+    public static final BooleanProperty HEATING = SmelteryControllerBlock.HEATING;
+
     public SearedFurnaceControllerBlock(Properties properties) {
         super(properties.lightLevel(state -> state.getValue(ACTIVE) ? 15 : 0));
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(HEATING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE);
+        builder.add(FACING, ACTIVE, HEATING);
     }
 
     @Override
@@ -103,6 +106,7 @@ public class SearedFurnaceControllerBlock extends HorizontalDirectionalBlock imp
         }
         boolean heating = furnace.heatTick();
         furnace.sweepInterior();
+        furnace.syncLook();
         if (heating) {
             level.scheduleTick(pos, this, SearedFurnaceBlockEntity.HEAT_INTERVAL_TICKS);
         } else {
@@ -120,11 +124,11 @@ public class SearedFurnaceControllerBlock extends HorizontalDirectionalBlock imp
     /**
      * T73/issue #504: upstream {@code BlockSearedFurnaceController#randomDisplayTick} -- same flame
      * and smoke puff as the smeltery core, a slightly different spread ({@link
-     * SmelteryControllerBlock#spawnFireParticles}).
+     * SmelteryControllerBlock#spawnFireParticles}). Only while it heats, as the core.
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(ACTIVE)) {
+        if (!state.getValue(HEATING)) {
             return;
         }
         double x = pos.getX() + 0.5;
