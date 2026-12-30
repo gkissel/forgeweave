@@ -166,5 +166,10 @@
     "name": "kunai",
     "type": "tool",
     "item": "forgeweave:kunai"
+  },
+  {
+    "name": "francisca",
+    "type": "tool",
+    "item": "forgeweave:francisca"
   }
 ]

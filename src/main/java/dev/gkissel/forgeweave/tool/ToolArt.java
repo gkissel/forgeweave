@@ -81,6 +81,8 @@ public final class ToolArt {
             "halberd_handle", "halberd_head", "halberd_head2", "halberd_binding",
             // #1499, scripts/generate_kunai_art.py
             "kunai_head", "kunai_binding",
+            // #1499, scripts/generate_francisca_art.py
+            "francisca_handle", "francisca_head",
             // #1326, scripts/generate_trident_art.py
             "trident_handle", "trident_head", "trident_head2", "trident_head3");
 
@@ -243,6 +245,7 @@ public final class ToolArt {
             // (scripts/derive_broken_art.py). Recorded as a deviation in the #448 PR.
             Map.entry("shuriken", "head"),
             Map.entry("kunai", "head"), // #1499
+            Map.entry("francisca", "head"), // #1499
             // #653: the one upstream tool that breaks a layer other than its head or string --
             // arrow.tcon.json's broken0 is the shaft (items/arrow/shaft_broken.png).
             Map.entry("arrow", "shaft"),

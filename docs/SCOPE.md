@@ -1260,6 +1260,24 @@ Against one target, with no armor and no modifiers:
 
 A mob takes no second blow of the same size for half a second, so only one in three shuriken counts against it. Each kunai does.
 
+### The throwing axe ([#1499](https://github.com/gkissel/forgeweave/issues/1499))
+
+Forgeweave design, no Tinkers' Construct 2 counterpart, with the look and the numbers the maintainer approved on 2026-12-30. One heavy throw to open a fight with. The id is `francisca`, because Epic Fight gives every item whose id ends in `_axe` a hand axe's moves.
+
+- **Parts**: broad axe head and tool handle, at the Tool Forge. No new part. Every other tool with that head has a tough rod.
+- **Throw**: hold right-click for 1.5 seconds with either hand and let go, then 0.7 seconds before the next can be aimed. It leaves at 32 blocks per second and falls faster than an arrow: 1.4 blocks at 10 blocks, 3.4 at 15.
+- **Damage**: head attack x 2 + 6 at any distance, rounded up, and 50% more to a target at full health.
+- **Ammo**: 1 per 75 durability, from 2 to 5, and each throw costs an even share of the durability.
+- **A hit does not use it up.** It drops where it struck, hurts nobody else, and lies there for 5 minutes.
+- **In the hand** it has no attack, and it cuts no wood.
+- **Option**: `content.throwingWeapons`, with the kunai.
+
+| Head | Hit, at full health | Per second | Throws | Longbow, 15 blocks | Per second |
+| --- | --- | --- | --- | --- | --- |
+| Iron | 14, 21 | 6.4 | 3 | 30.5 | 12.7 |
+| Manyullyn | 24, 36 | 10.9 | 5 | 21.5 | 11.6 |
+| Netherite | 20, 30 | 9.1 | 5 | 40.5 | 11.8 |
+
 ### Datapack modifier definitions (#973, ADR-0004 item 3 closed 2026-09-18)
 
 ADR-0004 item 3's second half, delivered for modifiers and closing the ADR. One file per modifier under `data/<namespace>/forgeweave/modifier_definition/<name>.json`, flat, shaped exactly like M6's `trait_definition` so a pack author learns one idiom: `behavior` picks a parameterized class from the library (`ModifierLibrary`), the other fields are its parameters. Optional `neoforge:conditions` existence-gates it exactly like a material. Built-in ids always win a collision. A wrong `behavior` id, a missing parameter or an unknown enum value fails the data load with the known ids listed, never a silent no-op modifier. The pack supplies the id's `modifier.<namespace>.<path>.name` / `.description` lang keys, which is all tooltips, the Tool Station panel and the guide book need.
@@ -1467,7 +1485,7 @@ No milestone-specific CI infrastructure beyond that.
 - Sand casts (single-use) if playtests find the gold-cast gate too steep.
 - ~~Electric/tiered smeltery heating (M8, alongside Create/Mekanism compat).~~ **Scoped into M8 as D-M8-3 (2026-09-04)**, and not per-mod: one seared heater wall accepting Forge Energy, acting as a fuel rung whose temperature scales with RF/t, driven identically by Mekanism, Powah or anything else exposing the capability. No Create blaze burner seam. See § Milestone 8 and [#972](https://github.com/gkissel/forgeweave/issues/972).
 - ~~Embossing reagent revert~~ **Executed in M3.2** (slime crystals ship there, ahead of the world-content milestone; maintainer decision 2026-08-13): `data/forgeweave/forgeweave/embossing_recipe/embossment.json` reverts to green/blue/magma slime crystals + gold block.
-- **Material arrows + shuriken (`ProjectileCore` item-projectile infra)** — deferred from M3.5 (2026-08-15); bows already accept both ammo kinds when it lands. Also deferred: throwing axe, PlusTiC-style energy ranged tool, Fins modifier. The javelin is dropped and the kunai took its place ([#1499](https://github.com/gkissel/forgeweave/issues/1499)).
+- **Material arrows + shuriken (`ProjectileCore` item-projectile infra)** — deferred from M3.5 (2026-08-15); bows already accept both ammo kinds when it lands. Also deferred: PlusTiC-style energy ranged tool, Fins modifier. The javelin is dropped, and the kunai and the throwing axe took its place ([#1499](https://github.com/gkissel/forgeweave/issues/1499)).
 - Embossing's per-tool donor-part gate (#154): upstream refuses a donor part the tool itself does not use (`ModExtraTrait#canApplyCustom`). Forgeweave accepts any buildable part until the tool roster's per-tool part table exists; add the gate with that table.
 - **Sceptres** (JC7, #847, maintainer decision 2026-09-02): the parity target's dual melee/ranged magic weapons that fire projectile volleys. A new tool family — item, parts, patterns, assembly, projectile entity, rendering, JEI — M3/M3.5-shaped work needing its own planning issue, not material work.
 - **Artifacts** (JC7, #847, maintainer decision 2026-09-02): the parity target's powerful loot-chest gear that cannot be modified or repaired until "unsealed". A tool state plus loot-table integration that touches repair, modifiers and the station UI everywhere; needs its own planning issue.

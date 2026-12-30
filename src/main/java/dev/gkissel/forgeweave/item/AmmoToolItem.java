@@ -17,7 +17,7 @@ import dev.gkissel.forgeweave.tool.ToolConstants;
 
 /**
  * A tool whose "durability" is an ammo counter -- upstream 1.12's {@code ProjectileCore} (issues
- * #448 and #653, parity audit T17), the shared layer under the shuriken, the kunai and the material arrow.
+ * #448 and #653, parity audit T17), the shared layer under the shuriken, the kunai, the francisca and the material arrow.
  *
  * <p>Upstream abstracts ammo on top of durability: {@code durabilityPerAmmo = 10}
  * ({@link ToolConstants#DURABILITY_PER_AMMO}), ammo = durability / 10, spending one is
@@ -51,21 +51,30 @@ public abstract class AmmoToolItem extends ToolItem {
         super(properties, constants, List.of(), false, innate);
     }
 
+    /** Durability one shot of {@code stack} costs: upstream's ratio, unless the tool counts its shots another way. */
+    protected int ammoCost(ItemStack stack) {
+        return DURABILITY_PER_AMMO;
+    }
+
+    private static int cost(ItemStack stack) {
+        return stack.getItem() instanceof AmmoToolItem tool ? tool.ammoCost(stack) : DURABILITY_PER_AMMO;
+    }
+
     /** Ammo left: {@code ProjectileCore#getCurrentAmmo} -- durability over the ratio, hard zero while Broken. */
     public static int currentAmmo(ItemStack stack) {
         if (isBroken(stack)) {
             return 0;
         }
-        return (stack.getMaxDamage() - stack.getDamageValue()) / DURABILITY_PER_AMMO;
+        return (stack.getMaxDamage() - stack.getDamageValue()) / cost(stack);
     }
 
     /** {@code ProjectileCore#getMaxAmmo}. */
     public static int maxAmmo(ItemStack stack) {
-        return stack.getMaxDamage() / DURABILITY_PER_AMMO;
+        return stack.getMaxDamage() / cost(stack);
     }
 
     /**
-     * {@code ProjectileCore#useAmmo}: one shot costs {@link #DURABILITY_PER_AMMO} durability, and a
+     * {@code ProjectileCore#useAmmo}: one shot costs {@link #ammoCost} durability, and a
      * tool that cannot pay another full shot breaks outright. Returns whether ammo was actually
      * spent -- creative mode never pays ({@code ItemStack#hurtAndBreak} skips players with infinite
      * materials), and the reinforced roll can negate the cost ({@link ToolItem#damageItem}).
@@ -73,7 +82,7 @@ public abstract class AmmoToolItem extends ToolItem {
     public static boolean useAmmo(ItemStack stack, Player player, InteractionHand hand) {
         int before = stack.getDamageValue();
         EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
-        stack.hurtAndBreak(DURABILITY_PER_AMMO, player, slot);
+        stack.hurtAndBreak(cost(stack), player, slot);
         boolean used = stack.getDamageValue() > before;
         if (used && currentAmmo(stack) <= 0 && !isBroken(stack)) {
             // Not enough durability left for another shot: upstream's useAmmo breakTool endgame.
@@ -90,7 +99,7 @@ public abstract class AmmoToolItem extends ToolItem {
     public static ItemStack projectileStack(ItemStack stack) {
         ItemStack projectile = stack.copy();
         projectile.remove(ForgeweaveDataComponents.BROKEN.get());
-        projectile.setDamageValue(Math.max(0, projectile.getMaxDamage() - DURABILITY_PER_AMMO));
+        projectile.setDamageValue(Math.max(0, projectile.getMaxDamage() - cost(projectile)));
         return projectile;
     }
 
@@ -130,7 +139,7 @@ public abstract class AmmoToolItem extends ToolItem {
                             projectile.get(ForgeweaveDataComponents.TOOL_MATERIALS.get()))) {
                 continue;
             }
-            if (candidate.getDamageValue() <= 0 && !isBroken(candidate)) {
+            if (!isBroken(candidate) && currentAmmo(candidate) >= maxAmmo(candidate)) {
                 continue; // already full
             }
             int carried = projectile.getMaxDamage() - projectile.getDamageValue();

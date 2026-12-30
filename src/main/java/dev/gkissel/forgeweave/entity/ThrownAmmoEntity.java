@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +24,7 @@ import dev.gkissel.forgeweave.modifier.ForgeweaveModifiers;
 import dev.gkissel.forgeweave.tool.DamageXpLedger;
 
 /**
- * One throw of an {@link AmmoToolItem} that is thrown by hand: the shuriken and the kunai (issue #1499). The
+ * One throw of an {@link AmmoToolItem} that is thrown by hand: the shuriken, and the kunai and the francisca (issue #1499). The
  * tool stays with its thrower and what flies is a copy of it that holds one throw, for its damage, traits,
  * modifiers and looks. A weapon that leaves the hand whole is a {@link ThrownToolEntity} instead.
  *
@@ -146,6 +147,12 @@ public abstract class ThrownAmmoEntity extends AbstractArrow implements IEntityW
         ArrowEntity.keepMoving(this);
         settleBaseDamage();
         super.onHitEntity(result);
+    }
+
+    /** What a hit deals before seams and armor: the tool's attack, rounded up as vanilla does with every arrow's. */
+    protected final int flatDamage() {
+        return ammo().getItem() instanceof AmmoToolItem tool
+                ? Mth.ceil(Math.max(0.0, tool.attackDamage(ammo()) - ROUNDING)) : 0;
     }
 
     /** Sets the base damage that lands the tool's flat attack at the current speed. */

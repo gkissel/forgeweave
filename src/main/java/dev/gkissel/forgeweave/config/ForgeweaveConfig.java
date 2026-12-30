@@ -244,7 +244,7 @@ public final class ForgeweaveConfig {
     public static final ModConfigSpec.BooleanValue RANGED_WEAPONS;
 
     /**
-     * The thrown weapons Tinkers' Construct 2 never had (issue #1499): the kunai. They are ranged weapons, so
+     * The thrown weapons Tinkers' Construct 2 never had (issue #1499): the kunai and the throwing axe. They are ranged weapons, so
      * {@link #RANGED_WEAPONS} gates them too. This one exists for the classic preset, which keeps that family.
      *
      * @see #HARVEST_TOOLS
@@ -1160,7 +1160,7 @@ public final class ForgeweaveConfig {
                 .comment("If true, everything Tinkers' Construct 2 (1.12.2) did not have is turned off, whatever",
                         "its own option says: armor, tool and armor leveling, the Modifier Worktable, borderless",
                         "clear glass, clear glass panes, the modern and Track B materials, Track B ore generation, the energized",
-                        "tank, the Seared Caster, the kunai, the faster melting of better cores, sneaking with the lumber",
+                        "tank, the Seared Caster, the kunai, the throwing axe, the faster melting of better cores, sneaking with the lumber",
                         "axe to break one block and the integrations with other mods. Recipe viewers, block",
                         "overlays and pack-defined traits and modifiers stay on. Set it back to false and every option",
                         "goes back to the value in its own file.")
@@ -1185,7 +1185,7 @@ public final class ForgeweaveConfig {
                         "trident) can be assembled and obtained.")
                 .define("meleeWeapons", true);
         RANGED_WEAPONS = builder
-                .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, kunai, arrows) can be",
+                .comment("If true, ranged weapons (shortbow, longbow, crossbow, shuriken, kunai, throwing axe, arrows) can be",
                         "assembled and obtained.")
                 .define("rangedWeapons", true);
         ARMOR = builder
@@ -1290,8 +1290,8 @@ public final class ForgeweaveConfig {
                         "the size of the smeltery, furnace or reservoir decides.")
                 .defineInRange("searedCasterMaxBatch", SEARED_CASTER_MAX_BATCH_DEFAULT, 1, SEARED_CASTER_MAX_BATCH_DEFAULT);
         THROWING_WEAPONS = builder
-                .comment("If true, the kunai can be assembled and obtained. It is a ranged weapon as well, so",
-                        "rangedWeapons turns it off too. The shuriken is not part of this.")
+                .comment("If true, the kunai and the throwing axe can be assembled and obtained. They are ranged",
+                        "weapons as well, so rangedWeapons turns them off too. The shuriken is not part of this.")
                 .define("throwingWeapons", true);
         LUMBER_AXE_SNEAK = builder
                 .comment("If true, sneaking with the lumber axe breaks only the block it is aimed at, at full speed",

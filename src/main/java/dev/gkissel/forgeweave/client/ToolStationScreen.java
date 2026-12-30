@@ -885,8 +885,11 @@ public class ToolStationScreen extends StationScreen<ToolStationMenu> implements
             boolean hovered = isHovering(grid.x(slot), grid.y(slot), BUTTON_SIZE, BUTTON_SIZE, mouseX, mouseY);
             int u = index == selected ? BUTTON_PRESSED_U : hovered ? BUTTON_HOVER_U : BUTTON_IDLE_U;
             graphics.blit(ICONS, x, y, u, buttonV(), BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
-
-            Tab tab = ToolStationTabs.get(index);
+        }
+        for (int slot = pageFrom(); slot < pageTo(); slot++) { // After every frame, for the grid that lets them touch.
+            int x = leftPos + grid.x(slot);
+            int y = topPos + grid.y(slot);
+            Tab tab = ToolStationTabs.get(tabs.get(slot));
             if (tab.isRepair()) {
                 graphics.blit(ICONS, x, y, ANVIL_U, ANVIL_V, BUTTON_SIZE, BUTTON_SIZE, SHEET, SHEET);
             } else if (isFamily(tab)) {

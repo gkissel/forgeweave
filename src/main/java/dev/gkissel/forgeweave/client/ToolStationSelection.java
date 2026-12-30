@@ -29,6 +29,8 @@ record ToolStationSelection(int columns, int spacing, int rows) {
     static final int PAGED_ROWS = 4;
     static final int BUTTON_SIZE = 18;
     private static final int SPACING = 4;
+    /** Buttons whose frames overlap up to the icons, the last resort before a second page beside a neighbour's inventory. */
+    private static final int SHARED_FRAMES = -2;
     static final int BUTTONS_Y = 9;
     /** Upstream's {@code buttons.xOffset = -2}: the gap between the grid and the panel. */
     static final int PANEL_GAP = 2;
@@ -59,23 +61,20 @@ record ToolStationSelection(int columns, int spacing, int rows) {
 
     /**
      * The grid for {@code count} buttons: the most columns, and then the widest gaps, that put them
-     * all on one page. If nothing does, the most that fit beside the panel, in pages.
+     * all on one page. If nothing does, beside a neighbour's inventory frames that overlap, and
+     * then the most that fit beside the panel, in pages.
      *
      * @param roomLeft the pixels beside the panel
      * @param roomDown the pixels from the panel's top to the bottom of the window
      * @param sidePanel whether a neighbour's inventory takes the place under the grid, and the stand's
      */
     static ToolStationSelection fit(int count, int roomLeft, int roomDown, boolean sidePanel) {
-        for (int columns = COLUMNS; columns > 1; columns--) {
-            for (int spacing = SPACING; spacing >= 0; spacing--) {
-                ToolStationSelection grid = new ToolStationSelection(columns, spacing,
-                        Math.max(1, (count + columns - 1) / columns));
-                int floor = sidePanel ? SIDE_PANEL_TOP : roomDown - PatternButtonGrid.VIEWER_BUTTONS;
-                if (grid.fitsBeside(roomLeft) && grid.bottom(0, count) <= floor
-                        && (sidePanel || grid.stand(count, roomLeft, roomDown) != null)) {
-                    return grid;
-                }
-            }
+        ToolStationSelection onePage = onePage(count, roomLeft, roomDown, sidePanel, SPACING, 0);
+        if (onePage == null && sidePanel) {
+            onePage = onePage(count, roomLeft, roomDown, sidePanel, -1, SHARED_FRAMES);
+        }
+        if (onePage != null) {
+            return onePage;
         }
         for (int columns = COLUMNS; columns > 1; columns--) {
             for (int spacing = SPACING; spacing >= 0; spacing--) {
@@ -86,6 +85,24 @@ record ToolStationSelection(int columns, int spacing, int rows) {
             }
         }
         return new ToolStationSelection(1, SPACING, PAGED_ROWS);
+    }
+
+    /** The grid with the most columns, and then the widest of these gaps, that has every button on it. */
+    @Nullable
+    private static ToolStationSelection onePage(int count, int roomLeft, int roomDown, boolean sidePanel, int widest,
+            int narrowest) {
+        for (int columns = COLUMNS; columns > 1; columns--) {
+            for (int spacing = widest; spacing >= narrowest; spacing--) {
+                ToolStationSelection grid = new ToolStationSelection(columns, spacing,
+                        Math.max(1, (count + columns - 1) / columns));
+                int floor = sidePanel ? SIDE_PANEL_TOP : roomDown - PatternButtonGrid.VIEWER_BUTTONS;
+                if (grid.fitsBeside(roomLeft) && grid.bottom(0, count) <= floor
+                        && (sidePanel || grid.stand(count, roomLeft, roomDown) != null)) {
+                    return grid;
+                }
+            }
+        }
+        return null;
     }
 
     private boolean fitsBeside(int roomLeft) {

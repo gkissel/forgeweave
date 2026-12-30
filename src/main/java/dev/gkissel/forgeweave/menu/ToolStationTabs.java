@@ -327,6 +327,8 @@ public final class ToolStationTabs {
             build(ForgeweaveItems.TOOL_SHURIKEN, at(-13, -13), at(11, -13), at(11, 11), at(-13, 11)),
             // #1499: laid out like its art and the dagger, blade up-right and grip down-left.
             build(ForgeweaveItems.TOOL_KUNAI, at(14, -14), at(-14, 14)),
+            // #1499: haft down-left, head up-right.
+            build(ForgeweaveItems.TOOL_FRANCISCA, at(-14, 14), at(10, -14)),
             // #653: the arrow -- shaft centered, head top right, fletching bottom left, upstream's
             // own RangedClientProxy layout from its (32, 41) origin -- (32, 41), (32+18, 41-18),
             // (32-18, 41+18) -- minus one on both axes against this table's (33, 42), in Arrow's

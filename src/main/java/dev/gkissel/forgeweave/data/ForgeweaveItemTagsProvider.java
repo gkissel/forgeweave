@@ -231,6 +231,7 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
                 // #448 -- the shuriken: upstream TinkerRangedWeapons#registerToolBuilding puts it
                 // through registerToolForgeCrafting, same as the two bows above.
                 .add(ForgeweaveItems.TOOL_SHURIKEN.get())
+                .add(ForgeweaveItems.TOOL_FRANCISCA.get()) // #1499
                 // #1006 -- the heavy armor set, on the maintainer's call that retiring the Armor
                 // Station leaves light armor at the Tool Station and both sets at the Tool Forge.
                 // No upstream registration to cite: 1.12 has no armor at all, so this is the same
@@ -344,7 +345,8 @@ public class ForgeweaveItemTagsProvider extends ItemTagsProvider {
         // vanilla-enchant surface. The shield (#1261) joins only this line too, the one vanilla's own
         // shield is in.
         addAll(ItemTags.DURABILITY_ENCHANTABLE, swords, axes, miningTools, bluntWeapons, launchers,
-                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_KUNAI.get(), ForgeweaveItems.TOOL_ARROW.get()),
+                List.of(ForgeweaveItems.TOOL_SHURIKEN.get(), ForgeweaveItems.TOOL_KUNAI.get(),
+                        ForgeweaveItems.TOOL_FRANCISCA.get(), ForgeweaveItems.TOOL_ARROW.get()),
                 List.of(ForgeweaveItems.TOOL_SHIELD.get()));
 
         // #464 (parity audit T33) -- tool-class exposure. Upstream 1.12 states a tool's class with

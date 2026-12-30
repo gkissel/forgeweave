@@ -82,6 +82,16 @@ public final class ForgeweaveEntities {
                             .updateInterval(20)
                             .build("kunai"));
 
+    /** The thrown throwing axe (issue #1499), sized and tracked like vanilla's trident. */
+    public static final DeferredHolder<EntityType<?>, EntityType<FranciscaEntity>> FRANCISCA =
+            ENTITY_TYPES.register("francisca",
+                    () -> EntityType.Builder.<FranciscaEntity>of(FranciscaEntity::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F)
+                            .eyeHeight(0.13F)
+                            .clientTrackingRange(4)
+                            .updateInterval(20)
+                            .build("francisca"));
+
     /** The thrown trident (issue #1326), sized and tracked like vanilla's. */
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownToolEntity>> TRIDENT =
             ENTITY_TYPES.register("trident",
