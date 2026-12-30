@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.gkissel.forgeweave.fabric.gametest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EarlyGraveMixin",
+    "ExplosionMixin",
+    "GraveMixin",
+    "PlayerMixin",
+    "ServerLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

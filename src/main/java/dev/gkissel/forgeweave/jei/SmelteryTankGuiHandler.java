@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.Rect2i;
 
 import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.runtime.IClickableIngredient;
 
 import dev.gkissel.forgeweave.client.SmelteryScreen;
@@ -39,6 +38,6 @@ final class SmelteryTankGuiHandler implements IGuiContainerHandler<SmelteryScree
             return Optional.empty();
         }
         TankHover tank = hover.get();
-        return factory.createBuilder(NeoForgeTypes.FLUID_STACK, tank.fluid()).buildWithArea(tank.area());
+        return factory.createBuilder(JeiFluids.TYPE, JeiFluids.of(tank.fluid())).buildWithArea(tank.area());
     }
 }

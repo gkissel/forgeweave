@@ -85,7 +85,7 @@ final class CastingEmiRecipe extends BasicEmiRecipe {
         this.blockV = blockV;
         coolingTicks = recipe.cooldownTicks(poured);
         cast = recipe.cast().map(EmiIngredient::of).orElse(EmiStack.EMPTY);
-        fluid = EmiStack.of(poured, recipe.amount());
+        fluid = EmiFluids.of(poured, recipe.amount());
         result = EmiStack.of(recipe.resultFor(poured));
         List<EmiIngredient> in = new ArrayList<>();
         if (!cast.isEmpty()) {

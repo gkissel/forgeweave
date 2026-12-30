@@ -1,0 +1,22 @@
+# Like calls.txt, for the calls only the GameTests make.
+new FakePlayer( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.fakePlayer(
+ItemTags.create( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.itemTag(
+new RegistryFriendlyByteBuf( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.buffer(
+EventHooks.onItemUseTick( => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.onItemUseTick(
+Attributes.ATTACK_DAMAGE.getKey() => Attributes.ATTACK_DAMAGE.unwrapKey().orElseThrow()
+Attributes.ATTACK_SPEED.getKey() => Attributes.ATTACK_SPEED.unwrapKey().orElseThrow()
+Attributes.KNOCKBACK_RESISTANCE.getKey() => Attributes.KNOCKBACK_RESISTANCE.unwrapKey().orElseThrow()
+restored.handleUpdateTag( => restored.loadWithComponents(
+condition.test(null) => condition.test(dev.gkissel.forgeweave.fabric.data.ICondition.IContext.EMPTY)
+NeoForge.EVENT_BUS.addListener(listener); => NeoForge.EVENT_BUS.addListener(ExplosionEvent.Start.class, listener);
+dropped.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.neverExpires(dropped)
+reloadedDrop.lifespan == Integer.MAX_VALUE => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.neverExpires(reloadedDrop)
++ dropped.lifespan) => + dropped.getAge())
++ reloadedDrop.lifespan) => + reloadedDrop.getAge())
+item.lifespan = 10; => dev.gkissel.forgeweave.fabric.gametest.support.TestSupport.expireIn(item, 10);
+
+# NeoForge tells the loader of advancements what its conditions may ask.
+manager.injectContext(ICondition.IContext.EMPTY, helper.getLevel().registryAccess()); => assert ICondition.IContext.EMPTY != null;
+# The converted file has the item of a components ingredient in another field and form.
+helper.assertValueEqual(shape.get("items").getAsString(), "excessive_utilities:unstable_ingot", "the item"); => helper.assertValueEqual(shape.getAsJsonObject("base").get("item").getAsString(), "excessive_utilities:unstable_ingot", "the item");
+shape.addProperty("items", "minecraft:iron_ingot"); => shape.getAsJsonObject("base").addProperty("item", "minecraft:iron_ingot");

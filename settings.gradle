@@ -1,6 +1,14 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+            content { includeGroupAndSubgroups 'net.fabricmc' }
+        }
+    }
+    plugins {
+        id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
     }
 }
 
@@ -9,3 +17,10 @@ plugins {
 }
 
 rootProject.name = 'forgeweave'
+
+// The Fabric module joins the build only when a task of it is asked for by name, or with -Pfabric, or for
+// an IDE import. Setting it up needs Fabric's maven, and a NeoForge build must not fail when that is down.
+def asksForFabric = gradle.startParameter.taskNames.any { it.toLowerCase(Locale.ROOT).contains('fabric') }
+if (asksForFabric || providers.gradleProperty('fabric').isPresent() || Boolean.getBoolean('idea.sync.active')) {
+    include 'fabric'
+}

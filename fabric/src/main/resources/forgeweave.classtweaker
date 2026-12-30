@@ -1,0 +1,84 @@
+classTweaker	v2	named
+
+# The counterpart of src/main/resources/META-INF/accesstransformer.cfg, which says why each one is needed.
+accessible	field	net/minecraft/world/entity/LivingEntity	lastHurt	F
+accessible	field	net/minecraft/world/entity/LivingEntity	jumping	Z
+accessible	field	net/minecraft/world/entity/LivingEntity	noJumpDelay	I
+accessible	field	net/minecraft/client/renderer/entity/LivingEntityRenderer	layers	Ljava/util/List;
+accessible	field	net/minecraft/world/entity/projectile/Projectile	ownerUUID	Ljava/util/UUID;
+accessible	field	net/minecraft/world/entity/projectile/Projectile	cachedOwner	Lnet/minecraft/world/entity/Entity;
+accessible	field	net/minecraft/world/item/CreativeModeTabs	CACHED_PARAMETERS	Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;
+accessible	field	net/minecraft/world/entity/Entity	wasTouchingWater	Z
+accessible	method	net/minecraft/world/entity/Entity	doWaterSplashEffect	()V
+accessible	method	net/minecraft/world/entity/ExperienceOrb	doWaterSplashEffect	()V
+accessible	method	net/minecraft/world/entity/player/Player	doWaterSplashEffect	()V
+accessible	field	net/minecraft/server/network/ServerGamePacketListenerImpl	aboveGroundTickCount	I
+
+# Private things NeoForge opens for every mod.
+accessible	field	net/minecraft/world/item/crafting/Ingredient	values	[Lnet/minecraft/world/item/crafting/Ingredient$Value;
+accessible	field	net/minecraft/server/network/ServerCommonPacketListenerImpl	connection	Lnet/minecraft/network/Connection;
+accessible	class	net/minecraft/world/level/biome/Biome$ClimateSettings
+accessible	field	net/minecraft/world/level/biome/Biome	climateSettings	Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
+accessible	field	net/minecraft/client/renderer/block/model/BlockModel	parent	Lnet/minecraft/client/renderer/block/model/BlockModel;
+accessible	method	net/minecraft/client/renderer/block/model/BlockModel	bakeFace	(Lnet/minecraft/client/renderer/block/model/BlockElement;Lnet/minecraft/client/renderer/block/model/BlockElementFace;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/renderer/block/model/BakedQuad;
+accessible	method	net/minecraft/client/renderer/block/model/ItemModelGenerator	processFrames	(ILjava/lang/String;Lnet/minecraft/client/renderer/texture/SpriteContents;)Ljava/util/List;
+accessible	class	net/minecraft/world/item/crafting/Ingredient$Value
+accessible	class	net/minecraft/world/item/crafting/Ingredient$ItemValue
+accessible	class	net/minecraft/world/item/crafting/Ingredient$TagValue
+accessible	field	net/minecraft/world/item/crafting/ShapedRecipe	pattern	Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
+accessible	field	net/minecraft/world/item/ItemStackLinkedSet	TYPE_AND_TAG	Lit/unimi/dsi/fastutil/Hash$Strategy;
+accessible	method	net/minecraft/world/level/block/entity/HopperBlockEntity	getBlockContainer	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/Container;
+extendable	method	net/minecraft/world/level/block/entity/HopperBlockEntity	setCooldown	(I)V
+accessible	field	net/minecraft/world/entity/ExperienceOrb	value	I
+accessible	field	net/minecraft/world/item/component/ItemContainerContents	items	Lnet/minecraft/core/NonNullList;
+accessible	field	net/minecraft/world/item/AxeItem	STRIPPABLES	Ljava/util/Map;
+accessible	field	net/minecraft/world/item/ShovelItem	FLATTENABLES	Ljava/util/Map;
+accessible	field	net/minecraft/world/item/HoeItem	TILLABLES	Ljava/util/Map;
+accessible	method	net/minecraft/world/entity/LivingEntity	jumpInLiquid	(Lnet/minecraft/tags/TagKey;)V
+accessible	method	net/minecraft/core/particles/SimpleParticleType	<init>	(Z)V
+accessible	method	net/minecraft/client/particle/CritParticle	<init>	(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V
+accessible	class	net/minecraft/client/particle/ParticleEngine$SpriteParticleRegistration
+accessible	method	net/minecraft/client/renderer/block/model/ItemOverrides	<init>	()V
+accessible	field	net/minecraft/client/Minecraft	itemColors	Lnet/minecraft/client/color/item/ItemColors;
+
+# Methods NeoForge adds to the game's classes, for the ones shared code calls or overrides.
+inject-interface	net/minecraft/network/protocol/configuration/ServerConfigurationPacketListener	dev/gkissel/forgeweave/fabric/network/RegisterConfigurationTasksEvent$Channels
+inject-interface	net/minecraft/world/level/Level	dev/gkissel/forgeweave/fabric/world/LevelExtension
+inject-interface	net/minecraft/world/level/block/entity/BlockEntity	dev/gkissel/forgeweave/fabric/world/BlockEntityExtension
+inject-interface	net/minecraft/world/entity/player/Player	dev/gkissel/forgeweave/fabric/world/PlayerExtension
+inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric/attachment/EntityDataAccess
+inject-interface	net/minecraft/world/entity/Entity	dev/gkissel/forgeweave/fabric/fluid/FluidMovement$Depth
+inject-interface	net/minecraft/world/entity/LivingEntity	dev/gkissel/forgeweave/fabric/fluid/FluidMovement$Jump
+inject-interface	net/minecraft/world/level/material/Fluid	dev/gkissel/forgeweave/fabric/fluid/FluidExtension
+inject-interface	net/minecraft/world/level/material/FluidState	dev/gkissel/forgeweave/fabric/fluid/FluidExtension$State
+inject-interface	net/minecraft/world/item/crafting/Ingredient	dev/gkissel/forgeweave/fabric/recipe/IngredientExtension
+inject-interface	net/minecraft/world/level/BlockAndTintGetter	dev/gkissel/forgeweave/fabric/world/ModelData$Getter
+inject-interface	net/minecraft/client/resources/language/LanguageManager	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Languages
+inject-interface	net/minecraft/client/resources/model/BakedModel	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Baked
+inject-interface	net/minecraft/client/Minecraft	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Game
+inject-interface	net/minecraft/client/renderer/block/BlockRenderDispatcher	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Blocks
+inject-interface	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Slots
+inject-interface	net/minecraft/client/renderer/blockentity/BlockEntityRenderer	dev/gkissel/forgeweave/fabric/client/ClientExtensions$BlockEntityBounds<TT;>
+inject-interface	net/minecraft/server/network/ServerGamePacketListenerImpl	dev/gkissel/forgeweave/fabric/network/PlayChannels
+inject-interface	net/minecraft/world/inventory/Slot	dev/gkissel/forgeweave/fabric/menu/SlotExtension
+inject-interface	net/minecraft/world/level/biome/Biome	dev/gkissel/forgeweave/fabric/world/BiomeExtension
+inject-interface	net/minecraft/world/item/TooltipFlag	dev/gkissel/forgeweave/fabric/world/TooltipFlagExtension
+
+# Stack-aware item and block methods. ItemMixin, ItemStackMixin, BlockMixin and BlockStateMixin hold what vanilla answers.
+inject-interface	net/minecraft/world/item/Item	dev/gkissel/forgeweave/fabric/item/IItemExtension
+inject-interface	net/minecraft/world/item/ItemStack	dev/gkissel/forgeweave/fabric/item/ItemStackExtension
+inject-interface	net/minecraft/world/item/Item$Properties	dev/gkissel/forgeweave/fabric/item/IItemExtension$Properties
+inject-interface	net/minecraft/world/item/component/ItemContainerContents	dev/gkissel/forgeweave/fabric/item/ItemContentsExtension
+inject-interface	net/minecraft/world/level/block/Block	dev/gkissel/forgeweave/fabric/item/IBlockExtension
+inject-interface	net/minecraft/world/level/block/state/BlockState	dev/gkissel/forgeweave/fabric/item/BlockStateExtension
+inject-interface	net/minecraft/world/entity/Shearable	dev/gkissel/forgeweave/fabric/item/IShearable
+
+# Only the GameTests reach these.
+accessible	field	net/minecraft/world/item/BucketItem	content	Lnet/minecraft/world/level/material/Fluid;
+accessible	field	net/minecraft/world/entity/item/ItemEntity	age	I
+accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Channel;
+inject-interface	net/minecraft/network/Connection	dev/gkissel/forgeweave/fabric/network/ConnectionExtension
+inject-interface	net/minecraft/client/KeyMapping	dev/gkissel/forgeweave/fabric/client/ClientExtensions$Keys
+accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;
+accessible	field	net/minecraft/client/renderer/LevelRenderer	cullingFrustum	Lnet/minecraft/client/renderer/culling/Frustum;

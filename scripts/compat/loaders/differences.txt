@@ -1,0 +1,13 @@
+# Why the Fabric server may load something else than the NeoForge one.
+# `<Python regular expression> :: <reason>` a line. The expression is matched against
+# `only on NeoForge: <census line>`, `only on Fabric: <census line>` or `different: <NeoForge's line>`, and
+# Census.java says what a census line holds. An entry that matches nothing fails the check, so none outlives
+# its cause.
+^only on NeoForge: entry\tneoforge:(attachment_types|condition_codecs|fluid_type)\t :: NeoForge keeps these types in registries; Fabric keeps its own in plain maps
+^only on NeoForge: entry\tneoforge:biome_modifier\t :: Fabric has no such registry on 1.21.1; ForgeweaveFabricBiomes reads the same files, and the census compares the ores of each biome
+^only on Fabric: tag\tminecraft:(block|item)\tc:(coal|concrete|concrete_powder|drink_containing/\w+|foods/\w+|glazed_terracotta|raw_blocks|raw_blocks/\w+|tools/\w+)\t(minecraft:[^\t]*)?$ :: c: tags only Fabric API defines, or its older plural names, with nothing but vanilla items; nothing of ours reads them
+^only on NeoForge: tag\tminecraft:(item\tc:tools/wrench|worldgen/biome\tc:is_modified)\t$ :: empty tags only NeoForge defines, and nothing of ours reads them
+^different: tag\tminecraft:damage_type\tforgeweave:magic_protection\t.*,neoforge:poison$ :: neoforge:poison is NeoForge's own damage type; on Fabric poison deals minecraft:magic, which the tag has
+^only on Fabric: tag	minecraft:damage_type	forgeweave:is_magic	minecraft:dragon_breath,minecraft:indirect_magic,minecraft:magic,minecraft:thorns,minecraft:wither$ :: stands in for neoforge:is_magic, which Fabric does not have; same vanilla damage types
+^only on Fabric: tag	minecraft:fluid	forgeweave:ingot_metals	 :: which fluids StorageAdapters trades with other Fabric mods by the ingot, 144 mB here to a ninth of a bucket there
+^only on Fabric: tag\tminecraft:fluid\tforgeweave:moves_like_(lava|water)\t :: how our fluids carry things, which NeoForge reads from their fluid types; FluidMovement and BootGameTests

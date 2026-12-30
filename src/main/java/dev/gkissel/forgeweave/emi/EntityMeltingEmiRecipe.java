@@ -58,10 +58,10 @@ final class EntityMeltingEmiRecipe extends BasicEmiRecipe {
     EntityMeltingEmiRecipe(ResourceLocation id, EntityMeltingDisplay display) {
         super(ForgeweaveEmiCategories.ENTITY_MELTING, id, PANEL.width(), PANEL.height());
         this.display = display;
-        fluid = EmiStack.of(display.fluid(), display.amount());
+        fluid = EmiFluids.of(display.fluid(), display.amount());
         inputs = List.of();
         catalysts = display.fuels().isEmpty() ? List.of()
-                : List.of(EmiIngredient.of(display.fuels().stream().map(fuel -> EmiStack.of(fuel, 1)).toList()));
+                : List.of(EmiIngredient.of(display.fuels().stream().map(fuel -> EmiFluids.of(fuel, 1)).toList()));
         outputs = List.of(fluid);
     }
 

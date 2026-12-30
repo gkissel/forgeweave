@@ -83,7 +83,10 @@ output HEADLESS-1 resolution 1920x1080
 for_window [class="^Minecraft"] fullscreen enable
 exec sh "$work/report.sh"
 EOF
-WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/config" > "$work/sway.log" 2>&1 &
+# The variables that pick the graphics card are for the game alone: a window manager that has them leaks the
+# card's memory.
+env -u __NV_PRIME_RENDER_OFFLOAD -u __GLX_VENDOR_LIBRARY_NAME -u __EGL_VENDOR_LIBRARY_FILENAMES \
+    WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/config" > "$work/sway.log" 2>&1 &
 sway_pid=$!
 
 for _ in $(seq 100); do

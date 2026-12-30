@@ -1,0 +1,48 @@
+# Text on one line of a shared file => what the Fabric build compiles in its place.
+# For constructors and static methods NeoForge changed, which no stand-in or added method can reach.
+CreativeModeTab.builder() => net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()
+RecipeType.simple( => dev.gkissel.forgeweave.fabric.recipe.RecipeTypes.simple(
+food.effect(() -> new MobEffectInstance(effect), 1.0F); => food.effect(new MobEffectInstance(effect), 1.0F);
+
+# The dragon is the only thing of several parts in the game.
+entity instanceof PartEntity<?> part ? part.getParent() => entity instanceof EnderDragonPart part ? part.parentMob
+
+# Whether a quad takes the light of its corners, which NeoForge adds to it. The game asks the model.
+quad.isShade(), quad.hasAmbientOcclusion() => quad.isShade()
+
+# What a screen draws over an item in a slot. An added method has to be public.
+protected void renderSlotContents( => public void renderSlotContents(
+
+# Vanilla's five minutes on the ground are a constant, and its own word for "never" is a method.
+this.lifespan = NEVER; => setUnlimitedLifetime();
+# NeoForge's buffers know who they are for.
+new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess(), => new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess()
+player.connection.getConnectionType()); => );
+EnchantmentHelper.getTagEnchantmentLevel(enlightenment.get(), weapon) => weapon.getEnchantments().getLevel(enlightenment.get())
+
+# NeoForge lets another mod's arrow be free on every bow. No Fabric mod has that method.
+arrow.isInfinite(ammo, bow, player) => false
+
+# Fabric API's word for a type whose saved data vanilla never has to update. Vanilla logs an error for the name.
+.build("shuriken") => .build()
+.build("indestructible_item") => .build()
+.build("blue_slime") => .build()
+
+# Refined Storage has its own loader side for each loader.
+import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApi; => import com.refinedmods.refinedstorage.fabric.api.RefinedStorageFabricApi;
+level.getCapability(RefinedStorageNeoForgeApi.INSTANCE.getNetworkNodeContainerProviderCapability(), pos, side) => RefinedStorageFabricApi.INSTANCE.getNetworkNodeContainerProviderLookup().find(level, pos, side)
+# And on Fabric it calls its addons when it is ready: compat/rs2/Rs2Plugin.
+modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CasterPatternSink::register)); => // Rs2Plugin registers the sink.
+
+# How a block hears that its state changed: IBlockExtension.Watcher says why this needs an interface of its own.
+public interface Wearer extends IBlockExtension { => public interface Wearer extends IBlockExtension.Watcher {
+default void onBlockStateChange(LevelReader reader, => default void changed(LevelReader reader,
+
+# The tier change draws a block's quads itself.
+blocks.getModelRenderer().tesselateBlock(level, => dev.gkissel.forgeweave.fabric.client.model.BlockQuads.tesselate(blocks.getModelRenderer(), level,
+sprite.getPixelRGBA(0, => sprite.contents().originalImage.getPixelRGBA(
+
+# The strips of the smeltery's bricks: a block's model that is told where the block is, and what NeoForge opened up.
+final class IdleModel extends BakedModelWrapper<BakedModel> { => final class IdleModel extends dev.gkissel.forgeweave.fabric.client.model.BlockModelWrapper<BakedModel> {
+.getOriginalImage() => .originalImage
+mc.levelRenderer.getFrustum() => mc.levelRenderer.cullingFrustum

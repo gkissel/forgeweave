@@ -52,7 +52,7 @@ final class SmelteryFuelEmiRecipe extends BasicEmiRecipe {
         this.display = display;
         Item item = display.energizedTank() ? ForgeweaveItems.ENERGIZED_TANK.get() : display.fluid().getBucket();
         input = item == Items.AIR ? EmiStack.EMPTY : EmiStack.of(item);
-        fluid = EmiStack.of(display.fluid(), display.amount());
+        fluid = EmiFluids.of(display.fluid(), display.amount());
         inputs = input.isEmpty() ? List.of() : List.of(input);
         outputs = List.of(fluid);
     }

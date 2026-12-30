@@ -81,3 +81,42 @@ jobs:
             !build/compat/*/upgrade
             !build/compat/*/removed
           if-no-files-found: ignore
+
+  # On its own, so that trouble with Fabric never hides or stops the matrix above.
+  loaders:
+    name: Fabric against NeoForge
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+
+      - name: Self-check the comparison
+        run: python3 -I scripts/compat/loaders/test_check.py
+
+      - name: Build both jars
+        run: ./gradlew assemble :fabric:assemble
+
+      - name: Compare what the Fabric and NeoForge servers load
+        run: scripts/compat/loaders/run_loaders.sh build/libs/forgeweave-*.jar fabric/build/libs/forgeweave-fabric-*.jar
+
+      - name: Upload logs and dumps
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compat-loaders
+          path: |
+            build/compat/loaders
+            !build/compat/loaders/*/neoforge/**
+            !build/compat/loaders/*/fabric/**
+          if-no-files-found: ignore

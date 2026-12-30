@@ -49,9 +49,9 @@ final class EmiArt {
         return widgets.addSlot(ingredient, x - 1, y - 1).drawBack(false);
     }
 
-    /** A fluid tank whose inner {@code width}x{@code height} area starts at {@code (x, y)}, full at {@code capacity}. */
-    static SlotWidget tank(WidgetHolder widgets, EmiIngredient ingredient, int x, int y, int width, int height, long capacity) {
-        return widgets.add(new CyclingTankWidget(ingredient, x - 1, y - 1, width + 2, height + 2, capacity)).drawBack(false);
+    /** A fluid tank whose inner {@code width}x{@code height} area starts at {@code (x, y)}, full at {@code capacity} mB. */
+    static SlotWidget tank(WidgetHolder widgets, EmiIngredient ingredient, int x, int y, int width, int height, int capacity) {
+        return widgets.add(new CyclingTankWidget(ingredient, x - 1, y - 1, width + 2, height + 2, EmiFluids.amount(capacity))).drawBack(false);
     }
 
     /** A crop of {@code texture} drawn at {@code (x, y)}. */

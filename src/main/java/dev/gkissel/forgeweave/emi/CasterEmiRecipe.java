@@ -57,7 +57,7 @@ final class CasterEmiRecipe extends BasicEmiRecipe {
         for (int input = 0; input < display.inputSlots(); input++) {
             int index = input;
             widgets.add(new CountedSlot(() -> getInputs().get(index), CasterPage.inputX(display, index), CasterPage.SLOT_Y));
-            EmiArt.tank(widgets, EmiStack.of(display.fluid(index), 1), CasterPage.fluidX(display, index), CasterPage.FLUID_Y,
+            EmiArt.tank(widgets, EmiFluids.of(display.fluid(index), 1), CasterPage.fluidX(display, index), CasterPage.FLUID_Y,
                     CasterPage.FLUID_SIZE, CasterPage.FLUID_SIZE, 1);
         }
         widgets.add(new CountedSlot(() -> getOutputs().getFirst(), CasterPage.OUTPUT_X, CasterPage.SLOT_Y)).recipeContext(this);

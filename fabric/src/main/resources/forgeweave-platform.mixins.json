@@ -1,0 +1,46 @@
+{
+  "required": true,
+  "package": "dev.gkissel.forgeweave.fabric.platform.mixin",
+  "plugin": "dev.gkissel.forgeweave.fabric.platform.AddedMethods",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AddedInterfaceMethodsMixin",
+    "AddedMethodsMixin",
+    "BlockEntityMixin",
+    "EntityFluidMixin",
+    "EntityMixin",
+    "FloatGoalMixin",
+    "ItemEntityFluidMixin",
+    "ItemStackTooltipMixin",
+    "LivingEntityFluidMixin",
+    "LivingEntityMixin",
+    "MappedRegistryMixin",
+    "MobEffectInstanceMixin",
+    "ServerPlayerMixin"
+  ],
+  "client": [
+    "client.AddedInterfaceMethodsMixin",
+    "client.AddedMethodsMixin",
+    "client.ArmPoseMixin",
+    "client.BlockModelDeserializerMixin",
+    "client.BlockModelMixin",
+    "client.ContainerScreenMixin",
+    "client.EffectRenderingInventoryScreenMixin",
+    "client.EntityRenderDispatcherMixin",
+    "client.GuiGraphicsMixin",
+    "client.GuiMixin",
+    "client.HumanoidArmorLayerMixin",
+    "client.HumanoidModelMixin",
+    "client.ItemInHandRendererMixin",
+    "client.ItemModelGeneratorMixin",
+    "client.ItemRendererMixin",
+    "client.LocalPlayerMixin",
+    "client.MinecraftMixin",
+    "client.ModelBakeryMixin",
+    "client.PlayerRendererMixin",
+    "client.TextureAtlasMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

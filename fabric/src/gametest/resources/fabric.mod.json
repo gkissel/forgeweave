@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "forgeweave_gametest",
+  "version": "1",
+  "name": "Forgeweave GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.gkissel.forgeweave.fabric.gametest.SharedGameTests"
+    ],
+    "client": [
+      "dev.gkissel.forgeweave.fabric.gametest.HarnessEntrypoint"
+    ],
+    "forgeweave": [
+      "dev.gkissel.forgeweave.fabric.gametest.TestAddonEntrypoint"
+    ],
+    "fabric-gametest": [
+      "dev.gkissel.forgeweave.fabric.gametest.BootGameTests",
+      "dev.gkissel.forgeweave.fabric.gametest.BorderGameTests",
+      "dev.gkissel.forgeweave.fabric.gametest.AddedMethodsGameTests",
+      "dev.gkissel.forgeweave.fabric.gametest.GraveGameTests",
+      "dev.gkissel.forgeweave.gametest.FabricAttributeGameTests"
+    ]
+  },
+  "mixins": ["forgeweave-gametest.mixins.json"],
+  "depends": {
+    "forgeweave": "*"
+  }
+}

@@ -335,7 +335,7 @@ public final class ForgeweaveEmiPlugin implements EmiPlugin {
     }
 
     private static EmiStack fluidStack(FluidStack fluid) {
-        return EmiStack.of(fluid.getFluid(), fluid.getComponentsPatch(), fluid.getAmount());
+        return EmiStack.of(fluid.getFluid(), fluid.getComponentsPatch(), EmiFluids.amount(fluid.getAmount()));
     }
 
     /** The JEI plugin's {@code registerRecipeTransferHandlers}, as EMI fill handlers. */

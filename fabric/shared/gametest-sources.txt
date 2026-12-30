@@ -1,0 +1,17 @@
+# GameTests both loaders run: paths under src/main/java, src/gametest/java and src/test/java, one pattern a line, read like
+# sources.txt. SharedGameTests finds and registers the test methods on Fabric.
+dev/gkissel/forgeweave/gametest/**
+!dev/gkissel/forgeweave/gametest/hook/NeoForgeHookProbes.java
+!dev/gkissel/forgeweave/gametest/PonderPresentGameTests.java
+
+# These ask NeoForge itself: its biome modifiers, and the crafting event it has for other mods.
+!dev/gkissel/forgeweave/gametest/CraftingStationReportGameTests.java
+!dev/gkissel/forgeweave/gametest/TrackBOreGameTests.java
+
+# The unit test for saved formats, which SaveCompatGameTests runs inside the game.
+dev/gkissel/forgeweave/savecompat/SaveCompatCorpusTest.java
+
+# The screenshot harness, which on Fabric only the client tests have.
+dev/gkissel/forgeweave/client/*Harness*.java
+dev/gkissel/forgeweave/emi/*Harness*.java
+!dev/gkissel/forgeweave/client/PonderHarnessCaptures.java

@@ -49,16 +49,18 @@ final class AlloyingEmiRecipe extends BasicEmiRecipe {
 
     private final List<FluidStack> shownInputs;
     private final EmiStack result;
+    private final int resultAmount;
 
     AlloyingEmiRecipe(ResourceLocation id, AlloyRecipe recipe) {
         super(ForgeweaveEmiCategories.ALLOYING, id, PANEL.width(), PANEL.height());
         shownInputs = recipe.inputs().subList(0, Math.min(recipe.inputs().size(), MAX_DISPLAYED_INPUTS));
         List<EmiIngredient> fluids = new ArrayList<>();
         for (FluidStack input : recipe.inputs()) {
-            fluids.add(EmiStack.of(input.getFluid(), input.getAmount()));
+            fluids.add(EmiFluids.of(input.getFluid(), input.getAmount()));
         }
         inputs = List.copyOf(fluids);
-        result = EmiStack.of(recipe.result().getFluid(), recipe.result().getAmount());
+        resultAmount = recipe.result().getAmount();
+        result = EmiFluids.of(recipe.result().getFluid(), resultAmount);
         outputs = List.of(result);
     }
 
@@ -80,7 +82,7 @@ final class AlloyingEmiRecipe extends BasicEmiRecipe {
                         shownInputs.get(i).getAmount());
             }
         }
-        EmiArt.tank(widgets, result, OUTPUT_X, OUTPUT_Y, OUTPUT_WIDTH, TANK_HEIGHT, result.getAmount())
+        EmiArt.tank(widgets, result, OUTPUT_X, OUTPUT_Y, OUTPUT_WIDTH, TANK_HEIGHT, resultAmount)
                 .appendTooltip(Component.translatable("jei.category.forgeweave.alloying.ratio_note"))
                 .recipeContext(this);
     }

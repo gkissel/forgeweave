@@ -12,7 +12,6 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated.StartDirection;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -149,9 +148,9 @@ final class MeltingCategory implements IRecipeCategory<MeltingDisplay> {
     public void setRecipe(IRecipeLayoutBuilder builder, MeltingDisplay recipe, IFocusGroup focuses) {
         builder.addInputSlot(INPUT_X, INPUT_Y).addItemStacks(recipe.inputs());
         builder.addOutputSlot(OUTPUT_X, OUTPUT_Y)
-                .setFluidRenderer(recipe.amount(), false, OUTPUT_SIZE, OUTPUT_SIZE)
+                .setFluidRenderer(JeiFluids.amount(recipe.amount()), false, OUTPUT_SIZE, OUTPUT_SIZE)
                 .setOverlay(tankOverlay, 0, 0)
-                .addFluidStack(recipe.fluid(), recipe.amount())
+                .addFluidStack(recipe.fluid(), JeiFluids.amount(recipe.amount()))
                 .addRichTooltipCallback((view, tooltip) -> {
                     recipe.coreMultiplierNote().ifPresent(tooltip::add);
                     recipe.coreSpeedNote().ifPresent(tooltip::add);
@@ -161,13 +160,13 @@ final class MeltingCategory implements IRecipeCategory<MeltingDisplay> {
         // enough for this recipe (MeltingRecipes#acceptedFuels). Render-only: the smeltery reads the
         // registry directly at melt time, so nothing here is a real recipe input.
         IRecipeSlotBuilder fuelSlot = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, FUEL_X, FUEL_Y)
-                .setFluidRenderer(FUEL_DISPLAY_AMOUNT, false, FUEL_WIDTH, FUEL_HEIGHT);
+                .setFluidRenderer(JeiFluids.amount(FUEL_DISPLAY_AMOUNT), false, FUEL_WIDTH, FUEL_HEIGHT);
         for (SmelteryFuel fuel : recipe.fuels()) {
-            fuelSlot.addFluidStack(fuel.fluid(), FUEL_DISPLAY_AMOUNT);
+            fuelSlot.addFluidStack(fuel.fluid(), JeiFluids.amount(FUEL_DISPLAY_AMOUNT));
         }
-        fuelSlot.addRichTooltipCallback((view, tooltip) -> view.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK)
+        fuelSlot.addRichTooltipCallback((view, tooltip) -> view.getDisplayedIngredient(JeiFluids.TYPE)
                 .ifPresent(displayed -> recipe.fuels().stream()
-                        .filter(fuel -> fuel.fluid() == displayed.getFluid())
+                        .filter(fuel -> fuel.fluid() == JeiFluids.TYPE.getBase(displayed))
                         .findFirst()
                         .ifPresent(fuel -> tooltip.add(Component.translatable(
                                 "jei.category.forgeweave.melting.fuel_temperature", TemperatureText.format(fuel.temperature()))))));
