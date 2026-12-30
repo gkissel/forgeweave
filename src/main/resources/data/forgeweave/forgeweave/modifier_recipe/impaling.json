@@ -1,0 +1,8 @@
+{
+  "modifier": "forgeweave:impaling",
+  "reagent": {
+    "item": "minecraft:pointed_dripstone"
+  },
+  "cost": 16,
+  "max_level": 3
+}

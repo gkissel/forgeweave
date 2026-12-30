@@ -19,11 +19,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import dev.gkissel.forgeweave.item.ArmorPieceItem;
 import dev.gkissel.forgeweave.tool.ReplacedGear;
 import dev.gkissel.forgeweave.trait.ForgeweaveTraits;
 
 /**
- * What {@link ReplacedGear} takes from a held item in code that players share with mobs, and the way in for
+ * What {@link ReplacedGear} takes from a held item in code that players share with mobs, what leather plating keeps away, and the way in for
  * {@code Trait#harmfulEffectCut}: NeoForge's effect events cannot replace the effect. That one changes the
  * argument at the head of the method and takes no instruction from another mod.
  */
@@ -52,6 +53,19 @@ abstract class LivingEntityMixin {
     private boolean forgeweave$replacedAxeLeavesShieldsUp(boolean disables) {
         LivingEntity self = (LivingEntity) (Object) this;
         return disables && !ReplacedGear.blocks(self, self.getMainHandItem());
+    }
+
+    /** Vanilla asks an item tag, and our leather plating is not an item ({@link ArmorPieceItem#isLeatherPlated}). */
+    @ModifyReturnValue(method = "canFreeze", at = @At("RETURN"))
+    private boolean forgeweave$leatherPlatingKeepsWarm(boolean freezes) {
+        if (freezes) {
+            for (ItemStack piece : ((LivingEntity) (Object) this).getArmorSlots()) {
+                if (ArmorPieceItem.isLeatherPlated(piece)) {
+                    return false;
+                }
+            }
+        }
+        return freezes;
     }
 
     @ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z",

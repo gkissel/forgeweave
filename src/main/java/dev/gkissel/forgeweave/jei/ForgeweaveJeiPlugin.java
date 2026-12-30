@@ -41,6 +41,7 @@ import dev.gkissel.forgeweave.client.SmelteryScreen;
 import dev.gkissel.forgeweave.client.ModifierWorktableScreen; // #1057
 import dev.gkissel.forgeweave.client.StencilTableScreen;
 import dev.gkissel.forgeweave.recipe.RetexturedShapedRecipe;
+import dev.gkissel.forgeweave.recipe.GearConversionRecipe;
 import dev.gkissel.forgeweave.recipe.SearedLookRecipe;
 import dev.gkissel.forgeweave.client.ToolStationScreen;
 import dev.gkissel.forgeweave.item.ForgeweaveItems;
@@ -361,6 +362,7 @@ public final class ForgeweaveJeiPlugin implements IModPlugin {
     public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
         registration.getCraftingCategory().addExtension(RetexturedShapedRecipe.class, new RetexturedCraftingExtension());
         registration.getCraftingCategory().addExtension(SearedLookRecipe.class, new SearedLookCraftingExtension());
+        registration.getCraftingCategory().addExtension(GearConversionRecipe.class, new GearConversionCraftingExtension());
     }
 
     @Override

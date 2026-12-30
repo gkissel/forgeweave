@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -72,6 +73,8 @@ public class CraftingStationMenu extends StationMenu {
 
     private final Container container;
     private final ContainerLevelAccess access;
+    @Nullable
+    private ResourceLocation lastRecipe;
     public final int sideInventorySlotCount;
     /** The side panel's own slots, kept so the client-side panel can lay them out and scroll them (issue #68). */
     public final List<SideInventorySlots.SideSlot> sideSlots;
@@ -136,8 +139,12 @@ public class CraftingStationMenu extends StationMenu {
                 .orElse(ItemStack.EMPTY)));
     }
 
+    /** Asks the recipe that matched last first, as vanilla's table does: this runs every tick. */
     private Optional<RecipeHolder<CraftingRecipe>> resolve(Level level) {
-        return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingInput(), level);
+        Optional<RecipeHolder<CraftingRecipe>> found = level.getRecipeManager()
+                .getRecipeFor(RecipeType.CRAFTING, craftingInput(), level, lastRecipe);
+        lastRecipe = found.map(RecipeHolder::id).orElse(null);
+        return found;
     }
 
     private CraftingInput craftingInput() {
