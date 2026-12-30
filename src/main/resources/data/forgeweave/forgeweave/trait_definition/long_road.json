@@ -1,0 +1,9 @@
+{
+  "behavior": "forgeweave:save_exhaustion",
+  "share": 0.15,
+  "family": "long_road",
+  "description_args": [
+    "15",
+    "60"
+  ]
+}

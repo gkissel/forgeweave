@@ -27,7 +27,8 @@
       "block": "forgeweave:standard_core",
       "state": {
         "facing": "south",
-        "active": "true"
+        "active": "true",
+        "heating": "true"
       }
     },
     {

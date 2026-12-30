@@ -29,6 +29,7 @@ public final class ForgeweaveParticleProviders {
     @SubscribeEvent
     static void registerGroups(RegisterParticleGroupsEvent event) {
         event.register(SlashParticle.GROUP, SlashParticle.Group::new);
+        event.register(HeatRingParticle.GROUP, HeatRingParticle.Group::new);
     }
 
     @SubscribeEvent
@@ -39,5 +40,6 @@ public final class ForgeweaveParticleProviders {
         for (ForgeweaveParticles.Slash slash : ForgeweaveParticles.SLASHES) {
             event.registerSpriteSet(slash.type().get(), sprites -> new SlashParticle.Provider(sprites, slash));
         }
+        event.registerSpriteSet(ForgeweaveParticles.HEAT_RING.get(), HeatRingParticle.Provider::new);
     }
 }
